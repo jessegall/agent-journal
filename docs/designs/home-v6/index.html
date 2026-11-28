@@ -4078,8 +4078,12 @@ let NC=null;
 const ncN=()=>MC.next;
 function ncFresh(){const ok=okProgs(),L=MC.last,prog=ok.includes(L.prog)?L.prog:(ok[0]||'claude');
   const same=prog===L.prog,acct=same&&acctsFor(prog).some(a=>a.ok&&a.n===L.acct)?L.acct:(acctsFor(prog).find(a=>a.ok)||{n:null}).n;
-  return {prog,acct,model:same&&PROG[prog].models.includes(L.model)?L.model:DEF[prog].model,effort:same&&L.effort?L.effort:DEF[prog].effort,title:'',msg:'',busy:false,err:'',fresh:true}}
-function ncOpen(){if(NC){ncShut();return}if(page!=='home')page='home';menu=null;addpop=null;MC.nw=null;MC.pick=null;NC=ncFresh();render()}
+  const pr=prjFind(MC.lastProj)&&prjFind(MC.lastProj).on!=='gone'?MC.lastProj:(PRJ[0]||{}).id||null,P0=prjFind(pr);
+  const mode=MC.lastMode==='worktree'&&P0&&wtWhy(P0)===''?'worktree':null;
+  return {prog,acct,model:same&&PROG[prog].models.includes(L.model)?L.model:DEF[prog].model,effort:same&&L.effort?L.effort:DEF[prog].effort,title:'',msg:'',busy:false,err:'',fresh:true,proj:pr,mode,q:'',shown:PRJ_PAGE}}
+function ncOpen(proj){if(NC){ncShut();return}if(page!=='home')page='home';menu=null;addpop=null;MC.nw=null;MC.pick=null;
+  if(MC.ncDraft){NC=MC.ncDraft;MC.ncDraft=null;NC.busy=false;NC.fresh=true;if(!prjFind(NC.proj))NC.proj=(PRJ[0]||{}).id||null}else NC=ncFresh();
+  if(typeof proj==='string'&&prjFind(proj)){NC.proj=proj;NC.mode=null}render()}
 openNew=ncOpen;
 function ncShut(){if(!NC||NC.busy)return;NC=null;ncDraw();focusFk('mcnew')}
 function ncChoose(g,v){if(!NC||NC.busy)return;NC[g]=v;NC.err='';
@@ -4095,6 +4099,7 @@ function ncHtml(){const k=NC,n=ncN(),ok=okProgs(),no=Object.keys(PROG).filter(p=
       ${accts.length>1?`<label class="lab" for="ncacct">Account</label><select class="field" id="ncacct" data-ncacct>${accts.map(x=>`<option value="${esc(x.n)}" ${x.n===k.acct?'selected':''} ${x.ok?'':'disabled'}>${esc(x.n)}${x.ok?'':' · needs sign-in'}</option>`).join('')}</select>`:''}
       <span class="lab" id="ncl-m">Model</span><div class="opts7 m" role="radiogroup" aria-labelledby="ncl-m">${P.models.map(m=>opt('model',m,m,MDESC[m]||'')).join('')}</div>
       <span class="lab" id="ncl-e">Effort</span><div class="opts7 e" role="radiogroup" aria-labelledby="ncl-e">${EFF[k.prog].map(e=>opt('effort',e,e,'')).join('')}</div>
+      ${projHtml(k,n)}
       <label class="lab" for="nctitle">Title <i>· optional</i></label><input class="field" id="nctitle" data-nctitle maxlength="120" placeholder="Agent ${n}" value="${esc(k.title)}" autocomplete="off">
       <span class="hint">Names the tab and the row in the chat list. Left empty, the chat is called Agent ${n}.</span>
       <label class="lab" for="ncmsg">First message <i>· optional</i></label><textarea class="field" id="ncmsg" data-ncmsg placeholder="What should ${esc(name)} work on? It is sent as soon as the agent has started.">${esc(k.msg)}</textarea></fieldset>
@@ -4103,12 +4108,16 @@ function ncHtml(){const k=NC,n=ncN(),ok=okProgs(),no=Object.keys(PROG).filter(p=
   return `<div class="scrim" data-ncx></div><div class="cdlg nc10" id="nc10" role="dialog" aria-modal="true" aria-labelledby="nct" tabindex="-1">
     <header><span class="av">${I('plus','s14')}</span><b id="nct">New chat</b><button class="ib" data-ncx aria-label="Close" ${dis}>${I('close','s14')}</button></header>
     <div class="cbody">${body}</div>
-    <footer><span class="sum" ${k.busy?'role="status"':''}>${k.busy?'Making the chat and starting its agent…':ok.length?`${esc(P.t)} · ${esc(k.model)} · ${k.effort} effort · ${esc(k.acct||'')}`:''}</span>
-      <button class="btn sm" data-ncx data-nccancel ${dis}>Cancel</button><button class="btn sm primary" data-ncgo ${k.busy||!k.acct?'disabled':''} ${k.busy?'aria-busy="true"':''}>${label}</button></footer></div>`}
+    <footer><span class="sum" ${k.busy?'role="status"':''} title="${esc(ncSum(k))}">${k.busy?'Making the chat and starting its agent…':ok.length?esc(ncSum(k)):''}</span>
+      <button class="btn sm" data-ncx data-nccancel ${dis}>Cancel</button><button class="btn sm primary" data-ncgo ${k.busy||!ncReady(k)?'disabled':''} ${k.busy?'aria-busy="true"':''} ${!k.busy&&k.acct&&!ncReady(k)?`title="${!k.proj?'Choose a project':'Choose how it works on the files'}"`:''}>${label}</button></footer></div>`}
+const ncReady=k=>!!(k.acct&&k.proj&&k.mode&&prjFind(k.proj));
+function ncSum(k){const p=prjFind(k.proj),d=`${PROG[k.prog].t} · ${k.model} · ${k.effort} effort`;
+  if(!p)return d+' · no project chosen';
+  return `${d} · ${p.label} on ${p.machine} · ${k.mode==='direct'?"the project's files · reads and writes":k.mode==='worktree'?'a Git worktree · reads and writes':'choose how it works on the files'}`}
 function ncDraw(){const app=$('#app');if(!app)return;let host=$('#nc10h');if(!host){app.insertAdjacentHTML('beforeend','<div id="nc10h"></div>');host=$('#nc10h')}
   if(!NC||page!=='home'){host.innerHTML='';return}
   const ae=document.activeElement,keep=ae&&host.contains(ae)?(ae.dataset.ncopt?`[data-ncopt="${ae.dataset.ncopt}"]`:ae.id?'#'+ae.id:null):null,
-    caret=ae&&(ae.id==='nctitle'||ae.id==='ncmsg')?ae.selectionStart:null;
+    caret=ae&&['nctitle','ncmsg','ncpq'].includes(ae.id)?ae.selectionStart:null;
   host.innerHTML=ncHtml();ncWire(host);
   if(NC.fresh){NC.fresh=false;ncFocus(NC.acct?`[data-ncopt="prog|${NC.prog}"]`:'#nc10')}
   else if(keep){const e=$(keep,host);if(e){e.focus();if(caret!=null&&e.setSelectionRange)e.setSelectionRange(caret,caret)}}}
@@ -4123,20 +4132,28 @@ function ncWire(host){const on=(s,f)=>$$(s,host).forEach(f),dlg=$('#nc10',host);
   on('[data-ncopt]',b=>{b.onclick=()=>{const [g,v]=b.dataset.ncopt.split('|');ncChoose(g,v)};
     b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ncGo();return}
       const dir={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!dir)return;e.preventDefault();e.stopPropagation();
-      const g=[...b.parentElement.querySelectorAll('[data-ncopt]')],nx=g[(g.indexOf(b)+dir+g.length)%g.length],[gg,v]=nx.dataset.ncopt.split('|');ncChoose(gg,v)}});
+      const g=[...b.parentElement.querySelectorAll('[data-ncopt]:not([disabled])')],nx=g[(g.indexOf(b)+dir+g.length)%g.length],[gg,v]=nx.dataset.ncopt.split('|');ncChoose(gg,v)}});
+  on('[data-ncpq]',i=>i.oninput=()=>{NC.q=i.value;NC.shown=PRJ_PAGE;ncDraw()});
+  on('[data-ncmore]',b=>b.onclick=()=>{const was=NC.shown;NC.shown+=PRJ_PAGE;ncDraw();const r=$$('[data-ncproj]',host)[was];if(r)r.focus()});
+  on('[data-ncconn]',b=>b.onclick=()=>{MC.ncDraft=NC;NC=null;page='settings';SET.remote_projects=true;render()});
+  on('[data-ncproj]',b=>{b.onclick=()=>ncPick(b.dataset.ncproj);
+    b.onkeydown=e=>{const dir={ArrowDown:1,ArrowUp:-1}[e.key];if(e.key==='Enter'){e.preventDefault();ncGo();return}if(!dir)return;e.preventDefault();e.stopPropagation();
+      const g=$$('[data-ncproj]:not([disabled])',host),nx=g[g.indexOf(b)+dir];if(nx)ncPick(nx.dataset.ncproj)}});
   if(!dlg)return;
   dlg.onkeydown=e=>{e.stopPropagation();
     if(e.key==='Escape'){e.preventDefault();ncShut();return}
     if(e.key==='Enter'&&(e.metaKey||e.ctrlKey||e.target.id==='nctitle')){e.preventDefault();ncGo();return}
     if(e.key==='Tab'){const f=$$('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])',dlg).filter(x=>x.tabIndex!==-1&&x.offsetParent);if(!f.length)return;
       const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}}
-function ncGo(){const k=NC;if(!k||k.busy||!k.acct)return;k.busy=true;k.err='';ncDraw();ncFocus('[data-ncgo]');
-  setTimeout(()=>{if(NC!==k)return;
-    if(MC.failNext){MC.failNext=false;k.busy=false;k.err=`${k.acct} reached its usage limit for now`;render();ncFocus('[data-ncgo]');return}
+function ncGo(){const k=NC;if(!k||k.busy||!ncReady(k))return;k.busy=true;k.err='';ncDraw();ncFocus('[data-ncgo]');
+  setTimeout(()=>{if(NC!==k)return;const p=prjFind(k.proj),refuse=w=>{k.busy=false;k.err=w;render();ncFocus('[data-ncgo]')};
+    if(MC.unlinkNext){MC.unlinkNext=false;p.on='gone';k.mode=null;return refuse(`${p.label} on ${p.machine} was unlinked from this journal; choose another project`)}
+    if(!p.on)return refuse(`${p.machine} is offline, so it cannot open ${p.label}; choose another project, or Start again when it is back`);
+    if(MC.failNext){MC.failNext=false;return refuse(`${k.acct} reached its usage limit for now`)}
     const c=newChat7(),a=agentOf(c),n=PK[c].n,nm='Agent '+n,to={prog:k.prog,acct:k.acct,model:k.model},msg=k.msg.trim();
-    MEM[a].name=nm;CONV[c].name=k.title.trim()||nm;MAINS.add(a);swApply(c,to);EFFC[c]=k.effort;MC.last={...to,effort:k.effort};
-    delete NOSESS[c];delete PK[c];STATE[c]='Verifying session';
-    CONV[c].msgs.push(['sys',`You started ${nm} · ${drvShort(to)} · ${k.effort} effort`]);
+    MEM[a].name=nm;CONV[c].name=k.title.trim()||nm;MAINS.add(a);swApply(c,to);EFFC[c]=k.effort;MC.last={...to,effort:k.effort};MC.lastProj=p.id;MC.lastMode=k.mode;
+    delete NOSESS[c];delete PK[c];STATE[c]='Verifying session';WHERE[c]={proj:p.id,mode:k.mode,branch:'journal/agent-'+n};
+    CONV[c].msgs.push(['sys',`You started ${nm} · ${drvShort(to)} · ${k.effort} effort · ${esc(whereLine(c))}`]);
     let dl=null;if(msg){dl={s:'sent'};CONV[c].msgs.push(['me',esc(msg),undefined,{dl}])}
     NC=null;openChat(c);focusFk('compose:'+c);
     setTimeout(()=>{if(!CONV[c])return;if(dl)dl.to=[[a,'delivered']];STATE[c]=msg?'Working · reads your message':'Idle · waits for you';
@@ -4149,16 +4166,209 @@ const r9Bar=abarHtml;
 abarHtml=function(){return r9Bar().replace(/<span class="k7">⌥N<\/span>/,'').replace('data-mcnew data-fk="mcnew"',`data-mcnew data-fk="mcnew" aria-haspopup="dialog" aria-expanded="${!!NC}"`)};
 
 /* ---- The steps ------------------------------------------------------------------------------------------------------ */
-STEPS.many[1]=STEPS.many[1].replace('New chat (⌥N) opens a tab that asks what runs the new agent (step 21).','New chat (⌥N) opens a dialog that asks what runs the new agent (step 22).');
-STEPS.start=['21 · Starting a chat again','Agent 2\'s session was ended: its chat keeps its history and, in place of the composer, offers the start choices, chosen as it ran last time: the provider (only signed-in ones, each naming its account), the model and the effort, then Start (or Enter). Start locks the choices, the chat says Verifying, then the agent answers. A new chat no longer opens here: it starts from the New chat dialog (step 22). Turn on “The next start fails” to see a failed start: the picker stays, says why, and offers Start again.',''];
-Object.defineProperty(STEPS.start,2,{get:failTool});
-STEPS.newdlg=['22 · New chat','New chat (after the tabs, at the foot of the chat list, in ⌘K, or ⌥N) opens a dialog; nothing is made yet. It chooses for a new main agent, the last choice already chosen: the driver (only signed-in ones, each naming its account), the account when a driver has more than one, the model and the effort, then an optional title and first message. Start (Enter on a choice or in the title, ⌘Enter anywhere) makes the chat and starts its agent: the dialog says Starting…, then closes, the new tab opens, the chat says Verifying, and the first message, if any, is the agent\'s first to read. Cancel, the close button, Esc or a click outside makes nothing and returns to New chat. Turn on “The next start fails”: the dialog stays, says why, and keeps every choice and the message for Start again.',''];
-Object.defineProperty(STEPS.newdlg,2,{get:failTool});
-LOADERS.push(()=>{NC=null;
-  if(step==='start'){const c=MC.open.find(x=>NOSESS[x]==='new');if(c){const a=agentOf(c);MC.open=MC.open.filter(x=>x!==c);MC.seen=MC.seen.filter(x=>x!==c);
-    const i=EXTRA.indexOf(c);if(i>=0)EXTRA.splice(i,1);delete CONV[c];delete MEM[a];delete NOSESS[c];delete PK[c];delete STATE[c];MC.next--;A.mainConv='m2';MC.seen=['m2',...MC.seen.filter(x=>x!=='m2')]}}
+STEPS.many[1]=STEPS.many[1].replace('New chat (⌥N) opens a tab that asks what runs the new agent (step 21).','New chat (⌥N) opens a dialog that asks what runs the new agent and on which project (step 31).');
+/* Round 7 gave step 21 the key of step 1 (start). Day one gets its own caption back and step 21 its own key. */
+STEPS.start=['1 · Day one','A new user sees only the chat in the middle, centred at the reading width, with the composer under it. The + in the agent bar adds a window; ⌘K does everything.'];
+STEPS.ended=['21 · An ended chat','Agent 2\'s session was ended. Its chat keeps its history and its composer, as every chat does: there is no start picker in a chat. Type a message and send it: the journal starts a new session, which reads this chat first, and Agent 2 answers. To change its model or effort first, open the agent\'s menu above the composer (its name on the right): Model and Effort sit under its name, and the change holds from its next session. The start dialog exists only for New chat (step 31).',''];
+Object.defineProperty(STEPS.ended,2,{get:failTool});
+STEPS.newdlg=['31 · New chat','New chat (after the tabs, at the foot of the chat list, in ⌘K, or ⌥N) opens a dialog; nothing is made yet. It chooses for a new main agent, the last choice already chosen: the driver (only signed-in ones, each naming its account), the account when a driver has more than one, the model and the effort. Then the project, found by name and told apart by machine and environment, and how the agent works on its files: the project\'s files themselves, shared with you, or a Git worktree of its own in the project\'s .journal folder, never chosen for you. Then an optional title and first message. Start makes the chat and starts its agent; the summary names the project, the machine and the access. Try go-host (its machine is offline), design-notes (not a Git folder) or website (no commit yet). Cancel, Esc or a click outside makes nothing.',''];
+Object.defineProperty(STEPS.newdlg,2,{get:()=>failTool()+` <button class="tbtn" data-ncunlink aria-pressed="${!!MC.unlinkNext}">The chosen project gets unlinked</button> <button class="tbtn" data-ncnone aria-pressed="${!!MC.noProj}">No project is ready</button>`});
+LOADERS.push(()=>{NC=null;PRJ=PRJ_BASE();WHERE={};Object.assign(MC,{noProj:false,unlinkNext:false,lastProj:null,lastMode:null,ncDraft:null});
+  if(step==='start'){EXTRA=[];baseInfo();NOSESS={};MAINS.clear();MAINS.add('a1');Object.keys(PK).forEach(k=>delete PK[k]);
+    Object.assign(MC,{open:['main'],seen:['main'],next:2});A.mainConv='main'}
+  if(step==='ended'){seed();NOSESS.m2='ended';STATE.m2='Session ended · your next message starts a new one';CONV.m2.msgs.push(['sys','You ended the session of Agent 2 · the chat stays']);
+    MC.open=['main','m2','m3'];MC.seen=['m2','main','m3'];A.mainConv='m2'}
   if(step==='newdlg'){seed();MC.open=['main','m2','m3'];MC.seen=['main','m2','m3'];A.mainConv='main';NC=ncFresh()}});
+/* The step 21 button round 7 added carries the key start; it plays the ended chat now. */
+$$('#steps button').forEach(b=>{if(b.dataset.k==='start'&&/^21 /.test(b.textContent)){b.dataset.k='ended';b.textContent=STEPS.ended[0];b.onclick=()=>{step='ended';page='home';load()}}});
 {const b=document.createElement('button');b.dataset.k='newdlg';b.textContent=STEPS.newdlg[0];b.onclick=()=>{step='newdlg';page='home';load()};$('#steps').append(b)}
+AFTER_RENDER.push(()=>{const sl=$('#sLine');if(!sl)return;
+  const u=$('[data-ncunlink]',sl);if(u)u.onclick=()=>{MC.unlinkNext=!MC.unlinkNext;u.setAttribute('aria-pressed',MC.unlinkNext)};
+  const z=$('[data-ncnone]',sl);if(z)z.onclick=()=>{MC.noProj=!MC.noProj;PRJ=MC.noProj?[]:PRJ_BASE();if(NC){NC.proj=(PRJ[0]||{}).id||null;NC.mode=null}render()}});
+
+/* ---- An ended chat keeps its composer (user 33065): no start picker in any chat; a message starts the new session ---- */
+composer=function(c){if(!CONV[c]||isGroup(c))return r6Composer(c);if(isRetired(c))return r6Composer(c);return row7(c)+r6Composer(c)};
+/* Model and effort sit in the agent's menu, under its name; a change holds from the next turn, or the next session. */
+const r10Pick=pickHtml;
+pickHtml=function(){let h=r10Pick();const P=MC.pick,c=A.mainConv;
+  if(!(P.trigger&&P.trigger.startsWith('chip:'))||isGroup(c)||isRetired(c))return h;const d=drv7(c);
+  return h.replace('<div class="qs">',`<div class="me10"><label for="pmodel10">Model</label><select class="field" id="pmodel10" data-pmodel10 data-fk="pmodel10">${PROG[d.prog].models.map(m=>`<option ${m===d.model?'selected':''}>${esc(m)}</option>`).join('')}</select>
+    <label for="peff10">Effort</label><select class="field" id="peff10" data-peff10 data-fk="peff10">${EFF[d.prog].map(e=>`<option ${e===d.effort?'selected':''}>${e}</option>`).join('')}</select></div><div class="qs">`)};
+const r10Draw=drawPick;
+drawPick=function(){r10Draw();const g=$('#cpick');if(!g)return;const c=A.mainConv,nm=()=>MEM[agentOf(c)].name,when=()=>NOSESS[c]?'from its next session':'from its next turn';
+  const m=$('[data-pmodel10]',g),e=$('[data-peff10]',g);
+  if(m)m.onchange=()=>{const d=drv7(c);swApply(c,{prog:d.prog,acct:d.acct,model:m.value});CONV[c].msgs.push(['sys',`You changed ${nm()} to ${esc(m.value)} · ${when()}`]);render();focusFk('pmodel10')};
+  if(e)e.onchange=()=>{EFFC[c]=e.value;CONV[c].msgs.push(['sys',`You changed ${nm()} to ${e.value} effort · ${when()}`]);render();focusFk('peff10')}};
+document.head.insertAdjacentHTML('beforeend',`<style>
+.me10{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px 8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:var(--text-small);color:var(--text-3)}
+.me10 .field{width:100%;height:26px}
+</style>`);
+/* =====================================================================================================================
+   Round 11: choosing a project when an agent starts (doc 165, user 33050). New chat chooses the project and how the
+   agent works on its files: the project's files themselves, or a Git worktree in the project's .journal folder. A
+   parent agent's starts name the same. Settings → Connected projects gains Link a local folder and New project from Git.
+   ===================================================================================================================== */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.nc10 input[type=search].field{margin-bottom:6px}
+.pl11{display:flex;flex-direction:column;border:1px solid var(--border-2);border-radius:var(--radius-field);max-height:198px;overflow:auto;padding:3px}
+.pr11{display:flex;align-items:center;gap:10px;min-height:40px;padding:5px 9px;border:0;border-radius:calc(var(--radius-field) - 2px);background:transparent;font:inherit;color:var(--text-2);text-align:left;cursor:pointer}
+.pr11:hover{background:var(--hover);color:var(--text)}
+.pr11[aria-selected=true]{background:var(--sel);color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}
+.pr11:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.pr11[disabled]{opacity:.55;cursor:default}
+.pr11 .t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.pr11 .t b{font-weight:500;font-size:var(--text-card)}
+.pr11 .t small{font-size:var(--text-meta);color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr11 .tg{flex:none;font-size:var(--text-meta);color:var(--text-3);border:1px solid var(--line);border-radius:999px;padding:0 7px;line-height:18px}
+.pr11 .tg.off{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,transparent)}
+.more11{align-self:flex-start;margin:4px 9px 3px;font-size:var(--text-small)}
+.opts7.f11{grid-template-columns:1fr 1fr}
+.fx11{margin:8px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius-field);font-size:var(--text-small);line-height:1.5;color:var(--text-2)}
+.fx11 b{font-weight:500;color:var(--text)}
+.fx11 code,.q11 code,.fn11{font-family:var(--font-mono);font-size:11.5px}
+.pe11{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:10px 12px;border:1px dashed var(--border-2);border-radius:var(--radius-field)}
+.pe11 b{font-weight:500}.pe11 small{color:var(--text-3);font-size:var(--text-small)}
+.row11{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:var(--text-small);color:var(--text-3)}
+.row11 .field{flex:1;min-width:220px}
+.q11{margin:8px 0 0;font-size:var(--text-small);color:var(--text-3);line-height:1.5}
+.q11 b{font-weight:500;color:var(--text)}
+.fn11{color:var(--text);border:1px solid var(--line);border-radius:4px;padding:1px 6px;white-space:pre}
+.st11{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:var(--text-small);color:var(--text-2)}
+.st11.ok{color:var(--text)}.st11 .spin{width:12px;height:12px}
+.gi11{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.gi11:first-of-type{margin-top:10px}
+.gi11 .mk{flex:none;width:16px;display:inline-flex;justify-content:center}.gi11 .mk .spin{width:12px;height:12px}
+.gi11 .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.gi11 .t b{font-weight:500;font-size:var(--text-card)}
+.gi11 .t small{font-size:var(--text-small);color:var(--text-3)}
+.gi11.bad .mk,.gi11.bad .t small{color:var(--danger)}
+.ch11 .cbody{display:flex;flex-direction:column;gap:2px}
+.ch11 header small{color:var(--text-4);font-size:var(--text-meta)}
+.ch11 .pr11 .ic{color:var(--text-3)}
+</style>`);
+let PRJ=[],WHERE={};
+const PRJ_PAGE=6;
+const PRJ_BASE=()=>[
+  {id:'p1',label:'agent-journal',machine:'MacBook Pro',env:'local',git:true,branch:'version-6',head:true,on:true,here:true},
+  {id:'p2',label:'agent-journal',machine:'Journal server',env:'staging',git:true,branch:'main',head:true,on:true,nocodex:true},
+  {id:'p3',label:'design-notes',machine:'MacBook Pro',env:'local',git:false,on:true},
+  {id:'p4',label:'website',machine:'Journal server',env:'default',git:true,branch:'main',head:false,on:true,hosted:true},
+  {id:'p5',label:'go-host',machine:'Build box',env:'default',git:true,branch:'main',head:true,on:false},
+  ...['billing','docs-site','mobile-app','infra','analytics','support-bot','cli','sdk'].map((l,i)=>({id:'q'+i,label:l,machine:i%2?'Build box':'Journal server',env:i%3?'default':'production',git:true,branch:'main',head:true,on:i%2?false:true,hosted:!(i%2)}))];
+const prjFind=id=>PRJ.find(p=>p.id===id);
+const wtWhy=p=>!p.git?'Not a Git folder, so only the project\'s files: a worktree needs Git.':!p.head?'No commit yet: a worktree starts from a commit. Commit once, then choose it.':'';
+const prjMeta=p=>`${p.machine} · ${p.env} · ${p.git?'Git · '+p.branch+(p.head?'':' · no commit yet'):'not a Git folder'}`;
+function whereLine(c){const w=WHERE[c],p=w&&prjFind(w.proj);if(!p)return '';return `${p.label} on ${p.machine} · ${w.mode==='direct'?"the project's files":'Git worktree '+w.branch}`}
+function projHtml(k,n){const nm=esc(k.title.trim()||'Agent '+n);
+  if(!PRJ.length)return `<span class="lab">Project</span><div class="pe11" role="status"><b>No project is ready to start on</b><small>Link a folder, or add a project from Git, in Settings → Connected projects. This dialog keeps what you chose.</small><button class="btn sm bordered" data-ncconn>Open Connected projects</button></div>`;
+  const q=k.q.trim().toLowerCase(),all=PRJ.filter(p=>!q||`${p.label} ${p.machine} ${p.env}`.toLowerCase().includes(q)),list=all.slice(0,k.shown),p=prjFind(k.proj);
+  const tag=x=>x.on==='gone'?'<span class="tg off">Unlinked</span>':!x.on?'<span class="tg off">Offline</span>':x.here?'<span class="tg">This project</span>':x.hosted?'<span class="tg">On the journal</span>':'';
+  const rows=list.map(x=>{const on=x.id===k.proj;return `<button class="pr11" role="option" aria-selected="${on}" tabindex="${on||(!list.some(y=>y.id===k.proj)&&x===list[0])?0:-1}" data-ncproj="${x.id}" ${x.on==='gone'?'disabled':''}><span class="t"><b>${esc(x.label)}</b><small>${esc(prjMeta(x))}</small></span>${tag(x)}</button>`}).join('');
+  const left=all.length-list.length,more=left>0?`<button class="lk more11" data-ncmore>Show ${Math.min(PRJ_PAGE,left)} more · ${left} not shown</button>`:'';
+  let files='';
+  if(p&&p.on!=='gone'){const why=wtWhy(p),first=!k.mode;
+    const mo=(v,b,s,dis)=>`<button class="opt7" role="radio" aria-checked="${k.mode===v}" tabindex="${k.mode===v||(first&&v==='direct')?0:-1}" data-ncopt="mode|${v}" ${dis?'disabled':''}><span class="t"><b>${b}</b><small>${esc(s)}</small></span></button>`;
+    const fx=k.mode==='direct'?`<p class="fx11"><b>Shared editing.</b> ${nm} works in ${esc(p.label)} on ${esc(p.machine)} itself, mounted at <code>/workspace</code>: what it saves is in your folder at once, and what you save is in its. Uncommitted and untracked files are all there; nothing to merge.</p>`
+      :k.mode==='worktree'?`<p class="fx11"><b>Its own checkout.</b> Branch <code>journal/agent-${n}</code> from the last commit of ${esc(p.branch)}, checked out in <code>${esc(p.label)}/.journal/worktrees/agent-${n}</code> and mounted at <code>/workspace</code>. Your uncommitted edits stay in your checkout. Stopping and restarting keep the branch; merging or deleting it is yours to do.</p>`
+      :`<p class="q7">Choose one; the journal never chooses it for you.</p>`;
+    files=`<span class="lab" id="ncl-f">Files</span><div class="opts7 f11" role="radiogroup" aria-labelledby="ncl-f">${mo('direct',"The project's files",'The folder itself, shared with you')}${mo('worktree','A Git worktree',why?'Not available here':'Its own branch, in the project\'s .journal folder',!!why)}</div>${why?`<p class="q7">${esc(why)}</p>`:''}${fx}`}
+  return `<span class="lab" id="ncl-pr">Project</span><input type="search" class="field" id="ncpq" data-ncpq placeholder="Find a project by name, machine or environment" value="${esc(k.q)}" aria-controls="ncpl" autocomplete="off">
+    <div class="pl11" id="ncpl" role="listbox" aria-labelledby="ncl-pr">${rows||`<p class="q7" style="margin:6px 9px">No project matches “${esc(k.q)}”.</p>`}${more}</div>${files}`}
+function ncPick(id){if(!NC||NC.busy)return;const p=prjFind(id);if(!p||p.on==='gone')return;NC.proj=id;NC.err='';if(NC.mode==='worktree'&&wtWhy(p))NC.mode=null;ncDraw();ncFocus(`[data-ncproj="${id}"]`)}
+/* A parent agent's start names the project and the files the same way; the child's chat names them under its name. */
+STEPS.helpstart=['32 · A helper\'s project','A parent agent starts helpers through the journal, with the same two choices: the project (its own unless it names another it may use) and the files (the project\'s files or a Git worktree). Each start is one line in the parent\'s chat that names the helper, the project, the machine, the files and what it may do; a read-only profile stays read only, even on the project\'s files. A refused start says why, and the parent chooses again: the journal never moves it to another machine by itself.',''];
+LOADERS.push(()=>{if(step!=='helpstart')return;seed();MC.open=['main'];MC.seen=['main'];A.mainConv='main';
+  CONV.main.msgs.push(['me','Get two helpers on the release notes: one writes them, one checks the wording against the design notes.'],
+    ['ag','now','Starting Worker 5 on a worktree of agent-journal to write them, and Reader 6 on design-notes to check them. Worker 7 does the changelog script on the server\'s copy.'],
+    ['sys','Agent 1 started Worker 5 · agent-journal on MacBook Pro · Git worktree journal/worker-5 · reads and writes'],
+    ['sys','Agent 1 started Reader 6 · design-notes on MacBook Pro · the project\'s files · reads only, as its profile allows'],
+    ['sys','Agent 1 could not start Worker 7 · agent-journal on Journal server · Codex is not installed there · Agent 1 may choose again'],
+    ['ag','now','Journal server has no Codex, so I asked again for Worker 7 on Claude Code, same project.'],
+    ['sys','Agent 1 started Worker 7 · agent-journal on Journal server · Claude Code · Git worktree journal/worker-7 · reads and writes'])});
+/* ---- Settings → Connected projects: Link a local folder, New project from Git ------------------------------------- */
+let LF={},GI={};
+const FOLDERS=['shop & co (2026)','journal-site','notes'];
+const freshLf=()=>({state:'idle',folder:'',as:'new',join:'p1',choosing:false,pick:FOLDERS[0],manual:false,noPicker:false,token:'jrn_Q4t8-Wd2k-Zp7n'});
+const freshGi=seeded=>({url:'',err:'',seq:3,rows:seeded?[{id:1,url:'https://github.com/acme/private-api',state:'failed',why:'The journal host could not read it: it is private or does not exist. Only public repositories for now; check the address.'}]:[]});
+const repoName=u=>u.replace(/\/+$/,'').replace(/\.git$/,'').split('/').pop()||u;
+function lfLine(){const L=LF,j=L.as==='join'?prjFind(L.join):null,used=!['idle','picked'].includes(L.state);
+  return `<div style="display:flex;gap:6px;margin-top:8px;align-items:center"><code class="field connect-cmd" style="flex:1;width:auto;font-family:var(--font-mono);font-size:var(--text-small)" aria-label="The line to run">journal connect https://journal.transport.app --token ${L.token}${j?' --join '+esc(j.label):''}</code>
+    <button class="btn sm bordered" data-lfcopy data-fk="lfcopy" ${used?'disabled title="This line is on its way. Make a new one to link another folder."':''}>${I('copy','s14')}Copy</button></div>`}
+function lfStatus(){const L=LF,s=L.state;
+  return s==='waiting'?'<p class="st11" role="status"><span class="spin"></span>Waiting for the line to run…</p>'
+    :s==='confirming'?`<p class="st11" role="status"><span class="spin"></span>The runner found <code class="fn11">~/code/${esc(L.folder||'shop & co (2026)')}</code> and asks in the terminal whether to link it. Answer there; no answers no and the line stays usable.</p>`
+    :s==='pending'?'<p class="st11" role="status"><span class="spin"></span>Linked. Waiting for its first contact…</p>'
+    :s==='ready'?`<p class="st11 ok" role="status">${I('tick','s14')}Ready: ${esc(L.folder||'the folder')} on Studio Mac is a project${L.as==='join'?' environment of '+esc((prjFind(L.join)||{}).label||''):''}. <button class="lk" data-lfstart>Start a chat on it</button></p>`:''}
+function lfHtml(){const L=LF;let b;
+  if(L.state==='idle'&&!L.manual)b=L.noPicker?`<p class="q11">This browser cannot choose a folder. Open a terminal in the project's folder and run this line; it shows the folder it found and asks before it links it.</p>${lfLine()}`
+    :`<div class="row11"><button class="btn sm bordered" data-lfpick data-fk="lfpick">${I('folder','s14')}Choose a folder…</button><span>Or open a terminal in the folder yourself. <button class="lk" data-lfmanual>Show the line</button></span></div>`;
+  else{const asSeg=`<div class="row11"><span>Link it as</span><div class="vseg" role="group" aria-label="Link it as" style="width:max-content"><button data-lfas="new" aria-pressed="${L.as==='new'}" ${L.state!=='picked'&&L.state!=='idle'?'disabled':''}>A new project</button><button data-lfas="join" aria-pressed="${L.as==='join'}" ${L.state!=='picked'&&L.state!=='idle'?'disabled':''}>Join a project</button></div>
+      ${L.as==='join'?`<select class="field" style="flex:0 1 260px" data-lfjoin aria-label="The project it joins" ${L.state!=='picked'&&L.state!=='idle'?'disabled':''}>${PRJ.filter(p=>p.on!=='gone').map(p=>`<option value="${p.id}" ${p.id===L.join?'selected':''}>${esc(p.label)} · ${esc(p.machine)} · ${esc(p.env)}</option>`).join('')}</select>`:''}</div>`;
+    b=(L.folder?`<div class="row11"><span>Folder</span><code class="fn11">${esc(L.folder)}</code>${L.state==='picked'?'<button class="lk" data-lfpick data-fk="lfpick">Choose another</button>':''}</div>`:'')+asSeg
+      +`<p class="q11">${L.folder?`Open a terminal in <b>${esc(L.folder)}</b> and run this line.`:'Open a terminal in the project\'s folder and run this line.'} It shows the folder it found, with its full path, and asks before it links it. The line works once and expires in 30 minutes.</p>${lfLine()}${lfStatus()}`}
+  return `<div class="srow" style="display:block"><div class="t">Link a local folder<small>Links a project folder on this computer to this journal. The browser reads only the folder's name; nothing is uploaded.</small></div>${b}</div>`}
+function giHtml(){const G=GI,ic={pending:'<span class="spin"></span>',cloning:'<span class="spin"></span>',ready:I('tick','s14'),failed:I('alert','s14')};
+  const txt=r=>r.state==='pending'?'Waiting for the journal host…':r.state==='cloning'?'Cloning on Journal server · nothing is usable until it is done':r.state==='ready'?'Ready · default environment · in New chat\'s projects':r.why;
+  return `<div class="srow" style="display:block"><div class="t">New project from Git<small>The journal clones a public Git repository into a volume of its own on Journal server; nothing goes through your browser.</small></div>
+    <form class="row11" data-giform novalidate><input class="field ${G.err?'bad':''}" id="giurl" data-giurl data-fk="giurl" placeholder="https://github.com/owner/repository" value="${esc(G.url)}" aria-label="Repository address" ${G.err?'aria-invalid="true" aria-describedby="gierr"':''} autocomplete="off"><button class="btn sm bordered" type="submit" data-fk="gigo">Clone</button></form>
+    ${G.err?`<div class="errtext" id="gierr">${esc(G.err)}</div>`:''}
+    ${G.rows.map(r=>`<div class="gi11 ${r.state==='failed'?'bad':''}" data-girow="${r.id}" tabindex="-1"><span class="mk">${ic[r.state]}</span><span class="t"><b>${esc(repoName(r.url))}</b><small ${r.state==='failed'?'role="alert"':''}>${esc(r.url)} · ${esc(txt(r))}</small></span>
+      ${r.state==='ready'?`<button class="btn sm" data-gistart="${r.id}">Start a chat on it</button>`:r.state==='failed'?`<button class="btn sm" data-giretry="${r.id}" data-fk="giretry:${r.id}">Try again</button><button class="btn sm" data-gidrop="${r.id}">Remove</button>`:''}</div>`).join('')}</div>`}
+function giRun(r){r.state='pending';delete r.why;render();
+  setTimeout(()=>{r.state='cloning';render();setTimeout(()=>{
+    if(/private/i.test(r.url)){r.state='failed';r.why='The journal host could not read it: it is private or does not exist. Only public repositories for now; check the address.'}
+    else if(/huge|big/i.test(r.url)){r.state='failed';r.why='The volume ran out of space while cloning. Other projects are fine; free some space, then Try again.'}
+    else{r.state='ready';const id='h'+r.id;if(!prjFind(id))PRJ.push({id,label:repoName(r.url),machine:'Journal server',env:'default',git:true,branch:'main',head:true,on:true,hosted:true});r.proj=id}
+    render()},2400)},900)}
+function giGo(){const G=GI,u=G.url.trim();
+  G.err=!u?'Paste the address of a Git repository.':!/^https:\/\//i.test(u)?'Use an https:// address, such as https://github.com/owner/repository; a folder path or an ssh address cannot be cloned here.'
+    :/^https:\/\/[^\/]*@/i.test(u)?'Leave any name, password or token out of the address: only public repositories for now.':'';
+  if(G.err){render();focusFk('giurl');return}
+  const same=G.rows.find(r=>r.url===u&&r.state!=='failed');if(same){G.url='';render();const e=$(`[data-girow="${same.id}"]`);if(e)e.focus();return}
+  const r={id:G.seq++,url:u};G.rows.unshift(r);G.url='';giRun(r);focusFk('giurl')}
+const r10Connect=connectHtml;
+connectHtml=function(){return lfHtml()+giHtml()+r10Connect()};
+function lfAdvance(){const L=LF,t=L.token;L.state='waiting';render();focusFk('lfcopy');
+  setTimeout(()=>{if(LF!==L||L.token!==t)return;L.state='confirming';render();
+    setTimeout(()=>{if(LF!==L)return;L.state='pending';render();
+      setTimeout(()=>{if(LF!==L)return;L.state='ready';const nm=L.folder||'shop & co (2026)';
+        if(L.as==='new'){L.proj='l'+Date.now();PRJ.unshift({id:L.proj,label:nm,machine:'Studio Mac',env:'local',git:true,branch:'main',head:true,on:true})}else L.proj=L.join;
+        CONN.projects.unshift(['studio mac','~/code/'+nm,'Connected','Linked just now']);render()},1800)},2600)},2200)}
+WIRE_EXTRA.push(on=>{
+  on('[data-lfpick]',b=>b.onclick=()=>{LF.choosing=true;render();requestAnimationFrame(()=>{const e=$('#ch11 [aria-selected=true]');if(e)e.focus()})});
+  on('[data-lfmanual]',b=>b.onclick=()=>{LF.manual=true;render();focusFk('lfcopy')});
+  on('[data-lfas]',b=>b.onclick=()=>{LF.as=b.dataset.lfas;render()});
+  on('[data-lfjoin]',s=>s.onchange=()=>{LF.join=s.value;render()});
+  on('[data-lfcopy]',b=>b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText('journal connect https://journal.transport.app --token '+LF.token);lfAdvance()});
+  on('[data-lfstart]',b=>b.onclick=()=>ncOpen(LF.proj));
+  on('[data-giform]',f=>f.onsubmit=e=>{e.preventDefault();giGo()});
+  on('[data-giurl]',i=>i.oninput=()=>{GI.url=i.value;if(GI.err){GI.err='';const p=i.selectionStart;render();const n=$('[data-giurl]');if(n){n.focus();n.setSelectionRange(p,p)}}});
+  on('[data-giretry]',b=>b.onclick=()=>{const r=GI.rows.find(x=>x.id==b.dataset.giretry);if(r)giRun(r)});
+  on('[data-gidrop]',b=>b.onclick=()=>{GI.rows=GI.rows.filter(x=>x.id!=b.dataset.gidrop);render();focusFk('giurl')});
+  on('[data-gistart]',b=>b.onclick=()=>{const r=GI.rows.find(x=>x.id==b.dataset.gistart);if(r)ncOpen(r.proj)})});
+/* The browser's own folder chooser, drawn here only so the prototype can play it: it hands back the folder's name. */
+function chooserHtml(){const L=LF;return `<div class="scrim" data-lfno></div><div class="cdlg ch11" id="ch11" role="dialog" aria-modal="true" aria-labelledby="ch11t"><header><b id="ch11t">Choose a folder<br><small>The browser's own chooser, drawn here for the prototype</small></b></header>
+  <div class="cbody" role="listbox" aria-label="Folders">${FOLDERS.map(f=>`<button class="pr11" role="option" aria-selected="${f===L.pick}" data-lfpf="${esc(f)}"><span class="ic">${I('folder','s14')}</span><span class="t"><b>${esc(f)}</b><small>~/code</small></span></button>`).join('')}</div>
+  <footer><span class="gap"></span><button class="btn sm" data-lfno>Cancel</button><button class="btn sm primary" data-lfok>Select</button></footer></div>`}
+AFTER_RENDER.push(()=>{if(page!=='settings'||!LF.choosing)return;const m=$('#main');if(!m)return;m.insertAdjacentHTML('beforeend',chooserHtml());const g=$('#ch11');
+  const shut=(ok)=>{LF.choosing=false;if(ok){LF.folder=LF.pick;LF.state='picked'}render();focusFk(ok?'lfcopy':'lfpick');if(!ok)toast('No folder chosen; nothing was sent')};
+  $$('[data-lfno]').forEach(b=>b.onclick=()=>shut(false));$('[data-lfok]',g).onclick=()=>shut(true);
+  $$('[data-lfpf]',g).forEach(b=>{b.onclick=()=>{LF.pick=b.dataset.lfpf;$$('[data-lfpf]',g).forEach(x=>x.setAttribute('aria-selected',x===b))};b.ondblclick=()=>{LF.pick=b.dataset.lfpf;shut(true)}});
+  g.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();shut(false)}else if(e.key==='Enter'&&e.target.dataset.lfpf){e.preventDefault();LF.pick=e.target.dataset.lfpf;shut(true)}}});
+STEPS.link=['33 · Link a local folder','Settings → Connected projects. Choose a folder… opens the browser\'s own chooser; the page learns only the folder\'s name, never its files or path. Choose a new project or join one already in the journal, then copy the line and run it in a terminal opened in that folder. The line never holds the folder\'s name: the runner shows the folder it found, with its full path, and asks before it links it; then the page waits for its first contact and says Ready. Cancel in the chooser sends nothing. Without a folder chooser, the same line is offered with terminal instructions.',''];
+Object.defineProperty(STEPS.link,2,{get:()=>`<button class="tbtn" data-lfnopick aria-pressed="${!!LF.noPicker}">This browser has no folder chooser</button>`});
+STEPS.gitnew=['34 · New project from Git','Settings → Connected projects. Paste a public https:// address and Clone: the journal host clones it into a volume of its own, so nothing passes through the browser. The row says Waiting, then Cloning, then Ready with its default environment, and the project is in New chat\'s list; Start a chat on it opens New chat with it chosen. A folder path, an ssh address or an address with a password is refused before anything starts. Try an address with private in it (the host cannot read it) or huge in it (the volume runs out of space): the row says why and offers Try again. Cloning the same address twice shows the one row.',''];
+LOADERS.push(()=>{LF=freshLf();GI=freshGi(step==='gitnew');if(step==='link'||step==='gitnew'){page='settings';SET.remote_projects=true}});
+AFTER_RENDER.push(()=>{if(page!=='settings'||!['link','gitnew'].includes(step)||own)return;const sl=$('#sLine');if(!sl)return;
+  sl.innerHTML=`<b>${STEPS[step][0]}</b> · ${STEPS[step][1]}${STEPS[step][2]?' '+STEPS[step][2]:''}`;
+  const n=$('[data-lfnopick]',sl);if(n)n.onclick=()=>{LF.noPicker=!LF.noPicker;LF.manual=false;LF.state='idle';LF.folder='';render()}});
+['helpstart','link','gitnew'].forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=STEPS[k][0];b.onclick=()=>{step=k;page='home';load()};$('#steps').append(b)});
+const R11_NOTES=[['A project for every start (round 11)','New chat chooses the project after the model and effort: a list found by name, machine or environment, six at a time with Show more, each row with its machine, environment and Git branch, and tags for This project, On the journal, Offline and Unlinked. Two projects with one name are told apart by machine and environment. With no project ready, Start waits and Open Connected projects keeps the dialog\'s choices for the way back. An offline machine or a project unlinked meanwhile is refused with its reason, the choices kept.'],
+  ['The project\'s files or a Git worktree','Files: the project\'s files (the folder itself, shared with you: edits land both ways at once) or a Git worktree (its own branch journal/agent-n from the last commit, checked out in the project\'s .journal/worktrees folder; your uncommitted edits stay yours; stop and restart keep it). Never chosen for you; a worktree remembered from last time is offered again where it fits. A plain folder or a repository with no commit offers only the files, and says why. The summary and the chat\'s first line name project, machine and access. A parent agent\'s helper starts name the same in one line each (step 32).'],
+  ['Linking a folder and cloning from Git','Settings → Connected projects gains Link a local folder (the browser\'s chooser gives the name only; A new project or Join a project; the existing one-time line, never holding the folder\'s name; the runner confirms the real root in the terminal; Waiting, the runner\'s question, first contact, Ready) and New project from Git (public https:// only; Waiting, Cloning, Ready or a failure with its reason and Try again; the same address twice is one row). A ready project appears once in New chat\'s list.'],
+  ['An ended chat (user 33065)','No chat shows a start picker any more: an ended or inactive chat keeps its composer, and a message starts its new session. Model and effort sit in the agent\'s menu above the composer, under its name; a change holds from the next turn, or the next session. The start dialog exists only for New chat.']];
+NOTE_CARDS.push(...R11_NOTES);
+if(dn)dn.insertAdjacentHTML('beforeend',R11_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
 const R10_NOTES=[['New chat is a dialog (round 10)','New chat no longer makes an agent and a tab at once. It opens a dialog; Start makes the chat and starts its agent in one go; Cancel, Esc, the close button or a click outside makes nothing. The button\'s ⌥N mark after the label is gone (users found it read as a stray character); the tooltip “New chat · ⌥N” and the shortcut stay. For the code: ChatTabs.vue openNewChat opens NewChatDialog.vue instead of posting createMain, and drops the Kbd after the label.'],
   ['The dialog\'s choices','With: a new main agent (Agent n); group chats stay hidden, so there is no people choice. Driver: only signed-in drivers, each naming its account; a driver not signed in is named with Add an account. Account: a select only when the driver has more than one account, signed-out ones disabled. Model and Effort as in the start picker (DriverChoiceFields.vue). Title, optional, up to 120 characters: names the tab and the chat list row, Agent n when empty. First message, optional: sent once the agent has started. Opens with the last new chat\'s choice (newChatChoice.ts). With no account signed in it offers only Add an account and Start is disabled.'],
   ['Starting and failing','Start disables every field, Cancel and the close button, and reads Starting…; one keyed request makes the agent, starts its session and queues the first message, so a refusal leaves nothing half made. A refusal keeps the dialog open with every choice and the message, says why in red and offers Start again. On success the dialog closes, the new tab opens and its composer takes focus; a closed dialog returns focus to New chat.']];
