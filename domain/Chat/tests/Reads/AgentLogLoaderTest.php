@@ -92,9 +92,11 @@ final class AgentLogLoaderTest extends TestCase
         $failure = $lines->sole(fn (AgentLogLineData $line) => $line->type === AgentLogLineType::GaveUp);
 
         $this->assertCount(2, $retrying);
+
         $this->assertTrue(
             $retrying->contains(fn (AgentLogLineData $line) => str_contains($line->detail, 'retry 2 of 3')),
         );
+
         $this->assertSame(
             [true, 'Docker was unreachable.', 'Turn open failed after 3 retries: Host unavailable.'],
             [$failure->isFailure, $failure->evidence, $failure->reason],
@@ -136,6 +138,7 @@ final class AgentLogLoaderTest extends TestCase
             $lines,
             fn (AgentLogLineData $line) => $line->type === AgentLogLineType::Retrying,
         ));
+
         $this->assertSame(
             [['Turn open failed · retry 1 of 3', $waiting->retry_at->toIso8601String()], false],
             [
@@ -212,12 +215,17 @@ final class AgentLogLoaderTest extends TestCase
         [, $other] = $this->openRuntime(firstMessage: 'Other.');
         Event::fake([PageChanged::class]);
         $facts = [];
+
         $this->app->make(Dispatcher::class)->listen(
             [RetryAttemptScheduled::class, RetryAttemptSettled::class],
             function (RetryAttemptScheduled|RetryAttemptSettled $fact) use (&$facts): void {
-                $facts[] = [$fact::class, $fact->sessionId];
+                $facts[] = [
+                    $fact::class,
+                    $fact->sessionId,
+                ];
             },
         );
+
         $transaction = $this->app->make(StackTransaction::class);
         $request = DriverRequest::query()->findOrFail($opened->firstRequestId);
 
@@ -228,6 +236,7 @@ final class AgentLogLoaderTest extends TestCase
             [[RetryAttemptScheduled::class, $opened->sessionId], [RetryAttemptSettled::class, $opened->sessionId]],
             $facts,
         );
+
         $this->assertNotSame($other->sessionId, $opened->sessionId);
         Event::assertDispatchedTimes(PageChanged::class, 2);
     }
@@ -240,7 +249,11 @@ final class AgentLogLoaderTest extends TestCase
         $request = DriverRequest::query()->findOrFail($opened->firstRequestId);
         $now = $this->now();
 
-        foreach ([1, 2, 3] as $retry) {
+        foreach ([
+            1,
+            2,
+            3,
+        ] as $retry) {
             $attempt = $this->retryOf($request, $retry, $now);
             $attempt->settle($retry === 3 ? RetryOutcome::GaveUp : RetryOutcome::Failed, $evidence);
             $now = $attempt->retry_at;

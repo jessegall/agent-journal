@@ -22,7 +22,7 @@ final readonly class IsolatedListener
 {
     /**
      * @param  string|array{class-string, string}|AvailableListener|Closure  $listener  the listener as it was
-     *     registered: a Class@method name, a class and method pair, gated by its domain, or a closure
+     *                                                                                  registered: a Class@method name, a class and method pair, gated by its domain, or a closure
      */
     public function __construct(public string $event, public string|array|AvailableListener|Closure $listener) {}
 

@@ -101,7 +101,11 @@ final readonly class RequestRetries
      */
     public static function outcomeOfRefusal(HostWakeRefusal|null $refusal): RetryOutcome
     {
-        return $refusal?->needsAttention() === true ? RetryOutcome::Refused : RetryOutcome::Failed;
+        if ($refusal?->needsAttention() === true) {
+            return RetryOutcome::Refused;
+        }
+
+        return RetryOutcome::Failed;
     }
 
     /**
@@ -121,6 +125,7 @@ final readonly class RequestRetries
         // A request's row runs only while its request still waits at the version the row made.
         $request = $this->transaction->run(function () use ($attemptId, $now): DriverRequest|null {
             $attempt = RetryAttempt::query()->findOrFail($attemptId);
+
             $request = DriverRequest::query()->withRuntime()->offeredAgainBy($now)
                 ->whereKey($attempt->driver_request_id)->first();
 
@@ -128,7 +133,11 @@ final readonly class RequestRetries
                 return null;
             }
 
-            return $attempt->claimDue($now) ? $request : null;
+            if ($attempt->claimDue($now)) {
+                return $request;
+            }
+
+            return null;
         });
 
         $runtime = $request?->runtime;
@@ -198,7 +207,12 @@ final readonly class RequestRetries
     public function sweep(): void
     {
         $now = $this->clock->now();
-        $actions = [RetriedAction::Wake, RetriedAction::TurnOpen, RetriedAction::Continue];
+
+        $actions = [
+            RetriedAction::Wake,
+            RetriedAction::TurnOpen,
+            RetriedAction::Continue,
+        ];
 
         foreach (RetryAttempt::findFirstDueOfRuntimes($now, $actions, self::SWEEP_LIMIT) as $attempt) {
             try {
@@ -247,7 +261,11 @@ final readonly class RequestRetries
                 return null;
             }
 
-            return $attempt->claimDue($now) ? $runtime : null;
+            if ($attempt->claimDue($now)) {
+                return $runtime;
+            }
+
+            return null;
         });
 
         if ($runtime === null) {

@@ -259,7 +259,11 @@ final class HeadlessDriver implements ProcessDriver
 
         $process = HostProcess::query()->findOrFail($this->process->id);
 
-        return $process->isOrdered() || $process->isLost() ? null : $request;
+        if ($process->isOrdered() || $process->isLost()) {
+            return null;
+        }
+
+        return $request;
     }
 
     private function isOpeningExpired(HostProcess $process): bool

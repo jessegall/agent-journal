@@ -205,6 +205,7 @@ final readonly class DriverWorkers
             foreach ($actions->commands as $command) {
                 $isReport = $command instanceof NotifyRequestProgressCommand
                     || $command instanceof NotifyRuntimeActivityCommand;
+
                 $answer = match (true) {
                     $isReport => $this->retries->run(
                         $work,
