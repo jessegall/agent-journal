@@ -12,6 +12,7 @@ use App\Events\Sessions\AgentDriverTypePreferred;
 use App\Events\Sessions\AgentFocusCleared;
 use App\Events\Sessions\AgentFocusMoved;
 use App\Events\Sessions\AgentHoldReleased;
+use App\Events\Sessions\AgentImageRefused;
 use App\Events\Sessions\AgentRetired;
 use App\Events\Sessions\AgentRuntimeAdopted;
 use App\Events\Sessions\AgentRuntimeClosed;
@@ -173,6 +174,13 @@ return [
             'app/Agents/Drivers/Commands/NotifyStopped/NotifyStoppedHandler.php',
             'app/Agents/Commands/RetireAgent/RetireAgentHandler.php',
             'app/Accounts/Commands/SettleAccountUses/SettleAccountUsesHandler.php',
+        ],
+    ],
+    AgentImageRefused::class => [
+        'role' => EventRole::CommandFact,
+        'migrated' => false,
+        'producers' => [
+            'app/CommandMiddleware/KeepStartReceipt.php',
         ],
     ],
     AgentHoldReleased::class => [

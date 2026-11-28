@@ -9,13 +9,18 @@ use App\Sessions\Enums\StartRefusalType;
 use RuntimeException;
 
 /**
- * A required container start whose image is not the verified agent image.
+ * A required container start whose image is not the verified agent image; it names the image it refused.
  */
 final class ImageUnverified extends RuntimeException implements StartRefusal
 {
-    public static function because(string $reason): self
+    private function __construct(public readonly string $imageReference)
     {
-        return new self("The agent image {$reason} is not the verified one. Nothing was started.");
+        parent::__construct("The agent image {$imageReference} is not the verified one. Nothing was started.");
+    }
+
+    public static function because(string $imageReference): self
+    {
+        return new self($imageReference);
     }
 
     public function reason(): StartRefusalType

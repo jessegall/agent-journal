@@ -38,6 +38,29 @@ final readonly class StartRequest
     ) {}
 
     /**
+     * The same start asked again under a new request id, such as after the refusal that made it fail was answered.
+     */
+    public function again(string $requestId): self
+    {
+        return new self(
+            $requestId,
+            $this->agentId,
+            $this->selection,
+            $this->origin,
+            $this->ownerWork,
+            $this->contextReference,
+            $this->conversationMode,
+            $this->parentSessionId,
+            $this->policy,
+            $this->driverType,
+            $this->conversationTarget,
+            $this->chosenAccount,
+            $this->savesDriverType,
+            $this->previewRevision,
+        );
+    }
+
+    /**
      * What the start needs of its driver beyond its profiles' requirements: a resume needs the exact conversation, and
      * a start that must run in a container needs a driver that can.
      *
