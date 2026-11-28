@@ -247,13 +247,13 @@ final class OpenBindingMainRuntimeTest extends TestCase
 
         $plan = $this->start($binding, [])->assertCreated()->json('plan');
 
-        $sessionId = AgentSession::query()->sole()->id;
+        $conversationId = AgentRuntime::query()->sole()->conversation_id;
         $settings = json_decode($plan['files'][0]['content'], true, flags: JSON_THROW_ON_ERROR);
         $sealed = '{host:'.$this->journal->driverProfile(DefaultDrivers::CLAUDE_CODE)->executableHostName().'}';
         $this->assertSame(
             [$sealed, [
                 '--session-id',
-                $sessionId,
+                $conversationId,
             ], 'settings.json', $binding->canonical_root, true],
             [
                 $plan['argv'][0],

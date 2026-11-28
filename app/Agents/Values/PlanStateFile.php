@@ -17,12 +17,20 @@ final readonly class PlanStateFile
     public const string WORK_FOLDER = '{workdir}';
 
     /**
+     * @param  string  $fields  the fields to merge into the file, as the JSON object the host reads
+     */
+    private function __construct(
+        public string $file,
+        public string $fields,
+    ) {}
+
+    /**
      * @param  array<string, mixed>  $fields
      */
-    public function __construct(
-        public string $file,
-        public array $fields,
-    ) {}
+    public static function of(string $file, array $fields): self
+    {
+        return new self($file, json_encode($fields, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_FORCE_OBJECT));
+    }
 
     /**
      * @return array{file: string, fields: string}
@@ -31,7 +39,7 @@ final readonly class PlanStateFile
     {
         return [
             'file' => $this->file,
-            'fields' => json_encode($this->fields, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_FORCE_OBJECT),
+            'fields' => $this->fields,
         ];
     }
 }

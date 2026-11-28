@@ -18,9 +18,9 @@ final readonly class ClaudeCodeFirstRunState implements PlanPart
 {
     public function __invoke(DriverStart $start): PlanAddition
     {
-        $accountFolder = $start->account?->folder ?? '{folder:'.ClaudeCodeOwnTerminalHome::ACCOUNT_FOLDER.'}';
+        $accountFolder = $start->account->folder ?? '{folder:'.ClaudeCodeOwnTerminalHome::ACCOUNT_FOLDER.'}';
 
-        return new PlanAddition(stateFiles: [new PlanStateFile(
+        return new PlanAddition(stateFiles: [PlanStateFile::of(
             ClaudeFirstRun::stateFileIn($accountFolder),
             ClaudeFirstRun::answersFor(PlanStateFile::WORK_FOLDER),
         )]);
