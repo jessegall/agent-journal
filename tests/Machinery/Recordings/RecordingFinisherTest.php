@@ -24,9 +24,7 @@ use App\Support\Recordings\Recordings;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Process;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Files\UsesTemporaryPlaces;
 use Tests\Support\RefreshHookDatabase;
@@ -58,9 +56,6 @@ final class RecordingFinisherTest extends TestCase
         $sources = array_keys($this->app->make(HostProtocolCheck::class)->sources());
         $this->project = $this->placeInTemporaryFolder(Place::Project);
         config(['journal.agents.agent_image' => 'journal-runner@sha256:1']);
-        // The agent image's digest is fixed for the test, so a test of another process changing the checkout meanwhile
-        // never makes the run's own recording read as stale.
-        Process::fake(['*'.Config::string('journal.recordings.image_build_script').'*' => Process::result('image-programs-digest')]);
 
         foreach ([HostProtocolSources::PROTOCOL_FILE, ...$sources] as $relative) {
             File::ensureDirectoryExists(dirname("{$this->project}/{$relative}"));

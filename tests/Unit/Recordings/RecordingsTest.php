@@ -6,7 +6,7 @@ namespace Tests\Unit\Recordings;
 
 use App\Agents\Drivers\Contracts\PinnedBuilds;
 use App\Files\Enums\Place;
-use App\Support\Recordings\AgentImageBuild;
+use App\Hosts\HostProtocolSources;
 use App\Support\Recordings\Enums\StaleReason;
 use App\Support\Recordings\Enums\Wire;
 use App\Support\Recordings\Exceptions\RecordingMissing;
@@ -23,11 +23,13 @@ use Tests\TestCase;
 
 /**
  * A recorded scenario is read with its exchanges and the calls on each wire; one never recorded fails as missing, and
- * one whose scenario changed since fails as stale, naming the reason.
+ * one whose scenario or host protocol file changed since fails as stale, naming the reason.
  */
 final class RecordingsTest extends TestCase
 {
     use UsesTemporaryPlaces;
+
+    private const string PROTOCOL = '{"version":1}';
 
     private string $project;
 
@@ -37,11 +39,13 @@ final class RecordingsTest extends TestCase
 
         $this->project = $this->placeInTemporaryFolder(Place::Project);
         $this->writeDefinition('{"steps":[]}');
+        File::ensureDirectoryExists(dirname("{$this->project}/".HostProtocolSources::PROTOCOL_FILE));
+        File::put("{$this->project}/".HostProtocolSources::PROTOCOL_FILE, self::PROTOCOL);
     }
 
     public function test_a_recorded_scenario_is_read_with_its_exchanges_and_calls(): void
     {
-        $this->writeRecording($this->digestOf('{"steps":[]}'));
+        $this->writeRecording($this->digestOf('{"steps":[]}'), $this->digestOf(self::PROTOCOL));
 
         $recording = $this->app->make(Recordings::class)->scenario('claude-code', 'terminal-turn');
 
@@ -64,9 +68,18 @@ final class RecordingsTest extends TestCase
 
     public function test_a_scenario_changed_since_its_recording_fails_as_stale_naming_why(): void
     {
-        $this->writeRecording($this->digestOf('{"steps":["an earlier step"]}'));
+        $this->writeRecording($this->digestOf('{"steps":["an earlier step"]}'), $this->digestOf(self::PROTOCOL));
 
         $this->expectExceptionObject(RecordingStale::of('claude-code/terminal-turn', StaleReason::Scenario));
+
+        $this->app->make(Recordings::class)->scenario('claude-code', 'terminal-turn');
+    }
+
+    public function test_a_host_protocol_file_changed_since_its_recording_fails_as_stale_naming_why(): void
+    {
+        $this->writeRecording($this->digestOf('{"steps":[]}'), $this->digestOf('{"version":0}'));
+
+        $this->expectExceptionObject(RecordingStale::of('claude-code/terminal-turn', StaleReason::ProtocolFile));
 
         $this->app->make(Recordings::class)->scenario('claude-code', 'terminal-turn');
     }
@@ -96,10 +109,10 @@ final class RecordingsTest extends TestCase
     }
 
     /**
-     * The scenario's recording for the pinned build, made from a definition of the digest: one host exchange of one
-     * heartbeat.
+     * The scenario's recording for the pinned build, made from a definition and a host protocol file of the digests:
+     * one host exchange of one heartbeat.
      */
-    private function writeRecording(string $definitionDigest): void
+    private function writeRecording(string $definitionDigest, string $protocolDigest): void
     {
         $build = $this->app->make(PinnedBuilds::class)->versionOf('claude-code');
         $folder = "{$this->project}/".Recordings::FOLDER."/claude-code/{$build}/terminal-turn";
@@ -107,7 +120,7 @@ final class RecordingsTest extends TestCase
             $definitionDigest,
             'claude-code',
             $build,
-            $this->app->make(AgentImageBuild::class)->hash(),
+            $protocolDigest,
             '2026-11-27T08:00:00Z',
             ['01-host'],
         );

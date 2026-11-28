@@ -7,7 +7,6 @@ import (
 	"errors"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -18,16 +17,6 @@ const rootMark = "protocol/host.json"
 
 // versionFile is a driver's pinned build in its image folder, the build its recordings are made with.
 const versionFile = "VERSION"
-
-// imageBuild is the agent image's build digest, read once for the whole test run.
-var imageBuild = sync.OnceValues(func() (string, error) {
-	root, err := Root()
-	if err != nil {
-		return "", err
-	}
-	printed, err := exec.Command("sh", filepath.Join(root, "scripts/agent-image-programs.sh")).Output()
-	return strings.TrimSpace(string(printed)), err
-})
 
 // protocolVersion is the host protocol's version as protocol/host.json, its one source, names it.
 var protocolVersion = sync.OnceValues(func() (int, error) {

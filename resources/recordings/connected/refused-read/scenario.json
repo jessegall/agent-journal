@@ -1,10 +1,10 @@
 {
-    "format": 3,
+    "format": 4,
     "protocol": 2,
     "scenario_hash": "02f5048bc8c01c0f8e34de55f82cc8578e0ef8a7b188ed5c3e075ebf6b4b6ff0",
     "driver": "connected",
     "build": "",
-    "image_build": "cb5f833271329607aa9e98b431a1ba118ec3f1c4094f88a67bf706b283f463ef",
+    "protocol_digest": "2cb07b297346447c00e2abbd664175373cc3a986ff6d5f0a289746d7b8d7801d",
     "recorded_at": "2026-11-28T20:04:34+00:00",
     "exchanges": [
         "01-host-caller-ab21f7b6230adb34"

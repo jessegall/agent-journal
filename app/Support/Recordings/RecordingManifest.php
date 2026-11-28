@@ -11,17 +11,15 @@ use JsonSerializable;
 
 /**
  * What a recorded scenario was made of: the recording format and host protocol, the scenario's digest, the driver
- * and its build, the agent image's build digest, when it was recorded and its exchanges. A recording is
- * stale once any of them no longer holds for the code as it is.
+ * and its build, the digest of the host protocol file it speaks, when it was recorded and its exchanges. A recording is
+ * stale once any of them no longer holds for the code as it is; a change to the programs that run it is not one.
  */
 final readonly class RecordingManifest implements JsonSerializable
 {
     /**
      * The format of a recording folder; a recording of another format is made again.
      */
-    public const int FORMAT = 3;
-
-    private const string IMAGE_BUILD = 'image_build';
+    public const int FORMAT = 4;
 
     /**
      * @param  list<string>  $exchanges  each exchange's folder name, in order
@@ -32,7 +30,7 @@ final readonly class RecordingManifest implements JsonSerializable
         public string $scenarioHash,
         public string $driver,
         public string $build,
-        public string $imageBuild,
+        public string $protocolDigest,
         public string $recordedAt,
         public array $exchanges,
     ) {}
@@ -46,7 +44,7 @@ final readonly class RecordingManifest implements JsonSerializable
         string $scenarioHash,
         string $driver,
         string $build,
-        string $imageBuild,
+        string $protocolDigest,
         string $recordedAt,
         array $exchanges,
     ): self {
@@ -56,7 +54,7 @@ final readonly class RecordingManifest implements JsonSerializable
             $scenarioHash,
             $driver,
             $build,
-            $imageBuild,
+            $protocolDigest,
             $recordedAt,
             $exchanges,
         );
@@ -73,23 +71,23 @@ final readonly class RecordingManifest implements JsonSerializable
             (string) $manifest['scenario_hash'],
             (string) $manifest['driver'],
             (string) $manifest['build'],
-            (string) $manifest[self::IMAGE_BUILD],
+            (string) $manifest['protocol_digest'],
             (string) $manifest['recorded_at'],
             array_values(array_map(strval(...), (array) $manifest['exchanges'])),
         );
     }
 
     /**
-     * The first reason the recording no longer stands for the scenario and the agent image as they are now; none
-     * while it does.
+     * The first reason the recording no longer stands for the scenario and the host protocol file as they are now;
+     * none while it does.
      */
-    public function staleReasonFor(string $scenarioHash, string $imageBuild): StaleReason|null
+    public function staleReasonFor(string $scenarioHash, string $protocolDigest): StaleReason|null
     {
         return match (true) {
             $this->format !== self::FORMAT => StaleReason::Format,
             $this->protocol < self::protocolOf($this->driver) => StaleReason::Protocol,
             $this->scenarioHash !== $scenarioHash => StaleReason::Scenario,
-            $this->imageBuild !== $imageBuild => StaleReason::ImageBuild,
+            $this->protocolDigest !== $protocolDigest => StaleReason::ProtocolFile,
             default => null,
         };
     }
@@ -114,7 +112,7 @@ final readonly class RecordingManifest implements JsonSerializable
             'scenario_hash' => $this->scenarioHash,
             'driver' => $this->driver,
             'build' => $this->build,
-            self::IMAGE_BUILD => $this->imageBuild,
+            'protocol_digest' => $this->protocolDigest,
             'recorded_at' => $this->recordedAt,
             'exchanges' => $this->exchanges,
         ];
