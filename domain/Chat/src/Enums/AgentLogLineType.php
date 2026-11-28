@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Enums;
 
 /**
- * What one line of an agent's technical log tells: its start asked, refused or ended, a host process started or
+ * What one line of an agent's technical log notifies: its start asked, refused or ended, a host process started or
  * ended, a wake or a turn opened or failed.
  */
 enum AgentLogLineType: string

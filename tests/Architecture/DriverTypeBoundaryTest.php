@@ -45,7 +45,7 @@ final class DriverTypeBoundaryTest extends TestCase
 
     /**
      * The drivers themselves, and what may name a driver's processes beside them: the purposes' own enum, and the
-     * terminal screens, which tell the agent's terminal from a sign-in's terminal that streams its screen too.
+     * terminal screens, which notify the agent's terminal from a sign-in's terminal that streams its screen too.
      */
     private const array DRIVER_PROCESSES = [
         'app/Hosts/Enums/HostProcessPurpose.php',

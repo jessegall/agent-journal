@@ -13,7 +13,7 @@ use App\Sessions\Enums\TransportProfileType;
 use Carbon\CarbonImmutable;
 
 /**
- * Who is calling in this request: the agent, its journal session, the signed call and the session's last beat. It lives
+ * Who is calling in this request: the agent, its journal session, the signed call and the session's last heartbeat. It lives
  * for one request only.
  */
 final readonly class AgentContext implements Actor
@@ -37,7 +37,7 @@ final readonly class AgentContext implements Actor
     }
 
     /**
-     * Whether the session's stored beat, read when the call was authenticated, is missing or older than the cutoff.
+     * Whether the session's stored heartbeat, read when the call was authenticated, is missing or older than the cutoff.
      */
     public function isHeartbeatOlderThan(CarbonImmutable $cutoff): bool
     {

@@ -132,7 +132,7 @@ final class ChannelRunEvents implements RunEvents
     /**
      * Sends a heartbeat when the last one is older than the heartbeat interval.
      */
-    public function beat(): void
+    public function sendHeartbeat(): void
     {
         if (microtime(true) - $this->lastHeartbeat >= self::HEARTBEAT_SECONDS) {
             $this->lastHeartbeat = microtime(true);

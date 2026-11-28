@@ -66,7 +66,7 @@ final class EventPayloadTest extends TestCase
         }
 
         $this->assertSame($fields, $declared);
-        // A published fact is heard after its command commits, never as a question answered at once.
+        // A published fact is received after its command commits, never as a question answered at once.
         $this->assertFalse($declaration->implements(AnsweredAtOnce::class));
         $this->assertSame([], $this->unqueueableTypesIn($event, []));
     }

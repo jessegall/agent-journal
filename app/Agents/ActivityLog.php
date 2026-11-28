@@ -15,7 +15,7 @@ use App\Values\ProjectOwner;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * Writes what an agent did as an entry of the environment the request serves and of the agent's project, and tells
+ * Writes what an agent did as an entry of the environment the request serves and of the agent's project, and notifies
  * open pages once per entry.
  */
 final readonly class ActivityLog implements ActivityLogContract

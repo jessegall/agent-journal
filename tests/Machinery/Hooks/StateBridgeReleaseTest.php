@@ -35,7 +35,7 @@ final class StateBridgeReleaseTest extends TestCase
     /**
      * @var list<string>
      */
-    private array $heard = [];
+    private array $received = [];
 
     protected function setUp(): void
     {
@@ -56,7 +56,7 @@ final class StateBridgeReleaseTest extends TestCase
         $dispatcher->listen(RowRenamed::class, function (RowRenamed $renamed) use ($scope): void {
             $audience = $scope->currentDispatch()->get()->audience;
             $target = $audience->isEmpty() ? 'no audience' : $audience->get()->targets[0]->sessionId;
-            $this->heard[] = "{$renamed->name} for {$target}";
+            $this->received[] = "{$renamed->name} for {$target}";
         });
     }
 
@@ -71,18 +71,18 @@ final class StateBridgeReleaseTest extends TestCase
     {
         [$first, $second] = [TestActors::stack(1, 10), TestActors::stack(2, 20)];
         [$firstRow, $secondRow] = [$this->row(), $this->row()];
-        $heardBeforeCommit = [];
+        $receivedBeforeCommit = [];
 
-        $siblings = function () use ($first, $second, $firstRow, $secondRow, &$heardBeforeCommit): void {
+        $siblings = function () use ($first, $second, $firstRow, $secondRow, &$receivedBeforeCommit): void {
             $this->renameAs($first, $firstRow, 'first');
             $this->renameAs($second, $secondRow, 'second');
-            $heardBeforeCommit = $this->heard;
+            $receivedBeforeCommit = $this->received;
         };
 
         $this->app->make(StackTransaction::class)->run($siblings);
 
-        $this->assertSame([], $heardBeforeCommit);
-        $this->assertSame(["first for {$first->sessionId}", "second for {$second->sessionId}"], $this->heard);
+        $this->assertSame([], $receivedBeforeCommit);
+        $this->assertSame(["first for {$first->sessionId}", "second for {$second->sessionId}"], $this->received);
     }
 
     private function renameAs(StackTarget $target, RaisingRow $row, string $name): void

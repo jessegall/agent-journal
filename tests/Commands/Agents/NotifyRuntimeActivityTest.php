@@ -33,7 +33,7 @@ use Tests\TestCase;
 
 /**
  * A host reports a runtime's activity: an idle wake with nothing pending starts no turn while one with work goes to the
- * host, a heartbeat keeps the report fresh, a report of an older generation is refused, and only a change of state tells
+ * host, a heartbeat keeps the report fresh, a report of an older generation is refused, and only a change of state notifies
  * the pages.
  */
 #[TestsCommand(NotifyRuntimeActivityCommand::class)]

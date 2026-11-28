@@ -7,7 +7,7 @@ namespace App\Hosts\Exceptions;
 use RuntimeException;
 
 /**
- * AGENTS_ARRANGEMENT names neither arrangement, so the journal cannot tell where its agents run.
+ * AGENTS_ARRANGEMENT names neither arrangement, so the journal cannot say where its agents run.
  */
 final class ArrangementUnknown extends RuntimeException
 {

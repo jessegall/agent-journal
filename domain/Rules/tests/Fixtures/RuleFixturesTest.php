@@ -14,7 +14,7 @@ use Tests\Support\RefreshHookDatabase;
 
 /**
  * A rule arranged to hold through the journal is approved by someone other than its proposer; an agent may not remove
- * it, it still holds after, and no removal is heard of, while its owner's removal ends it.
+ * it, it still holds after, and no removal is received of, while its owner's removal ends it.
  */
 final class RuleFixturesTest extends TestCase
 {

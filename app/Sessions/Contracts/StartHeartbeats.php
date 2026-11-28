@@ -10,7 +10,7 @@ namespace App\Sessions\Contracts;
 interface StartHeartbeats
 {
     /**
-     * Marks silent every active session whose last beat, or whose start when it never beat, is a presence window old.
+     * Marks silent every active session whose last heartbeat, or whose start when it never heartbeat, is a presence window old.
      */
     public function markSilentStarts(): void;
 }

@@ -8,7 +8,7 @@ use App\Hosts\Protocol\HostInstructionType;
 use App\Values\HostInstructionSource;
 
 /**
- * What one instruction tells a host to do, and the key that makes a repeated step of a driver request no second instruction.
+ * What one instruction notifies a host to do, and the key that makes a repeated step of a driver request no second instruction.
  */
 final readonly class HostInstructionBody
 {

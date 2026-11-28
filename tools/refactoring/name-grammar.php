@@ -52,7 +52,7 @@ const INTERROGATIVE_WORDS = [
  * The endings of a past form, which an event's last word has: requested, written, sent, held, started.
  */
 /**
- * The verbs that tell someone of something: their object is a happening, named as an event is.
+ * The verbs that notify someone of something: their object is a happening, named as an event is.
  */
 const TELLING_VERBS = [
     'notify',
@@ -473,7 +473,7 @@ function stateFault(DeclaredName $declared, array $happenings): string|null
 
 /**
  * A name that holds a verb and a happening names the happening as an event is named: its subject, then its participle
- * (NotifyReceiptsWithdrawn), never the participle between (NotifyWithdrawnReceipts), when its verb tells someone or the
+ * (NotifyReceiptsWithdrawn), never the participle between (NotifyWithdrawnReceipts), when its verb notifies someone or the
  * pair is an event of the code.
  *
  * @param  array<string, true>  $verbs
@@ -505,8 +505,8 @@ function participleOrderFault(DeclaredName $declared, array $verbs, array $nouns
         return null;
     }
 
-    // a participle before its noun says which one (restart changed mounts) unless the name tells of a happening: its
-    // verb tells someone (notify, announce), or the noun with its participle is an event of the code (BookShelved)
+    // a participle before its noun says which one (restart changed mounts) unless the name notifies of a happening: its
+    // verb notifies someone (notify, announce), or the noun with its participle is an event of the code (BookShelved)
     $isAction = $declared->role === 'action' && preg_match('/(^|::)test/i', $declared->name) !== 1;
     $isHappening = in_array($verb, TELLING_VERBS, true) || isset($happenings[implode(' ', [
         ...$happenedTo,

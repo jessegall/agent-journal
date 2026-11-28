@@ -127,7 +127,7 @@ final class GoplsServer
     }
 
     /**
-     * Tells the server a file is open, once per file, which gives it the view the file belongs to.
+     * Notifies the server a file is open, once per file, which gives it the view the file belongs to.
      */
     private function open(string $file): void
     {

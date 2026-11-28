@@ -7,7 +7,7 @@ namespace Tests\Architecture;
 use Symfony\Component\Process\Process;
 
 /**
- * The comments check (tools/refactoring/comment-faults.php) refuses a comment that tells history, narrates the
+ * The comments check (tools/refactoring/comment-faults.php) refuses a comment that notifies history, narrates the
  * code's steps, holds a forbidden word or runs past three lines, keeps one that only looks alike, and passes the
  * whole project.
  */

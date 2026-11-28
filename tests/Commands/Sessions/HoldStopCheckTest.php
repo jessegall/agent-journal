@@ -19,7 +19,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A stop the profile's stop script held is kept as a failed attempt; a session that no owner started tells no one.
+ * A stop the profile's stop script held is kept as a failed attempt; a session that no owner started notifies no one.
  */
 #[TestsCommand(HoldStopCheckCommand::class)]
 final class HoldStopCheckTest extends TestCase

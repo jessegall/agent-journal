@@ -50,7 +50,7 @@ final class WorkOnTaskState extends AgentState implements DurableState, WorkStat
     private bool $isHeld = true;
 
     /**
-     * The actor holding the run's claim, once the state heard it taken.
+     * The actor holding the run's claim, once the state received it taken.
      */
     private string|null $holderId = null;
 

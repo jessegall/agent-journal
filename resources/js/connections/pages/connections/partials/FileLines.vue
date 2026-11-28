@@ -13,7 +13,7 @@ import RetryLine from './RetryLine.vue';
 
 /**
  * A file's lines a reader comments on: select lines, then Comment, and the bar opens under the last one; the draft is
- * kept for the version and range, and a failed send offers Retry. A comment to the main agent also tells it in the
+ * kept for the version and range, and a failed send offers Retry. A comment to the main agent also notifies it in the
  * chat, and Send again resends only that message.
  */
 const props = defineProps<{

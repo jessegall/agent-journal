@@ -13,7 +13,7 @@ use RuntimeException;
 
 /**
  * An install line that cannot be used: unknown, expired, spent or revoked. Every one of these answers alike, so the
- * answer never tells which.
+ * answer never says which.
  */
 final class InvitationUnusable extends RuntimeException implements CodedRefusal, CommandRefusal
 {

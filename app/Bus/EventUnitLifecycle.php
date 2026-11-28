@@ -117,7 +117,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
 
     /**
      * Sends a fact through the unit's ordered stream among the facts the models raise, released after the commit;
-     * outside a unit its transaction listeners run and it goes out at once. A plain dispatch is heard after the commit
+     * outside a unit its transaction listeners run and it goes out at once. A plain dispatch is received after the commit
      * too, but runs no transaction listener.
      */
     public function publishAfterCommit(Event $event): void

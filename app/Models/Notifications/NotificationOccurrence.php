@@ -48,7 +48,7 @@ final class NotificationOccurrence extends JournalModel implements ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * The occurrence of this key, inserted unless the key is already taken; isNew() tells a replay apart.
+     * The occurrence of this key, inserted unless the key is already taken; isNew() distinguishes a replay.
      */
     public static function create(string $key, NotificationSourceType $source, NotificationTarget $target): self
     {

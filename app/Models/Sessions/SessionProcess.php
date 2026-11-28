@@ -641,7 +641,7 @@ final class SessionProcess extends JournalModel implements EventSource, Readable
 
     /**
      * The starts the journal claimed whose host never took up a process: every process ordered for them is still only
-     * ordered and their session never beat. A start on a reachable host is untaken by the cutoff; one on an unreachable
+     * ordered and their session never heartbeat. A start on a reachable host is untaken by the cutoff; one on an unreachable
      * host waits out the host wait first.
      *
      * @param  Builder<self>  $query
@@ -669,7 +669,7 @@ final class SessionProcess extends JournalModel implements EventSource, Readable
 
     /**
      * The pending starts left unclaimed too long: made before the host wait ended, or before the cutoff where a
-     * reachable host could have claimed them, of a running session that never beat.
+     * reachable host could have claimed them, of a running session that never heartbeat.
      *
      * @param  Builder<self>  $query
      * @param  Builder<Host>  $unreachableHosts

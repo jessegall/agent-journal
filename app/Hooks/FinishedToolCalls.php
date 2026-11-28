@@ -11,7 +11,7 @@ use App\Values\StackTarget;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * Tells the other areas that an agent's tool call finished, in the hook transaction after the replay check, so a
+ * Notifies the other areas that an agent's tool call finished, in the hook transaction after the replay check, so a
  * replayed call is told once only.
  */
 final readonly class FinishedToolCalls

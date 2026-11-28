@@ -578,7 +578,7 @@ final class TerminalDriver implements ProcessDriver
 
         $actions = $isOverdue ? $this->stuck() : DriverActions::none();
 
-        // A screen held for the same reason as the frame before tells the journal nothing new.
+        // A screen held for the same reason as the frame before says nothing new to the journal.
         if ($hold->reason === $this->hold) {
             return $actions;
         }

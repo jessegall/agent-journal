@@ -57,7 +57,7 @@ final class NotificationReceipt extends JournalModel implements EventSource, Rea
 
     /**
      * The scope's receipt of the occurrence at the scope's next sequence, inserted unless the scope already holds
-     * one; isNew() tells a replay apart.
+     * one; isNew() distinguishes a replay.
      */
     public static function create(NotificationOccurrence $occurrence, NotificationScope $scope): self
     {

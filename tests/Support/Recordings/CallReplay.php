@@ -14,7 +14,7 @@ use Tests\Support\Recordings\Exceptions\UnrecordedCall;
 /**
  * The other side of a wire of calls, played from a recording, as the Go recorded.CallReplay: each call gets the
  * recorded answer of the first call not yet played with its method and path shape, its fakes bound to the live values
- * heard in their places; any other call fails naming it and the call the recording holds next.
+ * received in their places; any other call fails naming it and the call the recording holds next.
  */
 final class CallReplay
 {

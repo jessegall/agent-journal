@@ -38,7 +38,7 @@ use Generator;
 /**
  * The session's profile, for the whole life of the session: a stop runs the profile's stop script and then its final
  * stop conditions, and is refused while they fail. A run of the same failure, unchanged, holds the work instead and
- * tells its owner. A session with no profile, or none frozen, stops freely.
+ * notifies its owner. A session with no profile, or none frozen, stops freely.
  */
 #[StateType(ProfileStateReference::class, version: 1)]
 final class ProfileState extends AgentState implements BaseState
@@ -181,7 +181,7 @@ final class ProfileState extends AgentState implements BaseState
     }
 
     /**
-     * Refuses a failed stop, or holds the work once this failure is the last of a run of unchanged failures and tells
+     * Refuses a failed stop, or holds the work once this failure is the last of a run of unchanged failures and notifies
      * its owner the first time.
      *
      * @return list<Decision|MessageLine|Event>

@@ -11,7 +11,7 @@ use App\Values\ClaimedRequest;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A claimed request tells its turn its message, or else its parts as lines, an attachment by how the agent reads it,
+ * A claimed request notifies its turn its message, or else its parts as lines, an attachment by how the agent reads it,
  * as the host's drivers write a delivery's prompt.
  */
 final class ClaimedRequestPromptTest extends TestCase

@@ -30,11 +30,11 @@ final class NotifyHostHeartbeatTest extends TestCase
             ->openProcess('old')->openProcess('new'));
         [$oldOpen] = $this->journal->hostInstructionsOf('old');
         $this->journal->hostInstruction($oldOpen, fn (TestHostInstruction $instruction) => $instruction->answer());
-        $beat = new NotifyHostHeartbeatCommand($this->journal->hostCalled('Mac')->hostId, [], $oldOpen->id);
+        $heartbeat = new NotifyHostHeartbeatCommand($this->journal->hostCalled('Mac')->hostId, [], $oldOpen->id);
 
-        $this->journal->asSystem($beat);
+        $this->journal->asSystem($heartbeat);
         $afterOne = $this->journal->hostProcessCalled('old')->status;
-        $this->journal->asSystem($beat);
+        $this->journal->asSystem($heartbeat);
 
         $this->journal->assertResult(
             [HostProcessStatus::Ordered, HostProcessStatus::Lost, HostProcessStatus::Ordered],

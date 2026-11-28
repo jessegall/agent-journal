@@ -8,7 +8,7 @@ use App\Sharing\Enums\ShareStatus;
 use DateTimeImmutable;
 
 /**
- * What a sharing lifecycle event tells about one share: its id, the gateway configuration it is served under (none
+ * What a sharing lifecycle event notifies about one share: its id, the gateway configuration it is served under (none
  * for a proposal), its state, its scope version and when it changed. Never a token, address, body or model.
  */
 final readonly class ShareFact

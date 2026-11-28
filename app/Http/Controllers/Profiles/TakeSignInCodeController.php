@@ -12,7 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Tells the host's runner whether its attempt is still live in the generation it runs in, with the code the user
+ * Notifies the host's runner whether its attempt is still live in the generation it runs in, with the code the user
  * typed, once. The host's calls run as the journal itself.
  */
 final readonly class TakeSignInCodeController

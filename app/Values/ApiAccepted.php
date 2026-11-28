@@ -7,7 +7,7 @@ namespace App\Values;
 use Spatie\LaravelData\Data;
 
 /**
- * The answer of a call that has nothing to tell but that the journal took it.
+ * The answer of a call that has nothing to notify but that the journal took it.
  */
 final class ApiAccepted extends Data
 {

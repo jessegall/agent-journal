@@ -12,7 +12,7 @@ use App\Values\CommandPermissions;
 use Tests\TestCase;
 
 /**
- * Each role runs only what its permissions and ceiling allow; denies beat allows and revocations narrow the next
+ * Each role runs only what its permissions and ceiling allow; denies heartbeat allows and revocations narrow the next
  * admission.
  */
 final class CommandPermissionsTest extends TestCase

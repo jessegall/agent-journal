@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\File;
 
 /**
  * The mock docker program of tests/Support/Installation/bin, through the folder it keeps its record in: every
- * call a script made, and what the test tells it to do next.
+ * call a script made, and what the test notifies it to do next.
  */
 final readonly class MockDocker
 {

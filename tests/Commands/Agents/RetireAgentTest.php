@@ -325,7 +325,7 @@ final class RetireAgentTest extends TestCase
 
     /**
      * The forked process: it writes what a start writes, a session under the shared lifecycle lock and its
-     * credential, tells the parent it holds the lock, waits until the retirement is seen waiting for it, commits and
+     * credential, notifies the parent it holds the lock, waits until the retirement is seen waiting for it, commits and
      * leaves.
      *
      * @param  resource  $parent
@@ -377,7 +377,7 @@ final class RetireAgentTest extends TestCase
     }
 
     /**
-     * Tells the parent the lock is held, then waits until another connection is waiting for a lock: the order of the
+     * Notifies the parent the lock is held, then waits until another connection is waiting for a lock: the order of the
      * two processes comes from the database's state, never from a delay.
      *
      * @param  resource  $parent

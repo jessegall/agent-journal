@@ -7,7 +7,7 @@ import { useWindowReload } from '@kit/useWindowQuery';
 
 /**
  * A task's Proofs tab: each check with what it checked, its outcome or that it waits for its result, its run, who
- * asked for it and the receipt it was bound to. It tells loading, an empty read (No proofs yet), a failed read with
+ * asked for it and the receipt it was bound to. It notifies loading, an empty read (No proofs yet), a failed read with
  * Retry, never claiming a check passed, and a refused read, which clears the rows.
  */
 const props = defineProps<{ proofs: TaskProofsData | undefined }>();

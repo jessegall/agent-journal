@@ -86,7 +86,7 @@ final class WorkOnPlanStateTest extends TestCase
             ->steps([], fn (StateAssert $state) => $state->isFinished()));
     }
 
-    public function test_the_frame_shows_the_newest_counts_it_heard_and_ignores_an_older_count_arriving_late(): void
+    public function test_the_frame_shows_the_newest_counts_it_received_and_ignores_an_older_count_arriving_late(): void
     {
         $state = new WorkOnPlanState('plan-1');
 

@@ -3,7 +3,7 @@ import { router } from "@inertiajs/vue3";
 
 /**
  * What became of a keyed post: the server took it, refused it with a reason, or never answered, so only a later read
- * of the page can tell.
+ * of the page can notify.
  */
 export type KeyedPostOutcome = {
   // The values the server flashed with its answer, such as the id of what it made.

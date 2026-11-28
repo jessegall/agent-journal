@@ -15,7 +15,7 @@ use App\Support\ActorReference;
 interface ActorAttention
 {
     /**
-     * Asks the actor to look at something from the origin: wakes a stopped agent or tells a user, and says what came of
+     * Asks the actor to look at something from the origin: wakes a stopped agent or notifies a user, and says what came of
      * it.
      */
     public function request(ActorReference $actor, AttentionOrigin $origin): AttentionOutcome;

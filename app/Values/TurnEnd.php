@@ -131,7 +131,7 @@ final readonly class TurnEnd
     }
 
     /**
-     * Whether the host saw nothing that tells how the turn ended: no result, status, exit or composer.
+     * Whether the host saw nothing that says how the turn ended: no result, status, exit or composer.
      */
     private function isUnread(): bool
     {

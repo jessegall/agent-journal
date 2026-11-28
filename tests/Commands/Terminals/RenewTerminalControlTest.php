@@ -15,7 +15,7 @@ use Tests\Support\Terminals\TakesTerminalControl;
 use Tests\TestCase;
 
 /**
- * The holder renews control, which moves the grant's expiry on and tells the host.
+ * The holder renews control, which moves the grant's expiry on and notifies the host.
  */
 #[TestsCommand(RenewTerminalControlCommand::class)]
 final class RenewTerminalControlTest extends TestCase

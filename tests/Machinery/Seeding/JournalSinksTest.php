@@ -142,7 +142,7 @@ final class JournalSinksTest extends TestCase
         $this->assertSame('message-1', $this->journal->run(new SendMessageCommand($inbox->id, 'Hi')));
     }
 
-    public function test_a_start_that_beat_just_now_records_its_beat_on_its_session(): void
+    public function test_a_start_that_sent_a_heartbeat_just_now_records_it_on_its_session(): void
     {
         $start = $this->journal->owner()->signedStart('Ada');
 

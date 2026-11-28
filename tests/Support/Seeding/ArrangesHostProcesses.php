@@ -250,7 +250,7 @@ trait ArrangesHostProcesses
     }
 
     /**
-     * The test host the test runs stops, before the test's rows are emptied, and every mock it ran must have heard what
+     * The test host the test runs stops, before the test's rows are emptied, and every mock it ran must have received what
      * its script expected; nothing happens when none runs.
      */
     public function stopRunningHost(): self

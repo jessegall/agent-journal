@@ -234,7 +234,7 @@ final class StartTaskTest extends TestCase
             ->session;
 
         $task = $this->tasks()->createTask('task');
-        $started = $this->heard(TaskStarted::class);
+        $started = $this->received(TaskStarted::class);
 
         $this->start($task);
         $this->start($task);
@@ -359,16 +359,16 @@ final class StartTaskTest extends TestCase
      * @param  class-string<TEvent>  $event
      * @return callable(): list<TEvent>
      */
-    private function heard(string $event): callable
+    private function received(string $event): callable
     {
-        $heard = [];
+        $received = [];
 
-        $this->app->make(Dispatcher::class)->listen($event, function (object $sent) use (&$heard): void {
-            $heard[] = $sent;
+        $this->app->make(Dispatcher::class)->listen($event, function (object $sent) use (&$received): void {
+            $received[] = $sent;
         });
 
-        return function () use (&$heard): array {
-            return $heard;
+        return function () use (&$received): array {
+            return $received;
         };
     }
 }

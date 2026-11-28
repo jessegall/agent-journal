@@ -185,7 +185,7 @@ final class NotificationScope extends JournalModel implements EventSource, Reada
     }
 
     /**
-     * The user a scope belongs to, when its recipient is a user; an agent's scope has no browser to tell.
+     * The user a scope belongs to, when its recipient is a user; an agent's scope has no browser to notify.
      *
      * @return Option<string>
      */

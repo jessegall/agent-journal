@@ -10,7 +10,7 @@ use App\Support\SignInReceiptLookup;
 
 /**
  * What became of the owner's own sign-in start under a request key: the receipt is read for the sign-in this caller
- * started, so another's key tells nothing.
+ * started, so another's key says nothing.
  */
 final readonly class SignInReceiptLoader
 {

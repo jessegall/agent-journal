@@ -27,7 +27,7 @@ use Symfony\Component\HttpFoundation\Response;
 final readonly class AuthenticateAgent
 {
     /**
-     * The one refusal every failed check gives, so the answer never tells which check failed.
+     * The one refusal every failed check gives, so the answer never says which check failed.
      */
     private const string UNAUTHENTICATED = 'The call could not be authenticated with this start token.';
 
@@ -68,7 +68,7 @@ final readonly class AuthenticateAgent
     }
 
     /**
-     * An authenticated call is a sign of life: it records a beat when the stored one is older than the refresh window.
+     * An authenticated call is a sign of life: it records a heartbeat when the stored one is older than the refresh window.
      */
     private function refreshHeartbeatOf(AgentContext $context): void
     {

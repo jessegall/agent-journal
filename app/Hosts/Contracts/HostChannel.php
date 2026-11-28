@@ -8,7 +8,7 @@ use App\Values\HostInstructionSource;
 use App\Values\RowGuard;
 
 /**
- * How the journal tells a host what to do with a process it runs: each call makes one instruction and answers its id;
+ * How the journal instructs a host on a process it runs: each call makes one instruction and answers its id;
  * the host claims the instruction through its long poll.
  */
 interface HostChannel

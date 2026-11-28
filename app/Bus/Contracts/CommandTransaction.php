@@ -8,7 +8,7 @@ use App\Exceptions\CommandTransactionMissing;
 use Illuminate\Database\Connection;
 
 /**
- * Tells whether the work at hand runs inside the transaction of a bus command, opened or joined by the bus.
+ * Says whether the work at hand runs inside the transaction of a bus command, opened or joined by the bus.
  */
 interface CommandTransaction
 {

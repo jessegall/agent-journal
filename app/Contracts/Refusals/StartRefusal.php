@@ -16,7 +16,7 @@ use App\Sessions\Enums\StartUnavailableReason;
 interface StartRefusal extends CommandRefusal
 {
     /**
-     * Why the start was refused, for a caller that tells the reasons apart.
+     * Why the start was refused, for a caller that distinguishes the reasons.
      */
     public function reason(): StartRefusalType|StartPreflightRefusal|ResumeRefusal|StartUnavailableReason;
 }

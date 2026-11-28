@@ -16,7 +16,7 @@ export const MARK_ALL = 'all';
 
 /**
  * Why a notification request failed: the server refused it, or its answer never arrived, so only a later read can
- * tell whether it took effect.
+ * say whether it took effect.
  */
 export type NotificationFailure = 'refused' | 'lost';
 

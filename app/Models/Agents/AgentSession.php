@@ -828,7 +828,7 @@ final class AgentSession extends JournalModel implements EventSource, ReadableMo
 
     /**
      * The sessions no live runtime of these drivers runs: a runtime the journal drives itself shows its life through
-     * its turns, not through beats between them.
+     * its turns, not through heartbeats between them.
      *
      * @param  Builder<self>  $query
      * @param  list<string>  $driverKeys
@@ -957,7 +957,7 @@ final class AgentSession extends JournalModel implements EventSource, ReadableMo
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function beatAfter(Builder $query, CarbonImmutable $moment): void
+    protected function heartbeatAfter(Builder $query, CarbonImmutable $moment): void
     {
         $query->where('last_heartbeat_at', '>', $moment);
     }
@@ -974,7 +974,7 @@ final class AgentSession extends JournalModel implements EventSource, ReadableMo
     }
 
     /**
-     * The sessions whose last heartbeat is no later than the cutoff, or that never beat and were made by then.
+     * The sessions whose last heartbeat is no later than the cutoff, or that never heartbeat and were made by then.
      *
      * @param  Builder<self>  $query
      */

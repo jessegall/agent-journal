@@ -9,7 +9,7 @@ use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 
 /**
- * Tells each allowed user's browser that what the pages show changed, so it reloads what it shows. It carries no
+ * Notifies each allowed user's browser that what the pages show changed, so it reloads what it shows. It carries no
  * data: the browser reads the change through its own authorized request.
  */
 final readonly class PageChanged implements ShouldBroadcast, WebEvent

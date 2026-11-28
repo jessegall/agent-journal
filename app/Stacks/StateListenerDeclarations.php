@@ -24,8 +24,8 @@ final readonly class StateListenerDeclarations
         $declarations = [];
 
         foreach ($types->types() as $type) {
-            foreach ($methods->eventsOf($type->stateClass) as $heard => $method) {
-                $events = ListenerOwnership::isGroup($heard) ? $this->ownership->eventsOf($heard) : [$heard];
+            foreach ($methods->eventsOf($type->stateClass) as $received => $method) {
+                $events = ListenerOwnership::isGroup($received) ? $this->ownership->eventsOf($received) : [$received];
 
                 foreach ($events as $event) {
                     $declaration = new StateEventDeclaration($event, $method, $this->ownerOf($event, $method));

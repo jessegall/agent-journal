@@ -1,6 +1,6 @@
 /**
  * The record of the comparison runs: for each view when it last ran, the hash of the design it ran against and how many
- * differences it left. compare.ts writes it after every run; pages.ts reads it to tell which pages to look at again.
+ * differences it left. compare.ts writes it after every run; pages.ts reads it to say which pages to look at again.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';

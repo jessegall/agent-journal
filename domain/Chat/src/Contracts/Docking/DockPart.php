@@ -18,7 +18,7 @@ interface DockPart
     public function key(): string;
 
     /**
-     * The kind of part, which tells the frontend how to draw it.
+     * The kind of part, which notifies the frontend how to draw it.
      */
     public function type(): PartType;
 

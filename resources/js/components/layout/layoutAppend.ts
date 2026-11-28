@@ -8,7 +8,7 @@ import type { InjectionKey, Ref } from 'vue';
 const APPENDING: InjectionKey<Ref<boolean>> = Symbol('journal.layout-append');
 
 /**
- * Lets a layout's Show more tell its rows that the next read adds to them instead of replacing them.
+ * Lets a layout's Show more notify its rows that the next read adds to them instead of replacing them.
  */
 export function provideLayoutAppend(): void {
     const pending = ref(false);

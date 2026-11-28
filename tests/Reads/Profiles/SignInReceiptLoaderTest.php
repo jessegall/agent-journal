@@ -23,7 +23,7 @@ use Tests\TestCase;
 
 /**
  * The owner reads what became of a sign-in start under its request key: the attempt it started is named, a key no
- * start was sent under tells nothing, and the input keeps its bounds.
+ * start was sent under notifies nothing, and the input keeps its bounds.
  */
 #[TimeLimit(seconds: 3, reason: 'It commits an attempt through the bus and empties the tables it wrote.')]
 #[TestsRead(SignInReceiptLoader::class)]

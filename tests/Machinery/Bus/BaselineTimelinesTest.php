@@ -249,7 +249,7 @@ final class BaselineTimelinesTest extends TestCase
 
     /**
      * Finish saves the task and the run and releases the claim, commits, then TaskFinished and the plan's progress
-     * are delivered in the order they were raised; the task's frame and the plan's frame each commit what they heard.
+     * are delivered in the order they were raised; the task's frame and the plan's frame each commit what they received.
      */
     public function test_a_task_finish_saves_the_task_and_run_then_commits_and_publishes(): void
     {

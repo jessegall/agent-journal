@@ -11,7 +11,7 @@ use App\Hosts\Values\HostContext;
 use Illuminate\Http\JsonResponse;
 
 /**
- * Tells the host's runner where its account folder instruction stands. The host's calls run as the journal itself.
+ * Notifies the host's runner where its account folder instruction stands. The host's calls run as the journal itself.
  */
 final readonly class ReadHostFolderAnswerController
 {

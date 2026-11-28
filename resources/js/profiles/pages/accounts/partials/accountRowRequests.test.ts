@@ -14,7 +14,7 @@ vi.mock('@inertiajs/vue3', async () => ({
 
 const { default: AccountRow } = await import('./AccountRow.vue');
 
-// A signed-in account whose last check could not tell and whose cleanup waits for a retry, so every button shows.
+// A signed-in account whose last check could not decide and whose cleanup waits for a retry, so every button shows.
 const account = {
     id: RECORDED.account,
     driver: 'claude-code',

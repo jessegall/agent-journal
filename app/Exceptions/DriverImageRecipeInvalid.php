@@ -8,7 +8,7 @@ use RuntimeException;
 
 /**
  * A driver's image folder holds a file no recipe may carry: a link, or a path that is absolute, climbs out of the
- * folder or is longer than a tar entry's name holds. Naming the path tells the developer which file to change.
+ * folder or is longer than a tar entry's name holds. Naming the path shows the developer which file to change.
  */
 final class DriverImageRecipeInvalid extends RuntimeException
 {

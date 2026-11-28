@@ -538,7 +538,7 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
     }
 
     /**
-     * The connected folder heard from last, among these environments' or, with none named, among every project's:
+     * The connected folder received from last, among these environments' or, with none named, among every project's:
      * the one a Project window shows.
      *
      * @param  list<string>  $environmentIds
@@ -659,7 +659,7 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
     }
 
     /**
-     * The bindings heard from last first, those never heard from at the end.
+     * The bindings received from last first, those never received from at the end.
      *
      * @param  Builder<self>  $query
      */

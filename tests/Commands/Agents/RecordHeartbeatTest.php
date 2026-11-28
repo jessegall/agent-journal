@@ -29,7 +29,7 @@ final class RecordHeartbeatTest extends TestCase
 
     private const array TABLES = ['agents', 'agent_sessions', 'session_tokens', 'agent_stacks', 'hook_calls'];
 
-    public function test_a_beat_records_the_database_server_time(): void
+    public function test_a_heartbeat_records_the_database_server_time(): void
     {
         $before = $this->journal->service(ServerClock::class)->now()->startOfSecond();
 
@@ -40,14 +40,14 @@ final class RecordHeartbeatTest extends TestCase
             ->assertJournal(fn (Assert $journal) => $journal
                 ->has('agents.Writer.session', fn (Assert $session) => $session
                     ->where('status', SessionStatus::Active)
-                    ->where('lastHeartbeat', fn (CarbonImmutable $beat) => $beat->betweenIncluded(
+                    ->where('lastHeartbeat', fn (CarbonImmutable $heartbeat) => $heartbeat->betweenIncluded(
                         $before,
                         $this->journal->service(ServerClock::class)->now()->addSecond(),
                     ))
                     ->etc()));
     }
 
-    public function test_a_beat_makes_a_silent_session_active_again(): void
+    public function test_a_heartbeat_makes_a_silent_session_active_again(): void
     {
         $this->journal->owner()
             ->agent('Writer')
@@ -61,7 +61,7 @@ final class RecordHeartbeatTest extends TestCase
                     ->etc()));
     }
 
-    public function test_a_beat_of_an_ended_session_is_refused_and_writes_nothing(): void
+    public function test_a_heartbeat_of_an_ended_session_is_refused_and_writes_nothing(): void
     {
         $this->journal->owner()
             ->agent('Writer')
@@ -69,10 +69,10 @@ final class RecordHeartbeatTest extends TestCase
                 fn (TestSession $session) => $session->exited('exit code 0'),
             ));
 
-        $this->assertBeatRefused(CredentialRejected::revoked());
+        $this->assertHeartbeatRefused(CredentialRejected::revoked());
     }
 
-    public function test_a_beat_with_a_revoked_credential_is_refused_and_writes_nothing(): void
+    public function test_a_heartbeat_with_a_revoked_credential_is_refused_and_writes_nothing(): void
     {
         $this->journal->owner()
             ->agent('Writer')
@@ -80,24 +80,24 @@ final class RecordHeartbeatTest extends TestCase
                 fn (TestSession $session) => $session->revokeToken(),
             ));
 
-        $this->assertBeatRefused(CredentialRejected::revoked());
+        $this->assertHeartbeatRefused(CredentialRejected::revoked());
     }
 
-    public function test_a_beat_of_a_retired_agent_is_refused_and_writes_nothing(): void
+    public function test_a_heartbeat_of_a_retired_agent_is_refused_and_writes_nothing(): void
     {
         $this->journal->owner()->agent('Writer')->withAgent('Writer', fn (TestAgent $writer) => $writer->retire());
 
-        $this->assertBeatRefused(CredentialRejected::agentRetired());
+        $this->assertHeartbeatRefused(CredentialRejected::agentRetired());
     }
 
-    public function test_a_beat_of_a_session_with_an_ended_status_but_a_live_credential_is_refused(): void
+    public function test_a_heartbeat_of_a_session_with_an_ended_status_but_a_live_credential_is_refused(): void
     {
         $this->journal->owner()
             ->agent('Writer')
             ->withAgent('Writer', fn (TestAgent $writer) => $writer
                 ->session(fn (TestSession $session) => $session->end()));
 
-        $this->assertBeatRefused(CredentialRejected::sessionEnded());
+        $this->assertHeartbeatRefused(CredentialRejected::sessionEnded());
     }
 
     public function test_the_session_table_indexes_status_and_last_heartbeat(): void
@@ -108,9 +108,9 @@ final class RecordHeartbeatTest extends TestCase
     }
 
     /**
-     * The writer's beat is refused as the expected refusal is, and the session keeps no heartbeat.
+     * The writer's heartbeat is refused as the expected refusal is, and the session keeps no heartbeat.
      */
-    private function assertBeatRefused(CredentialRejected $expected): void
+    private function assertHeartbeatRefused(CredentialRejected $expected): void
     {
         $this->journal
             ->assertRefused(

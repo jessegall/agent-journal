@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * An agent's session, acted on in its own scope: it beats, falls silent, exits, loses its credential, starts its
+ * An agent's session, acted on in its own scope: it heartbeats, falls silent, exits, loses its credential, starts its
  * context again, finishes tool calls and is handed its skills, each in the agent's own request.
  */
 final class TestSession
@@ -60,7 +60,7 @@ final class TestSession
 
     /**
      * The session started the seconds ago and the journal's sweep marks it silent, as it marks a start that sent no
-     * beat in that time.
+     * heartbeat in that time.
      */
     public function silentFor(int $seconds): self
     {

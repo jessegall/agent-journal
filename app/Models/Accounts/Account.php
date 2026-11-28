@@ -191,7 +191,7 @@ final class Account extends JournalModel implements EventSource, ReadableModel
     }
 
     /**
-     * The owner asks the host to check a held account again after its last check could not tell.
+     * The owner asks the host to check a held account again after its last check could not decide.
      *
      * @throws AccountRecheckRefused when the account waits for no such check
      */
@@ -438,7 +438,7 @@ final class Account extends JournalModel implements EventSource, ReadableModel
     }
 
     /**
-     * Whether the account is held for its check and the last check could not tell, so the owner may ask again.
+     * Whether the account is held for its check and the last check could not decide, so the owner may ask again.
      */
     public function isCheckInconclusive(): bool
     {
@@ -666,7 +666,7 @@ final class Account extends JournalModel implements EventSource, ReadableModel
     }
 
     /**
-     * The first free label of the driver for a new account: the proposed one, else its numbered variants from 2.
+     * The first free label of the driver for a new account: the proposed one, else its numbered forms from 2.
      */
     public static function resolveFreeLabel(string $driver, AccountLabel $proposed): AccountLabel
     {
@@ -847,7 +847,7 @@ final class Account extends JournalModel implements EventSource, ReadableModel
 
     /**
      * The next account whose check a host runs, for the journal's host transport whoever acts; none when none waits.
-     * A held account whose last check could not tell waits for the owner's recheck.
+     * A held account whose last check could not decide waits for the owner's recheck.
      */
     public static function findNextDueForCheck(): self|null
     {

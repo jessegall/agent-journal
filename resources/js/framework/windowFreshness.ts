@@ -6,7 +6,7 @@ const isStaleKey: InjectionKey<ComputedRef<boolean>> = Symbol(
 );
 
 /**
- * Tells a window's content whether what it shows is its last read, kept after a refresh failed.
+ * Notifies a window's content whether what it shows is its last read, kept after a refresh failed.
  */
 export function provideIsStale(isStale: ComputedRef<boolean>): void {
   provide(isStaleKey, isStale);

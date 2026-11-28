@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 interface UserPresences
 {
     /**
-     * Counts, in one query, the named users whose beat plus the presence window is strictly later than the time.
+     * Counts, in one query, the named users whose heartbeat plus the presence window is strictly later than the time.
      *
      * @param  list<string>  $userIds
      */

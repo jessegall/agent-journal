@@ -59,7 +59,7 @@ final readonly class ProcessFeed
     }
 
     /**
-     * Tells the process's worker that one of its instructions was answered.
+     * Notifies the process's worker that one of its instructions was answered.
      */
     public function markInstruction(string $processId, string $instructionId): void
     {
@@ -69,7 +69,7 @@ final readonly class ProcessFeed
     }
 
     /**
-     * Tells the process's worker that the process ended, so an idle worker learns it from its feed alone.
+     * Notifies the process's worker that the process ended, so an idle worker learns it from its feed alone.
      */
     public function markEnded(string $processId): void
     {

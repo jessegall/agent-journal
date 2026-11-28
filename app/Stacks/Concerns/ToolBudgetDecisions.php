@@ -38,7 +38,7 @@ trait ToolBudgetDecisions
     abstract private function mustActNow(): bool;
 
     /**
-     * The words that tell the agent to act now.
+     * The words that notify the agent to act now.
      */
     abstract private function actNowText(): AgentText;
 }

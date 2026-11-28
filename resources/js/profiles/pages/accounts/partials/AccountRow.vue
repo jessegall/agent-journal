@@ -92,7 +92,7 @@ function openFromRow(event: MouseEvent): void {
 const rechecking = useForm({});
 
 /**
- * Asks the host to check a held account again after its last check could not tell.
+ * Asks the host to check a held account again after its last check could not decide.
  */
 function recheckAccount(): void {
     rechecking.submit(recheck({ account: props.account.id }), {

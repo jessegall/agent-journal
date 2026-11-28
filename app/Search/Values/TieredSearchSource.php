@@ -10,7 +10,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * What a domain tells the shared tiered search about one searchable: the rows the reader may search, the id and
+ * What a domain notifies the shared tiered search about one searchable: the rows the reader may search, the id and
  * title columns, the columns a hit needs, how a row's title is read and becomes a hit, whether the reader may open
  * a record, its complete-reference hit when the words are one, and its long text, when it offers passages.
  *

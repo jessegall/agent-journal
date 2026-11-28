@@ -263,7 +263,7 @@ final class TestJournal
         $policy = $this->app->make(SessionPolicyReader::class)->policyFor($sessionId);
         $stop = new StopIdentity($session->agent_id, $sessionId, $stopId);
 
-        // Opened in its own unit, as the stop hook opens it, so its opening is heard.
+        // Opened in its own unit, as the stop hook opens it, so its opening is received.
         return $this->app->make(EventUnitLifecycle::class)->run(
             DB::connection(),
             'a stop attempt of the test',
@@ -698,7 +698,7 @@ final class TestJournal
     }
 
     /**
-     * The start's session beats now, as a running agent's does, so a signed call of it sends no heartbeat of its own.
+     * The start's session heartbeats now, as a running agent's does, so a signed call of it sends no heartbeat of its own.
      */
     public function heartbeatOf(TestStart|string $start): self
     {

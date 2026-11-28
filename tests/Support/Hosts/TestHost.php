@@ -800,7 +800,7 @@ final class TestHost
     }
 
     /**
-     * Every mock heard only what its script expected, and heard every line it expected.
+     * Every mock received only what its script expected, and received every line it expected.
      */
     public function assertMocksPlayed(): self
     {
@@ -966,7 +966,7 @@ final class TestHost
     }
 
     /**
-     * Each line the journal wrote to Codex's app-server, oldest first, as the mock heard it.
+     * Each line the journal wrote to Codex's app-server, oldest first, as the mock received it.
      *
      * @return list<array<string, mixed>>
      */

@@ -247,7 +247,7 @@ function moveClasses(string $root, array $rows): string|null
 }
 
 /**
- * The edits one move made to files other than the moved ones, kept so a resumed batch can tell them from edits
+ * The edits one move made to files other than the moved ones, kept so a resumed batch can notify them from edits
  * nobody recorded.
  *
  * @param  array<string, mixed>  $state

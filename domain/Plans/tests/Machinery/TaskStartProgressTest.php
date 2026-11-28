@@ -25,8 +25,8 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Settings\SwitchesDomainsOff;
 
 /**
- * A task's start tells the plan that holds it, after the commit: a task in no phase tells no plan, and with Plans
- * switched off the start still works and tells none.
+ * A task's start notifies the plan that holds it, after the commit: a task in no phase notifies no plan, and with Plans
+ * switched off the start still works and notifies none.
  */
 #[TestsMachinery(CountPhaseTaskStates::class)]
 final class TaskStartProgressTest extends TestCase
@@ -80,7 +80,7 @@ final class TaskStartProgressTest extends TestCase
         $plan = Plan::factory()->create();
         $task = $this->tasks()->createTask('task');
         $this->planStructure()->addTasks($this->planStructure()->addPhase($plan, 'Work'), [$task->id]);
-        $progress = $this->heard();
+        $progress = $this->received();
 
         $this->start($task);
 
@@ -89,7 +89,7 @@ final class TaskStartProgressTest extends TestCase
 
     public function test_a_task_in_no_phase_notifies_no_plan(): void
     {
-        $progress = $this->heard();
+        $progress = $this->received();
 
         $this->start($this->tasks()->createTask('Loose'));
 
@@ -102,7 +102,7 @@ final class TaskStartProgressTest extends TestCase
         $task = $this->tasks()->createTask('task');
         $this->planStructure()->addTasks($this->planStructure()->addPhase($plan, 'Work'), [$task->id]);
         $this->switchDomainOff('plans');
-        $progress = $this->heard();
+        $progress = $this->received();
 
         $this->start($task);
 
@@ -133,19 +133,19 @@ final class TaskStartProgressTest extends TestCase
      *
      * @return callable(): list<PlanProgressChanged>
      */
-    private function heard(): callable
+    private function received(): callable
     {
-        $heard = [];
+        $received = [];
 
         $this->app->make(Dispatcher::class)->listen(
             PlanProgressChanged::class,
-            function (PlanProgressChanged $changed) use (&$heard): void {
-                $heard[] = $changed;
+            function (PlanProgressChanged $changed) use (&$received): void {
+                $received[] = $changed;
             },
         );
 
-        return function () use (&$heard): array {
-            return $heard;
+        return function () use (&$received): array {
+            return $received;
         };
     }
 }

@@ -10,7 +10,7 @@ use App\Policies\AccountPolicy;
 use App\Support\Command;
 
 /**
- * The owner asks the host to check a held account again after its last check could not tell whether it still signs
+ * The owner asks the host to check a held account again after its last check could not say whether it still signs
  * in; starts stay blocked until a check gives an answer.
  *
  * @extends Command<null>

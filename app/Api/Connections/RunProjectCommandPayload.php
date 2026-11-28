@@ -50,7 +50,7 @@ final class RunProjectCommandPayload extends Data implements ApiPayload
         #[MapName('request_key'), WithCast(CallKeyCast::class), WithTransformer(CallKeyTransformer::class)]
         public readonly CallKey $requestKey,
         // What was piped into the verb: an empty pipe arrives as an empty string or none, which Laravel's rules
-        // cannot tell apart, so pipedInput answers both as nothing piped.
+        // cannot distinguish them, so pipedInput answers both as nothing piped.
         #[Max(1_048_576)]
         public readonly string|null $stdin = null,
     ) {}
