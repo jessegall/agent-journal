@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Processes\Contracts\Watchdog;
+use App\Processes\Contracts\LoopTimeout;
 
 /**
  * Keeps whether it is armed and how often it was armed, and never ends the process.
  */
-final class FakeWatchdog implements Watchdog
+final class FakeLoopTimeout implements LoopTimeout
 {
     public int $armings = 0;
 

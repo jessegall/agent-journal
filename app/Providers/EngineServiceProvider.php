@@ -14,13 +14,13 @@ use App\Engine\EngineLoop;
 use App\Engine\EngineSettings;
 use App\Engine\EngineTickedDelivery;
 use App\Engine\FrameBaselines;
+use App\Engine\LoopTimeout;
 use App\Engine\TickCandidates;
 use App\Engine\TickDelivery;
 use App\Engine\TickOrigins;
-use App\Engine\Watchdog;
 use App\Navigation\ExpireNavigationRequestsOnTick;
+use App\Processes\Contracts\LoopTimeout as LoopTimeoutContract;
 use App\Processes\Contracts\StopTimes as StopTimesContract;
-use App\Processes\Contracts\Watchdog as WatchdogContract;
 use App\Reads\SelfMeasuredCommands;
 use App\Sessions\EnforceSessionStartLimitsOnTick;
 use App\Sessions\InterruptStuckTurnsOnTick;
@@ -50,7 +50,7 @@ final class EngineServiceProvider extends ServiceProvider
             $app->make('config')->integer('journal.engine.pass_budget_ms'),
             $app->make('config')->integer('journal.engine.command_budget_ms'),
             $app->make('config')->integer('journal.engine.batch_size'),
-            $app->make('config')->integer('journal.engine.watchdog_seconds'),
+            $app->make('config')->integer('journal.engine.loop_timeout_seconds'),
         ));
 
         $this->app->singleton(AdvisoryEngineLock::class);
@@ -64,7 +64,7 @@ final class EngineServiceProvider extends ServiceProvider
         $this->app->singleton(EngineListenerSet::class);
         $this->app->scoped(EngineTickedDelivery::class);
         $this->app->singleton(SleeperContract::class, Sleeper::class);
-        $this->app->singleton(WatchdogContract::class, Watchdog::class);
+        $this->app->singleton(LoopTimeoutContract::class, LoopTimeout::class);
         $this->app->singleton(EngineLoop::class);
         $this->app->singleton(TickCandidates::class);
         $this->app->singleton(FrameBaselines::class);

@@ -7,7 +7,7 @@ namespace App\Processes\Contracts;
 /**
  * Ends the process when a pass runs past its time, even inside a blocking call.
  */
-interface Watchdog
+interface LoopTimeout
 {
     /**
      * Ends the process if it is not disarmed within the seconds.
@@ -15,7 +15,7 @@ interface Watchdog
     public function arm(int $seconds): void;
 
     /**
-     * Calls off the watchdog armed before.
+     * Calls off the loop timeout armed before.
      */
     public function disarm(): void;
 }

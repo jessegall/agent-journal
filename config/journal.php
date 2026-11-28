@@ -401,7 +401,7 @@ return [
 
         /*
         |--------------------------------------------------------------------------
-        | Watchdog Seconds
+        | Loop Timeout Seconds
         |--------------------------------------------------------------------------
         |
         | After how many seconds the process alarm ends a pass that hangs. A
@@ -409,7 +409,7 @@ return [
         |
         */
 
-        'watchdog_seconds' => 10,
+        'loop_timeout_seconds' => 10,
 
         /*
         |--------------------------------------------------------------------------

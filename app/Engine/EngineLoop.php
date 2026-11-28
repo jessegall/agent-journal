@@ -6,7 +6,7 @@ namespace App\Engine;
 
 use App\Engine\Ticks\ElapsedTime;
 use App\Events\Engine\EngineTicked;
-use App\Processes\Contracts\Watchdog;
+use App\Processes\Contracts\LoopTimeout;
 use App\Time\Contracts\MonotonicClock;
 use App\Time\Contracts\Sleeper;
 use Carbon\CarbonImmutable;
@@ -36,7 +36,7 @@ final class EngineLoop
         private readonly AdvisoryEngineLock $lock,
         private readonly MonotonicClock $clock,
         private readonly Sleeper $sleeper,
-        private readonly Watchdog $watchdog,
+        private readonly LoopTimeout $loopTimeout,
         private readonly EnginePass $pass,
         private readonly EngineSettings $settings,
         private readonly Container $container,
@@ -106,13 +106,13 @@ final class EngineLoop
     }
 
     /**
-     * Runs one pass under the watchdog and answers when it started.
+     * Runs one pass under the loop timeout and answers when it started.
      */
     private function runPass(int $boundary, int $previousPassStart): int
     {
         $start = $this->clock->nanoseconds();
         $event = new EngineTicked(CarbonImmutable::now(), ElapsedTime::between($previousPassStart, $start));
-        $this->watchdog->arm($this->settings->watchdogSeconds);
+        $this->loopTimeout->arm($this->settings->loopTimeoutSeconds);
 
         try {
             $this->pass->run(function () use ($event, $start): void {
@@ -122,7 +122,7 @@ final class EngineLoop
         } catch (Throwable $failure) {
             $this->log->error('Engine pass failed', ['exception' => $failure]);
         } finally {
-            $this->watchdog->disarm();
+            $this->loopTimeout->disarm();
         }
 
         $this->log->info('Engine pass', [

@@ -15,6 +15,6 @@ final readonly class EngineSettings
         public int $passBudgetMilliseconds,
         public int $commandBudgetMilliseconds,
         public int $batchSize,
-        public int $watchdogSeconds,
+        public int $loopTimeoutSeconds,
     ) {}
 }
