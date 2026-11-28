@@ -11,8 +11,8 @@ use DateTimeZone;
 use Illuminate\Http\Request;
 
 /**
- * What the console asks of one history group: Cleared, or Fixed for you split into Today and Earlier fixes by the
- * browser's time zone, the page and the read key; an unknown zone counts as UTC.
+ * What the console asks of one collapsed group: Cleared, Fixed for you split into Today and Earlier fixes by the
+ * browser's time zone, or Ignored, with the page and the read key; an unknown zone counts as UTC.
  */
 final readonly class ProblemHistoryView
 {
@@ -31,7 +31,7 @@ final readonly class ProblemHistoryView
     public static function fromRequest(Request $request, ActorReference $viewer): self
     {
         $section = ProblemSection::tryFrom($request->string('historySection')->toString());
-        $section = $section === ProblemSection::Fixed ? $section : ProblemSection::Cleared;
+        $section = $section === null || $section === ProblemSection::Open ? ProblemSection::Cleared : $section;
         $isOlder = $section === ProblemSection::Fixed && $request->boolean('historyOlder');
         $zoneName = $request->string('historyZone')->limit(self::ZONE_MAXIMUM, '')->toString();
         $isKnownZone = in_array($zoneName, DateTimeZone::listIdentifiers(), true);

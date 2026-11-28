@@ -100,13 +100,20 @@ final readonly class ProblemConsoleRead
     }
 
     /**
-     * One page of a history group: Cleared, or Fixed for you today or earlier in the browser's zone.
+     * One page of a collapsed group: Cleared, Fixed for you today or earlier in the browser's zone, or Ignored.
      *
      * @throws ProblemRefused
      */
     public function history(ActorReference $owner, ProblemHistoryView $view): ProblemConsoleData
     {
         $this->assertOwner();
+
+        if ($view->section === ProblemSection::Ignored) {
+            $hidden = Problem::query()->active()->hiddenFrom($owner)->newestFirst();
+
+            return $this->page($hidden, $view->section, null, $view->page, $view->readKey, $owner);
+        }
+
         $status = $view->section === ProblemSection::Fixed ? ProblemStatus::Fixed : ProblemStatus::Cleared;
         $rows = Problem::query()->closedAs($status);
 
