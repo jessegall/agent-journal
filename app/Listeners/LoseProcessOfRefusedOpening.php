@@ -30,11 +30,13 @@ final readonly class LoseProcessOfRefusedOpening implements Listener
 
         $process = HostProcess::findLocked($fact->processId);
 
-        if ($process->isOrdered()) {
-            $reason = $fact->reason === null ? '' : ", {$fact->reason}";
-            $process->lose("the host refused to open it ({$fact->refusal->value}){$reason}", $this->clock->now());
+        // A process that ran has its open answered by its own end; only a refusal of one that never ran settles it.
+        if (! $process->isOrdered()) {
+            return;
         }
 
+        $reason = $fact->reason === null ? '' : ", {$fact->reason}";
+        $process->lose("the host refused to open it ({$fact->refusal->value}){$reason}", $this->clock->now());
         $this->retries->settleRefusedOpen(HostInstruction::findLocked($fact->instructionId));
     }
 }

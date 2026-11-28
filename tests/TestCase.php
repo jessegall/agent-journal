@@ -81,9 +81,6 @@ abstract class TestCase extends BaseTestCase
         $this->app->make(Translator::class)->addNamespace('tests', base_path('tests/Fixtures/AgentTexts/lang'));
         $this->beforeApplicationDestroyed(fn () => $this->closeConnections());
         $this->keepProcessOutputApart();
-        // One recorder for the whole test, kept when a request of the test forgets the scoped instances.
-        $failures = $this->app->make(RecordedListenerFailures::class);
-        $this->app->bind(CommittedListenerFailures::class, fn () => $failures);
     }
 
     /**
@@ -115,7 +112,8 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Lets the test seed, and owns its outer transaction, before any trait's own setUp writes rows or sends commands.
+     * Lets the test seed, owns its outer transaction and records its listener failures, before any trait's own setUp
+     * writes rows, sends commands or builds the publication that hands those failures on.
      *
      * @return array<class-string, class-string>
      */
@@ -123,6 +121,9 @@ abstract class TestCase extends BaseTestCase
     {
         $this->allowSeedingOutsideCommands();
         $this->app->make(OuterTransactionOwner::class)->register();
+        // One recorder for the whole test, kept when a request of the test forgets the scoped instances.
+        $failures = $this->app->make(RecordedListenerFailures::class);
+        $this->app->bind(CommittedListenerFailures::class, fn () => $failures);
 
         return parent::setUpTraits();
     }
