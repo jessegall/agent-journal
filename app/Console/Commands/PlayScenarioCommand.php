@@ -49,7 +49,8 @@ final class PlayScenarioCommand extends Command
 
     protected $signature = 'recordings:play
         {scenario : The scenario as driver/name, its file under resources/recordings/scenarios}
-        {--owner= : The owner the steps run as, by email}';
+        {--owner= : The owner the steps run as, by email}
+        {--machine-value=* : A value of the recording machine to fake, such as its home folder or its user name}';
 
     protected $description = 'Play a scenario on this journal and write its recording';
 
@@ -90,7 +91,7 @@ final class PlayScenarioCommand extends Command
             );
 
             $drafts->closeRun();
-            $folder = $finisher->finish($drafts->run());
+            $folder = $finisher->finish($drafts->run(), $this->machineValues());
             $drafts->clear();
         } catch (RecordingSwitchedOff|ScenarioInvalid|ScenarioStuck|RecordingUnfinished|RecordedEnvironmentRefused
             |RecordingOutsideContainer|RecordingBreaksProtocol|RecordingLeaks|HostProtocolDrifted $refused) {
@@ -176,5 +177,15 @@ final class PlayScenarioCommand extends Command
         }
 
         return (string) $this->ask('Type the code the page shows, or press Enter', '');
+    }
+
+    /**
+     * The recording machine's own values the script passes, each one to fake in the recording.
+     *
+     * @return list<string>
+     */
+    private function machineValues(): array
+    {
+        return array_values(array_filter(array_map(strval(...), (array) $this->option('machine-value'))));
     }
 }

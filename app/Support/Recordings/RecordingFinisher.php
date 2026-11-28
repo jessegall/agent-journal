@@ -51,7 +51,11 @@ final readonly class RecordingFinisher
     /**
      * @throws HostProtocolDrifted
      */
-    public function finish(RecordingRun $run): FilePath
+    /**
+     * @param  list<string>  $machineValues  the recording machine's own values, such as its home folder and its user's
+     *                                       names, which a person's own terminal carries and the journal cannot know
+     */
+    public function finish(RecordingRun $run, array $machineValues = []): FilePath
     {
         $drifted = $this->protocolCheck->drifted();
 
@@ -62,6 +66,7 @@ final readonly class RecordingFinisher
         $personal = [
             ...User::resolvePersonalValues(),
             ...Account::resolvePersonalValues(),
+            ...$machineValues,
         ];
 
         $fakes = new RecordingFakes($run->environment(), $personal);

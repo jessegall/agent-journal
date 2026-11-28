@@ -133,6 +133,21 @@ final class RecordingFinisherTest extends TestCase
         $this->assertSame(['https://real.example/journal'], $run->knownValues());
     }
 
+    public function test_a_value_of_the_recording_machine_is_faked_and_never_written(): void
+    {
+        $machine = RecordedCall::askedBy(Request::create('/host/heartbeat', 'POST', content: (string) json_encode([
+            'live_processes' => ['/Users/someone-real/project'],
+        ])));
+
+        $this->app->make(RecordingFinisher::class)->finish(
+            $this->runOf([$this->hostExchange([RecordedEvent::asked(10, $machine)])]),
+            ['/Users/someone-real'],
+        );
+
+        $written = implode('', array_map(fn ($file) => File::get($file), File::allFiles($this->folder)));
+        $this->assertStringNotContainsString('someone-real', $written);
+    }
+
     public function test_a_session_variable_of_the_recording_user_refuses_the_run(): void
     {
         $this->assertRefusedKeepingTheEarlierFolder(RecordedEnvironmentRefused::class, fn () => $this->runOf([
