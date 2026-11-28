@@ -67,12 +67,13 @@ final class ScenarioStuck extends RuntimeException
         return new self("The scenario {$scenario} is stuck at step {$place}: waiting for {$fact->value}, its session ended: {$reason}");
     }
 
-    public static function at(string $scenario, int $step, ScenarioFact $fact, int $seconds): self
+    public static function at(ScenarioRun $run, ScenarioFact $fact, int $seconds): self
     {
-        $place = $step + 1;
-
+        $place = $run->stepIndex() + 1;
         $waited = "{$fact->value} did not happen in {$seconds} seconds";
+        $signIn = $run->signInState();
+        $why = $signIn === '' ? '' : ": {$signIn}";
 
-        return new self("The scenario {$scenario} is stuck at step {$place}: {$waited}.");
+        return new self("The scenario {$run->scenario->name} is stuck at step {$place}: {$waited}{$why}.");
     }
 }

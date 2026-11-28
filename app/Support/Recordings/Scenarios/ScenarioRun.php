@@ -6,6 +6,7 @@ namespace App\Support\Recordings\Scenarios;
 
 use App\Connections\Enums\BindingReadiness;
 use App\Models\Access\User;
+use App\Models\Accounts\SignInAttempt;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Drivers\DriverRequest;
@@ -390,6 +391,27 @@ final class ScenarioRun
     public function signInAttempt(): string|null
     {
         return $this->signInAttempt;
+    }
+
+    /**
+     * Where the play's sign-in attempt stands, in words: its status and the refusal its runner gave, so a play stuck
+     * on a sign-in says why the fact never came; empty when the play started no sign-in.
+     */
+    public function signInState(): string
+    {
+        if ($this->signInAttempt === null) {
+            return '';
+        }
+
+        $attempt = SignInAttempt::query()->find($this->signInAttempt);
+
+        if ($attempt === null) {
+            return 'its sign-in attempt is gone';
+        }
+
+        $refusal = $attempt->refusal === null ? '' : ", refused: {$attempt->refusal}";
+
+        return "its sign-in attempt is {$attempt->status->value}{$refusal}";
     }
 
     /**

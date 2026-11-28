@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Recordings;
 
 use App\Hosts\Commands\MakeHostFolder\MakeHostFolderCommand;
+use App\Models\Accounts\SignInAttempt;
 use App\Sessions\Commands\EndStoppedSession\EndStoppedSessionCommand;
 use App\Support\Recordings\Scenarios\Enums\ScenarioFact;
 use App\Support\Recordings\Scenarios\Exceptions\ScenarioStuck;
@@ -55,6 +56,20 @@ final class ScenarioFactTest extends TestCase
         );
     }
 
+    public function test_a_play_stuck_on_a_sign_in_names_where_its_attempt_stands(): void
+    {
+        $this->journal->beginSignIn('Claude', 'claude-code');
+        $run = $this->runOf([]);
+        $run->holdSignInAttempt($this->journal->signInCalled('Claude'));
+        $status = SignInAttempt::query()->findOrFail($this->journal->signInCalled('Claude'))->status->value;
+
+        $this->assertSame(
+            "The scenario {$run->scenario->name} is stuck at step 1: signed-in did not happen in 30 seconds: "
+            ."its sign-in attempt is {$status}.",
+            ScenarioStuck::at($run, ScenarioFact::SignedIn, 30)->getMessage(),
+        );
+    }
+
     public function test_a_running_session_is_not_stopped_and_its_turn_has_not_ended(): void
     {
         $this->journal->idleAgent('Coder')->startSession('Coder', 'Coder');
@@ -96,7 +111,7 @@ final class ScenarioFactTest extends TestCase
         $hostId = $this->journal->hostCalled('Mac')->hostId;
         $this->journal->asSystem(new MakeHostFolderCommand($hostId, 'cleanup', 'scenario-cleanup'));
 
-        $this->expectExceptionObject(ScenarioStuck::at($scenario->name, 0, ScenarioFact::InstructionsAnswered, 0));
+        $this->expectExceptionObject(ScenarioStuck::at($run, ScenarioFact::InstructionsAnswered, 0));
         $this->app->make(ScenarioPlayer::class)->playNext($run, fn () => '');
     }
 

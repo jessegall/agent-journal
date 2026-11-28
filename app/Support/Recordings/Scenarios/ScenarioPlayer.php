@@ -499,7 +499,7 @@ final readonly class ScenarioPlayer
             $this->sleeper->sleep(self::LOOK_NANOSECONDS);
         }
 
-        throw ScenarioStuck::at($run->scenario->name, $run->stepIndex(), $fact, $seconds);
+        throw ScenarioStuck::at($run, $fact, $seconds);
     }
 
     /**
