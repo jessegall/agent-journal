@@ -13,7 +13,7 @@ use App\Asks\SupervisorOwner;
 use App\Assignments\Contracts\JournalAssignmentWriter;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Asks\Ask;
-use App\Models\Asks\AskHop;
+use App\Models\Asks\AskLevel;
 use App\Support\ActorReference;
 use App\Values\AskReference;
 
@@ -39,8 +39,8 @@ final readonly class ReplyToAskHandler implements CommandHandler
 
         $this->admission->requireCurrent($command->ask, CoreAskType::Question->requiredCommand(), $ask->version);
 
-        $hop = AskHop::findCurrentFor($ask);
-        $this->attention->retainReply($ask, $hop, $body);
+        $level = AskLevel::findCurrentFor($ask);
+        $this->attention->retainReply($ask, $level, $body);
         $this->assignments->releaseForJournal($ask->assignmentIdentity());
         $ask->close();
 

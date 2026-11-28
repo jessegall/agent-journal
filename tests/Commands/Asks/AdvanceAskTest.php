@@ -20,7 +20,7 @@ use App\Bus\RequestKey;
 use App\Engine\EngineAccess;
 use App\Models\Agents\Agent;
 use App\Models\Asks\Ask;
-use App\Models\Asks\AskHop;
+use App\Models\Asks\AskLevel;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\ProfileProposal;
 use App\Support\ActorReference;
@@ -46,7 +46,7 @@ final class AdvanceAskTest extends TestCase
     use CommitsHookRows;
 
     private const array TABLES = [
-        'ask_hops', 'asks', 'ask_requesters', 'supervisor_changes', 'supervisor_links',
+        'ask_levels', 'asks', 'ask_requesters', 'supervisor_changes', 'supervisor_links',
         'assignments', 'command_receipts', 'session_tokens', 'agent_sessions', 'agents', 'profile_revisions', 'profiles',
         'agent_stacks', 'users',
     ];
@@ -93,7 +93,7 @@ final class AdvanceAskTest extends TestCase
         $this->advanceAt($ask, $start->addMinutes(16));
 
         $this->assertTrue($ask->refresh()->open);
-        $this->assertSame($this->journal->ownerUser()->id, AskHop::findCurrentFor($ask)->actor_id);
+        $this->assertSame($this->journal->ownerUser()->id, AskLevel::findCurrentFor($ask)->actor_id);
 
         $this->advanceAt($ask, $start->addMinutes(32));
 
@@ -121,7 +121,7 @@ final class AdvanceAskTest extends TestCase
 
     private function answer(Ask $ask): void
     {
-        AskHop::findCurrentFor($ask->refresh())->answer('Done.', 'delivered');
+        AskLevel::findCurrentFor($ask->refresh())->answer('Done.', 'delivered');
         $ask->close();
     }
 
@@ -146,9 +146,9 @@ final class AdvanceAskTest extends TestCase
      */
     private function dueAskIds(CarbonImmutable $now): array
     {
-        $due = $this->app->make(AskClock::class)->dueHops($now, 5);
+        $due = $this->app->make(AskClock::class)->dueLevels($now, 5);
 
-        return array_map(fn (AskHop $hop) => $hop->ask_id, $due);
+        return array_map(fn (AskLevel $level) => $level->ask_id, $due);
     }
 
     private function superviseWith(Agent $agent, SupervisorTarget $target): void

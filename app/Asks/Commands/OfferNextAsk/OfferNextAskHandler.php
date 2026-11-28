@@ -6,7 +6,7 @@ namespace App\Asks\Commands\OfferNextAsk;
 
 use App\Asks\AskAttention;
 use App\Bus\Contracts\CommandHandler;
-use App\Models\Asks\AskHop;
+use App\Models\Asks\AskLevel;
 
 final readonly class OfferNextAskHandler implements CommandHandler
 {
@@ -14,7 +14,7 @@ final readonly class OfferNextAskHandler implements CommandHandler
 
     public function handle(OfferNextAskCommand $command): void
     {
-        $hop = AskHop::query()->whereKey($command->hopId)->sole();
-        $this->attention->offerNext($hop->actor());
+        $level = AskLevel::query()->whereKey($command->levelId)->sole();
+        $this->attention->offerNext($level->actor());
     }
 }

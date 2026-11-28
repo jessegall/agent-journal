@@ -8,8 +8,8 @@ use App\Asks\Commands\OfferNextAsk\OfferNextAskCommand;
 use App\Contracts\Events\Event;
 use App\Events\Asks\AskClosed;
 use App\Events\Asks\AskEvent;
-use App\Events\Asks\AskHopAssigned;
-use App\Models\Asks\AskHop;
+use App\Events\Asks\AskLevelAssigned;
+use App\Models\Asks\AskLevel;
 use App\Stacks\Attributes\StateType;
 use App\Stacks\Contracts\Work\DurableState;
 use App\Stacks\Contracts\Work\UniqueSubjectState;
@@ -20,8 +20,8 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * An agent that holds an ask's hop and has to answer it. The hop stays open until the state receives the ask closed or
- * handed on to another hop.
+ * An agent that holds an ask's level and has to answer it. The level stays open until the state receives the ask closed or
+ * handed on to another level.
  */
 #[StateType(AnswerAskStateReference::class, version: 1)]
 final class AnswerAskState extends AgentState implements DurableState, UniqueSubjectState
@@ -30,12 +30,12 @@ final class AnswerAskState extends AgentState implements DurableState, UniqueSub
 
     public function __construct(
         private readonly string $askId,
-        private readonly string $hopId
+        private readonly string $levelId
     ) {}
 
     public function stateSubject(): RecordIdentity
     {
-        return new RecordIdentity(AskHop::linkType(), $this->hopId);
+        return new RecordIdentity(AskLevel::linkType(), $this->levelId);
     }
 
     public function isFinished(): bool
@@ -65,15 +65,15 @@ final class AnswerAskState extends AgentState implements DurableState, UniqueSub
     {
         $this->isOpen = false;
 
-        return new OfferNextAskCommand($this->hopId);
+        return new OfferNextAskCommand($this->levelId);
     }
 
     /**
-     * A new hop of the same ask hands it on: this hop is no longer the one to answer.
+     * A new level of the same ask hands it on: this level is no longer the one to answer.
      */
-    public function onAskHopAssigned(AskHopAssigned $event): void
+    public function onAskLevelAssigned(AskLevelAssigned $event): void
     {
-        if ($event->hopId !== $this->hopId) {
+        if ($event->levelId !== $this->levelId) {
             $this->isOpen = false;
         }
     }

@@ -10,10 +10,10 @@ use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
 use App\Concerns\RaisesEvents;
 use App\Contracts\Events\EventSource;
-use App\Events\Asks\AskHopAnswered;
-use App\Events\Asks\AskHopAssigned;
-use App\Events\Asks\AskHopAttentionRecorded;
-use App\Events\Asks\AskHopWakeRecorded;
+use App\Events\Asks\AskLevelAnswered;
+use App\Events\Asks\AskLevelAssigned;
+use App\Events\Asks\AskLevelAttentionRecorded;
+use App\Events\Asks\AskLevelWakeRecorded;
 use App\Models\Support\Accessor;
 use App\Models\Support\HasActorColumns;
 use App\Models\Support\JournalModel;
@@ -43,7 +43,7 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class AskHop extends JournalModel implements EventSource, ReadableModel
+final class AskLevel extends JournalModel implements EventSource, ReadableModel
 {
     use BoundedReads;
     use HasActorColumns;
@@ -56,7 +56,7 @@ final class AskHop extends JournalModel implements EventSource, ReadableModel
     /**
      * Orders question and stuck asks before review and merge asks.
      */
-    private const string URGENT_FIRST = 'case when ask_hops.type_key in (?, ?) then 0 else 1 end';
+    private const string URGENT_FIRST = 'case when ask_levels.type_key in (?, ?) then 0 else 1 end';
 
     protected function casts(): array
     {
@@ -70,56 +70,56 @@ final class AskHop extends JournalModel implements EventSource, ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * The ask's new hop to its holder, at the ask's version and the routing configuration's version, kept apart.
+     * The ask's new level to its holder, at the ask's version and the routing configuration's version, kept apart.
      */
     public static function create(Ask $ask, ActorReference $holder, int $routeVersion): self
     {
-        $hop = new self();
-        $hop->ask_id = $ask->id;
-        $hop->actor_type = $holder->type;
-        $hop->actor_id = $holder->id;
-        $hop->type_key = $ask->type_key->key;
-        $hop->version = $ask->version;
-        $hop->route_version = $routeVersion;
-        $hop->accepted_at = CarbonImmutable::now();
+        $level = new self();
+        $level->ask_id = $ask->id;
+        $level->actor_type = $holder->type;
+        $level->actor_id = $holder->id;
+        $level->type_key = $ask->type_key->key;
+        $level->version = $ask->version;
+        $level->route_version = $routeVersion;
+        $level->accepted_at = CarbonImmutable::now();
 
-        $hop->saveAndAssert();
-        $hop->raise(new AskHopAssigned($ask->id, $hop->id, $hop->type_key, $holder));
+        $level->saveAndAssert();
+        $level->raise(new AskLevelAssigned($ask->id, $level->id, $level->type_key, $holder));
 
-        return $hop;
+        return $level;
     }
 
     // ----------[ Mutations ]----------
 
     /**
-     * The hop's target answered, with the body and how much attention it asks.
+     * The level's target answered, with the body and how much attention it asks.
      */
     public function answer(string $body, string $attention): void
     {
         $this->result = $body;
         $this->attention = $attention;
         $this->save();
-        $this->raise(new AskHopAnswered($this->ask_id, $this->id));
+        $this->raise(new AskLevelAnswered($this->ask_id, $this->id));
     }
 
     /**
-     * The hop keeps how its target was woken.
+     * The level keeps how its target was woken.
      */
     public function recordWake(string $wake): void
     {
         $this->wake = $wake;
         $this->save();
-        $this->raise(new AskHopWakeRecorded($this->ask_id, $this->id, $wake));
+        $this->raise(new AskLevelWakeRecorded($this->ask_id, $this->id, $wake));
     }
 
     /**
-     * The hop keeps how much attention its answer asks.
+     * The level keeps how much attention its answer asks.
      */
     public function recordAttention(string $attention): void
     {
         $this->attention = $attention;
         $this->save();
-        $this->raise(new AskHopAttentionRecorded($this->ask_id, $this->id, $attention));
+        $this->raise(new AskLevelAttentionRecorded($this->ask_id, $this->id, $attention));
     }
 
     // ----------[ Predicates ]----------
@@ -139,7 +139,7 @@ final class AskHop extends JournalModel implements EventSource, ReadableModel
     // ----------[ Accessors ]----------
 
     /**
-     * The holder as one text, to group the hops of one holder's queue.
+     * The holder as one text, to group the levels of one holder's queue.
      *
      * @return Attribute<non-falsy-string, never>
      */
@@ -151,23 +151,23 @@ final class AskHop extends JournalModel implements EventSource, ReadableModel
     // ----------[ Queries ]----------
 
     /**
-     * The holder of the ask's hop before this one, when the ask had one.
+     * The holder of the ask's level before this one, when the ask had one.
      *
      * @return Option<ActorReference>
      */
-    public static function resolveHolderBefore(string $askId, string $hopId): Option
+    public static function resolveHolderBefore(string $askId, string $levelId): Option
     {
         return self::query()
             ->ofAsks([$askId])
-            ->whereKeyNot($hopId)
+            ->whereKeyNot($levelId)
             ->newestVersionFirst()
             ->newestFirst()
             ->firstOption()
-            ->map(fn (self $hop) => $hop->actor());
+            ->map(fn (self $level) => $level->actor());
     }
 
     /**
-     * The holder of the ask's newest hop, the final holder once the ask closed, when the ask was ever assigned.
+     * The holder of the ask's newest level, the final holder once the ask closed, when the ask was ever assigned.
      *
      * @return Option<ActorReference>
      */
@@ -178,7 +178,7 @@ final class AskHop extends JournalModel implements EventSource, ReadableModel
             ->newestVersionFirst()
             ->newestFirst()
             ->firstOption()
-            ->map(fn (self $hop) => $hop->actor());
+            ->map(fn (self $level) => $level->actor());
     }
 
     public static function findCurrentFor(Ask $ask): self
@@ -196,25 +196,25 @@ final class AskHop extends JournalModel implements EventSource, ReadableModel
     }
 
     /**
-     * The version of each of the hops that is still current, keyed by hop id; a hop that is no longer current is left
+     * The version of each of the levels that is still current, keyed by level id; a level that is no longer current is left
      * out.
      *
-     * @param  list<string>  $hops
+     * @param  list<string>  $levels
      * @return array<string, int>
      */
-    public static function resolveActiveVersions(array $hops): array
+    public static function resolveActiveVersions(array $levels): array
     {
-        if ($hops === []) {
+        if ($levels === []) {
             return [];
         }
 
-        return self::query()->currentHops()->whereKey($hops)
-            ->pluck('ask_hops.version', 'ask_hops.id')->map(fn (mixed $version) => (int) $version)->all();
+        return self::query()->currentLevels()->whereKey($levels)
+            ->pluck('ask_levels.version', 'ask_levels.id')->map(fn (mixed $version) => (int) $version)->all();
     }
 
     public static function findNextFor(ActorReference $holder): self|null
     {
-        return self::query()->currentHops()
+        return self::query()->currentLevels()
             ->byActor($holder)
             ->urgentFirst()
             ->acceptedFirst()
@@ -222,23 +222,23 @@ final class AskHop extends JournalModel implements EventSource, ReadableModel
     }
 
     /**
-     * The unanswered current hops of open asks, oldest first, for the ask clock.
+     * The unanswered current levels of open asks, oldest first, for the ask clock.
      *
      * @return list<self>
      */
     public static function findUnansweredCurrent(int $limit): array
     {
-        $hops = self::query()->currentHops()
+        $levels = self::query()->currentLevels()
             ->unanswered()
             ->acceptedFirst()
             ->limit($limit)
             ->get();
 
-        return array_values($hops->all());
+        return array_values($levels->all());
     }
 
     /**
-     * When each holder last answered a hop, by holder key, so its queued asks wait from that moment.
+     * When each holder last answered a level, by holder key, so its queued asks wait from that moment.
      *
      * @return array<string, CarbonImmutable>
      */
@@ -259,7 +259,7 @@ final class AskHop extends JournalModel implements EventSource, ReadableModel
     }
 
     /**
-     * Whether the actor already held a hop of the ask, which makes an escalation to it a cycle.
+     * Whether the actor already held a level of the ask, which makes an escalation to it a cycle.
      */
     public static function hasHeld(Ask $ask, ActorReference $actor): bool
     {
@@ -272,21 +272,21 @@ final class AskHop extends JournalModel implements EventSource, ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function currentHops(Builder $query): void
+    protected function currentLevels(Builder $query): void
     {
-        $query->join('asks', 'asks.id', '=', 'ask_hops.ask_id')
+        $query->join('asks', 'asks.id', '=', 'ask_levels.ask_id')
             ->join('assignments', function ($assignment): void {
-                $assignment->on('assignments.record_id', '=', 'ask_hops.ask_id')
+                $assignment->on('assignments.record_id', '=', 'ask_levels.ask_id')
                     ->where('assignments.record_type', Ask::linkType())
-                    ->whereColumn('assignments.holder_type', 'ask_hops.actor_type')
-                    ->whereColumn('assignments.holder_id', 'ask_hops.actor_id');
+                    ->whereColumn('assignments.holder_type', 'ask_levels.actor_type')
+                    ->whereColumn('assignments.holder_id', 'ask_levels.actor_id');
             })
-            ->where('asks.open', true)->whereColumn('asks.version', 'ask_hops.version')
-            ->select('ask_hops.*');
+            ->where('asks.open', true)->whereColumn('asks.version', 'ask_levels.version')
+            ->select('ask_levels.*');
     }
 
     /**
-     * The hops of the asks.
+     * The levels of the asks.
      *
      * @param  Builder<self>  $query
      * @param  list<string>  $ids
@@ -294,55 +294,55 @@ final class AskHop extends JournalModel implements EventSource, ReadableModel
     #[Scope]
     protected function ofAsks(Builder $query, array $ids): void
     {
-        $query->whereIn('ask_hops.ask_id', $ids);
+        $query->whereIn('ask_levels.ask_id', $ids);
     }
 
     /**
-     * The hop of that version of its ask.
+     * The level of that version of its ask.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function atVersion(Builder $query, int $version): void
     {
-        $query->where('ask_hops.version', $version);
+        $query->where('ask_levels.version', $version);
     }
 
     /**
-     * The hops that hold an answer.
+     * The levels that hold an answer.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function answered(Builder $query): void
     {
-        $query->whereNotNull('ask_hops.result');
+        $query->whereNotNull('ask_levels.result');
     }
 
     /**
-     * The hops that hold no answer yet.
+     * The levels that hold no answer yet.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function unanswered(Builder $query): void
     {
-        $query->whereNull('ask_hops.result');
+        $query->whereNull('ask_levels.result');
     }
 
     /**
-     * The hops newest version first, before any order set earlier.
+     * The levels newest version first, before any order set earlier.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function newestVersionFirst(Builder $query): void
     {
-        $query->reorder('ask_hops.version', 'desc');
+        $query->reorder('ask_levels.version', 'desc');
     }
 
     /**
-     * The hops of an urgent ask type first.
+     * The levels of an urgent ask type first.
      *
      * @param  Builder<self>  $query
      */
@@ -353,14 +353,14 @@ final class AskHop extends JournalModel implements EventSource, ReadableModel
     }
 
     /**
-     * The hops accepted longest ago first.
+     * The levels accepted longest ago first.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function acceptedFirst(Builder $query): void
     {
-        $query->orderBy('ask_hops.accepted_at')->orderBy('ask_hops.id');
+        $query->orderBy('ask_levels.accepted_at')->orderBy('ask_levels.id');
     }
 
     /**
@@ -386,7 +386,7 @@ final class AskHop extends JournalModel implements EventSource, ReadableModel
     }
 
     /**
-     * The hops whose attention still waits on delivery, and the current hop of every ask.
+     * The levels whose attention still waits on delivery, and the current level of every ask.
      *
      * @param  Builder<self>  $query
      */
@@ -395,6 +395,6 @@ final class AskHop extends JournalModel implements EventSource, ReadableModel
     {
         $query->where(fn (Builder $waiting) => $waiting
             ->where('attention', self::PENDING_DELIVERY)
-            ->orWhereIn('id', self::query()->currentHops()->keys()));
+            ->orWhereIn('id', self::query()->currentLevels()->keys()));
     }
 }

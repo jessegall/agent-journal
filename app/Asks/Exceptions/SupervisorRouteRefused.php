@@ -24,7 +24,7 @@ final class SupervisorRouteRefused extends RuntimeException implements CodedRefu
      */
     public static function tooDeep(string $route, array $path): self
     {
-        return new self("The {$route} supervisor route exceeds 32 hops: ".implode(' → ', $path).'.');
+        return new self("The {$route} supervisor route exceeds 32 levels: ".implode(' → ', $path).'.');
     }
 
     public static function stale(int $expected, int $current): self

@@ -46,7 +46,7 @@ final class ReplyToAskTest extends TestCase
     private const string LATE_ANSWER = 'Late, but here it is.';
 
     private const array TABLES = [
-        'ask_hops', 'asks', 'ask_requesters', 'supervisor_changes', 'supervisor_links',
+        'ask_levels', 'asks', 'ask_requesters', 'supervisor_changes', 'supervisor_links',
         'assignments', 'command_receipts', 'session_tokens', 'agent_sessions', 'agents', 'profile_revisions', 'profiles',
         'agent_stacks', 'users',
     ];

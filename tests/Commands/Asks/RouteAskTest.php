@@ -18,7 +18,7 @@ use App\Bus\RequestKey;
 use App\Exceptions\RecordUnavailable;
 use App\Models\Agents\Agent;
 use App\Models\Asks\Ask;
-use App\Models\Asks\AskHop;
+use App\Models\Asks\AskLevel;
 use App\Models\Records\AssignmentRecord;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\ProfileProposal;
@@ -39,7 +39,7 @@ final class RouteAskTest extends TestCase
     use CommitsHookRows;
 
     private const array TABLES = [
-        'ask_hops', 'asks', 'ask_requesters', 'supervisor_changes', 'supervisor_links',
+        'ask_levels', 'asks', 'ask_requesters', 'supervisor_changes', 'supervisor_links',
         'assignments', 'command_receipts', 'session_tokens', 'agent_sessions', 'agents', 'profile_revisions', 'profiles',
         'agent_stacks', 'tasks',
     ];
@@ -71,7 +71,7 @@ final class RouteAskTest extends TestCase
         $this->assertSame(AskRouteStatus::Assigned, $bus->run(new RouteAskCommand(new AskReference($ask->id), 0)));
         $assignment = AssignmentRecord::query()->forRecord($record)->firstOrFail()->toAssignment;
         $this->assertTrue($assignment->holder()->isSameAs($holder->assigneeIdentity()));
-        $this->assertSame(1, AskHop::query()->count());
+        $this->assertSame(1, AskLevel::query()->count());
         $keys->set('public-reassign-ask');
         $this->assertThrows(
             fn () => $bus->run(

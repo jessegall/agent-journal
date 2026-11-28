@@ -6,10 +6,10 @@ use App\Events\Asks\AskAccepted;
 use App\Events\Asks\AskAnsweredLate;
 use App\Events\Asks\AskClosed;
 use App\Events\Asks\AskEscalated;
-use App\Events\Asks\AskHopAnswered;
-use App\Events\Asks\AskHopAssigned;
-use App\Events\Asks\AskHopAttentionRecorded;
-use App\Events\Asks\AskHopWakeRecorded;
+use App\Events\Asks\AskLevelAnswered;
+use App\Events\Asks\AskLevelAssigned;
+use App\Events\Asks\AskLevelAttentionRecorded;
+use App\Events\Asks\AskLevelWakeRecorded;
 use App\Events\SupervisorLinks\SupervisorLinkChanged;
 use App\Models\Agents\Agent;
 use App\Support\ActorReference;
@@ -21,12 +21,12 @@ use Tests\Architecture\Support\EventRole;
  * EventProducerTest fails on any producer not listed here.
  */
 return [
-    AskHopAssigned::class => [
+    AskLevelAssigned::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'AskHop::create',
+        'owner' => 'AskLevel::create',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new AskHopAssigned('ask', 'hop', 'merge.ready', ActorReference::ofClass(Agent::class, 'agent')),
+        'sample' => fn () => new AskLevelAssigned('ask', 'level', 'merge.ready', ActorReference::ofClass(Agent::class, 'agent')),
     ],
     AskClosed::class => [
         'role' => EventRole::RowFact,
@@ -56,26 +56,26 @@ return [
         'producers' => [],
         'sample' => fn () => new AskAnsweredLate('ask'),
     ],
-    AskHopAnswered::class => [
+    AskLevelAnswered::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'AskHop::answer',
+        'owner' => 'AskLevel::answer',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new AskHopAnswered('ask', 'hop'),
+        'sample' => fn () => new AskLevelAnswered('ask', 'level'),
     ],
-    AskHopWakeRecorded::class => [
+    AskLevelWakeRecorded::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'AskHop::recordWake',
+        'owner' => 'AskLevel::recordWake',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new AskHopWakeRecorded('ask', 'hop', 'woken'),
+        'sample' => fn () => new AskLevelWakeRecorded('ask', 'level', 'woken'),
     ],
-    AskHopAttentionRecorded::class => [
+    AskLevelAttentionRecorded::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'AskHop::recordAttention',
+        'owner' => 'AskLevel::recordAttention',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new AskHopAttentionRecorded('ask', 'hop', 'told'),
+        'sample' => fn () => new AskLevelAttentionRecorded('ask', 'level', 'told'),
     ],
     SupervisorLinkChanged::class => [
         'role' => EventRole::RowFact,

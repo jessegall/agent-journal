@@ -9,7 +9,7 @@ use App\Asks\Enums\SupervisorDispatchOutcome;
 use App\Assignments\Contracts\JournalAssignmentWriter;
 use App\Assignments\JournalAssignment;
 use App\Models\Asks\Ask;
-use App\Models\Asks\AskHop;
+use App\Models\Asks\AskLevel;
 use App\Processes\Contracts\SupervisorDispatch;
 use App\Processes\Values\SupervisorRequest;
 use App\Projects\Contracts\AgentProjects;
@@ -20,7 +20,7 @@ use App\Support\AssignmentReference;
 use App\Values\SupervisorTarget;
 
 /**
- * Assigns an ask to the actor its pending target names and records the hop, for a first route and an escalation
+ * Assigns an ask to the actor its pending target names and records the level, for a first route and an escalation
  * alike.
  */
 final readonly class AskRouter
@@ -51,7 +51,7 @@ final readonly class AskRouter
     }
 
     /**
-     * Assigns the ask at its current version to the actor the target names and records the hop.
+     * Assigns the ask at its current version to the actor the target names and records the level.
      */
     private function assign(Ask $ask, SupervisorTarget $target, AssignmentReference|null $current): AskRouteStatus
     {
@@ -97,7 +97,7 @@ final readonly class AskRouter
 
         $route = $this->routes->routeOf($ask);
         $ask->accept();
-        $this->attention->retainHop(AskHop::create($ask, $recipient, $route->version));
+        $this->attention->retainLevel(AskLevel::create($ask, $recipient, $route->version));
 
         return AskRouteStatus::Assigned;
     }

@@ -41,7 +41,7 @@ return new class extends Migration
             $table->index(['actor_type', 'actor_id', 'origin', 'open']);
         });
 
-        Schema::create('ask_hops', function (Blueprint $table): void {
+        Schema::create('ask_levels', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('ask_id')->constrained();
             $table->string('actor_type', 16);
@@ -61,7 +61,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('ask_hops');
+        Schema::dropIfExists('ask_levels');
         Schema::dropIfExists('asks');
         Schema::dropIfExists('ask_requesters');
     }
