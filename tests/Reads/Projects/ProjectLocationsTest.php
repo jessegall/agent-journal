@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Reads\Projects;
 
+use App\Agents\Enums\ExecutionModeType;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Host;
 use App\Models\Projects\ProjectBinding;
@@ -16,7 +17,9 @@ use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectLocationRefused;
 use App\Projects\Values\BindingFolder;
 use App\Projects\Values\ProjectWorkspace;
+use App\Values\BindingDocker;
 use App\Values\PresenceReport;
+use Carbon\CarbonImmutable;
 use Closure;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\Support\RefreshHookDatabase;
@@ -167,6 +170,42 @@ final class ProjectLocationsTest extends TestCase
         $this->assertRefusedWith(
             LocationRefusal::ImportsUnavailable,
             fn () => $this->directory->workspaceFor($ready->id, ProjectSourceType::Import, WorkspaceMode::Direct),
+        );
+    }
+
+    public function test_a_folder_runs_contained_starts_only_while_its_relay_reports_a_probed_docker(): void
+    {
+        $terminalOnly = $this->readyBinding('Shop', 'Owner laptop');
+        $withDocker = $this->bindingOf('Shop', 'Work laptop', 'Shop work');
+        $withDocker->recordPresence(new PresenceReport(
+            'boot-1',
+            1,
+            '1.0.0',
+            true,
+            false,
+            0,
+            true,
+            new BindingDocker('daemon-1', 1, [BindingDocker::CONTAINER_RUNTIME]),
+        ));
+        $now = CarbonImmutable::now();
+        $containerRefusals = array_map(
+            fn (ProjectLocationData $location) => [$location->machine, $location->containerRefusal],
+            $this->directory->locations('shop', null)->locations,
+        );
+
+        $this->assertSame(
+            [
+                [['Owner laptop', LocationRefusal::TerminalOnly->text()], ['Work laptop', null]],
+                false,
+                true,
+                false,
+            ],
+            [
+                $containerRefusals,
+                $terminalOnly->runsContainersAt($now),
+                $withDocker->servesPlacementAt(ExecutionModeType::RequiredContainer, $now),
+                $withDocker->runsContainersAt($now->addSeconds(ProjectBinding::PRESENCE_SECONDS + 1)),
+            ],
         );
     }
 

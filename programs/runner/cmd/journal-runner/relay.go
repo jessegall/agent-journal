@@ -101,7 +101,8 @@ func (binder bindingRelay) run(parent context.Context) error {
 	journal := client.ForRemoteProject(binder.binding.Enrollment, binder.transport)
 	serving, stopServing := context.WithCancel(ctx)
 	defer stopServing()
-	table, err := binder.serveInstructions(serving, journal, stopAtFence)
+	docker := binder.docker(ctx, device.RelayFolder(binder.state.Folder, binder.binding.BindingID))
+	table, err := binder.serveInstructions(serving, journal, stopAtFence, docker.containers)
 	if err != nil {
 		return err
 	}
@@ -122,6 +123,7 @@ func (binder bindingRelay) run(parent context.Context) error {
 			Provisioning: "succeeded", IsTakeover: sequence == 1,
 			SetupGeneration: project.Folder{Root: binder.binding.CanonicalRoot}.SetupGeneration(),
 			IsReconciled:    reconciliation.reportNow(),
+			Docker:          docker.report,
 		})
 		if !binder.wait(ctx, binder.nextReport(receipt, err, bootID), reconciliation.reported()) {
 			break
@@ -131,11 +133,12 @@ func (binder bindingRelay) run(parent context.Context) error {
 	return nil
 }
 
-// serveInstructions runs the relay protocol for this binding alone, local and uncontained, from a folder of its own beside the
+// serveInstructions runs the relay protocol for this binding alone, local, with the Docker containers its probe
+// allowed or none, from a folder of its own beside the
 // binding's state, so two bindings' relays never share a process table; the journal opens and drives every process
 // and reads the folder by instructions.
 func (binder bindingRelay) serveInstructions(
-	ctx context.Context, journal *client.Client, stop func(),
+	ctx context.Context, journal *client.Client, stop func(), containers host.Containers,
 ) (*hostapi.ProcessTable, error) {
 	folder := device.RelayFolder(binder.state.Folder, binder.binding.BindingID)
 	if err := os.MkdirAll(folder, 0o700); err != nil {
@@ -160,7 +163,7 @@ func (binder bindingRelay) serveInstructions(
 		return nil, err
 	}
 	names := device.InstalledPlanNames(journal.JournalURL(), binder.installation.Folder, allowed.Programs)
-	started, err := startHostProtocol(ctx, journal, binder.binding.Enrollment, folder, names, host.Containers{},
+	started, err := startHostProtocol(ctx, journal, binder.binding.Enrollment, folder, names, containers,
 		binder.release, hostProtocolOptions{
 			Protocol: hostapi.RelayProtocolVersion, Reads: &reads, Upgrade: &upgrade, Idle: binder.idle, Allowed: allowed,
 		})

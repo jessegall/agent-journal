@@ -321,6 +321,15 @@ func (containers Containers) SupportsVolumeSubpaths(ctx context.Context) bool {
 	return err == nil && versions.GreaterThanOrEqualTo(version.APIVersion, volumeSubpathAPIVersion)
 }
 
+// DaemonID is the id the Docker daemon gives itself.
+func (containers Containers) DaemonID(ctx context.Context) (string, error) {
+	answered, err := containers.Daemon.Info(ctx, client.InfoOptions{})
+	if err != nil {
+		return "", unreachable(err)
+	}
+	return answered.Info.ID, nil
+}
+
 // volumeMount is a named volume of the daemon at the target, read-only unless writable.
 func volumeMount(name, target string, writable bool) mount.Mount {
 	return mount.Mount{Type: mount.TypeVolume, Source: name, Target: target, ReadOnly: !writable}

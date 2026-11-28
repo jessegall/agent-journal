@@ -26,6 +26,9 @@ type ContainerRules struct {
 	DataFolder string
 	// SecretsFolder is where the host finds the secrets a container run may take as its input, such as deploy keys.
 	SecretsFolder string
+	// BindRoots are the folders a local host's bind mounts must lie in, such as a linked folder and its relay's
+	// state; none lets a bind come from any clean folder of this machine.
+	BindRoots []string
 }
 
 // addableCapabilities are the only capabilities a container may get back after every one is dropped.
@@ -94,7 +97,7 @@ func (rules ContainerRules) permit(mounts []ContainerMount, folders []ContainerT
 // clean folder under the host's data folder, or memory; on a local host a folder of this machine.
 func (rules ContainerRules) permitsSource(mounted ContainerMount) bool {
 	if !rules.Arrangement.IsContained() {
-		return mounted.Type == MountBind && isCleanTarget(mounted.Source)
+		return mounted.Type == MountBind && isCleanTarget(mounted.Source) && rules.isInsideBindRoots(mounted.Source)
 	}
 
 	switch mounted.Type {
@@ -120,6 +123,17 @@ func (mounted ContainerMount) hasCleanSubpath() bool {
 	subpath := *mounted.Subpath
 	return mounted.Type == MountVolume && subpath != "" && !path.IsAbs(subpath) && path.Clean(subpath) == subpath &&
 		subpath != ".." && !strings.HasPrefix(subpath, "../") && !strings.ContainsAny(subpath, ",\n")
+}
+
+// isInsideBindRoots is whether the folder lies in one of the bind roots, or there are none.
+func (rules ContainerRules) isInsideBindRoots(folder string) bool {
+	if len(rules.BindRoots) == 0 {
+		return true
+	}
+	return slices.ContainsFunc(rules.BindRoots, func(root string) bool {
+		root = path.Clean(root)
+		return folder == root || strings.HasPrefix(folder, root+"/")
+	})
 }
 
 // permitsVolumes is whether every volume the manifest has made is one of this installation's.

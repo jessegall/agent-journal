@@ -76,6 +76,17 @@ type PresenceReport struct {
 	// IsReconciled is whether this boot already reported what became of its earlier sessions: until it did, the
 	// journal starts nothing and runs no command for the binding.
 	IsReconciled bool `json:"isReconciled"`
+	// Docker is what the relay offers of this machine's Docker daemon, once its probe passed; none keeps the folder's
+	// agents to its own terminal.
+	Docker *DockerReport `json:"docker,omitempty"`
+}
+
+// DockerReport is the Docker daemon a relay probed: its id, the relay's generation of its probe, which rises each
+// time the relay probes the daemon afresh, and what the daemon proved it can do.
+type DockerReport struct {
+	DaemonID       string   `json:"daemonId"`
+	BootGeneration int      `json:"bootGeneration"`
+	Capabilities   []string `json:"capabilities"`
 }
 
 // NotifyRuntimeStopped gives the journal the device's receipt that the runtime's session stopped; sent again, it
@@ -128,7 +139,7 @@ type BindingRuntimeRequest struct {
 	Driver  string `json:"driver"`
 	Profile string `json:"profile"`
 	// Model is the model the session runs on; "default" asks for the profile's default.
-	Model string `json:"model"`
+	Model  string `json:"model"`
 	Effort string `json:"effort,omitempty"`
 	// StartID names this start before anything starts, so asking again after a lost reply opens nothing new.
 	StartID string `json:"startId"`

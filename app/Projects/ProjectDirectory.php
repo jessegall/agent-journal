@@ -183,6 +183,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
                 $hasWorktree ? WorkspaceMode::cases() : [WorkspaceMode::Direct],
                 $refusal->map(fn (LocationRefusal $reason) => $reason->text())->getOrElse(null),
                 $hasWorktree ? null : LocationRefusal::GitUnproved->text(),
+                $this->arrangement->arrangement->isContained() ? null : LocationRefusal::HostOnly->text(),
             );
         });
     }
@@ -214,6 +215,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             [WorkspaceMode::Direct],
             $refusal->map(fn (LocationRefusal $reason) => $reason->text())->getOrElse(null),
             LocationRefusal::GitUnproved->text(),
+            $binding->runsContainersAt(CarbonImmutable::now()) ? null : LocationRefusal::TerminalOnly->text(),
         );
     }
 

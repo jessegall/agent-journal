@@ -113,10 +113,17 @@ func (connection projectConnection) redeemConfirmed(target targetFolder, install
 	if err := target.confirm(connection.origin, os.Stdout); err != nil {
 		return device.Binding{}, err
 	}
+	runsContainers := target.asksForContainers(os.Stdout)
 	fmt.Printf("journal: if this stops before it ends, finish it in %s with: %q connect --resume\n",
 		target.root, filepath.Join(installation.Folder, "bin", "journal-runner"))
 
-	return connection.redeem(context.Background(), ticket)
+	binding, err := connection.redeem(context.Background(), ticket)
+	if err != nil || !runsContainers {
+		return binding, err
+	}
+	binding.RunsContainers = true
+
+	return binding, connection.state.SaveBinding(binding)
 }
 
 // errFirstContactPending is the end of a connect whose binding and setup are saved but whose relay the journal has

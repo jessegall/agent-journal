@@ -35,6 +35,7 @@ use App\Projects\Values\ProjectWorkspace;
 use App\Projects\Values\ProviderEligibility;
 use App\Records\Contracts\ReadableModel;
 use App\Support\TextSearch;
+use App\Values\BindingDocker;
 use App\Values\DriverFamily;
 use App\Values\PresenceReport;
 use Carbon\CarbonImmutable;
@@ -70,6 +71,9 @@ use PhpOption\Option;
  * @property string|null $leased_runtime_id
  * @property CarbonImmutable|null $lease_expires_at
  * @property CarbonImmutable|null $revoked_at
+ * @property string|null $docker_daemon_id
+ * @property int $docker_generation
+ * @property list<string> $docker_capabilities
  * @property-read Environment|null $environment
  * @property-read Host $host
  * @property-read Agent $mainAgent
@@ -112,6 +116,8 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
             'setup_generation' => 'integer',
             'lease_expires_at' => 'immutable_datetime',
             'revoked_at' => 'immutable_datetime',
+            'docker_generation' => 'integer',
+            'docker_capabilities' => 'array',
         ];
     }
 
@@ -144,6 +150,8 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
         $binding->report_sequence = 0;
         $binding->boot_generation = 0;
         $binding->setup_generation = 0;
+        $binding->docker_generation = 0;
+        $binding->docker_capabilities = [];
         $binding->saveAndAssert();
         $binding->raise(new ProjectBindingCreated($binding->id, $project->id, $host->id, CarbonImmutable::now()));
 
@@ -188,6 +196,9 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
 
         $this->report_sequence = $report->sequence;
         $this->setup_generation = $report->setupGeneration;
+        $this->docker_daemon_id = $report->docker?->daemonId;
+        $this->docker_generation = $report->docker === null ? 0 : $report->docker->bootGeneration;
+        $this->docker_capabilities = $report->docker === null ? [] : $report->docker->capabilities;
         $this->readiness = $readiness;
         $this->last_contact_at = $now;
         $this->presence_expires_at = $now->addSeconds(self::PRESENCE_SECONDS);
@@ -324,6 +335,30 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
         $environment = $this->environment ?? throw BindingRuntimeRefused::environmentUnassigned($this->id);
 
         return new ProjectWorkspace($this->project_id, $environment->id, ProjectSourceType::Binding, $this->id, $mode);
+    }
+
+    /**
+     * Whether the binding's machine runs contained starts now: the binding is ready, and its relay's last report named
+     * a Docker daemon whose probe passed. A folder whose owner kept its agents to the terminal runs none.
+     */
+    public function runsContainersAt(CarbonImmutable $serverTime): bool
+    {
+        return $this->readinessAt($serverTime) === BindingReadiness::Ready
+            && $this->docker_daemon_id !== null
+            && in_array(BindingDocker::CONTAINER_RUNTIME, $this->docker_capabilities, true);
+    }
+
+    /**
+     * Whether the binding serves a start of the placement now: its host runs it, or a contained start runs on the
+     * Docker its relay probed.
+     */
+    public function servesPlacementAt(ExecutionModeType $placement, CarbonImmutable $serverTime): bool
+    {
+        if ($placement === ExecutionModeType::RequiredContainer && $this->runsContainersAt($serverTime)) {
+            return true;
+        }
+
+        return $this->host->runsPlacement($placement);
     }
 
     /**
@@ -485,7 +520,7 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
 
         return $bindings->first(
             fn (self $binding) => $binding->readinessAt($now) === BindingReadiness::Ready
-                && $binding->host->runsPlacement($placement),
+                && $binding->servesPlacementAt($placement, $now),
             StartRefused::throwing()->projectNotServed($project->label),
         );
     }

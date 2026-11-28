@@ -50,6 +50,9 @@ type Binding struct {
 	MainAgentID   string `json:"main_agent_id"`
 	RootID        string `json:"root_id"`
 	CanonicalRoot string `json:"canonical_root"`
+	// RunsContainers is whether the owner let this folder's agents run in Docker on this machine, asked at connect;
+	// the relay offers containers only after its probe of the daemon succeeds.
+	RunsContainers bool `json:"runs_containers,omitempty"`
 }
 
 // RelayReport is what the binding's relay last had acknowledged: the binding, its boot, the generation the journal

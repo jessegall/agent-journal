@@ -11,7 +11,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One place an agent may be started in: the source its files come from, the project, environment and machine it is
- * told apart by, whether it is ready, the modes it offers, and why it or its worktree cannot be chosen now.
+ * told apart by, whether it is ready, the modes it offers, and why it, its worktree or a contained start cannot be
+ * chosen now.
  */
 #[TypeScript]
 final class ProjectLocationData extends Data
@@ -30,5 +31,6 @@ final class ProjectLocationData extends Data
         public readonly array $modes,
         public readonly string|null $refusal,
         public readonly string|null $worktreeRefusal,
+        public readonly string|null $containerRefusal,
     ) {}
 }

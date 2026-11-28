@@ -13,7 +13,8 @@
                 "workspace_reads": { "pending": "list<workspace_read>" },
                 "workspace_read": { "reference": "string", "actor_id": "string", "work": "string" },
                 "workspace_read_report": { "available": "bool", "dirty": "bool", "clean": "bool", "generation": "uint64", "binding": "string?", "checkout": "string?", "head": "string?", "reason": "string?" },
-                "binding_presence": { "bootId": "string", "sequence": "int", "release": "string", "provisioning": "string", "isTakeover": "bool?", "setupGeneration": "int?", "isReconciled": "bool?" },
+                "binding_presence": { "bootId": "string", "sequence": "int", "release": "string", "provisioning": "string", "isTakeover": "bool?", "setupGeneration": "int?", "isReconciled": "bool?", "docker": "binding_docker?" },
+                "binding_docker": { "daemonId": "string", "bootGeneration": "int", "capabilities": "list<string>" },
                 "binding_presence_receipt": { "bindingId": "string", "generation": "int", "setupGeneration": "int", "serverTime": "string", "presenceExpiresAt": "string", "authorityGeneration": "int", "readiness": "string", "lastContactAt": "string|null" }
             }
         }

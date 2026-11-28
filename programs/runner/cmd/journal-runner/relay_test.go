@@ -37,7 +37,7 @@ func TestAConnectedRelayPlaysItsRecordedJournal(t *testing.T) {
 			ctx, stop := context.WithTimeout(t.Context(), 10*time.Second)
 			defer stop()
 			journal := client.ForRemoteProject(binding.Enrollment, transport)
-			if _, err := relay.serveInstructions(ctx, journal, stop); err != nil {
+			if _, err := relay.serveInstructions(ctx, journal, stop, host.Containers{}); err != nil {
 				t.Fatal(err)
 			}
 

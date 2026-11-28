@@ -38,6 +38,10 @@ return new class extends Migration
             $table->string('leased_runtime_id')->nullable();
             $table->timestampTz('lease_expires_at')->nullable();
             $table->timestampTz('revoked_at')->nullable();
+            // The Docker daemon the relay last probed on its machine; none keeps the folder's agents to its terminal.
+            $table->string('docker_daemon_id', 128)->nullable();
+            $table->unsignedInteger('docker_generation')->default(0);
+            $table->json('docker_capabilities');
         });
     }
 
