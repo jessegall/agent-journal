@@ -1,0 +1,336 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models\Problems;
+
+use App\Concerns\BoundedReads;
+use App\Concerns\Linkable;
+use App\Concerns\RaisesEvents;
+use App\Contracts\Events\EventSource;
+use App\Events\Problems\ProblemChanged;
+use App\Models\Support\JournalModel;
+use App\Problems\Enums\ProblemRepairTrigger;
+use App\Problems\Enums\ProblemStatus;
+use App\Problems\Exceptions\ProblemRefused;
+use App\Problems\Values\ProblemObservation;
+use App\Problems\Values\ProblemSubject;
+use App\Records\Contracts\ReadableModel;
+use App\Support\ActorReference;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * One occurrence of a problem: open while its subject's active key is set, then fixed by the journal or cleared by
+ * itself; every change advances its version, which the owner's actions name.
+ *
+ * @property string $id
+ * @property string|null $active_key
+ * @property ProblemObservation $observation
+ * @property string $fingerprint
+ * @property CarbonImmutable $since
+ * @property int $version
+ * @property ProblemStatus $status
+ * @property CarbonImmutable|null $closed_at
+ * @property string|null $closed_reason
+ * @property string|null $queued_key
+ * @property string|null $queued_fingerprint
+ * @property ProblemRepairTrigger|null $queued_trigger
+ * @property string|null $attempt_id
+ * @property string|null $attempted_fingerprint
+ * @property string|null $repair_instruction_id
+ * @property string|null $repair_release
+ * @property ProblemRepairTrigger|null $repair_trigger
+ * @property CarbonImmutable|null $repair_started_at
+ * @property string|null $repair_failure
+ * @property string|null $recipient_type
+ * @property string|null $recipient_id
+ * @property string|null $inbox_id
+ * @property string|null $message_id
+ * @property string|null $handoff_request_id
+ * @property int|null $handoff_version
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ *
+ * @mixin \Eloquent
+ */
+final class Problem extends JournalModel implements EventSource, ReadableModel
+{
+    use BoundedReads;
+    use Linkable;
+    use RaisesEvents;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'observation' => ProblemObservation::class,
+            'status' => ProblemStatus::class,
+            'version' => 'integer',
+            'handoff_version' => 'integer',
+            'queued_trigger' => ProblemRepairTrigger::class,
+            'repair_trigger' => ProblemRepairTrigger::class,
+            'since' => 'immutable_datetime',
+            'repair_started_at' => 'immutable_datetime',
+            'closed_at' => 'immutable_datetime',
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Opens the subject's occurrence with one insert that does nothing when the subject already has an active one, so
+     * the unique active key decides between two scans; answers the active occurrence, locked.
+     */
+    public static function create(ProblemObservation $observation): self
+    {
+        $problem = new self();
+        $problem->active_key = $observation->subject->key();
+        $problem->record($observation);
+        $problem->since = $observation->since;
+        $problem->status = ProblemStatus::Open;
+        $problem->version = 1;
+        $problem->setAttribute($problem->getKeyName(), $problem->newUniqueId());
+
+        if (! $problem->insertIfAbsent()) {
+            return self::query()->activeFor($observation->subject)->lockForUpdate()->firstOrFail();
+        }
+
+        $problem->raise(new ProblemChanged($problem->id));
+
+        return $problem;
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * The occurrence, locked for update until the transaction ends; a missing one fails the read.
+     */
+    public static function lock(string $id): self
+    {
+        return self::findLockedById($id);
+    }
+
+    /**
+     * The subject's active occurrence, locked for update; none when the subject has no open problem.
+     */
+    public static function lockActive(ProblemSubject $subject): ?self
+    {
+        return self::query()->activeFor($subject)->lockForUpdate()->first();
+    }
+
+    /**
+     * The occurrence a signed host instruction repairs, locked for update; none when no repair placed it.
+     */
+    public static function lockByInstruction(string $instructionId): ?self
+    {
+        return self::query()->forRepairInstruction($instructionId)->lockForUpdate()->first();
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Records what the source sees now; the same fingerprint seen again changes nothing.
+     */
+    public function observe(ProblemObservation $observation): void
+    {
+        if ($this->fingerprint === $observation->fingerprint()) {
+            return;
+        }
+
+        $this->record($observation);
+        $this->saveChange();
+    }
+
+    /**
+     * The signed upgrade was accepted for this occurrence: it shows Fixing until the host's inventory settles it.
+     */
+    public function beginRepair(
+        string $attemptId,
+        string $instructionId,
+        string $release,
+        ProblemRepairTrigger $trigger,
+        CarbonImmutable $acceptedAt,
+    ): void {
+        $this->forgetQueue();
+        $this->repair_instruction_id = $instructionId;
+        $this->repair_release = $release;
+        $this->attempt_id = $attemptId;
+        $this->attempted_fingerprint = $this->fingerprint;
+        $this->repair_trigger = $trigger;
+        $this->repair_started_at = $acceptedAt;
+        $this->repair_failure = null;
+        $this->status = ProblemStatus::Fixing;
+        $this->saveChange();
+    }
+
+    /**
+     * The repair failed: the occurrence opens again with the safe reason.
+     */
+    public function failRepair(string $reason): void
+    {
+        $this->repair_failure = $reason;
+        $this->status = ProblemStatus::Open;
+        $this->saveChange();
+    }
+
+    /**
+     * Ends the occurrence as fixed or cleared; its subject may open a new one later.
+     */
+    public function close(ProblemStatus $status, string $reason, CarbonImmutable $now): void
+    {
+        $this->active_key = null;
+        $this->status = $status;
+        $this->closed_at = $now;
+        $this->closed_reason = $reason;
+        $this->saveChange();
+    }
+
+    /**
+     * The owner handed the occurrence to an agent: the chat it went to, its message and the request that sent it.
+     */
+    public function handOff(ActorReference $recipient, string $inboxId, string $messageId, string $requestKey): void
+    {
+        $this->recipient_type = $recipient->actorType();
+        $this->recipient_id = $recipient->actorId();
+        $this->inbox_id = $inboxId;
+        $this->message_id = $messageId;
+        $this->handoff_version = $this->version;
+        $this->handoff_request_id = $requestKey;
+        $this->saveChange();
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether this occurrence waits on the upgrade of that host to that release.
+     */
+    public function matchesRepair(string $hostId, string $release): bool
+    {
+        return $this->status === ProblemStatus::Fixing
+            && $this->observation->subject->id === $hostId
+            && $this->repair_release === $release;
+    }
+
+    /**
+     * Whether a handoff request is a retry of the one already accepted: the same key, or the version it was sent from.
+     */
+    public function acceptsHandoffReplay(string $requestKey, int $version): bool
+    {
+        return $this->inbox_id !== null
+            && ($this->handoff_request_id === $requestKey || $this->handoff_version === $version);
+    }
+
+    /**
+     * Whether the journal may try this fingerprint on its own: an open occurrence it has not tried in this state.
+     */
+    public function canFixAutomatically(): bool
+    {
+        return $this->status === ProblemStatus::Open && $this->attempted_fingerprint !== $this->fingerprint;
+    }
+
+    /**
+     * Refuses an action taken on a version the owner no longer sees, or on a closed occurrence.
+     *
+     * @throws ProblemRefused
+     */
+    public function assertCurrent(int $version): void
+    {
+        if ($this->active_key === null || $this->version !== $version) {
+            throw ProblemRefused::changed();
+        }
+    }
+
+    // ----------[ Internals ]----------
+
+    private function record(ProblemObservation $observation): void
+    {
+        $this->observation = $observation;
+        $this->fingerprint = $observation->fingerprint();
+    }
+
+    private function forgetQueue(): void
+    {
+        $this->queued_key = null;
+        $this->queued_fingerprint = null;
+        $this->queued_trigger = null;
+    }
+
+    private function saveChange(): void
+    {
+        $this->version++;
+        $this->saveAndAssert();
+        $this->raise(new ProblemChanged($this->id));
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * The subject's active occurrence.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function activeFor(Builder $query, ProblemSubject $subject): void
+    {
+        $query->where('active_key', $subject->key());
+    }
+
+    /**
+     * The occurrence a signed host instruction repairs.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forRepairInstruction(Builder $query, string $instructionId): void
+    {
+        $query->where('repair_instruction_id', $instructionId);
+    }
+
+    /**
+     * The occurrences still open, waiting or being fixed.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function active(Builder $query): void
+    {
+        $query->whereNotNull('active_key');
+    }
+
+    /**
+     * The occurrences that ended with this status.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function closedAs(Builder $query, ProblemStatus $status): void
+    {
+        $query->whereNull('active_key')->where('status', $status->value);
+    }
+
+    /**
+     * The newest occurrence first, as Open and Ignored list them.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('since')->orderByDesc('id');
+    }
+
+    /**
+     * The latest closed first, as Cleared and Fixed for you list them.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function latestClosedFirst(Builder $query): void
+    {
+        $query->orderByDesc('closed_at')->orderByDesc('id');
+    }
+}
