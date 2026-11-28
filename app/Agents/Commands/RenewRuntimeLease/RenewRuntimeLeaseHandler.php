@@ -40,9 +40,9 @@ final readonly class RenewRuntimeLeaseHandler implements CommandHandler
             throw LeaseRefused::for($command->runtimeId, 'the runtime is not this binding\'s in its generation');
         }
 
-        if ($runtime->start_grant === null
-            || ! AgentSession::isRunningFor($runtime->agent_session_id, $binding->main_agent_id)) {
-            throw LeaseRefused::for($command->runtimeId, 'the runtime holds no live grant of the binding\'s agents');
+        // The start claims the runtime's grant once it opens, so a live runtime is one whose session still runs.
+        if (! AgentSession::isRunningFor($runtime->agent_session_id, $binding->main_agent_id)) {
+            throw LeaseRefused::for($command->runtimeId, 'the runtime\'s session of the binding\'s agent no longer runs');
         }
 
         $now = CarbonImmutable::now();

@@ -60,6 +60,15 @@ final class RenewRuntimeLeaseTest extends TestCase
         $this->assertTrue(CarbonImmutable::parse($lease->json('expiresAt'))->isAfter($lease->json('serverTime')));
     }
 
+    public function test_a_runtime_whose_start_claimed_its_grant_renews_its_lease(): void
+    {
+        $binding = $this->connected();
+        $runtime = $this->runtimeOf(Agent::query()->findOrFail($binding->main_agent_id), $binding);
+        $runtime->claimStartGrant();
+
+        $this->renew($binding, $runtime)->assertOk();
+    }
+
     public function test_an_ended_session_is_refused_its_lease(): void
     {
         $binding = $this->connected();
