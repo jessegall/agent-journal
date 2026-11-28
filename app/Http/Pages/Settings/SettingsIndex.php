@@ -102,8 +102,7 @@ final readonly class SettingsIndex extends SettingsPage
         SettingsCatalogueData $owner,
         SettingGroupData $group,
         ConnectionCursors $cursors,
-    ): SettingsGroup
-    {
+    ): SettingsGroup {
         $fixed = [
             'owner' => $owner->owner,
             'group' => $group->identity->key,
