@@ -13,8 +13,8 @@ use App\Values\FilePath;
 use stdClass;
 
 /**
- * Claude Code's first run in an account folder: its welcome screens and the question whether to trust the folder a
- * session works in. Claude Code keeps the answers in the folder's own state file, which no setting replaces, so they
+ * Claude Code's first run in an account folder: its welcome and security screens, the theme it asks for, the warning
+ * of the mode every session runs in, and the question whether to trust the folder a session works in. Claude Code keeps the answers in the folder's own state file, which no setting replaces, so they
  * are written there once.
  */
 final readonly class ClaudeFirstRun implements AccountFirstRun
@@ -26,6 +26,18 @@ final readonly class ClaudeFirstRun implements AccountFirstRun
     private const string FOLDERS = 'projects';
 
     private const string FOLDER_TRUSTED = 'hasTrustDialogAccepted';
+
+    /**
+     * The theme screen asks once; an answer here skips it.
+     */
+    private const string THEME = 'theme';
+
+    private const string CHOSEN_THEME = 'dark';
+
+    /**
+     * The warning of the mode every session runs in, answered once.
+     */
+    private const string NEVER_ASKS_ACCEPTED = 'bypassPermissionsModeAccepted';
 
     public function __construct(private Files $files) {}
 
@@ -48,10 +60,15 @@ final readonly class ClaudeFirstRun implements AccountFirstRun
         $sessionFolder = $folders->{ContainerManifest::WORKDIR} ?? new stdClass();
         $isWelcomePassed = ($state->{self::WELCOME_PASSED} ?? false) === true;
         $isFolderTrusted = ($sessionFolder->{self::FOLDER_TRUSTED} ?? false) === true;
+        $isThemeChosen = isset($state->{self::THEME});
+        $isModeAccepted = ($state->{self::NEVER_ASKS_ACCEPTED} ?? false) === true;
 
-        if ($isWelcomePassed && $isFolderTrusted) {
+        if ($isWelcomePassed && $isFolderTrusted && $isThemeChosen && $isModeAccepted) {
             return;
         }
+
+        $state->{self::THEME} ??= self::CHOSEN_THEME;
+        $state->{self::NEVER_ASKS_ACCEPTED} = true;
 
         $sessionFolder->{self::FOLDER_TRUSTED} = true;
         $folders->{ContainerManifest::WORKDIR} = $sessionFolder;
