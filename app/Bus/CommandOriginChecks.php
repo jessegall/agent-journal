@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Bus\Contracts\Command;
-use App\Engine\Enums\CommandOriginStatus;
+use App\Bus\Values\GuardedReply;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -23,14 +23,14 @@ final class CommandOriginChecks
     /**
      * @param  Closure(): mixed  $dispatch
      */
-    public function during(CommandOriginCheck $check, Closure $dispatch): CommandOriginStatus
+    public function during(CommandOriginCheck $check, Closure $dispatch): GuardedReply
     {
         $this->active[] = $check;
 
         try {
-            $dispatch();
+            $value = $dispatch();
 
-            return $check->status();
+            return new GuardedReply($check->status(), $value);
         } finally {
             array_pop($this->active);
         }

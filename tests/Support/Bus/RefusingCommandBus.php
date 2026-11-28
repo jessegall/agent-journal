@@ -7,6 +7,7 @@ namespace Tests\Support\Bus;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\GuardedCommandBus;
+use App\Bus\Values\GuardedReply;
 use App\Engine\Enums\CommandOriginStatus;
 use Closure;
 use Tests\Support\Exceptions\BusUsedInUnitTest;
@@ -19,6 +20,11 @@ final readonly class RefusingCommandBus implements CommandBus, GuardedCommandBus
     public function __construct(private string $testClass) {}
 
     public function run(Command $command): mixed
+    {
+        throw BusUsedInUnitTest::by($this->testClass);
+    }
+
+    public function guardedReply(Command $command, Closure $check): GuardedReply
     {
         throw BusUsedInUnitTest::by($this->testClass);
     }
