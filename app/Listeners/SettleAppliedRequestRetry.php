@@ -11,14 +11,13 @@ use App\Events\Sessions\DriverRequestApplied;
 use App\Models\Drivers\DriverRequest;
 use App\Models\Drivers\RetryAttempt;
 
-/** Records success of the retry that applied the driver request. */
+/** Records success of the waiting retry that made the applied attempt; a series already settled, such as gave_up, stays. */
 #[InCommandTransaction]
 final readonly class SettleAppliedRequestRetry implements Listener
 {
     public function handle(DriverRequestApplied $fact): void
     {
         $request = DriverRequest::query()->whereKey($fact->requestId)->sole();
-        $attempt = RetryAttempt::findForVersion($request);
-        $attempt?->settle(RetryOutcome::Succeeded);
+        RetryAttempt::findForVersion($request)?->settle(RetryOutcome::Succeeded);
     }
 }

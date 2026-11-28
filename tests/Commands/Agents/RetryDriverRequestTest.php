@@ -15,6 +15,7 @@ use App\Agents\Drivers\Enums\RetryOutcome;
 use App\Agents\Drivers\Work\RequestRetries;
 use App\Exceptions\DriverRequestRefused;
 use App\Exceptions\HostReportRefused;
+use App\Models\Agents\AgentRuntime;
 use App\Models\Drivers\DriverRequest;
 use App\Models\Drivers\RetryAttempt;
 use App\Models\Projects\Host;
@@ -23,6 +24,7 @@ use App\Support\StackTransaction;
 use App\Values\DriverReceipt;
 use App\Values\RetrySchedule;
 use Carbon\CarbonImmutable;
+use Closure;
 use Tests\Support\Agents\OpensLedgerRuntimes;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -214,6 +216,79 @@ final class RetryDriverRequestTest extends TestCase
             [[RetrySchedule::RETRY_LIMIT, RetryOutcome::GaveUp, 'The last retry failed.'], [1, null, null]],
             $series->map(fn (RetryAttempt $row) => [$row->retry, $row->outcome, $row->evidence])->all(),
         );
+    }
+
+    public function test_an_applied_attempt_after_a_given_up_series_changes_nothing(): void
+    {
+        [$host, $opened] = $this->openRuntime();
+        $receipt = $this->deliver($opened, 'applied', 'Hello');
+        $this->journal->claimRequestsOnHost($host->hostId, 10);
+        $request = DriverRequest::query()->findOrFail($receipt->requestId);
+        $givenUp = $this->retryRow($request, RetrySchedule::RETRY_LIMIT);
+        $this->transaction(fn () => $givenUp->settle(RetryOutcome::GaveUp, 'The last retry failed.'));
+
+        foreach ([RequestProgress::Applying, RequestProgress::Applied] as $progress) {
+            $this->journal->asSystem(new NotifyRequestProgressCommand(
+                $host->hostId,
+                $request->id,
+                $request->attempt_version,
+                $progress,
+                null,
+                null,
+            ));
+        }
+
+        $this->assertSame(
+            [RetryOutcome::GaveUp, 'The last retry failed.'],
+            [$givenUp->refresh()->outcome, $givenUp->evidence],
+        );
+    }
+
+    public function test_a_cancelled_request_settles_its_waiting_retry_cancelled(): void
+    {
+        [$host, $opened] = $this->openRuntime();
+        $receipt = $this->deliver($opened, 'cancelled', 'Hello');
+        $request = DriverRequest::query()->findOrFail($receipt->requestId);
+        $pending = $this->retryRow($request, 1);
+
+        $this->transaction(fn () => $request->cancel());
+
+        $this->assertSame(RetryOutcome::Cancelled, $pending->refresh()->outcome);
+    }
+
+    public function test_an_ended_runtime_settles_its_waiting_retries_cancelled(): void
+    {
+        [, $opened] = $this->openRuntime();
+        $receipt = $this->deliver($opened, 'ended', 'Hello');
+        $pending = $this->retryRow(DriverRequest::query()->findOrFail($receipt->requestId), 1);
+        $runtime = AgentRuntime::query()->findOrFail($opened->runtimeId);
+
+        $this->transaction(fn () => $runtime->closeAfterExit());
+
+        $this->assertSame(RetryOutcome::Cancelled, $pending->refresh()->outcome);
+    }
+
+    public function test_a_refusal_that_needs_attention_ends_its_series_refused_and_any_other_failed(): void
+    {
+        $this->assertSame(
+            [RetryOutcome::Refused, RetryOutcome::Failed, RetryOutcome::Failed],
+            [
+                RequestRetries::outcomeOfRefusal(HostWakeRefusal::NotSignedIn),
+                RequestRetries::outcomeOfRefusal(HostWakeRefusal::ContainerUnavailable),
+                RequestRetries::outcomeOfRefusal(null),
+            ],
+        );
+    }
+
+    /**
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    private function transaction(Closure $work): mixed
+    {
+        return $this->journal->service(StackTransaction::class)->run($work);
     }
 
     /**

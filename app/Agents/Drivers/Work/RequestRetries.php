@@ -24,6 +24,8 @@ final readonly class RequestRetries
 {
     private const int SWEEP_LIMIT = 100;
 
+    private const string CLAIMED_OPEN_EXPIRED = 'The host claimed the open order before it expired.';
+
     private const string EXPIRED_OPEN = 'The open order expired before its host claimed it.';
 
     private const string RUNTIME_STOPPED = 'The runtime is held or ended, so its retry no longer runs.';
@@ -81,11 +83,24 @@ final readonly class RequestRetries
         return true;
     }
 
-    public function finishWithoutRetry(DriverRequest $request, string $failure): void
+    /**
+     * Ends the waiting series of a request that finished with no retry: its pending row of this version takes the
+     * outcome given, refused when a refusal that needs attention ended it and failed otherwise; a settled row stays.
+     */
+    public function finishWithoutRetry(DriverRequest $request, RetryOutcome $outcome, string $failure): void
     {
         if ($request->progress->isFinal()) {
-            RetryAttempt::findForVersion($request)?->settle(RetryOutcome::Failed, $failure);
+            RetryAttempt::findForVersion($request)?->settle($outcome, $failure);
         }
+    }
+
+    /**
+     * The outcome a series ends with when a refusal ended it: refused when the refusal needs someone to look at the
+     * runtime, failed otherwise.
+     */
+    public static function outcomeOfRefusal(HostWakeRefusal|null $refusal): RetryOutcome
+    {
+        return $refusal?->needsAttention() === true ? RetryOutcome::Refused : RetryOutcome::Failed;
     }
 
     /**
@@ -138,7 +153,7 @@ final readonly class RequestRetries
 
         if ($instruction->hasExpired() && $instruction->hasBeenClaimed()) {
             $request->markUncertain();
-            $this->finishWithoutRetry($request, 'The host claimed the open order before it expired.');
+            $this->finishWithoutRetry($request, RetryOutcome::Failed, self::CLAIMED_OPEN_EXPIRED);
 
             return;
         }
@@ -156,7 +171,7 @@ final readonly class RequestRetries
         }
 
         if (! $instruction->hasExpired()) {
-            $this->endSeries($request, $refusal);
+            $this->finishWithoutRetry($request, self::outcomeOfRefusal($refusal), $refusal->value);
         }
 
         $runtime = $request->runtime;
@@ -164,17 +179,6 @@ final readonly class RequestRetries
         if ($runtime !== null) {
             $this->initialWakes->settleRefusedOpen($request, $runtime, $refusal);
         }
-    }
-
-    /**
-     * Ends the request's waiting series with the host's refusal: refused when the refusal needs someone to look at the
-     * runtime, failed otherwise.
-     */
-    private function endSeries(DriverRequest $request, HostWakeRefusal $refusal): void
-    {
-        $outcome = $refusal->needsAttention() ? RetryOutcome::Refused : RetryOutcome::Failed;
-
-        RetryAttempt::findForVersion($request)?->settle($outcome, $refusal->value);
     }
 
     /**

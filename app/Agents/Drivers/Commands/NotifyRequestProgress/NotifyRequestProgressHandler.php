@@ -114,7 +114,7 @@ final readonly class NotifyRequestProgressHandler implements CommandHandler
         }
 
         if (! $safeWake) {
-            $this->retries->finishWithoutRetry($request, $failure);
+            $this->retries->finishWithoutRetry($request, RequestRetries::outcomeOfRefusal($command->refusal), $failure);
         }
 
         if ($this->needsAttention($command, $request)) {
