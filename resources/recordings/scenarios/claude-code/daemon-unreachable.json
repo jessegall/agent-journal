@@ -10,7 +10,7 @@
         {
             "do": "start-session",
             "agent": "Coder",
-            "type": "terminal",
+            "type": "headless",
             "model": "claude-haiku-5-5",
             "effort": "low"
         },

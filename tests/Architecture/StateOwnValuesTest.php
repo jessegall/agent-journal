@@ -10,6 +10,7 @@ use App\Stacks\Contracts\StartPayload;
 use App\Stacks\StateLoading\StateValues;
 use App\Stacks\States;
 use App\Stacks\StateTypes;
+use App\Support\Reflector;
 use Tests\Fixtures\Hooks\StateLoading\HandedCountState;
 use Tests\Fixtures\Hooks\StateLoading\HandedFlagState;
 use Tests\Fixtures\Hooks\StateLoading\KeptValuesState;
@@ -82,7 +83,7 @@ final class StateOwnValuesTest extends TestCase
 
         return $payloadClasses !== [] && array_all(
             $payloadClasses,
-            fn (string $payloadClass) => is_a($payloadClass, StartPayload::class, true),
+            fn (string $payloadClass) => Reflector::of($payloadClass)->is(StartPayload::class),
         );
     }
 }
