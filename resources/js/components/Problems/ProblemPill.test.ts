@@ -1,13 +1,14 @@
 // @vitest-environment happy-dom
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
+import type { ProblemSummaryData } from '@/types/generated';
 import ProblemPill from './ProblemPill.vue';
 
-function summary(extra: Record<string, unknown> = {}) {
-    return { errors: 0, warnings: 0, fixing: 0, fixingLabel: null, ...extra } as never;
+function summary(extra: Partial<ProblemSummaryData> = {}): ProblemSummaryData {
+    return { errors: 0, warnings: 0, fixing: 0, fixingLabel: null, ...extra } as ProblemSummaryData;
 }
 
-function pill(props: Record<string, unknown>) {
+function pill(props: { summary: ProblemSummaryData; pulse?: string; notice?: string }) {
     return mount(ProblemPill, { props: { pulse: '', notice: '', ping: false, ...props } });
 }
 

@@ -4,7 +4,7 @@ import { isRevealed, onPurge, protectedViewGeneration, trackProtectedRead } from
 import { liveGeneration } from '@/composables/useLiveConnection';
 import { appliedReadGeneration } from '@/composables/usePageChanges';
 import { useShellOverlays } from '@/composables/useShellOverlays';
-import { sendPageAction } from '@/kit/pageActions';
+import { sendPageAction, type PageActionOptions } from '@/kit/pageActions';
 import { newRequestId } from '@/kit/requestId';
 import { change, help, settings } from '@/routes/problems';
 import type {
@@ -250,7 +250,7 @@ export function useProblems() {
      * The options of one write: one request key per distinct write, kept until it is answered, so a retry after a
      * lost answer replays the same request.
      */
-    function request(name: string, after?: (flash: Record<string, unknown>) => void) {
+    function request(name: string, after?: (flash: Record<string, unknown>) => void): PageActionOptions {
         const key = keys.get(name) ?? newRequestId();
         keys.set(name, key);
         busy.value = true;
@@ -259,11 +259,12 @@ export function useProblems() {
         return {
             headers: { 'Idempotency-Key': key },
             only: ['problemSummary'],
-            onSuccess: (visit: { props: { flash?: Record<string, unknown> } }) => {
+            // The controller's flash rides on the answered page, as keyedPost reads it, not among the page's props.
+            onSuccess: (page) => {
                 keys.delete(name);
-                after?.(visit.props.flash ?? {});
+                after?.(page.flash);
             },
-            onError: (errors: Record<string, string>) => {
+            onError: (errors) => {
                 keys.delete(name);
                 error.value = Object.values(errors).join(' ');
             },
