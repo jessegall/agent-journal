@@ -90,10 +90,22 @@ final readonly class States
      */
     public static function startsFrom(string $stateClass, string $payloadClass): bool
     {
+        return in_array($payloadClass, self::payloadClassesOf($stateClass), true);
+    }
+
+    /**
+     * The classes the first parameter of the state's constructor names: the payloads it starts from, or none when it
+     * has no constructor or that parameter names no class.
+     *
+     * @param  class-string<AgentState>  $stateClass
+     * @return list<string>
+     */
+    public static function payloadClassesOf(string $stateClass): array
+    {
         return self::startParameterOf($stateClass)
             ->flatMap(fn (ReflectedParameter $start) => $start->type())
-            ->map(fn ($type) => in_array($payloadClass, $type->classNames(), true))
-            ->getOrElse(false);
+            ->map(fn ($type) => $type->classNames())
+            ->getOrElse([]);
     }
 
     /**
