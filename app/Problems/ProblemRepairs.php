@@ -17,6 +17,7 @@ use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Values\ProblemVersion;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * The one remedy the journal runs: the signed upgrade of an idle host on an older release. The owner's Fix and a
@@ -54,22 +55,30 @@ final readonly class ProblemRepairs
      */
     public function queueAll(ActorReference $owner, string $key): void
     {
-        $candidates = Problem::query()->active()->openOfType(ProblemType::HostRelease)->lazyById(self::CHUNK_LIMIT);
+        Problem::query()->active()->openOfType(ProblemType::HostRelease)->chunkById(
+            self::CHUNK_LIMIT,
+            function (Collection $candidates) use ($owner, $key): void {
+                foreach ($candidates as $candidate) {
+                    $this->queueOwnerRepairOf($candidate, $owner, $key);
+                }
+            },
+        );
+    }
 
-        foreach ($candidates as $candidate) {
-            $target = $this->targets->lockFor($candidate->id);
-            $problem = $target->problem;
+    /**
+     * Queues the owner's repair of one candidate under the host-then-problem lock, unless it closed, cannot be
+     * repaired now or the owner hid it.
+     */
+    private function queueOwnerRepairOf(Problem $candidate, ActorReference $owner, string $key): void
+    {
+        $target = $this->targets->lockFor($candidate->id);
+        $problem = $target->problem;
 
-            if (
-                ! $problem->isOpen()
-                || ! $this->isRepairableNow($target)
-                || $this->preferences->isIgnored($problem, $owner)
-            ) {
-                continue;
-            }
-
-            $problem->queueOwnerRepair("{$key}:{$problem->id}");
+        if (! $problem->isOpen() || ! $this->isRepairableNow($target) || $this->preferences->isIgnored($problem, $owner)) {
+            return;
         }
+
+        $problem->queueOwnerRepair("{$key}:{$problem->id}");
     }
 
     /**
@@ -144,7 +153,7 @@ final readonly class ProblemRepairs
      * Settles a repair no terminal fact settled: the host no longer awaits this attempt's instruction, so the attempt
      * ended without its release being confirmed.
      */
-    public function settleIfDue(Problem $problem, ?HostInstruction $awaited): void
+    public function settleIfDue(Problem $problem, HostInstruction|null $awaited): void
     {
         if (! $problem->isFixing() || $awaited?->id === $problem->repair_instruction_id) {
             return;
@@ -172,11 +181,13 @@ final readonly class ProblemRepairs
         $problem = $target->problem;
         $this->preferences->assertMayFix($problem);
         $release = $target->release();
+
         $instructionId = $this->journal->runAsJournal(
             CommandEntry::HostControl,
             self::TRUSTED_ENTRY,
             new UpgradeIdleHostCommand($target->host->id, $release),
         );
+
         $problem->beginRepair($key, $instructionId, $release, $trigger, $now);
     }
 }

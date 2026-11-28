@@ -14,6 +14,6 @@ final readonly class LockedProblemSource
 {
     public function __construct(
         public ProblemCheck $check,
-        public ?HostInstruction $instruction,
+        public HostInstruction|null $instruction,
     ) {}
 }

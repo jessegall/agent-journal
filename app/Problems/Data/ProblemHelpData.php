@@ -23,7 +23,7 @@ final class ProblemHelpData extends Data
         /** @var list<EligibleAccountsData> */
         #[DataCollectionOf(EligibleAccountsData::class)]
         public readonly array $startAccounts,
-        public readonly ?string $next,
-        public readonly ?string $previous,
+        public readonly string|null $next,
+        public readonly string|null $previous,
     ) {}
 }

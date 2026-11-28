@@ -49,7 +49,11 @@ final readonly class ProblemPage
         $isBound = is_array($fields) && ($fields['l'] ?? null) === $list && ($fields['v'] ?? null) === $viewer->text();
         $offset = is_array($fields) ? ($fields['o'] ?? null) : null;
 
-        return $isBound && is_int($offset) && $offset >= 0 ? new self($list, $offset) : self::first($list);
+        if ($isBound && is_int($offset) && $offset >= 0) {
+            return new self($list, $offset);
+        }
+
+        return self::first($list);
     }
 
     public function next(ActorReference $viewer): string
@@ -60,9 +64,13 @@ final readonly class ProblemPage
     /**
      * The page before; none on the first.
      */
-    public function previous(ActorReference $viewer): ?string
+    public function previous(ActorReference $viewer): string|null
     {
-        return $this->offset === 0 ? null : $this->cursor(max(0, $this->offset - self::SIZE), $viewer);
+        if ($this->offset === 0) {
+            return null;
+        }
+
+        return $this->cursor(max(0, $this->offset - self::SIZE), $viewer);
     }
 
     private function cursor(int $offset, ActorReference $viewer): string

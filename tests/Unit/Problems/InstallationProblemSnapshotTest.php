@@ -33,7 +33,7 @@ final class InstallationProblemSnapshotTest extends TestCase
             ['scheduler', InstallationServiceType::Service, InstallationFaultCode::Stopped, 3, 1, '14:40'],
             [
                 $givenUp->name, $givenUp->type, $failure?->code, $failure?->attempts, $failure?->exitStatus,
-                $failure?->since->format('H:i'),
+                $failure?->since()->format('H:i'),
             ],
         );
         $this->assertTrue($snapshot->configures('web'));
@@ -103,7 +103,7 @@ final class InstallationProblemSnapshotTest extends TestCase
     private static function snapshot(
         int $version = 1,
         string $observedAt = '2026-11-28T15:29:00Z',
-        ?array $services = null,
+        array|null $services = null,
     ): string {
         return json_encode([
             'version' => $version,

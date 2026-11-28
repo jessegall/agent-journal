@@ -16,6 +16,7 @@ use App\Problems\Values\ProblemVersion;
 use App\Settings\Contracts\SettingsResolver;
 use App\Settings\CoreSettings;
 use App\Support\ActorReference;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * What the owner decided about problems: which ones they hid as they saw them, which types the journal fixes without
@@ -75,9 +76,10 @@ final readonly class ProblemPreferences
      */
     public function showAll(ActorReference $owner): void
     {
-        foreach (ProblemIgnore::query()->byActor($owner)->lazyById(self::CHUNK_LIMIT) as $ignore) {
-            $ignore->show();
-        }
+        ProblemIgnore::query()->byActor($owner)->chunkById(
+            self::CHUNK_LIMIT,
+            fn (Collection $ignores) => $ignores->each(fn (ProblemIgnore $ignore) => $ignore->show()),
+        );
     }
 
     /**

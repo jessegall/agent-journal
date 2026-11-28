@@ -17,6 +17,7 @@ use App\Problems\Values\ProblemObservation;
 use App\Problems\Values\ProblemSubject;
 use App\Problems\Values\ProblemText;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /**
@@ -33,6 +34,7 @@ final readonly class HostProblems implements ProblemSource
     public function candidates(ProblemScanContext $scan): iterable
     {
         yield from $this->subjects(ProblemType::HostLink, Host::query()->linkFailingBefore($scan->linkCutoff()));
+
         yield from $this->subjects(ProblemType::HostQuiet, Host::query()->containedSilentBefore($scan->quietCutoff()));
 
         if ($scan->publishedRelease !== null) {
@@ -164,7 +166,7 @@ final readonly class HostProblems implements ProblemSource
             $subject,
             ProblemSeverity::Warning,
             "Host {$name}",
-            $scan->now,
+            $scan->now(),
             "The host {$name} runs release {$running}, not the journal's {$published}",
             ProblemReason::ReleaseMismatch,
             "It runs release {$running}; the journal publishes {$published}.",
@@ -179,17 +181,23 @@ final readonly class HostProblems implements ProblemSource
      * The unrevoked hosts the query names that have no active occurrence of the type, by id in bounded chunks.
      *
      * @param  Builder<Host>  $hosts
-     * @return iterable<ProblemSubject>
+     * @return list<ProblemSubject>
      */
-    private function subjects(ProblemType $type, Builder $hosts): iterable
+    private function subjects(ProblemType $type, Builder $hosts): array
     {
         $withoutActive = $hosts->unrevoked()->whereNotExists(fn (QueryBuilder $problems) => $problems
             ->selectRaw('1')
             ->from('problems')
             ->whereRaw('problems.active_key = ? || hosts.id', ["{$type->value}:"]));
 
-        foreach ($withoutActive->lazyById(self::CHUNK_LIMIT) as $host) {
-            yield new ProblemSubject($type, $host->id);
-        }
+        $subjects = [];
+
+        $withoutActive->chunkById(self::CHUNK_LIMIT, function (Collection $hosts) use ($type, &$subjects): void {
+            foreach ($hosts as $host) {
+                $subjects[] = new ProblemSubject($type, $host->id);
+            }
+        });
+
+        return $subjects;
     }
 }

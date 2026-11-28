@@ -18,7 +18,7 @@ final readonly class ProblemTransition
     public const int LABEL_MAXIMUM = 200;
 
     public function __construct(
-        public ?string $problemId,
+        public string|null $problemId,
         public ProblemTransitionType $type,
         public string $label,
     ) {}

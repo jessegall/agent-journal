@@ -10,6 +10,7 @@ use App\Models\Problems\Problem;
 use App\Problems\Commands\ReconcileProblem\ReconcileProblemCommand;
 use App\Problems\Values\ProblemSubject;
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Database\Eloquent\Collection;
 use Throwable;
 
 /**
@@ -33,9 +34,11 @@ final readonly class ProblemScan
     {
         $scan = $this->contexts->read();
 
-        foreach (Problem::query()->active()->lazyById(self::CHUNK_LIMIT) as $problem) {
-            $this->reconcile($problem->observation->subject, $scan);
-        }
+        Problem::query()->active()->chunkById(self::CHUNK_LIMIT, function (Collection $problems) use ($scan): void {
+            foreach ($problems as $problem) {
+                $this->reconcile($problem->observation->subject, $scan);
+            }
+        });
 
         foreach ($this->sources->candidates($scan) as $subject) {
             $this->reconcile($subject, $scan);

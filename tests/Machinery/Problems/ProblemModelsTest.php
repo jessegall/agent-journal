@@ -64,10 +64,10 @@ final class ProblemModelsTest extends TestCase
     {
         $problem = Problem::create($this->observation());
 
-        $problem->observe($this->observation(since: '2026-11-28 15:40:00'));
+        $problem->recordObservation($this->observation(since: '2026-11-28 15:40:00'));
         $this->assertSame(1, $problem->version);
 
-        $problem->observe($this->observation(reason: 'Its last call timed out.'));
+        $problem->recordObservation($this->observation(reason: 'Its last call timed out.'));
         $this->assertSame(2, Problem::query()->findOrFail($problem->id)->version);
     }
 
@@ -92,7 +92,7 @@ final class ProblemModelsTest extends TestCase
     public function test_an_action_on_an_older_version_or_a_closed_problem_is_refused(): void
     {
         $problem = Problem::create($this->observation());
-        $problem->observe($this->observation(reason: 'Its last call timed out.'));
+        $problem->recordObservation($this->observation(reason: 'Its last call timed out.'));
 
         $this->expectExceptionObject(ProblemRefused::changed());
 
@@ -175,7 +175,7 @@ final class ProblemModelsTest extends TestCase
         ProblemType $type = ProblemType::HostLink,
         string $since = '2026-11-28 15:13:00',
         string $reason = 'Its last call was refused.',
-        ?string $release = null,
+        string|null $release = null,
     ): ProblemObservation {
         return new ProblemObservation(
             new ProblemSubject($type, self::HOST),

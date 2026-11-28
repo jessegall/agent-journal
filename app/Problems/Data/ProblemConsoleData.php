@@ -19,11 +19,11 @@ final class ProblemConsoleData extends Data
     public function __construct(
         public readonly string $readKey,
         public readonly ProblemSection $section,
-        public readonly ?ProblemSeverity $severity,
+        public readonly ProblemSeverity|null $severity,
         /** @var list<ProblemRowData> */
         #[DataCollectionOf(ProblemRowData::class)]
         public readonly array $rows,
-        public readonly ?string $previous,
-        public readonly ?string $next,
+        public readonly string|null $previous,
+        public readonly string|null $next,
     ) {}
 }

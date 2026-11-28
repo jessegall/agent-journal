@@ -31,7 +31,9 @@ final readonly class InstallationProblems implements ProblemSource
             fn (InstallationService $service) => new ProblemSubject(ProblemType::InstallationService, $service->name),
             $scan->installation->givenUp(),
         );
+
         $keys = array_map(fn (ProblemSubject $subject) => $subject->key(), $subjects);
+
         $active = $keys === []
             ? []
             : Problem::query()->active()->whereIn('active_key', $keys)->pluck('active_key')->all();
@@ -82,9 +84,18 @@ final readonly class InstallationProblems implements ProblemSource
         InstallationFailure $failure,
     ): ProblemObservation {
         [$reasonCode, $reason] = match ($failure->code) {
-            InstallationFaultCode::Missing => [ProblemReason::Missing, 'It was never started.'],
-            InstallationFaultCode::Stopped => [ProblemReason::Stopped, $this->stopped($failure)],
-            InstallationFaultCode::Unhealthy => [ProblemReason::Unhealthy, 'It runs but reports unhealthy.'],
+            InstallationFaultCode::Missing => [
+                ProblemReason::Missing,
+                'It was never started.',
+            ],
+            InstallationFaultCode::Stopped => [
+                ProblemReason::Stopped,
+                $this->stopped($failure),
+            ],
+            InstallationFaultCode::Unhealthy => [
+                ProblemReason::Unhealthy,
+                'It runs but reports unhealthy.',
+            ],
             InstallationFaultCode::FailedStep => [
                 ProblemReason::FailedStep,
                 "The step ended with exit status {$failure->exitStatus}.",
@@ -95,7 +106,7 @@ final readonly class InstallationProblems implements ProblemSource
             $subject,
             ProblemSeverity::Error,
             "Installation · {$name}",
-            $failure->since,
+            $failure->since(),
             "The updater could not bring back {$name} after {$failure->attempts} tries",
             $reasonCode,
             $reason,
@@ -108,8 +119,10 @@ final readonly class InstallationProblems implements ProblemSource
 
     private function stopped(InstallationFailure $failure): string
     {
-        return $failure->exitStatus === null
-            ? 'It stopped.'
-            : "It stopped with exit status {$failure->exitStatus}.";
+        if ($failure->exitStatus === null) {
+            return 'It stopped.';
+        }
+
+        return "It stopped with exit status {$failure->exitStatus}.";
     }
 }

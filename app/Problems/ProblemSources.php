@@ -23,6 +23,7 @@ final readonly class ProblemSources
     public function candidates(ProblemScanContext $scan): iterable
     {
         yield from $this->hosts->candidates($scan);
+
         yield from $this->installation->candidates($scan);
     }
 

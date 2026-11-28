@@ -16,7 +16,7 @@ final class ProblemTransitionData extends Data
 {
     public function __construct(
         public readonly int $sequence,
-        public readonly ?string $problemId,
+        public readonly string|null $problemId,
         public readonly ProblemTransitionType $type,
         public readonly string $label,
     ) {}

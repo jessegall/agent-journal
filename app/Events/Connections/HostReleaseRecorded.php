@@ -13,6 +13,6 @@ final readonly class HostReleaseRecorded implements ConnectionEvent
     public function __construct(
         public string $hostId,
         public string $release,
-        public ?string $matchedInstructionId,
+        public string|null $matchedInstructionId,
     ) {}
 }

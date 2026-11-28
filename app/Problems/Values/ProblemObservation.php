@@ -23,8 +23,8 @@ final class ProblemObservation extends Data
         public readonly ProblemReason $reasonCode,
         public readonly string $reason,
         public readonly string $advice,
-        public readonly ?string $command,
-        public readonly ?string $targetRelease,
+        public readonly string|null $command,
+        public readonly string|null $targetRelease,
     ) {}
 
     /**

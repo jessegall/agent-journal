@@ -109,7 +109,7 @@ final class SettleProblemUpgradeTest extends TestCase
     {
         $subject = new ProblemSubject(ProblemType::HostRelease, $this->hostId());
         $snapshot = InstallationProblemSnapshot::unavailable();
-        $scan = new ProblemScanContext(CarbonImmutable::now(), self::RELEASE, $snapshot);
+        $scan = ProblemScanContext::at(CarbonImmutable::now(), self::RELEASE, $snapshot);
         $this->journal->asSystem(new ReconcileProblemCommand($subject, $scan));
         $queued = Problem::query()->activeFor($subject)->firstOrFail();
 

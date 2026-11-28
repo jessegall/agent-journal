@@ -26,7 +26,7 @@ final class ProblemSummaryData extends Data
         public readonly int $settingsRevision,
         public readonly int $transitionSequence,
         public readonly int $ruleCount,
-        public readonly ?string $fixingLabel,
+        public readonly string|null $fixingLabel,
         public readonly string $revision,
         public readonly string $ownerId,
     ) {}

@@ -37,12 +37,12 @@ final readonly class InstallationProblemSnapshot
     private const string SAFE_NAME = '/^[A-Za-z0-9][A-Za-z0-9_.-]{0,62}$/';
 
     /**
-     * @param  array<string, InstallationService>  $services
+     * @param  list<InstallationService>  $services
      */
     private function __construct(
         public bool $isAvailable,
-        public ?CarbonImmutable $observedAt,
-        private array $services,
+        public string|null $observedAt,
+        public array $services,
     ) {}
 
     public static function unavailable(): self
@@ -77,7 +77,7 @@ final readonly class InstallationProblemSnapshot
             throw InvalidInstallationSnapshot::because('it was observed ahead of the journal clock');
         }
 
-        return new self(true, $observedAt, self::servicesOf($document['services'] ?? null));
+        return new self(true, $observedAt->toIso8601ZuluString(), array_values(self::servicesOf($document['services'] ?? null)));
     }
 
     // ----------[ Answers ]----------
@@ -87,7 +87,7 @@ final readonly class InstallationProblemSnapshot
      */
     public function services(): array
     {
-        return array_values($this->services);
+        return $this->services;
     }
 
     /**
@@ -105,12 +105,18 @@ final readonly class InstallationProblemSnapshot
      */
     public function configures(string $name): bool
     {
-        return isset($this->services[$name]);
+        return $this->service($name) !== null;
     }
 
-    public function service(string $name): ?InstallationService
+    public function service(string $name): InstallationService|null
     {
-        return $this->services[$name] ?? null;
+        foreach ($this->services as $service) {
+            if ($service->name === $name) {
+                return $service;
+            }
+        }
+
+        return null;
     }
 
     // ----------[ Internals ]----------
@@ -198,7 +204,7 @@ final readonly class InstallationProblemSnapshot
 
         $since = self::utcTime($row['since'] ?? null, "{$name} since");
 
-        return new InstallationFailure($code, $since, $attempts, $isExhausted, $exitStatus);
+        return new InstallationFailure($code, $since->toIso8601ZuluString(), $attempts, $isExhausted, $exitStatus);
     }
 
     private static function utcTime(mixed $text, string $field): CarbonImmutable

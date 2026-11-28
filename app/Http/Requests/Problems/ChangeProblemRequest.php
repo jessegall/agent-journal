@@ -26,15 +26,28 @@ final class ChangeProblemRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'action' => ['required', Rule::enum(ProblemAction::class)],
-            'id' => ['required_unless:'.self::BULK, 'prohibited_if:'.self::BULK, 'ulid'],
-            'version' => ['required_unless:'.self::BULK, 'prohibited_if:'.self::BULK, 'integer', 'min:1'],
+            'action' => [
+                'required',
+                Rule::enum(ProblemAction::class),
+            ],
+            'id' => [
+                'required_unless:'.self::BULK,
+                'prohibited_if:'.self::BULK,
+                'ulid',
+            ],
+            'version' => [
+                'required_unless:'.self::BULK,
+                'prohibited_if:'.self::BULK,
+                'integer',
+                'min:1',
+            ],
         ];
     }
 
     public function command(): ChangeProblemCommand
     {
         $action = $this->enum('action', ProblemAction::class);
+
         $change = match ($action) {
             ProblemAction::FixAll => ProblemBulkAction::FixAll,
             ProblemAction::ShowAll => ProblemBulkAction::ShowAll,

@@ -13,6 +13,6 @@ final readonly class ProblemRecipient
 {
     public function __construct(
         public ActorReference $actor,
-        public ?string $expectedSessionId,
+        public string|null $expectedSessionId,
     ) {}
 }

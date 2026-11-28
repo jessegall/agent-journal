@@ -8,8 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Attributes\Commands\RetainedActorRequestKey;
 use App\Policies\ProblemPolicy;
-use App\Problems\Enums\ProblemBulkAction;
-use App\Problems\Values\ProblemRowAction;
+use App\Problems\Contracts\ProblemChange;
 use App\Support\Command;
 
 /**
@@ -23,6 +22,6 @@ use App\Support\Command;
 final readonly class ChangeProblemCommand extends Command
 {
     public function __construct(
-        public ProblemRowAction|ProblemBulkAction $change,
+        public ProblemChange $change,
     ) {}
 }

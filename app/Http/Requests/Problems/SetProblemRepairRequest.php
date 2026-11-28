@@ -16,7 +16,17 @@ final class SetProblemRepairRequest extends FormRequest
      */
     public function rules(): array
     {
-        return ['enabled' => ['required', 'boolean'], 'revision' => ['required', 'integer', 'min:0']];
+        return [
+            'enabled' => [
+                'required',
+                'boolean',
+            ],
+            'revision' => [
+                'required',
+                'integer',
+                'min:0',
+            ],
+        ];
     }
 
     public function enabled(): bool

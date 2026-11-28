@@ -28,15 +28,50 @@ final class AskAboutProblemRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'id' => ['required', 'ulid'],
-            'version' => ['required', 'integer', 'min:1'],
-            'expectedSessionId' => ['nullable', 'ulid', 'prohibited_with:driver'],
-            'actorId' => ['required_without:driver', 'prohibits:driver,model,accountId,accountRevision', 'ulid'],
-            'driver' => ['required_without:actorId', 'string', 'max:32'],
-            'model' => ['required_with:driver', 'string', 'max:100'],
-            'accountId' => ['required_with:accountRevision', 'ulid'],
-            'accountRevision' => ['required_with:accountId', 'integer', 'min:0'],
-            'note' => ['sometimes', 'nullable', 'string', 'max:'.self::NOTE_MAXIMUM],
+            'id' => [
+                'required',
+                'ulid',
+            ],
+            'version' => [
+                'required',
+                'integer',
+                'min:1',
+            ],
+            'expectedSessionId' => [
+                'nullable',
+                'ulid',
+                'prohibited_with:driver',
+            ],
+            'actorId' => [
+                'required_without:driver',
+                'prohibits:driver,model,accountId,accountRevision',
+                'ulid',
+            ],
+            'driver' => [
+                'required_without:actorId',
+                'string',
+                'max:32',
+            ],
+            'model' => [
+                'required_with:driver',
+                'string',
+                'max:100',
+            ],
+            'accountId' => [
+                'required_with:accountRevision',
+                'ulid',
+            ],
+            'accountRevision' => [
+                'required_with:accountId',
+                'integer',
+                'min:0',
+            ],
+            'note' => [
+                'sometimes',
+                'nullable',
+                'string',
+                'max:'.self::NOTE_MAXIMUM,
+            ],
         ];
     }
 

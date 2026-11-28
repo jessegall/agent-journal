@@ -77,9 +77,9 @@ final class ProblemPreferencesTest extends TestCase
         $ignored = $this->preferences()->isIgnored($problem, $this->owner);
         $ownFix = $this->preferences()->allowsClaim($problem, $this->intent($problem, ProblemRepairTrigger::Owner));
 
-        $problem->observe($this->observation(since: '2026-11-28 16:00:00'));
+        $problem->recordObservation($this->observation(since: '2026-11-28 16:00:00'));
         $afterRepeat = $this->preferences()->isIgnored($problem, $this->owner);
-        $problem->observe($this->observation(release: '6.3.0'));
+        $problem->recordObservation($this->observation(release: '6.3.0'));
 
         $this->assertSame([true, false, true], [$ignored, $ownFix, $afterRepeat]);
         $this->assertFalse($this->preferences()->isIgnored($problem, $this->owner));
@@ -110,7 +110,7 @@ final class ProblemPreferencesTest extends TestCase
     public function test_a_stale_version_is_refused_and_a_hidden_problem_may_not_be_fixed(): void
     {
         $problem = Problem::create($this->observation());
-        $problem->observe($this->observation(release: '6.3.0'));
+        $problem->recordObservation($this->observation(release: '6.3.0'));
 
         $this->assertThrows(
             fn () => $this->preferences()->ignore($this->owner, new ProblemVersion($problem->id, 1)),

@@ -57,7 +57,7 @@ final class ProblemObservationTest extends TestCase
     }
 
     private function observation(
-        ?ProblemSubject $subject = null,
+        ProblemSubject|null $subject = null,
         ProblemSeverity $severity = ProblemSeverity::Error,
         string $source = 'Host mac-1.home',
         string $since = '2026-11-28 15:13:00',
@@ -65,8 +65,8 @@ final class ProblemObservationTest extends TestCase
         ProblemReason $reasonCode = ProblemReason::CallRefused,
         string $reason = 'Its last call was refused.',
         string $advice = 'Check that the machine is awake and online.',
-        ?string $command = null,
-        ?string $targetRelease = null,
+        string|null $command = null,
+        string|null $targetRelease = null,
     ): ProblemObservation {
         return new ProblemObservation(
             $subject ?? new ProblemSubject(ProblemType::HostLink, 'host-1'),

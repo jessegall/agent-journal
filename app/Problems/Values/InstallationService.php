@@ -14,7 +14,7 @@ final readonly class InstallationService
     public function __construct(
         public string $name,
         public InstallationServiceType $type,
-        public ?InstallationFailure $failure,
+        public InstallationFailure|null $failure,
     ) {}
 
     /**

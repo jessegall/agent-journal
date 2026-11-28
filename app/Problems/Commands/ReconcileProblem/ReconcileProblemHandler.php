@@ -36,12 +36,12 @@ final readonly class ReconcileProblemHandler implements CommandHandler
 
         if ($check->observation !== null) {
             $current = $problem ?? Problem::create($check->observation);
-            $current->observe($check->observation);
-            $this->repairs->queueAutomatic($current, $command->scan->now);
+            $current->recordObservation($check->observation);
+            $this->repairs->queueAutomatic($current, $command->scan->now());
 
             return;
         }
 
-        $problem?->close(ProblemStatus::Cleared, $check->explanation, $command->scan->now);
+        $problem?->close(ProblemStatus::Cleared, $check->explanation, $command->scan->now());
     }
 }

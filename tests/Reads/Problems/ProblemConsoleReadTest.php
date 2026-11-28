@@ -169,7 +169,7 @@ final class ProblemConsoleReadTest extends TestCase
         return ProblemHistoryView::fromRequest(Request::create('/', 'GET', $query), $this->owner);
     }
 
-    private function problem(string $service, ProblemSeverity $severity, ?CarbonImmutable $since = null): Problem
+    private function problem(string $service, ProblemSeverity $severity, CarbonImmutable|null $since = null): Problem
     {
         return Problem::create(new ProblemObservation(
             new ProblemSubject(ProblemType::InstallationService, $service),

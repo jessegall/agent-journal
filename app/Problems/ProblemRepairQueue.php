@@ -10,6 +10,7 @@ use App\Bus\Contracts\JournalCommands;
 use App\Models\Problems\Problem;
 use App\Problems\Commands\FixProblem\FixProblemCommand;
 use App\Problems\Commands\ReleaseProblemRepair\ReleaseProblemRepairCommand;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Claims the queued repairs, one command each in its own transaction: a claim the domain refuses rolls back and is
@@ -25,13 +26,15 @@ final readonly class ProblemRepairQueue
 
     public function claimQueued(): void
     {
-        foreach (Problem::query()->awaitingRepair()->lazyById(self::CHUNK_LIMIT) as $problem) {
-            $intent = $problem->queuedIntent();
+        Problem::query()->awaitingRepair()->chunkById(self::CHUNK_LIMIT, function (Collection $problems): void {
+            foreach ($problems as $problem) {
+                $intent = $problem->queuedIntent();
 
-            if ($intent !== null) {
-                $this->claim($problem->id, $intent->key);
+                if ($intent !== null) {
+                    $this->claim($problem->id, $intent->key);
+                }
             }
-        }
+        });
     }
 
     private function claim(string $problemId, string $intentKey): void

@@ -19,7 +19,7 @@ final readonly class ProblemView
 
     public function __construct(
         public ProblemSection $section,
-        public ?ProblemSeverity $severity,
+        public ProblemSeverity|null $severity,
         public ProblemPage $page,
         public string $readKey,
     ) {}

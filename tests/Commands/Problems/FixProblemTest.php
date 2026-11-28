@@ -144,7 +144,7 @@ final class FixProblemTest extends TestCase
     {
         $subject = new ProblemSubject(ProblemType::HostRelease, $this->journal->hostCalled($host)->hostId);
         $snapshot = InstallationProblemSnapshot::unavailable();
-        $scan = new ProblemScanContext(CarbonImmutable::now(), self::RELEASE, $snapshot);
+        $scan = ProblemScanContext::at(CarbonImmutable::now(), self::RELEASE, $snapshot);
 
         $this->journal->asSystem(new ReconcileProblemCommand($subject, $scan));
 

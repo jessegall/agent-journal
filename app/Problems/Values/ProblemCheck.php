@@ -13,7 +13,7 @@ final readonly class ProblemCheck
 {
     private function __construct(
         public ProblemCheckType $type,
-        public ?ProblemObservation $observation,
+        public ProblemObservation|null $observation,
         public string $explanation,
     ) {}
 

@@ -20,6 +20,6 @@ final readonly class ProblemScanContexts
         $now = CarbonImmutable::now();
         $release = $this->releases->hasCompatibleRelease() ? $this->releases->current()->version : null;
 
-        return new ProblemScanContext($now, $release, $this->installation->read($now));
+        return ProblemScanContext::at($now, $release, $this->installation->read($now));
     }
 }

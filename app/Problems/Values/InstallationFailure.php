@@ -15,9 +15,17 @@ final readonly class InstallationFailure
 {
     public function __construct(
         public InstallationFaultCode $code,
-        public CarbonImmutable $since,
+        public string $sinceAt,
         public int $attempts,
         public bool $isExhausted,
-        public ?int $exitStatus,
+        public int|null $exitStatus,
     ) {}
+
+    /**
+     * When the service began to fail, from the snapshot's UTC time.
+     */
+    public function since(): CarbonImmutable
+    {
+        return CarbonImmutable::parse($this->sinceAt);
+    }
 }

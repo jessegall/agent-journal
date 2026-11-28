@@ -12,6 +12,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Models\Problems\Problem;
 use App\Models\Projects\Project;
 use App\Problems\Contracts\ProblemConversation;
+use App\Problems\Contracts\ProblemHelpChoice;
 use App\Problems\Data\ProblemHelpData;
 use App\Problems\Data\ProblemRecipientData;
 use App\Problems\Exceptions\ProblemRefused;
@@ -55,10 +56,12 @@ final readonly class ProblemHelp
         }
 
         $this->conversation->assertAvailable();
+
         $matching = array_values(array_filter(
             $this->agents->visible(),
             fn (HomeAgent $agent) => ! $agent->isRetired && $this->matches($agent, $picker->query),
         ));
+
         $shown = array_slice($matching, $picker->page->offset, ProblemPage::SIZE);
 
         return ProblemHelpData::from([
@@ -81,18 +84,32 @@ final readonly class ProblemHelp
      *
      * @throws ProblemRefused
      */
-    public function recipient(ProblemHelpRecipient|ProblemHelpStart $choice): ProblemRecipient
+    public function recipient(ProblemHelpChoice $choice): ProblemRecipient
     {
-        if ($choice instanceof ProblemHelpRecipient) {
-            $agent = $this->agents->visibleAgent($choice->actorId);
+        return $choice->recipientIn($this);
+    }
 
-            if ($agent->isRetired) {
-                throw ProblemRefused::recipientUnavailable();
-            }
+    /**
+     * An existing agent the owner picked, refused when it was retired since the picker showed it.
+     *
+     * @throws ProblemRefused
+     */
+    public function existingRecipient(ProblemHelpRecipient $choice): ProblemRecipient
+    {
+        $agent = $this->agents->visibleAgent($choice->actorId);
 
-            return new ProblemRecipient(ActorReference::forAgent($agent->agentId), $choice->expectedSessionId);
+        if ($agent->isRetired) {
+            throw ProblemRefused::recipientUnavailable();
         }
 
+        return new ProblemRecipient(ActorReference::forAgent($agent->agentId), $choice->expectedSessionId);
+    }
+
+    /**
+     * A new main agent of the local project, started for the problem with the program, model and account chosen.
+     */
+    public function newRecipient(ProblemHelpStart $choice): ProblemRecipient
+    {
         $actor = $this->commands->run(new CreateMainAgentCommand(
             Project::findLocal()->id,
             $choice->driver,

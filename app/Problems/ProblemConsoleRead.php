@@ -57,6 +57,7 @@ final readonly class ProblemConsoleRead
         $this->assertOwner();
         $open = fn () => Problem::query()->active()->where('status', ProblemStatus::Open->value)->shownTo($owner);
         $snapshot = $this->settings->snapshot($this->core);
+
         $counts = [
             'errors' => $open()->ofSeverity(ProblemSeverity::Error)->count(),
             'warnings' => $open()->ofSeverity(ProblemSeverity::Warning)->count(),
@@ -166,7 +167,7 @@ final readonly class ProblemConsoleRead
     private function page(
         Builder $rows,
         ProblemSection $section,
-        ?ProblemSeverity $severity,
+        ProblemSeverity|null $severity,
         ProblemPage $page,
         string $readKey,
         ActorReference $owner,
@@ -195,14 +196,16 @@ final readonly class ProblemConsoleRead
     {
         $ids = $problems->pluck('id')->all();
         $fixable = $ids === [] ? [] : Problem::query()->whereIn('id', $ids)->onIdleHost()->pluck('id')->all();
-        $recipients = $problems->map(fn (Problem $problem) => $problem->recipient())->filter()->values()->all();
+        $recipients = array_values($problems->map(fn (Problem $problem) => $problem->recipient())->filter()->all());
         $names = $this->labels->labelsFor($recipients);
         $messages = $problems->pluck('message_id')->filter()->values()->all();
+
         $read = $messages === [] ? [] : MessageReadEntry::query()
             ->whereIn('message_id', $messages)
             ->get(['message_id', 'reader_type', 'reader_id'])
             ->map(fn (MessageReadEntry $entry) => "{$entry->message_id}|{$entry->reader_type}|{$entry->reader_id}")
             ->all();
+
         $isHelpAvailable = $this->conversation->isAvailable();
 
         $row = function (Problem $problem) use ($fixable, $names, $read, $isHelpAvailable): ProblemRowData {
@@ -251,7 +254,7 @@ final readonly class ProblemConsoleRead
     /**
      * The pill's words while repairs wait: the oldest one's source, and how many more.
      */
-    private function fixingLabel(int $fixing): ?string
+    private function fixingLabel(int $fixing): string|null
     {
         if ($fixing === 0) {
             return null;

@@ -94,7 +94,7 @@ final class ReconcileProblemTest extends TestCase
 
     private function reconcile(InstallationProblemSnapshot $snapshot): void
     {
-        $scan = new ProblemScanContext(CarbonImmutable::parse('2026-11-28T15:01:00Z'), null, $snapshot);
+        $scan = ProblemScanContext::at(CarbonImmutable::parse('2026-11-28T15:01:00Z'), null, $snapshot);
 
         $this->journal->asSystem(new ReconcileProblemCommand(
             new ProblemSubject(ProblemType::InstallationService, self::SERVICE),

@@ -110,38 +110,12 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
         return $problem;
     }
 
-    // ----------[ Queries ]----------
-
-    /**
-     * The occurrence, locked for update until the transaction ends; a missing one fails the read.
-     */
-    public static function lock(string $id): self
-    {
-        return self::findLockedById($id);
-    }
-
-    /**
-     * The subject's active occurrence, locked for update; none when the subject has no open problem.
-     */
-    public static function lockActive(ProblemSubject $subject): ?self
-    {
-        return self::query()->activeFor($subject)->lockForUpdate()->first();
-    }
-
-    /**
-     * The occurrence a signed host instruction repairs, locked for update; none when no repair placed it.
-     */
-    public static function lockByInstruction(string $instructionId): ?self
-    {
-        return self::query()->forRepairInstruction($instructionId)->lockForUpdate()->first();
-    }
-
     // ----------[ Mutations ]----------
 
     /**
      * Records what the source sees now; the same fingerprint seen again changes nothing.
      */
-    public function observe(ProblemObservation $observation): void
+    public function recordObservation(ProblemObservation $observation): void
     {
         if ($this->fingerprint === $observation->fingerprint()) {
             return;
@@ -269,41 +243,6 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
             && $this->repair_release === $release;
     }
 
-    /**
-     * The chat the problem already went to when a handoff request repeats the accepted one, by its key or by the
-     * version it was sent from; none for any other request.
-     */
-    public function handoffInboxFor(string $requestKey, int $version): ?string
-    {
-        $isReplay = $this->handoff_request_id === $requestKey || $this->handoff_version === $version;
-
-        return $isReplay ? $this->inbox_id : null;
-    }
-
-    /**
-     * The repair waiting to be claimed; none when nothing is queued.
-     */
-    public function queuedIntent(): ?ProblemRepairIntent
-    {
-        if ($this->queued_key === null || $this->queued_fingerprint === null || $this->queued_trigger === null) {
-            return null;
-        }
-
-        return new ProblemRepairIntent($this->queued_key, $this->queued_fingerprint, $this->queued_trigger);
-    }
-
-    /**
-     * The agent the problem was handed to; none before a handoff.
-     */
-    public function recipient(): ?ActorReference
-    {
-        if ($this->recipient_type === null || $this->recipient_id === null) {
-            return null;
-        }
-
-        return ActorReference::fromStored($this->recipient_type, $this->recipient_id);
-    }
-
     public function isFixing(): bool
     {
         return $this->status === ProblemStatus::Fixing;
@@ -321,6 +260,51 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
     {
         return $this->status === ProblemStatus::Open && $this->attempted_fingerprint !== $this->fingerprint;
     }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The repair waiting to be claimed; none when nothing is queued.
+     */
+    public function queuedIntent(): ProblemRepairIntent|null
+    {
+        if ($this->queued_key === null || $this->queued_fingerprint === null || $this->queued_trigger === null) {
+            return null;
+        }
+
+        return new ProblemRepairIntent($this->queued_key, $this->queued_fingerprint, $this->queued_trigger);
+    }
+
+    /**
+     * The agent the problem was handed to; none before a handoff.
+     */
+    public function recipient(): ActorReference|null
+    {
+        if ($this->recipient_type === null || $this->recipient_id === null) {
+            return null;
+        }
+
+        return ActorReference::fromStored($this->recipient_type, $this->recipient_id);
+    }
+
+    // ----------[ Answers ]----------
+
+    /**
+     * The chat the problem already went to when a handoff request repeats the accepted one, by its key or by the
+     * version it was sent from; none for any other request.
+     */
+    public function handoffInboxFor(string $requestKey, int $version): string|null
+    {
+        $isReplay = $this->handoff_request_id === $requestKey || $this->handoff_version === $version;
+
+        if ($isReplay) {
+            return $this->inbox_id;
+        }
+
+        return null;
+    }
+
+    // ----------[ Asserts ]----------
 
     /**
      * Refuses an action taken on a version the owner no longer sees, or on a closed occurrence.
@@ -376,6 +360,32 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
         $this->version++;
         $this->saveAndAssert();
         $this->raise(new ProblemChanged($this->id, $transition, $this->observation->title));
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * The occurrence, locked for update until the transaction ends; a missing one fails the read.
+     */
+    public static function lock(string $id): self
+    {
+        return self::findLockedById($id);
+    }
+
+    /**
+     * The subject's active occurrence, locked for update; none when the subject has no open problem.
+     */
+    public static function lockActive(ProblemSubject $subject): self|null
+    {
+        return self::query()->activeFor($subject)->lockForUpdate()->first();
+    }
+
+    /**
+     * The occurrence a signed host instruction repairs, locked for update; none when no repair placed it.
+     */
+    public static function lockByInstruction(string $instructionId): self|null
+    {
+        return self::query()->forRepairInstruction($instructionId)->lockForUpdate()->first();
     }
 
     // ----------[ Scopes ]----------
@@ -491,7 +501,7 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
         $query->whereExists(fn (QueryBuilder $hosts) => $hosts
             ->selectRaw('1')
             ->from('hosts')
-            ->whereRaw("problems.active_key = ? || hosts.id", [ProblemType::HostRelease->value.':'])
+            ->whereRaw('problems.active_key = ? || hosts.id', [ProblemType::HostRelease->value.':'])
             ->whereNull('hosts.revoked_at')
             ->whereNull('hosts.link_failure')
             ->whereNull('hosts.failing_since')

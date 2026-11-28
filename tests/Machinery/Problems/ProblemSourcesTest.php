@@ -235,10 +235,10 @@ final class ProblemSourcesTest extends TestCase
 
     private function scan(
         int $secondsLater,
-        ?string $release = null,
-        ?InstallationProblemSnapshot $installation = null,
+        string|null $release = null,
+        InstallationProblemSnapshot|null $installation = null,
     ): ProblemScanContext {
-        return new ProblemScanContext(
+        return ProblemScanContext::at(
             $this->start->addSeconds($secondsLater),
             $release,
             $installation ?? InstallationProblemSnapshot::unavailable(),

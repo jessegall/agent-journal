@@ -8,8 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Attributes\Commands\RetainedActorRequestKey;
 use App\Policies\ProblemPolicy;
-use App\Problems\Values\ProblemHelpRecipient;
-use App\Problems\Values\ProblemHelpStart;
+use App\Problems\Contracts\ProblemHelpChoice;
 use App\Problems\Values\ProblemVersion;
 use App\Support\Command;
 
@@ -25,7 +24,7 @@ final readonly class AskAboutProblemCommand extends Command
 {
     public function __construct(
         public ProblemVersion $problem,
-        public ProblemHelpRecipient|ProblemHelpStart $recipient,
+        public ProblemHelpChoice $recipient,
         public string $note,
     ) {}
 }

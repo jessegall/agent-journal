@@ -9,7 +9,6 @@ use App\Bus\Contracts\CommandRefusal;
 use App\Events\Web\InboxAccessEnded;
 use App\Events\Web\PageChanged;
 use App\Events\Web\ProtectedViewInvalidated;
-use App\Files\Contracts\Files;
 use App\Support\InstalledVersion;
 use App\Support\NavigationReader;
 use App\Web\AppContext;
@@ -138,6 +137,7 @@ final class AppContextTest extends TestCase
 
         $this->assertInstanceOf(LiveProp::class, $props['problemSummary']);
         $this->assertSame($this->journal->ownerUser()->id, $this->resolved($props['problemSummary'])['ownerId']);
+
         foreach (['problemConsole', 'problemHelp', 'problemHistory', 'problemTransitions'] as $name) {
             $this->assertInstanceOf(OptionalProp::class, $props[$name]);
         }

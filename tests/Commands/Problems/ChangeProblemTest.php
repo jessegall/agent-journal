@@ -177,7 +177,7 @@ final class ChangeProblemTest extends TestCase
 
         $this->journal->asSystem(new ReconcileProblemCommand(
             $subject,
-            new ProblemScanContext(CarbonImmutable::now(), self::RELEASE, $snapshot),
+            ProblemScanContext::at(CarbonImmutable::now(), self::RELEASE, $snapshot),
         ));
 
         return Problem::query()->activeFor($subject)->firstOrFail();

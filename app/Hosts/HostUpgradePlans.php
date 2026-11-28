@@ -50,7 +50,7 @@ final readonly class HostUpgradePlans
         return $this->refusalFor($host, $release) === null && $host->isIdleForUpgrade();
     }
 
-    private function refusalFor(Host $host, string $release): ?HostUpgradeRefused
+    private function refusalFor(Host $host, string $release): HostUpgradeRefused|null
     {
         $published = $this->releases->hasCompatibleRelease() ? $this->releases->current()->version : '';
 

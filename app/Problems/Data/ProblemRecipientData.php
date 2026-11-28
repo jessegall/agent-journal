@@ -17,6 +17,6 @@ final class ProblemRecipientData extends Data
         public readonly string $id,
         public readonly string $label,
         public readonly string $state,
-        public readonly ?string $expectedSessionId,
+        public readonly string|null $expectedSessionId,
     ) {}
 }

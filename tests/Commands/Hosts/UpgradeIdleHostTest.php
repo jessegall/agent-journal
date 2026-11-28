@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Commands\Hosts;
 
 use App\Accounts\Enums\CommandEntry;
+use App\Bus\CommandEntrance;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandNotRegistered;
-use App\Bus\CommandEntrance;
 use App\Hosts\Commands\NotifyHostInventory\NotifyHostInventoryCommand;
 use App\Hosts\Commands\UpgradeIdleHost\UpgradeIdleHostCommand;
 use App\Hosts\Exceptions\HostUpgradeRefused;
