@@ -4159,17 +4159,26 @@ function ncHtml14(){const k=NC,n=ncN(),dis=k.busy?'disabled':'',caret=I('caret',
   const proj=!PRJ.length?`<p class="hn14" style="margin-top:6px">No project is ready. <button class="lk" data-ncconn>Connect one</button></p>`
     :`<div class="pw13"><button type="button" class="cd14" id="ncpp" data-ncpp aria-haspopup="listbox" aria-expanded="${!!k.pp}" aria-label="Project: ${p?esc(p.label+', '+p.machine):'none chosen'}" ${k.loading||k.busy?'disabled':''}>
       ${I('folder','s14')}${k.loading?'<span class="m14">Loading…</span>':p?`<span class="t14">${esc(p.label)}</span><span class="m14">${esc(p.machine)}</span>`:'<span class="m14">Choose a project</span>'}${caret}</button>${k.pp&&!k.loading?ncPal14(k):''}</div>${block?`<p class="why14">${esc(block)}</p>`:''}`;
-  let files='';
-  if(p&&p.on!=='gone'&&!k.loading){const wt=wtWhy(p),off=!!block;
-    const seg=(v,t,d)=>`<button type="button" role="radio" aria-checked="${k.mode===v}" tabindex="${k.mode===v||(!k.mode&&v==='direct')?0:-1}" data-ncopt="mode|${v}" ${d||dis?'disabled':''} ${d&&wt&&v==='worktree'?`title="${esc(wt)}"`:''}>${t}</button>`;
-    const line=off?'':k.mode==='direct'?`<p class="hn14">Works in ${esc(p.label)} itself: its edits and yours are the same files.</p><label class="cbx14"><input type="checkbox" id="nclive" data-nclive ${k.live?'checked':''} ${dis}><span>Let it write in these files</span></label>`
-      :k.mode==='worktree'?`<p class="hn14">Its own branch, journal/agent-${n}, in the project's .journal folder.</p>`:wt?`<p class="hn14">${esc(wt)}</p>`:'';
-    files=`<div class="r14"><span class="l14" id="ncl-f">Files</span><div class="v14"><div class="seg14" role="radiogroup" aria-labelledby="ncl-f">${seg('direct',"Project files",off)}${seg('worktree','Worktree',off||!!wt)}</div>${line}</div></div>`}
-  const body=`<input class="ti14" id="nctitle" data-nctitle maxlength="120" placeholder="Agent ${n}" value="${esc(k.title)}" aria-label="Title, optional" autocomplete="off" ${dis}>
-    <div class="rows14"><div class="r14"><span class="l14">Agent</span><div class="v14">${card}</div></div>
+  /* The Files row is always there, so nothing moves when a project is chosen or loads. */
+  const live=!!(p&&p.on!=='gone'&&!k.loading),wt=live?wtWhy(p):'',off=!live||!!block;
+  const seg=(v,t,d)=>`<button type="button" role="radio" aria-checked="${k.mode===v}" tabindex="${k.mode===v||(!k.mode&&v==='direct')?0:-1}" data-ncopt="mode|${v}" ${d||dis?'disabled':''} ${d&&wt&&v==='worktree'?`title="${esc(wt)}"`:''}>${t}</button>`;
+  const line=off?'':k.mode==='direct'?`<p class="hn14">Works in ${esc(p.label)} itself: its edits and yours are the same files.</p><div class="tg14"><button type="button" class="toggle" role="switch" id="nclive" data-nclive aria-checked="${!!k.live}" aria-labelledby="ncl-live" ${dis}></button><span id="ncl-live">Allow writes</span></div>`
+    :k.mode==='worktree'?`<p class="hn14">Its own branch, journal/agent-${n}, in the project's .journal folder.</p>`:wt?`<p class="hn14">${esc(wt)}</p>`:'';
+  const files=`<div class="r14"><span class="l14" id="ncl-f">Files</span><div class="v14"><div class="seg14" role="radiogroup" aria-labelledby="ncl-f">${seg('direct',"Project files",off)}${seg('worktree','Worktree',off||!!wt)}</div>${line}</div></div>`;
+  const body=`<div class="rows14"><div class="r14"><label class="l14" for="nctitle">Name</label><div class="v14"><input class="ti14" id="nctitle" data-nctitle maxlength="120" placeholder="Agent ${n}" value="${esc(k.title)}" autocomplete="off" ${dis}></div></div>
+      <div class="r14"><span class="l14">Agent</span><div class="v14">${card}</div></div>
       <div class="r14"><span class="l14">Project</span><div class="v14">${proj}</div></div>${files}</div>
     ${k.err?`<p class="er14" role="alert">${I('alert','s14')}<span>${esc(k.err)}. Your choices are kept.</span></p>`:''}`;
   return ncShell(body,k)}
+/* The Agent and Project lists open on a layer above the dialog, under their button (or above it when there is no
+   room below), so the dialog's edge and footer never cut them off and the dialog itself never changes size. */
+function ncLayer(host){const pop=$('.pk14,.pal14',host);if(!pop)return;const trig=$(pop.classList.contains('pk14')?'#ncap':'#ncpp',host),app=$('#app');if(!trig||!app)return;
+  const A=app.getBoundingClientRect(),r=trig.getBoundingClientRect(),L=document.createElement('div');L.className='lay14';
+  L.style.left=Math.max(8,Math.min(r.left-A.left-8,A.width-348))+'px';L.style.top=(r.bottom-A.top+4)+'px';L.appendChild(pop);host.appendChild(L);
+  const h=L.offsetHeight;if(r.bottom-A.top+4+h>A.height-8)L.style.top=Math.max(8,r.top-A.top-4-h)+'px';
+  const shut=()=>{const isAp=!!NC.ap;NC.ap=false;NC.pp=false;ncDraw();ncFocus(isAp?'#ncap':'#ncpp')};
+  L.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();shut()}else if(e.key==='Tab'){e.preventDefault();shut()}};
+  const sc=$('.scrim',host);if(sc)sc.onclick=shut}
 function ncShell(body,k){const w=k.busy?'':ncWait(k);
   return `<div class="scrim" data-ncx></div><div class="cdlg nc10 nc14" id="nc10" role="dialog" aria-modal="true" aria-labelledby="nct" tabindex="-1">
     <header><b id="nct">New chat</b><button class="ib" data-ncx aria-label="Close" ${k.busy?'disabled':''}>${I('close','s14')}</button></header>
@@ -4245,6 +4254,18 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .cbx14 input{margin:0}
 .er14{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;font-size:var(--text-small);color:var(--danger)}
 .er14 span{color:var(--text-2)}
+/* Round 15 (user 33228): one height, lists on a layer above, dividers only between rows, a labelled Name, a toggle. */
+.cdlg.nc14{overflow:hidden;height:min(468px,calc(100% - 96px));max-height:none}
+.nc14 .cbody{overflow:auto;flex:1;min-height:0;padding:0 20px 4px}
+.rows14{border-top:0}
+.r14{border-bottom:0}
+.r14+.r14{border-top:1px solid var(--line)}
+.ti14{font-size:var(--text-small);font-weight:500;height:32px;margin-left:-8px;padding:0 8px;width:calc(100% + 8px);border:1px solid transparent;border-radius:var(--radius-field)}
+.ti14:hover{border-color:var(--line)}
+.ti14:focus-visible,.ti14:focus{border-color:var(--border-3);box-shadow:none;outline:2px solid var(--focus);outline-offset:1px}
+.tg14{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:var(--text-small);color:var(--text-2)}
+.lay14{position:absolute;z-index:176}
+.lay14 .pk14,.lay14 .pal14{position:static;left:auto;top:auto}
 </style>`);
 function ncSum(k){const p=prjFind(k.proj),d=`${PROG[k.prog].t} · ${k.model} · ${k.effort} effort`;
   if(!p)return d+' · no project chosen';
@@ -4253,7 +4274,7 @@ function ncDraw(){const app=$('#app');if(!app)return;let host=$('#nc10h');if(!ho
   if(!NC||page!=='home'){host.innerHTML='';return}
   const ae=document.activeElement,keep=ae&&host.contains(ae)?(ae.dataset.ncopt?`[data-ncopt="${ae.dataset.ncopt}"]`:ae.id?'#'+ae.id:null):null,
     caret=ae&&['nctitle','ncmsg','ncpq'].includes(ae.id)?ae.selectionStart:null;
-  host.innerHTML=ncHtml14();ncWire(host);
+  host.innerHTML=ncHtml14();ncWire(host);ncLayer(host);
   if(NC.fresh){NC.fresh=false;ncFocus(NC.acct?'#nctitle':'#nc10')}
   else if(keep){const e=$(keep,host);if(e){e.focus();if(caret!=null&&e.setSelectionRange)e.setSelectionRange(caret,caret)}}}
 const ncFocus=s=>requestAnimationFrame(()=>{const e=$(s);if(e)e.focus()});
@@ -4271,7 +4292,7 @@ function ncWire(host){const on=(s,f)=>$$(s,host).forEach(f),dlg=$('#nc10',host);
   on('[data-ncpq]',i=>i.oninput=()=>{NC.q=i.value;NC.shown=PRJ_PAGE;ncDraw()});
   on('[data-ncmore]',b=>b.onclick=()=>{const k=NC,was=k.shown;k.moreBusy=true;ncDraw();
     setTimeout(()=>{if(NC!==k)return;k.moreBusy=false;k.shown+=PRJ_PAGE;ncDraw();const r=$$('[data-ncproj]',$('#nc10h'))[was];if(r)r.focus()},450)});
-  on('[data-nclive]',x=>x.onchange=()=>{NC.live=x.checked;ncDraw()});
+  on('[data-nclive]',x=>x.onclick=()=>{NC.live=!NC.live;ncDraw();ncFocus('#nclive')});
   on('[data-ncconn]',b=>b.onclick=()=>{MC.ncDraft=NC;NC=null;page='settings';SET.remote_projects=true;render()});
   on('[data-ncproj]',b=>{b.onclick=()=>ncPick(b.dataset.ncproj,true);
     b.onkeydown=e=>{const dir={ArrowDown:1,ArrowUp:-1}[e.key];if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();ncPick(b.dataset.ncproj,true);return}if(!dir)return;e.preventDefault();e.stopPropagation();
@@ -4320,7 +4341,7 @@ STEPS.many[1]=STEPS.many[1].replace('New chat (⌥N) opens a tab that asks what 
 /* Round 7 gave step 21 the key of step 1 (start). Day one gets its own caption back and step 21 its own key. */
 STEPS.start=['1 · Day one','A new user sees only the chat in the middle, centred at the reading width, with the composer under it. The + in the agent bar adds a window; ⌘K does everything.'];
 STEPS.ended=['21 · An ended chat','Agent 2\'s session was ended. Its chat keeps its history and its composer, as every chat does: there is no start picker in a chat. Type a message and send it: the journal starts a new session, which reads this chat first, and Agent 2 answers. To change its model or effort first, open the agent\'s menu above the composer (its name on the right): Model and Effort sit under its name, and the change holds from its next session. Agent 2 reads Idle with the gray dot; nothing in the chat explains sessions. It wakes on the same project and worktree, never another. Turn on “The next start fails” for a failed start with Try again, or “Its project was unlinked”: the start fails in this chat and names why. The start dialog exists only for New chat (step 31).',''];
-STEPS.newdlg=['31 · New chat','A quiet dialog: an optional title, then three rows. Agent is one card, the account with its driver\'s mark, then model · effort and “Default” while untouched; click it to choose another account (its own defaults follow), model or effort, or Change the defaults (the Accounts page, and back). Project shows only the chosen project and its machine; click it for a find-as-you-type list. Files is two segments, Project files or Worktree, with one line under the choice; Project files asks “Let it write in these files”. There is no first message: Start opens the chat and you type in its composer. Try go-host, shop, design-notes or website for the quiet reasons, “Show it dark” or “Show it light” for the other scheme.',''];
+STEPS.newdlg=['31 · New chat','A quiet dialog of one fixed height: four rows with hairlines only between them, Name (optional, a field like the others), Agent, Project and Files. The Agent and Project lists open on a layer above the dialog, so nothing cuts them off and nothing moves. Agent is one card, the account with its driver\'s mark, then model · effort and “Default” while untouched; click it to choose another account (its own defaults follow), model or effort, or Change the defaults (the Accounts page, and back). Project shows only the chosen project and its machine; click it for a find-as-you-type list. Files is two segments, Project files or Worktree, with one line under the choice; Project files adds an Allow writes toggle. There is no first message: Start opens the chat and you type in its composer. Try go-host, shop, design-notes or website for the quiet reasons, “Show it dark” or “Show it light” for the other scheme.',''];
 Object.defineProperty(STEPS.newdlg,2,{get:()=>failTool()+` <button class="tbtn" data-ncunlink aria-pressed="${!!MC.unlinkNext}">The chosen project gets unlinked</button> <button class="tbtn" data-ncnone aria-pressed="${!!MC.noProj}">No project is ready</button> <button class="tbtn" data-nclost aria-pressed="${!!MC.lostNext}">The answer gets lost</button> <button class="tbtn" data-ncmode>${mode==='dark'?'Show it light':'Show it dark'}</button>`});
 Object.defineProperty(STEPS.ended,2,{get:()=>failTool()+` <button class="tbtn" data-endstale aria-pressed="${!!MC.staleNext}">Its project was unlinked</button>`});
 LOADERS.push(()=>{NC=null;PRJ=PRJ_BASE();WHERE={};Object.assign(MC,{noProj:false,unlinkNext:false,lastProj:null,lastMode:null,ncDraft:null});
