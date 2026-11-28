@@ -9,8 +9,8 @@ use App\Models\Projects\Host;
 use App\Time\Contracts\ServerClock;
 
 /**
- * A silent host fails from the end of its 90 seconds on, the way a host whose calls fail is shown; its processes are left as
- * they are, and its next heartbeat ends the failure.
+ * A silent host fails for host control from the end of its 90 seconds on; its link evidence and its processes are left
+ * as they are, so a sleeping host is no link failure, and its next heartbeat ends the failure.
  */
 final readonly class MarkSilentHostsHandler implements CommandHandler
 {
@@ -28,7 +28,7 @@ final readonly class MarkSilentHostsHandler implements CommandHandler
         $silentSince = $this->clock->now()->subSeconds(self::SILENCE_SECONDS);
 
         foreach (Host::findSilentSince($silentSince) as $host) {
-            $host->recordCallFailure(self::ROUTE, 0, 'no heartbeat for 90 seconds', $silentSince);
+            $host->markHeartbeatSilent(self::ROUTE, $silentSince);
         }
     }
 }

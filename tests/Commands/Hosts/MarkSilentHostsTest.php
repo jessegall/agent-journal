@@ -9,6 +9,7 @@ use App\Hosts\Commands\NotifyHostHeartbeat\NotifyHostHeartbeatCommand;
 use App\Hosts\Commands\NotifyHostInventory\NotifyHostInventoryCommand;
 use App\Hosts\HostLinkAlarms;
 use App\Hosts\Protocol\Payloads\HostInventoryPayload;
+use App\Models\Projects\Host;
 use Carbon\CarbonImmutable;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -81,6 +82,24 @@ final class MarkSilentHostsTest extends TestCase
                 [],
             ],
             [$behind, $this->journal->service(HostLinkAlarms::class)->current()],
+        );
+    }
+
+    public function test_a_heartbeat_sweep_fails_the_host_for_control_but_keeps_no_link_evidence(): void
+    {
+        $start = CarbonImmutable::parse('2026-11-26 10:00:00');
+        $this->journal->travelTo($start)->useServerClockAt($start)->enrollHost('Mac', [base_path()]);
+        $hostId = $this->journal->hostCalled('Mac')->hostId;
+        $this->journal->asSystem(new NotifyHostHeartbeatCommand($hostId, [], null));
+
+        $later = CarbonImmutable::parse('2026-11-26 10:03:00');
+        $this->journal->travelTo($later)->useServerClockAt($later);
+        $this->journal->asSystem(new MarkSilentHostsCommand());
+
+        $host = Host::query()->findOrFail($hostId);
+        $this->journal->assertResult(
+            ['10:01:30', null, false],
+            [$host->failing_since?->format('H:i:s'), $host->link_failure, $host->hasLinkFailureBefore($later)],
         );
     }
 }

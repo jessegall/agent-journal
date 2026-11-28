@@ -4,26 +4,37 @@ declare(strict_types=1);
 
 namespace App\Web;
 
+use App\Exceptions\FileMissing;
+use App\Exceptions\FileUnreadable;
 use App\Files\Contracts\Files;
+use App\Problems\Exceptions\InvalidInstallationSnapshot;
+use App\Problems\Values\InstallationProblemSnapshot;
 use App\Values\FilePath;
+use Carbon\CarbonImmutable;
+use Psr\Log\LoggerInterface;
 
 /**
- * What the installation could not heal by itself, one plain sentence each: the updater's supervisor writes them to
- * storage/installation/faults (.docker/updater/heal.sh) and empties the file once every service is well again.
+ * Reads the updater's last complete observation of the installation, storage/installation/faults.json, which
+ * .docker/updater/heal.sh replaces whole after each pass; a file that is missing or cannot be trusted reads as
+ * unavailable, with its reason logged.
  */
 final readonly class InstallationFaults
 {
-    public function __construct(private Files $files, private FilePath $faults) {}
+    public function __construct(private Files $files, private FilePath $faults, private LoggerInterface $log) {}
 
-    /**
-     * @return list<string>
-     */
-    public function current(): array
+    public function read(CarbonImmutable $now): InstallationProblemSnapshot
     {
-        if (! $this->files->exists($this->faults)) {
-            return [];
-        }
+        try {
+            $bytes = $this->files->readAtMost($this->faults, InstallationProblemSnapshot::BYTE_LIMIT + 1);
 
-        return array_values(array_filter(explode("\n", $this->files->read($this->faults))));
+            return InstallationProblemSnapshot::decode($bytes, $now);
+        } catch (FileMissing|FileUnreadable|InvalidInstallationSnapshot $failure) {
+            $this->log->warning('The installation snapshot is unavailable.', [
+                'reason' => $failure::class,
+                'detail' => $failure->getMessage(),
+            ]);
+
+            return InstallationProblemSnapshot::unavailable();
+        }
     }
 }

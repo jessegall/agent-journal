@@ -46,6 +46,7 @@ return [
     'HostProcess::raiseInputGeneration',
     'HostInstruction::claim',
     'Host::recordHeartbeat',
+    'Host::markHeartbeatSilent',
     'Host::reenroll',
     'HostInstruction::create',
     'HostInstruction::answer',

@@ -304,7 +304,7 @@ return [
     ],
     HostCallFailed::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'Host::recordCallFailure',
+        'owner' => ['Host::recordCallFailure', 'Host::markHeartbeatSilent'],
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new HostCallFailed('host'),

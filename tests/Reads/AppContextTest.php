@@ -18,6 +18,7 @@ use App\Values\FilePath;
 use App\Web\AppContext;
 use App\Web\InstallationFaults;
 use App\Web\UserChannel;
+use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Session\Store;
@@ -28,6 +29,7 @@ use Inertia\LiveProp;
 use Inertia\OnceProp;
 use Inertia\SupportsLiveUpdates;
 use Mockery;
+use Psr\Log\LoggerInterface;
 use Spatie\LaravelData\Data;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\Support\RefreshHookDatabase;
@@ -43,21 +45,36 @@ final class AppContextTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    private const string FAULT = 'The updater could not restart the queue.';
+    private const string FAULT = 'The installation could not bring back queue: it is stopped. It stopped trying after 5 '
+        ."tries; the updater's log has each try.";
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $faults = FilePath::in(Place::Temporary, 'app-context-test/faults');
+        $faults = FilePath::in(Place::Temporary, 'app-context-test/faults.json');
         $files = $this->app->make(Files::class);
 
         if (! $files->isFolder($faults->parent())) {
             $files->makeFolder($faults->parent(), Permissions::Shared);
         }
 
-        $files->write($faults, self::FAULT."\n");
-        $this->app->instance(InstallationFaults::class, new InstallationFaults($files, $faults));
+        $observed = CarbonImmutable::now()->utc()->format('Y-m-d\\TH:i:s\\Z');
+        $files->write($faults, json_encode(['version' => 1, 'observedAt' => $observed, 'services' => [
+            ['name' => 'web', 'type' => 'service', 'state' => 'healthy'],
+            [
+                'name' => 'queue', 'type' => 'service', 'state' => 'failing', 'code' => 'stopped', 'since' => $observed,
+                'attempts' => 5, 'exhausted' => true, 'detail' => ['exitStatus' => 1],
+            ],
+            [
+                'name' => 'scheduler', 'type' => 'service', 'state' => 'failing', 'code' => 'unhealthy',
+                'since' => $observed, 'attempts' => 1, 'exhausted' => false, 'detail' => [],
+            ],
+        ]], JSON_THROW_ON_ERROR));
+        $this->app->instance(
+            InstallationFaults::class,
+            new InstallationFaults($files, $faults, $this->app->make(LoggerInterface::class)),
+        );
     }
 
     public function test_a_guest_sees_the_installation_and_is_named_by_type_alone(): void

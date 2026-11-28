@@ -16,6 +16,8 @@ use App\Agents\Drivers\Data\DriverLookData;
 use App\Bus\Contracts\CommandRefusal;
 use App\Hosts\HostLinkAlarms;
 use App\Navigation\Contracts\NavigationRecords;
+use App\Problems\Enums\InstallationFaultCode;
+use App\Problems\Values\InstallationService;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Data\ProjectData;
@@ -31,6 +33,7 @@ use App\Web\Data\InstallationData;
 use App\Web\Data\ViewerData;
 use App\Web\Enums\ViewerType;
 use App\Web\Values\LiveListeners;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
@@ -197,11 +200,32 @@ final readonly class AppContext
             'version' => $this->version->label(),
             'faults' => $type === ViewerType::Owner
                 ? [
-                    ...$this->installationFaults->current(),
+                    ...$this->givenUpServices(),
                     ...$this->hostLinkAlarms->current(),
                 ]
                 : [],
         ]);
+    }
+
+    /**
+     * Each installation service the updater gave up on, as the sentence the sidebar shows; it goes once the Problems
+     * pill replaces the sidebar's lines.
+     *
+     * @return list<string>
+     */
+    private function givenUpServices(): array
+    {
+        return array_map(
+            fn (InstallationService $service) => "The installation could not bring back {$service->name}: it "
+                .match ($service->code) {
+                    InstallationFaultCode::Missing => 'was never started',
+                    InstallationFaultCode::Stopped => 'is stopped',
+                    InstallationFaultCode::Unhealthy => 'is unhealthy',
+                    InstallationFaultCode::FailedStep, null => "ended with exit code {$service->exitStatus}",
+                }
+                .". It stopped trying after {$service->attempts} tries; the updater's log has each try.",
+            $this->installationFaults->read(CarbonImmutable::now())->givenUp(),
+        );
     }
 
     /**

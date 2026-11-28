@@ -76,6 +76,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\FileViewFinder;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -102,7 +103,8 @@ final class WebServiceProvider extends ServiceProvider
             InstallationFaults::class,
             fn () => new InstallationFaults(
                 $this->app->make(Files::class),
-                FilePath::in(Place::Project, 'storage/installation/faults'),
+                FilePath::in(Place::Project, 'storage/installation/faults.json'),
+                $this->app->make(LoggerInterface::class),
             ),
         );
 

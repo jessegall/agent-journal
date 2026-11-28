@@ -156,4 +156,63 @@ final class RecordHostCallAnsweredTest extends TestCase
 
         $this->assertEquals($reported, Host::query()->findOrFail($host->hostId)->reported_failures?->toArray());
     }
+
+    public function test_a_genuine_failure_keeps_its_first_time_and_only_an_answer_on_its_route_clears_it(): void
+    {
+        $host = $this->journal->enrolledHost();
+        $this->journal->hostCall($host, 'POST', self::FAILING_ROUTE)->assertServerError();
+        $first = Host::query()->findOrFail($host->hostId)->link_failure;
+        $this->travel(30)->seconds();
+        $this->journal->hostCall($host, 'POST', self::FAILING_ROUTE)->assertServerError();
+        $this->journal->hostCall($host, 'POST', self::ANSWERED_ROUTE)->assertSuccessful();
+
+        $kept = Host::query()->findOrFail($host->hostId);
+        $this->assertSame(
+            [self::FAILING_ROUTE, 500, $first?->since->toIso8601String()],
+            [$kept->link_failure?->route, $kept->link_failure?->status, $kept->link_failure?->since->toIso8601String()],
+        );
+        $this->assertTrue($kept->last_answered_at?->gte($first?->since));
+
+        $this->isFailing = false;
+        $this->journal->hostCall($host, 'POST', self::FAILING_ROUTE)->assertSuccessful();
+
+        $this->assertNull(Host::query()->findOrFail($host->hostId)->link_failure);
+    }
+
+    public function test_a_failure_the_host_reports_is_kept_as_link_evidence_with_its_own_time(): void
+    {
+        $host = $this->journal->enrolledHost();
+        $reported = [
+            ['route' => '/host/instructions/claim', 'status' => 0, 'reason' => 'refused', 'since' => '2026-11-24T10:00:00Z'],
+        ];
+
+        $this->journal->hostCall(
+            $host,
+            'POST',
+            self::FAILING_ROUTE_ANSWERED,
+            '{}',
+            headers: ['HTTP_X_JOURNAL_FAILED_CALLS' => json_encode($reported, JSON_THROW_ON_ERROR)],
+        )->assertSuccessful();
+
+        $failure = Host::query()->findOrFail($host->hostId)->link_failure;
+        $this->assertSame(
+            ['/host/instructions/claim', 0, '2026-11-24T10:00:00+00:00'],
+            [$failure?->route, $failure?->status, $failure?->since->utc()->toIso8601String()],
+        );
+    }
+
+    public function test_the_candidate_scopes_name_hosts_strictly_past_their_cutoffs(): void
+    {
+        $host = $this->journal->enrolledHost();
+        $this->journal->hostCall($host, 'POST', self::FAILING_ROUTE)->assertServerError();
+        $failedAt = Host::query()->findOrFail($host->hostId)->link_failure?->since;
+
+        $atCutoff = Host::query()->linkFailingBefore($failedAt)->pluck('id')->all();
+        $pastCutoff = Host::query()->linkFailingBefore($failedAt->addSecond())->pluck('id')->all();
+
+        $this->assertSame([[], [$host->hostId]], [$atCutoff, $pastCutoff]);
+        $this->assertTrue(Host::query()->findOrFail($host->hostId)->hasLinkFailureBefore($failedAt->addSecond()));
+        $this->assertFalse(Host::query()->findOrFail($host->hostId)->hasLinkFailureBefore($failedAt));
+        $this->assertSame([], Host::query()->containedSilentBefore(CarbonImmutable::now()->addHour())->pluck('id')->all());
+    }
 }
