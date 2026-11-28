@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Sessions;
 
 use App\Models\Agents\AgentSession;
+use App\Models\Sessions\SessionProcess;
 use App\Sessions\Commands\EndStoppedSession\EndStoppedSessionCommand;
 use Tests\Support\Agents\OpensLedgerRuntimes;
 use Tests\Support\CommitsHookRows;
@@ -47,5 +48,15 @@ final class EndStoppedSessionTest extends TestCase
 
         $this->assertFalse($ended->isActive());
         $this->assertEquals($ended->ended_at, AgentSession::query()->findOrFail($opened->sessionId)->ended_at);
+    }
+
+    public function test_ending_a_session_ends_each_start_of_it_still_unresolved(): void
+    {
+        [, $opened] = $this->openRuntime();
+        $unresolved = count(SessionProcess::findUnresolvedOfSession($opened->sessionId));
+
+        $this->asOwner(new EndStoppedSessionCommand($this->agentIdOf($opened), $opened->sessionId));
+
+        $this->assertSame([1, 0], [$unresolved, count(SessionProcess::findUnresolvedOfSession($opened->sessionId))]);
     }
 }
