@@ -25,7 +25,6 @@ use App\Hosts\Protocol\Payloads\HostProjectReadReportPayload;
 use App\Hosts\Values\HostContext;
 use App\Projects\Commands\NotifyProjectRead\NotifyProjectReadCommand;
 use App\Projects\Values\ProjectFileText;
-use App\Support\Command;
 
 /**
  * The journal's answer to each call of host protocol 1: the call's validated body, run as the journal's command for it.
@@ -74,7 +73,7 @@ final readonly class JournalHostCalls implements HostCalls
     #[Dispatches(NotifyHostInstructionCommand::class)]
     public function answerInstruction(HostContext $host, string $instruction, HostAnswerPayload $body): void
     {
-        $this->runReport(new NotifyHostInstructionCommand($host->hostId, $instruction, $body->toJson()));
+        $this->commands->run(new NotifyHostInstructionCommand($host->hostId, $instruction, $body->toJson()));
     }
 
     #[Dispatches(PullHostPrivateValueCommand::class)]
@@ -88,13 +87,13 @@ final readonly class JournalHostCalls implements HostCalls
     #[Dispatches(NotifyHostOutputCommand::class)]
     public function notifyProcessOutput(HostContext $host, string $process, HostOutputPayload $body): void
     {
-        $this->runReport(new NotifyHostOutputCommand($host->hostId, $process, $body));
+        $this->commands->run(new NotifyHostOutputCommand($host->hostId, $process, $body));
     }
 
     #[Dispatches(NotifyHostProcessCommand::class)]
     public function notifyProcessReport(HostContext $host, string $process, HostProcessReportPayload $body): void
     {
-        $this->runReport(new NotifyHostProcessCommand($host->hostId, $process, $body));
+        $this->commands->run(new NotifyHostProcessCommand($host->hostId, $process, $body));
     }
 
     /**
@@ -104,20 +103,20 @@ final readonly class JournalHostCalls implements HostCalls
     public function notifyInventory(HostContext $host, HostInventoryPayload $body): void
     {
         $this->slots->endEarlierClaims($host->hostId);
-        $this->runReport(new NotifyHostInventoryCommand($host->hostId, $body));
+        $this->commands->run(new NotifyHostInventoryCommand($host->hostId, $body));
     }
 
     #[Dispatches(NotifyHostHeartbeatCommand::class)]
     public function notifyHeartbeat(HostContext $host, HostHeartbeatPayload $body): void
     {
         $heartbeat = new NotifyHostHeartbeatCommand($host->hostId, $body->liveProcesses, $body->answeredThrough);
-        $this->runReport($heartbeat);
+        $this->commands->run($heartbeat);
     }
 
     #[Dispatches(NotifyProjectReadCommand::class)]
     public function notifyProjectRead(HostContext $host, string $read, HostProjectReadReportPayload $body): void
     {
-        $this->runReport(new NotifyProjectReadCommand(
+        $this->commands->run(new NotifyProjectReadCommand(
             $host->hostId,
             $read,
             $body->entries,
@@ -125,17 +124,6 @@ final readonly class JournalHostCalls implements HostCalls
             $body->isTruncated,
             $body->failure,
         ));
-    }
-
-    /**
-     * Runs a report of the host's: a listener that failed on a fact it committed is reported apart by the bus, so the
-     * host is answered as heard and never sends the report again.
-     *
-     * @param  Command<mixed>  $report
-     */
-    private function runReport(Command $report): void
-    {
-        $this->commands->run($report);
     }
 
     /**

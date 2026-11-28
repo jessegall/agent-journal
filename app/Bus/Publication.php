@@ -11,9 +11,8 @@ use App\Contracts\Events\Event;
 use Throwable;
 
 /**
- * Releases the facts of committed event units once no command of the request runs, each once and in order, through
- * Laravel's dispatcher. A listener's failure never rolls back the producer or stops the facts after it; once all are
- * out, the first failure is thrown.
+ * Releases the facts of committed event units once no command of the request runs, each once and in order. A
+ * listener's failure never rolls back the producer or stops the facts after it; once all are out, each is reported.
  */
 final class Publication
 {

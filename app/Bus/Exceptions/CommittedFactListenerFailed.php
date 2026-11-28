@@ -9,8 +9,8 @@ use RuntimeException;
 use Throwable;
 
 /**
- * A listener of a committed fact failed. The fact's producer stays committed and every other fact was still handed
- * out; the failure is thrown, never kept to a log line, so it is seen where it happens.
+ * A listener of a committed fact failed. The producer stays committed and the other facts still go out; the failure is
+ * reported, retried when its listener is marked, and never thrown to the command's caller.
  */
 final class CommittedFactListenerFailed extends RuntimeException
 {
