@@ -10,6 +10,7 @@ use App\Asks\Contracts\AnsweredAtOnce;
 use App\Bus\AvailableListener;
 use App\Bus\IsolatedListener;
 use App\Contracts\Events\Event;
+use App\Support\Reflector;
 use App\Support\StateEvents\StateEventPayload;
 use Closure;
 use Illuminate\Contracts\Container\Container;
@@ -141,11 +142,28 @@ final class StateEventDispatcher extends Dispatcher
     {
         $listeners = [];
 
-        foreach ($this->listeners[$eventName] ?? [] as $listener) {
+        foreach ($this->registeredListeners($eventName) as $listener) {
             $listeners[] = $this->makeListener($this->isolated($eventName, $listener));
         }
 
         return $listeners;
+    }
+
+    /**
+     * The listeners registered for the event, in order: Laravel keeps an event's listeners in a list, though the type
+     * it declares for its property also admits one listener alone.
+     *
+     * @return list<mixed>
+     */
+    private function registeredListeners(string $eventName): array
+    {
+        $registered = $this->listeners[$eventName] ?? [];
+
+        if (is_array($registered)) {
+            return array_values($registered);
+        }
+
+        return [$registered];
     }
 
     /**
@@ -154,14 +172,30 @@ final class StateEventDispatcher extends Dispatcher
      */
     private function isolated(string $eventName, mixed $listener): mixed
     {
-        $wrappable = is_string($listener) || is_array($listener) || $listener instanceof Closure
-            || $listener instanceof AvailableListener;
-
-        if (! $wrappable || ! IsolatedListener::isolates($eventName)) {
+        if (! IsolatedListener::isolates($eventName)) {
             return $listener;
         }
 
-        return new IsolatedListener($eventName, $listener);
+        if (is_string($listener) || $listener instanceof Closure || $listener instanceof AvailableListener) {
+            return new IsolatedListener($eventName, $listener);
+        }
+
+        if (self::isClassMethodPair($listener)) {
+            return new IsolatedListener($eventName, $listener);
+        }
+
+        return $listener;
+    }
+
+    /**
+     * Whether the listener is registered as a class and the name of its method, as Laravel's listen() takes one.
+     *
+     * @phpstan-assert-if-true array{class-string, string} $listener
+     */
+    private static function isClassMethodPair(mixed $listener): bool
+    {
+        return is_array($listener) && array_is_list($listener) && count($listener) === 2
+            && is_string($listener[0]) && Reflector::exists($listener[0]) && Reflector::of($listener[0])->isClass() && is_string($listener[1]);
     }
 
     /**

@@ -19,6 +19,7 @@ use App\Values\RetrySchedule;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * One automatic retry of a failed action, as transport evidence: when it is due, when it ran and how it ended. An
@@ -135,7 +136,11 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
      */
     public function sessionId(): string|null
     {
-        return $this->agent_runtime_id === null ? null : AgentRuntime::resolveSessionOf($this->agent_runtime_id);
+        if ($this->agent_runtime_id === null) {
+            return null;
+        }
+
+        return AgentRuntime::resolveSessionOf($this->agent_runtime_id);
     }
 
     // ----------[ Queries ]----------
@@ -161,13 +166,13 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
     /**
      * The wake and turn-open attempts of these requests, newest first, at most the limit.
      *
-     * @param  list<string>  $requestIds
+     * @param  Collection<int, DriverRequest>  $requests
      * @return list<self>
      */
-    public static function findOfRequests(array $requestIds, int $limit): array
+    public static function findOfRequests(Collection $requests, int $limit): array
     {
         return array_values(self::query()
-            ->whereIn('driver_request_id', $requestIds)
+            ->whereIn('driver_request_id', $requests->modelKeys())
             ->ofActions([RetriedAction::Wake, RetriedAction::TurnOpen])
             ->newestRecordedFirst()
             ->limit($limit)

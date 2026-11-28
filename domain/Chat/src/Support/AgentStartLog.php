@@ -40,7 +40,6 @@ final readonly class AgentStartLog
      */
     private const int LINE_LIMIT = 50;
 
-
     /**
      * The technical details: every start with every row of its retries, read by the panel's loader only while the
      * panel is open.
@@ -76,7 +75,7 @@ final readonly class AgentStartLog
 
     /**
      * @param  Closure(list<RetryAttempt>): list<AgentLogLineData>  $retryLines  the retries as the view shows them:
-     *     one line per series in the chat, every row in the technical details
+     *                                                                           one line per series in the chat, every row in the technical details
      */
     private function startOf(AgentSession $session, Closure $retryLines): AgentLogStartData
     {
@@ -95,7 +94,7 @@ final readonly class AgentStartLog
 
         // The retries of the requests shown, whatever their age, and the runtime's own continuations and reports.
         $attempts = [
-            ...RetryAttempt::findOfRequests($requests->modelKeys(), self::LINE_LIMIT * RetrySchedule::RETRY_LIMIT),
+            ...RetryAttempt::findOfRequests($requests, self::LINE_LIMIT * RetrySchedule::RETRY_LIMIT),
             ...RetryAttempt::query()
                 ->ofSession($session->id)
                 ->ofActions([RetriedAction::Continue, RetriedAction::WorkerReport])
@@ -195,6 +194,7 @@ final readonly class AgentStartLog
             fn (RetryAttempt $attempt) => $attempt->host_process_id,
             array_filter($attempts, fn (RetryAttempt $attempt) => $attempt->outcome === null),
         );
+
         $lines = [];
 
         foreach (HostProcess::query()->ofStarts($ids)->limit(self::LINE_LIMIT)->get() as $process) {
@@ -376,6 +376,7 @@ final readonly class AgentStartLog
 
         foreach ($attempts as $attempt) {
             $retry = "{$attempt->retry} of ".RetrySchedule::RETRY_LIMIT;
+
             $detail = implode(' · ', array_filter([
                 $attempt->action->label(),
                 "retry {$retry}",
@@ -416,6 +417,7 @@ final readonly class AgentStartLog
                 RetriedAction::Continue => "continue-{$attempt->agent_runtime_id}",
                 RetriedAction::WorkerReport => "report-{$attempt->host_process_id}",
             };
+
             $kept = $newest[$series] ?? null;
 
             $isNewer = $kept === null

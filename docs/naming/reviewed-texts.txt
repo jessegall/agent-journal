@@ -72,6 +72,7 @@ Checking the sign-in with {{ driverLabel(driver) }}…
 Checking your notifications again…
 Choices
 Choose a chat
+Choose a file from Project.
 Choose a source
 Choose a source:
 Choose a way to sign in to continue.
@@ -257,6 +258,7 @@ No module bundle is waiting.
 No output yet. Status {{ part.lifecycle }}, ended by {{ part.end }}.
 No project is connected
 No project is connected yet, so there is nothing to join.
+No project is connected.
 No projects connected yet
 No questions waiting.
 No samples
@@ -283,15 +285,19 @@ Offline: start the sharing service.
 Older entries
 One piece of text, without spaces.
 Only one new {{ driverLabel(shownDriver) }} account signs in at a time. Resume this one, or cancel it and choose again.
+Only text files can be previewed.
 Only when you ask for it.
 Open
 Open ${item.label}
+Open Asks
 Open a copy
 Open a window
 Open commands
+Open full file
 Open full run
 Open in the document reader
 Open keyboard help
+Open project
 Open terminal
 Open the draft
 Open the {{ label }} sign-in page and sign in.
@@ -317,6 +323,7 @@ Pool empty
 Pool too large
 Presets
 Preview saved; it can be confirmed until {{ data.savedPreview.expiresAt }}.
+Preview shortened.
 Previous option
 Private input
 Private input is unavailable: this driver and host have not proved they can keep a secret off every screen and recording.
@@ -324,6 +331,7 @@ Private input; it is sent once and kept nowhere
 Privilege change
 Problems
 Process control
+Progress report
 Project
 Project files
 Proposal by {{ proposal.author }}: {{ proposal.state }}, revision {{ proposal.currentRevision }}
@@ -340,7 +348,9 @@ Reader proof
 Reader {{ reader.readerRevisionId }} for revision {{ reader.declarationRevision }}: {{ reader.proofs.length === 0 ? "not checked yet" : reader.proofs.join("; ") }}
 Readers
 Readers and proofs
+Reading file…
 Reading the project's files
+Reading the project's files…
 Reading the questions
 Reading {{ row.entry.name }}
 Reading, sorting and small chores.
@@ -377,6 +387,8 @@ Retire revision {{ data.activeRevision }}
 Retired
 Retry
 Retry cleanup
+Retry file read
+Retry project read
 Retry revoke
 Retry stop
 Return to Settings
@@ -514,6 +526,7 @@ The unfinished line
 This account must sign in again.
 This browser did not let the journal copy the line. Select the line above and copy it with your keyboard.
 This driver cannot run in a container.
+This file is too large to preview.
 This item is unavailable
 This machine and the share service must keep running for the link to work.
 This paste has {{ preview.lines }} lines; each line break may run a command in the terminal.
@@ -525,6 +538,7 @@ This usually takes a few seconds. You can close this window: the account appears
 To
 To renew it, choose Sign in again on the account.
 Try again
+Turn open
 Turning off traffic inspection does not hide the content from the provider.
 Type a command, a page, a task, a document or a file
 Type a source's name
@@ -556,6 +570,7 @@ Waiting for sign-in
 Waiting for the host to confirm the start
 Waiting for the host to confirm the stop
 Waiting for you to finish on the {{ label }} sign-in page…
+Wake
 What
 What the journal is and how to read and write its records.
 What the line connects
@@ -582,6 +597,7 @@ agent turn
 approved by {{ signIn.approvedBy }}
 as {{ sample.approvedClasses.join(", ") }}
 build probe
+cancelled
 characters
 classes
 depth
@@ -589,6 +605,8 @@ effort
 executable parts
 exit %s: %s when %s
 expected
+failed
+gave up
 in the folder
 in the list.
 in {{ problem.stream }} bytes {{ problem.start }} to {{ problem.end }}:
@@ -609,14 +627,17 @@ progress
 purpose
 reader required
 recover
+refused
 script
 selected
 shapes
 sign-in probe
 since {{ dateTime(signIn.issuedAt) }}
+succeeded
 the classified command's own file system: its folder, tools and worktree
 the host's own account folders, written by the host tools without the application
 the host's secret file the sign-in runner is given
+title
 to
 tools
 unresolved

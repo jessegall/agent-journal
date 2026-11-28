@@ -27,7 +27,7 @@ const { gaveUp, retry } = usePendingPoll(
             <template #empty><p>Choose a file from Project.</p></template>
             <template #none><p>No project is connected.</p></template>
             <template #binary><p>Only text files can be previewed.</p></template>
-            <template #too_large><p>This file exceeds the preview size.</p></template>
+            <template #too_large><p>This file is too large to preview.</p></template>
             <template #default><Button variant="bare" class="self-start underline" @click="retry">Retry file read</Button></template>
         </SwitchCase>
         <Link :href="fullUrl" class="self-start text-xs font-medium underline">Open full file</Link>
