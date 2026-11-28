@@ -7,10 +7,12 @@ namespace App\Models\Inboxes;
 use App\Actors\Contracts\StoredActor;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
+use App\Concerns\OrdersById;
 use App\Concerns\RaisesEvents;
 use App\Contracts\Events\EventSource;
 use App\Events\Inboxes\InboxJoined;
 use App\Events\Inboxes\InboxLeft;
+use App\Inboxes\Values\InboxMembers;
 use App\Messages\Contracts\MessageParticipant;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
@@ -34,6 +36,7 @@ final class InboxMember extends JournalModel implements EventSource, ReadableMod
 {
     use BoundedReads;
     use Linkable;
+    use OrdersById;
     use RaisesEvents;
 
     /**
@@ -134,6 +137,35 @@ final class InboxMember extends JournalModel implements EventSource, ReadableMod
     }
 
     /**
+     * Which of these inboxes the actor is attached to now.
+     *
+     * @param  list<string>  $inboxIds
+     * @return list<string>
+     */
+    public static function resolveAttachedInboxIdsAmong(ActorReference $actor, array $inboxIds): array
+    {
+        if ($inboxIds === []) {
+            return [];
+        }
+
+        return array_values(self::query()->active()->ofActor($actor)->ofInboxes($inboxIds)->pluck('inbox_id')->all());
+    }
+
+    /**
+     * The actors attached to the inbox now.
+     *
+     * @return list<ActorReference>
+     */
+    public static function resolveActiveActorsOf(string $inboxId): array
+    {
+        $members = self::query()->active()->ofInbox($inboxId)->oldestFirst()->get();
+
+        return array_values($members->map(
+            fn (self $member): ActorReference => ActorReference::fromStored($member->actor_type, $member->actor_id),
+        )->all());
+    }
+
+    /**
      * The actors of one class attached to any of the inboxes now, each once.
      *
      * @param  list<string>  $inboxIds
@@ -158,6 +190,43 @@ final class InboxMember extends JournalModel implements EventSource, ReadableMod
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The inboxes with this many active members, as a subquery of their ids.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inboxIdsWithMemberCount(Builder $query, int $count): void
+    {
+        $query->active()->select('inbox_id')->groupBy('inbox_id')->havingRaw('count(*) = ?', [$count]);
+    }
+
+    /**
+     * The inboxes whose active members are exactly these, as a subquery of their ids.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inboxIdsWithExactly(Builder $query, InboxMembers $members): void
+    {
+        $matches = [];
+        $bindings = [];
+
+        foreach ($members->actors as $actor) {
+            $matches[] = '(actor_type = ? and actor_id = ?)';
+            $bindings[] = $actor->type;
+            $bindings[] = $actor->id;
+        }
+
+        $count = count($members->actors);
+
+        $query->active()
+            ->select('inbox_id')
+            ->groupBy('inbox_id')
+            ->havingRaw('count(*) = ?', [$count])
+            ->havingRaw('sum(case when '.implode(' or ', $matches).' then 1 else 0 end) = ?', [...$bindings, $count]);
+    }
 
     /**
      * @param  Builder<self>  $query

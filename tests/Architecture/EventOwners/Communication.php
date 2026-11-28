@@ -7,7 +7,9 @@ use App\Events\Inboxes\InboxLeft;
 use App\Events\Inboxes\InboxMessageNumberTaken;
 use App\Events\Inboxes\InboxOpened;
 use App\Events\Messages\ClosingWordsDelivered;
+use App\Events\Messages\MessageClaimed;
 use App\Events\Messages\MessageDeliveryChanged;
+use App\Events\Messages\MessageHandlingGranted;
 use App\Events\Messages\MessageRead;
 use App\Events\Messages\MessageSent;
 use App\Events\Messages\NotificationReceiptHidden;
@@ -42,6 +44,24 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new MessageRead('message', 'inbox', ActorReference::ofClass(Agent::class, 'agent')),
+    ],
+    MessageClaimed::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'MessageHandling::grant',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new MessageClaimed('message', 'inbox', ActorReference::ofClass(Agent::class, 'agent')),
+    ],
+    MessageHandlingGranted::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'MessageHandling::grant',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new MessageHandlingGranted(
+            'message',
+            'inbox',
+            ActorReference::ofClass(Agent::class, 'agent'),
+        ),
     ],
     MessageSent::class => [
         'role' => EventRole::RowFact,
@@ -126,7 +146,7 @@ return [
     ],
     InboxOpened::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'Inbox::create',
+        'owner' => 'Inbox::open',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new InboxOpened('inbox'),

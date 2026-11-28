@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Routes;
 
-use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use App\Messages\Commands\SendMessage\SendMessageCommand;
-use Domain\Chat\Support\ChatDirectory;
+use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Comments\CommentsDomain;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
@@ -17,7 +15,7 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * The owner notifies an agent, in their pair chat, about a comment on lines of a file.
+ * The owner notifies an agent, in their chat, about a comment on lines of a file: one start opens it and sends.
  */
 #[TestsRoute('POST', 'comments.file-notify')]
 final class FileMessagePostTest extends GuardedRouteEntryTestCase
@@ -30,7 +28,6 @@ final class FileMessagePostTest extends GuardedRouteEntryTestCase
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->idleAgent('Builder');
-        $inboxId = strtolower((string) Str::ulid());
 
         return RouteCall::as(Caller::User)
             ->payload([
@@ -40,9 +37,10 @@ final class FileMessagePostTest extends GuardedRouteEntryTestCase
                 'last_line' => 2,
                 'comment' => 'Why is this here?',
             ])
-            ->reply(OpenInboxCommand::class, $inboxId)
-            ->reply(SendMessageCommand::class, Str::ulid())
-            ->expects(OpenInboxCommand::class, ['providerKey' => ChatDirectory::PAIR_PROVIDER])
-            ->expects(SendMessageCommand::class, ['inboxId' => $inboxId]);
+            ->reply(StartChatCommand::class, strtolower((string) Str::ulid()))
+            ->expects(StartChatCommand::class, [
+                'title' => null,
+                'firstMessage' => 'About app/Kernel.php, lines 1 to 2: Why is this here?',
+            ]);
     }
 }

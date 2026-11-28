@@ -8,6 +8,7 @@ use App\Access\Exceptions\StackLockTimedOut;
 use App\Bus\CommandCall;
 use App\Bus\CommandStops;
 use App\Bus\Contracts\CommandMiddleware;
+use App\Bus\Contracts\RetriedConflict;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\Exceptions\CommandRetryExhausted;
 use App\Bus\Exceptions\CommandTransactionMismatch;
@@ -20,11 +21,12 @@ use App\Support\StackOperationDeadline;
 use Closure;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\QueryException;
+use Throwable;
 
 /**
  * The one place a command transaction starts. With none open it begins one in the
- * command's isolation with lock and statement limits, and reruns the whole attempt on a serialization failure or a
- * deadlock, three attempts at most; with one open it joins it after checking the isolation, with no savepoint.
+ * command's isolation with lock and statement limits, and reruns the whole attempt on a serialization failure, a
+ * deadlock or a lost race (RetriedConflict), three attempts at most; with one open it joins it after checking the isolation, with no savepoint.
  */
 final readonly class RunInTransaction implements CommandMiddleware
 {
@@ -100,10 +102,22 @@ final readonly class RunInTransaction implements CommandMiddleware
                     throw $failure;
                 }
 
-                if ($attempt === self::ATTEMPTS || $this->deadline->hasRunOut()) {
-                    throw CommandRetryExhausted::for($call->name(), $attempt, previous: $failure);
-                }
+                $this->assertMayRetry($call, $attempt, $failure);
+            } catch (RetriedConflict $conflict) {
+                $this->assertMayRetry($call, $attempt, $conflict);
             }
+        }
+    }
+
+    /**
+     * Refuses another attempt once the attempts or the deadline are spent.
+     *
+     * @throws CommandRetryExhausted
+     */
+    private function assertMayRetry(CommandCall $call, int $attempt, Throwable $failure): void
+    {
+        if ($attempt === self::ATTEMPTS || $this->deadline->hasRunOut()) {
+            throw CommandRetryExhausted::for($call->name(), $attempt, previous: $failure);
         }
     }
 

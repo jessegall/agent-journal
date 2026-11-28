@@ -27,6 +27,8 @@ abstract class ChatFields
 
     private string|Optional $setupNotice;
 
+    private string|Optional $startChatAgentId;
+
     /** @var list<ChatSummaryData> */
     private array $chats = [];
 
@@ -45,6 +47,7 @@ abstract class ChatFields
         $this->selectedAgentId = new Optional();
         $this->conversation = new Optional();
         $this->setupNotice = new Optional();
+        $this->startChatAgentId = new Optional();
         $this->selectedInboxId = new Optional();
         $this->noAccounts = new Optional();
     }
@@ -101,6 +104,14 @@ abstract class ChatFields
     public function setupNotice(string|Optional $notice): static
     {
         $this->setupNotice = $notice;
+
+        return $this;
+    }
+
+    /** The chosen agent the viewer has no chat with yet, offered as a chat to start. */
+    public function startChatWith(string $agentId): static
+    {
+        $this->startChatAgentId = $agentId;
 
         return $this;
     }
@@ -169,6 +180,7 @@ abstract class ChatFields
             dockSections: $this->dockSections,
             conversation: $this->conversation,
             setupNotice: $this->setupNotice,
+            startChatAgentId: $this->startChatAgentId,
             chats: $this->chats,
             canCreateChats: $this->canCreateChats,
             selectedInboxId: $this->selectedInboxId,

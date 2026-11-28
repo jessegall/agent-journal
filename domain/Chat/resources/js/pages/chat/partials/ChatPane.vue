@@ -18,7 +18,11 @@ import LayoutEmptyPage from "@kit/LayoutEmptyPage";
 import { isRevealed } from "@kit/protectedView";
 import { liveStage, retryLiveConnection } from "@kit/liveConnection";
 import SlotSections from "@kit/SlotSections";
-import { read as readRoute, retryDelivery as retryDeliveryRoute } from "@generated/routes/chat";
+import {
+  read as readRoute,
+  retryDelivery as retryDeliveryRoute,
+  startPair as startPairRoute,
+} from "@generated/routes/chat";
 import { keyedPost } from "@kit/keyedPost";
 import { newRequestId } from "@kit/requestId";
 import AgentSessionActions from "./AgentSessionActions.vue";
@@ -49,6 +53,21 @@ const props = defineProps<{
 
 const { viewer } = useAppContext();
 const conversation = computed(() => props.chat.conversation);
+
+/**
+ * Starts the chat with the chosen agent that the page shows none of yet; reading the page never opens one.
+ */
+function startChat(): void {
+  if (!props.chat.startChatAgentId) {
+    return;
+  }
+
+  router.post(
+    startPairRoute().url,
+    { agentId: props.chat.startChatAgentId },
+    { preserveScroll: true },
+  );
+}
 /**
  * The agent whose session controls show: the one chosen from the roster, else the chat's own agent, else the first
  * agent in it. Each agent keeps its own controls, keyed by its id and session generation; a chat with no agent has
@@ -398,6 +417,12 @@ watch(isShown, readOnOpen);
     </template>
     <template v-if="chat.setupNotice">
       <p class="text-small text-text-2">{{ chat.setupNotice }}</p>
+    </template>
+    <template v-if="chat.startChatAgentId">
+      <p class="text-small text-text-2">
+        You have no chat with {{ selected?.name ?? "this agent" }} yet.
+      </p>
+      <Button size="small" variant="bordered" @click="startChat()">Start chat</Button>
     </template>
     <template v-if="chat.noAccounts">
       <LayoutEmptyPage :part="chat.noAccounts" />

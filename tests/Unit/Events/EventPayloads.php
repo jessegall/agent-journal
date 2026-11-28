@@ -13,6 +13,8 @@ use App\Events\Hooks\StateTypesRequested;
 use App\Events\Hooks\StopCheckHeld;
 use App\Events\Hooks\ToolCallFinished;
 use App\Events\Links\LinksRemoved;
+use App\Events\Messages\MessageClaimed;
+use App\Events\Messages\MessageHandlingGranted;
 use App\Events\Messages\MessageRead;
 use App\Events\Messages\MessageSent;
 use App\Events\Processes\BundleActivated;
@@ -168,6 +170,20 @@ final class EventPayloads
                 ],
             ],
             MessageRead::class => [
+                'fields' => [
+                    'messageId' => 'string',
+                    'inboxId' => 'string',
+                    'reader' => 'App\Support\ActorReference',
+                ],
+            ],
+            MessageClaimed::class => [
+                'fields' => [
+                    'messageId' => 'string',
+                    'inboxId' => 'string',
+                    'reader' => 'App\Support\ActorReference',
+                ],
+            ],
+            MessageHandlingGranted::class => [
                 'fields' => [
                     'messageId' => 'string',
                     'inboxId' => 'string',

@@ -6,29 +6,25 @@ namespace Domain\Chat\Tests\Fixtures;
 
 use App\Models\Inboxes\InboxMember;
 use Domain\Chat\Commands\UnpinMessage\UnpinMessageCommand;
-use Domain\Chat\Support\ChatDirectory;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\RefreshHookDatabase;
 
 /**
- * A pair chat arranged through the journal is the chat page's own pair chat with both members attached, and pins
+ * A chat of two actors arranged through the journal is the one their members reach, with both attached, and pins
  * belong to one member: taking away one's own pin leaves another member's, and the message stays in its inbox.
  */
 final class ChatFixturesTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_pair_chat_is_the_chat_page_pair_chat_with_both_members_attached(): void
+    public function test_a_pair_chat_is_the_one_its_members_reach_with_both_attached(): void
     {
         $this->journal->owner()->agent('Planner');
         $chats = $this->journal->fixtures(ChatFixtures::class);
 
         $chat = $chats->pairChat($this->journal->actorCalled('Owner'), $this->journal->actorCalled('Planner'));
 
-        $this->assertSame(
-            [ChatDirectory::PAIR_PROVIDER, $chat->id],
-            [$chat->provider_key, $chats->pairChatOf('Owner', 'Planner')->id],
-        );
+        $this->assertSame($chat->id, $chats->pairChatOf('Owner', 'Planner')->id);
 
         $this->assertTrue(InboxMember::isAttached($chat->id, $this->journal->actorCalled('Owner')));
         $this->assertTrue(InboxMember::isAttached($chat->id, $this->journal->actorCalled('Planner')));

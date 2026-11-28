@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Routes;
 
-use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use App\Messages\Commands\SendMessage\SendMessageCommand;
-use Domain\Chat\Support\ChatDirectory;
+use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
 use Illuminate\Support\Str;
@@ -53,17 +51,14 @@ final class AskFeedbackPostTest extends GuardedRouteEntryTestCase
         );
 
         $journal->idleAgent('Reviewer');
-        $inboxId = strtolower((string) Str::ulid());
 
         return RouteCall::as(Caller::User)
             ->parameters(['document' => $document->number])
             ->payload(['agent' => $journal->agentCalled('Reviewer')->id, ...$lines])
-            ->reply(OpenInboxCommand::class, $inboxId)
-            ->reply(SendMessageCommand::class, Str::ulid())
-            ->expects(OpenInboxCommand::class, ['providerKey' => ChatDirectory::PAIR_PROVIDER])
-            ->expects(SendMessageCommand::class, [
-                'inboxId' => $inboxId,
-                'body' => "Please give me feedback on {$subject}.",
+            ->reply(StartChatCommand::class, strtolower((string) Str::ulid()))
+            ->expects(StartChatCommand::class, [
+                'title' => null,
+                'firstMessage' => "Please give me feedback on {$subject}.",
             ]);
     }
 }

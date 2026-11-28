@@ -28,7 +28,7 @@ final readonly class InboxAssignees implements AssigneeProvider
     {
         $this->actors->actor();
 
-        return Inbox::query()->ownedByCore()->whereKey($recipient->id)->sharedLock()->firstOr(
+        return Inbox::query()->named()->whereKey($recipient->id)->sharedLock()->firstOr(
             AssigneeUnavailable::throwing()->forActor($recipient),
         );
     }
@@ -40,7 +40,7 @@ final readonly class InboxAssignees implements AssigneeProvider
     {
         $this->actors->actor();
 
-        return Inbox::query()->ownedByCore()->whereKey($recipient->id)->lockForUpdate()->firstOr(
+        return Inbox::query()->named()->whereKey($recipient->id)->lockForUpdate()->firstOr(
             AssigneeUnavailable::throwing()->forActor($recipient),
         );
     }
@@ -54,7 +54,7 @@ final readonly class InboxAssignees implements AssigneeProvider
         $this->actors->actor();
         $ids = array_values(array_unique(array_map(fn (AssigneeIdentity $assignee) => $assignee->id, $assignees)));
 
-        return array_values(Inbox::query()->ownedByCore()->whereKey($ids)->oldestFirst()->get()
+        return array_values(Inbox::query()->named()->whereKey($ids)->oldestFirst()->get()
             ->map(fn (Inbox $inbox) => self::nameOf($inbox))
             ->all());
     }
@@ -64,7 +64,7 @@ final readonly class InboxAssignees implements AssigneeProvider
     {
         $this->actors->actor();
 
-        $inboxes = Inbox::query()->ownedByCore()
+        $inboxes = Inbox::query()->named()
             ->when($page->afterId !== null, fn ($query) => $query->where('id', '>', $page->afterId))
             ->oldestFirst()
             ->limit($page->limit + 1)

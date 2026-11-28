@@ -6,7 +6,9 @@ namespace Tests\Middleware;
 
 use App\Bus\CommandMiddleware\GuardCommandOrigin;
 use App\Bus\Contracts\GuardedCommandBus;
+use App\Bus\Values\GuardedReply;
 use App\Engine\Enums\CommandOriginStatus;
+use Tests\Fixtures\Modules\Notes\Commands\ClearNotes\ClearNotesCommand;
 use Tests\Fixtures\Modules\Notes\Commands\CopyNote\CopyNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Support\Bus\RunsModuleCommands;
@@ -56,6 +58,21 @@ final class GuardCommandOriginTest extends TestCase
         );
 
         $this->assertSame([CommandOriginStatus::Stale, CommandOriginStatus::TargetUnavailable], [$stale, $gone]);
+        $this->assertSame(0, $this->rowCount());
+    }
+
+    public function test_an_eligible_command_that_returns_nothing_answers_eligible_with_no_value(): void
+    {
+        $reply = $this->guarded()->guardedReply(new ClearNotesCommand(), fn () => CommandOriginStatus::Eligible);
+
+        $this->assertEquals(new GuardedReply(CommandOriginStatus::Eligible, null), $reply);
+    }
+
+    public function test_a_dropped_origin_answers_its_status_and_the_command_never_runs(): void
+    {
+        $reply = $this->guarded()->guardedReply(new WriteNoteCommand('stale'), fn () => CommandOriginStatus::Stale);
+
+        $this->assertEquals(new GuardedReply(CommandOriginStatus::Stale, null), $reply);
         $this->assertSame(0, $this->rowCount());
     }
 

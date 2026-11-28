@@ -8,7 +8,7 @@ use App\Bus\Contracts\RequestKey;
 use App\Models\Inboxes\Inbox;
 use Domain\Chat\Data\ChatWindowData;
 use Domain\Chat\Http\Windows\ChatWindowBuilder;
-use Domain\Chat\Support\ChatDirectory;
+use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -17,7 +17,7 @@ use Tests\Support\RefreshHookDatabase;
 
 /**
  * The chat window reads one conversation per request: the chosen agent's, or the one a column's own reload names,
- * never every chat open beside it.
+ * never every chat open beside it; a read never opens a chat, and offers to start one the viewer has none of yet.
  */
 #[TestsMachinery(ChatWindowBuilder::class)]
 final class OneConversationReadTest extends TestCase
@@ -26,13 +26,10 @@ final class OneConversationReadTest extends TestCase
 
     public function test_a_visit_with_three_chats_beside_reads_the_chosen_conversation_alone(): void
     {
-        $this->journal->owner()
-            ->idleAgent('Agent 2', 'main-agent')
-            ->idleAgent('Agent 3', 'main-agent')
-            ->idleAgent('Agent 4', 'main-agent')
-            ->idleAgent('Agent 5', 'main-agent');
-
+        $this->journal->owner();
+        $this->pairChatsWith(['Agent 2', 'Agent 3', 'Agent 4', 'Agent 5']);
         $chosen = $this->journal->agentCalled('Agent 2')->id;
+        $chats = Inbox::query()->unnamed()->count();
 
         $window = $this->windowFor([
             'agent' => $chosen,
@@ -43,31 +40,46 @@ final class OneConversationReadTest extends TestCase
         ]);
 
         $this->assertSame(
-            [$chosen, $chosen, 1],
-            [
-                $window->selectedAgentId,
-                $window->conversation->agentId,
-                Inbox::query()->withProviderKey(ChatDirectory::PAIR_PROVIDER)->count(),
-            ],
+            [$chosen, $chosen, $chats],
+            [$window->selectedAgentId, $window->conversation->agentId, Inbox::query()->unnamed()->count()],
         );
     }
 
     public function test_a_columns_reload_reads_its_own_conversation_and_keeps_the_chosen_agent(): void
     {
-        $this->journal->owner()->idleAgent('Agent 2', 'main-agent')->idleAgent('Agent 3', 'main-agent');
+        $this->journal->owner();
+        $this->pairChatsWith(['Agent 2', 'Agent 3']);
         $chosen = $this->journal->agentCalled('Agent 2')->id;
         $column = $this->journal->agentCalled('Agent 3')->id;
 
         $window = $this->windowFor(['agent' => $chosen, 'read' => $column]);
 
-        $this->assertSame(
-            [$chosen, $column, 1],
-            [
-                $window->selectedAgentId,
-                $window->conversation->agentId,
-                Inbox::query()->withProviderKey(ChatDirectory::PAIR_PROVIDER)->count(),
-            ],
-        );
+        $this->assertSame([$chosen, $column], [$window->selectedAgentId, $window->conversation->agentId]);
+    }
+
+    public function test_a_visit_to_an_agent_with_no_chat_yet_opens_none_and_offers_to_start_it(): void
+    {
+        $this->journal->owner()->idleAgent('Agent 2', 'main-agent');
+        $chosen = $this->journal->agentCalled('Agent 2')->id;
+
+        $window = $this->windowFor(['agent' => $chosen]);
+
+        $this->assertSame([$chosen, 0], [$window->startChatAgentId, Inbox::query()->unnamed()->count()]);
+    }
+
+    /**
+     * @param  list<string>  $names
+     */
+    private function pairChatsWith(array $names): void
+    {
+        $chats = $this->journal->fixtures(ChatFixtures::class);
+
+        foreach ($names as $name) {
+            $this->journal->idleAgent($name, 'main-agent');
+            $chats->pairChatBetween('Owner', $name);
+        }
+
+        $this->journal->actAs('Owner');
     }
 
     /**

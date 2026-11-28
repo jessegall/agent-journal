@@ -68,10 +68,10 @@ final readonly class DriverSwitchLines
 
     private function post(DriverSwitch $switch, string $text): void
     {
-        $chat = $this->chats->existingBetween(
+        $chat = $this->chats->existingOf([
             ActorReference::ofClass(User::class, $switch->requested_by),
             ActorReference::ofClass(Agent::class, $switch->agent_id),
-        );
+        ]);
 
         if ($chat === null) {
             return;

@@ -7,8 +7,6 @@ namespace Domain\Chat\Tests\Routes;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Support\ChatDirectory;
-use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -28,12 +26,12 @@ final class ClosePostTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner()->user('Sam');
+        $journal->owner()->user('Sam')->admitInboxMember('Sam');
 
-        $group = $journal->run(new OpenInboxCommand(ChatDirectory::GROUP_PROVIDER, (string) Str::ulid(), 'Design', [
+        $group = $journal->run(new OpenInboxCommand([
             $journal->actorCalled('Owner'),
             $journal->actorCalled('Sam'),
-        ]));
+        ], 'Design'));
 
         return RouteCall::recorded('chat-close', ['01JPAGEREQUESTINBOX0000000' => $group])
             ->expects(LeaveInboxCommand::class, [

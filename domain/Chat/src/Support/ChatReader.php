@@ -6,11 +6,13 @@ namespace Domain\Chat\Support;
 
 use App\Accounts\Contracts\StartAccounts;
 use App\Accounts\NoAccountsYet;
+use App\Actors\Contracts\CurrentActor;
 use App\Exceptions\InboxUnavailable;
 use App\Exceptions\PrivateRecordMissing;
 use App\Exceptions\StackTargetRefused;
+use App\Inboxes\Contracts\InboxLookup;
+use App\Inboxes\Values\InboxMembers;
 use App\Models\Agents\Agent;
-use App\Models\Inboxes\Inbox;
 use App\Models\Inboxes\InboxMember;
 use App\Navigation\Contracts\SlotSections;
 use App\Reads\PageFormRequests;
@@ -21,7 +23,6 @@ use App\Support\Layout\LayoutActionData;
 use App\Support\Layout\LayoutPartData;
 use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Data\ChatFields;
-use Domain\Chat\Data\ConversationData;
 use Domain\Chat\Http\Requests\ConversationRequest;
 use Domain\Chat\Resolvers\Support\ChatWindowReader;
 use Illuminate\Http\Request;
@@ -43,6 +44,8 @@ final readonly class ChatReader
         private SlotSections $slots,
         private AgentList $listing,
         private StartAccounts $startAccounts,
+        private CurrentActor $actors,
+        private InboxLookup $inboxes,
     ) {}
 
     /**
@@ -77,13 +80,7 @@ final readonly class ChatReader
         $fields->selectedAgentId($chosen->map(fn (HomeAgent $agent) => $agent->agentId)->getOrElse(Optional::create()));
 
         if ($read->isDefined()) {
-            $conversation = $this->conversationFor($input, $read->get());
-
-            if ($conversation instanceof ConversationData) {
-                $fields->conversation($conversation);
-            } else {
-                $fields->setupNotice($conversation);
-            }
+            $this->fillConversation($fields, $input, $read->get());
         }
 
         return $fields;
@@ -149,24 +146,25 @@ final readonly class ChatReader
     }
 
     /**
-     * The conversation with the chosen agent, or, when the reader's own inbox is missing, the setup notice that
-     * replaces it: ready data the project administrator must act on, never a failure to reload.
+     * The conversation with the chosen agent; the chat to start when they have none yet, which a read never opens;
+     * or, when the reader's own inbox is missing, the setup notice that replaces it: ready data the project
+     * administrator must act on, never a failure to reload.
      */
-    private function conversationFor(ConversationRequest $input, HomeAgent $agent): ConversationData|string
+    private function fillConversation(ChatFields $fields, ConversationRequest $input, HomeAgent $agent): void
     {
         try {
-            return $this->conversationWith($input, $agent);
+            $members = [$this->actors->actor(), ActorReference::ofClass(Agent::class, $agent->agentId)];
+            $inbox = $this->inboxes->addressedTo(new InboxMembers($members));
+
+            if ($inbox === null) {
+                $fields->startChatWith($agent->agentId);
+
+                return;
+            }
+
+            $fields->conversation($this->pages->pageFor($agent, $inbox, $input->dockToken()));
         } catch (InboxUnavailable) {
-            return self::INBOX_MISSING;
+            $fields->setupNotice(self::INBOX_MISSING);
         }
-    }
-
-    private function conversationWith(ConversationRequest $input, HomeAgent $agent): ConversationData
-    {
-        $inboxId = $this->chats->pairWith(ActorReference::ofClass(Agent::class, $agent->agentId));
-
-        $inbox = Inbox::query()->findOrFail($inboxId);
-
-        return $this->pages->pageFor($agent, $inbox, $input->dockToken());
     }
 }

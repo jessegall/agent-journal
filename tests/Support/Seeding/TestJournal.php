@@ -16,6 +16,7 @@ use App\Messages\Enums\InboxPermission;
 use App\Models\Access\User;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
+use App\Inboxes\Values\InboxMembers;
 use App\Models\Inboxes\Inbox;
 use App\Models\Inboxes\InboxMember;
 use App\Models\Messages\Message;
@@ -431,7 +432,7 @@ final class TestJournal
             throw FixtureRefused::selfShare($first);
         }
 
-        $key = FixtureInboxes::pairKey($one, $other);
+        $key = new InboxMembers([$one, $other])->key();
 
         if (array_key_exists($key, $this->sharedInboxes)) {
             throw FixtureRefused::occupiedAlias("{$first} and {$second}", 'shared inbox');
@@ -764,7 +765,7 @@ final class TestJournal
 
     public function sharedInboxOf(string $first, string $second): Inbox
     {
-        $key = FixtureInboxes::pairKey($this->actorCalled($first), $this->actorCalled($second));
+        $key = new InboxMembers([$this->actorCalled($first), $this->actorCalled($second)])->key();
 
         return $this->sharedInboxes[$key]
             ?? throw FixtureRefused::missingAlias('shared inbox', "{$first} and {$second}", self::OWNER);

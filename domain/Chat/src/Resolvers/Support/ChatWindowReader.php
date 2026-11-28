@@ -34,7 +34,6 @@ use Domain\Chat\Enums\DeliveryStatus;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Support\AgentStartLog;
 use Domain\Chat\Support\Cards\DockIdentity;
-use Domain\Chat\Support\ChatDirectory;
 use Domain\Chat\Support\DockPageReader;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Support\ShownQuestion;
@@ -70,7 +69,7 @@ final readonly class ChatWindowReader
 
         $names = $this->labels->labelsFor($members);
         $drivers = $this->agentDrivers->driversOf($members);
-        $capabilities = $this->capabilitiesOf($viewer, $inbox, count($members));
+        $capabilities = $this->capabilitiesOf($viewer, count($members));
         $reader = $this->viewerModel();
         $page = $this->entriesOfPage($inbox->id, null, $reader);
 
@@ -314,18 +313,18 @@ final readonly class ChatWindowReader
     }
 
     /**
-     * A group chat's members may be managed by a viewer holding the permission; a pair chat stays as it is.
+     * Any chat's members may be managed by a viewer holding the permission, and any member may hand its place over or
+     * leave; the number of members and the title decide nothing.
      */
-    private function capabilitiesOf(ActorReference $viewer, Inbox $inbox, int $memberCount): ChatCapabilitiesData
+    private function capabilitiesOf(ActorReference $viewer, int $memberCount): ChatCapabilitiesData
     {
-        $isGroup = $inbox->provider_key === ChatDirectory::GROUP_PROVIDER;
-        $manages = $isGroup && $this->eligibility->holds($viewer, InboxPermission::ManageMembers);
+        $manages = $this->eligibility->holds($viewer, InboxPermission::ManageMembers);
 
         return ChatCapabilitiesData::from([
             'canAdd' => $manages,
             'canRemove' => $manages && $memberCount > 1,
-            'canTransfer' => $isGroup,
-            'canLeave' => $isGroup,
+            'canTransfer' => true,
+            'canLeave' => true,
             'canClose' => $manages,
         ]);
     }

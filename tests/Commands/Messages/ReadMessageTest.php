@@ -4,16 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Messages;
 
+use App\Events\Messages\MessageRead;
 use App\Exceptions\InboxUnavailable;
+use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
+use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
+use App\Models\Inboxes\Inbox;
 use App\Models\Messages\MessageReadEntry;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**
  * A member reads a message of an inbox it is attached to and the read is kept; a message of an inbox it is not
- * attached to is refused and nothing is kept.
+ * attached to, or has left, is refused and nothing is kept. Each reader's first read raises MessageRead once, and a
+ * reread only moves its last read time.
  */
 #[TestsCommand(ReadMessageCommand::class)]
 final class ReadMessageTest extends TestCase
@@ -26,7 +32,7 @@ final class ReadMessageTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->owner()->agent('Planner')->agent('Stranger')->sharedInbox('Owner', 'Planner');
+        $this->journal->owner()->agent('Planner')->agent('Reviewer')->agent('Stranger')->sharedInbox('Owner', 'Planner');
     }
 
     public function test_a_member_reads_the_message_and_the_read_is_kept(): void
@@ -49,6 +55,51 @@ final class ReadMessageTest extends TestCase
 
         $this->assertThrows(
             fn () => $this->journal->actAs('Stranger')->run(new ReadMessageCommand($message->id)),
+            InboxUnavailable::class,
+        );
+        $this->assertSame(0, MessageReadEntry::query()->count());
+    }
+
+    public function test_two_members_each_get_their_own_receipt_and_one_fact(): void
+    {
+        $members = array_map($this->journal->actorCalled(...), ['Owner', 'Planner', 'Reviewer']);
+        $inbox = Inbox::query()->findOrFail($this->journal->run(new OpenInboxCommand($members, 'Team')));
+        $message = $this->journal->post('Owner', $inbox, 'Start the build.');
+        Event::fake([MessageRead::class]);
+
+        $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id));
+        $this->journal->actAs('Reviewer')->run(new ReadMessageCommand($message->id));
+
+        Event::assertDispatchedTimes(MessageRead::class, 2);
+        $this->assertEqualsCanonicalizing(
+            [$this->journal->agentCalled('Planner')->id, $this->journal->agentCalled('Reviewer')->id],
+            MessageReadEntry::query()->pluck('reader_id')->all(),
+        );
+    }
+
+    public function test_a_reread_keeps_the_first_fact_unique_and_moves_the_last_read_time(): void
+    {
+        $message = $this->journal->post('Owner', $this->journal->sharedInboxOf('Owner', 'Planner'), 'Start the build.');
+        Event::fake([MessageRead::class]);
+
+        $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id));
+        $first = MessageReadEntry::query()->sole();
+        $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id));
+
+        Event::assertDispatchedTimes(MessageRead::class, 1);
+        $again = MessageReadEntry::query()->sole();
+        $this->assertTrue($again->read_at->equalTo($first->read_at));
+        $this->assertTrue($again->last_read_at->greaterThan($first->last_read_at));
+    }
+
+    public function test_a_member_who_left_is_refused(): void
+    {
+        $chat = $this->journal->sharedInboxOf('Owner', 'Planner');
+        $message = $this->journal->post('Owner', $chat, 'Start the build.');
+        $this->journal->run(new LeaveInboxCommand($chat->id, [$this->journal->actorCalled('Planner')]));
+
+        $this->assertThrows(
+            fn () => $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id)),
             InboxUnavailable::class,
         );
         $this->assertSame(0, MessageReadEntry::query()->count());

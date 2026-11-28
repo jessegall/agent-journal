@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Inboxes;
+
+use App\Actors\Contracts\ActorLabels;
+use App\Inboxes\Contracts\InboxLookup;
+use App\Inboxes\Values\InboxMembers;
+use App\Models\Inboxes\Inbox;
+use App\Models\Inboxes\InboxMember;
+use App\Models\Inboxes\InboxMemberSet;
+use App\Support\ActorReference;
+use App\Time\Contracts\ServerClock;
+use Closure;
+
+/**
+ * Keeps each exact member set's address on one inbox: opening by members finds or makes it, and a membership change
+ * moves it in the same transaction.
+ */
+final readonly class InboxAddresses
+{
+    public function __construct(
+        private ActorLabels $labels,
+        private InboxLookup $lookup,
+        private ServerClock $clock,
+    ) {}
+
+    /**
+     * The inbox these members reach together: the one holding their address, else the oldest inbox with exactly these
+     * members, else a new one under the title or the members' names. A title never makes a new inbox nor renames one.
+     */
+    public function open(InboxMembers $members, string|null $title): Inbox
+    {
+        $key = $members->key();
+        $address = InboxMemberSet::findLocked($key);
+
+        if ($address !== null) {
+            return Inbox::findLockedById($address->inbox_id);
+        }
+
+        $existing = $this->lookup->oldestWithExactly($members);
+
+        if ($existing !== null) {
+            InboxMemberSet::record($key, $existing);
+
+            return $existing;
+        }
+
+        $inbox = Inbox::open($title ?? $this->labelOf($members));
+
+        foreach ($members->actors as $actor) {
+            InboxMember::create($inbox->id, $actor, $this->clock->now());
+        }
+
+        InboxMemberSet::record($key, $inbox);
+
+        return $inbox;
+    }
+
+    /**
+     * Runs a join or a leave on the locked inbox and moves its address to its new member set, unless another inbox
+     * already holds that set; an inbox left empty holds no address, and no message moves.
+     *
+     * @param  Closure(): void  $change
+     */
+    public function changeMembers(string $inboxId, Closure $change): void
+    {
+        $inbox = Inbox::findLockedById($inboxId);
+        InboxMemberSet::detach($inbox);
+
+        $change();
+
+        $actors = InboxMember::resolveActiveActorsOf($inbox->id);
+
+        if ($actors === []) {
+            return;
+        }
+
+        $key = new InboxMembers($actors)->key();
+
+        if (! InboxMemberSet::isHeld($key)) {
+            InboxMemberSet::record($key, $inbox);
+        }
+    }
+
+    private function labelOf(InboxMembers $members): string
+    {
+        $names = $this->labels->labelsFor($members->actors);
+        $labels = array_map(
+            static fn (ActorReference $actor): string => $names->nameOf($actor) ?? $actor->text(),
+            $members->actors,
+        );
+
+        return implode(', ', $labels);
+    }
+}

@@ -19,6 +19,7 @@ return new class extends Migration
             $table->text('body');
             $table->unsignedInteger('number');
             $table->foreignUlid('target_message_id')->nullable()->constrained('messages')->restrictOnDelete();
+            $table->unsignedInteger('handling_revision')->default(0);
             $table->timestampsTz();
 
             $table->index(['inbox_id', 'created_at', 'id']);

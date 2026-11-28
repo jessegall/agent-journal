@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
+use App\Accounts\Enums\CommandEntry;
 use App\Actors\ActorProvisioning;
+use App\Bus\Contracts\JournalCommands;
+use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\InboxReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Models\Inboxes\Inbox;
-use App\Models\Inboxes\InboxMember;
 use App\Models\Messages\Message;
 use App\Support\ActorReference;
-use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Foundation\Application;
 
 /**
@@ -20,6 +21,8 @@ use Illuminate\Contracts\Foundation\Application;
  */
 final readonly class FixtureInboxes
 {
+    private const string TRUSTED_ENTRY = 'inbox fixture';
+
     public function __construct(private Application $app) {}
 
     /**
@@ -27,30 +30,28 @@ final readonly class FixtureInboxes
      */
     public function personal(ActorReference $actor): Inbox
     {
-        $inbox = Inbox::query()->personalTo($actor)->first();
+        return Inbox::findNamed(Inbox::personalName($actor))->getOrCall(function () use ($actor): Inbox {
+            $this->app->make(ActorProvisioning::class)->provision($actor, 'Own');
 
-        if ($inbox !== null) {
-            return $inbox;
-        }
-
-        $this->app->make(ActorProvisioning::class)->provision($actor, 'Own');
-
-        return Inbox::findPersonalOf($actor);
+            return Inbox::findPersonalOf($actor);
+        });
     }
 
     /**
-     * An inbox of the provider the two actors share, both attached, with the personal inbox of each made too.
+     * The inbox the two actors share, both attached, opened through Core's one open command, with the personal inbox
+     * of each made too.
      */
-    public function shared(ActorReference $first, ActorReference $second, string $provider = Inbox::NAMED_PROVIDER): Inbox
+    public function shared(ActorReference $first, ActorReference $second): Inbox
     {
         $this->personal($first);
         $this->personal($second);
-        $inbox = Inbox::create($provider, self::pairKey($first, $second), 'Shared');
-        $now = CarbonImmutable::now();
-        InboxMember::create($inbox->id, $first, $now);
-        InboxMember::create($inbox->id, $second, $now);
+        $inboxId = $this->app->make(JournalCommands::class)->runAsJournal(
+            CommandEntry::Application,
+            self::TRUSTED_ENTRY,
+            new OpenInboxCommand([$first, $second], 'Shared'),
+        );
 
-        return $inbox;
+        return Inbox::query()->findOrFail($inboxId);
     }
 
     /**
@@ -62,16 +63,5 @@ final readonly class FixtureInboxes
         $number = $locked->takeMessageNumber();
 
         return Message::create(new InboxReceiver($locked), $number, ActorReference::of($sender), $body);
-    }
-
-    /**
-     * The two actors in the order a shared inbox keys them, whichever comes first.
-     */
-    public static function pairKey(ActorReference $first, ActorReference $second): string
-    {
-        $members = [$first->text(), $second->text()];
-        sort($members);
-
-        return implode('|', $members);
     }
 }

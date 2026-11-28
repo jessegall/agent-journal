@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts;
 
+use App\Bus\Values\GuardedReply;
 use App\Engine\Enums\CommandOriginStatus;
 use Closure;
 
@@ -12,6 +13,14 @@ use Closure;
  */
 interface GuardedCommandBus
 {
+    /**
+     * Runs the command under its origin check and answers the check's status with the value the command returned.
+     *
+     * @param  Command<mixed>  $command
+     * @param  Closure(): CommandOriginStatus  $check
+     */
+    public function guardedReply(Command $command, Closure $check): GuardedReply;
+
     /**
      * @param  Command<mixed>  $command
      * @param  Closure(): CommandOriginStatus  $check

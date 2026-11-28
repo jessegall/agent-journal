@@ -43,10 +43,10 @@ final class ProblemConversationTest extends TestCase
         $this->assertStringContainsString('chat.conversation', urldecode($first->url));
         $this->assertStringContainsString($first->inboxId, $first->url);
 
-        $this->assertSame($first->inboxId, $this->app->make(ChatDirectory::class)->existingBetween(
+        $this->assertSame($first->inboxId, $this->app->make(ChatDirectory::class)->existingOf([
             ActorReference::forUser($this->journal->ownerUser()->id),
             $agent,
-        )?->id);
+        ])?->id);
     }
 
     public function test_a_chat_the_owner_is_not_attached_to_gives_no_route(): void

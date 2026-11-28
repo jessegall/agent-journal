@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $body
  * @property int $number
  * @property string|null $target_message_id
+ * @property int $handling_revision
  * @property CarbonImmutable|null $delivered_at
  * @property CarbonImmutable|null $delivery_failed_at
  * @property string|null $delivery_failure
@@ -63,6 +64,7 @@ final class Message extends JournalModel implements AuthoredModel, EventSource, 
         return [
             'delivered_at' => 'immutable_datetime',
             'delivery_failed_at' => 'immutable_datetime',
+            'handling_revision' => 'integer',
         ];
     }
 
@@ -105,6 +107,16 @@ final class Message extends JournalModel implements AuthoredModel, EventSource, 
     // ----------[ Mutations ]----------
 
     /**
+     * Moves the handling revision on, under the message's lock and before a new grant, so a competing grant from an
+     * older snapshot fails its write and retries.
+     */
+    public function advanceHandlingRevision(): void
+    {
+        $this->handling_revision++;
+        $this->saveAndAssert();
+    }
+
+    /**
      * The message is in its agent's session now; a delivery is recorded once and never undone.
      */
     public function markDelivered(CarbonImmutable $at): void
@@ -145,6 +157,16 @@ final class Message extends JournalModel implements AuthoredModel, EventSource, 
         $this->delivery_failure = null;
         $this->save();
         $this->raise(new MessageDeliveryChanged($this->id, $this->inbox_id));
+    }
+
+    /**
+     * Locks the messages for update until the transaction ends, in ascending id order so two readers never deadlock.
+     *
+     * @param  list<string>  $ids
+     */
+    public static function lockInIdOrder(array $ids): void
+    {
+        self::query()->whereKey($ids)->orderBy('id')->lockForUpdate()->pluck('id');
     }
 
     // ----------[ Accessors ]----------

@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Commands\StartChat;
+
+use App\Support\ActorReference;
+use App\Support\Command;
+
+/**
+ * Starts a chat of exactly these members, or reaches the one they have, and sends the first message when one is
+ * given; returns the chat's inbox id. Without a first message it only opens.
+ *
+ * @extends Command<string>
+ */
+final readonly class StartChatCommand extends Command
+{
+    /**
+     * @param  list<ActorReference>  $members
+     */
+    public function __construct(
+        public array $members,
+        public string|null $title = null,
+        public string|null $firstMessage = null,
+    ) {}
+}

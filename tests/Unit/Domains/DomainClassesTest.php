@@ -133,7 +133,7 @@ final class DomainClassesTest extends TestCase
             'PhaseMissing',
         ]];
 
-        yield 'Chat' => [ChatDomain::class, [SequencesDomain::class, QuestionsDomain::class], ['ChatMessageChanged', 'DockChanged', 'ChatDirectory']];
+        yield 'Chat' => [ChatDomain::class, [SequencesDomain::class, QuestionsDomain::class], ['ChatMessageChanged', 'DockChanged', 'StartChatCommand']];
 
         yield 'Memory' => [MemoryDomain::class, [], [
             'MemoryResolver',

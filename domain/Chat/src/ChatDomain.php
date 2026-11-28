@@ -24,7 +24,7 @@ use App\Support\Domain;
 use App\Support\Exports;
 use App\Support\SearchSource;
 use App\Text\Declarations\Section;
-use Domain\Chat\Contracts\ChatDirectory;
+use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Data\ChatWindowData;
 use Domain\Chat\Events\ChatMessageChanged;
@@ -36,6 +36,7 @@ use Domain\Chat\Http\Controllers\Membership\CloseChatController;
 use Domain\Chat\Http\Controllers\Membership\CreateGroupChatController;
 use Domain\Chat\Http\Controllers\Membership\LeaveChatController;
 use Domain\Chat\Http\Controllers\Membership\RemoveParticipantController;
+use Domain\Chat\Http\Controllers\Membership\StartPairChatController;
 use Domain\Chat\Http\Controllers\Membership\TransferChatController;
 use Domain\Chat\Http\Controllers\ReactController;
 use Domain\Chat\Http\Controllers\ReadShownController;
@@ -84,7 +85,7 @@ final class ChatDomain extends Domain implements
     {
         return Exports::make()
             ->events(DockChanged::class, ChatMessageChanged::class)
-            ->contracts(ChatDirectory::class)
+            ->commands(StartChatCommand::class)
             ->build();
     }
 
@@ -131,6 +132,7 @@ final class ChatDomain extends Domain implements
                     ->post('dock', DockController::class, 'dock')
                     ->post('dock/remove', UndockController::class, 'undock')
                     ->post('chats', CreateGroupChatController::class, 'create-group')
+                    ->post('chats/pair', StartPairChatController::class, 'start-pair')
                     ->post('chats/members', AddParticipantController::class, 'add-member')
                     ->post('chats/members/remove', RemoveParticipantController::class, 'remove-member')
                     ->post('chats/transfer', TransferChatController::class, 'transfer')

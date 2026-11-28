@@ -5,17 +5,19 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Inboxes\Contracts\InboxParticipationEnding;
+use App\Inboxes\InboxAddresses;
 use App\Models\Inboxes\Inbox;
 use App\Models\Inboxes\InboxMember;
 use App\Support\ActorReference;
 use App\Time\Contracts\ServerClock;
 
 /**
- * An actor that may no longer take part in chats leaves every chat it is attached to.
+ * An actor that may no longer take part in chats leaves every chat it is attached to, each chat's address following
+ * its members left.
  */
 final readonly class ChatDepartures implements InboxParticipationEnding
 {
-    public function __construct(private ServerClock $clock) {}
+    public function __construct(private ServerClock $clock, private InboxAddresses $addresses) {}
 
     public function endInEnvironment(ActorReference $user, string|null $environmentId): void
     {
@@ -35,17 +37,16 @@ final readonly class ChatDepartures implements InboxParticipationEnding
     private function leaveAll(ActorReference $actor): void
     {
         $chats = Inbox::query()
-            ->withAnyProviderKey([ChatDirectory::PAIR_PROVIDER, ChatDirectory::GROUP_PROVIDER])
+            ->unnamed()
             ->attachedTo($actor)
             ->limit(InboxMember::ATTACHED_LIMIT)
             ->pluck('id');
 
         foreach ($chats as $inboxId) {
-            $member = InboxMember::findActive((string) $inboxId, $actor);
-
-            if ($member !== null) {
-                $member->leave($this->clock->now());
-            }
+            $this->addresses->changeMembers(
+                (string) $inboxId,
+                fn () => InboxMember::findActive((string) $inboxId, $actor)?->leave($this->clock->now()),
+            );
         }
     }
 }

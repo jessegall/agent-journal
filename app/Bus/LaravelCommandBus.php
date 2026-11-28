@@ -8,6 +8,7 @@ use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\Exceptions\CommandNotRegistered;
+use App\Bus\Values\GuardedReply;
 use App\Engine\Enums\CommandOriginStatus;
 use App\Support\CommandRegistry;
 use Closure;
@@ -56,9 +57,14 @@ final readonly class LaravelCommandBus implements CommandBus, GuardedCommandBus
         );
     }
 
-    public function runGuarded(Command $command, Closure $check): CommandOriginStatus
+    public function guardedReply(Command $command, Closure $check): GuardedReply
     {
         return $this->origins->during(new CommandOriginCheck($command, $check), fn () => $this->run($command));
+    }
+
+    public function runGuarded(Command $command, Closure $check): CommandOriginStatus
+    {
+        return $this->guardedReply($command, $check)->status;
     }
 
     /**
