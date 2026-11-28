@@ -35,7 +35,8 @@ final readonly class RequestRetries
             return false;
         }
 
-        $previous = RetryAttempt::findLatestOf($request);
+        // The pending row of the failing version is the retry that made it; with none, a new series starts.
+        $previous = RetryAttempt::findForVersion($request);
         $retry = $previous->retry ?? 0;
 
         if ($previous !== null && RetrySchedule::isLast($retry)) {
@@ -44,7 +45,10 @@ final readonly class RequestRetries
             return false;
         }
 
-        $previous?->settle(RetryOutcome::Failed, $failure);
+        if ($previous !== null && ! $previous->settle(RetryOutcome::Failed, $failure)) {
+            return false;
+        }
+
         $action = $request->operation === DriverOperation::Wake ? RetriedAction::Wake : RetriedAction::TurnOpen;
 
         $attempt = RetryAttempt::create(
@@ -67,11 +71,7 @@ final readonly class RequestRetries
     public function finishWithoutRetry(DriverRequest $request, string $failure): void
     {
         if ($request->progress->isFinal()) {
-            $attempt = RetryAttempt::findForVersion($request);
-
-            if ($attempt !== null && $attempt->outcome === null) {
-                $attempt->settle(RetryOutcome::Failed, $failure);
-            }
+            RetryAttempt::findForVersion($request)?->settle(RetryOutcome::Failed, $failure);
         }
     }
 

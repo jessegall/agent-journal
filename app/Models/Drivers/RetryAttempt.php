@@ -125,11 +125,6 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
 
     // ----------[ Queries ]----------
 
-    public static function findLatestOf(DriverRequest $request): self|null
-    {
-        return self::query()->ofRequest($request)->highestRetryFirst()->first();
-    }
-
     /**
      * The pending attempt of the request's current version; none when that version has none or it is settled.
      */
@@ -189,13 +184,6 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
     protected function due(Builder $query, CarbonImmutable $now): void
     {
         $query->pending()->whereNull('ran_at')->where('retry_at', '<=', $now);
-    }
-
-    /** @param  Builder<self>  $query */
-    #[Scope]
-    protected function highestRetryFirst(Builder $query): void
-    {
-        $query->orderByDesc('retry');
     }
 
     /** @param  Builder<self>  $query */

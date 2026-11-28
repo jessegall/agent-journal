@@ -10,12 +10,19 @@ use App\Agents\Drivers\Commands\RetryDriverRequest\RetryDriverRequestCommand;
 use App\Agents\Drivers\Enums\HostWakeRefusal;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
+use App\Agents\Drivers\Enums\RetriedAction;
+use App\Agents\Drivers\Enums\RetryOutcome;
+use App\Agents\Drivers\Work\RequestRetries;
 use App\Exceptions\DriverRequestRefused;
 use App\Exceptions\HostReportRefused;
 use App\Models\Drivers\DriverRequest;
+use App\Models\Drivers\RetryAttempt;
 use App\Models\Projects\Host;
 use App\Sessions\OpenedRuntime;
+use App\Support\StackTransaction;
 use App\Values\DriverReceipt;
+use App\Values\RetrySchedule;
+use Carbon\CarbonImmutable;
 use Tests\Support\Agents\OpensLedgerRuntimes;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -45,6 +52,7 @@ final class RetryDriverRequestTest extends TestCase
         'active_accounts',
         'session_processes',
         'links',
+        'retry_attempts',
     ];
 
     public function test_a_host_report_of_unavailable_leaves_the_request_unavailable_and_a_failure_stays_failed(): void
@@ -140,6 +148,63 @@ final class RetryDriverRequestTest extends TestCase
             DriverRequestRefused::class,
             DriverRequestRefused::noEffectUnproven($request->id)->getMessage(),
         );
+    }
+
+    public function test_the_users_retry_settles_the_pending_retry_of_the_old_version_cancelled(): void
+    {
+        [$host, $opened] = $this->openRuntime();
+        $receipt = $this->deliver($opened, 'pending', 'Hello');
+        $this->journal->claimRequestsOnHost($host->hostId, 10);
+        $this->notifyProgress($host->hostId, $receipt->requestId, RequestProgress::Failed);
+        $request = DriverRequest::query()->findOrFail($receipt->requestId);
+        $pending = $this->retryRow($request, 1);
+
+        $this->asOwner(new RetryDriverRequestCommand($request->id, $request->row_version, 'again'));
+
+        $this->assertSame(RetryOutcome::Cancelled, $pending->refresh()->outcome);
+    }
+
+    public function test_the_users_retry_after_a_given_up_series_starts_a_new_series_at_retry_one(): void
+    {
+        [$host, $opened] = $this->openRuntime();
+        $receipt = $this->deliver($opened, 'given-up', 'Hello');
+        $this->journal->claimRequestsOnHost($host->hostId, 10);
+        $this->notifyProgress($host->hostId, $receipt->requestId, RequestProgress::Failed);
+        $request = DriverRequest::query()->findOrFail($receipt->requestId);
+        $givenUp = $this->retryRow($request, RetrySchedule::RETRY_LIMIT);
+        $this->journal->service(StackTransaction::class)->run(
+            fn () => $givenUp->settle(RetryOutcome::GaveUp, 'The last retry failed.'),
+        );
+
+        $this->asOwner(new RetryDriverRequestCommand($request->id, $request->row_version, 'again'));
+        $this->journal->claimRequestsOnHost($host->hostId, 10);
+        $this->notifyProgress($host->hostId, $receipt->requestId, RequestProgress::Failed);
+        $retried = $this->journal->service(StackTransaction::class)->run(fn () => $this->journal
+            ->service(RequestRetries::class)
+            ->retryIfSafe(DriverRequest::query()->findOrFail($receipt->requestId), 'The request failed again.'));
+
+        $series = RetryAttempt::query()->where('driver_request_id', $request->id)->orderBy('created_at')->get();
+        $this->assertTrue($retried);
+        $this->assertSame(
+            [[RetrySchedule::RETRY_LIMIT, RetryOutcome::GaveUp, 'The last retry failed.'], [1, null, null]],
+            $series->map(fn (RetryAttempt $row) => [$row->retry, $row->outcome, $row->evidence])->all(),
+        );
+    }
+
+    /**
+     * A pending retry row that made the request's current attempt, as the given retry of its series.
+     */
+    private function retryRow(DriverRequest $request, int $retry): RetryAttempt
+    {
+        return $this->journal->service(StackTransaction::class)->run(fn () => RetryAttempt::create(
+            $request->agent_runtime_id,
+            RetriedAction::TurnOpen,
+            $retry,
+            'The request failed.',
+            CarbonImmutable::now(),
+            $request->id,
+            $request->attempt_version,
+        ));
     }
 
     private function deliver(OpenedRuntime $opened, string $key, string $message): DriverReceipt
