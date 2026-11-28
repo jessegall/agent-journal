@@ -18,6 +18,11 @@ final class ProblemRefused extends RuntimeException implements CommandRefusal
         return new self('This problem changed. Refresh Problems and try again.');
     }
 
+    public static function recipientUnavailable(): self
+    {
+        return new self('That agent can no longer take the problem. Choose another; your note stays.');
+    }
+
     public static function withoutChat(): self
     {
         return new self('Ask for help needs Chat, which this journal does not run.');

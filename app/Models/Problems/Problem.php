@@ -267,12 +267,14 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
     }
 
     /**
-     * Whether a handoff request is a retry of the one already accepted: the same key, or the version it was sent from.
+     * The chat the problem already went to when a handoff request repeats the accepted one, by its key or by the
+     * version it was sent from; none for any other request.
      */
-    public function acceptsHandoffReplay(string $requestKey, int $version): bool
+    public function handoffInboxFor(string $requestKey, int $version): ?string
     {
-        return $this->inbox_id !== null
-            && ($this->handoff_request_id === $requestKey || $this->handoff_version === $version);
+        $isReplay = $this->handoff_request_id === $requestKey || $this->handoff_version === $version;
+
+        return $isReplay ? $this->inbox_id : null;
     }
 
     /**

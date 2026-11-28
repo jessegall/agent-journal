@@ -137,9 +137,10 @@ final class ProblemModelsTest extends TestCase
 
         $problem->handOff($agent, '01JINBOX000000000000000001', '01JMESSAGE0000000000000001', 'request-1');
 
-        $this->assertTrue($problem->acceptsHandoffReplay('request-1', 99));
-        $this->assertTrue($problem->acceptsHandoffReplay('request-2', 1));
-        $this->assertFalse($problem->acceptsHandoffReplay('request-2', 2));
+        $inbox = '01JINBOX000000000000000001';
+        $this->assertSame($inbox, $problem->handoffInboxFor('request-1', 99));
+        $this->assertSame($inbox, $problem->handoffInboxFor('request-2', 1));
+        $this->assertNull($problem->handoffInboxFor('request-2', 2));
     }
 
     public function test_an_ignore_and_an_auto_fix_rule_belong_to_their_owner(): void
