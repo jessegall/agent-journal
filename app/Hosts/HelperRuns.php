@@ -44,13 +44,11 @@ final readonly class HelperRuns
     private const string WORKSPACE_BRANCH = 'version-6';
 
     /**
-     * Where a helper finds the accounts root, the source of a writer's checkout, and the one folder it writes to.
+     * Where a helper finds the accounts root, an account folder, and the sessions folder it writes plan files to.
      */
     private const string ACCOUNTS_TARGET = '/accounts';
 
     private const string ACCOUNT_TARGET = '/account';
-
-    private const string SOURCE_TARGET = '/source';
 
     private const string SESSIONS_TARGET = '/sessions';
 
@@ -171,36 +169,6 @@ final readonly class HelperRuns
             'tmpfs' => [['target' => '/tmp', 'options' => self::CLONE_TMPFS]],
             'mounts' => [ManifestMount::volume($volume, ContainerManifest::WORKDIR, true)],
         ], self::CLONE_ENVIRONMENT, $deployKeySecret);
-    }
-
-    /**
-     * The linked checkout preparation: the runs that give a writer its own checkout of the main workspace, then check
-     * it. The worktree preparer of a later task fills this seam with a Git worktree.
-     *
-     * @return list<HostContainerRunPayload>
-     */
-    public function linkedCheckoutPreparation(ManifestMount $source, string $volume): array
-    {
-        $checkout = ManifestMount::volume($volume, ContainerManifest::WORKDIR, true);
-
-        $arguments = [
-            self::SOURCE_TARGET,
-            'HEAD',
-            self::WORKSPACE_BRANCH,
-            ContainerManifest::WORKDIR,
-        ];
-
-        $sourceMount = $source->readOnlyAt(self::SOURCE_TARGET);
-
-        return [
-            $this->run('workspace-checkout', $arguments, [
-                'tmpfs' => [['target' => '/tmp', 'options' => self::CLONE_TMPFS]],
-                'mounts' => [$sourceMount, $checkout],
-            ], self::CLONE_ENVIRONMENT),
-            $this->run('workspace-folder-check', [ContainerManifest::WORKDIR, ContainerManifest::DRIVER_USER], [
-                'mounts' => [$checkout->readOnlyAt(ContainerManifest::WORKDIR)],
-            ]),
-        ];
     }
 
     /**

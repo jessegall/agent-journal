@@ -11,7 +11,6 @@ use App\Agents\Drivers\ClaudeCode\ClaudeAccountProtection;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeArguments;
 use App\Agents\Drivers\DefaultDrivers;
 use App\Agents\Drivers\Enums\ExecutablePlace;
-use App\Agents\Enums\WorkspaceUse;
 use App\Agents\Exceptions\ProfileRefused;
 use App\Agents\SecurityOptions;
 use App\Agents\Values\JournalServer;
@@ -30,6 +29,7 @@ use App\Values\DriverStart;
 use App\Values\ExecutionBudgets;
 use App\Values\HostProcessPlan;
 use Closure;
+use Tests\Support\Agents\TestWorkspaces;
 use Tests\TestCase;
 use Throwable;
 
@@ -250,7 +250,7 @@ final class DriverPlansTest extends TestCase
         $manifest = ContainerManifest::make(
             $image,
             'journal-net-s1',
-            [HelperMounts::local()->workspaceMount('/srv/work', WorkspaceUse::Shared, 's1')],
+            [HelperMounts::local()->workspaceMount('/srv/work', TestWorkspaces::direct())],
             $budgets,
             HelperMounts::local(),
             SecurityOptions::none(),

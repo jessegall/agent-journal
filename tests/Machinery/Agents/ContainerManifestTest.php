@@ -7,7 +7,6 @@ namespace Tests\Machinery\Agents;
 use App\Agents\ContainerManifest;
 use App\Agents\Drivers\Enums\StartProfileType;
 use App\Agents\Enums\ExecutionModeType;
-use App\Agents\Enums\WorkspaceUse;
 use App\Agents\Exceptions\ManifestRefused;
 use App\Agents\SecurityOptions;
 use App\Files\ManifestMount;
@@ -20,6 +19,7 @@ use App\Support\HelperMounts;
 use App\Support\RecordIdentity;
 use App\Values\ExecutionBudgets;
 use App\Values\SelectedAccount;
+use Tests\Support\Agents\TestWorkspaces;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\WithActiveAccount;
@@ -64,7 +64,7 @@ final class ContainerManifestTest extends TestCase
             self::SESSION,
             self::IMAGE,
             self::WORKSPACE,
-            WorkspaceUse::Shared,
+            TestWorkspaces::direct(),
             $this->policy(),
             'journal-start-1',
             HelperMounts::local(),
@@ -97,7 +97,7 @@ final class ContainerManifestTest extends TestCase
                 self::SESSION,
                 self::IMAGE,
                 self::WORKSPACE,
-                WorkspaceUse::ReadOnly,
+                TestWorkspaces::direct(false),
                 $this->policy(),
                 'journal-start-1',
                 HelperMounts::local(),
@@ -121,10 +121,10 @@ final class ContainerManifestTest extends TestCase
             'helper-1',
             self::IMAGE,
             '/ignored',
-            WorkspaceUse::ReadOnly,
+            TestWorkspaces::direct(false),
             $this->policy(),
             'acme-helper-1',
-            $setting->mountRules($account, 'main', self::claudeMounts()),
+            $setting->mountRules($account, TestWorkspaces::installation(), self::claudeMounts()),
             null,
             SecurityOptions::none(),
         );
@@ -139,9 +139,31 @@ final class ContainerManifestTest extends TestCase
             ],
             $manifest->mounts,
         );
+        $this->assertSame(
+            ['target' => '/workspace/.journal', 'options' => 'ro,size=4k,mode=0555'],
+            $manifest->protocolData()->toArray()['tmpfs'][3],
+        );
     }
 
-    public function test_a_contained_writer_mounts_its_own_checkout_volume_and_has_it_made(): void
+    public function test_a_driver_mount_over_the_workspace_collides_and_is_refused(): void
+    {
+        $setting = ArrangementSetting::fromConfig('contained', 'acme', self::GIT_SOURCE);
+        $colliding = [ManifestMount::planFile('settings.json', '/workspace')];
+
+        $this->assertRefused(fn () => ContainerManifest::compile(
+            'writer-1',
+            self::IMAGE,
+            '/ignored',
+            TestWorkspaces::worktree(),
+            $this->policy(),
+            'acme-writer-1',
+            $setting->mountRules(null, TestWorkspaces::installation(), $colliding),
+            null,
+            SecurityOptions::none(),
+        ));
+    }
+
+    public function test_a_contained_worktree_writer_mounts_its_own_worktree_of_the_source_and_no_checkout_volume(): void
     {
         $setting = ArrangementSetting::fromConfig('contained', 'acme', self::GIT_SOURCE);
 
@@ -149,10 +171,10 @@ final class ContainerManifestTest extends TestCase
             'writer-1',
             self::IMAGE,
             '/ignored',
-            WorkspaceUse::OwnCheckout,
+            TestWorkspaces::worktree(),
             $this->policy(),
             'acme-writer-1',
-            $setting->mountRules(null, 'main', self::claudeMounts()),
+            $setting->mountRules(null, TestWorkspaces::installation(), self::claudeMounts()),
             null,
             SecurityOptions::none(),
         );
@@ -163,8 +185,8 @@ final class ContainerManifestTest extends TestCase
                 'type' => 'volume',
                 'target' => '/workspace',
                 'isWritable' => true,
-                'subpath' => null,
-                'source' => 'acme-checkout-writer-1',
+                'subpath' => '.journal/worktrees/'.TestWorkspaces::ENVIRONMENT.'/'.TestWorkspaces::AGENT,
+                'source' => 'acme-workspace-main',
             ],
             $wire['mounts'][0],
         );
@@ -178,11 +200,19 @@ final class ContainerManifestTest extends TestCase
             array_map(fn (ManifestMount $mount) => $mount->target, $manifest->mounts),
         );
         $this->assertSame(
-            [['acme-history-writer-1', false], ['acme-checkout-writer-1', false]],
-            array_map(fn (array $volume) => [$volume['name'], $volume['isAlreadyMade']], $wire['volumes']),
+            [[['acme-history-writer-1', false]], ['/tmp', '/run/journal', '/home/journal']],
+            [
+                array_map(fn (array $volume) => [$volume['name'], $volume['isAlreadyMade']], $wire['volumes']),
+                array_column($wire['tmpfs'], 'target'),
+            ],
         );
-        $this->assertTrue(
-            HelperMounts::local()->workspaceMount('/workspaces/writer-1', WorkspaceUse::OwnCheckout, 'writer-1')->isWritable,
+        $this->assertEquals(
+            ManifestMount::bind(
+                '/workspaces/writer-1/.journal/worktrees/'.TestWorkspaces::ENVIRONMENT.'/'.TestWorkspaces::AGENT,
+                '/workspace',
+                true,
+            ),
+            HelperMounts::local()->workspaceMount('/workspaces/writer-1', TestWorkspaces::worktree()),
         );
     }
 
@@ -290,7 +320,7 @@ final class ContainerManifestTest extends TestCase
             self::SESSION,
             self::IMAGE,
             self::WORKSPACE,
-            WorkspaceUse::Shared,
+            TestWorkspaces::direct(),
             $this->policy(),
             'journal-start-1',
             HelperMounts::local(),
@@ -345,10 +375,10 @@ final class ContainerManifestTest extends TestCase
             self::SESSION,
             self::IMAGE,
             self::WORKSPACE,
-            WorkspaceUse::Shared,
+            TestWorkspaces::direct(),
             $this->policy(),
             'acme-s1',
-            $setting->mountRules($account, 'main', self::claudeMounts()),
+            $setting->mountRules($account, TestWorkspaces::installation(), self::claudeMounts()),
             null,
             SecurityOptions::none(),
         );
@@ -369,7 +399,7 @@ final class ContainerManifestTest extends TestCase
             'acme-s1',
             [ManifestMount::daemonBind('/srv/journal/accounts/01b2', '/home/journal/.account', true)],
             ExecutionBudgets::defaults(),
-            $setting->mountRules($accountA, 'main', self::claudeMounts()),
+            $setting->mountRules($accountA, TestWorkspaces::installation(), self::claudeMounts()),
             SecurityOptions::none(),
         ));
     }
@@ -385,7 +415,7 @@ final class ContainerManifestTest extends TestCase
                 $directory,
                 1,
             );
-            $this->assertThrows(fn () => $setting->mountRules($account, 'main', self::claudeMounts()), AccountFolderInvalid::class);
+            $this->assertThrows(fn () => $setting->mountRules($account, TestWorkspaces::installation(), self::claudeMounts()), AccountFolderInvalid::class);
         }
 
         $this->assertEquals(HelperMounts::local(), ArrangementSetting::fromConfig('local', '', '{}')->mountRules(
@@ -426,7 +456,7 @@ final class ContainerManifestTest extends TestCase
             [['acme-history-s1', true]],
             array_map(
                 fn ($volume) => [$volume->name, $volume->isAlreadyMade],
-                $contained->sessionVolumes('s2', 's1', WorkspaceUse::Shared, 0),
+                $contained->sessionVolumes('s2', 's1'),
             ),
         );
     }
@@ -511,10 +541,10 @@ final class ContainerManifestTest extends TestCase
             's1',
             self::IMAGE,
             '/ignored',
-            WorkspaceUse::Shared,
+            TestWorkspaces::direct(),
             $this->policy(),
             'acme-s1',
-            $setting->mountRules(null, 'main', self::claudeMounts()),
+            $setting->mountRules(null, TestWorkspaces::installation(), self::claudeMounts()),
             null,
             SecurityOptions::none(),
         )->withPlanFilesIn('/srv/journal/sessions/s1/p1/files');

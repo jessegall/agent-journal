@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Support\Hosts;
 
 use App\Agents\ContainerManifest;
-use App\Agents\Enums\WorkspaceUse;
 use App\Agents\SecurityOptions;
 use App\Hosts\Commands\OpenHostProcess\OpenHostProcessCommand;
 use App\Hosts\Enums\HostProcessPurpose;
@@ -18,6 +17,7 @@ use App\Values\ExecutionBudgets;
 use App\Values\HostInstructionSource;
 use App\Values\HostProcessPlan;
 use Closure;
+use Tests\Support\Agents\TestWorkspaces;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 use Tests\Support\Seeding\TestJournal;
 
@@ -63,7 +63,7 @@ final readonly class TestEnrolledHost
         $manifest = ContainerManifest::make(
             TestHost::IMAGE,
             "journal-net-{$name}",
-            [HelperMounts::local()->workspaceMount(base_path('storage/framework'), WorkspaceUse::Shared, $name)],
+            [HelperMounts::local()->workspaceMount(base_path('storage/framework'), TestWorkspaces::direct())],
             ExecutionBudgets::defaults(),
             HelperMounts::local(),
             SecurityOptions::none(),

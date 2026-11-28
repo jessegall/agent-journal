@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Drivers\Enums\StartProfileType;
-use App\Agents\Enums\WorkspaceUse;
 use App\Agents\Exceptions\ManifestRefused;
+use App\Agents\Values\SessionWorkspace;
 use App\Files\ManifestMount;
 use App\Hosts\ContainerLabels;
 use App\Hosts\Protocol\Payloads\HostContainerLabelPayload;
@@ -230,8 +230,9 @@ final readonly class ContainerManifest
 
     /**
      * The manifest of one session's start in the driver image the session froze: its workspace mounted at /workspace
-     * as its arrangement places it and as the session uses it, read-only, shared or its own clone; its driver its own
-     * terminal process when the execution policy makes it attachable.
+     * as its arrangement places it, the source itself with its .journal folder masked or the agent's own worktree,
+     * writable only when the session writes; its driver its own terminal process when the execution policy makes it
+     * attachable.
      *
      * @param  list<HostContainerLabelPayload>  $labels
      *
@@ -240,8 +241,8 @@ final readonly class ContainerManifest
     public static function compile(
         string $sessionId,
         string $image,
-        string $workspace,
-        WorkspaceUse $use,
+        string $localFolder,
+        SessionWorkspace $workspace,
         ExecutionPolicy $policy,
         string $network,
         HelperMounts $rules,
@@ -251,7 +252,7 @@ final readonly class ContainerManifest
         array $labels = [],
     ): self {
         $mounts = [
-            $rules->workspaceMount($workspace, $use, $sessionId),
+            $rules->workspaceMount($localFolder, $workspace),
             ...$rules->accountMounts(),
             ...$rules->sessionMounts($sessionId, $resumedSessionId),
         ];
@@ -266,7 +267,8 @@ final readonly class ContainerManifest
             $policy->isAttachable,
             $startProfile,
             $labels,
-            $rules->sessionVolumes($sessionId, $resumedSessionId, $use, $policy->budgets->workspaceBytes),
+            $rules->sessionVolumes($sessionId, $resumedSessionId),
+            $rules->workspaceMasks($workspace),
         );
     }
 
@@ -277,6 +279,7 @@ final readonly class ContainerManifest
      * @param  list<ManifestMount>  $mounts
      * @param  list<HostContainerLabelPayload>  $labels
      * @param  list<HostContainerVolumePayload>  $volumes
+     * @param  list<HostContainerTmpfsPayload>  $masks  empty read-only folders laid over parts of a mount
      *
      * @throws ManifestRefused
      */
@@ -291,6 +294,7 @@ final readonly class ContainerManifest
         StartProfileType $startProfile = StartProfileType::Standard,
         array $labels = [],
         array $volumes = [],
+        array $masks = [],
     ): self {
         if ($startProfile->isForAnAccount() && ! $rules->bindsAccount($mounts)) {
             throw ManifestRefused::because('a protected start binds the account folder it protects');
@@ -309,7 +313,7 @@ final readonly class ContainerManifest
             $security,
             $network,
             $mounts,
-            self::memoryFolders($budgets),
+            [...self::memoryFolders($budgets), ...$masks],
             $volumes,
             $labels,
             $budgets,

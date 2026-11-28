@@ -7,9 +7,9 @@ namespace App\Sessions;
 use App\Agents\ContainerManifest;
 use App\Agents\Drivers\Enums\StartProfileType;
 use App\Agents\Drivers\Setup\DriverProfiles;
-use App\Agents\Enums\WorkspaceUse;
 use App\Agents\Exceptions\ManifestRefused;
 use App\Agents\SecurityOptions;
+use App\Agents\Values\SessionWorkspace;
 use App\Hosts\ArrangementSetting;
 use App\Hosts\Exceptions\AccountFolderInvalid;
 use App\Hosts\Exceptions\WorkspaceSourceMissing;
@@ -68,11 +68,12 @@ final readonly class SessionContainers
             $start->account_generation,
         );
 
-        $use = $runtime->loadMissing('session')->session->workspaceUse($policy->access);
+        $agent = $runtime->loadMissing('session.agent')->session->agent;
+        $workspace = SessionWorkspace::of($agent, $policy->access->changesFiles());
 
         $rules = $this->arrangement->mountRules(
             $account,
-            ArrangementSetting::ENVIRONMENT,
+            $agent->workspace(),
             $this->drivers->ofFamily($runtime->family)->containerMounts(),
         );
 
@@ -83,7 +84,7 @@ final readonly class SessionContainers
             $sessionId,
             $runtime->session->frozenDriverImage(),
             $runtime->canonical_folder,
-            $use,
+            $workspace,
             $policy->execution->forDriverScreen($runtime->has_screen),
             $this->arrangement->sessionContainerName($sessionId),
             $rules,
@@ -94,7 +95,7 @@ final readonly class SessionContainers
         );
 
         return new SessionContainer($manifest->withDevelopmentBinaries($this->developmentBinaries)->preparedBy([
-            ...$this->workspacePreparations($rules, $use, $sessionId),
+            ...$this->workspacePreparations($rules, $workspace),
             ...$this->runs->accountFolderChecks(
                 $account->folder(),
                 $manifest->accountMountPoints(),
@@ -104,12 +105,12 @@ final readonly class SessionContainers
     }
 
     /**
-     * The runs that make the workspace ready before the container mounts it: the source checked or filled, and a
-     * writer's own checkout cloned from it and checked.
+     * The runs that make the workspace ready before the container mounts it: the source checked or filled, and for an
+     * agent that works in a worktree its own worktree of the source made or reopened.
      *
      * @return list<HostContainerRunPayload>
      */
-    private function workspacePreparations(HelperMounts $rules, WorkspaceUse $use, string $sessionId): array
+    private function workspacePreparations(HelperMounts $rules, SessionWorkspace $workspace): array
     {
         $source = $rules->workspaceSource;
 
@@ -119,13 +120,13 @@ final readonly class SessionContainers
 
         $prepared = $source->preparations($this->runs);
 
-        if (! $use->isOwnCheckout()) {
+        if (! $workspace->isWorktree()) {
             return $prepared;
         }
 
         return [
             ...$prepared,
-            ...$this->runs->linkedCheckoutPreparation($source->mount(false), $rules->checkoutVolume($sessionId)),
+            $this->runs->worktreePreparation($source, $workspace->environmentId, $workspace->agentId),
         ];
     }
 }

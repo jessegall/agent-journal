@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Agents\ContainerManifest;
-use App\Agents\Enums\WorkspaceUse;
 use App\Agents\Exceptions\ManifestRefused;
+use App\Agents\Values\SessionWorkspace;
 use App\Files\Contracts\WorkspaceSource;
 use App\Files\ManifestMount;
 use App\Hosts\ContainerLabels;
 use App\Hosts\Protocol\HostMountType;
 use App\Hosts\Protocol\Payloads\HostContainerLabelPayload;
+use App\Hosts\Protocol\Payloads\HostContainerTmpfsPayload;
 use App\Hosts\Protocol\Payloads\HostContainerVolumePayload;
 
 /**
@@ -39,6 +40,13 @@ final readonly class HelperMounts
     public const string ACCOUNT_TARGET = '/home/journal/.account';
 
     private const string PROJECTS_TARGET = self::ACCOUNT_TARGET.'/projects';
+
+    /**
+     * Where a source mounted directly keeps the journal's private state, laid over by an empty read-only folder.
+     */
+    private const string JOURNAL_MASK_TARGET = ContainerManifest::WORKDIR.'/.journal';
+
+    private const string MASK_OPTIONS = 'ro,size=4k,mode=0555';
 
     /**
      * Where a contained session finds its plan's files, such as its skills, read-only; under /tmp, the one folder
@@ -99,21 +107,40 @@ final readonly class HelperMounts
     }
 
     /**
-     * The mount that puts the start's workspace at /workspace: locally the start's own folder on this machine;
-     * contained, its environment's volume or server folder, which the host fills or checks before the container, or
-     * for a writing helper its own clone of it.
+     * The mount that puts the start's workspace at /workspace: locally the start's own folder on this machine, or the
+     * agent's worktree inside it; contained, its source's volume or server folder, which the host fills or checks
+     * before the container, or the agent's own worktree inside it. Writable only when the session writes.
      */
-    public function workspaceMount(string $localFolder, WorkspaceUse $use, string $sessionId): ManifestMount
+    public function workspaceMount(string $localFolder, SessionWorkspace $workspace): ManifestMount
     {
         if ($this->workspaceSource === null) {
-            return ManifestMount::bind($localFolder, ContainerManifest::WORKDIR, $use->isWritable());
+            $folder = $workspace->isWorktree() ? $workspace->worktree()->under($localFolder) : $localFolder;
+
+            return ManifestMount::bind($folder, ContainerManifest::WORKDIR, $workspace->isWritable);
         }
 
-        if ($use->isOwnCheckout()) {
-            return ManifestMount::volume($this->checkoutVolume($sessionId), ContainerManifest::WORKDIR, true);
+        if ($workspace->isWorktree()) {
+            return $this->workspaceSource->mountAt($workspace->worktree(), $workspace->isWritable);
         }
 
-        return $this->workspaceSource->mount($use->isWritable());
+        return $this->workspaceSource->mount($workspace->isWritable);
+    }
+
+    /**
+     * The empty read-only folders laid over the workspace's private .journal folder when a contained session mounts
+     * its source itself, so it neither reads nor writes the journal's own state there; a worktree holds none.
+     *
+     * @return list<HostContainerTmpfsPayload>
+     */
+    public function workspaceMasks(SessionWorkspace $workspace): array
+    {
+        if ($this->workspaceSource === null || $workspace->isWorktree()) {
+            return [];
+        }
+
+        return [
+            HostContainerTmpfsPayload::from(['target' => self::JOURNAL_MASK_TARGET, 'options' => self::MASK_OPTIONS]),
+        ];
     }
 
     /**
@@ -171,39 +198,24 @@ final readonly class HelperMounts
 
     /**
      * The volumes a contained session's container needs made first: its history, which a resumed conversation takes
-     * from the session that held it and must find, and a writer's own checkout, bounded in size. None locally.
+     * from the session that held it and must find. None locally.
      *
      * @return list<HostContainerVolumePayload>
      */
-    public function sessionVolumes(
-        string $sessionId,
-        string|null $resumedSessionId,
-        WorkspaceUse $use,
-        int $workspaceBytes,
-    ): array {
+    public function sessionVolumes(string $sessionId, string|null $resumedSessionId): array
+    {
         if ($this->installationName === null) {
             return [];
         }
 
         $labels = [HostContainerLabelPayload::from(['name' => ContainerLabels::SESSION, 'value' => $sessionId])];
 
-        $volumes = [HostContainerVolumePayload::from([
+        return [HostContainerVolumePayload::from([
             'name' => $this->historyVolume($sessionId, $resumedSessionId),
             'labels' => $labels,
             'sizeBytes' => 0,
             'isAlreadyMade' => $resumedSessionId !== null,
         ])];
-
-        if ($use->isOwnCheckout()) {
-            $volumes[] = HostContainerVolumePayload::from([
-                'name' => $this->checkoutVolume($sessionId),
-                'labels' => $labels,
-                'sizeBytes' => $workspaceBytes,
-                'isAlreadyMade' => false,
-            ]);
-        }
-
-        return $volumes;
     }
 
     /**
@@ -213,14 +225,6 @@ final readonly class HelperMounts
     private function historyVolume(string $sessionId, string|null $resumedSessionId): string
     {
         return "{$this->installationName}-history-".($resumedSessionId ?? $sessionId);
-    }
-
-    /**
-     * A writer session's own checkout volume, which its container mounts as its workspace.
-     */
-    public function checkoutVolume(string $sessionId): string
-    {
-        return "{$this->installationName}-checkout-{$sessionId}";
     }
 
     /**

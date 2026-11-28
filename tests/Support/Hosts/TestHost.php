@@ -8,7 +8,6 @@ use App\Agents\ContainerManifest;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\DefaultDrivers;
 use App\Agents\Drivers\Work\RuntimeStarts;
-use App\Agents\Enums\WorkspaceUse;
 use App\Agents\SecurityOptions;
 use App\Hosts\EnrolledHost;
 use App\Hosts\Enums\HostProcessPurpose;
@@ -28,6 +27,7 @@ use Illuminate\Contracts\Process\InvokedProcess;
 use Illuminate\Process\Factory;
 use PHPUnit\Framework\Assert;
 use Symfony\Component\Process\InputStream;
+use Tests\Support\Agents\TestWorkspaces;
 use Tests\Support\Docker\AgentDaemonFolders;
 use Tests\Support\Hosts\Steps\CompletesBrowserSignIn;
 use Tests\Support\Hosts\Steps\Contracts\HostStep;
@@ -384,7 +384,7 @@ final class TestHost
         $manifest = ContainerManifest::make(
             self::IMAGE,
             "journal-net-{$name}",
-            [HelperMounts::local()->workspaceMount($this->folder, WorkspaceUse::Shared, $name)],
+            [HelperMounts::local()->workspaceMount($this->folder, TestWorkspaces::direct())],
             ExecutionBudgets::defaults(),
             HelperMounts::local(),
             SecurityOptions::none(),

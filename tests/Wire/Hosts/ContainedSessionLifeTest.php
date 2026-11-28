@@ -116,7 +116,28 @@ final class ContainedSessionLifeTest extends TestCase
         return $session['image'] === $image
             && str_starts_with((string) $session['network'], TestHost::INSTALLATION_NAME.'-')
             && ! $this->hasMountAt($session, '/etc/claude-code/managed-settings.json')
+            && $this->writesTheSourceWithItsJournalFolderMasked($session)
             && array_filter($session['env'], fn (string $entry) => str_contains($entry, '{host:')) === [];
+    }
+
+    /**
+     * A main agent works in its environment's source directly: the source itself at /workspace, writable, and its
+     * private .journal folder laid over by an empty read-only folder (story 'Write through').
+     *
+     * @param  array<string, mixed>  $session
+     */
+    private function writesTheSourceWithItsJournalFolderMasked(array $session): bool
+    {
+        $workspace = array_values(array_filter(
+            $this->mountsOf($session),
+            fn (array $mount) => $mount['target'] === '/workspace',
+        ));
+        $mask = (string) ($session['tmpfs']['/workspace/.journal'] ?? '');
+
+        return count($workspace) === 1
+            && $workspace[0]['readOnly'] === false
+            && ! array_key_exists('subpath', $workspace[0])
+            && str_starts_with($mask, 'ro,');
     }
 
     /**

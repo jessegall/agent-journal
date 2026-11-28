@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Agents;
 
-use App\Agents\Enums\WorkspaceUse;
 use App\Files\ManifestMount;
 use App\Files\Values\RelativeWorkspacePath;
 use App\Hosts\ArrangementSetting;
@@ -14,6 +13,7 @@ use App\Hosts\Protocol\HostMountType;
 use App\Hosts\WorkspaceSources;
 use App\Support\HelperMounts;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Agents\TestWorkspaces;
 use Tests\TestCase;
 
 final class WorkspaceSourcesTest extends TestCase
@@ -23,20 +23,21 @@ final class WorkspaceSourcesTest extends TestCase
 
     public function test_a_contained_start_with_a_git_source_mounts_its_environments_volume(): void
     {
-        $rules = ArrangementSetting::fromConfig('contained', 'acme', self::SOURCES)->mountRules(null, 'main', []);
+        $rules = ArrangementSetting::fromConfig('contained', 'acme', self::SOURCES)
+            ->mountRules(null, TestWorkspaces::installation(), []);
 
         $this->assertEquals(
             ManifestMount::volume('acme-workspace-main', '/workspace', true),
-            $rules->workspaceMount('/ignored', WorkspaceUse::Shared, 's1'),
+            $rules->workspaceMount('/ignored', TestWorkspaces::direct()),
         );
-        $this->assertFalse($rules->workspaceMount('/ignored', WorkspaceUse::ReadOnly, 's1')->isWritable);
+        $this->assertFalse($rules->workspaceMount('/ignored', TestWorkspaces::direct(false))->isWritable);
     }
 
     public function test_a_contained_start_with_a_folder_source_binds_its_server_folder(): void
     {
-        $mount = ArrangementSetting::fromConfig('contained', 'acme', self::SOURCES)
-            ->mountRules(null, 'staging', [])
-            ->workspaceMount('/ignored', WorkspaceUse::Shared, 's1');
+        $mount = ArrangementSetting::fromConfig('contained', 'acme', '{"main":{"folder":"staging"}}')
+            ->mountRules(null, TestWorkspaces::installation(), [])
+            ->workspaceMount('/ignored', TestWorkspaces::direct());
 
         $this->assertSame(HostMountType::DaemonBind, $mount->type);
         $this->assertSame('/srv/journal/workspaces/staging', $mount->source);
@@ -45,22 +46,22 @@ final class WorkspaceSourcesTest extends TestCase
 
     public function test_a_contained_start_for_an_environment_without_a_source_is_refused_by_name(): void
     {
-        $setting = ArrangementSetting::fromConfig('contained', 'acme', self::SOURCES);
+        $setting = ArrangementSetting::fromConfig('contained', 'acme', '{"staging":{"folder":"staging"}}');
 
         $this->expectException(WorkspaceSourceMissing::class);
-        $this->expectExceptionMessage(WorkspaceSourceMissing::for('review')->getMessage());
+        $this->expectExceptionMessage(WorkspaceSourceMissing::for(ArrangementSetting::ENVIRONMENT)->getMessage());
 
-        $setting->mountRules(null, 'review', []);
+        $setting->mountRules(null, TestWorkspaces::installation(), []);
     }
 
     public function test_the_local_arrangement_ignores_the_sources_and_binds_the_starts_own_folder(): void
     {
-        $rules = ArrangementSetting::fromConfig('local', '', '{}')->mountRules(null, 'review', []);
+        $rules = ArrangementSetting::fromConfig('local', '', '{}')->mountRules(null, TestWorkspaces::installation(), []);
 
         $this->assertEquals(HelperMounts::local(), $rules);
         $this->assertEquals(
             ManifestMount::bind('/Users/me/work/shop', '/workspace', true),
-            $rules->workspaceMount('/Users/me/work/shop', WorkspaceUse::Shared, 's1'),
+            $rules->workspaceMount('/Users/me/work/shop', TestWorkspaces::direct()),
         );
     }
 
