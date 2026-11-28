@@ -6,18 +6,18 @@ namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\CreateMainAgent\CreateMainAgentCommand;
 use App\Agents\Contracts\MainAgentChats;
+use App\Agents\Drivers\DefaultDrivers;
 use App\Agents\UnavailableMainAgentChats;
 use App\Agents\Values\NewChatStart;
 use App\Exceptions\AgentChatUnavailable;
-use App\Agents\Drivers\DefaultDrivers;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentStartChoice;
 use App\Support\ActorReference;
 use App\Values\ProfileBase;
-use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
 use ArrayObject;
 use RuntimeException;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 #[TestsCommand(CreateMainAgentCommand::class)]
@@ -64,7 +64,8 @@ final class CreateMainAgentTest extends TestCase
     {
         $this->journal->owner();
         $opened = new ArrayObject();
-        $this->app->instance(MainAgentChats::class, new class ($opened) implements MainAgentChats {
+        $this->app->instance(MainAgentChats::class, new class($opened) implements MainAgentChats
+        {
             /** @param  ArrayObject<int, string>  $opened */
             public function __construct(private ArrayObject $opened) {}
 

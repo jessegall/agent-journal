@@ -17,7 +17,7 @@ final readonly class NewChatStart
 
     public function __construct(
         public string $effort,
-        public ?string $title,
-        public ?string $firstMessage,
+        public string|null $title,
+        public string|null $firstMessage,
     ) {}
 }

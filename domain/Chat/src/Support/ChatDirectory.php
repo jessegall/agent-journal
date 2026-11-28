@@ -54,7 +54,7 @@ final readonly class ChatDirectory implements ChatDirectoryContract
         return $this->openPair($actor, $title);
     }
 
-    private function openPair(ActorReference $actor, ?string $title): string
+    private function openPair(ActorReference $actor, string|null $title): string
     {
         $viewer = $this->actors->actor();
 

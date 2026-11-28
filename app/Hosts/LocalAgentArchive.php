@@ -40,7 +40,13 @@ final readonly class LocalAgentArchive
      */
     private function script(string $line, array $arguments): ProcessResult
     {
-        $command = ['sh', '-c', self::LIBRARY.$line, 'sh', ...$arguments];
+        $command = [
+            'sh',
+            '-c',
+            self::LIBRARY.$line,
+            'sh',
+            ...$arguments,
+        ];
 
         return $this->processes->newPendingProcess()->path(base_path())->run($command);
     }
@@ -52,6 +58,10 @@ final readonly class LocalAgentArchive
 
     private function architecture(): string
     {
-        return in_array(php_uname('m'), ['arm64', 'aarch64'], true) ? 'linux/arm64' : 'linux/amd64';
+        if (in_array(php_uname('m'), ['arm64', 'aarch64'], true)) {
+            return 'linux/arm64';
+        }
+
+        return 'linux/amd64';
     }
 }

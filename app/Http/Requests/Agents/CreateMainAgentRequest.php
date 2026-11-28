@@ -53,9 +53,22 @@ final class CreateMainAgentRequest extends FormRequest
                 'min:0',
                 'required_with:accountId',
             ],
-            'effort' => ['nullable', 'string', 'max:32', 'required_with:title,firstMessage'],
-            'title' => ['nullable', 'string', 'max:'.NewChatStart::TITLE_MAXIMUM],
-            'firstMessage' => ['nullable', 'string', 'max:'.self::FIRST_MESSAGE_MAXIMUM],
+            'effort' => [
+                'nullable',
+                'string',
+                'max:32',
+                'required_with:title,firstMessage',
+            ],
+            'title' => [
+                'nullable',
+                'string',
+                'max:'.NewChatStart::TITLE_MAXIMUM,
+            ],
+            'firstMessage' => [
+                'nullable',
+                'string',
+                'max:'.self::FIRST_MESSAGE_MAXIMUM,
+            ],
             'actor' => ['prohibited'],
         ];
     }
