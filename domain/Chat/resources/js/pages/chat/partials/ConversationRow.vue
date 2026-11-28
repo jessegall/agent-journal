@@ -45,7 +45,11 @@ const doing = computed(() => matchParts(props.agent.status.label, props.search))
     @dragover="carriesRecord($event) && $event.preventDefault()"
     @drop.prevent="emit('drop', $event)"
   >
-    <Avatar :participant="{ kind: 'agent', driver: agent.sessionDriver ?? '' }" size="lg" :state="agentStateOf(agent)" />
+    <Avatar
+      :participant="{ kind: 'agent', driver: agent.sessionDriver ?? '' }"
+      size="lg"
+      :state="agentStateOf(agent)"
+    />
     <span class="flex min-w-0 flex-1 flex-col leading-[1.25]">
       <span class="flex items-center gap-1.5 text-body text-text">
         <span class="truncate"
