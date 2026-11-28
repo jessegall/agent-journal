@@ -4180,7 +4180,7 @@ abarHtml=function(){return r9Bar().replace(/<span class="k7">⌥N<\/span>/,'').r
 STEPS.many[1]=STEPS.many[1].replace('New chat (⌥N) opens a tab that asks what runs the new agent (step 21).','New chat (⌥N) opens a dialog that asks what runs the new agent and on which project (step 31).');
 /* Round 7 gave step 21 the key of step 1 (start). Day one gets its own caption back and step 21 its own key. */
 STEPS.start=['1 · Day one','A new user sees only the chat in the middle, centred at the reading width, with the composer under it. The + in the agent bar adds a window; ⌘K does everything.'];
-STEPS.ended=['21 · An ended chat','Agent 2\'s session was ended. Its chat keeps its history and its composer, as every chat does: there is no start picker in a chat. Type a message and send it: the journal starts a new session, which reads this chat first, and Agent 2 answers. To change its model or effort first, open the agent\'s menu above the composer (its name on the right): Model and Effort sit under its name, and the change holds from its next session. The row above the composer names where it starts: the same project and the same worktree, never another. Turn on “The next start fails” for a failed preparation with Try again for the same agent, or “Its project was unlinked”: the start fails in this chat, says the worktree is kept, and a new project needs a new chat. The start dialog exists only for New chat (step 31).',''];
+STEPS.ended=['21 · An ended chat','Agent 2\'s session was ended. Its chat keeps its history and its composer, as every chat does: there is no start picker in a chat. Type a message and send it: the journal starts a new session, which reads this chat first, and Agent 2 answers. To change its model or effort first, open the agent\'s menu above the composer (its name on the right): Model and Effort sit under its name, and the change holds from its next session. Agent 2 reads Idle with the gray dot; nothing in the chat explains sessions. It wakes on the same project and worktree, never another. Turn on “The next start fails” for a failed start with Try again, or “Its project was unlinked”: the start fails in this chat and names why. The start dialog exists only for New chat (step 31).',''];
 STEPS.newdlg=['31 · New chat','New chat (after the tabs, at the foot of the chat list, in ⌘K, or ⌥N) opens a dialog; nothing is made yet. It chooses for a new main agent, the last choice already chosen: the driver (only signed-in ones, each naming its account), the account when a driver has more than one, the model and the effort. Then the project, found by name and told apart by machine and environment, and how the agent works on its files: the project\'s files themselves, shared with you, or a Git worktree of its own in the project\'s .journal folder, never chosen for you. Then an optional title and first message. The projects load when the dialog opens. A choice that cannot run says why and Start waits: go-host (Build box is offline), shop (Studio Mac\'s runner has no Docker), the Journal server agent-journal with Codex (not installed there), design-notes (not a Git folder, so no worktree) and website (no commit yet). The project\'s files ask for an explicit yes to live writes. Changing the project asks for the files choice again where it no longer fits. Start makes the chat and starts its agent; the summary names the project, the machine and the access. Cancel, Esc or a click outside makes nothing and returns focus to where the dialog was opened. “The answer gets lost” looks the start up by its key and opens that one chat.',''];
 Object.defineProperty(STEPS.newdlg,2,{get:()=>failTool()+` <button class="tbtn" data-ncunlink aria-pressed="${!!MC.unlinkNext}">The chosen project gets unlinked</button> <button class="tbtn" data-ncnone aria-pressed="${!!MC.noProj}">No project is ready</button> <button class="tbtn" data-nclost aria-pressed="${!!MC.lostNext}">The answer gets lost</button>`});
 Object.defineProperty(STEPS.ended,2,{get:()=>failTool()+` <button class="tbtn" data-endstale aria-pressed="${!!MC.staleNext}">Its project was unlinked</button>`});
@@ -4188,7 +4188,7 @@ LOADERS.push(()=>{NC=null;PRJ=PRJ_BASE();WHERE={};Object.assign(MC,{noProj:false
   if(step==='start'){EXTRA=[];baseInfo();NOSESS={};MAINS.clear();MAINS.add('a1');Object.keys(PK).forEach(k=>delete PK[k]);
     Object.assign(MC,{open:['main'],seen:['main'],next:2});A.mainConv='main'}
   if(step==='ended'){seed();NOSESS.m2='ended';WHERE.m2={proj:'p1',mode:'worktree',branch:'journal/agent-2'};
-    STATE.m2='Session ended · agent-journal on MacBook Pro · Git worktree journal/agent-2 · your next message starts it there';CONV.m2.msgs.push(['sys','You ended the session of Agent 2 · the chat stays']);
+    STATE.m2='Idle';CONV.m2.msgs.push(['sys','You ended the session of Agent 2']);
     MC.open=['main','m2','m3'];MC.seen=['m2','main','m3'];A.mainConv='m2'}
   if(step==='newdlg'){seed();MC.open=['main','m2','m3'];MC.seen=['main','m2','m3'];A.mainConv='main';NC=ncFresh()}});
 /* The step 21 button round 7 added carries the key start; it plays the ended chat now. */
@@ -4207,7 +4207,7 @@ const r10Wake=wake;
 wake=function(c,dl){if(!(MC.staleNext&&WHERE[c]))return r10Wake(c,dl);MC.staleNext=false;const w=WHERE[c],p=prjFind(w.proj),a=agentOf(c);
   STATE[c]='Starting the session…';render();
   setTimeout(()=>{if(!CONV[c])return;dl.to=[[a,'failed',`${p.label} on ${p.machine} was unlinked`]];dl.wake=true;STATE[c]='Start failed · its project was unlinked';
-    CONV[c].msgs.push(['sys',`${MEM[a].name} could not start: ${esc(p.label)} on ${esc(p.machine)} was unlinked from this journal. Its worktree ${w.branch} is kept on that machine. Link the folder again, then Try again; another project needs a new chat.`]);render()},1300)};
+    CONV[c].msgs.push(['sys',`${MEM[a].name} could not start: ${esc(p.label)} on ${esc(p.machine)} was unlinked from this journal`]);render()},1300)};
 /* Model and effort sit in the agent's menu, under its name; a change holds from the next turn, or the next session. */
 const r10Pick=pickHtml;
 pickHtml=function(){let h=r10Pick();const P=MC.pick,c=A.mainConv;
@@ -4480,21 +4480,20 @@ function amHtml(){const c=AM.c,d=drv7(c),ended=!!NOSESS[c];
     <div class="am12r"><label for="am12e">Effort</label><select class="field" id="am12e" data-am12e data-fk="am12e">${EFF[d.prog].map(e=>`<option ${e===d.effort?'selected':''}>${e}</option>`).join('')}</select></div>
     <div class="am12a" role="group" aria-label="${esc(mainName(c))}'s actions">
       <button class="mi" data-am12sw data-fk="am12sw" aria-haspopup="dialog">${I('restore','s14')}<span class="lb">Switch driver<small>Another program or account</small></span></button>
-      <button class="mi" data-am12mem data-fk="am12mem">${I('brain','s14')}<span class="lb">Memories<small>What it keeps from one session to the next</small></span></button></div>
+      <button class="mi" data-am12mem data-fk="am12mem">${I('brain','s14')}<span class="lb">Memories<small>What it remembers</small></span></button></div>
     <div class="am12a am12x" role="group" aria-label="End">
-      <button class="mi end12" data-am12end data-fk="am12end" aria-haspopup="dialog" ${ended?'disabled title="No session is running"':''}>${I('power','s14')}<span class="lb">End session<small>${ended?'No session is running':'Asks first · the chat stays'}</small></span></button></div></div>`}
+      <button class="mi end12" data-am12end data-fk="am12end" aria-haspopup="dialog" ${ended?'disabled':''}>${I('power','s14')}<span class="lb">End session</span></button></div></div>`}
 /* Ending a session asks first, in a dialog that names the agent and what ending does. */
 let ED=null;
 function edHtml(){const c=ED.c,nm=esc(MEM[agentOf(c)].name),w=working(c);
-  return `<div class="scrim" data-edno></div><div class="cdlg ed12" id="ed12" role="alertdialog" aria-modal="true" aria-labelledby="ed12t" aria-describedby="ed12d">
+  return `<div class="scrim" data-edno></div><div class="cdlg ed12" id="ed12" role="alertdialog" aria-modal="true" aria-labelledby="ed12t" ${w?'aria-describedby="ed12d"':''}>
     <header><b id="ed12t">End ${nm}'s session?</b></header>
-    <div class="cbody" id="ed12d"><p>${w?`${nm} is working now; ending stops its turn. `:''}The chat and everything in it stay, and so do its memories and its project's files${WHERE_OF(c)}. Your next message to ${nm} starts a new session that reads this chat first.</p></div>
+    ${w?`<div class="cbody" id="ed12d"><p>${nm} is working; this stops it.</p></div>`:''}
     <footer><span class="gap"></span><button class="btn sm" data-edno data-fk="edno" ${ED.busy?'disabled':''}>Cancel</button><button class="btn sm danger12" data-edgo data-fk="edgo" ${ED.busy?'disabled aria-busy="true"':''}>${ED.busy?'<span class="spin" aria-hidden="true"></span>Ending…':'End session'}</button></footer></div>`}
-const WHERE_OF=c=>{const s=STATE[c]||'';return /worktree/i.test(s)?', its worktree included':''};
 function edShut(){if(!ED||ED.busy)return;const c=ED.c;ED=null;render();focusFk('chip:'+c)}
 function edGo(){if(!ED||ED.busy)return;const k=ED,c=k.c;k.busy=true;render();focusFk('edgo');
-  setTimeout(()=>{if(ED!==k)return;ED=null;NOSESS[c]='ended';STATE[c]='Session ended · your next message starts a new one';
-    CONV[c].msgs.push(['sys',`You ended the session of ${MEM[agentOf(c)].name} · the chat stays`]);render();focusFk('compose:'+c)},800)}
+  setTimeout(()=>{if(ED!==k)return;ED=null;NOSESS[c]='ended';STATE[c]='Idle';
+    CONV[c].msgs.push(['sys',`You ended the session of ${MEM[agentOf(c)].name}`]);render();focusFk('compose:'+c)},800)}
 AFTER_RENDER.push(()=>{const old=$('#ed12h');if(old)old.remove();if(!ED||page!=='home')return;const m=$('#main');if(!m)return;
   m.insertAdjacentHTML('beforeend',`<div id="ed12h">${edHtml()}</div>`);const g=$('#ed12');
   $$('[data-edno]').forEach(b=>b.onclick=edShut);$('[data-edgo]',g).onclick=edGo;
@@ -4515,8 +4514,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 function amDraw(){const old=$('#amenu');if(old)old.remove();$$('[data-agentchip]').forEach(b=>b.setAttribute('aria-expanded',!!AM&&AM.c===b.dataset.agentchip));
   if(!AM||page!=='home'||!CONV[AM.c])return;const m=$('#main');if(!m)return;m.insertAdjacentHTML('beforeend',amHtml());const g=$('#amenu'),c=AM.c,nm=()=>MEM[agentOf(c)].name,when=()=>NOSESS[c]?'from its next session':'from its next turn';
-  $('[data-am12m]',g).onchange=e=>{const d=drv7(c);swApply(c,{prog:d.prog,acct:d.acct,model:e.target.value});CONV[c].msgs.push(['sys',`You changed ${nm()} to ${esc(e.target.value)} · ${when()}`]);render();focusFk('am12m')};
-  $('[data-am12e]',g).onchange=e=>{EFFC[c]=e.target.value;CONV[c].msgs.push(['sys',`You changed ${nm()} to ${e.target.value} effort · ${when()}`]);render();focusFk('am12e')};
+  $('[data-am12m]',g).onchange=e=>{const d=drv7(c);swApply(c,{prog:d.prog,acct:d.acct,model:e.target.value});CONV[c].msgs.push(['sys',`You changed ${nm()} to ${esc(e.target.value)}`]);render();focusFk('am12m')};
+  $('[data-am12e]',g).onchange=e=>{EFFC[c]=e.target.value;CONV[c].msgs.push(['sys',`You changed ${nm()} to ${e.target.value} effort`]);render();focusFk('am12e')};
   $('[data-am12sw]',g).onclick=()=>{AM=null;openSwitch(c,'chip:'+c)};
   $('[data-am12mem]',g).onclick=()=>{AM=null;openWin('mem:'+agentOf(c))};
   $('[data-am12end]',g).onclick=()=>{AM=null;ED={c,busy:false};render();focusFk('edno')};
@@ -4525,6 +4524,11 @@ function amDraw(){const old=$('#amenu');if(old)old.remove();$$('[data-agentchip]
     const f=$$('select,button:not([disabled])',g),i=f.indexOf(document.activeElement);if(f.length)f[(i+dir+f.length)%f.length].focus()}}
 AFTER_RENDER.push(amDraw);
 document.addEventListener('mousedown',e=>{if(AM&&!e.target.closest('#amenu,[data-agentchip]'))amShut(false)},true);
+
+/* An agent with no session is simply idle (user 33155): no “session ended”, “not running” or “your next message …”. */
+const quietState=s=>/^(Session ended|Not running)\b/i.test(s||'')?'Idle':s;
+const r11Render=render;
+render=function(){Object.keys(STATE).forEach(k=>{STATE[k]=quietState(STATE[k])});return r11Render.apply(this,arguments)};
 
 /* ---- Find a chat or an agent: its own button in the chat bar; the chosen tab loses its caret -------------------------- */
 const r10Bar=abarHtml;
