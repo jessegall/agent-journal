@@ -1,0 +1,39 @@
+{
+    "opening": {
+        "wire": "driver",
+        "exchange": "01m8j82msxfzzvpte65dxp6hwz",
+        "mode": "process",
+        "argv": [
+            "--",
+            "codex",
+            "login",
+            "status"
+        ],
+        "environment": {
+            "HOME": "{env:HOME}",
+            "CODEX_HOME": "{env:CODEX_HOME}",
+            "JOURNAL_ACCOUNTS_ROOT": "{env:JOURNAL_ACCOUNTS_ROOT}",
+            "JOURNAL_START_REF": "{env:JOURNAL_START_REF}"
+        },
+        "inherited": [],
+        "folder": "/workspace",
+        "columns": 0,
+        "rows": 0,
+        "image": "sha256:35917074b767ac7bcf4a38df7a2fcdb58b5c047355df0179238e4925e1448d3e",
+        "openedAt": 1795908785085851,
+        "ownTerminal": false
+    },
+    "events": [
+        {
+            "type": "printed",
+            "at": 1795908787334965,
+            "bytes": "TG9nZ2VkIGluIHVzaW5nIENoYXRHUFQK",
+            "stream": "stderr",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        }
+    ],
+    "exit_code": 0
+}
