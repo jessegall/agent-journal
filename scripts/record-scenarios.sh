@@ -90,11 +90,11 @@ play_scenario() {
     connection_scratch=$(make_scratch_folder) || return 1
     run_machine_changes "$connection_scratch" &
     watcher=$!
-    docker compose exec $(read_terminal_flag) app php -d memory_limit="$PLAY_MEMORY" artisan recordings:play "$2" \
-        --owner="$1" || status=$?
+    play_recording "$1" "$2" "$connection_scratch" || status=$?
     kill "$watcher" 2>/dev/null || true
     if [ -n "$connection_scratch" ]; then
         stop_recorded_project "$connection_scratch" || status=1
+        forget_recorded_sign_in "$connection_scratch"
         if [ "$status" -eq 0 ]; then
             remove_recorded_project "$connection_scratch" || status=1
         else
@@ -106,6 +106,17 @@ play_scenario() {
 }
 
 # A play stopped part-way can leave the agents' Docker daemon down, which the next scenario needs running.
+# A person's own terminal runs on this machine, so its home, its user's names and the run's scratch folder are faked.
+play_recording() {
+    local owner="$1" scenario="$2" scratch="$3" value
+    set --
+    for value in "$HOME" "$(id -un)" "$(id -F 2>/dev/null)" "$scratch" "$(cd "$scratch" && pwd -P)" "${TMPDIR%/}"; do
+        [ -z "$value" ] || set -- "$@" "--machine-value=$value"
+    done
+    docker compose exec $(read_terminal_flag) app php -d memory_limit="$PLAY_MEMORY" artisan recordings:play "$scenario" \
+        --owner="$owner" "$@"
+}
+
 restore_daemon() {
     docker compose up -d --wait agent-docker >/dev/null
 }
@@ -156,9 +167,34 @@ start_recorded_terminal() {
     local scratch="$1" installation
     installation=$(cat "$scratch/installation") || return 1
     [ -x "$installation/bin/journal-terminal" ] || return 1
+    provide_recorded_sign_in "$scratch" "$2" || return 1
     python3 scripts/record-project-relay.py terminal "$scratch/project" "$scratch/terminal.pid" \
         "$installation/bin/journal-terminal" --state "$scratch/state" --model "$3" --effort "$4" "$2" \
         > "$scratch/terminal.log" 2>&1 &
+}
+
+# A recording's own terminal is signed out in its scratch folder, so it keeps the sign-in of an account the journal
+# holds for the run (question 88); the copy lives in the scratch state only and goes with it.
+provide_recorded_sign_in() {
+    local binding kept
+    [ "$2" = claude-code ] || return 0
+    binding=$(python3 scripts/record-project-relay.py binding "$1/project") || return 1
+    kept="$1/state/$binding/kept/1"
+    mkdir -p "$kept"
+    chmod 700 "$1/state/$binding/kept" "$kept"
+    (umask 077 && read_held_file .credentials.json > "$kept/.credentials.json") || return 1
+    (umask 077 && read_held_file .claude.json > "$kept/.claude.json") || return 1
+    [ -s "$kept/.credentials.json" ]
+}
+
+# A kept scratch folder of a failed run never keeps the sign-in it was lent.
+forget_recorded_sign_in() {
+    rm -rf "$1"/state/*/kept
+}
+
+# A file of the first Claude Code account the journal holds with a subscription sign-in.
+read_held_file() {
+    docker compose exec -T accounts sh -c 'cat "$(dirname "$(ls /srv/journal/accounts/*/.credentials.json | head -n 1)")/$0"' "$1"
 }
 
 stop_recorded_project() {
