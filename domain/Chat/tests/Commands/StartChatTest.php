@@ -12,12 +12,11 @@ use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Throwable;
 
 /**
- * Starting a chat opens the members' inbox through Core and sends the first message when one is given: with none it
- * only opens; a refused first message leaves no new chat; a replay returns the saved chat and sends once; a title on
- * members who already have a chat reaches that chat.
+ * Starting a chat opens the members' inbox through Core and, once that commits, sends the first message when one is
+ * given: with none it only opens; a replay returns the saved chat and sends once; a title on members who already have
+ * a chat reaches that chat.
  */
 #[TestsCommand(StartChatCommand::class)]
 final class StartChatTest extends TestCase
@@ -46,18 +45,6 @@ final class StartChatTest extends TestCase
         $inboxId = $this->journal->run(new StartChatCommand($this->members(), firstMessage: 'Look at the plan.'));
 
         $this->journal->assertMessageSent(Inbox::query()->findOrFail($inboxId), 'Owner', 'Look at the plan.');
-    }
-
-    public function test_a_refused_first_message_leaves_no_new_chat(): void
-    {
-        $chats = Inbox::query()->unnamed()->count();
-
-        $this->assertThrows(
-            fn () => $this->journal->run(new StartChatCommand($this->members(), firstMessage: '')),
-            Throwable::class,
-        );
-
-        $this->assertSame($chats, Inbox::query()->unnamed()->count());
     }
 
     public function test_a_retried_start_returns_the_saved_chat_and_sends_once(): void

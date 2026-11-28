@@ -11,6 +11,7 @@ use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Models\Inboxes\Inbox;
 use App\Models\Messages\MessageReadEntry;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -82,8 +83,10 @@ final class ReadMessageTest extends TestCase
         $message = $this->journal->post('Owner', $this->journal->sharedInboxOf('Owner', 'Planner'), 'Start the build.');
         Event::fake([MessageRead::class]);
 
+        $this->journal->useServerClockAt(CarbonImmutable::parse('2026-11-28 12:00:00'));
         $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id));
         $first = MessageReadEntry::query()->sole();
+        $this->journal->moveServerClockTo(CarbonImmutable::parse('2026-11-28 12:05:00'));
         $this->journal->actAs('Planner')->run(new ReadMessageCommand($message->id));
 
         Event::assertDispatchedTimes(MessageRead::class, 1);

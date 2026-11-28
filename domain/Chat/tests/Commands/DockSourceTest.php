@@ -167,9 +167,10 @@ final class DockSourceTest extends TestCase
 
     public function test_a_conversation_the_user_takes_no_part_in_is_refused(): void
     {
+        $this->journal->idleAgent('Agent one')->idleAgent('Agent two');
         $strangers = $this->journal->fixtures(ChatFixtures::class)->pairChat(
-            ActorReference::ofClass(Agent::class, 'agent-one'),
-            ActorReference::ofClass(Agent::class, 'agent-two'),
+            $this->journal->actorCalled('Agent one'),
+            $this->journal->actorCalled('Agent two'),
         );
 
         $this->expectException(ChatUnavailable::class);
@@ -231,9 +232,10 @@ final class DockSourceTest extends TestCase
             ActorReference::of($this->start->agent),
         );
 
+        $this->journal->idleAgent('Another agent');
         $this->journal->fixtures(ChatFixtures::class)->pairChat(
             ActorReference::of($this->start->agent),
-            ActorReference::ofClass(Agent::class, 'another-agent'),
+            $this->journal->actorCalled('Another agent'),
         );
 
         $this->journal->relayAgentCommands($this->start);

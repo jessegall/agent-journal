@@ -53,7 +53,7 @@ final class DomainClassesTest extends TestCase
             'TaskCancelled',
             'TaskProgressCounter',
             'TaskProgress',
-            'TaskResolver',
+            'TaskVisibility',
             'TaskSummary',
             'TaskStateEvent',
             'TaskRunEndEvent',
