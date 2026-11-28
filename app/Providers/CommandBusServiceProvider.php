@@ -42,7 +42,9 @@ use App\Bus\RefusalMapper;
 use App\Bus\RequestKey;
 use App\Bus\RowCapture;
 use App\Bus\RunningCommand;
+use App\Bus\TrustedChildren;
 use App\Console\Commands\PruneReceiptsCommand;
+use App\CoreCommands;
 use App\Reads\Contracts\RowCapture as RowCaptureContract;
 use App\Resolvers\OperationResolver;
 use App\Support\ActiveEventUnits;
@@ -101,6 +103,10 @@ final class CommandBusServiceProvider extends ServiceProvider
 
         $this->app->alias(LaravelCommandBus::class, CommandBus::class);
         $this->app->alias(LaravelCommandBus::class, GuardedCommandBus::class);
+        $this->app->singleton(
+            TrustedChildren::class,
+            fn ($app) => TrustedChildren::checked(CoreCommands::trustedChildren(), $app->make(CommandRegistry::class)),
+        );
     }
 
     /**
@@ -119,6 +125,8 @@ final class CommandBusServiceProvider extends ServiceProvider
         );
 
         $events->listen(CommandFinished::class, static fn () => self::finishConsoleOwner());
+        // The audited child edges are checked once the commands are registered, so a bad edge stops the boot.
+        $this->app->booted(fn () => $this->app->make(TrustedChildren::class));
     }
 
     private static function refuseExplicitTransactionsOn(Connection $connection): void

@@ -4,20 +4,41 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Accounts\Commands\CancelAccountUses\CancelAccountUsesHandler;
+use App\Accounts\Enums\CommandEntry;
+use App\Agents\Commands\CheckDriverBuild\CheckDriverBuildHandler;
+use App\Agents\Commands\ProbeClaimedStart\ProbeClaimedStartCommand;
+use App\Agents\Commands\ProbeClaimedStart\ProbeClaimedStartHandler;
 use App\Agents\Commands\ContinueStart\ContinueStartCommand;
 use App\Agents\Commands\OpenAgentRuntime\OpenAgentRuntimeCommand;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
+use App\Agents\Drivers\Commands\OpenHeadlessTurn\OpenHeadlessTurnHandler;
+use App\Agents\Drivers\Commands\OpenJournalStart\OpenJournalStartHandler;
 use App\Agents\Drivers\Commands\RecordOwnTerminal\RecordOwnTerminalCommand;
 use App\Bus\CommandOwner;
 use App\Bus\CommandScope;
 use App\Bus\Contracts\Command;
 use App\Bus\MiddlewareDeclaration;
+use App\Bus\Values\TrustedChild;
+use App\Bus\Values\TrustedChildEdge;
 use App\CommandMiddleware\AnnounceUnavailableStart;
 use App\CommandMiddleware\AskRawBytes;
 use App\CommandMiddleware\CommitHeldStartRefusals;
 use App\CommandMiddleware\GuardTickOrigin;
 use App\CommandMiddleware\KeepStartReceipt;
+use App\Hosts\Commands\AllowHostImages\AllowHostImagesCommand;
+use App\Hosts\Commands\BuildHostDriverImage\BuildHostDriverImageCommand;
+use App\Hosts\Commands\ClaimHostInstructions\ClaimHostInstructionsHandler;
+use App\Hosts\Commands\InstructHostUpgrade\InstructHostUpgradeCommand;
 use App\Hosts\Commands\OpenHostProcess\OpenHostProcessCommand;
+use App\Hosts\Commands\RecordDriverImageAnswer\RecordDriverImageAnswerHandler;
+use App\Hosts\Commands\ReserveHostDriverImages\ReserveHostDriverImagesCommand;
+use App\Hosts\Commands\RunFenced\RunFencedCommand;
+use App\Hosts\Commands\StopHostProcess\StopHostProcessCommand;
+use App\Hosts\Commands\UpgradeHost\UpgradeHostHandler;
+use App\Sessions\Commands\RecordStopConditionResults\RecordStopConditionResultsCommand;
+use App\Sessions\Commands\RunStopConditions\RunStopConditionsHandler;
+use App\Sessions\Commands\SettleFencedStopCheck\SettleFencedStopCheckHandler;
 use App\Support\Exports;
 use App\Support\ProjectCode;
 
@@ -67,6 +88,62 @@ final class CoreCommands
             ),
             [StartAgentCommand::class, OpenAgentRuntimeCommand::class, ContinueStartCommand::class],
         );
+    }
+
+    /**
+     * The audited pairs whose child runs from a trusted entry as the journal itself: each producer method, its child
+     * command and the entry, with the reason it was audited.
+     *
+     * @return list<TrustedChildEdge>
+     */
+    public static function trustedChildren(): array
+    {
+        $headlessStarts = new TrustedChild(CommandEntry::HostControl, 'headless starts');
+        $hostImages = new TrustedChild(CommandEntry::HostControl, 'host images');
+        $stopConditions = new TrustedChild(CommandEntry::HostControl, 'stop conditions');
+
+        return [
+            self::edge(CheckDriverBuildHandler::class, OpenHostProcessCommand::class, $headlessStarts),
+            self::edge(
+                CancelAccountUsesHandler::class,
+                StopHostProcessCommand::class,
+                new TrustedChild(CommandEntry::DriverWorker, 'account drains'),
+            ),
+            self::edge(ProbeClaimedStartHandler::class, OpenHostProcessCommand::class, $headlessStarts),
+            self::edge(
+                UpgradeHostHandler::class,
+                StopHostProcessCommand::class,
+                new TrustedChild(CommandEntry::DriverWorker, 'host upgrades'),
+            ),
+            self::edge(
+                UpgradeHostHandler::class,
+                InstructHostUpgradeCommand::class,
+                new TrustedChild(CommandEntry::HostControl, 'host upgrades'),
+            ),
+            self::edge(RunStopConditionsHandler::class, RunFencedCommand::class, $stopConditions),
+            self::edge(OpenHeadlessTurnHandler::class, OpenHostProcessCommand::class, $headlessStarts),
+            self::edge(
+                RecordDriverImageAnswerHandler::class,
+                AllowHostImagesCommand::class,
+                new TrustedChild(CommandEntry::HostControl, 'host driver images'),
+            ),
+            self::edge(SettleFencedStopCheckHandler::class, RecordStopConditionResultsCommand::class, $stopConditions),
+            self::edge(OpenJournalStartHandler::class, ProbeClaimedStartCommand::class, $headlessStarts),
+            self::edge(ClaimHostInstructionsHandler::class, ReserveHostDriverImagesCommand::class, $hostImages),
+            self::edge(ClaimHostInstructionsHandler::class, BuildHostDriverImageCommand::class, $hostImages),
+            self::edge(ClaimHostInstructionsHandler::class, AllowHostImagesCommand::class, $hostImages),
+        ];
+    }
+
+    /**
+     * The edge from a handler's handle method to its child.
+     *
+     * @param  class-string  $handler
+     * @param  class-string<Command<mixed>>  $child
+     */
+    private static function edge(string $handler, string $child, TrustedChild $trusted): TrustedChildEdge
+    {
+        return new TrustedChildEdge("{$handler}::handle", $child, $trusted);
     }
 
     /**
