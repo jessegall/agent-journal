@@ -22,6 +22,7 @@ use App\Agents\Drivers\Processes\ProcessDrivers;
 use App\Agents\Drivers\Work\DriverWorkers;
 use App\Agents\Drivers\Work\RequestRetries;
 use App\Bus\Contracts\CommandHandler;
+use App\Events\Sessions\DriverRequestAccepted;
 use App\Hosts\Commands\ClaimHostInstructions\ClaimHostInstructionsCommand;
 use App\Hosts\Commands\NotifyHostInventory\NotifyHostInventoryCommand;
 use App\Hosts\Commands\SweepHostInstructions\SweepHostInstructionsCommand;
@@ -31,6 +32,7 @@ use App\Hosts\Protocol\HostProcessReportType;
 use App\Hosts\Protocol\HostRefusal;
 use App\Hosts\Protocol\Payloads\HostInventoryPayload;
 use App\Jobs\ContinueAgentWhenDue;
+use App\Listeners\ContinueAgentForAcceptedWork;
 use App\Listeners\QueueDueRetry;
 use App\Messages\Data\MessageTextData;
 use App\Models\Agents\AgentRuntime;
@@ -44,6 +46,7 @@ use App\Time\Contracts\Sleeper;
 use App\Values\RetrySchedule;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Contracts\Events\Dispatcher as EventDispatcher;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
@@ -532,6 +535,137 @@ final class OpenHeadlessTurnTest extends TestCase
 
         Exceptions::assertReported(ModelNotFoundException::class);
         $this->assertSame(2, $this->turnCount($request->agent_runtime_id));
+    }
+
+    public function test_a_continuing_listener_that_throws_is_retried_by_a_continue_row_that_opens_the_turn_once(): void
+    {
+        $opened = $this->firstTurnEnded();
+        $this->failOnce(ContinueAgentForAcceptedWork::class);
+        $this->journal->expectListenerFailure(ContinueAgentForAcceptedWork::class);
+
+        $this->deliverSecond($opened);
+
+        $this->assertSame(1, $this->turnCount($opened->runtimeId));
+        $retry = RetryAttempt::query()->ofSession($opened->sessionId)->sole();
+        $this->assertSame([RetriedAction::Continue, 1, null], [$retry->action, $retry->retry, $retry->outcome]);
+        $this->journal->moveServerClockTo($retry->retry_at);
+        $retries = $this->journal->service(RequestRetries::class);
+        $retries->runDue($retry->id);
+        $retries->runDue($retry->id);
+        $this->assertSame(2, $this->turnCount($opened->runtimeId));
+        $this->assertSame(RetryOutcome::Succeeded, $retry->refresh()->outcome);
+    }
+
+    public function test_a_listener_that_continues_no_runtime_is_reported_and_not_retried(): void
+    {
+        $opened = $this->firstTurnEnded();
+        $listener = function (): void {
+            throw new RuntimeException('The notice store is down.');
+        };
+        $this->journal->service(EventDispatcher::class)->listen(DriverRequestAccepted::class, $listener);
+        $this->journal->expectListenerFailure($listener);
+
+        $this->deliverSecond($opened);
+
+        $this->assertFalse(RetryAttempt::query()->ofSession($opened->sessionId)->exists());
+        $this->assertSame(2, $this->turnCount($opened->runtimeId));
+    }
+
+    public function test_a_continuation_that_keeps_failing_gives_up_after_its_third_retry(): void
+    {
+        $opened = $this->firstTurnEnded();
+        $this->failOnce(ContinueAgentForAcceptedWork::class);
+        $this->journal->expectListenerFailure(ContinueAgentForAcceptedWork::class);
+        $this->deliverSecond($opened);
+        $drivers = Mockery::mock(DriverCatalogue::class);
+        $drivers->shouldReceive('forRuntime')->andThrow(new RuntimeException('The driver is down.'));
+        $this->app->when(RequestRetries::class)->needs(DriverCatalogue::class)->give(fn () => $drivers);
+        Exceptions::fake();
+
+        foreach ([1, 2, 3] as $retry) {
+            $due = RetryAttempt::query()->ofSession($opened->sessionId)->where('retry', $retry)->sole();
+            $this->journal->moveServerClockTo($due->retry_at);
+            $this->journal->service(RequestRetries::class)->runDue($due->id);
+        }
+
+        $series = RetryAttempt::query()->ofSession($opened->sessionId)->orderBy('retry')->limit(4)->get();
+        $this->assertSame([5, 10, 20], $series->pluck('wait_seconds')->all());
+        $this->assertSame(
+            [RetryOutcome::Failed, RetryOutcome::Failed, RetryOutcome::GaveUp],
+            $series->pluck('outcome')->all(),
+        );
+    }
+
+    public function test_a_continue_row_whose_continuation_opens_nothing_still_succeeds(): void
+    {
+        $opened = $this->firstTurnEnded();
+        $retry = $this->journal->service(StackTransaction::class)->run(fn () => RetryAttempt::create(
+            $opened->runtimeId,
+            RetriedAction::Continue,
+            1,
+            'The continuation failed.',
+            CarbonImmutable::now(),
+        ));
+        $this->journal->moveServerClockTo($retry->retry_at);
+
+        $this->journal->service(RequestRetries::class)->runDue($retry->id);
+
+        $this->assertSame(1, $this->turnCount($opened->runtimeId));
+        $this->assertSame(RetryOutcome::Succeeded, $retry->refresh()->outcome);
+    }
+
+    public function test_a_continue_row_of_an_ended_runtime_is_cancelled(): void
+    {
+        $opened = $this->firstTurnEnded();
+        $runtime = AgentRuntime::query()->findOrFail($opened->runtimeId);
+        $retry = $this->journal->service(StackTransaction::class)->run(fn () => RetryAttempt::create(
+            $opened->runtimeId,
+            RetriedAction::Continue,
+            1,
+            'The continuation failed.',
+            CarbonImmutable::now(),
+        ));
+        $this->journal->service(StackTransaction::class)->run(fn () => $runtime->closeAfterExit());
+        $this->journal->moveServerClockTo($retry->retry_at);
+
+        $this->journal->service(RequestRetries::class)->runDue($retry->id);
+
+        $this->assertSame(RetryOutcome::Cancelled, $retry->refresh()->outcome);
+    }
+
+    /**
+     * A runtime whose first turn ran and ended, so the next accepted message opens the next turn.
+     */
+    private function firstTurnEnded(): OpenedRuntime
+    {
+        $this->journal->useServerClockAt(CarbonImmutable::now()->startOfSecond());
+        $opened = $this->runtimeOnItsFirstTurn();
+        $this->endFirstTurn($opened);
+
+        return $opened;
+    }
+
+    private function deliverSecond(OpenedRuntime $opened): void
+    {
+        $agentId = $this->journal->agentCalled('Driven')->id;
+        $this->journal->asOwner(
+            new DeliverAgentCommand($agentId, $opened->sessionId, 'second', [new MessageTextData('And then: pwd.')]),
+        );
+    }
+
+    /**
+     * Makes the listener's driver catalogue fail its first call, as a driver that is down for a moment.
+     *
+     * @param  class-string  $listener
+     */
+    private function failOnce(string $listener): void
+    {
+        $real = $this->journal->service(DriverCatalogue::class);
+        $drivers = Mockery::mock(DriverCatalogue::class);
+        $drivers->shouldReceive('forRuntime')->once()->andThrow(new RuntimeException('The driver is down.'));
+        $drivers->shouldReceive('forRuntime')
+            ->andReturnUsing(fn (AgentRuntime $runtime) => $real->forRuntime($runtime));
+        $this->app->when($listener)->needs(DriverCatalogue::class)->give(fn () => $drivers);
     }
 
     /**

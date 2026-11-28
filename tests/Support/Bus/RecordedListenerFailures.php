@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Support\Bus;
 
+use App\Bus\CommittedListenerFailures as ProductionListenerFailures;
 use App\Bus\Contracts\CommittedListenerFailures;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
 use App\Support\Reflector;
 use Closure;
 use Illuminate\Contracts\Container\Container;
-use Illuminate\Contracts\Debug\ExceptionHandler;
 use PHPUnit\Framework\Assert;
 
 /**
- * A test's committed-listener failures: reported as production reports them, kept, and once the test ran each one
- * the test did not expect fails it, as does an expected one that never came.
+ * A test's committed-listener failures: reported and followed up as production does, kept, and once the test ran each
+ * one the test did not expect fails it, as does an expected one that never came.
  */
 final class RecordedListenerFailures implements CommittedListenerFailures
 {
@@ -35,8 +35,9 @@ final class RecordedListenerFailures implements CommittedListenerFailures
 
     public function take(CommittedFactListenerFailed $failure): void
     {
-        // The handler of this moment, so a test that fakes the exceptions after its start sees the report.
-        $this->container->make(ExceptionHandler::class)->report($failure);
+        // Production's sink of this moment, so a test that fakes the exceptions after its start sees the report and
+        // the failure is followed up, such as a runtime's continuation retried, as in production.
+        $this->container->make(ProductionListenerFailures::class)->take($failure);
         $this->failures[] = $failure;
     }
 

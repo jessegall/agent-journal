@@ -188,6 +188,23 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
             ->all());
     }
 
+    /**
+     * Whether a Continue retry of the runtime waits to be run.
+     */
+    public static function hasWaitingContinueOf(string $runtimeId): bool
+    {
+        return self::query()->continueOf($runtimeId)->whereNull('ran_at')->lockForUpdate()->exists();
+    }
+
+    /**
+     * The Continue retry of the runtime that ran and has no outcome yet: the one a failed continuation follows.
+     */
+    public static function findRunContinueOf(string $runtimeId): self|null
+    {
+        return self::query()->continueOf($runtimeId)->whereNotNull('ran_at')->newestRecordedFirst()->lockForUpdate()
+            ->first();
+    }
+
     // ----------[ Scopes ]----------
 
     /** @param Builder<self> $query */
@@ -209,6 +226,17 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
     protected function atVersion(Builder $query, int $version): void
     {
         $query->where('attempt_version', $version);
+    }
+
+    /**
+     * The pending Continue retries of the runtime.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function continueOf(Builder $query, string $runtimeId): void
+    {
+        $query->where('agent_runtime_id', $runtimeId)->where('action', RetriedAction::Continue)->pending();
     }
 
     /**

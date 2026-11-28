@@ -37,6 +37,7 @@ final readonly class RequestRetries
         private DriverCatalogue $drivers,
         private RuntimeWorkers $workers,
         private InitialWakeSettlement $initialWakes,
+        private ContinuationRetries $continuations,
     ) {}
 
     /**
@@ -104,14 +105,20 @@ final readonly class RequestRetries
     }
 
     /**
-     * Runs one retry row once: it claims the row when it is due and its request still waits at the version the row
-     * made, then continues the runtime. The queue's own redelivery is not a policy retry: a second delivery finds the
-     * row already run and does nothing.
+     * Runs one retry row once, a request's or a runtime's Continue row. The queue's own redelivery is not a policy
+     * retry: a second delivery finds the row already run and does nothing.
      */
     public function runDue(string $attemptId): void
     {
+        if (RetryAttempt::query()->findOrFail($attemptId)->action === RetriedAction::Continue) {
+            $this->runContinue($attemptId);
+
+            return;
+        }
+
         $now = $this->clock->now();
 
+        // A request's row runs only while its request still waits at the version the row made.
         $request = $this->transaction->run(function () use ($attemptId, $now): DriverRequest|null {
             $attempt = RetryAttempt::query()->findOrFail($attemptId);
             $request = DriverRequest::query()->withRuntime()->offeredAgainBy($now)
@@ -124,8 +131,10 @@ final readonly class RequestRetries
             return $attempt->claimDue($now) ? $request : null;
         });
 
-        if ($request !== null) {
-            $this->continue($request);
+        $runtime = $request?->runtime;
+
+        if ($runtime !== null) {
+            $this->continueRuntime($runtime);
         }
     }
 
@@ -220,14 +229,52 @@ final readonly class RequestRetries
         });
     }
 
-    private function continue(DriverRequest $request): void
+    /**
+     * Runs a runtime's Continue row: a continuation that returns settles it succeeded, even when nothing needed opening
+     * now; one that throws is reported and the series goes on through ContinuationRetries; an ended runtime cancels it.
+     */
+    private function runContinue(string $attemptId): void
     {
-        $runtime = $request->runtime;
+        $now = $this->clock->now();
+
+        $runtime = $this->transaction->run(function () use ($attemptId, $now): AgentRuntime|null {
+            $attempt = RetryAttempt::query()->findOrFail($attemptId);
+            $runtime = AgentRuntime::query()->findOrFail($attempt->agent_runtime_id);
+
+            if ($runtime->hasEnded()) {
+                $attempt->settle(RetryOutcome::Cancelled, self::RUNTIME_STOPPED);
+
+                return null;
+            }
+
+            return $attempt->claimDue($now) ? $runtime : null;
+        });
 
         if ($runtime === null) {
             return;
         }
 
+        try {
+            $this->continueRuntime($runtime);
+        } catch (Throwable $failure) {
+            $this->exceptions->report($failure);
+            $this->continuations->continueSeries($runtime->id, $failure::class);
+
+            return;
+        }
+
+        $this->transaction->run(
+            fn () => RetryAttempt::query()->findOrFail($attemptId)->settle(RetryOutcome::Succeeded),
+        );
+    }
+
+    /**
+     * Continues the runtime and wakes its workers. Running it again is safe: the driver decides again from the state
+     * of that moment; a headless turn opens nothing while a turn is live, the start is unproven or no work waits, and
+     * a journal terminal opens nothing while a terminal lives.
+     */
+    private function continueRuntime(AgentRuntime $runtime): void
+    {
         $this->drivers->forRuntime($runtime)->continueAgent($runtime);
         $this->workers->wake($runtime);
     }

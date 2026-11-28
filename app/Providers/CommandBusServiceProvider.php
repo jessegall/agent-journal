@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Access\Contracts\OperationResolver as OperationResolverContract;
+use App\Agents\Drivers\Work\ContinuationRetries;
 use App\Api\SignedApiRefusal;
 use App\Bus\AcceptedReceipt;
 use App\Bus\CommandEnd;
@@ -21,6 +22,7 @@ use App\Bus\Contracts\CommandStops as CommandStopsContract;
 use App\Bus\Contracts\CommandTransaction as CommandTransactionContract;
 use App\Bus\Contracts\CommittedListenerFailures as CommittedListenerFailuresContract;
 use App\Bus\Contracts\Events\FactStaging;
+use App\Bus\Contracts\FailedListenerFollowUp;
 use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\Contracts\JournalCommands as JournalCommandsContract;
 use App\Bus\Contracts\OwnerCommands as OwnerCommandsContract;
@@ -83,6 +85,7 @@ final class CommandBusServiceProvider extends ServiceProvider
         $this->app->bind(UnitOfWork::class, EventUnitLifecycle::class);
         $this->app->scoped(Publication::class);
         $this->app->scoped(CommittedListenerFailuresContract::class, CommittedListenerFailures::class);
+        $this->app->bind(FailedListenerFollowUp::class, ContinuationRetries::class);
         $this->app->scoped(CommandTransactionContract::class, CommandTransaction::class);
         $this->app->alias(CommandStops::class, CommandStopsContract::class);
 

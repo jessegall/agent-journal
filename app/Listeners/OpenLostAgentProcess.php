@@ -6,7 +6,6 @@ namespace App\Listeners;
 
 use App\Agents\Drivers\Contracts\AgentRuntimeContinuer;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
-use App\Bus\Attributes\RetriedWhenItFails;
 use App\Contracts\Events\Listener;
 use App\Events\Connections\HostProcessLost;
 use App\Models\Agents\AgentRuntime;
@@ -17,7 +16,6 @@ use App\Models\Hosts\HostProcess;
  * journal terminal opens again for the same start, a lost turn is followed by the next one for the work that waits,
  * and a host-run driver continues nothing of its own.
  */
-#[RetriedWhenItFails]
 final readonly class OpenLostAgentProcess implements AgentRuntimeContinuer, Listener
 {
     public function __construct(private DriverCatalogue $drivers) {}
