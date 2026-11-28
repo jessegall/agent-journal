@@ -12,6 +12,7 @@ use App\Problems\Enums\ProblemReason;
 use App\Problems\Enums\ProblemRepairTrigger;
 use App\Problems\Enums\ProblemSeverity;
 use App\Problems\Enums\ProblemStatus;
+use App\Problems\Enums\ProblemTransitionType;
 use App\Problems\Enums\ProblemType;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Values\ProblemObservation;
@@ -161,9 +162,10 @@ final class ProblemModelsTest extends TestCase
 
     public function test_changes_are_read_after_their_cursor_in_order(): void
     {
-        ProblemChange::create(1, new ProblemTransition('01JPROBLEM0000000000000001', 'new', 'mac-1.home fails'));
-        ProblemChange::create(2, new ProblemTransition(null, 'preferences', ''));
-        ProblemChange::create(3, new ProblemTransition('01JPROBLEM0000000000000001', 'cleared', 'mac-1.home is back'));
+        $problem = '01JPROBLEM0000000000000001';
+        ProblemChange::create(1, new ProblemTransition($problem, ProblemTransitionType::New, 'mac-1.home fails'));
+        ProblemChange::create(2, new ProblemTransition(null, ProblemTransitionType::Preferences, ''));
+        ProblemChange::create(3, new ProblemTransition($problem, ProblemTransitionType::Cleared, 'mac-1.home is back'));
 
         $this->assertSame([2, 3], ProblemChange::query()->afterSequence(1)->pluck('sequence')->all());
     }

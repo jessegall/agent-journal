@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace App\Problems\Contracts;
 
 use App\Contracts\Events\Event;
+use App\Problems\Values\ProblemTransition;
 
 /**
  * A committed change of a problem occurrence or of an owner's problem preferences: a listener typed on it receives
- * them all.
+ * them all, and each names the console transition it is.
  */
-interface ProblemEvent extends Event {}
+interface ProblemEvent extends Event
+{
+    public function transition(): ProblemTransition;
+}

@@ -12,6 +12,7 @@ use App\Events\Problems\ProblemChanged;
 use App\Models\Support\JournalModel;
 use App\Problems\Enums\ProblemRepairTrigger;
 use App\Problems\Enums\ProblemStatus;
+use App\Problems\Enums\ProblemTransitionType;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Values\ProblemObservation;
 use App\Problems\Values\ProblemSubject;
@@ -99,7 +100,7 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
             return self::query()->activeFor($observation->subject)->lockForUpdate()->firstOrFail();
         }
 
-        $problem->raise(new ProblemChanged($problem->id));
+        $problem->raise(new ProblemChanged($problem->id, ProblemTransitionType::New, $observation->title));
 
         return $problem;
     }
@@ -142,7 +143,7 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
         }
 
         $this->record($observation);
-        $this->saveChange();
+        $this->saveChange(ProblemTransitionType::Changed);
     }
 
     /**
@@ -164,7 +165,7 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
         $this->repair_started_at = $acceptedAt;
         $this->repair_failure = null;
         $this->status = ProblemStatus::Fixing;
-        $this->saveChange();
+        $this->saveChange(ProblemTransitionType::Fixing);
     }
 
     /**
@@ -174,7 +175,7 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
     {
         $this->repair_failure = $reason;
         $this->status = ProblemStatus::Open;
-        $this->saveChange();
+        $this->saveChange(ProblemTransitionType::Failed);
     }
 
     /**
@@ -186,7 +187,8 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
         $this->status = $status;
         $this->closed_at = $now;
         $this->closed_reason = $reason;
-        $this->saveChange();
+        $transition = $status === ProblemStatus::Fixed ? ProblemTransitionType::Fixed : ProblemTransitionType::Cleared;
+        $this->saveChange($transition);
     }
 
     /**
@@ -200,7 +202,7 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
         $this->message_id = $messageId;
         $this->handoff_version = $this->version;
         $this->handoff_request_id = $requestKey;
-        $this->saveChange();
+        $this->saveChange(ProblemTransitionType::HandedOff);
     }
 
     // ----------[ Predicates ]----------
@@ -259,11 +261,11 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
         $this->queued_trigger = null;
     }
 
-    private function saveChange(): void
+    private function saveChange(ProblemTransitionType $transition): void
     {
         $this->version++;
         $this->saveAndAssert();
-        $this->raise(new ProblemChanged($this->id));
+        $this->raise(new ProblemChanged($this->id, $transition, $this->observation->title));
     }
 
     // ----------[ Scopes ]----------

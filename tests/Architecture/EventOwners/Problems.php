@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Events\Problems\ProblemChanged;
 use App\Events\Problems\ProblemPreferencesChanged;
+use App\Problems\Enums\ProblemTransitionType;
 use App\Support\ActorReference;
 use Tests\Architecture\Support\EventRole;
 
@@ -18,7 +19,7 @@ return [
         'owner' => ['Problem::create', 'Problem::saveChange'],
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new ProblemChanged('01JPROBLEM0000000000000000'),
+        'sample' => fn () => new ProblemChanged('01JPROBLEM0000000000000000', ProblemTransitionType::New, 'A problem'),
     ],
     ProblemPreferencesChanged::class => [
         'role' => EventRole::RowFact,
