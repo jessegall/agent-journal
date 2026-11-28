@@ -24,4 +24,11 @@ final class AskedAgentProjects implements AgentProjects
 
         return $this->agents->projectIdOf($agentId);
     }
+
+    public function projectIdsOf(array $agentIds): array
+    {
+        $this->askedAgentIds = [...$this->askedAgentIds, ...$agentIds];
+
+        return $this->agents->projectIdsOf($agentIds);
+    }
 }

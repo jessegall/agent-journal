@@ -202,6 +202,11 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
         return Agent::resolveProjectIdOf($agentId);
     }
 
+    public function projectIdsOf(array $agentIds): array
+    {
+        return Agent::resolveProjectIdsOf($agentIds);
+    }
+
     /**
      * The latest start outcome of each agent, by agent, unless the viewer dismissed that version of it; an older
      * outcome never stands in for a dismissed newer one.

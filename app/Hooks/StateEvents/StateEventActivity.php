@@ -50,6 +50,16 @@ final class StateEventActivity
         }
     }
 
+    /**
+     * Readies the evaluation of a fact's whole audience: every target agent's project is read at once, not per stack.
+     *
+     * @param  list<StackTarget>  $targets
+     */
+    public function prepareFor(array $targets): void
+    {
+        $this->projects->knowProjectsOf($targets);
+    }
+
     public function assertNotReentered(StackTarget $target): void
     {
         if (isset($this->evaluating[$target->description()])) {

@@ -101,6 +101,23 @@ final class CurrentProject implements CurrentProjectContract
     }
 
     /**
+     * Reads the project of every target's agent in one query, so work run for each of them after reads no agent again.
+     *
+     * @param  list<StackTarget>  $targets
+     */
+    public function knowProjectsOf(array $targets): void
+    {
+        $unknown = array_values(array_unique(array_filter(
+            array_map(fn (StackTarget $target) => $target->agentId, $targets),
+            fn (string $agentId) => ! array_key_exists($agentId, $this->agentProjects),
+        )));
+
+        if ($unknown !== []) {
+            $this->agentProjects = [...$this->agentProjects, ...$this->agents->projectIdsOf($unknown)];
+        }
+    }
+
+    /**
      * Runs the work under the selection and gives the earlier one back afterwards, also when the work throws.
      *
      * @template TResult

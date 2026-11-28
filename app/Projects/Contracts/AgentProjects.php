@@ -17,4 +17,12 @@ interface AgentProjects
      * @throws ModelMissing when there is no such agent
      */
     public function projectIdOf(string $agentId): string;
+
+    /**
+     * The project of each agent, by agent id, read in one query; an agent with no row is left out.
+     *
+     * @param  list<string>  $agentIds
+     * @return array<string, string>
+     */
+    public function projectIdsOf(array $agentIds): array;
 }
