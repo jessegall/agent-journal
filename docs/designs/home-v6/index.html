@@ -4082,13 +4082,15 @@ let ACC_DEF={def:'claude::Work (Max)',per:{'claude::Work (Max)':{model:'Opus',ef
 const accDef=(p,n)=>ACC_DEF.per[p+'::'+n]||{model:DEF[p].model,effort:DEF[p].effort};
 function defAcct(){const [p,n]=ACC_DEF.def.split('::');if(acctsFor(p).some(a=>a.ok&&a.n===n))return {p,n};const o=ncAccts().find(x=>x.ok);return o?{p:o.p,n:o.n}:{p:'claude',n:null}}
 const isDefChoice=k=>{const d=defAcct(),m=accDef(k.prog,k.acct);return d.p===k.prog&&d.n===k.acct&&m.model===k.model&&m.effort===k.effort};
+/* Files always has a choice (user 33241): a worktree where the project allows one, the safer default; else its files. */
+const defMode=p=>p&&p.on!=='gone'?(wtWhy(p)?'direct':'worktree'):null;
 function ncFresh(){const d=defAcct(),prog=d.p,acct=d.n,m=accDef(prog,acct||'');
   const pr=prjFind(MC.lastProj)&&prjFind(MC.lastProj).on!=='gone'?MC.lastProj:(PRJ[0]||{}).id||null,P0=prjFind(pr);
-  const mode=MC.lastMode==='worktree'&&P0&&wtWhy(P0)===''?'worktree':null;
+  const mode=defMode(P0);
   return {prog,acct,model:m.model,effort:m.effort,title:'',msg:'',busy:false,err:'',fresh:true,proj:pr,mode,live:false,loading:false,q:'',shown:PRJ_PAGE,ap:false,pp:false}}
 function ncOpen(proj){if(NC){ncShut();return}if(page!=='home')page='home';menu=null;addpop=null;MC.nw=null;MC.pick=null;
   if(MC.ncDraft){NC=MC.ncDraft;MC.ncDraft=null;NC.busy=false;NC.fresh=true;if(!prjFind(NC.proj))NC.proj=(PRJ[0]||{}).id||null}else NC=ncFresh();
-  if(typeof proj==='string'&&prjFind(proj)){NC.proj=proj;NC.mode=null;NC.live=false}
+  if(typeof proj==='string'&&prjFind(proj)){NC.proj=proj;NC.mode=defMode(prjFind(proj));NC.live=false}
   const ae=document.activeElement;NC.back=ae&&ae.dataset&&ae.dataset.fk?ae.dataset.fk:'mcnew';
   /* Projects load only while the dialog is open: a moment of Loading, then the first page. */
   const k=NC;k.loading=true;render();setTimeout(()=>{if(NC!==k)return;k.loading=false;ncDraw()},600)}
@@ -4098,7 +4100,7 @@ function ncShut(){if(!NC||NC.busy)return;const back=NC.back||'mcnew';NC=null;ncD
 const ncAccts=()=>Object.keys(PROG).flatMap(p=>acctsFor(p).map(a=>({p,n:a.n,ok:a.ok})));
 const ncOff=()=>[...ncAccts().filter(x=>!x.ok).map(x=>`${x.n} (${PROG[x.p].t})`),...Object.keys(PROG).filter(p=>!acctsFor(p).length).map(p=>`${PROG[p].t}`)];
 function ncChoose(g,v){if(!NC||NC.busy)return;if(['acct2','model','effort'].includes(g))NC.touched=true;
-  if(g==='acct2'){const [p,a]=v.split('::'),m=accDef(p,a);NC.prog=p;NC.model=m.model;NC.effort=m.effort;const q=prjFind(NC.proj);if(q&&prjWhy(q,NC))NC.mode=null;
+  if(g==='acct2'){const [p,a]=v.split('::'),m=accDef(p,a);NC.prog=p;NC.model=m.model;NC.effort=m.effort;
     NC.acct=a;NC.err='';ncDraw();ncFocus(`[data-ncopt="acct2|${CSS.escape(v)}"]`);return}
   NC[g]=v;NC.err='';if(g==='mode'&&v!=='direct')NC.live=false;
   if(g==='prog'){NC.model=DEF[v].model;NC.effort=DEF[v].effort;NC.acct=(acctsFor(v).find(x=>x.ok)||{n:null}).n}
@@ -4341,7 +4343,7 @@ STEPS.many[1]=STEPS.many[1].replace('New chat (⌥N) opens a tab that asks what 
 /* Round 7 gave step 21 the key of step 1 (start). Day one gets its own caption back and step 21 its own key. */
 STEPS.start=['1 · Day one','A new user sees only the chat in the middle, centred at the reading width, with the composer under it. The + in the agent bar adds a window; ⌘K does everything.'];
 STEPS.ended=['21 · An ended chat','Agent 2\'s session was ended. Its chat keeps its history and its composer, as every chat does: there is no start picker in a chat. Type a message and send it: the journal starts a new session, which reads this chat first, and Agent 2 answers. To change its model or effort first, open the agent\'s menu above the composer (its name on the right): Model and Effort sit under its name, and the change holds from its next session. Agent 2 reads Idle with the gray dot; nothing in the chat explains sessions. It wakes on the same project and worktree, never another. Turn on “The next start fails” for a failed start with Try again, or “Its project was unlinked”: the start fails in this chat and names why. The start dialog exists only for New chat (step 31).',''];
-STEPS.newdlg=['31 · New chat','A quiet dialog of one fixed height: four rows with hairlines only between them, Name (optional, a field like the others), Agent, Project and Files. The Agent and Project lists open on a layer above the dialog, so nothing cuts them off and nothing moves. Agent is one card, the account with its driver\'s mark, then model · effort and “Default” while untouched; click it to choose another account (its own defaults follow), model or effort, or Change the defaults (the Accounts page, and back). Project shows only the chosen project and its machine; click it for a find-as-you-type list. Files is two segments, Project files or Worktree, with one line under the choice; Project files adds an Allow writes toggle. There is no first message: Start opens the chat and you type in its composer. Try go-host, shop, design-notes or website for the quiet reasons, “Show it dark” or “Show it light” for the other scheme.',''];
+STEPS.newdlg=['31 · New chat','A quiet dialog of one fixed height: four rows with hairlines only between them, Name (optional, a field like the others), Agent, Project and Files. The Agent and Project lists open on a layer above the dialog, so nothing cuts them off and nothing moves. Agent is one card, the account with its driver\'s mark, then model · effort and “Default” while untouched; click it to choose another account (its own defaults follow), model or effort, or Change the defaults (the Accounts page, and back). Project shows only the chosen project and its machine; click it for a find-as-you-type list. Files is two segments, Project files or Worktree, and one is always chosen: Worktree where the project allows one (agent-journal), else Project files (design-notes, website); choosing another project chooses again. One line sits under the choice; Project files adds an Allow writes toggle. There is no first message: Start opens the chat and you type in its composer. Try go-host, shop, design-notes or website for the quiet reasons, “Show it dark” or “Show it light” for the other scheme.',''];
 Object.defineProperty(STEPS.newdlg,2,{get:()=>failTool()+` <button class="tbtn" data-ncunlink aria-pressed="${!!MC.unlinkNext}">The chosen project gets unlinked</button> <button class="tbtn" data-ncnone aria-pressed="${!!MC.noProj}">No project is ready</button> <button class="tbtn" data-nclost aria-pressed="${!!MC.lostNext}">The answer gets lost</button> <button class="tbtn" data-ncmode>${mode==='dark'?'Show it light':'Show it dark'}</button>`});
 Object.defineProperty(STEPS.ended,2,{get:()=>failTool()+` <button class="tbtn" data-endstale aria-pressed="${!!MC.staleNext}">Its project was unlinked</button>`});
 LOADERS.push(()=>{NC=null;PRJ=PRJ_BASE();WHERE={};Object.assign(MC,{noProj:false,unlinkNext:false,lastProj:null,lastMode:null,ncDraft:null});
@@ -4485,7 +4487,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .pop13 input[type=search].field{width:100%;margin-bottom:6px}
 .pop13 .pl11{max-height:240px;border:0;padding:0}
 </style>`);
-function ncPick(id,close){if(!NC||NC.busy)return;const p=prjFind(id);if(!p||p.on==='gone')return;NC.proj=id;NC.err='';NC.live=false;if(NC.mode==='worktree'&&wtWhy(p)||prjWhy(p,NC))NC.mode=null;
+function ncPick(id,close){if(!NC||NC.busy)return;const p=prjFind(id);if(!p||p.on==='gone')return;NC.proj=id;NC.err='';NC.live=false;NC.mode=defMode(p);
   if(close)NC.pp=false;ncDraw();ncFocus(close?'#ncpp':`[data-ncproj="${id}"]`)}
 /* A parent agent's start names the project and the files the same way; the child's chat names them under its name. */
 STEPS.helpstart=['32 · A helper\'s project','A parent agent starts helpers through the journal, with the same two choices: the project (its own unless it names another it may use) and the files (the project\'s files or a Git worktree). Each start is one line in the parent\'s chat that names the helper, the project, the machine, the files and what it may do; a read-only profile stays read only, even on the project\'s files. A refused start says why, and the parent chooses again: the journal never moves it to another machine by itself. A helper on another project waits for your yes: the card above the composer names the exact project, files, access and work, and Approve or Decline answers that one request.',''];
@@ -4638,8 +4640,36 @@ function statusOf(c){const s=STATE[c]||'';if(/failed/i.test(s))return 'failed';
   if((CONV[c]&&CONV[c].termAsk)||/question|blocked/i.test(s))return 'waiting';if(working(c)||STARTING.test(s))return 'working';
   if((INFO[c]&&INFO[c].you)||/^Waits for you|waits on you/i.test(s))return 'waiting';return 'idle'}
 const dotHtml=(k,s)=>`<span class="sd12 ${k}" role="img" aria-label="${DOT_WORDS[k]}" title="${DOT_WORDS[k]}${s?' · '+esc(s):''}"></span>`;
-markOf=function(c){if(isRetired(c))return '';return dotHtml(statusOf(c),STATE[c]||'')};
-{const b=BODY.helpers;BODY.helpers=()=>b().split(ST.work).join(`<span class="st" style="color:var(--text-2)">${dotHtml('working','')}Working</span>`)}
+/* Round 16 (users 33237, 33238): tabs and chat list rows carry no dot; the agent's driver mark is the state. The dot
+   stays only on the line above the composer, beside its words. */
+markOf=function(c){return ''};
+{const b=BODY.helpers;BODY.helpers=()=>b().split(ST.work).join(`<span class="st" style="color:var(--text-2)">Working</span>`)}
+const MARK_WORDS={working:'Working',idle:'Idle',failed:'Failed',waiting:'Waiting on you'};
+function deco15(){const one=(el,c,box)=>{if(!CONV[c])return;const st=isRetired(c)?'idle':statusOf(c);let w=box;
+    if(!w){w=el.querySelector('.mk15');if(!w){const svg=el.querySelector('svg.i');if(!svg)return;w=document.createElement('span');w.className='mk15';svg.replaceWith(w);w.appendChild(svg)}}
+    else w.classList.add('mk15');
+    if(w.dataset.st===st)return;w.dataset.st=st;w.setAttribute('role','img');w.setAttribute('aria-label',MARK_WORDS[st]);
+    const old=w.querySelector('.bd15');if(old)old.remove();
+    if(st==='waiting'||st==='failed')w.insertAdjacentHTML('beforeend',`<span class="bd15 ${st==='waiting'?'w':'f'}" aria-hidden="true"></span>`)};
+  $$('[data-mctab]').forEach(t=>one(t,t.dataset.mctab,null));
+  $$('.prow[data-prow]').forEach(r=>{const a=r.querySelector('.avs,.av');if(a)one(r,r.dataset.prow,a)})}
+AFTER_RENDER.push(deco15);
+/* The chat list redraws its rows while you type: mark them again when they change. */
+new MutationObserver(()=>{if(!deco15.q){deco15.q=true;requestAnimationFrame(()=>{deco15.q=false;deco15()})}}).observe(document.body,{childList:true,subtree:true});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.app{--status-working:#5d7fae}.app.dark{--status-working:#8aa2c4}
+.mk15{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ctab .mk15{width:12px;height:12px}
+.ctab .mk15 svg{width:12px;height:12px}
+.mk15[data-st=idle] svg,.mk15[data-st=waiting] svg,.mk15[data-st=failed] svg{color:var(--text-3);opacity:.5}
+.mk15[data-st=working] svg{opacity:1;animation:br15 3.6s ease-in-out infinite}
+@keyframes br15{0%,100%{opacity:1}50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.mk15[data-st=working] svg{animation:none}}
+.bd15{position:absolute;right:-3px;bottom:-3px;width:7px;height:7px;pointer-events:none}
+.bd15.w{background:var(--tone-warn);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.bd15.f{width:6px;height:6px;right:-2px;bottom:-2px;background:var(--danger);border-radius:50%;box-shadow:0 0 0 1.5px var(--bg)}
+.avs.mk15 .bd15,.av.mk15 .bd15{right:-1px;bottom:-1px}
+</style>`);
 
 /* ---- The agent row above the composer: a dot instead of a spinner; the name shows no working state ---------------- */
 const ST7_RE=/<span class="st7[^"]*">[\s\S]*?<span class="w">[^<]*<\/span><\/span>/g;
@@ -4647,7 +4677,10 @@ const r11Composer=composer;
 composer=function(c){return r11Composer(c).replace(ST7_RE,'')
   .replace(/<span class="spin" aria-hidden="true"><\/span>/g,'<span class="sd12 working" aria-hidden="true"></span>')
   .replace('<span class="run7"><span class="dot hollow"></span>','<span class="run7"><span class="sd12 waiting" aria-hidden="true"></span>')
-  .replace(/aria-label="([^"]*?), [^,"]*\. Its actions, and the other chats"/,'aria-label="$1: its model, effort and driver"')};
+  .replace(/aria-label="([^"]*?), [^,"]*\. Its actions, and the other chats"/,'aria-label="$1: its model, effort and driver"')
+  /* The one place the dot stays: the line above the composer, always with its words. */
+  .replace(/<span class="run7"( role="status")?>(?!<span class="sd12)/,m=>m+`<span class="sd12 ${statusOf(c)}" aria-hidden="true"></span>`)
+  .replace('<span class="tx"></span>',`<span class="tx">${DOT_WORDS[statusOf(c)]}</span>`)};
 
 /* ---- The agent's menu: only that agent ------------------------------------------------------------------------------ */
 let AM=null;
@@ -4706,7 +4739,7 @@ function amDraw(){const old=$('#amenu');if(old)old.remove();$$('[data-agentchip]
     const dir={ArrowDown:1,ArrowUp:-1}[e.key];if(!dir||e.target.tagName==='SELECT')return;e.preventDefault();
     const f=$$('select,button:not([disabled])',g),i=f.indexOf(document.activeElement);if(f.length)f[(i+dir+f.length)%f.length].focus()}}
 AFTER_RENDER.push(amDraw);
-document.addEventListener('mousedown',e=>{if(AM&&!e.target.closest('#amenu,[data-agentchip]'))amShut(false)},true);
+document.addEventListener('mousedown',e=>{if(AM&&!e.target.closest('#amenu,[data-agentchip],[data-amclose]'))amShut(false)},true);
 
 /* An agent with no session is simply idle (user 33155): no “session ended”, “not running” or “your next message …”. */
 const quietState=s=>/^(Session ended|Not running)\b/i.test(s||'')?'Idle':s;
@@ -4723,9 +4756,12 @@ pickHtml=function(){return r11Pick().replace(/<div class="pacts"[\s\S]*?<\/div>/
 
 /* ---- The steps ---------------------------------------------------------------------------------------------------- */
 STEPS.many[1]=STEPS.many[1].replace('Click the agent\'s name above the composer, or the caret on the chosen tab (or ⌥F),','Click Find, the search button in the chat bar (or ⌥F),');
-STEPS.amenu=['35 · The agent\'s menu and status dots','Each tab carries a status dot instead of a spinner: blue working (Agent 2), gray idle (Agent 1), red failed (Agent 3), orange waiting on you (Designer 262); the chat list rows, the helpers list and the line left of the composer use the same dot. Agent 1\'s menu is open, from its name above the composer: its driver, then Model and Effort, each on its own line, then Switch driver and Memories, each with a line under it, and below a divider End session in red, which asks in a dialog before it ends anything. It shows no working state and no search: Find, the search button in the chat bar (⌥F), finds a chat or an agent. Technical details stays the pulse button beside the agent\'s name.',''];
+STEPS.amenu=['35 · The agent\'s menu and its state','Tabs and chat list rows carry no dot: the agent\'s driver mark, 12 px, is its state. Agent 1 is idle: its mark in gray, faint. Agent 2 works: its mark in its own colour, breathing very slowly (still when the system asks for less motion). Agent 3 failed: a gray mark with a tiny red badge on its corner. Designer 262 waits on you: a tiny amber triangle there. The dot stays only on the line above the composer, beside its words, in a quieter blue. Agent 1\'s menu is open, from its name above the composer: its driver, then Model and Effort, each on its own line, then Switch driver and Memories, each with a line under it, and below a divider End session in red, which asks in a dialog before it ends anything. It shows no working state and no search: Find, the search button in the chat bar (⌥F), finds a chat or an agent. Technical details stays the pulse button beside the agent\'s name.',''];
 LOADERS.push(()=>{AM=null;ED=null;if(step!=='amenu')return;seed();STATE.m2='Working on task 1702';STATE.m3='Start failed · Codex team key reached its usage limit';
   MC.open=['main','m2','m3','h262'];MC.seen=['main','m2','m3','h262'];A.mainConv='main';setTimeout(()=>{if(step==='amenu'&&!AM)chipOpen('main')},80)});
+Object.defineProperty(STEPS.amenu,2,{get:()=>`<button class="tbtn" data-ammode>${mode==='dark'?'Show it light':'Show it dark'}</button> <button class="tbtn" data-amclose>${AM?'Close the menu':'Open the menu'}</button>`});
+AFTER_RENDER.push(()=>{const sl=$('#sLine');if(!sl)return;const md=$('[data-ammode]',sl);if(md)md.onclick=()=>setMode(mode==='dark'?'light':'dark');
+  const cl=$('[data-amclose]',sl);if(cl)cl.onclick=()=>{if(AM)amShut(false);else chipOpen(A.mainConv)}});
 {const b=document.createElement('button');b.dataset.k='amenu';b.textContent=STEPS.amenu[0];b.onclick=()=>{step='amenu';page='home';load()};$('#steps').append(b)}
 const R12_NOTES=[['The agent\'s menu (round 12)','Opened from the agent\'s name above the composer, it holds only that agent: its name and driver, Model and Effort on lines of their own (a change holds from the next turn, or the next session), Switch driver and Memories with a line each, then below a divider End session in red text with a red icon. End session opens a dialog, “End Agent 1\'s session?”, saying what stays (the chat, its memories, its files) and that the next message starts a new session; Cancel is focused first, End session is the red button and shows Ending… while it works. No search, no chat list, no Technical details (the pulse button beside the name), no working state (the line left of the composer has it). ↑ ↓ move, Esc returns to the name.'],
   ['One status dot','Blue working (also starting), gray idle (also asleep or ended), red failed, orange waiting on you or blocked (a question, a terminal prompt). The same dot in the tabs, the chat list rows, the helpers list and the line left of the composer; its word is its label and its title. Tokens --status-working, --status-idle, --status-failed (the danger token) and --status-waiting, set for light and dark.'],
