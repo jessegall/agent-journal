@@ -4,14 +4,28 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Hosts;
 
+use App\Agents\Drivers\Commands\NotifyRuntimeActivity\NotifyRuntimeActivityCommand;
+use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Exceptions\WorkerReportFailed;
 use App\Agents\Drivers\Work\DriverRestartSignal;
+use App\Agents\Drivers\Work\DriverWork;
 use App\Agents\Drivers\Work\DriverWorkers;
+use App\Agents\Drivers\Work\WorkerReportRetries;
+use App\Exceptions\WorkerFenced;
 use App\Hosts\Enums\HostProcessPurpose;
 use App\Hosts\Protocol\HostInstructionType;
 use App\Models\Hosts\HostInstruction;
+use App\Processes\Enums\RuntimeActivity;
 use App\Time\Contracts\ServerClock;
+use App\Time\Contracts\Sleeper;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\Exceptions;
+use RuntimeException;
 use Tests\Support\Drivers\MockProcessDriver;
 use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\FakeMonotonicClock;
+use Tests\Support\FakeSleeper;
 use Tests\Support\Hosts\TestEnrolledHost;
 use Tests\Support\Hosts\TestHostInstruction;
 use Tests\Support\Hosts\TestHostProcess;
@@ -91,6 +105,117 @@ final class DriverWorkersTest extends TestCase
         $this->journal->service(DriverRestartSignal::class)->ask($this->journal->service(ServerClock::class)->now());
 
         $this->journal->assertResult(false, $this->journal->service(DriverWorkers::class)->step($work, self::WAIT_MS));
+    }
+
+    public function test_a_report_that_fails_twice_goes_on_after_five_then_ten_seconds_renewing_its_lease(): void
+    {
+        $clock = $this->fakeSleep();
+        $work = $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('shell')->id);
+        $sends = 0;
+        $renewals = 0;
+
+        $answer = $this->journal->service(WorkerReportRetries::class)->run(
+            $work,
+            $this->activityReport(),
+            function () use (&$sends): string {
+                if (++$sends < 3) {
+                    throw new RuntimeException('The activity report did not commit.');
+                }
+
+                return 'sent';
+            },
+            function () use (&$renewals): void {
+                $renewals++;
+            },
+        );
+
+        $this->journal->assertResult(
+            ['sent', 3, 15_000_000_000, 6],
+            [$answer, $sends, $clock->nanoseconds(), $renewals],
+        );
+    }
+
+    public function test_a_report_that_fails_four_times_gives_up(): void
+    {
+        $this->fakeSleep();
+        $work = $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('shell')->id);
+        $sends = 0;
+
+        $this->assertThrows(fn () => $this->journal->service(WorkerReportRetries::class)->run(
+            $work,
+            $this->activityReport(),
+            function () use (&$sends): never {
+                $sends++;
+
+                throw new RuntimeException('The activity report did not commit.');
+            },
+            fn () => null,
+        ), WorkerReportFailed::class);
+        $this->assertSame(4, $sends);
+    }
+
+    public function test_a_lease_lost_during_the_wait_stops_the_retries(): void
+    {
+        $this->fakeSleep();
+        $work = $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('shell')->id);
+        $sends = 0;
+
+        $this->assertThrows(fn () => $this->journal->service(WorkerReportRetries::class)->run(
+            $work,
+            $this->activityReport(),
+            function () use (&$sends): never {
+                $sends++;
+
+                throw new RuntimeException('The activity report did not commit.');
+            },
+            fn () => throw WorkerFenced::forProcess($work->processId, $work->generation, $work->generation + 1),
+        ), WorkerFenced::class);
+        $this->assertSame(1, $sends);
+    }
+
+    public function test_a_retry_whose_recording_fails_is_still_sent_again(): void
+    {
+        $this->fakeSleep();
+        Exceptions::fake();
+        $work = $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('shell')->id);
+        $unrecorded = new DriverWork(
+            'missing-process',
+            $work->generation,
+            $work->driver,
+            CarbonImmutable::now(),
+            [],
+            0,
+        );
+        $sends = 0;
+
+        $answer = $this->journal->service(WorkerReportRetries::class)->run(
+            $unrecorded,
+            $this->activityReport(),
+            function () use (&$sends): string {
+                if (++$sends < 2) {
+                    throw new RuntimeException('The activity report did not commit.');
+                }
+
+                return 'sent';
+            },
+            fn () => null,
+        );
+
+        $this->assertSame(['sent', 2], [$answer, $sends]);
+        Exceptions::assertReported(ModelNotFoundException::class);
+    }
+
+    private function fakeSleep(): FakeMonotonicClock
+    {
+        $clock = new FakeMonotonicClock();
+        $this->app->instance(Sleeper::class, new FakeSleeper($clock));
+
+        return $clock;
+    }
+
+    private function activityReport(): NotifyRuntimeActivityCommand
+    {
+        return new NotifyRuntimeActivityCommand('host', 'runtime', RuntimeActivity::Idle, HoldReason::None, 1);
     }
 
     private function instructionsOf(HostInstructionType $type): int

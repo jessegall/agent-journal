@@ -134,7 +134,8 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
     // ----------[ Queries ]----------
 
     /**
-     * The pending attempt of the request's current version; none when that version has none or it is settled.
+     * The pending wake or turn-open attempt of the request's current version; none when that version has none or it is
+     * settled. A worker's report retries of the request are a series of their own.
      */
     public static function findForVersion(DriverRequest $request): self|null
     {
@@ -145,6 +146,7 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
         return self::query()
             ->ofRequest($request)
             ->atVersion($request->attempt_version)
+            ->ofActions([RetriedAction::Wake, RetriedAction::TurnOpen])
             ->pending()
             ->first();
     }

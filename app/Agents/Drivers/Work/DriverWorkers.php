@@ -197,8 +197,10 @@ final readonly class DriverWorkers
 
         $this->lease->hold($work->processId, $work->generation, function () use ($actions, $work, &$answered): void {
             foreach ($actions->commands as $command) {
-                $answer = $command instanceof NotifyRequestProgressCommand || $command instanceof NotifyRuntimeActivityCommand
-                    ? $this->retries->run($work, fn () => $this->run($command), fn () => $this->renew($work))
+                $isReport = $command instanceof NotifyRequestProgressCommand
+                    || $command instanceof NotifyRuntimeActivityCommand;
+                $answer = $isReport
+                    ? $this->retries->run($work, $command, fn () => $this->run($command), fn () => $this->renew($work))
                     : $this->run($command);
 
                 $answered = $answered->then($work->driver->onAnswered($command, $answer));

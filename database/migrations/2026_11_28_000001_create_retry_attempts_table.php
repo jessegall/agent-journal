@@ -26,7 +26,7 @@ return new class extends Migration
             $table->string('outcome', 16)->nullable();
             $table->timestampsTz();
 
-            $table->unique(['driver_request_id', 'attempt_version']);
+            $table->unique(['driver_request_id', 'attempt_version', 'action', 'retry']);
         });
     }
 
