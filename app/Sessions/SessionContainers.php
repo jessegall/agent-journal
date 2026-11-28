@@ -71,6 +71,12 @@ final readonly class SessionContainers
         $agent = $runtime->loadMissing('session.agent')->session->agent;
         $workspace = SessionWorkspace::of($agent, $policy->access->changesFiles());
 
+        if ($workspace->isWorktree() && $workspace->isWritable && ! $runtime->host->provesWritableWorktrees()) {
+            throw ManifestRefused::because(
+                'a writer works in its own worktree only on a host that proved its scoped Git view',
+            );
+        }
+
         $rules = $this->arrangement->mountRules(
             $account,
             $agent->workspace(),

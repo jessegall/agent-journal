@@ -92,6 +92,12 @@ final class Host extends JournalModel implements EventSource, ReadableModel
     public const string VOLUME_FOLDER_CAPABILITY = 'volume-subpath';
 
     /**
+     * The capability a host's inventory names once a real Git stage, commit and resume proved its scoped Git view for
+     * a writer; until then no writable worktree starts there.
+     */
+    public const string WRITABLE_WORKTREE_CAPABILITY = 'worktree-write';
+
+    /**
      * @return array<string, string>
      *
      * @column start_roots list<string>
@@ -471,6 +477,14 @@ final class Host extends JournalModel implements EventSource, ReadableModel
     public function mountsVolumeFolders(): bool
     {
         return in_array(self::VOLUME_FOLDER_CAPABILITY, $this->capabilities, true);
+    }
+
+    /**
+     * Whether a writer may work in a Git worktree of its own on this host: its scoped Git view was proved.
+     */
+    public function provesWritableWorktrees(): bool
+    {
+        return in_array(self::WRITABLE_WORKTREE_CAPABILITY, $this->capabilities, true);
     }
 
     public function acceptsProtocol(int $protocol): bool
