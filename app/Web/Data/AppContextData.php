@@ -13,6 +13,7 @@ use App\Problems\Data\ProblemHelpData;
 use App\Problems\Data\ProblemSummaryData;
 use App\Problems\Data\ProblemTransitionsData;
 use App\Projects\Data\ProjectData;
+use App\Projects\Data\ProjectLocationPageData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Lazy;
@@ -58,5 +59,9 @@ final class AppContextData extends Data
         public readonly Lazy|ProblemHelpData|Optional $problemHelp = new Optional(),
         public readonly Lazy|ProblemConsoleData|Optional $problemHistory = new Optional(),
         public readonly Lazy|ProblemTransitionsData|Optional $problemTransitions = new Optional(),
+        /**
+         * For the owner, one page of the places a new agent may start in, only when a partial reload asks for it.
+         */
+        public readonly Lazy|ProjectLocationPageData|Optional $startLocations = new Optional(),
     ) {}
 }
