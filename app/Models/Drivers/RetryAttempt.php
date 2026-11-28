@@ -152,6 +152,23 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
     }
 
     /**
+     * The wake and turn-open attempts of these requests, newest first, at most the limit.
+     *
+     * @param  list<string>  $requestIds
+     * @return list<self>
+     */
+    public static function findOfRequests(array $requestIds, int $limit): array
+    {
+        return array_values(self::query()
+            ->whereIn('driver_request_id', $requestIds)
+            ->ofActions([RetriedAction::Wake, RetriedAction::TurnOpen])
+            ->newestRecordedFirst()
+            ->limit($limit)
+            ->get()
+            ->all());
+    }
+
+    /**
      * The due attempts the sweep runs, of the actions given: the oldest of each runtime, oldest first, at most the
      * limit, ranked per runtime before the limit so a runtime with many rows never starves another.
      *

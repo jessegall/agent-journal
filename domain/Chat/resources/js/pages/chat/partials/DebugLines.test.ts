@@ -29,6 +29,7 @@ function lineOf(type: AgentLogLineData["type"], title: string, isFailure: boolea
     isFailure,
     reason: isFailure ? "Claude Code refused the sign-in" : null,
     evidence: isFailure ? "exit code 1" : null,
+    retryAt: null,
   };
 }
 

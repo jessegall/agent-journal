@@ -22,6 +22,7 @@ const log: AgentLogData = {
           isFailure: true,
           reason: "Claude Code refused the sign-in of Work (Max)",
           evidence: "start start-1 · account claude-code",
+          retryAt: null,
         },
         {
           id: "asked-1",
@@ -32,6 +33,7 @@ const log: AgentLogData = {
           isFailure: false,
           reason: null,
           evidence: null,
+          retryAt: null,
         },
       ],
     },

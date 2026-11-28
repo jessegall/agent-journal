@@ -15,9 +15,11 @@ use App\Models\Drivers\DriverRequest;
 use App\Models\Drivers\RetryAttempt;
 use App\Models\Hosts\HostProcess;
 use App\Models\Sessions\SessionProcess;
+use App\Time\Contracts\ServerClock;
 use App\Values\RetrySchedule;
 use App\Values\ShownShellLine;
 use Carbon\CarbonImmutable;
+use Closure;
 use Domain\Chat\Data\AgentLogData;
 use Domain\Chat\Data\AgentLogLineData;
 use Domain\Chat\Data\AgentLogStartData;
@@ -39,13 +41,17 @@ final readonly class AgentStartLog
      */
     private const int LINE_LIMIT = 50;
 
+    public function __construct(private ServerClock $clock) {}
+
     public function of(string $agentId): AgentLogData
     {
         $sessions = AgentSession::query()->ofAgent($agentId)->newestCreatedFirst()->limit(self::START_LIMIT)->get();
 
         return AgentLogData::from([
             'agentId' => $agentId,
-            'starts' => array_values($sessions->map(fn (AgentSession $session) => $this->startOf($session))->all()),
+            'starts' => array_values($sessions->map(
+                fn (AgentSession $session) => $this->startOf($session, $this->retryRowLinesOf(...)),
+            )->all()),
         ]);
     }
 
@@ -62,10 +68,14 @@ final readonly class AgentStartLog
             return [];
         }
 
-        return array_reverse($this->startOf($session)->lines);
+        return array_reverse($this->startOf($session, $this->seriesLinesOf(...))->lines);
     }
 
-    private function startOf(AgentSession $session): AgentLogStartData
+    /**
+     * @param  Closure(list<RetryAttempt>): list<AgentLogLineData>  $retryLines  the retries as the view shows them:
+     *     one line per series in the chat, every row in the technical details
+     */
+    private function startOf(AgentSession $session, Closure $retryLines): AgentLogStartData
     {
         $starts = array_values(SessionProcess::query()
             ->supervised()
@@ -74,16 +84,29 @@ final readonly class AgentStartLog
             ->get()
             ->all());
 
-        $attempts = RetryAttempt::query()->ofSession($session->id)->newestRecordedFirst()->limit(self::LINE_LIMIT)->get();
+        $requests = DriverRequest::query()
+            ->ofAgentRuntimes(AgentRuntime::query()->ofSessions([$session->id])->runtimeIds())
+            ->withAnyOperation([DriverOperation::Wake, DriverOperation::Deliver])
+            ->limit(self::LINE_LIMIT)
+            ->get();
 
-        $gaveUp = array_values($attempts->filter(fn (RetryAttempt $attempt) => $attempt->outcome === RetryOutcome::GaveUp)
-            ->map(fn (RetryAttempt $attempt) => $attempt->driver_request_id)->all());
+        // The retries of the requests shown, whatever their age, and the runtime's own continuations and reports.
+        $attempts = [
+            ...RetryAttempt::findOfRequests($requests->modelKeys(), self::LINE_LIMIT * RetrySchedule::RETRY_LIMIT),
+            ...RetryAttempt::query()
+                ->ofSession($session->id)
+                ->ofActions([RetriedAction::Continue, RetriedAction::WorkerReport])
+                ->newestRecordedFirst()
+                ->limit(self::LINE_LIMIT)
+                ->get()
+                ->all(),
+        ];
 
         $lines = [
             ...$this->startLinesOf($starts, $this->runsOn($session)),
-            ...$this->processLinesOf(array_map(fn (SessionProcess $start) => $start->id, $starts)),
-            ...$this->requestLinesOf($session->id, $gaveUp),
-            ...$this->retryLinesOf($attempts),
+            ...$this->processLinesOf(array_map(fn (SessionProcess $start) => $start->id, $starts), $attempts),
+            ...$this->requestLinesOf(array_values($requests->all()), $attempts),
+            ...$retryLines($attempts),
         ];
 
         if ($session->hasEnded()) {
@@ -160,10 +183,15 @@ final readonly class AgentStartLog
 
     /**
      * @param  list<string>  $ids
+     * @param  list<RetryAttempt>  $attempts
      * @return list<AgentLogLineData>
      */
-    private function processLinesOf(array $ids): array
+    private function processLinesOf(array $ids, array $attempts): array
     {
+        $retrying = array_map(
+            fn (RetryAttempt $attempt) => $attempt->host_process_id,
+            array_filter($attempts, fn (RetryAttempt $attempt) => $attempt->outcome === null),
+        );
         $lines = [];
 
         foreach (HostProcess::query()->ofStarts($ids)->limit(self::LINE_LIMIT)->get() as $process) {
@@ -177,6 +205,18 @@ final readonly class AgentStartLog
             );
 
             if (! in_array($process->status, [HostProcessStatus::Exited, HostProcessStatus::Lost], true)) {
+                continue;
+            }
+
+            // A process lost by a refused open whose request waits for its retry is no failure yet.
+            if ($process->isLost() && in_array($process->id, $retrying, true)) {
+                $lines[] = $this->line(
+                    $process->id.'-retrying',
+                    $process->ended_at,
+                    AgentLogLineType::Retrying,
+                    'Open order expired · retrying',
+                );
+
                 continue;
             }
 
@@ -199,17 +239,15 @@ final readonly class AgentStartLog
     }
 
     /**
-     * @param  list<string|null>  $gaveUp
+     * The requests' own lines: a failure that waits for its retry, or whose series gave up, shows the series' line
+     * instead.
+     *
+     * @param  list<DriverRequest>  $requests
+     * @param  list<RetryAttempt>  $attempts
      * @return list<AgentLogLineData>
      */
-    private function requestLinesOf(string $sessionId, array $gaveUp): array
+    private function requestLinesOf(array $requests, array $attempts): array
     {
-        $requests = DriverRequest::query()
-            ->ofAgentRuntimes(AgentRuntime::query()->ofSessions([$sessionId])->runtimeIds())
-            ->withAnyOperation([DriverOperation::Wake, DriverOperation::Deliver])
-            ->limit(self::LINE_LIMIT)
-            ->get();
-
         $lines = [];
 
         foreach ($requests as $request) {
@@ -217,7 +255,7 @@ final readonly class AgentStartLog
             $failed = in_array($request->progress, [RequestProgress::Failed, RequestProgress::Unavailable], true);
 
             if ($failed) {
-                if (in_array($request->id, $gaveUp, true)) {
+                if ($this->isFailureShownBySeries($request, $attempts)) {
                     continue;
                 }
 
@@ -258,36 +296,135 @@ final readonly class AgentStartLog
     }
 
     /**
-     * @param  iterable<RetryAttempt>  $attempts
+     * Whether the request's failure is told by its retry series instead: its current version waits for a retry, or
+     * its series gave up.
+     *
+     * @param  list<RetryAttempt>  $attempts
+     */
+    private function isFailureShownBySeries(DriverRequest $request, array $attempts): bool
+    {
+        return array_any($attempts, fn (RetryAttempt $attempt) => $attempt->driver_request_id === $request->id && (
+            $attempt->outcome === RetryOutcome::GaveUp
+            || ($attempt->outcome === null && $attempt->attempt_version === $request->attempt_version)
+        ));
+    }
+
+    /**
+     * The chat's retry lines: one per series, its newest row replacing the ones before it. A wake or turn open shows
+     * while it waits, counting down, and when it succeeds; any series shows one red line when it gives up.
+     *
+     * @param  list<RetryAttempt>  $attempts
      * @return list<AgentLogLineData>
      */
-    private function retryLinesOf(iterable $attempts): array
+    private function seriesLinesOf(array $attempts): array
     {
         $lines = [];
 
-        foreach ($attempts as $attempt) {
-            $action = $attempt->action->label();
-            $number = "{$attempt->retry} of ".RetrySchedule::RETRY_LIMIT;
-            $detail = "{$action} failed · {$attempt->failure} · attempt {$number} · wait {$attempt->wait_seconds} s";
-            $lines[] = $this->line($attempt->id.'-retry', $attempt->created_at, AgentLogLineType::Retrying, $detail);
+        foreach ($this->newestOfEachSeries($attempts) as $series => $newest) {
+            $action = $newest->action;
+            $retry = "{$newest->retry} of ".RetrySchedule::RETRY_LIMIT;
 
-            if ($attempt->outcome === RetryOutcome::GaveUp) {
+            if ($newest->outcome === RetryOutcome::GaveUp) {
                 $lines[] = $this->failure(
-                    $attempt->id,
-                    $attempt->updated_at,
+                    "{$series}-gave-up",
+                    $newest->updated_at,
                     AgentLogLineType::GaveUp,
-                    "{$action} failed after {$attempt->retry} retries.",
-                    $attempt->evidence ?? $attempt->failure,
+                    $action->gaveUpAfter($newest->retry, $newest->failure),
+                    $newest->evidence ?? $newest->failure,
+                );
+
+                continue;
+            }
+
+            if (! $action->isShownWhileWaiting()) {
+                continue;
+            }
+
+            if ($newest->outcome === null) {
+                $left = max(0, (int) ceil($this->clock->now()->diffInSeconds($newest->retry_at, false)));
+                $lines[] = $this->line(
+                    "{$series}-retry",
+                    $newest->created_at,
+                    AgentLogLineType::Retrying,
+                    "{$action->label()} failed · retry {$retry} in {$left} s",
+                    $newest->retry_at,
                 );
             }
 
-            if ($attempt->outcome === RetryOutcome::Succeeded) {
-                $type = $attempt->action === RetriedAction::Wake ? AgentLogLineType::Woke : AgentLogLineType::TurnOpened;
-                $lines[] = $this->line($attempt->id, $attempt->updated_at, $type, "Succeeded on attempt {$number}");
+            if ($newest->outcome === RetryOutcome::Succeeded) {
+                $type = $action === RetriedAction::Wake ? AgentLogLineType::Woke : AgentLogLineType::TurnOpened;
+                $lines[] = $this->line("{$series}-retry", $newest->updated_at, $type, $action->succeededOn($retry));
             }
         }
 
         return $lines;
+    }
+
+    /**
+     * The technical details' retry lines: every row with its retry, wait, failure, evidence and outcome; a refused or
+     * cancelled row reads as such, and only a series that gave up is a failure.
+     *
+     * @param  list<RetryAttempt>  $attempts
+     * @return list<AgentLogLineData>
+     */
+    private function retryRowLinesOf(array $attempts): array
+    {
+        $lines = [];
+
+        foreach ($attempts as $attempt) {
+            $retry = "{$attempt->retry} of ".RetrySchedule::RETRY_LIMIT;
+            $detail = implode(' · ', array_filter([
+                $attempt->action->label(),
+                "retry {$retry}",
+                "waited {$attempt->wait_seconds} s",
+                $attempt->failure,
+                $attempt->evidence,
+                $attempt->outcome?->label() ?? 'waiting',
+            ]));
+
+            $lines[] = $attempt->outcome === RetryOutcome::GaveUp
+                ? $this->failure(
+                    $attempt->id,
+                    $attempt->updated_at,
+                    AgentLogLineType::GaveUp,
+                    $attempt->action->gaveUpAfter($attempt->retry, $attempt->failure),
+                    $attempt->evidence ?? $attempt->failure,
+                )
+                : $this->line($attempt->id, $attempt->created_at, AgentLogLineType::Retrying, $detail);
+        }
+
+        return $lines;
+    }
+
+    /**
+     * The newest row of each retry series, by its series: a request's versions, a runtime's continuations, or a
+     * process's reports.
+     *
+     * @param  list<RetryAttempt>  $attempts
+     * @return array<string, RetryAttempt>
+     */
+    private function newestOfEachSeries(array $attempts): array
+    {
+        $newest = [];
+
+        foreach ($attempts as $attempt) {
+            $series = match ($attempt->action) {
+                RetriedAction::Wake, RetriedAction::TurnOpen => "request-{$attempt->driver_request_id}",
+                RetriedAction::Continue => "continue-{$attempt->agent_runtime_id}",
+                RetriedAction::WorkerReport => "report-{$attempt->host_process_id}",
+            };
+            $kept = $newest[$series] ?? null;
+
+            $isNewer = $kept === null
+                || $attempt->created_at->greaterThan($kept->created_at)
+                || ($attempt->created_at->equalTo($kept->created_at) && $attempt->retry > $kept->retry);
+
+            if ($isNewer) {
+                $newest[$series] = $attempt;
+            }
+        }
+
+        return $newest;
     }
 
     private function line(
@@ -295,6 +432,7 @@ final readonly class AgentStartLog
         CarbonImmutable|null $at,
         AgentLogLineType $type,
         string $detail,
+        CarbonImmutable|null $retryAt = null,
     ): AgentLogLineData {
         return AgentLogLineData::from([
             'id' => $id,
@@ -305,6 +443,7 @@ final readonly class AgentStartLog
             'isFailure' => false,
             'reason' => null,
             'evidence' => null,
+            'retryAt' => $retryAt?->toIso8601String(),
         ]);
     }
 
@@ -326,6 +465,7 @@ final readonly class AgentStartLog
             'isFailure' => true,
             'reason' => $shownReason,
             'evidence' => ShownShellLine::of($evidence),
+            'retryAt' => null,
         ]);
     }
 
