@@ -124,4 +124,33 @@ describe('Dialog', () => {
         expect(shell().getAttribute('aria-label')).toBe('New task');
         expect(shell().getAttribute('aria-labelledby')).toBeNull();
     });
+    it('rises as a bottom sheet below 760 px only when asked', async () => {
+        dialog({ mobileSheet: true });
+        await Promise.resolve();
+
+        const overlay = document.body.querySelector('[data-dialog-overlay]') as HTMLElement;
+
+        expect(overlay.className).toContain('max-[759px]:items-end');
+        expect(shell().className).toContain('max-[759px]:rounded-b-none');
+    });
+
+    it('keeps the ordinary placement without a mobile sheet', async () => {
+        dialog();
+        await Promise.resolve();
+
+        const overlay = document.body.querySelector('[data-dialog-overlay]') as HTMLElement;
+
+        expect(overlay.className).not.toContain('max-[759px]:items-end');
+    });
+
+    it('stays drawn but inert while suspended', async () => {
+        dialog({ suspended: true });
+        await Promise.resolve();
+
+        const overlay = document.body.querySelector('[data-dialog-overlay]') as HTMLElement;
+
+        expect(overlay.hasAttribute('inert')).toBe(true);
+        expect(overlay.getAttribute('aria-hidden')).toBe('true');
+        expect(document.body.querySelector('#first')).not.toBeNull();
+    });
 });

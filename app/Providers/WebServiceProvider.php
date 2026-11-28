@@ -19,6 +19,7 @@ use App\CorePages;
 use App\Files\Contracts\Files;
 use App\Files\Enums\Place;
 use App\Http\Middleware\Web\CheckPageVisibility;
+use App\Http\Middleware\Web\CheckProblemOwner;
 use App\Models\Records\Layout;
 use App\Models\Support\CurrentUserScope;
 use App\Navigation\Contracts\ClientOwnerAvailability as ClientOwnerAvailabilityContract;
@@ -76,6 +77,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\FileViewFinder;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -102,7 +104,8 @@ final class WebServiceProvider extends ServiceProvider
             InstallationFaults::class,
             fn () => new InstallationFaults(
                 $this->app->make(Files::class),
-                FilePath::in(Place::Project, 'storage/installation/faults'),
+                FilePath::in(Place::Project, 'storage/installation/faults.json'),
+                $this->app->make(LoggerInterface::class),
             ),
         );
 
@@ -162,8 +165,10 @@ final class WebServiceProvider extends ServiceProvider
         $events->listen('eloquent.booted: '.Layout::class, fn () => Layout::addGlobalScope($scope));
 
         $this->loadCoreRoutes('web/web.php');
+        $this->loadCoreRoutes('web/problems.php');
         $this->commands([GenerateClientManifest::class]);
         $router->aliasMiddleware('journal.visible', CheckPageVisibility::class);
+        $router->aliasMiddleware('journal.problem-owner', CheckProblemOwner::class);
 
         if (! $this->app->routesAreCached()) {
             $declaredRoutes->register($router);

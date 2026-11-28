@@ -7,7 +7,8 @@ import Scrim from './Scrim.vue';
 /**
  * A modal task over a Scrim: its title, body and footer in a DialogContent, in the middle, near the top, or over one
  * pane. It opens on initialFocus or its first field, keeps Tab inside, asks its owner to close on Escape or a Scrim
- * click, and returns the focus. Measures: docs/designs/kit-components.md.
+ * click, and returns the focus. Below 760 px a mobileSheet rises from the bottom over the safe area; a suspended one
+ * stays drawn but inert while a dialog over it has the focus. Measures: docs/designs/kit-components.md.
  */
 const props = withDefaults(
     defineProps<{
@@ -19,8 +20,19 @@ const props = withDefaults(
         flush?: boolean;
         initialFocus?: string;
         returnFocus?: HTMLElement;
+        mobileSheet?: boolean;
+        suspended?: boolean;
     }>(),
-    { size: 'md', placement: 'center', header: true, flush: false, initialFocus: undefined, returnFocus: undefined },
+    {
+        size: 'md',
+        placement: 'center',
+        header: true,
+        flush: false,
+        initialFocus: undefined,
+        returnFocus: undefined,
+        mobileSheet: false,
+        suspended: false,
+    },
 );
 
 const emit = defineEmits<{ close: [] }>();
@@ -110,12 +122,18 @@ onBeforeUnmount(() => {
         <template v-if="open">
             <div
                 class="inset-0 flex justify-center"
-                :class="{
-                    center: 'fixed z-(--z-dialog) items-center',
-                    'top-64': 'fixed z-(--z-dialog) items-start pt-16',
-                    'top-72': 'fixed z-(--z-dialog) items-start pt-18',
-                    pane: 'absolute z-5 items-center',
-                }[placement]"
+                :class="[
+                    {
+                        center: 'fixed z-(--z-dialog) items-center',
+                        'top-64': 'fixed z-(--z-dialog) items-start pt-16',
+                        'top-72': 'fixed z-(--z-dialog) items-start pt-18',
+                        pane: 'absolute z-5 items-center',
+                    }[placement],
+                    { 'max-[759px]:items-end max-[759px]:pt-0': mobileSheet },
+                ]"
+                :inert="suspended"
+                :aria-hidden="suspended || undefined"
+                data-dialog-overlay
                 @keydown="keepFocusInside"
             >
                 <Scrim
@@ -129,6 +147,10 @@ onBeforeUnmount(() => {
                     :header="header"
                     :flush="flush"
                     class="relative z-(--z-dialog) mx-4 transition duration-(--duration-pop) ease-journal starting:translate-y-1 starting:opacity-0 motion-reduce:transition-none"
+                    :class="{
+                        'max-[759px]:mx-0 max-[759px]:w-full max-[759px]:rounded-b-none max-[759px]:pb-[env(safe-area-inset-bottom)]':
+                            mobileSheet,
+                    }"
                     @close="emit('close')"
                 >
                     <template v-if="$slots.header" #header>

@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Problems\Data;
+
+use App\Problems\Enums\ProblemSection;
+use App\Problems\Enums\ProblemSeverity;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One page of one console section, with the read key the browser asked under and its cursors.
+ */
+#[TypeScript]
+final class ProblemConsoleData extends Data
+{
+    public function __construct(
+        public readonly string $readKey,
+        public readonly ProblemSection $section,
+        public readonly ?ProblemSeverity $severity,
+        /** @var list<ProblemRowData> */
+        #[DataCollectionOf(ProblemRowData::class)]
+        public readonly array $rows,
+        public readonly ?string $previous,
+        public readonly ?string $next,
+    ) {}
+}

@@ -1,16 +1,23 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import Dialog from '@/components/kit/Dialog.vue';
 import Kbd from '@/components/kit/Kbd.vue';
 import { useShellOverlays } from '@/composables/useShellOverlays';
-import { shortcutGroups } from './shortcuts';
+import { problemsShortcut, shortcutGroups } from './shortcuts';
 
 /**
  * The keyboard help, a modal dialog over the page as the design draws it: a plain title over one list of every
  * shortcut the app has, its keys in Kbd right-aligned on the left and what they do on the right. It scrolls inside the
- * dialog, traps the focus, and Escape closes it and gives the focus back to what opened it.
+ * dialog, traps the focus, and Escape closes it and gives the focus back to what opened it. The owner also sees the
+ * Problems shortcut.
  */
+const props = defineProps<{ canOpenProblems?: boolean }>();
+
 const { isHelpOpen } = useShellOverlays();
-const shortcuts = shortcutGroups.flatMap((group) => group.shortcuts);
+const shortcuts = computed(() => [
+    ...shortcutGroups.flatMap((group) => group.shortcuts),
+    ...(props.canOpenProblems ? [problemsShortcut] : []),
+]);
 </script>
 
 <template>

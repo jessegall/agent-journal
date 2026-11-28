@@ -14,8 +14,14 @@ use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\Contracts\InstalledVersion;
 use App\Agents\Drivers\Data\DriverLookData;
 use App\Bus\Contracts\CommandRefusal;
-use App\Hosts\HostLinkAlarms;
 use App\Navigation\Contracts\NavigationRecords;
+use App\Problems\ProblemAccess;
+use App\Problems\ProblemConsoleRead;
+use App\Problems\ProblemHelp;
+use App\Problems\Values\ProblemCursor;
+use App\Problems\Values\ProblemHistoryView;
+use App\Problems\Values\ProblemPicker;
+use App\Problems\Values\ProblemView;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Data\ProjectData;
@@ -37,7 +43,7 @@ use Spatie\LaravelData\Optional;
 
 /**
  * The app context of one request, by who views it: a guest sees the installation's name and version, the owner its
- * faults, the driver looks, the navigation and the projects, and an inbox member the driver looks and the navigation.
+ * Problems, the driver looks, the navigation and the projects, and an inbox member the driver looks and the navigation.
  */
 final readonly class AppContext
 {
@@ -51,13 +57,14 @@ final readonly class AppContext
         private NavigationRecords $navigation,
         private SharePolicy $sharing,
         private InstalledVersion $version,
-        private InstallationFaults $installationFaults,
-        private HostLinkAlarms $hostLinkAlarms,
         private DriverCatalogue $drivers,
         private ProjectDirectory $projects,
         private CurrentProject $selection,
         private AppContextFreshness $freshness,
         private StartAccounts $starts,
+        private ProblemAccess $problemAccess,
+        private ProblemConsoleRead $problems,
+        private ProblemHelp $problemHelp,
     ) {}
 
     public function data(Request $request): AppContextData
@@ -71,7 +78,7 @@ final readonly class AppContext
 
         return AppContextData::from([
             'installation' => ContextLazy::once(
-                fn () => $this->installation($type),
+                fn () => $this->installation(),
                 $isStale,
                 "installation.{$viewerKey}",
             ),
@@ -107,7 +114,42 @@ final readonly class AppContext
                 ))
                 ->getOrElse(Optional::create()),
             ...$this->projectChoice($type),
+            ...$this->problemProps($request),
         ]);
+    }
+
+    /**
+     * The owner's Problems props: the summary live with every page, the console, history, picker and changes only
+     * when a partial reload asks; anyone else, an inbox member included, gets none, before any query is built.
+     *
+     * @return array<string, ContextLazy>
+     */
+    private function problemProps(Request $request): array
+    {
+        if (! $this->problemAccess->isOwner()) {
+            return [];
+        }
+
+        $owner = $this->actors->actor();
+
+        return [
+            'problemSummary' => ContextLazy::live(
+                fn () => $this->problems->summary($owner),
+                LiveListeners::pageChanges($owner->actorId()),
+            ),
+            'problemConsole' => ContextLazy::optional(
+                fn () => $this->problems->console($owner, ProblemView::fromRequest($request, $owner)),
+            ),
+            'problemHelp' => ContextLazy::optional(
+                fn () => $this->problemHelp->page($owner, ProblemPicker::fromRequest($request, $owner)),
+            ),
+            'problemHistory' => ContextLazy::optional(
+                fn () => $this->problems->history($owner, ProblemHistoryView::fromRequest($request, $owner)),
+            ),
+            'problemTransitions' => ContextLazy::optional(
+                fn () => $this->problems->transitions($owner, ProblemCursor::fromRequest($request)),
+            ),
+        ];
     }
 
     /**
@@ -187,20 +229,11 @@ final readonly class AppContext
         );
     }
 
-    /**
-     * What the installation could not heal is the owner's alone to see.
-     */
-    private function installation(ViewerType $type): InstallationData
+    private function installation(): InstallationData
     {
         return InstallationData::from([
             'name' => $this->settings->string($this->core->displayName),
             'version' => $this->version->label(),
-            'faults' => $type === ViewerType::Owner
-                ? [
-                    ...$this->installationFaults->current(),
-                    ...$this->hostLinkAlarms->current(),
-                ]
-                : [],
         ]);
     }
 

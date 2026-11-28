@@ -17,6 +17,8 @@ final class CoreSettings implements SettingsDefinition
 {
     public readonly StringSetting $displayName;
 
+    public readonly BooleanSetting $fixKnownProblems;
+
     public readonly SettingGroup $general;
 
     public readonly BooleanSetting $remoteProjects;
@@ -37,11 +39,18 @@ final class CoreSettings implements SettingsDefinition
             description: 'Shown at the top of every page and in the browser tab.',
         );
 
+        $this->fixKnownProblems = BooleanSetting::make(
+            key: 'fix_known_problems',
+            label: 'Fix known problems myself',
+            isDefault: true,
+            description: 'The journal applies known fixes and lists what it did in Problems.',
+        );
+
         $this->general = SettingGroup::make(
             'general',
             'General',
-            [$this->displayName],
-            'What this journal is called.',
+            [$this->displayName, $this->fixKnownProblems],
+            'What this journal is called and how it fixes known problems.',
         );
 
         $this->remoteProjects = BooleanSetting::make(

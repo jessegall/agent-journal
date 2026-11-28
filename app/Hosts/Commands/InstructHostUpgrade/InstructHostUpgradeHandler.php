@@ -6,14 +6,10 @@ namespace App\Hosts\Commands\InstructHostUpgrade;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Connections\PublishedReleases;
-use App\Files\Contracts\Files;
-use App\Hosts\DriverInstallList;
 use App\Hosts\Exceptions\HostUpgradeRefused;
-use App\Hosts\Protocol\HostInstructions;
-use App\Hosts\Protocol\Payloads\HostUpgradePlanPayload;
+use App\Hosts\HostUpgradePlans;
 use App\Models\Hosts\HostProcess;
 use App\Models\Projects\Host;
-use App\Values\HostInstructionSource;
 
 /**
  * Refuses while a process runs on the host, then makes its upgrade instruction, with the signed manifest and the drivers to
@@ -21,12 +17,7 @@ use App\Values\HostInstructionSource;
  */
 final readonly class InstructHostUpgradeHandler implements CommandHandler
 {
-    public function __construct(
-        private HostInstructions $instructions,
-        private PublishedReleases $releases,
-        private Files $files,
-        private DriverInstallList $drivers,
-    ) {}
+    public function __construct(private HostUpgradePlans $plans, private PublishedReleases $releases) {}
 
     public function handle(InstructHostUpgradeCommand $command): string
     {
@@ -36,17 +27,6 @@ final readonly class InstructHostUpgradeHandler implements CommandHandler
             throw HostUpgradeRefused::forLiveProcess($host->id);
         }
 
-        $plan = HostUpgradePlanPayload::from([
-            'version' => $this->releases->current()->version,
-            'manifest' => $this->files->readNamed($this->releases->currentManifest()),
-            'signature' => base64_encode($this->files->readNamed($this->releases->currentSignature())),
-            'drivers' => $this->drivers->drivers()->toJson(),
-        ]);
-
-        $instruction = $this->instructions->upgrade($host->id, HostInstructionSource::fromJournal(), $plan);
-
-        $host->instructionUpgrade($instruction->id);
-
-        return $instruction->getKey();
+        return $this->plans->instruct($host, $this->releases->current()->version);
     }
 }

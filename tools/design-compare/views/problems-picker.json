@@ -1,0 +1,56 @@
+{
+    "name": "problems-picker",
+    "width": 1280,
+    "height": 900,
+    "theme": "light",
+    "pairing": "order",
+    "design": {
+        "url": "docs/designs/home-v6/index.html",
+        "steps": [
+            {
+                "evaluate": "step='iss2';load();render()"
+            },
+            {
+                "wait": 400
+            },
+            {
+                "click": "[data-ichelp] >> nth=0"
+            },
+            {
+                "wait": 300
+            }
+        ],
+        "part": ".cdlg.ic9pk"
+    },
+    "app": {
+        "url": "http://localhost:54700/login",
+        "steps": [
+            {
+                "login": "owner@journal.local"
+            },
+            {
+                "goto": "http://localhost:54700/"
+            },
+            {
+                "wait": 800
+            },
+            {
+                "press": "Alt+Shift+I"
+            },
+            {
+                "wait": 800
+            },
+            {
+                "click": "[data-ask-help] >> nth=0"
+            },
+            {
+                "wait": 800
+            }
+        ],
+        "part": "[data-problem-help]"
+    },
+    "labels": {
+        "Problems": "Problems",
+        "Open the chat": "open its chat"
+    }
+}

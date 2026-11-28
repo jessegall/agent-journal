@@ -10,13 +10,9 @@ use App\Events\Web\InboxAccessEnded;
 use App\Events\Web\PageChanged;
 use App\Events\Web\ProtectedViewInvalidated;
 use App\Files\Contracts\Files;
-use App\Files\Enums\Permissions;
-use App\Files\Enums\Place;
 use App\Support\InstalledVersion;
 use App\Support\NavigationReader;
-use App\Values\FilePath;
 use App\Web\AppContext;
-use App\Web\InstallationFaults;
 use App\Web\UserChannel;
 use Closure;
 use Illuminate\Http\Request;
@@ -26,6 +22,7 @@ use Inertia\AlwaysProp;
 use Inertia\DeferProp;
 use Inertia\LiveProp;
 use Inertia\OnceProp;
+use Inertia\OptionalProp;
 use Inertia\SupportsLiveUpdates;
 use Mockery;
 use Spatie\LaravelData\Data;
@@ -34,7 +31,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * The app context each viewer gets: a guest the installation's name and version, the owner its faults, the navigation
+ * The app context each viewer gets: a guest the installation's name and version, the owner its Problems, the navigation
  * and its counts deferred, an inbox member the navigation alone, every signed-in viewer the look of each driver
  * family, and the refusal code of the last form once.
  */
@@ -42,23 +39,6 @@ use Tests\TestCase;
 final class AppContextTest extends TestCase
 {
     use RefreshHookDatabase;
-
-    private const string FAULT = 'The updater could not restart the queue.';
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $faults = FilePath::in(Place::Temporary, 'app-context-test/faults');
-        $files = $this->app->make(Files::class);
-
-        if (! $files->isFolder($faults->parent())) {
-            $files->makeFolder($faults->parent(), Permissions::Shared);
-        }
-
-        $files->write($faults, self::FAULT."\n");
-        $this->app->instance(InstallationFaults::class, new InstallationFaults($files, $faults));
-    }
 
     public function test_a_guest_sees_the_installation_and_is_named_by_type_alone(): void
     {
@@ -73,12 +53,12 @@ final class AppContextTest extends TestCase
             $this->app->make(InstalledVersion::class)->label(),
             $this->resolved($props['installation'])['version'],
         );
-        $this->assertSame([], $this->resolved($props['installation'])['faults']);
+        $this->assertSame(['name', 'version'], array_keys($this->resolved($props['installation'])));
         $this->assertArrayNotHasKey('navigation', $props);
         $this->assertArrayNotHasKey('navigationCounts', $props);
     }
 
-    public function test_the_owner_sees_the_faults_the_navigation_and_its_counts_deferred(): void
+    public function test_the_owner_sees_the_navigation_and_its_counts_deferred(): void
     {
         $this->journal->owner();
 
@@ -88,7 +68,6 @@ final class AppContextTest extends TestCase
         $this->assertInstanceOf(AlwaysProp::class, $props['viewer']);
         $this->assertSame('owner', $viewer['type']);
         $this->assertSame($this->journal->ownerUser()->id, $viewer['id']);
-        $this->assertSame([self::FAULT], $this->resolved($props['installation'])['faults']);
         $this->assertInstanceOf(LiveProp::class, $props['navigation']);
         $this->assertInstanceOf(DeferProp::class, $props['navigationCounts']);
         $this->assertSame('navigation-counts', $props['navigationCounts']->group());
@@ -139,16 +118,44 @@ final class AppContextTest extends TestCase
         $this->assertSame([], $live);
     }
 
-    public function test_an_inbox_member_sees_no_faults_and_no_counts(): void
+    public function test_an_inbox_member_sees_no_counts(): void
     {
         $this->journal->owner()->user('Sam')->admitInboxMember('Sam')->actAsInboxMember('Sam');
 
         $props = $this->props();
 
         $this->assertSame('inbox-member', $this->resolved($props['viewer'])['type']);
-        $this->assertSame([], $this->resolved($props['installation'])['faults']);
+        $this->assertSame(['name', 'version'], array_keys($this->resolved($props['installation'])));
         $this->assertInstanceOf(LiveProp::class, $props['navigation']);
         $this->assertArrayNotHasKey('navigationCounts', $props);
+    }
+
+    public function test_the_owner_gets_the_problem_summary_live_and_the_rest_only_when_asked(): void
+    {
+        $this->journal->owner();
+
+        $props = $this->props();
+
+        $this->assertInstanceOf(LiveProp::class, $props['problemSummary']);
+        $this->assertSame($this->journal->ownerUser()->id, $this->resolved($props['problemSummary'])['ownerId']);
+        foreach (['problemConsole', 'problemHelp', 'problemHistory', 'problemTransitions'] as $name) {
+            $this->assertInstanceOf(OptionalProp::class, $props[$name]);
+        }
+    }
+
+    public function test_an_inbox_member_a_guest_and_another_user_get_no_problem_prop(): void
+    {
+        $this->journal->owner()->user('Sam')->admitInboxMember('Sam')->user('Kim');
+        $names = ['problemSummary', 'problemConsole', 'problemHelp', 'problemHistory', 'problemTransitions'];
+
+        $this->journal->actAsInboxMember('Sam');
+        $member = array_intersect_key($this->props(), array_flip($names));
+        $this->journal->asGuest();
+        $guest = array_intersect_key($this->props(), array_flip($names));
+        $this->journal->actAs('Kim');
+        $other = array_intersect_key($this->props(), array_flip($names));
+
+        $this->assertSame([[], [], []], [$member, $guest, $other]);
     }
 
     public function test_the_owner_sees_how_every_registered_driver_family_is_shown(): void

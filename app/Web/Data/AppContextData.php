@@ -8,6 +8,10 @@ use App\Accounts\Data\EligibleAccountsData;
 use App\Agents\Drivers\Data\DriverLookData;
 use App\Navigation\Data\NavigationCountsData;
 use App\Navigation\Data\NavigationData;
+use App\Problems\Data\ProblemConsoleData;
+use App\Problems\Data\ProblemHelpData;
+use App\Problems\Data\ProblemSummaryData;
+use App\Problems\Data\ProblemTransitionsData;
 use App\Projects\Data\ProjectData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
@@ -46,5 +50,13 @@ final class AppContextData extends Data
          * @var Lazy|list<EligibleAccountsData>|Optional
          */
         public readonly Lazy|array|Optional $startAccounts = new Optional(),
+        /**
+         * For the owner, the Problems pill's counts, read again on every page change.
+         */
+        public readonly Lazy|ProblemSummaryData|Optional $problemSummary = new Optional(),
+        public readonly Lazy|ProblemConsoleData|Optional $problemConsole = new Optional(),
+        public readonly Lazy|ProblemHelpData|Optional $problemHelp = new Optional(),
+        public readonly Lazy|ProblemConsoleData|Optional $problemHistory = new Optional(),
+        public readonly Lazy|ProblemTransitionsData|Optional $problemTransitions = new Optional(),
     ) {}
 }

@@ -446,6 +446,14 @@ final class HostProcess extends JournalModel implements EventSource, ReadableMod
     }
 
     /**
+     * Whether a process lives on the host, ordered or running.
+     */
+    public static function hasLiveOn(Host $host): bool
+    {
+        return self::query()->onHost($host)->live()->exists();
+    }
+
+    /**
      * The host's live processes, locked, as a report of the host's walks them.
      *
      * @return list<self>

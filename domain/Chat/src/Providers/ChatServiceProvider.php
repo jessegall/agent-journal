@@ -13,6 +13,7 @@ use App\Inboxes\Contracts\InboxRegistration;
 use App\Inboxes\InboxProvider;
 use App\Navigation\Contracts\WindowOffers;
 use App\Notifications\Contracts\NotificationTargets;
+use App\Problems\Contracts\ProblemConversation as ProblemConversationContract;
 use App\Providers\TypeScriptServiceProvider;
 use App\Support\ProjectCode;
 use Domain\Chat\Contracts\ChatDirectory as ChatDirectoryContract;
@@ -33,6 +34,7 @@ use Domain\Chat\Support\Docking\DockRegistry;
 use Domain\Chat\Support\Docking\FallbackDocks;
 use Domain\Chat\Support\Docking\OutputDockableProvider;
 use Domain\Chat\Support\Docking\RunDockableProvider;
+use Domain\Chat\Support\ProblemConversation;
 use Domain\Chat\Support\Wire\CardEncoder;
 use Domain\Chat\Support\Wire\DockNodeTypes;
 use Domain\Chat\Support\Wire\PartMap;
@@ -58,6 +60,7 @@ final class ChatServiceProvider extends ServiceProvider
         $this->app->singleton(PartMap::class, PartMap::standard(...));
         $this->app->tag([DockNodeTypes::class], TypeScriptServiceProvider::PROVIDER_TAG);
         $this->app->bind(ChatDirectoryContract::class, ChatDirectory::class);
+        $this->app->bind(ProblemConversationContract::class, ProblemConversation::class);
         $this->app->bind(InboxParticipationEnding::class, ChatDepartures::class);
     }
 

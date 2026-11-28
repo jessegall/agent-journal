@@ -41,7 +41,17 @@ final readonly class PublishedReleases
      */
     public function currentManifest(): string
     {
-        return $this->files->realPath($this->fileOf($this->currentVersion(), self::MANIFEST));
+        return $this->manifestPath($this->currentVersion());
+    }
+
+    /**
+     * The signed manifest of the release of this version.
+     *
+     * @throws ReleaseMissing
+     */
+    public function manifestPath(string $version): string
+    {
+        return $this->files->realPath($this->fileOf($version, self::MANIFEST));
     }
 
     /**
@@ -51,7 +61,17 @@ final readonly class PublishedReleases
      */
     public function currentSignature(): string
     {
-        return $this->files->realPath($this->fileOf($this->currentVersion(), self::SIGNATURE));
+        return $this->signaturePath($this->currentVersion());
+    }
+
+    /**
+     * The detached signature over the manifest of the release of this version.
+     *
+     * @throws ReleaseMissing
+     */
+    public function signaturePath(string $version): string
+    {
+        return $this->files->realPath($this->fileOf($version, self::SIGNATURE));
     }
 
     /**

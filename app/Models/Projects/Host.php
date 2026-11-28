@@ -28,11 +28,13 @@ use App\Exceptions\HostCredentialRejected;
 use App\Exceptions\HostUnavailable;
 use App\Exceptions\StartRefused;
 use App\Hosts\Data\FailedHostCallData;
+use App\Hosts\Exceptions\HostUpgradeRefused;
 use App\Hosts\InstructionSignature;
 use App\Hosts\Protocol\HostInstructionType;
 use App\Hosts\Protocol\HostProtocol;
+use App\Hosts\Values\HostLinkFailure;
 use App\Models\Hosts\HostInstruction;
-use App\Models\Support\Accessor;
+use App\Models\Hosts\HostProcess;
 use App\Models\Support\JournalModel;
 use App\Projects\Enums\ArrangementType;
 use App\Projects\Exceptions\HostArrangementRefused;
@@ -42,7 +44,6 @@ use App\Terminals\Enums\TerminalInputType;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\DataCollection;
@@ -64,13 +65,13 @@ use Spatie\LaravelData\DataCollection;
  * @property CarbonImmutable|null $revoked_at
  * @property CarbonImmutable|null $last_answered_at
  * @property CarbonImmutable|null $failing_since
+ * @property HostLinkFailure|null $link_failure
  * @property CarbonImmutable|null $last_heartbeat_at
  * @property string|null $last_failure
  * @property DataCollection<int, FailedHostCallData>|null $reported_failures
  * @property string|null $failing_route
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read string $link_alarm
  *
  * @mixin \Eloquent
  */
@@ -104,6 +105,7 @@ final class Host extends JournalModel implements EventSource, ReadableModel
             'revoked_at' => 'immutable_datetime',
             'last_answered_at' => 'immutable_datetime',
             'failing_since' => 'immutable_datetime',
+            'link_failure' => HostLinkFailure::class,
             'last_heartbeat_at' => 'immutable_datetime',
             'reported_failures' => DataCollection::class.':'.FailedHostCallData::class,
         ];
@@ -175,13 +177,27 @@ final class Host extends JournalModel implements EventSource, ReadableModel
 
     /**
      * Keeps a server error the journal answered one of the host's calls with: since when its calls fail, on which
-     * route, and why the latest did.
+     * route, and why the latest did; a genuine failure is also kept as the host's link evidence.
      */
     public function recordCallFailure(string $route, int $status, string $reason, CarbonImmutable $at): void
     {
         $this->failing_since ??= $at;
         $this->failing_route ??= $route;
         $this->last_failure = "{$route} answered {$status}: {$reason}";
+        $this->noteLinkFailure($route, $status, $at);
+        $this->saveAndAssert();
+        $this->raise(new HostCallFailed($this->id));
+    }
+
+    /**
+     * The host's heartbeat stayed away: it fails for host control from the moment given, while its link evidence is
+     * left as it is, so a sleeping host is no link failure.
+     */
+    public function markHeartbeatSilent(string $route, CarbonImmutable $at): void
+    {
+        $this->failing_since ??= $at;
+        $this->failing_route ??= $route;
+        $this->last_failure = "{$route}: no heartbeat";
         $this->saveAndAssert();
         $this->raise(new HostCallFailed($this->id));
     }
@@ -202,14 +218,20 @@ final class Host extends JournalModel implements EventSource, ReadableModel
             $this->last_failure = null;
         }
 
+        if ($this->link_failure?->route === self::routeWithoutIds($route)) {
+            $this->link_failure = null;
+        }
+
         foreach ($reported as $call) {
             if (self::routeWithoutIds($call->route) === self::routeWithoutIds($route)) {
                 continue;
             }
 
-            $this->failing_since ??= CarbonImmutable::parse($call->since);
+            $failedSince = CarbonImmutable::parse($call->since);
+            $this->failing_since ??= $failedSince;
             $this->failing_route ??= $call->route;
             $this->last_failure = "{$call->route} answered {$call->status}: {$call->reason}";
+            $this->noteLinkFailure($call->route, $call->status, $failedSince);
         }
 
         if ($reported !== []) {
@@ -270,14 +292,16 @@ final class Host extends JournalModel implements EventSource, ReadableModel
     public function recordRelease(string $release): void
     {
         $this->release = $release;
+        $matched = null;
 
         if ($this->upgrade_release === $release) {
+            $matched = $this->upgrade_instruction_id;
             $this->upgrade_release = null;
             $this->upgrade_instruction_id = null;
         }
 
         $this->saveAndAssert();
-        $this->raise(new HostReleaseRecorded($this->id));
+        $this->raise(new HostReleaseRecorded($this->id, $release, $matched));
     }
 
     /**
@@ -303,15 +327,32 @@ final class Host extends JournalModel implements EventSource, ReadableModel
     }
 
     /**
-     * The awaited upgrade failed for the reason given; the host stays on the release it runs.
+     * The upgrade the host awaits failed for the reason given; a host that awaits none is left as it is.
      */
-    public function failUpgrade(string $reason): void
+    public function failAwaitedUpgrade(string $reason): void
     {
+        if ($this->upgrade_instruction_id !== null) {
+            $this->failUpgrade($this->upgrade_instruction_id, $reason);
+        }
+    }
+
+    /**
+     * The awaited upgrade of this instruction failed for the reason given; the host stays on the release it runs. A
+     * failure of another instruction than the awaited one changes nothing.
+     */
+    public function failUpgrade(string $instructionId, string $reason): void
+    {
+        $release = $this->upgrade_release;
+
+        if ($release === null || $this->upgrade_instruction_id !== $instructionId) {
+            return;
+        }
+
         $this->upgrade_release = null;
         $this->upgrade_instruction_id = null;
         $this->upgrade_failure = $reason;
         $this->saveAndAssert();
-        $this->raise(new HostUpgradeFailed($this->id));
+        $this->raise(new HostUpgradeFailed($this->id, $instructionId, $release));
     }
 
     /** Keeps the host protocol version named by its inventory. */
@@ -429,6 +470,40 @@ final class Host extends JournalModel implements EventSource, ReadableModel
         return $this->revoked_at !== null;
     }
 
+    /**
+     * Whether the host's calls reach the journal: no genuine call failure and no failure for host control.
+     */
+    public function isReachable(): bool
+    {
+        return $this->link_failure === null && $this->failing_since === null;
+    }
+
+    /**
+     * Whether an upgrade would interrupt nothing: none is awaited and no process lives on the host.
+     */
+    public function isIdleForUpgrade(): bool
+    {
+        return $this->upgrade_release === null && ! HostProcess::hasLiveOn($this);
+    }
+
+    /**
+     * Whether a genuine call failure of the host began strictly before the cutoff.
+     */
+    public function hasLinkFailureBefore(CarbonImmutable $cutoff): bool
+    {
+        return $this->link_failure !== null && $this->link_failure->since->lt($cutoff);
+    }
+
+    /**
+     * Whether the host is contained and last answered strictly before the cutoff.
+     */
+    public function hasContainedSilenceBefore(CarbonImmutable $cutoff): bool
+    {
+        return $this->arrangement->isContained()
+            && $this->last_answered_at !== null
+            && $this->last_answered_at->lt($cutoff);
+    }
+
     // ----------[ Transformers ]----------
 
     /**
@@ -489,39 +564,31 @@ final class Host extends JournalModel implements EventSource, ReadableModel
         return $this->start_roots[0];
     }
 
-    /**
-     * The sentence a host running another release than the journal's shows, with what the owner can do about it.
-     *
-     * @return non-falsy-string
-     */
-    public function releaseAlarm(string $journalRelease): string
-    {
-        return "The host {$this->installation_name} runs release {$this->release}, not the journal's {$journalRelease}: "
-            .'run its install line again on that machine to bring it up to date.';
-    }
-
-    // ----------[ Accessors ]----------
-
-    /**
-     * The sentence a broken link of this host shows: since when its calls fail and why the latest did, or since when
-     * it has been quiet.
-     *
-     * @return Attribute<non-falsy-string, never>
-     */
-    protected function linkAlarm(): Attribute
-    {
-        return Accessor::get(function (): string {
-            if ($this->failing_since !== null) {
-                return "The host {$this->installation_name} has failed to reach the journal since "
-                    ."{$this->failing_since->format('H:i T')}: its last call, {$this->last_failure}.";
-            }
-
-            return "The host {$this->installation_name} has not called the journal since "
-                ."{$this->last_answered_at?->format('H:i T')}.";
-        });
-    }
-
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses an upgrade that would interrupt the host: one is already awaited, or a process lives on it.
+     *
+     * @throws HostUpgradeRefused
+     */
+    public function assertIdleUpgrade(): void
+    {
+        if (! $this->isIdleForUpgrade()) {
+            throw HostUpgradeRefused::busy($this->id);
+        }
+    }
+
+    /**
+     * Refuses to open a process while the host waits on its upgrade.
+     *
+     * @throws HostUpgradeRefused
+     */
+    public function assertProcessCanOpen(): void
+    {
+        if ($this->upgrade_release !== null) {
+            throw HostUpgradeRefused::alreadyAwaited($this->id);
+        }
+    }
 
     /**
      * Refuses a host that reports another arrangement than the one it was enrolled with.
@@ -572,6 +639,22 @@ final class Host extends JournalModel implements EventSource, ReadableModel
     /**
      * A host route with each record id in its path left out and its query dropped, such as /host/instructions/{id}.
      */
+    /**
+     * Keeps the first failing time of the host's failing route and the status of its latest failure; a failure on
+     * another route leaves the kept one, which only an answer on its own route ends.
+     */
+    private function noteLinkFailure(string $route, int $status, CarbonImmutable $at): void
+    {
+        $normalized = self::routeWithoutIds($route);
+        $kept = $this->link_failure;
+
+        if ($kept !== null && $kept->route !== $normalized) {
+            return;
+        }
+
+        $this->link_failure = new HostLinkFailure($normalized, $kept->since ?? $at, $status);
+    }
+
     private static function routeWithoutIds(string $route): string
     {
         $path = explode('?', $route, 2)[0];
@@ -822,6 +905,28 @@ final class Host extends JournalModel implements EventSource, ReadableModel
     protected function silentSince(Builder $query, CarbonImmutable $since): void
     {
         $query->where('last_heartbeat_at', '<', $since)->whereNull('failing_since');
+    }
+
+    /**
+     * The hosts whose genuine call failure began strictly before the cutoff, one row each.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function linkFailingBefore(Builder $query, CarbonImmutable $cutoff): void
+    {
+        $query->whereNotNull('link_failure')->whereRaw("(link_failure->>'since')::timestamptz < ?", [$cutoff]);
+    }
+
+    /**
+     * The contained hosts that last answered strictly before the cutoff, one row each.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function containedSilentBefore(Builder $query, CarbonImmutable $cutoff): void
+    {
+        $query->where('arrangement', ArrangementType::Contained->value)->where('last_answered_at', '<', $cutoff);
     }
 
     /**

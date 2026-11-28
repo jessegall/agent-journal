@@ -1,6 +1,7 @@
 #!/bin/sh
 # The updater's supervisor: brings back each service that stopped or turned unhealthy and each one-shot step that
-# failed, a few tries each with a growing pause, and writes what it could not heal to storage/installation/faults.
+# failed, a few tries each with a growing pause, then probes the installation again and publishes what it saw as
+# storage/installation/faults.json.
 set -eu
 
 main() {
@@ -17,10 +18,17 @@ main() {
     write_unhealed "$state"
 }
 
-# One line for each service that is not as it should be: its name, service or step, and the plain reason.
+# One line for each service that is not as it should be: its name, service or step, and the code of what is wrong.
+# The configuration and the container list are two checked probes; a failed or malformed one ends the pass.
 find_faults() {
-    docker compose $(compose_profiles) ps --all --format json > "$1/containers.json"
-    docker compose $(compose_profiles) config --format json | python3 .docker/updater/service-faults.py "$1/containers.json"
+    probe "$1" &&
+        python3 .docker/updater/service-faults.py "$1/configured.json" "$1/containers.json" "$1" "$(heal_tries)"
+}
+
+# The complete compose configuration and container list, each written whole by its own checked command.
+probe() {
+    docker compose $(compose_profiles) config --format json > "$1/configured.json" || return
+    docker compose $(compose_profiles) ps --all --format json > "$1/containers.json" || return
 }
 
 # A service that came back by itself starts with a clean count.
@@ -47,9 +55,8 @@ heal() {
     tries=$(cat "$4/$1.tries" 2>/dev/null || echo 0)
     next=$(cat "$4/$1.next" 2>/dev/null || echo 0)
     now=$(date +%s)
-    printf '%s\n' "$3" > "$4/$1.reason"
     [ "$tries" -lt "$(heal_tries)" ] && [ "$now" -ge "$next" ] || return 0
-    echo "$(date -u +%FT%TZ) healing $1: it $3"
+    echo "$(date -u +%FT%TZ) healing $1: $3"
     if start_again "$1" "$2"; then
         echo "$(date -u +%FT%TZ) healed $1"
         rm -f "$4/$1".*
@@ -79,15 +86,11 @@ start_again() {
     esac
 }
 
-# Each service whose tries ran out, as a sentence the journal shows until it is well again.
+# Probes the installation again after the heals and publishes that observation whole; a failed probe leaves the
+# previous snapshot in place.
 write_unhealed() {
-    local tries service
-    for tries in "$1"/*.tries; do
-        [ -f "$tries" ] && [ "$(cat "$tries")" -ge "$(heal_tries)" ] || continue
-        service=$(basename "$tries" .tries)
-        echo "The installation could not bring back $service: it $(cat "$1/$service.reason"). It stopped trying after $(heal_tries) tries; the updater's log has each try."
-    done > storage/installation/faults.next
-    mv storage/installation/faults.next storage/installation/faults
+    probe "$1" || return
+    python3 .docker/updater/write-faults.py "$1/configured.json" "$1/containers.json" "$1" "$(heal_tries)"
 }
 
 main "$@"

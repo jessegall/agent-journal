@@ -32,6 +32,8 @@ return new class extends Migration
             $table->timestampTz('revoked_at')->nullable();
             $table->timestampTz('last_answered_at')->nullable();
             $table->timestampTz('failing_since')->nullable();
+            // A genuine call failure, apart from heartbeat silence: its route without ids, since when, its status.
+            $table->jsonb('link_failure')->nullable();
             // When the host's last protocol 1 heartbeat arrived.
             $table->timestampTz('last_heartbeat_at')->nullable();
             $table->text('last_failure')->nullable();

@@ -21,4 +21,20 @@ describe('the keyboard help', () => {
         expect(isHelpOpen.value).toBe(false);
         view.unmount();
     });
+    it('lists the Problems shortcut for the owner only', async () => {
+        const { isHelpOpen } = useShellOverlays();
+        isHelpOpen.value = true;
+        const owner = mount(KeyboardHelp, { attachTo: document.body, props: { canOpenProblems: true } });
+        await owner.vm.$nextTick();
+
+        expect(document.body.textContent).toContain('Open or close Problems');
+        owner.unmount();
+
+        isHelpOpen.value = true;
+        const other = mount(KeyboardHelp, { attachTo: document.body });
+        await other.vm.$nextTick();
+
+        expect(document.body.textContent).not.toContain('Open or close Problems');
+        other.unmount();
+    });
 });

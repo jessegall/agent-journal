@@ -40,3 +40,8 @@ export const shortcutGroups: { title: string; shortcuts: Shortcut[] }[] = [
         ],
     },
 ];
+
+/**
+ * The shortcut that opens or closes Problems, listed for the journal's owner only.
+ */
+export const problemsShortcut: Shortcut = { keys: ['Alt', 'Shift', 'I'], does: 'Open or close Problems' };

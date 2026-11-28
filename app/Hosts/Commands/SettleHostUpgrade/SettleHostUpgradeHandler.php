@@ -10,12 +10,15 @@ use App\Models\Hosts\HostInstruction;
 use App\Models\Projects\Host;
 
 /**
- * Fails the host's upgrade when the host refused its instruction, with the reason the host gave.
+ * Fails the host's upgrade when the host refused its instruction, with the reason the host gave: the host is locked
+ * first and the instruction read again under that lock, and a refusal of an instruction the host no longer awaits
+ * changes nothing.
  */
 final readonly class SettleHostUpgradeHandler implements CommandHandler
 {
     public function handle(SettleHostUpgradeCommand $command): void
     {
+        $host = Host::findLocked(HostInstruction::hostIdOf($command->instructionId));
         $instruction = HostInstruction::findLocked($command->instructionId);
 
         if ($instruction->status !== HostInstructionStatus::Refused) {
@@ -23,6 +26,6 @@ final readonly class SettleHostUpgradeHandler implements CommandHandler
         }
 
         $reason = $instruction->answer->reason ?? $instruction->refusal?->value;
-        Host::findLocked($instruction->host_id)->failUpgrade("The host refused the upgrade: {$reason}.");
+        $host->failUpgrade($instruction->id, "The host refused the upgrade: {$reason}.");
     }
 }

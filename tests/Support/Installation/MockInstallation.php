@@ -138,11 +138,37 @@ final readonly class MockInstallation
     }
 
     /**
-     * What the installation could not heal, as the journal shows it.
+     * Makes Docker print the container list as the text given, such as a malformed or cut-off probe.
      */
-    public function faults(): string
+    public function containerListIs(string $text): void
     {
-        return $this->recorded('storage/installation/faults');
+        File::put("{$this->folder}/mock/containers.json", $text);
+    }
+
+    /**
+     * The supervisor's last published snapshot, storage/installation/faults.json, as written; empty before the first.
+     */
+    public function faultsSnapshot(): string
+    {
+        return $this->recorded('storage/installation/faults.json');
+    }
+
+    /**
+     * The services of the last published snapshot by name; none before the first.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function faults(): array
+    {
+        $snapshot = $this->faultsSnapshot();
+
+        if ($snapshot === '') {
+            return [];
+        }
+
+        $services = json_decode($snapshot, true, flags: JSON_THROW_ON_ERROR)['services'];
+
+        return array_column($services, null, 'name');
     }
 
     /**

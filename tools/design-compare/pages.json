@@ -6,6 +6,10 @@
             "home-composer",
             "home-docked-activity",
             "home-floating-activity",
+            "problems-console",
+            "problems-picker",
+            "problems-pill",
+            "problems-row",
             "sidebar"
         ]
     },
