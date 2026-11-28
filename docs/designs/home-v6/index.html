@@ -4328,6 +4328,8 @@ function ncMade(k,p){{const c=newChat7(),a=agentOf(c),n=PK[c].n,nm='Agent '+n,to
     delete NOSESS[c];delete PK[c];STATE[c]='Verifying session';WHERE[c]={proj:p.id,mode:k.mode,branch:'journal/agent-'+n};
     CONV[c].msgs.push(['sys',`You started ${nm} · ${drvShort(to)} · ${k.effort} effort · ${esc(whereLine(c))}`]);
     let dl=null;if(msg){dl={s:'sent'};CONV[c].msgs.push(['me',esc(msg),undefined,{dl}])}
+    /* Round 20: the new chat opens in its starting state; the composer comes when it is ready. */
+    if(window.bootChat&&!msg){CONV[c].msgs=CONV[c].msgs.filter(m=>m[0]!=='sys');NC=null;openChat(c);window.bootChat(c);return}
     NC=null;openChat(c);focusFk('compose:'+c);
     setTimeout(()=>{if(!CONV[c])return;if(dl)dl.to=[[a,'delivered']];STATE[c]=msg?'Working · reads your message':'Idle · waits for you';
       CONV[c].msgs.push(['ag','now',msg?`${nm} here. I've read the journal and your message; on it.`:`${nm} here. I've read the journal; what should I work on?`]);render();
@@ -4915,6 +4917,126 @@ AFTER_RENDER.push(()=>{if(page!=='integrations'||!['integ','igconnect'].includes
 const R17_NOTES=[['Integrations (round 17)','A page in the sidebar between Documents and Accounts: the services the journal connects to (GitHub, GitLab, Linear, Jira, Sentry, Slack), each with its mark, Connected as whom, and what it lets the journal do. Connect goes to the service in one click and comes back connected; on a local journal a quiet line shows while it opens a temporary link for the way back. Disconnect has Undo. A refusal is one line with Try again.']];
 NOTE_CARDS.push(...R17_NOTES);
 if(dn)dn.insertAdjacentHTML('beforeend',R17_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
+}
+
+/* =====================================================================================================================
+   Round 19: the chat's scroll on send (user 33421). A sent message moves near the top of the chat with room below it
+   for the reply; the reply grows down into that room, and only once it reaches the composer does the view follow it,
+   keeping the newest line just above the composer. Reading back up stops the following until you scroll down or send.
+   ===================================================================================================================== */
+{
+const SC={};
+const CALM19=window.matchMedia('(prefers-reduced-motion: reduce)');
+const relTop=(el,s)=>el.getBoundingClientRect().top-s.getBoundingClientRect().top+s.scrollTop;
+function scrollDraw(){$$('#main .chatcol .scroll').forEach(s=>{const chat=s.querySelector('[data-chat]');if(!chat)return;const c=chat.dataset.chat,st=SC[c];
+  s.onscroll=()=>{const k=SC[c];if(!k||performance.now()<(s._t||0))return;const bottom=s.scrollHeight-s.scrollTop-s.clientHeight<8;
+    if(k.mode!=='free'&&!bottom)k.mode='free';else if(k.mode==='free'&&bottom)k.mode='follow';k.at=s.scrollTop};
+  if(!st)return;
+  const sp=document.createElement('div');sp.className='sp19';sp.setAttribute('aria-hidden','true');chat.appendChild(sp);
+  const set=(top,smooth)=>{s._t=performance.now()+(smooth?700:60);if(smooth&&!CALM19.matches)s.scrollTo({top,behavior:'smooth'});else s.scrollTop=top;st.at=top};
+  if(st.mode==='free'){sp.style.height=(st.sp||0)+'px';s._t=performance.now()+60;s.scrollTop=st.at;return}
+  const a=chat.querySelector(`[data-mi="${st.i}"]`),box=a&&(a.closest('.mine')||a);
+  if(st.mode==='anchor'&&box){const top=Math.max(0,relTop(box,s)-16),need=top+s.clientHeight-s.scrollHeight;
+    if(need>0){sp.style.height=need+'px';st.sp=need;set(top,st.fresh);st.fresh=false;return}
+    st.mode='follow'}
+  sp.style.height='0px';st.sp=0;set(s.scrollHeight-s.clientHeight,false)})}
+AFTER_RENDER.push(scrollDraw);
+/* Every send anchors the new message; the reply then grows into the room below it. */
+const r18Send=sendMessage;
+sendMessage=function(c,t,extra){const n=CONV[c]?CONV[c].msgs.length:0,out=r18Send.apply(this,arguments),ms=CONV[c]&&CONV[c].msgs;
+  if(ms)for(let i=ms.length-1;i>=n;i--)if(ms[i][0]==='me'){SC[c]={mode:'anchor',i,fresh:true};render();break}
+  return out};
+/* The step: a short chat that starts at the top, a send, and a reply that streams in. */
+const REPLY19=['Starts now retry on their own when the cause can pass. The journal waits ten seconds, then twenty, then forty, and the line under the agent\'s name counts down to the next try, so you can see it is waiting rather than stuck.',
+  'A cause that cannot pass is not retried: a signed-out account, a missing image or a project that was unlinked fail at once and say why, so nothing waits for a fix that will not come by itself.',
+  'Three tries is the most. After the third the chat says so in one red line, with the reason and Technical details beside it, and the agent stays idle until you send again or change its driver.',
+  'Each try is its own line in Technical details, newest first, with when it started, how long it ran and what ended it. A retry that worked leaves its earlier failures there too, quietly, in case they matter later.',
+  'While a start waits, messages you send are kept and delivered once the agent runs; nothing you type is lost, and the ticks under them say when it has them.',
+  'If you would rather it did not retry for a while, Stop the turn ends the wait, and the next message you send starts fresh.'];
+let RUN19=0;
+function play19(){const c='main',run=++RUN19;if(!CONV[c])return;
+  CONV[c].msgs.push(['me','How do the start retries work now?',undefined,{dl:{s:'sent',to:[['a1','read']]}}]);const i=CONV[c].msgs.length-1;
+  SC[c]={mode:'anchor',i,fresh:true};STATE[c]='Working on your message';render();
+  const words=REPLY19.map(p=>p.split(' '));let pi=0,wi=0,msg=null;
+  setTimeout(function tick(){if(run!==RUN19||!CONV[c])return;
+    if(!msg){msg=['ag','now',''];CONV[c].msgs.push(msg)}
+    for(let n=0;n<3&&pi<words.length;n++){wi++;if(wi>words[pi].length){pi++;wi=1}}
+    msg[2]=words.slice(0,pi+1).map((w,k)=>(k<pi?w:w.slice(0,wi)).join(' ')).filter(Boolean).map(p=>esc(p)).join('<br><br>');
+    if(pi>=words.length){msg[2]=REPLY19.map(esc).join('<br><br>');STATE[c]='Idle · waits for you';render();return}
+    render();setTimeout(tick,110)},700)}
+STEPS.scroll19=['38 · Sending, and the reply that follows','A short chat starts at the top, not pinned to the bottom. Press Play a send (or type and send): your message moves near the top of the chat with empty room below it, and the reply streams into that room without the view moving. Once the reply reaches the composer, the view follows it, keeping the newest line just above the composer. Scroll up to read back while it streams: the following stops; scroll back down to the end, or send again, and it follows again.',''];
+Object.defineProperty(STEPS.scroll19,2,{get:()=>`<button class="tbtn" data-play19>Play a send</button> <button class="tbtn" data-again19>Start again</button>`});
+LOADERS.push(()=>{RUN19++;Object.keys(SC).forEach(k=>delete SC[k]);if(step!=='scroll19')return;
+  CONV.main.msgs=[['day','Today'],['me','Morning. Anything from last night?'],['ag','09:02','Two things finished overnight: the Go host now cleans up its stray shells after a restart, and the release tasks are ordered. Nothing waits on you.']];
+  STATE.main='Idle · waits for you';MC.open=['main'];MC.seen=['main'];A.mainConv='main'});
+AFTER_RENDER.push(()=>{const sl=$('#sLine');if(!sl)return;const p=$('[data-play19]',sl);if(p)p.onclick=play19;const g=$('[data-again19]',sl);if(g)g.onclick=()=>{step='scroll19';page='home';load()}});
+{const b=document.createElement('button');b.dataset.k='scroll19';b.textContent=STEPS.scroll19[0];b.onclick=()=>{step='scroll19';page='home';load()};$('#steps').append(b)}
+document.head.insertAdjacentHTML('beforeend',`<style>.sp19{flex:none;pointer-events:none}</style>`);
+const R19_NOTES=[['The scroll on send (round 19)','Sending moves your message near the top of the chat, 16 px under its edge, with empty room below for the reply; the reply grows into that room and the view stays still. When the reply reaches the composer the view follows it, the newest line just above the composer. Scrolling up stops the following; scrolling back to the end, or sending, starts it again. A short chat sits at the top. With reduced motion the move is instant.']];
+NOTE_CARDS.push(...R19_NOTES);
+if(dn)dn.insertAdjacentHTML('beforeend',R19_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
+}
+
+/* =====================================================================================================================
+   Round 20: a new chat starting (user 33431). No composer yet: the chat shows, centred both ways, that it is starting,
+   with each step it is on, and a Technical details disclosure only this state offers. The composer comes when ready.
+   ===================================================================================================================== */
+{
+const BOOT={};
+const BOOT_STEPS=['Preparing','Starting the agent','Ready'];
+const BOOT_LOG=[['Workspace prepared','agent-journal on MacBook Pro · worktree journal/agent-4'],['Agent started','Claude Code · Opus · High effort'],['Session verified','Work (Max)']];
+function bootHtml(c){const b=BOOT[c],nm=esc(MEM[agentOf(c)].name),P=PROG[progOf(c)];
+  const row=(t,i)=>{const st=i<b.phase?'done':i===b.phase?'now':'next';
+    return `<li class="bs20 ${st}"><span class="bm20" aria-hidden="true">${st==='done'?I('tick','s14'):st==='now'?'<span class="sd12 working"></span>':'<span class="ring20"></span>'}</span><span>${t}</span>${st==='now'?'<span class="sr20">, now</span>':''}</li>`};
+  return `<div class="boot20" role="status" aria-live="polite">
+    <span class="mk15 bk20" data-st="working">${P.mk('s14')}</span>
+    <h3>Starting ${nm}</h3>
+    <ol class="bl20">${BOOT_STEPS.map(row).join('')}</ol>
+    <button type="button" class="lk td20" data-boottech="${c}" data-fk="boottech:${c}" aria-expanded="${b.open}" aria-controls="bt20-${c}">Technical details${I('caret','s13')}</button>
+    ${b.open?`<div class="tl20" id="bt20-${c}">${b.log.map(([t,x,y])=>`<div><span class="tm">${t}</span><span>${esc(x)}</span><span class="m14">${esc(y)}</span></div>`).join('')||'<div><span class="m14">Nothing yet</span></div>'}</div>`:''}
+  </div>`}
+const r19Chat=chatHtml;
+chatHtml=function(c){if(BOOT[c]&&BOOT[c].phase<3)return bootHtml(c);return r19Chat(c)};
+const r19Composer=composer;
+composer=function(c){if(BOOT[c]&&BOOT[c].phase<3)return '';return r19Composer(c)};
+const clock=()=>{const d=new Date();return [d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':')};
+/* Plays the start: each step a moment, its log line under Technical details, then the composer. */
+window.bootChat=function(c){const run={};BOOT[c]={phase:0,open:false,log:[],run};STATE[c]='Starting';render();
+  const next=i=>{const b=BOOT[c];if(!b||b.run!==run||!CONV[c])return;b.log.push([clock(),...BOOT_LOG[i]]);
+    if(i<2){b.phase=i+1;STATE[c]=i===0?'Starting the agent':'Starting · verifying';render();setTimeout(()=>next(i+1),i===0?1800:900);return}
+    b.phase=3;STATE[c]='Idle · waits for you';CONV[c].msgs.push(['ag','now',`${MEM[agentOf(c)].name} here. What should I work on?`]);render();focusFk('compose:'+c)};
+  setTimeout(()=>next(0),1600)};
+WIRE_EXTRA.push(on=>on('[data-boottech]',b=>b.onclick=()=>{const k=BOOT[b.dataset.boottech];if(!k)return;k.open=!k.open;render();focusFk('boottech:'+b.dataset.boottech)}));
+STEPS.boot20=['39 · A new chat starting','Agent 4 was just started from New chat. Until it is ready there is no composer: the chat shows, centred both ways, Starting Agent 4 with its mark breathing, and its three steps, Preparing, Starting the agent and Ready, each ticked as it passes. Under them a Technical details disclosure, closed by default and offered only here: open it for one quiet line per step with its time. When it is ready the composer appears, focused, and Agent 4 says hello. Every chat started from New chat opens this way.',''];
+Object.defineProperty(STEPS.boot20,2,{get:()=>`<button class="tbtn" data-again20>Play again</button>`});
+LOADERS.push(()=>{Object.keys(BOOT).forEach(k=>delete BOOT[k]);if(step!=='boot20')return;seed();
+  const c=newChat7(),a=agentOf(c),n=PK[c].n;delete PK[c];delete NOSESS[c];MEM[a].name='Agent '+n;CONV[c].name='Agent '+n;MAINS.add(a);
+  MC.open=['main','m2',c];MC.seen=[c,'main','m2'];A.mainConv=c;setTimeout(()=>{if(step==='boot20'&&CONV[c])window.bootChat(c)},40)});
+AFTER_RENDER.push(()=>{const sl=$('#sLine');if(!sl)return;const g=$('[data-again20]',sl);if(g)g.onclick=()=>{step='boot20';page='home';load()}});
+{const b=document.createElement('button');b.dataset.k='boot20';b.textContent=STEPS.boot20[0];b.onclick=()=>{step='boot20';page='home';load()};$('#steps').append(b)}
+document.head.insertAdjacentHTML('beforeend',`<style>
+.chat:has(.boot20){min-height:100%;justify-content:center;align-items:center}
+.boot20{display:flex;flex-direction:column;align-items:center;gap:10px;margin:auto;padding:24px 0;text-align:center;max-width:360px}
+.boot20 h3{margin:4px 0 2px;font-size:var(--text-title);font-weight:500;color:var(--text)}
+.bk20{width:28px;height:28px}.bk20 svg{width:28px;height:28px}
+.bl20{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.bs20{display:flex;align-items:center;gap:10px;font-size:var(--text-small);color:var(--text-4);transition:color var(--duration-hover) var(--ease-journal)}
+.bs20.done{color:var(--text-3)}.bs20.now{color:var(--text)}
+.bm20{width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.bs20.done .bm20{color:var(--text-3)}
+.bs20.now .sd12{animation:br15 3.6s ease-in-out infinite}
+.ring20{width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--text-4)}
+@media (prefers-reduced-motion:reduce){.bs20.now .sd12{animation:none}}
+.td20{display:inline-flex;align-items:center;gap:4px;margin-top:12px;font-size:var(--text-small);color:var(--text-3)}
+.td20[aria-expanded=true] .i{transform:rotate(180deg)}
+.tl20{width:100%;min-width:320px;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius-field);text-align:left;display:flex;flex-direction:column;gap:4px;font-size:var(--text-meta);color:var(--text-2)}
+.tl20 div{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.tl20 .tm{font-family:var(--font-mono);color:var(--text-4)}
+.sr20{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>`);
+const R20_NOTES=[['A new chat starting (round 20)','Until the agent is ready the chat has no composer. Centred both ways: the driver mark breathing, Starting Agent n, and three steps (Preparing, Starting the agent, Ready), each ticked as it passes, the current one with the working dot. Under them Technical details, closed by default and only offered in this state, with one line per step and its time. When ready, the composer appears, focused, and the agent says hello.']];
+NOTE_CARDS.push(...R20_NOTES);
+if(dn)dn.insertAdjacentHTML('beforeend',R20_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
 }
 load();
 })();
