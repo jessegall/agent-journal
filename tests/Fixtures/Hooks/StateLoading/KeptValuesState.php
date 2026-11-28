@@ -18,16 +18,23 @@ final class KeptValuesState extends AgentState
 
     private CountedValues $counted;
 
+    private readonly string $subject;
+
+    private readonly int $number;
+
+    private readonly ShelfStatus $shelf;
+
     /**
-     * @param  list<string>  $names
+     * @var list<string>
      */
-    public function __construct(
-        private readonly string $subject,
-        private readonly int $number,
-        private readonly ShelfStatus $shelf,
-        private readonly array $names,
-        private readonly FinishedSubjects $hasFinished,
-    ) {
+    private readonly array $names;
+
+    public function __construct(KeptValuesStart $start, private readonly FinishedSubjects $hasFinished)
+    {
+        $this->subject = $start->subject;
+        $this->number = $start->number;
+        $this->shelf = $start->shelf;
+        $this->names = $start->names;
         $this->counted = new CountedValues();
     }
 
