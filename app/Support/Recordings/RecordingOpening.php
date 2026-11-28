@@ -34,6 +34,7 @@ final readonly class RecordingOpening implements JsonSerializable
         public int $rows,
         public string|null $image,
         public int $openedAt,
+        public bool $isOwnTerminal = false,
     ) {}
 
     /**
@@ -91,6 +92,7 @@ final readonly class RecordingOpening implements JsonSerializable
             (int) $line['rows'],
             $line['image'] === null ? null : (string) $line['image'],
             (int) $line['openedAt'],
+            $line['ownTerminal'] ?? false,
         );
     }
 
@@ -104,6 +106,14 @@ final readonly class RecordingOpening implements JsonSerializable
             'argv' => array_map($fakes->replaceIn(...), $this->argv),
             'folder' => $this->folder === null ? null : $fakes->replaceIn($this->folder),
         ]);
+    }
+
+    /**
+     * The opening of a person's own terminal, which runs on their machine, not in an image, by design.
+     */
+    public function asOwnTerminal(): self
+    {
+        return clone ($this, ['isOwnTerminal' => true]);
     }
 
     public function withEnvironmentNames(): self
@@ -160,6 +170,7 @@ final readonly class RecordingOpening implements JsonSerializable
             'rows' => $this->rows,
             'image' => $this->image,
             'openedAt' => $this->openedAt,
+            'ownTerminal' => $this->isOwnTerminal,
         ];
     }
 

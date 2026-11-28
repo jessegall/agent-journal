@@ -173,7 +173,8 @@ final class RecordingFakes
             throw RecordedEnvironmentRefused::naming($refused);
         }
 
-        if ($opening->wire === Wire::Driver && ! in_array($opening->image, $images, true)) {
+        // A person's own terminal runs on their machine by design; every other driver exchange runs in an image.
+        if ($opening->wire === Wire::Driver && ! $opening->isOwnTerminal && ! in_array($opening->image, $images, true)) {
             throw RecordingOutsideContainer::of($opening->exchange, $opening->image);
         }
     }

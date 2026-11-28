@@ -39,7 +39,7 @@ final readonly class AskRawBytes implements CommandMiddleware
                 RecordingDrafts::moment(),
             );
 
-            $this->drafts->begin(Wire::Driver, $terminal->processId, $opening->withEnvironmentNames());
+            $this->drafts->begin(Wire::Driver, $terminal->processId, $opening->withEnvironmentNames()->asOwnTerminal());
 
             return $terminal;
         }
