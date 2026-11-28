@@ -17,8 +17,11 @@ main() {
 
     build_image
     built_image=$(read_built_image)
-    if is_archived; then
+    if is_archived && is_recorded; then
         echo "The $name image did not change: its archive and its record are kept."
+    elif is_archived; then
+        echo "The $name image did not change, but its record lost it: it is recorded again."
+        record_image
     else
         "check_${name}_image"
         check_no_credentials
@@ -203,11 +206,18 @@ save_archive() {
 }
 
 # An image is pinned by its config digest, the id a loaded image keeps.
+archived_digest() {
+    tar -xOf "$archive" manifest.json | python3 .docker/helper/image-id.py
+}
+
+# A reset or checkout can drop the record's uncommitted rows while the archive stays.
+is_recorded() {
+    grep -q "\"$(archived_digest)\"" docs/accounts/docker-images.json
+}
+
 record_image() {
-    local digest
-    digest=$(tar -xOf "$archive" manifest.json | python3 .docker/helper/image-id.py)
     python3 .docker/helper/record-image.py docs/accounts/docker-images.json \
-        "$name" "$architecture" "$digest" "$claude_code" "$codex"
+        "$name" "$architecture" "$(archived_digest)" "$claude_code" "$codex"
 }
 
 # Only the agent daemon runs the agent image, from the archive; the runner's tag stays for compose.

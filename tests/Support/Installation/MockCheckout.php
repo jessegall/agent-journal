@@ -115,6 +115,16 @@ final readonly class MockCheckout
         return Dotenv::parse(File::get($this->path('.env')))[$name] ?? '';
     }
 
+    /**
+     * The references of every image the checkout's image record holds.
+     *
+     * @return list<string>
+     */
+    public function recordedImages(): array
+    {
+        return array_column(File::json($this->path('docs/accounts/docker-images.json'))['images'], 'reference');
+    }
+
     public function hostSecret(): string
     {
         return trim(File::get($this->path('secrets/journal_host_secret')));

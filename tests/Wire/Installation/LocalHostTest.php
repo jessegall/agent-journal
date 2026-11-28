@@ -58,6 +58,16 @@ final class LocalHostTest extends TestCase
         $this->assertFalse($this->checkout->docker->wasAsked('--force-recreate'));
     }
 
+    public function test_an_unchanged_image_whose_record_lost_it_is_recorded_again_from_its_archive(): void
+    {
+        $this->setUpLocalHost();
+        $this->checkout->write('docs/accounts/docker-images.json', "{\"images\": []}\n");
+
+        $this->setUpLocalHost();
+
+        $this->assertContains($this->checkout->setting('AGENT_IMAGE'), $this->checkout->recordedImages());
+    }
+
     public function test_a_rebuilt_image_starts_every_service_of_the_application_image_again_on_it(): void
     {
         $this->setUpLocalHost();

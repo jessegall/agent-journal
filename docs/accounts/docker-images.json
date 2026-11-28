@@ -664,6 +664,22 @@
             "claude_code": "2.1.323",
             "codex": "0.165.0",
             "built_at": "2026-11-28T01:23:09+00:00"
+        },
+        {
+            "name": "agent",
+            "architecture": "linux/arm64",
+            "reference": "sha256:477399ef3290ffec4cc237af8381c54fc92540575ed5def7df7a998959dfedb2",
+            "claude_code": "2.1.332",
+            "codex": "0.172.0",
+            "built_at": "2026-11-28T20:56:29+00:00"
+        },
+        {
+            "name": "runner",
+            "architecture": "linux/arm64",
+            "reference": "sha256:a0b8bc1662ef262ab9f76f0eeec041f1dfdf7ea7f72e42563e861aad50a1c206",
+            "claude_code": "2.1.332",
+            "codex": "0.172.0",
+            "built_at": "2026-11-28T20:57:51+00:00"
         }
     ]
 }
