@@ -6,6 +6,7 @@ namespace App\Hosts;
 
 use App\Agents\ContainerManifest;
 use App\Files\Contracts\Files;
+use App\Files\Contracts\WorkspaceSource;
 use App\Files\Enums\Place;
 use App\Files\ManifestMount;
 use App\Hosts\Protocol\Payloads\HostContainerManifestPayload;
@@ -200,6 +201,22 @@ final readonly class HelperRuns
                 'mounts' => [$checkout->readOnlyAt(ContainerManifest::WORKDIR)],
             ]),
         ];
+    }
+
+    /**
+     * The run that gives one agent its own Git worktree of the project root the source mounts, on its reserved branch
+     * from the root's committed HEAD resolved once, or reopens the one it was given before; a mismatch stops it with
+     * every file kept.
+     */
+    public function worktreePreparation(
+        WorkspaceSource $source,
+        string $environmentId,
+        string $agentId,
+    ): HostContainerRunPayload {
+        return $this->run('workspace-worktree', [ContainerManifest::WORKDIR, $environmentId, $agentId], [
+            'tmpfs' => [['target' => '/tmp', 'options' => self::CLONE_TMPFS]],
+            'mounts' => [$source->mount(true)],
+        ], self::CLONE_ENVIRONMENT);
     }
 
     /**
