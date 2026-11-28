@@ -74,9 +74,10 @@ describe('the Project window', () => {
         expect(view.findAll('[role="treeitem"]')).toHaveLength(1);
     });
 
-    it('says when no project is connected and leads to Connect a project', () => {
+    it('says when no project is linked and leads to Link a local project', () => {
         const view = mount(ProjectWindow, { props: { data: windowData('none') } });
 
         expect(view.get('a').attributes('href')).toBe('/connections');
+        expect(view.get('a').text()).toBe('Link a local project');
     });
 });

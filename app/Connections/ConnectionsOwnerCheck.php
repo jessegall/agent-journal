@@ -9,7 +9,7 @@ use App\Actors\Contracts\Actor;
 use App\Hosts\Contracts\HostOperatorAccess;
 
 /**
- * Shows the Connect a project window and its actions to an actor who may issue install lines, which only the owner
+ * Shows the Connected projects window and its actions to an actor who may issue install lines, which only the owner
  * may.
  */
 final readonly class ConnectionsOwnerCheck implements VisibilityCheck

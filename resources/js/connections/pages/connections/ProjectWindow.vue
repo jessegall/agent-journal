@@ -57,8 +57,8 @@ function changeOpen(paths: string[]): void {
     <section aria-label="Project" class="flex h-full flex-col overflow-auto">
         <SwitchCase :value="shown">
             <template #none>
-                <EmptyState icon="folder" title="No project is connected">
-                    <Button variant="bordered" size="small" :href="data.connectAddress">Connect a project</Button>
+                <EmptyState icon="folder" title="No project is linked">
+                    <Button variant="bordered" size="small" :href="data.connectAddress">Link a local project</Button>
                 </EmptyState>
             </template>
             <template #offline>

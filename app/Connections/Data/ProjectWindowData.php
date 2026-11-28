@@ -12,7 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The Project window: where the connected project's tree stands, the project and the machine it is on, and its
- * root entries with the folders the user opened, and the address of Connect a project; no project is connected
+ * root entries with the folders the user opened, and the address of Connected projects; no project is connected
  * when its labels are null.
  */
 #[TypeScript]

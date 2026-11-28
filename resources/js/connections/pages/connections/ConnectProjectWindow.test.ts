@@ -138,12 +138,9 @@ function windowWith(canIssue: boolean) {
     });
 }
 
-/** Mounts the page and opens its Connect a project dialog, where the install line is made. */
+/** Mounts the page, whose one Link a local project card makes the install line in place. */
 async function openedWindow() {
-    const wrapper = windowWith(true);
-    await button(wrapper, 'Connect a project').trigger('click');
-
-    return wrapper;
+    return windowWith(true);
 }
 
 function button(wrapper: ReturnType<typeof windowWith>, label: string) {
@@ -200,11 +197,22 @@ describe('ConnectProjectWindow', () => {
         });
     });
 
+    it('draws one Link a local project card that makes the line in place, with no second card or dialog', () => {
+        const wrapper = windowWith(true);
+        const card = wrapper.get('section[aria-labelledby="link-local-project"]');
+
+        expect(card.get('h2').text()).toBe('Link a local project');
+        expect(card.text()).toContain('A project folder on a computer, linked to this journal.');
+        expect(card.findAll('button').map((each) => each.text())).toContain('Generate install line');
+        expect(wrapper.findAll('section[aria-labelledby="link-local-project"]')).toHaveLength(1);
+        expect(wrapper.text()).not.toContain('Connect a project');
+        expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
+    });
+
     it('offers no install action while connecting projects is switched off', () => {
         const wrapper = windowWith(false);
 
         expect(wrapper.text()).toContain(HOLD);
-        expect(button(wrapper, 'Connect a project').attributes('disabled')).toBeDefined();
         expect(
             wrapper.findAll('button').map((each) => each.text()),
         ).not.toContain('Generate install line');
@@ -349,13 +357,13 @@ describe('ConnectProjectWindow', () => {
         expect(row.find('button[aria-label^="Revoke connection for Owner laptop"]').exists()).toBe(true);
     });
 
-    it('says when no project is connected yet', () => {
+    it('says when no project is linked yet', () => {
         const data = windowData(true);
         const wrapper = mount(ConnectProjectWindow, {
             props: { data: { ...data, bindings: { ...data.bindings, rows: [] } } },
         });
 
-        expect(wrapper.text()).toContain('No projects connected yet');
+        expect(wrapper.text()).toContain('No projects linked yet');
     });
 
     it('offers Start for an eligible driver with its command and names why another is unavailable', () => {

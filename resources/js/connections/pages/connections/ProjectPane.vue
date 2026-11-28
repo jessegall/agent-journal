@@ -31,7 +31,7 @@ const { gaveUp, retry } = usePendingPoll(
                 </ul>
             </template>
             <template #none>
-                <Link :href="connectUrl" class="underline">Connect a project</Link>
+                <Link :href="connectUrl" class="underline">Link a local project</Link>
             </template>
             <template #pending>
                 <p>Reading the project's files…</p>

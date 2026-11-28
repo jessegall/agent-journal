@@ -11,7 +11,7 @@ use DateTimeImmutable;
 
 /**
  * A binding's relay reported and the binding's readiness changed, such as from pending to ready; the owner's
- * Connect a project window rereads on it.
+ * Connected projects window rereads on it.
  */
 final readonly class ProjectBindingReadinessChanged implements ClientUpdate, ConnectionEvent, ProjectBindingEvent
 {

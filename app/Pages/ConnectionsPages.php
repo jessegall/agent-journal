@@ -51,7 +51,7 @@ use App\Records\Contracts\TypeProvider;
 use App\Web\Enums\WindowPlace;
 
 /**
- * The pages Core's Connections declares, for the owner alone, under /connections: the Connect a project window.
+ * The pages Core's Connections declares, for the owner alone, under /connections: the Connected projects window.
  */
 final class ConnectionsPages implements NativePartProvider, NavigationProvider, PageProvider, TypeProvider
 {
@@ -70,7 +70,7 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
         return [
             Page::build()
                 ->key('connect')
-                ->title('Connect a project')
+                ->title('Connected projects')
                 ->icon(Icon::Connections)
                 ->pageType(ConnectProjectWindowData::class)
                 ->pageBuilder(ConnectProjectPageBuilder::class)
@@ -118,11 +118,11 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
     }
 
     /**
-     * Connect a project is found in the command palette and from Settings; the sidebar draws only the design's pages.
+     * Link a local project is found in the command palette and in Settings; the sidebar draws only the design's pages.
      */
     public function navigation(): array
     {
-        return [NavigationItem::page('connect', 'Connect a project', Icon::Connections, position: 50)->offSidebar()];
+        return [NavigationItem::page('connect', 'Link a local project', Icon::Connections, position: 50)->offSidebar()];
     }
 
     /**

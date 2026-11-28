@@ -5,7 +5,6 @@ import {
     revokeChosen as revokeChosenBindings,
 } from '@generated/routes/connections/bindings';
 import Button from '@kit/Button';
-import Dialog from '@kit/Dialog';
 import EmptyState from '@kit/EmptyState';
 import { dateTimeWithZone } from '@kit/format';
 import PageHeader from '@kit/PageHeader';
@@ -30,8 +29,6 @@ const attempts = computed(() => props.data.attempts);
 
 const refusal = ref<string | null>(null);
 
-/** Whether the Connect a project dialog, which makes the install line, is open. */
-const connecting = ref(false);
 // Whether the page was read again recently enough to trust a shown line is still the attempt's current one.
 const fresh = ref(true);
 let refreshing: ReturnType<typeof setInterval> | undefined;
@@ -268,24 +265,23 @@ function revokeBinding(bindingId: string, deviceName: string): void {
             </div>
         </template>
         <template v-if="!embedded">
-            <PageHeader title="Connect a project" :count="bindings.rows.length">
-                <template #actions>
-                    <Button :disabled="!data.canIssue" @click="connecting = true">Connect a project</Button>
-                </template>
-            </PageHeader>
+            <PageHeader title="Connected projects" :count="bindings.rows.length" />
         </template>
-        <section class="flex flex-col gap-3 px-4 sm:px-0">
-            <p>
-                Run a project on your own computer and keep its tasks, plans and
-                decisions on {{ data.serverName }} ({{ data.origin }}).
-            </p>
+        <section
+            class="flex flex-col gap-3 border-y border-line px-4 py-4 sm:rounded-card sm:border sm:bg-bg"
+            aria-labelledby="link-local-project"
+        >
+            <div class="flex flex-col gap-0.5">
+                <h2 id="link-local-project" class="font-medium">Link a local project</h2>
+                <p class="text-small text-muted-foreground">A project folder on a computer, linked to this journal.</p>
+            </div>
             <template v-for="reason in data.holdReasons" :key="reason">
                 <p class="text-small text-muted-foreground">{{ reason }}</p>
             </template>
-            <ReleasePlatforms :release="data.release" />
-            <template v-if="embedded">
+            <template v-if="data.canIssue">
                 <InstallLinePanel :projects="data.projects" :attempts="attempts.rows" :fresh="fresh" />
             </template>
+            <ReleasePlatforms :release="data.release" />
             <template v-if="refusal !== null">
                 <p class="text-small text-danger">{{ refusal }}</p>
             </template>
@@ -300,15 +296,7 @@ function revokeBinding(bindingId: string, deviceName: string): void {
         </template>
         <p class="sr-only" role="status">{{ recovery }}</p>
         <template v-if="bindings.rows.length === 0">
-            <EmptyState
-                icon="connections"
-                title="No projects connected yet"
-                text="Connect a project to keep its work on this journal while it runs on your computer."
-            >
-                <template v-if="!embedded">
-                    <Button :disabled="!data.canIssue" @click="connecting = true">Connect a project</Button>
-                </template>
-            </EmptyState>
+            <EmptyState icon="connections" title="No projects linked yet" text="A linked project shows here." />
         </template>
         <template v-else>
             <div class="flex flex-wrap items-center gap-2 px-4 sm:px-0">
@@ -355,19 +343,5 @@ function revokeBinding(bindingId: string, deviceName: string): void {
                 </div>
             </template>
         </template>
-        <Dialog :open="connecting && !embedded" title="Connect a project" @close="connecting = false">
-            <div class="flex flex-col gap-3">
-                <p class="text-small text-muted-foreground">
-                    Run this command in a terminal inside your project folder. It
-                    works once, for ten minutes, and lets this server direct an agent
-                    to read and change files in that folder.
-                </p>
-                <InstallLinePanel
-                    :projects="data.projects"
-                    :attempts="attempts.rows"
-                    :fresh="fresh"
-                />
-            </div>
-        </Dialog>
     </div>
 </template>

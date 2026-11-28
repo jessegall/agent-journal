@@ -212,16 +212,12 @@ function cancel(): void {
             </div>
         </template>
         <template v-else>
+            <p class="text-small text-muted-foreground">In a terminal in the project's folder, run:</p>
             <InstallLineField
                 :line="issued.installLine"
                 :expires-at="issued.expiresAt"
                 :is-fresh="fresh"
             />
-            <p class="text-small text-muted-foreground">
-                If nothing installs, check the journal's address and this
-                install line. The folder is connected only once the installer
-                says so.
-            </p>
             <div class="flex gap-2">
                 <Button
                     variant="bordered"
