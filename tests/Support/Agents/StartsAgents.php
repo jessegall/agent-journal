@@ -102,7 +102,6 @@ trait StartsAgents
             StartPolicy::withoutProfile(new ExecutionPolicy(
                 ExecutionModeType::RequiredContainer,
                 self::IMAGE,
-                'helper-7',
                 ExecutionBudgets::defaults(),
                 [],
             )),
@@ -134,7 +133,6 @@ trait StartsAgents
         $policy = new ExecutionPolicy(
             ExecutionModeType::RequiredContainer,
             $image,
-            'helper-7',
             ExecutionBudgets::defaults(),
             [],
         );
@@ -176,7 +174,6 @@ trait StartsAgents
         return new ExecutionPolicy(
             ExecutionModeType::RequiredContainer,
             self::IMAGE,
-            'helper-7',
             ExecutionBudgets::defaults(),
             [],
         );

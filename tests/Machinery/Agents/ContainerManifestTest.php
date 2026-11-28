@@ -612,7 +612,6 @@ final class ContainerManifestTest extends TestCase
         return new ExecutionPolicy(
             ExecutionModeType::RequiredContainer,
             self::IMAGE,
-            'helper-7',
             ExecutionBudgets::defaults(),
             [],
         );

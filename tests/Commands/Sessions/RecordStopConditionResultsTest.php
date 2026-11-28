@@ -75,7 +75,7 @@ final class RecordStopConditionResultsTest extends TestCase
     {
         $unfrozen = $this->journal->signedStart('Test agent', 'writing-helper');
         $empty = $this->journal->signedStart('Test agent 2', 'writing-helper');
-        SessionPolicy::create($empty->session, StartPolicy::mainOnHost('/workspace'));
+        SessionPolicy::create($empty->session, StartPolicy::mainOnHost());
 
         $this->assertSame(AnswerType::Allow, $this->typeOf($this->stop($unfrozen, 'stop-1')));
         $this->assertSame(AnswerType::Allow, $this->typeOf($this->stop($empty, 'stop-1')));
@@ -88,7 +88,7 @@ final class RecordStopConditionResultsTest extends TestCase
     private function helperWithConditions(): TestStart
     {
         $start = $this->journal->signedStart('Test agent 3', 'writing-helper');
-        $policy = StartPolicy::mainOnHost('/workspace');
+        $policy = StartPolicy::mainOnHost();
         SessionPolicy::create($start->session, new StartPolicy(
             $policy->access,
             new StopConditions([StopCondition::cleanWorktree()]),

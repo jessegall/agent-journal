@@ -7,7 +7,6 @@ namespace App\Sessions\Values;
 use App\Agents\Enums\ExecutionModeType;
 use App\Values\AccessPolicy;
 use App\Values\ExecutionBudgets;
-use App\Values\ProfileStartPolicy;
 
 /**
  * The policy a start runs under, frozen with the session it starts: what the agent may reach, when it may stop, how
@@ -41,16 +40,15 @@ final readonly class StartPolicy
     }
 
     /**
-     * A user's main agent started with an explicit driver and model and no profile: on the protected host, in
-     * the given folder, with the default budgets.
+     * A user's main agent started with an explicit driver and model and no profile: on the protected host, with the
+     * default budgets.
      */
-    public static function mainOnHost(string $worktree): self
+    public static function mainOnHost(): self
     {
         return self::withoutProfile(
             ExecutionPolicy::from([
                 'mode' => ExecutionModeType::ProtectedHost,
                 'image_reference' => null,
-                'worktree' => $worktree,
                 'budgets' => ExecutionBudgets::defaults(),
                 'network_capabilities' => [],
             ]),
@@ -67,11 +65,25 @@ final readonly class StartPolicy
             ExecutionPolicy::from([
                 'mode' => ExecutionModeType::RequiredContainer,
                 'image_reference' => $imageReference,
-                'worktree' => ProfileStartPolicy::WORKSPACE,
                 'budgets' => ExecutionBudgets::defaults(),
                 'network_capabilities' => [],
                 'is_attachable' => true,
             ]),
+        );
+    }
+
+    /**
+     * The same policy frozen in the agent's workspace, as one start of it runs.
+     */
+    public function inWorkspace(FrozenWorkspace $workspace): self
+    {
+        return new self(
+            $this->access,
+            $this->stopConditions,
+            $this->execution->inWorkspace($workspace),
+            $this->profileKey,
+            $this->profileRevision,
+            $this->configurationHash,
         );
     }
 

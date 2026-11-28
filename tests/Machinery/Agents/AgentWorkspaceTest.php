@@ -6,12 +6,16 @@ namespace Tests\Machinery\Agents;
 
 use App\Agents\Drivers\Enums\DriverType;
 use App\Models\Agents\Agent;
+use App\Models\Sessions\SessionPolicy;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Values\ProjectWorkspace;
+use App\Sessions\Values\FrozenWorkspace;
+use App\Sessions\Values\StartPolicy;
 use Illuminate\Database\QueryException;
+use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -57,5 +61,18 @@ final class AgentWorkspaceTest extends TestCase
             $elsewhere->id,
             WorkspaceMode::Direct,
         ));
+    }
+
+    public function test_a_start_is_frozen_in_its_agents_workspace(): void
+    {
+        $start = TestStart::start();
+
+        $frozen = SessionPolicy::create($start->session, StartPolicy::mainOnHost());
+
+        $this->assertEquals(
+            FrozenWorkspace::of($start->agent),
+            $frozen->execution_policy->workspace,
+        );
+        $this->assertSame(WorkspaceMode::Direct, $frozen->execution_policy->workspace?->mode);
     }
 }

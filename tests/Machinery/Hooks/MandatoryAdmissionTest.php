@@ -24,7 +24,6 @@ use App\Support\Inputs\Values\DriverToolInput;
 use App\Support\StackOperationDeadline;
 use App\Values\ExecutionBudgets;
 use App\Values\ProfileBase;
-use App\Values\ProfileStartPolicy;
 use Closure;
 use Tests\Fixtures\Hooks\CountedAdmission;
 use Tests\Fixtures\Hooks\ScriptedState;
@@ -145,7 +144,6 @@ final class MandatoryAdmissionTest extends TestCase
                 new ExecutionPolicy(
                     ExecutionModeType::RequiredContainer,
                     self::IMAGE,
-                    ProfileStartPolicy::WORKSPACE,
                     ExecutionBudgets::mainAgent(),
                     [],
                 ),

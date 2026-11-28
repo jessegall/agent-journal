@@ -75,7 +75,7 @@ final class StopCompletionTest extends TestCase
     {
         Event::fake([StopCheckCertified::class]);
         $start = $this->journal->signedStart('Reader', 'read-only-helper');
-        SessionPolicy::create($start->session, StartPolicy::mainOnHost('/workspace'));
+        SessionPolicy::create($start->session, StartPolicy::mainOnHost());
         $this->startedFor($start);
 
         $decision = $this->stop($start, 'stop-1');
@@ -131,7 +131,7 @@ final class StopCompletionTest extends TestCase
     private function helperWithConditions(): TestStart
     {
         $start = $this->journal->signedStart('Writer', 'writing-helper');
-        $policy = StartPolicy::mainOnHost('/workspace');
+        $policy = StartPolicy::mainOnHost();
         SessionPolicy::create($start->session, new StartPolicy(
             $policy->access,
             new StopConditions([StopCondition::cleanWorktree()]),

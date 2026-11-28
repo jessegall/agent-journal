@@ -182,7 +182,6 @@ final readonly class PolicyResolver
             return new ExecutionPolicy(
                 ExecutionModeType::RequiredContainer,
                 $this->image->reference,
-                ProfileStartPolicy::WORKSPACE,
                 $type->containedBudgets,
                 [],
                 $type->isAttachable(),
@@ -200,7 +199,6 @@ final readonly class PolicyResolver
         return ExecutionPolicy::from([
             'mode' => $mode,
             'image_reference' => $image,
-            'worktree' => ProfileStartPolicy::WORKSPACE,
             'budgets' => ExecutionBudgets::defaults(),
             'network_capabilities' => [],
         ]);

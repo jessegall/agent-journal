@@ -98,7 +98,7 @@ final class StartAgentRequest extends FormRequest
             // An installation that runs its agents contained starts its main agents in a container too.
             $arrangement->arrangement->isContained()
                 ? StartPolicy::mainInContainer($image->reference)
-                : StartPolicy::mainOnHost(base_path()),
+                : StartPolicy::mainOnHost()),
             $driverType,
         ));
     }

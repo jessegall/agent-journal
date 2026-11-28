@@ -40,7 +40,7 @@ final class OpenStopCheckTest extends TestCase
     public function test_a_stop_without_conditions_passes_and_is_certified_as_it_opens(): void
     {
         $start = $this->journal->signedStart('Writer', 'writing-helper');
-        SessionPolicy::create($start->session, StartPolicy::mainOnHost('/workspace'));
+        SessionPolicy::create($start->session, StartPolicy::mainOnHost());
 
         $this->journal->runAsStart($start, new OpenStopCheckCommand($start->agent->id, $start->session->id, 'stop-1'));
 
@@ -50,7 +50,7 @@ final class OpenStopCheckTest extends TestCase
 
     private function withConditions(TestStart $start): TestStart
     {
-        $policy = StartPolicy::mainOnHost('/workspace');
+        $policy = StartPolicy::mainOnHost();
         SessionPolicy::create($start->session, new StartPolicy(
             $policy->access,
             new StopConditions([StopCondition::cleanWorktree()]),

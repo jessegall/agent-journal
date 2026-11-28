@@ -75,7 +75,7 @@ final class CertifyPassedStopsTest extends TestCase
     private function helperWithConditions(): TestStart
     {
         $start = $this->journal->signedStart('Test agent', 'writing-helper');
-        $policy = StartPolicy::mainOnHost('/workspace');
+        $policy = StartPolicy::mainOnHost();
         SessionPolicy::create($start->session, new StartPolicy(
             $policy->access,
             new StopConditions([StopCondition::cleanWorktree()]),
