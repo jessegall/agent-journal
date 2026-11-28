@@ -47,6 +47,26 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
         );
     }
 
+    public function test_a_lost_reply_asked_again_answers_the_same_agent_and_a_changed_body_makes_none(): void
+    {
+        $this->journal->owner()->idleAgent('Main', 'main-agent');
+        $body = [
+            'requestId' => strtolower((string) Str::ulid()),
+            'driver' => DefaultDrivers::CLAUDE_CODE,
+            'model' => 'claude-opus-5-5',
+        ];
+        $agents = fn () => Agent::query()->where('name', 'like', 'Agent %')->pluck('id')->all();
+
+        $this->journal->route('POST', 'agents.create-main', payload: $body)->assertRedirect();
+        $first = $agents();
+        $this->journal->route('POST', 'agents.create-main', payload: $body)
+            ->assertRedirect()
+            ->assertInertiaFlash(CreateMainAgentController::CREATED_AGENT, $first[0]);
+        $this->journal->route('POST', 'agents.create-main', payload: [...$body, 'model' => 'claude-sonnet-5-5']);
+
+        $this->assertSame([1, $first], [count($first), $agents()]);
+    }
+
     public function test_a_title_or_first_message_without_an_effort_does_not_validate(): void
     {
         $this->journal->owner();
