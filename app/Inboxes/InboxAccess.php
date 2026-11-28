@@ -14,7 +14,7 @@ use App\Support\ActorReference;
 /**
  * Who may open an inbox for a member set: an interactive opener only for a set it is part of, never naming the
  * journal itself; every member a known actor, and a user one admitted to inboxes. The journal's own trusted entries
- * open for any known members.
+ * open for the members they name, as provisioning does before an actor is admitted.
  */
 final readonly class InboxAccess
 {
@@ -26,20 +26,23 @@ final readonly class InboxAccess
     public function assertMayOpen(ActorReference $opener, InboxMembers $members): void
     {
         $system = ActorReference::system();
-        $trusted = $opener->isSameAs($system);
-        $openerIsMember = false;
+
+        if ($opener->isSameAs($system)) {
+            return;
+        }
 
         foreach ($members->actors as $member) {
-            $openerIsMember = $openerIsMember || $member->isSameAs($opener);
-
-            if (! $trusted && $member->isSameAs($system)) {
+            if ($member->isSameAs($system)) {
                 throw InvalidInboxMembers::unknownMember($member->text());
             }
 
-            $this->assertEligible($member);
+            $this->assertKnown($member);
+            $this->assertAdmitted($member);
         }
 
-        if (! $trusted && ! $openerIsMember) {
+        $openers = array_filter($members->actors, fn (ActorReference $member) => $member->isSameAs($opener));
+
+        if ($openers === []) {
             throw InvalidInboxMembers::openerNotAMember();
         }
     }
@@ -47,14 +50,20 @@ final readonly class InboxAccess
     /**
      * @throws InvalidInboxMembers
      */
-    private function assertEligible(ActorReference $member): void
+    private function assertKnown(ActorReference $member): void
     {
         try {
             $this->actors->get($member);
         } catch (ActorUnavailable $missing) {
             throw InvalidInboxMembers::unknownMember($member->text());
         }
+    }
 
+    /**
+     * @throws InvalidInboxMembers
+     */
+    private function assertAdmitted(ActorReference $member): void
+    {
         if ($member->isUser() && ! $this->eligibility->isAdmitted($member)) {
             throw InvalidInboxMembers::unknownMember($member->text());
         }

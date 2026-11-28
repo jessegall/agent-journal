@@ -74,6 +74,18 @@ final class MessageReadEntry extends JournalModel implements EventSource, Readab
             return;
         }
 
+        self::recordFirst($message, $reader, $at);
+    }
+
+    /**
+     * Records the reader's first read of a message it has not read, raising MessageRead; a concurrent first read of the
+     * same reader that inserted first keeps its row, and this one raises nothing.
+     */
+    public static function recordFirst(
+        Message $message,
+        MessageSender&MessageReceiver $reader,
+        CarbonImmutable $at,
+    ): void {
         $entry = new self();
         $entry->message_id = $message->id;
         $entry->reader_type = $reader->participantType();

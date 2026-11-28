@@ -37,7 +37,7 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
         $at = $this->clock->now();
 
         foreach ($readable as $message) {
-            MessageReadEntry::create($message, $reader, $at);
+            MessageReadEntry::recordFirst($message, $reader, $at);
         }
 
         return new ShownMessages(array_values($readable->map(ShownMessage::of(...))->all()));

@@ -41,7 +41,7 @@ final class ProvisionActorInboxTest extends TestCase
         $actor = $this->provision('Ada');
 
         $opened = $this->journal->runAsJournal(
-            CommandEntry::HostControl,
+            CommandEntry::Application,
             self::TRUSTED_ENTRY,
             new OpenInboxCommand([$actor], 'Notes'),
         );
@@ -55,7 +55,7 @@ final class ProvisionActorInboxTest extends TestCase
         $own = Inbox::findPersonalOf($actor)->id;
         $other = $this->provision('Bea');
 
-        $this->journal->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, new JoinInboxCommand($own, $other));
+        $this->journal->runAsJournal(CommandEntry::Application, self::TRUSTED_ENTRY, new JoinInboxCommand($own, $other));
 
         $this->assertSame($own, Inbox::findPersonalOf($actor)->id);
     }

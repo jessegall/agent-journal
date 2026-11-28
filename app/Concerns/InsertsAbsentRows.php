@@ -16,14 +16,16 @@ use Illuminate\Container\Container;
 trait InsertsAbsentRows
 {
     /**
-     * Inserts this new row unless its key is taken, and answers whether it did. The insert reads nothing, so no read
-     * scope applies.
+     * Inserts this new row unless its key is taken, and answers whether it did; a row with no key yet gets its ULID
+     * first, as a save gives it. The insert reads nothing, so no read scope applies.
      */
     protected function insertIfAbsent(): bool
     {
         if ($this->usesTimestamps()) {
             $this->updateTimestamps();
         }
+
+        $this->setUniqueIds();
 
         $inserted = static::query()->withoutGlobalScopes()->insertOrIgnore($this->getAttributes()) === 1;
 
