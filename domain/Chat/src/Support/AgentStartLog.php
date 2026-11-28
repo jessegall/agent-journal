@@ -15,7 +15,6 @@ use App\Models\Drivers\DriverRequest;
 use App\Models\Drivers\RetryAttempt;
 use App\Models\Hosts\HostProcess;
 use App\Models\Sessions\SessionProcess;
-use App\Time\Contracts\ServerClock;
 use App\Values\RetrySchedule;
 use App\Values\ShownShellLine;
 use Carbon\CarbonImmutable;
@@ -41,7 +40,6 @@ final readonly class AgentStartLog
      */
     private const int LINE_LIMIT = 50;
 
-    public function __construct(private ServerClock $clock) {}
 
     /**
      * The technical details: every start with every row of its retries, read by the panel's loader only while the
@@ -345,13 +343,13 @@ final readonly class AgentStartLog
                 continue;
             }
 
+            // The chat counts the seconds down to retryAt itself, after these words.
             if ($newest->outcome === null) {
-                $left = max(0, (int) ceil($this->clock->now()->diffInSeconds($newest->retry_at, false)));
                 $lines[] = $this->line(
                     "{$series}-retry",
                     $newest->created_at,
                     AgentLogLineType::Retrying,
-                    "{$action->label()} failed · retry {$retry} in {$left} s",
+                    "{$action->label()} failed · retry {$retry}",
                     $newest->retry_at,
                 );
             }

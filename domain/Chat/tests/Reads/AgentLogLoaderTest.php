@@ -137,7 +137,7 @@ final class AgentLogLoaderTest extends TestCase
             fn (AgentLogLineData $line) => $line->type === AgentLogLineType::Retrying,
         ));
         $this->assertSame(
-            [['Turn open failed · retry 1 of 3 in 5 s', $waiting->retry_at->toIso8601String()], false],
+            [['Turn open failed · retry 1 of 3', $waiting->retry_at->toIso8601String()], false],
             [
                 [$retrying[0]->detail, $retrying[0]->retryAt],
                 array_any($lines, fn (AgentLogLineData $line) => $line->isFailure),
