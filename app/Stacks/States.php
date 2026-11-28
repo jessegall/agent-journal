@@ -63,10 +63,7 @@ final readonly class States
             throw StartPayloadRefused::of($stateClass, $payload);
         }
 
-        $state = $this->build($stateClass, $payload);
-        assert($state instanceof $stateClass);
-
-        return $state;
+        return $this->build($stateClass, $payload);
     }
 
     /**
@@ -122,7 +119,10 @@ final readonly class States
     }
 
     /**
-     * @param  class-string<AgentState>  $stateClass
+     * @template TState of AgentState
+     *
+     * @param  class-string<TState>  $stateClass
+     * @return TState
      */
     private function build(string $stateClass, StartPayload $payload): AgentState
     {
