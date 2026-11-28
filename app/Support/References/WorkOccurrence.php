@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\References;
 
-use App\Stacks\References\StateReference;
+use App\Engine\Enums\NoSubject;
 use App\Stacks\References\SubjectReference;
 
 /**
@@ -20,17 +20,15 @@ final readonly class WorkOccurrence
     ) {}
 
     /**
-     * The occurrence a frame reference names; a state about no subject is its type's only occurrence.
+     * The occurrence a state of the type about the subject names; a state about no subject is its type's only one.
      */
-    public static function of(StateReference $reference): self
+    public static function of(string $typeKey, SubjectReference|NoSubject $subject): self
     {
-        $subject = $reference->subject;
-
         if ($subject instanceof SubjectReference) {
-            return new self($reference->typeKey, $subject->id, $subject->runNumber);
+            return new self($typeKey, $subject->id, $subject->runNumber);
         }
 
-        return new self($reference->typeKey, '', 0);
+        return new self($typeKey, '', 0);
     }
 
     /**

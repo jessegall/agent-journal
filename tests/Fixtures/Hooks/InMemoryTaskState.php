@@ -6,6 +6,7 @@ namespace Tests\Fixtures\Hooks;
 
 use App\Stacks\AgentState;
 use App\Stacks\Contracts\Work\UniqueSubjectState;
+use App\Stacks\References\SubjectReference;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
 use App\Support\RecordIdentity;
@@ -21,6 +22,11 @@ use Tests\Support\TestText;
 final class InMemoryTaskState extends AgentState implements UniqueSubjectState
 {
     public function __construct(private readonly int $number, private readonly int $runNumber, private readonly InMemoryTasks $tasks) {}
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference(SubjectIds::of((string) $this->number), $this->runNumber);
+    }
 
     public function stateSubject(): RecordIdentity
     {

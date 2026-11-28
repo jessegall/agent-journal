@@ -16,7 +16,6 @@ use App\Sessions\Enums\StartOriginType;
 use App\Sessions\States\Support\SessionStateLifecycle;
 use App\Sessions\Values\StartPolicy;
 use App\Stacks\Exceptions\StateTransferUnknown;
-use App\Stacks\References\StateReference;
 use App\Stacks\References\SubjectReference;
 use App\Stacks\StateTypes;
 use App\Support\ActorReference;
@@ -99,7 +98,7 @@ final class ContinueStackTest extends TestCase
             $subject = new SubjectReference(Task::factory()->create(['title' => 'Owed work'])->id, 1);
             $frames[] = new FrameRecord(
                 "frame-{$position}",
-                new StateReference($typeKey, $subject),
+                $typeKey, $subject,
                 false,
                 1,
                 CarbonImmutable::now(),
@@ -157,6 +156,6 @@ final class ContinueStackTest extends TestCase
     {
         $row = AgentStackRow::query()->withoutGlobalScopes()->where('session_id', $session->id)->sole();
 
-        return array_map(fn (FrameRecord $record) => $record->reference->typeKey, $row->frames->all());
+        return array_map(fn (FrameRecord $record) => $record->typeKey, $row->frames->all());
     }
 }

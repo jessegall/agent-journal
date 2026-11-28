@@ -6,7 +6,7 @@ namespace App\Mcp\Support;
 
 use App\Mcp\Data\ToolResult;
 use App\Stacks\Contracts\Work\CurrentState;
-use App\Stacks\References\StateReference;
+use App\Stacks\Frames\Frame;
 use App\Support\AgentContext;
 use App\Values\StackTarget;
 use Illuminate\Contracts\Container\Container;
@@ -37,7 +37,7 @@ final readonly class OverviewResolver
             'agent_id' => $this->agent->agentId,
             'session_id' => $this->agent->sessionId,
             'stack_state' => $this->states->top(new StackTarget($this->agent->agentId, $this->agent->sessionId))
-                ->map(fn (StateReference $state) => $state->typeKey)
+                ->map(fn (Frame $frame) => $frame->typeKey)
                 ->getOrElse(null),
             'sections' => (object) $sections,
         ], []);

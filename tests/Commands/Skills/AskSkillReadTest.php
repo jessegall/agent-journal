@@ -11,7 +11,9 @@ use App\Models\Agents\AgentSession;
 use App\Skills\Commands\AskSkillRead\AskSkillReadCommand;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Exceptions\SkillReadRefused;
-use App\Stacks\Support\ReadSkillStateReference;
+use App\Stacks\ReadSkillState;
+use App\Stacks\StartPayloads\SessionStart;
+use App\Stacks\States;
 use Tests\Fixtures\Agents\TestSelections;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
@@ -54,7 +56,7 @@ final class AskSkillReadTest extends TestCase
         $this->ask($session, [$first]);
         $this->ask($session, [$first, $second]);
 
-        $this->journal->stateOn($session, ReadSkillStateReference::forSession($session->id), fn (StateHandle $reading) => $reading
+        $this->journal->stateOn($session, $this->app->make(States::class)->makeAs(ReadSkillState::class, new SessionStart($session->target)), fn (StateHandle $reading) => $reading
             ->tick(
                 fn (StateAssert $state) => $state->where('skillKeys', [$first, $second]),
             ));
@@ -67,7 +69,7 @@ final class AskSkillReadTest extends TestCase
 
         $this->assertSame([$first], $this->ask($session, [$first]));
 
-        $this->journal->stateOn($session, ReadSkillStateReference::forSession($session->id), fn (StateHandle $reading) => $reading
+        $this->journal->stateOn($session, $this->app->make(States::class)->makeAs(ReadSkillState::class, new SessionStart($session->target)), fn (StateHandle $reading) => $reading
             ->tick(
                 fn (StateAssert $state) => $state->where('skillKeys', [$first]),
             ));
@@ -78,7 +80,7 @@ final class AskSkillReadTest extends TestCase
         $session = $this->handed($this->journal->sessionOf('Writer'));
         [$first, $second] = $session->skill_keys;
         $this->ask($session, [$first]);
-        $this->journal->stateOn($session, ReadSkillStateReference::forSession($session->id), fn (StateHandle $reading) => $reading
+        $this->journal->stateOn($session, $this->app->make(States::class)->makeAs(ReadSkillState::class, new SessionStart($session->target)), fn (StateHandle $reading) => $reading
             ->event(
                 new SkillRead($session->id, $first, ReadEvidence::SkillShow),
                 fn (StateAssert $state) => $state->isFinished(),
@@ -86,7 +88,7 @@ final class AskSkillReadTest extends TestCase
 
         $this->ask($session, [$second]);
 
-        $this->journal->stateOn($session, ReadSkillStateReference::forSession($session->id), fn (StateHandle $reading) => $reading
+        $this->journal->stateOn($session, $this->app->make(States::class)->makeAs(ReadSkillState::class, new SessionStart($session->target)), fn (StateHandle $reading) => $reading
             ->tick(
                 fn (StateAssert $state) => $state->where('skillKeys', [$second]),
             ));
@@ -99,7 +101,7 @@ final class AskSkillReadTest extends TestCase
 
         $this->ask($writer, [$writer->skill_keys[0]]);
 
-        $this->journal->assertNoFrame($reader, ReadSkillStateReference::forSession($reader->id));
+        $this->journal->assertNoFrame($reader, $this->app->make(States::class)->makeAs(ReadSkillState::class, new SessionStart($reader->target)));
     }
 
     public function test_a_key_the_session_was_not_handed_is_refused_naming_it_and_the_stack_stays(): void
@@ -112,7 +114,7 @@ final class AskSkillReadTest extends TestCase
         try {
             $this->ask($session, [$session->skill_keys[0], 'no-such-skill']);
         } finally {
-            $this->journal->assertNoFrame($session, ReadSkillStateReference::forSession($session->id));
+            $this->journal->assertNoFrame($session, $this->app->make(States::class)->makeAs(ReadSkillState::class, new SessionStart($session->target)));
         }
     }
 
@@ -126,7 +128,7 @@ final class AskSkillReadTest extends TestCase
         try {
             $this->ask($session, [$session->skill_keys[0]]);
         } finally {
-            $this->journal->assertNoFrame($session, ReadSkillStateReference::forSession($session->id));
+            $this->journal->assertNoFrame($session, $this->app->make(States::class)->makeAs(ReadSkillState::class, new SessionStart($session->target)));
         }
     }
 

@@ -17,8 +17,8 @@ use App\Skills\Resolvers\Support\SkillContextResolver;
 use App\Skills\SkillSelection;
 use App\Skills\Values\HandedSkillsReport;
 use App\Skills\Values\SkillEntry;
-use App\Stacks\Decisions\StateReferenceKeys;
-use App\Stacks\Support\ReadSkillStateReference;
+use App\Stacks\ReadSkillState;
+use App\Stacks\StateTypes;
 use App\Support\Inspection\Contracts\StackInspectionQuery;
 use App\Values\SessionSkillStatus;
 use App\Values\SkillStatus;
@@ -113,7 +113,7 @@ final readonly class SkillStatusResolver
      */
     private function waitingSkillsOf(AgentSession $session): array
     {
-        $typeKey = StateReferenceKeys::of(ReadSkillStateReference::class);
+        $typeKey = StateTypes::keyOf(ReadSkillState::class);
         $waiting = [];
 
         foreach ($this->stacks->forTarget($session->target)->frames as $frame) {

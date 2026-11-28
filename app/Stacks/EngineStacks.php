@@ -9,7 +9,6 @@ use App\Exceptions\StackTargetRefused;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentStackRow;
 use App\Stacks\Mutations\StatePush;
-use App\Stacks\References\StateReference;
 use App\Support\StackTransaction;
 use App\Values\StackTarget;
 
@@ -28,7 +27,7 @@ final readonly class EngineStacks
         private StateCommandPublisher $stateCommands,
     ) {}
 
-    public function push(StackTarget $target, StateReference $reference): void
+    public function push(StackTarget $target, AgentState $state): void
     {
         $this->transaction->assertOpen($target);
         $this->access->assertTargetGranted($target);
@@ -38,7 +37,7 @@ final readonly class EngineStacks
         }
 
         $row = AgentStackRow::findLockedAuthorizedFor($target);
-        $this->statePush->push($target, $row, $reference);
+        $this->statePush->push($target, $row, $state);
     }
 
     /**

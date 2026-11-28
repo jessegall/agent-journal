@@ -9,6 +9,7 @@ use App\Stacks\AgentState;
 use App\Stacks\Attributes\StateType;
 use App\Stacks\Contracts\Work\DurableState;
 use App\Stacks\Contracts\Work\WorkState;
+use App\Stacks\References\SubjectReference;
 use App\Support\RecordIdentity;
 use App\Values\AgentText;
 use Domain\Plans\Events\PlanCancelled;
@@ -16,7 +17,7 @@ use Domain\Plans\Events\PlanEvent;
 use Domain\Plans\Events\PlanFinished;
 use Domain\Plans\Events\PlanProgressChanged;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Support\States\Support\WorkOnPlanStateReference;
+use Domain\Plans\Support\States\StartPayloads\PlanWorkStart;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -24,7 +25,7 @@ use PhpOption\Some;
  * An agent working on a started plan. The plan stays open until the state receives it finished or cancelled; it keeps
  * the newest counts it received for the plan and shows them in its instruction.
  */
-#[StateType(WorkOnPlanStateReference::class, version: 1)]
+#[StateType('plans.work', schemaVersion: 1)]
 final class WorkOnPlanState extends AgentState implements DurableState, WorkState
 {
     private bool $isOpen = true;
@@ -37,7 +38,17 @@ final class WorkOnPlanState extends AgentState implements DurableState, WorkStat
 
     private int $countedAtMicroseconds = 0;
 
-    public function __construct(private readonly string $planId) {}
+    private readonly string $planId;
+
+    public function __construct(PlanWorkStart $start)
+    {
+        $this->planId = $start->planId;
+    }
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference($this->planId, 1);
+    }
 
     public function stateSubject(): RecordIdentity
     {

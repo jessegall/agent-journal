@@ -8,8 +8,9 @@ use App\Hooks\Enums\AnswerType;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Drivers\DriverTurn;
 use App\Sessions\States\ClosingWordsState;
-use App\Sessions\States\Support\ClosingWordsStateReference;
-use App\Stacks\References\StateReference;
+use App\Stacks\AgentState;
+use App\Stacks\StartPayloads\SessionStart;
+use App\Stacks\States;
 use Carbon\CarbonImmutable;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
@@ -58,8 +59,8 @@ final class ClosingWordsStateTest extends TestCase
             ->stop(fn (StateAssert $state) => $state->stackAnswers(AnswerType::Allow)));
     }
 
-    private function closingWords(): StateReference
+    private function closingWords(): AgentState
     {
-        return ClosingWordsStateReference::forSession($this->journal->sessionOf('Planner')->target);
+        return $this->app->make(States::class)->makeAs(ClosingWordsState::class, new SessionStart($this->journal->sessionOf('Planner')->target));
     }
 }

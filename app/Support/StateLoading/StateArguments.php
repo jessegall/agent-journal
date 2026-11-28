@@ -16,23 +16,13 @@ final readonly class StateArguments
 {
     /**
      * @param  array<string, mixed>  $values
-     * @param  array<string, mixed>  $constructorValues
      * @param  array<string, mixed>  $propertyValues
      */
     public function __construct(
         public RegisteredStateType $type,
         public array $values,
-        public array $constructorValues = [],
         public array $propertyValues = [],
     ) {}
-
-    /**
-     * @param  array<string, mixed>  $values
-     */
-    public function withConstructorValues(array $values): self
-    {
-        return clone ($this, ['constructorValues' => $values]);
-    }
 
     /**
      * @param  array<string, mixed>  $values

@@ -10,7 +10,8 @@ use App\Events\Messages\MessageSent;
 use App\Models\Agents\Agent;
 use App\Models\Inboxes\InboxMember;
 use App\Stacks\Contracts\Work\AgentStacks;
-use App\Stacks\Support\ReadMessageStateReference;
+use App\Stacks\StartPayloads\InboxReading;
+use App\Stacks\States;
 
 /**
  * Puts the reading state of the inbox on the stack of every agent attached to it but the sender, in the same
@@ -20,7 +21,7 @@ use App\Stacks\Support\ReadMessageStateReference;
 #[InCommandTransaction]
 final readonly class PushReadMessageState implements Listener
 {
-    public function __construct(private AgentStacks $stacks) {}
+    public function __construct(private AgentStacks $stacks, private States $states) {}
 
     public function handle(MessageSent $event): void
     {
@@ -28,7 +29,7 @@ final readonly class PushReadMessageState implements Listener
             if (! $event->sender->isSameAs($agent)) {
                 $this->stacks->pushFor(
                     $agent,
-                    ReadMessageStateReference::forInbox($event->inboxId, $agent->id),
+                    $this->states->make(new InboxReading($event->inboxId, $agent->id)),
                 );
             }
         }

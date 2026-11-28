@@ -8,9 +8,10 @@ use App\Asks\Commands\OfferNextAsk\OfferNextAskCommand;
 use App\Events\Asks\AskClosed;
 use App\Events\Asks\AskLevelAssigned;
 use App\Models\Asks\AskLevel;
+use App\Stacks\AgentState;
 use App\Stacks\AnswerAskState;
-use App\Stacks\References\StateReference;
-use App\Stacks\Support\AnswerAskStateReference;
+use App\Stacks\StartPayloads\AskLevelStart;
+use App\Stacks\States;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsState;
@@ -71,13 +72,13 @@ final class AnswerAskStateTest extends TestCase
     /**
      * The state of a level held in memory only: it keeps what it needs of the level in its own values.
      */
-    private function answering(): StateReference
+    private function answering(): AgentState
     {
         $level = new AskLevel();
         $level->id = self::LEVEL;
         $level->ask_id = self::ASK;
         $level->version = 1;
 
-        return AnswerAskStateReference::forLevel($level);
+        return $this->app->make(States::class)->make(new AskLevelStart($level));
     }
 }

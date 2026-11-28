@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Support\Storage;
 
 use App\Exceptions\InvalidBottomState;
-use App\Sessions\States\Support\ReadyStateReference;
-use App\Stacks\Decisions\StateReferenceKeys;
+use App\Sessions\States\ReadyState;
+use App\Stacks\StateTypes;
 use App\Support\Ticks\TickingTypes;
 use App\Values\WorkReference;
 use Carbon\CarbonImmutable;
@@ -34,7 +34,7 @@ final readonly class FrameRecords
         $entered = null;
 
         foreach ($this->records as $frame) {
-            if (! $frame->reference->isForWork($work)) {
+            if (! $frame->isForWork($work)) {
                 continue;
             }
 
@@ -72,7 +72,7 @@ final readonly class FrameRecords
     {
         return array_any(
             $this->records,
-            fn (FrameRecord $record) => in_array($record->reference->typeKey, $typeKeys, true),
+            fn (FrameRecord $record) => in_array($record->typeKey, $typeKeys, true),
         );
     }
 
@@ -82,7 +82,7 @@ final readonly class FrameRecords
     public function holdTicking(TickingTypes $ticking): bool
     {
         foreach ($this->records as $record) {
-            if ($ticking->contains($record->reference->typeKey)) {
+            if ($ticking->contains($record->typeKey)) {
                 return true;
             }
         }
@@ -101,8 +101,8 @@ final readonly class FrameRecords
             throw InvalidBottomState::missing();
         }
 
-        if ($first->reference->typeKey !== StateReferenceKeys::of(ReadyStateReference::class)) {
-            throw InvalidBottomState::ofAnotherType($first->reference->typeKey);
+        if ($first->typeKey !== StateTypes::keyOf(ReadyState::class)) {
+            throw InvalidBottomState::ofAnotherType($first->typeKey);
         }
 
         foreach (array_slice($this->records, 1) as $record) {

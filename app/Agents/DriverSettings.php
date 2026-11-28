@@ -7,9 +7,11 @@ namespace App\Agents;
 use App\Agents\Drivers\Enums\DriverOperation;
 use App\Exceptions\DriverRequestRefused;
 use App\Models\Drivers\DriverRequest;
-use App\Sessions\States\Support\ChangeEffortStateReference;
-use App\Sessions\States\Support\ChangeModelStateReference;
+use App\Sessions\States\ChangeEffortState;
+use App\Sessions\States\ChangeModelState;
 use App\Stacks\Contracts\Work\AgentStacks;
+use App\Stacks\StartPayloads\DriverSettingStart;
+use App\Stacks\States;
 use App\Values\DriverRequestPayload;
 use App\Values\StackTarget;
 
@@ -32,7 +34,11 @@ final readonly class DriverSettings
         'max',
     ];
 
-    public function __construct(private DriverRequestLedger $requests, private AgentStacks $stacks) {}
+    public function __construct(
+        private DriverRequestLedger $requests,
+        private AgentStacks $stacks,
+        private States $states,
+    ) {}
 
     public function acceptModel(StackTarget $target, string $idempotencyKey, string $model): DriverRequest
     {
@@ -49,7 +55,10 @@ final readonly class DriverSettings
 
         if ($request->wasRecentlyCreated) {
             $this->requests->supersedeEarlier($request);
-            $this->stacks->pushForSession($target, ChangeModelStateReference::forRequest($request, $target));
+            $this->stacks->pushForSession(
+                $target,
+                $this->states->makeAs(ChangeModelState::class, new DriverSettingStart($request, $target)),
+            );
         }
 
         return $request;
@@ -70,7 +79,10 @@ final readonly class DriverSettings
 
         if ($request->wasRecentlyCreated) {
             $this->requests->supersedeEarlier($request);
-            $this->stacks->pushForSession($target, ChangeEffortStateReference::forRequest($request, $target));
+            $this->stacks->pushForSession(
+                $target,
+                $this->states->makeAs(ChangeEffortState::class, new DriverSettingStart($request, $target)),
+            );
         }
 
         return $request;

@@ -11,7 +11,8 @@ use App\Stacks\Attributes\StateType;
 use App\Stacks\Concerns\ToolBudgetDecisions;
 use App\Stacks\Contracts\Work\DurableState;
 use App\Stacks\Contracts\Work\UniqueSubjectState;
-use App\Stacks\Support\AnswerMessageStateReference;
+use App\Stacks\References\SubjectReference;
+use App\Stacks\StartPayloads\AnswerMessageStart;
 use App\Stacks\Values\AnswerBudget;
 use App\Support\ActorReference;
 use App\Support\Decisions\Decision;
@@ -27,7 +28,7 @@ use PhpOption\Some;
  * the replies it saw already say it all; once the budget is spent it refuses every tool but the journal's and reads
  * until the agent answers. Its agent's reply or reaction targeting the message finishes it.
  */
-#[StateType(AnswerMessageStateReference::class, version: 1)]
+#[StateType('core.messages.answer', schemaVersion: 1)]
 final class AnswerMessageState extends AgentState implements DurableState, UniqueSubjectState
 {
     use ToolBudgetDecisions;
@@ -36,13 +37,26 @@ final class AnswerMessageState extends AgentState implements DurableState, Uniqu
 
     private int $toolUses = 0;
 
-    public function __construct(
-        private readonly string $messageId,
-        private readonly int $messageNumber,
-        private readonly string $inboxId,
-        private readonly string $agentId,
-        private readonly AnswerBudget $budget,
-    ) {}
+    private readonly string $messageId;
+
+    private readonly int $messageNumber;
+
+    private readonly string $inboxId;
+
+    private readonly string $agentId;
+
+    public function __construct(AnswerMessageStart $start, private readonly AnswerBudget $budget)
+    {
+        $this->messageId = $start->message->id;
+        $this->messageNumber = $start->message->number;
+        $this->inboxId = $start->message->inbox_id;
+        $this->agentId = $start->agentId;
+    }
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference($this->messageId, 0);
+    }
 
     public function stateSubject(): RecordIdentity
     {

@@ -7,9 +7,7 @@ namespace App\Stacks;
 use App\Models\Agents\AgentStackRow;
 use App\Stacks\Contracts\Work\CurrentState as CurrentStateContract;
 use App\Stacks\Contracts\Work\WorkState;
-use App\Stacks\Decisions\StateReferenceKeys;
 use App\Stacks\Frames\Frame;
-use App\Stacks\References\StateReference;
 use App\Support\RecordIdentity;
 use App\Values\StackTarget;
 use Closure;
@@ -29,7 +27,7 @@ final readonly class CurrentState implements CurrentStateContract
         return $this->highestLive($target, fn (Frame $frame) => $frame->typeKey() === $typeKey);
     }
 
-    public function ofCaller(string $reference): Option
+    public function ofCaller(string $stateClass): Option
     {
         $target = $this->targets->ofCaller()[0] ?? null;
 
@@ -37,15 +35,15 @@ final readonly class CurrentState implements CurrentStateContract
             return None::create();
         }
 
-        return $this->of($target, StateReferenceKeys::of($reference));
+        return $this->of($target, StateTypes::keyOf($stateClass));
     }
 
     public function top(StackTarget $target): Option
     {
-        return AgentStackRow::findActiveFor($target)->map(function (AgentStackRow $row): StateReference {
+        return AgentStackRow::findActiveFor($target)->map(function (AgentStackRow $row): Frame {
             $stack = $this->restorer->restore($row->frames, $row->target);
 
-            return $stack->top()->reference;
+            return $stack->top();
         });
     }
 
@@ -80,14 +78,14 @@ final readonly class CurrentState implements CurrentStateContract
 
     /**
      * @param  Closure(Frame): bool  $matches
-     * @return Option<StateReference>
+     * @return Option<Frame>
      */
     private function highestLive(StackTarget $target, Closure $matches): Option
     {
         return AgentStackRow::findActiveFor($target)->flatMap(function (AgentStackRow $row) use ($matches): Option {
             foreach (array_reverse($this->restorer->restore($row->frames, $row->target)->frames()) as $frame) {
                 if ($matches($frame) && $frame->isLive()) {
-                    return Option::fromValue($frame->reference);
+                    return new Some($frame);
                 }
             }
 

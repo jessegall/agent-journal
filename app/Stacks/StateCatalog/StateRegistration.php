@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Stacks\StateCatalog;
 
+use App\Stacks\AgentState;
 use App\Stacks\Exceptions\StateTypeRepeated;
 use App\Stacks\Exceptions\StateTypesFrozen;
 use App\Stacks\Exceptions\StateTypeUnknown;
@@ -41,6 +42,32 @@ final class StateRegistration implements StateRegistrationContract
     public function get(string $typeKey): RegisteredStateType
     {
         return $this->types->get($typeKey);
+    }
+
+    /**
+     * The one type registered for the state's class, which a new state is pushed as.
+     *
+     * @throws StateTypeUnknown when no type, or more than one, is registered for the class
+     */
+    public function typeOf(AgentState $state): RegisteredStateType
+    {
+        $types = array_values(array_filter(
+            $this->types->all(),
+            fn (RegisteredStateType $type) => $type->stateClass === $state::class,
+        ));
+
+        if ($types === []) {
+            throw StateTypeUnknown::forClass($state::class);
+        }
+
+        if (count($types) > 1) {
+            throw StateTypeUnknown::sharedClass(
+                $state::class,
+                array_map(fn (RegisteredStateType $type) => $type->key, $types),
+            );
+        }
+
+        return $types[0];
     }
 
     /**

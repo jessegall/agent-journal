@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\States;
 
 use App\Hooks\Enums\AnswerType;
-use App\Stacks\References\StateReference;
+use App\Stacks\AgentState;
+use App\Stacks\States;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Events\PlanReviewDecided;
 use Domain\Plans\Events\PlanReviewWithdrawn;
 use Domain\Plans\Support\States\ReviewPlanState;
-use Domain\Plans\Support\States\Support\ReviewPlanStateReference;
+use Domain\Plans\Support\States\StartPayloads\PlanReviewStart;
 use Domain\Plans\Tests\TestCase;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
@@ -72,8 +73,8 @@ final class ReviewPlanStateTest extends TestCase
             ));
     }
 
-    private function reviewing(): StateReference
+    private function reviewing(): AgentState
     {
-        return ReviewPlanStateReference::forPlan(TestIds::of(5), 12);
+        return $this->app->make(States::class)->make(new PlanReviewStart(TestIds::of(5), 12));
     }
 }

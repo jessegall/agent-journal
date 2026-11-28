@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Contracts\Work;
 
-use App\Stacks\References\StateReference;
+use App\Stacks\AgentState;
+
 
 /**
  * The stack as one answering state may change it: remove itself, or put a new state over itself.
@@ -19,5 +20,5 @@ interface StackEditor
     /**
      * Puts the state on the stack above the state that answers the current hook.
      */
-    public function pushOverAnswerState(StateReference $state): void;
+    public function pushOverAnswerState(AgentState $state): void;
 }

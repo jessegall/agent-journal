@@ -12,7 +12,6 @@ use App\Agents\Drivers\Hooks\DriverReply;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
 use App\Contracts\Events\Event;
-use App\Engine\Enums\NoSubject;
 use App\Events\Connections\HostProcessOpened;
 use App\Hooks\Exceptions\StateEventReentry;
 use App\Hooks\StateEvents\StateEventActivity;
@@ -23,7 +22,6 @@ use App\Reads\ReadMeter;
 use App\Sessions\States\Support\SessionStateLifecycle;
 use App\Stacks\AgentStacks;
 use App\Stacks\HookAnswer;
-use App\Stacks\References\StateReference;
 use App\Stacks\References\SubjectReference;
 use App\Stacks\StackRestorer;
 use App\Stacks\StateTypes;
@@ -38,17 +36,21 @@ use Domain\Rules\RulesDomain;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\Exceptions;
 use Psr\Log\LoggerInterface;
+use Tests\Fixtures\Hooks\ScriptedState;
 use Tests\Fixtures\Modules\Notes\Commands\RecordNoteEffect\RecordNoteEffectCommand;
 use Tests\Fixtures\Modules\Notes\Events\NoteAudited;
 use Tests\Fixtures\Modules\Notes\Events\NotePublished;
 use Tests\Fixtures\Modules\Notes\Events\NoteWritten;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;
 use Tests\Fixtures\Modules\Notes\Support\NoteEffects;
+use Tests\Fixtures\Modules\Notes\WatchNoteState;
+use Tests\Fixtures\Modules\Notes\WriteNoteState;
 use Tests\Support\CommittedHookStack;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\InstallsCommandModules;
 use Tests\Support\RegistersNoteStates;
+use Tests\Support\States\TestStart;
 use Tests\Support\TestIds;
 use Tests\Support\TestStartAuthority;
 use Tests\Support\TestText;
@@ -89,12 +91,12 @@ final class StateEventDeliveryTest extends TestCase
 
     public function test_every_live_listener_answers_from_the_top_down(): void
     {
-        $this->journal->pushState($this->target, new StateReference('notes.writing', NoSubject::None));
+        $this->journal->pushState($this->target, new WriteNoteState());
         $this->journal->pushState(
             $this->target,
-            new StateReference('notes.watching', new SubjectReference('lower', 1)),
+            new WatchNoteState(new TestStart(new SubjectReference('lower', 1))),
         );
-        $this->journal->pushState($this->target, new StateReference('notes.watching', NoSubject::None));
+        $this->journal->pushState($this->target, new WatchNoteState());
 
         $this->dispatch(new NoteWritten(
             ordinary: [new RecordNoteEffectCommand('watching')],
@@ -116,7 +118,7 @@ final class StateEventDeliveryTest extends TestCase
         }
 
         foreach ($targets as $target) {
-            $this->journal->pushState($target, new StateReference('notes.watching', NoSubject::None));
+            $this->journal->pushState($target, new WatchNoteState());
         }
 
         $dispatcher = $this->app->make(Dispatcher::class);
@@ -141,8 +143,8 @@ final class StateEventDeliveryTest extends TestCase
 
     public function test_a_failed_collection_runs_no_effect_of_any_selected_listener(): void
     {
-        $this->journal->pushState($this->target, new StateReference('notes.writing', NoSubject::None));
-        $this->journal->pushState($this->target, new StateReference('notes.watching', NoSubject::None));
+        $this->journal->pushState($this->target, new WriteNoteState());
+        $this->journal->pushState($this->target, new WatchNoteState());
         $effects = $this->app->make(NoteEffects::class);
 
         $ordinary = [];
@@ -170,7 +172,7 @@ final class StateEventDeliveryTest extends TestCase
 
     public function test_a_fact_no_one_admitted_reaches_the_stack_holding_a_state_that_listens_for_it(): void
     {
-        $this->journal->pushState($this->target, new StateReference('notes.writing', NoSubject::None));
+        $this->journal->pushState($this->target, new WriteNoteState());
 
         $this->app->make(Dispatcher::class)->dispatch(new NoteWritten(marked: [new RecordNoteEffectCommand('heard')]));
 
@@ -179,7 +181,7 @@ final class StateEventDeliveryTest extends TestCase
 
     public function test_a_listener_that_answers_with_a_state_puts_it_on_top_of_its_stack(): void
     {
-        $this->journal->pushState($this->target, new StateReference('notes.writing', NoSubject::None));
+        $this->journal->pushState($this->target, new WriteNoteState());
 
         $this->app->make(Dispatcher::class)->dispatch(new NoteWritten(asksForGuide: true));
 
@@ -188,7 +190,7 @@ final class StateEventDeliveryTest extends TestCase
 
     public function test_a_fact_no_state_listens_for_reaches_no_stack(): void
     {
-        $this->journal->pushState($this->target, new StateReference('notes.watching', NoSubject::None));
+        $this->journal->pushState($this->target, new WatchNoteState());
 
         $this->app->make(Dispatcher::class)->dispatch(new NoteAudited());
 
@@ -197,7 +199,7 @@ final class StateEventDeliveryTest extends TestCase
 
     public function test_a_closed_stack_has_no_recipient(): void
     {
-        $this->journal->pushState($this->target, new StateReference('notes.writing', NoSubject::None));
+        $this->journal->pushState($this->target, new WriteNoteState());
         $this->app->make(StackTransaction::class)->run(
             fn () => $this->app->make(SessionStateLifecycle::class)->close($this->target),
         );
@@ -209,19 +211,19 @@ final class StateEventDeliveryTest extends TestCase
 
     public function test_a_listener_covered_by_a_new_frame_still_runs_its_remaining_effects(): void
     {
-        $this->journal->pushState($this->target, new StateReference('notes.writing', NoSubject::None));
+        $this->journal->pushState($this->target, new WriteNoteState());
         $this->journal->pushState(
             $this->target,
-            new StateReference('notes.watching', new SubjectReference('original', 1)),
+            new WatchNoteState(new TestStart(new SubjectReference('original', 1))),
         );
-        $this->journal->pushState($this->target, new StateReference('guide', NoSubject::None));
+        $this->journal->pushState($this->target, ScriptedState::passing());
 
         $effects = $this->app->make(NoteEffects::class);
         $effects->afterRecording(function (RecordNoteEffectCommand $command): void {
             if ($command->label === 'cover') {
                 $this->app->make(AgentStacks::class)->push(
                     $this->target,
-                    new StateReference('notes.watching', new SubjectReference('New cover.', 1)),
+                    new WatchNoteState(new TestStart(new SubjectReference('New cover.', 1))),
                 );
             }
         });
@@ -236,7 +238,7 @@ final class StateEventDeliveryTest extends TestCase
 
     public function test_a_recreated_frame_does_not_receive_the_old_occurrences_remaining_effects(): void
     {
-        $reference = new StateReference('notes.watching', NoSubject::None);
+        $reference = new WatchNoteState();
         $this->journal->pushState($this->target, $reference);
         $effects = $this->app->make(NoteEffects::class);
         $effects->afterRecording(function (RecordNoteEffectCommand $command) use ($reference): void {
@@ -258,7 +260,7 @@ final class StateEventDeliveryTest extends TestCase
 
     public function test_a_live_origin_does_not_bypass_the_original_actors_command_authorization(): void
     {
-        $this->journal->pushState($this->target, new StateReference('notes.watching', NoSubject::None));
+        $this->journal->pushState($this->target, new WatchNoteState());
         $this->app->make(CurrentActorSetter::class)->set(
             ActorReference::forAgent($this->target->agentId),
             TestStartAuthority::granting(ProfileBase::mainAgent(), []),
@@ -274,7 +276,7 @@ final class StateEventDeliveryTest extends TestCase
 
     public function test_a_cycle_in_an_effect_fails_visibly_and_a_later_dispatch_is_independent(): void
     {
-        $this->journal->pushState($this->target, new StateReference('notes.writing', NoSubject::None));
+        $this->journal->pushState($this->target, new WriteNoteState());
         $effects = $this->app->make(NoteEffects::class);
         $effects->afterRecording(function (RecordNoteEffectCommand $command): void {
             if ($command->label === 'reenter') {
@@ -295,7 +297,7 @@ final class StateEventDeliveryTest extends TestCase
 
     public function test_a_fact_dispatched_inside_an_unfinished_hook_waits_for_its_commit_and_never_reenters(): void
     {
-        $this->journal->pushState($this->target, new StateReference('notes.writing', NoSubject::None));
+        $this->journal->pushState($this->target, new WriteNoteState());
 
         $reply = $this->machine()->answer(
             $this->stop(),
@@ -313,7 +315,7 @@ final class StateEventDeliveryTest extends TestCase
 
     public function test_after_commit_failure_reports_its_stage_and_leaves_the_producers_write(): void
     {
-        $this->journal->pushState($this->target, new StateReference('notes.writing', NoSubject::None));
+        $this->journal->pushState($this->target, new WriteNoteState());
         $log = $this->createMock(LoggerInterface::class);
         $log->expects($this->once())->method('error')->with(
             'State event delivery failed.',
@@ -340,7 +342,7 @@ final class StateEventDeliveryTest extends TestCase
 
     public function test_a_committed_fact_whose_state_listener_fails_keeps_the_producers_success(): void
     {
-        $this->journal->pushState($this->target, new StateReference('notes.writing', NoSubject::None));
+        $this->journal->pushState($this->target, new WriteNoteState());
         $log = $this->createMock(LoggerInterface::class);
         $log->expects($this->once())->method('error')->with('State event delivery failed.', $this->anything());
         $this->app->instance(LoggerInterface::class, $log);

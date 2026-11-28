@@ -161,7 +161,7 @@ final class HookStartTest extends TestCase
     private function bottomOf(StartedAgent $started): array
     {
         return array_map(
-            fn (FrameRecord $frame) => $frame->reference->typeKey,
+            fn (FrameRecord $frame) => $frame->typeKey,
             AgentStackRow::query()->authorizedFor($this->targetOf($started))->sole()->frames->all(),
         );
     }

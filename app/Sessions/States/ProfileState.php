@@ -18,7 +18,6 @@ use App\Sessions\Commands\HoldStopCheck\HoldStopCheckCommand;
 use App\Sessions\Commands\OpenStopCheck\OpenStopCheckCommand;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Enums\StopCheckStatus;
-use App\Sessions\States\Support\ProfileStateReference;
 use App\Sessions\States\Values\UnchangedFailures;
 use App\Sessions\Values\StartPolicy;
 use App\Sessions\Values\StopIdentity;
@@ -26,6 +25,8 @@ use App\Stacks\AgentState;
 use App\Stacks\Attributes\StateType;
 use App\Stacks\Contracts\Work\BaseState;
 use App\Stacks\Decisions\MessageLine;
+use App\Stacks\References\SubjectReference;
+use App\Stacks\StartPayloads\SessionStart;
 use App\Support\Command;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
@@ -40,7 +41,7 @@ use Generator;
  * stop conditions, and is refused while they fail. A run of the same failure, unchanged, holds the work instead and
  * notifies its owner. A session with no profile, or none frozen, stops freely.
  */
-#[StateType(ProfileStateReference::class, version: 1)]
+#[StateType('core.profile', schemaVersion: 1)]
 final class ProfileState extends AgentState implements BaseState
 {
     /**
@@ -55,14 +56,24 @@ final class ProfileState extends AgentState implements BaseState
 
     private UnchangedFailures $unchangedFailures;
 
+    private readonly string $agentId;
+
+    private readonly string $sessionId;
+
     public function __construct(
+        SessionStart $start,
         private readonly SessionPolicyReader $policies,
         private readonly StopEvidence $evidence,
         private readonly StopPreparer $preparer,
-        private readonly string $agentId,
-        private readonly string $sessionId,
     ) {
+        $this->agentId = $start->target->agentId;
+        $this->sessionId = $start->target->sessionId;
         $this->unchangedFailures = UnchangedFailures::from([]);
+    }
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference($this->sessionId, 0);
     }
 
     // ----------[ Hooks ]----------

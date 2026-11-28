@@ -7,10 +7,11 @@ namespace App\Sessions\States;
 use App\Messages\Commands\KeepClosingWordsPrivate\KeepClosingWordsPrivateCommand;
 use App\Messages\Commands\OfferClosingWords\OfferClosingWordsCommand;
 use App\Models\Drivers\DriverTurn;
-use App\Sessions\States\Support\ClosingWordsStateReference;
 use App\Stacks\AgentState;
 use App\Stacks\Attributes\StateType;
 use App\Stacks\Contracts\Work\BaseState;
+use App\Stacks\References\SubjectReference;
+use App\Stacks\StartPayloads\SessionStart;
 use App\Support\Command;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
@@ -20,10 +21,23 @@ use Generator;
  * The agent's closing words, for the session's whole life: a stop that ends a turn with words the turn has not offered
  * yet is refused once with the offer to send them, and a stop that repeats the words it was offered keeps them private.
  */
-#[StateType(ClosingWordsStateReference::class, version: 1)]
+#[StateType('core.closing_words', schemaVersion: 1)]
 final class ClosingWordsState extends AgentState implements BaseState
 {
-    public function __construct(private readonly string $agentId, private readonly string $sessionId) {}
+    private readonly string $agentId;
+
+    private readonly string $sessionId;
+
+    public function __construct(SessionStart $start)
+    {
+        $this->agentId = $start->target->agentId;
+        $this->sessionId = $start->target->sessionId;
+    }
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference($this->sessionId, 0);
+    }
 
     // ----------[ Hooks ]----------
 

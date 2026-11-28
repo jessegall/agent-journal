@@ -14,9 +14,9 @@ use App\Stacks\Attributes\StateType;
 use App\Stacks\Concerns\ToolBudgetDecisions;
 use App\Stacks\Contracts\Work\DurableState;
 use App\Stacks\Contracts\Work\UniqueSubjectState;
-use App\Stacks\References\StateReference;
-use App\Stacks\Support\AnswerMessageStateReference;
-use App\Stacks\Support\ReadMessageStateReference;
+use App\Stacks\References\SubjectReference;
+use App\Stacks\StartPayloads\AnswerMessageStart;
+use App\Stacks\StartPayloads\InboxReading;
 use App\Stacks\Values\AnswerBudget;
 use App\Support\ActorReference;
 use App\Support\Decisions\Decision;
@@ -34,7 +34,7 @@ use PhpOption\Some;
  * once the budget is spent it refuses every tool but the journal's and reads until the agent reads. Each read pushes
  * the answering state for that message; it finishes when nothing is unread.
  */
-#[StateType(ReadMessageStateReference::class, version: 1)]
+#[StateType('core.messages.read', schemaVersion: 1)]
 final class ReadMessageState extends AgentState implements DurableState, UniqueSubjectState
 {
     use ToolBudgetDecisions;
@@ -53,11 +53,23 @@ final class ReadMessageState extends AgentState implements DurableState, UniqueS
      */
     private bool $hasEntered = false;
 
+    private readonly string $inboxId;
+
+    private readonly string $agentId;
+
     public function __construct(
-        private readonly string $inboxId,
-        private readonly string $agentId,
+        InboxReading $start,
         private readonly AnswerBudget $budget,
-    ) {}
+        private readonly States $states,
+    ) {
+        $this->inboxId = $start->inboxId;
+        $this->agentId = $start->agentId;
+    }
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference($this->inboxId, 0);
+    }
 
     public function stateSubject(): RecordIdentity
     {
@@ -128,7 +140,7 @@ final class ReadMessageState extends AgentState implements DurableState, UniqueS
     /**
      * The agent read one of its unread messages: it now answers that message.
      *
-     * @return Generator<int, StateReference>
+     * @return Generator<int, AgentState>
      */
     public function onMessageRead(MessageRead $event): Generator
     {
@@ -141,7 +153,7 @@ final class ReadMessageState extends AgentState implements DurableState, UniqueS
 
         $message = Message::query()->findOrFail($event->messageId);
 
-        yield AnswerMessageStateReference::forMessage($message, $this->agentId);
+        yield $this->states->make(new AnswerMessageStart($message, $this->agentId));
     }
 
     /**

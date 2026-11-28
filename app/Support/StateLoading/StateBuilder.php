@@ -11,8 +11,8 @@ use App\Stacks\Exceptions\StateValuesRefused;
 use App\Stacks\StateLoading\RegisteredStateType;
 
 /**
- * Builds every state from its values through BuildStatePipeline. A new frame's values are the ones its push gives, a
- * stored frame's the ones it saved.
+ * Restores every saved state from its saved values through BuildStatePipeline; a new state is made from its start
+ * payload by States instead.
  */
 final readonly class StateBuilder
 {
@@ -21,9 +21,9 @@ final readonly class StateBuilder
     /**
      * @param  array<string, mixed>  $values
      *
-     * @throws StateValuesRefused when a value the state needs is missing or of the wrong type
+     * @throws StateValuesRefused when a saved value is not of its declared type
      */
-    public function build(RegisteredStateType $type, array $values): AgentState
+    public function restore(RegisteredStateType $type, array $values): AgentState
     {
         return $this->pipelines->run(BuildStatePipeline::class, new StateArguments($type, $values), AgentState::class);
     }

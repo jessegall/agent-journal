@@ -17,7 +17,7 @@ use App\Support\Inputs\Values\DriverToolInput;
 use App\Support\ReflectedMethod;
 use App\Support\Reflector;
 use App\Values\StackTarget;
-use Tests\Fixtures\Hooks\InMemoryStateFactory;
+use Tests\Fixtures\Hooks\InMemoryFrameFactory;
 use Tests\Support\TestText;
 use Tests\TestCase;
 
@@ -65,7 +65,7 @@ final class ProgramCapabilitiesTest extends TestCase
             Decision::rewrite('journal run tests'),
             [],
             [],
-            new AgentStack([], new InMemoryStateFactory(), new StackTarget('agent-1', 'session-1')),
+            new AgentStack([], new InMemoryFrameFactory(), new StackTarget('agent-1', 'session-1')),
         );
         $original = new DriverToolInput(['command' => 'composer test']);
 

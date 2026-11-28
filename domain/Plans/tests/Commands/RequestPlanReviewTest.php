@@ -6,6 +6,7 @@ namespace Domain\Plans\Tests\Commands;
 
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\CommandBus;
+use App\Stacks\States;
 use App\Support\ActorReference;
 use Closure;
 use Domain\Plans\Commands\CancelPlan\CancelPlanCommand;
@@ -19,7 +20,7 @@ use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
 use Domain\Plans\Support\PlanStructureEditor;
-use Domain\Plans\Support\States\Support\ReviewPlanStateReference;
+use Domain\Plans\Support\States\StartPayloads\PlanReviewStart;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
@@ -146,7 +147,7 @@ final class RequestPlanReviewTest extends TestCase
         $this->journal
             ->stateOn(
                 'Reviewer',
-                ReviewPlanStateReference::forPlan($plan->id, $plan->number),
+                $this->app->make(States::class)->make(new PlanReviewStart($plan->id, $plan->number)),
                 fn (StateHandle $reviewing) => $reviewing->steps([], fn (StateAssert $state) => $state->isOnTop()),
             );
     }
@@ -161,7 +162,7 @@ final class RequestPlanReviewTest extends TestCase
 
         $this->journal->assertNoFrame(
             $this->journal->sessionOf('Reviewer'),
-            ReviewPlanStateReference::forPlan($plan->id, $plan->number),
+            $this->app->make(States::class)->make(new PlanReviewStart($plan->id, $plan->number)),
         );
     }
 

@@ -11,11 +11,11 @@ use App\Events\Sessions\AgentRuntimeStopRequested;
 use App\Hosts\Contracts\HostProcessEndEvent;
 use App\Sessions\Commands\EndStoppedSession\EndStoppedSessionCommand;
 use App\Sessions\Contracts\SessionFact;
-use App\Sessions\States\Support\ReadyStateReference;
 use App\Sessions\States\Values\SessionRun;
 use App\Stacks\AgentState;
 use App\Stacks\Attributes\StateType;
 use App\Stacks\Contracts\Work\UniqueState;
+use App\Stacks\StartPayloads\SessionStart;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\FileEditRequested;
 use App\Support\Inputs\ToolRequested;
@@ -28,16 +28,19 @@ use Generator;
  * the session runs, and ends a stopped session once none of its processes runs, as a headless one has none between
  * its turns.
  */
-#[StateType(ReadyStateReference::class, version: 1)]
+#[StateType('core.ready', schemaVersion: 1)]
 class ReadyState extends AgentState implements UniqueState
 {
     private SessionRun $run;
 
-    public function __construct(
-        private readonly OperationPolicy $policy,
-        private readonly string $agentId,
-        private readonly string $sessionId,
-    ) {
+    private readonly string $agentId;
+
+    private readonly string $sessionId;
+
+    public function __construct(SessionStart $start, private readonly OperationPolicy $policy)
+    {
+        $this->agentId = $start->target->agentId;
+        $this->sessionId = $start->target->sessionId;
         $this->run = SessionRun::from([]);
     }
 

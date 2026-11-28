@@ -10,7 +10,6 @@ use App\Stacks\AgentState;
 use App\Stacks\Declarations\StateMethods;
 use App\Stacks\Exceptions\InvalidStateClass;
 use App\Stacks\Exceptions\InvalidStateMethod;
-use App\Stacks\References\StateReference;
 use App\Support\Decisions\Decision;
 use Domain\Tasks\Events\TaskStarted;
 use Domain\Tasks\TasksDomain;
@@ -128,7 +127,7 @@ final class StateMethodsTest extends TestCase
     {
         $state = new class extends AgentState
         {
-            public function onTaskStarted(TaskStarted $event): StateReference|Decision
+            public function onTaskStarted(TaskStarted $event): AgentState|Decision
             {
                 return Decision::delegate();
             }

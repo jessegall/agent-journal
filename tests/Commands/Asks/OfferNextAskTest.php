@@ -12,18 +12,23 @@ use App\Asks\Commands\AskSupervisor\AskSupervisorCommand;
 use App\Asks\Commands\OfferNextAsk\OfferNextAskCommand;
 use App\Asks\Commands\ReplyToAsk\ReplyToAskCommand;
 use App\Bus\Contracts\CommandBus;
+use App\Engine\Enums\NoSubject;
 use App\Models\Agents\AgentStackRow;
 use App\Models\Asks\AskLevel;
 use App\Processes\Readers\Contracts\Work\WorkProgress;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\ProfileProposal;
-use App\Sessions\States\Support\ReadyStateReference;
-use App\Stacks\Support\AnswerAskStateReference;
+use App\Sessions\States\ReadyState;
+use App\Stacks\Contracts\FrameFactory;
+use App\Stacks\StartPayloads\AskLevelStart;
+use App\Stacks\StateTypes;
+use App\Stacks\States;
 use App\Support\ActorReference;
 use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecords;
 use App\Support\Ticks\TickingTypes;
 use App\Values\StackTarget;
+use App\Values\WorkReference;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\TasksDomain;
 use Tests\Fixtures\Agents\TestStart;
@@ -70,7 +75,15 @@ final class OfferNextAskTest extends TestCase
         new AgentStackRow()->startFor(
             new StackTarget($recipient->agent->id, $recipient->session->id),
             new FrameRecords([
-                new FrameRecord('ready', ReadyStateReference::forSession(new StackTarget('agent', 'session')), true, 1, $now, ['agentId' => 'agent', 'sessionId' => 'session']),
+                new FrameRecord(
+                    'ready',
+                    StateTypes::keyOf(ReadyState::class),
+                    NoSubject::None,
+                    true,
+                    1,
+                    $now,
+                    ['agentId' => 'agent', 'sessionId' => 'session'],
+                ),
             ]),
             new TickingTypes([]),
         );
@@ -82,8 +95,8 @@ final class OfferNextAskTest extends TestCase
         $firstLevel = AskLevel::query()->where('ask_id', $first->id)->sole();
         $secondLevel = AskLevel::query()->where('ask_id', $second->id)->sole();
         $progress = $this->app->make(WorkProgress::class);
-        $firstWork = AnswerAskStateReference::forLevel($firstLevel)->workReference();
-        $secondWork = AnswerAskStateReference::forLevel($secondLevel)->workReference();
+        $firstWork = $this->workOf(new AskLevelStart($firstLevel));
+        $secondWork = $this->workOf(new AskLevelStart($secondLevel));
         $this->assertNotNull($progress->enteredAt($holder, $firstWork));
         $this->assertNull($progress->enteredAt($holder, $secondWork));
 
@@ -105,5 +118,15 @@ final class OfferNextAskTest extends TestCase
         $this->app->make(CommandBus::class)->run(new ActivateProfilesCommand(ProfileProposal::fromConfiguration(
             (array) config('journal.profiles'),
         )));
+    }
+
+    /**
+     * The work the answering state of the level does, as its pushed frame names it.
+     */
+    private function workOf(AskLevelStart $start): WorkReference
+    {
+        $state = $this->app->make(States::class)->make($start);
+
+        return $this->app->make(FrameFactory::class)->frameOf($state)->record()->workReference();
     }
 }

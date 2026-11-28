@@ -10,9 +10,11 @@ use App\Sessions\States\ChangeModelState;
 use App\Sessions\States\ClosingWordsState;
 use App\Sessions\States\ProfileState;
 use App\Sessions\States\ReadyState;
+use App\Stacks\Attributes\StateType;
 use App\Stacks\Contracts\Work\WorkOccurrenceGuard;
 use App\Stacks\StateCatalog\StateRegistration;
 use App\Stacks\StateLoading\RegisteredStateType;
+use App\Support\Reflector;
 use App\Support\StateCatalog\Contracts\StateTypes as StateTypesContract;
 use App\Support\Ticks\TickingTypes;
 use Illuminate\Contracts\Container\Container;
@@ -54,6 +56,16 @@ final class StateTypes implements StateTypesContract
     public function registry(): StateRegistration
     {
         return $this->registry ??= $this->build();
+    }
+
+    /**
+     * The key the state class declares on its #[StateType]: the one place a state's key is read off its class.
+     *
+     * @param  class-string<AgentState>  $stateClass
+     */
+    public static function keyOf(string $stateClass): string
+    {
+        return Reflector::of($stateClass)->attribute(StateType::class)->key;
     }
 
     /**

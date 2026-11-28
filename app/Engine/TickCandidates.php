@@ -117,7 +117,7 @@ final class TickCandidates
                     continue;
                 }
 
-                $isTicking = $ticking->contains($record->reference->typeKey);
+                $isTicking = $ticking->contains($record->typeKey);
                 $delivered = $isTicking ? [$record->id] : [];
                 $last = $last->after($row->id, $row->version, $position, $record->id, $delivered);
 
@@ -154,7 +154,7 @@ final class TickCandidates
                 throw StateSchemaUnknown::for($frame->record->description(), $type->schemaVersion);
             }
 
-            $state = $this->builder->build($type, $frame->record->values);
+            $state = $this->builder->restore($type, $frame->record->values);
 
             if (! $state->isFinished()) {
                 $candidates[] = $this->candidate($frame, $state);
@@ -178,7 +178,7 @@ final class TickCandidates
             $frame->position,
             $frame->record->enteredAt,
             $state,
-            WorkOccurrence::of($frame->record->reference),
+            WorkOccurrence::of($frame->record->typeKey, $frame->record->subject),
         );
     }
 }

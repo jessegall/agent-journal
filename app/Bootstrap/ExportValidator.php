@@ -34,7 +34,6 @@ final class ExportValidator
         'App\Models\Support\BelongsToOneActor',
         'App\Stacks\AgentState',
         'App\Concerns\Linkable',
-        'App\Stacks\Decisions\StateReferenceFactory',
         'App\Models\Support\AssignableListing',
         'App\Http\Requests\Concerns\ReadsIdempotencyKey',
         'App\Http\Requests\Web\Concerns\ReadsRouteNumber',

@@ -8,15 +8,16 @@ use App\Actors\Contracts\CurrentActorSetter;
 use App\Agents\Exceptions\StackMissing;
 use App\Api\SignedCall;
 use App\Engine\EngineAccess;
+use App\Engine\Enums\NoSubject;
 use App\Events\Hooks\StateTypesRequested;
 use App\Models\Agents\AgentStackRow;
 use App\Sessions\Enums\TransportProfileType;
 use App\Sessions\States\Support\SessionStateLifecycle;
 use App\Stacks\AgentStacks;
+use App\Stacks\AgentState;
 use App\Stacks\Contracts\Work\CurrentState;
 use App\Stacks\EngineStacks;
 use App\Stacks\Exceptions\StackTooDeep;
-use App\Stacks\References\StateReference;
 use App\Stacks\References\SubjectReference;
 use App\Stacks\StackRestorer;
 use App\Stacks\StateLoading\RegisteredStateType;
@@ -29,6 +30,7 @@ use App\Support\Storage\FrameRecords;
 use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
+use Tests\Fixtures\Hooks\Stacks\FinishablePlanState;
 use Tests\Fixtures\Hooks\Stacks\FinishableState;
 use Tests\Fixtures\Hooks\Stacks\FinishedSubjects;
 use Tests\Fixtures\Hooks\SubjectIds;
@@ -91,7 +93,7 @@ final class StackChangeTest extends TestCase
         $this->app->instance(FinishedSubjects::class, $this->tasks);
         Event::listen(StateTypesRequested::class, function (StateTypesRequested $event): void {
             $event->registry->register(RegisteredStateType::named('test.tasks', FinishableState::class));
-            $event->registry->register(RegisteredStateType::named('test.plans', FinishableState::class));
+            $event->registry->register(RegisteredStateType::named('test.plans', FinishablePlanState::class));
         });
         $this->transaction()->run(fn () => $this->app->make(SessionStateLifecycle::class)->open($this->target));
     }
@@ -172,12 +174,12 @@ final class StackChangeTest extends TestCase
         $this->push('C');
         $current = $this->app->make(CurrentState::class);
 
-        $this->assertSame('C', $this->nameOf($current->of($this->target, 'test.tasks')->get()));
-        $this->assertSame('P', $this->nameOf($current->of($this->target, 'test.plans')->get()));
+        $this->assertSame('C', $this->nameOf($current->of($this->target, 'test.tasks')->get()->subject()));
+        $this->assertSame('P', $this->nameOf($current->of($this->target, 'test.plans')->get()->subject()));
 
         $this->tasks->finished = ['C'];
 
-        $this->assertSame('A', $this->nameOf($current->of($this->target, 'test.tasks')->get()));
+        $this->assertSame('A', $this->nameOf($current->of($this->target, 'test.tasks')->get()->subject()));
     }
 
     public function test_restoring_keeps_finished_frames_and_refuses_a_stack_past_the_limit(): void
@@ -196,7 +198,8 @@ final class StackChangeTest extends TestCase
                 ...array_map(
                     fn (int $number) => new FrameRecord(
                         "frame-{$number}",
-                        $this->task((string) $number),
+                        'test.tasks',
+                        $this->task((string) $number)->subject(),
                         false,
                         1,
                         CarbonImmutable::now(),
@@ -228,24 +231,26 @@ final class StackChangeTest extends TestCase
         );
     }
 
-    private function task(string $subject): StateReference
+    private function task(string $subject): AgentState
     {
         return $this->named('test.tasks', $subject, $subject);
     }
 
     /**
-     * A reference to the state of the type about the subject its data names, remembered by the test's name for it.
+     * The state of the type about the subject, remembered by the test's name for it.
      */
-    private function named(string $type, string $name, string $subject): StateReference
+    private function named(string $type, string $name, string $subject): AgentState
     {
         $this->names[SubjectIds::of($subject)] = $name;
 
-        return new StateReference($type, new SubjectReference(SubjectIds::of($subject), 1), ['subject' => $subject]);
+        return $type === 'test.plans'
+            ? new FinishablePlanState($subject, $this->tasks)
+            : new FinishableState($subject, $this->tasks);
     }
 
-    private function nameOf(StateReference $reference): string
+    private function nameOf(SubjectReference|NoSubject $subject): string
     {
-        return $reference->subject instanceof SubjectReference ? $this->names[$reference->subject->id] : '';
+        return $subject instanceof SubjectReference ? $this->names[$subject->id] : '';
     }
 
     /**
@@ -259,7 +264,7 @@ final class StackChangeTest extends TestCase
 
         return array_values(
             array_map(
-                fn (FrameRecord $frame) => $this->nameOf($frame->reference),
+                fn (FrameRecord $frame) => $this->nameOf($frame->subject),
                 array_slice($frames, self::BASE_FRAMES),
             ),
         );
@@ -284,7 +289,7 @@ final class StackChangeTest extends TestCase
 
         return array_combine(
             array_map(
-                fn (FrameRecord $frame) => $this->nameOf($frame->reference),
+                fn (FrameRecord $frame) => $this->nameOf($frame->subject),
                 $frames,
             ),
             array_map(fn (FrameRecord $frame) => $frame->enteredAt, $frames),

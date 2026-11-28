@@ -16,8 +16,7 @@ use App\Models\Agents\AgentStackRow;
 use App\Models\Drivers\DriverRequest;
 use App\Sessions\OpenedRuntime;
 use App\Sessions\States\ChangeEffortState;
-use App\Sessions\States\Support\ChangeEffortStateReference;
-use App\Stacks\Decisions\StateReferenceKeys;
+use App\Stacks\StateTypes;
 use App\Support\Storage\FrameRecord;
 use App\Values\StackTarget;
 use Tests\Support\Agents\OpensLedgerRuntimes;
@@ -119,7 +118,7 @@ final class ChangeEffortStateTest extends TestCase
 
     private function changeFrameOf(OpenedRuntime $opened): FrameRecord
     {
-        $key = StateReferenceKeys::of(ChangeEffortStateReference::class);
+        $key = StateTypes::keyOf(ChangeEffortState::class);
         $frames = AgentStackRow::query()
             ->acrossEveryAgent()
             ->forTarget(new StackTarget($this->agentIdOf($opened), $opened->sessionId))
@@ -127,6 +126,6 @@ final class ChangeEffortStateTest extends TestCase
             ->frames
             ->all();
 
-        return array_values(array_filter($frames, fn (FrameRecord $frame) => $frame->reference->typeKey === $key))[0];
+        return array_values(array_filter($frames, fn (FrameRecord $frame) => $frame->typeKey === $key))[0];
     }
 }

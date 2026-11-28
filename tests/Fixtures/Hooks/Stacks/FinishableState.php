@@ -6,15 +6,21 @@ namespace Tests\Fixtures\Hooks\Stacks;
 
 use App\Stacks\AgentState;
 use App\Stacks\Contracts\Work\UniqueSubjectState;
+use App\Stacks\References\SubjectReference;
 use App\Support\RecordIdentity;
 use Tests\Fixtures\Hooks\SubjectIds;
 
 /**
  * A state about one subject that is finished once the test has finished that subject.
  */
-final class FinishableState extends AgentState implements UniqueSubjectState
+class FinishableState extends AgentState implements UniqueSubjectState
 {
     public function __construct(private readonly string $subject, private readonly FinishedSubjects $hasFinished) {}
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference(SubjectIds::of($this->subject), 1);
+    }
 
     public function stateSubject(): RecordIdentity
     {

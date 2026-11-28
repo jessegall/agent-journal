@@ -6,11 +6,13 @@ namespace App\Sessions\States\Support;
 
 use App\Models\Agents\AgentStackRow;
 use App\Models\Sessions\SessionRequest;
-use App\Stacks\Contracts\BaseStateReference;
+use App\Stacks\AgentState;
 use App\Stacks\Exceptions\StateSchemaUnknown;
 use App\Stacks\Exceptions\StateTransferUnknown;
-use App\Stacks\References\StateReference;
+use App\Stacks\StartPayloads\SessionStart;
+use App\Stacks\StateLoading\StateValues;
 use App\Stacks\StateTypes;
+use App\Stacks\States;
 use App\Support\StackTransaction;
 use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecords;
@@ -27,12 +29,13 @@ use Illuminate\Support\Str;
 final readonly class SessionStateLifecycle
 {
     /**
-     * @param  list<class-string<BaseStateReference>>  $baseStates  bottom first, as config/journal.php lists them
+     * @param  list<class-string<AgentState>>  $baseStates  bottom first, as config/journal.php lists them
      */
     public function __construct(
         private StackTransaction $transaction,
         private ServerClock $clock,
         private StateTypes $types,
+        private States $states,
         private array $baseStates,
     ) {}
 
@@ -45,12 +48,13 @@ final readonly class SessionStateLifecycle
     {
         $this->transaction->assertOpen($target);
 
-        $references = array_map(fn (string $reference) => $reference::forSession($target), $this->baseStates);
-
         $base = array_map(
-            fn (StateReference $reference, int $place) => $this->baseFrameOf($reference, $place === 0),
-            $references,
-            array_keys($references),
+            fn (string $baseState, int $place) => $this->baseFrameOf(
+                $this->states->makeAs($baseState, new SessionStart($target)),
+                $place === 0,
+            ),
+            $this->baseStates,
+            array_keys($this->baseStates),
         );
 
         $frames = new FrameRecords([...$base, ...$this->carriedFrames($target)]);
@@ -83,11 +87,11 @@ final readonly class SessionStateLifecycle
                 continue;
             }
 
-            if (! $this->types->registry()->has($record->reference->typeKey)) {
+            if (! $this->types->registry()->has($record->typeKey)) {
                 throw StateTransferUnknown::for($record->description());
             }
 
-            $type = $this->types->registry()->get($record->reference->typeKey);
+            $type = $this->types->registry()->get($record->typeKey);
 
             if ($record->schemaVersion !== $type->schemaVersion) {
                 throw StateSchemaUnknown::for($record->description(), $type->schemaVersion);
@@ -112,15 +116,18 @@ final readonly class SessionStateLifecycle
      * The frame of a base state, made fresh for each session, the first one the stack's bottom: a base state is never
      * carried over.
      */
-    private function baseFrameOf(StateReference $reference, bool $isBottom): FrameRecord
+    private function baseFrameOf(AgentState $state, bool $isBottom): FrameRecord
     {
+        $type = $this->types->registry()->typeOf($state);
+
         return new FrameRecord(
             (string) Str::ulid(),
-            $reference,
+            $type->key,
+            $state->subject(),
             $isBottom,
-            $this->types->schemaVersionOf($reference->typeKey),
+            $type->schemaVersion,
             $this->clock->now(),
-            $reference->values,
+            StateValues::of($state),
         );
     }
 }

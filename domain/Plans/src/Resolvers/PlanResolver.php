@@ -9,7 +9,7 @@ use App\Assignments\Contracts\AssigneeResolver;
 use App\Assignments\Contracts\AssignmentResolver;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Stacks\Contracts\Work\CurrentState;
-use App\Stacks\References\StateReference;
+use App\Stacks\Frames\Frame;
 use App\Stacks\References\SubjectReference;
 use App\Support\AssigneeIdentity;
 use App\Support\Layout\LayoutRowData;
@@ -17,7 +17,7 @@ use App\Support\NumberedPage;
 use Domain\Plans\Contracts\PlanResolver as PlanResolverContract;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Support\States\Support\WorkOnPlanStateReference;
+use Domain\Plans\Support\States\WorkOnPlanState;
 use Domain\Plans\Values\AssignedPlanFilters;
 use Domain\Plans\Values\AssignedPlanList;
 use Domain\Plans\Values\PlanCard;
@@ -120,12 +120,11 @@ final readonly class PlanResolver implements PlanResolverContract
      */
     private function focusedPlanId(): Option
     {
-        return $this->states->ofCaller(WorkOnPlanStateReference::class)
-            ->flatMap(
-                fn (
-                    StateReference $frame,
-                ) => $frame->subject instanceof SubjectReference ? new Some($frame->subject->id) : None::create(),
-            );
+        return $this->states->ofCaller(WorkOnPlanState::class)->flatMap(function (Frame $frame): Option {
+            $subject = $frame->subject();
+
+            return $subject instanceof SubjectReference ? new Some($subject->id) : None::create();
+        });
     }
 
     /**

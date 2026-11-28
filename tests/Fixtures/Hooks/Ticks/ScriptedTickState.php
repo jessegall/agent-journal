@@ -8,6 +8,7 @@ use App\Contracts\Work\TickableState;
 use App\Engine\Ticks\TickContext;
 use App\Stacks\AgentState;
 use App\Stacks\Attributes\Ticks;
+use App\Stacks\References\SubjectReference;
 use App\Support\Ticks\TickCommands;
 
 /**
@@ -17,6 +18,11 @@ use App\Support\Ticks\TickCommands;
 final class ScriptedTickState extends AgentState implements TickableState
 {
     public function __construct(private readonly string $subject, private readonly TickScript $script) {}
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference($this->subject, 1);
+    }
 
     public function onTick(TickContext $tick): TickCommands
     {

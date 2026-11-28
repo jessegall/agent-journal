@@ -7,9 +7,10 @@ namespace Domain\Sequences\Listeners;
 use App\Attributes\Listeners\InCommandTransaction;
 use App\Contracts\Events\Listener;
 use App\Stacks\Contracts\Work\AgentStacks;
+use App\Stacks\States;
 use Domain\Sequences\Events\SequenceStarted;
 use Domain\Sequences\Resolvers\Support\SequenceRecords;
-use Domain\Sequences\Support\States\Support\FollowSequenceStateReference;
+use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
 
 /**
  * Puts the started run on the agent's stack in the same transaction as the start.
@@ -20,13 +21,14 @@ final readonly class PushSequenceState implements Listener
     public function __construct(
         private SequenceRecords $runs,
         private AgentStacks $stacks,
+        private States $states,
     ) {}
 
     public function handle(SequenceStarted $event): void
     {
         $this->stacks->push(
             $event->target,
-            FollowSequenceStateReference::forRun($this->runs->followedBy($event->target, $event->runId)),
+            $this->states->make(new SequenceRunStart($this->runs->followedBy($event->target, $event->runId))),
         );
     }
 }

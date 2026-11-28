@@ -7,15 +7,11 @@ namespace Tests\Unit\Hooks;
 use App\Access\Contracts\OperationPolicy;
 use App\Events\Hooks\StateTypesRequested;
 use App\Sessions\States\ReadyState;
-use App\Sessions\States\Support\ReadyStateReference;
-use App\Stacks\Decisions\StateReferenceKeys;
 use App\Stacks\Exceptions\StateTypeRepeated;
 use App\Stacks\Exceptions\StateTypesFrozen;
 use App\Stacks\Exceptions\StateTypeUnknown;
-use App\Stacks\References\StateReference;
-use App\Stacks\References\SubjectReference;
+use App\Stacks\FrameFactory;
 use App\Stacks\StateCatalog\StateRegistration;
-use App\Stacks\StateFactory;
 use App\Stacks\StateLoading\RegisteredStateType;
 use App\Stacks\StateTypes;
 use App\Support\StateLoading\StateBuilder;
@@ -100,7 +96,7 @@ final class StateTypesTest extends TestCase
         $this->assertSame($first, $second);
         $this->assertSame(1, $buildCount);
         $this->assertTrue($first->has('tasks.work'));
-        $this->assertSame(ReadyState::class, $first->get(StateReferenceKeys::of(ReadyStateReference::class))->stateClass);
+        $this->assertSame(ReadyState::class, $first->get(StateTypes::keyOf(ReadyState::class))->stateClass);
     }
 
     // Found on the local journal (23 Nov): under the long-running app server a loader kept the container it was built
@@ -121,9 +117,9 @@ final class StateTypesTest extends TestCase
         $this->app->bind(OperationPolicy::class, $policyOf('first'));
         $values = ['agentId' => 'agent', 'sessionId' => 'session'];
 
-        $this->app->make(StateBuilder::class)->build($ready, $values);
+        $this->app->make(StateBuilder::class)->restore($ready, $values);
         $this->app->bind(OperationPolicy::class, $policyOf('second'));
-        $this->app->make(StateBuilder::class)->build($ready, $values);
+        $this->app->make(StateBuilder::class)->restore($ready, $values);
 
         $this->assertSame(['first', 'second'], $asked);
     }
@@ -154,9 +150,9 @@ final class StateTypesTest extends TestCase
         $this->assertSame(2, $attempts);
     }
 
-    public function test_a_pushed_frame_builds_its_state_from_the_values_its_reference_carries(): void
+    public function test_a_pushed_state_is_framed_under_its_registered_type_with_a_new_frame_id(): void
     {
-        $this->app->instance(InMemoryTasks::class, new InMemoryTasks([42]));
+        $tasks = new InMemoryTasks([42]);
         $this->app->instance(ServerClock::class, new FakeServerClock(CarbonImmutable::parse('2026-11-24 12:00:00')));
         $events = new Dispatcher();
         $events->listen(
@@ -165,15 +161,13 @@ final class StateTypesTest extends TestCase
                 RegisteredStateType::named('tasks.work', InMemoryTaskState::class),
             ),
         );
-        $factory = $this->app->make(StateFactory::class, ['types' => new StateTypes($events, $this->app)]);
-        $values = ['number' => 42, 'runNumber' => 1];
-        $reference = new StateReference('tasks.work', new SubjectReference('42', 1), $values);
+        $factory = $this->app->make(FrameFactory::class, ['types' => new StateTypes($events, $this->app)]);
+        $state = new InMemoryTaskState(42, 1, $tasks);
 
-        $first = $factory->frameFor($reference);
-        $second = $factory->frameFor($reference);
+        $first = $factory->frameOf($state);
+        $second = $factory->frameOf($state);
 
-        $this->assertInstanceOf(InMemoryTaskState::class, $first->state);
-        $this->assertFalse($first->isFinished());
+        $this->assertSame(['tasks.work', false], [$first->typeKey, $first->isFinished()]);
         $this->assertSame(['number' => 42, 'runNumber' => 1], $first->record()->values);
         $this->assertNotSame($first->id, $second->id);
     }

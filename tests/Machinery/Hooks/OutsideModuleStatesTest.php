@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Hooks;
 
-use App\Engine\Enums\NoSubject;
-use App\Stacks\References\StateReference;
 use App\Support\DomainEntry;
 use Domain\Rules\RulesDomain;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
+use Tests\Fixtures\Modules\Notes\WriteNoteState;
 use Tests\Support\CommittedHookStack;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
@@ -33,7 +32,7 @@ final class OutsideModuleStatesTest extends TestCase
 
     public function test_a_module_outside_the_domains_registers_and_pushes_its_own_state(): void
     {
-        $this->journal->pushState($this->target, new StateReference('notes.writing', NoSubject::None));
+        $this->journal->pushState($this->target, new WriteNoteState());
 
         $this->assertSame(['core.ready', 'core.profile', 'core.closing_words', 'notes.writing'], $this->storedTypeKeys());
         $this->assertSame(

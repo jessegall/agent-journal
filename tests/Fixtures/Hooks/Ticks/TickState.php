@@ -8,6 +8,7 @@ use App\Contracts\Work\TickableState;
 use App\Engine\Ticks\TickContext;
 use App\Stacks\AgentState;
 use App\Stacks\Attributes\Ticks;
+use App\Stacks\References\SubjectReference;
 use App\Support\Ticks\TickCommands;
 use Tests\Fixtures\Hooks\Stacks\FinishedSubjects;
 
@@ -18,6 +19,11 @@ use Tests\Fixtures\Hooks\Stacks\FinishedSubjects;
 final class TickState extends AgentState implements TickableState
 {
     public function __construct(private readonly string $subject, private readonly FinishedSubjects $hasFinished) {}
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference($this->subject, 1);
+    }
 
     public function isFinished(): bool
     {

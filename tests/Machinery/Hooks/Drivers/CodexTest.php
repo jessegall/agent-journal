@@ -14,7 +14,6 @@ use App\Files\Enums\FileOperation;
 use App\Stacks\AgentStack;
 use App\Stacks\Frames\Frame;
 use App\Stacks\HookAnswer;
-use App\Stacks\References\StateReference;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\FileEditRequested;
 use App\Support\Inputs\ShellCommandRequested;
@@ -23,7 +22,7 @@ use App\Values\AgentText;
 use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Fixtures\Hooks\InMemoryStateFactory;
+use Tests\Fixtures\Hooks\InMemoryFrameFactory;
 use Tests\Fixtures\Hooks\ScriptedState;
 use Tests\Support\ChecksProgramAdapter;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -130,17 +129,17 @@ final class CodexTest extends TestCase
     public function test_a_rewrite_is_refused_with_the_journal_command_and_its_child_is_dropped(): void
     {
         $capabilities = $this->adapter()->capabilities();
-        $stackBefore = new AgentStack([], new InMemoryStateFactory(), new StackTarget('agent-1', 'session-1'));
+        $stackBefore = new AgentStack([], new InMemoryFrameFactory(), new StackTarget('agent-1', 'session-1'));
         $stackAfter = new AgentStack(
             [
                 new Frame(
                     'guide',
-                    new StateReference('guide', NoSubject::None),
+                    'guide',
                     ScriptedState::passing(),
                     CarbonImmutable::now(),
                 ),
             ],
-            new InMemoryStateFactory(),
+            new InMemoryFrameFactory(),
             new StackTarget('agent-1', 'session-1'),
         );
         $rewrite = new HookAnswer(Decision::rewrite('journal run tests'), [], [], $stackAfter);
@@ -180,7 +179,7 @@ final class CodexTest extends TestCase
                 $decision,
                 [],
                 [],
-                new AgentStack([], new InMemoryStateFactory(), new StackTarget('agent-1', 'session-1')),
+                new AgentStack([], new InMemoryFrameFactory(), new StackTarget('agent-1', 'session-1')),
             ),
         );
     }

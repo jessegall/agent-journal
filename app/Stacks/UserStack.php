@@ -9,7 +9,6 @@ use App\Agents\Enums\AccessType;
 use App\Models\Agents\Agent;
 use App\Policies\AgentMaintenancePolicy;
 use App\Stacks\Contracts\Work\UserStack as UserStackContract;
-use App\Stacks\References\StateReference;
 use App\Values\StackTarget;
 
 /**
@@ -24,7 +23,7 @@ final readonly class UserStack implements UserStackContract
         private AddressedStackPush $addressed,
     ) {}
 
-    public function push(StackTarget $target, StateReference $state): void
+    public function push(StackTarget $target, AgentState $state): void
     {
         $this->authorizer->authorize(AgentMaintenancePolicy::class, Agent::class, AccessType::Edit);
         $this->addressed->push($target, $state);

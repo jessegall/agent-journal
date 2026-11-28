@@ -7,8 +7,9 @@ namespace Domain\Plans\Listeners;
 use App\Attributes\Listeners\InCommandTransaction;
 use App\Contracts\Events\Listener;
 use App\Stacks\Contracts\Work\AgentStacks;
+use App\Stacks\States;
 use Domain\Plans\Events\PlanReviewRequested;
-use Domain\Plans\Support\States\Support\ReviewPlanStateReference;
+use Domain\Plans\Support\States\StartPayloads\PlanReviewStart;
 
 /**
  * Puts the review on each reviewer's stack in the same transaction as the request, so both commit or neither does; a
@@ -17,14 +18,13 @@ use Domain\Plans\Support\States\Support\ReviewPlanStateReference;
 #[InCommandTransaction]
 final readonly class PushPlanReviewState implements Listener
 {
-    public function __construct(private AgentStacks $stacks) {}
+    public function __construct(private AgentStacks $stacks, private States $states) {}
 
     public function handle(PlanReviewRequested $event): void
     {
-        $reference = ReviewPlanStateReference::forPlan($event->planId, $event->planNumber);
-
         foreach ($event->reviewers as $reviewer) {
-            $this->stacks->pushFor($reviewer, $reference);
+            $review = $this->states->make(new PlanReviewStart($event->planId, $event->planNumber));
+            $this->stacks->pushFor($reviewer, $review);
         }
     }
 }

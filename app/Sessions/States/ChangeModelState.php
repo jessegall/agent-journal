@@ -12,16 +12,17 @@ use App\Events\Sessions\DriverRequestCancelled;
 use App\Events\Sessions\DriverRequestRepaired;
 use App\Events\Sessions\DriverRequestResolvedAsNotApplied;
 use App\Events\Sessions\DriverRequestSuperseded;
-use App\Sessions\States\Support\ChangeModelStateReference;
 use App\Stacks\AgentState;
 use App\Stacks\Attributes\StateType;
+use App\Stacks\References\SubjectReference;
+use App\Stacks\StartPayloads\DriverSettingStart;
 
 /**
  * A session asked to run at another model: it holds the model and the driver request that carries it, and once the
  * driver applied the request it records the model on the session's runtime, so every later start runs at it. A
  * request cancelled, superseded or resolved as not applied ends it with nothing recorded.
  */
-#[StateType(ChangeModelStateReference::class, version: 1)]
+#[StateType('core.drivers.change_model', schemaVersion: 1)]
 final class ChangeModelState extends AgentState
 {
     private bool $isSettled = false;
@@ -31,12 +32,26 @@ final class ChangeModelState extends AgentState
      */
     private string|null $repairedModel = null;
 
-    public function __construct(
-        private readonly string $agentId,
-        private readonly string $sessionId,
-        private readonly string $requestId,
-        private readonly string $model,
-    ) {}
+    private readonly string $agentId;
+
+    private readonly string $sessionId;
+
+    private readonly string $requestId;
+
+    private readonly string $model;
+
+    public function __construct(DriverSettingStart $start)
+    {
+        $this->agentId = $start->target->agentId;
+        $this->sessionId = $start->target->sessionId;
+        $this->requestId = $start->request->id;
+        $this->model = (string) $start->request->model;
+    }
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference($this->requestId, 0);
+    }
 
     public function isFinished(): bool
     {

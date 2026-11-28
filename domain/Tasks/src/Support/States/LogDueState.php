@@ -8,6 +8,7 @@ use App\Contracts\Events\Event;
 use App\Stacks\AgentState;
 use App\Stacks\Attributes\StateType;
 use App\Stacks\Contracts\Work\UniqueSubjectState;
+use App\Stacks\References\SubjectReference;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\FileEditRequested;
 use App\Support\Inputs\ShellCommandRequested;
@@ -18,7 +19,7 @@ use App\Values\AgentText;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Events\TaskLogged;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Support\States\Support\LogDueStateReference;
+use Domain\Tasks\Support\States\StartPayloads\TaskLogStart;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -26,7 +27,7 @@ use PhpOption\Some;
  * The agent owes a log line on the task it works on: it may use a few more tools, and then only reads and the
  * journal's own tools, until it logs on the task. It finishes the moment it receives the task logged.
  */
-#[StateType(LogDueStateReference::class, version: 1)]
+#[StateType('tasks.log_due', schemaVersion: 1)]
 final class LogDueState extends AgentState implements UniqueSubjectState
 {
     /**
@@ -38,7 +39,20 @@ final class LogDueState extends AgentState implements UniqueSubjectState
 
     private bool $isLogged = false;
 
-    public function __construct(private readonly string $taskId, private readonly int $number) {}
+    private readonly string $taskId;
+
+    private readonly int $number;
+
+    public function __construct(TaskLogStart $start)
+    {
+        $this->taskId = $start->taskId;
+        $this->number = $start->number;
+    }
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference($this->taskId, 0);
+    }
 
     public function stateSubject(): RecordIdentity
     {

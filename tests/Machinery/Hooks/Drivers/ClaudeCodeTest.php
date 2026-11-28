@@ -21,7 +21,7 @@ use App\Support\Inputs\FileEditRequested;
 use App\Support\Inputs\ShellCommandRequested;
 use App\Values\StackTarget;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Fixtures\Hooks\InMemoryStateFactory;
+use Tests\Fixtures\Hooks\InMemoryFrameFactory;
 use Tests\Support\ChecksProgramAdapter;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Recordings\TestScenario;
@@ -218,7 +218,7 @@ final class ClaudeCodeTest extends TestCase
         $this->assertInstanceOf(JudgedCall::class, $call);
 
         return ($call->render)(
-            new HookAnswer($decision, $context, [], new AgentStack([], new InMemoryStateFactory(), new StackTarget('agent-1', 'session-1'))),
+            new HookAnswer($decision, $context, [], new AgentStack([], new InMemoryFrameFactory(), new StackTarget('agent-1', 'session-1'))),
             TestText::renderer(),
         );
     }

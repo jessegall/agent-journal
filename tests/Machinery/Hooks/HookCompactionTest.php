@@ -18,6 +18,7 @@ use Domain\Sequences\Commands\StartSequence\StartSequenceCommand;
 use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\SequencesDomain;
 use Domain\Sequences\Support\States\FollowSequenceState;
+use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
@@ -93,7 +94,7 @@ final class HookCompactionTest extends TestCase
         );
         $this->assertContains(
             TestText::words(
-                new FollowSequenceState($this->run->id, $this->run->number, $this->run->steps)->instruction()->get(),
+                new FollowSequenceState(new SequenceRunStart(new SequenceRun()->forceFill(['id' => $this->run->id, 'number' => $this->run->number, 'steps' => $this->run->steps, 'current_step' => 1])))->instruction()->get(),
             ),
             $context,
         );

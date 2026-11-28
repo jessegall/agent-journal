@@ -11,7 +11,9 @@ use App\Models\Agents\AgentSession;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Values\SectionDraft;
 use App\Skills\Values\SkillDraft;
-use App\Stacks\Support\ReadSkillStateReference;
+use App\Stacks\ReadSkillState;
+use App\Stacks\StartPayloads\SessionStart;
+use App\Stacks\States;
 use App\Values\ProfileBase;
 use Tests\Fixtures\Agents\TestSelections;
 use Tests\Fixtures\Profiles\TestProposals;
@@ -91,7 +93,7 @@ final class AskRequiredSkillReadsTest extends TestCase
         $this->journal->withAgent('Reviewer', fn (TestAgent $reviewer) => $reviewer
             ->session(fn (TestSession $session) => $session->startContext(ContextStartType::Start)));
 
-        $this->journal->assertNoFrame($session, ReadSkillStateReference::forSession($session->id));
+        $this->journal->assertNoFrame($session, $this->app->make(States::class)->makeAs(ReadSkillState::class, new SessionStart($session->target)));
     }
 
     public function test_a_resume_asks_nothing(): void
@@ -102,7 +104,7 @@ final class AskRequiredSkillReadsTest extends TestCase
         $this->journal->withAgent('Reviewer', fn (TestAgent $reviewer) => $reviewer
             ->session(fn (TestSession $session) => $session->startContext(ContextStartType::Resume)));
 
-        $this->journal->assertNoFrame($session, ReadSkillStateReference::forSession($session->id));
+        $this->journal->assertNoFrame($session, $this->app->make(States::class)->makeAs(ReadSkillState::class, new SessionStart($session->target)));
     }
 
     public function test_a_clear_and_a_compaction_ask_again_without_a_second_frame_or_a_new_budget(): void
@@ -111,7 +113,7 @@ final class AskRequiredSkillReadsTest extends TestCase
         $session = $this->started('Reviewer', 'claude-code');
         $this->journal->withAgent('Reviewer', fn (TestAgent $reviewer) => $reviewer
             ->session(fn (TestSession $session) => $session->startContext(ContextStartType::Start)));
-        $reference = ReadSkillStateReference::forSession($session->id);
+        $reference = $this->app->make(States::class)->makeAs(ReadSkillState::class, new SessionStart($session->target));
         $this->journal->stateOn($session, $reference, fn (StateHandle $reading) => $reading->steps(
             [SessionHook::toolFinished(), SessionHook::toolFinished('pwd')],
             fn (StateAssert $state) => $state->where('toolUses', 2),
@@ -135,7 +137,7 @@ final class AskRequiredSkillReadsTest extends TestCase
         $session = $this->started('Reviewer', 'claude-code');
         $this->journal->withAgent('Reviewer', fn (TestAgent $reviewer) => $reviewer
             ->session(fn (TestSession $session) => $session->startContext(ContextStartType::Start)));
-        $reference = ReadSkillStateReference::forSession($session->id);
+        $reference = $this->app->make(States::class)->makeAs(ReadSkillState::class, new SessionStart($session->target));
         $this->journal->stateOn($session, $reference, fn (StateHandle $reading) => $reading->event(
             new SkillRead($session->id, 'user-first', ReadEvidence::SkillShow),
             fn (StateAssert $state) => $state->isFinished(),
@@ -177,7 +179,7 @@ final class AskRequiredSkillReadsTest extends TestCase
      */
     private function assertListed(AgentSession $session, array $keys): void
     {
-        $this->journal->stateOn($session, ReadSkillStateReference::forSession($session->id), fn (StateHandle $reading) => $reading
+        $this->journal->stateOn($session, $this->app->make(States::class)->makeAs(ReadSkillState::class, new SessionStart($session->target)), fn (StateHandle $reading) => $reading
             ->tick(
                 fn (StateAssert $state) => $state->where('skillKeys', $keys),
             ));

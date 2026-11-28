@@ -20,7 +20,6 @@ use App\Models\Agents\AgentSession;
 use App\Models\Agents\PendingAgentMessage;
 use App\Models\Drivers\DriverRequest;
 use App\Stacks\PendingWorkSources;
-use App\Stacks\References\StateReference;
 use App\Support\Inputs\FileEditRequested;
 use App\Support\Inputs\PromptSubmitted;
 use App\Support\Inputs\Values\HookIdentity;
@@ -44,7 +43,7 @@ final class AgentMessageDeliveryTest extends TestCase
         Agent::query()->findOrFail($this->target->agentId)->adoptRuntime(
             AgentSession::query()->findOrFail($this->target->sessionId),
         );
-        $this->journal->pushState($this->target, new StateReference('test.messaging', NoSubject::None));
+        $this->journal->pushState($this->target, new MessageState());
 
         $reply = $this->answerStop();
 
@@ -58,7 +57,7 @@ final class AgentMessageDeliveryTest extends TestCase
 
     public function test_the_turn_the_wake_starts_gets_the_message_as_context_once(): void
     {
-        $this->journal->pushState($this->target, new StateReference('test.messaging', NoSubject::None));
+        $this->journal->pushState($this->target, new MessageState());
         $this->answerStop();
 
         $first = $this->answerPrompt('call-2');
@@ -74,7 +73,7 @@ final class AgentMessageDeliveryTest extends TestCase
 
     public function test_a_busy_agent_gets_the_message_in_the_reply_and_is_not_woken(): void
     {
-        $this->journal->pushState($this->target, new StateReference('test.messaging', NoSubject::None));
+        $this->journal->pushState($this->target, new MessageState());
         $answer = $this->journal->answerHook(
             $this->target,
             new FileEditRequested(

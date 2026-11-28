@@ -12,16 +12,17 @@ use App\Events\Sessions\DriverRequestCancelled;
 use App\Events\Sessions\DriverRequestRepaired;
 use App\Events\Sessions\DriverRequestResolvedAsNotApplied;
 use App\Events\Sessions\DriverRequestSuperseded;
-use App\Sessions\States\Support\ChangeEffortStateReference;
 use App\Stacks\AgentState;
 use App\Stacks\Attributes\StateType;
+use App\Stacks\References\SubjectReference;
+use App\Stacks\StartPayloads\DriverSettingStart;
 
 /**
  * A session asked to run at another effort: it holds the effort and the driver request that carries it, and once the
  * driver applied the request it records the effort on the session's runtime, so every later start runs at it. A
  * request cancelled, superseded or resolved as not applied ends it with nothing recorded.
  */
-#[StateType(ChangeEffortStateReference::class, version: 1)]
+#[StateType('core.drivers.change_effort', schemaVersion: 1)]
 final class ChangeEffortState extends AgentState
 {
     private bool $isSettled = false;
@@ -31,12 +32,26 @@ final class ChangeEffortState extends AgentState
      */
     private string|null $repairedEffort = null;
 
-    public function __construct(
-        private readonly string $agentId,
-        private readonly string $sessionId,
-        private readonly string $requestId,
-        private readonly string $effort,
-    ) {}
+    private readonly string $agentId;
+
+    private readonly string $sessionId;
+
+    private readonly string $requestId;
+
+    private readonly string $effort;
+
+    public function __construct(DriverSettingStart $start)
+    {
+        $this->agentId = $start->target->agentId;
+        $this->sessionId = $start->target->sessionId;
+        $this->requestId = $start->request->id;
+        $this->effort = (string) $start->request->effort;
+    }
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference($this->requestId, 0);
+    }
 
     public function isFinished(): bool
     {

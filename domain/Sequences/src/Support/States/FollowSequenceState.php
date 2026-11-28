@@ -8,13 +8,14 @@ use App\Contracts\Events\Event;
 use App\Stacks\AgentState;
 use App\Stacks\Attributes\StateType;
 use App\Stacks\Contracts\Work\DurableState;
+use App\Stacks\References\SubjectReference;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
 use App\Values\AgentText;
 use Domain\Sequences\Contracts\SequenceRunEvent;
 use Domain\Sequences\Events\SequenceEnded;
 use Domain\Sequences\Events\SequenceStepReached;
-use Domain\Sequences\Support\States\Support\FollowSequenceStateReference;
+use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -22,21 +23,34 @@ use PhpOption\Some;
  * An agent following a sequence run, one step at a time. The state keeps the run's steps and the step it is on, moves
  * on when it receives the next step reached, and ends when it receives the run ended; a stop waits on the step in hand.
  */
-#[StateType(FollowSequenceStateReference::class, version: 1)]
+#[StateType('sequences.follow', schemaVersion: 1)]
 final class FollowSequenceState extends AgentState implements DurableState
 {
     private bool $isFollowing = true;
 
     private int $currentStep = 1;
 
+    private readonly string $runId;
+
+    private readonly int $runNumber;
+
     /**
-     * @param  list<string>  $steps
+     * @var list<string>
      */
-    public function __construct(
-        private readonly string $runId,
-        private readonly int $runNumber,
-        private readonly array $steps,
-    ) {}
+    private readonly array $steps;
+
+    public function __construct(SequenceRunStart $start)
+    {
+        $this->runId = $start->run->id;
+        $this->runNumber = $start->run->number;
+        $this->steps = $start->run->steps;
+        $this->currentStep = $start->run->current_step;
+    }
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference($this->runId, 1);
+    }
 
     public function isFinished(): bool
     {

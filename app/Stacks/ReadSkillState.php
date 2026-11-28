@@ -11,7 +11,8 @@ use App\Skills\Contracts\SkillSessionEvent;
 use App\Stacks\Attributes\StateType;
 use App\Stacks\Concerns\ToolBudgetDecisions;
 use App\Stacks\Contracts\Work\UniqueState;
-use App\Stacks\Support\ReadSkillStateReference;
+use App\Stacks\References\SubjectReference;
+use App\Stacks\StartPayloads\SessionStart;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\ShellCommandRequested;
 use App\Support\Inputs\StopRequested;
@@ -26,7 +27,7 @@ use PhpOption\Some;
  * An agent asked to read skills whole. It keeps the skills still to read and its tool uses; once the budget is spent it
  * refuses changes until every skill is read, and it finishes when its list is empty.
  */
-#[StateType(ReadSkillStateReference::class, version: 1)]
+#[StateType('core.skills.read', schemaVersion: 1)]
 final class ReadSkillState extends AgentState implements UniqueState
 {
     use ToolBudgetDecisions {
@@ -49,7 +50,17 @@ final class ReadSkillState extends AgentState implements UniqueState
      */
     private bool $hasBeenAsked = false;
 
-    public function __construct(private readonly string $sessionId) {}
+    private readonly string $sessionId;
+
+    public function __construct(SessionStart $start)
+    {
+        $this->sessionId = $start->target->sessionId;
+    }
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference($this->sessionId, 0);
+    }
 
     public function isFinished(): bool
     {

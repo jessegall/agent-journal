@@ -5,15 +5,14 @@ declare(strict_types=1);
 namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
-use App\Pipes\StateLoading\CastConstructorValues;
 use App\Pipes\StateLoading\CastPropertyValues;
-use App\Pipes\StateLoading\MakeState;
+use App\Pipes\StateLoading\RestoreState;
 use App\Stacks\AgentState;
 use App\Support\StateLoading\StateArguments;
 
 /**
- * Builds a state from its saved values: cast them, then make the state with its collaborators and constructor values
- * and write its own values into it.
+ * Restores a state from its saved values: cast them, then make the state without its constructor, write its values
+ * into it and give it its collaborators.
  *
  * @implements PipelineDefinition<StateArguments, AgentState>
  */
@@ -26,9 +25,8 @@ final readonly class BuildStatePipeline implements PipelineDefinition
     public function pipes(): array
     {
         return [
-            CastConstructorValues::class,
             CastPropertyValues::class,
-            MakeState::class,
+            RestoreState::class,
         ];
     }
 }

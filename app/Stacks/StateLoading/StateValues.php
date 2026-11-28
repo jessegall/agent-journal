@@ -44,22 +44,48 @@ final class StateValues
      */
     public static function dataProperties(string $class): array
     {
-        $found = [];
-        $type = Option::fromValue(Reflector::of($class));
-
-        while ($type->isDefined()) {
-            foreach ($type->get()->properties() as $property) {
-                $found[$property->name()] ??= $property;
-            }
-
-            $type = $type->get()->parent();
-        }
-
         return array_values(array_filter(
-            $found,
+            self::declaredProperties($class),
             fn (ReflectedProperty $property) => ! $property->isStatic()
                 && $property->type()->map(self::isData(...))->getOrElse(false),
         ));
+    }
+
+    /**
+     * The collaborators of the state class: every property, those its parents keep private too, that names one class
+     * which is no data and is never null, each given by the container and never saved.
+     *
+     * @param  class-string<AgentState>  $class
+     * @return list<ReflectedProperty>
+     */
+    public static function collaboratorProperties(string $class): array
+    {
+        return array_values(array_filter(
+            self::declaredProperties($class),
+            fn (ReflectedProperty $property) => ! $property->isStatic()
+                && $property->type()->map(
+                    fn (DeclaredType $type) => $type->namesClass() && ! $type->allowsNull && ! self::isData($type),
+                )->getOrElse(false),
+        ));
+    }
+
+    /**
+     * Gives a data property its empty value when it holds none yet: a Data class made from nothing. A property with a
+     * default, or of any other type, is left as it is.
+     */
+    public static function startEmpty(AgentState $state, ReflectedProperty $property): void
+    {
+        if ($property->isInitializedOn($state)) {
+            return;
+        }
+
+        $type = $property->type()->get();
+
+        if (! $type->isBuiltin() && Reflector::find($type->name())->filter(
+            fn (Reflector $named) => $named->isSubclassOf(Data::class),
+        )->isDefined()) {
+            $property->writeTo($state, $type->name()::from([]));
+        }
     }
 
     /**
@@ -76,6 +102,28 @@ final class StateValues
         }
 
         return ! $type->isBuiltin() && self::isEnumOrData($type->name());
+    }
+
+    /**
+     * Every property of the state class and of the classes it extends, each once by name, the nearest first.
+     *
+     * @param  class-string<AgentState>  $class
+     * @return list<ReflectedProperty>
+     */
+    private static function declaredProperties(string $class): array
+    {
+        $found = [];
+        $type = Option::fromValue(Reflector::of($class));
+
+        while ($type->isDefined()) {
+            foreach ($type->get()->properties() as $property) {
+                $found[$property->name()] ??= $property;
+            }
+
+            $type = $type->get()->parent();
+        }
+
+        return array_values($found);
     }
 
     /**

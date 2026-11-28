@@ -12,9 +12,7 @@ use App\Models\Messages\Message;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\StateProvider;
 use App\Stacks\AnswerMessageState;
-use App\Stacks\Decisions\StateReferenceKeys;
 use App\Stacks\StateTypes;
-use App\Stacks\Support\AnswerMessageStateReference;
 use App\Support\CommandRegistry;
 use Domain\Chat\ChatDomain;
 use Tests\Support\DomainBoot;
@@ -51,6 +49,6 @@ final class CoreMessagingWithoutChatTest extends TestCase
         $this->assertSame(Message::class, $this->app->make(LinkTypeRegistry::class)->modelFor(Message::linkType()));
 
         $types = $this->app->make(StateTypes::class)->registry();
-        $this->assertSame(AnswerMessageState::class, $types->get(StateReferenceKeys::of(AnswerMessageStateReference::class))->stateClass);
+        $this->assertSame(AnswerMessageState::class, $types->get(StateTypes::keyOf(AnswerMessageState::class))->stateClass);
     }
 }

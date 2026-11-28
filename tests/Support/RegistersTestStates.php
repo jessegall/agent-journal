@@ -7,12 +7,10 @@ namespace Tests\Support;
 use App\Events\Hooks\StateTypesRequested;
 use App\Stacks\AgentState;
 use App\Stacks\StateLoading\RegisteredStateType;
-use Closure;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * Registers a test's own state types before the registry is built, and lets a test hand out a scripted state: the
- * builder makes a state through the container, so a binding of its class answers.
+ * Registers a test's own state types before the registry is built.
  */
 trait RegistersTestStates
 {
@@ -27,14 +25,5 @@ trait RegistersTestStates
                 RegisteredStateType::named($key, $stateClass, $schemaVersion),
             ),
         );
-    }
-
-    /**
-     * @param  class-string<AgentState>  $stateClass
-     * @param  Closure(): AgentState  $make
-     */
-    private function makeStatesWith(string $stateClass, Closure $make): void
-    {
-        $this->app->bind($stateClass, $make);
     }
 }

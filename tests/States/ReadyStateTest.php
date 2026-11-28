@@ -7,9 +7,11 @@ namespace Tests\States;
 use App\Access\Contracts\OperationPolicy;
 use App\Hooks\Enums\AnswerType;
 use App\Sessions\States\ReadyState;
-use App\Sessions\States\Support\ReadyStateReference;
-use App\Stacks\References\StateReference;
+use App\Stacks\AgentState;
+use App\Stacks\StartPayloads\SessionStart;
+use App\Stacks\States;
 use App\Support\Decisions\Decision;
+use App\Values\StackTarget;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use Tests\Fixtures\Hooks\FixedOperationPolicy;
 use Tests\Fixtures\Hooks\HookInputs;
@@ -76,7 +78,7 @@ final class ReadyStateTest extends TestCase
     public function test_ready_passes_each_hook_its_policy_grants(string $hook): void
     {
         $input = HookInputs::of($hook);
-        $answer = $input->answerBy(new ReadyState(new FixedOperationPolicy(), 'agent', 'session'));
+        $answer = $input->answerBy(new ReadyState(new SessionStart(new StackTarget('agent', 'session')), new FixedOperationPolicy()));
 
         $this->assertEquals(Decision::delegate(), $answer);
     }
@@ -89,8 +91,8 @@ final class ReadyStateTest extends TestCase
         $this->app->instance(OperationPolicy::class, new FixedOperationPolicy($editsFiles));
     }
 
-    private function ready(): StateReference
+    private function ready(): AgentState
     {
-        return ReadyStateReference::forSession($this->journal->sessionOf('Writer')->target);
+        return $this->app->make(States::class)->makeAs(ReadyState::class, new SessionStart($this->journal->sessionOf('Writer')->target));
     }
 }

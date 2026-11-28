@@ -8,6 +8,7 @@ use App\Stacks\AgentState;
 use App\Stacks\Attributes\StateType;
 use App\Stacks\Contracts\Work\DurableState;
 use App\Stacks\Decisions\ContextLine;
+use App\Stacks\References\SubjectReference;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
 use Domain\Tasks\Events\TaskCancelled;
@@ -19,10 +20,15 @@ use Tests\Support\TestText;
 /**
  * A fixture watcher whose context identifies the frame reacting to a Tasks fact.
  */
-#[StateType(TaskWatchStateReference::class, version: 1)]
+#[StateType('tasks.task_watch', schemaVersion: 1)]
 class TaskWatchState extends AgentState implements DurableState
 {
     public function __construct(private readonly string $taskId, private readonly int $runNumber) {}
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference($this->taskId, $this->runNumber);
+    }
 
     public function onStop(StopRequested $input): ContextLine
     {

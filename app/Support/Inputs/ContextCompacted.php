@@ -12,9 +12,9 @@ use App\Contracts\Events\Event;
 use App\Hooks\Enums\AnswerType;
 use App\Hooks\Enums\ContextStartType;
 use App\Sessions\Contracts\ConversationVisits;
+use App\Stacks\AgentState;
 use App\Stacks\Decisions\Contracts\AnswerPart;
 use App\Stacks\Inputs\Contracts\HookHandler;
-use App\Stacks\References\StateReference;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Inputs\Values\HookIdentity;
@@ -51,9 +51,9 @@ final readonly class ContextCompacted implements HookInput
     }
 
     /**
-     * @return AnswerPart|Command<mixed>|Event|StateReference|iterable<AnswerPart|Command<mixed>|Event|StateReference>
+     * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>
      */
-    public function answerBy(HookHandler $state): AnswerPart|Command|Event|StateReference|iterable
+    public function answerBy(HookHandler $state): AnswerPart|Command|Event|AgentState|iterable
     {
         return $state->onCompaction($this);
     }

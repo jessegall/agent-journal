@@ -10,7 +10,8 @@ use App\Contracts\Work\StackTransactionRunner;
 use App\Models\Asks\Ask;
 use App\Models\Asks\AskLevel;
 use App\Stacks\Contracts\Work\AgentStacks;
-use App\Stacks\Support\AnswerAskStateReference;
+use App\Stacks\StartPayloads\AskLevelStart;
+use App\Stacks\States;
 use App\Support\ActorReference;
 use Closure;
 
@@ -22,6 +23,7 @@ final readonly class AskAttention
         private ActorAttention $attention,
         private AgentStacks $stacks,
         private StackTransactionRunner $transactions,
+        private States $states,
     ) {}
 
     public function retainLevel(AskLevel $level): void
@@ -45,7 +47,7 @@ final readonly class AskAttention
         $level = AskLevel::findNextFor($holder);
 
         if ($level !== null) {
-            $this->stacks->offerFor($holder, AnswerAskStateReference::forLevel($level));
+            $this->stacks->offerFor($holder, $this->states->make(new AskLevelStart($level)));
         }
     }
 

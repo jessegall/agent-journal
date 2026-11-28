@@ -10,7 +10,7 @@ use App\Stacks\StateLoading\StateValues;
 use App\Support\StateLoading\StateArguments;
 
 /**
- * Casts the saved values of the state's data properties its constructor does not take, written after it is made.
+ * Casts the saved values of the state's data properties, written into it as it is restored.
  */
 final readonly class CastPropertyValues implements Pipe
 {
@@ -22,7 +22,7 @@ final readonly class CastPropertyValues implements Pipe
         $given = [];
 
         foreach (StateValues::dataProperties($arguments->type->stateClass) as $property) {
-            if (! $property->isPromoted() && array_key_exists($property->name(), $arguments->values)) {
+            if (array_key_exists($property->name(), $arguments->values)) {
                 $given[$property->name()] = $arguments->castValue($property->name(), $property->type()->get());
             }
         }

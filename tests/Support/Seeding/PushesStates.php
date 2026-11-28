@@ -9,9 +9,10 @@ use App\Agents\Drivers\Enums\RewriteSupport;
 use App\Contracts\Work\StackTransaction;
 use App\Models\Agents\AgentSession;
 use App\Stacks\AgentStacks;
+use App\Stacks\AgentState;
+use App\Stacks\Contracts\FrameFactory;
 use App\Stacks\Frames\Frame;
 use App\Stacks\HookAnswer;
-use App\Stacks\References\StateReference;
 use App\Support\Inputs\Contracts\HookInput;
 use App\Values\StackTarget;
 use Closure;
@@ -28,14 +29,14 @@ trait PushesStates
      * Pushes the state onto the stack of the agent of this name, or of the session or target given, as the stack
      * machinery pushes it; stateOn() then reaches the frame the push left, a new one or the one it reused.
      */
-    public function pushState(string|AgentSession|StackTarget $on, StateReference $reference): self
+    public function pushState(string|AgentSession|StackTarget $on, AgentState $state): self
     {
         $target = $this->stackTargetOf($on);
 
         $this->requests->during(
             fn () => $this->requests->asAgent($target->agentId, $target->sessionId),
             fn () => $this->app->make(StackTransaction::class)->run(
-                fn () => $this->app->make(AgentStacks::class)->push($target, $reference),
+                fn () => $this->app->make(AgentStacks::class)->push($target, $state),
             ),
         );
 
@@ -48,24 +49,25 @@ trait PushesStates
      *
      * @param  Closure(StateHandle): mixed  $scope
      */
-    public function stateOn(string|AgentSession|StackTarget $on, StateReference $reference, Closure $scope): self
+    public function stateOn(string|AgentSession|StackTarget $on, AgentState $state, Closure $scope): self
     {
-        $scope($this->stateHandle(new StateStack($this->app, $this->stackTargetOf($on)), $reference));
+        $scope($this->stateHandle(new StateStack($this->app, $this->stackTargetOf($on)), $state));
 
         return $this;
     }
 
     /**
-     * The session's stack holds no frame of the reference, live or finished.
+     * The session's stack holds no frame of the state's type and subject, live or finished.
      */
-    public function assertNoFrame(string|AgentSession|StackTarget $on, StateReference $reference): self
+    public function assertNoFrame(string|AgentSession|StackTarget $on, AgentState $state): self
     {
+        $sought = $this->app->make(FrameFactory::class)->frameOf($state);
         $frames = array_filter(
             new StateStack($this->app, $this->stackTargetOf($on))->stack()->frames(),
-            fn (Frame $frame) => $frame->isFor($reference),
+            fn (Frame $frame) => $frame->isFor($sought),
         );
 
-        Assert::assertSame([], array_values($frames), "The stack holds a {$reference->typeKey} frame.");
+        Assert::assertSame([], array_values($frames), "The stack holds a {$sought->typeKey} frame.");
 
         return $this;
     }
@@ -93,14 +95,14 @@ trait PushesStates
         };
     }
 
-    private function stateHandle(StateStack $stack, StateReference $reference): StateHandle
+    private function stateHandle(StateStack $stack, AgentState $state): StateHandle
     {
         return new StateHandle(
             $this->app,
             $this->requests,
             $stack,
-            $reference,
-            $stack->onlyFrameOf($reference)->id,
+            $state,
+            $stack->onlyFrameOf($state)->id,
             self::testDriver(),
         );
     }

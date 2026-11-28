@@ -22,12 +22,12 @@ use App\Settings\Storage\EncodedEntry;
 use App\Settings\Storage\EncodedValue;
 use App\Stacks\AgentStack;
 use App\Stacks\AgentStacks;
+use App\Stacks\AgentState;
 use App\Stacks\Exceptions\StateTypeUnknown;
-use App\Stacks\References\StateReference;
-use App\Stacks\References\SubjectReference;
 use App\Stacks\StackRestorer;
 use App\Stacks\StateLoading\RegisteredStateType;
 use App\Stacks\StateTypes;
+use App\Stacks\States;
 use App\Support\AgentContext;
 use App\Support\StackOperationDeadline;
 use App\Support\StackTransaction;
@@ -36,6 +36,7 @@ use App\Support\Storage\FrameRecords;
 use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
 use Domain\Plans\PlansDomain;
+use Domain\Plans\Support\States\StartPayloads\PlanWorkStart;
 use Domain\Tasks\TasksDomain;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Schema\Blueprint;
@@ -47,6 +48,7 @@ use Tests\Fixtures\Hooks\Counting\CountState;
 use Tests\Fixtures\Hooks\DomainWrite;
 use Tests\Fixtures\Hooks\InMemoryTasks;
 use Tests\Fixtures\Hooks\InMemoryTaskState;
+use Tests\Fixtures\Hooks\Lifecycle\ReadNoteState;
 use Tests\Fixtures\Hooks\SwitchableState;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\DomainBoot;
@@ -131,7 +133,7 @@ final class AgentStacksTest extends TestCase
         $this->assertSame([true, false, false], [$frames[0]->isBottom, $frames[1]->isBottom, $frames[2]->isBottom]);
         $this->assertSame(
             ['core.ready', 'core.profile', 'core.closing_words'],
-            array_map(fn (FrameRecord $frame) => $frame->reference->typeKey, $frames),
+            array_map(fn (FrameRecord $frame) => $frame->typeKey, $frames),
         );
     }
 
@@ -186,7 +188,7 @@ final class AgentStacksTest extends TestCase
 
         $this->assertSame(
             ['core.ready', 'core.profile', 'core.closing_words', 'test.tasks'],
-            array_map(fn (FrameRecord $frame) => $frame->reference->typeKey, $this->storedFrames()),
+            array_map(fn (FrameRecord $frame) => $frame->typeKey, $this->storedFrames()),
         );
         $this->assertSame(['task 42 started'], DomainWrite::names());
     }
@@ -195,7 +197,7 @@ final class AgentStacksTest extends TestCase
     {
         $this->createStack();
         $this->transaction()->run(
-            fn () => $this->stacks()->push($this->target, new StateReference('test.counting', NoSubject::None)),
+            fn () => $this->stacks()->push($this->target, new CountState()),
         );
 
         $this->transaction()->run(function (): void {
@@ -225,7 +227,7 @@ final class AgentStacksTest extends TestCase
         try {
             $this->transaction()->run(function (): void {
                 DomainWrite::query()->insert(['name' => 'note opened']);
-                $this->stacks()->push($this->target, new StateReference('notes.reading', NoSubject::None));
+                $this->stacks()->push($this->target, new ReadNoteState());
             });
             $this->fail('The push of an unknown state type went through.');
         } catch (StateTypeUnknown) {
@@ -237,45 +239,44 @@ final class AgentStacksTest extends TestCase
     public function test_pushing_a_state_that_is_not_unique_again_adds_a_frame_of_its_own(): void
     {
         $this->createStack();
-        $counting = new StateReference('test.counting', NoSubject::None);
+        $counting = new CountState();
 
         $this->transaction()->run(fn () => $this->stacks()->push($this->target, $counting));
         $this->transaction()->run(fn () => $this->stacks()->push($this->target, $counting));
 
         $this->assertSame(
             ['core.ready', 'core.profile', 'core.closing_words', 'test.counting', 'test.counting'],
-            array_map(fn (FrameRecord $frame) => $frame->reference->typeKey, $this->storedFrames()),
+            array_map(fn (FrameRecord $frame) => $frame->typeKey, $this->storedFrames()),
         );
     }
 
     public function test_a_switched_off_conditional_state_is_declined_and_a_switched_on_one_is_pushed(): void
     {
         Event::listen(StateTypesRequested::class, function (StateTypesRequested $event): void {
-            $event->registry->register(RegisteredStateType::named('test.switched_off', SwitchableState::class));
-            $event->registry->register(RegisteredStateType::named('test.switched_on', SwitchableState::class));
+            $event->registry->register(RegisteredStateType::named('test.switchable', SwitchableState::class));
         });
         $this->createStack();
 
         $this->transaction()->run(
             fn () => $this->stacks()->push(
                 $this->target,
-                new StateReference('test.switched_off', NoSubject::None, ['isEnabled' => false]),
+                new SwitchableState(false),
             ),
         );
         $this->assertSame(
             ['core.ready', 'core.profile', 'core.closing_words'],
-            array_map(fn (FrameRecord $frame) => $frame->reference->typeKey, $this->storedFrames()),
+            array_map(fn (FrameRecord $frame) => $frame->typeKey, $this->storedFrames()),
         );
 
         $this->transaction()->run(
             fn () => $this->stacks()->push(
                 $this->target,
-                new StateReference('test.switched_on', NoSubject::None, ['isEnabled' => true]),
+                new SwitchableState(true),
             ),
         );
         $this->assertSame(
-            ['core.ready', 'core.profile', 'core.closing_words', 'test.switched_on'],
-            array_map(fn (FrameRecord $frame) => $frame->reference->typeKey, $this->storedFrames()),
+            ['core.ready', 'core.profile', 'core.closing_words', 'test.switchable'],
+            array_map(fn (FrameRecord $frame) => $frame->typeKey, $this->storedFrames()),
         );
     }
 
@@ -295,7 +296,7 @@ final class AgentStacksTest extends TestCase
         $this->transaction()->run(
             fn () => $this->stacks()->push(
                 $this->target,
-                new StateReference('test.switchable', NoSubject::None, ['isEnabled' => true]),
+                new SwitchableState(true),
             ),
         );
 
@@ -304,7 +305,7 @@ final class AgentStacksTest extends TestCase
 
         $this->assertSame(
             ['core.ready', 'core.profile', 'core.closing_words', 'test.tasks'],
-            array_map(fn (FrameRecord $frame) => $frame->reference->typeKey, $this->storedFrames()),
+            array_map(fn (FrameRecord $frame) => $frame->typeKey, $this->storedFrames()),
         );
     }
 
@@ -318,13 +319,13 @@ final class AgentStacksTest extends TestCase
         $this->transaction()->run(
             fn () => $this->stacks()->push(
                 $this->target,
-                new StateReference('plans.work', new SubjectReference(TestIds::of(999), 1)),
+                $this->app->make(States::class)->make(new PlanWorkStart(TestIds::of(999))),
             ),
         );
 
         $this->assertSame(
             ['core.ready', 'core.profile', 'core.closing_words'],
-            array_map(fn (FrameRecord $frame) => $frame->reference->typeKey, $this->storedFrames()),
+            array_map(fn (FrameRecord $frame) => $frame->typeKey, $this->storedFrames()),
         );
     }
 
@@ -416,13 +417,9 @@ final class AgentStacksTest extends TestCase
         $this->transaction()->run(fn () => $this->stateLifecycle()->open($this->target));
     }
 
-    private function task(int $number): StateReference
+    private function task(int $number): AgentState
     {
-        return new StateReference(
-            'test.tasks',
-            new SubjectReference((string) $number, 1),
-            ['number' => $number, 'runNumber' => 1],
-        );
+        return new InMemoryTaskState($number, 1, $this->app->make(InMemoryTasks::class));
     }
 
     private function reloadedStack(): AgentStack
@@ -462,7 +459,7 @@ final class AgentStacksTest extends TestCase
     private function insertStackThrough(Connection $connection, string $frameId, string $typeKey): void
     {
         $frames = new FrameRecords(
-            [new FrameRecord($frameId, new StateReference($typeKey, NoSubject::None), true, 1, CarbonImmutable::now())],
+            [new FrameRecord($frameId, $typeKey, NoSubject::None, true, 1, CarbonImmutable::now())],
         );
 
         $connection->table('agent_stacks')->insert([

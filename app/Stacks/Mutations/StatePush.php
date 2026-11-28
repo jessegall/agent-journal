@@ -6,8 +6,8 @@ namespace App\Stacks\Mutations;
 
 use App\Models\Agents\AgentStackRow;
 use App\Stacks\AgentStack;
+use App\Stacks\AgentState;
 use App\Stacks\Exceptions\FrameNotHeld;
-use App\Stacks\References\StateReference;
 use App\Stacks\StackRestorer;
 use App\Stacks\StateCommandPublisher;
 use App\Stacks\StateTypes;
@@ -29,29 +29,29 @@ final readonly class StatePush
     /**
      * Pushes the state and answers the stack as it was saved, for a caller that checks what the push left.
      */
-    public function push(StackTarget $target, AgentStackRow $row, StateReference $reference): AgentStack
+    public function push(StackTarget $target, AgentStackRow $row, AgentState $state): AgentStack
     {
         $before = $this->restorer->restore($row->frames, $row->target);
-        $after = $before->withoutExposedInactive()->withStateOnTop($reference);
+        $after = $before->withoutExposedInactive()->withStateOnTop($state);
         $this->save($target, $row, $before, $after);
 
         return $after;
     }
 
     /**
-     * Lifts the live frame of the reference to the top with its own values and answers the stack as it was saved.
+     * Lifts the live frame of the state to the top with its own values and answers the stack as it was saved.
      *
-     * @throws FrameNotHeld when the stack holds no live frame for the reference
+     * @throws FrameNotHeld when the stack holds no live frame of the state
      */
-    public function lift(StackTarget $target, AgentStackRow $row, StateReference $reference): AgentStack
+    public function lift(StackTarget $target, AgentStackRow $row, AgentState $state): AgentStack
     {
         $before = $this->restorer->restore($row->frames, $row->target);
 
-        if (! $before->holdsLive($reference)) {
-            throw FrameNotHeld::for($reference, $target);
+        if (! $before->holdsLive($state)) {
+            throw FrameNotHeld::for($state, $target);
         }
 
-        $after = $before->withLiveFrameLifted($reference);
+        $after = $before->withLiveFrameLifted($state);
         $this->save($target, $row, $before, $after);
 
         return $after;

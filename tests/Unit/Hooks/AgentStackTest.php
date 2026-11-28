@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Unit\Hooks;
 
 use App\Access\Contracts\OperationPolicy;
-use App\Engine\Enums\NoSubject;
 use App\Hooks\Enums\AnswerType;
 use App\Links\Commands\UnlinkRecords\UnlinkRecordsCommand;
 use App\Profiles\Enums\AccessRuleType;
@@ -21,8 +20,8 @@ use App\Stacks\Exceptions\MissingBottomState;
 use App\Stacks\Exceptions\StackTooDeep;
 use App\Stacks\Frames\Frame;
 use App\Stacks\HookAnswer;
-use App\Stacks\References\StateReference;
 use App\Stacks\References\SubjectReference;
+use App\Stacks\StartPayloads\SessionStart;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Inputs\StopRequested;
@@ -32,8 +31,10 @@ use App\Values\AgentText;
 use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
 use Closure;
+use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\SequencesDomain;
 use Domain\Sequences\Support\States\FollowSequenceState;
+use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
 use Domain\Tasks\TasksDomain;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
@@ -42,7 +43,7 @@ use Tests\Fixtures\Boundary\Events\Tasks\Events\TaskClosed;
 use Tests\Fixtures\Hooks\AnswerStates;
 use Tests\Fixtures\Hooks\FixedOperationPolicy;
 use Tests\Fixtures\Hooks\HookInputs;
-use Tests\Fixtures\Hooks\InMemoryStateFactory;
+use Tests\Fixtures\Hooks\InMemoryFrameFactory;
 use Tests\Fixtures\Hooks\InMemoryTasks;
 use Tests\Fixtures\Hooks\InMemoryTaskState;
 use Tests\Fixtures\Hooks\ScriptedState;
@@ -98,24 +99,18 @@ final class AgentStackTest extends TestCase
 
     public function test_a_pushed_sequence_answers_the_next_stop_before_the_task(): void
     {
-        $factory = new InMemoryStateFactory([
-            'sequences.follow' => fn () => new FollowSequenceState(
-                'run-8',
-                8,
-                ['Run the phase tests.'],
-            ),
-        ]);
+        $factory = new InMemoryFrameFactory([FollowSequenceState::class => 'sequences.follow']);
         $stack = new AgentStack([
             $this->ready(),
             new Frame(
                 'task-42',
-                $this->reference('tasks.work', '42'),
+                'tasks.work',
                 new InMemoryTaskState(42, 1, new InMemoryTasks([42])),
                 CarbonImmutable::now(),
             ),
         ], $factory, new StackTarget('agent-1', 'session-1'));
 
-        $stack = $stack->withStateOnTop($this->reference('sequences.follow', '8'));
+        $stack = $stack->withStateOnTop($this->sequence());
         $answer = $stack->answer($this->stop(), TestText::renderer());
 
         $this->assertSame(['ready', 'task-42', 'pushed-1'], $stack->frameIds());
@@ -162,8 +157,8 @@ final class AgentStackTest extends TestCase
         $policy->method('assess')->willReturn($refusal);
         $ready = new Frame(
             'ready',
-            $this->reference('ready'),
-            new ReadyState($policy, 'agent', 'session'),
+            'ready',
+            new ReadyState(new SessionStart(new StackTarget('agent', 'session')), $policy),
             CarbonImmutable::now(),
             isBottom: true,
         );
@@ -182,7 +177,7 @@ final class AgentStackTest extends TestCase
     {
         $stack = $this->stack(
             $this->ready(),
-            $this->frame('sequence', new FollowSequenceState('run-8', 8, ['Run the phase tests.'])),
+            $this->frame('sequence', $this->sequence()),
             $this->answeringFrame(true),
             $this->frame('guide', ScriptedState::passing()),
         );
@@ -346,7 +341,7 @@ final class AgentStackTest extends TestCase
     {
         $bottom = new ScriptedState(Decision::delegate(), hasFinished: true);
         $stack = $this->stack(
-            new Frame('ready', $this->reference('ready'), $bottom, CarbonImmutable::now(), isBottom: true),
+            new Frame('ready', 'ready', $bottom, CarbonImmutable::now(), isBottom: true),
         );
 
         $this->assertSame(['ready'], $stack->withoutExposedInactive()->frameIds());
@@ -397,39 +392,34 @@ final class AgentStackTest extends TestCase
     {
         $stack = $this->exampleStack(isTaskStarted: true, doesMessageWait: true);
 
-        $this->assertSame($stack, $stack->withStateOnTop($this->reference('tasks.work', '42')));
+        $this->assertSame($stack, $stack->withStateOnTop(new InMemoryTaskState(42, 1, new InMemoryTasks([42]))));
         $this->assertSame(['ready', 'task-42', 'message-95'], $stack->frameIds());
     }
 
     public function test_a_state_reused_per_type_keeps_one_frame_and_one_reused_per_subject_keeps_one_per_subject(): void
     {
-        $factory = new InMemoryStateFactory([
-            'single' => fn () => new SingleState(),
-            'guide' => fn (StateReference $reference) => new FinishableState(
-                $this->subjectOf($reference),
-                new FinishedSubjects(),
-            ),
-        ]);
+        $factory = new InMemoryFrameFactory([SingleState::class => 'single', FinishableState::class => 'guide']);
         $stack = new AgentStack([$this->ready()], $factory, new StackTarget('agent-1', 'session-1'));
 
         $pushed = $stack
-            ->withStateOnTop($this->reference('single', 'first'))
-            ->withStateOnTop($this->reference('single', 'second'))
-            ->withStateOnTop($this->reference('guide', 'first'))
-            ->withStateOnTop($this->reference('guide', 'second'))
-            ->withStateOnTop($this->reference('guide', 'first'));
+            ->withStateOnTop(new SingleState())
+            ->withStateOnTop(new SingleState())
+            ->withStateOnTop(new FinishableState('first', new FinishedSubjects()))
+            ->withStateOnTop(new FinishableState('second', new FinishedSubjects()))
+            ->withStateOnTop(new FinishableState('first', new FinishedSubjects()));
 
-        $this->assertSame(['ready', 'pushed-1', 'pushed-2', 'pushed-3'], $pushed->frameIds());
+        // The second single and the second first-guide are framed, then dropped as already held.
+        $this->assertSame(['ready', 'pushed-1', 'pushed-3', 'pushed-4'], $pushed->frameIds());
     }
 
     public function test_a_push_of_a_reused_state_replaces_its_finished_frame_with_a_new_one_on_top(): void
     {
         $done = new FinishedSubjects();
         $done->finished = ['guide'];
-        $factory = new InMemoryStateFactory(['guide' => fn () => new FinishableState('guide', new FinishedSubjects())]);
+        $factory = new InMemoryFrameFactory([FinishableState::class => 'guide']);
         $finished = new Frame(
             'guide-1',
-            $this->reference('guide', 'guide'),
+            'guide',
             new FinishableState('guide', $done),
             CarbonImmutable::now(),
         );
@@ -439,7 +429,7 @@ final class AgentStackTest extends TestCase
             new StackTarget('agent-1', 'session-1'),
         );
 
-        $pushed = $stack->withStateOnTop($this->reference('guide', 'guide'));
+        $pushed = $stack->withStateOnTop(new FinishableState('guide', new FinishedSubjects()));
 
         $this->assertSame(['ready', 'top', 'pushed-1'], $pushed->frameIds());
     }
@@ -464,12 +454,12 @@ final class AgentStackTest extends TestCase
             fn (int $number) => $this->frame("frame-{$number}", ScriptedState::passing()),
             range(1, AgentStack::DEPTH_LIMIT - 1),
         );
-        $factory = new InMemoryStateFactory(['guide' => fn () => ScriptedState::passing()]);
+        $factory = new InMemoryFrameFactory([ScriptedState::class => 'guide']);
         $stack = new AgentStack([$this->ready(), ...$frames], $factory, new StackTarget('agent-1', 'session-1'));
 
         $this->expectException(StackTooDeep::class);
 
-        $stack->withStateOnTop($this->reference('guide'));
+        $stack->withStateOnTop(ScriptedState::passing());
     }
 
     #[DataProviderExternal(HookInputs::class, 'dataSets')]
@@ -498,7 +488,10 @@ final class AgentStackTest extends TestCase
 
         $this->assertSame(['ready', 'task-42', 'message-95'], array_map(fn ($record) => $record->id, $records));
         $this->assertSame([true, false, false], array_map(fn ($record) => $record->isBottom, $records));
-        $this->assertTrue($records[1]->reference->isSameAs($this->reference('tasks.work', '42')));
+        $this->assertEquals(
+            ['tasks.work', new SubjectReference(SubjectIds::of('42'), 1)],
+            [$records[1]->typeKey, $records[1]->subject],
+        );
     }
 
     public function test_a_step_keeps_its_typed_labels_through_an_array(): void
@@ -525,7 +518,7 @@ final class AgentStackTest extends TestCase
         $stack = $this->stack(
             $this->ready(),
             $this->answeringFrame(true),
-            new Frame('task-42', $this->reference('tasks.work', '42'), $task, CarbonImmutable::now()),
+            new Frame('task-42', 'tasks.work', $task, CarbonImmutable::now()),
             $this->frame('guide', ScriptedState::passing()),
         );
 
@@ -540,7 +533,7 @@ final class AgentStackTest extends TestCase
             $this->ready(),
             new Frame(
                 'task-42',
-                $this->reference('tasks.work', '42'),
+                'tasks.work',
                 new InMemoryTaskState(42, 1, new InMemoryTasks([42])),
                 CarbonImmutable::now(),
             ),
@@ -558,7 +551,7 @@ final class AgentStackTest extends TestCase
             $this->frame('review', new SwitchableState(false)),
             new Frame(
                 'task-42',
-                $this->reference('tasks.work', '42'),
+                'tasks.work',
                 new InMemoryTaskState(42, 1, new InMemoryTasks([42])),
                 CarbonImmutable::now(),
             ),
@@ -575,7 +568,7 @@ final class AgentStackTest extends TestCase
             $this->ready(),
             new Frame(
                 'task-42',
-                $this->reference('tasks.work', '42'),
+                'tasks.work',
                 new InMemoryTaskState(42, 1, new InMemoryTasks($isTaskStarted ? [42] : [])),
                 CarbonImmutable::now(),
             ),
@@ -583,11 +576,23 @@ final class AgentStackTest extends TestCase
         );
     }
 
+    private function sequence(): FollowSequenceState
+    {
+        $run = new SequenceRun()->forceFill([
+            'id' => 'run-8',
+            'number' => 8,
+            'steps' => ['Run the phase tests.'],
+            'current_step' => 1,
+        ]);
+
+        return new FollowSequenceState(new SequenceRunStart($run));
+    }
+
     private function stack(Frame ...$frames): AgentStack
     {
         return new AgentStack(
             array_values($frames),
-            new InMemoryStateFactory(),
+            new InMemoryFrameFactory(),
             new StackTarget('agent-1', 'session-1'),
         );
     }
@@ -596,8 +601,11 @@ final class AgentStackTest extends TestCase
     {
         return new Frame(
             'ready',
-            $this->reference('ready'),
-            new ReadyState(new FixedOperationPolicy($changesFiles), 'agent', 'session'),
+            'ready',
+            new ReadyState(
+                new SessionStart(new StackTarget('agent', 'session')),
+                new FixedOperationPolicy($changesFiles),
+            ),
             CarbonImmutable::now(),
             isBottom: true,
         );
@@ -605,23 +613,7 @@ final class AgentStackTest extends TestCase
 
     private function frame(string $id, AgentState $state): Frame
     {
-        return new Frame($id, $this->reference($id), $state, CarbonImmutable::now());
-    }
-
-    private function reference(string $typeKey, string|null $subjectId = null): StateReference
-    {
-        if ($subjectId === null) {
-            return new StateReference($typeKey, NoSubject::None);
-        }
-
-        return new StateReference($typeKey, new SubjectReference(SubjectIds::of($subjectId), 1));
-    }
-
-    private function subjectOf(StateReference $reference): string
-    {
-        $this->assertInstanceOf(SubjectReference::class, $reference->subject);
-
-        return $reference->subject->id;
+        return new Frame($id, $id, $state, CarbonImmutable::now());
     }
 
     private function stop(): StopRequested
@@ -645,11 +637,9 @@ final class AgentStackTest extends TestCase
 
     private function answeringFrame(bool $doesMessageWait): Frame
     {
-        $reference = $this->reference('core.messages.answer', '95');
-
         return new Frame(
             'message-95',
-            $reference,
+            'core.messages.answer',
             $doesMessageWait ? AnswerStates::holding('95') : AnswerStates::answered(),
             CarbonImmutable::now(),
         );
