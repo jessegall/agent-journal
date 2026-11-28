@@ -15,7 +15,6 @@ use App\Engine\Enums\StateEventStage;
 use App\Exceptions\StateEventCommandRefused;
 use App\Hooks\Enums\AnswerType;
 use App\Hooks\StateEvents\StateEventActivity;
-use App\Sessions\Contracts\Events\ListenerFailureLog;
 use App\Stacks\Declarations\StateEvents;
 use App\Stacks\Declarations\StateMethod;
 use App\Stacks\EngineStacks;
@@ -231,10 +230,6 @@ final readonly class StateEventDelivery
             'after_commit' => $dispatch->isAfterCommit,
             'failure' => $failure::class,
         ]);
-
-        if ($dispatch->event instanceof ListenerFailureLog) {
-            return;
-        }
 
         if ($dispatch->isAfterCommit) {
             throw StateEventAfterCommitFailed::during($dispatch->event::class, $stage, $failure);

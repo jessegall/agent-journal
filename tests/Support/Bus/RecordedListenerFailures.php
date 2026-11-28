@@ -22,7 +22,8 @@ final class RecordedListenerFailures implements CommittedListenerFailures
     private array $failures = [];
 
     /**
-     * The listeners expected to fail, each as the failure names it: its class@method, or 'a listener' for a closure.
+     * The listeners expected to fail, each as the failure names it: its class@method, or a closure as 'Closure at'
+     * its file and line.
      *
      * @var list<string>
      */

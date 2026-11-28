@@ -39,6 +39,7 @@ use RuntimeException;
 use Tests\Fixtures\Contracts\NotesFirstRename;
 use Tests\Fixtures\Contracts\QueuedRenameListener;
 use Tests\Fixtures\Contracts\RaisingRow;
+use Tests\Fixtures\Contracts\RefusesRename;
 use Tests\Fixtures\Contracts\RenamesAgain;
 use Tests\Fixtures\Contracts\RowNoted;
 use Tests\Fixtures\Contracts\RowRenamed;
@@ -51,6 +52,7 @@ use Tests\Fixtures\Modules\Notes\Commands\PinNote\PinNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\RefuseNote\RefuseNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Fixtures\Modules\Notes\Events\NoteAudited;
+use Tests\Fixtures\Modules\Notes\Exceptions\NoteQuotaReached;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\DomainBoot;
@@ -250,7 +252,7 @@ final class RunInTransactionTest extends TestCase
         Queue::assertPushed(CallQueuedListener::class, 1);
     }
 
-    // A failure is never swallowed. Every fact still goes out, then the failure is thrown.
+    // A failure is never swallowed: every fact still goes out, and the closure's failure is reported by its place.
     public function test_a_failing_listener_is_reported_once_the_next_fact_went_out_too(): void
     {
         $this->preparePublication();
@@ -270,7 +272,7 @@ final class RunInTransactionTest extends TestCase
         };
         $this->app->make(Dispatcher::class)->listen(RowRenamed::class, $listener);
 
-        $this->journal->expectListenerFailure('a listener');
+        $this->journal->expectListenerFailure('Closure at '.__FILE__);
 
         $this->commit(function () use ($first, $second): void {
             $first->rename('failing');
@@ -279,6 +281,36 @@ final class RunInTransactionTest extends TestCase
 
         $this->assertSame(['failing', 'next'], $heard);
         $this->assertSame('failing', $first->refresh()->name);
+    }
+
+    public function test_the_listener_after_a_failing_one_still_hears_each_fact(): void
+    {
+        $this->preparePublication();
+        $first = new RaisingRow();
+        $first->name = 'a';
+        $first->save();
+        $second = new RaisingRow();
+        $second->name = 'b';
+        $second->save();
+        $heard = [];
+        $dispatcher = $this->app->make(Dispatcher::class);
+        $dispatcher->listen(RowRenamed::class, function (RowRenamed $renamed): void {
+            if ($renamed->name === 'failing') {
+                throw new RuntimeException('the broadcaster failed');
+            }
+        });
+        $dispatcher->listen(RowRenamed::class, function (RowRenamed $renamed) use (&$heard): void {
+            $heard[] = $renamed->name;
+        });
+
+        $this->journal->expectListenerFailure('Closure at '.__FILE__);
+
+        $this->commit(function () use ($first, $second): void {
+            $first->rename('failing');
+            $second->rename('next');
+        });
+
+        $this->assertSame(['failing', 'next'], $heard);
     }
 
     public function test_a_fake_of_the_event_sees_it_after_the_commit(): void
@@ -717,6 +749,26 @@ final class RunInTransactionTest extends TestCase
 
         $this->assertSame([], $heardInside);
         $this->assertSame(['renamed first', 'noted'], $this->heard);
+    }
+
+    public function test_a_refusing_transaction_listener_rolls_the_command_back_and_its_refusal_reaches_the_caller(): void
+    {
+        $this->prepareWrapperOwnedUnit();
+        $this->app->instance(
+            ListenerRegistry::class,
+            new ListenerRegistry([RowRenamed::class => [RefusesRename::class.'@handle']]),
+        );
+        $row = new RaisingRow();
+        $row->name = 'start';
+        $row->save();
+
+        $this->assertThrows(
+            fn () => $this->command(fn () => $row->rename('refused')),
+            NoteQuotaReached::class,
+        );
+
+        $this->assertSame('start', $row->refresh()->name);
+        $this->assertSame([], $this->heard);
     }
 
     public function test_a_command_that_throws_sends_no_facts(): void

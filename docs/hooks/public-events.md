@@ -126,8 +126,9 @@ for that target.
 
 A synchronous dispatch runs in its caller's work. A fact retains its captured audience until its release
 after the real commit. A rollback discards the deferred delivery. Failure reports identify collection, retention
-or effects. After commit the original write and any committed effects remain. Events opting into
-`ListenerFailureLog` log failures without failing the caller. There is no automatic replay or exactly-once delivery.
+or effects. After commit the original write and any committed effects remain. Each listener of a committed fact
+runs isolated: its failure is reported without failing the caller or the listeners after it. Only a listener marked
+`RetriedWhenItFails` is run again; there is no exactly-once delivery.
 The active target, frame and event key detects cycles, same-stack evaluation refuses reentry, and nesting is capped
 at ten deliveries. Distinct sequential dispatches can run independently.
 

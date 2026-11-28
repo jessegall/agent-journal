@@ -49,8 +49,8 @@ Reads go through `ConversationResolver`: `detail`, `between` and `history` in ke
 its first reader and claim holder are absent until there is one.
 
 Facts (`MessageSent`, `MessageRead`, `MessageClaimed`, `MessageAnswered`, `MessageAnswerRequired`, `MessageDismissed`,
-`MessageClaimReleased`) carry ids and actors, never a body, dispatch after commit and are `ListenerFailureLog`: a
-failing listener is logged and cannot undo the message.
+`MessageClaimReleased`) carry ids and actors, never a body, and dispatch after commit: each listener runs isolated, so
+a failing listener is reported and cannot undo the message.
 
 ## Attention and the hooks
 

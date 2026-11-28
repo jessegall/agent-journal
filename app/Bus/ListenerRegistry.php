@@ -15,7 +15,7 @@ final readonly class ListenerRegistry
 {
     /**
      * @param  array<string, list<string|AvailableListener>>  $inCommandTransaction
-     * @param  array<string, list<string|AvailableListener|IsolatedListener>>  $afterCommit
+     * @param  array<string, list<string|AvailableListener>>  $afterCommit
      */
     public function __construct(private array $inCommandTransaction = [], private array $afterCommit = []) {}
 
@@ -32,7 +32,7 @@ final readonly class ListenerRegistry
     /**
      * Every listener of the lane, by event.
      *
-     * @return array<string, list<string|AvailableListener|IsolatedListener>>
+     * @return array<string, list<string|AvailableListener>>
      */
     public function byEvent(ListenerLane $lane): array
     {

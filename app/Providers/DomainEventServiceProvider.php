@@ -8,7 +8,6 @@ use App\Bootstrap\CoreListenerFolders;
 use App\Bus\AvailableListener;
 use App\Bus\Contracts\PipelineRunner;
 use App\Bus\Exceptions\InvalidListener;
-use App\Bus\IsolatedListener;
 use App\Bus\ListenerOwnership;
 use App\Bus\ListenerRegistry;
 use App\Engine\Enums\ListenerLane;
@@ -89,7 +88,7 @@ final class DomainEventServiceProvider extends EventServiceProvider
      * The checked map as the dispatcher registers it, from discovery or the cache alike, with each domain listener
      * gated by its domain's availability.
      *
-     * @return array<string, list<string|AvailableListener|IsolatedListener>>
+     * @return array<string, list<string|AvailableListener>>
      *
      * @throws InvalidListener
      */
