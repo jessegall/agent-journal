@@ -1,0 +1,120 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Bus\Answers;
+
+use App\Bus\Contracts\AnswerOrigin;
+use App\Bus\Contracts\ChildOperation;
+use App\Bus\EventUnit;
+use App\Bus\Exceptions\HandlerAnswerRefused;
+use App\Bus\Values\QueuedCommand;
+use App\Bus\Values\QueuedPush;
+use App\Contracts\Events\Event;
+use App\Stacks\AgentState;
+
+/**
+ * The work one transaction attempt still owes its producers: queued child commands and pending pushes, each first in
+ * first out, and the count of parts the attempt accepted. Facts are not queued here: they take their place in the
+ * active unit's ordered stream as they are accepted.
+ */
+final class AnswerWork
+{
+    /**
+     * The most parts, terminals and queued items one attempt accepts; a retry counts afresh.
+     */
+    public const int MOST_PARTS_PER_ATTEMPT = 4096;
+
+    /**
+     * @var list<QueuedCommand>
+     */
+    private array $commands = [];
+
+    /**
+     * @var list<QueuedPush>
+     */
+    private array $pushes = [];
+
+    private int $parts = 0;
+
+    private int $sequence = 0;
+
+    private bool $isFinishing = false;
+
+    public function __construct(private readonly EventUnit $unit) {}
+
+    /**
+     * Counts one accepted part, and refuses the one past the attempt's limit.
+     *
+     * @throws HandlerAnswerRefused
+     */
+    public function charge(AnswerOrigin $origin, mixed $part): void
+    {
+        $this->parts++;
+
+        if ($this->parts > self::MOST_PARTS_PER_ATTEMPT) {
+            throw HandlerAnswerRefused::at(
+                $origin->method(),
+                $part,
+                'the attempt accepted '.self::MOST_PARTS_PER_ATTEMPT.' parts already',
+            );
+        }
+    }
+
+    public function enqueueCommand(AnswerOrigin $origin, ChildOperation $child): void
+    {
+        $this->commands[] = new QueuedCommand($origin, $child, $this->sequence++);
+    }
+
+    /**
+     * Stages the fact in the active unit's ordered stream at once, under its producer's origin.
+     */
+    public function enqueueEvent(AnswerOrigin $origin, Event $event): void
+    {
+        $origin->during(fn () => $this->unit->stage($event));
+    }
+
+    public function enqueuePush(AnswerOrigin $origin, AgentState $state): void
+    {
+        $this->pushes[] = new QueuedPush($origin, $state, $this->sequence++);
+    }
+
+    /**
+     * Runs the oldest queued child command, if one waits, and answers whether it ran one.
+     */
+    public function runNextCommand(): bool
+    {
+        $next = array_shift($this->commands);
+
+        if ($next === null) {
+            return false;
+        }
+
+        $next->child->execute();
+
+        return true;
+    }
+
+    /**
+     * Takes the oldest pending push off its queue; none while none waits.
+     */
+    public function takeNextPush(): QueuedPush|null
+    {
+        return array_shift($this->pushes);
+    }
+
+    public function isFinishing(): bool
+    {
+        return $this->isFinishing;
+    }
+
+    public function beginFinish(): void
+    {
+        $this->isFinishing = true;
+    }
+
+    public function endFinish(): void
+    {
+        $this->isFinishing = false;
+    }
+}
