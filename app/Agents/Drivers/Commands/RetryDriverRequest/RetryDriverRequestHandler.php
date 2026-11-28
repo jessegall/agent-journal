@@ -6,12 +6,16 @@ namespace App\Agents\Drivers\Commands\RetryDriverRequest;
 
 use App\Agents\DriverRequestLedger;
 use App\Agents\Drivers\Enums\RecoveryAction;
+use App\Agents\Drivers\Enums\RetryOutcome;
 use App\Bus\Contracts\CommandHandler;
 use App\Exceptions\DriverRequestRefused;
 use App\Models\Drivers\DriverRequest;
+use App\Models\Drivers\RetryAttempt;
 
 final readonly class RetryDriverRequestHandler implements CommandHandler
 {
+    private const string CANCELLED_BY_USER = 'The user retried the request.';
+
     public function __construct(private DriverRequestLedger $recovery) {}
 
     public function handle(RetryDriverRequestCommand $command): int
@@ -33,6 +37,8 @@ final readonly class RetryDriverRequestHandler implements CommandHandler
             throw DriverRequestRefused::noEffectUnproven($request->id);
         }
 
+        // The user's own Retry ends the waiting series; the new version's next failure starts a fresh one.
+        RetryAttempt::findForVersion($request)?->settle(RetryOutcome::Cancelled, self::CANCELLED_BY_USER);
         $request->retrySafely();
 
         return $this->recovery->record($request, RecoveryAction::Retried, $command->reason);

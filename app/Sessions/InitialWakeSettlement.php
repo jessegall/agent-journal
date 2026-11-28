@@ -14,9 +14,9 @@ use App\Models\Sessions\SessionRequest;
 use App\Sessions\Contracts\StartTransaction;
 
 /**
- * Settles a start the host proved it never started: only the start's own initial wake, refused in its claimed attempt,
- * with no process made. Anything else, such as a generic refusal or a stale report, settles nothing, and the session
- * and its credentials stay as they are.
+ * Settles a start the host proved it never started: the start's own request refused in its claimed attempt with no
+ * process made, or whose open order was refused once its retries were spent. Anything else, such as a stale report,
+ * settles nothing, and the session and its credentials stay as they are.
  */
 final readonly class InitialWakeSettlement
 {
@@ -48,14 +48,42 @@ final readonly class InitialWakeSettlement
             return;
         }
 
-        $this->transaction->runForSession($sessionId, function () use ($sessionId, $binding, $report): void {
+        $this->refuseStart($sessionId, $binding->sessionProcessId, $report->refusal ?? HostWakeRefusal::Unknown);
+    }
+
+    /**
+     * Settles the start whose own request opened a process the host refused, or let expire unclaimed, once its
+     * retries are spent: the order never ran, so the start never started; the refusal is its evidence.
+     */
+    public function settleRefusedOpen(DriverRequest $starting, AgentRuntime $runtime, HostWakeRefusal $refusal): void
+    {
+        $sessionId = $runtime->agent_session_id;
+
+        if (! $starting->isStartingRequestOf($sessionId)) {
+            return;
+        }
+
+        $start = SessionProcess::findLockedCurrentOf($sessionId);
+
+        if ($start !== null) {
+            $this->refuseStart($sessionId, $start->id, $refusal);
+        }
+    }
+
+    /**
+     * Refuses the session's current start when it is the one named, with the host's reason, and marks the session
+     * exited; a newer start is left as it is.
+     */
+    private function refuseStart(string $sessionId, string $startId, HostWakeRefusal $refusal): void
+    {
+        $this->transaction->runForSession($sessionId, function () use ($sessionId, $startId, $refusal): void {
             $start = SessionProcess::findLockedCurrentOf($sessionId);
 
-            if ($start === null || $start->id !== $binding->sessionProcessId) {
+            if ($start === null || $start->id !== $startId) {
                 return;
             }
 
-            $reason = ($report->refusal ?? HostWakeRefusal::Unknown)->startReason();
+            $reason = $refusal->startReason();
             $session = AgentSession::query()->findOrFail($sessionId);
             $start->refuse($reason->explanation());
 

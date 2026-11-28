@@ -4,35 +4,55 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
+use App\Asks\Contracts\AnsweredAtOnce;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
 use App\Bus\Values\ListenerRun;
+use App\Contracts\Events\Event;
+use App\Support\Reflector;
+use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Throwable;
 
 /**
- * Runs one listener of a committed fact apart from the others: its failure does not stop the listeners and facts
- * after it, and is handed to the publication, which throws it once every fact was handed out. It is never dropped.
+ * Runs one listener of a committed fact apart from the others: its failure is handed to the publication and
+ * reported, retried when the listener is marked for it, and never thrown to the caller or to the listeners after it.
  */
 final readonly class IsolatedListener
 {
     /**
-     * @param  string|AvailableListener  $listener  the listener as the event map names it, or gated by its domain
+     * @param  string|array{class-string, string}|AvailableListener|Closure  $listener  the listener as it was
+     *     registered: a Class@method name, a class and method pair, gated by its domain, or a closure
      */
-    public function __construct(public string $event, public string|AvailableListener $listener) {}
+    public function __construct(public string $event, public string|array|AvailableListener|Closure $listener) {}
+
+    /**
+     * Whether the event's listeners run isolated: every journal fact, but not a question its listeners answer at once,
+     * whose failure belongs to the one who asks, nor an event of the framework.
+     */
+    public static function isolates(string $event): bool
+    {
+        if (! Reflector::exists($event)) {
+            return false;
+        }
+
+        $type = Reflector::of($event);
+
+        return $type->isSubclassOf(Event::class) && ! $type->isSubclassOf(AnsweredAtOnce::class);
+    }
 
     public function __invoke(mixed ...$eventArguments): mixed
     {
         $container = Container::getInstance();
 
         try {
-            if (is_string($this->listener)) {
-                return $container->make(Dispatcher::class)->makeListener($this->listener)('', $eventArguments);
+            if ($this->listener instanceof AvailableListener || $this->listener instanceof Closure) {
+                return ($this->listener)(...$eventArguments);
             }
 
-            return ($this->listener)(...$eventArguments);
+            return $container->make(Dispatcher::class)->makeListener($this->listener)('', $eventArguments);
         } catch (Throwable $failure) {
-            $listener = is_string($this->listener) ? $this->listener : $this->listener->listener;
+            $listener = $this->listenerName();
             $event = $eventArguments[0] ?? null;
             $run = is_object($event) ? new ListenerRun($listener, $event) : null;
 
@@ -42,5 +62,25 @@ final readonly class IsolatedListener
 
             return null;
         }
+    }
+
+    /**
+     * The listener as a failure names it: its Class@method, or a closure by the file and line it is written on.
+     */
+    public function listenerName(): string
+    {
+        if ($this->listener instanceof AvailableListener) {
+            return $this->listener->listener;
+        }
+
+        if ($this->listener instanceof Closure) {
+            return 'Closure at '.Reflector::placeOf($this->listener);
+        }
+
+        if (is_array($this->listener)) {
+            return implode('@', $this->listener);
+        }
+
+        return $this->listener;
     }
 }

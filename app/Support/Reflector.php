@@ -169,6 +169,16 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * Where a closure is written, as its file and first line, such as /app/Listeners/Probe.php:12.
+     */
+    public static function placeOf(Closure $closure): string
+    {
+        $function = new ReflectionFunction($closure);
+
+        return "{$function->getFileName()}:{$function->getStartLine()}";
+    }
+
+    /**
      * Whether two objects hold the same values in the public properties both declare: a nested object is compared whole
      * with ==, or by property when a left-out path reaches inside it, and every other value with ===. A left-out path
      * is dotted for a nested property, such as start.provenance.

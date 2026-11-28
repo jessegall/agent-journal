@@ -8,6 +8,7 @@ use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Drivers\Enums\ExecutablePlace;
 use App\Agents\Drivers\Enums\HoldReason;
 use App\Agents\Drivers\Enums\RequestProgress;
+use App\Agents\Drivers\Enums\RetryOutcome;
 use App\Agents\Values\RuntimeIntent;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
@@ -30,6 +31,7 @@ use App\Events\Sessions\AgentRuntimeStartProven;
 use App\Events\Sessions\AgentRuntimeStopRequested;
 use App\Hosts\Enums\HostProcessPurpose;
 use App\Models\Drivers\DriverRequest;
+use App\Models\Drivers\RetryAttempt;
 use App\Models\Drivers\TerminalView;
 use App\Models\Hosts\HostProcess;
 use App\Models\Projects\Host;
@@ -104,6 +106,11 @@ final class AgentRuntime extends JournalModel implements EventSource, ReadableMo
     public const int FRESH_SECONDS = 60;
 
     /**
+     * The evidence a waiting retry keeps when its runtime ends.
+     */
+    private const string RETRY_ENDED_WITH_RUNTIME = 'The runtime ended.';
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -169,13 +176,17 @@ final class AgentRuntime extends JournalModel implements EventSource, ReadableMo
 
     /**
      * The process ended for good: the runtime is stopped and every request still open gets its final outcome, a
-     * stop as applied and anything else as unavailable.
+     * stop as applied and anything else as unavailable; a retry still waiting is cancelled.
      */
     public function closeAfterExit(): void
     {
         $this->activity = RuntimeActivity::Stopped;
         $this->saveAndAssert();
         $this->raise(new AgentRuntimeClosed($this->id));
+
+        foreach (RetryAttempt::findPendingOfRuntime($this->id) as $retry) {
+            $retry->settle(RetryOutcome::Cancelled, self::RETRY_ENDED_WITH_RUNTIME);
+        }
     }
 
     /**
@@ -647,6 +658,14 @@ final class AgentRuntime extends JournalModel implements EventSource, ReadableMo
         $hostId = self::query()->ofSessions([$sessionId])->value('host_id');
 
         return Option::fromValue($hostId);
+    }
+
+    /**
+     * The session the runtime belongs to.
+     */
+    public static function resolveSessionOf(string $runtimeId): string
+    {
+        return self::query()->whereKey($runtimeId)->firstOrFail()->agent_session_id;
     }
 
     /**

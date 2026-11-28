@@ -9,8 +9,8 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One line of an agent's technical log: when, what happened, quiet detail, and for a failure its reason in plain
- * words and the evidence behind it, with secrets masked.
+ * One line of an agent's technical log: when, what happened, quiet detail, for a failure its reason in plain words
+ * and the evidence behind it, with secrets masked, and for a waiting retry when it runs.
  */
 #[TypeScript]
 final class AgentLogLineData extends Data
@@ -24,5 +24,7 @@ final class AgentLogLineData extends Data
         public readonly bool $isFailure,
         public readonly string|null $reason,
         public readonly string|null $evidence,
+        /** When a waiting retry runs, so the chat counts down to it; none for any other line. */
+        public readonly string|null $retryAt,
     ) {}
 }

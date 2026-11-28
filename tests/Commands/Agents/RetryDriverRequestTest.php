@@ -10,12 +10,21 @@ use App\Agents\Drivers\Commands\RetryDriverRequest\RetryDriverRequestCommand;
 use App\Agents\Drivers\Enums\HostWakeRefusal;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
+use App\Agents\Drivers\Enums\RetriedAction;
+use App\Agents\Drivers\Enums\RetryOutcome;
+use App\Agents\Drivers\Work\RequestRetries;
 use App\Exceptions\DriverRequestRefused;
 use App\Exceptions\HostReportRefused;
+use App\Models\Agents\AgentRuntime;
 use App\Models\Drivers\DriverRequest;
+use App\Models\Drivers\RetryAttempt;
 use App\Models\Projects\Host;
 use App\Sessions\OpenedRuntime;
+use App\Support\StackTransaction;
 use App\Values\DriverReceipt;
+use App\Values\RetrySchedule;
+use Carbon\CarbonImmutable;
+use Closure;
 use Tests\Support\Agents\OpensLedgerRuntimes;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -45,6 +54,7 @@ final class RetryDriverRequestTest extends TestCase
         'active_accounts',
         'session_processes',
         'links',
+        'retry_attempts',
     ];
 
     public function test_a_host_report_of_unavailable_leaves_the_request_unavailable_and_a_failure_stays_failed(): void
@@ -140,6 +150,161 @@ final class RetryDriverRequestTest extends TestCase
             DriverRequestRefused::class,
             DriverRequestRefused::noEffectUnproven($request->id)->getMessage(),
         );
+    }
+
+    public function test_a_report_of_an_attempt_not_made_yet_is_refused(): void
+    {
+        [$host, $opened] = $this->openRuntime();
+        $receipt = $this->deliver($opened, 'newer', 'Hello');
+        $this->journal->claimRequestsOnHost($host->hostId, 10);
+        $request = DriverRequest::query()->findOrFail($receipt->requestId);
+
+        $this->assertThrows(
+            fn () => $this->journal->asSystem(new NotifyRequestProgressCommand(
+                $host->hostId,
+                $request->id,
+                $request->attempt_version + 1,
+                RequestProgress::Applying,
+                null,
+                null,
+            )),
+            HostReportRefused::class,
+        );
+        $this->assertSame($request->progress, $request->refresh()->progress);
+    }
+
+    public function test_the_users_retry_settles_the_pending_retry_of_the_old_version_cancelled(): void
+    {
+        [$host, $opened] = $this->openRuntime();
+        $receipt = $this->deliver($opened, 'pending', 'Hello');
+        $this->journal->claimRequestsOnHost($host->hostId, 10);
+        $this->notifyProgress($host->hostId, $receipt->requestId, RequestProgress::Failed);
+        $request = DriverRequest::query()->findOrFail($receipt->requestId);
+        $pending = $this->retryRow($request, 1);
+
+        $this->asOwner(new RetryDriverRequestCommand($request->id, $request->row_version, 'again'));
+
+        $this->assertSame(RetryOutcome::Cancelled, $pending->refresh()->outcome);
+    }
+
+    public function test_the_users_retry_after_a_given_up_series_starts_a_new_series_at_retry_one(): void
+    {
+        [$host, $opened] = $this->openRuntime();
+        $receipt = $this->deliver($opened, 'given-up', 'Hello');
+        $this->journal->claimRequestsOnHost($host->hostId, 10);
+        $this->notifyProgress($host->hostId, $receipt->requestId, RequestProgress::Failed);
+        $request = DriverRequest::query()->findOrFail($receipt->requestId);
+        $givenUp = $this->retryRow($request, RetrySchedule::RETRY_LIMIT);
+        $this->journal->service(StackTransaction::class)->run(
+            fn () => $givenUp->settle(RetryOutcome::GaveUp, 'The last retry failed.'),
+        );
+
+        $this->asOwner(new RetryDriverRequestCommand($request->id, $request->row_version, 'again'));
+        $this->journal->claimRequestsOnHost($host->hostId, 10);
+        $this->notifyProgress($host->hostId, $receipt->requestId, RequestProgress::Failed);
+        $retried = $this->journal->service(StackTransaction::class)->run(fn () => $this->journal
+            ->service(RequestRetries::class)
+            ->retryIfSafe(
+                DriverRequest::query()->findOrFail($receipt->requestId),
+                RetriedAction::TurnOpen,
+                'The request failed again.',
+            ));
+
+        $series = RetryAttempt::query()->where('driver_request_id', $request->id)->orderBy('created_at')->get();
+        $this->assertTrue($retried);
+        $this->assertSame(
+            [[RetrySchedule::RETRY_LIMIT, RetryOutcome::GaveUp, 'The last retry failed.'], [1, null, null]],
+            $series->map(fn (RetryAttempt $row) => [$row->retry, $row->outcome, $row->evidence])->all(),
+        );
+    }
+
+    public function test_an_applied_attempt_after_a_given_up_series_changes_nothing(): void
+    {
+        [$host, $opened] = $this->openRuntime();
+        $receipt = $this->deliver($opened, 'applied', 'Hello');
+        $this->journal->claimRequestsOnHost($host->hostId, 10);
+        $request = DriverRequest::query()->findOrFail($receipt->requestId);
+        $givenUp = $this->retryRow($request, RetrySchedule::RETRY_LIMIT);
+        $this->transaction(fn () => $givenUp->settle(RetryOutcome::GaveUp, 'The last retry failed.'));
+
+        foreach ([RequestProgress::Applying, RequestProgress::Applied] as $progress) {
+            $this->journal->asSystem(new NotifyRequestProgressCommand(
+                $host->hostId,
+                $request->id,
+                $request->attempt_version,
+                $progress,
+                null,
+                null,
+            ));
+        }
+
+        $this->assertSame(
+            [RetryOutcome::GaveUp, 'The last retry failed.'],
+            [$givenUp->refresh()->outcome, $givenUp->evidence],
+        );
+    }
+
+    public function test_a_cancelled_request_settles_its_waiting_retry_cancelled(): void
+    {
+        [$host, $opened] = $this->openRuntime();
+        $receipt = $this->deliver($opened, 'cancelled', 'Hello');
+        $request = DriverRequest::query()->findOrFail($receipt->requestId);
+        $pending = $this->retryRow($request, 1);
+
+        $this->transaction(fn () => $request->cancel());
+
+        $this->assertSame(RetryOutcome::Cancelled, $pending->refresh()->outcome);
+    }
+
+    public function test_an_ended_runtime_settles_its_waiting_retries_cancelled(): void
+    {
+        [, $opened] = $this->openRuntime();
+        $receipt = $this->deliver($opened, 'ended', 'Hello');
+        $pending = $this->retryRow(DriverRequest::query()->findOrFail($receipt->requestId), 1);
+        $runtime = AgentRuntime::query()->findOrFail($opened->runtimeId);
+
+        $this->transaction(fn () => $runtime->closeAfterExit());
+
+        $this->assertSame(RetryOutcome::Cancelled, $pending->refresh()->outcome);
+    }
+
+    public function test_a_refusal_that_needs_attention_ends_its_series_refused_and_any_other_failed(): void
+    {
+        $this->assertSame(
+            [RetryOutcome::Refused, RetryOutcome::Failed, RetryOutcome::Failed],
+            [
+                RequestRetries::outcomeOfRefusal(HostWakeRefusal::NotSignedIn),
+                RequestRetries::outcomeOfRefusal(HostWakeRefusal::ContainerUnavailable),
+                RequestRetries::outcomeOfRefusal(null),
+            ],
+        );
+    }
+
+    /**
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    private function transaction(Closure $work): mixed
+    {
+        return $this->journal->service(StackTransaction::class)->run($work);
+    }
+
+    /**
+     * A pending retry row that made the request's current attempt, as the given retry of its series.
+     */
+    private function retryRow(DriverRequest $request, int $retry): RetryAttempt
+    {
+        return $this->journal->service(StackTransaction::class)->run(fn () => RetryAttempt::create(
+            $request->agent_runtime_id,
+            RetriedAction::TurnOpen,
+            $retry,
+            'The request failed.',
+            CarbonImmutable::now(),
+            $request->id,
+            $request->attempt_version,
+        ));
     }
 
     private function deliver(OpenedRuntime $opened, string $key, string $message): DriverReceipt

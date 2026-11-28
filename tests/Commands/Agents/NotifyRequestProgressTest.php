@@ -120,6 +120,45 @@ final class NotifyRequestProgressTest extends TestCase
         );
     }
 
+    public function test_a_message_sent_after_one_given_back_waits_behind_it_and_both_go_out_in_order(): void
+    {
+        $now = CarbonImmutable::now();
+        $this->journal->useServerClockAt($now);
+        [$host, $opened] = $this->openHostClaimedRuntime(firstMessage: 'First');
+        $this->journal->claimRequestsOnHost($host->hostId, 10);
+        $this->notifyProgress($host->hostId, $opened->firstRequestId, RequestProgress::Staged);
+        $this->journal->asOwner(
+            DeliverAgentCommand::text($this->agentIdOf($opened), $opened->sessionId, 'second', 'Second'),
+        );
+
+        $tooSoon = $this->journal->claimRequestsOnHost($host->hostId, 10);
+        $this->journal->moveServerClockTo($now->addSeconds(3));
+        $again = $this->journal->claimRequestsOnHost($host->hostId, 10);
+
+        $this->assertSame([], $tooSoon->requests);
+        $this->assertSame(
+            [$opened->firstRequestId],
+            array_slice(array_map(fn (ClaimedRequest $request) => $request->requestId, $again->requests), 0, 1),
+        );
+    }
+
+    public function test_a_waiting_message_holds_back_only_its_own_runtime(): void
+    {
+        $now = CarbonImmutable::now();
+        $this->journal->useServerClockAt($now);
+        [$waitingHost, $waiting] = $this->openHostClaimedRuntime(firstMessage: 'Waits');
+        $this->journal->claimRequestsOnHost($waitingHost->hostId, 10);
+        $this->notifyProgress($waitingHost->hostId, $waiting->firstRequestId, RequestProgress::Staged);
+        [$otherHost, $other] = $this->openHostClaimedRuntime(firstMessage: 'Goes on');
+
+        $claimed = $this->journal->claimRequestsOnHost($otherHost->hostId, 10);
+
+        $this->assertSame(
+            [$other->firstRequestId],
+            array_map(fn (ClaimedRequest $request) => $request->requestId, $claimed->requests),
+        );
+    }
+
     /**
      * The host reports plain facts and the journal chooses the hold: an account that is not signed in, and a stop the
      * host could not prove, each leave the runtime needing attention.

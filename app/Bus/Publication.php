@@ -11,9 +11,8 @@ use App\Contracts\Events\Event;
 use Throwable;
 
 /**
- * Releases the facts of committed event units once no command of the request runs, each once and in order, through
- * Laravel's dispatcher. A listener's failure never rolls back the producer or stops the facts after it; once all are
- * out, the first failure is thrown.
+ * Releases the facts of committed event units once no command of the request runs, each once and in order. A
+ * listener's failure never rolls back the producer or stops the facts after it; once all are out, each is reported.
  */
 final class Publication
 {
@@ -48,10 +47,15 @@ final class Publication
     }
 
     /**
-     * Releases every committed unit's facts, oldest unit first; a listener that failed is handed on once all ran.
+     * Releases every committed unit's facts, oldest unit first; a listener that failed is handed on once all ran. A
+     * release asked for while one runs returns at once: the running one also takes the units committed meanwhile.
      */
     public function release(): void
     {
+        if ($this->isReleasing) {
+            return;
+        }
+
         $this->isReleasing = true;
 
         try {
@@ -70,7 +74,7 @@ final class Publication
         $this->failures = [];
 
         foreach ($failures as $failure) {
-            $this->failed->take($failure);
+            $this->handOn($failure);
         }
     }
 
@@ -81,12 +85,26 @@ final class Publication
     public function fail(CommittedFactListenerFailed $failure): void
     {
         if (! $this->isReleasing) {
-            $this->failed->take($failure);
+            $this->handOn($failure);
 
             return;
         }
 
         $this->failures[] = $failure;
+    }
+
+    /**
+     * Hands one failure to the sink. A sink that fails itself is written to PHP's own log with the failure it held,
+     * since Laravel's handler and logger may be what failed, and the failures after it are still handed on.
+     */
+    private function handOn(CommittedFactListenerFailed $failure): void
+    {
+        try {
+            $this->failed->take($failure);
+        } catch (Throwable $sinkFailure) {
+            error_log("A committed listener failure could not be reported: {$failure->getMessage()}");
+            error_log('The report failed with '.$sinkFailure::class.": {$sinkFailure->getMessage()}");
+        }
     }
 
     private function deliver(Event $event, object|null $staged): void

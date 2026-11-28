@@ -6,7 +6,6 @@ namespace Tests\Commands\Messages;
 
 use App\Agents\Enums\ActivityType;
 use App\Bus\Exceptions\CommandInputInvalid;
-use App\Bus\IsolatedListener;
 use App\Events\Messages\MessageSent;
 use App\Exceptions\CrossProjectEdge;
 use App\Exceptions\InboxUnavailable;
@@ -210,14 +209,10 @@ final class SendMessageTest extends TestCase
     // still hear the fact, and the failure is reported, never thrown to the sender.
     public function test_a_failing_listener_leaves_the_message_saved_and_received_and_is_reported(): void
     {
+        Event::listen(MessageSent::class, FailingMessageListener::class.'@handle');
         Event::listen(MessageSent::class, function (MessageSent $sent): void {
             $this->received[] = $sent->messageId;
         });
-
-        Event::listen(MessageSent::class, new IsolatedListener(
-            MessageSent::class,
-            FailingMessageListener::class.'@handle',
-        ));
 
         $this->journal->expectListenerFailure(FailingMessageListener::class);
 

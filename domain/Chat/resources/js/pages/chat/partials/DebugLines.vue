@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import Button from "@kit/Button";
-import { computed, ref } from "vue";
+import SwitchCase from "@kit/SwitchCase";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 import type { AgentLogLineData } from "@generated/types/chat";
 import { clockOf } from "../../../agentLogTimes";
 
 /**
- * What happened around the agent in its newest start, folded into one small icon in its chat, red when a step failed;
- * a click unfolds the quiet lines: the time in mono, a dot, the event in plain words and its detail. Each line opens
- * Technical details at its entry.
+ * What happened around the agent in its newest start, folded into one small icon in its chat, red only when a step
+ * failed; a click unfolds the quiet lines: the time in mono, a dot, the event in plain words and its detail, and for
+ * a retry that waits the seconds until it runs. Each line opens Technical details at its entry.
  */
 const props = defineProps<{ lines: AgentLogLineData[] }>();
 
@@ -15,6 +16,32 @@ const emit = defineEmits<{ open: [lineId: string] }>();
 
 const isUnfolded = ref(false);
 const hasFailure = computed(() => props.lines.some((line) => line.isFailure));
+const now = ref(Date.now());
+let ticker: ReturnType<typeof setInterval> | undefined;
+
+onMounted(() => {
+  ticker = setInterval(() => (now.value = Date.now()), 1000);
+});
+
+onUnmounted(() => clearInterval(ticker));
+
+/**
+ * Whether a line is a retry that waits for its time, or a step that happened.
+ */
+function stateOf(line: AgentLogLineData): "waiting" | "happened" {
+  return line.retryAt === null ? "happened" : "waiting";
+}
+
+/**
+ * The seconds until a waiting retry runs, in words, never below zero; nothing for a line that waits for nothing.
+ */
+function countdownOf(line: AgentLogLineData): string {
+  if (line.retryAt === null) {
+    return "";
+  }
+
+  return `in ${Math.max(0, Math.ceil((Date.parse(line.retryAt) - now.value) / 1000))} s`;
+}
 </script>
 
 <template>
@@ -52,9 +79,18 @@ const hasFailure = computed(() => props.lines.some((line) => line.isFailure));
                 <span class="font-mono">{{ clockOf(line.at) }}</span>
                 <span aria-hidden="true">·</span>
                 <span class="font-medium" :class="line.isFailure ? 'text-danger' : 'text-text-3'">{{ line.title }}</span>
-                <template v-if="line.detail !== ''">
-                  <span class="min-w-0 truncate">· {{ line.detail }}</span>
-                </template>
+                <SwitchCase :value="stateOf(line)">
+                  <template #waiting>
+                    <span class="min-w-0 truncate" data-debug-countdown>
+                      · {{ line.detail }} {{ countdownOf(line) }}
+                    </span>
+                  </template>
+                  <template #default>
+                    <template v-if="line.detail !== ''">
+                      <span class="min-w-0 truncate">· {{ line.detail }}</span>
+                    </template>
+                  </template>
+                </SwitchCase>
               </Button>
             </li>
           </template>

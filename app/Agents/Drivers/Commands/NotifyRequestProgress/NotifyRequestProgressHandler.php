@@ -8,6 +8,7 @@ use App\Agents\Drivers\Enums\DriverOperation;
 use App\Agents\Drivers\Enums\HoldReason;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
+use App\Agents\Drivers\Enums\RetriedAction;
 use App\Agents\Drivers\Work\RequestRetries;
 use App\Bus\Contracts\CommandFacts;
 use App\Bus\Contracts\CommandHandler;
@@ -30,7 +31,8 @@ final readonly class NotifyRequestProgressHandler implements CommandHandler
 {
     /**
      * How long a request its host could not start yet waits before it is offered again, such as a prompt the screen
-     * did not let in while the driver comes up.
+     * did not let in while the driver comes up; this give-back records no retry row and uses no retry, and the requests
+     * sent after it wait behind it.
      */
     private const int OFFER_AGAIN_WAIT_MS = 2_000;
 
@@ -50,8 +52,9 @@ final readonly class NotifyRequestProgressHandler implements CommandHandler
         $request = DriverRequest::findLockedById($command->requestId);
         $runtime = $this->runtimes->lockedFor($command->hostId, $request->agent_runtime_id);
 
-        if ($command->attempt < $request->attempt_version) {
-            throw HostReportRefused::staleAttempt($request->id, $command->attempt, $request->attempt_version);
+        // A report belongs to one attempt: an older one's and one of an attempt not made yet are refused alike.
+        if ($command->attempt !== $request->attempt_version) {
+            throw HostReportRefused::otherAttempt($request->id, $command->attempt, $request->attempt_version);
         }
 
         if ($command->sequence !== null && $command->binding !== null && RuntimeEvent::create(
@@ -104,14 +107,14 @@ final readonly class NotifyRequestProgressHandler implements CommandHandler
             && $command->hasCreatedNoProcess
             && $command->refusal?->needsAttention() === false;
 
-        if ($safeWake && $this->retries->retryIfSafe($request, $failure)) {
+        if ($safeWake && $this->retries->retryIfSafe($request, RetriedAction::Wake, $failure)) {
             $this->facts->publishAfterCommit(new SessionStateChanged($runtime->agent_session_id));
 
             return;
         }
 
         if (! $safeWake) {
-            $this->retries->finishWithoutRetry($request, $failure);
+            $this->retries->finishWithoutRetry($request, RequestRetries::outcomeOfRefusal($command->refusal), $failure);
         }
 
         if ($this->needsAttention($command, $request)) {

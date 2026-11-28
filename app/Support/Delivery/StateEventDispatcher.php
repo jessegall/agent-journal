@@ -7,6 +7,8 @@ namespace App\Support\Delivery;
 use App\Access\StateEvents\StateEventDispatch;
 use App\Access\StateEvents\StateEventScope;
 use App\Asks\Contracts\AnsweredAtOnce;
+use App\Bus\AvailableListener;
+use App\Bus\IsolatedListener;
 use App\Contracts\Events\Event;
 use App\Support\StateEvents\StateEventPayload;
 use Closure;
@@ -127,6 +129,39 @@ final class StateEventDispatcher extends Dispatcher
         $dispatch = $captured->dispatch;
 
         return $scope->deliver($dispatch, fn () => parent::invokeListeners($event, [$dispatch->event], $halt));
+    }
+
+    /**
+     * Runs each listener of a journal fact isolated, the closures and the state bridge registered here too, so a
+     * failure is reported as that listener's own and never stops the listeners after it.
+     *
+     * @return list<Closure>
+     */
+    protected function prepareListeners(string $eventName): array
+    {
+        $listeners = [];
+
+        foreach ($this->listeners[$eventName] ?? [] as $listener) {
+            $listeners[] = $this->makeListener($this->isolated($eventName, $listener));
+        }
+
+        return $listeners;
+    }
+
+    /**
+     * The listener as it runs for the event: wrapped in isolation when the event is a journal fact and nothing has
+     * wrapped it yet, such as a closure or the state bridge.
+     */
+    private function isolated(string $eventName, mixed $listener): mixed
+    {
+        $wrappable = is_string($listener) || is_array($listener) || $listener instanceof Closure
+            || $listener instanceof AvailableListener;
+
+        if (! $wrappable || ! IsolatedListener::isolates($eventName)) {
+            return $listener;
+        }
+
+        return new IsolatedListener($eventName, $listener);
     }
 
     /**

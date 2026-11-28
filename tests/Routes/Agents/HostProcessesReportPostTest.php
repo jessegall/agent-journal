@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Routes\Agents;
 
 use App\Bus\Exceptions\CommittedFactListenerFailed;
-use App\Bus\IsolatedListener;
 use App\Events\Connections\HostProcessExited;
 use App\Hosts\Commands\NotifyHostProcess\NotifyHostProcessCommand;
 use App\Hosts\Enums\HostProcessStatus;
@@ -57,10 +56,7 @@ final class HostProcessesReportPostTest extends GuardedRouteEntryTestCase
     {
         Exceptions::fake();
         $this->journal->expectListenerFailure(FailingProcessEndListener::class);
-        Event::listen(HostProcessExited::class, new IsolatedListener(
-            HostProcessExited::class,
-            FailingProcessEndListener::class.'@handle',
-        ));
+        Event::listen(HostProcessExited::class, FailingProcessEndListener::class.'@handle');
         $this->journal->owner()
             ->enrollHost('Mac', [base_path()])
             ->host('Mac', fn (TestEnrolledHost $mac) => $mac

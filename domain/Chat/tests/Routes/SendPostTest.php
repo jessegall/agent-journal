@@ -9,7 +9,6 @@ use App\Agents\Drivers\DefaultDrivers;
 use App\Agents\Drivers\Enums\DriverSourceType;
 use App\Agents\Enums\ConversationModeType;
 use App\Agents\Values\SelectionSource;
-use App\Bus\IsolatedListener;
 use App\Events\Messages\MessageSent;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Models\Agents\AgentSession;
@@ -83,7 +82,7 @@ final class SendPostTest extends GuardedRouteEntryTestCase
             ->openRuntime('Turn host', '/work'));
 
         $opened = $this->journal->openedRuntimeOf('Turning agent');
-        Event::listen(MessageSent::class, new IsolatedListener(MessageSent::class, FailingMessageListener::class.'@handle'));
+        Event::listen(MessageSent::class, FailingMessageListener::class.'@handle');
         $this->journal->expectListenerFailure(FailingMessageListener::class);
 
         $call = RouteCall::recorded('chat-send', ['01JPAGEREQUESTINBOX0000000' => $inbox->id])
@@ -94,7 +93,7 @@ final class SendPostTest extends GuardedRouteEntryTestCase
                 'inboxId' => $inbox->id,
             ]);
 
-        $this->send($call, $call->caller)->assertRedirect();
+        $this->send($call, $call->caller)->assertStatus(303);
 
         $this->journal->assertMessageSent($inbox, 'Owner', 'Hello');
     }

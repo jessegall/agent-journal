@@ -75,7 +75,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // An install line's ticket, a relay's credential, a device code, a command's input and a sign-in's code, key
         // or token never reach a flashed session or an exception report.
         $exceptions->dontFlash(['ticket', 'hostCredential', 'deviceCode', 'stdin', 'code', 'value']);
-        // Every reported failure names its class and its message, whatever the page or the JSON answer says of it.
+        // Every reported failure names its class and its message, whatever the page or the JSON answer says of it; a
+        // failure's own context(), such as a committed listener's event and listener, is merged in by the handler.
         $exceptions->context(fn (Throwable $failure): array => [
             'failure' => $failure::class,
             'message' => $failure->getMessage(),

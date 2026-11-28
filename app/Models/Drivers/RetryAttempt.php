@@ -10,6 +10,7 @@ use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\RaisesEvents;
 use App\Contracts\Events\EventSource;
+use App\Events\Sessions\RetryAttemptScheduled;
 use App\Events\Sessions\RetryAttemptSettled;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Support\JournalModel;
@@ -20,8 +21,11 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
+ * One automatic retry of a failed action, as transport evidence: when it is due, when it ran and how it ended. An
+ * outcome only moves forward from pending; a settled row is never rewritten.
+ *
  * @property string $id
- * @property string $agent_runtime_id
+ * @property string|null $agent_runtime_id
  * @property string|null $driver_request_id
  * @property string|null $host_process_id
  * @property RetriedAction $action
@@ -31,6 +35,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $failure
  * @property string|null $evidence
  * @property CarbonImmutable $retry_at
+ * @property CarbonImmutable|null $ran_at
  * @property RetryOutcome|null $outcome
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
@@ -41,20 +46,26 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
     use Linkable;
     use RaisesEvents;
 
+    /**
+     * The most pending attempts one runtime holds at once: one series per action and request.
+     */
+    private const int PENDING_OF_RUNTIME_LIMIT = 100;
+
     protected function casts(): array
     {
         return [
             'action' => RetriedAction::class,
             'retry_at' => 'immutable_datetime',
+            'ran_at' => 'immutable_datetime',
             'outcome' => RetryOutcome::class,
         ];
     }
 
     // ----------[ Constructors ]----------
 
-    /** Keeps the attempt and the point at which it can be tried. */
+    /** Keeps the attempt and the point at which it can be tried, and tells its listeners it waits. */
     public static function create(
-        string $runtimeId,
+        string|null $runtimeId,
         RetriedAction $action,
         int $retry,
         string $failure,
@@ -74,28 +85,65 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
         $attempt->failure = $failure;
         $attempt->retry_at = $now->addSeconds($attempt->wait_seconds);
         $attempt->saveAndAssert();
+        $attempt->raise(new RetryAttemptScheduled($attempt->id, $attempt->sessionId()));
 
         return $attempt;
     }
 
     // ----------[ Mutations ]----------
 
-    /** Keeps the attempt's result and any evidence supplied by its handler. */
-    public function settle(RetryOutcome $outcome, string|null $evidence = null): void
+    /**
+     * Keeps the result of a pending attempt and any evidence its handler supplied, and says whether it settled it; a
+     * row already settled is left as it is. Run under the caller's transaction, which holds the row's lock.
+     */
+    public function settle(RetryOutcome $outcome, string|null $evidence = null): bool
     {
+        if ($this->outcome !== null || ! self::query()->whereKey($this->id)->pending()->lockForUpdate()->exists()) {
+            $this->refresh();
+
+            return false;
+        }
+
         $this->outcome = $outcome;
         $this->evidence = $evidence;
         $this->saveAndAssert();
-        $this->raise(new RetryAttemptSettled($this->id, $outcome));
+        $this->raise(new RetryAttemptSettled($this->id, $outcome, $this->sessionId()));
+
+        return true;
+    }
+
+    /**
+     * Takes the attempt for this caller when it is due and nobody ran it yet, marking when it ran; another caller that
+     * asks after gets false. Run under the caller's transaction, which holds the row's lock.
+     */
+    public function claimDue(CarbonImmutable $now): bool
+    {
+        if (! self::query()->whereKey($this->id)->due($now)->lockForUpdate()->exists()) {
+            $this->refresh();
+
+            return false;
+        }
+
+        $this->ran_at = $now;
+        $this->saveAndAssert();
+
+        return true;
+    }
+
+    /**
+     * The session of the attempt's runtime; none for retried work with no runtime.
+     */
+    public function sessionId(): string|null
+    {
+        return $this->agent_runtime_id === null ? null : AgentRuntime::resolveSessionOf($this->agent_runtime_id);
     }
 
     // ----------[ Queries ]----------
 
-    public static function findLatestOf(DriverRequest $request): self|null
-    {
-        return self::query()->ofRequest($request)->highestRetryFirst()->first();
-    }
-
+    /**
+     * The pending wake or turn-open attempt of the request's current version; none when that version has none or it is
+     * settled. A worker's report retries of the request are a series of their own.
+     */
     public static function findForVersion(DriverRequest $request): self|null
     {
         if ($request->attempt_version === 0) {
@@ -105,6 +153,81 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
         return self::query()
             ->ofRequest($request)
             ->atVersion($request->attempt_version)
+            ->ofActions([RetriedAction::Wake, RetriedAction::TurnOpen])
+            ->pending()
+            ->first();
+    }
+
+    /**
+     * The wake and turn-open attempts of these requests, newest first, at most the limit.
+     *
+     * @param  list<string>  $requestIds
+     * @return list<self>
+     */
+    public static function findOfRequests(array $requestIds, int $limit): array
+    {
+        return array_values(self::query()
+            ->whereIn('driver_request_id', $requestIds)
+            ->ofActions([RetriedAction::Wake, RetriedAction::TurnOpen])
+            ->newestRecordedFirst()
+            ->limit($limit)
+            ->get()
+            ->all());
+    }
+
+    /**
+     * The due attempts the sweep runs, of the actions given: the oldest of each runtime, oldest first, at most the
+     * limit, ranked per runtime before the limit so a runtime with many rows never starves another.
+     *
+     * @param  list<RetriedAction>  $actions
+     * @return list<self>
+     */
+    public static function findFirstDueOfRuntimes(CarbonImmutable $now, array $actions, int $limit): array
+    {
+        $ranked = self::query()->select('*')
+            ->selectRaw('row_number() over (partition by agent_runtime_id order by retry_at, id) as runtime_rank')
+            ->due($now)
+            ->ofActions($actions)
+            ->whereNotNull('agent_runtime_id');
+
+        return array_values(self::query()->fromSub($ranked, 'retry_attempts')
+            ->where('runtime_rank', 1)
+            ->orderBy('retry_at')
+            ->limit($limit)
+            ->get()
+            ->all());
+    }
+
+    /**
+     * The runtime's attempts not settled yet.
+     *
+     * @return list<self>
+     */
+    public static function findPendingOfRuntime(string $runtimeId): array
+    {
+        return array_values(self::query()
+            ->where('agent_runtime_id', $runtimeId)
+            ->pending()
+            ->limit(self::PENDING_OF_RUNTIME_LIMIT)
+            ->lockForUpdate()
+            ->get()
+            ->all());
+    }
+
+    /**
+     * Whether a Continue retry of the runtime waits to be run.
+     */
+    public static function hasWaitingContinueOf(string $runtimeId): bool
+    {
+        return self::query()->continueOf($runtimeId)->whereNull('ran_at')->lockForUpdate()->exists();
+    }
+
+    /**
+     * The Continue retry of the runtime that ran and has no outcome yet: the one a failed continuation follows.
+     */
+    public static function findRunContinueOf(string $runtimeId): self|null
+    {
+        return self::query()->continueOf($runtimeId)->whereNotNull('ran_at')->newestRecordedFirst()->lockForUpdate()
             ->first();
     }
 
@@ -131,11 +254,49 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
         $query->where('attempt_version', $version);
     }
 
-    /** @param  Builder<self>  $query */
+    /**
+     * The pending Continue retries of the runtime.
+     *
+     * @param  Builder<self>  $query
+     */
     #[Scope]
-    protected function highestRetryFirst(Builder $query): void
+    protected function continueOf(Builder $query, string $runtimeId): void
     {
-        $query->orderByDesc('retry');
+        $query->where('agent_runtime_id', $runtimeId)->where('action', RetriedAction::Continue)->pending();
+    }
+
+    /**
+     * The attempts of these actions.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<RetriedAction>  $actions
+     */
+    #[Scope]
+    protected function ofActions(Builder $query, array $actions): void
+    {
+        $query->whereIn('action', $actions);
+    }
+
+    /**
+     * The attempts not settled yet.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function pending(Builder $query): void
+    {
+        $query->whereNull('outcome');
+    }
+
+    /**
+     * The pending attempts whose time has come and that nobody ran yet.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function due(Builder $query, CarbonImmutable $now): void
+    {
+        $query->pending()->whereNull('ran_at')->where('retry_at', '<=', $now);
     }
 
     /** @param  Builder<self>  $query */

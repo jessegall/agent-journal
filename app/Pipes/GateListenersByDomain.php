@@ -7,15 +7,13 @@ namespace App\Pipes;
 use App\Bus\AvailableListener;
 use App\Bus\Contracts\Pipe;
 use App\Bus\Exceptions\InvalidListener;
-use App\Bus\IsolatedListener;
 use App\Bus\ListenerDeclarations;
 use App\Bus\ListenerRegistry;
-use App\Sessions\Contracts\Events\ListenerFailureLog;
 use App\Support\Reflector;
 
 /**
- * Wraps domain listeners for availability, in both lanes, and adds failure logging to the dispatcher's listeners
- * when their event requests it; a transaction listener's failure reaches the command's unit.
+ * Wraps domain listeners for availability, in both lanes; the dispatcher runs each after-commit listener isolated,
+ * and a transaction listener's failure reaches the command's unit.
  */
 final readonly class GateListenersByDomain implements Pipe
 {
@@ -26,14 +24,7 @@ final readonly class GateListenersByDomain implements Pipe
 
         foreach ($declarations->events as $event => $listeners) {
             foreach ($listeners as $listener) {
-                $available = $this->available($declarations, $event, $listener);
-
-                $logsFailures = Reflector::exists($event)
-                    && Reflector::of($event)->isSubclassOf(ListenerFailureLog::class);
-
-                $gated[$event][] = $logsFailures
-                    ? new IsolatedListener($event, $available)
-                    : $available;
+                $gated[$event][] = $this->available($declarations, $event, $listener);
             }
         }
 

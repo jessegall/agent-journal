@@ -10,6 +10,7 @@ use App\Actors\Contracts\CurrentActorSetter;
 use App\Agents\Drivers\Hooks\DriverReplies;
 use App\Agents\Drivers\Hooks\DriverReply;
 use App\Bus\Exceptions\CommandAdmissionRefused;
+use App\Bus\Exceptions\CommittedFactListenerFailed;
 use App\Contracts\Events\Event;
 use App\Engine\Enums\NoSubject;
 use App\Hooks\Exceptions\StateEventReentry;
@@ -30,6 +31,7 @@ use App\Support\StateEvents\Exceptions\StateEventAfterCommitFailed;
 use App\Values\ProfileBase;
 use Domain\Rules\RulesDomain;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Support\Facades\Exceptions;
 use Psr\Log\LoggerInterface;
 use Tests\Fixtures\Modules\Notes\Commands\RecordNoteEffect\RecordNoteEffectCommand;
 use Tests\Fixtures\Modules\Notes\Events\NoteAudited;
@@ -45,6 +47,7 @@ use Tests\Support\RegistersNoteStates;
 use Tests\Support\TestStartAuthority;
 use Tests\Support\TestText;
 use Tests\TestCase;
+use Throwable;
 
 #[TestsMachinery(StateEventDelivery::class)]
 final class StateEventDeliveryTest extends TestCase
@@ -238,17 +241,15 @@ final class StateEventDeliveryTest extends TestCase
             }
         });
 
-        // The effect's own fact waits for the effect's commit, so the cycle shows once that delivery tries to reenter.
-        try {
-            $this->dispatch(new NoteWritten(marked: [new RecordNoteEffectCommand('reenter')]));
-            $this->fail('The delivery reentered an active origin.');
-        } catch (StateEventAfterCommitFailed $failure) {
-            $this->assertInstanceOf(StateEventReentry::class, $failure->getPrevious());
-        }
+        Exceptions::fake();
+        $this->journal->expectListenerFailure(StateEventDelivery::class);
 
+        // The effect's own fact waits for the effect's commit, so the cycle shows once that delivery tries to reenter.
+        $this->dispatch(new NoteWritten(marked: [new RecordNoteEffectCommand('reenter')]));
         $this->dispatch(new NoteWritten(marked: [new RecordNoteEffectCommand('independent')]));
 
         $this->assertSame(['reenter', 'independent'], $effects->labels);
+        $this->assertBridgeFailedWith(StateEventReentry::class);
     }
 
     public function test_a_fact_dispatched_inside_an_unfinished_hook_waits_for_its_commit_and_never_reenters(): void
@@ -278,31 +279,32 @@ final class StateEventDeliveryTest extends TestCase
             $this->callback(fn (array $context) => $context['after_commit'] && $context['stage'] === 'collection'),
         );
         $this->app->instance(LoggerInterface::class, $log);
+        Exceptions::fake();
+        $this->journal->expectListenerFailure(StateEventDelivery::class);
         $transaction = $this->app->make(StackTransaction::class);
         $event = new NotePublished(new NoteWritten(doesListenerFail: true));
 
-        try {
-            $transaction->run(function () use ($event): void {
-                PendingAgentMessage::createMany(
-                    $this->target->actorReference(),
-                    AttentionOrigin::agentMessages('producer-hook'),
-                    ['Saved by the producer.'],
-                );
-                $this->dispatch($event);
-            });
-            $this->fail('The after-commit failure was hidden.');
-        } catch (StateEventAfterCommitFailed $failure) {
-            $this->assertInstanceOf(NoteWorkFailed::class, $failure->getPrevious());
-            $this->assertSame(['Saved by the producer.'], $this->takeContext());
-        }
+        $transaction->run(function () use ($event): void {
+            PendingAgentMessage::createMany(
+                $this->target->actorReference(),
+                AttentionOrigin::agentMessages('producer-hook'),
+                ['Saved by the producer.'],
+            );
+            $this->dispatch($event);
+        });
+
+        $this->assertBridgeFailedWith(NoteWorkFailed::class);
+        $this->assertSame(['Saved by the producer.'], $this->takeContext());
     }
 
-    public function test_a_committed_fact_that_logs_listener_failures_keeps_the_producers_success(): void
+    public function test_a_committed_fact_whose_state_listener_fails_keeps_the_producers_success(): void
     {
         $this->journal->pushState($this->target, new StateReference('notes.writing', NoSubject::None));
         $log = $this->createMock(LoggerInterface::class);
         $log->expects($this->once())->method('error')->with('State event delivery failed.', $this->anything());
         $this->app->instance(LoggerInterface::class, $log);
+        Exceptions::fake();
+        $this->journal->expectListenerFailure(StateEventDelivery::class);
 
         $result = $this->app->make(StackTransaction::class)->run(function (): string {
             $this->dispatch(new NoteAudited());
@@ -312,6 +314,19 @@ final class StateEventDeliveryTest extends TestCase
 
         $this->assertSame('committed', $result);
         $this->assertSame([], $this->takeContext());
+    }
+
+    /**
+     * Asserts the state bridge's failure was reported as its own, an after-commit failure caused by the given one.
+     *
+     * @param  class-string<Throwable>  $cause
+     */
+    private function assertBridgeFailedWith(string $cause): void
+    {
+        Exceptions::assertReported(
+            fn (CommittedFactListenerFailed $failure) => $failure->cause instanceof StateEventAfterCommitFailed
+                && $failure->cause->getPrevious() instanceof $cause,
+        );
     }
 
     private function dispatch(Event $event): void
