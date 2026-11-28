@@ -9,10 +9,6 @@ use App\Sessions\States\ReadyState;
 $tunnels = env('SHARING_TUNNELS_DIR', storage_path('sharing'));
 
 return [
-    'recordings' => [
-        'image_build_script' => 'scripts/agent-image-programs.sh',
-    ],
-
     'sessions' => [
 
         /*

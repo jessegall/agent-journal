@@ -8,6 +8,7 @@ use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\Contracts\PinnedBuilds;
 use App\Files\Contracts\Files;
 use App\Files\Enums\Place;
+use App\Hosts\HostProtocolSources;
 use App\Support\Recordings\Enums\StaleReason;
 use App\Support\Recordings\Exceptions\RecordingMissing;
 use App\Support\Recordings\Exceptions\RecordingStale;
@@ -30,7 +31,6 @@ final readonly class Recordings
         private Files $files,
         private PinnedBuilds $builds,
         private DriverCatalogue $drivers,
-        private AgentImageBuild $imageBuild,
     ) {}
 
     /**
@@ -58,7 +58,7 @@ final readonly class Recordings
         }
 
         $manifest = RecordingManifest::fromFile($fields);
-        $reason = $manifest->staleReasonFor($this->files->digest($definition), $this->imageBuild->hash());
+        $reason = $manifest->staleReasonFor($this->files->digest($definition), $this->protocolDigest());
 
         if ($reason !== null) {
             throw RecordingStale::of($scenario, $reason);
@@ -71,6 +71,14 @@ final readonly class Recordings
         }
 
         return ScenarioRecording::of($manifest, $exchanges);
+    }
+
+    /**
+     * The digest of the host protocol file, which a recording speaks: a recording of another digest is stale.
+     */
+    public function protocolDigest(): string
+    {
+        return $this->files->digest(FilePath::in(Place::Project, HostProtocolSources::PROTOCOL_FILE));
     }
 
     /**

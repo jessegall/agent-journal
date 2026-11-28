@@ -16,9 +16,7 @@ use App\Support\Recordings\RecordingDrafts;
 use App\Support\Recordings\Recordings;
 use App\Support\Recordings\Scenarios\ScenarioPlayer;
 use App\Time\Contracts\Sleeper;
-use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Process;
 use Illuminate\Testing\PendingCommand;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Files\UsesTemporaryPlaces;
@@ -46,7 +44,6 @@ final class PlayScenarioCommandTest extends TestCase
         $this->journal->owner();
         $sources = array_keys($this->app->make(HostProtocolCheck::class)->sources());
         $this->project = $this->placeInTemporaryFolder(Place::Project);
-        Process::fake(['*'.Config::string('journal.recordings.image_build_script').'*' => Process::result('image-programs-digest')]);
 
         foreach ([HostProtocolSources::PROTOCOL_FILE, ...$sources] as $relative) {
             File::ensureDirectoryExists(dirname("{$this->project}/{$relative}"));
