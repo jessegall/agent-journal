@@ -3970,6 +3970,124 @@ const R9_NOTES=[['The issue console (round 9)','Today AppSidebarLayout.vue (line
 NOTE_CARDS.push(...R9_NOTES);
 if(dn)dn.insertAdjacentHTML('beforeend',R9_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
 }
+
+/* =====================================================================================================================
+   Round 10: the New chat dialog (users 32874, 32929). New chat no longer makes an agent at once: it opens a dialog with
+   the start choices the app has (driver, account, model, effort), an optional title and first message; Start makes the
+   chat and starts its agent, Cancel makes nothing. The ⌥N mark after the button's label goes; the tooltip keeps it.
+   ===================================================================================================================== */
+{
+document.head.insertAdjacentHTML('beforeend',`<style>
+.cdlg.nc10{width:580px;max-width:calc(100% - 24px)}
+.nc10 header .av{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--sel);color:var(--text-2);flex:none}
+.nc10 .with{display:flex;align-items:center;gap:8px;font-size:var(--text-small);color:var(--text-3);margin:0 0 2px}
+.nc10 .with b{font-weight:500;color:var(--text)}
+.nc10 .lab{display:block;font-size:var(--text-group);text-transform:uppercase;letter-spacing:.06em;color:var(--text-4);margin:14px 0 6px}
+.nc10 .lab i{font-style:normal;text-transform:none;letter-spacing:0;color:var(--text-4)}
+.nc10 .q7{margin:8px 0 0;font-size:var(--text-small);color:var(--text-3)}
+.nc10 .field{width:100%}
+.nc10 input.field{display:block}
+.nc10 textarea.field{display:block;height:auto;min-height:72px;padding:6px 10px;resize:vertical;line-height:1.45}
+.nc10 .hint{display:block;font-size:var(--text-meta);color:var(--text-4);margin-top:4px}
+.nc10 .err{display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;padding:8px 10px;border:1px solid color-mix(in srgb,var(--danger) 40%,transparent);border-radius:var(--radius-field);font-size:var(--text-small);color:var(--danger)}
+.nc10 .err span{color:var(--text-3)}
+.nc10 footer .sum{flex:1;min-width:0;font-size:var(--text-small);color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nc10 footer .btn .spin{width:12px;height:12px}
+.nc10 .none{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:6px 0}
+.nc10 .none small{color:var(--text-3);font-size:var(--text-small)}
+.nc10 fieldset{border:0;margin:0;padding:0;min-width:0}
+</style>`);
+let NC=null;
+const ncN=()=>MC.next;
+function ncFresh(){const ok=okProgs(),L=MC.last,prog=ok.includes(L.prog)?L.prog:(ok[0]||'claude');
+  const same=prog===L.prog,acct=same&&acctsFor(prog).some(a=>a.ok&&a.n===L.acct)?L.acct:(acctsFor(prog).find(a=>a.ok)||{n:null}).n;
+  return {prog,acct,model:same&&PROG[prog].models.includes(L.model)?L.model:DEF[prog].model,effort:same&&L.effort?L.effort:DEF[prog].effort,title:'',msg:'',busy:false,err:'',fresh:true}}
+function ncOpen(){if(NC){ncShut();return}if(page!=='home')page='home';menu=null;addpop=null;MC.nw=null;MC.pick=null;NC=ncFresh();render()}
+openNew=ncOpen;
+function ncShut(){if(!NC||NC.busy)return;NC=null;ncDraw();focusFk('mcnew')}
+function ncChoose(g,v){if(!NC||NC.busy)return;NC[g]=v;NC.err='';
+  if(g==='prog'){NC.model=DEF[v].model;NC.effort=DEF[v].effort;NC.acct=(acctsFor(v).find(x=>x.ok)||{n:null}).n}
+  ncDraw();ncFocus(`[data-ncopt="${g}|${NC[g]}"]`)}
+function ncHtml(){const k=NC,n=ncN(),ok=okProgs(),no=Object.keys(PROG).filter(p=>!ok.includes(p)),P=PROG[k.prog],dis=k.busy?'disabled':'';
+  const opt=(g,v,b,s,ic)=>{const on=k[g]===v;return `<button class="opt7" role="radio" aria-checked="${on}" tabindex="${on?0:-1}" data-ncopt="${g}|${v}" ${dis}>${ic||''}<span class="t"><b>${esc(b)}</b>${s?`<small>${esc(s)}</small>`:''}</span></button>`};
+  const accts=acctsFor(k.prog),acctOf=p=>p===k.prog?k.acct:(acctsFor(p).find(x=>x.ok)||{}).n,name=k.title.trim()||'Agent '+n;
+  const body=!ok.length?`<div class="none"><b>No account is signed in</b><small>A new agent runs on a signed-in Claude Code or Codex account. Add one; New chat offers it here once it is signed in.</small><button class="btn sm bordered" data-ncacc>${I('plus','s14')}Add an account</button></div>`
+    :`<p class="with">With <b>a new main agent</b> · it becomes Agent ${n}</p>
+      <fieldset ${dis}><span class="lab" id="ncl-p">Driver</span><div class="opts7 p" role="radiogroup" aria-labelledby="ncl-p">${ok.map(p=>opt('prog',p,PROG[p].t,acctOf(p),`<span class="av">${PROG[p].mk('s18')}</span>`)).join('')}</div>
+      ${no.length?`<p class="q7">${no.map(p=>PROG[p].t).join(' and ')} ${no.length>1?'are':'is'} not signed in. <button class="lk" data-ncacc>Add an account</button></p>`:''}
+      ${accts.length>1?`<label class="lab" for="ncacct">Account</label><select class="field" id="ncacct" data-ncacct>${accts.map(x=>`<option value="${esc(x.n)}" ${x.n===k.acct?'selected':''} ${x.ok?'':'disabled'}>${esc(x.n)}${x.ok?'':' · needs sign-in'}</option>`).join('')}</select>`:''}
+      <span class="lab" id="ncl-m">Model</span><div class="opts7 m" role="radiogroup" aria-labelledby="ncl-m">${P.models.map(m=>opt('model',m,m,MDESC[m]||'')).join('')}</div>
+      <span class="lab" id="ncl-e">Effort</span><div class="opts7 e" role="radiogroup" aria-labelledby="ncl-e">${EFF[k.prog].map(e=>opt('effort',e,e,'')).join('')}</div>
+      <label class="lab" for="nctitle">Title <i>· optional</i></label><input class="field" id="nctitle" data-nctitle maxlength="120" placeholder="Agent ${n}" value="${esc(k.title)}" autocomplete="off">
+      <span class="hint">Names the tab and the row in the chat list. Left empty, the chat is called Agent ${n}.</span>
+      <label class="lab" for="ncmsg">First message <i>· optional</i></label><textarea class="field" id="ncmsg" data-ncmsg placeholder="What should ${esc(name)} work on? It is sent as soon as the agent has started.">${esc(k.msg)}</textarea></fieldset>
+      ${k.err?`<p class="err" role="alert">${I('alert','s14')}<span style="color:inherit">The start failed: ${esc(k.err)}. <span>Nothing was made; your choices and message are kept. Change a choice, or Start again.</span></span></p>`:''}`;
+  const label=k.busy?'<span class="spin" aria-hidden="true"></span>Starting…':(k.err?'Start again':k.msg.trim()?'Start and send':'Start');
+  return `<div class="scrim" data-ncx></div><div class="cdlg nc10" id="nc10" role="dialog" aria-modal="true" aria-labelledby="nct" tabindex="-1">
+    <header><span class="av">${I('plus','s14')}</span><b id="nct">New chat</b><button class="ib" data-ncx aria-label="Close" ${dis}>${I('close','s14')}</button></header>
+    <div class="cbody">${body}</div>
+    <footer><span class="sum" ${k.busy?'role="status"':''}>${k.busy?'Making the chat and starting its agent…':ok.length?`${esc(P.t)} · ${esc(k.model)} · ${k.effort} effort · ${esc(k.acct||'')}`:''}</span>
+      <button class="btn sm" data-ncx data-nccancel ${dis}>Cancel</button><button class="btn sm primary" data-ncgo ${k.busy||!k.acct?'disabled':''} ${k.busy?'aria-busy="true"':''}>${label}</button></footer></div>`}
+function ncDraw(){const app=$('#app');if(!app)return;let host=$('#nc10h');if(!host){app.insertAdjacentHTML('beforeend','<div id="nc10h"></div>');host=$('#nc10h')}
+  if(!NC||page!=='home'){host.innerHTML='';return}
+  const ae=document.activeElement,keep=ae&&host.contains(ae)?(ae.dataset.ncopt?`[data-ncopt="${ae.dataset.ncopt}"]`:ae.id?'#'+ae.id:null):null,
+    caret=ae&&(ae.id==='nctitle'||ae.id==='ncmsg')?ae.selectionStart:null;
+  host.innerHTML=ncHtml();ncWire(host);
+  if(NC.fresh){NC.fresh=false;ncFocus(NC.acct?`[data-ncopt="prog|${NC.prog}"]`:'#nc10')}
+  else if(keep){const e=$(keep,host);if(e){e.focus();if(caret!=null&&e.setSelectionRange)e.setSelectionRange(caret,caret)}}}
+const ncFocus=s=>requestAnimationFrame(()=>{const e=$(s);if(e)e.focus()});
+function ncWire(host){const on=(s,f)=>$$(s,host).forEach(f),dlg=$('#nc10',host);
+  on('[data-ncx]',b=>b.onclick=ncShut);
+  on('[data-ncacc]',b=>b.onclick=()=>{NC=null;page='accounts';render()});
+  on('[data-ncgo]',b=>b.onclick=ncGo);
+  on('[data-ncacct]',s=>s.onchange=()=>{NC.acct=s.value;NC.err='';ncDraw()});
+  on('[data-nctitle]',i=>i.oninput=()=>{NC.title=i.value;const t=$('#ncmsg',host);if(t)t.placeholder=`What should ${i.value.trim()||'Agent '+ncN()} work on? It is sent as soon as the agent has started.`});
+  on('[data-ncmsg]',t=>t.oninput=()=>{const had=!!NC.msg.trim();NC.msg=t.value;if(had!==!!NC.msg.trim()&&!NC.err){const g=$('[data-ncgo]',host);if(g)g.textContent=NC.msg.trim()?'Start and send':'Start'}});
+  on('[data-ncopt]',b=>{b.onclick=()=>{const [g,v]=b.dataset.ncopt.split('|');ncChoose(g,v)};
+    b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ncGo();return}
+      const dir={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!dir)return;e.preventDefault();e.stopPropagation();
+      const g=[...b.parentElement.querySelectorAll('[data-ncopt]')],nx=g[(g.indexOf(b)+dir+g.length)%g.length],[gg,v]=nx.dataset.ncopt.split('|');ncChoose(gg,v)}});
+  if(!dlg)return;
+  dlg.onkeydown=e=>{e.stopPropagation();
+    if(e.key==='Escape'){e.preventDefault();ncShut();return}
+    if(e.key==='Enter'&&(e.metaKey||e.ctrlKey||e.target.id==='nctitle')){e.preventDefault();ncGo();return}
+    if(e.key==='Tab'){const f=$$('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])',dlg).filter(x=>x.tabIndex!==-1&&x.offsetParent);if(!f.length)return;
+      const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}}
+function ncGo(){const k=NC;if(!k||k.busy||!k.acct)return;k.busy=true;k.err='';ncDraw();ncFocus('[data-ncgo]');
+  setTimeout(()=>{if(NC!==k)return;
+    if(MC.failNext){MC.failNext=false;k.busy=false;k.err=`${k.acct} reached its usage limit for now`;render();ncFocus('[data-ncgo]');return}
+    const c=newChat7(),a=agentOf(c),n=PK[c].n,nm='Agent '+n,to={prog:k.prog,acct:k.acct,model:k.model},msg=k.msg.trim();
+    MEM[a].name=nm;CONV[c].name=k.title.trim()||nm;MAINS.add(a);swApply(c,to);EFFC[c]=k.effort;MC.last={...to,effort:k.effort};
+    delete NOSESS[c];delete PK[c];STATE[c]='Verifying session';
+    CONV[c].msgs.push(['sys',`You started ${nm} · ${drvShort(to)} · ${k.effort} effort`]);
+    let dl=null;if(msg){dl={s:'sent'};CONV[c].msgs.push(['me',esc(msg),undefined,{dl}])}
+    NC=null;openChat(c);focusFk('compose:'+c);
+    setTimeout(()=>{if(!CONV[c])return;if(dl)dl.to=[[a,'delivered']];STATE[c]=msg?'Working · reads your message':'Idle · waits for you';
+      CONV[c].msgs.push(['ag','now',msg?`${nm} here. I've read the journal and your message; on it.`:`${nm} here. I've read the journal; what should I work on?`]);render();
+      if(msg)setTimeout(()=>{if(CONV[c]&&/^Working/.test(STATE[c]||'')){STATE[c]='Idle · waits for you';render()}},2200)},1300)},1400)}
+AFTER_RENDER.push(ncDraw);
+
+/* ---- The bar: no ⌥N mark after the label --------------------------------------------------------------------------- */
+const r9Bar=abarHtml;
+abarHtml=function(){return r9Bar().replace(/<span class="k7">⌥N<\/span>/,'').replace('data-mcnew data-fk="mcnew"',`data-mcnew data-fk="mcnew" aria-haspopup="dialog" aria-expanded="${!!NC}"`)};
+
+/* ---- The steps ------------------------------------------------------------------------------------------------------ */
+STEPS.many[1]=STEPS.many[1].replace('New chat (⌥N) opens a tab that asks what runs the new agent (step 21).','New chat (⌥N) opens a dialog that asks what runs the new agent (step 22).');
+STEPS.start=['21 · Starting a chat again','Agent 2\'s session was ended: its chat keeps its history and, in place of the composer, offers the start choices, chosen as it ran last time: the provider (only signed-in ones, each naming its account), the model and the effort, then Start (or Enter). Start locks the choices, the chat says Verifying, then the agent answers. A new chat no longer opens here: it starts from the New chat dialog (step 22). Turn on “The next start fails” to see a failed start: the picker stays, says why, and offers Start again.',''];
+Object.defineProperty(STEPS.start,2,{get:failTool});
+STEPS.newdlg=['22 · New chat','New chat (after the tabs, at the foot of the chat list, in ⌘K, or ⌥N) opens a dialog; nothing is made yet. It chooses for a new main agent, the last choice already chosen: the driver (only signed-in ones, each naming its account), the account when a driver has more than one, the model and the effort, then an optional title and first message. Start (Enter on a choice or in the title, ⌘Enter anywhere) makes the chat and starts its agent: the dialog says Starting…, then closes, the new tab opens, the chat says Verifying, and the first message, if any, is the agent\'s first to read. Cancel, the close button, Esc or a click outside makes nothing and returns to New chat. Turn on “The next start fails”: the dialog stays, says why, and keeps every choice and the message for Start again.',''];
+Object.defineProperty(STEPS.newdlg,2,{get:failTool});
+LOADERS.push(()=>{NC=null;
+  if(step==='start'){const c=MC.open.find(x=>NOSESS[x]==='new');if(c){const a=agentOf(c);MC.open=MC.open.filter(x=>x!==c);MC.seen=MC.seen.filter(x=>x!==c);
+    const i=EXTRA.indexOf(c);if(i>=0)EXTRA.splice(i,1);delete CONV[c];delete MEM[a];delete NOSESS[c];delete PK[c];delete STATE[c];MC.next--;A.mainConv='m2';MC.seen=['m2',...MC.seen.filter(x=>x!=='m2')]}}
+  if(step==='newdlg'){seed();MC.open=['main','m2','m3'];MC.seen=['main','m2','m3'];A.mainConv='main';NC=ncFresh()}});
+{const b=document.createElement('button');b.dataset.k='newdlg';b.textContent=STEPS.newdlg[0];b.onclick=()=>{step='newdlg';page='home';load()};$('#steps').append(b)}
+const R10_NOTES=[['New chat is a dialog (round 10)','New chat no longer makes an agent and a tab at once. It opens a dialog; Start makes the chat and starts its agent in one go; Cancel, Esc, the close button or a click outside makes nothing. The button\'s ⌥N mark after the label is gone (users found it read as a stray character); the tooltip “New chat · ⌥N” and the shortcut stay. For the code: ChatTabs.vue openNewChat opens NewChatDialog.vue instead of posting createMain, and drops the Kbd after the label.'],
+  ['The dialog\'s choices','With: a new main agent (Agent n); group chats stay hidden, so there is no people choice. Driver: only signed-in drivers, each naming its account; a driver not signed in is named with Add an account. Account: a select only when the driver has more than one account, signed-out ones disabled. Model and Effort as in the start picker (DriverChoiceFields.vue). Title, optional, up to 120 characters: names the tab and the chat list row, Agent n when empty. First message, optional: sent once the agent has started. Opens with the last new chat\'s choice (newChatChoice.ts). With no account signed in it offers only Add an account and Start is disabled.'],
+  ['Starting and failing','Start disables every field, Cancel and the close button, and reads Starting…; one keyed request makes the agent, starts its session and queues the first message, so a refusal leaves nothing half made. A refusal keeps the dialog open with every choice and the message, says why in red and offers Start again. On success the dialog closes, the new tab opens and its composer takes focus; a closed dialog returns focus to New chat.']];
+NOTE_CARDS.push(...R10_NOTES);
+if(dn)dn.insertAdjacentHTML('beforeend',R10_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
+}
 load();
 })();
 </script>
