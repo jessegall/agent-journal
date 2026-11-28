@@ -15,6 +15,7 @@ use App\Problems\Enums\ProblemStatus;
 use App\Problems\Enums\ProblemTransitionType;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Values\ProblemObservation;
+use App\Problems\Values\ProblemRepairIntent;
 use App\Problems\Values\ProblemSubject;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
@@ -143,7 +144,50 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
         }
 
         $this->record($observation);
+
+        // A repair confirmed on the old fingerprint is not this problem's any more.
+        if ($this->status === ProblemStatus::Queued) {
+            $this->forgetQueue();
+            $this->status = ProblemStatus::Open;
+        }
+
         $this->saveChange(ProblemTransitionType::Changed);
+    }
+
+    /**
+     * Queues a repair for the scan to claim; it shows as Fixing from now on.
+     */
+    public function queueRepair(ProblemRepairIntent $intent): void
+    {
+        $this->queued_key = $intent->key;
+        $this->queued_fingerprint = $intent->fingerprint;
+        $this->queued_trigger = $intent->trigger;
+        $this->status = ProblemStatus::Queued;
+        $this->saveChange(ProblemTransitionType::Fixing);
+    }
+
+    /**
+     * The queued repair no longer applies, as its fingerprint changed or the owner's choices refuse it: the problem
+     * opens again with its guidance.
+     */
+    public function releaseQueue(): void
+    {
+        $this->forgetQueue();
+        $this->status = ProblemStatus::Open;
+        $this->saveChange(ProblemTransitionType::Changed);
+    }
+
+    /**
+     * The queued repair could not be placed: the problem opens with the safe reason, and the journal does not try
+     * this fingerprint again by itself.
+     */
+    public function releaseQueueWithReason(string $reason): void
+    {
+        $this->attempted_fingerprint = $this->queued_fingerprint;
+        $this->forgetQueue();
+        $this->repair_failure = $reason;
+        $this->status = ProblemStatus::Open;
+        $this->saveChange(ProblemTransitionType::Failed);
     }
 
     /**
@@ -224,6 +268,23 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
     {
         return $this->inbox_id !== null
             && ($this->handoff_request_id === $requestKey || $this->handoff_version === $version);
+    }
+
+    /**
+     * The repair waiting to be claimed; none when nothing is queued.
+     */
+    public function queuedIntent(): ?ProblemRepairIntent
+    {
+        if ($this->queued_key === null || $this->queued_fingerprint === null || $this->queued_trigger === null) {
+            return null;
+        }
+
+        return new ProblemRepairIntent($this->queued_key, $this->queued_fingerprint, $this->queued_trigger);
+    }
+
+    public function isFixing(): bool
+    {
+        return $this->status === ProblemStatus::Fixing;
     }
 
     /**
@@ -312,6 +373,17 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
     protected function closedAs(Builder $query, ProblemStatus $status): void
     {
         $query->whereNull('active_key')->where('status', $status->value);
+    }
+
+    /**
+     * The occurrences whose repair waits to be claimed.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function awaitingRepair(Builder $query): void
+    {
+        $query->where('status', ProblemStatus::Queued->value);
     }
 
     /**

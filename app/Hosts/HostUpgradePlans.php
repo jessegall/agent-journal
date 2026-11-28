@@ -35,31 +35,34 @@ final readonly class HostUpgradePlans
      */
     public function assertCanUpgrade(Host $host, string $release): void
     {
-        if (! $host->carriesOut(HostInstructionType::Upgrade)) {
-            throw HostUpgradeRefused::forNoUpgrade($host->id);
-        }
+        $refusal = $this->refusalFor($host, $release);
 
-        if ($host->arrangement->isContained()) {
-            throw HostUpgradeRefused::forContained($host->id);
+        if ($refusal !== null) {
+            throw $refusal;
         }
+    }
 
-        if ($host->release === null) {
-            throw HostUpgradeRefused::forUnknownRelease($host->id);
-        }
+    /**
+     * Whether the host can take the release now and runs no work, so an upgrade placed on it would interrupt nothing.
+     */
+    public function canUpgradeIdle(Host $host, string $release): bool
+    {
+        return $this->refusalFor($host, $release) === null && $host->isIdleForUpgrade();
+    }
 
-        if ($host->release === $release) {
-            throw HostUpgradeRefused::forCurrentRelease($host->id, $release);
-        }
-
-        if ($host->link_failure !== null || $host->failing_since !== null) {
-            throw HostUpgradeRefused::forUnreachable($host->id);
-        }
-
+    private function refusalFor(Host $host, string $release): ?HostUpgradeRefused
+    {
         $published = $this->releases->hasCompatibleRelease() ? $this->releases->current()->version : '';
 
-        if ($release !== $published) {
-            throw HostUpgradeRefused::forOtherRelease($release, $published);
-        }
+        return match (true) {
+            ! $host->carriesOut(HostInstructionType::Upgrade) => HostUpgradeRefused::forNoUpgrade($host->id),
+            $host->arrangement->isContained() => HostUpgradeRefused::forContained($host->id),
+            $host->release === null => HostUpgradeRefused::forUnknownRelease($host->id),
+            $host->release === $release => HostUpgradeRefused::forCurrentRelease($host->id, $release),
+            ! $host->isReachable() => HostUpgradeRefused::forUnreachable($host->id),
+            $release !== $published => HostUpgradeRefused::forOtherRelease($release, $published),
+            default => null,
+        };
     }
 
     /**

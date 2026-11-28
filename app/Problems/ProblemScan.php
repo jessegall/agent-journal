@@ -14,7 +14,8 @@ use Throwable;
 
 /**
  * The scan every 15 seconds: with what it read frozen once, it reconciles each active occurrence, then each new
- * subject a source names, one command each; a subject that fails is reported for the operator and the rest go on.
+ * subject a source names, one command each, then claims the queued repairs; a subject that fails is reported for the
+ * operator and the rest go on.
  */
 final readonly class ProblemScan
 {
@@ -24,6 +25,7 @@ final readonly class ProblemScan
         private ProblemSources $sources,
         private ProblemScanContexts $contexts,
         private JournalCommands $commands,
+        private ProblemRepairQueue $repairs,
         private ExceptionHandler $exceptions,
     ) {}
 
@@ -38,6 +40,8 @@ final readonly class ProblemScan
         foreach ($this->sources->candidates($scan) as $subject) {
             $this->reconcile($subject, $scan);
         }
+
+        $this->repairs->claimQueued();
     }
 
     private function reconcile(ProblemSubject $subject, ProblemScanContext $scan): void

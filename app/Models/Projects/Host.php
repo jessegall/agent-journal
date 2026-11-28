@@ -474,6 +474,22 @@ final class Host extends JournalModel implements EventSource, ReadableModel
     }
 
     /**
+     * Whether the host's calls reach the journal: no genuine call failure and no failure for host control.
+     */
+    public function isReachable(): bool
+    {
+        return $this->link_failure === null && $this->failing_since === null;
+    }
+
+    /**
+     * Whether an upgrade would interrupt nothing: none is awaited and no process lives on the host.
+     */
+    public function isIdleForUpgrade(): bool
+    {
+        return $this->upgrade_release === null && ! HostProcess::hasLiveOn($this);
+    }
+
+    /**
      * Whether a genuine call failure of the host began strictly before the cutoff.
      */
     public function hasLinkFailureBefore(CarbonImmutable $cutoff): bool
@@ -592,7 +608,7 @@ final class Host extends JournalModel implements EventSource, ReadableModel
      */
     public function assertIdleUpgrade(): void
     {
-        if ($this->upgrade_release !== null || HostProcess::hasLiveOn($this)) {
+        if (! $this->isIdleForUpgrade()) {
             throw HostUpgradeRefused::busy($this->id);
         }
     }
