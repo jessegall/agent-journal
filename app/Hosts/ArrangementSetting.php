@@ -15,10 +15,14 @@ use App\Hosts\Exceptions\WorkspaceSourcesInvalid;
 use App\Hosts\Protocol\Payloads\HostContainerLabelPayload;
 use App\Models\Projects\Host;
 use App\Projects\Enums\ArrangementType;
+use App\Projects\Enums\LocationRefusal;
 use App\Projects\Exceptions\HostArrangementRefused;
 use App\Support\HelperMounts;
 use App\Values\OperationSupport;
 use App\Values\SelectedAccount;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The arrangement this journal runs its agents in, read once from AGENTS_ARRANGEMENT; the one place that answers it,
@@ -77,6 +81,32 @@ final readonly class ArrangementSetting
             $this->workspaceSources->for($environment),
             $driverMounts,
         );
+    }
+
+    /**
+     * Why an agent cannot be started in the installation's own environment now: a contained journal without a
+     * workspace source for it.
+     *
+     * @return Option<LocationRefusal>
+     */
+    public function installationRefusal(): Option
+    {
+        if ($this->arrangement->isContained() && ! $this->workspaceSources->has(self::ENVIRONMENT)) {
+            return new Some(LocationRefusal::SourceMissing);
+        }
+
+        return None::create();
+    }
+
+    /**
+     * Whether an agent of the installation's own environment may work in a Git worktree of its own: a contained
+     * journal whose source for it is a Git repository with a commit.
+     */
+    public function offersInstallationWorktree(): bool
+    {
+        return $this->arrangement->isContained()
+            && $this->workspaceSources->has(self::ENVIRONMENT)
+            && $this->workspaceSources->for(self::ENVIRONMENT)->offersWorktree();
     }
 
     /**

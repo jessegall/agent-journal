@@ -235,7 +235,7 @@
         "state_file": { "file": "string", "fields": "string" },
         "shield_rule": { "keywords": "list<string>", "min_keywords": "int" },
         "container_manifest": { "name": "string", "image": "string", "user": "string", "workdir": "string", "entrypoint": "list<string>", "isReadOnlyRoot": "bool", "capabilities": "list<string>", "blocksNewPrivileges": "bool", "network": "string", "networkLabels": "list<container_label>", "mounts": "list<container_mount>", "tmpfs": "list<container_tmpfs>", "volumes": "list<container_volume>", "labels": "list<container_label>", "budgets": "container_budgets", "securityOptions": "security_options", "isAttachable": "bool", "takesInput": "bool", "restart": "string", "preparations": "list<container_run>" },
-        "container_mount": { "type": "mount_type", "source": "string?", "target": "string", "isWritable": "bool" },
+        "container_mount": { "type": "mount_type", "source": "string?", "target": "string", "isWritable": "bool", "subpath": "string|null" },
         "container_budgets": { "cpuCores": "int", "memoryBytes": "int", "memorySwapBytes": "int", "processes": "int", "openFiles": "int" },
         "security_options": { "seccomp": "string", "apparmor": "string" },
         "key_write": { "bytes": "bytes", "if_rows": "row_guard|null", "if_input_generation": "uint64|null", "as_user": "bool" },

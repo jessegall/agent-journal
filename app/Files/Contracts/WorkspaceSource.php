@@ -24,4 +24,10 @@ interface WorkspaceSource
      * @return list<HostContainerRunPayload>
      */
     public function preparations(HelperRuns $runs): array;
+
+    /**
+     * Whether an agent may work in a Git worktree of its own here: the source is known to be a Git repository with a
+     * commit.
+     */
+    public function offersWorktree(): bool;
 }

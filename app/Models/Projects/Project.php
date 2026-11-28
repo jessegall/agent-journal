@@ -16,6 +16,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -99,6 +100,16 @@ final class Project extends JournalModel implements EventSource, ReadableModel
     public static function findLocal(): self
     {
         return self::findForKey(self::localKey());
+    }
+
+    /**
+     * The journal's own project, none before it is made.
+     *
+     * @return Option<self>
+     */
+    public static function findLocalWhenMade(): Option
+    {
+        return Option::fromValue(self::findWithKey(self::localKey()));
     }
 
     /**

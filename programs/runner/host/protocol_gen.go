@@ -57,6 +57,7 @@ type ContainerMount struct {
 	Source     string    `json:"source,omitempty"`
 	Target     string    `json:"target"`
 	IsWritable bool      `json:"isWritable"`
+	Subpath    *string   `json:"subpath"`
 }
 
 // ContainerBudgets is the container_budgets of host protocol 1.

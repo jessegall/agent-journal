@@ -34,4 +34,12 @@ final class GitWorkspace extends Data implements WorkspaceSource
     {
         return [$runs->workspaceClone($this->volume, $this->repository, $this->revision, $this->deployKeySecret)];
     }
+
+    /**
+     * A clone at its revision is a Git repository with a commit.
+     */
+    public function offersWorktree(): bool
+    {
+        return true;
+    }
 }

@@ -20,4 +20,12 @@ final readonly class ProjectWorkspace
         public string $sourceId,
         public WorkspaceMode $mode,
     ) {}
+
+    /**
+     * The same source worked in the mode given.
+     */
+    public function withMode(WorkspaceMode $mode): self
+    {
+        return new self($this->projectId, $this->environmentId, $this->sourceType, $this->sourceId, $mode);
+    }
 }

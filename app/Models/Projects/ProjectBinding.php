@@ -24,13 +24,17 @@ use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Enums\ArrangementType;
+use App\Projects\Enums\ProjectSourceType;
+use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\BindingRuntimeRefused;
 use App\Projects\Exceptions\BindingUnrecoverable;
 use App\Projects\Exceptions\PresenceRefused;
 use App\Projects\Values\BindingFolder;
 use App\Projects\Values\PresenceReceipt;
+use App\Projects\Values\ProjectWorkspace;
 use App\Projects\Values\ProviderEligibility;
 use App\Records\Contracts\ReadableModel;
+use App\Support\TextSearch;
 use App\Values\DriverFamily;
 use App\Values\PresenceReport;
 use Carbon\CarbonImmutable;
@@ -311,6 +315,18 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
     // ----------[ Transformers ]----------
 
     /**
+     * Working in this folder, in the mode given, for an agent made to work here.
+     *
+     * @throws BindingRuntimeRefused when the binding works in no environment yet
+     */
+    public function workspace(WorkspaceMode $mode): ProjectWorkspace
+    {
+        $environment = $this->environment ?? throw BindingRuntimeRefused::environmentUnassigned($this->id);
+
+        return new ProjectWorkspace($this->project_id, $environment->id, ProjectSourceType::Binding, $this->id, $mode);
+    }
+
+    /**
      * Where the binding stands at this server time: a ready binding whose presence expired is offline.
      */
     public function readinessAt(CarbonImmutable $serverTime): BindingReadiness
@@ -475,6 +491,41 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
     }
 
     /**
+     * One page of the unrevoked bindings of the projects shown, of the one project when one is named, whose project,
+     * machine or environment label holds the search; by project label, machine and id, so a cursor reads the next
+     * slice in the same order. The host and environment come with each.
+     *
+     * @return CursorPaginator<int, self>
+     */
+    public static function findStartLocationsAfter(
+        string $search,
+        string|null $projectId,
+        int $limit,
+        string|null $cursor,
+    ): CursorPaginator {
+        return self::query()
+            ->unrevoked()
+            ->when($projectId !== null, fn (Builder $query) => $query->where('project_id', $projectId))
+            ->labelsHolding($search)
+            ->with(['host', 'environment'])
+            ->orderBy('project_label')
+            ->orderBy('machine_label')
+            ->orderBy('id')
+            ->cursorPaginate($limit, cursor: $cursor);
+    }
+
+    /**
+     * The unrevoked binding of this id among the projects shown, with its host and environment, for a start that named
+     * it; none when it is revoked or not shown.
+     *
+     * @return Option<self>
+     */
+    public static function findStartLocation(string $id): Option
+    {
+        return Option::fromValue(self::query()->unrevoked()->with(['host', 'environment'])->find($id));
+    }
+
+    /**
      * The first binding on the host that is not revoked; none while it binds no project.
      */
     public static function findFirstServingOn(string $hostId): self|null
@@ -633,6 +684,28 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
     protected function unrevoked(Builder $query): void
     {
         $query->where('readiness', '!=', BindingReadiness::Revoked);
+    }
+
+    /**
+     * The bindings whose project, machine or environment label holds the search; every binding for an empty one.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function labelsHolding(Builder $query, string $search): void
+    {
+        if (trim($search) === '') {
+            return;
+        }
+
+        $pattern = '%'.TextSearch::literal($search).'%';
+        $query->where(fn (Builder $labels) => $labels
+            ->whereLike('project_label', $pattern, caseSensitive: false)
+            ->orWhereLike('machine_label', $pattern, caseSensitive: false)
+            ->orWhereHas(
+                'environment',
+                fn (Builder $environment) => $environment->whereLike('label', $pattern, caseSensitive: false),
+            ));
     }
 
     /**

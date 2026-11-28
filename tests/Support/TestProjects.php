@@ -21,7 +21,7 @@ final class TestProjects
     {
         $project = Project::createForLocal('Journal');
 
-        if (Environment::query()->where('project_id', $project->id)->doesntExist()) {
+        if (Environment::query()->inProject($project->id)->doesntExist()) {
             Environment::createForDefault($project);
         }
 

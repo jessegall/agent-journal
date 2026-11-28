@@ -26,6 +26,7 @@ final class HostContainerMountPayload extends Data
         public readonly string $target,
         #[Present]
         public readonly bool $isWritable,
+        public readonly string|null $subpath,
         #[OptionalField]
         public readonly string|null $source = null,
     ) {}

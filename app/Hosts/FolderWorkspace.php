@@ -28,4 +28,12 @@ final class FolderWorkspace extends Data implements WorkspaceSource
     {
         return [$runs->workspaceFolderCheck(self::ROOT.'/'.$this->folder)];
     }
+
+    /**
+     * A folder is not known to be a Git repository with a commit.
+     */
+    public function offersWorktree(): bool
+    {
+        return false;
+    }
 }

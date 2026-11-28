@@ -97,7 +97,7 @@ final class Environment extends JournalModel implements EventSource, ProjectOwne
      */
     public static function findDefaultOf(string $projectId): self
     {
-        return self::query()->ofProject($projectId)->labelled(self::DEFAULT_LABEL)->firstOrFail();
+        return self::query()->inProject($projectId)->labelled(self::DEFAULT_LABEL)->firstOrFail();
     }
 
     /**

@@ -848,7 +848,7 @@ final class TestJournal
         }
 
         $home = $this->projectCalled($project);
-        $environment = Environment::query()->where('project_id', $home->id)->oldest('id')->first()
+        $environment = Environment::query()->inProject($home->id)->oldest('id')->first()
             ?? Environment::createForDefault($home);
 
         return $environment->installationWorkspace();

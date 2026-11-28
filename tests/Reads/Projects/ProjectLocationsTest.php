@@ -1,0 +1,228 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Reads\Projects;
+
+use App\Models\Projects\Environment;
+use App\Models\Projects\Host;
+use App\Models\Projects\ProjectBinding;
+use App\Projects\Contracts\ProjectDirectory;
+use App\Projects\Data\ProjectLocationData;
+use App\Projects\Enums\ArrangementType;
+use App\Projects\Enums\LocationRefusal;
+use App\Projects\Enums\ProjectSourceType;
+use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Exceptions\ProjectLocationRefused;
+use App\Projects\Values\BindingFolder;
+use App\Projects\Values\ProjectWorkspace;
+use App\Values\PresenceReport;
+use Closure;
+use Tests\Support\Entries\Attributes\TestsRead;
+use Tests\Support\RefreshHookDatabase;
+use Tests\Support\TestProjects;
+use Tests\TestCase;
+
+/**
+ * The owner chooses where a new agent starts from one paged, searchable list of the installation's own environment and
+ * the folders connected machines linked, a duplicate label told apart by machine and environment; a start names one
+ * exactly and is checked again (stories 'Distinguish duplicate labels', 'Find a later project', 'Stale project
+ * selection', 'Respect project scope', 'Select the owning machine').
+ */
+#[TestsRead(ProjectDirectory::class)]
+final class ProjectLocationsTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    private ProjectDirectory $directory;
+
+    /**
+     * @var list<string>
+     */
+    private array $projects = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        TestProjects::local();
+        $this->journal->owner()->inAllProjects();
+        $this->directory = $this->app->make(ProjectDirectory::class);
+    }
+
+    public function test_duplicate_labels_are_told_apart_by_machine_and_environment_in_a_stable_order(): void
+    {
+        $this->readyBinding('Shop', 'Work laptop');
+        $this->readyBinding('Shop', 'Owner laptop', 'Shop staging');
+
+        $this->assertSame(
+            [
+                ['Journal', 'Main', ProjectDirectory::INSTALLATION_MACHINE],
+                ['Shop', 'Shop staging', 'Owner laptop'],
+                ['Shop', 'Shop work', 'Work laptop'],
+            ],
+            array_map(
+                fn (ProjectLocationData $location) => [$location->label, $location->environment, $location->machine],
+                $this->directory->locations('', null)->locations,
+            ),
+        );
+    }
+
+    public function test_a_later_project_is_found_on_the_next_page_and_by_search(): void
+    {
+        foreach (range(1, 7) as $number) {
+            $this->readyBinding("Project {$number}", 'Owner laptop');
+        }
+
+        $first = $this->directory->locations('', null);
+        $second = $this->directory->locations('', $first->nextCursor);
+
+        $this->assertSame(
+            [
+                ['Journal', 'Project 1', 'Project 2', 'Project 3', 'Project 4', 'Project 5'],
+                ['Project 6', 'Project 7'],
+                null,
+                ['Project 7'],
+                ['Journal'],
+            ],
+            [
+                $this->labelsOf($first->locations),
+                $this->labelsOf($second->locations),
+                $second->nextCursor,
+                $this->labelsOf($this->directory->locations('project 7', null)->locations),
+                $this->labelsOf($this->directory->locations('this journal', null)->locations),
+            ],
+        );
+    }
+
+    public function test_a_folder_not_ready_is_listed_with_its_reason_and_no_worktree(): void
+    {
+        $this->bindingOf('Shop', 'Owner laptop', 'Shop work');
+
+        $folder = $this->directory->locations('shop', null)->locations[0];
+
+        $this->assertSame(
+            [false, LocationRefusal::FolderPending->text(), false, [WorkspaceMode::Direct]],
+            [$folder->isReady, $folder->refusal, $folder->hasWorktree, $folder->modes],
+        );
+    }
+
+    public function test_a_project_not_selected_is_absent_and_cannot_be_started_in(): void
+    {
+        $other = $this->readyBinding('Other', 'Owner laptop');
+        $this->readyBinding('Shop', 'Owner laptop');
+        $this->journal->selectProject('Shop');
+
+        $this->assertSame(['Shop'], $this->labelsOf($this->directory->locations('', null)->locations));
+        $this->assertRefusedWith(
+            LocationRefusal::Unavailable,
+            fn () => $this->directory->workspaceFor($other->id, ProjectSourceType::Binding, WorkspaceMode::Direct),
+        );
+    }
+
+    public function test_a_start_names_its_folder_exactly_and_the_installation_by_its_environment(): void
+    {
+        $this->readyBinding('Shop', 'Work laptop');
+        $chosen = $this->readyBinding('Shop', 'Owner laptop', 'Shop staging');
+        $main = Environment::findDefaultOf(TestProjects::local()->id);
+
+        $this->assertEquals(
+            [
+                new ProjectWorkspace(
+                    $chosen->project_id,
+                    $chosen->environment_id,
+                    ProjectSourceType::Binding,
+                    $chosen->id,
+                    WorkspaceMode::Direct,
+                ),
+                $main->installationWorkspace(),
+            ],
+            [
+                $this->directory->workspaceFor($chosen->id, ProjectSourceType::Binding, WorkspaceMode::Direct),
+                $this->directory->workspaceFor($main->id, ProjectSourceType::Installation, WorkspaceMode::Direct),
+            ],
+        );
+    }
+
+    public function test_a_revoked_offline_or_unproved_worktree_start_is_refused(): void
+    {
+        $revoked = $this->readyBinding('Shop', 'Owner laptop');
+        $revoked->revoke();
+        $offline = $this->readyBinding('Shop', 'Work laptop');
+        $this->travel(ProjectBinding::PRESENCE_SECONDS + 1)->seconds();
+        $ready = $this->readyBinding('Shop', 'Home laptop');
+
+        $this->assertRefusedWith(
+            LocationRefusal::Unavailable,
+            fn () => $this->directory->workspaceFor($revoked->id, ProjectSourceType::Binding, WorkspaceMode::Direct),
+        );
+        $this->assertRefusedWith(
+            LocationRefusal::MachineOffline,
+            fn () => $this->directory->workspaceFor($offline->id, ProjectSourceType::Binding, WorkspaceMode::Direct),
+        );
+        $this->assertRefusedWith(
+            LocationRefusal::GitUnproved,
+            fn () => $this->directory->workspaceFor($ready->id, ProjectSourceType::Binding, WorkspaceMode::Worktree),
+        );
+        $this->assertRefusedWith(
+            LocationRefusal::ImportsUnavailable,
+            fn () => $this->directory->workspaceFor($ready->id, ProjectSourceType::Import, WorkspaceMode::Direct),
+        );
+    }
+
+    /**
+     * @param  list<ProjectLocationData>  $locations
+     * @return list<string>
+     */
+    private function labelsOf(array $locations): array
+    {
+        return array_map(fn (ProjectLocationData $location) => $location->label, $locations);
+    }
+
+    private function assertRefusedWith(LocationRefusal $reason, Closure $start): void
+    {
+        $this->journal->assertRefused(
+            ProjectLocationRefused::class,
+            $start,
+            fn (ProjectLocationRefused $refusal) => $this->assertSame(
+                [$reason, $reason->text()],
+                [$refusal->reason, $refusal->getMessage()],
+            ),
+        );
+    }
+
+    private function readyBinding(string $project, string $machine, string|null $environment = null): ProjectBinding
+    {
+        $binding = $this->bindingOf($project, $machine, $environment ?? "{$project} work");
+        $binding->recordPresence(new PresenceReport('boot-1', 1, '1.0.0', true, false, 0, true));
+
+        return $binding;
+    }
+
+    private function bindingOf(string $project, string $machine, string $environment): ProjectBinding
+    {
+        if (! in_array($project, $this->projects, true)) {
+            $this->journal->project($project);
+            $this->projects[] = $project;
+        }
+
+        $home = $this->journal->projectCalled($project);
+        $relay = Host::create($machine, 'secret-'.bin2hex(random_bytes(4)), [], ArrangementType::Local);
+        $folderEnvironment = Environment::query()->inProject($home->id)->where('label', $environment)->first()
+            ?? Environment::create($home, $environment);
+        $main = "{$project} main ".bin2hex(random_bytes(3));
+
+        return ProjectBinding::create(
+            $relay,
+            $home,
+            $folderEnvironment,
+            $this->journal->idleAgent($main, 'main-agent', $project)->agentCalled($main),
+            new BindingFolder(
+                'root-'.bin2hex(random_bytes(4)),
+                '/Users/owner/'.strtolower($project),
+                $machine,
+                bin2hex(random_bytes(8)),
+            ),
+        );
+    }
+}
