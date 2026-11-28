@@ -20,6 +20,7 @@ final readonly class OpenHostProcessHandler implements CommandHandler
     public function handle(OpenHostProcessCommand $command): string
     {
         $host = $this->placement->orderingHost($command->hostId);
+        $host->assertProcessCanOpen();
         $runtime = $command->runtimeId === null ? null : AgentRuntime::query()->whereKey($command->runtimeId)->sole();
 
         $start = null;

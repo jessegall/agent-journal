@@ -28,11 +28,13 @@ use App\Exceptions\HostCredentialRejected;
 use App\Exceptions\HostUnavailable;
 use App\Exceptions\StartRefused;
 use App\Hosts\Data\FailedHostCallData;
+use App\Hosts\Exceptions\HostUpgradeRefused;
 use App\Hosts\InstructionSignature;
 use App\Hosts\Protocol\HostInstructionType;
 use App\Hosts\Protocol\HostProtocol;
 use App\Hosts\Values\HostLinkFailure;
 use App\Models\Hosts\HostInstruction;
+use App\Models\Hosts\HostProcess;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Projects\Enums\ArrangementType;
@@ -563,6 +565,30 @@ final class Host extends JournalModel implements EventSource, ReadableModel
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses an upgrade that would interrupt the host: one is already awaited, or a process lives on it.
+     *
+     * @throws HostUpgradeRefused
+     */
+    public function assertIdleUpgrade(): void
+    {
+        if ($this->upgrade_release !== null || HostProcess::hasLiveOn($this)) {
+            throw HostUpgradeRefused::busy($this->id);
+        }
+    }
+
+    /**
+     * Refuses to open a process while the host waits on its upgrade.
+     *
+     * @throws HostUpgradeRefused
+     */
+    public function assertProcessCanOpen(): void
+    {
+        if ($this->upgrade_release !== null) {
+            throw HostUpgradeRefused::alreadyAwaited($this->id);
+        }
+    }
 
     /**
      * Refuses a host that reports another arrangement than the one it was enrolled with.
