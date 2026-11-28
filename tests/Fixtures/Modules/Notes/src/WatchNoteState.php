@@ -9,13 +9,22 @@ use App\Stacks\AgentState;
 use App\Stacks\Attributes\StateType;
 use Generator;
 use Tests\Fixtures\Modules\Notes\Events\NoteWritten;
+use Tests\Support\States\KeepsTestSubject;
+use Tests\Support\States\TestStart;
 
 /**
  * An ordinary state listener with a result prescribed by the fixture.
  */
-#[StateType(WatchNoteStateReference::class, version: 1)]
+#[StateType('notes.watching', schemaVersion: 1)]
 final class WatchNoteState extends AgentState
 {
+    use KeepsTestSubject;
+
+    public function __construct(TestStart $start = new TestStart())
+    {
+        $this->keepTestSubject($start);
+    }
+
     /**
      * @return Generator<int, Command<mixed>>
      */

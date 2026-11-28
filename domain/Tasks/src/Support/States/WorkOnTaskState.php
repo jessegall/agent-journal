@@ -10,7 +10,8 @@ use App\Stacks\AgentState;
 use App\Stacks\Attributes\StateType;
 use App\Stacks\Contracts\Work\DurableState;
 use App\Stacks\Contracts\Work\WorkState;
-use App\Stacks\References\StateReference;
+use App\Stacks\References\SubjectReference;
+use App\Stacks\States;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
 use App\Support\Inputs\ToolFinished;
@@ -25,8 +26,8 @@ use Domain\Tasks\Events\TaskFinished;
 use Domain\Tasks\Events\TaskLogged;
 use Domain\Tasks\Events\TaskRunClaimed;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Support\States\Support\LogDueStateReference;
-use Domain\Tasks\Support\States\Support\WorkOnTaskStateReference;
+use Domain\Tasks\Support\States\StartPayloads\TaskLogStart;
+use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -35,7 +36,7 @@ use PhpOption\Some;
  * or its own claim ends; a late end of an earlier claim never closes it. It holds the stop back while open, and keeps
  * the task in focus while its frame is the live top.
  */
-#[StateType(WorkOnTaskStateReference::class, version: 1)]
+#[StateType('tasks.work', schemaVersion: 1)]
 final class WorkOnTaskState extends AgentState implements DurableState, WorkState
 {
     /**
@@ -61,11 +62,23 @@ final class WorkOnTaskState extends AgentState implements DurableState, WorkStat
      */
     private array $claimAssignmentIds = [];
 
-    public function __construct(
-        private readonly string $taskId,
-        private readonly int $number,
-        private readonly int $runNumber,
-    ) {}
+    private readonly string $taskId;
+
+    private readonly int $number;
+
+    private readonly int $runNumber;
+
+    public function __construct(TaskWorkStart $start, private readonly States $states)
+    {
+        $this->taskId = $start->task->id;
+        $this->number = $start->task->number;
+        $this->runNumber = $start->task->run_number;
+    }
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference($this->taskId, $this->runNumber);
+    }
 
     public function isFinished(): bool
     {
@@ -122,7 +135,7 @@ final class WorkOnTaskState extends AgentState implements DurableState, WorkStat
         return Decision::deny(AgentText::of('tasks.unfinished', ['task' => $this->number]));
     }
 
-    public function onToolFinished(ToolFinished $input): Decision|StateReference
+    public function onToolFinished(ToolFinished $input): Decision|AgentState
     {
         $this->toolUsesSinceLog++;
 
@@ -132,7 +145,7 @@ final class WorkOnTaskState extends AgentState implements DurableState, WorkStat
 
         $this->toolUsesSinceLog = 0;
 
-        return LogDueStateReference::forTask($this->taskId, $this->number);
+        return $this->states->make(new TaskLogStart($this->taskId, $this->number));
     }
 
     // ----------[ Events ]----------

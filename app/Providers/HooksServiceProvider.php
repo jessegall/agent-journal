@@ -38,15 +38,13 @@ use App\Resolvers\DriverCompatibilities;
 use App\Resolvers\StopEvidence;
 use App\Scripts\NoStopPreparation;
 use App\Sessions\Contracts\StartTransaction;
-use App\Sessions\States\Support\ReadyStateReference;
+use App\Sessions\States\ReadyState;
 use App\Sessions\States\Support\SessionStateLifecycle;
 use App\Stacks\ActorStackSessionProvider;
 use App\Stacks\AgentFocuses;
 use App\Stacks\AgentStacks;
 use App\Stacks\AgentState;
-use App\Stacks\Attributes\StateType;
-use App\Stacks\Contracts\BaseStateReference;
-use App\Stacks\Contracts\StateFactory as StateFactoryContract;
+use App\Stacks\Contracts\FrameFactory as FrameFactoryContract;
 use App\Stacks\Contracts\Work\AgentFocuses as AgentFocusesContract;
 use App\Stacks\Contracts\Work\AgentStacks as AgentStacksContract;
 use App\Stacks\Contracts\Work\CurrentState as CurrentStateContract;
@@ -55,11 +53,13 @@ use App\Stacks\Contracts\Work\UserStack as UserStackContract;
 use App\Stacks\CurrentState;
 use App\Stacks\Declarations\StateMethods;
 use App\Stacks\Exceptions\InvalidBaseState;
+use App\Stacks\FrameFactory;
 use App\Stacks\IncomingWorkRegistration;
 use App\Stacks\PendingAgentMessages;
 use App\Stacks\PendingWorkSources;
-use App\Stacks\StateFactory;
+use App\Stacks\StartPayloads\SessionStart;
 use App\Stacks\StateTypes;
+use App\Stacks\States;
 use App\Stacks\UserStack;
 use App\Support\AgentContext;
 use App\Support\Compatibility\PinnedBuilds;
@@ -138,7 +138,7 @@ final class HooksServiceProvider extends ServiceProvider
             $this->app->make('config')->integer('journal.hooks.closed_stack_days'),
         ));
 
-        $this->app->scoped(StateFactoryContract::class, StateFactory::class);
+        $this->app->scoped(FrameFactoryContract::class, FrameFactory::class);
 
         $this->app->singleton(
             StackOperationDeadline::class,
@@ -190,47 +190,41 @@ final class HooksServiceProvider extends ServiceProvider
     }
 
     /**
-     * The references of the base states config/journal.php lists, read once at boot, each state class taken as the
-     * reference its #[StateType] names; a list that does not start with the ready state, or names a class that builds
-     * no base state, fails the boot.
+     * The base states config/journal.php lists, read once at boot; a list that does not start with the ready state,
+     * or names a class that is no state starting from its session, fails the boot.
      *
      * @param  array<array-key, mixed>  $entries
-     * @return list<class-string<BaseStateReference>>
+     * @return list<class-string<AgentState>>
      *
      * @throws InvalidBaseState
      */
     private static function baseStatesOf(array $entries): array
     {
-        $references = array_values(array_map(self::baseStateOf(...), $entries));
+        $states = array_values(array_map(self::baseStateOf(...), $entries));
 
-        if (($references[0] ?? null) !== ReadyStateReference::class) {
+        if (($states[0] ?? null) !== ReadyState::class) {
             throw InvalidBaseState::notReadyFirst();
         }
 
-        return $references;
+        return $states;
     }
 
     /**
-     * @return class-string<BaseStateReference>
+     * @return class-string<AgentState>
      *
      * @throws InvalidBaseState
      */
     private static function baseStateOf(mixed $entry): string
     {
-        if (! is_string($entry) || ! Reflector::exists($entry)) {
+        $isBaseState = is_string($entry)
+            && Reflector::exists($entry)
+            && Reflector::of($entry)->isSubclassOf(AgentState::class)
+            && States::startsFrom($entry, SessionStart::class);
+
+        if (! $isBaseState) {
             throw InvalidBaseState::for(is_string($entry) ? $entry : get_debug_type($entry));
         }
 
-        $named = Reflector::of($entry);
-
-        $reference = $named->isSubclassOf(AgentState::class)
-            ? Reflector::of($named->attribute(StateType::class)->reference)
-            : $named;
-
-        if (! $reference->is(BaseStateReference::class)) {
-            throw InvalidBaseState::for($entry);
-        }
-
-        return $reference->name();
+        return $entry;
     }
 }

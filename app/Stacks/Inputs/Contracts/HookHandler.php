@@ -6,8 +6,8 @@ namespace App\Stacks\Inputs\Contracts;
 
 use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
+use App\Stacks\AgentState;
 use App\Stacks\Decisions\Contracts\AnswerPart;
-use App\Stacks\References\StateReference;
 use App\Support\Inputs\ContextCompacted;
 use App\Support\Inputs\FileEditRequested;
 use App\Support\Inputs\PromptSubmitted;
@@ -28,63 +28,63 @@ interface HookHandler
     /**
      * The agent's session started.
      *
-     * @return AnswerPart|Command<mixed>|Event|StateReference|iterable<AnswerPart|Command<mixed>|Event|StateReference>|void
+     * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
     public function onSessionStart(SessionStarted $input);
 
     /**
      * A prompt was handed to the agent, before it starts its turn on it.
      *
-     * @return AnswerPart|Command<mixed>|Event|StateReference|iterable<AnswerPart|Command<mixed>|Event|StateReference>|void
+     * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
     public function onPrompt(PromptSubmitted $input);
 
     /**
      * The agent is about to run a shell line: deny it, rewrite it, or pass it on.
      *
-     * @return AnswerPart|Command<mixed>|Event|StateReference|iterable<AnswerPart|Command<mixed>|Event|StateReference>|void
+     * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
     public function onShellCommand(ShellCommandRequested $input);
 
     /**
      * The agent is about to call a tool that is no shell line, file edit or journal tool: deny it or pass it on.
      *
-     * @return AnswerPart|Command<mixed>|Event|StateReference|iterable<AnswerPart|Command<mixed>|Event|StateReference>|void
+     * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
     public function onToolRequested(ToolRequested $input);
 
     /**
      * The agent is about to create, change or remove files: deny it or pass it on.
      *
-     * @return AnswerPart|Command<mixed>|Event|StateReference|iterable<AnswerPart|Command<mixed>|Event|StateReference>|void
+     * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
     public function onFileEdit(FileEditRequested $input);
 
     /**
      * The agent wants to end its turn: a deny sends it back to work with the reason.
      *
-     * @return AnswerPart|Command<mixed>|Event|StateReference|iterable<AnswerPart|Command<mixed>|Event|StateReference>|void
+     * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
     public function onStop(StopRequested $input);
 
     /**
      * The agent's context was compacted, so what it was told before may be gone.
      *
-     * @return AnswerPart|Command<mixed>|Event|StateReference|iterable<AnswerPart|Command<mixed>|Event|StateReference>|void
+     * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
     public function onCompaction(ContextCompacted $input);
 
     /**
      * A tool call of the agent ended; nothing can be refused any more, only noted or answered with lines.
      *
-     * @return AnswerPart|Command<mixed>|Event|StateReference|iterable<AnswerPart|Command<mixed>|Event|StateReference>|void
+     * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
     public function onToolFinished(ToolFinished $input);
 
     /**
      * The agent's session ended.
      *
-     * @return AnswerPart|Command<mixed>|Event|StateReference|iterable<AnswerPart|Command<mixed>|Event|StateReference>|void
+     * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>|void
      */
     public function onSessionEnd(SessionEnded $input);
 }

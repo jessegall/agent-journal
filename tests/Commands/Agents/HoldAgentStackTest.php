@@ -11,7 +11,6 @@ use App\Hooks\Enums\AnswerType;
 use App\Hooks\PruneHookHistory;
 use App\Models\Agents\AgentStackRow;
 use App\Models\Drivers\HookCall;
-use App\Stacks\References\StateReference;
 use App\Support\Inputs\Values\HookIdentity;
 use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecords;
@@ -73,7 +72,8 @@ final class HoldAgentStackTest extends TestCase
                 [
                     new FrameRecord(
                         'ready',
-                        new StateReference('core.ready', NoSubject::None),
+                        'core.ready',
+                        NoSubject::None,
                         true,
                         1,
                         CarbonImmutable::now(),

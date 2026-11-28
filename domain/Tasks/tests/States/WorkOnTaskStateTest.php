@@ -9,8 +9,10 @@ use App\Events\Assignments\AssignmentsEnded;
 use App\Hooks\Enums\AnswerType;
 use App\Models\Agents\AgentFocus;
 use App\Models\Agents\AgentStackRow;
-use App\Stacks\References\StateReference;
+use App\Stacks\AgentState;
 use App\Stacks\References\SubjectReference;
+use App\Stacks\StateTypes;
+use App\Stacks\States;
 use App\Support\ActorReference;
 use App\Support\Decisions\Decision;
 use App\Support\Storage\FrameRecord;
@@ -28,8 +30,9 @@ use Domain\Tasks\Events\TaskCancelled;
 use Domain\Tasks\Events\TaskFinished;
 use Domain\Tasks\Events\TaskLogged;
 use Domain\Tasks\Events\TaskRunClaimed;
-use Domain\Tasks\Support\States\Support\LogDueStateReference;
-use Domain\Tasks\Support\States\Support\WorkOnTaskStateReference;
+use Domain\Tasks\Models\Task;
+use Domain\Tasks\Support\States\StartPayloads\TaskLogStart;
+use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 use Domain\Tasks\Support\States\WorkOnTaskState;
 use Domain\Tasks\Tests\Fixtures\AgentMidTask;
 use Domain\Tasks\Tests\Fixtures\RunningTask;
@@ -180,7 +183,7 @@ final class WorkOnTaskStateTest extends TestCase
                 ),
             )
             ->steps([SessionHook::toolFinished()], fn (StateAssert $state) => $state
-                ->pushed(LogDueStateReference::forTask($this->work->task->id, $this->work->task->number))
+                ->pushed($this->app->make(States::class)->make(new TaskLogStart($this->work->task->id, $this->work->task->number)))
                 ->where('toolUsesSinceLog', 0)));
     }
 
@@ -203,7 +206,7 @@ final class WorkOnTaskStateTest extends TestCase
         $second = $this->journal->startScenario(new StartNamedTask('Jo', 'Writer', 'Second'));
         $this->journal->sinkCommands();
 
-        $secondWork = WorkOnTaskStateReference::forTask($second->task);
+        $secondWork = $this->app->make(States::class)->make(new TaskWorkStart($second->task));
 
         $this->journal->stateOn($second->session, $secondWork, fn (StateHandle $working) => $working->event(
             new TaskFinished($second->task->id, TaskStatus::Started, 'entry-1'),
@@ -223,7 +226,7 @@ final class WorkOnTaskStateTest extends TestCase
     public function test_every_other_hook_is_passed(string $hook): void
     {
         $input = HookInputs::of($hook);
-        $this->assertEquals(Decision::delegate(), $input->answerBy(new WorkOnTaskState('task-42', 42, 1)));
+        $this->assertEquals(Decision::delegate(), $input->answerBy(new WorkOnTaskState(new TaskWorkStart(new Task()->forceFill(['id' => 'task-42', 'number' => 42, 'run_number' => 1])), app(States::class))));
     }
 
     public function test_starting_a_started_task_again_keeps_one_frame_and_one_run(): void
@@ -330,9 +333,9 @@ final class WorkOnTaskStateTest extends TestCase
     /**
      * The work state its start pushed for the agent's task.
      */
-    private function working(): StateReference
+    private function working(): AgentState
     {
-        return WorkOnTaskStateReference::forTask($this->work->task);
+        return $this->app->make(States::class)->make(new TaskWorkStart($this->work->task));
     }
 
     /**
@@ -377,14 +380,14 @@ final class WorkOnTaskStateTest extends TestCase
     {
         $frames = array_filter(
             AgentStackRow::query()->withoutGlobalScopes()->forTarget($this->writerTarget())->sole()->frames->all(),
-            fn (FrameRecord $frame) => $frame->reference->typeKey === WorkOnTaskStateReference::key(),
+            fn (FrameRecord $frame) => $frame->typeKey === StateTypes::keyOf(WorkOnTaskState::class),
         );
 
         return array_values(array_map(function (FrameRecord $frame): string {
-            $subject = $frame->reference->subject;
+            $subject = $frame->subject;
             $this->assertInstanceOf(SubjectReference::class, $subject);
 
-            return "{$frame->reference->typeKey} {$subject->id} {$subject->runNumber}";
+            return "{$frame->typeKey} {$subject->id} {$subject->runNumber}";
         }, $frames));
     }
 

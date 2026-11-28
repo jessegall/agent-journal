@@ -6,8 +6,7 @@ namespace Tests\Unit\Hooks;
 
 use App\Engine\Enums\NoSubject;
 use App\Reflection\ReflectedProperty;
-use App\Stacks\Contracts\StateFactory;
-use App\Stacks\References\StateReference;
+use App\Stacks\Contracts\FrameFactory;
 use App\Stacks\StackRestorer;
 use App\Stacks\StateTypes;
 use App\Support\Reflector;
@@ -73,20 +72,21 @@ final class StateTypeLifecycleTest extends TestCase
         $types = $this->app->make(StateTypes::class);
         $registry = $types->registry();
         $firstRestorer = $this->app->make(StackRestorer::class);
-        $firstFactory = $this->app->make(StateFactory::class);
+        $firstFactory = $this->app->make(FrameFactory::class);
 
         $this->app->forgetScopedInstances();
 
         $this->assertSame($types, $this->app->make(StateTypes::class));
         $this->assertSame($registry, $this->app->make(StateTypes::class)->registry());
         $this->assertNotSame($firstRestorer, $this->app->make(StackRestorer::class));
-        $this->assertNotSame($firstFactory, $this->app->make(StateFactory::class));
+        $this->assertNotSame($firstFactory, $this->app->make(FrameFactory::class));
         $this->assertTrue($registry->has('notes.reading'));
 
         $stack = $this->app->make(StackRestorer::class)->restore(new FrameRecords([
             new FrameRecord(
                 'ready',
-                new StateReference('core.ready', NoSubject::None),
+                'core.ready',
+                NoSubject::None,
                 true,
                 1,
                 CarbonImmutable::now(),
@@ -94,7 +94,8 @@ final class StateTypeLifecycleTest extends TestCase
             ),
             new FrameRecord(
                 'note-1',
-                new StateReference('notes.reading', NoSubject::None),
+                'notes.reading',
+                NoSubject::None,
                 false,
                 1,
                 CarbonImmutable::now(),

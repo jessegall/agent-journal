@@ -11,7 +11,6 @@ use App\Hooks\Enums\AnswerType;
 use App\Models\Agents\AgentStackRow;
 use App\Models\Drivers\HookCall;
 use App\Sessions\Exceptions\AgentContextMissing;
-use App\Stacks\References\StateReference;
 use App\Stacks\StateTypes;
 use App\Support\Inputs\Values\HookIdentity;
 use App\Support\Storage\FrameRecord;
@@ -133,7 +132,8 @@ final class HookScopeTest extends TestCase
         new AgentStackRow()->startFor($target, new FrameRecords([
             new FrameRecord(
                 'ready',
-                new StateReference('core.ready', NoSubject::None),
+                'core.ready',
+                NoSubject::None,
                 true,
                 1,
                 CarbonImmutable::now(),

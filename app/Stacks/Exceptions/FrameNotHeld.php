@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandRefusal;
 use App\Concerns\RendersRefusal;
 use App\Contracts\Refusals\CodedRefusal;
 use App\Engine\Enums\RefusalCode;
-use App\Stacks\References\StateReference;
+use App\Stacks\AgentState;
 use App\Values\StackTarget;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,12 +20,12 @@ final class FrameNotHeld extends RuntimeException implements CodedRefusal, Comma
 {
     use RendersRefusal;
 
-    public static function for(StateReference $state, StackTarget $target): self
+    public static function for(AgentState $state, StackTarget $target): self
     {
         return new self(sprintf(
             'The stack of %s holds no live %s work to bring back on top; start the work first.',
             $target->description(),
-            $state->typeKey,
+            $state::class,
         ));
     }
 

@@ -7,14 +7,19 @@ namespace Domain\Tasks\Commands\FocusTask;
 use App\Stacks\Contracts\Work\AgentFocuses;
 use App\Stacks\Contracts\Work\AgentStacks;
 use App\Stacks\Exceptions\FrameNotHeld;
+use App\Stacks\States;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Support\States\Support\WorkOnTaskStateReference;
+use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 
 final readonly class FocusTaskHandler extends TaskCommandHandler
 {
-    public function __construct(private AgentStacks $stacks, private AgentFocuses $focuses) {}
+    public function __construct(
+        private AgentStacks $stacks,
+        private AgentFocuses $focuses,
+        private States $states,
+    ) {}
 
     /**
      * Under the task's lock: only a started task takes the caller's focus, moving it off what it focused on before,
@@ -26,6 +31,6 @@ final readonly class FocusTaskHandler extends TaskCommandHandler
     public function handle(FocusTaskCommand $command, Task $task): void
     {
         $this->focuses->focus($command->dispatchedBy(), $task);
-        $this->stacks->liftForCaller(WorkOnTaskStateReference::forTask($task));
+        $this->stacks->liftForCaller($this->states->make(new TaskWorkStart($task)));
     }
 }

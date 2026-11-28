@@ -15,7 +15,6 @@ use App\Agents\Inputs\Values\StopDetails;
 use App\Agents\Values\RuntimeIntent;
 use App\Api\Hooks\AgentStateMachine;
 use App\Api\SignedCall;
-use App\Engine\Enums\NoSubject;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentStackRow;
@@ -25,8 +24,6 @@ use App\Processes\Enums\ShellDialect;
 use App\Sessions\AgentRuntimes;
 use App\Sessions\Enums\TransportProfileType;
 use App\Sessions\States\Support\SessionStateLifecycle;
-use App\Stacks\References\StateReference;
-use App\Stacks\References\SubjectReference;
 use App\Support\ActorReference;
 use App\Support\AgentContext;
 use App\Support\Inputs\ShellCommandRequested;
@@ -76,7 +73,6 @@ trait CommittedHookStack
         $this->app->scoped(ShellCommandParser::class, fn () => new ListedCommandParser());
         $this->registerTestState('test.tasks', InMemoryTaskState::class);
         $this->registerTestState('guide', ScriptedState::class);
-        $this->makeStatesWith(ScriptedState::class, fn () => ScriptedState::passing());
         $this->registerTestState('test.messaging', MessageState::class);
         $this->registerTestState('test.rewriting', RewriteState::class);
         $this->journal->actAsAgentOf($this->target);
@@ -116,13 +112,11 @@ trait CommittedHookStack
     /**
      * The rewriting state, which runs another line in place of each line it knows.
      */
-    protected function rewriting(): StateReference
+    protected function rewriting(): RewriteState
     {
-        return new StateReference('test.rewriting', NoSubject::None, [
-            'replacements' => [
-                'composer test' => 'git status',
-                'make docs' => 'acme publish --docs',
-            ],
+        return new RewriteState([
+            'composer test' => 'git status',
+            'make docs' => 'acme publish --docs',
         ]);
     }
 
@@ -179,12 +173,9 @@ trait CommittedHookStack
         );
     }
 
-    protected function task(int $number): StateReference
+    protected function task(int $number): InMemoryTaskState
     {
-        return new StateReference('test.tasks', new SubjectReference((string) $number, 1), [
-            'number' => $number,
-            'runNumber' => 1,
-        ]);
+        return new InMemoryTaskState($number, 1, $this->tasks);
     }
 
     protected function machine(): AgentStateMachine
@@ -221,7 +212,7 @@ trait CommittedHookStack
     protected function storedTypeKeys(): array
     {
         return array_map(
-            fn (FrameRecord $frame) => $frame->reference->typeKey,
+            fn (FrameRecord $frame) => $frame->typeKey,
             AgentStackRow::query()->forTarget($this->target)->sole()->frames->all(),
         );
     }

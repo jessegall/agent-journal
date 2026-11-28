@@ -14,6 +14,7 @@ use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
 use App\Concerns\RaisesEvents;
 use App\Contracts\Events\EventSource;
+use App\Engine\Enums\NoSubject;
 use App\Models\Support\Accessor;
 use App\Models\Support\AssignableListing;
 use App\Models\Support\JournalModel;
@@ -23,7 +24,6 @@ use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\ReadableModel;
 use App\Stacks\Contracts\Work\Focusable;
-use App\Stacks\References\StateReference;
 use App\Stacks\References\SubjectReference;
 use App\Support\ActorNames;
 use App\Support\ActorReference;
@@ -440,17 +440,17 @@ final class Task extends JournalModel implements
     // ----------[ Queries ]----------
 
     /**
-     * The summary of the task a task frame stands for; none when the frame names no task that exists.
+     * The summary of the task a task frame is about; none when its subject names no task that exists.
      *
      * @return Option<TaskSummary>
      */
-    public static function resolveSummaryOf(StateReference $frame): Option
+    public static function resolveSummaryOf(SubjectReference|NoSubject $subject): Option
     {
-        if (! $frame->subject instanceof SubjectReference) {
+        if (! $subject instanceof SubjectReference) {
             return None::create();
         }
 
-        $task = self::query()->whereKey($frame->subject->id)->first();
+        $task = self::query()->whereKey($subject->id)->first();
 
         if ($task === null) {
             return None::create();

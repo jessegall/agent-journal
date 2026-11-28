@@ -10,16 +10,13 @@ use App\Agents\Drivers\Enums\RewriteSupport;
 use App\Hooks\Enums\AnswerType;
 use App\Models\Agents\AgentSession;
 use App\Providers\DomainEventServiceProvider;
-use App\Stacks\Decisions\StateReferenceKeys;
-use App\Stacks\References\StateReference;
-use App\Stacks\References\SubjectReference;
+use App\Stacks\AgentState;
 use PHPUnit\Framework\AssertionFailedError;
 use Tests\Fixtures\Domains\Counting\CountingDomain;
 use Tests\Fixtures\Domains\Counting\Events\SubjectSeen;
-use Tests\Fixtures\Domains\Counting\States\CountFactsStateReference;
+use Tests\Fixtures\Domains\Counting\States\CountFactsState;
 use Tests\Fixtures\Hooks\InMemoryTasks;
 use Tests\Fixtures\Hooks\InMemoryTaskState;
-use Tests\Fixtures\Hooks\SubjectIds;
 use Tests\Fixtures\Hooks\Ticks\ScriptedOccurrenceGuard;
 use Tests\Fixtures\Hooks\Ticks\ScriptedTickState;
 use Tests\Fixtures\Hooks\Ticks\TickScript;
@@ -85,10 +82,7 @@ final class JournalStatesTest extends TestCase
 
     public function test_a_push_the_engine_keeps_on_one_frame_binds_that_frame(): void
     {
-        $task = new StateReference('test.tasks', new SubjectReference(SubjectIds::of('42'), 1), [
-            'number' => 42,
-            'runNumber' => 1,
-        ]);
+        $task = new InMemoryTaskState(42, 1, $this->app->make(InMemoryTasks::class));
 
         $this->journal
             ->pushState('Writer', $task)
@@ -133,7 +127,7 @@ final class JournalStatesTest extends TestCase
             ->stateOn('Writer', $this->counting('a', 3), fn (StateHandle $counting) => $counting->event(
                 new SubjectSeen('a'),
                 function (StateAssert $state) {
-                    $state->where('heard', 1)->isLive();
+                    $state->where('received', 1)->isLive();
                     $this->assertThrows(
                         fn () => $state->stackAnswers(AnswerType::Deny),
                         fn (FixtureRefused $refused) => $refused->type === FixtureRefusalType::NoHookAnswer,
@@ -144,7 +138,7 @@ final class JournalStatesTest extends TestCase
 
     public function test_a_tick_runs_an_engine_pass(): void
     {
-        $ticking = new StateReference('test.ticking', new SubjectReference('a', 1), ['subject' => 'a']);
+        $ticking = new ScriptedTickState('a', $this->ticks);
 
         $this->journal->pushState('Writer', $ticking)->stateOn('Writer', $ticking, fn (StateHandle $state) => $state
             ->tick(fn () => $this->assertCount(1, $this->ticks->ticks['a'] ?? [])));
@@ -156,12 +150,12 @@ final class JournalStatesTest extends TestCase
             ->pushState('Writer', $this->counting('a', 3))
             ->stateOn('Writer', $this->counting('a', 3), fn (StateHandle $counting) => $counting->steps(
                 [new SubjectSeen('a'), new SubjectSeen('a')],
-                fn (StateAssert $state) => $state->where('heard', 2),
+                fn (StateAssert $state) => $state->where('received', 2),
             ))
             ->pushState('Writer', $this->counting('b', 3))
             ->stateOn('Writer', $this->counting('b', 3), fn (StateHandle $counting) => $counting
                 ->event(new SubjectSeen('b'), fn () => null)
-                ->event(new SubjectSeen('b'), fn (StateAssert $state) => $state->where('heard', 2)));
+                ->event(new SubjectSeen('b'), fn (StateAssert $state) => $state->where('received', 2)));
     }
 
     public function test_a_covered_frame_keeps_its_id_and_resumes_on_top_once_the_cover_finished(): void
@@ -210,7 +204,7 @@ final class JournalStatesTest extends TestCase
             ->pushState('Writer', $counting)
             ->stateOn('Writer', $counting, fn (StateHandle $state) => $state->event(
                 new SubjectSeen('a'),
-                fn (StateAssert $state) => $state->where('heard', 1),
+                fn (StateAssert $state) => $state->where('received', 1),
             ))
             ->assertNoFrame('Writer', $this->counting('b', 3));
         $this->assertThrows(
@@ -233,13 +227,9 @@ final class JournalStatesTest extends TestCase
         $this->assertSame(AnswerType::Deny, $answer->decision->answerType());
     }
 
-    private function counting(string $subject, int $limit): StateReference
+    private function counting(string $subject, int $limit): AgentState
     {
-        return new StateReference(
-            StateReferenceKeys::of(CountFactsStateReference::class),
-            new SubjectReference($subject, 1),
-            ['subject' => $subject, 'limit' => $limit],
-        );
+        return new CountFactsState($subject, $limit);
     }
 
     private function writerSession(): AgentSession

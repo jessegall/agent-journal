@@ -23,7 +23,6 @@ use App\Hooks\Pipes\Answer\RecordRunningTool;
 use App\Models\Agents\AgentRunningTool;
 use App\Processes\Enums\ShellDialect;
 use App\Stacks\HookAnswer;
-use App\Stacks\References\StateReference;
 use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Inputs\FileEditRequested;
 use App\Support\Inputs\PromptSubmitted;
@@ -42,6 +41,7 @@ use Closure;
 use Illuminate\Support\Facades\Event;
 use RuntimeException;
 use Tests\Fixtures\Hooks\ListedCommandParser;
+use Tests\Fixtures\Hooks\ScriptedState;
 use Tests\Support\CommittedHookStack;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\TestActors;
@@ -73,7 +73,7 @@ final class RunningToolTest extends TestCase
 
     public function test_a_denied_line_leaves_the_line_as_it_was(): void
     {
-        $this->journal->pushState($this->target, new StateReference('guide', NoSubject::None));
+        $this->journal->pushState($this->target, ScriptedState::passing());
         $this->answer($this->shellCall('git status', 'call-1'));
         Event::fake([RunningToolChanged::class]);
 

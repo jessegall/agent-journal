@@ -8,7 +8,9 @@ use App\Bus\Contracts\CommandFacts;
 use App\Contracts\Work\StackTransactionRunner;
 use App\Events\Skills\SkillReadAsked;
 use App\Stacks\Contracts\Work\AgentStacks;
-use App\Stacks\Support\ReadSkillStateReference;
+use App\Stacks\ReadSkillState;
+use App\Stacks\StartPayloads\SessionStart;
+use App\Stacks\States;
 use App\Values\StackTarget;
 
 /**
@@ -21,6 +23,7 @@ final readonly class SkillReadAsks
         private AgentStacks $stacks,
         private CommandFacts $facts,
         private StackTransactionRunner $transactions,
+        private States $states,
     ) {}
 
     /**
@@ -33,7 +36,7 @@ final readonly class SkillReadAsks
         }
 
         $this->transactions->run(function () use ($target, $keys): void {
-            $this->stacks->push($target, ReadSkillStateReference::forSession($target->sessionId));
+            $this->stacks->push($target, $this->states->makeAs(ReadSkillState::class, new SessionStart($target)));
             $this->facts->publishAfterCommit(new SkillReadAsked($target->sessionId, $keys));
         });
     }

@@ -7,9 +7,10 @@ namespace Domain\Tasks\Listeners;
 use App\Attributes\Listeners\InCommandTransaction;
 use App\Contracts\Events\Listener;
 use App\Stacks\Contracts\Work\AgentStacks;
+use App\Stacks\States;
 use Domain\Tasks\Events\TaskStarted;
 use Domain\Tasks\Resolvers\Support\TaskFinder;
-use Domain\Tasks\Support\States\Support\WorkOnTaskStateReference;
+use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 
 /**
  * Puts the started run on the agent's stack in the same transaction as the start, so both commit or neither does.
@@ -20,10 +21,11 @@ final readonly class PushTaskState implements Listener
     public function __construct(
         private TaskFinder $tasks,
         private AgentStacks $stacks,
+        private States $states,
     ) {}
 
     public function handle(TaskStarted $event): void
     {
-        $this->stacks->activateForCaller(WorkOnTaskStateReference::forTask($this->tasks->get($event->taskId)));
+        $this->stacks->activateForCaller($this->states->make(new TaskWorkStart($this->tasks->get($event->taskId))));
     }
 }

@@ -10,7 +10,6 @@ use App\Stacks\AgentStack;
 use App\Stacks\AgentState;
 use App\Stacks\Declarations\StateMethods;
 use App\Stacks\Frames\Frame;
-use App\Stacks\References\StateReference;
 use App\Stacks\SelectedStateMethod;
 use App\Stacks\StateMethodSelector;
 use App\Support\Decisions\Decision;
@@ -22,7 +21,7 @@ use Domain\Tasks\Events\TaskStarted;
 use Domain\Tasks\TasksDomain;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Hooks\InheritState;
-use Tests\Fixtures\Hooks\InMemoryStateFactory;
+use Tests\Fixtures\Hooks\InMemoryFrameFactory;
 use Tests\Support\DomainBoot;
 use Tests\Support\TestActors;
 
@@ -63,7 +62,7 @@ final class StateMethodSelectorTest extends TestCase
             $this->frame('finished', $finished),
             $this->frame('first', new InheritState()),
             $this->frame('default', $default),
-        ], new InMemoryStateFactory(), new StackTarget('agent-1', 'session-1'));
+        ], new InMemoryFrameFactory(), new StackTarget('agent-1', 'session-1'));
 
         $selector = new StateMethodSelector(new StateMethods());
         $stop = new StopRequested(TestActors::hookIdentity(1, 2, '3', 'digest'), new StopDetails('turn', false, ''));
@@ -100,7 +99,7 @@ final class StateMethodSelectorTest extends TestCase
     {
         return new Frame(
             $id,
-            new StateReference($id, NoSubject::None),
+            $id,
             $state,
             CarbonImmutable::now(),
             isTypeEnabled: $isEnabled,

@@ -10,8 +10,9 @@ use App\Events\Sessions\SessionOpened;
 use App\Models\Agents\Agent;
 use App\Models\Messages\Message;
 use App\Stacks\Contracts\Work\AgentStacks;
-use App\Stacks\Support\AnswerMessageStateReference;
-use App\Stacks\Support\ReadMessageStateReference;
+use App\Stacks\StartPayloads\AnswerMessageStart;
+use App\Stacks\StartPayloads\InboxReading;
+use App\Stacks\States;
 use App\Support\ActorReference;
 
 /**
@@ -24,7 +25,7 @@ final readonly class ReconcileMessageStates implements Listener
 {
     private const int MESSAGE_LIMIT = 100;
 
-    public function __construct(private AgentStacks $stacks) {}
+    public function __construct(private AgentStacks $stacks, private States $states) {}
 
     public function handle(SessionOpened $event): void
     {
@@ -34,7 +35,7 @@ final readonly class ReconcileMessageStates implements Listener
         $inboxIds = Message::query()->unreadBy($model)->limit(self::MESSAGE_LIMIT)->pluck('inbox_id')->unique();
 
         foreach ($inboxIds as $inboxId) {
-            $reading = ReadMessageStateReference::forInbox((string) $inboxId, $agent->id);
+            $reading = $this->states->make(new InboxReading((string) $inboxId, $agent->id));
 
             $this->stacks->pushFor($agent, $reading);
         }
@@ -42,7 +43,7 @@ final readonly class ReconcileMessageStates implements Listener
         $unanswered = Message::query()->unansweredBy($model)->limit(self::MESSAGE_LIMIT)->get();
 
         foreach ($unanswered as $message) {
-            $this->stacks->pushFor($agent, AnswerMessageStateReference::forMessage($message, $agent->id));
+            $this->stacks->pushFor($agent, $this->states->make(new AnswerMessageStart($message, $agent->id)));
         }
     }
 }

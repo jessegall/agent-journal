@@ -13,7 +13,8 @@ use App\Models\Asks\AskLevel;
 use App\Stacks\Attributes\StateType;
 use App\Stacks\Contracts\Work\DurableState;
 use App\Stacks\Contracts\Work\UniqueSubjectState;
-use App\Stacks\Support\AnswerAskStateReference;
+use App\Stacks\References\SubjectReference;
+use App\Stacks\StartPayloads\AskLevelStart;
 use App\Support\RecordIdentity;
 use App\Values\AgentText;
 use PhpOption\Option;
@@ -23,15 +24,31 @@ use PhpOption\Some;
  * An agent that holds an ask's level and has to answer it. The level stays open until the state receives the ask closed or
  * handed on to another level.
  */
-#[StateType(AnswerAskStateReference::class, version: 1)]
+#[StateType('core.asks.answer', schemaVersion: 1)]
 final class AnswerAskState extends AgentState implements DurableState, UniqueSubjectState
 {
     private bool $isOpen = true;
 
-    public function __construct(
-        private readonly string $askId,
-        private readonly string $levelId
-    ) {}
+    private readonly string $askId;
+
+    private readonly string $levelId;
+
+    /**
+     * The version of the level the state answers, which with the level is its subject run.
+     */
+    private int $levelVersion = 0;
+
+    public function __construct(AskLevelStart $start)
+    {
+        $this->askId = $start->level->ask_id;
+        $this->levelId = $start->level->id;
+        $this->levelVersion = $start->level->version;
+    }
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference($this->levelId, $this->levelVersion);
+    }
 
     public function stateSubject(): RecordIdentity
     {

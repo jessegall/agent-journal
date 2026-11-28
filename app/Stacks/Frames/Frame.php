@@ -6,6 +6,7 @@ namespace App\Stacks\Frames;
 
 use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
+use App\Engine\Enums\NoSubject;
 use App\Engine\Enums\StackMoment;
 use App\Stacks\AgentState;
 use App\Stacks\Contracts\Work\ConditionalState;
@@ -14,7 +15,7 @@ use App\Stacks\Contracts\Work\UniqueSubjectState;
 use App\Stacks\Decisions\Contracts\AnswerPart;
 use App\Stacks\Declarations\StateMethod;
 use App\Stacks\Exceptions\StateAnswerRefused;
-use App\Stacks\References\StateReference;
+use App\Stacks\References\SubjectReference;
 use App\Stacks\StateLoading\StateValues;
 use App\Stacks\Support\StateReturnedParts;
 use App\Support\Inputs\Contracts\HookInput;
@@ -23,14 +24,14 @@ use App\Support\Storage\FrameRecord;
 use Carbon\CarbonImmutable;
 
 /**
- * One state on a stack, with the frame id it is stored under, the reference it was built from and the time it entered
- * the stack, which never changes while the frame lives.
+ * One state on a stack, with the frame id it is stored under, its state type and the time it entered the stack, which
+ * never changes while the frame lives; the state and its type are its identity.
  */
 final readonly class Frame
 {
     public function __construct(
         public string $id,
-        public StateReference $reference,
+        public string $typeKey,
         public AgentState $state,
         public CarbonImmutable $enteredAt,
         private bool $isBottom = false,
@@ -45,7 +46,7 @@ final readonly class Frame
     {
         return new self(
             $record->id,
-            $record->reference,
+            $record->typeKey,
             $state,
             $record->enteredAt,
             $record->isBottom,
@@ -58,7 +59,8 @@ final readonly class Frame
     {
         return new FrameRecord(
             $this->id,
-            $this->reference,
+            $this->typeKey,
+            $this->subject(),
             $this->isBottom,
             $this->schemaVersion,
             $this->enteredAt,
@@ -73,21 +75,32 @@ final readonly class Frame
 
     public function typeKey(): string
     {
-        return $this->reference->typeKey;
-    }
-
-    public function isFor(StateReference $reference): bool
-    {
-        return $this->reference->isSameAs($reference);
+        return $this->typeKey;
     }
 
     /**
-     * Whether a push of the reference finds this frame in place of adding one, before the pushed state is built: a
-     * unique state of the same type, or a unique subject state of the same type whose subject the reference names.
+     * The subject run the frame's state is about, as the state answers it.
      */
-    public function keepsOneFrameFor(StateReference $reference): bool
+    public function subject(): SubjectReference|NoSubject
     {
-        if ($this->typeKey() !== $reference->typeKey) {
+        return $this->state->subject();
+    }
+
+    /**
+     * Whether both frames hold the same state: its type about the same subject run.
+     */
+    public function isFor(self $other): bool
+    {
+        return $this->typeKey === $other->typeKey && $this->subject() == $other->subject();
+    }
+
+    /**
+     * Whether a push of the other frame finds this one in place of adding it: a unique state of the same type, or a
+     * unique subject state of the same type whose subject the pushed one is about.
+     */
+    public function keepsOneFrameFor(self $pushed): bool
+    {
+        if ($this->typeKey !== $pushed->typeKey) {
             return false;
         }
 
@@ -95,7 +108,11 @@ final readonly class Frame
             return true;
         }
 
-        return $this->state instanceof UniqueSubjectState && $reference->isAbout($this->state->stateSubject()->id);
+        $subject = $pushed->subject();
+
+        return $this->state instanceof UniqueSubjectState
+            && $subject instanceof SubjectReference
+            && $subject->id === $this->state->stateSubject()->id;
     }
 
     public function isFinished(): bool
@@ -123,9 +140,9 @@ final readonly class Frame
     /**
      * What the state's method for the hook returns, which its one caller reads.
      *
-     * @return AnswerPart|Command<mixed>|Event|StateReference|iterable<AnswerPart|Command<mixed>|Event|StateReference>
+     * @return AnswerPart|Command<mixed>|Event|AgentState|iterable<AnswerPart|Command<mixed>|Event|AgentState>
      */
-    public function answer(HookInput $input): AnswerPart|Command|Event|StateReference|iterable
+    public function answer(HookInput $input): AnswerPart|Command|Event|AgentState|iterable
     {
         return $input->answerBy($this->state);
     }

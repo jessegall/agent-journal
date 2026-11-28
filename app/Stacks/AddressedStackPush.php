@@ -8,7 +8,6 @@ use App\Exceptions\StackTargetRefused;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentStackRow;
 use App\Stacks\Mutations\StatePush;
-use App\Stacks\References\StateReference;
 use App\Support\StackTransaction;
 use App\Values\StackTarget;
 
@@ -24,7 +23,7 @@ final readonly class AddressedStackPush
         private StackRestorer $restorer,
     ) {}
 
-    public function push(StackTarget $target, StateReference $state): void
+    public function push(StackTarget $target, AgentState $state): void
     {
         $this->transaction->assertOpen($target);
 
@@ -36,7 +35,7 @@ final readonly class AddressedStackPush
     /**
      * @param  list<AgentStackRow>  $stacks
      */
-    public function offer(array $stacks, StateReference $state): void
+    public function offer(array $stacks, AgentState $state): void
     {
         $restored = array_map(
             fn (AgentStackRow $stack) => $this->restorer->restore($stack->frames, $stack->target),

@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\States;
 
 use App\Models\Agents\AgentSession;
-use App\Stacks\References\StateReference;
+use App\Stacks\AgentState;
+use App\Stacks\States;
 use App\Values\AgentText;
 use Domain\Plans\Commands\AddPhaseTasks\AddPhaseTasksCommand;
 use Domain\Plans\Commands\CancelPlan\CancelPlanCommand;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Events\PlanProgressChanged;
-use Domain\Plans\Support\States\Support\WorkOnPlanStateReference;
+use Domain\Plans\Support\States\StartPayloads\PlanWorkStart;
 use Domain\Plans\Support\States\WorkOnPlanState;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Domain\Plans\Tests\TestCase;
@@ -69,7 +70,7 @@ final class WorkOnPlanStateTest extends TestCase
     {
         $this->journal->actAs('Owner')->run(new StartPlanCommand($this->planId()));
 
-        $this->journal->assertNoFrame($this->planner(), WorkOnPlanStateReference::forPlan($this->planId()));
+        $this->journal->assertNoFrame($this->planner(), $this->app->make(States::class)->make(new PlanWorkStart($this->planId())));
     }
 
     public function test_a_plan_frame_is_finished_once_the_plan_is_done_or_cancelled(): void
@@ -88,7 +89,7 @@ final class WorkOnPlanStateTest extends TestCase
 
     public function test_the_frame_shows_the_newest_counts_it_received_and_ignores_an_older_count_arriving_late(): void
     {
-        $state = new WorkOnPlanState('plan-1');
+        $state = new WorkOnPlanState(new PlanWorkStart('plan-1'));
 
         $state->onPlanProgressChanged(new PlanProgressChanged('plan-1', 12, 3, 8, 2_000));
         $state->onPlanProgressChanged(new PlanProgressChanged('plan-1', 12, 2, 8, 1_000));
@@ -124,9 +125,9 @@ final class WorkOnPlanStateTest extends TestCase
     /**
      * The work state a started plan puts on its planner's stack.
      */
-    private function working(): StateReference
+    private function working(): AgentState
     {
-        return WorkOnPlanStateReference::forPlan($this->planId());
+        return $this->app->make(States::class)->make(new PlanWorkStart($this->planId()));
     }
 
     private function planId(): string

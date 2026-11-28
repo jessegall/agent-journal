@@ -9,8 +9,8 @@ use App\Contracts\Events\Event;
 use App\Contracts\Work\StackTransaction;
 use App\Engine\EnginePass;
 use App\Engine\TickDelivery;
+use App\Stacks\AgentState;
 use App\Stacks\HookAnswer;
-use App\Stacks\References\StateReference;
 use App\Support\Inputs\Contracts\HookInput;
 use Closure;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -29,7 +29,7 @@ final class StateHandle
         private readonly Application $app,
         private readonly FixtureRequests $requests,
         private readonly StateStack $stack,
-        private readonly StateReference $reference,
+        private readonly AgentState $state,
         private readonly string $frameId,
         private DriverCapabilities $driver,
     ) {}
@@ -51,7 +51,7 @@ final class StateHandle
             $lastStep = class_basename($step);
         }
 
-        $check(new StateAssert($this->reference, $this->frameId, $before, $this->stack->stack(), $answer, $lastStep));
+        $check(new StateAssert($this->state, $this->frameId, $before, $this->stack->stack(), $answer, $lastStep));
 
         return $this;
     }

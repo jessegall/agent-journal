@@ -16,7 +16,7 @@ use App\Stacks\HookAnswer;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\Values\DriverToolInput;
 use App\Values\StackTarget;
-use Tests\Fixtures\Hooks\InMemoryStateFactory;
+use Tests\Fixtures\Hooks\InMemoryFrameFactory;
 use Tests\Support\TestText;
 use Tests\TestCase;
 
@@ -205,6 +205,6 @@ final class ProgramRepliesTest extends TestCase
      */
     private function answer(Decision $decision, array $context = []): HookAnswer
     {
-        return new HookAnswer($decision, $context, [], new AgentStack([], new InMemoryStateFactory(), new StackTarget('agent-1', 'session-1')));
+        return new HookAnswer($decision, $context, [], new AgentStack([], new InMemoryFrameFactory(), new StackTarget('agent-1', 'session-1')));
     }
 }

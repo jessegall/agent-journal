@@ -22,7 +22,7 @@ use App\Support\Inputs\ShellCommandRequested;
 use App\Values\AgentText;
 use App\Values\StackTarget;
 use Closure;
-use Tests\Fixtures\Hooks\InMemoryStateFactory;
+use Tests\Fixtures\Hooks\InMemoryFrameFactory;
 use Tests\Support\CommittedHookStack;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Recordings\TestScenario;
@@ -172,7 +172,7 @@ final class DeliveredSkillsGuardTest extends TestCase
             Decision::allow(),
             [],
             [],
-            new AgentStack([], new InMemoryStateFactory(), new StackTarget('agent-1', 'session-1')),
+            new AgentStack([], new InMemoryFrameFactory(), new StackTarget('agent-1', 'session-1')),
         );
 
         return $this->app->make(ClaudeCodeAdapter::class)

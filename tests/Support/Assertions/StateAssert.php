@@ -6,10 +6,12 @@ namespace Tests\Support\Assertions;
 
 use App\Hooks\Enums\AnswerType;
 use App\Stacks\AgentStack;
+use App\Stacks\AgentState;
+use App\Stacks\Contracts\FrameFactory;
 use App\Stacks\Frames\Frame;
 use App\Stacks\HookAnswer;
-use App\Stacks\References\StateReference;
 use App\Support\Storage\WalkStep;
+use Illuminate\Container\Container;
 use PHPUnit\Framework\Assert as PHPUnit;
 use Tests\Support\Assertions\Facts\StateFacts;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
@@ -23,14 +25,14 @@ use Tests\Support\TestText;
 final class StateAssert extends Assert
 {
     public function __construct(
-        private readonly StateReference $reference,
+        private readonly AgentState $state,
         private readonly string $frameId,
         private readonly AgentStack $before,
         private readonly AgentStack $after,
         private readonly HookAnswer|null $answer,
         private readonly string $lastStep,
     ) {
-        parent::__construct(new StateFacts($after, $frameId), $reference->typeKey, false);
+        parent::__construct(new StateFacts($after, $frameId), self::frameOf($state)->typeKey, false);
     }
 
     /**
@@ -38,7 +40,7 @@ final class StateAssert extends Assert
      */
     public function isLive(): static
     {
-        PHPUnit::assertTrue($this->frame()->isLive(), "The state {$this->reference->typeKey} is not live.");
+        PHPUnit::assertTrue($this->frame()->isLive(), "The state {$this->typeKeyOfState()} is not live.");
 
         return $this;
     }
@@ -48,7 +50,7 @@ final class StateAssert extends Assert
         PHPUnit::assertSame(
             $this->frameId,
             $this->after->top()->id,
-            "The state {$this->reference->typeKey} is not on top.",
+            "The state {$this->typeKeyOfState()} is not on top.",
         );
 
         return $this;
@@ -63,7 +65,7 @@ final class StateAssert extends Assert
         PHPUnit::assertNotSame(
             $this->frameId,
             $this->after->top()->id,
-            "The state {$this->reference->typeKey} is on top.",
+            "The state {$this->typeKeyOfState()} is on top.",
         );
 
         return $this;
@@ -78,7 +80,7 @@ final class StateAssert extends Assert
         PHPUnit::assertNotSame(
             $this->frameId,
             $this->before->top()->id,
-            "The state {$this->reference->typeKey} was on top already.",
+            "The state {$this->typeKeyOfState()} was on top already.",
         );
 
         return $this;
@@ -89,7 +91,7 @@ final class StateAssert extends Assert
      */
     public function isFinished(): static
     {
-        PHPUnit::assertTrue($this->frame()->isFinished(), "The state {$this->reference->typeKey} has not finished.");
+        PHPUnit::assertTrue($this->frame()->isFinished(), "The state {$this->typeKeyOfState()} has not finished.");
 
         return $this;
     }
@@ -102,35 +104,37 @@ final class StateAssert extends Assert
         PHPUnit::assertNotContains(
             $this->frameId,
             $this->after->frameIds(),
-            "The state {$this->reference->typeKey} is still on the stack.",
+            "The state {$this->typeKeyOfState()} is still on the stack.",
         );
 
         return $this;
     }
 
     /**
-     * The step put a new frame of the reference on the stack; a frame of it that was there before does not count.
+     * The step put a new frame of the state's type and subject on the stack; one that was there before does not count.
      */
-    public function pushed(StateReference $reference): static
+    public function pushed(AgentState $state): static
     {
+        $sought = self::frameOf($state);
         $new = array_filter(
             $this->after->framesMissingFrom($this->before),
-            fn (Frame $frame) => $frame->isFor($reference),
+            fn (Frame $frame) => $frame->isFor($sought),
         );
 
-        PHPUnit::assertNotSame([], $new, "The step pushed no {$reference->typeKey} frame.");
+        PHPUnit::assertNotSame([], $new, "The step pushed no {$sought->typeKey} frame.");
 
         return $this;
     }
 
     /**
-     * A frame of the reference is on the stack, whenever it came.
+     * A frame of the state's type and subject is on the stack, whenever it came.
      */
-    public function present(StateReference $reference): static
+    public function present(AgentState $state): static
     {
-        $present = array_filter($this->after->frames(), fn (Frame $frame) => $frame->isFor($reference));
+        $sought = self::frameOf($state);
+        $present = array_filter($this->after->frames(), fn (Frame $frame) => $frame->isFor($sought));
 
-        PHPUnit::assertNotSame([], $present, "No {$reference->typeKey} frame is on the stack.");
+        PHPUnit::assertNotSame([], $present, "No {$sought->typeKey} frame is on the stack.");
 
         return $this;
     }
@@ -154,7 +158,7 @@ final class StateAssert extends Assert
             array_filter($this->hookAnswer()->steps, fn (WalkStep $step) => $step->frameId === $this->frameId),
         );
 
-        PHPUnit::assertNotSame([], $own, "The state {$this->reference->typeKey} was not asked the last hook.");
+        PHPUnit::assertNotSame([], $own, "The state {$this->typeKeyOfState()} was not asked the last hook.");
         PHPUnit::assertSame($expected, $own[0]->answer);
 
         return $this;
@@ -196,6 +200,19 @@ final class StateAssert extends Assert
             }
         }
 
-        PHPUnit::fail("The state {$this->reference->typeKey} is not on the stack.");
+        PHPUnit::fail('The state '.$this->state::class.' is not on the stack.');
+    }
+
+    private function typeKeyOfState(): string
+    {
+        return self::frameOf($this->state)->typeKey;
+    }
+
+    /**
+     * The frame the state would be pushed as, whose type and subject a frame on the stack is matched by.
+     */
+    private static function frameOf(AgentState $state): Frame
+    {
+        return Container::getInstance()->make(FrameFactory::class)->frameOf($state);
     }
 }

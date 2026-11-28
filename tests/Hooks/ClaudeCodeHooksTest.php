@@ -38,7 +38,6 @@ use App\Sessions\IsolatedHookSettings;
 use App\Sessions\StartedAgent;
 use App\Sessions\StartHeartbeats;
 use App\Sessions\StartSessions;
-use App\Stacks\References\StateReference;
 use App\Stacks\References\SubjectReference;
 use App\Support\ActorReference;
 use App\Support\AgentContext;
@@ -388,7 +387,7 @@ final class ClaudeCodeHooksTest extends TestCase
         $this->assertSame(StackStatus::Active, $this->stackOf($started)->status);
         $this->assertSame(
             ['core.ready', 'core.profile', 'core.closing_words', 'tasks.work'],
-            array_map(fn (FrameRecord $frame) => $frame->reference->typeKey, $this->stackOf($started)->frames->all()),
+            array_map(fn (FrameRecord $frame) => $frame->typeKey, $this->stackOf($started)->frames->all()),
         );
         $this->assertSame(TaskStatus::Started, $task->fresh()?->status);
         $this->assertSame(0, HookCall::query()->acrossEveryAgent()->count());
@@ -436,7 +435,7 @@ final class ClaudeCodeHooksTest extends TestCase
         $this->assertSame(
             ['core.ready', 'core.profile', 'core.closing_words'],
             array_map(
-                fn (FrameRecord $frame) => $frame->reference->typeKey,
+                fn (FrameRecord $frame) => $frame->typeKey,
                 $this->stackOf($replacement)->frames->all(),
             ),
         );
@@ -843,14 +842,16 @@ final class ClaudeCodeHooksTest extends TestCase
         return new FrameRecords([
             new FrameRecord(
                 'frame-1',
-                new StateReference('core.ready', NoSubject::None),
+                'core.ready',
+                NoSubject::None,
                 true,
                 1,
                 CarbonImmutable::now(),
             ),
             new FrameRecord(
                 'frame-2',
-                new StateReference('tasks.work', new SubjectReference('42', 3)),
+                'tasks.work',
+                new SubjectReference('42', 3),
                 false,
                 1,
                 CarbonImmutable::now(),
@@ -888,7 +889,8 @@ final class ClaudeCodeHooksTest extends TestCase
                 [
                     new FrameRecord(
                         'ready',
-                        new StateReference('core.ready', NoSubject::None),
+                        'core.ready',
+                        NoSubject::None,
                         true,
                         1,
                         CarbonImmutable::now(),

@@ -9,12 +9,12 @@ use App\Assignments\Contracts\AssigneeResolver;
 use App\Assignments\Contracts\AssignmentResolver;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Stacks\Contracts\Work\CurrentState;
-use App\Stacks\References\StateReference;
+use App\Stacks\Frames\Frame;
 use App\Support\AssigneeIdentity;
 use Domain\Tasks\Contracts\AssignedTaskResolver as AssignedTaskResolverContract;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\Support\TaskExecutionReader;
-use Domain\Tasks\Support\States\Support\WorkOnTaskStateReference;
+use Domain\Tasks\Support\States\WorkOnTaskState;
 use Domain\Tasks\Values\TaskFilters;
 use Domain\Tasks\Values\TaskList;
 use PhpOption\Option;
@@ -36,8 +36,8 @@ final readonly class AssignedTaskResolver implements AssignedTaskResolverContrac
 
     public function currentForCaller(): Option
     {
-        return $this->states->ofCaller(WorkOnTaskStateReference::class)
-            ->flatMap(fn (StateReference $frame) => Task::resolveSummaryOf($frame));
+        return $this->states->ofCaller(WorkOnTaskState::class)
+            ->flatMap(fn (Frame $frame) => Task::resolveSummaryOf($frame->subject()));
     }
 
     public function assignedToCaller(TaskFilters $filters): TaskList

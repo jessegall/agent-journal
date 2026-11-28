@@ -20,9 +20,6 @@ use SplFileInfo;
  */
 final class StateLoadingTest extends TestCase
 {
-    /** The one class that makes frames from references, and the contract it fills. */
-    private const array FRAME_MAKERS = ['RegisteredStateFactory.php', 'StateFactory.php'];
-
     public function test_every_registered_state_of_the_application_names_its_own_type(): void
     {
         $unnamed = [];
@@ -30,7 +27,7 @@ final class StateLoadingTest extends TestCase
         foreach ($this->applicationTypes() as $type) {
             $declared = Reflector::of($type->stateClass)->attributes(StateType::class)->first();
 
-            if ($declared->isEmpty() || $declared->get()->key() !== $type->key) {
+            if ($declared->isEmpty() || $declared->get()->key !== $type->key) {
                 $unnamed[] = "{$type->key}: {$type->stateClass}";
             }
         }
@@ -62,10 +59,7 @@ final class StateLoadingTest extends TestCase
 
             /** @var SplFileInfo $file */
             foreach ($files as $file) {
-                $name = $file->getFilename();
-                $isMaker = preg_match('/State(Factory|Loader)\.php$/', $name) === 1;
-
-                if ($isMaker && ! in_array($name, self::FRAME_MAKERS, true)) {
+                if (preg_match('/State(Factory|Loader)\.php$/', $file->getFilename()) === 1) {
                     $makers[] = $file->getPathname();
                 }
             }

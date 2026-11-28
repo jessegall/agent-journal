@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Hooks;
 
-use App\Engine\Enums\NoSubject;
 use App\Events\Hooks\StateTypesRequested;
 use App\Exceptions\ActorNotAllowed;
 use App\Exceptions\StackTargetRefused;
-use App\Models\Agents\Agent;
 use App\Models\Agents\AgentStackRow;
 use App\Sessions\StartedAgent;
 use App\Sessions\StartSessions;
-use App\Stacks\References\StateReference;
 use App\Stacks\StateLoading\RegisteredStateType;
 use App\Stacks\UserStack;
 use App\Support\DomainEntry;
@@ -24,6 +21,7 @@ use Illuminate\Support\Facades\Event;
 use Tests\Fixtures\Agents\TestSelections;
 use Tests\Fixtures\Hooks\SwitchableState;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
+use Tests\Fixtures\Modules\Notes\WriteNoteState;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\TestIds;
@@ -112,7 +110,7 @@ final class UserStacksTest extends TestCase
         $this->app->make(StackTransaction::class)->run(
             fn () => $this->app->make(UserStack::class)->push(
                 $target,
-                new StateReference('notes.writing', NoSubject::None),
+                new WriteNoteState(),
             ),
         );
     }
@@ -142,7 +140,7 @@ final class UserStacksTest extends TestCase
     private function storedTypeKeys(): array
     {
         return array_map(
-            fn (FrameRecord $frame) => $frame->reference->typeKey,
+            fn (FrameRecord $frame) => $frame->typeKey,
             AgentStackRow::query()->authorizedFor($this->target)->sole()->frames->all(),
         );
     }

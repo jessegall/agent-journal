@@ -9,9 +9,10 @@ use App\Models\Sessions\SessionPolicy;
 use App\Models\Sessions\StopCheck;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\States\ProfileState;
-use App\Sessions\States\Support\ProfileStateReference;
 use App\Sessions\Values\StartPolicy;
-use App\Stacks\References\StateReference;
+use App\Stacks\AgentState;
+use App\Stacks\StartPayloads\SessionStart;
+use App\Stacks\States;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsState;
@@ -61,8 +62,8 @@ final class ProfileStateTest extends TestCase
         $this->assertSame(StopCheckStatus::Passed, StopCheck::query()->withoutGlobalScopes()->sole()->status);
     }
 
-    private function profile(): StateReference
+    private function profile(): AgentState
     {
-        return ProfileStateReference::forSession($this->journal->sessionOf('Writer')->target);
+        return $this->app->make(States::class)->makeAs(ProfileState::class, new SessionStart($this->journal->sessionOf('Writer')->target));
     }
 }

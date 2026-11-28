@@ -13,7 +13,6 @@ use App\Stacks\Decisions\Contracts\AnswerPart;
 use App\Stacks\Decisions\MessageLine;
 use App\Stacks\Exceptions\HookAnswerRefused;
 use App\Stacks\Exceptions\StateAnswerRefused;
-use App\Stacks\References\StateReference;
 use App\Stacks\Support\StateReturnedParts;
 use App\Support\Decisions\Decision;
 
@@ -26,7 +25,7 @@ final readonly class StateAnswer implements HookDecider
     /**
      * @param  list<ContextLine|MessageLine>  $lines
      * @param  list<Command<mixed>|Event>  $effects
-     * @param  list<StateReference>  $pushes
+     * @param  list<AgentState>  $pushes
      */
     private function __construct(
         public string $state,
@@ -95,7 +94,7 @@ final readonly class StateAnswer implements HookDecider
             return $part->addTo($this);
         }
 
-        if ($part instanceof StateReference) {
+        if ($part instanceof AgentState) {
             return clone ($this, ['pushes' => [...$this->pushes, $part]]);
         }
 

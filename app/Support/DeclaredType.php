@@ -75,6 +75,20 @@ final readonly class DeclaredType
     }
 
     /**
+     * The classes the type names: its one class, or each class a union names; none of PHP's own types.
+     *
+     * @return list<string>
+     */
+    public function classNames(): array
+    {
+        if ($this->shape === TypeShape::Union) {
+            return array_merge(...array_map(fn (self $member) => $member->classNames(), $this->members));
+        }
+
+        return $this->namesClass() ? [$this->name] : [];
+    }
+
+    /**
      * Whether it is void: what it types gives back nothing.
      */
     public function isVoid(): bool

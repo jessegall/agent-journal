@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Skills;
 
+use App\Stacks\AgentState;
 use App\Stacks\Contracts\Work\AgentStacks;
-use App\Stacks\References\StateReference;
 use App\Support\ActorReference;
 use App\Values\StackTarget;
 
@@ -15,51 +15,51 @@ use App\Values\StackTarget;
 final class RecordingStack implements AgentStacks
 {
     /**
-     * @var list<StateReference>
+     * @var list<AgentState>
      */
     public array $pushed = [];
 
     /**
-     * @var list<StateReference>
+     * @var list<AgentState>
      */
     public array $lifted = [];
 
-    public function push(StackTarget $target, StateReference $state): void
+    public function push(StackTarget $target, AgentState $state): void
     {
         $this->pushed[] = $state;
     }
 
-    public function activate(StackTarget $target, StateReference $state): void
+    public function activate(StackTarget $target, AgentState $state): void
     {
         $this->pushed[] = $state;
     }
 
-    public function lift(StackTarget $target, StateReference $state): void
+    public function lift(StackTarget $target, AgentState $state): void
     {
         $this->lifted[] = $state;
     }
 
-    public function activateForCaller(StateReference $state): void
+    public function activateForCaller(AgentState $state): void
     {
         $this->pushed[] = $state;
     }
 
-    public function liftForCaller(StateReference $state): void
+    public function liftForCaller(AgentState $state): void
     {
         $this->lifted[] = $state;
     }
 
-    public function pushFor(ActorReference $actor, StateReference $state): void
+    public function pushFor(ActorReference $actor, AgentState $state): void
     {
         $this->pushed[] = $state;
     }
 
-    public function pushForSession(StackTarget $target, StateReference $state): void
+    public function pushForSession(StackTarget $target, AgentState $state): void
     {
         $this->pushed[] = $state;
     }
 
-    public function offerFor(ActorReference $actor, StateReference $state): void
+    public function offerFor(ActorReference $actor, AgentState $state): void
     {
         $this->pushed[] = $state;
     }

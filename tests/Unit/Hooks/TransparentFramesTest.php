@@ -8,7 +8,6 @@ use App\Agents\Values\CommandPart;
 use App\CommandRules\Enums\CommandEffect;
 use App\CommandRules\Enums\CommandType;
 use App\CommandRules\Enums\ParseOutcome;
-use App\Engine\Enums\NoSubject;
 use App\Engine\Enums\StackMoment;
 use App\Processes\Enums\PartJoin;
 use App\Processes\Enums\ShellDialect;
@@ -17,8 +16,7 @@ use App\Stacks\AgentStack;
 use App\Stacks\AgentState;
 use App\Stacks\FrameMoment;
 use App\Stacks\Frames\Frame;
-use App\Stacks\References\StateReference;
-use App\Stacks\References\SubjectReference;
+use App\Stacks\StartPayloads\SessionStart;
 use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Inputs\ShellCommandRequested;
 use App\Support\Storage\WalkStep;
@@ -29,12 +27,11 @@ use Domain\Tasks\TasksDomain;
 use Tests\Fixtures\Hooks\AnswerStates;
 use Tests\Fixtures\Hooks\FixedOperationPolicy;
 use Tests\Fixtures\Hooks\HookInputs;
-use Tests\Fixtures\Hooks\InMemoryStateFactory;
+use Tests\Fixtures\Hooks\InMemoryFrameFactory;
 use Tests\Fixtures\Hooks\InMemoryTasks;
 use Tests\Fixtures\Hooks\InMemoryTaskState;
 use Tests\Fixtures\Hooks\Stacks\FinishableState;
 use Tests\Fixtures\Hooks\Stacks\FinishedSubjects;
-use Tests\Fixtures\Hooks\SubjectIds;
 use Tests\Support\DomainBoot;
 use Tests\Support\TestText;
 use Tests\TestCase;
@@ -119,7 +116,7 @@ final class TransparentFramesTest extends TestCase
     {
         $before = $this->stack($this->ready(), $this->plan(), $this->task(hasFinished: true));
 
-        $after = $before->withoutExposedInactive()->withStateOnTop($this->reference('tasks.work', '42'));
+        $after = $before->withoutExposedInactive()->withStateOnTop($this->taskState(42, 1));
 
         $this->assertSame(['ready', 'plan'], array_slice($after->frameIds(), 0, 2));
         $this->assertCount(3, $after->frames());
@@ -140,7 +137,7 @@ final class TransparentFramesTest extends TestCase
     {
         $before = $this->stack($this->ready(), $this->plan(), $this->task(hasFinished: true), $this->message());
 
-        $after = $before->withoutExposedInactive()->withStateOnTop($this->reference('tasks.work', '42'));
+        $after = $before->withoutExposedInactive()->withStateOnTop($this->taskState(42, 1));
 
         $this->assertSame(['ready', 'plan', 'task', 'message'], array_slice($after->frameIds(), 0, 4));
     }
@@ -159,8 +156,8 @@ final class TransparentFramesTest extends TestCase
     {
         $stack = $this->stack($this->ready(), $this->task(), $this->plan());
 
-        $lifted = $stack->withLiveFrameLifted($this->reference('tasks.work', '41'));
-        $unchanged = $stack->withLiveFrameLifted($this->reference('tasks.work', '99'));
+        $lifted = $stack->withLiveFrameLifted($this->taskState(41, 3));
+        $unchanged = $stack->withLiveFrameLifted($this->taskState(99, 1));
 
         $this->assertSame(['ready', 'plan', 'task'], $lifted->frameIds());
         $this->assertSame($stack->frames()[1], $lifted->top());
@@ -186,11 +183,9 @@ final class TransparentFramesTest extends TestCase
 
     private function stack(Frame ...$frames): AgentStack
     {
-        $pushed = fn (): AgentState => new InMemoryTaskState(42, 1, new InMemoryTasks([42]));
-
         return new AgentStack(
             array_values($frames),
-            new InMemoryStateFactory(['tasks.work' => $pushed]),
+            new InMemoryFrameFactory([InMemoryTaskState::class => 'tasks.work']),
             new StackTarget('agent-1', 'session-1'),
         );
     }
@@ -199,8 +194,8 @@ final class TransparentFramesTest extends TestCase
     {
         return new Frame(
             'ready',
-            $this->reference('ready'),
-            new ReadyState(new FixedOperationPolicy(), 'agent', 'session'),
+            'ready',
+            new ReadyState(new SessionStart(new StackTarget('agent', 'session')), new FixedOperationPolicy()),
             CarbonImmutable::now(),
             isBottom: true,
         );
@@ -212,33 +207,31 @@ final class TransparentFramesTest extends TestCase
         $plans->finished = $isCancelled ? ['plan'] : [];
         $state = new FinishableState('plan', $plans);
 
-        return $this->frame('plan', 'plans.work', '12', $state);
+        return $this->frame('plan', 'plans.work', $state);
     }
 
     private function task(bool $hasFinished = false): Frame
     {
         $tasks = new InMemoryTasks($hasFinished ? [] : [41]);
 
-        return $this->frame('task', 'tasks.work', '41', new InMemoryTaskState(41, 3, $tasks));
+        return $this->frame('task', 'tasks.work', new InMemoryTaskState(41, 3, $tasks));
     }
 
     private function message(bool $isAnswered = false): Frame
     {
         $state = $isAnswered ? AnswerStates::answered() : AnswerStates::holding('9');
 
-        return $this->frame('message', 'core.messages.answer', '9', $state);
+        return $this->frame('message', 'core.messages.answer', $state);
     }
 
-    private function frame(string $id, string $typeKey, string $subjectId, AgentState $state): Frame
+    private function frame(string $id, string $typeKey, AgentState $state): Frame
     {
-        return new Frame($id, $this->reference($typeKey, $subjectId), $state, CarbonImmutable::now());
+        return new Frame($id, $typeKey, $state, CarbonImmutable::now());
     }
 
-    private function reference(string $typeKey, string|null $subjectId = null): StateReference
+    private function taskState(int $number, int $runNumber): InMemoryTaskState
     {
-        $subject = $subjectId === null ? NoSubject::None : new SubjectReference(SubjectIds::of($subjectId), 1);
-
-        return new StateReference($typeKey, $subject);
+        return new InMemoryTaskState($number, $runNumber, new InMemoryTasks([$number]));
     }
 
     private function input(string $name): HookInput

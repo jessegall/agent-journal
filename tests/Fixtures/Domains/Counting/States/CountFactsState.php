@@ -6,6 +6,7 @@ namespace Tests\Fixtures\Domains\Counting\States;
 
 use App\Stacks\AgentState;
 use App\Stacks\Attributes\StateType;
+use App\Stacks\References\SubjectReference;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
 use Tests\Fixtures\Domains\Counting\Events\SubjectSeen;
@@ -15,12 +16,17 @@ use Tests\Support\TestText;
  * A test state that counts the facts of its subject it receives, keeps the agent from stopping until it received as many as
  * its limit, and is finished then.
  */
-#[StateType(CountFactsStateReference::class, version: 1)]
+#[StateType('counting.count_facts', schemaVersion: 1)]
 final class CountFactsState extends AgentState
 {
     private int $received = 0;
 
     public function __construct(private readonly string $subject, private readonly int $limit) {}
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference($this->subject, 1);
+    }
 
     public function isFinished(): bool
     {

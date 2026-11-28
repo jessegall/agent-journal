@@ -21,8 +21,8 @@ use App\Settings\SettingRegistry;
 use App\Settings\Storage\EncodedEntry;
 use App\Settings\Storage\EncodedValue;
 use App\Stacks\AgentStacks;
-use App\Stacks\Decisions\StateReferenceKeys;
 use App\Stacks\StateLoading\RegisteredStateType;
+use App\Stacks\StateTypes;
 use App\Support\ActorReference;
 use App\Support\AgentContext;
 use App\Support\DomainEntry;
@@ -37,7 +37,6 @@ use Illuminate\Support\Facades\Schema;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSettings;
 use Tests\Fixtures\Domains\Reviews\States\ReviewState;
-use Tests\Fixtures\Domains\Reviews\States\ReviewStateReference;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\TestActors;
@@ -102,7 +101,7 @@ final class ConditionalStatePushTest extends TestCase
         $this->pushReview();
 
         $this->assertSame(
-            ['core.ready', 'core.profile', 'core.closing_words', StateReferenceKeys::of(ReviewStateReference::class)],
+            ['core.ready', 'core.profile', 'core.closing_words', StateTypes::keyOf(ReviewState::class)],
             $this->storedTypeKeys(),
         );
     }
@@ -163,7 +162,7 @@ final class ConditionalStatePushTest extends TestCase
 
     private function builtReview(): ReviewState
     {
-        $state = $this->app->make(StateBuilder::class)->build(RegisteredStateType::of(ReviewState::class), []);
+        $state = $this->app->make(StateBuilder::class)->restore(RegisteredStateType::of(ReviewState::class), []);
         $this->assertInstanceOf(ReviewState::class, $state);
 
         return $state;
@@ -174,7 +173,7 @@ final class ConditionalStatePushTest extends TestCase
         $this->transaction()->run(
             fn () => $this->app->make(AgentStacks::class)->push(
                 $this->target,
-                ReviewStateReference::withoutSubject(),
+                $this->app->make(ReviewState::class),
             ),
         );
     }
@@ -202,7 +201,7 @@ final class ConditionalStatePushTest extends TestCase
     private function storedTypeKeys(): array
     {
         return array_map(
-            fn (FrameRecord $frame) => $frame->reference->typeKey,
+            fn (FrameRecord $frame) => $frame->typeKey,
             AgentStackRow::query()->forTarget($this->target)->sole()->frames->all(),
         );
     }

@@ -20,7 +20,7 @@ use App\Support\Inputs\Values\HookIdentity;
 use App\Values\SessionOutputPaths;
 use App\Values\StackTarget;
 use Closure;
-use Tests\Fixtures\Hooks\InMemoryStateFactory;
+use Tests\Fixtures\Hooks\InMemoryFrameFactory;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Recordings\TestScenario;
 use Tests\Support\RefreshHookDatabase;
@@ -177,7 +177,7 @@ final class AccountProtectionTest extends TestCase
             Decision::allow(),
             [],
             [],
-            new AgentStack([], new InMemoryStateFactory(), new StackTarget('agent-1', 'session-1')),
+            new AgentStack([], new InMemoryFrameFactory(), new StackTarget('agent-1', 'session-1')),
         );
         $reply = $call->replyWith(fn (HookInput $input, Closure $render) => $render($allowed, TestText::renderer()));
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Stacks\References\Exceptions;
 
-use App\Stacks\References\StateReference;
+use App\Stacks\AgentState;
 use App\Values\StackTarget;
 use LogicException;
 
@@ -14,10 +14,12 @@ use LogicException;
  */
 final class ActivationDeclined extends LogicException
 {
-    public static function for(StateReference $state, StackTarget $target): self
+    public static function for(AgentState $state, StackTarget $target): self
     {
         $stack = $target->description();
 
-        return new self("The {$state->typeKey} state did not become live work on the stack of {$stack}.");
+        $stateClass = $state::class;
+
+        return new self("The {$stateClass} state did not become live work on the stack of {$stack}.");
     }
 }

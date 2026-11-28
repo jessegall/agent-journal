@@ -15,11 +15,12 @@ use App\Projects\Contracts\AgentProjects;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
 use App\Projects\CurrentProject;
 use App\Resolvers\AgentDirectory;
-use App\Stacks\Decisions\StateReferenceKeys;
+use App\Stacks\AgentState;
 use App\Stacks\ReadMessageState;
-use App\Stacks\References\StateReference;
-use App\Stacks\Support\AnswerMessageStateReference;
-use App\Stacks\Support\ReadMessageStateReference;
+use App\Stacks\StartPayloads\AnswerMessageStart;
+use App\Stacks\StartPayloads\InboxReading;
+use App\Stacks\StateTypes;
+use App\Stacks\States;
 use App\Stacks\Values\AnswerBudget;
 use App\Support\ActorReference;
 use App\Values\ProjectSelection;
@@ -79,7 +80,7 @@ final class ReadMessageStateTest extends TestCase
     {
         $this->journal->sharedInbox('Owner', 'Other');
         $other = $this->journal->agentCalled('Other')->id;
-        $quiet = ReadMessageStateReference::forInbox($this->journal->sharedInboxOf('Owner', 'Other')->id, $other);
+        $quiet = $this->app->make(States::class)->make(new InboxReading($this->journal->sharedInboxOf('Owner', 'Other')->id, $other));
 
         $this->journal->pushState('Other', $quiet)->stateOn('Other', $quiet, fn (StateHandle $empty) => $empty
             ->tick(fn (StateAssert $state) => $state->isFinished()));
@@ -115,7 +116,7 @@ final class ReadMessageStateTest extends TestCase
                 ->event(
                     new MessageRead($this->first->id, $this->inbox->id, $this->journal->actorCalled('Other')),
                     fn (StateAssert $state) => $state->stackIs(
-                        ['core.ready', 'core.profile', 'core.closing_words', StateReferenceKeys::of(ReadMessageStateReference::class)],
+                        ['core.ready', 'core.profile', 'core.closing_words', StateTypes::keyOf(ReadMessageState::class)],
                     ),
                 )
                 ->event(new MessageRead(
@@ -123,7 +124,7 @@ final class ReadMessageStateTest extends TestCase
                     $this->inbox->id,
                     $this->agent(),
                 ), fn (StateAssert $state) => $state
-                    ->pushed(AnswerMessageStateReference::forMessage($this->first, $this->writerId()))
+                    ->pushed($this->app->make(States::class)->make(new AnswerMessageStart($this->first, $this->writerId())))
                     ->where('unreadIds', [$this->second->id]))
                 ->event(
                     new MessageRead($this->second->id, $this->inbox->id, $this->agent()),
@@ -206,9 +207,9 @@ final class ReadMessageStateTest extends TestCase
         $this->assertEquals($chosen, $this->app->make(CurrentProjectContract::class)->selection());
     }
 
-    private function reading(): StateReference
+    private function reading(): AgentState
     {
-        return ReadMessageStateReference::forInbox($this->inbox->id, $this->writerId());
+        return $this->app->make(States::class)->make(new InboxReading($this->inbox->id, $this->writerId()));
     }
 
     private function agent(): ActorReference

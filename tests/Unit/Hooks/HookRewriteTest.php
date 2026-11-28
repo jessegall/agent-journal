@@ -16,14 +16,14 @@ use App\Stacks\Exceptions\RepeatedCommandRewrite;
 use App\Stacks\Frames\Frame;
 use App\Stacks\HookAnswer;
 use App\Stacks\HookRewrite;
-use App\Stacks\References\StateReference;
+use App\Stacks\StartPayloads\SessionStart;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\ShellCommandRequested;
 use App\Support\Storage\WalkStep;
 use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
 use Tests\Fixtures\Hooks\FixedOperationPolicy;
-use Tests\Fixtures\Hooks\InMemoryStateFactory;
+use Tests\Fixtures\Hooks\InMemoryFrameFactory;
 use Tests\Fixtures\Hooks\ListedCommandParser;
 use Tests\Fixtures\Hooks\RewriteState;
 use Tests\Fixtures\Hooks\ShellAnswerState;
@@ -134,13 +134,13 @@ final class HookRewriteTest extends TestCase
 
     private function stack(AgentState $rewriter, ShellAnswerState ...$guards): AgentStack
     {
-        $ready = new ReadyState(new FixedOperationPolicy(), 'agent', 'session');
+        $ready = new ReadyState(new SessionStart(new StackTarget('agent', 'session')), new FixedOperationPolicy());
 
         return new AgentStack([
             $this->frame('ready', $ready, isBottom: true),
             ...array_map(fn (ShellAnswerState $guard) => $this->frame('guard', $guard), $guards),
             $this->frame('rewriter', $rewriter),
-        ], new InMemoryStateFactory(), new StackTarget('agent-1', 'session-1'));
+        ], new InMemoryFrameFactory(), new StackTarget('agent-1', 'session-1'));
     }
 
     private function refusingStack(RewriteState $rewriter): AgentStack
@@ -166,7 +166,7 @@ final class HookRewriteTest extends TestCase
     {
         return new Frame(
             $id,
-            new StateReference($id, NoSubject::None),
+            $id,
             $state,
             CarbonImmutable::now(),
             isBottom: $isBottom,

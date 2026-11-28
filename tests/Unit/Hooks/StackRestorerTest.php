@@ -8,15 +8,15 @@ use App\Access\Contracts\OperationPolicy;
 use App\Engine\Enums\NoSubject;
 use App\Events\Hooks\StateTypesRequested;
 use App\Exceptions\InvalidBottomState;
-use App\Sessions\States\Support\ReadyStateReference;
+use App\Sessions\States\ReadyState;
 use App\Stacks\AgentStack;
 use App\Stacks\Exceptions\StateSchemaUnknown;
 use App\Stacks\Exceptions\StateTypeUnknown;
 use App\Stacks\Exceptions\StateValuesRefused;
-use App\Stacks\References\StateReference;
 use App\Stacks\References\SubjectReference;
 use App\Stacks\StackRestorer;
 use App\Stacks\StateLoading\RegisteredStateType;
+use App\Stacks\StateTypes;
 use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecords;
 use App\Values\StackTarget;
@@ -137,7 +137,8 @@ final class StackRestorerTest extends TestCase
             $this->bottom(),
             new FrameRecord(
                 'note-1',
-                new StateReference('notes.reading', NoSubject::None),
+                'notes.reading',
+                NoSubject::None,
                 false,
                 1,
                 CarbonImmutable::now(),
@@ -156,7 +157,8 @@ final class StackRestorerTest extends TestCase
     {
         $missing = new FrameRecord(
             'task-42',
-            new StateReference('test.tasks', new SubjectReference('42', 1)),
+            'test.tasks',
+            new SubjectReference('42', 1),
             false,
             1,
             CarbonImmutable::now(),
@@ -181,7 +183,8 @@ final class StackRestorerTest extends TestCase
         );
         $switched = new FrameRecord(
             'switched',
-            new StateReference('test.switched_off', NoSubject::None),
+            'test.switched_off',
+            NoSubject::None,
             false,
             1,
             CarbonImmutable::now(),
@@ -205,21 +208,28 @@ final class StackRestorerTest extends TestCase
 
     private function bottom(string $id = 'ready'): FrameRecord
     {
-        $reference = ReadyStateReference::forSession(new StackTarget('agent-1', 'session-1'));
-
-        return new FrameRecord($id, $reference, true, 1, CarbonImmutable::now(), ['agentId' => 'agent-1', 'sessionId' => 'session-1']);
+        return new FrameRecord(
+            $id,
+            StateTypes::keyOf(ReadyState::class),
+            NoSubject::None,
+            true,
+            1,
+            CarbonImmutable::now(),
+            ['agentId' => 'agent-1', 'sessionId' => 'session-1'],
+        );
     }
 
     private function bottomOf(string $typeKey): FrameRecord
     {
-        return new FrameRecord('ready', new StateReference($typeKey, NoSubject::None), true, 1, CarbonImmutable::now());
+        return new FrameRecord('ready', $typeKey, NoSubject::None, true, 1, CarbonImmutable::now());
     }
 
     private function task(string $id, int $number, int $version = 1): FrameRecord
     {
         return new FrameRecord(
             $id,
-            new StateReference('test.tasks', new SubjectReference((string) $number, 1)),
+            'test.tasks',
+            new SubjectReference((string) $number, 1),
             false,
             $version,
             CarbonImmutable::now(),

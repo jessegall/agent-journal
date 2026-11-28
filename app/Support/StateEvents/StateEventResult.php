@@ -7,9 +7,9 @@ namespace App\Support\StateEvents;
 use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
 use App\Engine\Enums\StackMoment;
+use App\Stacks\AgentState;
 use App\Stacks\Declarations\StateMethod;
 use App\Stacks\FrameMoment;
-use App\Stacks\References\StateReference;
 use App\Stacks\SelectedStateMethod;
 use App\Support\Storage\FrameRecord;
 
@@ -20,7 +20,7 @@ final readonly class StateEventResult
 {
     /**
      * @param  list<Command<mixed>|Event>  $effects
-     * @param  list<StateReference>  $pushes  the states the method asked to push onto its stack
+     * @param  list<AgentState>  $pushes  the states the method asked to push onto its stack
      */
     private function __construct(
         public FrameRecord $frame,
@@ -30,7 +30,7 @@ final readonly class StateEventResult
     ) {}
 
     /**
-     * @param  list<Command<mixed>|Event|StateReference>  $answered
+     * @param  list<Command<mixed>|Event|AgentState>  $answered
      */
     public static function fromSelection(SelectedStateMethod $selection, array $answered): self
     {
@@ -38,7 +38,7 @@ final readonly class StateEventResult
         $pushes = [];
 
         foreach ($answered as $part) {
-            if ($part instanceof StateReference) {
+            if ($part instanceof AgentState) {
                 $pushes[] = $part;
 
                 continue;

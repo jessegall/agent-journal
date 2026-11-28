@@ -10,6 +10,7 @@ use App\Processes\Exceptions\RunClaimRefused;
 use App\Stacks\Contracts\Work\AgentStacks;
 use App\Stacks\Contracts\Work\CurrentState;
 use App\Stacks\References\SubjectReference;
+use App\Stacks\States;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskRunClaimed;
@@ -18,15 +19,17 @@ use Domain\Tasks\Exceptions\TaskRunFinished;
 use Domain\Tasks\Exceptions\TaskRunStale;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
-use Domain\Tasks\Support\States\Support\WorkOnTaskStateReference;
+use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
+use Domain\Tasks\Support\States\WorkOnTaskState;
 
 final readonly class ResumeTaskRunHandler extends TaskCommandHandler
 {
     public function __construct(
         private RunClaims $claims,
         private AgentStacks $stacks,
-        private CurrentState $states,
+        private CurrentState $currentStates,
         private CommandFacts $facts,
+        private States $states,
     ) {}
 
     /**
@@ -56,7 +59,7 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
         $actor = $command->dispatchedBy();
         $claim = $this->claims->take($run->assignmentIdentity(), $task->assignmentIdentity(), $actor);
 
-        $this->stacks->activateForCaller(WorkOnTaskStateReference::forTask($task));
+        $this->stacks->activateForCaller($this->states->make(new TaskWorkStart($task)));
 
         $this->facts->publishAfterCommit(
             new TaskRunClaimed($task->id, $run->run_number, $actor, $claim->assignmentIds()),
@@ -70,8 +73,8 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
      */
     private function assertNotCovered(Task $task): void
     {
-        foreach ($this->states->ofCaller(WorkOnTaskStateReference::class) as $current) {
-            $subject = $current->subject;
+        foreach ($this->currentStates->ofCaller(WorkOnTaskState::class) as $current) {
+            $subject = $current->subject();
 
             if ($subject instanceof SubjectReference && $subject->id !== $task->id) {
                 throw TaskResumeCovered::by(Task::resolveNumberOf($subject->id), $task->number);

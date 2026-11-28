@@ -9,9 +9,10 @@ use App\Events\Messages\MessageSent;
 use App\Hooks\Enums\AnswerType;
 use App\Models\Messages\Message;
 use App\Processes\Contracts\ShellCommandParser;
+use App\Stacks\AgentState;
 use App\Stacks\AnswerMessageState;
-use App\Stacks\References\StateReference;
-use App\Stacks\Support\AnswerMessageStateReference;
+use App\Stacks\StartPayloads\AnswerMessageStart;
+use App\Stacks\States;
 use App\Stacks\Values\AnswerBudget;
 use App\Support\ActorReference;
 use Tests\Fixtures\Hooks\ListedCommandParser;
@@ -143,7 +144,7 @@ final class AnswerMessageStateTest extends TestCase
     /**
      * The state of a message held in memory only: it keeps what it needs of the message in its own values.
      */
-    private function answering(): StateReference
+    private function answering(): AgentState
     {
         $message = new Message();
         $message->id = self::MESSAGE;
@@ -151,7 +152,7 @@ final class AnswerMessageStateTest extends TestCase
         $message->inbox_id = self::INBOX;
         $writer = $this->journal->agentCalled('Writer')->id;
 
-        return AnswerMessageStateReference::forMessage($message, $writer);
+        return $this->app->make(States::class)->make(new AnswerMessageStart($message, $writer));
     }
 
     private function sent(ActorReference $sender): MessageSent

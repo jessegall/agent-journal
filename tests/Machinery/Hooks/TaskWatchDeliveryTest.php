@@ -9,8 +9,6 @@ use App\Contracts\Events\Event;
 use App\Hooks\Enums\AnswerType;
 use App\Models\Drivers\HookCall;
 use App\Providers\DomainEventServiceProvider;
-use App\Stacks\References\StateReference;
-use App\Stacks\References\SubjectReference;
 use App\Support\StackOperationDeadline;
 use App\Support\StackTransaction;
 use Domain\Rules\RulesDomain;
@@ -21,8 +19,10 @@ use Domain\Tasks\TasksDomain;
 use Illuminate\Contracts\Events\Dispatcher;
 use Psr\Log\LoggerInterface;
 use Tests\Fixtures\Agents\RecordedAttention;
+use Tests\Fixtures\Domains\Tasks\States\OrdinaryTaskWatchState;
 use Tests\Fixtures\Domains\Tasks\States\TaskWatchDomain;
 use Tests\Fixtures\Domains\Tasks\States\TaskWatchLog;
+use Tests\Fixtures\Domains\Tasks\States\TaskWatchState;
 use Tests\Support\CommittedHookStack;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -60,15 +60,15 @@ final class TaskWatchDeliveryTest extends TestCase
         $this->journal->pushState($this->target, $this->task(42));
         $this->journal->pushState(
             $this->target,
-            new StateReference('tasks.task_watch', new SubjectReference($taskId, 1), ['taskId' => $taskId, 'runNumber' => 1]),
+            new TaskWatchState($taskId, 1),
         );
         $this->journal->pushState(
             $this->target,
-            new StateReference('tasks.ordinary_task_watch', new SubjectReference($taskId, 2), ['taskId' => $taskId, 'runNumber' => 2]),
+            new OrdinaryTaskWatchState($taskId, 2),
         );
         $this->journal->pushState(
             $this->target,
-            new StateReference('tasks.task_watch', new SubjectReference($taskId, 3), ['taskId' => $taskId, 'runNumber' => 3]),
+            new TaskWatchState($taskId, 3),
         );
 
         $attention = new RecordedAttention();

@@ -18,11 +18,11 @@ use App\Engine\Enums\StateEventStage;
 use App\Exceptions\StateEventCommandRefused;
 use App\Hooks\Enums\AnswerType;
 use App\Hooks\StateEvents\StateEventActivity;
+use App\Stacks\AgentState;
 use App\Stacks\Declarations\StateEvents;
 use App\Stacks\Declarations\StateMethod;
 use App\Stacks\EngineStacks;
 use App\Stacks\Exceptions\StateAnswerRefused;
-use App\Stacks\References\StateReference;
 use App\Stacks\SelectedStateMethod;
 use App\Stacks\StateMethodSelector;
 use App\Stacks\Support\StateReturnedParts;
@@ -203,7 +203,7 @@ final readonly class StateEventDelivery
      * What a listener returned, as the commands, events and states to push it asks for: nothing (void, or a delegate
      * decision), one of them, or several from a generator, at most EFFECT_LIMIT; anything else is refused.
      *
-     * @return list<Command<mixed>|Event|StateReference>
+     * @return list<Command<mixed>|Event|AgentState>
      *
      * @throws StateAnswerRefused
      */
@@ -214,7 +214,7 @@ final readonly class StateEventDelivery
         $effects = self::isDelegated($answer) ? [] : StateReturnedParts::of($answer, $listener);
 
         foreach ($effects as $effect) {
-            if (! $effect instanceof Command && ! $effect instanceof Event && ! $effect instanceof StateReference) {
+            if (! $effect instanceof Command && ! $effect instanceof Event && ! $effect instanceof AgentState) {
                 throw StateAnswerRefused::notAnEffect($listener, $effect);
             }
         }

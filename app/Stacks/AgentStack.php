@@ -9,7 +9,7 @@ use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
 use App\Hooks\Contracts\HookDecider;
 use App\Hooks\Enums\AnswerType;
-use App\Stacks\Contracts\StateFactory;
+use App\Stacks\Contracts\FrameFactory;
 use App\Stacks\Contracts\Work\BaseState;
 use App\Stacks\Decisions\MessageLine;
 use App\Stacks\Declarations\StateMethods;
@@ -18,7 +18,6 @@ use App\Stacks\Exceptions\InvalidHookAnswer;
 use App\Stacks\Exceptions\MissingBottomState;
 use App\Stacks\Exceptions\StackTooDeep;
 use App\Stacks\Frames\Frame;
-use App\Stacks\References\StateReference;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Storage\FrameRecords;
@@ -42,7 +41,7 @@ final readonly class AgentStack implements HookDecider
      */
     public function __construct(
         private array $frames,
-        private StateFactory $factory,
+        private FrameFactory $factory,
         private StackTarget $target,
         private StateMethodSelector $selector = new StateMethodSelector(new StateMethods()),
     ) {}
@@ -150,12 +149,14 @@ final readonly class AgentStack implements HookDecider
     }
 
     /**
-     * Whether a frame for the reference is on the stack as live work, read for the stack's own agent.
+     * Whether a frame of the state is on the stack as live work, read for the stack's own agent.
      */
-    public function holdsLive(StateReference $reference): bool
+    public function holdsLive(AgentState $state): bool
     {
+        $sought = $this->factory->frameOf($state);
+
         foreach ($this->frames as $frame) {
-            if ($frame->isFor($reference)) {
+            if ($frame->isFor($sought)) {
                 return $frame->isLive();
             }
         }
@@ -164,14 +165,15 @@ final readonly class AgentStack implements HookDecider
     }
 
     /**
-     * The stack with the live frame of the reference moved to the top with its own values, so its work is the work in
-     * hand again; a stack without such a frame, or whose live top it already is, is left as it is.
+     * The stack with the live frame of the state moved to the top with its own values, so its work is the work in hand
+     * again; a stack without such a frame, or whose live top it already is, is left as it is.
      */
-    public function withLiveFrameLifted(StateReference $reference): self
+    public function withLiveFrameLifted(AgentState $state): self
     {
+        $sought = $this->factory->frameOf($state);
         $lifted = array_find(
             $this->frames,
-            fn (Frame $frame) => ! $frame->isBottom() && $frame->isLive() && $frame->isFor($reference),
+            fn (Frame $frame) => ! $frame->isBottom() && $frame->isLive() && $frame->isFor($sought),
         );
 
         if ($lifted === null || $lifted->id === $this->top()->id) {
@@ -183,28 +185,27 @@ final readonly class AgentStack implements HookDecider
 
     /**
      * The stack with a state put on top, or this stack when a unique state already holds unfinished work for the same
-     * reference or the state's type is switched off. A finished frame of a unique state gives way to the new one; every
+     * subject or the state's type is switched off. A finished frame of a unique state gives way to the new one; every
      * push passes here, so a declined push stores nothing.
      */
-    public function withStateOnTop(StateReference $reference): self
+    public function withStateOnTop(AgentState $state): self
     {
-        foreach ($this->frames as $frame) {
-            if (! $frame->keepsOneFrameFor($reference)) {
+        return $this->withFrameOnTop($this->factory->frameOf($state));
+    }
+
+    private function withFrameOnTop(Frame $frame): self
+    {
+        foreach ($this->frames as $held) {
+            if (! $held->keepsOneFrameFor($frame)) {
                 continue;
             }
 
-            if ($frame->isBottom() || ! $frame->isFinished()) {
+            if ($held->isBottom() || ! $held->isFinished()) {
                 return $this;
             }
 
-            return $this->withoutFrame($frame)->withStateOnTop($reference);
+            return $this->withoutFrame($held)->withFrameOnTop($frame);
         }
-
-        if (! $this->factory->isEnabled($reference)) {
-            return $this;
-        }
-
-        $frame = $this->factory->frameFor($reference);
 
         if (! $frame->isEnabled()) {
             return $this;

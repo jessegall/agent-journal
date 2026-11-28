@@ -6,8 +6,9 @@ namespace Tests\Support\Seeding;
 
 use App\Models\Agents\AgentStackRow;
 use App\Stacks\AgentStack;
+use App\Stacks\AgentState;
+use App\Stacks\Contracts\FrameFactory;
 use App\Stacks\Frames\Frame;
-use App\Stacks\References\StateReference;
 use App\Stacks\StackRestorer;
 use App\Values\StackTarget;
 use Illuminate\Contracts\Foundation\Application;
@@ -28,16 +29,17 @@ final readonly class StateStack
     }
 
     /**
-     * The one frame of the reference on the stack, live or finished.
+     * The one frame of the state's type and subject on the stack, live or finished.
      */
-    public function onlyFrameOf(StateReference $reference): Frame
+    public function onlyFrameOf(AgentState $state): Frame
     {
+        $sought = $this->app->make(FrameFactory::class)->frameOf($state);
         $frames = array_values(
-            array_filter($this->stack()->frames(), fn (Frame $frame) => $frame->isFor($reference)),
+            array_filter($this->stack()->frames(), fn (Frame $frame) => $frame->isFor($sought)),
         );
 
         if (count($frames) !== 1) {
-            throw FixtureRefused::notOneFrame($reference->typeKey, count($frames));
+            throw FixtureRefused::notOneFrame($sought->typeKey, count($frames));
         }
 
         return $frames[0];

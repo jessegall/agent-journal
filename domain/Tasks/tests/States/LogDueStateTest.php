@@ -6,10 +6,11 @@ namespace Domain\Tasks\Tests\States;
 
 use App\Hooks\Enums\AnswerType;
 use App\Processes\Contracts\ShellCommandParser;
-use App\Stacks\References\StateReference;
+use App\Stacks\AgentState;
+use App\Stacks\States;
 use Domain\Tasks\Events\TaskLogged;
 use Domain\Tasks\Support\States\LogDueState;
-use Domain\Tasks\Support\States\Support\LogDueStateReference;
+use Domain\Tasks\Support\States\StartPayloads\TaskLogStart;
 use Domain\Tasks\Tests\TestCase;
 use Tests\Fixtures\Hooks\ListedCommandParser;
 use Tests\Support\Assertions\StateAssert;
@@ -73,8 +74,8 @@ final class LogDueStateTest extends TestCase
             ));
     }
 
-    private function logDue(): StateReference
+    private function logDue(): AgentState
     {
-        return LogDueStateReference::forTask(TestIds::of(42), 42);
+        return $this->app->make(States::class)->make(new TaskLogStart(TestIds::of(42), 42));
     }
 }

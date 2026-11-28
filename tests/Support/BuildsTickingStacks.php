@@ -8,8 +8,7 @@ use App\Engine\Enums\NoSubject;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentStackRow;
 use App\Sessions\AgentSessions;
-use App\Sessions\States\Support\ReadyStateReference;
-use App\Stacks\References\StateReference;
+use App\Sessions\States\ReadyState;
 use App\Stacks\References\SubjectReference;
 use App\Stacks\StateTypes;
 use App\Support\Storage\FrameRecord;
@@ -41,20 +40,21 @@ trait BuildsTickingStacks
             TestSelections::of(),
             TestSelections::requestId(),
         );
-        $ready = ReadyStateReference::forSession(new StackTarget($agent->id, $session->id));
         $records = [
-            // The ready state is built from its agent and session, as a session's opening writes them.
+            // The ready state is saved with its agent and session, as a session's opening writes them.
             new FrameRecord(
                 "{$session->id}-ready",
-                $ready,
+                StateTypes::keyOf(ReadyState::class),
+                NoSubject::None,
                 true,
                 1,
                 $enteredAt,
-                $ready->values,
+                ['agentId' => $agent->id, 'sessionId' => $session->id],
             ),
             new FrameRecord(
                 "{$session->id}-plain",
-                new StateReference($plainType, NoSubject::None),
+                $plainType,
+                NoSubject::None,
                 false,
                 1,
                 $enteredAt,
@@ -64,7 +64,8 @@ trait BuildsTickingStacks
         foreach ($subjects as $subject) {
             $records[] = new FrameRecord(
                 $subject,
-                new StateReference($tickingType, new SubjectReference($subject, 1)),
+                $tickingType,
+                new SubjectReference($subject, 1),
                 false,
                 1,
                 $enteredAt,

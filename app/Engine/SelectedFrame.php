@@ -23,6 +23,6 @@ final readonly class SelectedFrame
      */
     public function typeKey(): string
     {
-        return $this->record->reference->typeKey;
+        return $this->record->typeKey;
     }
 }

@@ -24,10 +24,18 @@ final class ScriptedState extends AgentState
 {
     public int $askedCount = 0;
 
-    public function __construct(
-        private readonly Decision $decision,
-        private readonly bool $hasFinished = false,
-    ) {}
+    /**
+     * The decision it answers every hook with; a restored one passes every hook on.
+     */
+    private Decision|null $decision = null;
+
+    private bool $hasFinished = false;
+
+    public function __construct(Decision $decision, bool $hasFinished = false)
+    {
+        $this->decision = $decision;
+        $this->hasFinished = $hasFinished;
+    }
 
     public static function passing(): self
     {
@@ -88,6 +96,6 @@ final class ScriptedState extends AgentState
     {
         $this->askedCount++;
 
-        return $this->decision;
+        return $this->decision ?? Decision::delegate();
     }
 }

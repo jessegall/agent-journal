@@ -73,6 +73,14 @@ final class ReflectedProperty
     /**
      * Writes the value to the property on the object, on every call, whatever its visibility.
      */
+    /**
+     * Whether the property holds a value on the object, its default included.
+     */
+    public function isInitializedOn(object $target): bool
+    {
+        return $this->property->isInitialized($target);
+    }
+
     public function writeTo(object $target, mixed $value): void
     {
         $this->property->setValue($target, $value);

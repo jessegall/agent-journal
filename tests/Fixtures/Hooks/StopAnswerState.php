@@ -8,7 +8,6 @@ use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
 use App\Stacks\AgentState;
 use App\Stacks\Decisions\Contracts\AnswerPart;
-use App\Stacks\References\StateReference;
 use App\Support\Inputs\StopRequested;
 use Generator;
 
@@ -20,12 +19,12 @@ final class StopAnswerState extends AgentState
     /**
      * @param  AnswerPart|Command<mixed>|Event|Generator<int, AnswerPart|Command<mixed>|Event>  $answer
      */
-    public function __construct(private readonly AnswerPart|Command|Event|StateReference|Generator $answer) {}
+    public function __construct(private readonly AnswerPart|Command|Event|AgentState|Generator $answer) {}
 
     /**
-     * @return AnswerPart|Command<mixed>|Event|StateReference|Generator<int, AnswerPart|Command<mixed>|Event|StateReference>
+     * @return AnswerPart|Command<mixed>|Event|AgentState|Generator<int, AnswerPart|Command<mixed>|Event|AgentState>
      */
-    public function onStop(StopRequested $input): AnswerPart|Command|Event|StateReference|Generator
+    public function onStop(StopRequested $input): AnswerPart|Command|Event|AgentState|Generator
     {
         return $this->answer;
     }

@@ -4,19 +4,22 @@ declare(strict_types=1);
 
 namespace App\Support\Storage;
 
-use App\Stacks\References\StateReference;
+use App\Engine\Enums\NoSubject;
+use App\Stacks\References\SubjectReference;
+use App\Support\References\WorkOccurrence;
+use App\Values\WorkReference;
 use Carbon\CarbonImmutable;
 
 /**
- * A frame as it is stored: its id, the reference its state is rebuilt from, whether it is the bottom, the version it
- * was
- * stored in, and the server time it entered the stack.
+ * A frame as it is stored: its id, the type and subject its state is rebuilt as, whether it is the bottom, the version
+ * it was stored in, and the server time it entered the stack.
  */
 final readonly class FrameRecord
 {
     public function __construct(
         public string $id,
-        public StateReference $reference,
+        public string $typeKey,
+        public SubjectReference|NoSubject $subject,
         public bool $isBottom,
         public int $schemaVersion,
         public CarbonImmutable $enteredAt,
@@ -31,7 +34,26 @@ final readonly class FrameRecord
         return $this->id === $other->id
             && $this->schemaVersion === $other->schemaVersion
             && $this->enteredAt->equalTo($other->enteredAt)
-            && $this->reference->isSameAs($other->reference);
+            && $this->typeKey === $other->typeKey
+            && $this->subject == $other->subject;
+    }
+
+    /**
+     * Whether the frame's state does the work named: its type about the same subject, whatever its occurrence.
+     */
+    public function isForWork(WorkReference $work): bool
+    {
+        return $this->workReference()->key === $work->key;
+    }
+
+    /**
+     * The work the frame's state does, by its type and subject.
+     */
+    public function workReference(): WorkReference
+    {
+        $work = WorkOccurrence::of($this->typeKey, $this->subject);
+
+        return new WorkReference($work->lockKey().'/'.$work->occurrence);
     }
 
     /**
@@ -47,6 +69,6 @@ final readonly class FrameRecord
      */
     public function description(): string
     {
-        return "The frame {$this->id} of {$this->reference->typeKey} is stored in version {$this->schemaVersion}";
+        return "The frame {$this->id} of {$this->typeKey} is stored in version {$this->schemaVersion}";
     }
 }

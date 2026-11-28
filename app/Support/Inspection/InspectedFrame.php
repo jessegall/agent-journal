@@ -33,7 +33,7 @@ final class InspectedFrame extends Data
      */
     public static function fromFrame(Frame $frame, Frame $effectiveTop): self
     {
-        $subject = $frame->reference->subject;
+        $subject = $frame->subject();
 
         return new self(
             $frame->id,

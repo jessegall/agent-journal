@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Stacks\Contracts\Work;
 
-use App\Stacks\References\StateReference;
+use App\Stacks\AgentState;
 use App\Values\StackTarget;
 
 /**
@@ -17,5 +17,5 @@ interface UserStack
     /**
      * Puts the state on top of the user's stack for the target.
      */
-    public function push(StackTarget $target, StateReference $state): void;
+    public function push(StackTarget $target, AgentState $state): void;
 }

@@ -21,7 +21,6 @@ use App\Sessions\Values\ExecutionPolicy;
 use App\Sessions\Values\StartPolicy;
 use App\Sessions\Values\StopConditions;
 use App\Stacks\HookAnswer;
-use App\Stacks\References\StateReference;
 use App\Support\Inputs\Values\DriverToolInput;
 use App\Support\StackOperationDeadline;
 use App\Values\ExecutionBudgets;
@@ -29,6 +28,7 @@ use App\Values\ProfileBase;
 use App\Values\ProfileStartPolicy;
 use Closure;
 use Tests\Fixtures\Hooks\CountedAdmission;
+use Tests\Fixtures\Hooks\ScriptedState;
 use Tests\Support\CommittedHookStack;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\TestText;
@@ -75,7 +75,7 @@ final class MandatoryAdmissionTest extends TestCase
 
     public function test_an_allowed_line_cannot_skip_the_admission(): void
     {
-        $this->journal->pushState($this->target, new StateReference('guide', NoSubject::None));
+        $this->journal->pushState($this->target, ScriptedState::passing());
 
         $answer = $this->answerShell('acme publish --everything');
 

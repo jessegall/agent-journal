@@ -8,7 +8,6 @@ use App\Models\Agents\AgentStackRow;
 use App\Stacks\Contracts\Work\AgentStacks as AgentStacksContract;
 use App\Stacks\Mutations\StatePush;
 use App\Stacks\References\Exceptions\ActivationDeclined;
-use App\Stacks\References\StateReference;
 use App\Support\ActorReference;
 use App\Support\StackTransaction;
 use App\Values\StackTarget;
@@ -30,7 +29,7 @@ final readonly class AgentStacks implements AgentStacksContract
     /**
      * Puts a state on top of the stack in the caller's transaction; a state already on the stack keeps its place.
      */
-    public function push(StackTarget $target, StateReference $state): void
+    public function push(StackTarget $target, AgentState $state): void
     {
         $this->transaction->assertOpen($target);
         $this->access->assertTargetGranted($target);
@@ -38,7 +37,7 @@ final readonly class AgentStacks implements AgentStacksContract
         $this->statePush->push($target, AgentStackRow::findLockedFor($target), $state);
     }
 
-    public function activate(StackTarget $target, StateReference $state): void
+    public function activate(StackTarget $target, AgentState $state): void
     {
         $this->transaction->assertOpen($target);
         $this->access->assertTargetGranted($target);
@@ -48,7 +47,7 @@ final readonly class AgentStacks implements AgentStacksContract
         }
     }
 
-    public function lift(StackTarget $target, StateReference $state): void
+    public function lift(StackTarget $target, AgentState $state): void
     {
         $this->transaction->assertOpen($target);
         $this->access->assertTargetGranted($target);
@@ -56,33 +55,33 @@ final readonly class AgentStacks implements AgentStacksContract
         $this->statePush->lift($target, AgentStackRow::findLockedFor($target), $state);
     }
 
-    public function activateForCaller(StateReference $state): void
+    public function activateForCaller(AgentState $state): void
     {
         foreach ($this->targets->ofCaller() as $target) {
             $this->activate($target, $state);
         }
     }
 
-    public function liftForCaller(StateReference $state): void
+    public function liftForCaller(AgentState $state): void
     {
         foreach ($this->targets->ofCaller() as $target) {
             $this->lift($target, $state);
         }
     }
 
-    public function pushFor(ActorReference $actor, StateReference $state): void
+    public function pushFor(ActorReference $actor, AgentState $state): void
     {
         foreach ($this->targets->lockedRowsOf($actor) as $row) {
             $this->addressed->push($row->target, $state);
         }
     }
 
-    public function pushForSession(StackTarget $target, StateReference $state): void
+    public function pushForSession(StackTarget $target, AgentState $state): void
     {
         $this->addressed->push($target, $state);
     }
 
-    public function offerFor(ActorReference $actor, StateReference $state): void
+    public function offerFor(ActorReference $actor, AgentState $state): void
     {
         $this->addressed->offer($this->targets->lockedRowsOf($actor), $state);
     }

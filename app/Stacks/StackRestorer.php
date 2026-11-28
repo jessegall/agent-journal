@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Stacks;
 
-use App\Stacks\Contracts\StateFactory;
+use App\Stacks\Contracts\FrameFactory;
 use App\Stacks\Declarations\StateMethods;
 use App\Stacks\Exceptions\StackTooDeep;
 use App\Stacks\Exceptions\StateSchemaUnknown;
@@ -21,7 +21,7 @@ final readonly class StackRestorer
 {
     public function __construct(
         private StateTypes $types,
-        private StateFactory $factory,
+        private FrameFactory $factory,
         private StateBuilder $builder,
         private StateMethodSelector $selector = new StateMethodSelector(new StateMethods()),
     ) {}
@@ -38,13 +38,13 @@ final readonly class StackRestorer
         $frames = [];
 
         foreach ($frameRecords as $record) {
-            $type = $this->types->registry()->get($record->reference->typeKey);
+            $type = $this->types->registry()->get($record->typeKey);
 
             if ($record->schemaVersion !== $type->schemaVersion) {
                 throw StateSchemaUnknown::for($record->description(), $type->schemaVersion);
             }
 
-            $frames[] = Frame::restored($record, $this->builder->build($type, $record->values), $type->isEnabled());
+            $frames[] = Frame::restored($record, $this->builder->restore($type, $record->values), $type->isEnabled());
         }
 
         return new AgentStack($frames, $this->factory, $target, $this->selector);

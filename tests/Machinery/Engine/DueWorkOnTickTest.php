@@ -12,8 +12,8 @@ use App\Engine\EnginePass;
 use App\Events\Hooks\StateTypesRequested;
 use App\Models\Agents\AgentStackRow;
 use App\Providers\DomainEventServiceProvider;
-use App\Stacks\Decisions\StateReferenceKeys;
 use App\Stacks\StateLoading\RegisteredStateType;
+use App\Stacks\StateTypes;
 use App\Support\Storage\FrameRecord;
 use App\Time\Contracts\MonotonicClock;
 use App\Time\Contracts\ServerClock;
@@ -28,7 +28,7 @@ use Tests\Fixtures\Domains\QuestionReminders\Commands\SendQuestionReminder\SendQ
 use Tests\Fixtures\Domains\QuestionReminders\Events\QuestionAnswered;
 use Tests\Fixtures\Domains\QuestionReminders\Models\Question;
 use Tests\Fixtures\Domains\QuestionReminders\QuestionRemindersDomain;
-use Tests\Fixtures\Domains\QuestionReminders\States\AwaitAnswerStateReference;
+use Tests\Fixtures\Domains\QuestionReminders\States\AwaitAnswerState;
 use Tests\Fixtures\Hooks\ScriptedState;
 use Tests\Support\BuildsTickingStacks;
 use Tests\Support\CommitsHookRows;
@@ -113,7 +113,7 @@ final class DueWorkOnTickTest extends TestCase
     {
         $question = Question::ask('Which database?');
         $stack = $this->tickingStack(
-            StateReferenceKeys::of(AwaitAnswerStateReference::class),
+            StateTypes::keyOf(AwaitAnswerState::class),
             [$question->id],
             $this->asked,
             subjectValue: 'questionId',

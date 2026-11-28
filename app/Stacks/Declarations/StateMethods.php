@@ -13,7 +13,6 @@ use App\Stacks\Decisions\Contracts\AnswerPart;
 use App\Stacks\Exceptions\InvalidStateClass;
 use App\Stacks\Exceptions\InvalidStateMethod;
 use App\Stacks\Inputs\Contracts\HookHandler;
-use App\Stacks\References\StateReference;
 use App\Support\DeclaredType;
 use App\Support\ReflectedMethod;
 use App\Support\Reflector;
@@ -39,7 +38,7 @@ final class StateMethods
         AnswerPart::class,
         Command::class,
         Event::class,
-        StateReference::class,
+        AgentState::class,
     ];
 
     /**
@@ -139,7 +138,7 @@ final class StateMethods
 
         if (! $this->answersAsHooksDo($method)) {
             throw InvalidStateMethod::for($method, 'must return void or what a hook returns: an AnswerPart, a Command, '
-                .'an Event, a StateReference to push or a Generator of them, never null, an array or an iterable.');
+                .'an Event, an AgentState to push or a Generator of them, never null, an array or an iterable.');
         }
 
         return $event->name();
@@ -147,7 +146,7 @@ final class StateMethods
 
     /**
      * Whether the method declares void or never, or only the types a hook method returns: AnswerPart, Command, Event,
-     * StateReference and iterable.
+     * AgentState and iterable.
      */
     private function answersAsHooksDo(ReflectedMethod $method): bool
     {

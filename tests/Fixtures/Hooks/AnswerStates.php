@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Hooks;
 
 use App\Events\Messages\MessageSent;
+use App\Models\Messages\Message;
 use App\Stacks\AnswerMessageState;
+use App\Stacks\StartPayloads\AnswerMessageStart;
 use App\Stacks\Values\AnswerBudget;
 use Tests\Support\TestActors;
 
@@ -34,6 +36,6 @@ final class AnswerStates
 
     private static function stateFor(string $messageId): AnswerMessageState
     {
-        return new AnswerMessageState($messageId, 1, self::CHAT, TestActors::agentIdentity(2)->id, new AnswerBudget(0));
+        return new AnswerMessageState(new AnswerMessageStart(new Message()->forceFill(['id' => $messageId, 'number' => 1, 'inbox_id' => self::CHAT]), TestActors::agentIdentity(2)->id), new AnswerBudget(0));
     }
 }

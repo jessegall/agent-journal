@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace Domain\Sequences\Tests\States;
 
 use App\Hooks\Enums\AnswerType;
-use App\Stacks\References\StateReference;
+use App\Stacks\AgentState;
+use App\Stacks\States;
 use App\Support\ActorReference;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Events\SequenceEnded;
 use Domain\Sequences\Events\SequenceStepReached;
 use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Support\States\FollowSequenceState;
-use Domain\Sequences\Support\States\Support\FollowSequenceStateReference;
+use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
 use Domain\Sequences\Tests\TestCase;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRows;
@@ -92,7 +93,7 @@ final class FollowSequenceStateTest extends TestCase
     /**
      * A run of three steps at its first, held in memory only: the state keeps what it needs of it in its own values.
      */
-    private function following(): StateReference
+    private function following(): AgentState
     {
         $run = new SequenceRun();
         $run->id = self::RUN;
@@ -106,7 +107,7 @@ final class FollowSequenceStateTest extends TestCase
 
         $run->current_step = 1;
 
-        return FollowSequenceStateReference::forRun($run);
+        return $this->app->make(States::class)->make(new SequenceRunStart($run));
     }
 
     private function follower(): ActorReference

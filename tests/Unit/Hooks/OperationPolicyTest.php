@@ -14,6 +14,7 @@ use App\Hooks\Enums\AnswerType;
 use App\Profiles\Values\HostAccess;
 use App\Sessions\States\ReadyState;
 use App\Sessions\Values\ProcessGrants;
+use App\Stacks\StartPayloads\SessionStart;
 use App\Support\Inputs\FileEditRequested;
 use App\Support\Inputs\ToolRequested;
 use App\Support\Inputs\Values\DriverToolInput;
@@ -23,6 +24,7 @@ use App\Values\AccessPolicy;
 use App\Values\Operation;
 use App\Values\ProfileBase;
 use App\Values\ResourceRequest;
+use App\Values\StackTarget;
 use Tests\Support\TestText;
 use Tests\TestCase;
 
@@ -95,7 +97,7 @@ final class OperationPolicyTest extends TestCase
 
     private function ready(AccessPolicy $access): ReadyState
     {
-        return new ReadyState(new readonly class($access) implements OperationPolicy
+        return new ReadyState(new SessionStart(new StackTarget('agent', 'session')), new readonly class($access) implements OperationPolicy
         {
             public function __construct(private AccessPolicy $access) {}
 
@@ -103,7 +105,7 @@ final class OperationPolicyTest extends TestCase
             {
                 return $this->access->decide($operation);
             }
-        }, 'agent', 'session');
+        });
     }
 
     private function hook(): HookIdentity

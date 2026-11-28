@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Hooks;
 
-use App\Engine\Enums\NoSubject;
 use App\Stacks\AgentStacks;
-use App\Stacks\References\StateReference;
+use Tests\Fixtures\Hooks\ScriptedState;
+use Tests\Fixtures\Hooks\SubjectIds;
 use Tests\Support\CommittedHookStack;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\TestIds;
@@ -22,7 +22,7 @@ final class StackInspectionTest extends TestCase
         parent::setUp();
 
         $this->journal->pushState($this->target, $this->task(42));
-        $this->journal->pushState($this->target, new StateReference('guide', NoSubject::None));
+        $this->journal->pushState($this->target, ScriptedState::passing());
     }
 
     public function test_a_user_sees_the_frames_bottom_first_and_the_last_walk_as_it_ran(): void
@@ -44,7 +44,7 @@ final class StackInspectionTest extends TestCase
         );
         $session = ['id' => TestIds::of(10), 'runNumber' => 0];
         $this->assertSame(
-            [null, $session, $session, ['id' => '42', 'runNumber' => 1], null],
+            [null, $session, $session, ['id' => SubjectIds::of('42'), 'runNumber' => 1], null],
             array_column($inspection['frames'], 'subject'),
         );
         $this->assertSame([true, false, false, false, false], array_column($inspection['frames'], 'isBottom'));

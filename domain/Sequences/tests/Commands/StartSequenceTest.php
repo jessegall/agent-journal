@@ -6,10 +6,11 @@ namespace Domain\Sequences\Tests\Commands;
 
 use App\Agents\Exceptions\StackAlreadyClosed;
 use App\Models\Agents\AgentStackRow;
+use App\Stacks\States;
 use Carbon\CarbonImmutable;
 use Domain\Sequences\Commands\StartSequence\StartSequenceCommand;
 use Domain\Sequences\Enums\SequenceRunStatus;
-use Domain\Sequences\Support\States\Support\FollowSequenceStateReference;
+use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
 use Domain\Sequences\Tests\Fixtures\SequenceFixtures;
 use Domain\Sequences\Tests\TestCase;
 use Tests\Support\Assertions\StateAssert;
@@ -57,7 +58,7 @@ final class StartSequenceTest extends TestCase
 
         $this->journal->stateOn(
             'Writer',
-            FollowSequenceStateReference::forRun($this->runs->runCalled(self::RUN)),
+            $this->app->make(States::class)->make(new SequenceRunStart($this->runs->runCalled(self::RUN))),
             fn (StateHandle $following) => $following->steps([], fn (StateAssert $state) => $state->isOnTop()),
         );
     }

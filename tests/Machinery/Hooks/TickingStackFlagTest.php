@@ -13,8 +13,6 @@ use App\Sessions\StartedAgent;
 use App\Sessions\StartSessions;
 use App\Stacks\AgentStacks;
 use App\Stacks\EngineStacks;
-use App\Stacks\References\StateReference;
-use App\Stacks\References\SubjectReference;
 use App\Stacks\StateLoading\RegisteredStateType;
 use App\Support\ActorReference;
 use App\Support\AgentContext;
@@ -116,7 +114,9 @@ final class TickingStackFlagTest extends TestCase
             $started,
             fn () => $this->app->make(AgentStacks::class)->push(
                 $this->targetOf($started),
-                new StateReference($typeKey, new SubjectReference($subject, 1), ['subject' => $subject]),
+                $typeKey === 'test.ticking'
+                    ? new TickState($subject, $this->finished)
+                    : new FinishableState($subject, $this->finished),
             ),
         );
     }

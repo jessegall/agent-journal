@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
-use App\Sessions\States\Support\ReadyStateReference;
-use App\Stacks\Decisions\StateReferenceKeys;
+use App\Sessions\States\ReadyState;
+use App\Stacks\StateTypes;
 use UnexpectedValueException;
 
 /**
@@ -25,7 +25,7 @@ final class InvalidBottomState extends UnexpectedValueException
 
     public static function ofAnotherType(string $typeKey): self
     {
-        $expected = StateReferenceKeys::of(ReadyStateReference::class);
+        $expected = StateTypes::keyOf(ReadyState::class);
 
         return new self("The stored stack's bottom state is {$typeKey}, but every stack's bottom is {$expected}.");
     }

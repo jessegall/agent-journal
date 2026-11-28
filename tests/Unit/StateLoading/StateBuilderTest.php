@@ -71,7 +71,7 @@ final class StateBuilderTest extends TestCase
      */
     private function build(array $values): KeptValuesState
     {
-        $state = $this->app->make(StateBuilder::class)->build(
+        $state = $this->app->make(StateBuilder::class)->restore(
             RegisteredStateType::named('test.kept', KeptValuesState::class),
             $values,
         );
