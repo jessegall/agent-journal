@@ -392,8 +392,9 @@ final class OpenHeadlessTurnTest extends TestCase
 
         // The open of each attempt expires unclaimed: three retries open it again, the fourth expiry ends the series.
         foreach (range(1, RetrySchedule::RETRY_LIMIT + 1) as $expiry) {
-            $open = HostInstruction::query()->where('driver_request_id', $requestId)->orderByDesc('sequence')->first();
-            $this->assertNotNull($open);
+            $attempt = DriverRequest::query()->findOrFail($requestId)->attempt_version;
+            $open = HostInstruction::query()->where('idempotency_key', "{$requestId}:open:{$attempt}")->first();
+            $this->assertNotNull($open, "attempt {$attempt} has no open order");
             $this->journal->moveServerClockTo($open->expires_at->addSecond())
                 ->asSystem(new SweepHostInstructionsCommand());
             $due = RetryAttempt::query()->ofSession($opened->sessionId)->whereNull('outcome')->first();
