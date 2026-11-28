@@ -5,7 +5,6 @@ import Tab from "@kit/Tab";
 import Tabs from "@kit/Tabs";
 import Icon from "@kit/Icon";
 import IconButton from "@kit/IconButton";
-import Kbd from "@kit/Kbd";
 import Status from "@kit/Status";
 import Toast from "@kit/Toast";
 import { useAppContext } from "@kit/appContext";
@@ -15,17 +14,15 @@ import type { AgentOptionData } from "@generated/types/chat";
 import { sessionLooks } from "../../../sessionLooks";
 import { useOpenChats } from "../../../composables/useOpenChats";
 import ChatLayoutPicker from "./ChatLayoutPicker.vue";
-import { keyedPost } from "@kit/keyedPost";
-import { newRequestId } from "@kit/requestId";
-import { createMainAgent } from "@kit/sessionStarts";
 import { onChatChoiceRequest, onNewChatRequest, requestChatList } from "../../../composables/useChatBarAsks";
 import { chooseHomeChat } from "../../../chatChoice";
-import { readNewChatChoice } from "../../../newChatChoice";
+import NewChatDialog from "./NewChatDialog.vue";
 
 /**
  * The open chats in Home's one chat bar, so the user moves between several agents: each tab shows the agent, its state
  * and unread count, the chosen one a caret that opens the chat list, and closing one leaves the agent working. New chat
- * (Option+N) opens a tab whose chat asks what runs it, and one icon picks how many chats show side by side.
+ * (Option+N) opens the dialog that chooses what the new chat starts on, and one icon picks how many chats show side by
+ * side.
  */
 const props = defineProps<{
   agents: AgentOptionData[];
@@ -34,11 +31,9 @@ const props = defineProps<{
   columnAgentIds: string[];
 }>();
 
-const { viewer, drivers } = useAppContext();
+const { viewer } = useAppContext();
 const viewerId = viewer.value.id ?? "guest";
 const openChats = useOpenChats(viewerId);
-const isOpeningNewChat = ref(false);
-const newChatRefusal = ref<string | null>(null);
 const closed = ref<{ agent: AgentOptionData; place: number } | null>(null);
 
 const tabs = computed(() =>
@@ -106,36 +101,17 @@ function opened(agentId: string): void {
   chooseById(agentId, null);
 }
 
-/**
- * Makes the new chat's agent at once, on the driver last chosen for a new chat, and opens its tab: its chat shows the
- * start picker, where the user chooses what runs it and starts it.
- */
+// New chat opens the dialog that chooses what the chat starts on; nothing is made until it starts.
+const isNewChatOpen = ref(false);
+const nextAgentName = computed(() => `Agent ${props.agents.length + 1}`);
+
 function openNewChat(): void {
-  const last = readNewChatChoice(viewerId);
-  const family = last?.family ?? drivers.value[0]?.family;
+  isNewChatOpen.value = true;
+}
 
-  if (isOpeningNewChat.value || family === undefined) {
-    return;
-  }
-
-  const requestId = newRequestId();
-  isOpeningNewChat.value = true;
-  newChatRefusal.value = null;
-  keyedPost(
-    createMainAgent.url(),
-    { requestId, driver: family, model: last?.model ?? "default", accountId: null, accountRevision: null },
-    requestId,
-    {
-      onAccepted: (flash) => {
-        if (typeof flash.createdAgentId === "string") {
-          opened(flash.createdAgentId);
-        }
-      },
-      onRefused: (reason) => (newChatRefusal.value = reason ?? "The new chat could not be opened."),
-      onUncertain: () => (newChatRefusal.value = "We could not confirm the new chat opened; look in the chat list."),
-      onFinish: () => (isOpeningNewChat.value = false),
-    },
-  );
+function startedNewChat(agentId: string): void {
+  isNewChatOpen.value = false;
+  opened(agentId);
 }
 
 onNewChatRequest(openNewChat);
@@ -212,22 +188,26 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
     <Button
       variant="bare"
       class="flex flex-none items-center gap-1.5 px-2.5 text-small whitespace-nowrap text-text-2 hover:bg-hover"
-      :aria-busy="isOpeningNewChat"
+      aria-haspopup="dialog"
+      :aria-expanded="isNewChatOpen"
       title="New chat · ⌥N"
       data-new-chat-tab
       @click="openNewChat"
     >
       <Icon name="plus" :size="14" />
       <span class="@max-[820px]/bar:hidden">New chat</span>
-      <Kbd class="@max-[820px]/bar:hidden" variant="bare" decorative>⌥N</Kbd>
     </Button>
     <span class="flex-1"></span>
     <span class="flex flex-none items-center pr-1">
       <ChatLayoutPicker />
     </span>
-    <template v-if="newChatRefusal">
-      <p class="flex items-center px-2 text-small text-danger" role="alert" data-new-chat-refusal>{{ newChatRefusal }}</p>
-    </template>
+    <NewChatDialog
+      v-if="isNewChatOpen"
+      :open="isNewChatOpen"
+      :agent-name="nextAgentName"
+      @close="isNewChatOpen = false"
+      @started="startedNewChat"
+    />
     <template v-if="closed">
       <Toast
         :text="`Closed the tab of ${closed.agent.name}; it keeps working.`"

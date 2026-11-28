@@ -5,12 +5,19 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\CreateMainAgent\CreateMainAgentCommand;
+use App\Agents\Contracts\MainAgentChats;
+use App\Agents\UnavailableMainAgentChats;
+use App\Agents\Values\NewChatStart;
+use App\Exceptions\AgentChatUnavailable;
 use App\Agents\Drivers\DefaultDrivers;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentStartChoice;
+use App\Support\ActorReference;
 use App\Values\ProfileBase;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
+use ArrayObject;
+use RuntimeException;
 use Tests\TestCase;
 
 #[TestsCommand(CreateMainAgentCommand::class)]
@@ -34,5 +41,50 @@ final class CreateMainAgentTest extends TestCase
             $choice->model,
             $choice->chosenAccount(),
         ]);
+    }
+
+    public function test_a_new_chat_that_cannot_open_leaves_no_agent(): void
+    {
+        $this->journal->owner();
+        $this->app->instance(MainAgentChats::class, new UnavailableMainAgentChats());
+        $agents = Agent::query()->count();
+        $command = new CreateMainAgentCommand(
+            $this->localProject()->id,
+            DefaultDrivers::CODEX,
+            'gpt-5.5',
+            null,
+            new NewChatStart('medium', 'Fix the queue', 'Look at the queue worker.'),
+        );
+
+        $this->assertThrows(fn () => $this->journal->runAs('Owner', $command), AgentChatUnavailable::class);
+        $this->assertSame($agents, Agent::query()->count());
+    }
+
+    public function test_a_new_chat_opens_under_its_title_or_the_agents_name(): void
+    {
+        $this->journal->owner();
+        $opened = new ArrayObject();
+        $this->app->instance(MainAgentChats::class, new class ($opened) implements MainAgentChats {
+            /** @param  ArrayObject<int, string>  $opened */
+            public function __construct(private ArrayObject $opened) {}
+
+            public function open(ActorReference $agent, string $title): string
+            {
+                $this->opened->append($title);
+
+                throw new RuntimeException('stop after the chat is named');
+            }
+        });
+        $titled = new NewChatStart('medium', 'Fix the queue', null);
+        $untitled = new NewChatStart('medium', null, null);
+        $project = $this->localProject()->id;
+
+        foreach ([$titled, $untitled] as $chat) {
+            $command = new CreateMainAgentCommand($project, DefaultDrivers::CODEX, 'gpt-5.5', null, $chat);
+            $this->assertThrows(fn () => $this->journal->runAs('Owner', $command), RuntimeException::class);
+        }
+
+        $this->assertSame('Fix the queue', $opened[0]);
+        $this->assertMatchesRegularExpression('/^Agent \\d+$/', $opened[1]);
     }
 }

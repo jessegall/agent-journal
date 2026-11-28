@@ -66,8 +66,8 @@ function agentWith(facts: Partial<AgentOptionData> = {}): AgentOptionData {
   });
 }
 
-async function pickerFor(agent: AgentOptionData, isNew = true) {
-  const picker = mount(StartPicker, { props: { agent, isNew } });
+async function pickerFor(agent: AgentOptionData) {
+  const picker = mount(StartPicker, { props: { agent } });
   await flushPromises();
 
   return picker;
@@ -88,7 +88,7 @@ describe("StartPicker", () => {
     );
     const picker = await pickerFor(agentWith());
 
-    expect(picker.get("[data-start-title]").text()).toBe("Start a new chat");
+    expect(picker.get("[data-start-title]").text()).toBe("Start Agent 4 again");
     expect(picker.text()).not.toContain("main agent");
     expect(picker.get('[data-start-option="driver:claude-code"]').text()).toContain("Work (Max)");
     expect(picker.find('[data-start-option="driver:codex"]').exists()).toBe(false);
@@ -160,7 +160,7 @@ describe("StartPicker", () => {
   });
 
   it("shows its choices on its first paint, read from the app context with no loader call", () => {
-    const picker = mount(StartPicker, { props: { agent: agentWith(), isNew: true } });
+    const picker = mount(StartPicker, { props: { agent: agentWith() } });
 
     expect(picker.find('[data-start-option="driver:claude-code"]').exists()).toBe(true);
     expect(loads).toEqual([]);

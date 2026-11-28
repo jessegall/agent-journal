@@ -5,16 +5,23 @@ declare(strict_types=1);
 namespace App\Http\Requests\Agents;
 
 use App\Agents\Commands\CreateMainAgent\CreateMainAgentCommand;
+use App\Agents\Values\NewChatStart;
 use App\Models\Projects\Project;
 use App\Values\ChosenAccount;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * The form for adding a main agent: the driver, the model (a name or default) and, optionally, the signed-in account with the sign-in
- * revision the form showed; the agent is made in the local project.
+ * The form for adding a main agent: the driver, the model (a name or default) and, optionally, the signed-in account
+ * with the sign-in revision the form showed; from the New chat dialog also the effort, an optional title and first
+ * message, so the agent is made and started in one request. The agent is made in the local project.
  */
 final class CreateMainAgentRequest extends FormRequest
 {
+    /**
+     * The longest first message a new chat sends.
+     */
+    public const int FIRST_MESSAGE_MAXIMUM = 20000;
+
     /**
      * @return array<string, list<string>>
      */
@@ -46,6 +53,9 @@ final class CreateMainAgentRequest extends FormRequest
                 'min:0',
                 'required_with:accountId',
             ],
+            'effort' => ['nullable', 'string', 'max:32', 'required_with:title,firstMessage'],
+            'title' => ['nullable', 'string', 'max:'.NewChatStart::TITLE_MAXIMUM],
+            'firstMessage' => ['nullable', 'string', 'max:'.self::FIRST_MESSAGE_MAXIMUM],
             'actor' => ['prohibited'],
         ];
     }
@@ -59,6 +69,19 @@ final class CreateMainAgentRequest extends FormRequest
             $this->filled('accountId')
                 ? new ChosenAccount($this->string('accountId')->lower()->toString(), $this->integer('accountRevision'))
                 : null,
+            $this->filled('effort') ? $this->chatStart() : null,
+        );
+    }
+
+    /**
+     * The New chat dialog's start: the effort, and the title and first message when the user wrote them.
+     */
+    private function chatStart(): NewChatStart
+    {
+        return new NewChatStart(
+            $this->string('effort')->lower()->toString(),
+            $this->filled('title') ? $this->string('title')->trim()->toString() : null,
+            $this->filled('firstMessage') ? $this->string('firstMessage')->toString() : null,
         );
     }
 }

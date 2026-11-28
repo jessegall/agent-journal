@@ -47,6 +47,31 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
         );
     }
 
+    public function test_a_title_or_first_message_without_an_effort_does_not_validate(): void
+    {
+        $this->journal->owner();
+
+        $this->journal->route('POST', 'agents.create-main', payload: [
+            'requestId' => strtolower((string) Str::ulid()),
+            'driver' => DefaultDrivers::CLAUDE_CODE,
+            'model' => 'default',
+            'title' => 'Fix the queue',
+        ])->assertSessionHasErrors('effort');
+    }
+
+    public function test_a_title_over_120_characters_does_not_validate(): void
+    {
+        $this->journal->owner();
+
+        $this->journal->route('POST', 'agents.create-main', payload: [
+            'requestId' => strtolower((string) Str::ulid()),
+            'driver' => DefaultDrivers::CLAUDE_CODE,
+            'model' => 'default',
+            'effort' => 'medium',
+            'title' => str_repeat('t', 121),
+        ])->assertSessionHasErrors('title');
+    }
+
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner();

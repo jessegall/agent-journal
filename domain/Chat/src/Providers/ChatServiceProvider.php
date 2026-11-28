@@ -6,6 +6,7 @@ namespace Domain\Chat\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Values\ReadEntitlement;
+use App\Agents\Contracts\MainAgentChats as MainAgentChatsContract;
 use App\Inboxes\Contracts\InboxMemberPolicies;
 use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Inboxes\Contracts\InboxParticipationEnding;
@@ -34,6 +35,7 @@ use Domain\Chat\Support\Docking\DockRegistry;
 use Domain\Chat\Support\Docking\FallbackDocks;
 use Domain\Chat\Support\Docking\OutputDockableProvider;
 use Domain\Chat\Support\Docking\RunDockableProvider;
+use Domain\Chat\Support\MainAgentChats;
 use Domain\Chat\Support\ProblemConversation;
 use Domain\Chat\Support\Wire\CardEncoder;
 use Domain\Chat\Support\Wire\DockNodeTypes;
@@ -61,6 +63,7 @@ final class ChatServiceProvider extends ServiceProvider
         $this->app->tag([DockNodeTypes::class], TypeScriptServiceProvider::PROVIDER_TAG);
         $this->app->bind(ChatDirectoryContract::class, ChatDirectory::class);
         $this->app->bind(ProblemConversationContract::class, ProblemConversation::class);
+        $this->app->bind(MainAgentChatsContract::class, MainAgentChats::class);
         $this->app->bind(InboxParticipationEnding::class, ChatDepartures::class);
     }
 
