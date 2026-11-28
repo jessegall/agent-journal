@@ -34,14 +34,23 @@ func (failed *failures) Errorf(format string, arguments ...any) {
 // ask sends the recorded call to the replay as the host sent it.
 func ask(t *testing.T, server *httptest.Server, call Call) int {
 	t.Helper()
+	status, err := sent(server, call)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return status
+}
+
+// sent is the status the replay answered the recorded call with, as the host sent it.
+func sent(server *httptest.Server, call Call) (int, error) {
 	body, _ := base64.StdEncoding.DecodeString(call.Asked.Body)
 	request, _ := http.NewRequest(call.Answered.Method, server.URL+call.Answered.Path, strings.NewReader(string(body)))
 	response, err := http.DefaultClient.Do(request)
 	if err != nil {
-		t.Fatal(err)
+		return 0, err
 	}
 	_ = response.Body.Close()
-	return response.StatusCode
+	return response.StatusCode, nil
 }
 
 func TestTheRecordedCallsPlayInOrderAndWhole(t *testing.T) {
@@ -55,13 +64,56 @@ func TestTheRecordedCallsPlayInOrderAndWhole(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// A claim is a long poll the recording may hold unanswered, so each is sent on its own, as the host polls beside
+	// its other calls, and its answer is collected after them.
+	polls := make(chan error, len(calls)+1)
+	poll := func(call Call) {
+		go func() {
+			status, err := sent(server, call)
+			if err == nil && status != *call.Answered.Status {
+				t.Errorf("%s %s was answered %d", call.Answered.Method, call.Answered.Path, status)
+			}
+			polls <- err
+		}()
+	}
+	var claim Call
+	sentPolls := 0
 	for _, call := range calls {
+		if isInstructionClaim(call) {
+			claim = call
+			poll(call)
+			sentPolls++
+			continue
+		}
 		if status := ask(t, server, call); status != *call.Answered.Status {
 			t.Fatalf("%s %s was answered %d", call.Answered.Method, call.Answered.Path, status)
 		}
 	}
-
+	// A claim the recording held unanswered keeps the poll that took its place; the host polls again, as a host
+	// restarted beside it did.
+	deadline := time.Now().Add(5 * time.Second)
+	for !replay.IsPlayedWhole() {
+		if time.Now().After(deadline) {
+			break
+		}
+		if replay.HasUnplayed(claim.Answered.Method, claim.Answered.Path) && sentPolls == len(polls)+1 {
+			poll(claim)
+			sentPolls++
+		}
+		time.Sleep(orderPoll)
+	}
 	replay.AssertPlayedWhole(t)
+
+	replay.Close()
+	held := 0
+	for range sentPolls {
+		if err := <-polls; err != nil {
+			held++
+		}
+	}
+	if held > 1 {
+		t.Fatalf("%d claims were never answered; only the one the recording held may be", held)
+	}
 }
 
 func TestACallOutOfTheRecordedOrderFailsNamingTheNextOne(t *testing.T) {
