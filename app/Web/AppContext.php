@@ -217,13 +217,13 @@ final readonly class AppContext
     {
         return array_map(
             fn (InstallationService $service) => "The installation could not bring back {$service->name}: it "
-                .match ($service->code) {
+                .match ($service->failure?->code) {
                     InstallationFaultCode::Missing => 'was never started',
                     InstallationFaultCode::Stopped => 'is stopped',
                     InstallationFaultCode::Unhealthy => 'is unhealthy',
-                    InstallationFaultCode::FailedStep, null => "ended with exit code {$service->exitStatus}",
+                    InstallationFaultCode::FailedStep, null => "ended with exit code {$service->failure?->exitStatus}",
                 }
-                .". It stopped trying after {$service->attempts} tries; the updater's log has each try.",
+                .". It stopped trying after {$service->failure?->attempts} tries; the updater's log has each try.",
             $this->installationFaults->read(CarbonImmutable::now())->givenUp(),
         );
     }

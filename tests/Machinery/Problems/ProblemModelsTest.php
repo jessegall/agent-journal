@@ -149,9 +149,11 @@ final class ProblemModelsTest extends TestCase
         $ignore = ProblemIgnore::create($problem, $owner);
         $rule = ProblemAutoFix::create($owner, ProblemType::HostRelease);
 
-        $this->assertSame([$ignore->id], ProblemIgnore::query()->byActor($owner)->forProblem($problem)->pluck('id')->all());
+        $ignores = ProblemIgnore::query()->byActor($owner)->forProblem($problem)->pluck('id')->all();
+        $rules = ProblemAutoFix::query()->byActor($owner)->forType(ProblemType::HostRelease)->pluck('id')->all();
+        $this->assertSame([$ignore->id], $ignores);
         $this->assertSame($problem->fingerprint, $ignore->fingerprint);
-        $this->assertSame([$rule->id], ProblemAutoFix::query()->byActor($owner)->forType(ProblemType::HostRelease)->pluck('id')->all());
+        $this->assertSame([$rule->id], $rules);
 
         $ignore->show();
         $this->assertSame(0, ProblemIgnore::query()->byActor($owner)->count());

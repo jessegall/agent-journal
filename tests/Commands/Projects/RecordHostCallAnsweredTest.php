@@ -183,7 +183,12 @@ final class RecordHostCallAnsweredTest extends TestCase
     {
         $host = $this->journal->enrolledHost();
         $reported = [
-            ['route' => '/host/instructions/claim', 'status' => 0, 'reason' => 'refused', 'since' => '2026-11-24T10:00:00Z'],
+            [
+                'route' => '/host/instructions/claim',
+                'status' => 0,
+                'reason' => 'refused',
+                'since' => '2026-11-24T10:00:00Z',
+            ],
         ];
 
         $this->journal->hostCall(
@@ -213,6 +218,7 @@ final class RecordHostCallAnsweredTest extends TestCase
         $this->assertSame([[], [$host->hostId]], [$atCutoff, $pastCutoff]);
         $this->assertTrue(Host::query()->findOrFail($host->hostId)->hasLinkFailureBefore($failedAt->addSecond()));
         $this->assertFalse(Host::query()->findOrFail($host->hostId)->hasLinkFailureBefore($failedAt));
-        $this->assertSame([], Host::query()->containedSilentBefore(CarbonImmutable::now()->addHour())->pluck('id')->all());
+        $contained = Host::query()->containedSilentBefore(CarbonImmutable::now()->addHour())->pluck('id')->all();
+        $this->assertSame([], $contained);
     }
 }

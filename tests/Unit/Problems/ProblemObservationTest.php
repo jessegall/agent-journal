@@ -21,7 +21,11 @@ final class ProblemObservationTest extends TestCase
     public function test_a_diagnostic_repeated_with_a_new_time_keeps_its_fingerprint(): void
     {
         $first = $this->observation();
-        $again = $this->observation(since: '2026-11-28 15:40:00', title: 'mac-1.home still fails', source: 'Host mac-1');
+        $again = $this->observation(
+            source: 'Host mac-1',
+            since: '2026-11-28 15:40:00',
+            title: 'mac-1.home still fails',
+        );
 
         $this->assertSame($first->fingerprint(), $again->fingerprint());
     }

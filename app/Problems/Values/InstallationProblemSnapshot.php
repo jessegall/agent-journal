@@ -171,8 +171,8 @@ final readonly class InstallationProblemSnapshot
         }
 
         return match ($row['state'] ?? null) {
-            'healthy' => InstallationService::healthy($name, $type),
-            'failing' => self::failingOf($name, $type, $row),
+            'healthy' => new InstallationService($name, $type, null),
+            'failing' => new InstallationService($name, $type, self::failureOf($name, $row)),
             default => throw InvalidInstallationSnapshot::because("{$name} has an unknown state"),
         };
     }
@@ -180,7 +180,7 @@ final readonly class InstallationProblemSnapshot
     /**
      * @param  array<array-key, mixed>  $row
      */
-    private static function failingOf(string $name, InstallationServiceType $type, array $row): InstallationService
+    private static function failureOf(string $name, array $row): InstallationFailure
     {
         $code = InstallationFaultCode::tryFrom(is_string($row['code'] ?? null) ? $row['code'] : '');
         $attempts = $row['attempts'] ?? null;
@@ -198,7 +198,7 @@ final readonly class InstallationProblemSnapshot
 
         $since = self::utcTime($row['since'] ?? null, "{$name} since");
 
-        return InstallationService::failing($name, $type, $code, $since, $attempts, $isExhausted, $exitStatus);
+        return new InstallationFailure($code, $since, $attempts, $isExhausted, $exitStatus);
     }
 
     private static function utcTime(mixed $text, string $field): CarbonImmutable

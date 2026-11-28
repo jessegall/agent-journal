@@ -28,11 +28,12 @@ final class InstallationProblemSnapshotTest extends TestCase
         $this->assertTrue($snapshot->isAvailable);
         $this->assertSame(['web', 'scheduler'], array_map(fn ($service) => $service->name, $snapshot->services()));
         $givenUp = $snapshot->givenUp()[0];
+        $failure = $givenUp->failure;
         $this->assertSame(
             ['scheduler', InstallationServiceType::Service, InstallationFaultCode::Stopped, 3, 1, '14:40'],
             [
-                $givenUp->name, $givenUp->type, $givenUp->code, $givenUp->attempts, $givenUp->exitStatus,
-                $givenUp->since?->format('H:i'),
+                $givenUp->name, $givenUp->type, $failure?->code, $failure?->attempts, $failure?->exitStatus,
+                $failure?->since->format('H:i'),
             ],
         );
         $this->assertTrue($snapshot->configures('web'));
@@ -83,12 +84,16 @@ final class InstallationProblemSnapshotTest extends TestCase
             'an unknown state' => [self::snapshot(services: [['state' => 'sleeping'] + $healthy])],
             'an unsafe name' => [self::snapshot(services: [['name' => '../web'] + $healthy])],
             'a time that is not UTC' => [self::snapshot(observedAt: '2026-11-28T16:30:00+01:00')],
-            'a time that does not exist' => [self::snapshot(services: [['since' => '2026-02-31T10:00:00Z'] + $failing])],
+            'a time that does not exist' => [
+                self::snapshot(services: [['since' => '2026-02-31T10:00:00Z'] + $failing]),
+            ],
             'a stale snapshot' => [self::snapshot(observedAt: '2026-11-28T15:14:59Z')],
             'an observation ahead of the clock' => [self::snapshot(observedAt: '2026-11-28T15:30:31Z')],
             'an oversize file' => [str_pad(self::snapshot(), InstallationProblemSnapshot::BYTE_LIMIT + 1)],
             'a negative try count' => [self::snapshot(services: [['attempts' => -1] + $failing])],
-            'an exit status that is no number' => [self::snapshot(services: [['detail' => ['exitStatus' => '1']] + $failing])],
+            'an exit status that is no number' => [
+                self::snapshot(services: [['detail' => ['exitStatus' => '1']] + $failing]),
+            ],
         ];
     }
 

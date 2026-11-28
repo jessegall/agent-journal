@@ -4,25 +4,26 @@ declare(strict_types=1);
 
 namespace App\Problems\Contracts;
 
-use App\Problems\Values\ProblemCheck;
+use App\Problems\ProblemScanContext;
+use App\Problems\Values\LockedProblemSource;
 use App\Problems\Values\ProblemSubject;
-use Carbon\CarbonImmutable;
 
 /**
- * Where problems come from, such as the hosts or the updater's snapshot: it names its affected subjects in bounded
- * batches and checks any one subject on its own.
+ * Where problems come from, such as the hosts or the updater's snapshot: it names the subjects that have a problem
+ * and no active occurrence yet, in bounded batches, and checks any one subject under its lock, both against the same
+ * frozen scan context.
  */
 interface ProblemSource
 {
     /**
-     * Checks for the subjects affected now, in bounded batches.
+     * The subjects with a problem now that have no active occurrence yet.
      *
-     * @return iterable<ProblemCheck>
+     * @return iterable<ProblemSubject>
      */
-    public function current(CarbonImmutable $now): iterable;
+    public function candidates(ProblemScanContext $scan): iterable;
 
     /**
-     * Verifies the named subject, even one the candidate query left out.
+     * Locks the subject for the command transaction and checks it by the same conditions as the candidates.
      */
-    public function check(ProblemSubject $subject, CarbonImmutable $now): ProblemCheck;
+    public function lockSubject(ProblemSubject $subject, ProblemScanContext $scan): LockedProblemSource;
 }

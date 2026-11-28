@@ -71,7 +71,13 @@ final class HealTest extends TestCase
 
         $this->assertTrue($this->installation->docker->wasAsked(self::START_SERVICE));
         $this->assertSame(
-            ['state' => 'failing', 'code' => 'stopped', 'attempts' => 0, 'exhausted' => false, 'detail' => ['exitStatus' => 0]],
+            [
+                'state' => 'failing',
+                'code' => 'stopped',
+                'attempts' => 0,
+                'exhausted' => false,
+                'detail' => ['exitStatus' => 0],
+            ],
             $this->failing(self::WEB),
         );
     }
@@ -129,7 +135,13 @@ final class HealTest extends TestCase
 
         $this->assertCount(5, $this->installation->docker->callsHolding(self::RUN_STEP));
         $this->assertSame(
-            ['state' => 'failing', 'code' => 'failed-step', 'attempts' => 5, 'exhausted' => true, 'detail' => ['exitStatus' => 1]],
+            [
+                'state' => 'failing',
+                'code' => 'failed-step',
+                'attempts' => 5,
+                'exhausted' => true,
+                'detail' => ['exitStatus' => 1],
+            ],
             $this->failing(self::STEP),
         );
     }
