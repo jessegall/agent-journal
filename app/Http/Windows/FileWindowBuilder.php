@@ -43,7 +43,7 @@ final readonly class FileWindowBuilder implements WindowBuilder
             return $pane->status(FileWindowStatus::Empty)->finish();
         }
 
-        $selection = ProjectBinding::findLastHeardFromIn($this->served->environmentIds());
+        $selection = ProjectBinding::findLastContactIn($this->served->environmentIds());
 
         if ($selection->isEmpty()) {
             return $pane->status(FileWindowStatus::None)->finish();

@@ -43,6 +43,6 @@ final class BlockTaskTool extends TaskWriteTool
 
     protected function present(mixed $commandResult): ToolResult
     {
-        return ToolResult::ok(['state' => TaskStatus::Blocked->value]);
+        return ToolResult::succeeded(['state' => TaskStatus::Blocked->value]);
     }
 }

@@ -39,6 +39,6 @@ final class CommitUploadTool extends JournalWriteTool
 
     protected function present(mixed $attachmentId): ToolResult
     {
-        return ToolResult::ok(['attachment_id' => $attachmentId]);
+        return ToolResult::succeeded(['attachment_id' => $attachmentId]);
     }
 }

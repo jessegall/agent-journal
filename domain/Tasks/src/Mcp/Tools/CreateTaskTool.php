@@ -46,7 +46,7 @@ final class CreateTaskTool extends TaskWriteTool
 
     protected function present(mixed $taskId): ToolResult
     {
-        return ToolResult::ok([TaskReadResult::ID_ARGUMENT => $taskId]);
+        return ToolResult::succeeded([TaskReadResult::ID_ARGUMENT => $taskId]);
     }
 
     /**

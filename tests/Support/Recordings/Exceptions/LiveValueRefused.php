@@ -17,18 +17,18 @@ final class LiveValueRefused extends RuntimeException
         return new self("{$place} is empty where the recording held {$recorded}.");
     }
 
-    public static function shape(string $place, string $heard, string $recorded): self
+    public static function shape(string $place, string $live, string $recorded): self
     {
-        return new self("{$place} is {$heard}, not of the shape of {$recorded}.");
+        return new self("{$place} is {$live}, not of the shape of {$recorded}.");
     }
 
-    public static function bound(string $place, string $heard, string $fake, string $earlier): self
+    public static function bound(string $place, string $live, string $fake, string $earlier): self
     {
-        return new self("{$place} is {$heard} where {$fake} is already {$earlier}.");
+        return new self("{$place} is {$live} where {$fake} is already {$earlier}.");
     }
 
-    public static function standsFor(string $place, string $heard, string $fake): self
+    public static function standsFor(string $place, string $live, string $fake): self
     {
-        return new self("{$place} is {$heard}, which {$fake} already stands for.");
+        return new self("{$place} is {$live}, which {$fake} already stands for.");
     }
 }

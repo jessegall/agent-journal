@@ -53,6 +53,6 @@ final class CommandTypeProposeTool extends JournalWriteTool
      */
     protected function present(mixed $reply): ToolResult
     {
-        return ToolResult::ok(ProposalReceived::from($reply->toArray()));
+        return ToolResult::succeeded(ProposalReceived::from($reply->toArray()));
     }
 }

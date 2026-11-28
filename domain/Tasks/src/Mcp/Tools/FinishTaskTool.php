@@ -46,6 +46,6 @@ final class FinishTaskTool extends TaskWriteTool
 
     protected function present(mixed $commandResult): ToolResult
     {
-        return ToolResult::ok(['state' => TaskStatus::Finished->value]);
+        return ToolResult::succeeded(['state' => TaskStatus::Finished->value]);
     }
 }

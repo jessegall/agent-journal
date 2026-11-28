@@ -37,6 +37,6 @@ final class FinishReminderTool extends JournalWriteTool
 
     protected function present(mixed $commandReply): ToolResult
     {
-        return ToolResult::ok(['finished' => true]);
+        return ToolResult::succeeded(['finished' => true]);
     }
 }

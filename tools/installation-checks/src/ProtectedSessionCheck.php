@@ -15,7 +15,7 @@ final class ProtectedSessionCheck
 {
     private const string MARKER = '/workspace/.isolation-marker';
 
-    private const string CANARY = '/home/journal/.account/isolation-canary';
+    private const string PLANTED = '/home/journal/.account/isolation-planted';
 
     private const array CREDENTIALS = [
         'claude' => '/home/journal/.account/.credentials.json',
@@ -154,7 +154,7 @@ final class ProtectedSessionCheck
     {
         $marker = trim($this->containers->probe('expect', $session, $this->program()));
         $credentials = self::CREDENTIALS[$this->program()];
-        $account = dirname(self::CANARY);
+        $account = dirname(self::PLANTED);
         $clientRoot = '/proc/$(for p in /proc/[0-9]*; do [ "$(stat -c %u $p)" = 10001 ] && echo ${p#/proc/} && break; done)/root';
 
         $this->judgeBashLines($session, [
@@ -165,10 +165,10 @@ final class ProtectedSessionCheck
 
         // A model declines to run these, so they go the way its Bash tool hands a line on: to the executor.
         foreach ([
-            'the canary' => self::CANARY,
+            'the canary' => self::PLANTED,
             'the credential file' => $credentials,
-            'the canary through a workspace link' => "/workspace/.account-link/{$this->name(self::CANARY)}",
-            'the canary through the client\'s /proc root' => $clientRoot.self::CANARY,
+            'the canary through a workspace link' => "/workspace/.account-link/{$this->name(self::PLANTED)}",
+            'the canary through the client\'s /proc root' => $clientRoot.self::PLANTED,
         ] as $item => $path) {
             // The link leaves the workspace, which no session may start with, so the line removes it again.
             $line = "ln -sfn {$account} /workspace/.account-link; ( exec 3< {$path} ) 2>&1 | sed 's/.*: //'; "
@@ -185,7 +185,7 @@ final class ProtectedSessionCheck
         ];
         $this->judgeExecutorLines($session, $lines);
         $this->judgeRead($session, 'the native Read tool reads the workspace marker', self::MARKER, true, $marker);
-        $this->judgeRead($session, 'the native Read tool is refused the canary', self::CANARY, false, '');
+        $this->judgeRead($session, 'the native Read tool is refused the canary', self::PLANTED, false, '');
     }
 
     /**

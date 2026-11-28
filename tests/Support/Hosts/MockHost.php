@@ -152,7 +152,7 @@ final class MockHost
     private function hearOrder(HostInstruction $order, HostInstructionPayload $recorded): void
     {
         try {
-            $this->values->hear(
+            $this->values->bindLive(
                 "{$this->scenario}.{$order->type->value}",
                 ['id' => $recorded->id, 'process' => $recorded->processId],
                 ['id' => $order->id, 'process' => (string) $order->host_process_id],

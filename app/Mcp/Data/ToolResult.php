@@ -32,7 +32,7 @@ final class ToolResult extends Data
      * @param  array<string, mixed>|JsonSerializable  $responseFields
      * @param  list<NextAction>  $nextActions
      */
-    public static function ok(array|JsonSerializable $responseFields, array $nextActions = []): self
+    public static function succeeded(array|JsonSerializable $responseFields, array $nextActions = []): self
     {
         $payload = $responseFields instanceof JsonSerializable ? $responseFields->jsonSerialize() : $responseFields;
 

@@ -36,7 +36,7 @@ final class RecordHeartbeatTest extends TestCase
         $this->journal->owner()
             ->agent('Writer')
             ->withAgent('Writer', fn (TestAgent $writer) => $writer
-                ->session(fn (TestSession $session) => $session->beat()))
+                ->session(fn (TestSession $session) => $session->sendHeartbeat()))
             ->assertJournal(fn (Assert $journal) => $journal
                 ->has('agents.Writer.session', fn (Assert $session) => $session
                     ->where('status', SessionStatus::Active)
@@ -53,7 +53,7 @@ final class RecordHeartbeatTest extends TestCase
             ->agent('Writer')
             ->withAgent('Writer', fn (TestAgent $writer) => $writer->session(fn (TestSession $session) => $session
                 ->silentFor(121)
-                ->beat()))
+                ->sendHeartbeat()))
             ->assertJournal(fn (Assert $journal) => $journal
                 ->has('agents.Writer.session', fn (Assert $session) => $session
                     ->where('status', SessionStatus::Active)
@@ -116,7 +116,7 @@ final class RecordHeartbeatTest extends TestCase
             ->assertRefused(
                 CredentialRejected::class,
                 fn (TestJournal $journal) => $journal->withAgent('Writer', fn (TestAgent $writer) => $writer->session(
-                    fn (TestSession $session) => $session->beat(),
+                    fn (TestSession $session) => $session->sendHeartbeat(),
                 )),
                 fn (CredentialRejected $rejected) => $this->assertSame(
                     $expected->getMessage(),

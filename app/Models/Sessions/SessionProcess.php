@@ -663,7 +663,7 @@ final class SessionProcess extends JournalModel implements EventSource, Readable
             ->whereNotIn('id', HostProcess::query()->takenUp()->startIds())
             ->whereIn('session_id', AgentSession::query()
                 ->withAnyStatus(SessionStatus::running())
-                ->neverBeat()
+                ->neverHadHeartbeat()
                 ->keys());
     }
 
@@ -692,7 +692,7 @@ final class SessionProcess extends JournalModel implements EventSource, Readable
                         : $hosted->whereNotIn('host_id', $unreachableHosts))))
             ->whereIn('session_id', AgentSession::query()
                 ->withAnyStatus(SessionStatus::running())
-                ->neverBeat()
+                ->neverHadHeartbeat()
                 ->keys());
     }
 

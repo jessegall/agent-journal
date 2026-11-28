@@ -51,7 +51,7 @@ final class BeginUploadTool extends JournalWriteTool
 
     protected function present(mixed $uploadId): ToolResult
     {
-        return ToolResult::ok(['upload_id' => $uploadId]);
+        return ToolResult::succeeded(['upload_id' => $uploadId]);
     }
 
     /**

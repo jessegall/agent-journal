@@ -59,7 +59,7 @@ final class NavigationAnswerTool extends JournalWriteTool
 
     protected function present(mixed $decision): ToolResult
     {
-        return ToolResult::ok(['round' => $decision->requestId, 'progress' => $decision->progress->value], []);
+        return ToolResult::succeeded(['round' => $decision->requestId, 'progress' => $decision->progress->value], []);
     }
 
     /**

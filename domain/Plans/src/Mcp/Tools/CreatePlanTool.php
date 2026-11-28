@@ -48,7 +48,7 @@ final class CreatePlanTool extends PlanWriteTool
 
     protected function present(mixed $planId): ToolResult
     {
-        return ToolResult::ok(['plan_id' => $planId]);
+        return ToolResult::succeeded(['plan_id' => $planId]);
     }
 
     /**

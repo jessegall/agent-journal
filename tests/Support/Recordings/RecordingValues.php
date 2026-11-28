@@ -19,27 +19,27 @@ final class RecordingValues
     private array $bound = [];
 
     /**
-     * Binds the fakes of the recorded value to the live values the heard one holds in the same places.
+     * Binds the fakes of the recorded value to the live values the live one holds in the same places.
      *
      * @throws LiveValueRefused
      */
-    public function hear(string $place, mixed $recorded, mixed $heard): void
+    public function bindLive(string $place, mixed $recorded, mixed $live): void
     {
         if (is_array($recorded)) {
             foreach ($recorded as $key => $value) {
-                $this->hear("{$place}.{$key}", $value, is_array($heard) ? $heard[$key] ?? null : null);
+                $this->bindLive("{$place}.{$key}", $value, is_array($live) ? $live[$key] ?? null : null);
             }
 
             return;
         }
 
         if (is_string($recorded)) {
-            $this->bind($place, $recorded, is_string($heard) ? $heard : '');
+            $this->bind($place, $recorded, is_string($live) ? $live : '');
         }
     }
 
     /**
-     * The recorded text with each bound fake replaced by its live value; a fake never heard stays.
+     * The recorded text with each bound fake replaced by its live value; a fake never bound stays.
      */
     public function live(string $recorded): string
     {
@@ -57,7 +57,7 @@ final class RecordingValues
     /**
      * @throws LiveValueRefused
      */
-    private function bind(string $place, string $recorded, string $heard): void
+    private function bind(string $place, string $recorded, string $live): void
     {
         [$fakes, $pattern] = $this->fakesOf($recorded);
 
@@ -65,15 +65,15 @@ final class RecordingValues
             return;
         }
 
-        if ($heard === '') {
+        if ($live === '') {
             throw LiveValueRefused::empty($place, $recorded);
         }
 
-        $isSameShape = $this->isUrl($recorded) === $this->isUrl($heard)
-            && str_starts_with($recorded, '/') === str_starts_with($heard, '/');
+        $isSameShape = $this->isUrl($recorded) === $this->isUrl($live)
+            && str_starts_with($recorded, '/') === str_starts_with($live, '/');
 
-        if (! $isSameShape || preg_match($pattern, $heard, $live) !== 1) {
-            throw LiveValueRefused::shape($place, $heard, $recorded);
+        if (! $isSameShape || preg_match($pattern, $live, $live) !== 1) {
+            throw LiveValueRefused::shape($place, $live, $recorded);
         }
 
         foreach ($fakes as $index => $fake) {

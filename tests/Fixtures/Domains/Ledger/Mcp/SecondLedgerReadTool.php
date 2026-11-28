@@ -21,6 +21,6 @@ final class SecondLedgerReadTool extends JournalReadTool
 {
     protected function read(ToolArguments $arguments): ToolResult
     {
-        return ToolResult::ok([], []);
+        return ToolResult::succeeded([], []);
     }
 }

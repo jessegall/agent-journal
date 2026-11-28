@@ -54,7 +54,7 @@ abstract class AssignmentWriteTool extends JournalWriteTool
     {
         $outcome = $change->outcomes[0];
 
-        return ToolResult::ok([
+        return ToolResult::succeeded([
             'outcome' => $outcome->type->value,
             'changed' => count($change->changes),
             'assignment' => $outcome->current?->reference->toArray(),

@@ -46,6 +46,6 @@ final class CommandRequestSampleTool extends JournalWriteTool
 
     protected function present(mixed $reply): ToolResult
     {
-        return ToolResult::ok(['run_id' => $reply]);
+        return ToolResult::succeeded(['run_id' => $reply]);
     }
 }

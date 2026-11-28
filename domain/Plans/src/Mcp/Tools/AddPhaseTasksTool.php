@@ -45,6 +45,6 @@ final class AddPhaseTasksTool extends PlanWriteTool
 
     protected function present(mixed $commandResult): ToolResult
     {
-        return ToolResult::ok([]);
+        return ToolResult::succeeded([]);
     }
 }

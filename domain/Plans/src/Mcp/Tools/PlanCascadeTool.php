@@ -70,7 +70,7 @@ abstract class PlanCascadeTool extends JournalWriteTool
      */
     final protected function present(mixed $assignmentResult): ToolResult
     {
-        return ToolResult::ok([
+        return ToolResult::succeeded([
             'changed' => $assignmentResult->count(AssignmentOutcomeType::Changed),
             'unchanged' => $assignmentResult->count(AssignmentOutcomeType::Unchanged),
             'skipped_finished' => $assignmentResult->count(AssignmentOutcomeType::SkippedFinished),

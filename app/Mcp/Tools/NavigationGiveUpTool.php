@@ -49,6 +49,6 @@ final class NavigationGiveUpTool extends JournalWriteTool
 
     protected function present(mixed $completion): ToolResult
     {
-        return ToolResult::ok(['abandoned' => $completion], []);
+        return ToolResult::succeeded(['abandoned' => $completion], []);
     }
 }

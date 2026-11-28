@@ -36,6 +36,6 @@ final class StartPlanTool extends PlanWriteTool
 
     protected function present(mixed $commandResult): ToolResult
     {
-        return ToolResult::ok(['state' => PlanStatus::Started->value]);
+        return ToolResult::succeeded(['state' => PlanStatus::Started->value]);
     }
 }

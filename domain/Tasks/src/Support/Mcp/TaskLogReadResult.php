@@ -45,7 +45,7 @@ final readonly class TaskLogReadResult
 
         $line = $entry->line;
 
-        return ToolResult::ok([
+        return ToolResult::succeeded([
             'task_id' => $task->id,
             'number' => $task->number,
             'location' => TaskLogLocation::of($line)->label(),

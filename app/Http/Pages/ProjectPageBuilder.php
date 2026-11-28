@@ -36,7 +36,7 @@ final readonly class ProjectPageBuilder implements PageBuilder
     {
         $input = $this->requests->forVisit(ProjectWindowRequest::class, $visit);
 
-        $found = ProjectBinding::findLastHeardFromIn($this->served->environmentIds());
+        $found = ProjectBinding::findLastContactIn($this->served->environmentIds());
 
         if (! $found->isDefined()) {
             return $this->window(ProjectWindowStatus::None, null, null);

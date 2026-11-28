@@ -970,7 +970,7 @@ final class TestHost
      *
      * @return list<array<string, mixed>>
      */
-    public function heardByCodex(): array
+    public function receivedByCodex(): array
     {
         return $this->startsIn("{$this->installation()}/codex-heard.jsonl");
     }

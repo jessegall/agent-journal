@@ -123,7 +123,7 @@ final readonly class DocumentReader implements DocumentReaderContract
             revision: $position->revision,
         ), self::KEY)] : [];
 
-        return ToolResult::ok([
+        return ToolResult::succeeded([
             ...$card->toArray(),
             'revisions' => $page->map(fn (DocumentRevision $revision) => [
                 'revision' => $revision->number,

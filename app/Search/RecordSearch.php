@@ -379,14 +379,14 @@ final readonly class RecordSearch implements RecordSearchContract
                 return false;
             }
 
-            $leadingSource = $progress->leadingSource();
-            $head = $leadingSource?->head();
+            $firstSource = $progress->firstSource();
+            $head = $firstSource?->head();
 
-            if ($leadingSource === null || $head === null) {
+            if ($firstSource === null || $head === null) {
                 return false;
             }
 
-            $leadingSource->dropHead();
+            $firstSource->dropHead();
 
             if ($progress->wasDelivered($head->identity) || ! $progress->isAfterLastShown($head)) {
                 continue;
@@ -396,7 +396,7 @@ final readonly class RecordSearch implements RecordSearchContract
                 continue;
             }
 
-            $hit = $this->shown($reader, $sources[$leadingSource->sourceKey], $fresh[$head->identity->key()] ?? null);
+            $hit = $this->shown($reader, $sources[$firstSource->sourceKey], $fresh[$head->identity->key()] ?? null);
 
             if ($hit === null) {
                 continue;
@@ -405,7 +405,7 @@ final readonly class RecordSearch implements RecordSearchContract
             $fitting = self::fitting($hit, $emitted);
 
             if ($fitting === null) {
-                $leadingSource->putBack($head);
+                $firstSource->putBack($head);
 
                 return true;
             }

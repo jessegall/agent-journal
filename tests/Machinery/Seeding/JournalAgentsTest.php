@@ -37,7 +37,7 @@ final class JournalAgentsTest extends TestCase
             ->assertJournal(fn (Assert $journal) => $journal
                 ->where('agents.Writer.session.status', SessionStatus::Silent))
             ->withAgent('Writer', fn (TestAgent $writer) => $writer
-                ->session(fn (TestSession $session) => $session->beat()))
+                ->session(fn (TestSession $session) => $session->sendHeartbeat()))
             ->assertJournal(fn (Assert $journal) => $journal
                 ->has('agents.Writer.session', fn (Assert $session) => $session
                     ->where('status', SessionStatus::Active)
@@ -77,7 +77,7 @@ final class JournalAgentsTest extends TestCase
             $this->journal->assertRefused(
                 Throwable::class,
                 fn (TestJournal $journal) => $journal->withAgent($agent, fn (TestAgent $refused) => $refused->session(
-                    fn (TestSession $session) => $session->beat(),
+                    fn (TestSession $session) => $session->sendHeartbeat(),
                 )),
             );
         }

@@ -42,6 +42,6 @@ final class LogTaskTool extends TaskWriteTool
 
     protected function present(mixed $commandResult): ToolResult
     {
-        return ToolResult::ok(['entry_id' => $commandResult]);
+        return ToolResult::succeeded(['entry_id' => $commandResult]);
     }
 }

@@ -94,21 +94,21 @@ final class SearchProgress
     /**
      * The source whose head leads the one global order, among the sources with a head.
      */
-    public function leadingSource(): SourceProgress|null
+    public function firstSource(): SourceProgress|null
     {
-        $leadingSource = null;
+        $firstSource = null;
 
         foreach ($this->sources as $source) {
             if ($source->head() === null) {
                 continue;
             }
 
-            if ($leadingSource === null || $source->leads($leadingSource)) {
-                $leadingSource = $source;
+            if ($firstSource === null || $source->comesBefore($firstSource)) {
+                $firstSource = $source;
             }
         }
 
-        return $leadingSource;
+        return $firstSource;
     }
 
     public function toJson(): string

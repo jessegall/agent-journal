@@ -20,7 +20,7 @@ final class HandsArraysToTheWire
 
     public function result(Data $answer): ToolResult
     {
-        return ToolResult::ok($answer->toArray());
+        return ToolResult::succeeded($answer->toArray());
     }
 
     public function handedResponse(Data $answer): JsonResponse
@@ -30,6 +30,6 @@ final class HandsArraysToTheWire
 
     public function handedResult(Data $answer): ToolResult
     {
-        return ToolResult::ok($answer);
+        return ToolResult::succeeded($answer);
     }
 }

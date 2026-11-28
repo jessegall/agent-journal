@@ -8,7 +8,7 @@ import type { ButtonNode } from "@kit/dockCards";
  */
 const props = defineProps<{ node: ButtonNode }>();
 
-const variants = {
+const buttonStyles = {
   primary: "primary",
   secondary: "bordered",
   quiet: "word",
@@ -22,7 +22,7 @@ function press(): void {
 <template>
   <Button
     class="w-fit"
-    :variant="variants[node.emphasis]"
+    :variant="buttonStyles[node.emphasis]"
     size="small"
     @click="press"
     >{{ node.label }}</Button

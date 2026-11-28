@@ -12,7 +12,7 @@ use Tests\Support\Recordings\RecordingValues;
 use Tests\TestCase;
 
 /**
- * The fakes of a real recording bind to the live values heard in their places, by shape.
+ * The fakes of a real recording bind to the live values sent in their places, by shape.
  */
 final class RecordingValuesTest extends TestCase
 {
@@ -26,10 +26,10 @@ final class RecordingValuesTest extends TestCase
         $claim = $this->recordedClaim();
         $recorded = (array) json_decode($claim->body, true);
         $fake = (string) $recorded['instructions'][0]['id'];
-        $heard = (array) json_decode(str_replace($fake, self::LIVE_INSTRUCTION_ID, $claim->body), true);
+        $live = (array) json_decode(str_replace($fake, self::LIVE_INSTRUCTION_ID, $claim->body), true);
         $values = new RecordingValues();
 
-        $values->hear('claim', $recorded, $heard);
+        $values->bindLive('claim', $recorded, $live);
 
         $this->assertSame('{"id":"'.self::LIVE_INSTRUCTION_ID.'"}', $values->live('{"id":"'.$fake.'"}'));
     }
@@ -38,7 +38,7 @@ final class RecordingValuesTest extends TestCase
     {
         $this->expectExceptionObject(LiveValueRefused::empty('claim.path', $this->recordedClaim()->path));
 
-        new RecordingValues()->hear('claim', ['path' => $this->recordedClaim()->path], ['path' => '']);
+        new RecordingValues()->bindLive('claim', ['path' => $this->recordedClaim()->path], ['path' => '']);
     }
 
     public function test_an_address_of_another_shape_is_refused(): void
@@ -47,20 +47,20 @@ final class RecordingValuesTest extends TestCase
 
         $this->expectException(LiveValueRefused::class);
 
-        new RecordingValues()->hear('claim', ['path' => $path], ['path' => "http://journal.test{$path}"]);
+        new RecordingValues()->bindLive('claim', ['path' => $path], ['path' => "http://journal.test{$path}"]);
     }
 
     public function test_a_live_value_one_fake_stands_for_is_refused_to_another(): void
     {
         [$first, $second] = $this->recordedOutputPaths();
         $values = new RecordingValues();
-        $values->hear('host', ['path' => $first], ['path' => $first]);
+        $values->bindLive('host', ['path' => $first], ['path' => $first]);
 
         // The refusal names the live part that the other fake already stands for, as the Go twin does.
         $process = explode('/', $first)[3];
         $this->expectExceptionObject(LiveValueRefused::standsFor('host.path', $process, $process));
 
-        $values->hear('host', ['path' => $second], ['path' => $first]);
+        $values->bindLive('host', ['path' => $second], ['path' => $first]);
     }
 
     public function test_a_fake_inside_a_longer_fake_is_not_replaced(): void
@@ -69,7 +69,7 @@ final class RecordingValuesTest extends TestCase
         $process = explode('/', $first)[3];
         $digest = 'sha256:'.str_repeat('0', 64 - strlen($process) - 1).$process.'0';
         $values = new RecordingValues();
-        $values->hear('host', $process, self::LIVE_INSTRUCTION_ID);
+        $values->bindLive('host', $process, self::LIVE_INSTRUCTION_ID);
 
         $this->assertSame($digest, $values->live($digest));
     }

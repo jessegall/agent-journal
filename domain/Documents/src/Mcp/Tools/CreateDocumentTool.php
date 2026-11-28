@@ -48,7 +48,7 @@ final class CreateDocumentTool extends JournalWriteTool
 
     protected function present(mixed $document): ToolResult
     {
-        return ToolResult::ok([
+        return ToolResult::succeeded([
             'doc_id' => $document->number,
             'document_id' => $document->id,
             'revision' => $document->revision,

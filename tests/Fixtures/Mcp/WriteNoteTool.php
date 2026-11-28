@@ -34,6 +34,6 @@ final class WriteNoteTool extends JournalWriteTool
 
     protected function present(mixed $result): ToolResult
     {
-        return ToolResult::ok(['note_id' => $result]);
+        return ToolResult::succeeded(['note_id' => $result]);
     }
 }

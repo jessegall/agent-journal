@@ -34,6 +34,6 @@ final class FocusTaskTool extends TaskWriteTool
 
     protected function present(mixed $commandResult): ToolResult
     {
-        return ToolResult::ok(['focused' => true]);
+        return ToolResult::succeeded(['focused' => true]);
     }
 }

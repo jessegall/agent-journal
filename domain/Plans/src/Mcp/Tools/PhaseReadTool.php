@@ -44,7 +44,7 @@ final class PhaseReadTool extends JournalReadTool
         $next = $offset + PlanDetailsResolver::TASKS_PER_READ;
         $position = new Continuation($this->name(), $phase->id, [], $next, revision: $phase->revision);
 
-        return ToolResult::ok([
+        return ToolResult::succeeded([
             'phase_id' => $phase->id,
             'plan_id' => $phase->planId,
             'number' => $phase->number,

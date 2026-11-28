@@ -42,6 +42,6 @@ final class CreateReminderTool extends JournalWriteTool
 
     protected function present(mixed $commandReply): ToolResult
     {
-        return ToolResult::ok(['reminder_id' => $commandReply]);
+        return ToolResult::succeeded(['reminder_id' => $commandReply]);
     }
 }

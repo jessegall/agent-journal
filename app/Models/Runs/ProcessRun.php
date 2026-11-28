@@ -190,7 +190,7 @@ final class ProcessRun extends JournalModel implements EventSource, ProjectOwned
         if ($this->consumed_at !== null) {
             $sameKey = hash_equals($this->consuming_key_hash, $keyHash);
 
-            if ($sameKey && ! $this->hasHeardFromItsHost()) {
+            if ($sameKey && ! $this->hasContactFromItsHost()) {
                 return $eventKey;
             }
 
@@ -345,7 +345,7 @@ final class ProcessRun extends JournalModel implements EventSource, ProjectOwned
     /**
      * Whether the host that took the run has sent anything for it: a heartbeat or a part.
      */
-    public function hasHeardFromItsHost(): bool
+    public function hasContactFromItsHost(): bool
     {
         return $this->heartbeat_at !== null || $this->parts()->exists();
     }

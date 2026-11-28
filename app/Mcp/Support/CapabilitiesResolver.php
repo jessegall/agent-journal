@@ -26,7 +26,7 @@ final readonly class CapabilitiesResolver
 
     public function read(): ToolResult
     {
-        return ToolResult::ok([
+        return ToolResult::succeeded([
             'contract_version' => JournalServer::contractVersion(),
             'server_build' => $this->version->label(),
             'protocol_version' => $this->request->header(self::PROTOCOL_HEADER),

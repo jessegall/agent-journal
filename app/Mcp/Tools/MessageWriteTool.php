@@ -14,7 +14,7 @@ abstract class MessageWriteTool extends JournalWriteTool
 {
     final protected function present(mixed $answer): ToolResult
     {
-        return ToolResult::ok($this->payload($answer), []);
+        return ToolResult::succeeded($this->payload($answer), []);
     }
 
     /**

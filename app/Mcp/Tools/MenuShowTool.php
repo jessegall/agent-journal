@@ -42,6 +42,6 @@ final class MenuShowTool extends JournalReadTool
     {
         $owner = $this->admission->owner();
 
-        return ToolResult::ok($this->navigation->menuEntry($owner, $arguments->text('entry')), []);
+        return ToolResult::succeeded($this->navigation->menuEntry($owner, $arguments->text('entry')), []);
     }
 }

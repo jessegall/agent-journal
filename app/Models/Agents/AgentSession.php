@@ -946,7 +946,7 @@ final class AgentSession extends JournalModel implements EventSource, ReadableMo
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function neverBeat(Builder $query): void
+    protected function neverHadHeartbeat(Builder $query): void
     {
         $query->whereNull('last_heartbeat_at');
     }
@@ -982,7 +982,7 @@ final class AgentSession extends JournalModel implements EventSource, ReadableMo
     protected function showedNoLifeSince(Builder $query, CarbonImmutable $cutoff): void
     {
         $query->where(fn (Builder $silent) => $silent->where('last_heartbeat_at', '<=', $cutoff)
-            ->orWhere(fn (Builder $neverBeat) => $neverBeat
+            ->orWhere(fn (Builder $neverHadHeartbeat) => $neverHadHeartbeat
                 ->whereNull('last_heartbeat_at')
                 ->where('created_at', '<=', $cutoff)));
     }

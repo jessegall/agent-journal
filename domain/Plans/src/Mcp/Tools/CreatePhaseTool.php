@@ -37,6 +37,6 @@ final class CreatePhaseTool extends PlanWriteTool
 
     protected function present(mixed $phaseId): ToolResult
     {
-        return ToolResult::ok(['phase_id' => $phaseId]);
+        return ToolResult::succeeded(['phase_id' => $phaseId]);
     }
 }

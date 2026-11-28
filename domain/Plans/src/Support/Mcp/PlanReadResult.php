@@ -97,7 +97,7 @@ final readonly class PlanReadResult
             ];
         }
 
-        return ToolResult::ok($fields, $next === null ? [] : [$this->continuations->link($next, 'plan_id')]);
+        return ToolResult::succeeded($fields, $next === null ? [] : [$this->continuations->link($next, 'plan_id')]);
     }
 
     private function nextPhases(

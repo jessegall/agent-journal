@@ -108,12 +108,12 @@ final class CallReplay
             throw LiveValueRefused::shape("call {$index} method", $method, $call['answered']->method);
         }
 
-        $values->hear("call {$index} path", $call['answered']->path, $path);
+        $values->bindLive("call {$index} path", $call['answered']->path, $path);
         $sent = json_decode($call['asked']->body ?? '', true);
-        $heard = json_decode($body, true);
+        $live = json_decode($body, true);
 
-        if (is_array($sent) && is_array($heard)) {
-            $values->hear("call {$index} body", $sent, $heard);
+        if (is_array($sent) && is_array($live)) {
+            $values->bindLive("call {$index} body", $sent, $live);
         }
     }
 

@@ -44,6 +44,6 @@ final class MessageReactionTool extends JournalWriteTool
 
     protected function present(mixed $messageId): ToolResult
     {
-        return ToolResult::ok(['message_id' => $messageId]);
+        return ToolResult::succeeded(['message_id' => $messageId]);
     }
 }

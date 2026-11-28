@@ -54,6 +54,9 @@ final class NavigationDoneTool extends JournalWriteTool
 
     protected function present(mixed $completion): ToolResult
     {
-        return ToolResult::ok(['round' => $completion->requestId, 'progress' => $completion->progress->value], []);
+        return ToolResult::succeeded([
+            'round' => $completion->requestId,
+            'progress' => $completion->progress->value,
+        ], []);
     }
 }

@@ -38,7 +38,7 @@ function hit(id: string) {
     return { recordId: id };
 }
 
-function ok(value: Answer): Loaded {
+function succeeded(value: Answer): Loaded {
     return { status: 'ok', value };
 }
 
@@ -73,8 +73,8 @@ describe('the search palette reads', () => {
         search.searchSoon();
         vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
 
-        answers[1](ok({ status: 'complete', hits: [hit('new')], continuation: null, hints: [] }));
-        answers[0](ok({ status: 'complete', hits: [hit('old')], continuation: null, hints: [] }));
+        answers[1](succeeded({ status: 'complete', hits: [hit('new')], continuation: null, hints: [] }));
+        answers[0](succeeded({ status: 'complete', hits: [hit('old')], continuation: null, hints: [] }));
         await vi.runAllTimersAsync();
 
         expect(search.hits.value.map((found) => found.recordId)).toEqual(['new']);
@@ -87,7 +87,7 @@ describe('the search palette reads', () => {
         vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
         search.reset();
 
-        answers[0](ok({ status: 'complete', hits: [hit('late')], continuation: null, hints: [] }));
+        answers[0](succeeded({ status: 'complete', hits: [hit('late')], continuation: null, hints: [] }));
         await vi.runAllTimersAsync();
 
         expect(search.answer.value).toBeNull();
@@ -100,9 +100,9 @@ describe('the search palette reads', () => {
         search.searchSoon();
         vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
 
-        answers[0](ok({ status: 'pending', hits: [hit('a')], continuation: 'c1', hints: [] }));
+        answers[0](succeeded({ status: 'pending', hits: [hit('a')], continuation: 'c1', hints: [] }));
         await vi.runAllTimersAsync();
-        answers[1](ok({ status: 'more', hits: [hit('b')], continuation: 'c2', hints: [] }));
+        answers[1](succeeded({ status: 'more', hits: [hit('b')], continuation: 'c2', hints: [] }));
         await vi.runAllTimersAsync();
 
         expect(asked[1]).toEqual({ query: '', within: null, limit: null, continuation: 'c1' });
@@ -116,7 +116,7 @@ describe('the search palette reads', () => {
         search.searchSoon();
         vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
 
-        answers[0](ok({ status: 'complete', hits: [], continuation: null, hints: [] }));
+        answers[0](succeeded({ status: 'complete', hits: [], continuation: null, hints: [] }));
         await vi.runAllTimersAsync();
 
         expect(search.hits.value).toEqual([]);
@@ -129,7 +129,7 @@ describe('the search palette reads', () => {
         search.words.value = 'driver';
         search.searchSoon();
         vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
-        answers[0](ok({ status: 'more', hits: [hit('a')], continuation: 'c1', hints: [] }));
+        answers[0](succeeded({ status: 'more', hits: [hit('a')], continuation: 'c1', hints: [] }));
         await vi.runAllTimersAsync();
 
         void search.continueSearch('c1');
@@ -144,7 +144,7 @@ describe('the search palette reads', () => {
         search.words.value = 'driver';
         search.searchSoon();
         vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
-        answers[0](ok({ status: 'complete', hits: [hit('a')], continuation: null, hints: [] }));
+        answers[0](succeeded({ status: 'complete', hits: [hit('a')], continuation: null, hints: [] }));
         await vi.runAllTimersAsync();
 
         purgers.forEach((purger) => purger());

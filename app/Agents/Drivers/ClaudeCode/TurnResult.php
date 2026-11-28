@@ -128,20 +128,20 @@ final class TurnResult implements TurnResultContract
     /**
      * Each measured window of the event on its own, so a malformed window never drops a valid sibling.
      */
-    private function readWindows(mixed $info, CarbonImmutable $now): void
+    private function readWindows(mixed $rateLimits, CarbonImmutable $now): void
     {
-        if (! is_array($info)) {
+        if (! is_array($rateLimits)) {
             return;
         }
 
-        if (! is_array($info['unifiedWindows'] ?? null)) {
-            $this->readWindow(UsageWindowSlot::tryFrom((string) ($info['rateLimitType'] ?? '')), $info, $now);
+        if (! is_array($rateLimits['unifiedWindows'] ?? null)) {
+            $this->readWindow(UsageWindowSlot::tryFrom((string) ($rateLimits['rateLimitType'] ?? '')), $rateLimits, $now);
 
             return;
         }
 
-        $this->readWindow(UsageWindowSlot::FiveHour, $info['unifiedWindows']['five_hour'] ?? null, $now);
-        $this->readWindow(UsageWindowSlot::SevenDay, $info['unifiedWindows']['seven_day'] ?? null, $now);
+        $this->readWindow(UsageWindowSlot::FiveHour, $rateLimits['unifiedWindows']['five_hour'] ?? null, $now);
+        $this->readWindow(UsageWindowSlot::SevenDay, $rateLimits['unifiedWindows']['seven_day'] ?? null, $now);
     }
 
     /**

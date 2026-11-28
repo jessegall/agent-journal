@@ -26,7 +26,7 @@ final class LoaderReplyData extends Data
         public readonly array|Optional $errors = new Optional(),
     ) {}
 
-    public static function ok(string $token, Data $value): self
+    public static function succeeded(string $token, Data $value): self
     {
         return self::from(['token' => $token, 'status' => LoaderStatus::Ok, 'value' => $value]);
     }

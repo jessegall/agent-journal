@@ -43,6 +43,6 @@ final class CommentOnReportTool extends JournalWriteTool
 
     protected function present(mixed $commentId): ToolResult
     {
-        return ToolResult::ok(['comment_id' => $commentId]);
+        return ToolResult::succeeded(['comment_id' => $commentId]);
     }
 }

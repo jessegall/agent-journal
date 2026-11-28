@@ -93,6 +93,6 @@ final readonly class PublicationLists
             )),
         ])] : [];
 
-        return ToolResult::ok(['cards' => $entries, 'page' => $position->offset], $next);
+        return ToolResult::succeeded(['cards' => $entries, 'page' => $position->offset], $next);
     }
 }

@@ -92,7 +92,7 @@ final readonly class NumberedPages implements NumberedPagesContract
             default => [],
         };
 
-        return ToolResult::ok(
+        return ToolResult::succeeded(
             $this->payload($page, array_slice($cards, 0, $count), $retainedCards->unavailableCount),
             $nextActions,
         );

@@ -45,6 +45,6 @@ final class EditTaskTool extends TaskWriteTool
 
     protected function present(mixed $revision): ToolResult
     {
-        return ToolResult::ok(['revision' => $revision]);
+        return ToolResult::succeeded(['revision' => $revision]);
     }
 }

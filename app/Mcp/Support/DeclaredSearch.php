@@ -94,7 +94,7 @@ final readonly class DeclaredSearch
             )]);
         }
 
-        return ToolResult::ok([
+        return ToolResult::succeeded([
             'search_status' => $page->hasMore() ? 'more' : 'complete',
             'prefix' => $prefix,
             'sources' => array_map(fn (DeclaredSearchable $source) => self::sourceOf($source), $page->sources),
@@ -145,7 +145,7 @@ final readonly class DeclaredSearch
             $next[] = new NextAction(self::TOOL, $arguments);
         }
 
-        return ToolResult::ok($fields, $next);
+        return ToolResult::succeeded($fields, $next);
     }
 
     /**

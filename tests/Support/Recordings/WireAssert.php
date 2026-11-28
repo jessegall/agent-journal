@@ -133,7 +133,7 @@ final class WireAssert
             });
 
             try {
-                $this->values->hear("{$this->scenario}.{$index}", $payload, $live);
+                $this->values->bindLive("{$this->scenario}.{$index}", $payload, $live);
             } catch (LiveValueRefused $refused) {
                 Assert::fail($refused->getMessage());
             }

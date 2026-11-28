@@ -71,7 +71,7 @@ final class SourceProgress
      * Whether this source's head comes before the other's in the one global order; a source without a head never
      * leads.
      */
-    public function leads(self $other): bool
+    public function comesBefore(self $other): bool
     {
         $head = $this->head();
         $otherHead = $other->head();

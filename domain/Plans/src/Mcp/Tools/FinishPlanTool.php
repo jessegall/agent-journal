@@ -42,6 +42,6 @@ final class FinishPlanTool extends PlanWriteTool
 
     protected function present(mixed $commandResult): ToolResult
     {
-        return ToolResult::ok(['state' => PlanStatus::Done->value]);
+        return ToolResult::succeeded(['state' => PlanStatus::Done->value]);
     }
 }

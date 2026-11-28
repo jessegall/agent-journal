@@ -14,6 +14,6 @@ abstract class MemoryWriteTool extends JournalWriteTool
 {
     final protected function present(mixed $memoryId): ToolResult
     {
-        return ToolResult::ok(['memory_id' => $memoryId]);
+        return ToolResult::succeeded(['memory_id' => $memoryId]);
     }
 }

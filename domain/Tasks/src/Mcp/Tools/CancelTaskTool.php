@@ -39,6 +39,6 @@ final class CancelTaskTool extends TaskWriteTool
 
     protected function present(mixed $commandResult): ToolResult
     {
-        return ToolResult::ok(['state' => TaskStatus::Cancelled->value]);
+        return ToolResult::succeeded(['state' => TaskStatus::Cancelled->value]);
     }
 }

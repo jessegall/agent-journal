@@ -46,7 +46,7 @@ final class AssignmentReadTool extends JournalReadTool
         $holders = $this->assignees->holdersOfRecords([$record]);
         $this->records->requireReadable($record);
 
-        return ToolResult::ok([
+        return ToolResult::succeeded([
             'record_type' => $record->type,
             'record_id' => $record->id,
             'holder' => $holders->forRecord($record)->map(

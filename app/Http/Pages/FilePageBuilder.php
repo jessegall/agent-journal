@@ -52,7 +52,7 @@ final readonly class FilePageBuilder implements PageBuilder
         $input = $this->requests->forVisit(FileWindowRequest::class, $visit);
 
         $path = $input->path();
-        $found = ProjectBinding::findLastHeardFromIn($this->served->environmentIds());
+        $found = ProjectBinding::findLastContactIn($this->served->environmentIds());
 
         if (! $found->isDefined()) {
             return $this->window(FileWindowStatus::None, $path);

@@ -18,7 +18,7 @@ final readonly class TestHostFacts implements Facts
     public function facts(): array
     {
         return [
-            'heardByCodex' => fn () => $this->heardByCodex(),
+            'receivedByCodex' => fn () => $this->receivedByCodex(),
             'claudeStarts' => fn () => $this->host->claudeStarts(),
             'codexStarts' => fn () => $this->host->codexStarts(),
             'keysRecorded' => fn () => $this->host->keysRecorded(),
@@ -29,14 +29,14 @@ final readonly class TestHostFacts implements Facts
     /**
      * @return array<string, list<array<string, mixed>>>
      */
-    private function heardByCodex(): array
+    private function receivedByCodex(): array
     {
-        $heard = [];
+        $received = [];
 
-        foreach ($this->host->heardByCodex() as $line) {
-            $heard[(string) ($line['method'] ?? 'answer')][] = $line;
+        foreach ($this->host->receivedByCodex() as $line) {
+            $received[(string) ($line['method'] ?? 'answer')][] = $line;
         }
 
-        return $heard;
+        return $received;
     }
 }

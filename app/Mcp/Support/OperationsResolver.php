@@ -36,7 +36,7 @@ final readonly class OperationsResolver
         try {
             $operation = $this->operations->operation($requestKey);
         } catch (OperationUnavailable) {
-            return ToolResult::ok(['request_key' => $requestKey, 'state' => self::UNKNOWN], []);
+            return ToolResult::succeeded(['request_key' => $requestKey, 'state' => self::UNKNOWN], []);
         }
 
         return $this->page($operation, $offset);
@@ -83,7 +83,7 @@ final readonly class OperationsResolver
 
         $next = $offset + count($pageFields['outcomes']);
 
-        return ToolResult::ok($pageFields, $next < count($outcomes) ? [new NextAction(self::TOOL, [
+        return ToolResult::succeeded($pageFields, $next < count($outcomes) ? [new NextAction(self::TOOL, [
             'request_key' => $operation->requestKey,
             'continuation' => $this->continuations->issue(
                 new Continuation(self::TOOL, $operation->requestKey, [], $next),

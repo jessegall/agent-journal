@@ -47,6 +47,6 @@ final class AppendUploadTool extends JournalWriteTool
 
     protected function present(mixed $commandResult): ToolResult
     {
-        return ToolResult::ok([]);
+        return ToolResult::succeeded([]);
     }
 }

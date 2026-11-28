@@ -45,7 +45,7 @@ final class TestSession
     /**
      * The session's agent sends a heartbeat, as a running agent does.
      */
-    public function beat(): self
+    public function sendHeartbeat(): self
     {
         $this->journal->actAsAgentIds($this->session->agent_id, $this->session->id);
 

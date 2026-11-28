@@ -34,6 +34,6 @@ final class StartTaskTool extends TaskWriteTool
 
     protected function present(mixed $runNumber): ToolResult
     {
-        return ToolResult::ok(['run_number' => $runNumber]);
+        return ToolResult::succeeded(['run_number' => $runNumber]);
     }
 }

@@ -33,7 +33,7 @@ final readonly class OverviewResolver
             $sections[$contribution->section()] = $contribution->read()->structuredContent();
         }
 
-        return ToolResult::ok([
+        return ToolResult::succeeded([
             'agent_id' => $this->agent->agentId,
             'session_id' => $this->agent->sessionId,
             'stack_state' => $this->states->top(new StackTarget($this->agent->agentId, $this->agent->sessionId))

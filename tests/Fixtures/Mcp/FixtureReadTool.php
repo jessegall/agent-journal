@@ -51,10 +51,10 @@ final class FixtureReadTool extends JournalReadTool
         return match ($arguments->text('answer')) {
             'refused' => throw FixtureRecordUnavailable::for($number),
             'broken' => throw FixtureReaderBroke::withSecret(),
-            'large' => ToolResult::ok(['body' => str_repeat('a', 20 * 1024)], []),
-            'sends' => ToolResult::ok(['layout' => $this->bus->run(new SaveLayoutCommand('Read', self::shape()))], []),
-            'writes' => ToolResult::ok(['rows' => $this->database->table('layouts')->delete()], []),
-            default => ToolResult::ok(
+            'large' => ToolResult::succeeded(['body' => str_repeat('a', 20 * 1024)], []),
+            'sends' => ToolResult::succeeded(['layout' => $this->bus->run(new SaveLayoutCommand('Read', self::shape()))], []),
+            'writes' => ToolResult::succeeded(['rows' => $this->database->table('layouts')->delete()], []),
+            default => ToolResult::succeeded(
                 ['number' => $number],
                 [new NextAction('fixture_read', ['number' => $number + 1, 'answer' => 'record'])],
             ),

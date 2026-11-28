@@ -45,6 +45,6 @@ final class DockAddTool extends JournalWriteTool
      */
     protected function present(mixed $commandReply): ToolResult
     {
-        return ToolResult::ok(DockAnswerData::fromDockResult($commandReply));
+        return ToolResult::succeeded(DockAnswerData::fromDockResult($commandReply));
     }
 }

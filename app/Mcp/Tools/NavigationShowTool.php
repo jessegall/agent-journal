@@ -40,7 +40,7 @@ final class NavigationShowTool extends JournalReadTool
 
     protected function read(ToolArguments $arguments): ToolResult
     {
-        return ToolResult::ok([
+        return ToolResult::succeeded([
             ...$this->navigation->navigationRequest(
                 $arguments->text('request'),
                 $arguments->positiveIntegerOr('first_round', 1),

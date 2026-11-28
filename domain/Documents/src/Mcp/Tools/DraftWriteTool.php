@@ -15,7 +15,7 @@ abstract class DraftWriteTool extends JournalWriteTool
 
     final protected function present(mixed $view): ToolResult
     {
-        return ToolResult::ok([
+        return ToolResult::succeeded([
             'doc_id' => $view->documentNumber,
             'edit_id' => $view->token,
             'expected_revision' => $view->version,

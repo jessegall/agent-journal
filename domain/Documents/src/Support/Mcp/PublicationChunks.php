@@ -69,7 +69,7 @@ final readonly class PublicationChunks
             $position->revision,
         ), $selectorName)] : [];
 
-        return ToolResult::ok([
+        return ToolResult::succeeded([
             ...$card,
             'body' => $chunk->text,
             'line_start' => $chunk->lineStart,

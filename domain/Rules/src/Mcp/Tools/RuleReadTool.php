@@ -71,7 +71,7 @@ final class RuleReadTool extends JournalReadTool
         }
 
         if (strlen(json_encode($text, JSON_THROW_ON_ERROR)) <= 4000) {
-            return ToolResult::ok([...$card, ...$text]);
+            return ToolResult::succeeded([...$card, ...$text]);
         }
 
         $position = $this->fields->start(new Continuation($this->name(), $rule->id, [], 1), $text);

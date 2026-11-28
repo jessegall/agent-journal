@@ -21,7 +21,7 @@ use Throwable;
  */
 final readonly class McpCall implements McpCallContract
 {
-    private const string OUTCOME_OK = 'ok';
+    private const string OUTCOME_SUCCEEDED = 'ok';
 
     public function __construct(
         private AgentContext $agent,
@@ -70,7 +70,7 @@ final readonly class McpCall implements McpCallContract
 
         try {
             $response = $answer();
-            $outcome = self::OUTCOME_OK;
+            $outcome = self::OUTCOME_SUCCEEDED;
         } catch (Throwable $failure) {
             $refusal = Refusal::of($this->refusals->refusal($failure, $subject, $this->agent->call->callId));
             $response = $refused($refusal);

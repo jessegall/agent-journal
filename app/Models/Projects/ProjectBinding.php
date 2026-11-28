@@ -544,12 +544,12 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
      * @param  list<string>  $environmentIds
      * @return Option<self>
      */
-    public static function findLastHeardFromIn(array $environmentIds): Option
+    public static function findLastContactIn(array $environmentIds): Option
     {
         return self::query()
             ->unrevoked()
             ->inEnvironmentsWhenNamed($environmentIds)
-            ->lastHeardFromFirst()
+            ->lastContactFirst()
             ->firstOption();
     }
 
@@ -664,7 +664,7 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function lastHeardFromFirst(Builder $query): void
+    protected function lastContactFirst(Builder $query): void
     {
         $query->orderByRaw('last_contact_at desc nulls last');
     }

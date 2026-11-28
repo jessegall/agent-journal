@@ -78,7 +78,7 @@ final class AssigneesListTool extends JournalReadTool
             ),
         ])];
 
-        return ToolResult::ok([
+        return ToolResult::succeeded([
             'type' => $type,
             'assignees' => array_map(fn (AssigneeName $assignee) => $assignee->listing(), $assigneePage->items),
         ], $nextActions);

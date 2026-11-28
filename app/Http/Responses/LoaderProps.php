@@ -115,7 +115,7 @@ final readonly class LoaderProps
             return [self::FAILURE => LoaderReplyData::unavailable($call->token)];
         }
 
-        return [$loader->prop => LoaderReplyData::ok($call->token, $value)];
+        return [$loader->prop => LoaderReplyData::succeeded($call->token, $value)];
     }
 
     /**
