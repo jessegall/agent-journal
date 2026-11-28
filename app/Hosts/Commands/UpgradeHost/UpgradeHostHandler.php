@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Hosts\Commands\UpgradeHost;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Contracts\JournalCommands;
 use App\Connections\PublishedReleases;
 use App\Hosts\Commands\InstructHostUpgrade\InstructHostUpgradeCommand;
 use App\Hosts\Commands\StopHostProcess\StopHostProcessCommand;
@@ -15,14 +13,14 @@ use App\Hosts\Protocol\HostInstructionType;
 use App\Models\Hosts\HostProcess;
 use App\Models\Projects\Host;
 use App\Values\HostInstructionSource;
+use Generator;
 
 /**
- * Keeps the release the host waits on, stops each of its live processes, and instructs the upgrade at once when none runs.
+ * Keeps the release the host waits on, stops each of its live processes, and instructs the upgrade at once when none
+ * runs; each child runs from its audited trusted edge.
  */
 final readonly class UpgradeHostHandler implements CommandHandler
 {
-    private const string TRUSTED_ENTRY = 'host upgrades';
-
     /**
      * How long a stopped process may take to end on its own, and then to be killed.
      */
@@ -30,9 +28,12 @@ final readonly class UpgradeHostHandler implements CommandHandler
 
     private const int STOP_FORCE_MS = 5000;
 
-    public function __construct(private PublishedReleases $releases, private JournalCommands $commands) {}
+    public function __construct(private PublishedReleases $releases) {}
 
-    public function handle(UpgradeHostCommand $command): void
+    /**
+     * @return Generator<int, StopHostProcessCommand|InstructHostUpgradeCommand, mixed, void>
+     */
+    public function handle(UpgradeHostCommand $command): Generator
     {
         $host = Host::findLocked($command->hostId);
         $published = $this->releases->current()->version;
@@ -56,12 +57,11 @@ final readonly class UpgradeHostHandler implements CommandHandler
                 HostInstructionSource::fromJournal(),
             );
 
-            $this->commands->runAsJournal(CommandEntry::DriverWorker, self::TRUSTED_ENTRY, $stop);
+            yield $stop;
         }
 
         if ($live === []) {
-            $instruction = new InstructHostUpgradeCommand($host->id);
-            $this->commands->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, $instruction);
+            yield new InstructHostUpgradeCommand($host->id);
         }
     }
 }

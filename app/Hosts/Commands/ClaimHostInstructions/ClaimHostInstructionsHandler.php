@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Hosts\Commands\ClaimHostInstructions;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Contracts\JournalCommands;
 use App\Hosts\Commands\AllowHostImages\AllowHostImagesCommand;
 use App\Hosts\Commands\BuildHostDriverImage\BuildHostDriverImageCommand;
 use App\Hosts\Commands\ReserveHostDriverImages\ReserveHostDriverImagesCommand;
@@ -18,6 +16,7 @@ use App\Models\Hosts\HostInstruction;
 use App\Models\Projects\Host;
 use App\Models\Projects\HostDriverImage;
 use App\Time\Contracts\ServerClock;
+use Generator;
 use Illuminate\Container\Attributes\Config;
 
 /**
@@ -26,22 +25,23 @@ use Illuminate\Container\Attributes\Config;
  */
 final readonly class ClaimHostInstructionsHandler implements CommandHandler
 {
-    private const string TRUSTED_ENTRY = 'host images';
-
     public function __construct(
         private HostInstructionPlacement $placement,
         private ServerClock $clock,
         #[Config('journal.agents.idle_window_seconds')]
         private int $idleWindowSeconds,
         private HostDriverImages $driverImages,
-        private JournalCommands $commands,
     ) {}
 
-    public function handle(ClaimHostInstructionsCommand $command): HostInstructionClaim
+    /**
+     * @return Generator<int, ReserveHostDriverImagesCommand|BuildHostDriverImageCommand|AllowHostImagesCommand, mixed,
+     *     HostInstructionClaim>
+     */
+    public function handle(ClaimHostInstructionsCommand $command): Generator
     {
         $host = $this->placement->orderingHost($command->hostId);
-        $this->buildDriverImagesOn($host);
-        $this->allowAgentImageOn($host);
+        yield from $this->buildDriverImagesOn($host);
+        yield from $this->allowAgentImageOn($host);
 
         $now = $this->clock->now();
         $claimed = [];
@@ -65,18 +65,19 @@ final readonly class ClaimHostInstructionsHandler implements CommandHandler
      * A contained host that builds images keeps one driver image per deployed recipe, and each one not built yet is
      * sent its build; a host building or holding them is sent nothing again.
      */
-    private function buildDriverImagesOn(Host $host): void
+    /**
+     * @return Generator<int, ReserveHostDriverImagesCommand|BuildHostDriverImageCommand, mixed, void>
+     */
+    private function buildDriverImagesOn(Host $host): Generator
     {
         if (! $host->arrangement->isContained() || ! $host->carriesOut(HostInstructionType::BuildImage)) {
             return;
         }
 
-        $reserve = new ReserveHostDriverImagesCommand($host->id);
-        $this->commands->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, $reserve);
+        yield new ReserveHostDriverImagesCommand($host->id);
 
         foreach (HostDriverImage::findPendingOn($host->id) as $image) {
-            $build = new BuildHostDriverImageCommand($host->id, $image->id);
-            $this->commands->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, $build);
+            yield new BuildHostDriverImageCommand($host->id, $image->id);
         }
     }
 
@@ -84,15 +85,17 @@ final readonly class ClaimHostInstructionsHandler implements CommandHandler
      * A contained host is ordered to allow the agent image and its built driver images whenever the images it last
      * allowed are other ones, as after its restart, a new agent image or a newly built driver image.
      */
-    private function allowAgentImageOn(Host $host): void
+    /**
+     * @return Generator<int, AllowHostImagesCommand, mixed, void>
+     */
+    private function allowAgentImageOn(Host $host): Generator
     {
         $isStale = $host->arrangement->isContained()
             && $host->carriesOut(HostInstructionType::AllowImages)
             && $this->driverImages->needsAllowSet($host);
 
         if ($isStale) {
-            $allow = new AllowHostImagesCommand($host->id, $this->driverImages->allowSetOf($host));
-            $this->commands->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, $allow);
+            yield new AllowHostImagesCommand($host->id, $this->driverImages->allowSetOf($host));
         }
     }
 }

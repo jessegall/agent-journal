@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Hosts\Commands\RecordDriverImageAnswer;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\JournalCommands;
 use App\Hosts\Commands\AllowHostImages\AllowHostImagesCommand;
 use App\Hosts\Contracts\HostDriverImages;
 use App\Hosts\DriverImageChecks;
@@ -24,11 +22,10 @@ use App\Models\Projects\DriverImageRecipeRecord;
 use App\Models\Projects\Host;
 use App\Models\Projects\HostDriverImage;
 use App\Values\HostInstructionSource;
+use Generator;
 
 final readonly class RecordDriverImageAnswerHandler implements CommandHandler
 {
-    private const string TRUSTED_ENTRY = 'host driver images';
-
     /**
      * How much of a failed build's output the refusal keeps, from its end.
      */
@@ -38,11 +35,13 @@ final readonly class RecordDriverImageAnswerHandler implements CommandHandler
         private DriverImageJudgement $judgement,
         private DriverImageChecks $checks,
         private HostInstructions $instructions,
-        private JournalCommands $commands,
         private HostDriverImages $images,
     ) {}
 
-    public function handle(RecordDriverImageAnswerCommand $command): void
+    /**
+     * @return Generator<int, AllowHostImagesCommand, mixed, void>
+     */
+    public function handle(RecordDriverImageAnswerCommand $command): Generator
     {
         $instruction = HostInstruction::findLocked($command->instructionId);
         $host = Host::findLocked($instruction->host_id);
@@ -65,7 +64,7 @@ final readonly class RecordDriverImageAnswerHandler implements CommandHandler
             };
         }
 
-        $this->allowWhatIsBuilt($host);
+        yield from $this->allowWhatIsBuilt($host);
     }
 
     /**
@@ -168,16 +167,13 @@ final readonly class RecordDriverImageAnswerHandler implements CommandHandler
     /**
      * The host is sent the set of the base and every image built and not refused, when it changed.
      */
-    private function allowWhatIsBuilt(Host $host): void
+    /**
+     * @return Generator<int, AllowHostImagesCommand, mixed, void>
+     */
+    private function allowWhatIsBuilt(Host $host): Generator
     {
-        if (! $this->images->needsAllowSet($host)) {
-            return;
+        if ($this->images->needsAllowSet($host)) {
+            yield new AllowHostImagesCommand($host->id, $this->images->allowSetOf($host));
         }
-
-        $this->commands->runAsJournal(
-            CommandEntry::HostControl,
-            self::TRUSTED_ENTRY,
-            new AllowHostImagesCommand($host->id, $this->images->allowSetOf($host)),
-        );
     }
 }
