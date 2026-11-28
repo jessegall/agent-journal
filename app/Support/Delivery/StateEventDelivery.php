@@ -7,16 +7,19 @@ namespace App\Support\Delivery;
 use App\Access\StateEvents\StateEventDispatch;
 use App\Access\StateEvents\StateEventScope;
 use App\Accounts\Enums\CommandEntry;
+use App\Bus\Answers\AnswerFrame;
+use App\Bus\Answers\AnswerWork;
+use App\Bus\Answers\HandlerAnswer;
 use App\Bus\Contracts\Command;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
+use App\Bus\Exceptions\HandlerAnswerRefused;
 use App\Bus\Publication;
 use App\Bus\Values\ListenerRun;
 use App\Contracts\Events\Event;
 use App\Declarations\Exceptions\StateEventMethodUnregistered;
 use App\Engine\Enums\StateEventStage;
 use App\Exceptions\StateEventCommandRefused;
-use App\Hooks\Enums\AnswerType;
 use App\Hooks\StateEvents\StateEventActivity;
 use App\Stacks\AgentState;
 use App\Stacks\Declarations\StateEvents;
@@ -25,11 +28,10 @@ use App\Stacks\EngineStacks;
 use App\Stacks\Exceptions\StateAnswerRefused;
 use App\Stacks\SelectedStateMethod;
 use App\Stacks\StateMethodSelector;
-use App\Stacks\Support\StateReturnedParts;
 use App\Support\CommandRegistry;
-use App\Support\Decisions\Decision;
 use App\Support\StackTransaction;
 use App\Support\StateEvents\Exceptions\StateEventAfterCommitFailed;
+use App\Support\StateEvents\StateEventAnswerOrigin;
 use App\Support\StateEvents\StateEventEffects;
 use App\Support\StateEvents\StateEventResult;
 use App\Support\StateEvents\StateEventResults;
@@ -183,7 +185,7 @@ final readonly class StateEventDelivery
             'target' => $target->description(),
         ]);
 
-        $answered = $this->effectsOf($selection->answerEvent($event), $method);
+        $answered = $this->effectsOf($selection->answerEvent($event), $method, $target);
         $result = StateEventResult::fromSelection($selection, $answered);
 
         foreach (array_filter($result->effects, fn (Command|Event $effect) => $effect instanceof Command) as $command) {
@@ -200,30 +202,24 @@ final readonly class StateEventDelivery
     }
 
     /**
-     * What a listener returned, as the commands, events and states to push it asks for: nothing (void, or a delegate
-     * decision), one of them, or several from a generator, at most EFFECT_LIMIT; anything else is refused.
+     * What a listener answered, driven through the answer frame: the commands, events and states to push, in order,
+     * nothing for void or a delegate, at most EFFECT_LIMIT before its terminal value; anything else is refused.
      *
      * @return list<Command<mixed>|Event|AgentState>
      *
      * @throws StateAnswerRefused
+     * @throws HandlerAnswerRefused when it answered an array
      */
-    private function effectsOf(mixed $answer, StateMethod $method): array
+    private function effectsOf(mixed $answer, StateMethod $method, StackTarget $target): array
     {
-        $listener = "{$method->stateClass}::{$method->name}";
+        $origin = new StateEventAnswerOrigin(
+            "{$method->stateClass}::{$method->name}",
+            $target,
+            self::EFFECT_LIMIT,
+        );
+        HandlerAnswer::drive(new AnswerFrame($origin, AnswerWork::keptByOrigin()), $answer);
 
-        $effects = self::isDelegated($answer) ? [] : StateReturnedParts::of($answer, $listener);
-
-        foreach ($effects as $effect) {
-            if (! $effect instanceof Command && ! $effect instanceof Event && ! $effect instanceof AgentState) {
-                throw StateAnswerRefused::notAnEffect($listener, $effect);
-            }
-        }
-
-        if (count($effects) > self::EFFECT_LIMIT) {
-            throw StateAnswerRefused::tooMany($listener, count($effects), self::EFFECT_LIMIT);
-        }
-
-        return $effects;
+        return $origin->effects();
     }
 
     private function notifyFailure(StateEventDispatch $dispatch, StateEventStage $stage, Throwable $failure): void
@@ -250,13 +246,5 @@ final readonly class StateEventDelivery
             StateEventAfterCommitFailed::during($dispatch->event::class, $stage, $failure),
             new ListenerRun($listener, $dispatch->event),
         ));
-    }
-
-    /**
-     * Whether the answer is a delegate decision, the event method's way of saying the fact asks nothing of it.
-     */
-    private static function isDelegated(mixed $answer): bool
-    {
-        return $answer instanceof Decision && $answer->answerType() === AnswerType::Delegate;
     }
 }
