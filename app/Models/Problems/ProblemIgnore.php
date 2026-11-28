@@ -93,4 +93,15 @@ final class ProblemIgnore extends JournalModel implements EventSource, ReadableM
     {
         $query->where('problem_id', $problem->id);
     }
+
+    /**
+     * The ignores made on this fingerprint; a problem whose fingerprint changed is no longer hidden by them.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forFingerprint(Builder $query, string $fingerprint): void
+    {
+        $query->where('fingerprint', $fingerprint);
+    }
 }

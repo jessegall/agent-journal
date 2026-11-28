@@ -49,7 +49,8 @@ final class ProblemAutoFix extends JournalModel implements EventSource, Readable
     // ----------[ Constructors ]----------
 
     /**
-     * The owner's rule for the problem type.
+     * The owner's rule for the problem type, made with one insert that does nothing when the same rule is already
+     * there, so a competing insert of it counts as made; answers the rule.
      */
     public static function create(ActorReference $owner, ProblemType $type): self
     {
@@ -57,7 +58,12 @@ final class ProblemAutoFix extends JournalModel implements EventSource, Readable
         $rule->actor_type = $owner->actorType();
         $rule->actor_id = $owner->actorId();
         $rule->type = $type;
-        $rule->saveAndAssert();
+        $rule->setAttribute($rule->getKeyName(), $rule->newUniqueId());
+
+        if (! $rule->insertIfAbsent()) {
+            return self::query()->byActor($owner)->forType($type)->firstOrFail();
+        }
+
         $rule->raise(new ProblemPreferencesChanged($owner));
 
         return $rule;
