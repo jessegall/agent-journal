@@ -1,4 +1,6 @@
+import type { AgentOptionData } from "@generated/types/chat";
 import type { SessionActivityStatus } from "@kit/CoreTypes";
+import type { AgentState } from "@kit/DriverMark";
 import type { StatusState } from "@kit/Status";
 
 /**
@@ -21,3 +23,38 @@ export const sessionLooks: Record<SessionActivityStatus, StatusState> = {
   verifying: "connecting",
   unverified: "open",
 };
+
+/**
+ * Each session state as one of the four agent states; a state the journal cannot tell yet reads as idle.
+ */
+export const agentStates: Record<SessionActivityStatus, AgentState> = {
+  idle: "idle",
+  stopped: "idle",
+  stopping: "idle",
+  unverified: "idle",
+  unknown: "idle",
+  retired: "idle",
+  starting: "working",
+  working: "working",
+  verifying: "working",
+  interrupting: "working",
+  "waiting-for-sign-in": "waiting",
+  failed: "failed",
+  refused: "failed",
+};
+
+/**
+ * The agent's state: failed when its session failed, waiting while a question of it waits for you or its terminal
+ * holds a prompt only you can answer, otherwise what its session state shows.
+ */
+export function agentStateOf(
+  agent: Pick<AgentOptionData, "status" | "waitsOnYou" | "needsAttention">,
+): AgentState {
+  const state = agentStates[agent.status.sessionState];
+
+  if (state !== "failed" && (agent.waitsOnYou || agent.needsAttention)) {
+    return "waiting";
+  }
+
+  return state;
+}

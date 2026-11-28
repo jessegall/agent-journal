@@ -93,6 +93,19 @@ describe("ChatTabs", () => {
     expect(tabs.get('[data-chat-tab="agent-3"]').find('[aria-label="2 unread"]').exists()).toBe(true);
   });
 
+  it("shows each tab's state on its driver mark, with no spinner or dot", async () => {
+    useOpenChats("user-tabs").open("agent-3");
+    const tabs = tabsFor("agent-2");
+    await flushPromises();
+
+    expect(tabs.get('[data-chat-tab="agent-2"] [data-agent-state]').attributes()).toMatchObject({
+      "data-agent-state": "working",
+      "aria-label": "Working",
+    });
+    expect(tabs.get('[data-chat-tab="agent-3"] [data-agent-state]').attributes("data-agent-state")).toBe("idle");
+    expect(tabs.find(".spinner").exists()).toBe(false);
+  });
+
   it("switches to another chat by its tab and with the arrow keys, reading only that chat", async () => {
     useOpenChats("user-tabs").open("agent-3");
     const tabs = tabsFor("agent-2");

@@ -3,7 +3,9 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import Status from "@kit/Status";
 import type { SessionActivityStatus } from "@kit/CoreTypes";
-import { sessionLooks } from "./sessionLooks";
+import { chatAgent, chatAgentStatus } from "./testing/chatAgent";
+import type { AgentState } from "@kit/DriverMark";
+import { agentStateOf, agentStates, sessionLooks } from "./sessionLooks";
 
 function shown(state: SessionActivityStatus) {
   return mount(Status, { props: { state: sessionLooks[state] } });
@@ -25,5 +27,41 @@ describe("sessionLooks", () => {
     expect(idle.text()).toBe("Open");
     expect(unknown.text()).toBe("Unknown");
     expect(unknown.find('.spinner').exists()).toBe(false);
+  });
+});
+
+describe("agentStates", () => {
+  const expected: Record<SessionActivityStatus, AgentState> = {
+    idle: "idle",
+    stopped: "idle",
+    stopping: "idle",
+    unverified: "idle",
+    unknown: "idle",
+    retired: "idle",
+    starting: "working",
+    working: "working",
+    verifying: "working",
+    interrupting: "working",
+    "waiting-for-sign-in": "waiting",
+    failed: "failed",
+    refused: "failed",
+  };
+
+  it.each(Object.entries(expected))("maps %s to %s", (status, state) => {
+    expect(agentStates[status as SessionActivityStatus]).toBe(state);
+  });
+
+  it("maps every session state to exactly one agent state", () => {
+    expect(Object.keys(agentStates).sort()).toEqual(Object.keys(sessionLooks).sort());
+  });
+
+  it("reads an agent with an open question or a terminal prompt as waiting, but a failed one stays failed", () => {
+    const working = chatAgentStatus("working", "Working");
+    const failed = chatAgentStatus("failed", "Failed");
+
+    expect(agentStateOf(chatAgent("1", "Agent 1", { status: working, waitsOnYou: true }))).toBe("waiting");
+    expect(agentStateOf(chatAgent("2", "Agent 2", { needsAttention: true }))).toBe("waiting");
+    expect(agentStateOf(chatAgent("3", "Agent 3", { status: failed, waitsOnYou: true }))).toBe("failed");
+    expect(agentStateOf(chatAgent("4", "Agent 4", { status: working }))).toBe("working");
   });
 });
