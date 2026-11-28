@@ -255,9 +255,10 @@ final readonly class RequestRetries
 
         $runtime = $this->transaction->run(function () use ($attemptId, $now): AgentRuntime|null {
             $attempt = RetryAttempt::query()->findOrFail($attemptId);
-            $runtime = AgentRuntime::query()->findOrFail($attempt->agent_runtime_id);
+            // A runtime removed since the row was made stopped as surely as one that ended.
+            $runtime = AgentRuntime::query()->find($attempt->agent_runtime_id);
 
-            if ($runtime->hasEnded()) {
+            if ($runtime === null || $runtime->hasEnded()) {
                 $attempt->settle(RetryOutcome::Cancelled, self::RUNTIME_STOPPED);
 
                 return null;

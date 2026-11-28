@@ -25,14 +25,14 @@ final class RetryAttemptTest extends TestCase
 
     public function test_a_row_with_no_runtime_saves(): void
     {
-        $attempt = $this->attempt();
+        $attempt = $this->failedContinue();
 
         $this->assertNull(RetryAttempt::query()->findOrFail($attempt->id)->agent_runtime_id);
     }
 
     public function test_settling_a_settled_row_returns_false_and_changes_nothing(): void
     {
-        $attempt = $this->attempt();
+        $attempt = $this->failedContinue();
         $this->assertTrue($this->transaction(fn () => $attempt->settle(RetryOutcome::Failed, 'first')));
 
         $settledAgain = $this->transaction(fn () => $attempt->settle(RetryOutcome::Succeeded, 'second'));
@@ -43,7 +43,7 @@ final class RetryAttemptTest extends TestCase
 
     public function test_a_given_up_row_is_never_rewritten_from_a_stale_copy(): void
     {
-        $attempt = $this->attempt();
+        $attempt = $this->failedContinue();
         $stale = RetryAttempt::query()->findOrFail($attempt->id);
         $this->transaction(fn () => $attempt->settle(RetryOutcome::GaveUp, 'the last retry failed'));
 
@@ -55,7 +55,7 @@ final class RetryAttemptTest extends TestCase
 
     public function test_a_due_row_claimed_twice_is_given_once(): void
     {
-        $attempt = $this->attempt();
+        $attempt = $this->failedContinue();
         $stale = RetryAttempt::query()->findOrFail($attempt->id);
         $due = CarbonImmutable::parse(self::NOW)->addSeconds($attempt->wait_seconds);
 
@@ -70,7 +70,7 @@ final class RetryAttemptTest extends TestCase
 
     public function test_a_row_before_its_time_is_not_claimed(): void
     {
-        $attempt = $this->attempt();
+        $attempt = $this->failedContinue();
 
         $this->assertFalse($this->transaction(fn () => $attempt->claimDue(CarbonImmutable::parse(self::NOW))));
     }
@@ -102,7 +102,10 @@ final class RetryAttemptTest extends TestCase
         );
     }
 
-    private function attempt(): RetryAttempt
+    /**
+     * A retry attempt of a continue that failed once, saved now.
+     */
+    private function failedContinue(): RetryAttempt
     {
         return $this->transaction(fn () => RetryAttempt::create(
             null,
