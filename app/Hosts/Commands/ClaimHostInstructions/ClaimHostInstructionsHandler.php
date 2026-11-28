@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Hosts\Commands\ClaimHostInstructions;
 
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Hosts\Commands\AllowHostImages\AllowHostImagesCommand;
 use App\Hosts\Commands\BuildHostDriverImage\BuildHostDriverImageCommand;
@@ -23,6 +24,7 @@ use Illuminate\Container\Attributes\Config;
  * Marks the host's claimable instructions claimed and hands each over signed, after a contained host's driver images
  * were reserved, built and allowed as far as they can be; a host that speaks another protocol is told to update.
  */
+#[AtomicChildren('The driver image instructions are reserved, sent and allowed in the claim that hands them over.')]
 final readonly class ClaimHostInstructionsHandler implements CommandHandler
 {
     public function __construct(

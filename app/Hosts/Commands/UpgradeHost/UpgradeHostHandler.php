@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Hosts\Commands\UpgradeHost;
 
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Connections\PublishedReleases;
 use App\Hosts\Commands\InstructHostUpgrade\InstructHostUpgradeCommand;
@@ -19,6 +20,7 @@ use Generator;
  * Keeps the release the host waits on, stops each of its live processes, and instructs the upgrade at once when none
  * runs; each child runs from its audited trusted edge.
  */
+#[AtomicChildren('The processes stop and the upgrade is instructed with the release the host now awaits.')]
 final readonly class UpgradeHostHandler implements CommandHandler
 {
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Hosts\Commands\NotifyHostInventory;
 
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Hosts\Commands\RemoveHostContainer\RemoveHostContainerCommand;
 use App\Hosts\Exceptions\HostProtocolUnsupported;
@@ -21,6 +22,7 @@ use Generator;
  * and refuses its claimed input instructions, so keys meant before the restart never land after it. A process opened
  * after the host built its inventory is left alone.
  */
+#[AtomicChildren('Left containers are removed in the same inventory write that loses their processes.')]
 final readonly class NotifyHostInventoryHandler implements CommandHandler
 {
     public function __construct(

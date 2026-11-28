@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Hosts\Commands\RecordDriverImageAnswer;
 
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Hosts\Commands\AllowHostImages\AllowHostImagesCommand;
 use App\Hosts\Contracts\HostDriverImages;
@@ -24,6 +25,7 @@ use App\Models\Projects\HostDriverImage;
 use App\Values\HostInstructionSource;
 use Generator;
 
+#[AtomicChildren('The allow set is sent with the judged images it allows.')]
 final readonly class RecordDriverImageAnswerHandler implements CommandHandler
 {
     /**

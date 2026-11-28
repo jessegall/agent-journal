@@ -52,6 +52,7 @@ rules:
     - Tests\Architecture\PhpStan\RawReflectionRule
     - Tests\Architecture\PhpStan\ActorReferenceCopyRule
     - Tests\Architecture\PhpStan\HandlerAnswerTypeRule
+    - Tests\Architecture\PhpStan\UnusedChildReplyRule
 
 services:
     # In a command handler a yield answers the child command's declared result, and null for any other part.
