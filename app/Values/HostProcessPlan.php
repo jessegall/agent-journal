@@ -6,6 +6,7 @@ namespace App\Values;
 
 use App\Agents\ContainerManifest;
 use App\Agents\Values\PlanFile;
+use App\Agents\Values\PlanStateFile;
 use App\Hosts\Enums\HostProcessPurpose;
 use App\Hosts\Enums\RestartPolicy;
 use App\Hosts\Protocol\HostInstructionType;
@@ -45,6 +46,7 @@ final readonly class HostProcessPlan
      * @param  list<ShieldRule>  $shieldRules
      * @param  list<string>  $restartArgv
      * @param  list<string>  $keptFiles
+     * @param  list<PlanStateFile>  $stateFiles
      */
     public function __construct(
         public HostProcessPurpose $purpose,
@@ -83,6 +85,10 @@ final readonly class HostProcessPlan
          * as the process sees it.
          */
         public array $keptFiles = [],
+        /**
+         * Fields the host merges into a driver's state file once the kept files are in place, before the process runs.
+         */
+        public array $stateFiles = [],
         /**
          * Whether the host sends the terminal's bytes from the first one, as a recording run asks.
          */
@@ -175,6 +181,7 @@ final readonly class HostProcessPlan
             'shield_rules' => array_map(fn (ShieldRule $rule) => $rule->protocolData(), $this->shieldRules),
             'fence' => $this->fence,
             'kept_files' => $this->keptFiles,
+            'state_files' => array_map(fn (PlanStateFile $file) => $file->protocolData(), $this->stateFiles),
             'raw_bytes' => $this->isRawBytes,
             'exit_log_lines' => self::EXIT_LOG_LINES,
             'exit_log_bytes' => self::EXIT_LOG_BYTES,

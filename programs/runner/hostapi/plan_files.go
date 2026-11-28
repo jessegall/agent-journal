@@ -17,11 +17,15 @@ func (file PlanFile) contentOf(placeholders Placeholders) (string, error) {
 // filesFolderName is the placeholder name of a process's own files folder.
 const filesFolderName = "files"
 
-// writePlanFiles writes the plan's files and makes its folders inside the process's own folder, and answers the plan
-// filled as PrepareOpenPlan fills it, with each variable it inherits that the host has.
+// writePlanFiles writes the plan's files and makes its folders inside the process's own folder, merges its state files
+// for the folder the process starts in, and answers the plan filled as PrepareOpenPlan fills it, with each variable it
+// inherits that the host has.
 func writePlanFiles(stateFolder, processID string, plan OpenPlan, hostNames map[string]string) (OpenPlan, error) {
 	filled, err := PrepareOpenPlan(filepath.Join(stateFolder, "processes", processID), plan, hostNames)
 	if err != nil {
+		return plan, err
+	}
+	if err := MergeStateFiles(filled.StateFiles, filled.Folder); err != nil {
 		return plan, err
 	}
 	// The host's own values are added after filling, so a value of the host is never read as a placeholder.
@@ -34,8 +38,9 @@ func writePlanFiles(stateFolder, processID string, plan OpenPlan, hostNames map[
 }
 
 // PrepareOpenPlan writes the plan's files and makes its folders inside the process folder, private to the user, and
-// answers the plan with those folders and the host's names filled in its argv, restart argv, environment and container
-// mount sources. A device that runs a journal's plan on its owner's own terminal prepares it the same way.
+// answers the plan with those folders and the host's names filled in its argv, restart argv, environment, kept and
+// state files and container mount sources. A device that runs a journal's plan on its owner's own terminal prepares it
+// the same way; whoever starts the process merges the state files, as it knows the folder the process starts in.
 func PrepareOpenPlan(processFolder string, plan OpenPlan, hostNames map[string]string) (OpenPlan, error) {
 	folders := map[string]string{}
 	names := append([]string{filesFolderName}, plan.Folders...)
@@ -108,6 +113,12 @@ func fillPlan(plan OpenPlan, placeholders Placeholders) (OpenPlan, error) {
 	}
 	if plan.KeptFiles, err = fillAll(plan.KeptFiles, placeholders); err != nil {
 		return plan, err
+	}
+	plan.StateFiles = append(plan.StateFiles[:0:0], plan.StateFiles...)
+	for index := range plan.StateFiles {
+		if plan.StateFiles[index].File, err = placeholders.Fill(plan.StateFiles[index].File); err != nil {
+			return plan, err
+		}
 	}
 	if plan.Container == nil {
 		return plan, nil

@@ -254,6 +254,7 @@ type OpenPlan struct {
 	ShieldRules     []ShieldRule            `json:"shield_rules,omitempty"`
 	Fence           string                  `json:"fence,omitempty"`
 	KeptFiles       []string                `json:"kept_files,omitempty"`
+	StateFiles      []StateFile             `json:"state_files,omitempty"`
 	RawBytes        bool                    `json:"raw_bytes,omitempty"`
 	ExitLogLines    int                     `json:"exit_log_lines,omitempty"`
 	ExitLogBytes    int                     `json:"exit_log_bytes,omitempty"`
@@ -272,6 +273,12 @@ type PlanFile struct {
 	Name     string `json:"name"`
 	Content  string `json:"content"`
 	Template bool   `json:"template"`
+}
+
+// StateFile is the state_file of host protocol 1.
+type StateFile struct {
+	File   string `json:"file"`
+	Fields string `json:"fields"`
 }
 
 // ShieldRule is the shield_rule of host protocol 1.

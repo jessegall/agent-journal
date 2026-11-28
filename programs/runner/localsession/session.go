@@ -50,10 +50,18 @@ type Session struct {
 	Plan hostapi.OpenPlan
 }
 
-// Prepared is a session ready to start: its process, and the files its binding keeps once it ends.
+// Prepared is a session ready to start: its process, the files its binding keeps once it ends, and the program's state
+// files the journal answers its first-run screens in.
 type Prepared struct {
-	Command   *exec.Cmd
-	KeptFiles []string
+	Command    *exec.Cmd
+	KeptFiles  []string
+	StateFiles []hostapi.StateFile
+}
+
+// MergeStateFiles merges the plan's fields into the program's state files for the folder the session starts in; it
+// runs after the kept files are in place, so a kept sign-in keeps its own fields.
+func (prepared Prepared) MergeStateFiles() error {
+	return hostapi.MergeStateFiles(prepared.StateFiles, prepared.Command.Dir)
 }
 
 // Folder is the session's own folder under the root's .journal/sessions.
@@ -97,7 +105,7 @@ func (session Session) Prepare(extra []string) (Prepared, error) {
 	command.Dir = startFolder
 	command.Env = append(platformEnvironment(), append(plan.Environment, "JOURNAL_SESSION_RUN="+session.RunFolder())...)
 
-	return Prepared{Command: command, KeptFiles: plan.KeptFiles}, nil
+	return Prepared{Command: command, KeptFiles: plan.KeptFiles, StateFiles: plan.StateFiles}, nil
 }
 
 // platformEnvironment is the terminal's platform variables, the one part of the user's environment a session keeps.

@@ -32,6 +32,7 @@ final class HostOpenPlanPayload extends Data
      * @param  list<string>  $readFiles
      * @param  list<HostShieldRulePayload>  $shieldRules
      * @param  list<string>  $keptFiles
+     * @param  list<HostStateFilePayload>  $stateFiles
      */
     public function __construct(
         #[Present]
@@ -74,6 +75,10 @@ final class HostOpenPlanPayload extends Data
         #[MapName('kept_files')]
         #[OptionalField]
         public readonly array $keptFiles = [],
+        #[MapName('state_files')]
+        #[DataCollectionOf(HostStateFilePayload::class)]
+        #[OptionalField]
+        public readonly array $stateFiles = [],
         #[MapName('raw_bytes')]
         #[OptionalField]
         public readonly bool $isRawBytes = false,
