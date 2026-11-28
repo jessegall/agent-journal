@@ -40,7 +40,7 @@ use Generator;
  * stop conditions, and is refused while they fail. A run of the same failure, unchanged, holds the work instead and
  * notifies its owner. A session with no profile, or none frozen, stops freely.
  */
-#[StateType(ProfileStateReference::class, version: 1)]
+#[StateType('core.profile', schemaVersion: 1)]
 final class ProfileState extends AgentState implements BaseState
 {
     /**

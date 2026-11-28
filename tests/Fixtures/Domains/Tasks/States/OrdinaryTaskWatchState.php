@@ -13,7 +13,7 @@ use Tests\Fixtures\Domains\Tasks\States\Commands\RecordTaskCancelled\RecordTaskC
 /**
  * Replaces the cancellation method with an ordinary override.
  */
-#[StateType(OrdinaryTaskWatchStateReference::class, version: 1)]
+#[StateType('tasks.ordinary_task_watch', schemaVersion: 1)]
 final class OrdinaryTaskWatchState extends TaskWatchState implements DurableState
 {
     public function onTaskCancelled(TaskCancelled $event): RecordTaskCancelledCommand|Decision
