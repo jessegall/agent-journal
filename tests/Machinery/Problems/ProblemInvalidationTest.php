@@ -88,7 +88,8 @@ final class ProblemInvalidationTest extends TestCase
             null,
             null,
         ));
-        $problem->handOff($agent, '01JINBOX000000000000000001', '01JMESSAGE0000000000000001', 'ask-1');
+        $problem->handOff($agent, '01JINBOX000000000000000001', 'ask-1');
+        $problem->linkHandoffMessage('01JMESSAGE0000000000000001');
         $read = $this->app->make(NotifyProblemHandoffRead::class);
 
         $read->handle(new MessageRead('01JMESSAGE0000000000000001', '01JINBOX000000000000000001', $this->owner));

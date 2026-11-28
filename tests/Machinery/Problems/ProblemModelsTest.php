@@ -135,7 +135,7 @@ final class ProblemModelsTest extends TestCase
         $problem = Problem::create($this->observation());
         $agent = ActorReference::forAgent('01JAGENT000000000000000001');
 
-        $problem->handOff($agent, '01JINBOX000000000000000001', '01JMESSAGE0000000000000001', 'request-1');
+        $problem->handOff($agent, '01JINBOX000000000000000001', 'request-1');
 
         $inbox = '01JINBOX000000000000000001';
         $this->assertSame($inbox, $problem->handoffInboxFor('request-1', 99));

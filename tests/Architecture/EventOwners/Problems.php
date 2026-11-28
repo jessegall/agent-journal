@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Events\Problems\ProblemChanged;
+use App\Events\Problems\ProblemHandoffAccepted;
 use App\Events\Problems\ProblemPreferencesChanged;
 use App\Problems\Enums\ProblemTransitionType;
 use App\Support\ActorReference;
@@ -27,5 +28,12 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProblemPreferencesChanged(ActorReference::forUser('01JOWNER000000000000000000')),
+    ],
+    ProblemHandoffAccepted::class => [
+        'role' => EventRole::CommandFact,
+        'migrated' => false,
+        'producers' => [
+            'app/Problems/Commands/AskAboutProblem/AskAboutProblemHandler.php',
+        ],
     ],
 ];

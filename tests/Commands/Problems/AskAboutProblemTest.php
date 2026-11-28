@@ -24,7 +24,7 @@ use Carbon\CarbonImmutable;
 use Domain\Chat\ChatDomain;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Support\CommitsHookRows;
 use Tests\TestCase;
 
 /**
@@ -36,7 +36,13 @@ use Tests\TestCase;
 #[TestsCommand(AskAboutProblemCommand::class)]
 final class AskAboutProblemTest extends TestCase
 {
-    use RefreshHookDatabase;
+    use CommitsHookRows;
+
+    /**
+     * A message numbers itself in a repeatable-read transaction of its own, which a wrapping test transaction would
+     * refuse, so the test commits its rows.
+     */
+    private const array TABLES = ['problems', 'problem_changes', 'messages', 'inboxes', 'inbox_members', 'agents'];
 
     /**
      * The domains this test uses beside core: Chat binds the pair chat a handoff is written in.
@@ -50,7 +56,8 @@ final class AskAboutProblemTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->owner()->idleAgent('Agent 2', 'main-agent');
+        // The agent asked runs a session, so the handoff writes to it and starts nothing.
+        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'main-agent')->startSession('Agent 2', 'running');
     }
 
     public function test_asking_an_agent_sends_one_plain_message_and_links_the_problem_to_its_chat(): void
