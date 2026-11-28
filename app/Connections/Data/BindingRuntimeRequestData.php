@@ -49,9 +49,10 @@ final class BindingRuntimeRequestData extends Data
     /**
      * The opening of the binding's main runtime on this host, as the owner selected it.
      */
-    public function asMainRuntime(string $hostId, string $driverBuild): OpenBindingMainRuntimeCommand
+    public function asMainRuntime(string $hostId, string $bindingId, string $driverBuild): OpenBindingMainRuntimeCommand
     {
         return new OpenBindingMainRuntimeCommand(
+            $bindingId,
             $this->agentId,
             $hostId,
             $this->folder,

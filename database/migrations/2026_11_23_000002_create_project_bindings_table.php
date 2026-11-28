@@ -35,8 +35,6 @@ return new class extends Migration
             $table->foreignUlid('environment_id')->nullable()->constrained('project_environments');
             $table->unsignedInteger('setup_generation')->default(0);
             $table->string('reconciled_boot_id')->nullable();
-            $table->string('leased_runtime_id')->nullable();
-            $table->timestampTz('lease_expires_at')->nullable();
             $table->timestampTz('revoked_at')->nullable();
             // The filesystem identity of the root when it was connected: device, file id and mount.
             $table->string('root_identity', 64)->nullable();

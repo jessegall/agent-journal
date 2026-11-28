@@ -22,6 +22,7 @@ use App\Support\Command;
 final readonly class OpenBindingMainRuntimeCommand extends Command
 {
     public function __construct(
+        public string $bindingId,
         public string $agentId,
         public string $hostId,
         public string $folder,

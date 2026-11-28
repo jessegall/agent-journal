@@ -57,6 +57,18 @@ final class BindingRuntimeRefused extends RuntimeException implements CodedRefus
         return new self("Binding {$bindingId} works only in an environment of its own project.");
     }
 
+    public static function grantRevoked(string $bindingId): self
+    {
+        return new self("The placement grant on binding {$bindingId} was revoked.");
+    }
+
+    public static function placementChanged(string $bindingId): self
+    {
+        return new self(
+            "The placement on binding {$bindingId} changed since it was granted: its root, generation, host or agent.",
+        );
+    }
+
     public function refusalCode(): RefusalCode
     {
         return RefusalCode::Forbidden;

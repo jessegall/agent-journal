@@ -50,7 +50,7 @@ final readonly class BindingRuntimeController
             return $this->answer($binding, $runtime, $commands, JsonResponse::HTTP_OK);
         }
 
-        $opened = $commands->run($start->asMainRuntime($host->hostId, $pins->versionOf($start->driver)));
+        $opened = $commands->run($start->asMainRuntime($host->hostId, $binding, $pins->versionOf($start->driver)));
 
         if ($request->startId !== null) {
             $commands->run(

@@ -43,7 +43,9 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use PhpOption\Option;
 
 /**
@@ -69,14 +71,13 @@ use PhpOption\Option;
  * @property string|null $environment_id
  * @property int $setup_generation
  * @property string|null $reconciled_boot_id
- * @property string|null $leased_runtime_id
- * @property CarbonImmutable|null $lease_expires_at
  * @property CarbonImmutable|null $revoked_at
  * @property string|null $docker_daemon_id
  * @property int $docker_generation
  * @property list<string> $docker_capabilities
  * @property-read Environment|null $environment
  * @property-read Host $host
+ * @property-read Collection<int, BindingRuntimeLease> $leases
  * @property-read Agent $mainAgent
  * @property-read mixed $presence_receipt
  * @property-read Project $project
@@ -115,7 +116,6 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
             'report_sequence' => 'integer',
             'boot_generation' => 'integer',
             'setup_generation' => 'integer',
-            'lease_expires_at' => 'immutable_datetime',
             'revoked_at' => 'immutable_datetime',
             'docker_generation' => 'integer',
             'docker_capabilities' => 'array',
@@ -214,30 +214,37 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
     }
 
     /**
-     * Keeps which runtime holds the binding's lease and when it ends, so a lease that ends with no stop confirmed is
-     * shown.
+     * Renews one runtime's own lease on the folder under its agent's grant, in its generation; every runtime of the
+     * folder holds its own, so two workers never share one.
      */
-    public function holdLease(string $runtimeId, CarbonImmutable $expiresAt): void
-    {
-        $this->leased_runtime_id = $runtimeId;
-        $this->lease_expires_at = $expiresAt;
-        $this->saveAndAssert();
+    public function holdLease(
+        string $runtimeId,
+        int $runtimeGeneration,
+        PlacementGrant $grant,
+        CarbonImmutable $expiresAt,
+    ): void {
+        BindingRuntimeLease::renew($this, $runtimeId, $runtimeGeneration, $grant, $expiresAt);
         $this->raise(new ProjectBindingLeased($this->id, $runtimeId));
     }
 
     /**
-     * Takes the device's receipt that the runtime's session stopped; a receipt for another runtime, or one taken
-     * already, changes nothing.
+     * Takes the device's receipt that the runtime's session stopped, ending its leases; a receipt for a runtime that
+     * holds none, or one taken already, changes nothing.
      */
     public function confirmStop(string $runtimeId): void
     {
-        if ($this->leased_runtime_id !== $runtimeId) {
+        $leases = BindingRuntimeLease::findUnstoppedOn($this->id, $runtimeId);
+
+        if ($leases === []) {
             return;
         }
 
-        $this->leased_runtime_id = null;
-        $this->lease_expires_at = null;
-        $this->saveAndAssert();
+        $now = CarbonImmutable::now();
+
+        foreach ($leases as $lease) {
+            $lease->confirmStop($now);
+        }
+
         $this->raise(new ProjectBindingLeaseEnded($this->id, $runtimeId));
     }
 
@@ -255,6 +262,8 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
         $this->readiness = BindingReadiness::Revoked;
         $this->revoked_at = $now;
         $this->saveAndAssert();
+        BindingRuntimeLease::revokeAllOn($this->id, $now);
+        PlacementGrant::revokeAllOn($this->id, $now);
         $this->raise(new ProjectBindingRevoked($this->id, $this->authority_generation, $now));
     }
 
@@ -293,9 +302,7 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
      */
     public function isStopUnconfirmedAt(CarbonImmutable $serverTime): bool
     {
-        return $this->leased_runtime_id !== null
-            && $this->lease_expires_at !== null
-            && ! $serverTime->lessThan($this->lease_expires_at);
+        return $this->leases->contains(fn (BindingRuntimeLease $lease) => $lease->isStopUnconfirmedAt($serverTime));
     }
 
     /**
@@ -447,6 +454,16 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
     public function host(): BelongsTo
     {
         return $this->belongsTo(Host::class);
+    }
+
+    /**
+     * Each runtime's lease on the folder, in each of its generations.
+     *
+     * @return HasMany<BindingRuntimeLease, $this>
+     */
+    public function leases(): HasMany
+    {
+        return $this->hasMany(BindingRuntimeLease::class, 'binding_id')->limit(BindingRuntimeLease::LISTED_MAXIMUM);
     }
 
     /**
@@ -609,7 +626,7 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
      */
     public static function findPageAfter(string|null $cursor): CursorPaginator
     {
-        return self::query()->with(['project', 'environment', 'host'])->oldestFirst()
+        return self::query()->with(['project', 'environment', 'host', 'leases'])->oldestFirst()
             ->cursorPaginate(self::PAGE_LIMIT, cursor: $cursor);
     }
 
