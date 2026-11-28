@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Hosts;
 
+use App\Files\Contracts\WorkspaceSource;
 use App\Files\ManifestMount;
 use App\Hosts\Exceptions\AccountFolderInvalid;
 use App\Hosts\Exceptions\ArrangementUnknown;
@@ -81,6 +82,16 @@ final readonly class ArrangementSetting
             $this->workspaceSources->for($environment),
             $driverMounts,
         );
+    }
+
+    /**
+     * The workspace source of the installation's own environment.
+     *
+     * @throws WorkspaceSourceMissing
+     */
+    public function installationSource(): WorkspaceSource
+    {
+        return $this->workspaceSources->for(self::ENVIRONMENT);
     }
 
     /**

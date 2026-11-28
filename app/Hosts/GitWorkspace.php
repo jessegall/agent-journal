@@ -7,6 +7,7 @@ namespace App\Hosts;
 use App\Agents\ContainerManifest;
 use App\Files\Contracts\WorkspaceSource;
 use App\Files\ManifestMount;
+use App\Files\Values\RelativeWorkspacePath;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Data;
 
@@ -30,9 +31,17 @@ final class GitWorkspace extends Data implements WorkspaceSource
         return ManifestMount::volume($this->volume, ContainerManifest::WORKDIR, $isWritable);
     }
 
+    /**
+     * The folder as a subpath of the environment's volume.
+     */
+    public function mountAt(RelativeWorkspacePath $folder, bool $isWritable): ManifestMount
+    {
+        return ManifestMount::volumeFolder($this->volume, $folder, ContainerManifest::WORKDIR, $isWritable);
+    }
+
     public function preparations(HelperRuns $runs): array
     {
-        return [$runs->workspaceClone($this->volume, $this->repository, $this->revision, $this->deployKeySecret)];
+        return [$runs->importPreparation($this->volume, $this->repository, $this->revision, $this->deployKeySecret)];
     }
 
     /**

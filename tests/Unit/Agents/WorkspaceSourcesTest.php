@@ -6,10 +6,12 @@ namespace Tests\Unit\Agents;
 
 use App\Agents\Enums\WorkspaceUse;
 use App\Files\ManifestMount;
+use App\Files\Values\RelativeWorkspacePath;
 use App\Hosts\ArrangementSetting;
 use App\Hosts\Exceptions\WorkspaceSourceMissing;
 use App\Hosts\Exceptions\WorkspaceSourcesInvalid;
 use App\Hosts\Protocol\HostMountType;
+use App\Hosts\WorkspaceSources;
 use App\Support\HelperMounts;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -59,6 +61,46 @@ final class WorkspaceSourcesTest extends TestCase
         $this->assertEquals(
             ManifestMount::bind('/Users/me/work/shop', '/workspace', true),
             $rules->workspaceMount('/Users/me/work/shop', WorkspaceUse::Shared, 's1'),
+        );
+    }
+
+    public function test_each_source_mounts_a_folder_inside_it_at_the_workspace(): void
+    {
+        $worktree = RelativeWorkspacePath::agentWorktree('01JENV', '01JAGENT');
+        $sources = WorkspaceSources::fromJson(self::SOURCES, 'acme');
+
+        $this->assertEquals(
+            [
+                ManifestMount::volumeFolder('acme-workspace-main', $worktree, '/workspace', true),
+                ManifestMount::daemonBind(
+                    '/srv/journal/workspaces/staging/.journal/worktrees/01JENV/01JAGENT',
+                    '/workspace',
+                    false,
+                ),
+            ],
+            [
+                $sources->for('main')->mountAt($worktree, true),
+                $sources->for('staging')->mountAt($worktree, false),
+            ],
+        );
+        $this->assertSame(
+            '.journal/worktrees/01JENV/01JAGENT',
+            $sources->for('main')->mountAt($worktree, true)->protocolData()->subpath,
+        );
+    }
+
+    public function test_the_installations_source_is_its_main_environments_and_only_a_git_one_offers_a_worktree(): void
+    {
+        $git = ArrangementSetting::fromConfig('contained', 'acme', self::SOURCES);
+        $folder = ArrangementSetting::fromConfig('contained', 'acme', '{"main":{"folder":"main"}}');
+
+        $this->assertEquals(
+            [ManifestMount::volume('acme-workspace-main', '/workspace', true), true, false],
+            [
+                $git->installationSource()->mount(true),
+                $git->offersInstallationWorktree(),
+                $folder->offersInstallationWorktree(),
+            ],
         );
     }
 

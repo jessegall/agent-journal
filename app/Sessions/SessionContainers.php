@@ -125,7 +125,7 @@ final readonly class SessionContainers
 
         return [
             ...$prepared,
-            ...$this->runs->writerCheckout($source->mount(false), $rules->checkoutVolume($sessionId)),
+            ...$this->runs->linkedCheckoutPreparation($source->mount(false), $rules->checkoutVolume($sessionId)),
         ];
     }
 }

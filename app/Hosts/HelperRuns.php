@@ -138,7 +138,10 @@ final readonly class HelperRuns
         ];
     }
 
-    public function workspaceFolderCheck(string $folder): HostContainerRunPayload
+    /**
+     * The check before a workspace folder is mounted directly: it is there and the driver's user may work in it.
+     */
+    public function directMountPreparation(string $folder): HostContainerRunPayload
     {
         return $this->run('workspace-folder-check', [$folder, ContainerManifest::DRIVER_USER], [
             'mounts' => [ManifestMount::daemonBind($folder, $folder, false)],
@@ -146,9 +149,14 @@ final readonly class HelperRuns
     }
 
     /**
-     * The clone that fills a Git workspace's volume the first time, with the deploy key of the host's secret.
+     * The import that fills a Git workspace's volume the first time, a clone with the deploy key of the host's secret.
      */
-    public function workspaceClone(string $volume, string $repository, string $revision, string $deployKeySecret): HostContainerRunPayload
+    public function importPreparation(
+        string $volume,
+        string $repository,
+        string $revision,
+        string $deployKeySecret,
+    ): HostContainerRunPayload
     {
         $arguments = [
             $repository,
@@ -165,11 +173,12 @@ final readonly class HelperRuns
     }
 
     /**
-     * The runs that give a writer its own clone of the main workspace, then check the clone.
+     * The linked checkout preparation: the runs that give a writer its own checkout of the main workspace, then check
+     * it. The worktree preparer of a later task fills this seam with a Git worktree.
      *
      * @return list<HostContainerRunPayload>
      */
-    public function writerCheckout(ManifestMount $source, string $volume): array
+    public function linkedCheckoutPreparation(ManifestMount $source, string $volume): array
     {
         $checkout = ManifestMount::volume($volume, ContainerManifest::WORKDIR, true);
 

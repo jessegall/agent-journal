@@ -7,6 +7,7 @@ namespace App\Hosts;
 use App\Agents\ContainerManifest;
 use App\Files\Contracts\WorkspaceSource;
 use App\Files\ManifestMount;
+use App\Files\Values\RelativeWorkspacePath;
 use Spatie\LaravelData\Data;
 
 /**
@@ -21,12 +22,20 @@ final class FolderWorkspace extends Data implements WorkspaceSource
 
     public function mount(bool $isWritable): ManifestMount
     {
-        return ManifestMount::daemonBind(self::ROOT.'/'.$this->folder, ContainerManifest::WORKDIR, $isWritable);
+        return ManifestMount::daemonBind($this->root(), ContainerManifest::WORKDIR, $isWritable);
+    }
+
+    /**
+     * The folder as a host subpath of the workspace's own server folder.
+     */
+    public function mountAt(RelativeWorkspacePath $folder, bool $isWritable): ManifestMount
+    {
+        return ManifestMount::daemonBind($folder->under($this->root()), ContainerManifest::WORKDIR, $isWritable);
     }
 
     public function preparations(HelperRuns $runs): array
     {
-        return [$runs->workspaceFolderCheck(self::ROOT.'/'.$this->folder)];
+        return [$runs->directMountPreparation($this->root())];
     }
 
     /**
@@ -35,5 +44,10 @@ final class FolderWorkspace extends Data implements WorkspaceSource
     public function offersWorktree(): bool
     {
         return false;
+    }
+
+    private function root(): string
+    {
+        return self::ROOT.'/'.$this->folder;
     }
 }

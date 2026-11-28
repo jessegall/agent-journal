@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Files;
 
 use App\Agents\Exceptions\ManifestRefused;
+use App\Files\Values\RelativeWorkspacePath;
 use App\Hosts\Protocol\HostMountType;
 use App\Hosts\Protocol\Payloads\HostContainerMountPayload;
 
@@ -62,21 +63,15 @@ final readonly class ManifestMount
 
     /**
      * One folder inside a named volume of the agent daemon, as a hosted project's checkout lies in its volume; the
-     * folder is relative to the volume and never leaves it. A folder mount never takes one: its source names the
-     * folder itself.
-     *
-     * @throws ManifestRefused
+     * folder never leaves the volume. A folder mount never takes one: its source names the folder itself.
      */
-    public static function volumeFolder(string $name, string $subpath, string $target, bool $isWritable): self
-    {
-        $parts = explode('/', $subpath);
-
-        if ($subpath === '' || str_starts_with($subpath, '/') || in_array('..', $parts, true)
-            || in_array('', $parts, true) || in_array('.', $parts, true)) {
-            throw ManifestRefused::because("the folder {$subpath} of the volume {$name} does not stay inside it");
-        }
-
-        return new self(HostMountType::Volume, $name, $target, $isWritable, false, $subpath);
+    public static function volumeFolder(
+        string $name,
+        RelativeWorkspacePath $folder,
+        string $target,
+        bool $isWritable,
+    ): self {
+        return new self(HostMountType::Volume, $name, $target, $isWritable, false, $folder->path);
     }
 
     /**
