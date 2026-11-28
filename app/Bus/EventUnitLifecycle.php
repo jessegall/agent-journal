@@ -29,6 +29,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
         private Publication $publication,
         private ConnectionInterface $database,
         private FactStaging $staging,
+        private RunningCommand $running,
     ) {}
 
     /**
@@ -53,7 +54,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
 
         try {
             $result = $work();
-            $this->finishAnswers($unit, $answers);
+            $this->finish($unit, $answers);
 
             if ($unit->hasFailed()) {
                 throw EventUnitRefused::failedBeforeCommit($owner);
@@ -75,6 +76,56 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
             throw $failure;
         } finally {
             $this->units->close($connection);
+        }
+    }
+
+    /**
+     * Brings the attempt to quiet before seal: one item per turn, the next queued child command first, then the
+     * required listeners of pending facts, until neither is left. It does not run again inside itself, and refuses to
+     * go on past a spent limit, a failed joined command or a failed unit.
+     */
+    public function finish(EventUnit $unit, AnswerWork $work): void
+    {
+        if ($work->isFinishing()) {
+            return;
+        }
+
+        $work->beginFinish();
+
+        try {
+            do {
+                $work->assertHealthy($unit, $this->running->failedJoinedCommand());
+
+                if ($work->runNextCommand()) {
+                    continue;
+                }
+
+                if ($unit->hasPending()) {
+                    $this->drain->runTransactionListeners($unit);
+
+                    continue;
+                }
+
+                break;
+            } while (true);
+
+            $work->assertHealthy($unit, $this->running->failedJoinedCommand());
+        } finally {
+            $work->endFinish();
+        }
+    }
+
+    /**
+     * Finishes the attempt of the unit open on the connection, from inside its owner's running scope, so each queued
+     * child joins the owner's isolation and records its failure on the attempt.
+     */
+    public function finishOpen(ConnectionInterface $connection): void
+    {
+        $unit = $this->units->activeFor($connection);
+        $work = $this->units->workFor($connection);
+
+        if ($unit->isDefined() && $work->isDefined()) {
+            $this->finish($unit->get(), $work->get());
         }
     }
 
@@ -159,16 +210,5 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
         $this->drain->runTransactionListeners($unit);
 
         return $result;
-    }
-
-    /**
-     * Runs the attempt's queued child commands and the required listeners of the facts they and the producers staged,
-     * until neither has anything left, before the unit is sealed.
-     */
-    private function finishAnswers(EventUnit $unit, AnswerWork $answers): void
-    {
-        do {
-            $this->drain->runTransactionListeners($unit);
-        } while ($answers->runNextCommand());
     }
 }

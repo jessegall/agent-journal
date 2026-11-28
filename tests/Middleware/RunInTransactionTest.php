@@ -653,7 +653,11 @@ final class RunInTransactionTest extends TestCase
      */
     private function drain(EventUnit $unit, array $required): void
     {
-        $drain = new TransactionListenerDrain(new ListenerRegistry($required), $this->app);
+        $drain = new TransactionListenerDrain(
+            new ListenerRegistry($required),
+            $this->app,
+            $this->app->make(ActiveEventUnits::class),
+        );
         $drain->runTransactionListeners($unit);
     }
 
@@ -918,7 +922,11 @@ final class RunInTransactionTest extends TestCase
 
     private function drainCaptureSafeWrites(EventUnit $unit): void
     {
-        new TransactionListenerDrain(new ListenerRegistry(), $this->app)->runTransactionListeners($unit);
+        new TransactionListenerDrain(
+            new ListenerRegistry(),
+            $this->app,
+            $this->app->make(ActiveEventUnits::class),
+        )->runTransactionListeners($unit);
     }
 
     /**

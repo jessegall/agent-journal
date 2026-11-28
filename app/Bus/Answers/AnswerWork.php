@@ -64,14 +64,34 @@ final class AnswerWork
      */
     public function charge(AnswerOrigin $origin, mixed $part): void
     {
+        $this->chargeTurn($origin->method(), $part);
+    }
+
+    /**
+     * Counts one turn of the attempt's finish, such as one transaction listener's occurrence, against the same limit.
+     *
+     * @throws HandlerAnswerRefused
+     */
+    public function chargeTurn(string $turn, mixed $part): void
+    {
         $this->parts++;
 
         if ($this->parts > self::MOST_PARTS_PER_ATTEMPT) {
-            throw HandlerAnswerRefused::at(
-                $origin->method(),
-                $part,
-                'the attempt accepted '.self::MOST_PARTS_PER_ATTEMPT.' parts already',
-            );
+            $reason = 'the attempt accepted '.self::MOST_PARTS_PER_ATTEMPT.' parts already';
+
+            throw HandlerAnswerRefused::at($turn, $part, $reason);
+        }
+    }
+
+    /**
+     * Refuses to go on when the attempt spent its limit, a joined command failed or the unit failed.
+     *
+     * @throws EventUnitRefused
+     */
+    public function assertHealthy(EventUnit $unit, string|null $failedJoinedCommand): void
+    {
+        if ($this->parts > self::MOST_PARTS_PER_ATTEMPT || $failedJoinedCommand !== null || $unit->hasFailed()) {
+            throw EventUnitRefused::failedBeforeCommit($failedJoinedCommand ?? 'the attempt');
         }
     }
 

@@ -71,6 +71,18 @@ final class ActiveEventUnits
         return Option::fromValue($this->works[self::nameOf($connection)] ?? null);
     }
 
+    /**
+     * The answer work opened with this unit; none for a unit no longer open.
+     *
+     * @return Option<AnswerWork>
+     */
+    public function workOf(EventUnit $unit): Option
+    {
+        $name = array_search($unit, $this->units, true);
+
+        return Option::fromValue($name === false ? null : ($this->works[$name] ?? null));
+    }
+
     public function close(ConnectionInterface $connection): void
     {
         $name = self::nameOf($connection);

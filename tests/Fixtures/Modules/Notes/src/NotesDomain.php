@@ -45,6 +45,7 @@ use Tests\Fixtures\Modules\Notes\CommandMiddleware\AuditRules;
 use Tests\Fixtures\Modules\Notes\CommandMiddleware\RecordAll;
 use Tests\Fixtures\Modules\Notes\CommandMiddleware\RecordWriteNote;
 use Tests\Fixtures\Modules\Notes\Commands\AuditNote\AuditNoteCommand;
+use Tests\Fixtures\Modules\Notes\Commands\CatchNote\CatchNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\ClearNotes\ClearNotesCommand;
 use Tests\Fixtures\Modules\Notes\Commands\CopyLimitNote\CopyLimitNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\CopyNote\CopyNoteCommand;
@@ -55,6 +56,7 @@ use Tests\Fixtures\Modules\Notes\Commands\KeepNote\KeepNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\LimitNote\LimitNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\OpenTransactionNote\OpenTransactionNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\PinNote\PinNoteCommand;
+use Tests\Fixtures\Modules\Notes\Commands\QueueNotes\QueueNotesCommand;
 use Tests\Fixtures\Modules\Notes\Commands\RecordNoteEffect\RecordNoteEffectCommand;
 use Tests\Fixtures\Modules\Notes\Commands\RefuseNote\RefuseNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\RetainNote\RetainNoteCommand;
@@ -230,6 +232,8 @@ final class NotesDomain extends Domain implements
             SetIntegerSettingThenFailCommand::class,
             RoomNoteCommand::class,
             TwoRoomsNoteCommand::class,
+            QueueNotesCommand::class,
+            CatchNoteCommand::class,
         ];
     }
 
