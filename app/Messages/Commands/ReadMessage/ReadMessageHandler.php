@@ -15,7 +15,8 @@ use App\Support\ActorReference;
 use App\Time\Contracts\ServerClock;
 
 /**
- * Returns the message to a reader attached to its inbox and records that reader's read.
+ * Returns the message to a reader attached to its inbox and records that reader's read on the locked message, so two
+ * reads of one reader at once raise one MessageRead.
  */
 final readonly class ReadMessageHandler implements CommandHandler
 {
@@ -27,7 +28,7 @@ final readonly class ReadMessageHandler implements CommandHandler
     public function handle(ReadMessageCommand $command): ShownMessage
     {
         $reader = $this->participants->reader($command->dispatchedBy());
-        $message = Message::query()->findOrFail($command->messageId);
+        $message = Message::findLockedById($command->messageId);
 
         if (! InboxMember::isAttached($message->inbox_id, ActorReference::of($reader))) {
             throw InboxUnavailable::forActor($message->inbox_id);

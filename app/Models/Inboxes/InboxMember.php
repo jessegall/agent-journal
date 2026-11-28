@@ -137,6 +137,21 @@ final class InboxMember extends JournalModel implements EventSource, ReadableMod
     }
 
     /**
+     * Which of these inboxes the actor is attached to now.
+     *
+     * @param  list<string>  $inboxIds
+     * @return list<string>
+     */
+    public static function resolveAttachedInboxIdsAmong(ActorReference $actor, array $inboxIds): array
+    {
+        if ($inboxIds === []) {
+            return [];
+        }
+
+        return array_values(self::query()->active()->ofActor($actor)->ofInboxes($inboxIds)->pluck('inbox_id')->all());
+    }
+
+    /**
      * The actors attached to the inbox now.
      *
      * @return list<ActorReference>

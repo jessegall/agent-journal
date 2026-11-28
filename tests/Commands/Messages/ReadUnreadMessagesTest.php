@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Messages;
 
+use App\Events\Messages\MessageRead;
 use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
+use App\Models\Messages\MessageReadEntry;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**
- * A member reads every message it has not read yet, oldest first, and a second read finds none.
+ * A member reads every message it has not read yet, oldest first, and a second read finds none; a read past the page
+ * limit records and raises MessageRead only for the messages it returns.
  */
 #[TestsCommand(ReadUnreadMessagesCommand::class)]
 final class ReadUnreadMessagesTest extends TestCase
@@ -34,5 +38,25 @@ final class ReadUnreadMessagesTest extends TestCase
             array_map(fn ($shown) => $shown->body, $first->messages),
         );
         $this->assertSame([], $second->messages);
+    }
+
+    public function test_a_bulk_read_past_the_limit_raises_facts_only_for_the_messages_it_returns(): void
+    {
+        $this->journal->owner()->agent('Planner')->sharedInbox('Owner', 'Planner');
+        $chat = $this->journal->sharedInboxOf('Owner', 'Planner');
+
+        foreach (range(1, ReadUnreadMessagesCommand::LIMIT + 1) as $number) {
+            $this->journal->post('Owner', $chat, "Step {$number}.");
+        }
+
+        Event::fake([MessageRead::class]);
+
+        $shown = $this->journal->actAs('Planner')->run(new ReadUnreadMessagesCommand());
+
+        Event::assertDispatchedTimes(MessageRead::class, ReadUnreadMessagesCommand::LIMIT);
+        $this->assertSame(
+            [ReadUnreadMessagesCommand::LIMIT, ReadUnreadMessagesCommand::LIMIT],
+            [count($shown->messages), MessageReadEntry::query()->count()],
+        );
     }
 }
