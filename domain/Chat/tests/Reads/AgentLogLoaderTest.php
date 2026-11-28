@@ -174,6 +174,32 @@ final class AgentLogLoaderTest extends TestCase
         );
     }
 
+    public function test_the_conversation_builds_no_row_of_the_technical_details(): void
+    {
+        [, $opened] = $this->openRuntime(firstMessage: 'Start.');
+        $this->givenUpSeries($opened, 'Docker was unreachable.');
+        $rowIds = RetryAttempt::query()->ofSession($opened->sessionId)->pluck('id')->all();
+
+        $shownIds = array_map(fn (AgentLogLineData $line) => $line->id, $this->chatLines($opened));
+
+        $this->assertSame([], array_values(array_intersect($rowIds, $shownIds)));
+    }
+
+    public function test_opening_the_technical_details_reads_every_row_up_to_the_line_limit(): void
+    {
+        [, $opened] = $this->openRuntime(firstMessage: 'Start.');
+
+        foreach (range(1, 55) as $continuation) {
+            RetryAttempt::create($opened->runtimeId, RetriedAction::Continue, 1, 'The driver was down.', $this->now())
+                ->settle(RetryOutcome::Succeeded);
+        }
+
+        $rows = collect($this->read($this->agentIdOf($opened))->starts[0]->lines)
+            ->filter(fn (AgentLogLineData $line) => str_starts_with($line->detail, 'Continue · retry 1 of 3'));
+
+        $this->assertCount(50, $rows);
+    }
+
     /**
      * Three retries of the runtime's first request: two failed and the last gave up with the evidence given.
      */

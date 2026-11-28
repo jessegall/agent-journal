@@ -43,6 +43,10 @@ final readonly class AgentStartLog
 
     public function __construct(private ServerClock $clock) {}
 
+    /**
+     * The technical details: every start with every row of its retries, read by the panel's loader only while the
+     * panel is open.
+     */
     public function of(string $agentId): AgentLogData
     {
         $sessions = AgentSession::query()->ofAgent($agentId)->newestCreatedFirst()->limit(self::START_LIMIT)->get();
@@ -56,7 +60,8 @@ final readonly class AgentStartLog
     }
 
     /**
-     * The lines of the agent's newest start, oldest first, as the chat shows them around the agent's turns.
+     * The lines of the agent's newest start, oldest first, as the chat shows them around the agent's turns: one line
+     * per retry series, never the rows of the technical details.
      *
      * @return list<AgentLogLineData>
      */
