@@ -76,8 +76,8 @@ final class ProblemConsoleReadTest extends TestCase
         $this->problem('queue', ProblemSeverity::Warning);
         ProblemIgnore::create($this->problem('reverb', ProblemSeverity::Error), $this->owner);
 
-        $errors = $this->read()->console($this->owner, $this->view(['problemSeverity' => 'error']));
-        $ignored = $this->read()->console($this->owner, $this->view(['problemSection' => 'ignored']));
+        $errors = $this->read()->console($this->owner, $this->problemViewOf(['problemSeverity' => 'error']));
+        $ignored = $this->read()->console($this->owner, $this->problemViewOf(['problemSection' => 'ignored']));
 
         $this->assertSame(['Installation · web'], array_map(fn ($row) => $row->source, $errors->rows));
         $this->assertSame(ProblemSection::Ignored, $ignored->section);
@@ -90,11 +90,11 @@ final class ProblemConsoleReadTest extends TestCase
             $this->problem("service-{$number}", ProblemSeverity::Error, CarbonImmutable::parse('2026-11-28 15:00:00'));
         }
 
-        $first = $this->read()->console($this->owner, $this->view([]));
-        $second = $this->read()->console($this->owner, $this->view(['problemCursor' => $first->next]));
+        $first = $this->read()->console($this->owner, $this->problemViewOf([]));
+        $second = $this->read()->console($this->owner, $this->problemViewOf(['problemCursor' => $first->next]));
         $elsewhere = $this->read()->console(
             $this->owner,
-            $this->view(['problemSection' => 'ignored', 'problemCursor' => $first->next]),
+            $this->problemViewOf(['problemSection' => 'ignored', 'problemCursor' => $first->next]),
         );
         $ids = array_map(fn ($row) => $row->id, [...$first->rows, ...$second->rows]);
 
@@ -156,7 +156,7 @@ final class ProblemConsoleReadTest extends TestCase
     /**
      * @param  array<string, mixed>  $query
      */
-    private function view(array $query): ProblemView
+    private function problemViewOf(array $query): ProblemView
     {
         return ProblemView::fromRequest(Request::create('/', 'GET', $query), $this->owner);
     }
