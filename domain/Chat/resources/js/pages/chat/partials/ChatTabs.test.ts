@@ -40,7 +40,7 @@ vi.mock("@kit/keyedPost", () => ({
 
 const { default: ChatTabs } = await import("./ChatTabs.vue");
 const { useOpenChats } = await import("../../../composables/useOpenChats");
-const { onChatListRequest } = await import("../../../composables/useChatBarAsks");
+const { onChatListRequest, requestNewChat } = await import("../../../composables/useChatBarAsks");
 
 function mainAgent(id: string, name: string, sessionState = "idle"): AgentOptionData {
   return {
@@ -140,6 +140,16 @@ describe("ChatTabs", () => {
     expect(created).toHaveLength(0);
     expect(tabs.findComponent({ name: "NewChatDialog" }).exists()).toBe(true);
     expect(button.attributes("aria-expanded")).toBe("true");
+  });
+
+  it("opens the New chat dialog when the chat list's New chat asks the bar, making nothing", async () => {
+    const tabs = tabsFor("agent-2");
+
+    requestNewChat();
+    await flushPromises();
+
+    expect(created).toHaveLength(0);
+    expect(tabs.findComponent({ name: "NewChatDialog" }).exists()).toBe(true);
   });
 
   it("opens the started chat's tab once the dialog has started it", async () => {
