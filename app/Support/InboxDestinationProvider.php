@@ -16,7 +16,7 @@ final readonly class InboxDestinationProvider implements DestinationProvider
 {
     public function destinationsFor(AssigneeIdentity $requested): Destinations
     {
-        $inbox = Inbox::query()->ownedByCore()->whereKey($requested->id)->sharedLock()->firstOr(
+        $inbox = Inbox::query()->named()->whereKey($requested->id)->sharedLock()->firstOr(
             AssigneeUnavailable::throwing()->forActor($requested),
         );
 

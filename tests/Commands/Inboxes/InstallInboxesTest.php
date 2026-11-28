@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Tests\Commands\Inboxes;
 
 use App\Accounts\Enums\CommandEntry;
+use App\Inboxes\BuiltInInboxes;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
+use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Models\Inboxes\Inbox;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * The journal installs its named inboxes, the main inbox among them; installing again adds none.
+ * The journal installs its named inboxes, the main inbox among them, as ordinary inboxes bound to their names;
+ * installing again adds none, and the main name still finds its inbox after its members change.
  */
 #[TestsCommand(InstallInboxesCommand::class)]
 final class InstallInboxesTest extends TestCase
@@ -23,11 +26,37 @@ final class InstallInboxesTest extends TestCase
 
     public function test_the_named_inboxes_are_installed_once(): void
     {
-        $this->journal->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, new InstallInboxesCommand());
-        $installed = Inbox::query()->withoutGlobalScopes()->where('provider_key', Inbox::NAMED_PROVIDER)->count();
-        $this->journal->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, new InstallInboxesCommand());
+        $this->install();
+        $installed = $this->namedInboxIds();
+        $this->install();
 
-        $this->assertTrue(Inbox::findNamed(Inbox::MAIN)->isDefined());
-        $this->assertSame($installed, Inbox::query()->withoutGlobalScopes()->where('provider_key', Inbox::NAMED_PROVIDER)->count());
+        $this->assertTrue(Inbox::findMain()->forwards_members);
+        $this->assertSame($installed, $this->namedInboxIds());
+    }
+
+    public function test_the_main_name_still_finds_its_inbox_after_a_member_joins(): void
+    {
+        $this->install();
+        $main = Inbox::findMain()->id;
+        $this->journal->owner()->agent('Planner');
+
+        $this->journal->run(new JoinInboxCommand($main, $this->journal->actorCalled('Planner')));
+
+        $this->assertSame($main, Inbox::findMain()->id);
+    }
+
+    private function install(): void
+    {
+        $this->journal->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, new InstallInboxesCommand());
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function namedInboxIds(): array
+    {
+        $names = [Inbox::MAIN, ...array_keys(BuiltInInboxes::SOURCES)];
+
+        return array_map(static fn (string $name): string => Inbox::findNamed($name)->get()->id, $names);
     }
 }

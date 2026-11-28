@@ -12,7 +12,8 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**
- * A member leaves an inbox and is no longer attached; an actor that is not a member leaves nothing behind.
+ * A member leaves an inbox and loses its access; an actor that is not a member leaves nothing behind. The inbox's
+ * address moves to the members left, or is dropped when another inbox already holds that set.
  */
 #[TestsCommand(LeaveInboxCommand::class)]
 final class LeaveInboxTest extends TestCase
@@ -21,15 +22,66 @@ final class LeaveInboxTest extends TestCase
 
     private const array TABLES = [];
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->journal->owner()->agent('Planner')->agent('Reviewer')->agent('Stranger');
+    }
+
     public function test_the_members_named_leave_in_one_write_and_a_stranger_changes_nothing(): void
     {
-        $this->journal->owner()->agent('Planner')->agent('Stranger');
         $planner = $this->journal->actorCalled('Planner');
-        $inboxId = $this->journal->run(new OpenInboxCommand('tests.room', 'room-1', 'Room', [$this->journal->actorCalled('Owner'), $planner]));
+        $inboxId = $this->open(['Owner', 'Planner']);
 
         $this->journal->run(new LeaveInboxCommand($inboxId, [$planner, $this->journal->actorCalled('Stranger')]));
 
         $this->assertFalse(InboxMember::isAttached($inboxId, $planner));
         $this->assertTrue(InboxMember::isAttached($inboxId, $this->journal->actorCalled('Owner')));
+    }
+
+    public function test_a_leave_moves_the_address_to_the_members_left(): void
+    {
+        $inboxId = $this->open(['Owner', 'Planner', 'Reviewer']);
+
+        $this->leave($inboxId, 'Reviewer');
+
+        $this->assertSame($inboxId, $this->open(['Planner', 'Owner']));
+        $this->assertNotSame($inboxId, $this->open(['Owner', 'Planner', 'Reviewer']));
+    }
+
+    public function test_a_leave_drops_the_address_when_another_inbox_holds_the_members_left(): void
+    {
+        $holder = $this->open(['Owner', 'Planner']);
+        $left = $this->open(['Owner', 'Planner', 'Reviewer']);
+
+        $this->leave($left, 'Reviewer');
+
+        $this->assertSame($holder, $this->open(['Owner', 'Planner']));
+        $this->assertNotSame($left, $this->open(['Owner', 'Planner', 'Reviewer']));
+    }
+
+    public function test_a_departed_actor_loses_access_and_a_lookup_never_restores_it(): void
+    {
+        $reviewer = $this->journal->actorCalled('Reviewer');
+        $inboxId = $this->open(['Owner', 'Planner', 'Reviewer']);
+
+        $this->leave($inboxId, 'Reviewer');
+        $this->open(['Owner', 'Planner']);
+
+        $this->assertFalse(InboxMember::isAttached($inboxId, $reviewer));
+    }
+
+    private function leave(string $inboxId, string $name): void
+    {
+        $this->journal->run(new LeaveInboxCommand($inboxId, [$this->journal->actorCalled($name)]));
+    }
+
+    /**
+     * @param  list<string>  $names
+     */
+    private function open(array $names): string
+    {
+        return $this->journal->run(new OpenInboxCommand(array_map($this->journal->actorCalled(...), $names), 'Room'));
     }
 }

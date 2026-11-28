@@ -14,19 +14,18 @@ use App\Events\Inboxes\InboxMessageNumberTaken;
 use App\Events\Inboxes\InboxOpened;
 use App\Exceptions\InboxUnavailable;
 use App\Inboxes\Contracts\LabeledInbox;
+use App\Inboxes\Values\InboxMembers;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
 use Carbon\CarbonImmutable;
-use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use PhpOption\None;
 use PhpOption\Option;
@@ -34,8 +33,6 @@ use PhpOption\Some;
 
 /**
  * @property string $id
- * @property string $provider_key
- * @property string $provider_id
  * @property string|null $name
  * @property string $label
  * @property bool $forwards_members
@@ -58,17 +55,12 @@ final class Inbox extends JournalModel implements Assignee, EventSource, Labeled
 
     public const string ASSIGNEE_TYPE = 'inbox';
 
-    /**
-     * The provider of core's named inboxes.
-     */
-    public const string NAMED_PROVIDER = 'core.inbox';
-
-    /**
-     * The provider of each actor's personal inbox, whose provider id is the actor.
-     */
-    public const string PERSONAL_PROVIDER = 'core.personal';
-
     public const string MAIN = 'main';
+
+    /**
+     * The start of the name that binds an actor's own inbox to that actor.
+     */
+    private const string PERSONAL_NAME_PREFIX = 'personal:';
 
     /**
      * @return array<string, string>
@@ -83,19 +75,13 @@ final class Inbox extends JournalModel implements Assignee, EventSource, Labeled
 
     // ----------[ Constructors ]----------
 
-    public static function create(
-        string $providerKey,
-        string $providerId,
-        string $label,
-        string|null $name = null,
-        bool $forwardsMembers = false,
-    ): self {
+    /**
+     * Opens a new inbox with this label and no members; a label only changes what it is shown as.
+     */
+    public static function open(string $label): self
+    {
         $inbox = new self();
-        $inbox->provider_key = $providerKey;
-        $inbox->provider_id = $providerId;
-        $inbox->name = $name;
         $inbox->label = $label;
-        $inbox->forwards_members = $forwardsMembers;
         $inbox->saveAndAssert();
 
         $inbox->raise(new InboxOpened($inbox->id));
@@ -104,6 +90,24 @@ final class Inbox extends JournalModel implements Assignee, EventSource, Labeled
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Binds the operational name to this inbox, so lookups by that name find it whoever its members are.
+     */
+    public function bindName(string $name): void
+    {
+        $this->name = $name;
+        $this->saveAndAssert();
+    }
+
+    /**
+     * Makes this inbox forward its messages to its members.
+     */
+    public function forwardToMembers(): void
+    {
+        $this->forwards_members = true;
+        $this->saveAndAssert();
+    }
 
     /**
      * Takes the number of the inbox's next message on this locked row: the first message of an inbox is 1.
@@ -128,8 +132,8 @@ final class Inbox extends JournalModel implements Assignee, EventSource, Labeled
     {
         return Accessor::get(function (): Option {
             /** @var Option<ActorReference> $actor */
-            $actor = $this->provider_key === self::PERSONAL_PROVIDER
-                ? new Some(ActorReference::fromText($this->provider_id))
+            $actor = $this->name !== null && str_starts_with($this->name, self::PERSONAL_NAME_PREFIX)
+                ? new Some(ActorReference::fromText(substr($this->name, strlen(self::PERSONAL_NAME_PREFIX))))
                 : None::create();
 
             return $actor;
@@ -137,6 +141,14 @@ final class Inbox extends JournalModel implements Assignee, EventSource, Labeled
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * The operational name that binds an actor's own inbox to that actor.
+     */
+    public static function personalName(ActorReference $actor): string
+    {
+        return self::PERSONAL_NAME_PREFIX.$actor->text();
+    }
 
     /**
      * @return Option<self>
@@ -163,7 +175,21 @@ final class Inbox extends JournalModel implements Assignee, EventSource, Labeled
      */
     public static function findPersonalOf(ActorReference $actor): self
     {
-        return self::query()->personalTo($actor)->firstOr(InboxUnavailable::throwing()->forActor($actor->id));
+        return self::query()->withName(self::personalName($actor))->firstOr(
+            InboxUnavailable::throwing()->forActor($actor->id),
+        );
+    }
+
+    /**
+     * The oldest inbox whose current members are exactly these, locked for update; none when no inbox has them.
+     */
+    public static function findOldestLockedWithExactly(InboxMembers $members): self|null
+    {
+        return self::query()
+            ->whereIn('id', InboxMember::query()->inboxIdsWithExactly($members))
+            ->oldestFirst()
+            ->lockForUpdate()
+            ->first();
     }
 
     /**
@@ -206,14 +232,14 @@ final class Inbox extends JournalModel implements Assignee, EventSource, Labeled
     }
 
     /**
-     * Core's own inboxes, named and personal, which hold work as assignees.
+     * The inboxes bound to an operational name, such as main, system or an actor's own, which hold work as assignees.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ownedByCore(Builder $query): void
+    protected function named(Builder $query): void
     {
-        $query->whereIn('provider_key', [self::NAMED_PROVIDER, self::PERSONAL_PROVIDER]);
+        $query->whereNotNull('name');
     }
 
     /**
@@ -236,51 +262,6 @@ final class Inbox extends JournalModel implements Assignee, EventSource, Labeled
     protected function withName(Builder $query, string $name): void
     {
         $query->where('name', $name);
-    }
-
-    /**
-     * The actor's personal inbox.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function personalTo(Builder $query, ActorReference $actor): void
-    {
-        $query->where('provider_key', self::PERSONAL_PROVIDER)->where('provider_id', $actor->text());
-    }
-
-    /**
-     * The rows of the given provider.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function ofProvider(Builder $query, string $providerId): void
-    {
-        $query->where('provider_id', $providerId);
-    }
-
-    /**
-     * The rows of the given provider key.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withProviderKey(Builder $query, string $providerKey): void
-    {
-        $query->where('provider_key', $providerKey);
-    }
-
-    /**
-     * The rows of any of the given provider keys.
-     *
-     * @param  Builder<self>  $query
-     * @param  array<array-key, string>|Builder<covariant Model>|Closure  $keys
-     */
-    #[Scope]
-    protected function withAnyProviderKey(Builder $query, array|Builder|Closure $keys): void
-    {
-        $query->whereIn('provider_key', $keys);
     }
 
     /** @param  Builder<self>  $query */

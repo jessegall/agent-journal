@@ -7,8 +7,8 @@ namespace App\Inboxes;
 use App\Models\Inboxes\Inbox;
 
 /**
- * The inboxes Core installs: main, where the main agent is attached and which forwards it, and one source inbox for
- * each principal without a row.
+ * The inboxes Core installs, ordinary inboxes bound to operational names even with no members: main, where the main
+ * agent is attached and which forwards it, and one source inbox for each principal without a row.
  */
 final readonly class BuiltInInboxes
 {
@@ -21,17 +21,23 @@ final readonly class BuiltInInboxes
 
     public function install(): void
     {
-        self::installNamed(Inbox::MAIN, 'Main inbox', true);
+        self::installNamed(Inbox::MAIN, 'Main inbox')->forwardToMembers();
 
         foreach (self::SOURCES as $name => $label) {
-            self::installNamed($name, $label, false);
+            self::installNamed($name, $label);
         }
     }
 
-    private static function installNamed(string $name, string $label, bool $forwardsMembers): void
+    /**
+     * The inbox bound to the name: the one already there, or a new ordinary inbox bound to it.
+     */
+    private static function installNamed(string $name, string $label): Inbox
     {
-        if (Inbox::findNamed($name)->isEmpty()) {
-            Inbox::create(Inbox::NAMED_PROVIDER, $name, $label, $name, $forwardsMembers);
-        }
+        return Inbox::findNamed($name)->getOrCall(static function () use ($name, $label): Inbox {
+            $inbox = Inbox::open($label);
+            $inbox->bindName($name);
+
+            return $inbox;
+        });
     }
 }

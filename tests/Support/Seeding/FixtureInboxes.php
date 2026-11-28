@@ -27,15 +27,11 @@ final readonly class FixtureInboxes
      */
     public function personal(ActorReference $actor): Inbox
     {
-        $inbox = Inbox::query()->personalTo($actor)->first();
+        return Inbox::findNamed(Inbox::personalName($actor))->getOrCall(function () use ($actor): Inbox {
+            $this->app->make(ActorProvisioning::class)->provision($actor, 'Own');
 
-        if ($inbox !== null) {
-            return $inbox;
-        }
-
-        $this->app->make(ActorProvisioning::class)->provision($actor, 'Own');
-
-        return Inbox::findPersonalOf($actor);
+            return Inbox::findPersonalOf($actor);
+        });
     }
 
     /**
