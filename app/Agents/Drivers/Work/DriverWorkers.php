@@ -6,7 +6,9 @@ namespace App\Agents\Drivers\Work;
 
 use App\Agents\Drivers\Commands\NotifyRequestProgress\NotifyRequestProgressCommand;
 use App\Agents\Drivers\Commands\NotifyRuntimeActivity\NotifyRuntimeActivityCommand;
+use App\Agents\Drivers\Commands\OpenHeadlessTurn\OpenHeadlessTurnCommand;
 use App\Agents\Drivers\Processes\ProcessDrivers;
+use App\Bus\Contracts\CommandRefusal;
 use App\Bus\Contracts\JournalCommands;
 use App\Exceptions\WorkerFenced;
 use App\Hosts\Commands\ClaimHostWorker\ClaimHostWorkerCommand;
@@ -29,6 +31,8 @@ use App\Time\Contracts\ServerClock;
 use App\Values\DriverActions;
 use App\Values\FeedEntry;
 use App\Values\HostInstructionSource;
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Throwable;
 
 /**
  * Runs the worker of one process: it takes the process over, goes on where the worker before it stopped, and then
@@ -59,6 +63,8 @@ final readonly class DriverWorkers
         private CommandRegistry $registry,
         private WorkerLease $lease,
         private WorkerReportRetries $retries,
+        private ContinuationRetries $continuations,
+        private ExceptionHandler $exceptions,
     ) {}
 
     /**
@@ -199,9 +205,16 @@ final readonly class DriverWorkers
             foreach ($actions->commands as $command) {
                 $isReport = $command instanceof NotifyRequestProgressCommand
                     || $command instanceof NotifyRuntimeActivityCommand;
-                $answer = $isReport
-                    ? $this->retries->run($work, $command, fn () => $this->run($command), fn () => $this->renew($work))
-                    : $this->run($command);
+                $answer = match (true) {
+                    $isReport => $this->retries->run(
+                        $work,
+                        $command,
+                        fn () => $this->run($command),
+                        fn () => $this->renew($work),
+                    ),
+                    $command instanceof OpenHeadlessTurnCommand => $this->openNextTurn($command),
+                    default => $this->run($command),
+                };
 
                 $answered = $answered->then($work->driver->onAnswered($command, $answer));
             }
@@ -209,6 +222,39 @@ final readonly class DriverWorkers
 
         if ($answered->commands !== []) {
             $this->runWork($work, $answered);
+        }
+    }
+
+    /**
+     * Opens the runtime's next turn as a turn's end asks: it is no report, so it is not sent again here; a failure
+     * other than a refusal or a fence is reported and left to a Continue retry of the runtime, and the worker goes on.
+     */
+    private function openNextTurn(OpenHeadlessTurnCommand $command): mixed
+    {
+        try {
+            return $this->run($command);
+        } catch (Throwable $failure) {
+            // A refusal, a fence among them, is the answer of the work itself: it is not retried.
+            if ($failure instanceof CommandRefusal) {
+                throw $failure;
+            }
+
+            $this->exceptions->report($failure);
+            $this->retryContinuation($command->runtimeId, $failure);
+
+            return null;
+        }
+    }
+
+    /**
+     * Records the Continue retry of the runtime; a recording that fails is reported, and the worker still goes on.
+     */
+    private function retryContinuation(string $runtimeId, Throwable $failure): void
+    {
+        try {
+            $this->continuations->continueSeries($runtimeId, $failure::class);
+        } catch (Throwable $recordingFailure) {
+            $this->exceptions->report($recordingFailure);
         }
     }
 

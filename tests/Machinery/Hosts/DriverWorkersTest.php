@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Machinery\Hosts;
 
 use App\Agents\Drivers\Commands\NotifyRuntimeActivity\NotifyRuntimeActivityCommand;
+use App\Agents\Drivers\Commands\OpenHeadlessTurn\OpenHeadlessTurnCommand;
+use App\Agents\Drivers\Commands\OpenHeadlessTurn\OpenHeadlessTurnHandler;
 use App\Agents\Drivers\Enums\HoldReason;
 use App\Agents\Drivers\Enums\RetriedAction;
 use App\Agents\Drivers\Enums\RetryOutcome;
@@ -13,6 +15,8 @@ use App\Agents\Drivers\Work\DriverRestartSignal;
 use App\Agents\Drivers\Work\DriverWork;
 use App\Agents\Drivers\Work\DriverWorkers;
 use App\Agents\Drivers\Work\WorkerReportRetries;
+use App\Bus\Contracts\CommandHandler;
+use App\Exceptions\DriverRequestRefused;
 use App\Exceptions\WorkerFenced;
 use App\Hosts\Enums\HostProcessPurpose;
 use App\Hosts\Protocol\HostInstructionType;
@@ -25,7 +29,9 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Exceptions;
 use RuntimeException;
+use Tests\Support\Agents\OpensLedgerRuntimes;
 use Tests\Support\Drivers\MockProcessDriver;
+use Tests\Support\Drivers\TurnOpeningProcessDriver;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\FakeMonotonicClock;
 use Tests\Support\FakeSleeper;
@@ -34,6 +40,7 @@ use Tests\Support\Hosts\TestHostInstruction;
 use Tests\Support\Hosts\TestHostProcess;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
+use Throwable;
 
 /**
  * A worker drives its process from what arrives on its feed: output, an answer to one of its instructions and its runtime's
@@ -42,6 +49,7 @@ use Tests\TestCase;
 #[TestsMachinery(DriverWorkers::class)]
 final class DriverWorkersTest extends TestCase
 {
+    use OpensLedgerRuntimes;
     use RefreshHookDatabase;
 
     private const int WAIT_MS = 200;
@@ -256,6 +264,55 @@ final class DriverWorkersTest extends TestCase
             $rows->pluck('outcome')->all(),
         );
         $this->assertSame('activity report for runtime runtime failed: '.RuntimeException::class, $rows[0]->failure);
+    }
+
+    public function test_a_next_open_that_throws_leaves_a_continue_retry_and_the_worker_goes_on(): void
+    {
+        Exceptions::fake();
+        [, $opened] = $this->openRuntime();
+        $this->failNextOpens(new RuntimeException('The turn open did not commit.'));
+        $this->journal->driveProcessesWith(HostProcessPurpose::Probe, TurnOpeningProcessDriver::class);
+        $work = $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('shell')->id);
+        $signals = $this->instructionsOf(HostInstructionType::Signal);
+
+        $this->journal->hostProcess('shell', fn (TestHostProcess $shell) => $shell->print('> '));
+        $this->journal->service(DriverWorkers::class)->step($work, self::WAIT_MS);
+
+        $retry = RetryAttempt::query()->where('agent_runtime_id', $opened->runtimeId)->sole();
+        $this->assertSame([RetriedAction::Continue, 1, null], [$retry->action, $retry->retry, $retry->outcome]);
+        $this->assertSame($signals + 1, $this->instructionsOf(HostInstructionType::Signal));
+        Exceptions::assertReported(RuntimeException::class);
+    }
+
+    public function test_a_refused_next_open_records_no_retry(): void
+    {
+        [, $opened] = $this->openRuntime();
+        $this->failNextOpens(DriverRequestRefused::notRetriable('request', 'applied'));
+        $this->journal->driveProcessesWith(HostProcessPurpose::Probe, TurnOpeningProcessDriver::class);
+        $work = $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('shell')->id);
+        $this->journal->hostProcess('shell', fn (TestHostProcess $shell) => $shell->print('> '));
+
+        $this->assertThrows(
+            fn () => $this->journal->service(DriverWorkers::class)->step($work, self::WAIT_MS),
+            DriverRequestRefused::class,
+        );
+        $this->assertFalse(RetryAttempt::query()->where('agent_runtime_id', $opened->runtimeId)->exists());
+    }
+
+    /**
+     * Makes every open of a headless turn fail with the failure given.
+     */
+    private function failNextOpens(Throwable $failure): void
+    {
+        $this->app->instance(OpenHeadlessTurnHandler::class, new class($failure) implements CommandHandler
+        {
+            public function __construct(private Throwable $failure) {}
+
+            public function handle(OpenHeadlessTurnCommand $command): never
+            {
+                throw $this->failure;
+            }
+        });
     }
 
     private function fakeSleep(): FakeMonotonicClock
