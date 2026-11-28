@@ -16,6 +16,8 @@ final class CommittedFactListenerFailed extends RuntimeException
 {
     private function __construct(
         string $message,
+        public readonly string $event,
+        public readonly string $listener,
         public readonly Throwable $cause,
         public readonly ListenerRun|null $run,
     ) {
@@ -33,8 +35,23 @@ final class CommittedFactListenerFailed extends RuntimeException
 
         return new self(
             "{$listener} failed on the committed fact {$event} with {$cause}: {$failure->getMessage()}",
+            $event,
+            $listener,
             $failure,
             $run,
         );
+    }
+
+    /**
+     * What the report of the failure carries beside its class and message: the fact and the listener that failed.
+     *
+     * @return array{event: string, listener: string}
+     */
+    public function context(): array
+    {
+        return [
+            'event' => $this->event,
+            'listener' => $this->listener,
+        ];
     }
 }

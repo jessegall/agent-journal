@@ -8,24 +8,22 @@ use App\Bus\Contracts\CommittedListenerFailures as CommittedListenerFailuresCont
 use App\Bus\Exceptions\CommittedFactListenerFailed;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Debug\ExceptionHandler;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Reports the failure of a listener on a committed fact and tells the operator through the log, as the write stands.
+ * Reports the failure of a listener on a committed fact once, as the write stands, and hands a marked listener on
+ * to its retry.
  */
 final readonly class CommittedListenerFailures implements CommittedListenerFailuresContract
 {
     public function __construct(
         private ExceptionHandler $exceptions,
-        private LoggerInterface $log,
         private Container $container,
     ) {}
 
     public function take(CommittedFactListenerFailed $failure): void
     {
         $this->exceptions->report($failure);
-        $this->log->error('committed listener failed', ['failure' => $failure->getMessage()]);
 
         if ($failure->run !== null) {
             try {
