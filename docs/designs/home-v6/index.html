@@ -2314,7 +2314,7 @@ WIRE_EXTRA.push(on=>{
     setTimeout(()=>{if(CONN.state!=='waiting')return;CONN.projects.unshift(['studio mac','~/code/journal-site','Connected','Joined just now']);CONN.state='connected';render()},3200)});
   on('[data-connew]',b=>b.onclick=()=>{CONN.token='jrn_'+Math.random().toString(36).slice(2,6)+'-'+Math.random().toString(36).slice(2,6)+'-'+Math.random().toString(36).slice(2,6);CONN.state='idle';CONN.expires=30;render();focusFk('connew')});
   on('[data-condrop]',b=>b.onclick=()=>{const i=+b.dataset.condrop,before=clone(CONN.projects);CONN.projects.splice(i,1);render();focusFk(CONN.projects.length?'condrop:'+Math.min(i,CONN.projects.length-1):'connew');toast('Disconnected',()=>{CONN.projects=before;render()})})});
-PAL_EXTRA.push(C=>{C('Link a local project','plus',()=>{page='settings';SET.remote_projects=true;return false});C('Profiles','users',()=>{page='profiles';return false})});
+PAL_EXTRA.push(C=>{C('Link a project','plus',()=>{page='settings';SET.remote_projects=true;return false});C('Profiles','users',()=>{page='profiles';return false})});
 
 /* =====================================================================================================================
    Profiles: what kinds of helper there are, read from the profile declarations (app/Profiles: base program, model and
@@ -4532,13 +4532,28 @@ function lfStatus(){const L=LF,s=L.state,root=L.folder==='notes'?'~/code/journal
     :s==='confirming'?`<p class="st11" role="status"><span class="spin"></span>Confirm <code class="fn11">${esc(root)}</code> in the terminal.</p>`
     :s==='pending'?'<p class="st11" role="status"><span class="spin"></span>Connecting…</p>'
     :s==='ready'?`<p class="st11 ok" role="status">${I('tick','s14')}Linked: ${esc(L.folder||'the folder')}. <button class="lk" data-lfstart>Start a chat on it</button> · <button class="lk" data-lfanother>Link another</button></p>`:''}
-function lfHtml(){const L=LF;let b;
-  if(L.state==='idle'&&!L.manual&&!L.noPicker)b=`<div class="row11"><button class="btn sm bordered" data-lfpick data-fk="lfpick">${I('folder','s14')}Choose a folder</button><span>or <button class="lk" data-lfmanual>use the terminal</button></span></div>`;
-  else{const asSeg=`<div class="row11"><span>Link as</span><div class="vseg" role="group" aria-label="Link as" style="width:max-content"><button data-lfas="new" aria-pressed="${L.as==='new'}" ${L.state!=='picked'&&L.state!=='idle'?'disabled':''}>A new project</button><button data-lfas="join" aria-pressed="${L.as==='join'}" ${L.state!=='picked'&&L.state!=='idle'?'disabled':''}>Join a project</button></div>
+/* Round 18 (user 33375): one card, Link a project, with three ways in one row: a GitHub repository first, then a
+   folder, then the terminal. The New project from Git card is gone; its clones show inside this card. */
+const REPOS=[['studio-team/agent-journal',false],['studio-team/website',true],['studio-team/billing-api',true],['studio-team/docs-site',false],['studio-team/mobile-app',true],['studio-team/infra',true],['studio-team/design-system',false]];
+function gitPanel(){const G=GI,on=window.igGitOn&&window.igGitOn(),q=(G.rq||'').trim().toLowerCase(),list=REPOS.filter(([n])=>!q||n.includes(q)).slice(0,6);
+  const pick=on?`<div class="rp18"><div class="q14">${I('search','s14')}<input id="girq" data-girq placeholder="Find a repository" value="${esc(G.rq||'')}" aria-label="Find a repository" aria-controls="girl" autocomplete="off"></div>
+      <div class="pl14" id="girl" role="listbox" aria-label="Repositories">${list.map(([n,pv])=>`<button type="button" class="pr14" role="option" aria-selected="false" data-girepo="${esc(n)}"><span class="t14">${esc(n)}</span><span class="m14">${pv?'Private':''}</span></button>`).join('')||'<p class="hn14" style="padding:6px 8px">No repository matches.</p>'}</div></div>`
+    :`<p class="q11"><button class="btn sm bordered" data-gito>Connect GitHub</button> to choose from your repositories.</p>`;
+  return `${pick}<form class="row11" data-giform novalidate><input class="field ${G.err?'bad':''}" id="giurl" data-giurl data-fk="giurl" placeholder="Or paste an address" value="${esc(G.url)}" aria-label="Repository address" ${G.err?'aria-invalid="true" aria-describedby="gierr"':''} autocomplete="off"><button class="btn sm bordered" type="submit" data-fk="gigo">Link</button></form>
+    ${G.err?`<div class="errtext" id="gierr">${esc(G.err)}</div>`:''}`}
+function giRows(){const G=GI,ic={pending:'<span class="spin"></span>',cloning:'<span class="spin"></span>',ready:I('tick','s14'),failed:I('alert','s14')};
+  const txt=r=>r.state==='pending'?'Waiting…':r.state==='cloning'?'Cloning…':r.state==='ready'?'Ready':r.why;
+  return G.rows.map(r=>`<div class="gi11 ${r.state==='failed'?'bad':''}" data-girow="${r.id}" tabindex="-1"><span class="mk">${ic[r.state]}</span><span class="t"><b>${esc(repoName(r.url))}</b><small ${r.state==='failed'?'role="alert"':''}>${esc(txt(r))}</small></span>
+      ${r.state==='ready'?`<button class="btn sm" data-gistart="${r.id}">Start a chat on it</button>`:r.state==='failed'?`<button class="btn sm" data-giretry="${r.id}" data-fk="giretry:${r.id}">Try again</button><button class="btn sm" data-gidrop="${r.id}">Remove</button>`:''}</div>`).join('')}
+function lfHtml(){const L=LF;let b='';
+  const way=(w,ic,t,dis)=>`<button type="button" class="wy18" data-lfway="${w}" data-fk="lfway:${w}" aria-pressed="${L.way===w}" ${dis?`disabled title="${esc(dis)}"`:''}>${ic}<span>${t}</span></button>`;
+  const ways=`<div class="wys18" role="group" aria-label="How to link it">${way('git',`<span class="gm18">${window.igMark?window.igMark('github'):''}</span>`,'Choose a GitHub repo')}${way('folder',I('folder','s14'),'Choose a folder',L.noPicker?'This browser cannot choose a folder':'')}${way('terminal',I('term','s14'),'Use the terminal')}</div>`;
+  if(L.way==='git')b=gitPanel();
+  else if(L.way&&(L.state!=='idle'||L.manual||L.noPicker)){const asSeg=`<div class="row11"><span>Link as</span><div class="vseg" role="group" aria-label="Link as" style="width:max-content"><button data-lfas="new" aria-pressed="${L.as==='new'}" ${L.state!=='picked'&&L.state!=='idle'?'disabled':''}>A new project</button><button data-lfas="join" aria-pressed="${L.as==='join'}" ${L.state!=='picked'&&L.state!=='idle'?'disabled':''}>Join a project</button></div>
       ${L.as==='join'?`<select class="field" style="flex:0 1 260px" data-lfjoin aria-label="The project it joins" ${L.state!=='picked'&&L.state!=='idle'?'disabled':''}>${PRJ.filter(p=>p.on!=='gone').map(p=>`<option value="${p.id}" ${p.id===L.join?'selected':''}>${esc(p.label)} · ${esc(p.machine)} · ${esc(p.env)}</option>`).join('')}</select>`:''}</div>`;
     b=(L.folder?`<div class="row11"><span>Folder</span><code class="fn11">${esc(L.folder)}</code>${L.state==='picked'?'<button class="lk" data-lfpick data-fk="lfpick">Choose another</button>':''}</div>`:'')+asSeg
       +`<p class="q11">${L.folder?`In a terminal in <b>${esc(L.folder)}</b>, run:`:'In a terminal in the project\'s folder, run:'}</p>${lfLine()}${lfStatus()}`}
-  return `<div class="srow" style="display:block"><div class="t">Link a local project<small>A project folder on a computer, linked to this journal.</small></div>${b}</div>`}
+  return `<div class="srow" style="display:block"><div class="t">Link a project<small>From GitHub, or a folder on a computer.</small></div>${ways}${b}${giRows()}</div>`}
 /* The machines already linked, as before; the separate Connect a project card with its own token is gone. */
 function linkedHtml(){const C=CONN;return C.projects.length?C.projects.map(([m,p,s,l],i)=>`<div class="srow"><div class="t">${esc(m)} · <code>${esc(p)}</code><small>${s==='Connected'?l:`${s}. ${l}.`}</small></div><span class="st">${s==='Connected'?'<span class="dot solid"></span>':'<span class="dot hollow"></span>'}${s}</span><button class="btn sm" data-condrop="${i}" data-fk="condrop:${i}">Disconnect</button></div>`).join('')
   :`<div class="srow"><div class="t">No project linked yet</div></div>`}
@@ -4563,7 +4578,21 @@ function giGo(){const G=GI,u=G.url.trim();
   const same=G.rows.find(r=>r.url===u&&r.state!=='failed');if(same){G.url='';render();const e=$(`[data-girow="${same.id}"]`);if(e)e.focus();return}
   const r={id:G.seq++,url:u};G.rows.unshift(r);G.url='';giRun(r);focusFk('giurl')}
 const r10Connect=connectHtml;
-connectHtml=function(){return lfHtml()+giHtml()+linkedHtml()};
+connectHtml=function(){return lfHtml()+linkedHtml()};
+document.head.insertAdjacentHTML('beforeend',`<style>
+.wys18{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.wy18{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border:1px solid var(--border-2);border-radius:var(--radius-field);background:transparent;color:var(--text);font:inherit;font-size:var(--text-small);cursor:pointer}
+.wy18:hover{background:var(--hover)}
+.wy18[aria-pressed=true]{background:var(--sel);border-color:var(--text)}
+.wy18:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.wy18[disabled]{opacity:.5;cursor:default}
+.wy18 .i{color:var(--text-3)}
+.gm18{display:inline-flex;width:15px;height:15px;color:var(--text)}
+.gm18 svg{width:100%;height:100%}
+.rp18{margin-top:10px;border:1px solid var(--line);border-radius:var(--radius-field);padding:6px;max-width:460px}
+.rp18 .pl14{max-height:204px}
+.rp18+.row11 .field{max-width:360px}
+</style>`);
 function lfAdvance(){const L=LF,t=L.token;L.state='waiting';render();focusFk('lfcopy');
   setTimeout(()=>{if(LF!==L||L.token!==t)return;L.state='confirming';render();
     setTimeout(()=>{if(LF!==L)return;L.state='pending';render();
@@ -4573,6 +4602,11 @@ function lfAdvance(){const L=LF,t=L.token;L.state='waiting';render();focusFk('lf
 WIRE_EXTRA.push(on=>{
   on('[data-lfpick]',b=>b.onclick=()=>{LF.choosing=true;render();requestAnimationFrame(()=>{const e=$('#ch11 [aria-selected=true]');if(e)e.focus()})});
   on('[data-lfmanual]',b=>b.onclick=()=>{LF.manual=true;render();focusFk('lfcopy')});
+  on('[data-lfway]',b=>b.onclick=()=>{const w=b.dataset.lfway,np=LF.noPicker,tk=LF.token;if(LF.way!==w||w==='folder'){LF=Object.assign(freshLf(),{noPicker:np,token:tk,way:w})}
+    if(w==='folder'){LF.choosing=true;render();requestAnimationFrame(()=>{const e=$('#ch11 [aria-selected=true]');if(e)e.focus()});return}
+    if(w==='terminal')LF.manual=true;render();focusFk(w==='git'?(window.igGitOn&&window.igGitOn()?'girq':'giurl'):'lfcopy')});
+  on('[data-girq]',i=>i.oninput=()=>{GI.rq=i.value;const p=i.selectionStart;render();const n=$('#girq');if(n){n.focus();n.setSelectionRange(p,p)}});
+  on('[data-girepo]',b=>b.onclick=()=>{GI.url='https://github.com/'+b.dataset.girepo;giGo()});
   on('[data-lfas]',b=>b.onclick=()=>{LF.as=b.dataset.lfas;render()});
   on('[data-lfjoin]',s=>s.onchange=()=>{LF.join=s.value;render()});
   on('[data-lfcopy]',b=>b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText('journal connect https://journal.transport.app --token '+LF.token);lfAdvance()});
@@ -4593,10 +4627,10 @@ AFTER_RENDER.push(()=>{if(page!=='settings'||!LF.choosing)return;const m=$('#mai
   $$('[data-lfno]').forEach(b=>b.onclick=()=>shut(false));$('[data-lfok]',g).onclick=()=>shut(true);
   $$('[data-lfpf]',g).forEach(b=>{b.onclick=()=>{LF.pick=b.dataset.lfpf;$$('[data-lfpf]',g).forEach(x=>x.setAttribute('aria-selected',x===b))};b.ondblclick=()=>{LF.pick=b.dataset.lfpf;shut(true)}});
   g.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();shut(false)}else if(e.key==='Enter'&&e.target.dataset.lfpf){e.preventDefault();LF.pick=e.target.dataset.lfpf;shut(true)}}});
-STEPS.link=['33 · Link a local project','Settings → Connected projects: one card on top, Link a local project; the separate Connect a project card with its own token is gone (user 33288), and New project from Git and the linked machines stay below it. Its words are the plain minimum: “In a terminal in shop &amp; co (2026), run:”, then Waiting…, Confirm ~/code/shop &amp; co (2026) in the terminal, Connecting…, Linked, with Start a chat on it and Link another. Choose a folder opens the browser\'s own chooser; the page learns only the folder\'s name, never its files or path. Choose a new project or join one already in the journal, then copy the line and run it in a terminal opened in that folder. The line never holds the folder\'s name, which is only a hint: the runner shows the folder it is really in, with its full path (choose notes: it offers the repository root above it), and asks before it links it; then the page waits for its first contact and says Ready. Cancel in the chooser sends nothing and spends no line. Without a folder chooser, the same line and the New or Join choice are offered with terminal instructions.',''];
+STEPS.link=['33 · Link a project','Settings → Connected projects: one card, Link a project, with three ways in one row: Choose a GitHub repo (step 34), Choose a folder and Use the terminal (user 33375). The New project from Git card is gone; the linked machines stay below. A folder: “In a terminal in shop &amp; co (2026), run:”, then Waiting…, Confirm ~/code/shop &amp; co (2026) in the terminal, Connecting…, Linked, with Start a chat on it and Link another. Choose a folder opens the browser\'s own chooser; the page learns only the folder\'s name, never its files or path. Choose a new project or join one already in the journal, then copy the line and run it in a terminal opened in that folder. The line never holds the folder\'s name, which is only a hint: the runner shows the folder it is really in, with its full path (choose notes: it offers the repository root above it), and asks before it links it; then the page waits for its first contact and says Ready. Cancel in the chooser sends nothing and spends no line. Without a folder chooser, the same line and the New or Join choice are offered with terminal instructions.',''];
 Object.defineProperty(STEPS.link,2,{get:()=>`<button class="tbtn" data-lfnopick aria-pressed="${!!LF.noPicker}">This browser has no folder chooser</button>`});
-STEPS.gitnew=['34 · New project from Git','Settings → Connected projects. Paste an https:// address and Clone: the journal clones any repository the connected Git account can read, private ones too (GitHub is connected, step 36); without one, the subline offers to connect it. The row says Waiting, then Cloning, then Ready with its default environment, and the project is in New chat\'s list; Start a chat on it opens New chat with it chosen. A folder path, an ssh address or an address with a password is refused before anything starts. Try an address with missing in it (the account cannot read it), private in it after disconnecting GitHub, or huge in it (the volume runs out of space): the row says why and offers Try again. Cloning the same address twice shows the one row.',''];
-LOADERS.push(()=>{LF=freshLf();GI=freshGi(step==='gitnew');if(step==='link'||step==='gitnew'){page='settings';SET.remote_projects=true}});
+STEPS.gitnew=['34 · A project from GitHub','Settings → Connected projects, Link a project, with Choose a GitHub repo chosen: a find-as-you-type list of the repositories the connected account can read (Private in quiet text), or paste an address and Link. Without a connected account, Connect GitHub (step 36) and the address field. The row says Waiting…, Cloning…, then Ready, and the project is in New chat\'s list; Start a chat on it opens New chat with it chosen. A folder path, an ssh address or an address with a password is refused before anything starts. Try an address with missing in it (the account cannot read it), private in it after disconnecting GitHub, or huge in it (the volume runs out of space): the row says why and offers Try again. Cloning the same address twice shows the one row.',''];
+LOADERS.push(()=>{LF=freshLf();GI=freshGi(step==='gitnew');if(step==='gitnew')LF.way='git';if(step==='link'||step==='gitnew'){page='settings';SET.remote_projects=true}});
 AFTER_RENDER.push(()=>{if(page!=='settings'||!['link','gitnew'].includes(step)||own)return;const sl=$('#sLine');if(!sl)return;
   sl.innerHTML=`<b>${STEPS[step][0]}</b> · ${STEPS[step][1]}${STEPS[step][2]?' '+STEPS[step][2]:''}`;
   const n=$('[data-lfnopick]',sl);if(n)n.onclick=()=>{LF.noPicker=!LF.noPicker;LF.manual=false;LF.state='idle';LF.folder='';render()}});
@@ -4802,6 +4836,7 @@ const MK16={
   sentry:`<svg viewBox="0 0 24 24"><path fill="var(--mk-sentry)" d="M13.6 3.2a1.9 1.9 0 0 0-3.2 0L7.7 7.9a13.1 13.1 0 0 1 7.2 10.8h-1.9A11.2 11.2 0 0 0 6.8 9.5l-2.5 4.3a7.6 7.6 0 0 1 4.4 4.9H4.4a.3.3 0 0 1-.3-.5l1.2-2.1a4.4 4.4 0 0 0-1.4-.8l-1.2 2.1a2 2 0 0 0 .7 2.6 2 2 0 0 0 1 .3h6a9.4 9.4 0 0 0-3.9-7.3l1-1.6a11.3 11.3 0 0 1 4.8 8.9h5.1A16.6 16.6 0 0 0 9.8 6.3l1.9-3.3a.3.3 0 0 1 .6 0l8.4 14.6a.3.3 0 0 1-.3.5h-2a15 15 0 0 1 0 1.9h2a2 2 0 0 0 2-2 2 2 0 0 0-.3-1z"/></svg>`,
   slack:`<svg viewBox="0 0 24 24"><rect x="8.6" y="13" width="3" height="8.5" rx="1.5" fill="#E01E5A"/><rect x="2.5" y="13" width="5" height="3" rx="1.5" fill="#E01E5A"/><rect x="2.5" y="8.6" width="8.5" height="3" rx="1.5" fill="#36C5F0"/><rect x="8.6" y="2.5" width="3" height="5" rx="1.5" fill="#36C5F0"/><rect x="12.4" y="2.5" width="3" height="8.5" rx="1.5" fill="#2EB67D"/><rect x="16.5" y="8.6" width="5" height="3" rx="1.5" fill="#2EB67D"/><rect x="13" y="12.4" width="8.5" height="3" rx="1.5" fill="#ECB22E"/><rect x="12.4" y="16.5" width="3" height="5" rx="1.5" fill="#ECB22E"/></svg>`};
 const tile=(x,big)=>MK16[x.id]?`<span class="im16 svg16${big?' lg':''}" aria-hidden="true">${MK16[x.id]}</span>`:`<span class="im16${big?' lg':''}" aria-hidden="true">${x.mk}</span>`;
+window.igMark=id=>MK16[id]||'';
 function igList(){return IG.map(x=>{const sel=x.id===IGSEL;
   return `<button class="lrow agrid ig16" data-ig="${x.id}" data-fk="ig:${x.id}" ${sel?'aria-selected="true"':''}>${tile(x)}<span class="nm2"><span class="t">${x.t}</span><small>${x.on?'Connected as '+esc(x.who):esc(x.what[0])}</small></span>${x.on?'<span class="st"><span class="dot solid"></span>Connected</span>':''}</button>`}).join('')}
 function igDetail(){const x=igOf(IGSEL);if(!x)return `<div class="empty"><b>Nothing selected</b>Choose a service.</div>`;const f=IGF&&IGF.id===x.id?IGF:null;
