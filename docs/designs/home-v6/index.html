@@ -4422,6 +4422,100 @@ const R10_NOTES=[['New chat is a dialog (round 10)','New chat no longer makes an
 NOTE_CARDS.push(...R10_NOTES);
 if(dn)dn.insertAdjacentHTML('beforeend',R10_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
 }
+
+/* =====================================================================================================================
+   Round 12 (users 33139, 33141). The agent's menu holds only that agent: its model, its effort, Switch driver,
+   Memories and End session; no search, no chat list, no Technical details, no working state. One status dot shows an
+   agent's state everywhere a spinner did: blue working, gray idle, red failed, orange waiting on you or blocked.
+   Finding a chat or an agent moves to a Find button in the chat bar (⌥F).
+   ===================================================================================================================== */
+{
+document.head.insertAdjacentHTML('beforeend',`<style>
+.app{--status-working:#2f6fd6;--status-idle:#8a847d;--status-failed:var(--danger);--status-waiting:#c2650f}
+.app.dark{--status-working:#6ea2f2;--status-idle:#7f7972;--status-failed:var(--danger);--status-waiting:#e7a052}
+.sd12{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;background:var(--status-idle);vertical-align:middle}
+.sd12.working{background:var(--status-working)}
+.sd12.failed{background:var(--status-failed)}
+.sd12.waiting{background:var(--status-waiting)}
+.am12{width:300px}
+.am12r{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:8px;padding:6px 12px;font-size:var(--text-small);color:var(--text-3)}
+.am12r:first-of-type{padding-top:10px}
+.am12r .field{width:100%;height:28px}
+.am12a{border-top:1px solid var(--line);margin-top:6px;padding:4px 6px 6px;display:flex;flex-direction:column}
+.am12a .mi:hover{background:var(--hover);color:var(--text)}
+.am12a .mi:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.am12a .mi[disabled]{opacity:.55;cursor:default}
+.am12a .mi .lb{display:flex;flex-direction:column;line-height:1.3}
+.am12a .mi .lb small{font-size:var(--text-meta);color:var(--text-3)}
+</style>`);
+
+/* ---- One status dot for an agent's state ---------------------------------------------------------------------------- */
+const DOT_WORDS={working:'Working',idle:'Idle',failed:'Failed',waiting:'Waiting on you'};
+function statusOf(c){const s=STATE[c]||'';if(/failed/i.test(s))return 'failed';
+  if((CONV[c]&&CONV[c].termAsk)||/question|blocked/i.test(s))return 'waiting';if(working(c)||STARTING.test(s))return 'working';
+  if((INFO[c]&&INFO[c].you)||/^Waits for you|waits on you/i.test(s))return 'waiting';return 'idle'}
+const dotHtml=(k,s)=>`<span class="sd12 ${k}" role="img" aria-label="${DOT_WORDS[k]}" title="${DOT_WORDS[k]}${s?' · '+esc(s):''}"></span>`;
+markOf=function(c){if(isRetired(c))return '';return dotHtml(statusOf(c),STATE[c]||'')};
+{const b=BODY.helpers;BODY.helpers=()=>b().split(ST.work).join(`<span class="st" style="color:var(--text-2)">${dotHtml('working','')}Working</span>`)}
+
+/* ---- The agent row above the composer: a dot instead of a spinner; the name shows no working state ---------------- */
+const ST7_RE=/<span class="st7[^"]*">[\s\S]*?<span class="w">[^<]*<\/span><\/span>/g;
+const r11Composer=composer;
+composer=function(c){return r11Composer(c).replace(ST7_RE,'')
+  .replace(/<span class="spin" aria-hidden="true"><\/span>/g,'<span class="sd12 working" aria-hidden="true"></span>')
+  .replace('<span class="run7"><span class="dot hollow"></span>','<span class="run7"><span class="sd12 waiting" aria-hidden="true"></span>')
+  .replace(/aria-label="([^"]*?), [^,"]*\. Its actions, and the other chats"/,'aria-label="$1: its model, effort and driver"')};
+
+/* ---- The agent's menu: only that agent ------------------------------------------------------------------------------ */
+let AM=null;
+chipOpen=function(c){if(AM&&AM.c===c){amShut(true);return}MC.pick=null;
+  if(c!==A.mainConv){A.mainConv=c;MC.seen=[c,...MC.seen.filter(x=>x!==c)];const p=paneOf('conv:'+c);if(p)A.active={pane:p.id};render()}
+  const el=$(`[data-fk="chip:${c}"]`);if(!el)return;const app=$('#app').getBoundingClientRect(),r=el.getBoundingClientRect();
+  AM={c,right:Math.max(6,Math.round(app.right-r.right)),bottom:Math.round(app.bottom-r.top+6)};render();focusFk('am12m')};
+function amShut(back){if(!AM)return;const c=AM.c;AM=null;render();if(back)focusFk('chip:'+c)}
+function amHtml(){const c=AM.c,d=drv7(c),ended=!!NOSESS[c];
+  return `<div class="cpick am12" id="amenu" role="dialog" aria-labelledby="am12t" style="right:${AM.right}px;bottom:${AM.bottom}px">
+    <div class="phd7"><span class="av7">${tabIcon(c)}</span><span class="lb"><b id="am12t">${esc(chipName(c))}</b><small>${esc(drvLine(d))}</small></span></div>
+    <div class="am12r"><label for="am12m">Model</label><select class="field" id="am12m" data-am12m data-fk="am12m">${PROG[d.prog].models.map(m=>`<option ${m===d.model?'selected':''}>${esc(m)}</option>`).join('')}</select></div>
+    <div class="am12r"><label for="am12e">Effort</label><select class="field" id="am12e" data-am12e data-fk="am12e">${EFF[d.prog].map(e=>`<option ${e===d.effort?'selected':''}>${e}</option>`).join('')}</select></div>
+    <div class="am12a" role="group" aria-label="${esc(mainName(c))}'s actions">
+      <button class="mi" data-am12sw data-fk="am12sw" aria-haspopup="dialog">${I('restore','s14')}<span class="lb">Switch driver…<small>Another program or account</small></span></button>
+      <button class="mi" data-am12mem data-fk="am12mem">${I('brain','s14')}<span class="lb">Memories</span></button>
+      <button class="mi" data-am12end data-fk="am12end" ${ended?'disabled title="No session is running"':''}>${I('power','s14')}<span class="lb">End session<small>The chat stays; your next message starts a new one</small></span></button></div></div>`}
+function amDraw(){const old=$('#amenu');if(old)old.remove();$$('[data-agentchip]').forEach(b=>b.setAttribute('aria-expanded',!!AM&&AM.c===b.dataset.agentchip));
+  if(!AM||page!=='home'||!CONV[AM.c])return;const m=$('#main');if(!m)return;m.insertAdjacentHTML('beforeend',amHtml());const g=$('#amenu'),c=AM.c,nm=()=>MEM[agentOf(c)].name,when=()=>NOSESS[c]?'from its next session':'from its next turn';
+  $('[data-am12m]',g).onchange=e=>{const d=drv7(c);swApply(c,{prog:d.prog,acct:d.acct,model:e.target.value});CONV[c].msgs.push(['sys',`You changed ${nm()} to ${esc(e.target.value)} · ${when()}`]);render();focusFk('am12m')};
+  $('[data-am12e]',g).onchange=e=>{EFFC[c]=e.target.value;CONV[c].msgs.push(['sys',`You changed ${nm()} to ${e.target.value} effort · ${when()}`]);render();focusFk('am12e')};
+  $('[data-am12sw]',g).onclick=()=>{AM=null;openSwitch(c,'chip:'+c)};
+  $('[data-am12mem]',g).onclick=()=>{AM=null;openWin('mem:'+agentOf(c))};
+  $('[data-am12end]',g).onclick=()=>{const before=STATE[c];AM=null;NOSESS[c]='ended';STATE[c]='Session ended · your next message starts a new one';render();focusFk('compose:'+c);
+    toast(`Ended the session of ${nm()} · the chat stays`,()=>{delete NOSESS[c];STATE[c]=before;render()})};
+  g.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();amShut(true);return}
+    const dir={ArrowDown:1,ArrowUp:-1}[e.key];if(!dir||e.target.tagName==='SELECT')return;e.preventDefault();
+    const f=$$('select,button:not([disabled])',g),i=f.indexOf(document.activeElement);if(f.length)f[(i+dir+f.length)%f.length].focus()}}
+AFTER_RENDER.push(amDraw);
+document.addEventListener('mousedown',e=>{if(AM&&!e.target.closest('#amenu,[data-agentchip]'))amShut(false)},true);
+
+/* ---- Find a chat or an agent: its own button in the chat bar; the chosen tab loses its caret -------------------------- */
+const r10Bar=abarHtml;
+abarHtml=function(){return r10Bar().replace(/<button class="ib car7"[\s\S]*?<\/button>/,'')
+  .replace('<div class="r">',`<div class="r"><button class="ib" data-convmenu data-fk="convmenu" aria-haspopup="dialog" aria-expanded="${!!MC.pick}" aria-label="Find a chat or an agent · ⌥F" title="Find a chat or an agent · ⌥F">${I('search','s14')}</button><span class="vr7" aria-hidden="true"></span>`)};
+/* The chat list is for finding: no agent's actions at its foot (they are in the agent's menu), only New chat. */
+const r11Pick=pickHtml;
+pickHtml=function(){return r11Pick().replace(/<div class="pacts"[\s\S]*?<\/div>/,'').replace('aria-label="Chats" style=','aria-label="Find a chat or an agent" style=')};
+
+/* ---- The steps ---------------------------------------------------------------------------------------------------- */
+STEPS.many[1]=STEPS.many[1].replace('Click the agent\'s name above the composer, or the caret on the chosen tab (or ⌥F),','Click Find, the search button in the chat bar (or ⌥F),');
+STEPS.amenu=['35 · The agent\'s menu and status dots','Each tab carries a status dot instead of a spinner: blue working (Agent 2), gray idle (Agent 1), red failed (Agent 3), orange waiting on you (Designer 262); the chat list rows, the helpers list and the line left of the composer use the same dot. Agent 1\'s menu is open, from its name above the composer: its driver, then Model and Effort, each on its own line, then Switch driver…, Memories and End session. It shows no working state and no search: Find, the search button in the chat bar (⌥F), finds a chat or an agent. Technical details stays the pulse button beside the agent\'s name.',''];
+LOADERS.push(()=>{AM=null;if(step!=='amenu')return;seed();STATE.m2='Working on task 1702';STATE.m3='Start failed · Codex team key reached its usage limit';
+  MC.open=['main','m2','m3','h262'];MC.seen=['main','m2','m3','h262'];A.mainConv='main';setTimeout(()=>{if(step==='amenu'&&!AM)chipOpen('main')},80)});
+{const b=document.createElement('button');b.dataset.k='amenu';b.textContent=STEPS.amenu[0];b.onclick=()=>{step='amenu';page='home';load()};$('#steps').append(b)}
+const R12_NOTES=[['The agent\'s menu (round 12)','Opened from the agent\'s name above the composer, it holds only that agent: its name and driver, Model and Effort on lines of their own (a change holds from the next turn, or the next session), Switch driver…, Memories and End session. No search, no chat list, no Technical details (the pulse button beside the name), no working state (the line left of the composer has it). ↑ ↓ move, Esc returns to the name.'],
+  ['One status dot','Blue working (also starting), gray idle (also asleep or ended), red failed, orange waiting on you or blocked (a question, a terminal prompt). The same dot in the tabs, the chat list rows, the helpers list and the line left of the composer; its word is its label and its title. Tokens --status-working, --status-idle, --status-failed (the danger token) and --status-waiting, set for light and dark.'],
+  ['Find a chat or an agent','A search button on the right of the chat bar, before the layout buttons (⌥F), opens the chat list: search, filters, the chats, New chat at its foot. The chosen tab has no caret any more, and the agent\'s menu no longer holds the list.']];
+NOTE_CARDS.push(...R12_NOTES);
+if(dn)dn.insertAdjacentHTML('beforeend',R12_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
+}
 load();
 })();
 </script>
