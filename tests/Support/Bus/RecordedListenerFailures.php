@@ -6,6 +6,8 @@ namespace Tests\Support\Bus;
 
 use App\Bus\Contracts\CommittedListenerFailures;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
+use App\Support\Reflector;
+use Closure;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use PHPUnit\Framework\Assert;
@@ -22,10 +24,10 @@ final class RecordedListenerFailures implements CommittedListenerFailures
     private array $failures = [];
 
     /**
-     * The listeners expected to fail, each as the failure names it: its class@method, or a closure as 'Closure at'
-     * its file and line.
+     * How many times each listener is expected to fail, by its identity: its class, or a closure as 'Closure at' its
+     * file and line.
      *
-     * @var list<string>
+     * @var array<string, int>
      */
     private array $expected = [];
 
@@ -38,51 +40,67 @@ final class RecordedListenerFailures implements CommittedListenerFailures
         $this->failures[] = $failure;
     }
 
-    public function expect(string $listener): void
+    /**
+     * Expects the listener, a class or the closure itself, to fail this many times on committed facts.
+     *
+     * @param  class-string|Closure  $listener
+     */
+    public function expect(string|Closure $listener, int $times = 1): void
     {
-        $this->expected[] = $listener;
+        $identity = $listener instanceof Closure ? 'Closure at '.Reflector::placeOf($listener) : $listener;
+
+        $this->expected[$identity] = ($this->expected[$identity] ?? 0) + $times;
     }
 
     /**
-     * Fails the test with every failure it did not expect, and with every expected listener that never failed.
+     * Fails the test with every failure it did not expect, and with every expected failure that never came, each
+     * naming its event, its listener and its cause.
      */
     public function assertAllExpected(): void
     {
-        $unexpected = array_values(array_filter(
-            $this->failures,
-            fn (CommittedFactListenerFailed $failure) => ! $this->isExpected($failure),
-        ));
-        $missing = array_values(array_filter(
-            $this->expected,
-            fn (string $listener) => ! $this->hasFailureOf($listener),
-        ));
+        $left = $this->expected;
+        $unexpected = [];
+
+        foreach ($this->failures as $failure) {
+            $identity = self::identityOf($failure);
+
+            if (($left[$identity] ?? 0) === 0) {
+                $unexpected[] = self::described($failure);
+
+                continue;
+            }
+
+            $left[$identity]--;
+        }
+
+        $missing = [];
+
+        foreach (array_filter($left) as $identity => $times) {
+            $missing[] = "{$identity} was expected to fail {$times} more time(s)";
+        }
 
         Assert::assertSame(
             [[], []],
-            [array_map(fn (CommittedFactListenerFailed $failure) => $failure->getMessage(), $unexpected), $missing],
+            [$unexpected, $missing],
             'A listener failed on a committed fact the test did not expect, or an expected listener never failed.',
         );
     }
 
-    private function isExpected(CommittedFactListenerFailed $failure): bool
+    /**
+     * The identity a failure is matched by: the failed listener's class, or the place of a closure.
+     */
+    private static function identityOf(CommittedFactListenerFailed $failure): string
     {
-        foreach ($this->expected as $listener) {
-            if (str_starts_with($failure->getMessage(), $listener)) {
-                return true;
-            }
-        }
-
-        return false;
+        return explode('@', $failure->listener, 2)[0];
     }
 
-    private function hasFailureOf(string $listener): bool
+    /**
+     * The failure as the test's message names it: its listener, its event and its cause.
+     */
+    private static function described(CommittedFactListenerFailed $failure): string
     {
-        foreach ($this->failures as $failure) {
-            if (str_starts_with($failure->getMessage(), $listener)) {
-                return true;
-            }
-        }
+        $cause = $failure->cause::class;
 
-        return false;
+        return "{$failure->listener} failed on {$failure->event} with {$cause}: {$failure->cause->getMessage()}";
     }
 }

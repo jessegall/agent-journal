@@ -141,14 +141,16 @@ trait RunsCommands
     }
 
     /**
-     * The test expects the listener, as its failure names it, to fail on a committed fact: the failure is reported and
-     * the test goes on.
+     * The test expects the listener, its class or the closure itself, to fail this many times on committed facts: each
+     * failure is reported and the test goes on.
+     *
+     * @param  class-string|Closure  $listener
      */
-    public function expectListenerFailure(string $listener): self
+    public function expectListenerFailure(string|Closure $listener, int $times = 1): self
     {
         $failures = $this->app->make(CommittedListenerFailures::class);
         Assert::assertInstanceOf(RecordedListenerFailures::class, $failures);
-        $failures->expect($listener);
+        $failures->expect($listener, $times);
 
         return $this;
     }

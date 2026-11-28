@@ -274,7 +274,7 @@ final class RunInTransactionTest extends TestCase
         };
         $this->app->make(Dispatcher::class)->listen(RowRenamed::class, $listener);
 
-        $this->journal->expectListenerFailure('Closure at '.__FILE__);
+        $this->journal->expectListenerFailure($listener);
 
         $this->commit(function () use ($first, $second): void {
             $first->rename('failing');
@@ -296,16 +296,17 @@ final class RunInTransactionTest extends TestCase
         $second->save();
         $heard = [];
         $dispatcher = $this->app->make(Dispatcher::class);
-        $dispatcher->listen(RowRenamed::class, function (RowRenamed $renamed): void {
+        $failing = function (RowRenamed $renamed): void {
             if ($renamed->name === 'failing') {
                 throw new RuntimeException('the broadcaster failed');
             }
-        });
+        };
+        $dispatcher->listen(RowRenamed::class, $failing);
         $dispatcher->listen(RowRenamed::class, function (RowRenamed $renamed) use (&$heard): void {
             $heard[] = $renamed->name;
         });
 
-        $this->journal->expectListenerFailure('Closure at '.__FILE__);
+        $this->journal->expectListenerFailure($failing);
 
         $this->commit(function () use ($first, $second): void {
             $first->rename('failing');

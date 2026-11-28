@@ -53,11 +53,6 @@ use Throwable;
 final class StateEventDeliveryTest extends TestCase
 {
     /**
-     * The state bridge as a reported failure names it.
-     */
-    private const string BRIDGE = StateEventDelivery::class.'@receive';
-
-    /**
      * Rules, which the Notes test module requires.
      */
     protected static function bootedDomains(): array
@@ -247,7 +242,7 @@ final class StateEventDeliveryTest extends TestCase
         });
 
         Exceptions::fake();
-        $this->journal->expectListenerFailure(self::BRIDGE);
+        $this->journal->expectListenerFailure(StateEventDelivery::class);
 
         // The effect's own fact waits for the effect's commit, so the cycle shows once that delivery tries to reenter.
         $this->dispatch(new NoteWritten(marked: [new RecordNoteEffectCommand('reenter')]));
@@ -285,7 +280,7 @@ final class StateEventDeliveryTest extends TestCase
         );
         $this->app->instance(LoggerInterface::class, $log);
         Exceptions::fake();
-        $this->journal->expectListenerFailure(self::BRIDGE);
+        $this->journal->expectListenerFailure(StateEventDelivery::class);
         $transaction = $this->app->make(StackTransaction::class);
         $event = new NotePublished(new NoteWritten(doesListenerFail: true));
 
@@ -309,7 +304,7 @@ final class StateEventDeliveryTest extends TestCase
         $log->expects($this->once())->method('error')->with('State event delivery failed.', $this->anything());
         $this->app->instance(LoggerInterface::class, $log);
         Exceptions::fake();
-        $this->journal->expectListenerFailure(self::BRIDGE);
+        $this->journal->expectListenerFailure(StateEventDelivery::class);
 
         $result = $this->app->make(StackTransaction::class)->run(function (): string {
             $this->dispatch(new NoteAudited());
