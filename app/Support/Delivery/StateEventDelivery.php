@@ -237,6 +237,7 @@ final readonly class StateEventDelivery
 
         // A failure after the commit is the bridge's own listener failure: reported, never thrown to the producer.
         // One heard at once, with no transaction around it, belongs to whoever dispatched the fact.
+        file_put_contents(base_path('storage/debug-close.txt'), 'after='.var_export($dispatch->isAfterCommit, true).' '.$failure::class.' '.$failure->getMessage()."\n".(new \Exception())->getTraceAsString()."\n----\n", FILE_APPEND); // DEBUG
         if (! $dispatch->isAfterCommit) {
             throw $failure;
         }

@@ -180,6 +180,7 @@ final class AgentRuntime extends JournalModel implements EventSource, ReadableMo
      */
     public function closeAfterExit(): void
     {
+        file_put_contents(base_path('storage/debug-close.txt'), (new \Exception())->getTraceAsString()."\n----\n", FILE_APPEND); // DEBUG
         $this->activity = RuntimeActivity::Stopped;
         $this->saveAndAssert();
         $this->raise(new AgentRuntimeClosed($this->id));
