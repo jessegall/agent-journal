@@ -13,9 +13,13 @@ use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
 use App\Contracts\Events\Event;
 use App\Engine\Enums\NoSubject;
+use App\Events\Connections\HostProcessOpened;
 use App\Hooks\Exceptions\StateEventReentry;
+use App\Hooks\StateEvents\StateEventActivity;
 use App\Models\Agents\AgentStackRow;
 use App\Models\Agents\PendingAgentMessage;
+use App\Projects\CurrentProject;
+use App\Reads\ReadMeter;
 use App\Sessions\States\Support\SessionStateLifecycle;
 use App\Stacks\AgentStacks;
 use App\Stacks\HookAnswer;
@@ -29,6 +33,7 @@ use App\Support\StackOperationDeadline;
 use App\Support\StackTransaction;
 use App\Support\StateEvents\Exceptions\StateEventAfterCommitFailed;
 use App\Values\ProfileBase;
+use App\Values\StackTarget;
 use Domain\Rules\RulesDomain;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\Exceptions;
@@ -44,6 +49,7 @@ use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\InstallsCommandModules;
 use Tests\Support\RegistersNoteStates;
+use Tests\Support\TestIds;
 use Tests\Support\TestStartAuthority;
 use Tests\Support\TestText;
 use Tests\TestCase;
@@ -96,6 +102,41 @@ final class StateEventDeliveryTest extends TestCase
         ));
 
         $this->assertSame(['watching', 'watching', 'writing'], $this->app->make(NoteEffects::class)->labels);
+    }
+
+    public function test_a_fact_heard_by_many_live_stacks_is_collected_with_one_read_of_their_agents(): void
+    {
+        $targets = [$this->target];
+
+        foreach (range(1, 11) as $number) {
+            $session = $this->journal->idleAgent("Listener {$number}")
+                ->startSession("Listener {$number}", "Listener {$number}")
+                ->sessionCalled("Listener {$number}");
+            $targets[] = new StackTarget($session->agent_id, $session->id);
+        }
+
+        foreach ($targets as $target) {
+            $this->journal->pushState($target, new StateReference('notes.watching', NoSubject::None));
+        }
+
+        $dispatcher = $this->app->make(Dispatcher::class);
+        $scope = $this->app->make(StateEventScope::class);
+        // A fresh step of a worker, which knows no agent's project yet.
+        $this->app->forgetInstance(CurrentProject::class);
+        $this->app->forgetInstance(StateEventActivity::class);
+
+        // Measured as a driver worker's step is, where a read repeated once per stack is refused.
+        ReadMeter::ofCurrentScope()->measure('a fact heard by many stacks', fn () => $scope->admit(
+            $targets,
+            fn () => $dispatcher->dispatch(new NoteWritten(ordinary: [new RecordNoteEffectCommand('watching')])),
+        ));
+        // Every stack's bottom hears a process opened; the audience is every live stack.
+        ReadMeter::ofCurrentScope()->measure('a process opened', fn () => $scope->admit(
+            $targets,
+            fn () => $dispatcher->dispatch(new HostProcessOpened(TestIds::of(77), null, $this->target->sessionId)),
+        ));
+
+        $this->assertCount(12, $this->app->make(NoteEffects::class)->labels);
     }
 
     public function test_a_failed_collection_runs_no_effect_of_any_selected_listener(): void

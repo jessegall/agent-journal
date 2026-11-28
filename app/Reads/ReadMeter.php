@@ -170,7 +170,8 @@ final class ReadMeter implements ReadMeterContract
     }
 
     /**
-     * A row lock is read on purpose, again after a wait, so only plain reads count.
+     * A row lock or an advisory lock is taken on purpose, once for each stack or row it guards, so only plain reads
+     * count.
      *
      * @throws RepeatedReadRefused
      */
@@ -180,7 +181,8 @@ final class ReadMeter implements ReadMeterContract
             || $query === ''
             || $this->open === []
             || $this->schedules !== []
-            || preg_match('/\\bfor\\s+(update|share|no key update|key share)\\b/i', $query) === 1) {
+            || preg_match('/\\bfor\\s+(update|share|no key update|key share)\\b/i', $query) === 1
+            || preg_match('/\\bpg_(try_)?advisory(_xact)?_(un)?lock(_shared)?\\s*\\(/i', $query) === 1) {
             return;
         }
 

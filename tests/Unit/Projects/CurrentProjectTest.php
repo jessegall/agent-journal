@@ -195,6 +195,13 @@ final class CurrentProjectTest extends TestCase
                     CurrentProjectTest::AGENT_OF_B => CurrentProjectTest::PROJECT_B,
                 ][$agentId];
             }
+
+            public function projectIdsOf(array $agentIds): array
+            {
+                $this->reads++;
+
+                return array_combine($agentIds, array_map($this->projectIdOf(...), $agentIds));
+            }
         };
     }
 }

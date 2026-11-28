@@ -15,7 +15,7 @@ use Tests\Support\TestText;
  * A test state that counts the facts of its subject it receives, keeps the agent from stopping until it received as many as
  * its limit, and is finished then.
  */
-#[StateType('counting.count_facts', schemaVersion: 1)]
+#[StateType(CountFactsStateReference::class, version: 1)]
 final class CountFactsState extends AgentState
 {
     private int $received = 0;

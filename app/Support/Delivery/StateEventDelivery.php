@@ -106,6 +106,7 @@ final readonly class StateEventDelivery
     private function deliverToAudience(StateEventDispatch $dispatch, Closure $advance): void
     {
         $targets = $dispatch->targets();
+        $this->activity->prepareFor($targets);
 
         $collect = fn () => array_map(
             fn (StackTarget $target) => $this->collect($dispatch, $target),

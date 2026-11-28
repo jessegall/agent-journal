@@ -18,4 +18,12 @@ final class LocalAgentProjects implements AgentProjects
     {
         return Agent::query()->whereKey($agentId)->value('project_id') ?? TestProjects::local()->id;
     }
+
+    public function projectIdsOf(array $agentIds): array
+    {
+        $rows = Agent::query()->whereKey($agentIds)->limit(count($agentIds))->pluck('project_id', 'id')->all();
+        $local = TestProjects::local()->id;
+
+        return array_combine($agentIds, array_map(fn (string $agentId) => $rows[$agentId] ?? $local, $agentIds));
+    }
 }
