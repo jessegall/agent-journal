@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
+use App\Bus\Answers\AnswerFrames;
 use App\Bus\Answers\AnswerWork;
 use App\Bus\Contracts\CommandFacts;
 use App\Bus\Contracts\Events\FactStaging;
@@ -12,6 +13,7 @@ use App\Bus\Exceptions\EventUnitRefused;
 use App\Contracts\Events\Event;
 use App\Support\ActiveEventUnits;
 use Closure;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\ConnectionInterface;
 use Throwable;
 
@@ -30,6 +32,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
         private ConnectionInterface $database,
         private FactStaging $staging,
         private RunningCommand $running,
+        private Container $container,
     ) {}
 
     /**
@@ -206,7 +209,9 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
         }
 
         $unit = $active->get();
-        $result = $unit->hold($work);
+        // Resolved here, not in the constructor: the frames' children run through the bus, whose middleware needs this.
+        $answers = $this->container->make(AnswerFrames::class);
+        $result = $unit->hold(fn (): mixed => $answers->driveScoped($work));
         $this->drain->runTransactionListeners($unit);
 
         return $result;

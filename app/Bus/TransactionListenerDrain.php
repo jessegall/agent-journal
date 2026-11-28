@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
+use App\Bus\Answers\AnswerFrames;
 use App\Bus\Answers\AnswerWork;
+use App\Bus\Answers\HandlerAnswer;
+use App\Bus\Contracts\TransactionAnswerListener;
 use App\Bus\Exceptions\CausalDepthExceeded;
+use App\Bus\Exceptions\EventUnitRefused;
 use App\Contracts\Events\Event;
 use App\Engine\Enums\ListenerLane;
 use App\Support\ActiveEventUnits;
@@ -48,7 +52,7 @@ final readonly class TransactionListenerDrain
                     throw CausalDepthExceeded::along($chain, self::CAUSAL_DEPTH_LIMIT);
                 }
 
-                $unit->drain($next, fn () => $this->runListenersOf($next->event));
+                $unit->drain($next, fn () => $this->runListenersOf($next->event, $unit));
             }
         });
     }
@@ -58,10 +62,10 @@ final readonly class TransactionListenerDrain
      */
     public function applyNow(Event $event): void
     {
-        $this->runListenersOf($event);
+        $this->runListenersOf($event, null);
     }
 
-    private function runListenersOf(Event $event): void
+    private function runListenersOf(Event $event, EventUnit|null $unit): void
     {
         foreach ($this->registry->listenersOf($event::class, ListenerLane::InCommandTransaction) as $listener) {
             if (is_callable($listener)) {
@@ -71,7 +75,34 @@ final readonly class TransactionListenerDrain
             }
 
             [$class, $method] = array_pad(explode('@', $listener, 2), 2, 'handle');
-            $this->container->make($class)->{$method}($event);
+            $owner = $this->container->make($class);
+
+            if (! $owner instanceof TransactionAnswerListener) {
+                $owner->{$method}($event);
+
+                continue;
+            }
+
+            $this->runAnswering($owner, $method, $event, $unit);
         }
+    }
+
+    /**
+     * Runs a listener that answers with parts inside the unit draining its fact, and drives its answer there.
+     *
+     * @throws EventUnitRefused
+     */
+    private function runAnswering(
+        TransactionAnswerListener $owner,
+        string $method,
+        Event $event,
+        EventUnit|null $unit,
+    ): void {
+        if ($unit === null) {
+            throw EventUnitRefused::answerOutsideUnit($owner::class.'::'.$method);
+        }
+
+        $frame = $this->container->make(AnswerFrames::class)->forRequiredListener($owner, $method, $unit);
+        HandlerAnswer::drive($frame, $owner->{$method}($event));
     }
 }

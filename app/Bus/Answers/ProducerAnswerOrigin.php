@@ -16,12 +16,26 @@ use App\Support\Decisions\Decision;
 use Closure;
 
 /**
- * A command handler as an answer origin: its result is its command's public value, which PHPStan checks against
- * Command<TResult>; its children run as its own actor or through their audited edge; a hook's control is refused.
+ * A command handler, held work or a required transaction listener as an answer origin: its result is its public
+ * value, which PHPStan checks against Command<TResult> for a handler; its children run as its own actor or through
+ * their audited edge; a hook's control is refused. Only a handler's return may carry a business result.
  */
-final readonly class CommandAnswerOrigin implements AnswerOrigin
+final readonly class ProducerAnswerOrigin implements AnswerOrigin
 {
-    public function __construct(private string $method, private ChildCommands $children) {}
+    private function __construct(private string $method, private bool $isCommand, private ChildCommands $children) {}
+
+    public static function forHandler(string $method, ChildCommands $children): self
+    {
+        return new self($method, true, $children);
+    }
+
+    /**
+     * A required transaction listener or a held callback: its parts are effects, its return no business result.
+     */
+    public static function forListener(string $method, ChildCommands $children): self
+    {
+        return new self($method, false, $children);
+    }
 
     public function method(): string
     {
@@ -30,7 +44,7 @@ final readonly class CommandAnswerOrigin implements AnswerOrigin
 
     public function isCommand(): bool
     {
-        return true;
+        return $this->isCommand;
     }
 
     public function child(Command $command): ChildOperation
@@ -42,7 +56,7 @@ final readonly class CommandAnswerOrigin implements AnswerOrigin
 
     public function recordControl(Decision|ContextLine|MessageLine $control): void
     {
-        throw HandlerAnswerRefused::at($this->method, $control, 'a command handler gives no hook control');
+        throw HandlerAnswerRefused::at($this->method, $control, 'only a hook gives a hook control');
     }
 
     public function result(mixed $value): mixed
