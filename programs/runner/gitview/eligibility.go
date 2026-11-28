@@ -67,16 +67,22 @@ func Eligibility(root string) error {
 // format and object format kept, no hooks, no file monitor, no reflogs and no background maintenance.
 func Configuration(root string) (string, error) {
 	version, _ := git(root, "config", "--local", "--get", "core.repositoryformatversion")
+	format, _ := git(root, "config", "--local", "--get", "extensions.objectformat")
+	return configurationText(version, format)
+}
+
+// configurationText is the fixed configuration for a repository of the format version and object format given.
+func configurationText(version, format string) (string, error) {
 	if version == "" {
 		version = "0"
+	}
+	if strings.Trim(version, "0123456789") != "" || strings.Trim(format, "abcdefghijklmnopqrstuvwxyz0123456789") != "" {
+		return "", errors.New("the repository's format is not plain")
 	}
 	var text strings.Builder
 	fmt.Fprintf(&text, "[core]\n\trepositoryformatversion = %s\n\tbare = false\n", version)
 	text.WriteString("\thooksPath = /dev/null\n\tfsmonitor = false\n\tlogAllRefUpdates = false\n")
-	if format, _ := git(root, "config", "--local", "--get", "extensions.objectformat"); format != "" {
-		if strings.ContainsAny(format, "\n\"\\") {
-			return "", errors.New("the repository's object format is not one plain word")
-		}
+	if format != "" {
 		fmt.Fprintf(&text, "[extensions]\n\tobjectFormat = %s\n", format)
 	}
 	text.WriteString("[gc]\n\tauto = 0\n[maintenance]\n\tauto = false\n")
@@ -88,8 +94,7 @@ func Configuration(root string) (string, error) {
 func git(root string, arguments ...string) (string, error) {
 	command := exec.Command("git", append([]string{"-C", root, "-c", "core.hooksPath=/dev/null",
 		"-c", "core.fsmonitor=false"}, arguments...)...)
-	command.Env = []string{"PATH=/usr/local/bin:/usr/bin:/bin", "HOME=" + os.TempDir(), "GIT_CONFIG_NOSYSTEM=1",
-		"GIT_CONFIG_GLOBAL=/dev/null", "GIT_OPTIONAL_LOCKS=0", "GIT_TERMINAL_PROMPT=0", "LC_ALL=C"}
+	command.Env = sanitizedEnvironment()
 	var output bytes.Buffer
 	command.Stdout = &output
 	err := command.Run()

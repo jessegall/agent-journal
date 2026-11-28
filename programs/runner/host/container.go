@@ -303,6 +303,8 @@ func seccompProfile(profile string) (string, error) {
 type Containers struct {
 	Daemon *client.Client
 	Rules  ContainerRules
+	// Stage pins every bind mount's source before the daemon reads it; none leaves the sources as they are.
+	Stage MountStage
 }
 
 // ErrContainerNotCreated is returned when the Docker daemon refuses to create a container; the error carries the
@@ -369,8 +371,13 @@ func (containers Containers) create(ctx context.Context, manifest ContainerManif
 		return "", err
 	}
 
+	if err := stageBinds(containers.Stage, manifest.Name, options.HostConfig.Mounts); err != nil {
+		return "", err
+	}
+
 	created, err := containers.Daemon.ContainerCreate(ctx, options)
 	if err != nil {
+		containers.releaseStage(manifest.Name)
 		return "", createFailure(manifest.Image, err)
 	}
 

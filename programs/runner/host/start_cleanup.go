@@ -13,12 +13,28 @@ import (
 // as it refused it, for the journal to ask again.
 func (containers Containers) Remove(ctx context.Context, name string, stopSeconds int) error {
 	if _, err := containers.Daemon.ContainerStop(ctx, name, client.ContainerStopOptions{Timeout: &stopSeconds}); err != nil {
-		return absentIsDone(err)
+		if err := absentIsDone(err); err != nil {
+			return err
+		}
+		containers.releaseStage(name)
+		return nil
 	}
 
 	_, err := containers.Daemon.ContainerRemove(ctx, name, client.ContainerRemoveOptions{RemoveVolumes: true})
+	if err := absentIsDone(err); err != nil {
+		return err
+	}
+	containers.releaseStage(name)
 
-	return absentIsDone(err)
+	return nil
+}
+
+// releaseStage drops the mount points pinned for the container once the daemon no longer reads them; a release that
+// fails leaves them for the next sweep, as removal itself succeeded.
+func (containers Containers) releaseStage(name string) {
+	if containers.Stage != nil {
+		_ = containers.Stage.Release(name)
+	}
 }
 
 // RemoveNetwork removes the start network; a network already gone counts as removed.
