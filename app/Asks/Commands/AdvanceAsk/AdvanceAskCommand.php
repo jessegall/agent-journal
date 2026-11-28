@@ -10,7 +10,7 @@ use App\Attributes\Commands\RepeatableRead;
 use App\Support\Command;
 
 /**
- * Moves one due ask a hop up its supervisor chain, or closes it unanswered; the engine runs it for each due ask, each
+ * Moves one due ask a level up its supervisor chain, or closes it unanswered; the engine runs it for each due ask, each
  * in its own transaction, so one that fails holds back no other.
  *
  * @extends Command<null>

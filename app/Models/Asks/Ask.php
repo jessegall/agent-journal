@@ -360,7 +360,7 @@ final class Ask extends JournalModel implements Assignable, EventSource, Readabl
 
         $query->where(fn (Builder $participants) => $participants->where(
             fn (Builder $requester) => $requester->byActor($actor),
-        )->orWhereIn('id', AskHop::query()->byActor($actor)->askIds()));
+        )->orWhereIn('id', AskLevel::query()->byActor($actor)->askIds()));
     }
 
     /**

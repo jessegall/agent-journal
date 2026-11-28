@@ -26,7 +26,7 @@ final class AskSupervisorTest extends TestCase
     use CommitsHookRows;
 
     private const array TABLES = [
-        'ask_hops',
+        'ask_levels',
         'asks',
         'ask_requesters',
         'supervisor_changes',

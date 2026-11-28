@@ -38,9 +38,9 @@ final readonly class AdvanceDueAsksOnTick implements EngineListener
     {
         $now = $this->clock->now();
 
-        foreach ($this->asks->dueHops($now, self::PASS_LIMIT) as $hop) {
+        foreach ($this->asks->dueLevels($now, self::PASS_LIMIT) as $level) {
             try {
-                $this->commands->run(new AdvanceAskCommand($hop->ask_id));
+                $this->commands->run(new AdvanceAskCommand($level->ask_id));
             } catch (Throwable $failure) {
                 report($failure);
             }

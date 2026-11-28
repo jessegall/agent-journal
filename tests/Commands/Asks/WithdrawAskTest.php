@@ -11,7 +11,7 @@ use App\Asks\Contracts\AskReader;
 use App\Asks\Exceptions\AskRefused;
 use App\Bus\Contracts\CommandBus;
 use App\Models\Asks\Ask;
-use App\Models\Asks\AskHop;
+use App\Models\Asks\AskLevel;
 use App\Models\Records\AssignmentRecord;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\ProfileProposal;
@@ -31,7 +31,7 @@ final class WithdrawAskTest extends TestCase
     private const string INPUT_ADVICE = 'Check the input file.';
 
     private const array TABLES = [
-        'ask_hops', 'asks', 'ask_requesters', 'supervisor_changes', 'supervisor_links',
+        'ask_levels', 'asks', 'ask_requesters', 'supervisor_changes', 'supervisor_links',
         'assignments', 'command_receipts', 'session_tokens', 'agent_sessions', 'agents', 'profile_revisions', 'profiles',
         'agent_stacks', 'tasks',
     ];
@@ -75,8 +75,8 @@ final class WithdrawAskTest extends TestCase
         $this->assertSame(3, Ask::resolveOpenSubmissions(ActorReference::of($requester)));
         $this->assertSame(3, AssignmentRecord::query()->count());
         $this->assertSame(
-            AskHop::PENDING_DELIVERY,
-            AskHop::query()->where('ask_id', $first->id)->firstOrFail()->attention,
+            AskLevel::PENDING_DELIVERY,
+            AskLevel::query()->where('ask_id', $first->id)->firstOrFail()->attention,
         );
     }
 

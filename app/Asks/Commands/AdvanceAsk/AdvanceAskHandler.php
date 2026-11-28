@@ -8,7 +8,7 @@ use App\Access\Contracts\MaintenanceAdmission;
 use App\Asks\AskEscalation;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Asks\Ask;
-use App\Models\Asks\AskHop;
+use App\Models\Asks\AskLevel;
 use App\Time\Contracts\ServerClock;
 
 /**
@@ -26,10 +26,10 @@ final readonly class AdvanceAskHandler implements CommandHandler
     {
         $this->access->assertMaintenanceGranted(AdvanceAskCommand::MAINTENANCE_SCOPE);
         $ask = Ask::findLockedForMaintenance($command->askId);
-        $hop = AskHop::findCurrentFor($ask);
+        $level = AskLevel::findCurrentFor($ask);
 
-        if ($ask->open && $hop->result === null) {
-            $this->escalation->advance($ask, $hop, $this->clock->now());
+        if ($ask->open && $level->result === null) {
+            $this->escalation->advance($ask, $level, $this->clock->now());
         }
     }
 }

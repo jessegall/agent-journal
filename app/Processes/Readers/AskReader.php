@@ -13,7 +13,7 @@ use App\Asks\Data\AskInbox;
 use App\Asks\Enums\AskResult;
 use App\Assignments\Contracts\AssignmentResolver;
 use App\Models\Asks\Ask;
-use App\Models\Asks\AskHop;
+use App\Models\Asks\AskLevel;
 use App\Support\AssigneeIdentity;
 use App\Support\Assignment;
 use App\Values\AskReference;
@@ -78,7 +78,7 @@ final readonly class AskReader implements AskReaderContract
         $holder = AssigneeIdentity::ofActorReference($actor);
         $records = array_map(fn (Ask $ask) => $ask->assignmentIdentity(), $asks);
         $assignments = $this->assignments->assignmentsFor($records);
-        $replies = AskHop::resolveRepliesTo(array_map(fn (Ask $ask) => $ask->id, $asks));
+        $replies = AskLevel::resolveRepliesTo(array_map(fn (Ask $ask) => $ask->id, $asks));
 
         return array_map(function (Ask $ask) use ($assignments, $holder, $replies): AskCard {
             $assigned = $assignments->forRecord($ask->assignmentIdentity())

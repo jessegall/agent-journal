@@ -10,7 +10,7 @@ use App\Values\SupervisorRoutes;
 
 final readonly class SupervisorGraph
 {
-    private const int MAX_HOPS = 32;
+    private const int MAX_LEVELS = 32;
 
     /**
      * @param  array<string, SupervisorRoutes>  $routes
@@ -43,7 +43,7 @@ final readonly class SupervisorGraph
                 throw SupervisorRouteRefused::cycle($route, [...array_keys($path), $source]);
             }
 
-            if (count($path) === self::MAX_HOPS) {
+            if (count($path) === self::MAX_LEVELS) {
                 throw SupervisorRouteRefused::tooDeep($route, [...array_keys($path), $source]);
             }
 

@@ -8,7 +8,7 @@ use App\Actors\AttentionOrigin;
 use App\Actors\Contracts\ActorAttention;
 use App\Contracts\Work\StackTransactionRunner;
 use App\Models\Asks\Ask;
-use App\Models\Asks\AskHop;
+use App\Models\Asks\AskLevel;
 use App\Stacks\Contracts\Work\AgentStacks;
 use App\Stacks\Support\AnswerAskStateReference;
 use App\Support\ActorReference;
@@ -24,16 +24,16 @@ final readonly class AskAttention
         private StackTransactionRunner $transactions,
     ) {}
 
-    public function retainHop(AskHop $hop): void
+    public function retainLevel(AskLevel $level): void
     {
-        $holder = $hop->actor();
+        $holder = $level->actor();
         $this->offerNext($holder);
-        $hop->recordWake($this->wake($holder, AttentionOrigin::ask($hop->ask_id, $hop->version)));
+        $level->recordWake($this->wake($holder, AttentionOrigin::ask($level->ask_id, $level->version)));
     }
 
-    public function retainReply(Ask $ask, AskHop $hop, string $body): void
+    public function retainReply(Ask $ask, AskLevel $level, string $body): void
     {
-        $hop->answer($body, $this->wake($ask->actor(), AttentionOrigin::askReply($ask->id)));
+        $level->answer($body, $this->wake($ask->actor(), AttentionOrigin::askReply($ask->id)));
     }
 
     public function offerNext(ActorReference $holder): void
@@ -42,38 +42,38 @@ final readonly class AskAttention
             return;
         }
 
-        $hop = AskHop::findNextFor($holder);
+        $level = AskLevel::findNextFor($holder);
 
-        if ($hop !== null) {
-            $this->stacks->offerFor($holder, AnswerAskStateReference::forHop($hop));
+        if ($level !== null) {
+            $this->stacks->offerFor($holder, AnswerAskStateReference::forLevel($level));
         }
     }
 
     public function recover(): void
     {
-        $this->recoverEach(function (AskHop $pending): void {
-            $this->transactions->run(fn () => $this->recoverHop($pending->lockDelivery()));
+        $this->recoverEach(function (AskLevel $pending): void {
+            $this->transactions->run(fn () => $this->recoverLevel($pending->lockDelivery()));
         });
     }
 
-    private function recoverHop(AskHop $hop): void
+    private function recoverLevel(AskLevel $level): void
     {
-        $ask = Ask::findForAttention($hop->ask_id);
+        $ask = Ask::findForAttention($level->ask_id);
 
-        if ($hop->attention === AskHop::PENDING_DELIVERY) {
+        if ($level->attention === AskLevel::PENDING_DELIVERY) {
             $requester = $ask->actor();
-            $hop->recordAttention($this->wake($requester, AttentionOrigin::askReply($ask->id)));
+            $level->recordAttention($this->wake($requester, AttentionOrigin::askReply($ask->id)));
         }
 
-        if (! $ask->open || $ask->version !== $hop->version) {
+        if (! $ask->open || $ask->version !== $level->version) {
             return;
         }
 
-        $holder = $hop->actor();
+        $holder = $level->actor();
         $this->offerNext($holder);
 
-        if ($hop->wake === AskHop::PENDING_DELIVERY) {
-            $hop->recordWake($this->wake($holder, AttentionOrigin::ask($hop->ask_id, $hop->version)));
+        if ($level->wake === AskLevel::PENDING_DELIVERY) {
+            $level->recordWake($this->wake($holder, AttentionOrigin::ask($level->ask_id, $level->version)));
         }
     }
 
@@ -83,18 +83,18 @@ final readonly class AskAttention
             return self::CARD;
         }
 
-        return $this->attention->request($actor, $origin)->requestId ?? AskHop::PENDING_DELIVERY;
+        return $this->attention->request($actor, $origin)->requestId ?? AskLevel::PENDING_DELIVERY;
     }
 
     /**
-     * @param  Closure(AskHop): void  $recover
+     * @param  Closure(AskLevel): void  $recover
      */
     private function recoverEach(Closure $recover): void
     {
-        AskHop::query()->awaitingDeliveryOrCurrent()
-            ->chunkById(50, function ($hops) use ($recover): void {
-                foreach ($hops as $hop) {
-                    $recover($hop);
+        AskLevel::query()->awaitingDeliveryOrCurrent()
+            ->chunkById(50, function ($levels) use ($recover): void {
+                foreach ($levels as $level) {
+                    $recover($level);
                 }
             });
     }

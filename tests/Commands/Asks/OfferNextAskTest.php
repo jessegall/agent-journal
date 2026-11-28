@@ -13,7 +13,7 @@ use App\Asks\Commands\OfferNextAsk\OfferNextAskCommand;
 use App\Asks\Commands\ReplyToAsk\ReplyToAskCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Models\Agents\AgentStackRow;
-use App\Models\Asks\AskHop;
+use App\Models\Asks\AskLevel;
 use App\Processes\Readers\Contracts\Work\WorkProgress;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\ProfileProposal;
@@ -39,7 +39,7 @@ final class OfferNextAskTest extends TestCase
     use CommitsHookRows;
 
     private const array TABLES = [
-        'ask_hops', 'asks', 'ask_requesters', 'supervisor_changes', 'supervisor_links',
+        'ask_levels', 'asks', 'ask_requesters', 'supervisor_changes', 'supervisor_links',
         'assignments', 'command_receipts', 'session_tokens', 'agent_sessions', 'agents', 'profile_revisions', 'profiles',
         'agent_stacks', 'tasks',
     ];
@@ -79,11 +79,11 @@ final class OfferNextAskTest extends TestCase
         $commands = $this->app->make(CommandBus::class);
         $first = $commands->run(new AskSupervisorCommand('First question', 'first'));
         $second = $commands->run(new AskSupervisorCommand('Next question', 'second'));
-        $firstHop = AskHop::query()->where('ask_id', $first->id)->sole();
-        $secondHop = AskHop::query()->where('ask_id', $second->id)->sole();
+        $firstLevel = AskLevel::query()->where('ask_id', $first->id)->sole();
+        $secondLevel = AskLevel::query()->where('ask_id', $second->id)->sole();
         $progress = $this->app->make(WorkProgress::class);
-        $firstWork = AnswerAskStateReference::forHop($firstHop)->workReference();
-        $secondWork = AnswerAskStateReference::forHop($secondHop)->workReference();
+        $firstWork = AnswerAskStateReference::forLevel($firstLevel)->workReference();
+        $secondWork = AnswerAskStateReference::forLevel($secondLevel)->workReference();
         $this->assertNotNull($progress->enteredAt($holder, $firstWork));
         $this->assertNull($progress->enteredAt($holder, $secondWork));
 
@@ -91,12 +91,12 @@ final class OfferNextAskTest extends TestCase
         $this->app->instance(ActorAttention::class, $attention);
         $this->app->make(CommandBus::class)->run(new ReplyToAskCommand($first, 'Check the input.'));
         $this->assertNotNull($progress->enteredAt($holder, $secondWork));
-        $this->assertSame(AskHop::PENDING_DELIVERY, $firstHop->refresh()->attention);
+        $this->assertSame(AskLevel::PENDING_DELIVERY, $firstLevel->refresh()->attention);
 
         $delivery = $this->app->make(AskAttention::class);
         $delivery->recover();
         $delivery->recover();
-        $this->assertSame('reply-wake', $firstHop->refresh()->attention);
+        $this->assertSame('reply-wake', $firstLevel->refresh()->attention);
     }
 
     private function activateProfiles(): void
