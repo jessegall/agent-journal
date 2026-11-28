@@ -59,8 +59,13 @@ trait StartsAgents
         $this->serveEveryCombination();
     }
 
-    private function request(int|null $previewRevision = null): StartRequest
-    {
+    /**
+     * A main start of the researcher, in the terminal its owner runs unless the journal is to drive it.
+     */
+    private function request(
+        int|null $previewRevision = null,
+        DriverType $driverType = DriverType::Terminal,
+    ): StartRequest {
         return new StartRequest(
             TestSelections::requestId(),
             $this->researcher->id,
@@ -71,7 +76,7 @@ trait StartsAgents
             ConversationModeType::New,
             null,
             StartPolicy::withoutProfile(TestSelections::onHost()),
-            driverType: DriverType::Terminal,
+            driverType: $driverType,
             previewRevision: $previewRevision,
         );
     }

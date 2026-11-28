@@ -7,6 +7,7 @@ namespace App\Agents\Drivers\Work;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\Enums\HostWakeRefusal;
 use App\Agents\Drivers\Enums\RequestOutcome;
+use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Drivers\Enums\RetriedAction;
 use App\Agents\Drivers\Enums\RetryOutcome;
 use App\Models\Agents\AgentRuntime;
@@ -90,7 +91,8 @@ final readonly class RequestRetries
      */
     public function finishWithoutRetry(DriverRequest $request, RetryOutcome $outcome, string $failure): void
     {
-        if ($request->progress->isFinal()) {
+        // An applied request's retry succeeded: SettleAppliedRequestRetry settles it, never as a failure.
+        if ($request->progress->isFinal() && $request->progress !== RequestProgress::Applied) {
             RetryAttempt::findForVersion($request)?->settle($outcome, $failure);
         }
     }

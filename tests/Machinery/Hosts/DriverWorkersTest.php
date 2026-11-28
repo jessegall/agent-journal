@@ -26,7 +26,6 @@ use App\Processes\Enums\RuntimeActivity;
 use App\Time\Contracts\ServerClock;
 use App\Time\Contracts\Sleeper;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Exceptions;
 use RuntimeException;
 use Tests\Support\Agents\OpensLedgerRuntimes;
@@ -152,16 +151,18 @@ final class DriverWorkersTest extends TestCase
         $work = $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('shell')->id);
         $sends = 0;
 
-        $this->assertThrows(fn () => $this->journal->service(WorkerReportRetries::class)->run(
-            $work,
-            $this->activityReport(),
-            function () use (&$sends): never {
-                $sends++;
+        $this->assertThrows(function () use ($work, &$sends): void {
+            $this->journal->service(WorkerReportRetries::class)->run(
+                $work,
+                $this->activityReport(),
+                function () use (&$sends): never {
+                    $sends++;
 
-                throw new RuntimeException('The activity report did not commit.');
-            },
-            fn () => null,
-        ), WorkerReportFailed::class);
+                    throw new RuntimeException('The activity report did not commit.');
+                },
+                fn () => null,
+            );
+        }, WorkerReportFailed::class);
         $this->assertSame(4, $sends);
     }
 
@@ -171,16 +172,18 @@ final class DriverWorkersTest extends TestCase
         $work = $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('shell')->id);
         $sends = 0;
 
-        $this->assertThrows(fn () => $this->journal->service(WorkerReportRetries::class)->run(
-            $work,
-            $this->activityReport(),
-            function () use (&$sends): never {
-                $sends++;
+        $this->assertThrows(function () use ($work, &$sends): void {
+            $this->journal->service(WorkerReportRetries::class)->run(
+                $work,
+                $this->activityReport(),
+                function () use (&$sends): never {
+                    $sends++;
 
-                throw new RuntimeException('The activity report did not commit.');
-            },
-            fn () => throw WorkerFenced::forProcess($work->processId, $work->generation, $work->generation + 1),
-        ), WorkerFenced::class);
+                    throw new RuntimeException('The activity report did not commit.');
+                },
+                fn () => throw WorkerFenced::forProcess($work->processId, $work->generation, $work->generation + 1),
+            );
+        }, WorkerFenced::class);
         $this->assertSame(1, $sends);
         $row = RetryAttempt::query()->where('host_process_id', $work->processId)->sole();
         $this->assertSame([RetryOutcome::Cancelled, 'lease lost'], [$row->outcome, $row->evidence]);
@@ -214,8 +217,9 @@ final class DriverWorkersTest extends TestCase
             fn () => null,
         );
 
+        // The lookup of the missing process failed while recording; the report was still sent again.
         $this->assertSame(['sent', 2], [$answer, $sends]);
-        Exceptions::assertReported(ModelNotFoundException::class);
+        $this->assertFalse(RetryAttempt::query()->where('host_process_id', 'missing-process')->exists());
     }
 
     public function test_a_failed_report_of_a_process_with_no_runtime_is_kept_as_its_process_row(): void

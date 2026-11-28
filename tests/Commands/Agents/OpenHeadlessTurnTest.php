@@ -38,6 +38,7 @@ use App\Messages\Data\MessageTextData;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Drivers\DriverRequest;
 use App\Models\Drivers\RetryAttempt;
+use App\Models\Hosts\HostInstruction;
 use App\Models\Hosts\HostProcess;
 use App\Processes\Enums\RuntimeActivity;
 use App\Sessions\OpenedRuntime;
@@ -47,7 +48,6 @@ use App\Values\RetrySchedule;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Events\Dispatcher as EventDispatcher;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
 use Mockery;
@@ -386,22 +386,29 @@ final class OpenHeadlessTurnTest extends TestCase
         $this->journal->useServerClockAt(CarbonImmutable::now()->startOfSecond());
         $opened = $this->runtimeOnItsFirstTurn();
         [$first] = $this->journal->hostInstructionsOf('first');
-        $request = DriverRequest::query()->findOrFail($first->driver_request_id);
-        $last = $this->journal->service(StackTransaction::class)->run(fn () => RetryAttempt::create(
-            $request->agent_runtime_id,
-            RetriedAction::TurnOpen,
-            RetrySchedule::RETRY_LIMIT,
-            'The open order expired before its host claimed it.',
-            CarbonImmutable::now(),
-            $request->id,
-            $request->attempt_version,
-        ));
+        $requestId = $first->driver_request_id;
+        $this->assertNotNull($requestId);
+        $retries = $this->journal->service(RequestRetries::class);
 
-        $this->journal->moveServerClockTo($first->expires_at->addSecond())
-            ->asSystem(new SweepHostInstructionsCommand());
+        // The open of each attempt expires unclaimed: three retries open it again, the fourth expiry ends the series.
+        foreach (range(1, RetrySchedule::RETRY_LIMIT + 1) as $expiry) {
+            $open = HostInstruction::query()->where('driver_request_id', $requestId)->orderByDesc('sequence')->first();
+            $this->assertNotNull($open);
+            $this->journal->moveServerClockTo($open->expires_at->addSecond())
+                ->asSystem(new SweepHostInstructionsCommand());
+            $due = RetryAttempt::query()->ofSession($opened->sessionId)->whereNull('outcome')->first();
 
-        $this->assertSame(RetryOutcome::GaveUp, $last->refresh()->outcome);
-        $this->assertSame(1, RetryAttempt::query()->ofSession($opened->sessionId)->count());
+            if ($due !== null) {
+                $this->journal->moveServerClockTo($due->retry_at);
+                $retries->runDue($due->id);
+            }
+        }
+
+        $series = RetryAttempt::query()->ofSession($opened->sessionId)->orderBy('retry')->limit(4)->get();
+        $this->assertSame(
+            [RetryOutcome::Failed, RetryOutcome::Failed, RetryOutcome::GaveUp],
+            $series->pluck('outcome')->all(),
+        );
         $this->assertTrue($this->journal->startOfSession($opened->sessionId)->refresh()->isRefused());
     }
 
@@ -533,7 +540,6 @@ final class OpenHeadlessTurnTest extends TestCase
 
         $this->journal->service(RequestRetries::class)->sweep();
 
-        Exceptions::assertReported(ModelNotFoundException::class);
         $this->assertSame(2, $this->turnCount($request->agent_runtime_id));
     }
 

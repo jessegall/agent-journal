@@ -241,7 +241,7 @@ final class HeadlessDriver implements ProcessDriver
 
     /**
      * The request the turn was opened for, while its open instruction is still the one of the request's current
-     * attempt and the process runs or ran: an old process that a retry replaced reports nothing for its successor.
+     * attempt and the process was not lost: an old process that a retry replaced reports nothing for its successor.
      */
     private function turnRequest(): DriverRequest|null
     {
@@ -257,9 +257,8 @@ final class HeadlessDriver implements ProcessDriver
             return null;
         }
 
-        $process = HostProcess::query()->findOrFail($this->process->id);
-
-        if ($process->isOrdered() || $process->isLost()) {
+        // A worker resumes a turn while its process is still ordered, so only a lost process reports nothing.
+        if (HostProcess::query()->findOrFail($this->process->id)->isLost()) {
             return null;
         }
 
