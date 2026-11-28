@@ -4089,7 +4089,13 @@ function ncOpen(proj){if(NC){ncShut();return}if(page!=='home')page='home';menu=n
   const k=NC;k.loading=true;render();setTimeout(()=>{if(NC!==k)return;k.loading=false;ncDraw()},600)}
 openNew=ncOpen;
 function ncShut(){if(!NC||NC.busy)return;const back=NC.back||'mcnew';NC=null;ncDraw();focusFk($(`[data-fk="${CSS.escape(back)}"]`)?back:'mcnew')}
-function ncChoose(g,v){if(!NC||NC.busy)return;NC[g]=v;NC.err='';if(g==='mode'&&v!=='direct')NC.live=false;
+/* Every account, its driver beside it: choosing the account chooses the driver. */
+const ncAccts=()=>Object.keys(PROG).flatMap(p=>acctsFor(p).map(a=>({p,n:a.n,ok:a.ok})));
+const ncOff=()=>[...ncAccts().filter(x=>!x.ok).map(x=>`${x.n} (${PROG[x.p].t})`),...Object.keys(PROG).filter(p=>!acctsFor(p).length).map(p=>`${PROG[p].t}`)];
+function ncChoose(g,v){if(!NC||NC.busy)return;
+  if(g==='acct2'){const [p,a]=v.split('::');if(p!==NC.prog){NC.prog=p;NC.model=DEF[p].model;NC.effort=DEF[p].effort;const q=prjFind(NC.proj);if(q&&prjWhy(q,NC))NC.mode=null}
+    NC.acct=a;NC.err='';ncDraw();ncFocus(`[data-ncopt="acct2|${CSS.escape(v)}"]`);return}
+  NC[g]=v;NC.err='';if(g==='mode'&&v!=='direct')NC.live=false;
   if(g==='prog'){NC.model=DEF[v].model;NC.effort=DEF[v].effort;NC.acct=(acctsFor(v).find(x=>x.ok)||{n:null}).n}
   ncDraw();ncFocus(`[data-ncopt="${g}|${NC[g]}"]`)}
 function ncHtml(){const k=NC,n=ncN(),ok=okProgs(),no=Object.keys(PROG).filter(p=>!ok.includes(p)),P=PROG[k.prog],dis=k.busy?'disabled':'';
@@ -4097,9 +4103,9 @@ function ncHtml(){const k=NC,n=ncN(),ok=okProgs(),no=Object.keys(PROG).filter(p=
   const accts=acctsFor(k.prog),acctOf=p=>p===k.prog?k.acct:(acctsFor(p).find(x=>x.ok)||{}).n,name=k.title.trim()||'Agent '+n;
   const body=!ok.length?`<div class="none"><b>No account is signed in</b><small>A new agent runs on a signed-in Claude Code or Codex account. Add one; New chat offers it here once it is signed in.</small><button class="btn sm bordered" data-ncacc>${I('plus','s14')}Add an account</button></div>`
     :`<p class="with">With <b>a new main agent</b> · it becomes Agent ${n}</p>
-      <fieldset ${dis}><span class="lab" id="ncl-p">Driver</span><div class="opts7 p" role="radiogroup" aria-labelledby="ncl-p">${ok.map(p=>opt('prog',p,PROG[p].t,acctOf(p),`<span class="av">${PROG[p].mk('s18')}</span>`)).join('')}</div>
-      ${no.length?`<p class="q7">${no.map(p=>PROG[p].t).join(' and ')} ${no.length>1?'are':'is'} not signed in. <button class="lk" data-ncacc>Add an account</button></p>`:''}
-      ${accts.length>1?`<label class="lab" for="ncacct">Account</label><select class="field" id="ncacct" data-ncacct>${accts.map(x=>`<option value="${esc(x.n)}" ${x.n===k.acct?'selected':''} ${x.ok?'':'disabled'}>${esc(x.n)}${x.ok?'':' · needs sign-in'}</option>`).join('')}</select>`:''}
+      <fieldset ${dis}><span class="lab" id="ncl-a">Account</span><div class="opts7 p" role="radiogroup" aria-labelledby="ncl-a">${ncAccts().filter(x=>x.ok).map(x=>{const v=x.p+'::'+x.n,on=k.prog===x.p&&k.acct===x.n;
+        return `<button class="opt7" role="radio" aria-checked="${on}" tabindex="${on?0:-1}" data-ncopt="acct2|${esc(v)}" ${dis}><span class="av">${PROG[x.p].mk('s18')}</span><span class="t"><b>${esc(x.n)}</b><small>${esc(PROG[x.p].t)}</small></span></button>`}).join('')}</div>
+      ${ncOff().length?`<p class="q7">${esc(ncOff().join(' and '))} ${ncOff().length>1?'need':'needs'} signing in. <button class="lk" data-ncacc>Accounts</button></p>`:''}
       <span class="lab" id="ncl-m">Model</span><div class="opts7 m" role="radiogroup" aria-labelledby="ncl-m">${P.models.map(m=>opt('model',m,m,MDESC[m]||'')).join('')}</div>
       <span class="lab" id="ncl-e">Effort</span><div class="opts7 e" role="radiogroup" aria-labelledby="ncl-e">${EFF[k.prog].map(e=>opt('effort',e,e,'')).join('')}</div>
       ${projHtml(k,n)}
@@ -4125,7 +4131,7 @@ function ncDraw(){const app=$('#app');if(!app)return;let host=$('#nc10h');if(!ho
   const ae=document.activeElement,keep=ae&&host.contains(ae)?(ae.dataset.ncopt?`[data-ncopt="${ae.dataset.ncopt}"]`:ae.id?'#'+ae.id:null):null,
     caret=ae&&['nctitle','ncmsg','ncpq'].includes(ae.id)?ae.selectionStart:null;
   host.innerHTML=ncHtml();ncWire(host);
-  if(NC.fresh){NC.fresh=false;ncFocus(NC.acct?`[data-ncopt="prog|${NC.prog}"]`:'#nc10')}
+  if(NC.fresh){NC.fresh=false;ncFocus(NC.acct?`[data-ncopt="acct2|${CSS.escape(NC.prog+'::'+NC.acct)}"]`:'#nc10')}
   else if(keep){const e=$(keep,host);if(e){e.focus();if(caret!=null&&e.setSelectionRange)e.setSelectionRange(caret,caret)}}}
 const ncFocus=s=>requestAnimationFrame(()=>{const e=$(s);if(e)e.focus()});
 function ncWire(host){const on=(s,f)=>$$(s,host).forEach(f),dlg=$('#nc10',host);
@@ -4144,12 +4150,17 @@ function ncWire(host){const on=(s,f)=>$$(s,host).forEach(f),dlg=$('#nc10',host);
     setTimeout(()=>{if(NC!==k)return;k.moreBusy=false;k.shown+=PRJ_PAGE;ncDraw();const r=$$('[data-ncproj]',$('#nc10h'))[was];if(r)r.focus()},450)});
   on('[data-nclive]',x=>x.onchange=()=>{NC.live=x.checked;ncDraw()});
   on('[data-ncconn]',b=>b.onclick=()=>{MC.ncDraft=NC;NC=null;page='settings';SET.remote_projects=true;render()});
-  on('[data-ncproj]',b=>{b.onclick=()=>ncPick(b.dataset.ncproj);
-    b.onkeydown=e=>{const dir={ArrowDown:1,ArrowUp:-1}[e.key];if(e.key==='Enter'){e.preventDefault();ncGo();return}if(!dir)return;e.preventDefault();e.stopPropagation();
-      const g=$$('[data-ncproj]:not([disabled])',host),nx=g[g.indexOf(b)+dir];if(nx)ncPick(nx.dataset.ncproj)}});
+  on('[data-ncproj]',b=>{b.onclick=()=>ncPick(b.dataset.ncproj,true);
+    b.onkeydown=e=>{const dir={ArrowDown:1,ArrowUp:-1}[e.key];if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();ncPick(b.dataset.ncproj,true);return}if(!dir)return;e.preventDefault();e.stopPropagation();
+      const g=$$('[data-ncproj]:not([disabled])',host),nx=g[g.indexOf(b)+dir];if(nx)ncPick(nx.dataset.ncproj);else if(dir<0)ncFocus('#ncpq')}});
+  on('[data-ncpp]',b=>{b.onclick=()=>{NC.pp=!NC.pp;ncDraw();ncFocus(NC.pp?'#ncpq':'#ncpp')};
+    b.onkeydown=e=>{if(e.key==='ArrowDown'&&!NC.pp){e.preventDefault();e.stopPropagation();NC.pp=true;ncDraw();ncFocus('#ncpq')}}});
+  on('[data-ncpq]',i=>{const base=i.oninput;i.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();e.stopPropagation();const r=$('[data-ncproj][aria-selected=true]',host)||$('[data-ncproj]:not([disabled])',host);if(r)r.focus()}
+    else if(e.key==='Enter'){e.preventDefault();e.stopPropagation()}}});
+  if(dlg)dlg.onmousedown=e=>{if(NC&&NC.pp&&!e.target.closest('.pw13')){NC.pp=false;const p=$('.pop13',host);if(p)p.remove();const b=$('#ncpp',host);if(b)b.setAttribute('aria-expanded','false')}};
   if(!dlg)return;
   dlg.onkeydown=e=>{e.stopPropagation();
-    if(e.key==='Escape'){e.preventDefault();ncShut();return}
+    if(e.key==='Escape'){e.preventDefault();if(NC&&NC.pp){NC.pp=false;ncDraw();ncFocus('#ncpp');return}ncShut();return}
     if(e.key==='Enter'&&(e.metaKey||e.ctrlKey||e.target.id==='nctitle')){e.preventDefault();ncGo();return}
     if(e.key==='Tab'){const f=$$('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])',dlg).filter(x=>x.tabIndex!==-1&&x.offsetParent);if(!f.length)return;
       const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}}
@@ -4181,7 +4192,7 @@ STEPS.many[1]=STEPS.many[1].replace('New chat (⌥N) opens a tab that asks what 
 /* Round 7 gave step 21 the key of step 1 (start). Day one gets its own caption back and step 21 its own key. */
 STEPS.start=['1 · Day one','A new user sees only the chat in the middle, centred at the reading width, with the composer under it. The + in the agent bar adds a window; ⌘K does everything.'];
 STEPS.ended=['21 · An ended chat','Agent 2\'s session was ended. Its chat keeps its history and its composer, as every chat does: there is no start picker in a chat. Type a message and send it: the journal starts a new session, which reads this chat first, and Agent 2 answers. To change its model or effort first, open the agent\'s menu above the composer (its name on the right): Model and Effort sit under its name, and the change holds from its next session. Agent 2 reads Idle with the gray dot; nothing in the chat explains sessions. It wakes on the same project and worktree, never another. Turn on “The next start fails” for a failed start with Try again, or “Its project was unlinked”: the start fails in this chat and names why. The start dialog exists only for New chat (step 31).',''];
-STEPS.newdlg=['31 · New chat','New chat (after the tabs, at the foot of the chat list, in ⌘K, or ⌥N) opens a dialog; nothing is made yet. It chooses for a new main agent, the last choice already chosen: the driver (only signed-in ones, each naming its account), the account when a driver has more than one, the model and the effort. Then the project, found by name and told apart by machine and environment, and how the agent works on its files: the project\'s files themselves, shared with you, or a Git worktree of its own in the project\'s .journal folder, never chosen for you. Then an optional title and first message. The projects load when the dialog opens. A choice that cannot run says why and Start waits: go-host (Build box is offline), shop (Studio Mac\'s runner has no Docker), the Journal server agent-journal with Codex (not installed there), design-notes (not a Git folder, so no worktree) and website (no commit yet). The project\'s files ask for an explicit yes to live writes. Changing the project asks for the files choice again where it no longer fits. Start makes the chat and starts its agent; the summary names the project, the machine and the access. Cancel, Esc or a click outside makes nothing and returns focus to where the dialog was opened. “The answer gets lost” looks the start up by its key and opens that one chat.',''];
+STEPS.newdlg=['31 · New chat','New chat (after the tabs, at the foot of the chat list, in ⌘K, or ⌥N) opens a dialog; nothing is made yet. It chooses for a new main agent, the last choice already chosen: the account (each signed-in one with its driver\'s mark and name; the account chooses the driver), the model and the effort. Then the project, in a compact picker: one button names the choice, and its list opens under it with a search, six at a time, each told apart by machine and environment; and how the agent works on its files: the project\'s files themselves, shared with you, or a Git worktree of its own in the project\'s .journal folder, never chosen for you. Then an optional title and first message. The projects load when the dialog opens. A choice that cannot run says why and Start waits: go-host (Build box is offline), shop (Studio Mac\'s runner has no Docker), the Journal server agent-journal with Codex (not installed there), design-notes (not a Git folder, so no worktree) and website (no commit yet). The project\'s files ask for an explicit yes to live writes. Changing the project asks for the files choice again where it no longer fits. Start makes the chat and starts its agent; the summary names the project, the machine and the access. Cancel, Esc or a click outside makes nothing and returns focus to where the dialog was opened. “The answer gets lost” looks the start up by its key and opens that one chat.',''];
 Object.defineProperty(STEPS.newdlg,2,{get:()=>failTool()+` <button class="tbtn" data-ncunlink aria-pressed="${!!MC.unlinkNext}">The chosen project gets unlinked</button> <button class="tbtn" data-ncnone aria-pressed="${!!MC.noProj}">No project is ready</button> <button class="tbtn" data-nclost aria-pressed="${!!MC.lostNext}">The answer gets lost</button>`});
 Object.defineProperty(STEPS.ended,2,{get:()=>failTool()+` <button class="tbtn" data-endstale aria-pressed="${!!MC.staleNext}">Its project was unlinked</button>`});
 LOADERS.push(()=>{NC=null;PRJ=PRJ_BASE();WHERE={};Object.assign(MC,{noProj:false,unlinkNext:false,lastProj:null,lastMode:null,ncDraft:null});
@@ -4290,7 +4301,7 @@ function projHtml(k,n){const nm=esc(k.title.trim()||'Agent '+n);
   const tag=x=>x.on==='gone'?'<span class="tg off">Unlinked</span>':!x.on?'<span class="tg off">Offline</span>':x.here?'<span class="tg">This project</span>':x.hosted?'<span class="tg">On the journal</span>':'';
   const rows=list.map(x=>{const on=x.id===k.proj;return `<button class="pr11" role="option" aria-selected="${on}" tabindex="${on||(!list.some(y=>y.id===k.proj)&&x===list[0])?0:-1}" data-ncproj="${x.id}" ${x.on==='gone'?'disabled':''}><span class="t"><b>${esc(x.label)}</b><small>${esc(prjMeta(x))}</small></span>${tag(x)}</button>`}).join('');
   const left=all.length-list.length,more=k.moreBusy?'<p class="st11" style="margin:4px 9px" role="status"><span class="spin"></span>Loading more…</p>':left>0?`<button class="lk more11" data-ncmore>Show ${Math.min(PRJ_PAGE,left)} more · ${left} not shown</button>`:'';
-  const head=projHead(k,rows,more);if(k.loading)return head;
+  const head=projHead(k,rows,more,tag);if(k.loading)return head;
   let files='';
   if(p&&p.on!=='gone'){const block=prjWhy(p,k),why=block||wtWhy(p),first=!k.mode;
     const mo=(v,b,s,dis)=>`<button class="opt7" role="radio" aria-checked="${k.mode===v}" tabindex="${k.mode===v||(first&&v==='direct')?0:-1}" data-ncopt="mode|${v}" ${dis?'disabled':''}><span class="t"><b>${b}</b><small>${esc(s)}</small></span></button>`;
@@ -4301,9 +4312,31 @@ function projHtml(k,n){const nm=esc(k.title.trim()||'Agent '+n);
       :`<p class="q7">Choose one; the journal never chooses it for you.</p>`;
     files=`<span class="lab" id="ncl-f">Files</span><div class="opts7 f11" role="radiogroup" aria-labelledby="ncl-f">${mo('direct',"The project's files",'The folder itself, shared with you')}${mo('worktree','A Git worktree',why?'Not available here':'Its own branch, in the project\'s .journal folder',!!why)}</div>${why?`<p class="q7">${esc(why)}</p>`:''}${fx}`}
   return head+files}
-const projHead=(k,rows,more)=>`<span class="lab" id="ncl-pr">Project</span><input type="search" class="field" id="ncpq" data-ncpq placeholder="Find a project by name, machine or environment" value="${esc(k.q)}" aria-controls="ncpl" autocomplete="off">
-    <div class="pl11" id="ncpl" role="listbox" aria-labelledby="ncl-pr" ${k.loading?'aria-busy="true"':''}>${k.loading?'<p class="st11" style="margin:8px 9px" role="status"><span class="spin"></span>Loading the projects you may start on…</p>':rows||`<p class="q7" style="margin:6px 9px">No project matches “${esc(k.q)}”.</p>`}${k.loading?'':more}</div>`;
-function ncPick(id){if(!NC||NC.busy)return;const p=prjFind(id);if(!p||p.on==='gone')return;NC.proj=id;NC.err='';NC.live=false;if(NC.mode==='worktree'&&wtWhy(p)||prjWhy(p,NC))NC.mode=null;ncDraw();ncFocus(`[data-ncproj="${id}"]`)}
+/* The project is a compact picker: one button naming the choice; its list, search and paging open under it. */
+const projHead=(k,rows,more,tag)=>{const p=prjFind(k.proj);
+  const btn=`<button type="button" class="pp13" id="ncpp" data-ncpp aria-haspopup="listbox" aria-expanded="${!!k.pp}" aria-labelledby="ncl-pr ncpp" ${k.loading?'disabled aria-busy="true"':''}>${k.loading?'<span class="spin" aria-hidden="true"></span><span class="t"><b>Loading projects…</b></span>'
+    :p?`<span class="t"><b>${esc(p.label)}</b><small>${esc(prjMeta(p))}</small></span>${tag(p)}`:'<span class="t"><b>Choose a project</b></span>'}${I('caret','s13')}</button>`;
+  const pop=k.pp&&!k.loading?`<div class="pop13"><input type="search" class="field" id="ncpq" data-ncpq placeholder="Find a project by name, machine or environment" value="${esc(k.q)}" aria-controls="ncpl" aria-label="Find a project" autocomplete="off">
+    <div class="pl11" id="ncpl" role="listbox" aria-labelledby="ncl-pr">${rows||`<p class="q7" style="margin:6px 9px">No project matches “${esc(k.q)}”.</p>`}${more}</div></div>`:'';
+  return `<span class="lab" id="ncl-pr">Project</span><div class="pw13">${btn}${pop}</div>`};
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pw13{position:relative}
+.pp13{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px 6px 12px;border:1px solid var(--border-2);border-radius:var(--radius-field);background:var(--bg);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.pp13:hover{border-color:var(--border-3)}
+.pp13:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.pp13[aria-expanded=true]{border-color:var(--text)}
+.pp13 .t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.pp13 .t b{font-weight:500;font-size:var(--text-card)}
+.pp13 .t small{font-size:var(--text-meta);color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp13 .tg{flex:none;font-size:var(--text-meta);color:var(--text-3);border:1px solid var(--line);border-radius:999px;padding:0 7px;line-height:18px}
+.pp13 .tg.off{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,transparent)}
+.pp13 .spin{width:12px;height:12px}
+.pop13{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;background:var(--raised);border:1px solid var(--border-2);border-radius:var(--radius-menu);box-shadow:var(--shadow-pop);padding:6px}
+.pop13 input[type=search].field{width:100%;margin-bottom:6px}
+.pop13 .pl11{max-height:240px;border:0;padding:0}
+</style>`);
+function ncPick(id,close){if(!NC||NC.busy)return;const p=prjFind(id);if(!p||p.on==='gone')return;NC.proj=id;NC.err='';NC.live=false;if(NC.mode==='worktree'&&wtWhy(p)||prjWhy(p,NC))NC.mode=null;
+  if(close)NC.pp=false;ncDraw();ncFocus(close?'#ncpp':`[data-ncproj="${id}"]`)}
 /* A parent agent's start names the project and the files the same way; the child's chat names them under its name. */
 STEPS.helpstart=['32 · A helper\'s project','A parent agent starts helpers through the journal, with the same two choices: the project (its own unless it names another it may use) and the files (the project\'s files or a Git worktree). Each start is one line in the parent\'s chat that names the helper, the project, the machine, the files and what it may do; a read-only profile stays read only, even on the project\'s files. A refused start says why, and the parent chooses again: the journal never moves it to another machine by itself. A helper on another project waits for your yes: the card above the composer names the exact project, files, access and work, and Approve or Decline answers that one request.',''];
 LOADERS.push(()=>{if(step!=='helpstart')return;seed();MC.open=['main'];MC.seen=['main'];A.mainConv='main';
