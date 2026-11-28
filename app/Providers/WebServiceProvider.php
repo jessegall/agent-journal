@@ -165,6 +165,7 @@ final class WebServiceProvider extends ServiceProvider
         $events->listen('eloquent.booted: '.Layout::class, fn () => Layout::addGlobalScope($scope));
 
         $this->loadCoreRoutes('web/web.php');
+        $this->loadCoreRoutes('web/problems.php');
         $this->commands([GenerateClientManifest::class]);
         $router->aliasMiddleware('journal.visible', CheckPageVisibility::class);
         $router->aliasMiddleware('journal.problem-owner', CheckProblemOwner::class);
