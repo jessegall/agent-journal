@@ -8,18 +8,25 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Policies\ProblemPolicy;
+use App\Problems\Contracts\ProblemConversation;
 use App\Problems\ProblemChangePrune;
 use App\Problems\ProblemScan;
+use App\Problems\UnavailableConversation;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Wires the Problems console: registers the owner-only problem policy, scans for problems every 15 seconds and
- * prunes the replayable changes hourly.
+ * Wires the Problems console: a refusing conversation until Chat binds its own, the owner-only problem policy, the
+ * scan every 15 seconds and the hourly prune of the replayable changes.
  */
 final class ProblemsServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        $this->app->bindIf(ProblemConversation::class, UnavailableConversation::class);
+    }
+
     public function boot(PolicyCatalogue $policies): void
     {
         $policies->register('Core', new PolicyDefinition(
