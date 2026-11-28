@@ -17,7 +17,6 @@ use App\Projects\CurrentProject;
 use App\Resolvers\AgentDirectory;
 use App\Stacks\AgentState;
 use App\Stacks\ReadMessageState;
-use App\Stacks\StartPayloads\AnswerMessageStart;
 use App\Stacks\StartPayloads\InboxReading;
 use App\Stacks\States;
 use App\Stacks\StateTypes;
@@ -108,7 +107,7 @@ final class ReadMessageStateTest extends TestCase
             });
     }
 
-    public function test_each_read_pushes_the_answer_for_that_message_and_the_last_ends_it(): void
+    public function test_each_read_clears_its_message_and_pushes_no_answer_and_the_last_ends_it(): void
     {
         $this->journal
             ->pushState('Writer', $this->reading())
@@ -124,7 +123,9 @@ final class ReadMessageStateTest extends TestCase
                     $this->inbox->id,
                     $this->agent(),
                 ), fn (StateAssert $state) => $state
-                    ->pushed($this->app->make(States::class)->make(new AnswerMessageStart($this->first, $this->writerId())))
+                    ->stackIs(
+                        ['core.ready', 'core.profile', 'core.closing_words', StateTypes::keyOf(ReadMessageState::class)],
+                    )
                     ->where('unreadIds', [$this->second->id]))
                 ->event(
                     new MessageRead($this->second->id, $this->inbox->id, $this->agent()),

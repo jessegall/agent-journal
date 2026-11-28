@@ -8,6 +8,7 @@ use App\Casts\ProfileBaseCast;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Exceptions\ProfileMissing;
+use App\Messages\Enums\ReaderAction;
 use App\Models\Concerns\PreventsRevisionUpdates;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
@@ -47,6 +48,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property InstancePolicy $instances
  * @property ScriptSource $script_source
  * @property CompiledScript|null $compiled_script
+ * @property ReaderAction|null $message_work
  * @property string $author_type
  * @property string $author_id
  * @property CarbonImmutable $created_at
@@ -82,6 +84,7 @@ final class ProfileRevision extends JournalModel implements ReadableModel
             'instances' => InstancePolicy::class,
             'script_source' => ScriptSource::class,
             'compiled_script' => CompiledScript::class,
+            'message_work' => ReaderAction::class,
         ];
     }
 

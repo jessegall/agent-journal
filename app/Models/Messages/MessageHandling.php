@@ -55,6 +55,17 @@ final class MessageHandling extends JournalModel implements EventSource, Readabl
         ];
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * The grant's work reached the reader: its answering state is on the reader's stack, once.
+     */
+    public function markDelivered(CarbonImmutable $at): void
+    {
+        $this->delivered_at = $at;
+        $this->saveAndAssert();
+    }
+
     // ----------[ Queries ]----------
 
     /**
@@ -82,6 +93,14 @@ final class MessageHandling extends JournalModel implements EventSource, Readabl
     public static function findOfReader(string $messageId, ActorReference $reader): self|null
     {
         return self::query()->ofMessage($messageId)->ofReader($reader)->first();
+    }
+
+    /**
+     * The reader's grant of the message, locked for update until the transaction ends; none before one was made.
+     */
+    public static function findLockedOfReader(string $messageId, ActorReference $reader): self|null
+    {
+        return self::query()->ofMessage($messageId)->ofReader($reader)->lockForUpdate()->first();
     }
 
     /**

@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Messages;
+
+use App\Messages\Enums\ReaderAction;
+use App\Models\Agents\AgentSession;
+use App\Models\Profiles\Profile;
+use App\Models\Profiles\ProfileRevision;
+use App\Support\ActorReference;
+use App\Values\ProfileKey;
+
+/**
+ * What a reader's profile says about the work of a message it read: the explicit choice of the profile revision its
+ * session runs, else its role's default. Agents answer by default, as they always did; a user only reads.
+ */
+final readonly class ReaderWorkProfiles
+{
+    public function actionFor(ActorReference $reader): ReaderAction
+    {
+        if (! $reader->isAgent()) {
+            return ReaderAction::Observe;
+        }
+
+        $session = AgentSession::findLiveOf($reader->id) ?? AgentSession::findLatestOf($reader->id);
+
+        if ($session === null) {
+            return ReaderAction::Participate;
+        }
+
+        $profile = Profile::findByKey(ProfileKey::from($session->profile_key));
+
+        return ProfileRevision::findNumbered($profile, $session->profile_revision)->message_work
+            ?? ReaderAction::Participate;
+    }
+}
