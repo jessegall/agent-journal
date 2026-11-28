@@ -12,7 +12,9 @@ use App\Agents\Drivers\Commands\NotifyRuntimeActivity\NotifyRuntimeActivityComma
 use App\Agents\Drivers\Commands\NotifyRuntimeActivity\NotifyRuntimeActivityHandler;
 use App\Agents\Drivers\Commands\OpenHeadlessTurn\OpenHeadlessTurnCommand;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
+use App\Agents\Drivers\Enums\HoldReason;
 use App\Agents\Drivers\Enums\RequestProgress;
+use App\Agents\Drivers\Enums\RetriedAction;
 use App\Agents\Drivers\Enums\RetryOutcome;
 use App\Agents\Drivers\Exceptions\WorkerReportFailed;
 use App\Agents\Drivers\Work\DriverWorkers;
@@ -39,6 +41,7 @@ use App\Support\StackTransaction;
 use App\Time\Contracts\Sleeper;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
 use Mockery;
@@ -51,6 +54,7 @@ use Tests\Support\FakeMonotonicClock;
 use Tests\Support\FakeSleeper;
 use Tests\Support\Hosts\TestHostInstruction;
 use Tests\Support\Hosts\TestHostProcess;
+use Tests\Support\TestIds;
 use Tests\TestCase;
 
 /**
@@ -400,6 +404,70 @@ final class OpenHeadlessTurnTest extends TestCase
         });
 
         return $clock;
+    }
+
+    public function test_the_job_and_the_sweep_both_firing_for_one_row_run_it_once(): void
+    {
+        $attempt = $this->expiredOpenRetry();
+        $request = DriverRequest::query()->findOrFail($attempt->driver_request_id);
+        $retries = $this->journal->service(RequestRetries::class);
+        $this->journal->moveServerClockTo($attempt->retry_at);
+
+        $retries->runDue($attempt->id);
+        $retries->sweep();
+
+        $this->assertSame(2, $this->turnCount($request->agent_runtime_id));
+    }
+
+    public function test_a_row_whose_push_failed_is_run_by_the_sweep(): void
+    {
+        $jobs = Mockery::mock(Dispatcher::class);
+        $jobs->shouldReceive('dispatch')->andThrow(new RuntimeException('The queue is down.'));
+        $this->app->when(QueueDueRetry::class)->needs(Dispatcher::class)->give(fn () => $jobs);
+        $this->journal->expectListenerFailure(QueueDueRetry::class);
+        $attempt = $this->expiredOpenRetry();
+        $request = DriverRequest::query()->findOrFail($attempt->driver_request_id);
+        $this->journal->moveServerClockTo($attempt->retry_at);
+
+        $this->journal->service(RequestRetries::class)->sweep();
+
+        $this->assertSame(2, $this->turnCount($request->agent_runtime_id));
+        $this->assertNotNull($attempt->refresh()->ran_at);
+    }
+
+    public function test_the_sweep_cancels_the_waiting_retries_of_a_held_runtime(): void
+    {
+        $attempt = $this->expiredOpenRetry();
+        $request = DriverRequest::query()->findOrFail($attempt->driver_request_id);
+        $runtime = AgentRuntime::query()->findOrFail($request->agent_runtime_id);
+        $this->journal->service(StackTransaction::class)->run(fn () => $runtime->holdFor(HoldReason::Interrupted));
+        $this->journal->moveServerClockTo($attempt->retry_at);
+
+        $this->journal->service(RequestRetries::class)->sweep();
+
+        $this->assertSame(1, $this->turnCount($runtime->id));
+        $this->assertSame([RetryOutcome::Cancelled, null], [$attempt->refresh()->outcome, $attempt->ran_at]);
+    }
+
+    public function test_a_swept_row_that_throws_does_not_stop_the_rows_after_it(): void
+    {
+        Exceptions::fake();
+        $attempt = $this->expiredOpenRetry();
+        $request = DriverRequest::query()->findOrFail($attempt->driver_request_id);
+        $lost = $this->journal->service(StackTransaction::class)->run(fn () => RetryAttempt::create(
+            null,
+            RetriedAction::Wake,
+            1,
+            'The wake failed.',
+            $attempt->retry_at->subMinute(),
+        ));
+        RetryAttempt::query()->whereKey($lost->id)->update(['agent_runtime_id' => TestIds::of(404)]);
+        $this->journal->moveServerClockTo($attempt->retry_at);
+
+        $this->journal->service(RequestRetries::class)->sweep();
+
+        Exceptions::assertReported(ModelNotFoundException::class);
+        $this->assertSame(2, $this->turnCount($request->agent_runtime_id));
     }
 
     /**

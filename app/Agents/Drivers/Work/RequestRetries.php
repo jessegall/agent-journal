@@ -10,20 +10,26 @@ use App\Agents\Drivers\Enums\HostWakeRefusal;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RetriedAction;
 use App\Agents\Drivers\Enums\RetryOutcome;
+use App\Models\Agents\AgentRuntime;
 use App\Models\Drivers\DriverRequest;
 use App\Models\Drivers\RetryAttempt;
 use App\Models\Hosts\HostInstruction;
 use App\Support\StackTransaction;
 use App\Time\Contracts\ServerClock;
 use App\Values\RetrySchedule;
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Throwable;
 
 final readonly class RequestRetries
 {
     private const int SWEEP_LIMIT = 100;
 
+    private const string RUNTIME_STOPPED = 'The runtime is held or ended, so its retry no longer runs.';
+
     public function __construct(
         private ServerClock $clock,
         private StackTransaction $transaction,
+        private ExceptionHandler $exceptions,
         private DriverCatalogue $drivers,
         private RuntimeWorkers $workers,
     ) {}
@@ -123,14 +129,43 @@ final readonly class RequestRetries
         $this->retryIfSafe($request, 'The open order expired before its host claimed it.', $instruction->host_process_id);
     }
 
+    /**
+     * Runs the due retries the jobs did not, the oldest of each runtime: a held or ended runtime has its waiting
+     * retries cancelled instead, and each row runs apart, so one that throws is reported and the rest go on. With a
+     * queue worker a retry runs at its time; without one, within the scheduler's thirty seconds of it.
+     */
     public function sweep(): void
     {
-        $requests = DriverRequest::query()->withRuntime()->offeredAgainBy($this->clock->now())
-            ->limit(self::SWEEP_LIMIT)->get();
+        $now = $this->clock->now();
+        $actions = [RetriedAction::Wake, RetriedAction::TurnOpen, RetriedAction::Continue];
 
-        foreach ($requests->unique('agent_runtime_id') as $request) {
-            $this->continue($request);
+        foreach (RetryAttempt::findFirstDueOfRuntimes($now, $actions, self::SWEEP_LIMIT) as $attempt) {
+            try {
+                $this->runSwept($attempt);
+            } catch (Throwable $failure) {
+                $this->exceptions->report($failure);
+            }
         }
+    }
+
+    /**
+     * Runs one swept row, or cancels every waiting retry of its runtime when that runtime is held or ended.
+     */
+    private function runSwept(RetryAttempt $attempt): void
+    {
+        $runtime = AgentRuntime::query()->findOrFail($attempt->agent_runtime_id);
+
+        if (! $runtime->isHeldFromWork() && ! $runtime->hasEnded()) {
+            $this->runDue($attempt->id);
+
+            return;
+        }
+
+        $this->transaction->run(function () use ($runtime): void {
+            foreach (RetryAttempt::findPendingOfRuntime($runtime->id) as $pending) {
+                $pending->settle(RetryOutcome::Cancelled, self::RUNTIME_STOPPED);
+            }
+        });
     }
 
     private function continue(DriverRequest $request): void

@@ -11,6 +11,7 @@ use App\Support\StackTransaction;
 use Carbon\CarbonImmutable;
 use Closure;
 use Tests\Support\RefreshHookDatabase;
+use Tests\Support\TestIds;
 use Tests\TestCase;
 
 /**
@@ -72,6 +73,33 @@ final class RetryAttemptTest extends TestCase
         $attempt = $this->attempt();
 
         $this->assertFalse($this->transaction(fn () => $attempt->claimDue(CarbonImmutable::parse(self::NOW))));
+    }
+
+    public function test_the_sweep_reads_the_oldest_due_row_of_each_runtime_before_its_limit(): void
+    {
+        $now = CarbonImmutable::parse(self::NOW);
+        $oldest = [];
+
+        foreach ([1, 2, 3] as $runtime) {
+            foreach ([3, 2, 1] as $minutesAgo) {
+                $row = $this->transaction(fn () => RetryAttempt::create(
+                    null,
+                    RetriedAction::Wake,
+                    1,
+                    'the wake failed',
+                    $now->subMinutes($minutesAgo + $runtime * 10),
+                ));
+                RetryAttempt::query()->whereKey($row->id)->update(['agent_runtime_id' => TestIds::of($runtime)]);
+                $oldest[$runtime] ??= $row->id;
+            }
+        }
+
+        $swept = RetryAttempt::findFirstDueOfRuntimes($now, [RetriedAction::Wake], 2);
+
+        $this->assertSame(
+            [$oldest[3], $oldest[2]],
+            array_map(fn (RetryAttempt $row) => $row->id, $swept),
+        );
     }
 
     private function attempt(): RetryAttempt

@@ -46,6 +46,11 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
     use Linkable;
     use RaisesEvents;
 
+    /**
+     * The most pending attempts one runtime holds at once: one series per action and request.
+     */
+    private const int PENDING_OF_RUNTIME_LIMIT = 100;
+
     protected function casts(): array
     {
         return [
@@ -144,6 +149,45 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
             ->first();
     }
 
+    /**
+     * The due attempts the sweep runs, of the actions given: the oldest of each runtime, oldest first, at most the
+     * limit, ranked per runtime before the limit so a runtime with many rows never starves another.
+     *
+     * @param  list<RetriedAction>  $actions
+     * @return list<self>
+     */
+    public static function findFirstDueOfRuntimes(CarbonImmutable $now, array $actions, int $limit): array
+    {
+        $ranked = self::query()->select('*')
+            ->selectRaw('row_number() over (partition by agent_runtime_id order by retry_at, id) as runtime_rank')
+            ->due($now)
+            ->ofActions($actions)
+            ->whereNotNull('agent_runtime_id');
+
+        return array_values(self::query()->fromSub($ranked, 'retry_attempts')
+            ->where('runtime_rank', 1)
+            ->orderBy('retry_at')
+            ->limit($limit)
+            ->get()
+            ->all());
+    }
+
+    /**
+     * The runtime's attempts not settled yet.
+     *
+     * @return list<self>
+     */
+    public static function findPendingOfRuntime(string $runtimeId): array
+    {
+        return array_values(self::query()
+            ->where('agent_runtime_id', $runtimeId)
+            ->pending()
+            ->limit(self::PENDING_OF_RUNTIME_LIMIT)
+            ->lockForUpdate()
+            ->get()
+            ->all());
+    }
+
     // ----------[ Scopes ]----------
 
     /** @param Builder<self> $query */
@@ -165,6 +209,18 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
     protected function atVersion(Builder $query, int $version): void
     {
         $query->where('attempt_version', $version);
+    }
+
+    /**
+     * The attempts of these actions.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<RetriedAction>  $actions
+     */
+    #[Scope]
+    protected function ofActions(Builder $query, array $actions): void
+    {
+        $query->whereIn('action', $actions);
     }
 
     /**
