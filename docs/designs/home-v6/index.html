@@ -4076,11 +4076,16 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 let NC=null;
 const ncN=()=>MC.next;
-function ncFresh(){const ok=okProgs(),L=MC.last,prog=ok.includes(L.prog)?L.prog:(ok[0]||'claude');
-  const same=prog===L.prog,acct=same&&acctsFor(prog).some(a=>a.ok&&a.n===L.acct)?L.acct:(acctsFor(prog).find(a=>a.ok)||{n:null}).n;
+/* The defaults for new chats (user 33182): one default account, and per account a default model and effort, set on
+   the Accounts page. New chat starts on them; untouched, they are what starts. */
+let ACC_DEF={def:'claude::Work (Max)',per:{'claude::Work (Max)':{model:'Opus',effort:'High'},'codex::Codex team key':{model:'GPT-5',effort:'Medium'}}};
+const accDef=(p,n)=>ACC_DEF.per[p+'::'+n]||{model:DEF[p].model,effort:DEF[p].effort};
+function defAcct(){const [p,n]=ACC_DEF.def.split('::');if(acctsFor(p).some(a=>a.ok&&a.n===n))return {p,n};const o=ncAccts().find(x=>x.ok);return o?{p:o.p,n:o.n}:{p:'claude',n:null}}
+const isDefChoice=k=>{const d=defAcct(),m=accDef(k.prog,k.acct);return d.p===k.prog&&d.n===k.acct&&m.model===k.model&&m.effort===k.effort};
+function ncFresh(){const d=defAcct(),prog=d.p,acct=d.n,m=accDef(prog,acct||'');
   const pr=prjFind(MC.lastProj)&&prjFind(MC.lastProj).on!=='gone'?MC.lastProj:(PRJ[0]||{}).id||null,P0=prjFind(pr);
   const mode=MC.lastMode==='worktree'&&P0&&wtWhy(P0)===''?'worktree':null;
-  return {prog,acct,model:same&&PROG[prog].models.includes(L.model)?L.model:DEF[prog].model,effort:same&&L.effort?L.effort:DEF[prog].effort,title:'',msg:'',busy:false,err:'',fresh:true,proj:pr,mode,live:false,loading:false,q:'',shown:PRJ_PAGE}}
+  return {prog,acct,model:m.model,effort:m.effort,title:'',msg:'',busy:false,err:'',fresh:true,proj:pr,mode,live:false,loading:false,q:'',shown:PRJ_PAGE,ap:false,pp:false}}
 function ncOpen(proj){if(NC){ncShut();return}if(page!=='home')page='home';menu=null;addpop=null;MC.nw=null;MC.pick=null;
   if(MC.ncDraft){NC=MC.ncDraft;MC.ncDraft=null;NC.busy=false;NC.fresh=true;if(!prjFind(NC.proj))NC.proj=(PRJ[0]||{}).id||null}else NC=ncFresh();
   if(typeof proj==='string'&&prjFind(proj)){NC.proj=proj;NC.mode=null;NC.live=false}
@@ -4092,8 +4097,8 @@ function ncShut(){if(!NC||NC.busy)return;const back=NC.back||'mcnew';NC=null;ncD
 /* Every account, its driver beside it: choosing the account chooses the driver. */
 const ncAccts=()=>Object.keys(PROG).flatMap(p=>acctsFor(p).map(a=>({p,n:a.n,ok:a.ok})));
 const ncOff=()=>[...ncAccts().filter(x=>!x.ok).map(x=>`${x.n} (${PROG[x.p].t})`),...Object.keys(PROG).filter(p=>!acctsFor(p).length).map(p=>`${PROG[p].t}`)];
-function ncChoose(g,v){if(!NC||NC.busy)return;
-  if(g==='acct2'){const [p,a]=v.split('::');if(p!==NC.prog){NC.prog=p;NC.model=DEF[p].model;NC.effort=DEF[p].effort;const q=prjFind(NC.proj);if(q&&prjWhy(q,NC))NC.mode=null}
+function ncChoose(g,v){if(!NC||NC.busy)return;if(['acct2','model','effort'].includes(g))NC.touched=true;
+  if(g==='acct2'){const [p,a]=v.split('::'),m=accDef(p,a);NC.prog=p;NC.model=m.model;NC.effort=m.effort;const q=prjFind(NC.proj);if(q&&prjWhy(q,NC))NC.mode=null;
     NC.acct=a;NC.err='';ncDraw();ncFocus(`[data-ncopt="acct2|${CSS.escape(v)}"]`);return}
   NC[g]=v;NC.err='';if(g==='mode'&&v!=='direct')NC.live=false;
   if(g==='prog'){NC.model=DEF[v].model;NC.effort=DEF[v].effort;NC.acct=(acctsFor(v).find(x=>x.ok)||{n:null}).n}
@@ -4123,6 +4128,124 @@ function ncHtml(){const k=NC,n=ncN(),ok=okProgs(),no=Object.keys(PROG).filter(p=
 function ncWait(k){const p=prjFind(k.proj);if(!k.acct)return 'Choose a signed-in account';if(k.loading)return 'The projects are loading';if(!p||p.on==='gone')return 'Choose a project';
   if(prjWhy(p,k))return prjWhy(p,k);if(!k.mode)return 'Choose how it works on the files';if(k.mode==='direct'&&!k.live)return 'Confirm that it may write in your files directly';return ''}
 const ncReady=k=>ncWait(k)==='';
+/* ---- The defaults for new chats live on the Accounts page: the default account, and each account's model and effort. */
+const r14Page=pageHtml;
+pageHtml=function(){let h=r14Page();if(page!=='accounts')return h;
+  h=h.split(' · default</small>').join('</small>');
+  const [dp,dn]=ACC_DEF.def.split('::'),at=h.indexOf(`data-item="pacc:${dn}"`);
+  if(at>=0){const s=h.indexOf('</small>',at);if(s>=0)h=h.slice(0,s)+' · default for new chats'+h.slice(s)}
+  const sel=ACCOUNTS.find(a=>a[1]===SELP.accounts);if(!sel)return h;
+  const p=sel[0],key=p+'::'+sel[1],isDef=ACC_DEF.def===key,m=accDef(p,sel[1]),ok=sel[3]==='Signed in';
+  const opts=(list,v)=>list.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+  const grp=`<div class="srow"><div class="t">Default for new chats<small>${isDef?'New chat starts on this account.':ok?'New chat starts on another account.':'Sign in first.'}</small></div><button class="toggle" role="switch" aria-checked="${isDef}" data-acdef="${esc(key)}" data-fk="acdef" aria-label="Default for new chats" ${isDef||!ok?'disabled':''}></button></div>
+    <div class="srow"><div class="t">Model for new chats</div><select class="field" data-acdm="${esc(key)}" data-fk="acdm" aria-label="Model for new chats">${opts(PROG[p].models,m.model)}</select></div>
+    <div class="srow"><div class="t">Effort for new chats</div><select class="field" data-acde="${esc(key)}" data-fk="acde" aria-label="Effort for new chats">${opts(EFF[p],m.effort)}</select></div>`;
+  h=h.replace(/<div class="srow"><div class="t">Make default<small>[\s\S]*?<\/button><\/div>/,grp);
+  if(MC.ncDraft)h=h.replace('<div class="reader"><h2>','<div class="reader"><button class="btn sm" data-acback data-fk="acback" style="margin-bottom:10px">Back to New chat</button><h2>');
+  return h};
+WIRE_EXTRA.push(on=>{
+  on('[data-acdef]',b=>b.onclick=()=>{ACC_DEF.def=b.dataset.acdef;render();focusFk('acdef')});
+  on('[data-acdm]',s=>s.onchange=()=>{const k=s.dataset.acdm,[p,n]=k.split('::');ACC_DEF.per[k]={...accDef(p,n),model:s.value};render();focusFk('acdm')});
+  on('[data-acde]',s=>s.onchange=()=>{const k=s.dataset.acde,[p,n]=k.split('::');ACC_DEF.per[k]={...accDef(p,n),effort:s.value};render();focusFk('acde')});
+  on('[data-acback]',b=>b.onclick=()=>{const d=MC.ncDraft,u=defAcct(),m=accDef(u.p,u.n||'');if(d&&!d.touched)Object.assign(d,{prog:u.p,acct:u.n,model:m.model,effort:m.effort});ncOpen()})});
+/* ---- Round 14 (user 33182): the dialog made quiet. A title, then three calm rows: Agent (one card: account, model,
+   effort; it opens their choice), Project (a combobox showing only the chosen project until it opens), Files (two
+   segments and one quiet line). No first message: the chat opens and the composer takes it. ------------------------- */
+function ncHtml14(){const k=NC,n=ncN(),dis=k.busy?'disabled':'',caret=I('caret','s13');
+  if(!okProgs().length)return ncShell(`<div class="none"><b>No account is signed in</b><small>Add one on the Accounts page; New chat offers it here.</small><button class="btn sm bordered" data-ncacc>${I('plus','s14')}Add an account</button></div>`,k);
+  const card=`<div class="aw14"><button type="button" class="cd14" id="ncap" data-ncap aria-haspopup="dialog" aria-expanded="${!!k.ap}" aria-label="Account, model and effort: ${esc(k.acct||'')}, ${esc(k.model)}, ${k.effort}${isDefChoice(k)?', the defaults':''}" ${dis}>
+      <span class="mk14">${PROG[k.prog].mk('s14')}</span><span class="t14">${esc(k.acct||'')}</span><span class="m14">${esc(k.model)} · ${k.effort}</span>${isDefChoice(k)?'<span class="df14">Default</span>':''}${caret}</button>${k.ap?ncAp14(k):''}</div>`;
+  const p=prjFind(k.proj),block=p?prjWhy(p,k):'';
+  const proj=!PRJ.length?`<p class="hn14" style="margin-top:6px">No project is ready. <button class="lk" data-ncconn>Connect one</button></p>`
+    :`<div class="pw13"><button type="button" class="cd14" id="ncpp" data-ncpp aria-haspopup="listbox" aria-expanded="${!!k.pp}" aria-label="Project: ${p?esc(p.label+', '+p.machine):'none chosen'}" ${k.loading||k.busy?'disabled':''}>
+      ${I('folder','s14')}${k.loading?'<span class="m14">Loading…</span>':p?`<span class="t14">${esc(p.label)}</span><span class="m14">${esc(p.machine)}</span>`:'<span class="m14">Choose a project</span>'}${caret}</button>${k.pp&&!k.loading?ncPal14(k):''}</div>${block?`<p class="why14">${esc(block)}</p>`:''}`;
+  let files='';
+  if(p&&p.on!=='gone'&&!k.loading){const wt=wtWhy(p),off=!!block;
+    const seg=(v,t,d)=>`<button type="button" role="radio" aria-checked="${k.mode===v}" tabindex="${k.mode===v||(!k.mode&&v==='direct')?0:-1}" data-ncopt="mode|${v}" ${d||dis?'disabled':''} ${d&&wt&&v==='worktree'?`title="${esc(wt)}"`:''}>${t}</button>`;
+    const line=off?'':k.mode==='direct'?`<p class="hn14">Works in ${esc(p.label)} itself: its edits and yours are the same files.</p><label class="cbx14"><input type="checkbox" id="nclive" data-nclive ${k.live?'checked':''} ${dis}><span>Let it write in these files</span></label>`
+      :k.mode==='worktree'?`<p class="hn14">Its own branch, journal/agent-${n}, in the project's .journal folder.</p>`:wt?`<p class="hn14">${esc(wt)}</p>`:'';
+    files=`<div class="r14"><span class="l14" id="ncl-f">Files</span><div class="v14"><div class="seg14" role="radiogroup" aria-labelledby="ncl-f">${seg('direct',"Project files",off)}${seg('worktree','Worktree',off||!!wt)}</div>${line}</div></div>`}
+  const body=`<input class="ti14" id="nctitle" data-nctitle maxlength="120" placeholder="Agent ${n}" value="${esc(k.title)}" aria-label="Title, optional" autocomplete="off" ${dis}>
+    <div class="rows14"><div class="r14"><span class="l14">Agent</span><div class="v14">${card}</div></div>
+      <div class="r14"><span class="l14">Project</span><div class="v14">${proj}</div></div>${files}</div>
+    ${k.err?`<p class="er14" role="alert">${I('alert','s14')}<span>${esc(k.err)}. Your choices are kept.</span></p>`:''}`;
+  return ncShell(body,k)}
+function ncShell(body,k){const w=k.busy?'':ncWait(k);
+  return `<div class="scrim" data-ncx></div><div class="cdlg nc10 nc14" id="nc10" role="dialog" aria-modal="true" aria-labelledby="nct" tabindex="-1">
+    <header><b id="nct">New chat</b><button class="ib" data-ncx aria-label="Close" ${k.busy?'disabled':''}>${I('close','s14')}</button></header>
+    <div class="cbody">${body}</div>
+    <footer><span class="sum" ${k.busy?'role="status"':''}>${k.busy?esc(k.busyText||'Starting…'):''}</span>
+      <button class="btn sm" data-ncx data-nccancel ${k.busy?'disabled':''}>Cancel</button><button class="btn sm primary" data-ncgo ${k.busy||w?'disabled':''} ${w?`title="${esc(w)}"`:''} ${k.busy?'aria-busy="true"':''}>${k.busy?'<span class="spin" aria-hidden="true"></span>Starting…':k.err?'Start again':'Start'}</button></footer></div>`}
+function ncAp14(k){const accts=ncAccts().filter(x=>x.ok),off=ncOff();
+  const seg=(g,v)=>`<button type="button" role="radio" aria-checked="${k[g]===v}" tabindex="${k[g]===v?0:-1}" data-ncopt="${g}|${v}">${esc(v)}</button>`;
+  return `<div class="pk14" role="group" aria-label="Account, model and effort">
+    <div role="radiogroup" aria-label="Account">${accts.map(x=>{const v=x.p+'::'+x.n,on=k.prog===x.p&&k.acct===x.n,d=defAcct();
+      return `<button type="button" class="o14" role="radio" aria-checked="${on}" tabindex="${on?0:-1}" data-ncopt="acct2|${esc(v)}">${PROG[x.p].mk('s14')}<span class="t14">${esc(x.n)}</span><small>${esc(PROG[x.p].t)}${d.p===x.p&&d.n===x.n?' · default':''}</small><span class="ck">${on?I('tick','s14'):''}</span></button>`}).join('')}</div>
+    <div class="sg14"><span id="ncl-m">Model</span><div class="seg14" role="radiogroup" aria-labelledby="ncl-m">${PROG[k.prog].models.map(m=>seg('model',m)).join('')}</div></div>
+    <div class="sg14"><span id="ncl-e">Effort</span><div class="seg14" role="radiogroup" aria-labelledby="ncl-e">${EFF[k.prog].map(e=>seg('effort',e)).join('')}</div></div>
+    <div class="ft14">${isDefChoice(k)?'<span class="m14">The defaults</span>':'<button type="button" class="lk" data-ncreset>Use the defaults</button>'}<button type="button" class="lk" data-ncdefs>Change the defaults</button></div>
+    ${off.length?`<p class="hn14" style="padding:0 8px 4px">${esc(off.join(' and '))} ${off.length>1?'need':'needs'} signing in.</p>`:''}</div>`}
+function ncPal14(k){const q=k.q.trim().toLowerCase(),all=PRJ.filter(p=>!q||`${p.label} ${p.machine} ${p.env}`.toLowerCase().includes(q)),list=all.slice(0,k.shown),left=all.length-list.length;
+  const rows=list.map(x=>{const on=x.id===k.proj,st=x.on==='gone'?'Unlinked':!x.on?'Offline':'';
+    return `<button type="button" class="pr14" role="option" aria-selected="${on}" tabindex="${on||(!list.some(y=>y.id===k.proj)&&x===list[0])?0:-1}" data-ncproj="${x.id}" ${x.on==='gone'?'disabled':''}><span class="t14">${esc(x.label)}</span><span class="m14">${esc(x.machine)} · ${esc(x.env)}${st?' · '+st:''}</span><span class="ck">${on?I('tick','s14'):''}</span></button>`}).join('');
+  return `<div class="pal14"><div class="q14">${I('search','s14')}<input id="ncpq" data-ncpq placeholder="Find a project" value="${esc(k.q)}" aria-label="Find a project" aria-controls="ncpl" autocomplete="off"></div>
+    <div class="pl14" id="ncpl" role="listbox" aria-label="Projects">${rows||`<p class="hn14" style="padding:6px 8px">No project matches.</p>`}
+      ${k.moreBusy?'<p class="hn14" style="padding:4px 8px">Loading…</p>':left>0?`<button type="button" class="lk mo14" data-ncmore>Show more</button>`:''}</div></div>`}
+document.head.insertAdjacentHTML('beforeend',`<style>
+.cdlg.nc14{width:500px;overflow:visible;top:72px}
+.nc14 header{border-bottom:0;height:52px;padding:0 10px 0 20px}
+.nc14 header b{font-weight:500;color:var(--text-2);font-size:var(--text-small)}
+.nc14 .cbody{overflow:visible;padding:0 20px 4px}
+.nc14 footer{border-top:0;padding:14px 16px 16px 20px}
+.nc14 footer .sum{flex:1;font-size:var(--text-small);color:var(--text-3)}
+.ti14{display:block;width:100%;border:0;background:transparent;color:var(--text);font:inherit;font-size:var(--text-title);font-weight:500;padding:2px 0 14px;outline:0}
+.ti14::placeholder{color:var(--text-4)}
+.ti14:focus-visible{box-shadow:0 2px 0 -1px var(--focus)}
+.rows14{border-top:1px solid var(--line)}
+.r14{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.l14{font-size:var(--text-small);color:var(--text-3);line-height:32px}
+.v14{min-width:0}
+.cd14{display:inline-flex;align-items:center;gap:8px;max-width:100%;height:32px;margin-left:-8px;padding:0 8px;border:1px solid transparent;border-radius:var(--radius-field);background:transparent;color:var(--text);font:inherit;font-size:var(--text-small);cursor:pointer}
+.cd14:hover,.cd14[aria-expanded=true]{background:var(--hover);border-color:var(--line)}
+.cd14:focus-visible,.o14:focus-visible,.pr14:focus-visible,.seg14 button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.cd14[disabled]{cursor:default;opacity:.7}
+.cd14 .i{color:var(--text-3)}
+.t14{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.m14{color:var(--text-3);white-space:nowrap}
+.df14{font-size:var(--text-meta);color:var(--text-4)}
+.mk14{display:inline-flex}
+.aw14{position:relative}
+.pk14,.pal14{position:absolute;left:-8px;top:calc(100% + 4px);z-index:6;width:340px;max-width:calc(100vw - 48px);background:var(--raised);border:1px solid var(--border-2);border-radius:var(--radius-menu);box-shadow:var(--shadow-pop);padding:6px}
+.o14,.pr14{display:flex;align-items:center;gap:10px;width:100%;height:34px;padding:0 8px;border:0;border-radius:var(--radius-control);background:transparent;color:var(--text);font:inherit;font-size:var(--text-small);text-align:left;cursor:pointer}
+.o14 small{color:var(--text-3);font-size:var(--text-meta);white-space:nowrap}
+.o14:hover,.pr14:hover{background:var(--hover)}
+.o14[aria-checked=true],.pr14[aria-selected=true]{background:var(--sel)}
+.o14 .ck,.pr14 .ck{margin-left:auto;width:14px;display:inline-flex;flex:none}
+.pr14 .m14{margin-left:auto;font-size:var(--text-meta)}
+.pr14 .ck{margin-left:6px}
+.pr14[disabled]{opacity:.5;cursor:default}
+.sg14{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:8px;padding:8px;border-top:1px solid var(--line);margin-top:4px}
+.sg14>span{font-size:var(--text-small);color:var(--text-3)}
+.sg14+.sg14{margin-top:0}
+.seg14{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;border-radius:var(--radius-field);background:var(--bg-2);border:1px solid var(--line);width:max-content;max-width:100%}
+.seg14 button{height:26px;padding:0 10px;border:0;border-radius:calc(var(--radius-field) - 2px);background:transparent;color:var(--text-2);font:inherit;font-size:var(--text-small);cursor:pointer}
+.seg14 button:hover{color:var(--text)}
+.seg14 button[aria-checked=true]{background:var(--raised);color:var(--text);box-shadow:0 0 0 1px var(--border-2)}
+.seg14 button[disabled]{color:var(--text-4);cursor:default}
+.r14 .seg14{margin-top:3px}
+.ft14{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 8px 4px;border-top:1px solid var(--line);font-size:var(--text-small)}
+.q14{display:flex;align-items:center;gap:8px;padding:4px 8px 8px;border-bottom:1px solid var(--line);color:var(--text-3)}
+.q14 input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:var(--text-small)}
+.q14 input::placeholder{color:var(--text-4)}
+.pl14{max-height:236px;overflow:auto;padding-top:4px}
+.mo14{display:block;margin:4px 8px 2px;font-size:var(--text-small)}
+.hn14{margin:6px 0 0;font-size:var(--text-small);color:var(--text-3);line-height:1.5}
+.why14{margin:4px 0 0;font-size:var(--text-small);color:var(--danger);line-height:1.5}
+.cbx14{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:var(--text-small);color:var(--text-2);cursor:pointer}
+.cbx14 input{margin:0}
+.er14{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;font-size:var(--text-small);color:var(--danger)}
+.er14 span{color:var(--text-2)}
+</style>`);
 function ncSum(k){const p=prjFind(k.proj),d=`${PROG[k.prog].t} · ${k.model} · ${k.effort} effort`;
   if(!p)return d+' · no project chosen';
   return `${d} · ${p.label} on ${p.machine} · ${k.mode==='direct'?"the project's files · reads and writes":k.mode==='worktree'?'a Git worktree · reads and writes':'choose how it works on the files'}`}
@@ -4130,8 +4253,8 @@ function ncDraw(){const app=$('#app');if(!app)return;let host=$('#nc10h');if(!ho
   if(!NC||page!=='home'){host.innerHTML='';return}
   const ae=document.activeElement,keep=ae&&host.contains(ae)?(ae.dataset.ncopt?`[data-ncopt="${ae.dataset.ncopt}"]`:ae.id?'#'+ae.id:null):null,
     caret=ae&&['nctitle','ncmsg','ncpq'].includes(ae.id)?ae.selectionStart:null;
-  host.innerHTML=ncHtml();ncWire(host);
-  if(NC.fresh){NC.fresh=false;ncFocus(NC.acct?`[data-ncopt="acct2|${CSS.escape(NC.prog+'::'+NC.acct)}"]`:'#nc10')}
+  host.innerHTML=ncHtml14();ncWire(host);
+  if(NC.fresh){NC.fresh=false;ncFocus(NC.acct?'#nctitle':'#nc10')}
   else if(keep){const e=$(keep,host);if(e){e.focus();if(caret!=null&&e.setSelectionRange)e.setSelectionRange(caret,caret)}}}
 const ncFocus=s=>requestAnimationFrame(()=>{const e=$(s);if(e)e.focus()});
 function ncWire(host){const on=(s,f)=>$$(s,host).forEach(f),dlg=$('#nc10',host);
@@ -4142,7 +4265,7 @@ function ncWire(host){const on=(s,f)=>$$(s,host).forEach(f),dlg=$('#nc10',host);
   on('[data-nctitle]',i=>i.oninput=()=>{NC.title=i.value;const t=$('#ncmsg',host);if(t)t.placeholder=`What should ${i.value.trim()||'Agent '+ncN()} work on? It is sent as soon as the agent has started.`});
   on('[data-ncmsg]',t=>t.oninput=()=>{const had=!!NC.msg.trim();NC.msg=t.value;if(had!==!!NC.msg.trim()&&!NC.err){const g=$('[data-ncgo]',host);if(g)g.textContent=NC.msg.trim()?'Start and send':'Start'}});
   on('[data-ncopt]',b=>{b.onclick=()=>{const [g,v]=b.dataset.ncopt.split('|');ncChoose(g,v)};
-    b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ncGo();return}
+    b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(b.closest('.pk14')){e.stopPropagation();NC.ap=false;ncDraw();ncFocus('#ncap');return}ncGo();return}
       const dir={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!dir)return;e.preventDefault();e.stopPropagation();
       const g=[...b.parentElement.querySelectorAll('[data-ncopt]:not([disabled])')],nx=g[(g.indexOf(b)+dir+g.length)%g.length],[gg,v]=nx.dataset.ncopt.split('|');ncChoose(gg,v)}});
   on('[data-ncpq]',i=>i.oninput=()=>{NC.q=i.value;NC.shown=PRJ_PAGE;ncDraw()});
@@ -4153,14 +4276,19 @@ function ncWire(host){const on=(s,f)=>$$(s,host).forEach(f),dlg=$('#nc10',host);
   on('[data-ncproj]',b=>{b.onclick=()=>ncPick(b.dataset.ncproj,true);
     b.onkeydown=e=>{const dir={ArrowDown:1,ArrowUp:-1}[e.key];if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();ncPick(b.dataset.ncproj,true);return}if(!dir)return;e.preventDefault();e.stopPropagation();
       const g=$$('[data-ncproj]:not([disabled])',host),nx=g[g.indexOf(b)+dir];if(nx)ncPick(nx.dataset.ncproj);else if(dir<0)ncFocus('#ncpq')}});
-  on('[data-ncpp]',b=>{b.onclick=()=>{NC.pp=!NC.pp;ncDraw();ncFocus(NC.pp?'#ncpq':'#ncpp')};
+  on('[data-ncap]',b=>{b.onclick=()=>{NC.ap=!NC.ap;NC.pp=false;ncDraw();ncFocus(NC.ap?`.pk14 [aria-checked=true]`:'#ncap')};
+    b.onkeydown=e=>{if(e.key==='ArrowDown'&&!NC.ap){e.preventDefault();e.stopPropagation();NC.ap=true;NC.pp=false;ncDraw();ncFocus('.pk14 [aria-checked=true]')}}});
+  on('[data-ncreset]',b=>b.onclick=()=>{const d=defAcct(),m=accDef(d.p,d.n||'');Object.assign(NC,{prog:d.p,acct:d.n,model:m.model,effort:m.effort,err:'',touched:false});ncDraw();ncFocus('#ncap')});
+  on('[data-ncdefs]',b=>b.onclick=()=>{NC.ap=false;MC.ncDraft=NC;NC=null;page='accounts';SELP.accounts=defAcct().n;render()});
+  on('[data-ncpp]',b=>{b.onclick=()=>{NC.pp=!NC.pp;NC.ap=false;ncDraw();ncFocus(NC.pp?'#ncpq':'#ncpp')};
     b.onkeydown=e=>{if(e.key==='ArrowDown'&&!NC.pp){e.preventDefault();e.stopPropagation();NC.pp=true;ncDraw();ncFocus('#ncpq')}}});
   on('[data-ncpq]',i=>{const base=i.oninput;i.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();e.stopPropagation();const r=$('[data-ncproj][aria-selected=true]',host)||$('[data-ncproj]:not([disabled])',host);if(r)r.focus()}
     else if(e.key==='Enter'){e.preventDefault();e.stopPropagation()}}});
-  if(dlg)dlg.onmousedown=e=>{if(NC&&NC.pp&&!e.target.closest('.pw13')){NC.pp=false;const p=$('.pop13',host);if(p)p.remove();const b=$('#ncpp',host);if(b)b.setAttribute('aria-expanded','false')}};
+  if(dlg)dlg.onmousedown=e=>{if(NC&&NC.pp&&!e.target.closest('.pw13')){NC.pp=false;const p=$('.pal14',host);if(p)p.remove();const b=$('#ncpp',host);if(b)b.setAttribute('aria-expanded','false')}
+    if(NC&&NC.ap&&!e.target.closest('.aw14')){NC.ap=false;const p=$('.pk14',host);if(p)p.remove();const b=$('#ncap',host);if(b)b.setAttribute('aria-expanded','false')}};
   if(!dlg)return;
   dlg.onkeydown=e=>{e.stopPropagation();
-    if(e.key==='Escape'){e.preventDefault();if(NC&&NC.pp){NC.pp=false;ncDraw();ncFocus('#ncpp');return}ncShut();return}
+    if(e.key==='Escape'){e.preventDefault();if(NC&&NC.ap){NC.ap=false;ncDraw();ncFocus('#ncap');return}if(NC&&NC.pp){NC.pp=false;ncDraw();ncFocus('#ncpp');return}ncShut();return}
     if(e.key==='Enter'&&(e.metaKey||e.ctrlKey||e.target.id==='nctitle')){e.preventDefault();ncGo();return}
     if(e.key==='Tab'){const f=$$('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])',dlg).filter(x=>x.tabIndex!==-1&&x.offsetParent);if(!f.length)return;
       const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}}
@@ -4192,8 +4320,8 @@ STEPS.many[1]=STEPS.many[1].replace('New chat (⌥N) opens a tab that asks what 
 /* Round 7 gave step 21 the key of step 1 (start). Day one gets its own caption back and step 21 its own key. */
 STEPS.start=['1 · Day one','A new user sees only the chat in the middle, centred at the reading width, with the composer under it. The + in the agent bar adds a window; ⌘K does everything.'];
 STEPS.ended=['21 · An ended chat','Agent 2\'s session was ended. Its chat keeps its history and its composer, as every chat does: there is no start picker in a chat. Type a message and send it: the journal starts a new session, which reads this chat first, and Agent 2 answers. To change its model or effort first, open the agent\'s menu above the composer (its name on the right): Model and Effort sit under its name, and the change holds from its next session. Agent 2 reads Idle with the gray dot; nothing in the chat explains sessions. It wakes on the same project and worktree, never another. Turn on “The next start fails” for a failed start with Try again, or “Its project was unlinked”: the start fails in this chat and names why. The start dialog exists only for New chat (step 31).',''];
-STEPS.newdlg=['31 · New chat','New chat (after the tabs, at the foot of the chat list, in ⌘K, or ⌥N) opens a dialog; nothing is made yet. It chooses for a new main agent, the last choice already chosen: the account (each signed-in one with its driver\'s mark and name; the account chooses the driver), the model and the effort. Then the project, in a compact picker: one button names the choice, and its list opens under it with a search, six at a time, each told apart by machine and environment; and how the agent works on its files: the project\'s files themselves, shared with you, or a Git worktree of its own in the project\'s .journal folder, never chosen for you. Then an optional title and first message. The projects load when the dialog opens. A choice that cannot run says why and Start waits: go-host (Build box is offline), shop (Studio Mac\'s runner has no Docker), the Journal server agent-journal with Codex (not installed there), design-notes (not a Git folder, so no worktree) and website (no commit yet). The project\'s files ask for an explicit yes to live writes. Changing the project asks for the files choice again where it no longer fits. Start makes the chat and starts its agent; the summary names the project, the machine and the access. Cancel, Esc or a click outside makes nothing and returns focus to where the dialog was opened. “The answer gets lost” looks the start up by its key and opens that one chat.',''];
-Object.defineProperty(STEPS.newdlg,2,{get:()=>failTool()+` <button class="tbtn" data-ncunlink aria-pressed="${!!MC.unlinkNext}">The chosen project gets unlinked</button> <button class="tbtn" data-ncnone aria-pressed="${!!MC.noProj}">No project is ready</button> <button class="tbtn" data-nclost aria-pressed="${!!MC.lostNext}">The answer gets lost</button>`});
+STEPS.newdlg=['31 · New chat','A quiet dialog: an optional title, then three rows. Agent is one card, the account with its driver\'s mark, then model · effort and “Default” while untouched; click it to choose another account (its own defaults follow), model or effort, or Change the defaults (the Accounts page, and back). Project shows only the chosen project and its machine; click it for a find-as-you-type list. Files is two segments, Project files or Worktree, with one line under the choice; Project files asks “Let it write in these files”. There is no first message: Start opens the chat and you type in its composer. Try go-host, shop, design-notes or website for the quiet reasons, “Show it dark” or “Show it light” for the other scheme.',''];
+Object.defineProperty(STEPS.newdlg,2,{get:()=>failTool()+` <button class="tbtn" data-ncunlink aria-pressed="${!!MC.unlinkNext}">The chosen project gets unlinked</button> <button class="tbtn" data-ncnone aria-pressed="${!!MC.noProj}">No project is ready</button> <button class="tbtn" data-nclost aria-pressed="${!!MC.lostNext}">The answer gets lost</button> <button class="tbtn" data-ncmode>${mode==='dark'?'Show it light':'Show it dark'}</button>`});
 Object.defineProperty(STEPS.ended,2,{get:()=>failTool()+` <button class="tbtn" data-endstale aria-pressed="${!!MC.staleNext}">Its project was unlinked</button>`});
 LOADERS.push(()=>{NC=null;PRJ=PRJ_BASE();WHERE={};Object.assign(MC,{noProj:false,unlinkNext:false,lastProj:null,lastMode:null,ncDraft:null});
   if(step==='start'){EXTRA=[];baseInfo();NOSESS={};MAINS.clear();MAINS.add('a1');Object.keys(PK).forEach(k=>delete PK[k]);
@@ -4207,6 +4335,7 @@ $$('#steps button').forEach(b=>{if(b.dataset.k==='start'&&/^21 /.test(b.textCont
 {const b=document.createElement('button');b.dataset.k='newdlg';b.textContent=STEPS.newdlg[0];b.onclick=()=>{step='newdlg';page='home';load()};$('#steps').append(b)}
 AFTER_RENDER.push(()=>{const sl=$('#sLine');if(!sl)return;
   const u=$('[data-ncunlink]',sl);if(u)u.onclick=()=>{MC.unlinkNext=!MC.unlinkNext;u.setAttribute('aria-pressed',MC.unlinkNext)};
+  const md=$('[data-ncmode]',sl);if(md)md.onclick=()=>setMode(mode==='dark'?'light':'dark');
   const lo=$('[data-nclost]',sl);if(lo)lo.onclick=()=>{MC.lostNext=!MC.lostNext;lo.setAttribute('aria-pressed',MC.lostNext)};
   const st=$('[data-endstale]',sl);if(st)st.onclick=()=>{MC.staleNext=!MC.staleNext;st.setAttribute('aria-pressed',MC.staleNext)};
   const z=$('[data-ncnone]',sl);if(z)z.onclick=()=>{MC.noProj=!MC.noProj;PRJ=MC.noProj?[]:PRJ_BASE();if(NC){NC.proj=(PRJ[0]||{}).id||null;NC.mode=null}render()}});
