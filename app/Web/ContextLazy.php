@@ -10,6 +10,7 @@ use Inertia\AlwaysProp;
 use Inertia\DeferProp;
 use Inertia\LiveProp;
 use Inertia\OnceProp;
+use Inertia\OptionalProp;
 use Spatie\LaravelData\Support\Lazy\ConditionalLazy;
 
 /**
@@ -52,6 +53,14 @@ final class ContextLazy extends ConditionalLazy
     public static function value(Closure $read): self
     {
         return new self(fn () => true, fn () => $read);
+    }
+
+    /**
+     * A prop sent only when a partial reload asks for it by name, never with the page.
+     */
+    public static function optional(Closure $read): self
+    {
+        return new self(fn () => true, fn () => new OptionalProp($read));
     }
 
     /**

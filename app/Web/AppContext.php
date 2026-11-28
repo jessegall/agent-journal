@@ -17,7 +17,14 @@ use App\Bus\Contracts\CommandRefusal;
 use App\Hosts\HostLinkAlarms;
 use App\Navigation\Contracts\NavigationRecords;
 use App\Problems\Enums\InstallationFaultCode;
+use App\Problems\ProblemAccess;
+use App\Problems\ProblemConsoleRead;
+use App\Problems\ProblemHelp;
 use App\Problems\Values\InstallationService;
+use App\Problems\Values\ProblemCursor;
+use App\Problems\Values\ProblemHistoryView;
+use App\Problems\Values\ProblemPicker;
+use App\Problems\Values\ProblemView;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Data\ProjectData;
@@ -61,6 +68,9 @@ final readonly class AppContext
         private CurrentProject $selection,
         private AppContextFreshness $freshness,
         private StartAccounts $starts,
+        private ProblemAccess $problemAccess,
+        private ProblemConsoleRead $problems,
+        private ProblemHelp $problemHelp,
     ) {}
 
     public function data(Request $request): AppContextData
@@ -110,7 +120,42 @@ final readonly class AppContext
                 ))
                 ->getOrElse(Optional::create()),
             ...$this->projectChoice($type),
+            ...$this->problemProps($request),
         ]);
+    }
+
+    /**
+     * The owner's Problems props: the summary live with every page, the console, history, picker and changes only
+     * when a partial reload asks; anyone else, an inbox member included, gets none, before any query is built.
+     *
+     * @return array<string, ContextLazy>
+     */
+    private function problemProps(Request $request): array
+    {
+        if (! $this->problemAccess->isOwner()) {
+            return [];
+        }
+
+        $owner = $this->actors->actor();
+
+        return [
+            'problemSummary' => ContextLazy::live(
+                fn () => $this->problems->summary($owner),
+                LiveListeners::pageChanges($owner->actorId()),
+            ),
+            'problemConsole' => ContextLazy::optional(
+                fn () => $this->problems->console($owner, ProblemView::fromRequest($request, $owner)),
+            ),
+            'problemHelp' => ContextLazy::optional(
+                fn () => $this->problemHelp->page($owner, ProblemPicker::fromRequest($request, $owner)),
+            ),
+            'problemHistory' => ContextLazy::optional(
+                fn () => $this->problems->history($owner, ProblemHistoryView::fromRequest($request, $owner)),
+            ),
+            'problemTransitions' => ContextLazy::optional(
+                fn () => $this->problems->transitions($owner, ProblemCursor::fromRequest($request)),
+            ),
+        ];
     }
 
     /**

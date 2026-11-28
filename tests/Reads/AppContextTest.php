@@ -27,6 +27,7 @@ use Inertia\AlwaysProp;
 use Inertia\DeferProp;
 use Inertia\LiveProp;
 use Inertia\OnceProp;
+use Inertia\OptionalProp;
 use Inertia\SupportsLiveUpdates;
 use Mockery;
 use Psr\Log\LoggerInterface;
@@ -166,6 +167,34 @@ final class AppContextTest extends TestCase
         $this->assertSame([], $this->resolved($props['installation'])['faults']);
         $this->assertInstanceOf(LiveProp::class, $props['navigation']);
         $this->assertArrayNotHasKey('navigationCounts', $props);
+    }
+
+    public function test_the_owner_gets_the_problem_summary_live_and_the_rest_only_when_asked(): void
+    {
+        $this->journal->owner();
+
+        $props = $this->props();
+
+        $this->assertInstanceOf(LiveProp::class, $props['problemSummary']);
+        $this->assertSame($this->journal->ownerUser()->id, $this->resolved($props['problemSummary'])['ownerId']);
+        foreach (['problemConsole', 'problemHelp', 'problemHistory', 'problemTransitions'] as $name) {
+            $this->assertInstanceOf(OptionalProp::class, $props[$name]);
+        }
+    }
+
+    public function test_an_inbox_member_a_guest_and_another_user_get_no_problem_prop(): void
+    {
+        $this->journal->owner()->user('Sam')->admitInboxMember('Sam')->user('Kim');
+        $names = ['problemSummary', 'problemConsole', 'problemHelp', 'problemHistory', 'problemTransitions'];
+
+        $this->journal->actAsInboxMember('Sam');
+        $member = array_intersect_key($this->props(), array_flip($names));
+        $this->journal->asGuest();
+        $guest = array_intersect_key($this->props(), array_flip($names));
+        $this->journal->actAs('Kim');
+        $other = array_intersect_key($this->props(), array_flip($names));
+
+        $this->assertSame([[], [], []], [$member, $guest, $other]);
     }
 
     public function test_the_owner_sees_how_every_registered_driver_family_is_shown(): void
