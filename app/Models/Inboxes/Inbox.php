@@ -73,22 +73,6 @@ final class Inbox extends JournalModel implements Assignee, EventSource, Labeled
         ];
     }
 
-    // ----------[ Constructors ]----------
-
-    /**
-     * Opens a new inbox with this label and no members; a label only changes what it is shown as.
-     */
-    public static function open(string $label): self
-    {
-        $inbox = new self();
-        $inbox->label = $label;
-        $inbox->saveAndAssert();
-
-        $inbox->raise(new InboxOpened($inbox->id));
-
-        return $inbox;
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -141,6 +125,20 @@ final class Inbox extends JournalModel implements Assignee, EventSource, Labeled
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * Opens a new inbox with this label and no members; a label only changes what it is shown as.
+     */
+    public static function open(string $label): self
+    {
+        $inbox = new self();
+        $inbox->label = $label;
+        $inbox->saveAndAssert();
+
+        $inbox->raise(new InboxOpened($inbox->id));
+
+        return $inbox;
+    }
 
     /**
      * The operational name that binds an actor's own inbox to that actor.

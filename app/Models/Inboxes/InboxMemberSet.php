@@ -35,7 +35,17 @@ final class InboxMemberSet extends JournalModel implements EventSource, Readable
 
     protected $primaryKey = 'member_key';
 
-    // ----------[ Constructors ]----------
+    // ----------[ Mutations ]----------
+
+    /**
+     * Takes away the address the inbox holds, if it holds one; its members and messages stay.
+     */
+    public static function detach(Inbox $inbox): void
+    {
+        self::query()->ofInbox($inbox->id)->first()?->deleteAndAssert();
+    }
+
+    // ----------[ Queries ]----------
 
     /**
      * Records the inbox as the address of the member set with this key; a concurrent open that recorded it first makes
@@ -53,18 +63,6 @@ final class InboxMemberSet extends JournalModel implements EventSource, Readable
             throw InboxAddressTaken::forKey($memberKey);
         }
     }
-
-    // ----------[ Mutations ]----------
-
-    /**
-     * Takes away the address the inbox holds, if it holds one; its members and messages stay.
-     */
-    public static function detach(Inbox $inbox): void
-    {
-        self::query()->ofInbox($inbox->id)->first()?->deleteAndAssert();
-    }
-
-    // ----------[ Queries ]----------
 
     /**
      * The address of the member set with this key, locked for update until the transaction ends; none when no inbox

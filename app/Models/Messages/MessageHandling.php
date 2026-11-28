@@ -55,7 +55,7 @@ final class MessageHandling extends JournalModel implements EventSource, Readabl
         ];
     }
 
-    // ----------[ Constructors ]----------
+    // ----------[ Queries ]----------
 
     /**
      * Grants the reader the message's work and raises one fact for it: MessageClaimed for an exclusive grant,
@@ -75,8 +75,6 @@ final class MessageHandling extends JournalModel implements EventSource, Readabl
             ? new MessageClaimed($message->id, $message->inbox_id, $reader)
             : new MessageHandlingGranted($message->id, $message->inbox_id, $reader));
     }
-
-    // ----------[ Queries ]----------
 
     /**
      * The reader's grant of the message; none before one was made.

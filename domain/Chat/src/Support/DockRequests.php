@@ -52,7 +52,10 @@ final readonly class DockRequests
             throw ChatUnavailable::withHiddenAgent($agentId, $refused);
         }
 
-        $members = [$this->actors->actor(), ActorReference::ofClass(Agent::class, $agent->agentId)];
+        $members = [
+            $this->actors->actor(),
+            ActorReference::ofClass(Agent::class, $agent->agentId),
+        ];
 
         $inbox = $this->inboxes->addressedTo(new InboxMembers($members));
 

@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Commands;
 
 use App\Models\Inboxes\Inbox;
 use App\Models\Messages\Message;
+use App\Support\ActorReference;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
@@ -80,10 +81,13 @@ final class StartChatTest extends TestCase
     }
 
     /**
-     * @return list<\App\Support\ActorReference>
+     * @return list<ActorReference>
      */
     private function members(): array
     {
-        return [$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Planner')];
+        return [
+            $this->journal->actorCalled('Owner'),
+            $this->journal->actorCalled('Planner'),
+        ];
     }
 }

@@ -87,6 +87,7 @@ final readonly class InboxAddresses
     private function labelOf(InboxMembers $members): string
     {
         $names = $this->labels->labelsFor($members->actors);
+
         $labels = array_map(
             static fn (ActorReference $actor): string => $names->nameOf($actor) ?? $actor->text(),
             $members->actors,

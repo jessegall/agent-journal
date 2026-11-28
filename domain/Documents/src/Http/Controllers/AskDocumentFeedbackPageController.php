@@ -30,7 +30,12 @@ final readonly class AskDocumentFeedbackPageController
         Redirector $redirect,
     ): RedirectResponse {
         $agent = $agents->visibleAgent($request->agentId());
-        $members = [$actors->actor(), ActorReference::ofClass(Agent::class, $agent->agentId)];
+
+        $members = [
+            $actors->actor(),
+            ActorReference::ofClass(Agent::class, $agent->agentId),
+        ];
+
         $commands->run(new StartChatCommand(
             $members,
             firstMessage: "Please give me feedback on {$request->subject()}.",

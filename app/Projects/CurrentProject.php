@@ -113,7 +113,10 @@ final class CurrentProject implements CurrentProjectContract
         )));
 
         if ($unknown !== []) {
-            $this->agentProjects = [...$this->agentProjects, ...$this->agents->projectIdsOf($unknown)];
+            $this->agentProjects = [
+                ...$this->agentProjects,
+                ...$this->agents->projectIdsOf($unknown),
+            ];
         }
     }
 

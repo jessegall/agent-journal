@@ -25,7 +25,11 @@ final readonly class SendFileCommentController
         CurrentActor $actors,
         CommandBus $commands,
     ): RedirectResponse {
-        $members = [$actors->actor(), ActorReference::ofClass(Agent::class, $request->agentId())];
+        $members = [
+            $actors->actor(),
+            ActorReference::ofClass(Agent::class, $request->agentId()),
+        ];
+
         $commands->run(new StartChatCommand($members, firstMessage: $request->firstMessage()));
 
         return back();

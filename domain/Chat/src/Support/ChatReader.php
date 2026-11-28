@@ -153,7 +153,11 @@ final readonly class ChatReader
     private function fillConversation(ChatFields $fields, ConversationRequest $input, HomeAgent $agent): void
     {
         try {
-            $members = [$this->actors->actor(), ActorReference::ofClass(Agent::class, $agent->agentId)];
+            $members = [
+                $this->actors->actor(),
+                ActorReference::ofClass(Agent::class, $agent->agentId),
+            ];
+
             $inbox = $this->inboxes->addressedTo(new InboxMembers($members));
 
             if ($inbox === null) {

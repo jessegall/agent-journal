@@ -59,7 +59,10 @@ final class ChatCandidatesLoaderTest extends TestCase
 
     private function startTeam(): string
     {
-        $members = [$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Sam')];
+        $members = [
+            $this->journal->actorCalled('Owner'),
+            $this->journal->actorCalled('Sam'),
+        ];
 
         return $this->journal->run(new StartChatCommand($members, 'Team'));
     }

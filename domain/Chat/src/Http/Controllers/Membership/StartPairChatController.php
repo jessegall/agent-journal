@@ -29,7 +29,12 @@ final readonly class StartPairChatController
         Redirector $redirect,
     ): RedirectResponse {
         $agent = $agents->visibleAgent($input->agentId);
-        $members = [$actors->actor(), ActorReference::ofClass(Agent::class, $agent->agentId)];
+
+        $members = [
+            $actors->actor(),
+            ActorReference::ofClass(Agent::class, $agent->agentId),
+        ];
+
         $commands->run(new StartChatCommand($members));
 
         return $redirect->back(303);

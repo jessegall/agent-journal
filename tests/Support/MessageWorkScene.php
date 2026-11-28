@@ -11,12 +11,13 @@ use App\Messages\Enums\ReaderAction;
 use App\Models\Inboxes\Inbox;
 use App\Models\Messages\Message;
 use Tests\Fixtures\Communication\ReaderActions;
+use Tests\TestCase;
 
 /**
  * The scene of a message handling test: the owner posts into an inbox it shares with two agents, and the reader
  * policy the test sets decides what each reader does.
  *
- * @mixin \Tests\TestCase
+ * @mixin TestCase
  */
 trait MessageWorkScene
 {

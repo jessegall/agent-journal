@@ -36,10 +36,12 @@ final readonly class CreateGroupChatController
     ): RedirectResponse {
         $chats->assertMayCreate();
         $viewer = $actors->actor();
+
         $users = array_map(
             fn (string $userId) => ActorReference::ofClass(User::class, $userId),
             array_values(array_unique($input->userIds)),
         );
+
         $others = array_values(array_filter($users, fn (ActorReference $user) => ! $user->isSameAs($viewer)));
         $inboxId = $commands->run(new StartChatCommand([$viewer, ...$others], $input->title));
 
