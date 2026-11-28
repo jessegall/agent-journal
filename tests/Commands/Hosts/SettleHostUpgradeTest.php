@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Hosts;
 
+use App\Events\Connections\HostReleaseRecorded;
+use App\Events\Connections\HostUpgradeFailed;
 use App\Hosts\Commands\NotifyHostInventory\NotifyHostInventoryCommand;
 use App\Hosts\Commands\SettleHostUpgrade\SettleHostUpgradeCommand;
 use App\Hosts\Commands\UpgradeHost\UpgradeHostCommand;
 use App\Hosts\Protocol\HostRefusal;
 use App\Hosts\Protocol\Payloads\HostInventoryPayload;
 use App\Models\Projects\Host;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Hosts\TestHostInstruction;
 use Tests\Support\RefreshHookDatabase;
@@ -58,16 +61,62 @@ final class SettleHostUpgradeTest extends TestCase
         );
     }
 
+    public function test_the_awaited_release_carries_its_instruction_and_another_release_carries_none(): void
+    {
+        $recorded = [];
+        Event::listen(HostReleaseRecorded::class, function (HostReleaseRecorded $fact) use (&$recorded): void {
+            $recorded[] = [$fact->release, $fact->matchedInstructionId];
+        });
+        $awaited = $this->host()->upgrade_instruction_id;
+
+        $this->journal->asSystem(new NotifyHostInventoryCommand($this->host()->id, $this->inventory('6.0.9')));
+        $this->journal->asSystem(new NotifyHostInventoryCommand($this->host()->id, $this->inventory(self::RELEASE)));
+
+        $this->assertNotNull($awaited);
+        $this->assertSame([['6.0.9', null], [self::RELEASE, $awaited]], $recorded);
+        $this->assertNull($this->host()->upgrade_instruction_id);
+    }
+
+    public function test_a_refusal_names_its_instruction_and_release(): void
+    {
+        $failed = [];
+        Event::listen(HostUpgradeFailed::class, function (HostUpgradeFailed $fact) use (&$failed): void {
+            $failed[] = [$fact->instructionId, $fact->release];
+        });
+        $instruction = $this->journal->hostInstructionsOn('Mac')[0];
+
+        $this->journal->hostInstruction($instruction, fn (TestHostInstruction $refused) => $refused
+            ->refuse(HostRefusal::Fenced));
+
+        $this->assertSame([[$instruction->id, self::RELEASE]], $failed);
+    }
+
+    public function test_a_late_refusal_of_an_instruction_the_host_no_longer_awaits_changes_nothing(): void
+    {
+        $old = $this->journal->hostInstructionsOn('Mac')[0];
+        $this->journal->asSystem(new UpgradeHostCommand($this->host()->id, self::RELEASE));
+        $current = $this->host()->upgrade_instruction_id;
+
+        $this->journal->hostInstruction($old, fn (TestHostInstruction $refused) => $refused
+            ->refuse(HostRefusal::Fenced));
+
+        $this->assertNotSame($old->id, $current);
+        $this->journal->assertResult(
+            [self::RELEASE, $current, null],
+            [$this->host()->upgrade_release, $this->host()->upgrade_instruction_id, $this->host()->upgrade_failure],
+        );
+    }
+
     private function host(): Host
     {
         return Host::query()->whereKey($this->journal->hostCalled('Mac')->hostId)->sole();
     }
 
-    private function inventory(): HostInventoryPayload
+    private function inventory(string $release = self::RELEASE): HostInventoryPayload
     {
         return HostInventoryPayload::from([
             'protocol' => 1,
-            'release' => self::RELEASE,
+            'release' => $release,
             'capabilities' => [],
             'processes' => [],
         ]);

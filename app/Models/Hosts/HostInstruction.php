@@ -308,6 +308,14 @@ final class HostInstruction extends JournalModel implements EventSource, Readabl
     }
 
     /**
+     * The host the instruction was made for, read without a lock, so the host can be locked before the instruction.
+     */
+    public static function hostIdOf(string $id): string
+    {
+        return (string) self::query()->whereKey($id)->valueOrFail('host_id');
+    }
+
+    /**
      * The instruction, locked until the transaction ends, so one answer is stored at a time.
      */
     public static function findLocked(string $id): self

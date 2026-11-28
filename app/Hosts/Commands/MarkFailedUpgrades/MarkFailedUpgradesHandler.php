@@ -22,8 +22,10 @@ final readonly class MarkFailedUpgradesHandler implements CommandHandler
         $answeredBefore = $this->clock->now()->subSeconds(self::SILENCE_SECONDS);
 
         foreach (Host::findUpgradesAnsweredDoneBefore($answeredBefore) as $host) {
-            $host->failUpgrade("The host answered its upgrade but named no release {$host->upgrade_release} within "
-                .self::SILENCE_SECONDS.' seconds.');
+            $host->failAwaitedUpgrade(
+                "The host answered its upgrade but named no release {$host->upgrade_release} within "
+                    .self::SILENCE_SECONDS.' seconds.',
+            );
         }
     }
 }

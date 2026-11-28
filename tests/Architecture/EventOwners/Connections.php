@@ -551,7 +551,7 @@ return [
         'owner' => 'Host::recordRelease',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new HostReleaseRecorded('host'),
+        'sample' => fn () => new HostReleaseRecorded('host', '6.2.0', 'instruction'),
     ],
     HostUpgradeAwaited::class => [
         'role' => EventRole::RowFact,
@@ -572,7 +572,7 @@ return [
         'owner' => 'Host::failUpgrade',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new HostUpgradeFailed('host'),
+        'sample' => fn () => new HostUpgradeFailed('host', 'instruction', '6.2.0'),
     ],
     HostProtocolRecorded::class => [
         'role' => EventRole::RowFact,

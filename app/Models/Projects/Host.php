@@ -295,14 +295,16 @@ final class Host extends JournalModel implements EventSource, ReadableModel
     public function recordRelease(string $release): void
     {
         $this->release = $release;
+        $matched = null;
 
         if ($this->upgrade_release === $release) {
+            $matched = $this->upgrade_instruction_id;
             $this->upgrade_release = null;
             $this->upgrade_instruction_id = null;
         }
 
         $this->saveAndAssert();
-        $this->raise(new HostReleaseRecorded($this->id));
+        $this->raise(new HostReleaseRecorded($this->id, $release, $matched));
     }
 
     /**
@@ -328,15 +330,32 @@ final class Host extends JournalModel implements EventSource, ReadableModel
     }
 
     /**
-     * The awaited upgrade failed for the reason given; the host stays on the release it runs.
+     * The upgrade the host awaits failed for the reason given; a host that awaits none is left as it is.
      */
-    public function failUpgrade(string $reason): void
+    public function failAwaitedUpgrade(string $reason): void
     {
+        if ($this->upgrade_instruction_id !== null) {
+            $this->failUpgrade($this->upgrade_instruction_id, $reason);
+        }
+    }
+
+    /**
+     * The awaited upgrade of this instruction failed for the reason given; the host stays on the release it runs. A
+     * failure of another instruction than the awaited one changes nothing.
+     */
+    public function failUpgrade(string $instructionId, string $reason): void
+    {
+        $release = $this->upgrade_release;
+
+        if ($release === null || $this->upgrade_instruction_id !== $instructionId) {
+            return;
+        }
+
         $this->upgrade_release = null;
         $this->upgrade_instruction_id = null;
         $this->upgrade_failure = $reason;
         $this->saveAndAssert();
-        $this->raise(new HostUpgradeFailed($this->id));
+        $this->raise(new HostUpgradeFailed($this->id, $instructionId, $release));
     }
 
     /** Keeps the host protocol version named by its inventory. */
