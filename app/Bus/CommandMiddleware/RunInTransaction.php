@@ -62,6 +62,10 @@ final readonly class RunInTransaction implements CommandMiddleware
         if ($this->database->transactionLevel() > 0) {
             $isolation = $this->requireJoinable($call);
 
+            if (! $this->running->isRunning() && ! $this->isEnlisted()) {
+                throw CommandTransactionMismatch::notEnlisted($call->name());
+            }
+
             if (! $this->running->isRunning() && $this->isUnownedOuterTransaction()) {
                 return $this->lifecycle->run(
                     $this->database,
@@ -75,7 +79,7 @@ final readonly class RunInTransaction implements CommandMiddleware
             // The first command inside a stack transaction is the running command; later ones join it.
             return $this->lifecycle->within($this->database, fn () => $this->running->isRunning()
                 ? $this->running->joined($call, fn () => $next($call))
-                : $this->running->running($call, $isolation, fn () => $next($call)));
+                : $this->running->running($call, $isolation, fn () => $this->finishing($call, $next)));
         }
 
         for ($attempt = 1; ; $attempt++) {
@@ -161,6 +165,14 @@ final readonly class RunInTransaction implements CommandMiddleware
             fn () => $this->database->commit(),
             fn () => $this->database->rollBack(),
         );
+    }
+
+    /**
+     * Whether an owner enlisted the open transaction: a unit is open on it, or the registered outer owner will open one.
+     */
+    private function isEnlisted(): bool
+    {
+        return $this->units->activeFor($this->database)->isDefined() || $this->outerOwner->isRegistered();
     }
 
     /**

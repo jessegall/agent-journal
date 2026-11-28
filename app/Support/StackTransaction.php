@@ -8,6 +8,8 @@ use App\Access\Contracts\StackAdmission;
 use App\Access\Exceptions\StackLockTimedOut;
 use App\Access\StateEvents\StateEventScope;
 use App\Bus\Contracts\Work\UnitOfWork;
+use App\Bus\Exceptions\CommandTransactionMismatch;
+use App\Bus\OuterTransactionOwner;
 use App\Contracts\Work\StackTransaction as StackTransactionContract;
 use App\Contracts\Work\StackTransactionRunner;
 use App\Exceptions\StackTransactionRequired;
@@ -34,6 +36,7 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
         private StateEventScope $eventScope,
         private UnitOfWork $lifecycle,
         private ActiveEventUnits $units,
+        private OuterTransactionOwner $outerOwner,
     ) {}
 
     /**
@@ -108,12 +111,16 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
      */
     public function runWithin(StackOperationDeadline $deadline, Closure $work): mixed
     {
-        // Inside a unit already open the work joins it; a transaction with no unit, such as a test's own, still
-        // gets one of its own, so every stack write belongs to a unit.
+        // Inside a unit already open the work joins it; a transaction with no unit gets one of its own only when its
+        // owner is the registered outer owner, such as a test's own, so every stack write belongs to a unit.
         if ($this->database->transactionLevel() > 0 && $this->units->activeFor($this->database)->isDefined()) {
             $this->assertLimitsAreSet();
 
             return $work();
+        }
+
+        if ($this->database->transactionLevel() > 0 && ! $this->outerOwner->isRegistered()) {
+            throw CommandTransactionMismatch::notEnlisted('the stack transaction');
         }
 
         try {
