@@ -218,16 +218,25 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
     }
 
     /**
-     * The owner handed the occurrence to an agent: the chat it went to, its message and the request that sent it.
+     * The owner handed the occurrence to an agent: the chat it went to and the request that sent it; its message is
+     * linked once it went out.
      */
-    public function handOff(ActorReference $recipient, string $inboxId, string $messageId, string $requestKey): void
+    public function handOff(ActorReference $recipient, string $inboxId, string $requestKey): void
     {
         $this->recipient_type = $recipient->actorType();
         $this->recipient_id = $recipient->actorId();
         $this->inbox_id = $inboxId;
-        $this->message_id = $messageId;
         $this->handoff_version = $this->version;
         $this->handoff_request_id = $requestKey;
+        $this->saveChange(ProblemTransitionType::HandedOff);
+    }
+
+    /**
+     * The handoff's message went out in the chat; the recipient's read of it shows from now on.
+     */
+    public function linkHandoffMessage(string $messageId): void
+    {
+        $this->message_id = $messageId;
         $this->saveChange(ProblemTransitionType::HandedOff);
     }
 

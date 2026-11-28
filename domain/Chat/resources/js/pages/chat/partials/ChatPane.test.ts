@@ -80,9 +80,6 @@ vi.mock("./VerifyingSessionCard.vue", () => ({
   default: { template: "<div />" },
 }));
 
-vi.mock("./StartPicker.vue", () => ({
-  default: { props: ["agent"], template: '<div data-start-picker />' },
-}));
 
 const { default: ChatPane } = await import("./ChatPane.vue");
 
@@ -319,7 +316,7 @@ describe("ChatPane", () => {
     expect(pane.find('[aria-label="Composer"]').exists()).toBe(true);
   });
 
-  it("keeps an ended chat's history and puts the start picker in the composer's place", async () => {
+  it("keeps an ended chat's history and its composer, whose message wakes the agent, and its agent menu", async () => {
     revealedProps.value = new Set(["window_chat_conversation"]);
     const chat = chatWith("conversation-1");
     chat.agents[0] = { ...chat.agents[0], status: chatAgentStatus("stopped", "Stopped") };
@@ -334,8 +331,8 @@ describe("ChatPane", () => {
     await flushPromises();
 
     expect(pane.find('[aria-label="Messages"]').exists()).toBe(true);
-    expect(pane.find("[data-start-picker]").exists()).toBe(true);
-    expect(pane.find('[aria-label="Composer"]').exists()).toBe(false);
+    expect(pane.find('[aria-label="Composer"]').exists()).toBe(true);
+    expect(pane.find("[data-agent-row]").exists()).toBe(true);
   });
 
   it("opens the agent's menu upward over the chat from above the composer, leaving the composer where it was", async () => {
@@ -351,7 +348,7 @@ describe("ChatPane", () => {
     expect(pane.get('[aria-label="Composer"]').element).toBe(composer);
   });
 
-  it("keeps showing a chat whose start runs as starting after a reload, never the start picker", async () => {
+  it("keeps showing a chat whose start runs as starting after a reload, with its composer", async () => {
     revealedProps.value = new Set(["window_chat_conversation"]);
     const chat = chatWith("conversation-1", null, false);
     chat.agents[0] = { ...chat.agents[0], status: chatAgentStatus("starting", "Starting the session") };
@@ -360,7 +357,6 @@ describe("ChatPane", () => {
     });
     await flushPromises();
 
-    expect(pane.find("[data-start-picker]").exists()).toBe(false);
     expect(pane.find('[aria-label="Composer"]').exists()).toBe(true);
     expect(pane.get("[data-agent-row]").text()).toContain("Starting the session");
   });

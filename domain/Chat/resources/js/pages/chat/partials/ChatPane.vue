@@ -25,7 +25,6 @@ import AgentSessionActions from "./AgentSessionActions.vue";
 import Composer from "./Composer.vue";
 import RunningCommand from "./RunningCommand.vue";
 import AgentRow from "./AgentRow.vue";
-import StartPicker from "./StartPicker.vue";
 import AgentLogPanel from "./AgentLogPanel.vue";
 import DebugLines from "./DebugLines.vue";
 import VerifyingSessionCard from "./VerifyingSessionCard.vue";
@@ -93,17 +92,6 @@ const selected = computed(() => {
 
   return props.chat.agents.find((agent) => agent.id === wanted);
 });
-// A chat whose agent runs no session, new or ended, offers the start picker in place of the composer; a new one, which
-// holds nothing yet, shows only the picker.
-// A start in progress shows the chat as starting, never the picker, even before the server names the new session.
-const STARTS_IN_PROGRESS = ["starting", "verifying", "working", "stopping", "interrupting"];
-const needsStart = computed(
-  () =>
-    selected.value !== undefined &&
-    selected.value.sessionId === null &&
-    !selected.value.isRetired &&
-    !STARTS_IN_PROGRESS.includes(selected.value.status.sessionState),
-);
 // On its own page the chat offers its own list, so Option+F opens it; on Home the chat bar's listener does.
 useChatListShortcut(() => (props.offersChoice ? selected.value?.id : undefined));
 // The chosen agent while its status offers to stop its turn: the composer then shows Stop beside Send.
@@ -468,7 +456,7 @@ watch(isShown, readOnOpen);
         <p role="status" aria-live="polite" class="sr-only">
           {{ owner?.announcement.value }} {{ arrival }}
         </p>
-        <template v-if="selected && !needsStart && !offersChoice">
+        <template v-if="selected && !offersChoice">
           <AgentRow
             :agent="selected"
             :agents="chat.agents"
@@ -479,7 +467,7 @@ watch(isShown, readOnOpen);
             @technical-details="agentLogAt = { lineId: null }"
           />
         </template>
-        <template v-else-if="selected && !needsStart">
+        <template v-else-if="selected">
           <RunningCommand
             :agent="selected"
             :inbox-id="conversation.inboxId"
@@ -496,23 +484,19 @@ watch(isShown, readOnOpen);
         <template v-if="selected">
           <VerifyingSessionCard :agent="selected" />
         </template>
-        <template v-if="needsStart && selected">
-          <StartPicker :key="selected.id" :agent="selected" />
-        </template>
-        <template v-else>
-          <Composer
-            :draft-key="key"
-            :agent="agentIdsInChat.length === 1 ? (selected?.id ?? null) : null"
-            :addressee-name="selected?.name ?? null"
-            :session-id="conversation.sessionId"
-            :inbox-id="conversation.inboxId"
-            :replying-to="replyingTo"
-            :conversation-prop="protectedProp"
-            :working-agent="workingAgent"
-            @replied="replyingTo = null"
-            @cancel-reply="replyingTo = null"
-          />
-        </template>
+        <!-- The composer never hides: a message to an agent that runs no session wakes it, and it reads the chat first. -->
+        <Composer
+          :draft-key="key"
+          :agent="agentIdsInChat.length === 1 ? (selected?.id ?? null) : null"
+          :addressee-name="selected?.name ?? null"
+          :session-id="conversation.sessionId"
+          :inbox-id="conversation.inboxId"
+          :replying-to="replyingTo"
+          :conversation-prop="protectedProp"
+          :working-agent="workingAgent"
+          @replied="replyingTo = null"
+          @cancel-reply="replyingTo = null"
+        />
         <template v-if="liveStage === 'refused'">
           <p
             role="status"

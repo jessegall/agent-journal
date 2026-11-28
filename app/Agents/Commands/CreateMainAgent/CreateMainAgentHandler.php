@@ -8,10 +8,11 @@ use App\Agents\Commands\CreateAgent\CreateAgentCommand;
 use App\Agents\Commands\StartProfileMain\StartProfileMainCommand;
 use App\Agents\Contracts\MainAgentChats;
 use App\Agents\Values\NewChatStart;
+use App\Events\Agents\NewChatOpened;
 use App\Bus\Contracts\CommandBus;
+use App\Bus\Contracts\CommandFacts;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
-use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentStartChoice;
 use App\Support\ActorReference;
@@ -31,6 +32,7 @@ final readonly class CreateMainAgentHandler implements CommandHandler
         private CommandBus $commands,
         private MainAgentChats $chats,
         private RequestKey $keys,
+        private CommandFacts $facts,
     ) {}
 
     public function handle(CreateMainAgentCommand $command): ActorReference
@@ -69,11 +71,9 @@ final readonly class CreateMainAgentHandler implements CommandHandler
             effort: $chat->effort,
         )));
 
+        // A message numbers itself in a transaction of its own, so the first one goes out once the new chat commits.
         if ($chat->firstMessage !== null) {
-            $this->keys->forPart(
-                'first-message',
-                fn () => $this->commands->run(new SendMessageCommand($inboxId, $chat->firstMessage)),
-            );
+            $this->facts->publishAfterCommit(new NewChatOpened($actor->id, $inboxId, $chat->firstMessage));
         }
     }
 }

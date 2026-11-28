@@ -17,13 +17,19 @@ use App\Values\ProfileBase;
 use ArrayObject;
 use RuntimeException;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Support\CommitsHookRows;
 use Tests\TestCase;
 
 #[TestsCommand(CreateMainAgentCommand::class)]
 final class CreateMainAgentTest extends TestCase
 {
-    use RefreshHookDatabase;
+    use CommitsHookRows;
+
+    /**
+     * A refused new chat must roll its agent back for real, so the test commits its rows instead of wrapping them in
+     * a transaction it would join.
+     */
+    private const array TABLES = ['agents', 'agent_start_choices'];
 
     public function test_an_owner_creates_a_main_agent_with_its_first_start_choice(): void
     {
