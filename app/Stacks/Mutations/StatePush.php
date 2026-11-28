@@ -32,8 +32,8 @@ final readonly class StatePush
     public function push(StackTarget $target, AgentStackRow $row, AgentState $state): AgentStack
     {
         $before = $this->restorer->restore($row->frames, $row->target);
-        $after = $before->withoutExposedInactive()->withStateOnTop($state);
-        $this->save($target, $row, $before, $after);
+        $after = $this->prepare($target, $before, $state);
+        $this->persist($row, $before, $after);
 
         return $after;
     }
@@ -52,19 +52,40 @@ final readonly class StatePush
         }
 
         $after = $before->withLiveFrameLifted($state);
-        $this->save($target, $row, $before, $after);
+        $this->runMoments($target, $before, $after);
+        $this->persist($row, $before, $after);
 
         return $after;
     }
 
-    private function save(StackTarget $target, AgentStackRow $row, AgentStack $before, AgentStack $after): void
+    /**
+     * The stack with the state on top and finished frames gone, its moments run once, here: what a state sets on
+     * entering, resuming or leaving is kept with its frame.
+     */
+    public function prepare(StackTarget $target, AgentStack $before, AgentState $state): AgentStack
     {
-        if ($after->frameIds() === $before->frameIds()) {
+        $after = $before->withoutExposedInactive()->withStateOnTop($state);
+        $this->runMoments($target, $before, $after);
+
+        return $after;
+    }
+
+    /**
+     * Saves the stack when it differs from what the row held, by its frames or by their values.
+     */
+    public function persist(AgentStackRow $row, AgentStack $before, AgentStack $after): void
+    {
+        if ($after->records() == $before->records()) {
             return;
         }
 
-        // The moments run first: what a state sets on entering, resuming or leaving is saved with its frame.
-        $this->stateCommands->publishMoments($target, $before->snapshot(), $after);
         $row->saveFrames($after->records(), $this->types->ticking());
+    }
+
+    private function runMoments(StackTarget $target, AgentStack $before, AgentStack $after): void
+    {
+        if ($after->frameIds() !== $before->frameIds()) {
+            $this->stateCommands->publishMoments($target, $before->snapshot(), $after);
+        }
     }
 }

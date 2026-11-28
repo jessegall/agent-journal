@@ -13,6 +13,7 @@ use App\Stacks\AgentState;
 use App\Stacks\Decisions\ContextLine;
 use App\Stacks\Decisions\MessageLine;
 use App\Support\Decisions\Decision;
+use App\Values\StackTarget;
 use Closure;
 
 /**
@@ -52,7 +53,20 @@ final readonly class ProducerAnswerOrigin implements AnswerOrigin
         return $this->children->declare($this->method, $command);
     }
 
-    public function assertEffectAllowed(Event|AgentState $effect): void {}
+    /**
+     * A handler, listener or held callback has no stack of its own: a pending state is a hook's or a moment's part.
+     */
+    public function assertEffectAllowed(Event|AgentState $effect): void
+    {
+        if ($effect instanceof AgentState) {
+            throw HandlerAnswerRefused::at($this->method, $effect, 'only a hook or a moment pushes a state');
+        }
+    }
+
+    public function pushTarget(): StackTarget
+    {
+        throw HandlerAnswerRefused::at($this->method, null, 'only a hook or a moment pushes a state');
+    }
 
     public function recordControl(Decision|ContextLine|MessageLine $control): void
     {

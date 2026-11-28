@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Bus\Contracts;
 
 use App\Contracts\Events\Event;
+use App\Bus\Exceptions\HandlerAnswerRefused;
 use App\Stacks\AgentState;
 use App\Stacks\Decisions\ContextLine;
 use App\Stacks\Decisions\MessageLine;
 use App\Support\Decisions\Decision;
+use App\Values\StackTarget;
 use Closure;
 
 /**
@@ -37,6 +39,13 @@ interface AnswerOrigin
      * Refuses a fact or a pending state this producer may not give, such as an eleventh effect of a state event.
      */
     public function assertEffectAllowed(Event|AgentState $effect): void;
+
+    /**
+     * The stack a pending state this producer gave is pushed onto.
+     *
+     * @throws HandlerAnswerRefused for a producer with no stack of its own
+     */
+    public function pushTarget(): StackTarget;
 
     /**
      * Records a hook's decision or line; a producer that is no hook refuses it.

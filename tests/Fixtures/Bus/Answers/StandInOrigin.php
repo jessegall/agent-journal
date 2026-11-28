@@ -12,6 +12,7 @@ use App\Stacks\AgentState;
 use App\Stacks\Decisions\ContextLine;
 use App\Stacks\Decisions\MessageLine;
 use App\Support\Decisions\Decision;
+use App\Values\StackTarget;
 use Closure;
 
 /**
@@ -64,6 +65,11 @@ final class StandInOrigin implements AnswerOrigin
     public function assertEffectAllowed(Event|AgentState $effect): void
     {
         $this->allowed[] = $effect;
+    }
+
+    public function pushTarget(): StackTarget
+    {
+        return new StackTarget('agent', 'session');
     }
 
     public function recordControl(Decision|ContextLine|MessageLine $control): void

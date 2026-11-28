@@ -17,6 +17,7 @@ use App\Agents\Drivers\Contracts\DriverCompatibilities as DriverCompatibilitiesC
 use App\Agents\Drivers\Contracts\PinnedBuilds as PinnedBuildsContract;
 use App\Agents\Drivers\Hooks\DriverAdapters;
 use App\Bus\Contracts\Events\FactStaging;
+use App\Bus\Contracts\StatePushes;
 use App\Concerns\LoadsCoreRoutes;
 use App\Console\Commands\PruneHookHistoryCommand;
 use App\Contracts\Work\StackTransaction as StackTransactionContract;
@@ -57,6 +58,7 @@ use App\Stacks\FrameFactory;
 use App\Stacks\IncomingWorkRegistration;
 use App\Stacks\PendingAgentMessages;
 use App\Stacks\PendingWorkSources;
+use App\Stacks\StackStatePushes;
 use App\Stacks\StartPayloads\SessionStart;
 use App\Stacks\States;
 use App\Stacks\StateTypes;
@@ -100,6 +102,7 @@ final class HooksServiceProvider extends ServiceProvider
         Event::clearResolvedInstance('events');
 
         $this->app->bind(AgentStacksContract::class, AgentStacks::class);
+        $this->app->scoped(StatePushes::class, StackStatePushes::class);
         $this->app->bind(AgentFocusesContract::class, AgentFocuses::class);
         $this->app->bind(CurrentStateContract::class, CurrentState::class);
         $this->app->bind(StackTransactionRunner::class, StackTransaction::class);

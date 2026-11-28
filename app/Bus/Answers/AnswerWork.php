@@ -6,6 +6,7 @@ namespace App\Bus\Answers;
 
 use App\Bus\Contracts\AnswerOrigin;
 use App\Bus\Contracts\ChildOperation;
+use App\Bus\Contracts\StatePushes;
 use App\Bus\EventUnit;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\Exceptions\HandlerAnswerRefused;
@@ -42,7 +43,15 @@ final class AnswerWork
 
     private bool $isFinishing = false;
 
-    private function __construct(private readonly EventUnit|null $unit) {}
+    /**
+     * The attempt's own name, which its stack pushes are prepared and saved under.
+     */
+    private readonly string $attempt;
+
+    private function __construct(private readonly EventUnit|null $unit)
+    {
+        $this->attempt = bin2hex(random_bytes(8));
+    }
 
     public static function of(EventUnit $unit): self
     {
@@ -138,6 +147,30 @@ final class AnswerWork
     public function takeNextPush(): QueuedPush|null
     {
         return array_shift($this->pushes);
+    }
+
+    /**
+     * Prepares the oldest pending push on its target's working stack, if one waits, and answers whether it did.
+     */
+    public function prepareNextPush(StatePushes $pushes): bool
+    {
+        $next = $this->takeNextPush();
+
+        if ($next === null) {
+            return false;
+        }
+
+        $pushes->prepare($this->attempt, $next->origin->pushTarget(), $next->state);
+
+        return true;
+    }
+
+    /**
+     * Saves the attempt's oldest prepared working stack, if one waits, and answers whether it did.
+     */
+    public function persistNextPreparedPush(StatePushes $pushes): bool
+    {
+        return $pushes->persistNext($this->attempt);
     }
 
     public function isFinishing(): bool

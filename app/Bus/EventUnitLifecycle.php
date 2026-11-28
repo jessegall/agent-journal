@@ -7,6 +7,7 @@ namespace App\Bus;
 use App\Bus\Answers\AnswerFrames;
 use App\Bus\Answers\AnswerWork;
 use App\Bus\Contracts\CommandFacts;
+use App\Bus\Contracts\StatePushes;
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\Contracts\Work\UnitOfWork;
 use App\Bus\Exceptions\EventUnitRefused;
@@ -84,7 +85,8 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
 
     /**
      * Brings the attempt to quiet before seal: one item per turn, the next queued child command first, then the
-     * required listeners of pending facts, until neither is left. It does not run again inside itself, and refuses to
+     * required listeners of pending facts, then preparing the next push, then saving the next prepared stack, until
+     * none is left. It does not run again inside itself, and refuses to
      * go on past a spent limit, a failed joined command or a failed unit.
      */
     public function finish(EventUnit $unit, AnswerWork $work): void
@@ -106,6 +108,14 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
                 if ($unit->hasPending()) {
                     $this->drain->runTransactionListeners($unit);
 
+                    continue;
+                }
+
+                if ($work->prepareNextPush($this->pushes())) {
+                    continue;
+                }
+
+                if ($work->persistNextPreparedPush($this->pushes())) {
                     continue;
                 }
 
@@ -215,5 +225,13 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
         $this->drain->runTransactionListeners($unit);
 
         return $result;
+    }
+
+    /**
+     * The owner of the attempt's stack pushes, resolved when a push is prepared or saved: Stacks implements it.
+     */
+    private function pushes(): StatePushes
+    {
+        return $this->container->make(StatePushes::class);
     }
 }
