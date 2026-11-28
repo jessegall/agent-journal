@@ -42,6 +42,8 @@ func (daemon *Daemon) serve(writer http.ResponseWriter, request *http.Request) {
 	switch {
 	case path == "/_ping":
 		daemon.ping(writer)
+	case path == "/version":
+		daemon.version(writer)
 	case path == "/info":
 		answer(writer, http.StatusOK, map[string]any{"CgroupDriver": daemon.CgroupDriver})
 	case path == "/build":
@@ -95,6 +97,15 @@ func (daemon *Daemon) ping(writer http.ResponseWriter) {
 	writer.Header().Set("Docker-Experimental", "false")
 	writer.WriteHeader(http.StatusOK)
 	_, _ = writer.Write([]byte("OK"))
+}
+
+// version answers the daemon's version: the API version the test set, or the one it advertises.
+func (daemon *Daemon) version(writer http.ResponseWriter) {
+	apiVersion := daemon.APIVersion
+	if apiVersion == "" {
+		apiVersion = advertisedVersion
+	}
+	answer(writer, http.StatusOK, map[string]any{"ApiVersion": apiVersion, "MinAPIVersion": "1.24", "Os": "linux"})
 }
 
 func (daemon *Daemon) inspectImage(writer http.ResponseWriter, reference string) {

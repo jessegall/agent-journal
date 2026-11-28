@@ -52,6 +52,16 @@ func (table *ProcessTable) InstallationContainers(ctx context.Context) ([]string
 	return table.containers.InstallationNames(ctx)
 }
 
+// ContainerCapabilities are what the host's daemon can do beyond the instructions the host carries out: mount one
+// folder of a volume when its API allows it; none without a daemon.
+func (table *ProcessTable) ContainerCapabilities(ctx context.Context) []string {
+	if table.containers.Daemon == nil || !table.containers.SupportsVolumeSubpaths(ctx) {
+		return []string{}
+	}
+
+	return []string{host.VolumeSubpathCapability}
+}
+
 // RemoveImage removes the image by its reference; one already gone counts as removed.
 func (table *ProcessTable) RemoveImage(ctx context.Context, _ Instruction, removal ImageRemoval) (Empty, error) {
 	if table.containers.Daemon == nil {

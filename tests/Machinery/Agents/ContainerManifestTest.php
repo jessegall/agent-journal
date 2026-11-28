@@ -159,7 +159,13 @@ final class ContainerManifestTest extends TestCase
         $wire = $manifest->preparedBy([])->withPlanFilesIn('/srv/journal/sessions/writer-1/p1/files')->protocolData()->toArray();
 
         $this->assertSame(
-            ['type' => 'volume', 'target' => '/workspace', 'isWritable' => true, 'source' => 'acme-checkout-writer-1'],
+            [
+                'type' => 'volume',
+                'target' => '/workspace',
+                'isWritable' => true,
+                'subpath' => null,
+                'source' => 'acme-checkout-writer-1',
+            ],
             $wire['mounts'][0],
         );
         $this->assertSame(
@@ -251,18 +257,21 @@ final class ContainerManifestTest extends TestCase
                     'type' => 'volume',
                     'target' => '/workspace',
                     'isWritable' => false,
+                    'subpath' => null,
                     'source' => 'acme-workspace-s1',
                 ],
                 [
                     'type' => 'daemon-bind',
                     'target' => '/home/journal/.account',
                     'isWritable' => true,
+                    'subpath' => null,
                     'source' => '/srv/journal/accounts/a1',
                 ],
                 [
                     'type' => 'volume',
                     'target' => '/home/journal/.account/projects',
                     'isWritable' => true,
+                    'subpath' => null,
                     'source' => 'acme-history-s1',
                 ],
             ],
@@ -294,6 +303,7 @@ final class ContainerManifestTest extends TestCase
                 'type' => 'bind',
                 'target' => '/workspace',
                 'isWritable' => true,
+                'subpath' => null,
                 'source' => '/workspaces/helper-7',
             ],
             $manifest->protocolData()->toArray()['mounts'][0],

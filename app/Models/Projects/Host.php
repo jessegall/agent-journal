@@ -87,6 +87,11 @@ final class Host extends JournalModel implements EventSource, ReadableModel
     public const string INSTRUCTION_SECRET_CONTEXT = 'journal host protocol 1 instructions';
 
     /**
+     * The capability a host's inventory names when its daemon mounts one folder of a volume (Docker API 1.45 or newer).
+     */
+    public const string VOLUME_FOLDER_CAPABILITY = 'volume-subpath';
+
+    /**
      * @return array<string, string>
      *
      * @column start_roots list<string>
@@ -253,7 +258,7 @@ final class Host extends JournalModel implements EventSource, ReadableModel
     }
 
     /**
-     * Keeps the instruction types the host's inventory says it carries out.
+     * Keeps the instruction types the host's inventory says it carries out, and what its daemon can do.
      *
      * @param  list<string>  $capabilities
      */
@@ -458,6 +463,14 @@ final class Host extends JournalModel implements EventSource, ReadableModel
     public function carriesOut(HostInstructionType $type): bool
     {
         return $this->capabilities === [] || in_array($type->value, $this->capabilities, true);
+    }
+
+    /**
+     * Whether the host's daemon mounts one folder of a volume, as a start in a folder of a hosted volume needs.
+     */
+    public function mountsVolumeFolders(): bool
+    {
+        return in_array(self::VOLUME_FOLDER_CAPABILITY, $this->capabilities, true);
     }
 
     public function acceptsProtocol(int $protocol): bool

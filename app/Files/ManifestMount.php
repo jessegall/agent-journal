@@ -9,9 +9,9 @@ use App\Hosts\Protocol\HostMountType;
 use App\Hosts\Protocol\Payloads\HostContainerMountPayload;
 
 /**
- * One folder a container sees: what it comes from, where it appears and whether it may be written. A plan file mount
- * names a file of the start's plan, or the whole folder of them, until the start is placed on its host and it becomes
- * a bind of the folder the plan files are written to.
+ * One folder a container sees: what it comes from, the folder of a volume it shows, where it appears and whether it
+ * may be written. A plan file mount names a file of the start's plan, or the whole folder of them, until the start is
+ * placed on its host and it becomes a bind of the folder the plan files are written to.
  */
 final readonly class ManifestMount
 {
@@ -21,6 +21,7 @@ final readonly class ManifestMount
         public string $target,
         public bool $isWritable,
         public bool $isPlanFile = false,
+        public string|null $subpath = null,
     ) {}
 
     /**
@@ -39,6 +40,7 @@ final readonly class ManifestMount
             'source' => $this->source,
             'target' => $this->target,
             'isWritable' => $this->isWritable,
+            'subpath' => $this->subpath,
         ]);
     }
 
@@ -56,6 +58,25 @@ final readonly class ManifestMount
     public static function volume(string $name, string $target, bool $isWritable): self
     {
         return new self(HostMountType::Volume, $name, $target, $isWritable);
+    }
+
+    /**
+     * One folder inside a named volume of the agent daemon, as a hosted project's checkout lies in its volume; the
+     * folder is relative to the volume and never leaves it. A folder mount never takes one: its source names the
+     * folder itself.
+     *
+     * @throws ManifestRefused
+     */
+    public static function volumeFolder(string $name, string $subpath, string $target, bool $isWritable): self
+    {
+        $parts = explode('/', $subpath);
+
+        if ($subpath === '' || str_starts_with($subpath, '/') || in_array('..', $parts, true)
+            || in_array('', $parts, true) || in_array('.', $parts, true)) {
+            throw ManifestRefused::because("the folder {$subpath} of the volume {$name} does not stay inside it");
+        }
+
+        return new self(HostMountType::Volume, $name, $target, $isWritable, false, $subpath);
     }
 
     /**
@@ -103,7 +124,7 @@ final readonly class ManifestMount
      */
     public function readOnlyAt(string $target): self
     {
-        return new self($this->type, $this->source, $target, false, $this->isPlanFile);
+        return new self($this->type, $this->source, $target, false, $this->isPlanFile, $this->subpath);
     }
 
     /**

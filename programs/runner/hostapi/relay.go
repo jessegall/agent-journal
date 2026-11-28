@@ -57,8 +57,8 @@ func (relay Relay) Claim(ctx context.Context) error {
 	return ctx.Err()
 }
 
-// SendInventory tells the journal what the host holds now, every container of its installation on the daemon and the
-// newest instruction it answered. A daemon that cannot be asked leaves the containers out, and the inventory is still
+// SendInventory tells the journal what the host holds now, every container of its installation on the daemon, what
+// its daemon can do and the newest instruction it answered. A daemon that cannot be asked leaves the containers out, and the inventory is still
 // sent, so the journal still settles the processes.
 func (relay Relay) SendInventory(ctx context.Context) error {
 	containers, listed := relay.Table.InstallationContainers(ctx)
@@ -73,7 +73,7 @@ func (relay Relay) SendInventory(ctx context.Context) error {
 		Protocol:        protocol,
 		Release:         relay.Release,
 		AnsweredThrough: relay.Record.AnsweredThrough(),
-		Capabilities:    relay.Dispatcher.Capabilities(),
+		Capabilities:    append(relay.Dispatcher.Capabilities(), relay.Table.ContainerCapabilities(ctx)...),
 		Processes:       relay.Table.Inventory(),
 		Containers:      containers,
 	})

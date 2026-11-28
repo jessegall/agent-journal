@@ -73,7 +73,8 @@ func (rules ContainerRules) permitsImage(image string) bool {
 func (rules ContainerRules) permit(mounts []ContainerMount, folders []ContainerTmpfs) bool {
 	seen := map[string]bool{}
 	for _, mounted := range mounts {
-		if seen[mounted.Target] || !isCleanTarget(mounted.Target) || !rules.permitsSource(mounted) {
+		if seen[mounted.Target] || !isCleanTarget(mounted.Target) || !rules.permitsSource(mounted) ||
+			!mounted.hasCleanSubpath() {
 			return false
 		}
 		seen[mounted.Target] = true
@@ -108,6 +109,17 @@ func (rules ContainerRules) permitsSource(mounted ContainerMount) bool {
 	}
 
 	return false
+}
+
+// hasCleanSubpath is whether the mount names no subpath, or a volume's subpath that stays inside it: relative,
+// clean, no step up and one value for the daemon. A bind, a daemon bind or memory never takes one.
+func (mounted ContainerMount) hasCleanSubpath() bool {
+	if mounted.Subpath == nil {
+		return true
+	}
+	subpath := *mounted.Subpath
+	return mounted.Type == MountVolume && subpath != "" && !path.IsAbs(subpath) && path.Clean(subpath) == subpath &&
+		subpath != ".." && !strings.HasPrefix(subpath, "../") && !strings.ContainsAny(subpath, ",\n")
 }
 
 // permitsVolumes is whether every volume the manifest has made is one of this installation's.
@@ -218,11 +230,16 @@ func tmpfsOf(folders []ContainerTmpfs) map[string]string {
 	return named
 }
 
-// daemonMount is the mount as the daemon takes it, read-only unless it is writable.
+// daemonMount is the mount as the daemon takes it, read-only unless it is writable; a volume's subpath is the folder
+// of it the container sees.
 func (mounted ContainerMount) daemonMount() mount.Mount {
 	switch mounted.Type {
 	case MountVolume:
-		return volumeMount(mounted.Source, mounted.Target, mounted.IsWritable)
+		volume := volumeMount(mounted.Source, mounted.Target, mounted.IsWritable)
+		if mounted.Subpath != nil {
+			volume.VolumeOptions = &mount.VolumeOptions{Subpath: *mounted.Subpath}
+		}
+		return volume
 	case MountScratch:
 		return scratchMount(mounted.Target)
 	}
