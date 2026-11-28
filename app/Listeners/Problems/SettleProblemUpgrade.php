@@ -27,7 +27,8 @@ final readonly class SettleProblemUpgrade implements Listener
         $problem = Problem::lockByInstruction($event->matchedInstructionId);
 
         if ($problem !== null && $problem->matchesRepair($event->hostId, $event->release)) {
-            $problem->close(ProblemStatus::Fixed, "The host reported release {$event->release}.", CarbonImmutable::now());
+            $reason = "The host reported release {$event->release}.";
+            $problem->close(ProblemStatus::Fixed, $reason, CarbonImmutable::now());
         }
     }
 }

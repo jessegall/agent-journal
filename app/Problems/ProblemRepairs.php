@@ -14,8 +14,8 @@ use App\Models\Projects\Host;
 use App\Problems\Enums\ProblemRepairTrigger;
 use App\Problems\Enums\ProblemType;
 use App\Problems\Exceptions\ProblemRefused;
-use App\Problems\Values\ProblemRepairIntent;
 use App\Problems\Values\ProblemVersion;
+use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 
 /**
@@ -24,6 +24,8 @@ use Carbon\CarbonImmutable;
  */
 final readonly class ProblemRepairs
 {
+    private const int CHUNK_LIMIT = 100;
+
     private const string TRUSTED_ENTRY = 'problem host upgrade';
 
     public function __construct(
@@ -43,6 +45,50 @@ final readonly class ProblemRepairs
         $target = $this->targets->lockFor($shown->id);
         $target->problem->assertCurrent($shown->version);
         $this->accept($target, $key, ProblemRepairTrigger::Owner, $now);
+    }
+
+    /**
+     * Fix all: queues the owner's repair of every open problem the journal can fix now that the owner did not hide,
+     * under the request's key; a problem whose host cannot take it now keeps its state, and each queued one is claimed
+     * on its own, so one refusal leaves the others.
+     */
+    public function queueAll(ActorReference $owner, string $key): void
+    {
+        $candidates = Problem::query()->active()->openOfType(ProblemType::HostRelease)->lazyById(self::CHUNK_LIMIT);
+
+        foreach ($candidates as $candidate) {
+            $target = $this->targets->lockFor($candidate->id);
+            $problem = $target->problem;
+
+            if (
+                ! $problem->isOpen()
+                || ! $this->isRepairableNow($target)
+                || $this->preferences->isIgnored($problem, $owner)
+            ) {
+                continue;
+            }
+
+            $problem->queueOwnerRepair("{$key}:{$problem->id}");
+        }
+    }
+
+    /**
+     * Auto-fix: writes the owner's rule for the problem's type and queues one explicit repair of the problem they
+     * confirmed it on, even one the journal already tried by itself; the type's other problems keep their own
+     * automatic tries.
+     *
+     * @throws ProblemRefused
+     */
+    public function confirmRule(ActorReference $owner, ProblemVersion $shown, string $key): void
+    {
+        $target = $this->targets->lockFor($shown->id);
+        $problem = $target->problem;
+        $problem->assertCurrent($shown->version);
+        $this->preferences->enable($owner, $problem->observation->subject->type);
+
+        if ($problem->isOpen() && $this->isRepairableNow($target)) {
+            $problem->queueOwnerRepair($key);
+        }
     }
 
     /**
@@ -90,9 +136,7 @@ final readonly class ProblemRepairs
         }
 
         if ($this->preferences->allowsAutomaticRepair($problem)) {
-            $key = "automatic:{$problem->id}:{$now->getTimestamp()}";
-            $intent = new ProblemRepairIntent($key, $problem->fingerprint, ProblemRepairTrigger::Automatic);
-            $problem->queueRepair($intent);
+            $problem->queueAutomaticRepair("automatic:{$problem->id}:{$now->getTimestamp()}");
         }
     }
 
@@ -107,6 +151,13 @@ final readonly class ProblemRepairs
         }
 
         $problem->failRepair('The upgrade ended before the host reported its new release.');
+    }
+
+    private function isRepairableNow(LockedProblemTarget $target): bool
+    {
+        $release = $target->problem->observation->targetRelease;
+
+        return $release !== null && $this->plans->canUpgradeIdle($target->host, $release);
     }
 
     /**

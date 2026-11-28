@@ -13,6 +13,7 @@ use App\Models\Support\JournalModel;
 use App\Problems\Enums\ProblemRepairTrigger;
 use App\Problems\Enums\ProblemStatus;
 use App\Problems\Enums\ProblemTransitionType;
+use App\Problems\Enums\ProblemType;
 use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Values\ProblemObservation;
 use App\Problems\Values\ProblemRepairIntent;
@@ -155,15 +156,19 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
     }
 
     /**
-     * Queues a repair for the scan to claim; it shows as Fixing from now on.
+     * Queues the owner's repair of the problem as it is now, under the request's key, for the scan to claim.
      */
-    public function queueRepair(ProblemRepairIntent $intent): void
+    public function queueOwnerRepair(string $key): void
     {
-        $this->queued_key = $intent->key;
-        $this->queued_fingerprint = $intent->fingerprint;
-        $this->queued_trigger = $intent->trigger;
-        $this->status = ProblemStatus::Queued;
-        $this->saveChange(ProblemTransitionType::Fixing);
+        $this->queueRepair(new ProblemRepairIntent($key, $this->fingerprint, ProblemRepairTrigger::Owner));
+    }
+
+    /**
+     * Queues the journal's own repair of the problem as it is now, for the scan to claim.
+     */
+    public function queueAutomaticRepair(string $key): void
+    {
+        $this->queueRepair(new ProblemRepairIntent($key, $this->fingerprint, ProblemRepairTrigger::Automatic));
     }
 
     /**
@@ -287,6 +292,11 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
         return $this->status === ProblemStatus::Fixing;
     }
 
+    public function isOpen(): bool
+    {
+        return $this->status === ProblemStatus::Open;
+    }
+
     /**
      * Whether the journal may try this fingerprint on its own: an open occurrence it has not tried in this state.
      */
@@ -308,6 +318,18 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Queues a repair for the scan to claim; it shows as Fixing from now on.
+     */
+    private function queueRepair(ProblemRepairIntent $intent): void
+    {
+        $this->queued_key = $intent->key;
+        $this->queued_fingerprint = $intent->fingerprint;
+        $this->queued_trigger = $intent->trigger;
+        $this->status = ProblemStatus::Queued;
+        $this->saveChange(ProblemTransitionType::Fixing);
+    }
 
     private function record(ProblemObservation $observation): void
     {
@@ -373,6 +395,17 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
     protected function closedAs(Builder $query, ProblemStatus $status): void
     {
         $query->whereNull('active_key')->where('status', $status->value);
+    }
+
+    /**
+     * The open occurrences of the type, neither queued nor being fixed.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function openOfType(Builder $query, ProblemType $type): void
+    {
+        $query->where('status', ProblemStatus::Open->value)->where('active_key', 'like', "{$type->value}:%");
     }
 
     /**
