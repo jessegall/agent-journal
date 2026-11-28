@@ -29,11 +29,11 @@ vi.mock('@inertiajs/vue3', () => ({
 const { default: CommandPalette } = await import('./CommandPalette.vue');
 const { useShellOverlays } = await import('@/composables/useShellOverlays');
 
-function open() {
+function open(props: { canOpenProblems?: boolean } = {}) {
     const { isPaletteOpen } = useShellOverlays();
     isPaletteOpen.value = true;
 
-    return mount(CommandPalette, { attachTo: document.body });
+    return mount(CommandPalette, { attachTo: document.body, props });
 }
 
 describe('the command palette', () => {
@@ -142,5 +142,25 @@ describe('the command palette', () => {
         expect(document.body.querySelectorAll('[role="option"]')).toHaveLength(0);
         expect(document.body.querySelector('[role="status"]')).not.toBeNull();
         view.unmount();
+    });
+    it('offers Show problems to the owner only and asks the layout to open them', async () => {
+        const owner = open({ canOpenProblems: true });
+        await owner.vm.$nextTick();
+
+        const entry = [...document.body.querySelectorAll('[role="option"]')].find((option) =>
+            option.textContent?.includes('Show problems'),
+        ) as HTMLElement | undefined;
+        entry?.click();
+        await owner.vm.$nextTick();
+
+        expect(entry).toBeDefined();
+        expect(owner.emitted('showProblems')).toHaveLength(1);
+        owner.unmount();
+
+        const other = open();
+        await other.vm.$nextTick();
+
+        expect(document.body.textContent).not.toContain('Show problems');
+        other.unmount();
     });
 });

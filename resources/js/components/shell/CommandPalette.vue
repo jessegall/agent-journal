@@ -18,9 +18,12 @@ import { MINIMUM_CHARACTERS, useSearchPalette } from './useSearchPalette';
 /**
  * The command palette, a modal dialog: a search field over the shell's commands and the navigation's pages in groups,
  * with records from the common search after two characters. Up, Down and Enter move and choose, the active option is
- * kept in view, and Escape closes it.
+ * kept in view, and Escape closes it. For the owner it offers Show problems, which the layout answers.
  */
 type Entry = { id: string; group: 'Commands' | 'Pages' | 'Records'; label: string; icon: IconName; run: () => void };
+
+const props = defineProps<{ canOpenProblems?: boolean }>();
+const emit = defineEmits<{ showProblems: [] }>();
 
 const { isPaletteOpen, isHelpOpen } = useShellOverlays();
 const { navigation } = useAppContext();
@@ -37,6 +40,9 @@ const listId = `palette-${useId()}`;
 const commands = computed<Entry[]>(() => [
     { id: 'sidebar', group: 'Commands', label: 'Show or hide the sidebar', icon: 'list', run: toggleSidebar },
     { id: 'help', group: 'Commands', label: 'Open keyboard help', icon: 'question', run: () => (isHelpOpen.value = true) },
+    ...(props.canOpenProblems
+        ? [{ id: 'problems', group: 'Commands' as const, label: 'Show problems', icon: 'alert' as const, run: () => emit('showProblems') }]
+        : []),
     { id: 'light', group: 'Commands', label: 'Use the light color scheme', icon: 'scheme', run: () => update('light') },
     { id: 'dark', group: 'Commands', label: 'Use the dark color scheme', icon: 'scheme', run: () => update('dark') },
     { id: 'system', group: 'Commands', label: 'Follow the system color scheme', icon: 'scheme', run: () => update('system') },

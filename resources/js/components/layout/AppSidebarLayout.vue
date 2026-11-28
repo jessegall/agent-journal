@@ -15,20 +15,30 @@ import {
   useLiveConnection,
 } from "@/composables/useLiveConnection";
 import { usePresenceHeartbeat } from "@/composables/usePresenceHeartbeat";
-import { useShellShortcuts } from "@/composables/useShellOverlays";
+import { isRevealed } from "@/composables/protectedView";
+import { useShellOverlays, useShellShortcuts } from "@/composables/useShellOverlays";
 import { useAppContext } from "@/framework/appContext";
+import type { ProblemSummaryData, ViewerData } from "@/types/generated";
 
 /**
  * The persistent shell every signed-in page sits in: it stays mounted across visits, only the page inside changes, and
  * it holds the tab's one live connection, its one presence heartbeat, its one toast region and the overlay layer every dialog mounts into, apart from the
  * reconnect status.
  */
-const page = usePage();
+const page = usePage<{ viewer: ViewerData; problemSummary?: ProblemSummaryData }>();
 const { installation } = useAppContext();
+const { isProblemsOpen } = useShellOverlays();
+// Problems is the admitted owner's alone: the summary must name the viewer and still be revealed in this tab.
+const canOpenProblems = computed(
+  () =>
+    page.props.viewer.type === "owner" &&
+    page.props.problemSummary?.ownerId === page.props.viewer.id &&
+    isRevealed("problemSummary"),
+);
 
 useLiveConnection();
 usePresenceHeartbeat();
-useShellShortcuts();
+useShellShortcuts(() => canOpenProblems.value);
 // The declared page's own title, such as Documents; a page from outside the declarations shows its component.
 const title = computed(() =>
   typeof page.props.title === "string" ? page.props.title : page.component,
@@ -61,9 +71,9 @@ const title = computed(() =>
     </div>
     <ToastRegion />
     <GuidedChatDialog />
-    <CommandPalette />
+    <CommandPalette :can-open-problems="canOpenProblems" @show-problems="isProblemsOpen = true" />
     <SearchPalette />
-    <KeyboardHelp />
+    <KeyboardHelp :can-open-problems="canOpenProblems" />
     <div id="overlay-layer" class="contents"></div>
   </div>
 </template>
