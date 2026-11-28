@@ -19,6 +19,7 @@ use App\CorePages;
 use App\Files\Contracts\Files;
 use App\Files\Enums\Place;
 use App\Http\Middleware\Web\CheckPageVisibility;
+use App\Http\Middleware\Web\CheckProblemOwner;
 use App\Models\Records\Layout;
 use App\Models\Support\CurrentUserScope;
 use App\Navigation\Contracts\ClientOwnerAvailability as ClientOwnerAvailabilityContract;
@@ -166,6 +167,7 @@ final class WebServiceProvider extends ServiceProvider
         $this->loadCoreRoutes('web/web.php');
         $this->commands([GenerateClientManifest::class]);
         $router->aliasMiddleware('journal.visible', CheckPageVisibility::class);
+        $router->aliasMiddleware('journal.problem-owner', CheckProblemOwner::class);
 
         if (! $this->app->routesAreCached()) {
             $declaredRoutes->register($router);
