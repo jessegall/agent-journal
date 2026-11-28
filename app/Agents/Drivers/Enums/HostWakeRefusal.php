@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Drivers\Enums;
 
+use App\Hosts\Protocol\HostRefusal;
 use App\Sessions\Enums\StartRefusalReason;
 use App\Sessions\Enums\StartRefusalType;
 
@@ -24,6 +25,20 @@ enum HostWakeRefusal: string
     // The start names no conversation for a turn to continue.
     case ConversationUnknown = 'conversation-unknown';
     case Unknown = 'unknown';
+
+    /**
+     * The reason a host's refusal of an open order is kept as on its request: an image the host could not verify, a
+     * container the host could not reach, or an unknown reason for the host's other answers.
+     */
+    public static function ofOpenRefusal(HostRefusal $refusal): self
+    {
+        return match ($refusal) {
+            HostRefusal::ImageFault => self::ImageUnverified,
+            HostRefusal::Expired, HostRefusal::NotRunning, HostRefusal::HostRestarted => self::ContainerUnavailable,
+            HostRefusal::GuardMoved, HostRefusal::Unsafe, HostRefusal::Fenced, HostRefusal::UnknownInstruction
+                => self::Unknown,
+        };
+    }
 
     /**
      * Whether the runtime cannot go on without someone looking at it: an account no longer signed in, or a start that

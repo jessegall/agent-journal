@@ -13,6 +13,7 @@ use App\Agents\Drivers\Commands\NotifyRuntimeActivity\NotifyRuntimeActivityHandl
 use App\Agents\Drivers\Commands\OpenHeadlessTurn\OpenHeadlessTurnCommand;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Drivers\Enums\RetriedAction;
 use App\Agents\Drivers\Enums\RetryOutcome;
@@ -39,6 +40,7 @@ use App\Processes\Enums\RuntimeActivity;
 use App\Sessions\OpenedRuntime;
 use App\Support\StackTransaction;
 use App\Time\Contracts\Sleeper;
+use App\Values\RetrySchedule;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -354,6 +356,49 @@ final class OpenHeadlessTurnTest extends TestCase
         $this->assertSame(RequestProgress::DeliveryUncertain, $request->progress);
         $this->assertSame(1, $this->turnCount($opened->runtimeId));
         $this->assertFalse(RetryAttempt::query()->ofSession($opened->sessionId)->exists());
+    }
+
+    public function test_an_open_refused_for_its_image_ends_unavailable_with_no_retry_and_nothing_staged(): void
+    {
+        $opened = $this->runtimeOnItsFirstTurn();
+        [$first] = $this->journal->hostInstructionsOf('first');
+        $facts = ['fault' => 'daemon_unavailable', 'reference' => 'journal-driver-claude-code:000000000000'];
+        $this->journal->hostInstruction(
+            $first,
+            fn (TestHostInstruction $open) => $open->refuseWith(HostRefusal::ImageFault, $facts),
+        );
+
+        $request = DriverRequest::query()->findOrFail($first->driver_request_id);
+        $this->assertSame(
+            [RequestProgress::Unavailable, RequestOutcome::Refused],
+            [$request->progress, $request->outcome],
+        );
+        $this->assertFalse(RetryAttempt::query()->ofSession($opened->sessionId)->exists());
+        $this->assertSame(1, $this->turnCount($opened->runtimeId));
+    }
+
+    public function test_the_start_is_settled_when_the_last_retry_of_an_expired_open_is_spent(): void
+    {
+        $this->journal->useServerClockAt(CarbonImmutable::now()->startOfSecond());
+        $opened = $this->runtimeOnItsFirstTurn();
+        [$first] = $this->journal->hostInstructionsOf('first');
+        $request = DriverRequest::query()->findOrFail($first->driver_request_id);
+        $last = $this->journal->service(StackTransaction::class)->run(fn () => RetryAttempt::create(
+            $request->agent_runtime_id,
+            RetriedAction::TurnOpen,
+            RetrySchedule::RETRY_LIMIT,
+            'The open order expired before its host claimed it.',
+            CarbonImmutable::now(),
+            $request->id,
+            $request->attempt_version,
+        ));
+
+        $this->journal->moveServerClockTo($first->expires_at->addSecond())
+            ->asSystem(new SweepHostInstructionsCommand());
+
+        $this->assertSame(RetryOutcome::GaveUp, $last->refresh()->outcome);
+        $this->assertSame(1, RetryAttempt::query()->ofSession($opened->sessionId)->count());
+        $this->assertTrue($this->journal->startOfSession($opened->sessionId)->refresh()->isRefused());
     }
 
     public function test_a_worker_report_that_fails_twice_waits_five_then_ten_seconds(): void

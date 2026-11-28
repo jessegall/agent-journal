@@ -8,6 +8,7 @@ use App\Agents\Drivers\Enums\DriverOperation;
 use App\Agents\Drivers\Enums\HoldReason;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
+use App\Agents\Drivers\Enums\RetriedAction;
 use App\Agents\Drivers\Work\RequestRetries;
 use App\Bus\Contracts\CommandFacts;
 use App\Bus\Contracts\CommandHandler;
@@ -105,7 +106,7 @@ final readonly class NotifyRequestProgressHandler implements CommandHandler
             && $command->hasCreatedNoProcess
             && $command->refusal?->needsAttention() === false;
 
-        if ($safeWake && $this->retries->retryIfSafe($request, $failure)) {
+        if ($safeWake && $this->retries->retryIfSafe($request, RetriedAction::Wake, $failure)) {
             $this->facts->publishAfterCommit(new SessionStateChanged($runtime->agent_session_id));
 
             return;

@@ -181,7 +181,11 @@ final class RetryDriverRequestTest extends TestCase
         $this->notifyProgress($host->hostId, $receipt->requestId, RequestProgress::Failed);
         $retried = $this->journal->service(StackTransaction::class)->run(fn () => $this->journal
             ->service(RequestRetries::class)
-            ->retryIfSafe(DriverRequest::query()->findOrFail($receipt->requestId), 'The request failed again.'));
+            ->retryIfSafe(
+                DriverRequest::query()->findOrFail($receipt->requestId),
+                RetriedAction::TurnOpen,
+                'The request failed again.',
+            ));
 
         $series = RetryAttempt::query()->where('driver_request_id', $request->id)->orderBy('created_at')->get();
         $this->assertTrue($retried);

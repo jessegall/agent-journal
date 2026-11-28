@@ -14,7 +14,7 @@ use App\Time\Contracts\ServerClock;
 
 /**
  * A process still waiting to be opened whose open instruction the host refused, or that expired unclaimed, never ran: it is
- * lost with the refusal as its evidence, so nothing waits on it.
+ * lost with the refusal as its evidence, and the request the open was for is settled by the refusal, so nothing waits.
  */
 #[InCommandTransaction]
 final readonly class LoseProcessOfRefusedOpening implements Listener
@@ -32,7 +32,8 @@ final readonly class LoseProcessOfRefusedOpening implements Listener
         if ($process->isOrdered()) {
             $reason = $fact->reason === null ? '' : ", {$fact->reason}";
             $process->lose("the host refused to open it ({$fact->refusal->value}){$reason}", $this->clock->now());
-            $this->retries->settleExpiredOpen(HostInstruction::findLocked($fact->instructionId));
         }
+
+        $this->retries->settleRefusedOpen(HostInstruction::findLocked($fact->instructionId));
     }
 }

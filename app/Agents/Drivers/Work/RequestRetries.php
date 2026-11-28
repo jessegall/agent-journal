@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Drivers\Work;
 
 use App\Agents\Drivers\Contracts\DriverCatalogue;
-use App\Agents\Drivers\Enums\DriverOperation;
 use App\Agents\Drivers\Enums\HostWakeRefusal;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RetriedAction;
@@ -14,6 +13,7 @@ use App\Models\Agents\AgentRuntime;
 use App\Models\Drivers\DriverRequest;
 use App\Models\Drivers\RetryAttempt;
 use App\Models\Hosts\HostInstruction;
+use App\Sessions\InitialWakeSettlement;
 use App\Support\StackTransaction;
 use App\Time\Contracts\ServerClock;
 use App\Values\RetrySchedule;
@@ -24,6 +24,8 @@ final readonly class RequestRetries
 {
     private const int SWEEP_LIMIT = 100;
 
+    private const string EXPIRED_OPEN = 'The open order expired before its host claimed it.';
+
     private const string RUNTIME_STOPPED = 'The runtime is held or ended, so its retry no longer runs.';
 
     public function __construct(
@@ -32,10 +34,19 @@ final readonly class RequestRetries
         private ExceptionHandler $exceptions,
         private DriverCatalogue $drivers,
         private RuntimeWorkers $workers,
+        private InitialWakeSettlement $initialWakes,
     ) {}
 
-    public function retryIfSafe(DriverRequest $request, string $failure, string|null $processId = null): bool
-    {
+    /**
+     * Schedules the next retry of the request's series for the action its caller names, when nothing ran; false when
+     * the request cannot be retried safely or its series is spent.
+     */
+    public function retryIfSafe(
+        DriverRequest $request,
+        RetriedAction $action,
+        string $failure,
+        string|null $processId = null,
+    ): bool {
         if (! $request->canRetrySafely()) {
             return false;
         }
@@ -53,8 +64,6 @@ final readonly class RequestRetries
         if ($previous !== null && ! $previous->settle(RetryOutcome::Failed, $failure)) {
             return false;
         }
-
-        $action = $request->operation === DriverOperation::Wake ? RetriedAction::Wake : RetriedAction::TurnOpen;
 
         $attempt = RetryAttempt::create(
             $request->agent_runtime_id,
@@ -105,28 +114,67 @@ final readonly class RequestRetries
         }
     }
 
-    public function settleExpiredOpen(HostInstruction $instruction): void
+    /**
+     * Settles the request of an open order the host refused or let expire: unclaimed and expired, nothing ran, so it
+     * is retried, and the start is settled once its retries are spent; claimed and then expired, it stays uncertain;
+     * any other refusal is the host's answer, and the request ends unavailable with it. It never stays staged.
+     */
+    public function settleRefusedOpen(HostInstruction $instruction): void
     {
-        if ($instruction->driver_request_id === null || ! $instruction->hasExpired()) {
+        if ($instruction->driver_request_id === null || $instruction->refusal === null) {
             return;
         }
 
-        $request = DriverRequest::findLockedById($instruction->driver_request_id);
+        $request = DriverRequest::query()->withRuntime()->whereKey($instruction->driver_request_id)->lockForUpdate()
+            ->firstOrFail();
 
-        if (! $request->operation->opensTurn() || $request->progress->isFinal() || ! $instruction->isForAttemptOf($request)) {
+        $isOpenOfThisAttempt = $request->operation->opensTurn()
+            && ! $request->progress->isFinal()
+            && $instruction->isForAttemptOf($request);
+
+        if (! $isOpenOfThisAttempt) {
             return;
         }
 
-        if ($instruction->hasBeenClaimed()) {
+        if ($instruction->hasExpired() && $instruction->hasBeenClaimed()) {
             $request->markUncertain();
             $this->finishWithoutRetry($request, 'The host claimed the open order before it expired.');
 
             return;
         }
 
-        $request->markUnavailable(RequestOutcome::EntryUnavailable);
-        $request->recordRefusal(HostWakeRefusal::ContainerUnavailable, true);
-        $this->retryIfSafe($request, 'The open order expired before its host claimed it.', $instruction->host_process_id);
+        $refusal = HostWakeRefusal::ofOpenRefusal($instruction->refusal);
+        $outcome = $instruction->hasExpired() ? RequestOutcome::EntryUnavailable : RequestOutcome::Refused;
+        $request->markUnavailable($outcome);
+        $request->recordRefusal($refusal, true);
+
+        $isRetried = $instruction->hasExpired()
+            && $this->retryIfSafe($request, RetriedAction::TurnOpen, self::EXPIRED_OPEN, $instruction->host_process_id);
+
+        if ($isRetried) {
+            return;
+        }
+
+        if (! $instruction->hasExpired()) {
+            $this->endSeries($request, $refusal);
+        }
+
+        $runtime = $request->runtime;
+
+        if ($runtime !== null) {
+            $this->initialWakes->settleRefusedOpen($request, $runtime, $refusal);
+        }
+    }
+
+    /**
+     * Ends the request's waiting series with the host's refusal: refused when the refusal needs someone to look at the
+     * runtime, failed otherwise.
+     */
+    private function endSeries(DriverRequest $request, HostWakeRefusal $refusal): void
+    {
+        $outcome = $refusal->needsAttention() ? RetryOutcome::Refused : RetryOutcome::Failed;
+
+        RetryAttempt::findForVersion($request)?->settle($outcome, $refusal->value);
     }
 
     /**
