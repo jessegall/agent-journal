@@ -76,6 +76,49 @@ final readonly class MockDocker
         File::put("{$this->folder}/cached", '');
     }
 
+    /**
+     * Makes the accounts container hold the file of its first Claude Code account with the content given.
+     */
+    public function holdAccountFile(string $name, string $content): void
+    {
+        File::ensureDirectoryExists("{$this->folder}/held-account");
+        File::put("{$this->folder}/held-account/{$name}", $content);
+    }
+
+    /**
+     * Makes every later play of a scenario fail once its steps ran.
+     */
+    public function failPlays(): void
+    {
+        File::put("{$this->folder}/play-fails", '');
+    }
+
+    /**
+     * Every argument the last play of a scenario was given, each one whole.
+     *
+     * @return list<string>
+     */
+    public function playArguments(): array
+    {
+        return explode("\n", rtrim(File::get("{$this->folder}/play-arguments"), "\n"));
+    }
+
+    /**
+     * The scratch folder the recording script made for the last play.
+     */
+    public function playScratchFolder(): string
+    {
+        return trim(File::get("{$this->folder}/play-scratch"));
+    }
+
+    /**
+     * The content the sign-in file had that the last play's own terminal was lent while it played.
+     */
+    public function fileLentToPlay(string $name): string
+    {
+        return File::get("{$this->folder}/lent/{$name}");
+    }
+
     public function hasBuilt(string $image): bool
     {
         $tag = sprintf(self::BUILD_TAG, $image);

@@ -214,6 +214,9 @@ save_archive() {
 
 answer_compose() {
     case "$*" in
+        *recordings:play*) answer_play "$@" ;;
+        *"exec -T accounts "*) cat "$STAND_IN/held-account/$(read_last "$@")" ;;
+        *"ps --status running --quiet"*) echo "container-$(read_last "$@")" ;;
         *"config --format json"*) fill_template "$answers/compose-config.json" "root=$JOURNAL_ROOT" ;;
         *"config --images"*) echo "journal-$(read_last "$@")" ;;
         *" build "* | "build "*) count_service_builds "$@" ;;
@@ -226,6 +229,54 @@ answer_compose() {
         *agents:host-enroll*) fill_template "$answers/host-enrolled.txt" host=01mockhost secret=mock-secret ;;
         *"artisan tinker"*) answer_host_known ;;
     esac
+}
+
+# A play of claude-code/terminal-turn in the journal's container: it keeps each of its arguments on a line of
+# $STAND_IN/play-arguments, asks the machine for the own terminal as the scenario's start step does, keeps the
+# sign-in files the terminal was lent in $STAND_IN/lent and fails when $STAND_IN/play-fails is there.
+answer_play() {
+    local scratch kept
+    printf '%s\n' "$@" > "$STAND_IN/play-arguments"
+    scratch=$(find_scratch_folder)
+    printf '%s\n' "$scratch" > "$STAND_IN/play-scratch"
+    leave_connected_project "$scratch"
+    [ "$(ask_machine_change start-recorded-terminal claude-code claude-haiku-5-5 low)" = 0 ]
+    mkdir -p "$STAND_IN/lent"
+    for kept in "$scratch"/state/*/kept/1; do
+        cp "$kept/.credentials.json" "$kept/.claude.json" "$STAND_IN/lent/"
+    done
+    [ ! -f "$STAND_IN/play-fails" ]
+}
+
+# The run's scratch folder, the one folder the recording script made in its temporary folder.
+find_scratch_folder() {
+    local folder
+    for folder in "${TMPDIR%/}"/*/; do
+        echo "${folder%/}"
+    done
+}
+
+# What connecting the scratch project leaves behind: an installation with its terminal program and a bound project.
+leave_connected_project() {
+    mkdir -p "$1/release/bin" "$1/project/.journal"
+    printf '#!/bin/sh\n' > "$1/release/bin/journal-terminal"
+    chmod +x "$1/release/bin/journal-terminal"
+    printf '%s\n' "$1/release" > "$1/installation"
+    printf '{"binding": "01mockbinding"}\n' > "$1/project/.journal/connection.json"
+}
+
+# Asks the recording script for a change on the machine through the drafts folder, as the play does, and prints the
+# change's exit code once it ends.
+ask_machine_change() {
+    local drafts=storage/recordings/drafts
+    mkdir -p "$drafts"
+    printf '%s\n' "$@" > "$drafts/machine-change.args.next"
+    mv "$drafts/machine-change.args.next" "$drafts/machine-change.args"
+    until [ -f "$drafts/machine-change.done" ]; do
+        sleep 1
+    done
+    cat "$drafts/machine-change.done"
+    rm -f "$drafts/machine-change.done"
 }
 
 read_last() {

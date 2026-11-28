@@ -9,9 +9,9 @@ use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 
 /**
- * A developer's checkout in a temporary folder, a real git repository holding the project's own local host scripts
- * and the agent image's folder, whose Docker and Go are mocks: scripts/local-host.sh runs in it for real and
- * reaches no real Docker.
+ * A developer's checkout in a temporary folder, holding the project's own local host scripts and the agent image's
+ * folder in a real git repository, or its recording script, whose Docker and Go are mocks: scripts/local-host.sh and
+ * scripts/record-scenarios.sh run in it for real and reach no real Docker.
  */
 final readonly class MockCheckout
 {
@@ -22,6 +22,17 @@ final readonly class MockCheckout
     ];
 
     private const array FOLDERS = ['scripts/lib', 'scripts/local-host', '.docker/helper', '.docker/app', '.docker/drivers'];
+
+    private const array RECORDING_SCRIPTS = [
+        'scripts/record-scenarios.sh',
+        'scripts/record-project-relay.py',
+        'resources/recordings/scenarios/claude-code/terminal-turn.json',
+    ];
+
+    // A person's home and temporary folder whose names hold spaces, as a machine value a recording fakes may.
+    private const string RECORDING_HOME = 'home of a person';
+
+    private const string RECORDING_TEMPORARY = 'temporary files';
 
     // What the scripts write into the checkout and git does not hold, as in the project's own .gitignore.
     private const string IGNORED = ".env*\n/images\n/.build\n/secrets\n";
@@ -38,12 +49,7 @@ final readonly class MockCheckout
      */
     public static function withLocalHostScripts(): self
     {
-        $token = getenv('TEST_TOKEN') ?: 'alone';
-        $checkout = new self(sys_get_temp_dir()."/checkout-{$token}-".bin2hex(random_bytes(6)));
-
-        foreach (['checkout', 'mock', 'home'] as $part) {
-            File::makeDirectory("{$checkout->folder}/{$part}", 0o755, true);
-        }
+        $checkout = self::withFolders('home');
 
         foreach (self::SCRIPTS as $script) {
             File::ensureDirectoryExists(dirname($checkout->path($script)));
@@ -65,6 +71,50 @@ final readonly class MockCheckout
         $checkout->git('commit', '--quiet', '--message', 'checkout');
 
         return $checkout;
+    }
+
+    /**
+     * A checkout holding the recording script, its relay and the claude-code/terminal-turn scenario, whose local host
+     * already runs.
+     */
+    public static function withRecordingScript(): self
+    {
+        $checkout = self::withFolders(self::RECORDING_HOME, self::RECORDING_TEMPORARY);
+
+        foreach ([...self::RECORDING_SCRIPTS, 'scripts/lib/settings.sh'] as $script) {
+            File::ensureDirectoryExists(dirname($checkout->path($script)));
+            File::copy(base_path($script), $checkout->path($script));
+        }
+
+        File::ensureDirectoryExists($checkout->path('storage/recordings'));
+
+        return $checkout;
+    }
+
+    /**
+     * Runs scripts/record-scenarios.sh with the arguments given, as a developer does from the checkout's root, with
+     * the temporary folder named with its closing slash as macOS names it.
+     */
+    public function runRecording(string ...$arguments): Process
+    {
+        $run = new Process(['sh', 'scripts/record-scenarios.sh', ...$arguments], $this->path(''), [
+            ...$this->docker->environment(),
+            'HOME' => $this->recordingHome(),
+            'TMPDIR' => $this->recordingTemporaryFolder().'/',
+        ]);
+        $run->run();
+
+        return $run;
+    }
+
+    public function recordingHome(): string
+    {
+        return "{$this->folder}/".self::RECORDING_HOME;
+    }
+
+    public function recordingTemporaryFolder(): string
+    {
+        return "{$this->folder}/".self::RECORDING_TEMPORARY;
     }
 
     /**
@@ -142,6 +192,21 @@ final readonly class MockCheckout
     public function remove(): void
     {
         File::deleteDirectory($this->folder);
+    }
+
+    /**
+     * A checkout of no files yet in a folder of its own, with the mock's folder and the parts named beside it.
+     */
+    private static function withFolders(string ...$parts): self
+    {
+        $token = getenv('TEST_TOKEN') ?: 'alone';
+        $checkout = new self(sys_get_temp_dir()."/checkout-{$token}-".bin2hex(random_bytes(6)));
+
+        foreach (['checkout', 'mock', ...$parts] as $part) {
+            File::makeDirectory("{$checkout->folder}/{$part}", 0o755, true);
+        }
+
+        return $checkout;
     }
 
     private function path(string $path): string
