@@ -18,6 +18,7 @@ use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Drivers\Enums\RetriedAction;
 use App\Agents\Drivers\Enums\RetryOutcome;
 use App\Agents\Drivers\Exceptions\WorkerReportFailed;
+use App\Agents\Drivers\Processes\ProcessDrivers;
 use App\Agents\Drivers\Work\DriverWorkers;
 use App\Agents\Drivers\Work\RequestRetries;
 use App\Bus\Contracts\CommandHandler;
@@ -399,6 +400,24 @@ final class OpenHeadlessTurnTest extends TestCase
         $this->assertSame(RetryOutcome::GaveUp, $last->refresh()->outcome);
         $this->assertSame(1, RetryAttempt::query()->ofSession($opened->sessionId)->count());
         $this->assertTrue($this->journal->startOfSession($opened->sessionId)->refresh()->isRefused());
+    }
+
+    public function test_a_late_resume_of_an_expired_opens_process_reports_nothing_for_the_new_attempt(): void
+    {
+        $attempt = $this->expiredOpenRetry();
+        $process = $this->journal->hostProcessCalled('first')->refresh();
+        $runtime = AgentRuntime::query()->findOrFail($process->agent_runtime_id);
+        $driver = $this->journal->service(ProcessDrivers::class)->for($process, $runtime->process_generation);
+
+        $actions = $driver->resume([], []);
+
+        $reports = array_filter(
+            $actions->commands,
+            fn (object $command) => $command instanceof NotifyRequestProgressCommand,
+        );
+        $this->assertSame([], $reports);
+        $request = DriverRequest::query()->findOrFail($attempt->driver_request_id);
+        $this->assertSame(RequestProgress::Accepted, $request->progress);
     }
 
     public function test_a_worker_report_that_fails_twice_waits_five_then_ten_seconds(): void

@@ -150,6 +150,27 @@ final class RetryDriverRequestTest extends TestCase
         );
     }
 
+    public function test_a_report_of_an_attempt_not_made_yet_is_refused(): void
+    {
+        [$host, $opened] = $this->openRuntime();
+        $receipt = $this->deliver($opened, 'newer', 'Hello');
+        $this->journal->claimRequestsOnHost($host->hostId, 10);
+        $request = DriverRequest::query()->findOrFail($receipt->requestId);
+
+        $this->assertThrows(
+            fn () => $this->journal->asSystem(new NotifyRequestProgressCommand(
+                $host->hostId,
+                $request->id,
+                $request->attempt_version + 1,
+                RequestProgress::Applying,
+                null,
+                null,
+            )),
+            HostReportRefused::class,
+        );
+        $this->assertSame($request->progress, $request->refresh()->progress);
+    }
+
     public function test_the_users_retry_settles_the_pending_retry_of_the_old_version_cancelled(): void
     {
         [$host, $opened] = $this->openRuntime();

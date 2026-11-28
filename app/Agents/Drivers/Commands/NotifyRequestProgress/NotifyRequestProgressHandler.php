@@ -52,8 +52,9 @@ final readonly class NotifyRequestProgressHandler implements CommandHandler
         $request = DriverRequest::findLockedById($command->requestId);
         $runtime = $this->runtimes->lockedFor($command->hostId, $request->agent_runtime_id);
 
-        if ($command->attempt < $request->attempt_version) {
-            throw HostReportRefused::staleAttempt($request->id, $command->attempt, $request->attempt_version);
+        // A report belongs to one attempt: an older one's and one of an attempt not made yet are refused alike.
+        if ($command->attempt !== $request->attempt_version) {
+            throw HostReportRefused::otherAttempt($request->id, $command->attempt, $request->attempt_version);
         }
 
         if ($command->sequence !== null && $command->binding !== null && RuntimeEvent::create(

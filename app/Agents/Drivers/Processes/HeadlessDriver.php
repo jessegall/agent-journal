@@ -40,7 +40,8 @@ use App\Values\UsageWindowReading;
 /**
  * Drives one headless turn: a pipe process opened for one request, whose prompt is in its argv. It closes the turn's
  * input, reads the result and usage from what the process prints, signals or stops the process for an interrupt or a
- * stop, and reports the turn's request, and each interrupt, with what the host saw when the process ended.
+ * stop, and reports the turn's request, and each interrupt, with what the host saw when the process ended; each report
+ * names the attempt the turn was opened for, and none is sent once a later attempt replaced it.
  */
 final class HeadlessDriver implements ProcessDriver
 {
@@ -239,19 +240,26 @@ final class HeadlessDriver implements ProcessDriver
     }
 
     /**
-     * The request the turn was opened for: the one its open instruction was made for.
+     * The request the turn was opened for, while its open instruction is still the one of the request's current
+     * attempt and the process runs or ran: an old process that a retry replaced reports nothing for its successor.
      */
     private function turnRequest(): DriverRequest|null
     {
-        $requestId = HostInstruction::query()
-            ->whereKey($this->process->open_instruction_id)
-            ->value('driver_request_id');
+        $opening = HostInstruction::query()->whereKey($this->process->open_instruction_id)->first();
 
-        if ($requestId === null) {
+        if ($opening === null || $opening->driver_request_id === null) {
             return null;
         }
 
-        return DriverRequest::query()->whereKey($requestId)->first();
+        $request = DriverRequest::query()->whereKey($opening->driver_request_id)->first();
+
+        if ($request === null || ! $opening->isForAttemptOf($request)) {
+            return null;
+        }
+
+        $process = HostProcess::query()->findOrFail($this->process->id);
+
+        return $process->isOrdered() || $process->isLost() ? null : $request;
     }
 
     private function isOpeningExpired(HostProcess $process): bool
