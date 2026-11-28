@@ -119,7 +119,7 @@ return [
     ],
     UserPresenceConfirmed::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'UserPresence::beatAt',
+        'owner' => 'UserPresence::heartbeatAt',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new UserPresenceConfirmed('presence'),

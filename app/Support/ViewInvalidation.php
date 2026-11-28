@@ -9,7 +9,7 @@ use App\Web\Contracts\ProtectedViews as ProtectedViewsContract;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * Tells users' open pages to read again through their own view channels.
+ * Notifies users' open pages to read again through their own view channels.
  */
 final readonly class ViewInvalidation implements ProtectedViewsContract
 {

@@ -14,7 +14,7 @@ use App\Skills\Resolvers\Support\SkillContextResolver;
 use App\Values\AgentText;
 
 /**
- * Tells an agent how it works with the journal, and its profile's own instructions, each time its context starts:
+ * Notifies an agent how it works with the journal, and its profile's own instructions, each time its context starts:
  * at its start, a clear, a resume and a compaction. A session reads the profile revision it started on, so an edit
  * to the profile reaches the agent's next session.
  */

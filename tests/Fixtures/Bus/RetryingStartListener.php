@@ -15,7 +15,7 @@ final class RetryingStartListener implements Listener
     private int $calls = 0;
 
     /** @var list<string> */
-    public array $heard = [];
+    public array $received = [];
 
     public function handle(AgentRuntimeStartProven $event): void
     {
@@ -23,6 +23,6 @@ final class RetryingStartListener implements Listener
             throw new RuntimeException('The listener could not continue the start.');
         }
 
-        $this->heard[] = $event->runtimeId;
+        $this->received[] = $event->runtimeId;
     }
 }

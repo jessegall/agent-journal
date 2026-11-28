@@ -284,7 +284,7 @@ final class ShareGatewayConfiguration extends JournalModel implements EventSourc
     }
 
     /**
-     * The event that tells this revision was configured or disabled.
+     * The event that notifies this revision was configured or disabled.
      */
     private function changedEvent(): ShareGatewayChanged
     {

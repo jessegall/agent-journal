@@ -171,7 +171,7 @@ function createOwner(draftKey: string) {
   }
 
   /**
-   * Why a send was refused, when this tab heard it; after a reload only that it was not sent.
+   * Why a send was refused, when this tab received it; after a reload only that it was not sent.
    */
   function refusalOf(intentKey: string): string {
     return refusals.get(intentKey) ?? "The message was not sent.";

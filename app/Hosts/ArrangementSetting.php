@@ -81,7 +81,7 @@ final readonly class ArrangementSetting
 
     /**
      * The name a contained session's container and its own network share on the agent daemon: the installation name
-     * and the session, so the host's sweep tells this installation's sessions apart.
+     * and the session, so the host's sweep distinguishes this installation's sessions.
      */
     public function sessionContainerName(string $sessionId): string
     {

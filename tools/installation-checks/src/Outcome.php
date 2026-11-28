@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tools\InstallationChecks;
 
 /**
- * One item of a check: whether it passed, and why, in words that never hold a token or the canary.
+ * One item of a check: whether it passed, and why, in words that never hold a token or the planted value.
  */
 final readonly class Outcome
 {

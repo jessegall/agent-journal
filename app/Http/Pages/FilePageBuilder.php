@@ -25,7 +25,7 @@ use Illuminate\Http\Request;
 use Spatie\LaravelData\Optional;
 
 /**
- * A File window: the one file its query names, from the connected folder heard from last, read through its host and
+ * A File window: the one file its query names, from the connected folder received from last, read through its host and
  * split into lines no longer and no more than a window shows.
  */
 final readonly class FilePageBuilder implements PageBuilder

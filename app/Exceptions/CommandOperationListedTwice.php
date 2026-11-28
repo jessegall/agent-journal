@@ -8,7 +8,7 @@ use RuntimeException;
 
 /**
  * Two commands of one owner would go by the same operation name, such as an area pair and its moved copy in
- * App\Commands, so a receipt or a log could not tell them apart.
+ * App\Commands, so a receipt or a log could not distinguish them.
  */
 final class CommandOperationListedTwice extends RuntimeException
 {

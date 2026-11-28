@@ -57,7 +57,7 @@ export function startingValues(form: LayoutPartData): LayoutFormValues {
 const SENT: InjectionKey<() => void> = Symbol('journal.layout-form-sent');
 
 /**
- * Lets a form stood in by a dialog tell the dialog its submission was accepted.
+ * Lets a form stood in by a dialog notify the dialog its submission was accepted.
  */
 export function provideFormSent(sent: () => void): void {
     provide(SENT, sent);

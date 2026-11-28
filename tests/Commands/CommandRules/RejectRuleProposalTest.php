@@ -18,7 +18,7 @@ use Tests\Support\TestIds;
 use Tests\TestCase;
 
 /**
- * The owner rejects a proposal, which leaves the request rejected and tells its author.
+ * The owner rejects a proposal, which leaves the request rejected and notifies its author.
  */
 #[TestsCommand(RejectRuleProposalCommand::class)]
 final class RejectRuleProposalTest extends TestCase

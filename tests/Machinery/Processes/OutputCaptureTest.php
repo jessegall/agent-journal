@@ -27,7 +27,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
 /**
- * Every byte a part writes is stored from byte zero on the private process-output disk, and the manifest tells a
+ * Every byte a part writes is stored from byte zero on the private process-output disk, and the manifest notifies a
  * complete capture from a gap.
  */
 #[TestsMachinery(OutputRecorder::class)]

@@ -6,8 +6,9 @@ set -eu
 
 main() {
     . scripts/lib/docker.sh
-    claude_code=$(read_version claude-code)
-    codex=$(read_version codex)
+    . scripts/lib/images.sh
+    claude_code=$(read_driver_version claude-code)
+    codex=$(read_driver_version codex)
     architecture="${1:?name the architecture, such as linux/arm64}"
     name="${2:-agent}"
     tag="journal-$name:build"
@@ -17,24 +18,19 @@ main() {
 
     build_image
     built_image=$(read_built_image)
-    if is_archived && is_recorded; then
+    if is_archived && is_archive_recorded "$archive"; then
         echo "The $name image did not change: its archive and its record are kept."
     elif is_archived; then
         echo "The $name image did not change, but its record lost it: it is recorded again."
-        record_image
+        record_archive "$archive" "$name" "$architecture"
     else
         "check_${name}_image"
         check_no_credentials
         save_archive
-        record_image
+        record_archive "$archive" "$name" "$architecture"
     fi
     remove_build_tag
     sh .docker/helper/prune.sh
-}
-
-# The driver's pinned build, from its image folder: the one place a driver's version is written.
-read_version() {
-    tr -d '[:space:]' < ".docker/drivers/$1/VERSION"
 }
 
 # The options that name the image's Dockerfile and, for the runner, its stage.
@@ -203,21 +199,6 @@ save_archive() {
     docker save -o "$archive" "$tag"
     chmod 0644 "$archive"
     printf '%s\n' "$built_image" > "$archived_image"
-}
-
-# An image is pinned by its config digest, the id a loaded image keeps.
-read_archived_digest() {
-    tar -xOf "$archive" manifest.json | python3 .docker/helper/image-id.py
-}
-
-# A reset or checkout can drop the record's uncommitted rows while the archive stays.
-is_recorded() {
-    grep -q "\"$(read_archived_digest)\"" docs/accounts/docker-images.json
-}
-
-record_image() {
-    python3 .docker/helper/record-image.py docs/accounts/docker-images.json \
-        "$name" "$architecture" "$(read_archived_digest)" "$claude_code" "$codex"
 }
 
 # Only the agent daemon runs the agent image, from the archive; the runner's tag stays for compose.

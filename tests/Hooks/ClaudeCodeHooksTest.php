@@ -235,7 +235,7 @@ final class ClaudeCodeHooksTest extends TestCase
         $this->hook('claude-code', $retry, 'call-7')->assertStatus(409);
     }
 
-    public function test_a_failure_notification_is_heard_once_and_answers_without_walking_the_stack(): void
+    public function test_a_failure_notification_is_received_once_and_answers_without_walking_the_stack(): void
     {
         Event::fake([DriverFailed::class]);
         $body = $this->failureBody('authentication_failed');

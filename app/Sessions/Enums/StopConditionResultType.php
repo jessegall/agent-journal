@@ -6,7 +6,7 @@ namespace App\Sessions\Enums;
 
 /**
  * How one stop condition ended on the host: passed, failed, ran out of time, could not start, was cancelled, ended
- * in a way the host could not tell, or was never run.
+ * in a way the host could not report, or was never run.
  */
 enum StopConditionResultType: string
 {

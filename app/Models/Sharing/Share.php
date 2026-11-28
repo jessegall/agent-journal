@@ -387,7 +387,7 @@ final class Share extends JournalModel implements EventSource, Numbered, Project
     // ----------[ Accessors ]----------
 
     /**
-     * What a lifecycle event tells about the share as it stands now.
+     * What a lifecycle event notifies about the share as it stands now.
      *
      * @return Attribute<ShareFact, never>
      */
@@ -869,7 +869,7 @@ final class Share extends JournalModel implements EventSource, Numbered, Project
     }
 
     /**
-     * What a lifecycle event tells about the share as it stands, at the moment the change was made.
+     * What a lifecycle event notifies about the share as it stands, at the moment the change was made.
      */
     private function factAt(CarbonImmutable $at): ShareFact
     {

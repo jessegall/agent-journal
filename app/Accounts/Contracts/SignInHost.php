@@ -56,7 +56,7 @@ interface SignInHost
     public function claimCleanup(): ClaimedCleanup|null;
 
     /**
-     * Tells the journal which sign-ins the runner still runs, so the others it took end as interrupted.
+     * Notifies the journal which sign-ins the runner still runs, so the others it took end as interrupted.
      *
      * @param  list<string>  $runningAttemptIds
      */

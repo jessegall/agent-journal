@@ -98,7 +98,7 @@ final class ModelSectionsFixer implements FixerInterface
             return [];
         }
 
-        // A class's full name, which tells a model, is set only once its names are resolved.
+        // A class's full name, which notifies a model, is set only once its names are resolved.
         $traverser = new NodeTraverser();
         $traverser->addVisitor(new NameResolver());
         $resolved = $traverser->traverse($ast);

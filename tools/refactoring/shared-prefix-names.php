@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * Lists the parameters whose leading word adds nothing, such as $profileKey beside $profileRevision, when the shorter
- * name is free in the method and the context already says the word. A prefix that tells two values apart stays, and
+ * name is free in the method and the context already says the word. A prefix that distinguishes two values stays, and
  * controllers and generated classes are left alone.
  *
  *   php tools/refactoring/shared-prefix-names.php app domain

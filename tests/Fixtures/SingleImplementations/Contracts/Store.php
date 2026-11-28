@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\SingleImplementations\Contracts;
 
 /**
- * A contract two classes implement, so each keeps a name that tells them apart.
+ * A contract two classes implement, so each keeps a name that distinguishes them.
  */
 interface Store
 {

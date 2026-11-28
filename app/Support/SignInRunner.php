@@ -85,7 +85,7 @@ final readonly class SignInRunner
     }
 
     /**
-     * Tells the journal, as the runner starts, that it runs no sign-in: one it took before a restart was lost with it.
+     * Notifies the journal, as the runner starts, that it runs no sign-in: one it took before a restart was lost with it.
      */
     public function reconcileAtStart(): void
     {

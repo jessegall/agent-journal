@@ -17,9 +17,9 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * The owner tells an agent, in their pair chat, about a comment on lines of a file.
+ * The owner notifies an agent, in their pair chat, about a comment on lines of a file.
  */
-#[TestsRoute('POST', 'comments.file-tell')]
+#[TestsRoute('POST', 'comments.file-notify')]
 final class FileMessagePostTest extends GuardedRouteEntryTestCase
 {
     protected static function bootedDomains(): array

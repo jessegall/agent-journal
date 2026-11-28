@@ -34,7 +34,7 @@ final readonly class StateEventAudience
     ) {}
 
     /**
-     * The caller of what a state answers to a fact it heard by listening on its own stack: the engine, under a grant
+     * The caller of what a state answers to a fact it received by listening on its own stack: the engine, under a grant
      * for that one frame, as for a ticking state.
      */
     public static function listening(StackTarget $target, string $frameId): self

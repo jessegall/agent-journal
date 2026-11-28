@@ -29,6 +29,6 @@ return [
     'NotificationReceipt::hide',
     'NotificationReceipt::reveal',
     'Inbox::takeMessageNumber',
-    'UserPresence::beatAt',
+    'UserPresence::heartbeatAt',
     'AgentChatPermission::withdraw',
 ];

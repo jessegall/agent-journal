@@ -21,7 +21,7 @@ final readonly class MenuEntries
     public function __construct(public array $labels, public int $highlighted, public bool $isAcross = false) {}
 
     /**
-     * The entries whose label is the given one, in any case, so a caller can tell none from two and never takes a
+     * The entries whose label is the given one, in any case, so a caller can notify none from two and never takes a
      * neighbour. An entry's label is its first column, after its number and up to the gap of two spaces before its
      * description, with or without a note such as "(current)".
      *

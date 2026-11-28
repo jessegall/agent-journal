@@ -52,14 +52,14 @@ final class NotifyHostInstructionTest extends TestCase
         ));
 
         $open->refresh();
-        $heard = $this->journal->service(ProcessFeed::class)->after(
+        $received = $this->journal->service(ProcessFeed::class)->after(
             $open->host_process_id,
             ProcessFeed::FIRST_CURSOR,
             0,
         );
         $this->journal->assertResult(
             [HostInstructionStatus::Refused, HostRefusal::GuardMoved, ['row_hash' => 'abc'], $open->id],
-            [$open->status, $open->refusal, $open->answer?->facts, $heard[0]->answeredInstructionId],
+            [$open->status, $open->refusal, $open->answer?->facts, $received[0]->answeredInstructionId],
         );
     }
 

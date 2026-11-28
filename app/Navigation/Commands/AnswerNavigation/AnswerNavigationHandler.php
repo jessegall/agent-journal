@@ -65,7 +65,7 @@ final readonly class AnswerNavigationHandler implements CommandHandler
     }
 
     /**
-     * Tells the user, on the stalled key script's request, that the main agent took the request up.
+     * Notifies the user, on the stalled key script's request, that the main agent took the request up.
      */
     private function recordAnswered(NavigationRequest $navigation): void
     {

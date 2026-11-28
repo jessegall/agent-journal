@@ -11,7 +11,7 @@ use App\Models\Sessions\SessionProcess;
 use App\Sessions\Enums\TransportProfileType;
 
 /**
- * Tells an agent how to use the journal's MCP tools, and which of its flows stay on the CLI or the web, every time
+ * Notifies an agent how to use the journal's MCP tools, and which of its flows stay on the CLI or the web, every time
  * its context starts again; a required reminder, so no budget leaves it out.
  */
 final readonly class AddMcpInstructions implements Listener

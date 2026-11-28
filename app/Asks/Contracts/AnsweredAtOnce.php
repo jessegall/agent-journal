@@ -8,6 +8,6 @@ use App\Contracts\Events\Event;
 
 /**
  * An event that asks its listeners to fill in an answer while it is dispatched, such as the folders a start needs or
- * the registered state types: it is heard at once, even inside a command, and never held until a commit.
+ * the registered state types: it is received at once, even inside a command, and never held until a commit.
  */
 interface AnsweredAtOnce extends Event {}

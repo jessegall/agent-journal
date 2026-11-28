@@ -61,7 +61,7 @@ abstract readonly class Step implements Pipable
 
     /**
      * The types the step carries on, read without running it, given the types carried to it and the way the validator
-     * follows a list of steps; mixed stands for a type only a run can tell.
+     * follows a list of steps; mixed stands for a type only a run can show.
      *
      * @param  list<string>  $carried
      * @param  Closure(list<class-string<Pipable>|Step>, list<string>): list<string>  $follow

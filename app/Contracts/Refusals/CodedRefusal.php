@@ -12,7 +12,7 @@ use App\Engine\Enums\RefusalCode;
 interface CodedRefusal
 {
     /**
-     * The code a caller tells this refusal apart by.
+     * The code a caller distinguishes this refusal by.
      */
     public function refusalCode(): RefusalCode;
 }

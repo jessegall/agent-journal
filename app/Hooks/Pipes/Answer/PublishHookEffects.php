@@ -12,7 +12,7 @@ use App\Hooks\CallStages\WalkedCall;
 use App\Stacks\StateCommandPublisher;
 
 /**
- * Publishes the commands and events the states answered the hook with, in their order, to be heard once the hook
+ * Publishes the commands and events the states answered the hook with, in their order, to be received once the hook
  * commits; a command runs under the hook's actor and authority.
  */
 final readonly class PublishHookEffects implements Pipe

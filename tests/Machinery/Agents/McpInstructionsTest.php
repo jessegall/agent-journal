@@ -13,7 +13,7 @@ use Tests\Support\TestText;
 use Tests\TestCase;
 
 /**
- * A started agent's start context tells it once to use the journal MCP tools, and lists only the CLI and web
+ * A started agent's start context notifies it once to use the journal MCP tools, and lists only the CLI and web
  * flowsOutsideMcp its role has.
  */
 #[TestsMachinery(McpInstructions::class)]

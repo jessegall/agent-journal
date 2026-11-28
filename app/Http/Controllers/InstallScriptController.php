@@ -12,7 +12,7 @@ use Illuminate\Http\Response;
 
 /**
  * Answers the URL of an install line with the script for its ticket. Fetching never spends the line. Every refusal
- * is the same generic failure, so the answer never tells whether connecting is switched on or whether the line is
+ * is the same generic failure, so the answer never says whether connecting is switched on or whether the line is
  * unknown, expired, spent or revoked.
  */
 final readonly class InstallScriptController

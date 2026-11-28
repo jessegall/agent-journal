@@ -14,7 +14,7 @@ final class CredentialRejected extends RuntimeException
 {
     /**
      * The call claims another profile than the one its start was pinned to, or that profile is no longer admitted;
-     * the reply is the same as for any rejected credential, so it does not tell whether the profile exists.
+     * the reply is the same as for any rejected credential, so it does not say whether the profile exists.
      */
     public static function profileMismatched(Throwable|null $previous = null): self
     {

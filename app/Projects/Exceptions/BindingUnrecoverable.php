@@ -13,7 +13,7 @@ use Throwable;
 
 /**
  * A recovery that returns nothing: an unknown nonce, another host's nonce, a revoked host or a call that is not
- * signed rightly all answer alike, so the answer never tells which.
+ * signed rightly all answer alike, so the answer never says which.
  */
 final class BindingUnrecoverable extends RuntimeException implements CodedRefusal
 {

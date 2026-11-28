@@ -19,7 +19,7 @@ export const accountStateLook: Record<
 
 /**
  * How a saved account's state looks: Checking while a renewal that did not finish waits for the host's check,
- * Verification pending once that check could not tell, else its state.
+ * Verification pending once that check could not notify, else its state.
  */
 export function rowStateLook(
     account: AccountRowData,

@@ -8,7 +8,7 @@ use App\Accounts\Enums\AccountNoticeReason;
 use App\Sessions\StartRemedy;
 
 /**
- * Why no account could start a start of a driver, safe to tell the agent that asked.
+ * Why no account could start a start of a driver, safe to notify the agent that asked.
  * It stays apart from AccountNoticeReason on purpose: an agent may learn only these, never a rejected sign-in
  * or a provider limit, which only the owner's account notices carry.
  */

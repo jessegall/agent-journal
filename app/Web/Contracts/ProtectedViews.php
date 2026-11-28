@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Web\Contracts;
 
 /**
- * The users' open pages that show protected content: a part that took something away tells them to read again.
+ * The users' open pages that show protected content: a part that took something away notifies them to read again.
  */
 interface ProtectedViews
 {
     /**
-     * Tells each user's open pages to drop what they show and read again; the signal itself carries no content.
+     * Notifies each user's open pages to drop what they show and read again; the signal itself carries no content.
      *
      * @param  list<string>  $userIds
      */

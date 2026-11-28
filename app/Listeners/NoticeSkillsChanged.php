@@ -20,7 +20,7 @@ use App\Skills\Values\SkillEntry;
 use App\Values\AgentText;
 
 /**
- * At every boundary of a session (start, clear, resume, compaction) selects its skills afresh and tells the agent what
+ * At every boundary of a session (start, clear, resume, compaction) selects its skills afresh and shows the agent what
  * it cannot reach itself: a selection that cannot be made, and skills that differ from its start's when its driver
  * loads skills only at a new session. It changes nothing.
  */

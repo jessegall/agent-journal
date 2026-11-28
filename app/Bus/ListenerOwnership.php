@@ -43,7 +43,7 @@ final readonly class ListenerOwnership
             return;
         }
 
-        // Every core event may be heard: core keeps nothing private.
+        // Every core event may be received: core keeps nothing private.
         if ($owner === null) {
             return;
         }

@@ -26,7 +26,7 @@ use Illuminate\Database\QueryException;
 
 /**
  * Reads settings from each owner's shared record, one record read per owner for the request or job it is scoped to;
- * a write in the same request tells it to forget that owner. It never asks who is acting.
+ * a write in the same request asks it to forget that owner. It never asks who is acting.
  */
 final class SettingsResolver implements SettingsResolverContract
 {

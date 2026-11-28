@@ -11,7 +11,7 @@ use App\Support\BoundedReadBuilder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Removes links one at a time and tells LinksRemoved with their ids through the command's ordered stream, then runs
+ * Removes links one at a time and notifies LinksRemoved with their ids through the command's ordered stream, then runs
  * its transaction listeners at once, so what rested on the links ends before the caller reads on, outside a command too.
  */
 final readonly class LinkRemoval

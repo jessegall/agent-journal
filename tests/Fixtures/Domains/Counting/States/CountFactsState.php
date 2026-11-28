@@ -12,19 +12,19 @@ use Tests\Fixtures\Domains\Counting\Events\SubjectSeen;
 use Tests\Support\TestText;
 
 /**
- * A test state that counts the facts of its subject it receives, keeps the agent from stopping until it heard as many as
+ * A test state that counts the facts of its subject it receives, keeps the agent from stopping until it received as many as
  * its limit, and is finished then.
  */
 #[StateType(CountFactsStateReference::class, version: 1)]
 final class CountFactsState extends AgentState
 {
-    private int $heard = 0;
+    private int $received = 0;
 
     public function __construct(private readonly string $subject, private readonly int $limit) {}
 
     public function isFinished(): bool
     {
-        return $this->heard >= $this->limit;
+        return $this->received >= $this->limit;
     }
 
     // ----------[ Hooks ]----------
@@ -39,7 +39,7 @@ final class CountFactsState extends AgentState
     public function onSubjectSeen(SubjectSeen $fact): void
     {
         if ($fact->subject === $this->subject) {
-            $this->heard++;
+            $this->received++;
         }
     }
 }

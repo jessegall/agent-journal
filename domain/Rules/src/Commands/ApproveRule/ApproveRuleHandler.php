@@ -8,7 +8,7 @@ use Domain\Rules\Commands\Support\RuleCommandHandler;
 use Domain\Rules\Models\Rule;
 
 /**
- * Approves the rule once, under its row lock, and tells listeners once that has committed.
+ * Approves the rule once, under its row lock, and notifies listeners once that has committed.
  */
 final readonly class ApproveRuleHandler extends RuleCommandHandler
 {

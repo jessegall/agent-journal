@@ -27,7 +27,7 @@ final class JournalAgentsTest extends TestCase
 
     private const array TABLES = ['agents', 'agent_sessions', 'session_tokens', 'agent_stacks', 'hook_calls'];
 
-    public function test_a_session_falls_silent_and_a_beat_makes_it_active_again(): void
+    public function test_a_session_falls_silent_and_a_heartbeat_makes_it_active_again(): void
     {
         $this->journal->owner()
             ->idleAgent('Writer')->startSession('Writer', 'Writer')
@@ -61,7 +61,7 @@ final class JournalAgentsTest extends TestCase
                 ->where('agents.Writer.session.status', SessionStatus::Ended));
     }
 
-    public function test_a_revoked_or_ended_session_and_a_retired_agent_refuse_a_beat(): void
+    public function test_a_revoked_or_ended_session_and_a_retired_agent_refuse_a_heartbeat(): void
     {
         $this->journal->owner()
             ->agent('Revoked')

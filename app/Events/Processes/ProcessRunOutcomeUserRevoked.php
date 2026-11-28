@@ -7,7 +7,7 @@ namespace App\Events\Processes;
 use App\Processes\Contracts\ProcessRunEvent;
 
 /**
- * A process run no longer tells a user how it ended.
+ * A process run no longer shows a user how it ended.
  */
 final readonly class ProcessRunOutcomeUserRevoked implements ProcessEvent, ProcessRunEvent
 {

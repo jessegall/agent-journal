@@ -27,7 +27,7 @@ use PhpOption\Option;
 /**
  * One state on an agent's stack, asked from the top down. Every hook method delegates to the state below until a state
  * overrides it, and the first deny answers the hook. A state only answers: its hook methods, its listeners and its
- * ticks never perform an external effect themselves; what they return is run by their one caller.
+ * ticks never run an external effect themselves; what they return is run by their one caller.
  */
 abstract class AgentState implements HookDecider, HookHandler
 {

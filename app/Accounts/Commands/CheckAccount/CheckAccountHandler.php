@@ -14,7 +14,7 @@ use Carbon\CarbonImmutable;
 /**
  * Applies a host's account check under the driver's selection lock and then the account's, only in the generation
  * it was made in: a definite sign-out makes the account need a new sign-in, takes it off as the driver's choice so
- * no new start uses it, and tells the owner. Starts already running keep running until they end on their own.
+ * no new start uses it, and notifies the owner. Starts already running keep running until they end on their own.
  */
 final readonly class CheckAccountHandler implements CommandHandler
 {

@@ -46,7 +46,7 @@ final class UserPresence extends JournalModel implements EventSource, ReadableMo
     // ----------[ Constructors ]----------
 
     /**
-     * The user's one row, made at this beat on the first beat and locked; two first beats at once still leave one row.
+     * The user's one row, made at this heartbeat on the first heartbeat and locked; two first heartbeats at once still leave one row.
      */
     public static function create(string $userId, CarbonImmutable $time): self
     {
@@ -62,9 +62,9 @@ final class UserPresence extends JournalModel implements EventSource, ReadableMo
     // ----------[ Mutations ]----------
 
     /**
-     * The user was seen at this beat.
+     * The user was seen at this heartbeat.
      */
-    public function beatAt(CarbonImmutable $time): void
+    public function heartbeatAt(CarbonImmutable $time): void
     {
         $this->last_heartbeat_at = $time;
         $this->saveAndAssert();
@@ -84,7 +84,7 @@ final class UserPresence extends JournalModel implements EventSource, ReadableMo
     // ----------[ Scopes ]----------
 
     /**
-     * The rows whose beat still counts at the observation time: the beat plus the window is strictly later.
+     * The rows whose heartbeat still counts at the observation time: the heartbeat plus the window is strictly later.
      *
      * @param  Builder<self>  $query
      */

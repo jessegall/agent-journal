@@ -14,7 +14,7 @@ use App\Models\Accounts\SignInAttempt;
 use App\Values\SignInChallenge;
 
 /**
- * Keeps the challenge for the user until the attempt's deadline, and tells the page a challenge waits, without it.
+ * Keeps the challenge for the user until the attempt's deadline, and notifies the page a challenge waits, without it.
  */
 final readonly class PublishSignInChallengeHandler implements CommandHandler
 {

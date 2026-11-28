@@ -8,6 +8,7 @@ main() {
     cd "$(dirname "$0")/.."
     . scripts/lib/settings.sh
     . scripts/lib/templates.sh
+    . scripts/lib/images.sh
     [ -f .env ] || { echo "Copy .env.example to .env first." >&2; exit 1; }
     [ "${1:-}" = --fresh ] && fresh=true
     architecture="linux/$(docker info --format '{{.Architecture}}' | sed 's/x86_64/amd64/; s/aarch64/arm64/')"
@@ -39,17 +40,12 @@ build_changed_images() {
     local name state
     for name in agent runner; do
         state=$(read_source_state "$name")
-        if [ ! -f "images/$name-$2.tar" ] || [ "$(cat "images/$name-$2.source" 2>/dev/null)" != "$state" ] \
-            || ! is_image_recorded "$name" "$2"; then
+        if [ ! -f "images/$name-$2.tar" ] || [ "$(cat "images/$name-$2.source" 2>/dev/null)" != "$state" ]; then
             sh .docker/helper/build.sh "$1" "$name"
             printf '%s\n' "$state" > "images/$name-$2.source"
         fi
+        is_archive_recorded "images/$name-$2.tar" || record_archive "images/$name-$2.tar" "$name" "$1"
     done
-}
-
-# A reset or checkout can drop the record's uncommitted rows; the image build then records its archive again.
-is_image_recorded() {
-    grep -q "\"$(read_image_pin "$1" "$2")\"" docs/accounts/docker-images.json
 }
 
 # Locally the Go programs and the app's PHP come from the checkout (compose.override.yaml), so an image follows only
@@ -89,7 +85,7 @@ write_contained_settings() {
 
 # An image's pin is the id the agent daemon gives it once loaded, read from the saved archive.
 read_image_pin() {
-    tar -xOf "images/$1-$2.tar" manifest.json | python3 .docker/helper/image-id.py
+    read_archive_digest "images/$1-$2.tar"
 }
 
 remove_local_installation() {

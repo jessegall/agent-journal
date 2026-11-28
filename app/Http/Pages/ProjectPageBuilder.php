@@ -21,7 +21,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 
 /**
- * The Project window: the tree of the connected folder heard from last, read through its host, the root and the
+ * The Project window: the tree of the connected folder received from last, read through its host, the root and the
  * folders the user opened asked for together, once per view.
  */
 final readonly class ProjectPageBuilder implements PageBuilder

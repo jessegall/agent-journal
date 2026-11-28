@@ -21,7 +21,7 @@ export type UserConnection = {
 };
 
 /**
- * What the connection tells its owner: a protected view to clear, notifications to read again, a chat whose access
+ * What the connection notifies its owner: a protected view to clear, notifications to read again, a chat whose access
  * ended, an agent's new chat line, the private channel signed in to (first and after every reconnect, when changes may have been missed), the
  * transport lost, and a refused sign-in. Page changes reach the live props through the live transport.
  */

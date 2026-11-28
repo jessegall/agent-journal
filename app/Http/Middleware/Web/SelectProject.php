@@ -66,7 +66,7 @@ final readonly class SelectProject
     }
 
     /**
-     * One answer for a malformed id, a project not listed and a guest choosing at all, so none tells what exists.
+     * One answer for a malformed id, a project not listed and a guest choosing at all, so none says what exists.
      *
      * @throws ProjectUnavailable
      */

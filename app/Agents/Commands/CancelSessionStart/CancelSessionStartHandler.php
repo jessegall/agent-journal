@@ -49,7 +49,7 @@ final readonly class CancelSessionStartHandler implements CommandHandler
             $this->requests->stop($command->target(), $command->idempotencyKey);
         }
 
-        // A runtime whose processes all ended, such as a start refused after its build probe, has no one to tell.
+        // A runtime whose processes all ended, such as a start refused after its build probe, has no one to notify.
         if ($hasRuntime && ! $isRunning) {
             $this->endWithoutProcess($command->sessionId);
         }

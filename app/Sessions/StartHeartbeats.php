@@ -25,9 +25,9 @@ use Carbon\CarbonImmutable;
 use Closure;
 
 /**
- * Follows a start by its heartbeats. A session whose beats stop for a presence window is marked silent, which only
+ * Follows a start by its heartbeats. A session whose heartbeats stop for a presence window is marked silent, which only
  * means absent: silence never times a session out. The host's verified report that the driver exited ends it, and
- * a session no host took up, that never beat and whose start nobody claimed within a presence window, ends too.
+ * a session no host took up, that never heartbeat and whose start nobody claimed within a presence window, ends too.
  */
 final readonly class StartHeartbeats implements StartHeartbeatsContract
 {
@@ -62,8 +62,8 @@ final readonly class StartHeartbeats implements StartHeartbeatsContract
     ) {}
 
     /**
-     * Marks silent every active session whose last beat, or whose start when it never beat, is a presence window old,
-     * but for one the journal drives itself, which beats only while a turn runs.
+     * Marks silent every active session whose last heartbeat, or whose start when it never heartbeat, is a presence window old,
+     * but for one the journal drives itself, which heartbeats only while a turn runs.
      */
     public function markSilentStarts(): void
     {
@@ -159,7 +159,7 @@ final readonly class StartHeartbeats implements StartHeartbeatsContract
     }
 
     /**
-     * Ends each session that never beat and whose start still waits for a host since the cutoff, so the agent can start
+     * Ends each session that never heartbeat and whose start still waits for a host since the cutoff, so the agent can start
      * again. A start whose host cannot be reached, or with no host while none can be reached,
      * waits up to half an hour instead.
      */

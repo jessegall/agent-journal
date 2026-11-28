@@ -1,5 +1,5 @@
 /**
- * The timer behind the viewer's heartbeat: one beat at start and one every interval, never two in flight; a refused
+ * The timer behind the viewer's heartbeat: one heartbeat at start and one every interval, never two in flight; a refused
  * sign-in (401 or 419) stops it until it is started again, any other failure waits for the next tick, and `beatNow`
  * sends at once.
  */

@@ -10,7 +10,7 @@ use App\Models\Agents\AgentSession;
 use App\Time\Contracts\ServerClock;
 
 /**
- * Takes only the session's row lock, never a stack lock, checks the session may still act and records the beat.
+ * Takes only the session's row lock, never a stack lock, checks the session may still act and records the heartbeat.
  */
 final readonly class RecordHeartbeatHandler implements CommandHandler
 {

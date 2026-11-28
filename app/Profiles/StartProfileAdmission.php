@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
  * Loads the admitted profile revision an agent's start was pinned to; any reason it cannot is the same rejected
- * credential, so a reply never tells whether a profile exists.
+ * credential, so a reply never says whether a profile exists.
  */
 final readonly class StartProfileAdmission implements StartProfileAdmissionContract
 {

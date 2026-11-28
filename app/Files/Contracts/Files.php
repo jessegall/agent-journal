@@ -96,7 +96,7 @@ interface Files
     public function linkTarget(FilePath $link): FilePath;
 
     /**
-     * The size, change time and digest of the file, to tell whether it changed.
+     * The size, change time and digest of the file, to say whether it changed.
      */
     public function fingerprint(FilePath $file): Fingerprint;
 

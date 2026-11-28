@@ -6,7 +6,7 @@ namespace App\Sessions\Values;
 
 /**
  * The answer to which rules a profile works under: the groups that were read, or that no source of rules answered, so
- * a reader tells rules it could not read from a group known to hold none.
+ * a reader distinguishes rules it could not read from a group known to hold none.
  */
 final readonly class ProfileRuleGroups
 {

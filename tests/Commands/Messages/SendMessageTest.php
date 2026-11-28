@@ -208,7 +208,7 @@ final class SendMessageTest extends TestCase
 
     // A failing listener is never swallowed. The message stays saved, the listeners after it
     // still hear the fact, and the failure is reported, never thrown to the sender.
-    public function test_a_failing_listener_leaves_the_message_saved_and_heard_and_is_reported(): void
+    public function test_a_failing_listener_leaves_the_message_saved_and_received_and_is_reported(): void
     {
         Event::listen(MessageSent::class, function (MessageSent $sent): void {
             $this->received[] = $sent->messageId;

@@ -8,7 +8,7 @@ use App\Agents\Enums\ConversationModeType;
 use App\Values\SelectedDriver;
 
 /**
- * What a start tells its caller: the request, the session and agent, the selection, whether the session is new,
+ * What a start notifies its caller: the request, the session and agent, the selection, whether the session is new,
  * the conversation mode and the driver's arguments; the actual model is not reported by current adapters. It never
  * holds the start token or the settings.
  */

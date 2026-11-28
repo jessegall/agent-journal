@@ -31,7 +31,7 @@ show_answer() {
     echo "  .journal/plugins/code-commandments/bin/commandments-release report forget $1"
 }
 
-# The first answered run is kept, so the check fails for half an hour and the journal can tell the agent.
+# The first answered run is kept, so the check fails for half an hour and the journal can notify the agent.
 mark_answered() {
     mkdir -p "$(dirname "$1")"
     [ -f "$1" ] || date +%s > "$1"

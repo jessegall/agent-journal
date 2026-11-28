@@ -189,16 +189,16 @@ final class OpenBindingMainRuntimeTest extends TestCase
         $opened = $this->start($binding, [])->assertCreated();
         $this->journal->nameHostProcess('terminal', $opened->json('process_id'));
         $process = $this->journal->hostProcessCalled('terminal');
-        $beat = new NotifyHostHeartbeatCommand($binding->host_id, [], null);
+        $heartbeat = new NotifyHostHeartbeatCommand($binding->host_id, [], null);
 
-        $this->journal->asSystem($beat);
-        $this->journal->asSystem($beat);
+        $this->journal->asSystem($heartbeat);
+        $this->journal->asSystem($heartbeat);
         $beforeRunning = $process->refresh()->status;
         $this->journal->hostProcess('terminal', fn (TestHostProcess $terminal) => $terminal
             ->report(HostProcessReportType::Running));
-        $this->journal->asSystem($beat);
+        $this->journal->asSystem($heartbeat);
         $afterOneMiss = $process->refresh()->status;
-        $this->journal->asSystem($beat);
+        $this->journal->asSystem($heartbeat);
 
         $this->journal->assertResult(
             [null, HostProcessStatus::Ordered, HostProcessStatus::Running, HostProcessStatus::Lost,

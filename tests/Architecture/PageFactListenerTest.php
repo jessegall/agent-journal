@@ -14,13 +14,13 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * The listener that tells the open pages is typed on the group of facts that change a page, so every event of Core
+ * The listener that notifies the open pages is typed on the group of facts that change a page, so every event of Core
  * and of the domains that joins the group reaches it, exported or not, with no list of events to keep.
  */
 #[TimeLimit(seconds: 15, reason: 'It reads every event folder of the project.')]
 final class PageFactListenerTest extends TestCase
 {
-    public function test_every_event_that_updates_a_page_is_heard_by_the_page_listener(): void
+    public function test_every_event_that_updates_a_page_is_received_by_the_page_listener(): void
     {
         $listeners = $this->app->make(Dispatcher::class)->getRawListeners();
         $ownership = new ListenerOwnership(

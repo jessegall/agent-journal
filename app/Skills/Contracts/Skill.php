@@ -23,7 +23,7 @@ interface Skill
     public function name(): string;
 
     /**
-     * The line that tells an agent when to load the skill.
+     * The line that notifies an agent when to load the skill.
      */
     public function description(): string;
 

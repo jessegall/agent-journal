@@ -27,14 +27,14 @@ interface Notifications
     ): void;
 
     /**
-     * Hides the recipient's receipts that lead to the target, so they leave its list and count, and tells its open
+     * Hides the recipient's receipts that lead to the target, so they leave its list and count, and notifies its open
      * views to drop what they show.
      */
     public function withdraw(NotificationTarget $target, ActorReference $recipient): void;
 
     /**
      * Hides up to the limit of the recipient's visible receipts of one target type whose target id the query lists,
-     * tells its open views when any went, and gives how many it hid.
+     * notifies its open views when any went, and gives how many it hid.
      *
      * @param  Builder<*>  $ids
      */

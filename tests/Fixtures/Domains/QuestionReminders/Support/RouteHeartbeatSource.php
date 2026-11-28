@@ -19,7 +19,7 @@ final readonly class RouteHeartbeatSource
      */
     public function __construct(private Closure $post) {}
 
-    public function beat(): int
+    public function sendHeartbeat(): int
     {
         return ($this->post)(self::ROUTE);
     }

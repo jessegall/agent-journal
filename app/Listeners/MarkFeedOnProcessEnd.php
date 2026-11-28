@@ -9,7 +9,7 @@ use App\Hosts\Contracts\HostProcessEndEvent;
 use App\Hosts\ProcessFeed;
 
 /**
- * A host process that exited or was lost tells its driver worker through its feed, so a worker that waits on the feed
+ * A host process that exited or was lost notifies its driver worker through its feed, so a worker that waits on the feed
  * needs no read of its own to learn it.
  */
 final readonly class MarkFeedOnProcessEnd implements Listener

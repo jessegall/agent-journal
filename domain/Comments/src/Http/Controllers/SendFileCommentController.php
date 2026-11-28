@@ -15,7 +15,7 @@ use Domain\Comments\Http\Requests\SendFileCommentRequest;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * Tells the agent a comment on a project file is for, in a message in the chat of the user and that agent.
+ * Notifies the agent a comment on a project file is for, in a message in the chat of the user and that agent.
  */
 final readonly class SendFileCommentController
 {

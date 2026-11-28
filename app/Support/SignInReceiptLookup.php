@@ -12,7 +12,7 @@ use App\Models\Accounts\SignInAttempt;
 use App\Profiles\Data\SignInReceiptInput;
 
 /**
- * Tells the owner what became of a sign-in start under its request key. It reads only the owner's receipt of that
+ * Notifies the owner what became of a sign-in start under its request key. It reads only the owner's receipt of that
  * start for that driver or account, and names the attempt only while the owner may still read it.
  */
 final readonly class SignInReceiptLookup

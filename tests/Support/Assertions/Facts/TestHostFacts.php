@@ -8,7 +8,7 @@ use Tests\Support\Assertions\Contracts\Facts;
 use Tests\Support\Hosts\TestHost;
 
 /**
- * What the running test host's mocks saw: each line Codex heard, by its method, each start of Claude Code and Codex,
+ * What the running test host's mocks saw: each line Codex received, by its method, each start of Claude Code and Codex,
  * the keys each key recorder read and the containers its Docker mock started.
  */
 final readonly class TestHostFacts implements Facts

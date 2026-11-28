@@ -12,7 +12,7 @@ use Domain\Questions\Models\QuestionAnswerNotice;
 
 /**
  * An answer to an agent's question writes the agent's notice in the answer's transaction, so an answer is never kept
- * without the notice that tells the agent of it.
+ * without the notice that notifies the agent of it.
  */
 #[InCommandTransaction]
 final readonly class RecordQuestionAnswerNotice implements Listener

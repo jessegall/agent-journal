@@ -13,7 +13,7 @@ use Tests\Fixtures\Hooks\WorkStates\GatesToolsOnly;
 use Tests\Fixtures\Hooks\WorkStates\SilentWork;
 
 /**
- * Every registered state that names a work record also tells the agent what to do with it; a
+ * Every registered state that names a work record also shows the agent what to do with it; a
  * passive state that only gates names neither. Reflection proves the answer is declared; its text is caught by each
  * state's own tests.
  */

@@ -12,12 +12,12 @@ use Illuminate\Database\DatabaseManager;
 /**
  * Waits for the host's answer to an instruction, outside every transaction, for the console or controller that submitted
  * the command: the command only records the instruction and commits, the host claims and answers it, and this reads the
- * answer. An instruction of a process is heard on that process's feed; a host-wide instruction is read from its row.
+ * answer. An instruction of a process is received on that process's feed; a host-wide instruction is read from its row.
  */
 final readonly class HostAnswers
 {
     /**
-     * How often a host-wide instruction's row is read again while no feed tells of its answer.
+     * How often a host-wide instruction's row is read again while no feed notifies of its answer.
      */
     private const int POLL_MS = 100;
 

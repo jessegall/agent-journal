@@ -15,7 +15,7 @@ use App\Values\ProfileKey;
 
 /**
  * Retires each profile, retains the fence of the sessions started from its current revision in the same transaction,
- * and tells other subscribers once the revocation committed.
+ * and notifies other subscribers once the revocation committed.
  */
 final readonly class RevokeProfilesHandler implements CommandHandler
 {

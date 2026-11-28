@@ -11,7 +11,7 @@ use App\Support\Reflector;
 
 /**
  * Wires a listener typed on a group of events, a base class or an interface, to every event of that group, so a new
- * event is heard by joining the group, with no list of events to add it to.
+ * event is received by joining the group, with no list of events to add it to.
  */
 final readonly class ExpandGroupListeners implements Pipe
 {
