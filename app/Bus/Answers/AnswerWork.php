@@ -48,7 +48,7 @@ final class AnswerWork
      */
     private readonly string $attempt;
 
-    private function __construct(private readonly EventUnit|null $unit)
+    private function __construct(private readonly EventUnit|null $unit, private readonly bool $isKeptByOrigin = false)
     {
         $this->attempt = bin2hex(random_bytes(8));
     }
@@ -64,6 +64,15 @@ final class AnswerWork
     public static function outsideUnit(): self
     {
         return new self(null);
+    }
+
+    /**
+     * Work whose origin keeps every fact and pending state it allowed, in order, for its caller to answer with: a
+     * hook's walk, which publishes its parts once it is decided.
+     */
+    public static function keptByOrigin(): self
+    {
+        return new self(null, true);
     }
 
     /**
@@ -115,12 +124,20 @@ final class AnswerWork
      */
     public function enqueueEvent(AnswerOrigin $origin, Event $event): void
     {
+        if ($this->isKeptByOrigin) {
+            return;
+        }
+
         $unit = $this->unitFor($origin);
         $origin->during(fn () => $unit->stage($event));
     }
 
     public function enqueuePush(AnswerOrigin $origin, AgentState $state): void
     {
+        if ($this->isKeptByOrigin) {
+            return;
+        }
+
         $this->unitFor($origin);
         $this->pushes[] = new QueuedPush($origin, $state, $this->sequence++);
     }
