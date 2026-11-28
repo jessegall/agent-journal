@@ -14,6 +14,11 @@ use App\Support\ActorReference;
  */
 final readonly class UnavailableConversation implements ProblemConversation
 {
+    public function isAvailable(): bool
+    {
+        return false;
+    }
+
     public function assertAvailable(): void
     {
         throw ProblemRefused::withoutChat();

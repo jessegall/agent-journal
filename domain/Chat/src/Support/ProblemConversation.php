@@ -19,6 +19,11 @@ final readonly class ProblemConversation implements ProblemConversationContract
 {
     public function __construct(private ChatDirectory $chats, private UrlGenerator $urls) {}
 
+    public function isAvailable(): bool
+    {
+        return $this->chats->mayCreate();
+    }
+
     /**
      * @throws ChatUnavailable
      */

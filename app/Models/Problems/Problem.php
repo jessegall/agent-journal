@@ -9,8 +9,10 @@ use App\Concerns\Linkable;
 use App\Concerns\RaisesEvents;
 use App\Contracts\Events\EventSource;
 use App\Events\Problems\ProblemChanged;
+use App\Hosts\Enums\HostProcessStatus;
 use App\Models\Support\JournalModel;
 use App\Problems\Enums\ProblemRepairTrigger;
+use App\Problems\Enums\ProblemSeverity;
 use App\Problems\Enums\ProblemStatus;
 use App\Problems\Enums\ProblemTransitionType;
 use App\Problems\Enums\ProblemType;
@@ -23,6 +25,7 @@ use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /**
  * One occurrence of a problem: open while its subject's active key is set, then fixed by the journal or cleared by
@@ -289,6 +292,18 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
         return new ProblemRepairIntent($this->queued_key, $this->queued_fingerprint, $this->queued_trigger);
     }
 
+    /**
+     * The agent the problem was handed to; none before a handoff.
+     */
+    public function recipient(): ?ActorReference
+    {
+        if ($this->recipient_type === null || $this->recipient_id === null) {
+            return null;
+        }
+
+        return ActorReference::fromStored($this->recipient_type, $this->recipient_id);
+    }
+
     public function isFixing(): bool
     {
         return $this->status === ProblemStatus::Fixing;
@@ -337,6 +352,16 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
     {
         $this->observation = $observation;
         $this->fingerprint = $observation->fingerprint();
+    }
+
+    private function ignoresOf(QueryBuilder $ignores, ActorReference $owner): QueryBuilder
+    {
+        return $ignores->selectRaw('1')
+            ->from('problem_ignores')
+            ->whereColumn('problem_ignores.problem_id', 'problems.id')
+            ->whereColumn('problem_ignores.fingerprint', 'problems.fingerprint')
+            ->where('problem_ignores.actor_type', $owner->actorType())
+            ->where('problem_ignores.actor_id', $owner->actorId());
     }
 
     private function forgetQueue(): void
@@ -408,6 +433,88 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
     protected function openOfType(Builder $query, ProblemType $type): void
     {
         $query->where('status', ProblemStatus::Open->value)->where('active_key', 'like', "{$type->value}:%");
+    }
+
+    /**
+     * The occurrences the owner did not hide as they are now: an ignore holds only on the fingerprint it was made on.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function shownTo(Builder $query, ActorReference $owner): void
+    {
+        $query->whereNotExists(fn (QueryBuilder $ignores) => $this->ignoresOf($ignores, $owner));
+    }
+
+    /**
+     * The occurrences the owner hid as they are now.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function hiddenFrom(Builder $query, ActorReference $owner): void
+    {
+        $query->whereExists(fn (QueryBuilder $ignores) => $this->ignoresOf($ignores, $owner));
+    }
+
+    /**
+     * The occurrences of this severity.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofSeverity(Builder $query, ProblemSeverity $severity): void
+    {
+        $query->where('observation->severity', $severity->value);
+    }
+
+    /**
+     * The occurrences waiting to be claimed or being fixed.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inRepair(Builder $query): void
+    {
+        $query->whereIn('status', [ProblemStatus::Queued->value, ProblemStatus::Fixing->value]);
+    }
+
+    /**
+     * The release problems whose host can take an upgrade now: reachable, unrevoked, awaiting none and running no
+     * process; the host's release and the publication are checked again when the repair is placed.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onIdleHost(Builder $query): void
+    {
+        $query->whereExists(fn (QueryBuilder $hosts) => $hosts
+            ->selectRaw('1')
+            ->from('hosts')
+            ->whereRaw("problems.active_key = ? || hosts.id", [ProblemType::HostRelease->value.':'])
+            ->whereNull('hosts.revoked_at')
+            ->whereNull('hosts.link_failure')
+            ->whereNull('hosts.failing_since')
+            ->whereNull('hosts.upgrade_release')
+            ->whereNotExists(fn (QueryBuilder $processes) => $processes
+                ->selectRaw('1')
+                ->from('host_processes')
+                ->whereColumn('host_processes.host_id', 'hosts.id')
+                ->whereIn('host_processes.status', [
+                    HostProcessStatus::Ordered->value,
+                    HostProcessStatus::Running->value,
+                ])));
+    }
+
+    /**
+     * The occurrences closed at or after the time, or before it.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function closedSince(Builder $query, CarbonImmutable $time, bool $isBefore): void
+    {
+        $query->where('closed_at', $isBefore ? '<' : '>=', $time);
     }
 
     /**

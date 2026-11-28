@@ -19,6 +19,8 @@ final class UnavailableConversationTest extends TestCase
     {
         $conversation = new UnavailableConversation();
 
+        $this->assertFalse($conversation->isAvailable());
+
         $this->assertThrows(fn () => $conversation->assertAvailable(), ProblemRefused::class);
         $this->assertThrows(
             fn () => $conversation->pairWith(ActorReference::forAgent('01JAGENT000000000000000001')),

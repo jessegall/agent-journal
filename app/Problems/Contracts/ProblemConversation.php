@@ -14,6 +14,11 @@ use App\Support\ActorReference;
 interface ProblemConversation
 {
     /**
+     * Whether the current owner can use a pair chat, so Ask for help is offered.
+     */
+    public function isAvailable(): bool;
+
+    /**
      * Refuses when the current owner cannot use a pair chat.
      */
     public function assertAvailable(): void;
