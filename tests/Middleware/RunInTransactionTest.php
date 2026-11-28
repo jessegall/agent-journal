@@ -8,6 +8,7 @@ use App\Bus\CommandCall;
 use App\Bus\CommandMiddleware\RunInTransaction;
 use App\Bus\CommandNesting;
 use App\Bus\Contracts\CommandBus;
+use App\Bus\Contracts\CommittedListenerFailures;
 use App\Bus\EventUnit;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\Exceptions\CausalDepthExceeded;
@@ -54,6 +55,7 @@ use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Fixtures\Modules\Notes\Events\NoteAudited;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteQuotaReached;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;
+use Tests\Support\Bus\KeptListenerFailures;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
@@ -311,6 +313,79 @@ final class RunInTransactionTest extends TestCase
         });
 
         $this->assertSame(['failing', 'next'], $heard);
+    }
+
+    public function test_a_commands_own_failure_survives_a_sink_failing_on_an_earlier_listener(): void
+    {
+        $this->preparePublication();
+        $sink = $this->keptFailures(failingReports: 1);
+        [$first, $second] = [$this->row(), $this->row()];
+        $this->app->make(Dispatcher::class)->listen(RowRenamed::class, function (): void {
+            throw new RuntimeException('the broadcaster failed');
+        });
+        $nesting = $this->app->make(CommandNesting::class);
+        $nesting->enter(StartTaskCommand::class);
+
+        try {
+            $this->commit(function () use ($first, $second): void {
+                $first->rename('first');
+                $second->rename('second');
+            });
+
+            $this->assertThrows(
+                fn () => $this->command(fn () => throw new RuntimeException(self::FAILURE)),
+                RuntimeException::class,
+                self::FAILURE,
+            );
+        } finally {
+            $nesting->leave();
+        }
+
+        $this->assertCount(2, $sink->taken);
+    }
+
+    public function test_a_listeners_command_sends_its_facts_after_the_siblings_and_fails_once(): void
+    {
+        $this->preparePublication();
+        $sink = $this->keptFailures();
+        [$outer, $sibling, $nested] = [$this->row(), $this->row(), $this->row()];
+        $heard = [];
+        $dispatcher = $this->app->make(Dispatcher::class);
+        $dispatcher->listen(RowRenamed::class, function (RowRenamed $renamed) use (&$heard): void {
+            $heard[] = $renamed->name;
+        });
+        $dispatcher->listen(RowRenamed::class, function (RowRenamed $renamed) use ($nested): void {
+            if ($renamed->name === 'outer') {
+                $this->command(fn () => $nested->rename('nested'));
+            }
+        });
+        $dispatcher->listen(RowRenamed::class, function (RowRenamed $renamed): void {
+            if ($renamed->name === 'sibling') {
+                throw new RuntimeException('the broadcaster failed');
+            }
+        });
+
+        $this->commit(function () use ($outer, $sibling): void {
+            $outer->rename('outer');
+            $sibling->rename('sibling');
+        });
+
+        $this->assertSame(['outer', 'sibling', 'nested'], $heard);
+        $this->assertCount(1, $sink->taken);
+    }
+
+    public function test_a_listener_failure_outside_a_release_never_throws_when_its_report_fails(): void
+    {
+        $this->preparePublication();
+        $sink = $this->keptFailures(failingReports: 1);
+        $row = $this->row();
+        $this->app->make(Dispatcher::class)->listen(RowRenamed::class, function (): void {
+            throw new RuntimeException('the broadcaster failed');
+        });
+
+        $this->app->make(Dispatcher::class)->dispatch(new RowRenamed($row->id, 'outside'));
+
+        $this->assertCount(1, $sink->taken);
     }
 
     public function test_a_fake_of_the_event_sees_it_after_the_commit(): void
@@ -751,7 +826,7 @@ final class RunInTransactionTest extends TestCase
         $this->assertSame(['renamed first', 'noted'], $this->heard);
     }
 
-    public function test_a_refusing_transaction_listener_rolls_the_command_back_and_its_refusal_reaches_the_caller(): void
+    public function test_a_refusing_transaction_listener_rolls_back_and_its_refusal_reaches_the_caller(): void
     {
         $this->prepareWrapperOwnedUnit();
         $this->app->instance(
@@ -868,6 +943,19 @@ final class RunInTransactionTest extends TestCase
     {
         $this->createRaisingRows();
         $this->app->instance(ListenerRegistry::class, new ListenerRegistry());
+    }
+
+    /**
+     * Puts a sink that keeps the failures in place of the recorder, its first reports failing, for a publication
+     * built from now on.
+     */
+    private function keptFailures(int $failingReports = 0): KeptListenerFailures
+    {
+        $sink = new KeptListenerFailures($failingReports);
+        $this->app->instance(CommittedListenerFailures::class, $sink);
+        $this->app->forgetInstance(Publication::class);
+
+        return $sink;
     }
 
     /**
