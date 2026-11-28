@@ -64,7 +64,11 @@ final readonly class RedeemProjectInvitationHandler implements CommandHandler
             HostProtocol::RELAY,
         );
 
-        $mainAgent = Agent::create("{$project->label} main agent", self::MAIN_AGENT_PROFILE, $project);
+        $mainAgent = Agent::create(
+            "{$project->label} main agent",
+            self::MAIN_AGENT_PROFILE,
+            $environment->installationWorkspace(),
+        );
         $this->desks->provision(ActorReference::of($mainAgent), $mainAgent->name);
         $binding = ProjectBinding::create($host, $project, $environment, $mainAgent, $folder);
         $invitation->spendOn($binding);

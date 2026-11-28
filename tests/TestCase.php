@@ -14,6 +14,7 @@ use App\Files\Contracts\Files;
 use App\Files\Enums\Place;
 use App\Models\Projects\Project;
 use App\Processes\OutputRecorder;
+use App\Projects\Values\ProjectWorkspace;
 use App\Support\Domain;
 use App\Support\DomainRegistry;
 use Database\Seeders\DatabaseSeeder;
@@ -314,6 +315,14 @@ abstract class TestCase extends BaseTestCase
     protected function localProject(): Project
     {
         return TestProjects::local();
+    }
+
+    /**
+     * The local project's default environment worked directly, as an agent a test makes works in.
+     */
+    protected function localWorkspace(): ProjectWorkspace
+    {
+        return TestProjects::localWorkspace();
     }
 
     protected function skipUnlessFortifyHas(string $feature, string|null $message = null): void

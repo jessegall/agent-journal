@@ -225,7 +225,7 @@ final class LinkRecordsTest extends TestCase
 
         return $this->journal->inboxes()->post(
             $inbox,
-            Agent::create('Sender', 'main-agent', $this->localProject()),
+            Agent::create('Sender', 'main-agent', $this->localWorkspace()),
             "Private plan\nDetails.",
         );
     }

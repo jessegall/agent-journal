@@ -568,7 +568,7 @@ final class ActivateProfilesTest extends TestCase
 
     private function start(StartPolicy $policy): StartAgentCommand
     {
-        $actor = Agent::create('Editor', self::PROFILE, $this->localProject());
+        $actor = Agent::create('Editor', self::PROFILE, $this->localWorkspace());
 
         return new StartAgentCommand(new StartRequest(
             TestSelections::requestId(),
@@ -663,7 +663,7 @@ final class ActivateProfilesTest extends TestCase
 
     private function actUnder(string $profileKey, int $revision): void
     {
-        $agent = Agent::create('Helper', $profileKey, $this->localProject());
+        $agent = Agent::create('Helper', $profileKey, $this->localWorkspace());
         $this->app->forgetScopedInstances();
         $this->app->make(CurrentActorSetter::class)->set(
             ActorReference::forAgent($agent->id),

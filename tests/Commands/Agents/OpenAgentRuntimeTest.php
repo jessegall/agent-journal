@@ -235,7 +235,7 @@ final class OpenAgentRuntimeTest extends TestCase
 
         $this->activateReviewer(['journal-plans']);
         $session = $this->sessionRow(
-            Agent::create('Reviewer', 'read-only-helper', $this->localProject()),
+            Agent::create('Reviewer', 'read-only-helper', $this->localWorkspace()),
             'claude-code',
             1,
         );
@@ -335,7 +335,7 @@ final class OpenAgentRuntimeTest extends TestCase
             new EnrollHostCommand('test host '.Str::random(6), [self::FOLDER], $arrangement),
         );
         $this->app->make(CurrentActorSetter::class)->set(ActorReference::forUser('owner'), new OwnerAuthority('test'));
-        $agent = Agent::create('Started agent '.Str::random(6), 'main-agent', $this->localProject());
+        $agent = Agent::create('Started agent '.Str::random(6), 'main-agent', $this->localWorkspace());
         [$build, $profile, $model] = $driver === 'codex'
             ? [
                 '0.172.0',

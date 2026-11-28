@@ -123,7 +123,7 @@ final class AdmitStartSkillsTest extends TestCase
      */
     private function handedSession(array $columns): AgentSession
     {
-        $agent = Agent::create('Reviewer', 'read-only-helper', $this->localProject());
+        $agent = Agent::create('Reviewer', 'read-only-helper', $this->localWorkspace());
         $session = new AgentSession()->forceFill($columns);
         $session->agent_id = $agent->id;
         $session->status = SessionStatus::Active;

@@ -155,7 +155,7 @@ trait StartsAgents
 
     private function newAgentContainerRequest(): StartRequest
     {
-        $agent = Agent::create('Builder', 'writing-helper', $this->localProject());
+        $agent = Agent::create('Builder', 'writing-helper', $this->localWorkspace());
 
         return new StartRequest(
             TestSelections::requestId(),

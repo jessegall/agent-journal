@@ -7,7 +7,7 @@ namespace App\Agents\Commands\CreateAgent;
 use App\Actors\Contracts\ActorProvisioning;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Agents\Agent;
-use App\Models\Projects\Project;
+use App\Models\Projects\Environment;
 use App\Support\ActorReference;
 
 /**
@@ -19,8 +19,8 @@ final readonly class CreateAgentHandler implements CommandHandler
 
     public function handle(CreateAgentCommand $command): ActorReference
     {
-        $project = Project::findForId($command->projectId);
-        $agent = Agent::create($command->name, $command->profileKey, $project);
+        $workspace = Environment::findDefaultOf($command->projectId)->installationWorkspace();
+        $agent = Agent::create($command->name, $command->profileKey, $workspace);
         $actor = ActorReference::of($agent);
         $this->desks->provision($actor, $agent->name);
 

@@ -82,7 +82,7 @@ final class RenewRuntimeLeaseTest extends TestCase
     {
         $binding = $this->connected();
         $runtime = $this->runtimeOf(
-            Agent::create('Stranger '.Str::random(6), 'main-agent', $this->localProject()),
+            Agent::create('Stranger '.Str::random(6), 'main-agent', $this->localWorkspace()),
             $binding,
         );
 

@@ -108,7 +108,7 @@ final class NotifyStoppedTest extends TestCase
     private function open(EnrolledHost $host): OpenedRuntime
     {
         $this->actAsOwner();
-        $agent = Agent::create('Held agent '.Str::random(6), 'main-agent', $this->localProject());
+        $agent = Agent::create('Held agent '.Str::random(6), 'main-agent', $this->localWorkspace());
         $command = new OpenAgentRuntimeCommand(
             $agent->id,
             $host->hostId,

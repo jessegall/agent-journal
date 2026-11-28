@@ -15,6 +15,11 @@ return new class extends Migration
             $table->string('name');
             $table->foreignUlid('project_id')->index()->constrained('projects')->restrictOnDelete();
             $table->string('profile_key', 64);
+            // The workspace chosen when the agent is made; it never changes.
+            $table->ulid('environment_id')->index();
+            $table->string('source_type', 16);
+            $table->ulid('source_id');
+            $table->string('workspace_mode', 16);
             $table->timestampTz('retired_at')->nullable();
             $table->ulid('current_session_id')->nullable();
             $table->unsignedInteger('runtime_generation')->default(0);
@@ -22,6 +27,12 @@ return new class extends Migration
             $table->timestampsTz();
             // Lets a table name an agent together with its project in one foreign key.
             $table->unique(['id', 'project_id']);
+            $table->index(['source_type', 'source_id']);
+            // The environment is one of the agent's own project.
+            $table->foreign(['environment_id', 'project_id'])
+                ->references(['id', 'project_id'])
+                ->on('project_environments')
+                ->restrictOnDelete();
         });
     }
 

@@ -88,9 +88,16 @@ trait CommittedHookStack
      */
     private function startedTarget(): StackTarget
     {
-        $agent = Agent::query()->find(TestIds::of(1)) ?? new Agent()->forceFill(
-            ['name' => 'Hook agent', 'profile_key' => 'main-agent', 'project_id' => TestProjects::local()->id],
-        );
+        $workspace = TestProjects::localWorkspace();
+        $agent = Agent::query()->find(TestIds::of(1)) ?? new Agent()->forceFill([
+            'name' => 'Hook agent',
+            'profile_key' => 'main-agent',
+            'project_id' => $workspace->projectId,
+            'environment_id' => $workspace->environmentId,
+            'source_type' => $workspace->sourceType,
+            'source_id' => $workspace->sourceId,
+            'workspace_mode' => $workspace->mode,
+        ]);
         $agent->id = TestIds::of(1);
         $agent->save();
 
