@@ -12,6 +12,7 @@ use App\Models\Hosts\HostProcess;
 use App\Sessions\Enums\StartRefusalReason;
 use App\Sessions\StartHeartbeats;
 use App\Time\Contracts\ServerClock;
+use Generator;
 
 final readonly class CheckSignInHandler implements CommandHandler
 {
@@ -22,7 +23,10 @@ final readonly class CheckSignInHandler implements CommandHandler
         private RuntimeStarts $headless,
     ) {}
 
-    public function handle(CheckSignInCommand $command): void
+    /**
+     * @return Generator<int, mixed, mixed, void>
+     */
+    public function handle(CheckSignInCommand $command): Generator
     {
         $process = HostProcess::query()->withRuntime()->whereKey($command->processId)->sole();
         $start = $process->sessionProcess()->lockForUpdate()->sole();
@@ -33,7 +37,7 @@ final readonly class CheckSignInHandler implements CommandHandler
 
         // A probe that never ran printed nothing to judge: the start is refused with why it did not run, as the
         // build probe's is, never as an account that is not signed in.
-        $this->heartbeats->continueStart($start, function () use ($process, $profile, $command, $folder, $start): void {
+        $step = function () use ($process, $profile, $command, $folder, $start): void {
             if ($process->isLost()) {
                 throw ProbeFailed::of($process, $profile->family());
             }
@@ -47,6 +51,8 @@ final readonly class CheckSignInHandler implements CommandHandler
             // What the proven start runs opens once the proof is committed (OpenWhatAProvenStartRuns), in commands
             // whose refusal can refuse the start.
             $process->runtime->proveStart($this->clock->now());
-        });
+        };
+
+        yield from $this->heartbeats->continueStart($start, $step);
     }
 }

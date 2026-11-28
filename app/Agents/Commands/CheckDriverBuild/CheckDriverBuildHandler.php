@@ -4,35 +4,36 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\CheckDriverBuild;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Agents\Drivers\Setup\DriverProfiles;
 use App\Agents\Drivers\Work\RuntimeStarts;
 use App\Agents\Exceptions\ProbeFailed;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Contracts\JournalCommands;
 use App\Hosts\Commands\OpenHostProcess\OpenHostProcessCommand;
 use App\Models\Hosts\HostProcess;
 use App\Sessions\StartHeartbeats;
 use App\Values\HostInstructionSource;
+use Generator;
 
+#[AtomicChildren('The sign-in probe opens in the transaction that judged the build, or the start is refused with it.')]
 final readonly class CheckDriverBuildHandler implements CommandHandler
 {
-    private const string TRUSTED_ENTRY = 'headless starts';
-
     public function __construct(
         private DriverProfiles $profiles,
         private StartHeartbeats $heartbeats,
         private RuntimeStarts $headless,
-        private JournalCommands $commands,
     ) {}
 
-    public function handle(CheckDriverBuildCommand $command): void
+    /**
+     * @return Generator<int, OpenHostProcessCommand, mixed, void>
+     */
+    public function handle(CheckDriverBuildCommand $command): Generator
     {
         $process = HostProcess::query()->withRuntime()->whereKey($command->processId)->sole();
         $start = $process->sessionProcess()->lockForUpdate()->sole();
         $runtime = $process->runtime;
 
-        $this->heartbeats->continueStart($start, function () use ($command, $process, $start, $runtime): void {
+        $step = function () use ($command, $process, $start, $runtime): Generator {
             $profile = $this->profiles->of($runtime);
 
             if (! $process->hasExitedWell()) {
@@ -42,9 +43,10 @@ final readonly class CheckDriverBuildHandler implements CommandHandler
             $profile->assertPinnedBuild($command->printed, $runtime->session()->sole()->pinnedBuildOf($profile));
             $probe = $profile->signInProbe($this->headless->startOf($runtime, $start));
             $source = HostInstructionSource::fromJournal();
-            $open = new OpenHostProcessCommand($process->host_id, $runtime->id, $probe, $source, $start->id);
 
-            $this->commands->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, $open);
-        });
+            yield new OpenHostProcessCommand($process->host_id, $runtime->id, $probe, $source, $start->id);
+        };
+
+        yield from $this->heartbeats->continueStart($start, $step);
     }
 }

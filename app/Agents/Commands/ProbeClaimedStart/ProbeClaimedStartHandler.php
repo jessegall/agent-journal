@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\ProbeClaimedStart;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Agents\Drivers\Enums\ExecutablePlace;
 use App\Agents\Drivers\Processes\AgentImageProbes;
 use App\Agents\Drivers\Setup\DriverProfile;
 use App\Agents\Drivers\Setup\DriverProfiles;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Contracts\JournalCommands;
 use App\Hosts\Commands\OpenHostProcess\OpenHostProcessCommand;
 use App\Hosts\Contracts\HostDriverImages;
 use App\Models\Agents\AgentRuntime;
@@ -24,20 +23,22 @@ use App\Models\Sessions\SessionProcess;
 use App\Sessions\StartHeartbeats;
 use App\Values\HostInstructionSource;
 use App\Values\HostProcessPlan;
+use Generator;
 
+#[AtomicChildren('The version probe opens with the start it probes.')]
 final readonly class ProbeClaimedStartHandler implements CommandHandler
 {
-    private const string TRUSTED_ENTRY = 'headless starts';
-
     public function __construct(
         private DriverProfiles $profiles,
         private HostDriverImages $images,
         private AgentImageProbes $probes,
         private StartHeartbeats $heartbeats,
-        private JournalCommands $commands,
     ) {}
 
-    public function handle(ProbeClaimedStartCommand $command): void
+    /**
+     * @return Generator<int, OpenHostProcessCommand, mixed, void>
+     */
+    public function handle(ProbeClaimedStartCommand $command): Generator
     {
         $start = SessionProcess::findLockedById($command->startId);
 
@@ -67,8 +68,7 @@ final readonly class ProbeClaimedStartHandler implements CommandHandler
         }
 
         $source = HostInstructionSource::fromJournal();
-        $open = new OpenHostProcessCommand($runtime->host_id, $runtime->id, $probe, $source, $start->id);
-        $this->commands->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, $open);
+        yield new OpenHostProcessCommand($runtime->host_id, $runtime->id, $probe, $source, $start->id);
     }
 
     /**
