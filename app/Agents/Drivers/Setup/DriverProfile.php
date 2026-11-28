@@ -131,6 +131,7 @@ final readonly class DriverProfile
                 : $this->placed($arguments->build($start->resumed()), $start->executablePlace),
             restartWhenFile: $plan->restartWhenFile,
             keptFiles: $plan->keptFiles,
+            stateFiles: $plan->stateFiles,
         );
     }
 

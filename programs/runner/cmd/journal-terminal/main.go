@@ -157,6 +157,9 @@ func start(
 	if err := kept.Provide(prepared.KeptFiles); err != nil {
 		return 1, err
 	}
+	if err := prepared.MergeStateFiles(); err != nil {
+		return 1, err
+	}
 	defer func() {
 		if err := kept.Keep(prepared.KeptFiles); err != nil {
 			fmt.Fprintln(stderr, "journal-terminal: the sign-in was not kept:", err)

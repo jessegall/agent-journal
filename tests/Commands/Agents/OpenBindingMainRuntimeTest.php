@@ -272,13 +272,44 @@ final class OpenBindingMainRuntimeTest extends TestCase
         $plan = $this->start($binding, [])->assertCreated()->json('plan');
 
         $this->journal->assertResult(
-            [['home', 'account'], ['{folder:account}/.credentials.json'], [], true],
+            [
+                ['home', 'account'],
+                ['{folder:account}/.credentials.json', '{folder:account}/.claude.json'],
+                [],
+                true,
+            ],
             [
                 $plan['folders'],
                 $plan['kept_files'],
                 array_values(array_intersect(['HOME', 'PATH', 'CLAUDE_CONFIG_DIR'], $plan['inherit'])),
                 in_array('CLAUDE_CONFIG_DIR={folder:account}', $plan['environment'], true),
             ],
+        );
+    }
+
+    public function test_the_owners_terminal_has_every_first_run_screen_answered_for_its_work_folder(): void
+    {
+        $binding = $this->connected('the-ticket', self::NONCE);
+
+        $plan = $this->start($binding, [])->assertCreated()->json('plan');
+
+        $this->journal->assertResult(
+            [[
+                'file' => '{folder:account}/.claude.json',
+                'fields' => [
+                    'hasCompletedOnboarding' => true,
+                    'theme' => 'dark',
+                    'bypassPermissionsModeAccepted' => true,
+                    'projects' => ['{workdir}' => ['hasTrustDialogAccepted' => true]],
+                ],
+            ]],
+            array_map(
+                fn (array $stateFile) => [
+                    'file' => $stateFile['file'],
+                    'fields' => json_decode($stateFile['fields'], true, flags: JSON_THROW_ON_ERROR),
+                ],
+                $plan['state_files'],
+            ),
         );
     }
 

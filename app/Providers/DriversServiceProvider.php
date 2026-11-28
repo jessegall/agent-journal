@@ -11,6 +11,7 @@ use App\Agents\Drivers\ClaudeCode\ClaudeCodeAdapter;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeArguments;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeChangeEffort;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeChangeModel;
+use App\Agents\Drivers\ClaudeCode\ClaudeCodeFirstRunState;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeJournalServer;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeKeptSignIn;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeLayout;
@@ -60,6 +61,7 @@ use App\Agents\Drivers\Setup\ModelCheck;
 use App\Agents\Drivers\Setup\SignInSetup;
 use App\Agents\Drivers\Setup\VersionLine;
 use App\Agents\Drivers\Setup\VersionProbe;
+use App\Agents\Drivers\StartConditions\AccountFolderOnHost;
 use App\Agents\Drivers\StartConditions\AccountStart;
 use App\Agents\Drivers\StartConditions\AccountTerminal;
 use App\Agents\Drivers\StartConditions\AccountWithoutFolder;
@@ -215,6 +217,7 @@ final class DriversServiceProvider extends ServiceProvider
                 ConditionalPart::for(new AnyContext(), ClaudeCodeSettingsFile::class),
                 ConditionalPart::for(new HostAccountTerminal(), StatusLineSocket::class),
                 ConditionalPart::for(new OwnTerminalStart(), ClaudeCodeKeptSignIn::class),
+                ConditionalPart::for(new AccountFolderOnHost(), ClaudeCodeFirstRunState::class),
                 ConditionalPart::forAccount(new AccountTerminal(), ClaudeCodeTranscriptRestart::class),
             )
             ->build($reflectors);

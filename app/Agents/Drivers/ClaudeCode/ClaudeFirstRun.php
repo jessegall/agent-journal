@@ -14,8 +14,8 @@ use stdClass;
 
 /**
  * Claude Code's first run in an account folder: its welcome and security screens, the theme it asks for, the warning
- * of the mode every session runs in, and the question whether to trust the folder a session works in. Claude Code keeps the answers in the folder's own state file, which no setting replaces, so they
- * are written there once.
+ * of the mode every session runs in, and the question whether to trust the folder a session works in. Claude Code
+ * keeps the answers in the folder's own state file, which no setting replaces, so they are written there once.
  */
 final readonly class ClaudeFirstRun implements AccountFirstRun
 {
@@ -40,6 +40,30 @@ final readonly class ClaudeFirstRun implements AccountFirstRun
     private const string NEVER_ASKS_ACCEPTED = 'bypassPermissionsModeAccepted';
 
     public function __construct(private Files $files) {}
+
+    /**
+     * The answers to every first-run screen for a session working in the folder, as the fields of the state file: a
+     * start hands them to the host, which merges them into the account folder's file before Claude Code runs.
+     *
+     * @return array<string, mixed>
+     */
+    public static function answersFor(string $workFolder): array
+    {
+        return [
+            self::WELCOME_PASSED => true,
+            self::THEME => self::CHOSEN_THEME,
+            self::NEVER_ASKS_ACCEPTED => true,
+            self::FOLDERS => [$workFolder => [self::FOLDER_TRUSTED => true]],
+        ];
+    }
+
+    /**
+     * The state file in an account folder, as the process names it.
+     */
+    public static function stateFileIn(string $accountFolder): string
+    {
+        return $accountFolder.'/'.self::STATE_FILE;
+    }
 
     /**
      * Settles the first run in the account folder its owner hands over. The state file is Claude Code's own, with
