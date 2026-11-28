@@ -27,7 +27,6 @@ final readonly class RestoreState implements Pipe
     {
         $class = $arguments->type->stateClass;
         $state = Reflector::of($class)->newInstanceWithoutConstructor();
-        assert($state instanceof AgentState);
 
         foreach (StateValues::dataProperties($class) as $property) {
             if (! array_key_exists($property->name(), $arguments->propertyValues)) {

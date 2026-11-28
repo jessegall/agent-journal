@@ -8,7 +8,6 @@ use App\Stacks\AgentState;
 use App\Stacks\Contracts\FrameFactory;
 use App\Stacks\Frames\Frame;
 use Carbon\CarbonImmutable;
-use Tests\Fixtures\Hooks\InMemoryFrameFactory;
 
 /**
  * A frame factory for tests: a pushed state is framed under the key given for its class, or its class name, and new

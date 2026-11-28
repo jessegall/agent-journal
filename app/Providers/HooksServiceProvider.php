@@ -216,15 +216,16 @@ final class HooksServiceProvider extends ServiceProvider
      */
     private static function baseStateOf(mixed $entry): string
     {
-        $isBaseState = is_string($entry)
-            && Reflector::exists($entry)
-            && Reflector::of($entry)->isSubclassOf(AgentState::class)
-            && States::startsFrom($entry, SessionStart::class);
-
-        if (! $isBaseState) {
+        if (! is_string($entry) || ! Reflector::exists($entry)) {
             throw InvalidBaseState::for(is_string($entry) ? $entry : get_debug_type($entry));
         }
 
-        return $entry;
+        $type = Reflector::of($entry);
+
+        if (! $type->isSubclassOf(AgentState::class) || ! States::startsFrom($type->name(), SessionStart::class)) {
+            throw InvalidBaseState::for($entry);
+        }
+
+        return $type->name();
     }
 }

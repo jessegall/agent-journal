@@ -592,7 +592,7 @@ final class AgentStackTest extends TestCase
     {
         return new AgentStack(
             array_values($frames),
-            new InMemoryFrameFactory(),
+            new InMemoryFrameFactory([InMemoryTaskState::class => 'tasks.work']),
             new StackTarget('agent-1', 'session-1'),
         );
     }
