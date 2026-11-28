@@ -11,7 +11,7 @@ use App\Projects\Values\RevokedBindings;
 use App\Support\Command;
 
 /**
- * The owner revokes several connected folders at once, chosen in the Connect a project window, such as every
+ * The owner revokes several connected folders at once, chosen in the Connected projects window, such as every
  * folder on a lost laptop: one write, so the request's key receipts it once.
  *
  * @extends Command<RevokedBindings>

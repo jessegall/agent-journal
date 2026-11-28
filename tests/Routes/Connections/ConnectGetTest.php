@@ -11,7 +11,7 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * The owner opens Connect a project; a user the page is hidden from is refused.
+ * The owner opens Connected projects; a user the page is hidden from is refused.
  */
 #[TestsRoute('GET', 'connections.connect')]
 final class ConnectGetTest extends GuardedRouteEntryTestCase

@@ -26,7 +26,7 @@ use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 
 /**
- * The Connect a project window: this server's name and origin, whether it may issue install lines, the projects a
+ * The Connected projects window: this server's name and origin, whether it may issue install lines, the projects a
  * Join line can join with their environments, and every connected folder, each with where it stands at server time.
  */
 final readonly class ConnectedProjects

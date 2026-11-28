@@ -98,7 +98,11 @@ final readonly class SettingsIndex extends SettingsPage
         return 2 * ($position === false ? count(self::ORDER) : $position) + ($this->isSwitched($group) ? 0 : 1);
     }
 
-    private function sectionOf(SettingsCatalogueData $owner, SettingGroupData $group, ConnectionCursors $cursors): SettingsGroup
+    private function sectionOf(
+        SettingsCatalogueData $owner,
+        SettingGroupData $group,
+        ConnectionCursors $cursors,
+    ): SettingsGroup
     {
         $fixed = [
             'owner' => $owner->owner,
@@ -218,7 +222,7 @@ final readonly class SettingsIndex extends SettingsPage
         } catch (ServerOriginInvalid $invalid) {
             return [SettingsRow::build()
                 ->key('projects')
-                ->label('Connect a project')
+                ->label('Connected projects')
                 ->value($invalid->getMessage())
                 ->finish()->inBlock()];
         }
@@ -236,7 +240,7 @@ final readonly class SettingsIndex extends SettingsPage
 
         return [SettingsRow::build()
             ->key('projects')
-            ->label('Connect a project')
+            ->label('Connected projects')
             ->control($panel)
             ->isBlock(true)
             ->finish()];

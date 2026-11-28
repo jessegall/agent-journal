@@ -12,7 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
- * Revokes the bindings the owner chose in the Connect a project window in one command, and shows the window again
+ * Revokes the bindings the owner chose in the Connected projects window in one command, and shows the window again
  * with each binding's outcome.
  */
 final readonly class RevokeProjectBindingsController

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Enums;
 
 /**
- * What keeps this server from issuing install lines, each with the sentence the Connect a project page shows.
+ * What keeps this server from issuing install lines, each with the sentence the Connected projects page shows.
  */
 enum InstallLineHold: string
 {
