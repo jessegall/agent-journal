@@ -4080,13 +4080,16 @@ function ncFresh(){const ok=okProgs(),L=MC.last,prog=ok.includes(L.prog)?L.prog:
   const same=prog===L.prog,acct=same&&acctsFor(prog).some(a=>a.ok&&a.n===L.acct)?L.acct:(acctsFor(prog).find(a=>a.ok)||{n:null}).n;
   const pr=prjFind(MC.lastProj)&&prjFind(MC.lastProj).on!=='gone'?MC.lastProj:(PRJ[0]||{}).id||null,P0=prjFind(pr);
   const mode=MC.lastMode==='worktree'&&P0&&wtWhy(P0)===''?'worktree':null;
-  return {prog,acct,model:same&&PROG[prog].models.includes(L.model)?L.model:DEF[prog].model,effort:same&&L.effort?L.effort:DEF[prog].effort,title:'',msg:'',busy:false,err:'',fresh:true,proj:pr,mode,q:'',shown:PRJ_PAGE}}
+  return {prog,acct,model:same&&PROG[prog].models.includes(L.model)?L.model:DEF[prog].model,effort:same&&L.effort?L.effort:DEF[prog].effort,title:'',msg:'',busy:false,err:'',fresh:true,proj:pr,mode,live:false,loading:false,q:'',shown:PRJ_PAGE}}
 function ncOpen(proj){if(NC){ncShut();return}if(page!=='home')page='home';menu=null;addpop=null;MC.nw=null;MC.pick=null;
   if(MC.ncDraft){NC=MC.ncDraft;MC.ncDraft=null;NC.busy=false;NC.fresh=true;if(!prjFind(NC.proj))NC.proj=(PRJ[0]||{}).id||null}else NC=ncFresh();
-  if(typeof proj==='string'&&prjFind(proj)){NC.proj=proj;NC.mode=null}render()}
+  if(typeof proj==='string'&&prjFind(proj)){NC.proj=proj;NC.mode=null;NC.live=false}
+  const ae=document.activeElement;NC.back=ae&&ae.dataset&&ae.dataset.fk?ae.dataset.fk:'mcnew';
+  /* Projects load only while the dialog is open: a moment of Loading, then the first page. */
+  const k=NC;k.loading=true;render();setTimeout(()=>{if(NC!==k)return;k.loading=false;ncDraw()},600)}
 openNew=ncOpen;
-function ncShut(){if(!NC||NC.busy)return;NC=null;ncDraw();focusFk('mcnew')}
-function ncChoose(g,v){if(!NC||NC.busy)return;NC[g]=v;NC.err='';
+function ncShut(){if(!NC||NC.busy)return;const back=NC.back||'mcnew';NC=null;ncDraw();focusFk($(`[data-fk="${CSS.escape(back)}"]`)?back:'mcnew')}
+function ncChoose(g,v){if(!NC||NC.busy)return;NC[g]=v;NC.err='';if(g==='mode'&&v!=='direct')NC.live=false;
   if(g==='prog'){NC.model=DEF[v].model;NC.effort=DEF[v].effort;NC.acct=(acctsFor(v).find(x=>x.ok)||{n:null}).n}
   ncDraw();ncFocus(`[data-ncopt="${g}|${NC[g]}"]`)}
 function ncHtml(){const k=NC,n=ncN(),ok=okProgs(),no=Object.keys(PROG).filter(p=>!ok.includes(p)),P=PROG[k.prog],dis=k.busy?'disabled':'';
@@ -4108,9 +4111,12 @@ function ncHtml(){const k=NC,n=ncN(),ok=okProgs(),no=Object.keys(PROG).filter(p=
   return `<div class="scrim" data-ncx></div><div class="cdlg nc10" id="nc10" role="dialog" aria-modal="true" aria-labelledby="nct" tabindex="-1">
     <header><span class="av">${I('plus','s14')}</span><b id="nct">New chat</b><button class="ib" data-ncx aria-label="Close" ${dis}>${I('close','s14')}</button></header>
     <div class="cbody">${body}</div>
-    <footer><span class="sum" ${k.busy?'role="status"':''} title="${esc(ncSum(k))}">${k.busy?'Making the chat and starting its agent…':ok.length?esc(ncSum(k)):''}</span>
-      <button class="btn sm" data-ncx data-nccancel ${dis}>Cancel</button><button class="btn sm primary" data-ncgo ${k.busy||!ncReady(k)?'disabled':''} ${k.busy?'aria-busy="true"':''} ${!k.busy&&k.acct&&!ncReady(k)?`title="${!k.proj?'Choose a project':'Choose how it works on the files'}"`:''}>${label}</button></footer></div>`}
-const ncReady=k=>!!(k.acct&&k.proj&&k.mode&&prjFind(k.proj));
+    <footer><span class="sum" ${k.busy?'role="status"':''} title="${esc(ncSum(k))}">${k.busy?esc(k.busyText||'Making the chat and starting its agent…'):ok.length?esc(ncSum(k)):''}</span>
+      <button class="btn sm" data-ncx data-nccancel ${dis}>Cancel</button><button class="btn sm primary" data-ncgo ${k.busy||!ncReady(k)?'disabled':''} ${k.busy?'aria-busy="true"':''} ${!k.busy&&k.acct&&!ncReady(k)?`title="${esc(ncWait(k))}"`:''}>${label}</button></footer></div>`}
+/* One guard for the button and every shortcut: what Start still waits for, or nothing. */
+function ncWait(k){const p=prjFind(k.proj);if(!k.acct)return 'Choose a signed-in account';if(k.loading)return 'The projects are loading';if(!p||p.on==='gone')return 'Choose a project';
+  if(prjWhy(p,k))return prjWhy(p,k);if(!k.mode)return 'Choose how it works on the files';if(k.mode==='direct'&&!k.live)return 'Confirm that it may write in your files directly';return ''}
+const ncReady=k=>ncWait(k)==='';
 function ncSum(k){const p=prjFind(k.proj),d=`${PROG[k.prog].t} · ${k.model} · ${k.effort} effort`;
   if(!p)return d+' · no project chosen';
   return `${d} · ${p.label} on ${p.machine} · ${k.mode==='direct'?"the project's files · reads and writes":k.mode==='worktree'?'a Git worktree · reads and writes':'choose how it works on the files'}`}
@@ -4134,7 +4140,9 @@ function ncWire(host){const on=(s,f)=>$$(s,host).forEach(f),dlg=$('#nc10',host);
       const dir={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!dir)return;e.preventDefault();e.stopPropagation();
       const g=[...b.parentElement.querySelectorAll('[data-ncopt]:not([disabled])')],nx=g[(g.indexOf(b)+dir+g.length)%g.length],[gg,v]=nx.dataset.ncopt.split('|');ncChoose(gg,v)}});
   on('[data-ncpq]',i=>i.oninput=()=>{NC.q=i.value;NC.shown=PRJ_PAGE;ncDraw()});
-  on('[data-ncmore]',b=>b.onclick=()=>{const was=NC.shown;NC.shown+=PRJ_PAGE;ncDraw();const r=$$('[data-ncproj]',host)[was];if(r)r.focus()});
+  on('[data-ncmore]',b=>b.onclick=()=>{const k=NC,was=k.shown;k.moreBusy=true;ncDraw();
+    setTimeout(()=>{if(NC!==k)return;k.moreBusy=false;k.shown+=PRJ_PAGE;ncDraw();const r=$$('[data-ncproj]',$('#nc10h'))[was];if(r)r.focus()},450)});
+  on('[data-nclive]',x=>x.onchange=()=>{NC.live=x.checked;ncDraw()});
   on('[data-ncconn]',b=>b.onclick=()=>{MC.ncDraft=NC;NC=null;page='settings';SET.remote_projects=true;render()});
   on('[data-ncproj]',b=>{b.onclick=()=>ncPick(b.dataset.ncproj);
     b.onkeydown=e=>{const dir={ArrowDown:1,ArrowUp:-1}[e.key];if(e.key==='Enter'){e.preventDefault();ncGo();return}if(!dir)return;e.preventDefault();e.stopPropagation();
@@ -4145,12 +4153,15 @@ function ncWire(host){const on=(s,f)=>$$(s,host).forEach(f),dlg=$('#nc10',host);
     if(e.key==='Enter'&&(e.metaKey||e.ctrlKey||e.target.id==='nctitle')){e.preventDefault();ncGo();return}
     if(e.key==='Tab'){const f=$$('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])',dlg).filter(x=>x.tabIndex!==-1&&x.offsetParent);if(!f.length)return;
       const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}}
-function ncGo(){const k=NC;if(!k||k.busy||!ncReady(k))return;k.busy=true;k.err='';ncDraw();ncFocus('[data-ncgo]');
+function ncGo(){const k=NC;if(!k||k.busy||!ncReady(k))return;k.busy=true;k.err='';k.busyText='';ncDraw();ncFocus('[data-ncgo]');
   setTimeout(()=>{if(NC!==k)return;const p=prjFind(k.proj),refuse=w=>{k.busy=false;k.err=w;render();ncFocus('[data-ncgo]')};
     if(MC.unlinkNext){MC.unlinkNext=false;p.on='gone';k.mode=null;return refuse(`${p.label} on ${p.machine} was unlinked from this journal; choose another project`)}
-    if(!p.on)return refuse(`${p.machine} is offline, so it cannot open ${p.label}; choose another project, or Start again when it is back`);
     if(MC.failNext){MC.failNext=false;return refuse(`${k.acct} reached its usage limit for now`)}
-    const c=newChat7(),a=agentOf(c),n=PK[c].n,nm='Agent '+n,to={prog:k.prog,acct:k.acct,model:k.model},msg=k.msg.trim();
+    /* A lost answer: the same request key finds the start that was accepted, so nothing is made twice. */
+    if(MC.lostNext){MC.lostNext=false;k.busyText='No answer came back; looking the start up by its key…';ncDraw();
+      return setTimeout(()=>{if(NC!==k)return;ncMade(k,p);toast('It had started: this is its chat, and its first message went once')},1600)}
+    ncMade(k,p)},1400)}
+function ncMade(k,p){{const c=newChat7(),a=agentOf(c),n=PK[c].n,nm='Agent '+n,to={prog:k.prog,acct:k.acct,model:k.model},msg=k.msg.trim();
     MEM[a].name=nm;CONV[c].name=k.title.trim()||nm;MAINS.add(a);swApply(c,to);EFFC[c]=k.effort;MC.last={...to,effort:k.effort};MC.lastProj=p.id;MC.lastMode=k.mode;
     delete NOSESS[c];delete PK[c];STATE[c]='Verifying session';WHERE[c]={proj:p.id,mode:k.mode,branch:'journal/agent-'+n};
     CONV[c].msgs.push(['sys',`You started ${nm} · ${drvShort(to)} · ${k.effort} effort · ${esc(whereLine(c))}`]);
@@ -4158,7 +4169,7 @@ function ncGo(){const k=NC;if(!k||k.busy||!ncReady(k))return;k.busy=true;k.err='
     NC=null;openChat(c);focusFk('compose:'+c);
     setTimeout(()=>{if(!CONV[c])return;if(dl)dl.to=[[a,'delivered']];STATE[c]=msg?'Working · reads your message':'Idle · waits for you';
       CONV[c].msgs.push(['ag','now',msg?`${nm} here. I've read the journal and your message; on it.`:`${nm} here. I've read the journal; what should I work on?`]);render();
-      if(msg)setTimeout(()=>{if(CONV[c]&&/^Working/.test(STATE[c]||'')){STATE[c]='Idle · waits for you';render()}},2200)},1300)},1400)}
+      if(msg)setTimeout(()=>{if(CONV[c]&&/^Working/.test(STATE[c]||'')){STATE[c]='Idle · waits for you';render()}},2200)},1300)}}
 AFTER_RENDER.push(ncDraw);
 
 /* ---- The bar: no ⌥N mark after the label --------------------------------------------------------------------------- */
@@ -4169,14 +4180,15 @@ abarHtml=function(){return r9Bar().replace(/<span class="k7">⌥N<\/span>/,'').r
 STEPS.many[1]=STEPS.many[1].replace('New chat (⌥N) opens a tab that asks what runs the new agent (step 21).','New chat (⌥N) opens a dialog that asks what runs the new agent and on which project (step 31).');
 /* Round 7 gave step 21 the key of step 1 (start). Day one gets its own caption back and step 21 its own key. */
 STEPS.start=['1 · Day one','A new user sees only the chat in the middle, centred at the reading width, with the composer under it. The + in the agent bar adds a window; ⌘K does everything.'];
-STEPS.ended=['21 · An ended chat','Agent 2\'s session was ended. Its chat keeps its history and its composer, as every chat does: there is no start picker in a chat. Type a message and send it: the journal starts a new session, which reads this chat first, and Agent 2 answers. To change its model or effort first, open the agent\'s menu above the composer (its name on the right): Model and Effort sit under its name, and the change holds from its next session. The start dialog exists only for New chat (step 31).',''];
-Object.defineProperty(STEPS.ended,2,{get:failTool});
-STEPS.newdlg=['31 · New chat','New chat (after the tabs, at the foot of the chat list, in ⌘K, or ⌥N) opens a dialog; nothing is made yet. It chooses for a new main agent, the last choice already chosen: the driver (only signed-in ones, each naming its account), the account when a driver has more than one, the model and the effort. Then the project, found by name and told apart by machine and environment, and how the agent works on its files: the project\'s files themselves, shared with you, or a Git worktree of its own in the project\'s .journal folder, never chosen for you. Then an optional title and first message. Start makes the chat and starts its agent; the summary names the project, the machine and the access. Try go-host (its machine is offline), design-notes (not a Git folder) or website (no commit yet). Cancel, Esc or a click outside makes nothing.',''];
-Object.defineProperty(STEPS.newdlg,2,{get:()=>failTool()+` <button class="tbtn" data-ncunlink aria-pressed="${!!MC.unlinkNext}">The chosen project gets unlinked</button> <button class="tbtn" data-ncnone aria-pressed="${!!MC.noProj}">No project is ready</button>`});
+STEPS.ended=['21 · An ended chat','Agent 2\'s session was ended. Its chat keeps its history and its composer, as every chat does: there is no start picker in a chat. Type a message and send it: the journal starts a new session, which reads this chat first, and Agent 2 answers. To change its model or effort first, open the agent\'s menu above the composer (its name on the right): Model and Effort sit under its name, and the change holds from its next session. The row above the composer names where it starts: the same project and the same worktree, never another. Turn on “The next start fails” for a failed preparation with Try again for the same agent, or “Its project was unlinked”: the start fails in this chat, says the worktree is kept, and a new project needs a new chat. The start dialog exists only for New chat (step 31).',''];
+STEPS.newdlg=['31 · New chat','New chat (after the tabs, at the foot of the chat list, in ⌘K, or ⌥N) opens a dialog; nothing is made yet. It chooses for a new main agent, the last choice already chosen: the driver (only signed-in ones, each naming its account), the account when a driver has more than one, the model and the effort. Then the project, found by name and told apart by machine and environment, and how the agent works on its files: the project\'s files themselves, shared with you, or a Git worktree of its own in the project\'s .journal folder, never chosen for you. Then an optional title and first message. The projects load when the dialog opens. A choice that cannot run says why and Start waits: go-host (Build box is offline), shop (Studio Mac\'s runner has no Docker), the Journal server agent-journal with Codex (not installed there), design-notes (not a Git folder, so no worktree) and website (no commit yet). The project\'s files ask for an explicit yes to live writes. Changing the project asks for the files choice again where it no longer fits. Start makes the chat and starts its agent; the summary names the project, the machine and the access. Cancel, Esc or a click outside makes nothing and returns focus to where the dialog was opened. “The answer gets lost” looks the start up by its key and opens that one chat.',''];
+Object.defineProperty(STEPS.newdlg,2,{get:()=>failTool()+` <button class="tbtn" data-ncunlink aria-pressed="${!!MC.unlinkNext}">The chosen project gets unlinked</button> <button class="tbtn" data-ncnone aria-pressed="${!!MC.noProj}">No project is ready</button> <button class="tbtn" data-nclost aria-pressed="${!!MC.lostNext}">The answer gets lost</button>`});
+Object.defineProperty(STEPS.ended,2,{get:()=>failTool()+` <button class="tbtn" data-endstale aria-pressed="${!!MC.staleNext}">Its project was unlinked</button>`});
 LOADERS.push(()=>{NC=null;PRJ=PRJ_BASE();WHERE={};Object.assign(MC,{noProj:false,unlinkNext:false,lastProj:null,lastMode:null,ncDraft:null});
   if(step==='start'){EXTRA=[];baseInfo();NOSESS={};MAINS.clear();MAINS.add('a1');Object.keys(PK).forEach(k=>delete PK[k]);
     Object.assign(MC,{open:['main'],seen:['main'],next:2});A.mainConv='main'}
-  if(step==='ended'){seed();NOSESS.m2='ended';STATE.m2='Session ended · your next message starts a new one';CONV.m2.msgs.push(['sys','You ended the session of Agent 2 · the chat stays']);
+  if(step==='ended'){seed();NOSESS.m2='ended';WHERE.m2={proj:'p1',mode:'worktree',branch:'journal/agent-2'};
+    STATE.m2='Session ended · agent-journal on MacBook Pro · Git worktree journal/agent-2 · your next message starts it there';CONV.m2.msgs.push(['sys','You ended the session of Agent 2 · the chat stays']);
     MC.open=['main','m2','m3'];MC.seen=['m2','main','m3'];A.mainConv='m2'}
   if(step==='newdlg'){seed();MC.open=['main','m2','m3'];MC.seen=['main','m2','m3'];A.mainConv='main';NC=ncFresh()}});
 /* The step 21 button round 7 added carries the key start; it plays the ended chat now. */
@@ -4184,10 +4196,18 @@ $$('#steps button').forEach(b=>{if(b.dataset.k==='start'&&/^21 /.test(b.textCont
 {const b=document.createElement('button');b.dataset.k='newdlg';b.textContent=STEPS.newdlg[0];b.onclick=()=>{step='newdlg';page='home';load()};$('#steps').append(b)}
 AFTER_RENDER.push(()=>{const sl=$('#sLine');if(!sl)return;
   const u=$('[data-ncunlink]',sl);if(u)u.onclick=()=>{MC.unlinkNext=!MC.unlinkNext;u.setAttribute('aria-pressed',MC.unlinkNext)};
+  const lo=$('[data-nclost]',sl);if(lo)lo.onclick=()=>{MC.lostNext=!MC.lostNext;lo.setAttribute('aria-pressed',MC.lostNext)};
+  const st=$('[data-endstale]',sl);if(st)st.onclick=()=>{MC.staleNext=!MC.staleNext;st.setAttribute('aria-pressed',MC.staleNext)};
   const z=$('[data-ncnone]',sl);if(z)z.onclick=()=>{MC.noProj=!MC.noProj;PRJ=MC.noProj?[]:PRJ_BASE();if(NC){NC.proj=(PRJ[0]||{}).id||null;NC.mode=null}render()}});
 
 /* ---- An ended chat keeps its composer (user 33065): no start picker in any chat; a message starts the new session ---- */
 composer=function(c){if(!CONV[c]||isGroup(c))return r6Composer(c);if(isRetired(c))return r6Composer(c);return row7(c)+r6Composer(c)};
+/* Waking an ended chat keeps the agent's workspace; a source that is gone fails in this chat, and nothing moves it elsewhere. */
+const r10Wake=wake;
+wake=function(c,dl){if(!(MC.staleNext&&WHERE[c]))return r10Wake(c,dl);MC.staleNext=false;const w=WHERE[c],p=prjFind(w.proj),a=agentOf(c);
+  STATE[c]='Starting the session…';render();
+  setTimeout(()=>{if(!CONV[c])return;dl.to=[[a,'failed',`${p.label} on ${p.machine} was unlinked`]];dl.wake=true;STATE[c]='Start failed · its project was unlinked';
+    CONV[c].msgs.push(['sys',`${MEM[a].name} could not start: ${esc(p.label)} on ${esc(p.machine)} was unlinked from this journal. Its worktree ${w.branch} is kept on that machine. Link the folder again, then Try again; another project needs a new chat.`]);render()},1300)};
 /* Model and effort sit in the agent's menu, under its name; a change holds from the next turn, or the next session. */
 const r10Pick=pickHtml;
 pickHtml=function(){let h=r10Pick();const P=MC.pick,c=A.mainConv;
@@ -4254,9 +4274,14 @@ const PRJ_BASE=()=>[
   {id:'p3',label:'design-notes',machine:'MacBook Pro',env:'local',git:false,on:true},
   {id:'p4',label:'website',machine:'Journal server',env:'default',git:true,branch:'main',head:false,on:true,hosted:true},
   {id:'p5',label:'go-host',machine:'Build box',env:'default',git:true,branch:'main',head:true,on:false},
+  {id:'p6',label:'shop',machine:'Studio Mac',env:'local',git:true,branch:'main',head:true,on:true,nodocker:true},
   ...['billing','docs-site','mobile-app','infra','analytics','support-bot','cli','sdk'].map((l,i)=>({id:'q'+i,label:l,machine:i%2?'Build box':'Journal server',env:i%3?'default':'production',git:true,branch:'main',head:true,on:i%2?false:true,hosted:!(i%2)}))];
 const prjFind=id=>PRJ.find(p=>p.id===id);
 const wtWhy=p=>!p.git?'Not a Git folder, so only the project\'s files: a worktree needs Git.':!p.head?'No commit yet: a worktree starts from a commit. Commit once, then choose it.':'';
+/* Why this project cannot run this start at all: the machine, its runner or the driver. Start waits until it can. */
+const prjWhy=(p,k)=>!p.on?`${p.machine} is offline, so it cannot open ${p.label} now. Choose another project, or wait until it is back.`
+  :p.nodocker?`${p.machine}'s runner has Docker turned off, so no agent can run in a container there. Turn Docker on in its runner setup, or choose another project.`
+  :p.nocodex&&k.prog==='codex'?`Codex is not installed on ${p.machine}. Choose Claude Code above, or another project.`:'';
 const prjMeta=p=>`${p.machine} · ${p.env} · ${p.git?'Git · '+p.branch+(p.head?'':' · no commit yet'):'not a Git folder'}`;
 function whereLine(c){const w=WHERE[c],p=w&&prjFind(w.proj);if(!p)return '';return `${p.label} on ${p.machine} · ${w.mode==='direct'?"the project's files":'Git worktree '+w.branch}`}
 function projHtml(k,n){const nm=esc(k.title.trim()||'Agent '+n);
@@ -4264,19 +4289,23 @@ function projHtml(k,n){const nm=esc(k.title.trim()||'Agent '+n);
   const q=k.q.trim().toLowerCase(),all=PRJ.filter(p=>!q||`${p.label} ${p.machine} ${p.env}`.toLowerCase().includes(q)),list=all.slice(0,k.shown),p=prjFind(k.proj);
   const tag=x=>x.on==='gone'?'<span class="tg off">Unlinked</span>':!x.on?'<span class="tg off">Offline</span>':x.here?'<span class="tg">This project</span>':x.hosted?'<span class="tg">On the journal</span>':'';
   const rows=list.map(x=>{const on=x.id===k.proj;return `<button class="pr11" role="option" aria-selected="${on}" tabindex="${on||(!list.some(y=>y.id===k.proj)&&x===list[0])?0:-1}" data-ncproj="${x.id}" ${x.on==='gone'?'disabled':''}><span class="t"><b>${esc(x.label)}</b><small>${esc(prjMeta(x))}</small></span>${tag(x)}</button>`}).join('');
-  const left=all.length-list.length,more=left>0?`<button class="lk more11" data-ncmore>Show ${Math.min(PRJ_PAGE,left)} more · ${left} not shown</button>`:'';
+  const left=all.length-list.length,more=k.moreBusy?'<p class="st11" style="margin:4px 9px" role="status"><span class="spin"></span>Loading more…</p>':left>0?`<button class="lk more11" data-ncmore>Show ${Math.min(PRJ_PAGE,left)} more · ${left} not shown</button>`:'';
+  const head=projHead(k,rows,more);if(k.loading)return head;
   let files='';
-  if(p&&p.on!=='gone'){const why=wtWhy(p),first=!k.mode;
+  if(p&&p.on!=='gone'){const block=prjWhy(p,k),why=block||wtWhy(p),first=!k.mode;
     const mo=(v,b,s,dis)=>`<button class="opt7" role="radio" aria-checked="${k.mode===v}" tabindex="${k.mode===v||(first&&v==='direct')?0:-1}" data-ncopt="mode|${v}" ${dis?'disabled':''}><span class="t"><b>${b}</b><small>${esc(s)}</small></span></button>`;
-    const fx=k.mode==='direct'?`<p class="fx11"><b>Shared editing.</b> ${nm} works in ${esc(p.label)} on ${esc(p.machine)} itself, mounted at <code>/workspace</code>: what it saves is in your folder at once, and what you save is in its. Uncommitted and untracked files are all there; nothing to merge.</p>`
+    if(block)return head+`<span class="lab" id="ncl-f">Files</span><div class="opts7 f11" role="radiogroup" aria-labelledby="ncl-f">${mo('direct',"The project's files",'Not available here',true)}${mo('worktree','A Git worktree','Not available here',true)}</div><p class="err" role="status">${I('alert','s14')}<span style="color:inherit">${esc(block)}</span></p>`;
+    const fx=k.mode==='direct'?`<div class="fx11"><b>Shared editing.</b> ${nm} works in ${esc(p.label)} on ${esc(p.machine)} itself, mounted at <code>/workspace</code>: what it saves is in your folder at once, and what you save is in its. Uncommitted and untracked files are all there; nothing to merge.
+        <label class="cf11"><input type="checkbox" id="nclive" data-nclive ${k.live?'checked':''}><span>Let ${nm} write in these files directly</span></label></div>`
       :k.mode==='worktree'?`<p class="fx11"><b>Its own checkout.</b> Branch <code>journal/agent-${n}</code> from the last commit of ${esc(p.branch)}, checked out in <code>${esc(p.label)}/.journal/worktrees/agent-${n}</code> and mounted at <code>/workspace</code>. Your uncommitted edits stay in your checkout. Stopping and restarting keep the branch; merging or deleting it is yours to do.</p>`
       :`<p class="q7">Choose one; the journal never chooses it for you.</p>`;
     files=`<span class="lab" id="ncl-f">Files</span><div class="opts7 f11" role="radiogroup" aria-labelledby="ncl-f">${mo('direct',"The project's files",'The folder itself, shared with you')}${mo('worktree','A Git worktree',why?'Not available here':'Its own branch, in the project\'s .journal folder',!!why)}</div>${why?`<p class="q7">${esc(why)}</p>`:''}${fx}`}
-  return `<span class="lab" id="ncl-pr">Project</span><input type="search" class="field" id="ncpq" data-ncpq placeholder="Find a project by name, machine or environment" value="${esc(k.q)}" aria-controls="ncpl" autocomplete="off">
-    <div class="pl11" id="ncpl" role="listbox" aria-labelledby="ncl-pr">${rows||`<p class="q7" style="margin:6px 9px">No project matches “${esc(k.q)}”.</p>`}${more}</div>${files}`}
-function ncPick(id){if(!NC||NC.busy)return;const p=prjFind(id);if(!p||p.on==='gone')return;NC.proj=id;NC.err='';if(NC.mode==='worktree'&&wtWhy(p))NC.mode=null;ncDraw();ncFocus(`[data-ncproj="${id}"]`)}
+  return head+files}
+const projHead=(k,rows,more)=>`<span class="lab" id="ncl-pr">Project</span><input type="search" class="field" id="ncpq" data-ncpq placeholder="Find a project by name, machine or environment" value="${esc(k.q)}" aria-controls="ncpl" autocomplete="off">
+    <div class="pl11" id="ncpl" role="listbox" aria-labelledby="ncl-pr" ${k.loading?'aria-busy="true"':''}>${k.loading?'<p class="st11" style="margin:8px 9px" role="status"><span class="spin"></span>Loading the projects you may start on…</p>':rows||`<p class="q7" style="margin:6px 9px">No project matches “${esc(k.q)}”.</p>`}${k.loading?'':more}</div>`;
+function ncPick(id){if(!NC||NC.busy)return;const p=prjFind(id);if(!p||p.on==='gone')return;NC.proj=id;NC.err='';NC.live=false;if(NC.mode==='worktree'&&wtWhy(p)||prjWhy(p,NC))NC.mode=null;ncDraw();ncFocus(`[data-ncproj="${id}"]`)}
 /* A parent agent's start names the project and the files the same way; the child's chat names them under its name. */
-STEPS.helpstart=['32 · A helper\'s project','A parent agent starts helpers through the journal, with the same two choices: the project (its own unless it names another it may use) and the files (the project\'s files or a Git worktree). Each start is one line in the parent\'s chat that names the helper, the project, the machine, the files and what it may do; a read-only profile stays read only, even on the project\'s files. A refused start says why, and the parent chooses again: the journal never moves it to another machine by itself.',''];
+STEPS.helpstart=['32 · A helper\'s project','A parent agent starts helpers through the journal, with the same two choices: the project (its own unless it names another it may use) and the files (the project\'s files or a Git worktree). Each start is one line in the parent\'s chat that names the helper, the project, the machine, the files and what it may do; a read-only profile stays read only, even on the project\'s files. A refused start says why, and the parent chooses again: the journal never moves it to another machine by itself. A helper on another project waits for your yes: the card above the composer names the exact project, files, access and work, and Approve or Decline answers that one request.',''];
 LOADERS.push(()=>{if(step!=='helpstart')return;seed();MC.open=['main'];MC.seen=['main'];A.mainConv='main';
   CONV.main.msgs.push(['me','Get two helpers on the release notes: one writes them, one checks the wording against the design notes.'],
     ['ag','now','Starting Worker 5 on a worktree of agent-journal to write them, and Reader 6 on design-notes to check them. Worker 7 does the changelog script on the server\'s copy.'],
@@ -4284,7 +4313,25 @@ LOADERS.push(()=>{if(step!=='helpstart')return;seed();MC.open=['main'];MC.seen=[
     ['sys','Agent 1 started Reader 6 · design-notes on MacBook Pro · the project\'s files · reads only, as its profile allows'],
     ['sys','Agent 1 could not start Worker 7 · agent-journal on Journal server · Codex is not installed there · Agent 1 may choose again'],
     ['ag','now','Journal server has no Codex, so I asked again for Worker 7 on Claude Code, same project.'],
-    ['sys','Agent 1 started Worker 7 · agent-journal on Journal server · Claude Code · Git worktree journal/worker-7 · reads and writes'])});
+    ['sys','Agent 1 started Worker 7 · agent-journal on Journal server · Claude Code · Git worktree journal/worker-7 · reads and writes'],
+    ['ag','now','One more: Reviewer 8 should check the links against the website project. That is another project, so it needs your yes.'],
+    ['sys','Agent 1 asks to start Reviewer 8 on website, another project · it waits for your yes'])});
+/* A start on another project waits for the owner's yes to that exact request: project, files, access and work. */
+let APPR=null;
+LOADERS.push(()=>{APPR=step==='helpstart'?{state:'ask'}:null});
+ABOVE_COMPOSER.push(c=>{if(!APPR||c!=='main'||APPR.state!=='ask')return '';
+  return `<div class="ap11" role="group" aria-labelledby="ap11t"><div class="t"><b id="ap11t">Agent 1 asks to start Reviewer 8 on another project</b><small>website on Journal server · default · the project's files · reads only · “Check every link in the release notes against the website.”</small><small>A change to any of these needs a new request.</small></div>
+    <button class="btn sm" data-apno data-fk="apno">Decline</button><button class="btn sm primary" data-apyes data-fk="apyes">Approve</button></div>`});
+WIRE_EXTRA.push(on=>{
+  on('[data-apyes]',b=>b.onclick=()=>{APPR.state='done';CONV.main.msgs.push(['sys','You approved Agent 1\'s request · Agent 1 started Reviewer 8 · website on Journal server · the project\'s files · reads only']);render();focusFk('compose:main')});
+  on('[data-apno]',b=>b.onclick=()=>{APPR.state='done';CONV.main.msgs.push(['sys','You declined Agent 1\'s request for Reviewer 8 on website · nothing was started']);render();focusFk('compose:main')})});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.ap11{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:10px 12px;border:1px solid var(--border-3);border-radius:var(--radius-card);background:var(--raised)}
+.ap11 .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ap11 .t b{font-weight:500}.ap11 .t small{font-size:var(--text-small);color:var(--text-3)}
+.cf11{display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--text);font-weight:500;cursor:pointer}
+.cf11 input{margin:0}
+</style>`);
 /* ---- Settings → Connected projects: Link a local folder, New project from Git ------------------------------------- */
 let LF={},GI={};
 const FOLDERS=['shop & co (2026)','journal-site','notes'];
@@ -4296,16 +4343,15 @@ function lfLine(){const L=LF,j=L.as==='join'?prjFind(L.join):null,used=!['idle',
     <button class="btn sm bordered" data-lfcopy data-fk="lfcopy" ${used?'disabled title="This line is on its way. Make a new one to link another folder."':''}>${I('copy','s14')}Copy</button></div>`}
 function lfStatus(){const L=LF,s=L.state;
   return s==='waiting'?'<p class="st11" role="status"><span class="spin"></span>Waiting for the line to run…</p>'
-    :s==='confirming'?`<p class="st11" role="status"><span class="spin"></span>The runner found <code class="fn11">~/code/${esc(L.folder||'shop & co (2026)')}</code> and asks in the terminal whether to link it. Answer there; no answers no and the line stays usable.</p>`
+    :s==='confirming'?`<p class="st11" role="status"><span class="spin"></span>${L.folder==='notes'?'The runner is in <code class="fn11">~/code/journal-site/notes</code> and offers the repository root, <code class="fn11">~/code/journal-site</code>.':`The runner found <code class="fn11">~/code/${esc(L.folder||'shop & co (2026)')}</code>.`} It asks in the terminal whether to link it; no keeps the line usable.</p>`
     :s==='pending'?'<p class="st11" role="status"><span class="spin"></span>Linked. Waiting for its first contact…</p>'
     :s==='ready'?`<p class="st11 ok" role="status">${I('tick','s14')}Ready: ${esc(L.folder||'the folder')} on Studio Mac is a project${L.as==='join'?' environment of '+esc((prjFind(L.join)||{}).label||''):''}. <button class="lk" data-lfstart>Start a chat on it</button></p>`:''}
 function lfHtml(){const L=LF;let b;
-  if(L.state==='idle'&&!L.manual)b=L.noPicker?`<p class="q11">This browser cannot choose a folder. Open a terminal in the project's folder and run this line; it shows the folder it found and asks before it links it.</p>${lfLine()}`
-    :`<div class="row11"><button class="btn sm bordered" data-lfpick data-fk="lfpick">${I('folder','s14')}Choose a folder…</button><span>Or open a terminal in the folder yourself. <button class="lk" data-lfmanual>Show the line</button></span></div>`;
+  if(L.state==='idle'&&!L.manual&&!L.noPicker)b=`<div class="row11"><button class="btn sm bordered" data-lfpick data-fk="lfpick">${I('folder','s14')}Choose a folder…</button><span>Or open a terminal in the folder yourself. <button class="lk" data-lfmanual>Show the line</button></span></div>`;
   else{const asSeg=`<div class="row11"><span>Link it as</span><div class="vseg" role="group" aria-label="Link it as" style="width:max-content"><button data-lfas="new" aria-pressed="${L.as==='new'}" ${L.state!=='picked'&&L.state!=='idle'?'disabled':''}>A new project</button><button data-lfas="join" aria-pressed="${L.as==='join'}" ${L.state!=='picked'&&L.state!=='idle'?'disabled':''}>Join a project</button></div>
       ${L.as==='join'?`<select class="field" style="flex:0 1 260px" data-lfjoin aria-label="The project it joins" ${L.state!=='picked'&&L.state!=='idle'?'disabled':''}>${PRJ.filter(p=>p.on!=='gone').map(p=>`<option value="${p.id}" ${p.id===L.join?'selected':''}>${esc(p.label)} · ${esc(p.machine)} · ${esc(p.env)}</option>`).join('')}</select>`:''}</div>`;
     b=(L.folder?`<div class="row11"><span>Folder</span><code class="fn11">${esc(L.folder)}</code>${L.state==='picked'?'<button class="lk" data-lfpick data-fk="lfpick">Choose another</button>':''}</div>`:'')+asSeg
-      +`<p class="q11">${L.folder?`Open a terminal in <b>${esc(L.folder)}</b> and run this line.`:'Open a terminal in the project\'s folder and run this line.'} It shows the folder it found, with its full path, and asks before it links it. The line works once and expires in 30 minutes.</p>${lfLine()}${lfStatus()}`}
+      +`<p class="q11">${L.noPicker?'This browser cannot choose a folder. ':''}${L.folder?`Open a terminal in <b>${esc(L.folder)}</b> and run this line.`:'Open a terminal in the project\'s folder and run this line.'} The name here is only a hint: the runner shows the folder it is really in, with its full path, and asks before it links it. Choosing a folder or cancelling spends nothing; the line works once and expires in 30 minutes.</p>${lfLine()}${lfStatus()}`}
   return `<div class="srow" style="display:block"><div class="t">Link a local folder<small>Links a project folder on this computer to this journal. The browser reads only the folder's name; nothing is uploaded.</small></div>${b}</div>`}
 function giHtml(){const G=GI,ic={pending:'<span class="spin"></span>',cloning:'<span class="spin"></span>',ready:I('tick','s14'),failed:I('alert','s14')};
   const txt=r=>r.state==='pending'?'Waiting for the journal host…':r.state==='cloning'?'Cloning on Journal server · nothing is usable until it is done':r.state==='ready'?'Ready · default environment · in New chat\'s projects':r.why;
@@ -4331,7 +4377,7 @@ connectHtml=function(){return lfHtml()+giHtml()+r10Connect()};
 function lfAdvance(){const L=LF,t=L.token;L.state='waiting';render();focusFk('lfcopy');
   setTimeout(()=>{if(LF!==L||L.token!==t)return;L.state='confirming';render();
     setTimeout(()=>{if(LF!==L)return;L.state='pending';render();
-      setTimeout(()=>{if(LF!==L)return;L.state='ready';const nm=L.folder||'shop & co (2026)';
+      setTimeout(()=>{if(LF!==L)return;L.state='ready';const nm=L.folder==='notes'?'journal-site':L.folder||'shop & co (2026)';if(L.folder==='notes')L.folder=nm;
         if(L.as==='new'){L.proj='l'+Date.now();PRJ.unshift({id:L.proj,label:nm,machine:'Studio Mac',env:'local',git:true,branch:'main',head:true,on:true})}else L.proj=L.join;
         CONN.projects.unshift(['studio mac','~/code/'+nm,'Connected','Linked just now']);render()},1800)},2600)},2200)}
 WIRE_EXTRA.push(on=>{
@@ -4355,7 +4401,7 @@ AFTER_RENDER.push(()=>{if(page!=='settings'||!LF.choosing)return;const m=$('#mai
   $$('[data-lfno]').forEach(b=>b.onclick=()=>shut(false));$('[data-lfok]',g).onclick=()=>shut(true);
   $$('[data-lfpf]',g).forEach(b=>{b.onclick=()=>{LF.pick=b.dataset.lfpf;$$('[data-lfpf]',g).forEach(x=>x.setAttribute('aria-selected',x===b))};b.ondblclick=()=>{LF.pick=b.dataset.lfpf;shut(true)}});
   g.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();shut(false)}else if(e.key==='Enter'&&e.target.dataset.lfpf){e.preventDefault();LF.pick=e.target.dataset.lfpf;shut(true)}}});
-STEPS.link=['33 · Link a local folder','Settings → Connected projects. Choose a folder… opens the browser\'s own chooser; the page learns only the folder\'s name, never its files or path. Choose a new project or join one already in the journal, then copy the line and run it in a terminal opened in that folder. The line never holds the folder\'s name: the runner shows the folder it found, with its full path, and asks before it links it; then the page waits for its first contact and says Ready. Cancel in the chooser sends nothing. Without a folder chooser, the same line is offered with terminal instructions.',''];
+STEPS.link=['33 · Link a local folder','Settings → Connected projects. Choose a folder… opens the browser\'s own chooser; the page learns only the folder\'s name, never its files or path. Choose a new project or join one already in the journal, then copy the line and run it in a terminal opened in that folder. The line never holds the folder\'s name, which is only a hint: the runner shows the folder it is really in, with its full path (choose notes: it offers the repository root above it), and asks before it links it; then the page waits for its first contact and says Ready. Cancel in the chooser sends nothing and spends no line. Without a folder chooser, the same line and the New or Join choice are offered with terminal instructions.',''];
 Object.defineProperty(STEPS.link,2,{get:()=>`<button class="tbtn" data-lfnopick aria-pressed="${!!LF.noPicker}">This browser has no folder chooser</button>`});
 STEPS.gitnew=['34 · New project from Git','Settings → Connected projects. Paste a public https:// address and Clone: the journal host clones it into a volume of its own, so nothing passes through the browser. The row says Waiting, then Cloning, then Ready with its default environment, and the project is in New chat\'s list; Start a chat on it opens New chat with it chosen. A folder path, an ssh address or an address with a password is refused before anything starts. Try an address with private in it (the host cannot read it) or huge in it (the volume runs out of space): the row says why and offers Try again. Cloning the same address twice shows the one row.',''];
 LOADERS.push(()=>{LF=freshLf();GI=freshGi(step==='gitnew');if(step==='link'||step==='gitnew'){page='settings';SET.remote_projects=true}});
@@ -4366,6 +4412,7 @@ AFTER_RENDER.push(()=>{if(page!=='settings'||!['link','gitnew'].includes(step)||
 const R11_NOTES=[['A project for every start (round 11)','New chat chooses the project after the model and effort: a list found by name, machine or environment, six at a time with Show more, each row with its machine, environment and Git branch, and tags for This project, On the journal, Offline and Unlinked. Two projects with one name are told apart by machine and environment. With no project ready, Start waits and Open Connected projects keeps the dialog\'s choices for the way back. An offline machine or a project unlinked meanwhile is refused with its reason, the choices kept.'],
   ['The project\'s files or a Git worktree','Files: the project\'s files (the folder itself, shared with you: edits land both ways at once) or a Git worktree (its own branch journal/agent-n from the last commit, checked out in the project\'s .journal/worktrees folder; your uncommitted edits stay yours; stop and restart keep it). Never chosen for you; a worktree remembered from last time is offered again where it fits. A plain folder or a repository with no commit offers only the files, and says why. The summary and the chat\'s first line name project, machine and access. A parent agent\'s helper starts name the same in one line each (step 32).'],
   ['Linking a folder and cloning from Git','Settings → Connected projects gains Link a local folder (the browser\'s chooser gives the name only; A new project or Join a project; the existing one-time line, never holding the folder\'s name; the runner confirms the real root in the terminal; Waiting, the runner\'s question, first contact, Ready) and New project from Git (public https:// only; Waiting, Cloning, Ready or a failure with its reason and Try again; the same address twice is one row). A ready project appears once in New chat\'s list.'],
+  ['Readiness, live writes and lost answers (doc 165 revision 2)','One guard serves Start and every shortcut and names what it waits for: an account, the projects loading, a project, a machine that is online, a runner with Docker, a driver installed there, a files choice, and for the project\'s files an explicit “Let it write in these files directly”. Changing the project clears that yes, and the files choice where it no longer fits. A lost answer looks the start up by its key and opens the one chat it made. Cancel returns focus to its opener. A helper on another project waits for the owner\'s yes to its exact request (step 32). An ended chat wakes on the same project and worktree; a source gone fails in that chat with the worktree kept (step 21).'],
   ['An ended chat (user 33065)','No chat shows a start picker any more: an ended or inactive chat keeps its composer, and a message starts its new session. Model and effort sit in the agent\'s menu above the composer, under its name; a change holds from the next turn, or the next session. The start dialog exists only for New chat.']];
 NOTE_CARDS.push(...R11_NOTES);
 if(dn)dn.insertAdjacentHTML('beforeend',R11_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
