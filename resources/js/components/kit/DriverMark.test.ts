@@ -35,4 +35,29 @@ describe('DriverMark', () => {
         expect(mark.attributes('aria-label')).toBe('removed-driver');
         expect(mark.find('[data-driver]').exists()).toBe(false);
     });
+
+    it.each([
+        ['idle', 'Idle', undefined],
+        ['working', 'Working', undefined],
+        ['waiting', 'Waiting on you', 'waiting'],
+        ['failed', 'Failed', 'failed'],
+    ] as const)('shows the %s state with its word as the label and its badge', (state, word, badge) => {
+        const mark = mount(DriverMark, { props: { driver: 'claude-code', size: 12, state } });
+
+        expect(mark.attributes('aria-label')).toBe(word);
+        expect(mark.attributes('title')).toBe(`Claude Code · ${word}`);
+        const shownBadge = mark.find('[data-mark-badge]');
+
+        expect(shownBadge.exists() ? shownBadge.attributes('data-mark-badge') : undefined).toBe(badge);
+    });
+
+    it('breathes only while the agent works, and grays the mark otherwise', () => {
+        const working = mount(DriverMark, { props: { driver: 'claude-code', state: 'working' } });
+        const idle = mount(DriverMark, { props: { driver: 'claude-code', state: 'idle' } });
+
+        expect(working.find('.mark-breathing').exists()).toBe(true);
+        expect(working.find('.grayscale').exists()).toBe(false);
+        expect(idle.find('.mark-breathing').exists()).toBe(false);
+        expect(idle.find('.grayscale').exists()).toBe(true);
+    });
 });

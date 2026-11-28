@@ -94,6 +94,17 @@ describe("ConversationMenu", () => {
     expect(row.find("[data-waits-on-you]").exists()).toBe(true);
   });
 
+  it("shows each row's state on its avatar's mark, with no spinner", async () => {
+    const list = await openList();
+    const stateOf = (id: string) =>
+      list.get(`[data-conversation="${id}"] [data-agent-state]`).attributes("data-agent-state");
+
+    expect(stateOf("main")).toBe("idle");
+    expect(stateOf("reviewer")).toBe("waiting");
+    expect(list.find('[data-conversation="reviewer"] [data-mark-badge="waiting"]').exists()).toBe(true);
+    expect(list.find(".spinner").exists()).toBe(false);
+  });
+
   it("searches the names and underlines the match", async () => {
     const list = await openList();
 

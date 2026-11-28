@@ -1,17 +1,16 @@
 <script setup lang="ts">
-import Avatar from "@kit/Avatar";
 import Button from "@kit/Button";
+import DriverMark from "@kit/DriverMark";
 import Tab from "@kit/Tab";
 import Tabs from "@kit/Tabs";
 import Icon from "@kit/Icon";
 import IconButton from "@kit/IconButton";
-import Status from "@kit/Status";
 import Toast from "@kit/Toast";
 import { useAppContext } from "@kit/appContext";
 import { useHostProp } from "@kit/hostProp";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
-import { sessionLooks } from "../../../sessionLooks";
+import { agentStateOf } from "../../../sessionLooks";
 import { useOpenChats } from "../../../composables/useOpenChats";
 import ChatLayoutPicker from "./ChatLayoutPicker.vue";
 import { onChatChoiceRequest, onNewChatRequest, requestChatList } from "../../../composables/useChatBarAsks";
@@ -153,9 +152,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
               :class="columnAgentIds.includes(agent.id) && 'underline underline-offset-4'"
               @keydown.delete.prevent="close(agent)"
             >
-              <Avatar :participant="{ kind: 'agent', driver: agent.sessionDriver ?? '' }" />
+              <DriverMark :driver="agent.sessionDriver ?? ''" :size="12" :state="agentStateOf(agent)" />
               <span class="min-w-0 truncate">{{ agent.isMain ? `${agent.name} · main` : agent.name }}</span>
-              <Status :state="sessionLooks[agent.status.sessionState]" label="" />
               <template v-if="agent.unreadCount > 0">
                 <span class="font-medium text-text" :aria-label="`${agent.unreadCount} unread`">{{
                   agent.unreadCount

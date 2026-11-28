@@ -4,12 +4,11 @@ import Chip from "@kit/Chip";
 import Icon from "@kit/Icon";
 import IconButton from "@kit/IconButton";
 import ListRow from "@kit/ListRow";
-import Status from "@kit/Status";
 import { timeAgo } from "@kit/format";
 import { computed } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
 import { matchParts } from "../../../chatList";
-import { sessionLooks } from "../../../sessionLooks";
+import { agentStateOf } from "../../../sessionLooks";
 import { carriesRecord } from "../../../composables/useHandOver";
 
 /**
@@ -46,7 +45,11 @@ const doing = computed(() => matchParts(props.agent.status.label, props.search))
     @dragover="carriesRecord($event) && $event.preventDefault()"
     @drop.prevent="emit('drop', $event)"
   >
-    <Avatar :participant="{ kind: 'agent', driver: agent.sessionDriver ?? '' }" size="lg" />
+    <Avatar
+      :participant="{ kind: 'agent', driver: agent.sessionDriver ?? '' }"
+      size="lg"
+      :state="agentStateOf(agent)"
+    />
     <span class="flex min-w-0 flex-1 flex-col leading-[1.25]">
       <span class="flex items-center gap-1.5 text-body text-text">
         <span class="truncate"
@@ -75,7 +78,6 @@ const doing = computed(() => matchParts(props.agent.status.label, props.search))
       <template v-if="agent.lastActiveAt">
         <span>{{ timeAgo(agent.lastActiveAt) }}</span>
       </template>
-      <Status :state="sessionLooks[agent.status.sessionState]" label="" />
     </span>
     <template v-if="isChosen">
       <span title="This chat"><Icon name="tick" :size="14" /></span>

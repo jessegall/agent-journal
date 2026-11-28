@@ -119,6 +119,10 @@
     --color-danger: var(--danger);
     --color-on-danger: var(--on-danger);
     --color-danger-soft: var(--danger-soft);
+    --color-status-working: var(--status-working);
+    --color-status-idle: var(--status-idle);
+    --color-status-waiting: var(--status-waiting);
+    --color-status-failed: var(--status-failed);
     --color-created: var(--created);
     --color-open: var(--open);
     --color-delegated: var(--delegated);
@@ -208,6 +212,10 @@
     --danger: #bf4f3d;
     --on-danger: #ffffff;
     --danger-soft: #c4675a;
+    --status-working: #5d7fae;
+    --status-idle: #8a847d;
+    --status-waiting: #c2650f;
+    --status-failed: var(--danger);
     --created: #2e8a4e;
     --open: #8b8e97;
     --delegated: #6e6861;
@@ -287,6 +295,9 @@
     --danger: #df8b7e;
     --on-danger: #17181b;
     --danger-soft: #d98c8c;
+    --status-working: #8aa2c4;
+    --status-idle: #7f7972;
+    --status-waiting: #e7a052;
     --created: #6cc08b;
     --open: #8b8e96;
     --delegated: #a09a93;
@@ -378,6 +389,17 @@
         to {
             transform: rotate(360deg);
         }
+    }
+
+    /* A working agent's mark breathes slowly instead of spinning; the reduced-motion rule below keeps it still. */
+    @keyframes mark-breathe {
+        50% {
+            opacity: 0.5;
+        }
+    }
+
+    .mark-breathing {
+        animation: mark-breathe 3.6s ease-in-out infinite;
     }
 
     a:hover {
