@@ -183,6 +183,18 @@ final readonly class Frame
     }
 
     /**
+     * What the state's method for a moment of its frame's life returned, as it returned it, for the answer driver.
+     */
+    public function momentReturn(StackMoment $moment): mixed
+    {
+        return match ($moment) {
+            StackMoment::Enter => $this->state->onEnter(),
+            StackMoment::Resume => $this->state->onResume(),
+            StackMoment::Exit => $this->state->onExit(),
+        };
+    }
+
+    /**
      * What the state's listener for the fact returns: nothing, a command or several, which its one caller checks.
      */
     public function answerEvent(Event $event, string $method): mixed

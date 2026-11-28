@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Answers;
 
+use App\Bus\Contracts\AnswerOrigin;
 use App\Bus\EventUnit;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\Support\ActiveEventUnits;
@@ -27,7 +28,14 @@ final readonly class AnswerFrames
     public function forHandler(object $handler): AnswerFrame
     {
         $declaring = new ReflectionMethod($handler, 'handle')->getDeclaringClass()->getName();
-        $origin = ProducerAnswerOrigin::forHandler("{$declaring}::handle", $this->children);
+        return $this->forOrigin(ProducerAnswerOrigin::forHandler("{$declaring}::handle", $this->children));
+    }
+
+    /**
+     * The frame of any producer's origin, with the answer work of the attempt open now.
+     */
+    public function forOrigin(AnswerOrigin $origin): AnswerFrame
+    {
         $work = $this->units->workFor($this->database)->getOrCall(AnswerWork::outsideUnit(...));
 
         return new AnswerFrame($origin, $work);
@@ -66,9 +74,9 @@ final readonly class AnswerFrames
             return $returned;
         }
 
-        $origin = ProducerAnswerOrigin::forListener('held work', $this->children);
-        $answers = $this->units->workFor($this->database)->getOrCall(AnswerWork::outsideUnit(...));
-
-        return HandlerAnswer::drive(new AnswerFrame($origin, $answers), $returned);
+        return HandlerAnswer::drive(
+            $this->forOrigin(ProducerAnswerOrigin::forListener('held work', $this->children)),
+            $returned,
+        );
     }
 }

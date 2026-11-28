@@ -8,8 +8,8 @@ use App\Models\Agents\AgentStackRow;
 use App\Stacks\AgentStack;
 use App\Stacks\AgentState;
 use App\Stacks\Exceptions\FrameNotHeld;
+use App\Stacks\MomentAnswers;
 use App\Stacks\StackRestorer;
-use App\Stacks\StateCommandPublisher;
 use App\Stacks\StateTypes;
 use App\Values\StackTarget;
 
@@ -23,7 +23,7 @@ final readonly class StatePush
     public function __construct(
         private StackRestorer $restorer,
         private StateTypes $types,
-        private StateCommandPublisher $stateCommands,
+        private MomentAnswers $moments,
     ) {}
 
     /**
@@ -85,7 +85,7 @@ final readonly class StatePush
     private function runMoments(StackTarget $target, AgentStack $before, AgentStack $after): void
     {
         if ($after->frameIds() !== $before->frameIds()) {
-            $this->stateCommands->publishMoments($target, $before->snapshot(), $after);
+            $this->moments->drive($target, $before->snapshot(), $after);
         }
     }
 }

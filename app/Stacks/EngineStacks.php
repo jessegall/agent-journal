@@ -24,7 +24,7 @@ final readonly class EngineStacks
         private StatePush $statePush,
         private StackRestorer $restorer,
         private StateTypes $types,
-        private StateCommandPublisher $stateCommands,
+        private MomentAnswers $moments,
     ) {}
 
     public function push(StackTarget $target, AgentState $state): void
@@ -61,7 +61,7 @@ final readonly class EngineStacks
         }
 
         // The moments run first: what a state sets on entering, resuming or leaving is saved with its frame.
-        $this->stateCommands->publishMoments($target, $before->snapshot(), $after);
+        $this->moments->drive($target, $before->snapshot(), $after);
         $row->saveFrames($after->records(), $this->types->ticking());
     }
 
