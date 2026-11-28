@@ -4479,17 +4479,47 @@ function amHtml(){const c=AM.c,d=drv7(c),ended=!!NOSESS[c];
     <div class="am12r"><label for="am12m">Model</label><select class="field" id="am12m" data-am12m data-fk="am12m">${PROG[d.prog].models.map(m=>`<option ${m===d.model?'selected':''}>${esc(m)}</option>`).join('')}</select></div>
     <div class="am12r"><label for="am12e">Effort</label><select class="field" id="am12e" data-am12e data-fk="am12e">${EFF[d.prog].map(e=>`<option ${e===d.effort?'selected':''}>${e}</option>`).join('')}</select></div>
     <div class="am12a" role="group" aria-label="${esc(mainName(c))}'s actions">
-      <button class="mi" data-am12sw data-fk="am12sw" aria-haspopup="dialog">${I('restore','s14')}<span class="lb">Switch driver…<small>Another program or account</small></span></button>
-      <button class="mi" data-am12mem data-fk="am12mem">${I('brain','s14')}<span class="lb">Memories</span></button>
-      <button class="mi" data-am12end data-fk="am12end" ${ended?'disabled title="No session is running"':''}>${I('power','s14')}<span class="lb">End session<small>The chat stays; your next message starts a new one</small></span></button></div></div>`}
+      <button class="mi" data-am12sw data-fk="am12sw" aria-haspopup="dialog">${I('restore','s14')}<span class="lb">Switch driver<small>Another program or account</small></span></button>
+      <button class="mi" data-am12mem data-fk="am12mem">${I('brain','s14')}<span class="lb">Memories<small>What it keeps from one session to the next</small></span></button></div>
+    <div class="am12a am12x" role="group" aria-label="End">
+      <button class="mi end12" data-am12end data-fk="am12end" aria-haspopup="dialog" ${ended?'disabled title="No session is running"':''}>${I('power','s14')}<span class="lb">End session<small>${ended?'No session is running':'Asks first · the chat stays'}</small></span></button></div></div>`}
+/* Ending a session asks first, in a dialog that names the agent and what ending does. */
+let ED=null;
+function edHtml(){const c=ED.c,nm=esc(MEM[agentOf(c)].name),w=working(c);
+  return `<div class="scrim" data-edno></div><div class="cdlg ed12" id="ed12" role="alertdialog" aria-modal="true" aria-labelledby="ed12t" aria-describedby="ed12d">
+    <header><b id="ed12t">End ${nm}'s session?</b></header>
+    <div class="cbody" id="ed12d"><p>${w?`${nm} is working now; ending stops its turn. `:''}The chat and everything in it stay, and so do its memories and its project's files${WHERE_OF(c)}. Your next message to ${nm} starts a new session that reads this chat first.</p></div>
+    <footer><span class="gap"></span><button class="btn sm" data-edno data-fk="edno" ${ED.busy?'disabled':''}>Cancel</button><button class="btn sm danger12" data-edgo data-fk="edgo" ${ED.busy?'disabled aria-busy="true"':''}>${ED.busy?'<span class="spin" aria-hidden="true"></span>Ending…':'End session'}</button></footer></div>`}
+const WHERE_OF=c=>{const s=STATE[c]||'';return /worktree/i.test(s)?', its worktree included':''};
+function edShut(){if(!ED||ED.busy)return;const c=ED.c;ED=null;render();focusFk('chip:'+c)}
+function edGo(){if(!ED||ED.busy)return;const k=ED,c=k.c;k.busy=true;render();focusFk('edgo');
+  setTimeout(()=>{if(ED!==k)return;ED=null;NOSESS[c]='ended';STATE[c]='Session ended · your next message starts a new one';
+    CONV[c].msgs.push(['sys',`You ended the session of ${MEM[agentOf(c)].name} · the chat stays`]);render();focusFk('compose:'+c)},800)}
+AFTER_RENDER.push(()=>{const old=$('#ed12h');if(old)old.remove();if(!ED||page!=='home')return;const m=$('#main');if(!m)return;
+  m.insertAdjacentHTML('beforeend',`<div id="ed12h">${edHtml()}</div>`);const g=$('#ed12');
+  $$('[data-edno]').forEach(b=>b.onclick=edShut);$('[data-edgo]',g).onclick=edGo;
+  g.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();edShut();return}
+    if(e.key==='Tab'){const f=$$('button:not([disabled])',g);if(!f.length)return;const a=f[0],z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.am12x{margin-top:0}
+.am12a .mi.end12,.am12a .mi.end12 .i{color:var(--danger)}
+.am12a .mi.end12 .lb small{color:var(--text-3)}
+.am12a .mi.end12:hover{background:color-mix(in srgb,var(--danger) 8%,transparent);color:var(--danger)}
+.am12a .mi.end12[disabled],.am12a .mi.end12[disabled] .i{color:var(--text-3)}
+.cdlg.ed12{width:420px;max-width:calc(100% - 24px);top:120px}
+.ed12 .cbody p{margin:0;font-size:var(--text-body);line-height:1.5;color:var(--text-2)}
+.btn.danger12{background:var(--danger);border-color:var(--danger);color:var(--on-brand)}
+.btn.danger12:hover{background:color-mix(in srgb,var(--danger) 88%,var(--text))}
+.btn.danger12:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+</style>`);
 function amDraw(){const old=$('#amenu');if(old)old.remove();$$('[data-agentchip]').forEach(b=>b.setAttribute('aria-expanded',!!AM&&AM.c===b.dataset.agentchip));
   if(!AM||page!=='home'||!CONV[AM.c])return;const m=$('#main');if(!m)return;m.insertAdjacentHTML('beforeend',amHtml());const g=$('#amenu'),c=AM.c,nm=()=>MEM[agentOf(c)].name,when=()=>NOSESS[c]?'from its next session':'from its next turn';
   $('[data-am12m]',g).onchange=e=>{const d=drv7(c);swApply(c,{prog:d.prog,acct:d.acct,model:e.target.value});CONV[c].msgs.push(['sys',`You changed ${nm()} to ${esc(e.target.value)} · ${when()}`]);render();focusFk('am12m')};
   $('[data-am12e]',g).onchange=e=>{EFFC[c]=e.target.value;CONV[c].msgs.push(['sys',`You changed ${nm()} to ${e.target.value} effort · ${when()}`]);render();focusFk('am12e')};
   $('[data-am12sw]',g).onclick=()=>{AM=null;openSwitch(c,'chip:'+c)};
   $('[data-am12mem]',g).onclick=()=>{AM=null;openWin('mem:'+agentOf(c))};
-  $('[data-am12end]',g).onclick=()=>{const before=STATE[c];AM=null;NOSESS[c]='ended';STATE[c]='Session ended · your next message starts a new one';render();focusFk('compose:'+c);
-    toast(`Ended the session of ${nm()} · the chat stays`,()=>{delete NOSESS[c];STATE[c]=before;render()})};
+  $('[data-am12end]',g).onclick=()=>{AM=null;ED={c,busy:false};render();focusFk('edno')};
   g.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();amShut(true);return}
     const dir={ArrowDown:1,ArrowUp:-1}[e.key];if(!dir||e.target.tagName==='SELECT')return;e.preventDefault();
     const f=$$('select,button:not([disabled])',g),i=f.indexOf(document.activeElement);if(f.length)f[(i+dir+f.length)%f.length].focus()}}
@@ -4506,11 +4536,11 @@ pickHtml=function(){return r11Pick().replace(/<div class="pacts"[\s\S]*?<\/div>/
 
 /* ---- The steps ---------------------------------------------------------------------------------------------------- */
 STEPS.many[1]=STEPS.many[1].replace('Click the agent\'s name above the composer, or the caret on the chosen tab (or ⌥F),','Click Find, the search button in the chat bar (or ⌥F),');
-STEPS.amenu=['35 · The agent\'s menu and status dots','Each tab carries a status dot instead of a spinner: blue working (Agent 2), gray idle (Agent 1), red failed (Agent 3), orange waiting on you (Designer 262); the chat list rows, the helpers list and the line left of the composer use the same dot. Agent 1\'s menu is open, from its name above the composer: its driver, then Model and Effort, each on its own line, then Switch driver…, Memories and End session. It shows no working state and no search: Find, the search button in the chat bar (⌥F), finds a chat or an agent. Technical details stays the pulse button beside the agent\'s name.',''];
-LOADERS.push(()=>{AM=null;if(step!=='amenu')return;seed();STATE.m2='Working on task 1702';STATE.m3='Start failed · Codex team key reached its usage limit';
+STEPS.amenu=['35 · The agent\'s menu and status dots','Each tab carries a status dot instead of a spinner: blue working (Agent 2), gray idle (Agent 1), red failed (Agent 3), orange waiting on you (Designer 262); the chat list rows, the helpers list and the line left of the composer use the same dot. Agent 1\'s menu is open, from its name above the composer: its driver, then Model and Effort, each on its own line, then Switch driver and Memories, each with a line under it, and below a divider End session in red, which asks in a dialog before it ends anything. It shows no working state and no search: Find, the search button in the chat bar (⌥F), finds a chat or an agent. Technical details stays the pulse button beside the agent\'s name.',''];
+LOADERS.push(()=>{AM=null;ED=null;if(step!=='amenu')return;seed();STATE.m2='Working on task 1702';STATE.m3='Start failed · Codex team key reached its usage limit';
   MC.open=['main','m2','m3','h262'];MC.seen=['main','m2','m3','h262'];A.mainConv='main';setTimeout(()=>{if(step==='amenu'&&!AM)chipOpen('main')},80)});
 {const b=document.createElement('button');b.dataset.k='amenu';b.textContent=STEPS.amenu[0];b.onclick=()=>{step='amenu';page='home';load()};$('#steps').append(b)}
-const R12_NOTES=[['The agent\'s menu (round 12)','Opened from the agent\'s name above the composer, it holds only that agent: its name and driver, Model and Effort on lines of their own (a change holds from the next turn, or the next session), Switch driver…, Memories and End session. No search, no chat list, no Technical details (the pulse button beside the name), no working state (the line left of the composer has it). ↑ ↓ move, Esc returns to the name.'],
+const R12_NOTES=[['The agent\'s menu (round 12)','Opened from the agent\'s name above the composer, it holds only that agent: its name and driver, Model and Effort on lines of their own (a change holds from the next turn, or the next session), Switch driver and Memories with a line each, then below a divider End session in red text with a red icon. End session opens a dialog, “End Agent 1\'s session?”, saying what stays (the chat, its memories, its files) and that the next message starts a new session; Cancel is focused first, End session is the red button and shows Ending… while it works. No search, no chat list, no Technical details (the pulse button beside the name), no working state (the line left of the composer has it). ↑ ↓ move, Esc returns to the name.'],
   ['One status dot','Blue working (also starting), gray idle (also asleep or ended), red failed, orange waiting on you or blocked (a question, a terminal prompt). The same dot in the tabs, the chat list rows, the helpers list and the line left of the composer; its word is its label and its title. Tokens --status-working, --status-idle, --status-failed (the danger token) and --status-waiting, set for light and dark.'],
   ['Find a chat or an agent','A search button on the right of the chat bar, before the layout buttons (⌥F), opens the chat list: search, filters, the chats, New chat at its foot. The chosen tab has no caret any more, and the agent\'s menu no longer holds the list.']];
 NOTE_CARDS.push(...R12_NOTES);
