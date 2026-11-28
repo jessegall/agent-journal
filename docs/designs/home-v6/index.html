@@ -4521,7 +4521,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 let LF={},GI={};
 const FOLDERS=['shop & co (2026)','journal-site','notes'];
 const freshLf=()=>({state:'idle',folder:'',as:'new',join:'p1',choosing:false,pick:FOLDERS[0],manual:false,noPicker:false,token:'jrn_Q4t8-Wd2k-Zp7n'});
-const freshGi=seeded=>({url:'',err:'',seq:3,rows:seeded?[{id:1,url:'https://github.com/acme/private-api',state:'failed',why:'The journal host could not read it: it is private or does not exist. Only public repositories for now; check the address.'}]:[]});
+const freshGi=seeded=>({url:'',err:'',seq:3,rows:seeded?[{id:1,url:'https://github.com/acme/missing-api',state:'failed',why:'Your Git account cannot read it, or it does not exist.'}]:[]});
 const repoName=u=>u.replace(/\/+$/,'').replace(/\.git$/,'').split('/').pop()||u;
 function lfLine(){const L=LF,j=L.as==='join'?prjFind(L.join):null,used=!['idle','picked'].includes(L.state);
   return `<div style="display:flex;gap:6px;margin-top:8px;align-items:center"><code class="field connect-cmd" style="flex:1;width:auto;font-family:var(--font-mono);font-size:var(--text-small)" aria-label="The line to run">journal connect https://journal.transport.app --token ${L.token}${j?' --join '+esc(j.label):''}</code>
@@ -4544,20 +4544,21 @@ function linkedHtml(){const C=CONN;return C.projects.length?C.projects.map(([m,p
   :`<div class="srow"><div class="t">No project linked yet</div></div>`}
 function giHtml(){const G=GI,ic={pending:'<span class="spin"></span>',cloning:'<span class="spin"></span>',ready:I('tick','s14'),failed:I('alert','s14')};
   const txt=r=>r.state==='pending'?'Waiting for the journal host…':r.state==='cloning'?'Cloning on Journal server · nothing is usable until it is done':r.state==='ready'?'Ready · default environment · in New chat\'s projects':r.why;
-  return `<div class="srow" style="display:block"><div class="t">New project from Git<small>A public Git repository, cloned by this journal.</small></div>
+  return `<div class="srow" style="display:block"><div class="t">New project from Git<small>${window.igGitOn&&window.igGitOn()?'Any repository your Git account can read.':'A public repository, or <button class="lk" data-gito>connect a Git account</button> for the rest.'}</small></div>
     <form class="row11" data-giform novalidate><input class="field ${G.err?'bad':''}" id="giurl" data-giurl data-fk="giurl" placeholder="https://github.com/owner/repository" value="${esc(G.url)}" aria-label="Repository address" ${G.err?'aria-invalid="true" aria-describedby="gierr"':''} autocomplete="off"><button class="btn sm bordered" type="submit" data-fk="gigo">Clone</button></form>
     ${G.err?`<div class="errtext" id="gierr">${esc(G.err)}</div>`:''}
     ${G.rows.map(r=>`<div class="gi11 ${r.state==='failed'?'bad':''}" data-girow="${r.id}" tabindex="-1"><span class="mk">${ic[r.state]}</span><span class="t"><b>${esc(repoName(r.url))}</b><small ${r.state==='failed'?'role="alert"':''}>${esc(r.url)} · ${esc(txt(r))}</small></span>
       ${r.state==='ready'?`<button class="btn sm" data-gistart="${r.id}">Start a chat on it</button>`:r.state==='failed'?`<button class="btn sm" data-giretry="${r.id}" data-fk="giretry:${r.id}">Try again</button><button class="btn sm" data-gidrop="${r.id}">Remove</button>`:''}</div>`).join('')}</div>`}
 function giRun(r){r.state='pending';delete r.why;render();
   setTimeout(()=>{r.state='cloning';render();setTimeout(()=>{
-    if(/private/i.test(r.url)){r.state='failed';r.why='The journal host could not read it: it is private or does not exist. Only public repositories for now; check the address.'}
+    if(/missing/i.test(r.url)){r.state='failed';r.why='Your Git account cannot read it, or it does not exist.'}
+    else if(/private/i.test(r.url)&&!(window.igGitOn&&window.igGitOn())){r.state='failed';r.why='It is private: connect a Git account in Integrations, then Try again.'}
     else if(/huge|big/i.test(r.url)){r.state='failed';r.why='The volume ran out of space while cloning. Other projects are fine; free some space, then Try again.'}
     else{r.state='ready';const id='h'+r.id;if(!prjFind(id))PRJ.push({id,label:repoName(r.url),machine:'Journal server',env:'default',git:true,branch:'main',head:true,on:true,hosted:true});r.proj=id}
     render()},2400)},900)}
 function giGo(){const G=GI,u=G.url.trim();
   G.err=!u?'Paste the address of a Git repository.':!/^https:\/\//i.test(u)?'Use an https:// address, such as https://github.com/owner/repository; a folder path or an ssh address cannot be cloned here.'
-    :/^https:\/\/[^\/]*@/i.test(u)?'Leave any name, password or token out of the address: only public repositories for now.':'';
+    :/^https:\/\/[^\/]*@/i.test(u)?'Leave any name, password or token out of the address.':'';
   if(G.err){render();focusFk('giurl');return}
   const same=G.rows.find(r=>r.url===u&&r.state!=='failed');if(same){G.url='';render();const e=$(`[data-girow="${same.id}"]`);if(e)e.focus();return}
   const r={id:G.seq++,url:u};G.rows.unshift(r);G.url='';giRun(r);focusFk('giurl')}
@@ -4578,6 +4579,7 @@ WIRE_EXTRA.push(on=>{
   on('[data-lfstart]',b=>b.onclick=()=>ncOpen(LF.proj));
   on('[data-lfanother]',b=>b.onclick=()=>{const np=LF.noPicker;LF=freshLf();LF.noPicker=np;LF.token='jrn_'+Math.random().toString(36).slice(2,6)+'-'+Math.random().toString(36).slice(2,6)+'-'+Math.random().toString(36).slice(2,6);render();focusFk(np?'lfcopy':'lfpick')});
   on('[data-giform]',f=>f.onsubmit=e=>{e.preventDefault();giGo()});
+  on('[data-gito]',b=>b.onclick=()=>{page='integrations';render()});
   on('[data-giurl]',i=>i.oninput=()=>{GI.url=i.value;if(GI.err){GI.err='';const p=i.selectionStart;render();const n=$('[data-giurl]');if(n){n.focus();n.setSelectionRange(p,p)}}});
   on('[data-giretry]',b=>b.onclick=()=>{const r=GI.rows.find(x=>x.id==b.dataset.giretry);if(r)giRun(r)});
   on('[data-gidrop]',b=>b.onclick=()=>{GI.rows=GI.rows.filter(x=>x.id!=b.dataset.gidrop);render();focusFk('giurl')});
@@ -4593,7 +4595,7 @@ AFTER_RENDER.push(()=>{if(page!=='settings'||!LF.choosing)return;const m=$('#mai
   g.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();shut(false)}else if(e.key==='Enter'&&e.target.dataset.lfpf){e.preventDefault();LF.pick=e.target.dataset.lfpf;shut(true)}}});
 STEPS.link=['33 · Link a local project','Settings → Connected projects: one card on top, Link a local project; the separate Connect a project card with its own token is gone (user 33288), and New project from Git and the linked machines stay below it. Its words are the plain minimum: “In a terminal in shop &amp; co (2026), run:”, then Waiting…, Confirm ~/code/shop &amp; co (2026) in the terminal, Connecting…, Linked, with Start a chat on it and Link another. Choose a folder opens the browser\'s own chooser; the page learns only the folder\'s name, never its files or path. Choose a new project or join one already in the journal, then copy the line and run it in a terminal opened in that folder. The line never holds the folder\'s name, which is only a hint: the runner shows the folder it is really in, with its full path (choose notes: it offers the repository root above it), and asks before it links it; then the page waits for its first contact and says Ready. Cancel in the chooser sends nothing and spends no line. Without a folder chooser, the same line and the New or Join choice are offered with terminal instructions.',''];
 Object.defineProperty(STEPS.link,2,{get:()=>`<button class="tbtn" data-lfnopick aria-pressed="${!!LF.noPicker}">This browser has no folder chooser</button>`});
-STEPS.gitnew=['34 · New project from Git','Settings → Connected projects. Paste a public https:// address and Clone: the journal host clones it into a volume of its own, so nothing passes through the browser. The row says Waiting, then Cloning, then Ready with its default environment, and the project is in New chat\'s list; Start a chat on it opens New chat with it chosen. A folder path, an ssh address or an address with a password is refused before anything starts. Try an address with private in it (the host cannot read it) or huge in it (the volume runs out of space): the row says why and offers Try again. Cloning the same address twice shows the one row.',''];
+STEPS.gitnew=['34 · New project from Git','Settings → Connected projects. Paste an https:// address and Clone: the journal clones any repository the connected Git account can read, private ones too (GitHub is connected, step 36); without one, the subline offers to connect it. The row says Waiting, then Cloning, then Ready with its default environment, and the project is in New chat\'s list; Start a chat on it opens New chat with it chosen. A folder path, an ssh address or an address with a password is refused before anything starts. Try an address with missing in it (the account cannot read it), private in it after disconnecting GitHub, or huge in it (the volume runs out of space): the row says why and offers Try again. Cloning the same address twice shows the one row.',''];
 LOADERS.push(()=>{LF=freshLf();GI=freshGi(step==='gitnew');if(step==='link'||step==='gitnew'){page='settings';SET.remote_projects=true}});
 AFTER_RENDER.push(()=>{if(page!=='settings'||!['link','gitnew'].includes(step)||own)return;const sl=$('#sLine');if(!sl)return;
   sl.innerHTML=`<b>${STEPS[step][0]}</b> · ${STEPS[step][1]}${STEPS[step][2]?' '+STEPS[step][2]:''}`;
@@ -4773,6 +4775,98 @@ const R12_NOTES=[['The agent\'s menu (round 12)','Opened from the agent\'s name 
   ['Find a chat or an agent','A search button on the right of the chat bar, before the layout buttons (⌥F), opens the chat list: search, filters, the chats, New chat at its foot. The chosen tab has no caret any more, and the agent\'s menu no longer holds the list.']];
 NOTE_CARDS.push(...R12_NOTES);
 if(dn)dn.insertAdjacentHTML('beforeend',R12_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
+}
+
+/* =====================================================================================================================
+   Round 17: Integrations (user 33311). The services the journal connects to, each with its mark, whether it is
+   connected and as whom, what it lets the journal do, and Connect (one click to the service and back) or Disconnect.
+   ===================================================================================================================== */
+{
+const IG_BASE=()=>[
+  {id:'github',t:'GitHub',mk:'GH',who:'@studio-team',on:true,git:true,what:['Clone any repository your account can read, private ones too','Open a pull request from an agent\'s branch','Read the issues and reviews an agent is asked about']},
+  {id:'gitlab',t:'GitLab',mk:'GL',who:'@studio-team',on:false,git:true,what:['Clone any repository your account can read','Open a merge request from an agent\'s branch','Read the issues an agent is asked about']},
+  {id:'linear',t:'Linear',mk:'Li',who:'Studio workspace',on:true,what:['Read the issue an agent is asked to work on','Comment an agent\'s progress on it','Move it along when the work is done']},
+  {id:'jira',t:'Jira',mk:'Ji',who:'studio.atlassian.net',on:false,what:['Read the issue an agent is asked to work on','Comment an agent\'s progress on it','Move it along when the work is done']},
+  {id:'sentry',t:'Sentry',mk:'Se',who:'studio-web',on:false,what:['Read an error and its stack for an agent','Link a fix to the error it solves']},
+  {id:'slack',t:'Slack',mk:'Sl',who:'#studio-dev',on:false,what:['Tell a channel when an agent needs you','Answer an agent\'s question from Slack']}];
+let IG=IG_BASE(),IGSEL='github',IGF=null,IGLOCAL=true,IGNO=false;
+const igOf=id=>IG.find(x=>x.id===id);
+window.igGitOn=()=>IG.some(x=>x.git&&x.on);
+const tile=(x,big)=>`<span class="im16${big?' lg':''}" aria-hidden="true">${x.mk}</span>`;
+function igList(){return IG.map(x=>{const sel=x.id===IGSEL;
+  return `<button class="lrow agrid ig16" data-ig="${x.id}" data-fk="ig:${x.id}" ${sel?'aria-selected="true"':''}>${tile(x)}<span class="nm2"><span class="t">${x.t}</span><small>${x.on?'Connected as '+esc(x.who):esc(x.what[0])}</small></span>${x.on?'<span class="st"><span class="dot solid"></span>Connected</span>':''}</button>`}).join('')}
+function igDetail(){const x=igOf(IGSEL);if(!x)return `<div class="empty"><b>Nothing selected</b>Choose a service.</div>`;const f=IGF&&IGF.id===x.id?IGF:null;
+  const status=f&&f.phase==='tunnel'?'<p class="st11" role="status"><span class="spin"></span>Opening a temporary link for the way back…</p>'
+    :f&&f.phase==='leaving'?`<p class="st11" role="status"><span class="spin"></span>Opening ${x.t}…</p>`
+    :f&&f.phase==='service'?`<p class="st11" role="status"><span class="spin"></span>Waiting for ${x.t}…</p>`
+    :f&&f.phase==='back'?'<p class="st11" role="status"><span class="spin"></span>Connecting…</p>'
+    :f&&f.fail?`<p class="why14" role="alert">${esc(f.fail)}</p>`:'';
+  const busy=f&&f.phase;
+  const btn=x.on?`<button class="btn sm" data-igoff data-fk="igoff">Disconnect</button>`
+    :`<button class="btn sm primary" data-igon data-fk="igon" ${busy?'disabled aria-busy="true"':''}>${f&&f.fail?'Try again':'Connect '+x.t}</button>`;
+  return `<div class="reader"><div class="ih16">${tile(x,true)}<div><h2>${x.t}</h2><div class="meta">${x.on?`Connected as <b>${esc(x.who)}</b>`:'Not connected'}</div></div></div>
+    <h4 class="ix16">It lets the journal</h4><ul class="iw16">${x.what.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+    <div class="ia16">${btn}</div>${status}</div>`}
+PAGES_EXTRA.push({id:'integrations',t:'Integrations',ic:'plug',line:'the services the journal connects to: each with its mark, whether it is connected and as whom, what it lets the journal do, and Connect or Disconnect.',
+  html:()=>shell('Integrations','',String(IG.filter(x=>x.on).length)+' connected','',igList(),igDetail())});
+/* The service's own page, drawn here only so the prototype can play the round trip. */
+function svHtml(){const x=igOf(IGF.id);
+  return `<div class="scrim" data-svno></div><div class="cdlg sv16" id="sv16" role="dialog" aria-modal="true" aria-labelledby="sv16t">
+    <header><span class="url16">${x.id}.com · authorize</span><small>The service's own page, drawn for the prototype</small></header>
+    <div class="cbody"><div class="svh16">${tile({mk:'J'},true)}<span class="ar16" aria-hidden="true">⇄</span>${tile(x,true)}</div>
+      <h3 id="sv16t">Authorize Journal</h3><p class="svw16">Signed in as <b>${esc(x.who)}</b></p>
+      <ul class="iw16">${x.what.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>
+    <footer><span class="gap"></span><button class="btn sm" data-svno data-fk="svno">Cancel</button><button class="btn sm primary" data-svok data-fk="svok">Authorize</button></footer></div>`}
+function igConnect(){const x=igOf(IGSEL);if(!x||x.on||(IGF&&IGF.phase))return;const f=IGF={id:x.id,phase:IGLOCAL?'tunnel':'leaving'};render();
+  const go=()=>{if(IGF!==f)return;f.phase='leaving';render();setTimeout(()=>{if(IGF!==f)return;f.phase='service';render();focusFk('svok')},700)};
+  if(IGLOCAL)setTimeout(go,1100);else setTimeout(()=>{if(IGF!==f)return;f.phase='service';render();focusFk('svok')},700)}
+function igBack(ok){const f=IGF,x=igOf(f.id);
+  if(!ok){IGF=null;render();focusFk('igon');toast(`${x.t} was not connected`);return}
+  f.phase='back';render();
+  setTimeout(()=>{if(IGF!==f)return;if(IGNO){IGNO=false;IGF={id:x.id,fail:`${x.t} did not connect: access was not granted.`};render();focusFk('igon');return}
+    x.on=true;IGF=null;render();focusFk('igoff');toast(`${x.t} connected as ${x.who}`)},900)}
+AFTER_RENDER.push(()=>{const old=$('#sv16h');if(old)old.remove();if(page!=='integrations'||!IGF||IGF.phase!=='service')return;const m=$('#main');if(!m)return;
+  m.insertAdjacentHTML('beforeend',`<div id="sv16h">${svHtml()}</div>`);const g=$('#sv16');
+  $$('[data-svno]').forEach(b=>b.onclick=()=>igBack(false));$('[data-svok]',g).onclick=()=>igBack(true);
+  g.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();igBack(false)}}});
+WIRE_EXTRA.push(on=>{
+  on('[data-ig]',b=>b.onclick=()=>{IGSEL=b.dataset.ig;if(IGF&&IGF.fail)IGF=null;render();focusFk('ig:'+IGSEL)});
+  on('[data-igon]',b=>b.onclick=igConnect);
+  on('[data-igoff]',b=>b.onclick=()=>{const x=igOf(IGSEL);x.on=false;render();focusFk('igon');toast(`${x.t} disconnected`,()=>{x.on=true;render()})})});
+{const s=document.querySelector('symbol#cog');if(s)s.insertAdjacentHTML('afterend','<symbol id="plug" viewBox="0 0 16 16"><path d="M6 2.25v3M10 2.25v3M4.75 5.25h6.5v2.25a3.25 3.25 0 0 1-6.5 0zM8 10.75v3"/></symbol>')}
+document.head.insertAdjacentHTML('beforeend',`<style>
+.im16{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border-radius:6px;background:var(--chip);border:1px solid var(--line);color:var(--text);font-size:10.5px;font-weight:600;letter-spacing:.02em}
+.im16.lg{width:40px;height:40px;border-radius:10px;font-size:14px}
+.ig16 .st{margin-left:auto}
+.ih16{display:flex;align-items:center;gap:14px}
+.ih16 h2{margin:0}
+.ix16{margin:22px 0 6px;font-size:var(--text-small);font-weight:500;color:var(--text-3)}
+.iw16{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.iw16 li{position:relative;padding-left:16px;color:var(--text-2);line-height:1.5}
+.iw16 li::before{content:'';position:absolute;left:3px;top:.62em;width:4px;height:4px;border-radius:50%;background:var(--text-4)}
+.ia16{margin-top:20px;display:flex;gap:8px}
+.cdlg.sv16{width:400px;max-width:calc(100% - 24px);top:96px}
+.sv16 header{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;height:52px}
+.sv16 .url16{font-family:var(--font-mono);font-size:var(--text-small);color:var(--text-2)}
+.sv16 header small{font-size:var(--text-meta);color:var(--text-4)}
+.sv16 .cbody{padding:20px 22px 8px}
+.svh16{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:14px}
+.ar16{color:var(--text-4)}
+.sv16 h3{margin:0 0 4px;text-align:center;font-weight:600}
+.svw16{margin:0 0 14px;text-align:center;font-size:var(--text-small);color:var(--text-3)}
+</style>`);
+STEPS.integ=['36 · Integrations','A new page in the sidebar, Integrations: GitHub and Linear connected, each named with the account it connected as; GitLab, Jira, Sentry and Slack not. Each row has its mark and one line; the chosen one shows what it lets the journal do and Connect or Disconnect (Disconnect has Undo). New project from Git now clones any repository the connected Git account can read (step 34).',''];
+STEPS.igconnect=['37 · Connecting a service','GitHub is not connected. Connect GitHub: on a local journal one quiet line while it opens a temporary link for the way back, then Opening GitHub…, the service\'s own page (drawn here: Authorize or Cancel), and back here: Connecting…, then Connected as @studio-team. Cancel there leaves it as it was. “The service says no” shows the one line that says so, with Try again.',''];
+['integ','igconnect'].forEach(k=>Object.defineProperty(STEPS[k],2,{get:()=>`<button class="tbtn" data-iglocal aria-pressed="${IGLOCAL}">This journal runs locally</button>${k==='igconnect'?` <button class="tbtn" data-igno aria-pressed="${IGNO}">The service says no</button>`:''}`}));
+LOADERS.push(()=>{IG=IG_BASE();IGSEL='github';IGF=null;IGNO=false;if(step==='igconnect')igOf('github').on=false;if(step==='integ'||step==='igconnect')page='integrations'});
+AFTER_RENDER.push(()=>{if(page!=='integrations'||!['integ','igconnect'].includes(step)||own)return;const sl=$('#sLine');if(!sl)return;
+  sl.innerHTML=`<b>${STEPS[step][0]}</b> · ${STEPS[step][1]} ${STEPS[step][2]}`;
+  const l=$('[data-iglocal]',sl);if(l)l.onclick=()=>{IGLOCAL=!IGLOCAL;render()};
+  const n=$('[data-igno]',sl);if(n)n.onclick=()=>{IGNO=!IGNO;render()}});
+['integ','igconnect'].forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=STEPS[k][0];b.onclick=()=>{step=k;page='home';load()};$('#steps').append(b)});
+const R17_NOTES=[['Integrations (round 17)','A page in the sidebar between Documents and Accounts: the services the journal connects to (GitHub, GitLab, Linear, Jira, Sentry, Slack), each with its mark, Connected as whom, and what it lets the journal do. Connect goes to the service in one click and comes back connected; on a local journal a quiet line shows while it opens a temporary link for the way back. Disconnect has Undo. A refusal is one line with Try again.']];
+NOTE_CARDS.push(...R17_NOTES);
+if(dn)dn.insertAdjacentHTML('beforeend',R17_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
 }
 load();
 })();
