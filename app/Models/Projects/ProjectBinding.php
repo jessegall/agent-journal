@@ -53,6 +53,7 @@ use PhpOption\Option;
  * @property string $main_agent_id
  * @property string $root_id
  * @property string $canonical_root
+ * @property string|null $root_identity
  * @property string $project_label
  * @property string $machine_label
  * @property string $installation_nonce
@@ -142,6 +143,7 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
         $binding->main_agent_id = $mainAgent->id;
         $binding->root_id = $folder->rootId;
         $binding->canonical_root = $folder->canonicalRoot;
+        $binding->root_identity = $folder->rootIdentity;
         $binding->project_label = $project->label;
         $binding->machine_label = $folder->machineLabel;
         $binding->installation_nonce = $folder->installationNonce;

@@ -6,7 +6,8 @@ namespace App\Projects\Values;
 
 /**
  * The project folder a relay redeems an install line for: the opaque id it names the folder by, the folder's
- * canonical path, which never reaches a label or a log, the machine's label and the installation's one-time nonce.
+ * canonical path, which never reaches a label or a log, the machine's label, the installation's one-time nonce and
+ * the filesystem identity of the opened root, which a relay of an older release does not send.
  */
 final readonly class BindingFolder
 {
@@ -15,5 +16,6 @@ final readonly class BindingFolder
         public string $canonicalRoot,
         public string $machineLabel,
         public string $installationNonce,
+        public string|null $rootIdentity = null,
     ) {}
 }

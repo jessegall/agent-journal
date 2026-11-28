@@ -35,16 +35,19 @@ type Connection struct {
 	HostID    string `json:"host"`
 	Origin    string `json:"origin"`
 	RootID    string `json:"rootId"`
+	// RootIdentity is the filesystem identity of the root when it was connected.
+	RootIdentity string `json:"rootIdentity,omitempty"`
 }
 
 // ConnectionOf is the connection a redeemed binding writes into its folder.
 func ConnectionOf(binding device.Binding) Connection {
 	return Connection{
-		BindingID: binding.BindingID,
-		ProjectID: binding.ProjectID,
-		HostID:    binding.HostID,
-		Origin:    binding.JournalURL,
-		RootID:    binding.RootID,
+		BindingID:    binding.BindingID,
+		ProjectID:    binding.ProjectID,
+		HostID:       binding.HostID,
+		Origin:       binding.JournalURL,
+		RootID:       binding.RootID,
+		RootIdentity: binding.RootIdentity,
 	}
 }
 
@@ -89,8 +92,14 @@ type setupProgress struct {
 }
 
 // SetUp writes the connection and the ignore rule, each step recorded once it is done; the caller holds the root's
-// lock. A step already done is not done again, and the ignore file is never staged.
+// lock. A replaced root, or a .journal that is a link or holds tracked files, is refused before anything is written. A step already done is not done again, and the ignore file is never staged.
 func (folder Folder) SetUp(connection Connection) error {
+	if err := folder.AssertSameRoot(connection.RootIdentity); err != nil {
+		return err
+	}
+	if err := folder.assertSafeJournalFolder(); err != nil {
+		return err
+	}
 	if err := os.MkdirAll(folder.journalFolder(), privateFolderMode); err != nil {
 		return err
 	}

@@ -170,7 +170,11 @@ func (connection projectConnection) redeem(ctx context.Context, ticket string) (
 		return device.Binding{}, err
 	}
 
-	redemption, err := client.Redeem(ctx, connection.transport, pending.Origin, redeemRequest(ticket, pending))
+	identity, err := project.IdentityOfRoot(pending.CanonicalRoot)
+	if err != nil {
+		return device.Binding{}, err
+	}
+	redemption, err := client.Redeem(ctx, connection.transport, pending.Origin, redeemRequest(ticket, pending, identity))
 	if err != nil {
 		redemption, err = connection.recover(ctx, pending, err)
 	}
@@ -196,6 +200,9 @@ func (connection projectConnection) keep(redemption client.Redemption, pending d
 		MainAgentID:   redemption.MainAgentID,
 		RootID:        pending.RootID,
 		CanonicalRoot: pending.CanonicalRoot,
+	}
+	if identity, err := project.IdentityOfRoot(pending.CanonicalRoot); err == nil {
+		binding.RootIdentity = identity.String()
 	}
 
 	return binding, connection.state.SaveBinding(binding)
@@ -247,8 +254,9 @@ func (connection projectConnection) recover(
 	return client.Redemption{}, fmt.Errorf("%w (%w)", errLineUnusable, redeemFailure)
 }
 
-func redeemRequest(ticket string, pending device.PendingConnection) client.RedeemRequest {
+func redeemRequest(ticket string, pending device.PendingConnection, identity project.RootIdentity) client.RedeemRequest {
 	return client.RedeemRequest{
+		RootIdentity:      identity.String(),
 		Ticket:            ticket,
 		InstallationNonce: pending.InstallationNonce,
 		HostCredential:    pending.HostCredential,

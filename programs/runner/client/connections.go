@@ -18,8 +18,10 @@ type RedeemRequest struct {
 	HostCredential    string `json:"hostCredential"`
 	RootID            string `json:"rootId"`
 	CanonicalRoot     string `json:"canonicalRoot"`
-	ProjectLabel      string `json:"projectLabel"`
-	MachineLabel      string `json:"machineLabel"`
+	// RootIdentity is the filesystem identity of the opened root: device, file id and mount.
+	RootIdentity string `json:"rootIdentity"`
+	ProjectLabel string `json:"projectLabel"`
+	MachineLabel string `json:"machineLabel"`
 }
 
 // Redemption is what redeeming an install line made: the host, project and binding, and, from a redemption, the

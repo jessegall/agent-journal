@@ -169,9 +169,17 @@ func (commands dispatcher) disconnectStep(
 }
 
 // forgetIgnoreRule takes out the .journal/ line setup added to .gitignore and says so, unless it changed since setup
-// added it.
+// added it or worktrees are kept under .journal, which it names for the owner instead.
 func (commands dispatcher) forgetIgnoreRule(record device.DisconnectRecord, stdout io.Writer) error {
-	removed, err := project.Folder{Root: record.CanonicalRoot}.ForgetIgnoreRule()
+	folder := project.Folder{Root: record.CanonicalRoot}
+	if retained := folder.RetainedWorktrees(); len(retained) > 0 {
+		fmt.Fprintf(stdout, "Kept %d worktree(s), their branches and the .journal/ line in .gitignore:\n", len(retained))
+		for _, worktree := range retained {
+			fmt.Fprintln(stdout, "  "+worktree)
+		}
+		return nil
+	}
+	removed, err := folder.ForgetIgnoreRule()
 	if err != nil || !removed {
 		return err
 	}

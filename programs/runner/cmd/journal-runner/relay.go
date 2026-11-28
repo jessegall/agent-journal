@@ -101,6 +101,10 @@ func (binder bindingRelay) run(parent context.Context) error {
 	journal := client.ForRemoteProject(binder.binding.Enrollment, binder.transport)
 	serving, stopServing := context.WithCancel(ctx)
 	defer stopServing()
+	// A root replaced under the same path since it was connected is never served.
+	if err := (project.Folder{Root: binder.binding.CanonicalRoot}).AssertSameRoot(binder.binding.RootIdentity); err != nil {
+		return err
+	}
 	docker := binder.docker(ctx, device.RelayFolder(binder.state.Folder, binder.binding.BindingID))
 	table, err := binder.serveInstructions(serving, journal, stopAtFence, docker.containers)
 	if err != nil {

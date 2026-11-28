@@ -74,6 +74,15 @@ final class RedeemProjectInvitationTest extends TestCase
         $this->assertSame('Shop', Project::query()->sole()->label);
     }
 
+    public function test_the_binding_keeps_the_filesystem_identity_of_the_root_it_was_connected_from(): void
+    {
+        $this->issueLine(self::TICKET);
+
+        $this->redeemLine(self::TICKET, 'nonce-aaaaaaaaaaaaaaaa')->assertCreated();
+
+        $this->assertSame('64768:1234:42', ProjectBinding::query()->sole()->root_identity);
+    }
+
     public function test_a_second_redemption_an_expired_revoked_or_wrong_ticket_get_the_same_generic_failure(): void
     {
         $this->issueLine(self::TICKET);
