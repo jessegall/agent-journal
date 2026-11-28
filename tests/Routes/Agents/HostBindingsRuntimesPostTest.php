@@ -68,7 +68,6 @@ final class HostBindingsRuntimesPostTest extends GuardedRouteEntryTestCase
             ])
             ->reply(OpenBindingMainRuntimeCommand::class, $opened)
             ->reply(RecordOwnTerminalCommand::class, $terminal)
-            ->expects(RecordOwnTerminalCommand::class, ['runtimeId' => $opened->runtimeId])
             ->expects(AssertBindingRuntimeCommand::class, [
                 'hostId' => $relay->hostId,
                 'bindingId' => $bindingId,
@@ -81,7 +80,8 @@ final class HostBindingsRuntimesPostTest extends GuardedRouteEntryTestCase
                 'folder' => '/Users/owner/shop',
                 'driver' => 'claude-code',
                 'model' => 'claude-opus-5-5',
-            ]);
+            ])
+            ->expects(RecordOwnTerminalCommand::class, ['runtimeId' => $opened->runtimeId]);
     }
 
     /**
