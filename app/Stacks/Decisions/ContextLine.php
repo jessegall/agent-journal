@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Stacks\Decisions;
 
 use App\Stacks\Decisions\Contracts\AnswerPart;
-use App\Stacks\StateAnswer;
 use App\Values\AgentText;
 
 /**
@@ -14,9 +13,4 @@ use App\Values\AgentText;
 final readonly class ContextLine implements AnswerPart
 {
     public function __construct(public AgentText $text) {}
-
-    public function addTo(StateAnswer $answer): StateAnswer
-    {
-        return $answer->withLine($this);
-    }
 }

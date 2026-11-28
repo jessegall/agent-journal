@@ -7,9 +7,6 @@ namespace App\Support\Delivery;
 use App\Access\StateEvents\StateEventDispatch;
 use App\Access\StateEvents\StateEventScope;
 use App\Accounts\Enums\CommandEntry;
-use App\Bus\Answers\AnswerFrame;
-use App\Bus\Answers\AnswerWork;
-use App\Bus\Answers\HandlerAnswer;
 use App\Bus\Contracts\Command;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
@@ -26,12 +23,12 @@ use App\Stacks\Declarations\StateEvents;
 use App\Stacks\Declarations\StateMethod;
 use App\Stacks\EngineStacks;
 use App\Stacks\Exceptions\StateAnswerRefused;
+use App\Stacks\KeptAnswerOrigin;
 use App\Stacks\SelectedStateMethod;
 use App\Stacks\StateMethodSelector;
 use App\Support\CommandRegistry;
 use App\Support\StackTransaction;
 use App\Support\StateEvents\Exceptions\StateEventAfterCommitFailed;
-use App\Support\StateEvents\StateEventAnswerOrigin;
 use App\Support\StateEvents\StateEventEffects;
 use App\Support\StateEvents\StateEventResult;
 use App\Support\StateEvents\StateEventResults;
@@ -185,7 +182,7 @@ final readonly class StateEventDelivery
             'target' => $target->description(),
         ]);
 
-        $answered = $this->effectsOf($selection->answerEvent($event), $method, $target);
+        $answered = $this->effectsOf($selection->answerEvent($event), $method);
         $result = StateEventResult::fromSelection($selection, $answered);
 
         foreach (array_filter($result->effects, fn (Command|Event $effect) => $effect instanceof Command) as $command) {
@@ -210,16 +207,10 @@ final readonly class StateEventDelivery
      * @throws StateAnswerRefused
      * @throws HandlerAnswerRefused when it answered an array
      */
-    private function effectsOf(mixed $answer, StateMethod $method, StackTarget $target): array
+    private function effectsOf(mixed $answer, StateMethod $method): array
     {
-        $origin = new StateEventAnswerOrigin(
-            "{$method->stateClass}::{$method->name}",
-            $target,
-            self::EFFECT_LIMIT,
-        );
-        HandlerAnswer::drive(new AnswerFrame($origin, AnswerWork::keptByOrigin()), $answer);
-
-        return $origin->effects();
+        return KeptAnswerOrigin::answering($answer, "{$method->stateClass}::{$method->name}", self::EFFECT_LIMIT)
+            ->effects();
     }
 
     private function notifyFailure(StateEventDispatch $dispatch, StateEventStage $stage, Throwable $failure): void

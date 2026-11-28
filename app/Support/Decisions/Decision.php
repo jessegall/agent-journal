@@ -9,7 +9,6 @@ use App\Exceptions\NoRefusalReason;
 use App\Exceptions\NoReplacementLine;
 use App\Hooks\Enums\AnswerType;
 use App\Stacks\Decisions\Contracts\AnswerPart;
-use App\Stacks\StateAnswer;
 use App\Support\Decisions\Enums\SimpleAnswer;
 use App\Values\AgentText;
 
@@ -75,10 +74,5 @@ final readonly class Decision implements AnswerPart
     public function answerType(): AnswerType
     {
         return $this->answer->type();
-    }
-
-    public function addTo(StateAnswer $answer): StateAnswer
-    {
-        return $answer->withDecision($this);
     }
 }

@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Stacks;
 
+use App\Bus\Answers\AnswerFrame;
+use App\Bus\Answers\AnswerWork;
+use App\Bus\Answers\HandlerAnswer;
 use App\Bus\Contracts\AnswerOrigin;
 use App\Bus\Contracts\ChildOperation;
 use App\Bus\Contracts\Command;
+use App\Bus\Exceptions\HandlerAnswerRefused;
 use App\Contracts\Events\Event;
 use App\Hooks\Enums\AnswerType;
 use App\Stacks\Decisions\ContextLine;
@@ -15,11 +19,13 @@ use App\Stacks\Exceptions\HookAnswerRefused;
 use App\Support\Decisions\Decision;
 use App\Values\StackTarget;
 use Closure;
+use Generator;
+use Traversable;
 
 /**
- * One state's hook method as an answer origin: it keeps its one decision, delegate unless it gave one, its lines, the
- * commands and facts it answered with and the states it pushes, in their order, for the walk to answer with. A second
- * decision, an allow and any plain value are refused.
+ * One state's hook method as an answer origin and its answer: it keeps its one decision, delegate unless it gave one,
+ * its lines, the commands and facts it answered with and the states it pushes, in their order, for the walk to answer
+ * with. A second decision, an allow and any plain value are refused.
  */
 final class HookAnswerOrigin implements AnswerOrigin
 {
@@ -40,7 +46,7 @@ final class HookAnswerOrigin implements AnswerOrigin
      */
     private array $pushes = [];
 
-    public function __construct(
+    private function __construct(
         private readonly string $state,
         private readonly string $hook,
         private readonly StackTarget $target,
@@ -129,17 +135,69 @@ final class HookAnswerOrigin implements AnswerOrigin
     }
 
     /**
-     * What the hook answered: its decision, delegate unless it gave one, and the parts it gave, in order.
+     * The origin of the state's hook method after its answer was driven through the answer frame: nothing, one part,
+     * or the parts it yielded, one decision among them. A traversable that is no generator is read as one, lazily,
+     * here at the state's entry.
+     *
+     * @throws HookAnswerRefused
+     * @throws HandlerAnswerRefused when it answered an array or a part no hook gives
      */
-    public function answer(): StateAnswer
+    public static function answering(mixed $returned, string $state, string $hook, StackTarget $target): self
     {
-        return StateAnswer::kept(
-            $this->state,
-            $this->hook,
-            $this->decision ?? Decision::delegate(),
-            $this->lines,
-            $this->effects,
-            $this->pushes,
-        );
+        $origin = new self($state, $hook, $target);
+        $parts = $returned instanceof Traversable && ! $returned instanceof Generator
+            ? self::stateParts($returned)
+            : $returned;
+
+        HandlerAnswer::drive(new AnswerFrame($origin, AnswerWork::keptByOrigin()), $parts);
+
+        return $origin;
+    }
+
+    /**
+     * The hook's one decision, delegate unless it gave one.
+     */
+    public function decision(): Decision
+    {
+        return $this->decision ?? Decision::delegate();
+    }
+
+    /**
+     * @return list<ContextLine|MessageLine>
+     */
+    public function lines(): array
+    {
+        return $this->lines;
+    }
+
+    /**
+     * The commands and facts the hook answered with, in order.
+     *
+     * @return list<Command<mixed>|Event>
+     */
+    public function effects(): array
+    {
+        return $this->effects;
+    }
+
+    /**
+     * @return list<AgentState>
+     */
+    public function pushes(): array
+    {
+        return $this->pushes;
+    }
+
+    /**
+     * @param  Traversable<mixed>  $parts
+     * @return Generator<int, mixed, mixed, null>
+     */
+    private static function stateParts(Traversable $parts): Generator
+    {
+        foreach ($parts as $part) {
+            yield $part;
+        }
+
+        return null;
     }
 }

@@ -11,7 +11,7 @@ use App\Hooks\Enums\AnswerType;
 use App\Stacks\AgentState;
 use App\Stacks\Decisions\ContextLine;
 use App\Stacks\Exceptions\HookAnswerRefused;
-use App\Stacks\StateAnswer;
+use App\Stacks\HookAnswerOrigin;
 use App\Support\Decisions\Decision;
 use App\Values\AgentText;
 use App\Values\StackTarget;
@@ -26,7 +26,7 @@ use Throwable;
  * effects in order, a plain fact and an AfterCommit alike, and a push may follow a denial. A second decision, an allow
  * and an array are refused, and a traversable that is no generator is read as one.
  */
-final class StateAnswerTest extends TestCase
+final class HookAnswerOriginTest extends TestCase
 {
     private const string STATE = 'TestState';
 
@@ -39,13 +39,13 @@ final class StateAnswerTest extends TestCase
             yield Decision::deny('no');
         })());
 
-        $this->assertEquals($returned->decision, $yielded->decision);
-        $this->assertSame(AnswerType::Deny, $yielded->decision->answerType());
+        $this->assertEquals($returned->decision(), $yielded->decision());
+        $this->assertSame(AnswerType::Deny, $yielded->decision()->answerType());
     }
 
     public function test_nothing_answered_delegates(): void
     {
-        $this->assertSame(AnswerType::Delegate, $this->answer(null)->decision->answerType());
+        $this->assertSame(AnswerType::Delegate, $this->answer(null)->decision()->answerType());
     }
 
     public function test_a_plain_fact_and_an_after_commit_give_the_same_effects_in_order(): void
@@ -62,8 +62,8 @@ final class StateAnswerTest extends TestCase
             yield $command;
         })());
 
-        $this->assertSame([$fact, $command], $plain->effects);
-        $this->assertSame([$fact, $command], $wrapped->effects);
+        $this->assertSame([$fact, $command], $plain->effects());
+        $this->assertSame([$fact, $command], $wrapped->effects());
     }
 
     public function test_a_push_and_a_line_may_follow_a_denial(): void
@@ -79,7 +79,7 @@ final class StateAnswerTest extends TestCase
 
         $this->assertSame(
             [AnswerType::Deny, [$state], [$line]],
-            [$answer->decision->answerType(), $answer->pushes, $answer->lines],
+            [$answer->decision()->answerType(), $answer->pushes(), $answer->lines()],
         );
     }
 
@@ -104,13 +104,13 @@ final class StateAnswerTest extends TestCase
     {
         $answer = $this->answer(new ArrayIterator([new InboxOpened('inbox'), Decision::deny('no')]));
 
-        $this->assertSame(AnswerType::Deny, $answer->decision->answerType());
-        $this->assertCount(1, $answer->effects);
+        $this->assertSame(AnswerType::Deny, $answer->decision()->answerType());
+        $this->assertCount(1, $answer->effects());
     }
 
-    private function answer(mixed $returned): StateAnswer
+    private function answer(mixed $returned): HookAnswerOrigin
     {
-        return StateAnswer::driven($returned, self::STATE, self::HOOK, new StackTarget('agent', 'session'));
+        return HookAnswerOrigin::answering($returned, self::STATE, self::HOOK, new StackTarget('agent', 'session'));
     }
 
     /**
