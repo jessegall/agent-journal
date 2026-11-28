@@ -83,7 +83,9 @@ final class StateOwnValuesTest extends TestCase
 
         return $payloadClasses !== [] && array_all(
             $payloadClasses,
-            fn (string $payloadClass) => Reflector::of($payloadClass)->is(StartPayload::class),
+            fn (string $payloadClass) => Reflector::find($payloadClass)
+                ->filter(fn (Reflector $payload) => $payload->is(StartPayload::class))
+                ->isDefined(),
         );
     }
 }
