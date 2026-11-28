@@ -85,8 +85,7 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
         $attempt->failure = $failure;
         $attempt->retry_at = $now->addSeconds($attempt->wait_seconds);
         $attempt->saveAndAssert();
-        $sessionId = $runtimeId === null ? null : AgentRuntime::resolveSessionOf($runtimeId);
-        $attempt->raise(new RetryAttemptScheduled($attempt->id, $sessionId));
+        $attempt->raise(new RetryAttemptScheduled($attempt->id, $attempt->sessionId()));
 
         return $attempt;
     }
@@ -108,7 +107,7 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
         $this->outcome = $outcome;
         $this->evidence = $evidence;
         $this->saveAndAssert();
-        $this->raise(new RetryAttemptSettled($this->id, $outcome));
+        $this->raise(new RetryAttemptSettled($this->id, $outcome, $this->sessionId()));
 
         return true;
     }
@@ -129,6 +128,14 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
         $this->saveAndAssert();
 
         return true;
+    }
+
+    /**
+     * The session of the attempt's runtime; none for retried work with no runtime.
+     */
+    public function sessionId(): string|null
+    {
+        return $this->agent_runtime_id === null ? null : AgentRuntime::resolveSessionOf($this->agent_runtime_id);
     }
 
     // ----------[ Queries ]----------

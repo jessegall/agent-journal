@@ -993,6 +993,6 @@ return [
         'owner' => 'RetryAttempt::settle',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new RetryAttemptSettled('attempt', RetryOutcome::Succeeded),
+        'sample' => fn () => new RetryAttemptSettled('attempt', RetryOutcome::Succeeded, 'session'),
     ],
 ];

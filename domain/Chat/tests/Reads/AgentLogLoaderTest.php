@@ -6,10 +6,14 @@ namespace Domain\Chat\Tests\Reads;
 
 use App\Agents\Drivers\Enums\RetriedAction;
 use App\Agents\Drivers\Enums\RetryOutcome;
+use App\Events\Sessions\RetryAttemptScheduled;
+use App\Events\Sessions\RetryAttemptSettled;
+use App\Events\Web\PageChanged;
 use App\Exceptions\StackTargetRefused;
 use App\Models\Drivers\DriverRequest;
 use App\Models\Drivers\RetryAttempt;
 use App\Sessions\OpenedRuntime;
+use App\Support\StackTransaction;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\AgentLogData;
 use Domain\Chat\Data\AgentLogInput;
@@ -18,6 +22,8 @@ use Domain\Chat\Enums\AgentLogLineType;
 use Domain\Chat\Http\Loaders\AgentLogLoader;
 use Domain\Chat\Support\AgentStartLog;
 use Domain\Chat\Tests\TestCase;
+use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\Agents\OpensLedgerRuntimes;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\Support\RefreshHookDatabase;
@@ -198,6 +204,32 @@ final class AgentLogLoaderTest extends TestCase
             ->filter(fn (AgentLogLineData $line) => str_starts_with($line->detail, 'Continue · retry 1 of 3'));
 
         $this->assertCount(50, $rows);
+    }
+
+    public function test_scheduling_and_settling_a_retry_refresh_the_open_pages_of_that_session_only(): void
+    {
+        [, $opened] = $this->openRuntime(firstMessage: 'Start.');
+        [, $other] = $this->openRuntime(firstMessage: 'Other.');
+        Event::fake([PageChanged::class]);
+        $facts = [];
+        $this->app->make(Dispatcher::class)->listen(
+            [RetryAttemptScheduled::class, RetryAttemptSettled::class],
+            function (RetryAttemptScheduled|RetryAttemptSettled $fact) use (&$facts): void {
+                $facts[] = [$fact::class, $fact->sessionId];
+            },
+        );
+        $transaction = $this->app->make(StackTransaction::class);
+        $request = DriverRequest::query()->findOrFail($opened->firstRequestId);
+
+        $retry = $transaction->run(fn () => $this->retryOf($request, 1, $this->now()));
+        $transaction->run(fn () => $retry->settle(RetryOutcome::Succeeded));
+
+        $this->assertSame(
+            [[RetryAttemptScheduled::class, $opened->sessionId], [RetryAttemptSettled::class, $opened->sessionId]],
+            $facts,
+        );
+        $this->assertNotSame($other->sessionId, $opened->sessionId);
+        Event::assertDispatchedTimes(PageChanged::class, 2);
     }
 
     /**
