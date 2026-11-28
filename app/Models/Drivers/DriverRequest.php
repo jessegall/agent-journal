@@ -802,6 +802,23 @@ final class DriverRequest extends JournalModel implements EventSource, ReadableM
     // ----------[ Scopes ]----------
 
     /**
+     * The requests no older request of their runtime waits in front of: while an accepted request of the runtime is
+     * given back to wait past the time given, by a retry or the staged give-back, nothing sent after it overtakes it.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function behindNoWaitingRequest(Builder $query, CarbonImmutable $at): void
+    {
+        $query->whereNotExists(self::query()->from('driver_requests', 'waiting')
+            ->withProgress(RequestProgress::Accepted)
+            ->excludingControl()
+            ->where('waiting.offer_after', '>', $at)
+            ->whereColumn('waiting.agent_runtime_id', 'driver_requests.agent_runtime_id')
+            ->whereColumn('waiting.sequence', '<', 'driver_requests.sequence'));
+    }
+
+    /**
      * The requests that may be offered to their host at the time given: none given back to wait past it.
      *
      * @param  Builder<self>  $query

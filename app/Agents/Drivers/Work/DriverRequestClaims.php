@@ -117,6 +117,7 @@ final readonly class DriverRequestClaims
             ->ofAgentRuntimes($runtimes->keys()->all())
             ->withProgress(RequestProgress::Accepted)
             ->offerable($now)
+            ->behindNoWaitingRequest($now)
             ->excludingControl()
             ->bySequence()
             ->lockForUpdate()
