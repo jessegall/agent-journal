@@ -26,11 +26,13 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
     {
         $reader = $this->participants->reader($command->dispatchedBy());
         $unread = Message::query()->unreadBy($reader)->limit(ReadUnreadMessagesCommand::LIMIT)->get();
-        Message::lockInIdOrder($unread->modelKeys());
+        Message::lockInIdOrder($unread);
+
         $attached = InboxMember::resolveAttachedInboxIdsAmong(
             ActorReference::of($reader),
             array_values(array_unique($unread->pluck('inbox_id')->all())),
         );
+
         $readable = $unread->filter(fn (Message $message) => in_array($message->inbox_id, $attached, true))->values();
         $at = $this->clock->now();
 

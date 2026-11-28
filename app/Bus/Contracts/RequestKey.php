@@ -39,4 +39,15 @@ interface RequestKey
      * @return TResult
      */
     public function independently(string $key, Closure $work): mixed;
+
+    /**
+     * Runs the work under a key of its own, made from the request's key and the part, so each part of one request runs
+     * its write once and never takes another part's receipt; a request without a key runs it as it is.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    public function forPart(string $part, Closure $work): mixed;
 }

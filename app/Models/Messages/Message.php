@@ -162,11 +162,11 @@ final class Message extends JournalModel implements AuthoredModel, EventSource, 
     /**
      * Locks the messages for update until the transaction ends, in ascending id order so two readers never deadlock.
      *
-     * @param  list<string>  $ids
+     * @param  Collection<int, self>  $messages
      */
-    public static function lockInIdOrder(array $ids): void
+    public static function lockInIdOrder(Collection $messages): void
     {
-        self::query()->whereKey($ids)->orderBy('id')->lockForUpdate()->pluck('id');
+        self::query()->whereKey($messages->modelKeys())->orderBy('id')->lockForUpdate()->pluck('id');
     }
 
     // ----------[ Accessors ]----------
