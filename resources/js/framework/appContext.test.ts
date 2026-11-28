@@ -10,7 +10,7 @@ const page = reactive<{
     props: ChangingProps<AppContextData> & { installation: InstallationData; viewer: ViewerData; drivers: DriverLookData[] };
 }>({
     props: {
-        installation: { name: 'Journal', version: '012345678', faults: [] },
+        installation: { name: 'Journal', version: '012345678' },
         viewer: { type: 'guest', canShare: false },
         drivers: [],
     },
@@ -32,11 +32,11 @@ describe('the app context', () => {
         const context = useAppContext();
 
         page.props.viewer = { type: 'owner', id: 'user-1', name: 'Owner', canShare: true };
-        page.props.installation = { name: 'Journal', version: '012345678', faults: ['The queue is down.'] };
+        page.props.installation = { name: 'Renamed journal', version: '012345678' };
         page.props.navigation = { items: [], groups: [], current: [] };
 
         expect(context.viewer.value.id).toBe('user-1');
-        expect(context.installation.value.faults).toEqual(['The queue is down.']);
+        expect(context.installation.value.name).toBe('Renamed journal');
         expect(context.navigationCounts.value).toBeUndefined();
 
         page.props.navigationCounts = { counts: { 'plans.open': 2 } };

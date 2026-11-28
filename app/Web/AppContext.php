@@ -14,13 +14,10 @@ use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\Contracts\InstalledVersion;
 use App\Agents\Drivers\Data\DriverLookData;
 use App\Bus\Contracts\CommandRefusal;
-use App\Hosts\HostLinkAlarms;
 use App\Navigation\Contracts\NavigationRecords;
-use App\Problems\Enums\InstallationFaultCode;
 use App\Problems\ProblemAccess;
 use App\Problems\ProblemConsoleRead;
 use App\Problems\ProblemHelp;
-use App\Problems\Values\InstallationService;
 use App\Problems\Values\ProblemCursor;
 use App\Problems\Values\ProblemHistoryView;
 use App\Problems\Values\ProblemPicker;
@@ -40,14 +37,13 @@ use App\Web\Data\InstallationData;
 use App\Web\Data\ViewerData;
 use App\Web\Enums\ViewerType;
 use App\Web\Values\LiveListeners;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
 /**
  * The app context of one request, by who views it: a guest sees the installation's name and version, the owner its
- * faults, the driver looks, the navigation and the projects, and an inbox member the driver looks and the navigation.
+ * Problems, the driver looks, the navigation and the projects, and an inbox member the driver looks and the navigation.
  */
 final readonly class AppContext
 {
@@ -61,8 +57,6 @@ final readonly class AppContext
         private NavigationRecords $navigation,
         private SharePolicy $sharing,
         private InstalledVersion $version,
-        private InstallationFaults $installationFaults,
-        private HostLinkAlarms $hostLinkAlarms,
         private DriverCatalogue $drivers,
         private ProjectDirectory $projects,
         private CurrentProject $selection,
@@ -84,7 +78,7 @@ final readonly class AppContext
 
         return AppContextData::from([
             'installation' => ContextLazy::once(
-                fn () => $this->installation($type),
+                fn () => $this->installation(),
                 $isStale,
                 "installation.{$viewerKey}",
             ),
@@ -235,42 +229,12 @@ final readonly class AppContext
         );
     }
 
-    /**
-     * What the installation could not heal is the owner's alone to see.
-     */
-    private function installation(ViewerType $type): InstallationData
+    private function installation(): InstallationData
     {
         return InstallationData::from([
             'name' => $this->settings->string($this->core->displayName),
             'version' => $this->version->label(),
-            'faults' => $type === ViewerType::Owner
-                ? [
-                    ...$this->givenUpServices(),
-                    ...$this->hostLinkAlarms->current(),
-                ]
-                : [],
         ]);
-    }
-
-    /**
-     * Each installation service the updater gave up on, as the sentence the sidebar shows; it goes once the Problems
-     * pill replaces the sidebar's lines.
-     *
-     * @return list<string>
-     */
-    private function givenUpServices(): array
-    {
-        return array_map(
-            fn (InstallationService $service) => "The installation could not bring back {$service->name}: it "
-                .match ($service->failure?->code) {
-                    InstallationFaultCode::Missing => 'was never started',
-                    InstallationFaultCode::Stopped => 'is stopped',
-                    InstallationFaultCode::Unhealthy => 'is unhealthy',
-                    InstallationFaultCode::FailedStep, null => "ended with exit code {$service->failure?->exitStatus}",
-                }
-                .". It stopped trying after {$service->failure?->attempts} tries; the updater's log has each try.",
-            $this->installationFaults->read(CarbonImmutable::now())->givenUp(),
-        );
     }
 
     /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
-use App\Hosts\HostLinkAlarms;
 use App\Models\Projects\Host;
 use App\Projects\Commands\RecordHostCallAnswered\RecordHostCallAnsweredCommand;
 use App\Projects\Enums\HostRouteRole;
@@ -16,9 +15,8 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**
- * A host whose calls the journal fails for longer than a minute shows on every page with the reason its last call got,
- * and the alarm clears by itself on the next call the journal answers; the calls a host reports failed on its own side
- * are kept with it.
+ * A host whose calls the journal fails keeps that as typed link evidence with the reason in its diagnostics, which
+ * only an answer on the failing route clears; the calls a host reports failed on its own side are kept with it.
  */
 #[TestsCommand(RecordHostCallAnsweredCommand::class)]
 final class RecordHostCallAnsweredTest extends TestCase
@@ -60,16 +58,16 @@ final class RecordHostCallAnsweredTest extends TestCase
         $this->journal->hostCall($host, 'POST', self::FAILING_ROUTE)->assertServerError();
         $this->travel(2)->minutes();
 
-        $alarms = $this->app->make(HostLinkAlarms::class)->current();
+        $failing = Host::query()->findOrFail($host->hostId);
 
-        $this->assertSame([Host::query()->findOrFail($host->hostId)->link_alarm], $alarms);
-        $this->assertStringContainsString(self::FAILING_ROUTE, $alarms[0]);
-        $this->assertStringContainsString(self::REASON, $alarms[0]);
+        $this->assertTrue($failing->hasLinkFailureBefore(CarbonImmutable::now()->subMinute()));
+        $this->assertSame(self::FAILING_ROUTE, $failing->link_failure?->route);
+        $this->assertStringContainsString(self::REASON, (string) $failing->last_failure);
 
         $this->isFailing = false;
         $this->journal->hostCall($host, 'POST', self::FAILING_ROUTE)->assertSuccessful();
 
-        $this->assertSame([], $this->app->make(HostLinkAlarms::class)->current());
+        $this->assertNull(Host::query()->findOrFail($host->hostId)->link_failure);
     }
 
     public function test_an_answer_on_another_route_leaves_the_failing_route_alarmed(): void
@@ -80,7 +78,7 @@ final class RecordHostCallAnsweredTest extends TestCase
 
         $this->journal->hostCall($host, 'POST', self::ANSWERED_ROUTE)->assertSuccessful();
 
-        $this->assertCount(1, $this->app->make(HostLinkAlarms::class)->current());
+        $this->assertNotNull(Host::query()->findOrFail($host->hostId)->link_failure);
     }
 
     public function test_a_failure_on_a_route_that_names_one_record_clears_on_an_answer_for_another_record(): void
@@ -97,11 +95,11 @@ final class RecordHostCallAnsweredTest extends TestCase
             headers: ['HTTP_X_JOURNAL_FAILED_CALLS' => json_encode($reported, JSON_THROW_ON_ERROR)],
         )->assertSuccessful();
         $this->travel(2)->minutes();
-        $this->assertCount(1, $this->app->make(HostLinkAlarms::class)->current());
+        $this->assertNotNull(Host::query()->findOrFail($host->hostId)->link_failure);
 
         $this->journal->hostCall($host, 'POST', '/host/link-alarm-test/records/01m8hc3dency2hby7hmjhybk01')->assertSuccessful();
 
-        $this->assertSame([], $this->app->make(HostLinkAlarms::class)->current());
+        $this->assertNull(Host::query()->findOrFail($host->hostId)->link_failure);
     }
 
     public function test_a_failure_shorter_than_a_minute_raises_no_alarm(): void
@@ -110,7 +108,8 @@ final class RecordHostCallAnsweredTest extends TestCase
 
         $this->journal->hostCall($host, 'POST', self::FAILING_ROUTE)->assertServerError();
 
-        $this->assertSame([], $this->app->make(HostLinkAlarms::class)->current());
+        $cutoff = CarbonImmutable::now()->subMinute();
+        $this->assertFalse(Host::query()->findOrFail($host->hostId)->hasLinkFailureBefore($cutoff));
     }
 
     public function test_a_claim_the_journal_stopped_before_answering_raises_the_alarm_when_the_host_reports_it(): void
@@ -128,10 +127,11 @@ final class RecordHostCallAnsweredTest extends TestCase
         )->assertSuccessful();
         $this->travel(2)->minutes();
 
-        $alarms = $this->app->make(HostLinkAlarms::class)->current();
-        $this->assertSame([Host::query()->findOrFail($host->hostId)->link_alarm], $alarms);
-        $this->assertStringContainsString('/host/instructions/claim', $alarms[0]);
-        $this->assertStringContainsString(self::REASON, $alarms[0]);
+        $failing = Host::query()->findOrFail($host->hostId);
+        $this->assertTrue($failing->hasLinkFailureBefore(CarbonImmutable::now()->subMinute()));
+        $evidence = [$failing->link_failure?->route, $failing->link_failure?->status];
+        $this->assertSame(['/host/instructions/claim', 500], $evidence);
+        $this->assertStringContainsString(self::REASON, (string) $failing->last_failure);
     }
 
     public function test_the_calls_a_host_reports_failed_on_its_side_are_kept_with_it(): void

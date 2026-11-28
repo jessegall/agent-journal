@@ -35,7 +35,6 @@ use App\Hosts\Protocol\HostProtocol;
 use App\Hosts\Values\HostLinkFailure;
 use App\Models\Hosts\HostInstruction;
 use App\Models\Hosts\HostProcess;
-use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Projects\Enums\ArrangementType;
 use App\Projects\Exceptions\HostArrangementRefused;
@@ -45,7 +44,6 @@ use App\Terminals\Enums\TerminalInputType;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\DataCollection;
@@ -74,7 +72,6 @@ use Spatie\LaravelData\DataCollection;
  * @property string|null $failing_route
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read string $link_alarm
  *
  * @mixin \Eloquent
  */
@@ -565,38 +562,6 @@ final class Host extends JournalModel implements EventSource, ReadableModel
         $this->assertHasStartRoot();
 
         return $this->start_roots[0];
-    }
-
-    /**
-     * The sentence a host running another release than the journal's shows, with what the owner can do about it.
-     *
-     * @return non-falsy-string
-     */
-    public function releaseAlarm(string $journalRelease): string
-    {
-        return "The host {$this->installation_name} runs release {$this->release}, not the journal's {$journalRelease}: "
-            .'run its install line again on that machine to bring it up to date.';
-    }
-
-    // ----------[ Accessors ]----------
-
-    /**
-     * The sentence a broken link of this host shows: since when its calls fail and why the latest did, or since when
-     * it has been quiet.
-     *
-     * @return Attribute<non-falsy-string, never>
-     */
-    protected function linkAlarm(): Attribute
-    {
-        return Accessor::get(function (): string {
-            if ($this->failing_since !== null) {
-                return "The host {$this->installation_name} has failed to reach the journal since "
-                    ."{$this->failing_since->format('H:i T')}: its last call, {$this->last_failure}.";
-            }
-
-            return "The host {$this->installation_name} has not called the journal since "
-                ."{$this->last_answered_at?->format('H:i T')}.";
-        });
     }
 
     // ----------[ Asserts ]----------
