@@ -10,6 +10,7 @@ use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\RaisesEvents;
 use App\Contracts\Events\EventSource;
+use App\Events\Sessions\RetryAttemptScheduled;
 use App\Events\Sessions\RetryAttemptSettled;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Support\JournalModel;
@@ -57,7 +58,7 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
 
     // ----------[ Constructors ]----------
 
-    /** Keeps the attempt and the point at which it can be tried. */
+    /** Keeps the attempt and the point at which it can be tried, and tells its listeners it waits. */
     public static function create(
         string|null $runtimeId,
         RetriedAction $action,
@@ -79,6 +80,8 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
         $attempt->failure = $failure;
         $attempt->retry_at = $now->addSeconds($attempt->wait_seconds);
         $attempt->saveAndAssert();
+        $sessionId = $runtimeId === null ? null : AgentRuntime::resolveSessionOf($runtimeId);
+        $attempt->raise(new RetryAttemptScheduled($attempt->id, $sessionId));
 
         return $attempt;
     }

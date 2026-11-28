@@ -10,13 +10,12 @@ use App\Agents\Drivers\Enums\HostWakeRefusal;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RetriedAction;
 use App\Agents\Drivers\Enums\RetryOutcome;
-use App\Jobs\ContinueAgentWhenDue;
 use App\Models\Drivers\DriverRequest;
 use App\Models\Drivers\RetryAttempt;
 use App\Models\Hosts\HostInstruction;
+use App\Support\StackTransaction;
 use App\Time\Contracts\ServerClock;
 use App\Values\RetrySchedule;
-use Illuminate\Contracts\Bus\Dispatcher;
 
 final readonly class RequestRetries
 {
@@ -24,7 +23,7 @@ final readonly class RequestRetries
 
     public function __construct(
         private ServerClock $clock,
-        private Dispatcher $jobs,
+        private StackTransaction $transaction,
         private DriverCatalogue $drivers,
         private RuntimeWorkers $workers,
     ) {}
@@ -63,7 +62,6 @@ final readonly class RequestRetries
         );
 
         $request->retryAfter($attempt->retry_at);
-        $this->jobs->dispatch(new ContinueAgentWhenDue($request->id)->delay($attempt->retry_at)->afterCommit());
 
         return true;
     }
@@ -75,9 +73,26 @@ final readonly class RequestRetries
         }
     }
 
-    public function continueWhenDue(string $requestId): void
+    /**
+     * Runs one retry row once: it claims the row when it is due and its request still waits at the version the row
+     * made, then continues the runtime. The queue's own redelivery is not a policy retry: a second delivery finds the
+     * row already run and does nothing.
+     */
+    public function runDue(string $attemptId): void
     {
-        $request = DriverRequest::query()->withRuntime()->offeredAgainBy($this->clock->now())->whereKey($requestId)->first();
+        $now = $this->clock->now();
+
+        $request = $this->transaction->run(function () use ($attemptId, $now): DriverRequest|null {
+            $attempt = RetryAttempt::query()->findOrFail($attemptId);
+            $request = DriverRequest::query()->withRuntime()->offeredAgainBy($now)
+                ->whereKey($attempt->driver_request_id)->first();
+
+            if ($request === null || $request->attempt_version !== $attempt->attempt_version) {
+                return null;
+            }
+
+            return $attempt->claimDue($now) ? $request : null;
+        });
 
         if ($request !== null) {
             $this->continue($request);

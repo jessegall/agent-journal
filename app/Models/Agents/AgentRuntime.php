@@ -650,6 +650,14 @@ final class AgentRuntime extends JournalModel implements EventSource, ReadableMo
     }
 
     /**
+     * The session the runtime belongs to.
+     */
+    public static function resolveSessionOf(string $runtimeId): string
+    {
+        return self::query()->whereKey($runtimeId)->firstOrFail()->agent_session_id;
+    }
+
+    /**
      * The session of the host's own runtime; another host's runtime is not found.
      */
     public static function resolveSessionOfHostRuntime(string $hostId, string $runtimeId): string

@@ -87,6 +87,7 @@ use App\Events\Sessions\NavigationRequestProven;
 use App\Events\Sessions\NavigationRequestSaved;
 use App\Events\Sessions\NavigationRequestScreenShown;
 use App\Events\Sessions\ProfileRevisionHoldReconciled;
+use App\Events\Sessions\RetryAttemptScheduled;
 use App\Events\Sessions\RetryAttemptSettled;
 use App\Events\Sessions\SessionClosed;
 use App\Events\Sessions\SessionOpened;
@@ -979,6 +980,13 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new AgentStartChoiceMade('agent'),
+    ],
+    RetryAttemptScheduled::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'RetryAttempt::create',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new RetryAttemptScheduled('attempt', 'session'),
     ],
     RetryAttemptSettled::class => [
         'role' => EventRole::RowFact,

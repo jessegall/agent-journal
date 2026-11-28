@@ -27,6 +27,7 @@ use App\Hosts\Protocol\HostProcessReportType;
 use App\Hosts\Protocol\HostRefusal;
 use App\Hosts\Protocol\Payloads\HostInventoryPayload;
 use App\Jobs\ContinueAgentWhenDue;
+use App\Listeners\QueueDueRetry;
 use App\Messages\Data\MessageTextData;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Drivers\DriverRequest;
@@ -34,9 +35,13 @@ use App\Models\Drivers\RetryAttempt;
 use App\Models\Hosts\HostProcess;
 use App\Processes\Enums\RuntimeActivity;
 use App\Sessions\OpenedRuntime;
+use App\Support\StackTransaction;
 use App\Time\Contracts\Sleeper;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Facades\Queue;
+use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\Support\Agents\TestAgent;
@@ -258,7 +263,7 @@ final class OpenHeadlessTurnTest extends TestCase
         $this->assertSame([$request->id, 5, 1], [$attempt->driver_request_id, $attempt->wait_seconds, $attempt->retry]);
         $this->assertSame(HostProcessStatus::Lost, $this->journal->hostProcessCalled('first')->refresh()->status);
         $retries = $this->journal->service(RequestRetries::class);
-        $job = new ContinueAgentWhenDue($request->id);
+        $job = new ContinueAgentWhenDue($attempt->id);
         $this->journal->moveServerClockTo($attempt->retry_at->subSecond());
         $job->handle($retries);
         $this->assertSame(1, $this->turnCount($opened->runtimeId));
@@ -275,6 +280,61 @@ final class OpenHeadlessTurnTest extends TestCase
         $job->handle($retries);
         $this->assertSame(2, $this->turnCount($opened->runtimeId));
         $this->assertSame(RequestProgress::Staged, $request->refresh()->progress);
+    }
+
+    public function test_a_scheduled_retry_pushes_one_job_delayed_to_its_time(): void
+    {
+        Queue::fake([ContinueAgentWhenDue::class]);
+        $attempt = $this->expiredOpenRetry();
+
+        Queue::assertPushed(ContinueAgentWhenDue::class, 1);
+        Queue::assertPushed(
+            ContinueAgentWhenDue::class,
+            fn (ContinueAgentWhenDue $job) => $job->attemptId === $attempt->id && $job->delay == $attempt->retry_at,
+        );
+    }
+
+    public function test_the_due_job_runs_its_row_once_and_a_second_delivery_does_nothing(): void
+    {
+        $attempt = $this->expiredOpenRetry();
+        $request = DriverRequest::query()->findOrFail($attempt->driver_request_id);
+        $retries = $this->journal->service(RequestRetries::class);
+        $this->journal->moveServerClockTo($attempt->retry_at);
+
+        $retries->runDue($attempt->id);
+        $retries->runDue($attempt->id);
+
+        $this->assertSame(2, $this->turnCount($request->agent_runtime_id));
+        $this->assertNotNull($attempt->refresh()->ran_at);
+    }
+
+    public function test_a_due_job_of_a_request_that_moved_to_another_version_is_skipped(): void
+    {
+        $attempt = $this->expiredOpenRetry();
+        $request = DriverRequest::query()->findOrFail($attempt->driver_request_id);
+        $this->journal->service(StackTransaction::class)->run(fn () => $request->retrySafely());
+        $this->journal->moveServerClockTo($attempt->retry_at);
+
+        $this->journal->service(RequestRetries::class)->runDue($attempt->id);
+
+        $this->assertSame(1, $this->turnCount($request->agent_runtime_id));
+        $this->assertNull($attempt->refresh()->ran_at);
+    }
+
+    public function test_a_push_that_throws_is_reported_and_the_row_stays_due(): void
+    {
+        $jobs = Mockery::mock(Dispatcher::class);
+        $jobs->shouldReceive('dispatch')->andThrow(new RuntimeException('The queue is down.'));
+        $this->app->when(QueueDueRetry::class)->needs(Dispatcher::class)->give(fn () => $jobs);
+        $this->journal->expectListenerFailure(QueueDueRetry::class);
+
+        $attempt = $this->expiredOpenRetry();
+
+        $this->assertSame([null, null], [$attempt->ran_at, $attempt->outcome]);
+        $this->assertSame(
+            [$attempt->id],
+            RetryAttempt::query()->due($attempt->retry_at)->pluck('id')->all(),
+        );
     }
 
     public function test_an_expired_open_its_host_had_claimed_leaves_delivery_uncertain(): void
@@ -340,6 +400,20 @@ final class OpenHeadlessTurnTest extends TestCase
         });
 
         return $clock;
+    }
+
+    /**
+     * The retry an open its host never claimed schedules once the open expires and the instructions are swept.
+     */
+    private function expiredOpenRetry(): RetryAttempt
+    {
+        $this->journal->useServerClockAt(CarbonImmutable::now()->startOfSecond());
+        $opened = $this->runtimeOnItsFirstTurn();
+        [$first] = $this->journal->hostInstructionsOf('first');
+        $this->journal->moveServerClockTo($first->expires_at->addSecond())
+            ->asSystem(new SweepHostInstructionsCommand());
+
+        return RetryAttempt::query()->ofSession($opened->sessionId)->sole();
     }
 
     private function runtimeOnItsFirstTurn(): OpenedRuntime
