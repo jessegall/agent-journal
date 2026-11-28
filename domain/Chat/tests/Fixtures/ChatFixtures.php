@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Fixtures;
 
+use App\Inboxes\Values\InboxMembers;
 use App\Models\Inboxes\Inbox;
+use App\Models\Inboxes\InboxMemberSet;
 use App\Models\Messages\Message;
 use App\Support\ActorReference;
 use Domain\Chat\Commands\PinMessage\PinMessageCommand;
 use Domain\Chat\Models\MessagePin;
-use Domain\Chat\Support\ChatDirectory;
 use PHPUnit\Framework\Assert;
-use Tests\Support\Seeding\FixtureInboxes;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * Pair chats of two actors as the chat page opens them, and the pins members put on chat messages, arranged through
+ * Chats of two actors as the chat page starts them, and the pins members put on chat messages, arranged through
  * the Chat command so its membership and same-inbox checks hold, and asserted for one member at a time.
  */
 final readonly class ChatFixtures
@@ -27,7 +27,7 @@ final readonly class ChatFixtures
      */
     public function pairChat(ActorReference $first, ActorReference $second): Inbox
     {
-        return $this->journal->inboxes()->shared($first, $second, ChatDirectory::PAIR_PROVIDER);
+        return $this->journal->inboxes()->shared($first, $second);
     }
 
     /**
@@ -42,9 +42,9 @@ final readonly class ChatFixtures
 
     public function pairChatOf(string $first, string $second): Inbox
     {
-        $key = FixtureInboxes::pairKey($this->journal->actorCalled($first), $this->journal->actorCalled($second));
+        $members = new InboxMembers([$this->journal->actorCalled($first), $this->journal->actorCalled($second)]);
 
-        return Inbox::query()->withProviderKey(ChatDirectory::PAIR_PROVIDER)->ofProvider($key)->sole();
+        return Inbox::query()->whereIn('id', InboxMemberSet::query()->inboxIdOf($members->key()))->sole();
     }
 
     /**

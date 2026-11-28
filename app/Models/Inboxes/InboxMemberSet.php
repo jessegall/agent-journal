@@ -8,6 +8,7 @@ use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\RaisesEvents;
 use App\Contracts\Events\EventSource;
+use App\Inboxes\Exceptions\InboxAddressTaken;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use App\Records\Values\ReadOrder;
@@ -37,14 +38,20 @@ final class InboxMemberSet extends JournalModel implements EventSource, Readable
     // ----------[ Constructors ]----------
 
     /**
-     * Records the inbox as the address of the member set with this key.
+     * Records the inbox as the address of the member set with this key; a concurrent open that recorded it first makes
+     * the whole attempt run again.
+     *
+     * @throws InboxAddressTaken
      */
     public static function record(string $memberKey, Inbox $inbox): void
     {
         $address = new self();
         $address->member_key = $memberKey;
         $address->inbox_id = $inbox->id;
-        $address->saveAndAssert();
+
+        if (! $address->insertIfAbsent()) {
+            throw InboxAddressTaken::forKey($memberKey);
+        }
     }
 
     // ----------[ Mutations ]----------
@@ -92,5 +99,16 @@ final class InboxMemberSet extends JournalModel implements EventSource, Readable
     protected function ofInbox(Builder $query, string $inboxId): void
     {
         $query->where('inbox_id', $inboxId);
+    }
+
+    /**
+     * Only the inbox of the address with this key, as a subquery.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inboxIdOf(Builder $query, string $memberKey): void
+    {
+        $query->whereKey($memberKey)->select('inbox_id');
     }
 }

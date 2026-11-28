@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Inboxes;
 
+use App\Events\Inboxes\InboxOpened;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
+use App\Inboxes\Exceptions\InvalidInboxMembers;
+use App\Models\Inboxes\Inbox;
 use App\Models\Inboxes\InboxMember;
+use App\Support\ActorReference;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**
- * A provider opens its inbox with its members; opening it again finds the same inbox and adds only a member not yet
- * in it.
+ * An inbox opens for exactly its members: one actor alone is a valid set, the order of the members never matters, and
+ * a title only names a new inbox. An opener outside the set, a member named twice and an unknown actor are refused.
  */
 #[TestsCommand(OpenInboxCommand::class)]
 final class OpenInboxTest extends TestCase
@@ -21,17 +26,67 @@ final class OpenInboxTest extends TestCase
 
     private const array TABLES = [];
 
-    public function test_an_inbox_opens_once_and_takes_each_member_once(): void
+    private const string UNKNOWN_AGENT = '01jd8x0g9m3qz6v4k2t7r5w1ce';
+
+    protected function setUp(): void
     {
+        parent::setUp();
+
         $this->journal->owner()->agent('Planner')->agent('Builder');
+    }
+
+    public function test_one_actor_opens_an_inbox_of_its_own(): void
+    {
+        $inboxId = $this->open(['Owner'], 'Notes');
+
+        $this->assertSame(
+            [$this->journal->actorCalled('Owner')->text()],
+            array_map(fn (ActorReference $member) => $member->text(), InboxMember::resolveActiveActorsOf($inboxId)),
+        );
+    }
+
+    public function test_the_members_in_any_order_reach_one_inbox(): void
+    {
+        $first = $this->open(['Owner', 'Planner', 'Builder'], 'Team');
+
+        $this->assertSame($first, $this->open(['Builder', 'Owner', 'Planner'], 'Team'));
+    }
+
+    public function test_another_title_reaches_the_same_inbox_without_renaming_it(): void
+    {
+        $first = $this->open(['Owner', 'Planner'], 'Build');
+        Event::fake([InboxOpened::class]);
+
+        $again = $this->open(['Owner', 'Planner'], 'Release');
+
+        $this->assertSame([$first, 'Build'], [$again, Inbox::query()->findOrFail($first)->label]);
+        Event::assertNotDispatched(InboxOpened::class);
+    }
+
+    public function test_an_opener_outside_the_members_is_refused(): void
+    {
+        $this->assertThrows(fn () => $this->open(['Planner', 'Builder'], 'Theirs'), InvalidInboxMembers::class);
+    }
+
+    public function test_a_member_named_twice_or_an_unknown_actor_is_refused(): void
+    {
         $owner = $this->journal->actorCalled('Owner');
-        $planner = $this->journal->actorCalled('Planner');
-        $builder = $this->journal->actorCalled('Builder');
 
-        $first = $this->journal->run(new OpenInboxCommand('tests.room', 'room-1', 'Room', [$owner, $planner]));
-        $second = $this->journal->run(new OpenInboxCommand('tests.room', 'room-1', 'Room', [$planner, $builder]));
+        $this->assertThrows(
+            fn () => $this->journal->run(new OpenInboxCommand([$owner, $owner])),
+            InvalidInboxMembers::class,
+        );
+        $this->assertThrows(
+            fn () => $this->journal->run(new OpenInboxCommand([$owner, ActorReference::forAgent(self::UNKNOWN_AGENT)])),
+            InvalidInboxMembers::class,
+        );
+    }
 
-        $this->assertSame($first, $second);
-        $this->assertSame(3, InboxMember::query()->withoutGlobalScopes()->where('inbox_id', $first)->count());
+    /**
+     * @param  list<string>  $names
+     */
+    private function open(array $names, string $title): string
+    {
+        return $this->journal->run(new OpenInboxCommand(array_map($this->journal->actorCalled(...), $names), $title));
     }
 }

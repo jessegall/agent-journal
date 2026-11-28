@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Inboxes;
 
 use App\Actors\Contracts\ActorLabels;
+use App\Inboxes\Contracts\InboxLookup;
 use App\Inboxes\Values\InboxMembers;
 use App\Models\Inboxes\Inbox;
 use App\Models\Inboxes\InboxMember;
@@ -19,7 +20,11 @@ use Closure;
  */
 final readonly class InboxAddresses
 {
-    public function __construct(private ActorLabels $labels, private ServerClock $clock) {}
+    public function __construct(
+        private ActorLabels $labels,
+        private InboxLookup $lookup,
+        private ServerClock $clock,
+    ) {}
 
     /**
      * The inbox these members reach together: the one holding their address, else the oldest inbox with exactly these
@@ -34,7 +39,7 @@ final readonly class InboxAddresses
             return Inbox::findLockedById($address->inbox_id);
         }
 
-        $existing = Inbox::findOldestLockedWithExactly($members);
+        $existing = $this->lookup->oldestWithExactly($members);
 
         if ($existing !== null) {
             InboxMemberSet::record($key, $existing);

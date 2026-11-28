@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Support;
 
+use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
+use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
+use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Models\Access\User;
 use App\Models\Agents\Agent;
 use App\Models\Inboxes\Inbox;
 use App\Models\Inboxes\InboxMember;
 use App\Support\ActorReference;
-use Carbon\CarbonImmutable;
 
 /**
  * A team inbox the owner and Builder are attached to, holding one message the owner sent, with Reviewer started but
@@ -41,10 +43,10 @@ trait OpensTeamInboxMessage
         $this->reviewer = $this->startedIds('Reviewer');
         $this->journal->actAsUserId($this->owner->id);
 
-        $this->team = Inbox::create(Inbox::NAMED_PROVIDER, 'team', 'Team');
-        $now = CarbonImmutable::now();
-        InboxMember::create($this->team->id, ActorReference::of($this->owner), $now);
-        InboxMember::create($this->team->id, ActorReference::ofClass(Agent::class, $this->builder[0]), $now);
+        $this->team = Inbox::query()->findOrFail($this->journal->run(new OpenInboxCommand(
+            [ActorReference::of($this->owner), ActorReference::ofClass(Agent::class, $this->builder[0])],
+            'Team',
+        )));
 
         $this->messageId = $this->journal->run(new SendMessageCommand($this->team->id, 'Pin me.'));
     }
@@ -54,12 +56,11 @@ trait OpensTeamInboxMessage
      */
     private function replaceMember(string $leavingAgentId, string $joiningAgentId): void
     {
-        $now = CarbonImmutable::now();
         $leaving = ActorReference::ofClass(Agent::class, $leavingAgentId);
-        $member = InboxMember::findActive($this->team->id, $leaving);
-        $this->assertNotNull($member);
-        $member->leave($now);
-        InboxMember::create($this->team->id, ActorReference::ofClass(Agent::class, $joiningAgentId), $now);
+        $this->assertTrue(InboxMember::isAttached($this->team->id, $leaving));
+        $this->journal->run(new LeaveInboxCommand($this->team->id, [$leaving]));
+        $joining = ActorReference::ofClass(Agent::class, $joiningAgentId);
+        $this->journal->run(new JoinInboxCommand($this->team->id, $joining));
     }
 
     /**

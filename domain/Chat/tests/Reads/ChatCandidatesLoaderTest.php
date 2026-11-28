@@ -4,37 +4,37 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Reads;
 
+use App\Exceptions\InboxUnavailable;
+use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Data\ChatCandidatesData;
 use Domain\Chat\Data\ChatInput;
-use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Http\Loaders\ChatCandidatesLoader;
-use Domain\Chat\Support\ChatDirectory;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\Support\RefreshHookDatabase;
 
 /**
- * The users the manager of a group chat may add: never one already in it and at most the limit; a pair chat, or a
- * viewer who does not manage the chat, is refused.
+ * The users the manager of a chat may add: never one already in it and at most the limit, whatever the chat's size; a
+ * viewer who does not manage the chat is refused.
  */
 #[TestsRead(ChatCandidatesLoader::class)]
 final class ChatCandidatesLoaderTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_the_manager_of_a_group_chat_reads_who_may_join_it(): void
+    public function test_the_manager_of_a_chat_reads_who_may_join_it(): void
     {
         $this->journal->owner()->user('Sam')->admitInboxMember('Sam')->actAs('Owner');
-        $group = $this->app->make(ChatDirectory::class)->openGroup('Team', [$this->journal->actorCalled('Sam')]);
+        $chat = $this->startTeam();
 
-        $candidates = $this->read($group)->toArray()['candidates'];
+        $candidates = $this->read($chat)->toArray()['candidates'];
 
         $this->assertLessThanOrEqual(ChatCandidatesLoader::CANDIDATE_LIMIT, count($candidates));
         $this->assertNotContains($this->journal->actorCalled('Sam')->text(), array_column($candidates, 'actor'));
     }
 
-    public function test_a_pair_chat_has_no_candidates_to_read(): void
+    public function test_a_chat_of_two_is_managed_like_any_other(): void
     {
         $this->journal->owner()->agent('Planner');
 
@@ -43,20 +43,25 @@ final class ChatCandidatesLoaderTest extends TestCase
 
         $this->journal->actAs('Owner');
 
-        $this->expectException(ChatUnavailable::class);
-
-        $this->read($chat->id);
+        $this->assertLessThanOrEqual(ChatCandidatesLoader::CANDIDATE_LIMIT, count($this->read($chat->id)->candidates));
     }
 
-    public function test_an_inbox_member_who_does_not_manage_the_group_is_refused(): void
+    public function test_an_inbox_member_who_does_not_manage_the_chat_is_refused(): void
     {
         $this->journal->owner()->user('Sam')->admitInboxMember('Sam')->actAs('Owner');
-        $group = $this->app->make(ChatDirectory::class)->openGroup('Team', [$this->journal->actorCalled('Sam')]);
+        $chat = $this->startTeam();
         $this->journal->actAsInboxMember('Sam');
 
-        $this->expectException(ChatUnavailable::class);
+        $this->expectException(InboxUnavailable::class);
 
-        $this->read($group);
+        $this->read($chat);
+    }
+
+    private function startTeam(): string
+    {
+        $members = [$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Sam')];
+
+        return $this->journal->run(new StartChatCommand($members, 'Team'));
     }
 
     private function read(string $inboxId): ChatCandidatesData

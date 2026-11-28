@@ -198,7 +198,7 @@ final readonly class AgentList
     private function pairChatIds(): array
     {
         return array_values(array_map(strval(...), $this->chats->joined()
-            ->withProviderKey(ChatDirectory::PAIR_PROVIDER)
+            ->whereIn('id', InboxMember::query()->inboxIdsWithMemberCount(2))
             ->limit(InboxMember::ATTACHED_LIMIT)
             ->pluck('id')
             ->all()));

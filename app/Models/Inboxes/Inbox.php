@@ -181,6 +181,14 @@ final class Inbox extends JournalModel implements Assignee, EventSource, Labeled
     }
 
     /**
+     * The inbox the member set's address names; none while no inbox holds it.
+     */
+    public static function findAddressedTo(InboxMembers $members): self|null
+    {
+        return self::query()->whereIn('id', InboxMemberSet::query()->inboxIdOf($members->key()))->first();
+    }
+
+    /**
      * The oldest inbox whose current members are exactly these, locked for update; none when no inbox has them.
      */
     public static function findOldestLockedWithExactly(InboxMembers $members): self|null
@@ -240,6 +248,17 @@ final class Inbox extends JournalModel implements Assignee, EventSource, Labeled
     protected function named(Builder $query): void
     {
         $query->whereNotNull('name');
+    }
+
+    /**
+     * The inboxes bound to no operational name: the conversations between their members.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unnamed(Builder $query): void
+    {
+        $query->whereNull('name');
     }
 
     /**

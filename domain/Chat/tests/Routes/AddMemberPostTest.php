@@ -8,8 +8,6 @@ use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Support\ActorReference;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Support\ChatDirectory;
-use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -29,11 +27,12 @@ final class AddMemberPostTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner()->user('Cy');
+        $journal->owner()->user('Cy')->user('Bo')->admitInboxMember('Bo');
 
-        $group = $journal->run(new OpenInboxCommand(ChatDirectory::GROUP_PROVIDER, (string) Str::ulid(), 'Design', [
+        $group = $journal->run(new OpenInboxCommand([
             $journal->actorCalled('Owner'),
-        ]));
+            $journal->actorCalled('Bo'),
+        ], 'Design'));
 
         $candidate = $journal->userCalled('Cy');
 

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Actors\Contracts\CurrentActor;
+use App\Bus\Contracts\CommandBus;
+use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Problems\Contracts\ProblemConversation as ProblemConversationContract;
 use App\Problems\Values\ProblemChat;
 use App\Support\ActorReference;
@@ -12,12 +15,17 @@ use Domain\Chat\Http\Requests\ConversationRequest;
 use Illuminate\Contracts\Routing\UrlGenerator;
 
 /**
- * The Problems console's pair chats, through Chat's own directory and route: the owner may open pair chats, the
- * pair is opened the first time, and its route is given only for a chat the owner is attached to.
+ * The Problems console's pair chats, through Core's one open command and Chat's own route: the owner may open chats,
+ * the pair is opened the first time, and its route is given only for a chat the owner is attached to.
  */
 final readonly class ProblemConversation implements ProblemConversationContract
 {
-    public function __construct(private ChatDirectory $chats, private UrlGenerator $urls) {}
+    public function __construct(
+        private ChatDirectory $chats,
+        private UrlGenerator $urls,
+        private CurrentActor $actors,
+        private CommandBus $commands,
+    ) {}
 
     public function isAvailable(): bool
     {
@@ -34,7 +42,7 @@ final readonly class ProblemConversation implements ProblemConversationContract
 
     public function pairWith(ActorReference $recipient): ProblemChat
     {
-        $inboxId = $this->chats->pairWith($recipient);
+        $inboxId = $this->commands->run(new OpenInboxCommand([$this->actors->actor(), $recipient]));
 
         return new ProblemChat($inboxId, $this->authorizedUrl($inboxId));
     }

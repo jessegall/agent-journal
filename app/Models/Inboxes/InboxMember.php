@@ -192,6 +192,17 @@ final class InboxMember extends JournalModel implements EventSource, ReadableMod
     // ----------[ Scopes ]----------
 
     /**
+     * The inboxes with this many active members, as a subquery of their ids.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inboxIdsWithMemberCount(Builder $query, int $count): void
+    {
+        $query->active()->select('inbox_id')->groupBy('inbox_id')->havingRaw('count(*) = ?', [$count]);
+    }
+
+    /**
      * The inboxes whose active members are exactly these, as a subquery of their ids.
      *
      * @param  Builder<self>  $query

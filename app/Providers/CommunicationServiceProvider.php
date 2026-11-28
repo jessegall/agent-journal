@@ -26,13 +26,12 @@ use App\Concerns\LoadsCoreRoutes;
 use App\Console\Commands\InstallInboxesCommand;
 use App\Engine\EngineListenerSet;
 use App\Inboxes\ActorInboxResolver;
+use App\Inboxes\AttachedInboxLookup;
+use App\Inboxes\Contracts\InboxLookup;
 use App\Inboxes\Contracts\InboxMemberPolicies;
 use App\Inboxes\Contracts\InboxMemberRoutes;
-use App\Inboxes\Contracts\InboxRegistration as InboxRegistrationContract;
 use App\Inboxes\Contracts\MainInbox as MainInboxContract;
 use App\Inboxes\InboxAssignees;
-use App\Inboxes\InboxProvider;
-use App\Inboxes\InboxRegistration;
 use App\Inboxes\MainInbox;
 use App\Inboxes\SharedHolders;
 use App\Links\MessageLinkRecords;
@@ -70,12 +69,11 @@ final class CommunicationServiceProvider extends ServiceProvider
     {
         $this->app->bind(NotificationDeliveryContract::class, NotificationDelivery::class);
         $this->app->bind(MessageParticipantsContract::class, MessageParticipants::class);
-        $this->app->singleton(InboxRegistration::class);
-        $this->app->singleton(InboxRegistrationContract::class, InboxRegistration::class);
         $this->app->scoped(ActorProvisioningContract::class, ActorProvisioning::class);
         $this->app->scoped(ActorInboxResolverContract::class, ActorInboxResolver::class);
         $this->app->scoped(RunClaimsContract::class, RunClaims::class);
         $this->app->scoped(MainInboxContract::class, MainInbox::class);
+        $this->app->scoped(InboxLookup::class, AttachedInboxLookup::class);
         $this->app->scoped(SharedHoldersContract::class, SharedHolders::class);
         $this->app->singleton(DestinationRegistry::class);
         $this->app->scoped(AssignmentDestinationResolverContract::class, AssignmentDestinationResolver::class);
@@ -93,7 +91,6 @@ final class CommunicationServiceProvider extends ServiceProvider
         RecordProviderRegistration $records,
         PolicyCatalogue $policies,
         ReadEntitlements $reads,
-        InboxRegistrationContract $inboxes,
         DestinationRegistry $destinations,
         AssignmentRegistration $assignments,
         NotificationTargets $notificationTargets,
@@ -127,8 +124,6 @@ final class CommunicationServiceProvider extends ServiceProvider
             [AccessType::Read, AccessType::Edit],
         ));
 
-        $inboxes->register(Inbox::NAMED_PROVIDER, InboxProvider::class);
-        $inboxes->register(Inbox::PERSONAL_PROVIDER, InboxProvider::class);
         $this->commands([InstallInboxesCommand::class]);
         $destinations->register(Inbox::ASSIGNEE_TYPE, InboxDestinationProvider::class);
 

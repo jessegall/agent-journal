@@ -8,8 +8,6 @@ use App\Inboxes\Commands\HandOverInbox\HandOverInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Support\ActorReference;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Support\ChatDirectory;
-use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -30,12 +28,12 @@ final class TransferPostTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner()->user('Sam');
+        $journal->owner()->user('Sam')->admitInboxMember('Sam');
 
-        $group = $journal->run(new OpenInboxCommand(ChatDirectory::GROUP_PROVIDER, (string) Str::ulid(), 'Design', [
+        $group = $journal->run(new OpenInboxCommand([
             $journal->actorCalled('Owner'),
             $journal->actorCalled('Sam'),
-        ]));
+        ], 'Design'));
 
         $member = $journal->userCalled('Sam');
 

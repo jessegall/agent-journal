@@ -100,7 +100,7 @@ trait CommittedHookStack
 
         $actor = ActorReference::of($agent);
 
-        if (! Inbox::query()->personalTo($actor)->exists()) {
+        if (Inbox::findNamed(Inbox::personalName($actor))->isEmpty()) {
             $this->app->make(ActorProvisioning::class)->provision($actor, $agent->name);
         }
 

@@ -94,11 +94,6 @@ final readonly class ScenarioPlayer
     public const string START_TERMINAL = 'start-recorded-terminal';
 
     /**
-     * The paired inbox for a message between the owner and the agent.
-     */
-    private const string PAIR_PROVIDER = 'recordings.pair';
-
-    /**
      * The command line that restarts the local host, run by the record script on the machine.
      */
     private const array HOST_RESTART = [
@@ -429,12 +424,7 @@ final readonly class ScenarioPlayer
 
         $inbox = $this->requestKey->independently(
             strtolower((string) Str::ulid()),
-            fn () => $this->commands->run(new OpenInboxCommand(
-                self::PAIR_PROVIDER,
-                implode('|', array_map(fn (ActorReference $member) => $member->text(), $members)),
-                $agent->name,
-                $members,
-            )),
+            fn () => $this->commands->run(new OpenInboxCommand($members, $agent->name)),
         );
 
         $key = strtolower((string) Str::ulid());

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Requests;
 
-use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Models\Projects\ProjectRead;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -52,7 +51,10 @@ final class SendFileCommentRequest extends FormRequest
         return $this->string('agent')->toString();
     }
 
-    public function command(string $inboxId): SendMessageCommand
+    /**
+     * The message the comment is sent as: the file, its lines and the comment.
+     */
+    public function firstMessage(): string
     {
         $first = $this->integer('first_line');
         $last = $this->integer('last_line');
@@ -60,6 +62,6 @@ final class SendFileCommentRequest extends FormRequest
         $path = $this->string('path')->toString();
         $comment = $this->string('comment')->toString();
 
-        return new SendMessageCommand($inboxId, "About {$path}, {$lines}: {$comment}");
+        return "About {$path}, {$lines}: {$comment}";
     }
 }

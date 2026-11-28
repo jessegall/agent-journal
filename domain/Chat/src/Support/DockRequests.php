@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Actors\Contracts\CurrentActor;
 use App\Exceptions\StackTargetRefused;
+use App\Inboxes\Contracts\InboxLookup;
+use App\Inboxes\Values\InboxMembers;
 use App\Models\Agents\Agent;
 use App\Models\Inboxes\Inbox;
 use App\Models\Inboxes\InboxMember;
@@ -32,10 +35,12 @@ final readonly class DockRequests
         private ChatDirectory $chats,
         private DockRegistry $registry,
         private Container $container,
+        private CurrentActor $actors,
+        private InboxLookup $inboxes,
     ) {}
 
     /**
-     * The pair chat the current actor holds with the agent, opened the first time.
+     * The chat the current actor holds with the agent; a read never opens one, so none yet is refused.
      *
      * @throws ChatUnavailable
      */
@@ -47,9 +52,15 @@ final readonly class DockRequests
             throw ChatUnavailable::withHiddenAgent($agentId, $refused);
         }
 
-        return Inbox::query()->findOrFail(
-            $this->chats->pairWith(ActorReference::ofClass(Agent::class, $agent->agentId)),
-        );
+        $members = [$this->actors->actor(), ActorReference::ofClass(Agent::class, $agent->agentId)];
+
+        $inbox = $this->inboxes->addressedTo(new InboxMembers($members));
+
+        if ($inbox === null) {
+            throw ChatUnavailable::notAttached($agentId);
+        }
+
+        return $inbox;
     }
 
     /**
