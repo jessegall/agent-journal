@@ -8,6 +8,7 @@ import SearchPalette from "@/components/shell/SearchPalette.vue";
 import KeyboardHelp from "@/components/shell/KeyboardHelp.vue";
 import AppSidebar from "@/components/shell/AppSidebar.vue";
 import AppTopbar from "@/components/shell/AppTopbar.vue";
+import ProblemConsole from "@/components/Problems/ProblemConsole.vue";
 import ToastRegion from "@/components/shell/ToastRegion.vue";
 import {
   liveStage,
@@ -17,16 +18,15 @@ import {
 import { usePresenceHeartbeat } from "@/composables/usePresenceHeartbeat";
 import { isRevealed } from "@/composables/protectedView";
 import { useShellOverlays, useShellShortcuts } from "@/composables/useShellOverlays";
-import { useAppContext } from "@/framework/appContext";
 import type { ProblemSummaryData, ViewerData } from "@/types/generated";
 
 /**
  * The persistent shell every signed-in page sits in: it stays mounted across visits, only the page inside changes, and
- * it holds the tab's one live connection, its one presence heartbeat, its one toast region and the overlay layer every dialog mounts into, apart from the
- * reconnect status.
+ * it holds the tab's one live connection, its one presence heartbeat, its one toast region, the overlay layer every
+ * dialog mounts into, and for the owner the Problems pill and console over the content column, which takes no room
+ * from the page.
  */
 const page = usePage<{ viewer: ViewerData; problemSummary?: ProblemSummaryData }>();
-const { installation } = useAppContext();
 const { isProblemsOpen } = useShellOverlays();
 // Problems is the admitted owner's alone: the summary must name the viewer and still be revealed in this tab.
 const canOpenProblems = computed(
@@ -48,7 +48,7 @@ const title = computed(() =>
 <template>
   <div class="flex h-dvh w-full overflow-hidden bg-bg text-text">
     <AppSidebar />
-    <div class="flex min-w-0 flex-1 flex-col">
+    <div class="relative flex min-w-0 flex-1 flex-col">
       <AppTopbar :title="title" />
       <template v-if="liveStage === 'refused'">
         <p
@@ -59,15 +59,8 @@ const title = computed(() =>
           <TextLink @click="retryLiveConnection()">Retry</TextLink>
         </p>
       </template>
-      <template v-for="fault in installation.faults" :key="fault">
-        <p
-          role="alert"
-          class="border-b border-border px-4 py-1 text-small text-danger"
-        >
-          {{ fault }}
-        </p>
-      </template>
       <main class="min-h-0 flex-1 overflow-hidden"><slot /></main>
+      <ProblemConsole v-if="canOpenProblems" />
     </div>
     <ToastRegion />
     <GuidedChatDialog />
