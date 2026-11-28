@@ -518,6 +518,28 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
     }
 
     /**
+     * The occurrences handed to this agent.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function handedTo(Builder $query, ActorReference $recipient): void
+    {
+        $query->where('recipient_type', $recipient->actorType())->where('recipient_id', $recipient->actorId());
+    }
+
+    /**
+     * The occurrences handed over in this message.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withMessage(Builder $query, string $messageId): void
+    {
+        $query->where('message_id', $messageId);
+    }
+
+    /**
      * The occurrences whose repair waits to be claimed.
      *
      * @param  Builder<self>  $query
