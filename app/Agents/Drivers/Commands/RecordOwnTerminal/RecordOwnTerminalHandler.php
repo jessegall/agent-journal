@@ -12,6 +12,7 @@ use App\Models\Hosts\HostProcess;
 use App\Models\Projects\Host;
 use App\Models\Sessions\SessionProcess;
 use App\Sessions\Exceptions\SessionProcessUnknown;
+use Illuminate\Support\Str;
 
 final readonly class RecordOwnTerminalHandler implements CommandHandler
 {
@@ -25,6 +26,12 @@ final readonly class RecordOwnTerminalHandler implements CommandHandler
             ?? throw SessionProcessUnknown::forSession($runtime->agent_session_id);
 
         $terminal = $runtime->hostProcesses()->live()->ofPurposes([HostProcessPurpose::AgentTerminal])->first();
+
+        // The program's own conversation, which its first terminal starts and every later one resumes.
+        if ($runtime->conversation_id === null) {
+            $runtime->chooseConversation((string) Str::uuid());
+        }
+
         $plan = $this->plans->of($runtime);
 
         if ($command->wantsRawBytes) {

@@ -10,7 +10,9 @@ use App\Agents\Enums\SessionProcessStatus;
 use App\Hosts\Enums\HostProcessPurpose;
 use App\Hosts\Enums\HostProcessStatus;
 use App\Hosts\Protocol\HostProcessType;
+use App\Models\Agents\AgentRuntime;
 use App\Models\Hosts\HostProcess;
+use Illuminate\Support\Str;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -58,5 +60,23 @@ final class RecordOwnTerminalTest extends TestCase
                 $start->status,
             ],
         );
+    }
+
+    public function test_the_terminal_starts_the_programs_own_conversation_by_a_uuid(): void
+    {
+        $opened = $this->journal->owner()
+            ->showDriverArrangements()
+            ->chooseActiveAccounts()
+            ->enrollHost('Mac', [base_path()])
+            ->idleAgent('Driven')
+            ->withAgent('Driven', fn (TestAgent $agent) => $agent
+                ->openRuntime('Mac', base_path(), driverType: DriverType::ofOwnTerminal()))
+            ->openedRuntimeOf('Driven');
+
+        $argv = $this->journal->asSystem(new RecordOwnTerminalCommand($opened->runtimeId))->plan->argv;
+        $conversation = $argv[array_search('--session-id', $argv, true) + 1];
+
+        $this->assertTrue(Str::isUuid($conversation));
+        $this->assertSame($conversation, AgentRuntime::query()->findOrFail($opened->runtimeId)->conversation_id);
     }
 }

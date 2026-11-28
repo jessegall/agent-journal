@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Drivers\Work;
 
 use App\Agents\Drivers\Setup\DriverProfiles;
+use App\Hosts\Enums\HostProcessPurpose;
 use App\Hosts\Protocol\HostProcessType;
 use App\Models\Agents\AgentRuntime;
 use App\Sessions\SessionOfflineReplies;
@@ -34,8 +35,9 @@ final readonly class OwnTerminalPlans
     public function of(AgentRuntime $runtime): HostProcessPlan
     {
         $start = new DriverStart(
-            sessionId: $runtime->agent_session_id,
+            sessionId: (string) $runtime->conversation_id,
             type: HostProcessType::Terminal,
+            isResume: $runtime->continuesConversation(HostProcessPurpose::AgentTerminal),
             workFolder: $runtime->canonical_folder,
             model: $runtime->startModel(),
             effort: $runtime->startEffort(),
