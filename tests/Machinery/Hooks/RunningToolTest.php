@@ -15,7 +15,6 @@ use App\Agents\Inputs\Values\FileChange;
 use App\Agents\Inputs\Values\FileChanges;
 use App\Agents\Inputs\Values\PromptDetails;
 use App\Agents\Inputs\Values\StopDetails;
-use App\Engine\Enums\NoSubject;
 use App\Events\Hooks\RunningToolChanged;
 use App\Files\Enums\FileOperation;
 use App\Hooks\Enums\ToolOutcome;

@@ -6,7 +6,6 @@ namespace App\Contracts\Work;
 
 use App\Stacks\AgentState;
 
-
 /**
  * The stack as one answering state may change it: remove itself, or put a new state over itself.
  */

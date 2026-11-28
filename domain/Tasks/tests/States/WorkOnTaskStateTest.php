@@ -11,8 +11,8 @@ use App\Models\Agents\AgentFocus;
 use App\Models\Agents\AgentStackRow;
 use App\Stacks\AgentState;
 use App\Stacks\References\SubjectReference;
-use App\Stacks\StateTypes;
 use App\Stacks\States;
+use App\Stacks\StateTypes;
 use App\Support\ActorReference;
 use App\Support\Decisions\Decision;
 use App\Support\Storage\FrameRecord;
@@ -226,7 +226,12 @@ final class WorkOnTaskStateTest extends TestCase
     public function test_every_other_hook_is_passed(string $hook): void
     {
         $input = HookInputs::of($hook);
-        $this->assertEquals(Decision::delegate(), $input->answerBy(new WorkOnTaskState(new TaskWorkStart(new Task()->forceFill(['id' => 'task-42', 'number' => 42, 'run_number' => 1])), app(States::class))));
+
+        $this->assertEquals(Decision::delegate(), $input->answerBy(new WorkOnTaskState(new TaskWorkStart(new Task()->forceFill([
+            'id' => 'task-42',
+            'number' => 42,
+            'run_number' => 1,
+        ])), app(States::class))));
     }
 
     public function test_starting_a_started_task_again_keeps_one_frame_and_one_run(): void

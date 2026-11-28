@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Hooks;
 
-use App\Engine\Enums\NoSubject;
 use App\Hooks\Enums\AnswerType;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Enums\ShellDialect;

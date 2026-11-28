@@ -55,6 +55,7 @@ final readonly class DriverSettings
 
         if ($request->wasRecentlyCreated) {
             $this->requests->supersedeEarlier($request);
+
             $this->stacks->pushForSession(
                 $target,
                 $this->states->makeAs(ChangeModelState::class, new DriverSettingStart($request, $target)),
@@ -79,6 +80,7 @@ final readonly class DriverSettings
 
         if ($request->wasRecentlyCreated) {
             $this->requests->supersedeEarlier($request);
+
             $this->stacks->pushForSession(
                 $target,
                 $this->states->makeAs(ChangeEffortState::class, new DriverSettingStart($request, $target)),

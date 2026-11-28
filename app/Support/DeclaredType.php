@@ -85,7 +85,11 @@ final readonly class DeclaredType
             return array_merge(...array_map(fn (self $member) => $member->classNames(), $this->members));
         }
 
-        return $this->namesClass() ? [$this->name] : [];
+        if ($this->namesClass()) {
+            return [$this->name];
+        }
+
+        return [];
     }
 
     /**

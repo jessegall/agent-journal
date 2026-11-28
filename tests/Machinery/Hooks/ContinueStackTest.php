@@ -98,7 +98,8 @@ final class ContinueStackTest extends TestCase
             $subject = new SubjectReference(Task::factory()->create(['title' => 'Owed work'])->id, 1);
             $frames[] = new FrameRecord(
                 "frame-{$position}",
-                $typeKey, $subject,
+                $typeKey,
+                $subject,
                 false,
                 1,
                 CarbonImmutable::now(),

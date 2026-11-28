@@ -171,6 +171,7 @@ final readonly class AgentStack implements HookDecider
     public function withLiveFrameLifted(AgentState $state): self
     {
         $sought = $this->factory->frameOf($state);
+
         $lifted = array_find(
             $this->frames,
             fn (Frame $frame) => ! $frame->isBottom() && $frame->isLive() && $frame->isFor($sought),

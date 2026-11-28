@@ -123,7 +123,11 @@ final readonly class PlanResolver implements PlanResolverContract
         return $this->states->ofCaller(WorkOnPlanState::class)->flatMap(function (Frame $frame): Option {
             $subject = $frame->subject();
 
-            return $subject instanceof SubjectReference ? new Some($subject->id) : None::create();
+            if ($subject instanceof SubjectReference) {
+                return new Some($subject->id);
+            }
+
+            return None::create();
         });
     }
 

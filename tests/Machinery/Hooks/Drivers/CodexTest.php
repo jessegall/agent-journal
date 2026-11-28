@@ -8,7 +8,6 @@ use App\Agents\Drivers\Codex\CodexAdapter;
 use App\Agents\Drivers\Hooks\DriverReply;
 use App\Agents\Drivers\Hooks\JudgedCall;
 use App\CommandRules\Enums\CommandType;
-use App\Engine\Enums\NoSubject;
 use App\Exceptions\UnsupportedHook;
 use App\Files\Enums\FileOperation;
 use App\Stacks\AgentStack;

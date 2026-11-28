@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Unit\Hooks;
 
 use App\Agents\Inputs\Values\StopDetails;
-use App\Engine\Enums\NoSubject;
 use App\Stacks\AgentStack;
 use App\Stacks\AgentState;
 use App\Stacks\Declarations\StateMethods;
