@@ -121,7 +121,7 @@ function loadMoreIn(agentId: string, token: string): void {
 <template>
   <div
     v-if="columns.length > 1"
-    class="grid h-full min-h-0 grid-flow-col auto-cols-[minmax(400px,1fr)] gap-2 overflow-x-auto"
+    class="grid h-full min-h-0 w-full grid-flow-col auto-cols-[minmax(400px,1fr)] gap-2 overflow-x-auto"
     data-side-by-side
   >
     <div
