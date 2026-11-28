@@ -11,7 +11,10 @@ use App\Events\Sessions\DriverRequestApplied;
 use App\Models\Drivers\DriverRequest;
 use App\Models\Drivers\RetryAttempt;
 
-/** Records success of the waiting retry that made the applied attempt; a series already settled, such as gave_up, stays. */
+/**
+ * Records success of the waiting retry that made the applied attempt; a series already settled, such as gave_up,
+ * stays as it is.
+ */
 #[InCommandTransaction]
 final readonly class SettleAppliedRequestRetry implements Listener
 {

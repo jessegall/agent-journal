@@ -13,8 +13,9 @@ use App\Models\Hosts\HostProcess;
 use App\Time\Contracts\ServerClock;
 
 /**
- * A process still waiting to be opened whose open instruction the host refused, or that expired unclaimed, never ran: it is
- * lost with the refusal as its evidence, and the request the open was for is settled by the refusal, so nothing waits.
+ * A process still waiting to be opened whose open instruction the host refused, or that expired unclaimed, never
+ * ran: it is lost with the refusal as its evidence, and the request the open was for is settled by the refusal, so
+ * nothing waits.
  */
 #[InCommandTransaction]
 final readonly class LoseProcessOfRefusedOpening implements Listener

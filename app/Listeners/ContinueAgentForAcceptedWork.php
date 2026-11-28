@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Listeners;
 
+use App\Agents\Drivers\Contracts\AgentRuntimeContinuer;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Bus\Attributes\RetriedWhenItFails;
 use App\Contracts\Events\Listener;
@@ -15,7 +16,7 @@ use App\Models\Drivers\DriverRequest;
  * terminal takes the work itself, and a host-run driver continues nothing of its own.
  */
 #[RetriedWhenItFails]
-final readonly class ContinueAgentForAcceptedWork implements Listener
+final readonly class ContinueAgentForAcceptedWork implements AgentRuntimeContinuer, Listener
 {
     public function __construct(private DriverCatalogue $drivers) {}
 
@@ -26,5 +27,14 @@ final readonly class ContinueAgentForAcceptedWork implements Listener
         if ($request->operation->startsWork()) {
             $this->drivers->forRuntime($request->runtime)->continueAgent($request->runtime);
         }
+    }
+
+    public function runtimeOf(object $fact): string|null
+    {
+        if (! $fact instanceof DriverRequestAccepted) {
+            return null;
+        }
+
+        return DriverRequest::query()->findOrFail($fact->requestId)->agent_runtime_id;
     }
 }
