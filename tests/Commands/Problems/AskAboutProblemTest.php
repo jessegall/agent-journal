@@ -21,6 +21,8 @@ use App\Problems\Values\ProblemSubject;
 use App\Problems\Values\ProblemVersion;
 use App\Sessions\Contracts\AgentDirectory;
 use Carbon\CarbonImmutable;
+use Domain\Chat\ChatDomain;
+use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -29,12 +31,20 @@ use Tests\TestCase;
  * The owner hands a problem to an agent in their pair chat: one plain message with the problem and the note, the
  * problem linked to that chat, the chat's route answered; a retry or a second tab on the same version gets the same
  * chat and no second message, a stale version or a retired agent is refused with nothing committed, and without Chat
- * nothing is made at all (doc section 27).
+ * nothing is made at all (doc section 27). Chat is booted, as the handoff is written in its pair chat.
  */
 #[TestsCommand(AskAboutProblemCommand::class)]
 final class AskAboutProblemTest extends TestCase
 {
     use RefreshHookDatabase;
+
+    /**
+     * The domains this test uses beside core: Chat binds the pair chat a handoff is written in.
+     */
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(ChatDomain::class);
+    }
 
     protected function setUp(): void
     {

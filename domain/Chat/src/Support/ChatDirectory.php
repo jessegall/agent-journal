@@ -43,6 +43,19 @@ final readonly class ChatDirectory implements ChatDirectoryContract
      */
     public function pairWith(ActorReference $actor): string
     {
+        return $this->openPair($actor, null);
+    }
+
+    /**
+     * The pair chat of the current actor and a new agent, opened under the title the user gave it.
+     */
+    public function pairNamed(ActorReference $actor, string $title): string
+    {
+        return $this->openPair($actor, $title);
+    }
+
+    private function openPair(ActorReference $actor, ?string $title): string
+    {
         $viewer = $this->actors->actor();
 
         $members = [
@@ -55,7 +68,7 @@ final readonly class ChatDirectory implements ChatDirectoryContract
         $open = new OpenInboxCommand(
             self::PAIR_PROVIDER,
             self::pairKeyOf($members),
-            $this->labels->labelsFor([$actor])->nameOf($actor) ?? $key,
+            $title ?? $this->labels->labelsFor([$actor])->nameOf($actor) ?? $key,
             $members,
         );
 

@@ -81,7 +81,7 @@ vi.mock("./VerifyingSessionCard.vue", () => ({
 }));
 
 vi.mock("./StartPicker.vue", () => ({
-  default: { props: ["agent", "isNew"], template: '<div data-start-picker :data-new="isNew" />' },
+  default: { props: ["agent"], template: '<div data-start-picker />' },
 }));
 
 const { default: ChatPane } = await import("./ChatPane.vue");
@@ -319,25 +319,6 @@ describe("ChatPane", () => {
     expect(pane.find('[aria-label="Composer"]').exists()).toBe(true);
   });
 
-  it("shows only the start picker in a new chat: no composer and no empty-chat note", async () => {
-    revealedProps.value = new Set(["window_chat_conversation"]);
-    const chat = chatWith("conversation-1", null, false);
-    chat.agents[0] = { ...chat.agents[0], status: chatAgentStatus("stopped", "Stopped") };
-    const pane = mount(ChatPane, {
-      props: {
-        chat,
-        offersChoice: false,
-        loadMore: () => undefined,
-        protectedProp: "window_chat_conversation",
-      },
-    });
-    await flushPromises();
-
-    expect(pane.get("[data-start-picker]").attributes("data-new")).toBe("true");
-    expect(pane.find('[aria-label="Composer"]').exists()).toBe(false);
-    expect(pane.find('[aria-label="Messages"]').exists()).toBe(false);
-  });
-
   it("keeps an ended chat's history and puts the start picker in the composer's place", async () => {
     revealedProps.value = new Set(["window_chat_conversation"]);
     const chat = chatWith("conversation-1");
@@ -353,7 +334,7 @@ describe("ChatPane", () => {
     await flushPromises();
 
     expect(pane.find('[aria-label="Messages"]').exists()).toBe(true);
-    expect(pane.get("[data-start-picker]").attributes("data-new")).toBe("false");
+    expect(pane.find("[data-start-picker]").exists()).toBe(true);
     expect(pane.find('[aria-label="Composer"]').exists()).toBe(false);
   });
 

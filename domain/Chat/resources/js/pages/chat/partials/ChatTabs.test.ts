@@ -128,16 +128,31 @@ describe("ChatTabs", () => {
     expect(tabs.find('[data-chat-tab="agent-3"]').exists()).toBe(true);
   });
 
-  it("makes the new chat's agent at once on the last driver and opens its tab, where its chat asks what runs it", async () => {
+  it("opens the New chat dialog without making anything, and shows no shortcut mark after the label", async () => {
     const tabs = tabsFor("agent-2");
+    const button = tabs.get("[data-new-chat-tab]");
+    expect(button.text()).not.toContain("⌥N");
+    expect(button.attributes("title")).toBe("New chat · ⌥N");
 
+    await button.trigger("click");
+    await flushPromises();
+
+    expect(created).toHaveLength(0);
+    expect(tabs.findComponent({ name: "NewChatDialog" }).exists()).toBe(true);
+    expect(button.attributes("aria-expanded")).toBe("true");
+  });
+
+  it("opens the started chat's tab once the dialog has started it", async () => {
+    const tabs = tabsFor("agent-2");
     await tabs.get("[data-new-chat-tab]").trigger("click");
     await flushPromises();
 
-    expect(created[0]?.body).toMatchObject({ driver: "claude-code", model: "default" });
+    tabs.findComponent({ name: "NewChatDialog" }).vm.$emit("started", "agent-4");
+    await flushPromises();
+
     expect(useOpenChats("user-tabs").chats.agentIds).toContain("agent-4");
     expect(visited).toEqual(["agent-4"]);
-    expect(tabs.find("[data-new-chat-form]").exists()).toBe(false);
+    expect(tabs.findComponent({ name: "NewChatDialog" }).exists()).toBe(false);
   });
 
   it("carries a caret on the chosen tab alone, which asks for that chat's list", async () => {

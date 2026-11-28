@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\CreateMainAgent;
 
 use App\Agents\Enums\AccessType;
+use App\Agents\Values\NewChatStart;
 use App\Attributes\Commands\Authorize;
 use App\Policies\AgentPolicy;
 use App\Projects\Contracts\ProjectCommand;
@@ -14,8 +15,9 @@ use App\Values\ChosenAccount;
 use App\Values\ProjectOwner;
 
 /**
- * A user adds another main agent of the project, named by its number, whose first message starts it on
- * the driver, model and account chosen here; the answer is its actor. Any number of main agents may run.
+ * A user adds another main agent of the project, named by its number, on the driver, model and account chosen here.
+ * From the New chat dialog it is started at once in the same command, at the effort chosen, in a chat named by the
+ * title with the first message sent there, so a refused start leaves no agent behind. The answer is its actor.
  *
  * @extends Command<ActorReference>
  */
@@ -27,6 +29,7 @@ final readonly class CreateMainAgentCommand extends Command implements ProjectCo
         public string $driver,
         public string $model,
         public ChosenAccount|null $account,
+        public NewChatStart|null $chat = null,
     ) {}
 
     public function owner(): ProjectOwner
