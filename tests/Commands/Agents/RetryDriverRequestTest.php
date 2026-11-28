@@ -177,12 +177,16 @@ final class RetryDriverRequestTest extends TestCase
     {
         [$host, $opened] = $this->openRuntime();
         $receipt = $this->deliver($opened, 'pending', 'Hello');
+        $pending = $this->retriedOnce(DriverRequest::query()->findOrFail($receipt->requestId));
         $this->journal->claimRequestsOnHost($host->hostId, 10);
-        $this->notifyProgress($host->hostId, $receipt->requestId, RequestProgress::Failed);
+        // The retried attempt fails with its retry row still waiting, as when the host refused it without a report.
         $request = DriverRequest::query()->findOrFail($receipt->requestId);
-        $pending = $this->retryRow($request, 1);
+        $this->transaction(function () use ($request): void {
+            $request->markUnavailable(RequestOutcome::EntryUnavailable);
+            $request->recordRefusal(HostWakeRefusal::ContainerUnavailable, true);
+        });
 
-        $this->asOwner(new RetryDriverRequestCommand($request->id, $request->row_version, 'again'));
+        $this->asOwner(new RetryDriverRequestCommand($request->id, $request->refresh()->row_version, 'again'));
 
         $this->assertSame(RetryOutcome::Cancelled, $pending->refresh()->outcome);
     }
@@ -248,10 +252,9 @@ final class RetryDriverRequestTest extends TestCase
     {
         [$host, $opened] = $this->openRuntime();
         $receipt = $this->deliver($opened, 'cancelled', 'Hello');
-        $request = DriverRequest::query()->findOrFail($receipt->requestId);
-        $pending = $this->retryRow($request, 1);
+        $pending = $this->retriedOnce(DriverRequest::query()->findOrFail($receipt->requestId));
 
-        $this->transaction(fn () => $request->cancel());
+        $this->transaction(fn () => DriverRequest::query()->findOrFail($receipt->requestId)->cancel());
 
         $this->assertSame(RetryOutcome::Cancelled, $pending->refresh()->outcome);
     }
@@ -289,6 +292,28 @@ final class RetryDriverRequestTest extends TestCase
     private function transaction(Closure $work): mixed
     {
         return $this->journal->service(StackTransaction::class)->run($work);
+    }
+
+    /**
+     * The request given back for its first retry, as RequestRetries::retryIfSafe does: its attempt moves to 1 and
+     * the waiting row of that attempt is kept.
+     */
+    private function retriedOnce(DriverRequest $request): RetryAttempt
+    {
+        return $this->transaction(function () use ($request): RetryAttempt {
+            $now = CarbonImmutable::now();
+            $request->retryAfter($now);
+
+            return RetryAttempt::create(
+                $request->agent_runtime_id,
+                RetriedAction::TurnOpen,
+                1,
+                'The request failed.',
+                $now,
+                $request->id,
+                $request->attempt_version,
+            );
+        });
     }
 
     /**

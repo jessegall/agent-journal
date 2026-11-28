@@ -7,9 +7,12 @@ namespace Domain\Comments\Tests\Fixtures;
 use App\Records\Enums\TextAnchorType;
 use App\Support\RecordIdentity;
 use App\Values\TextRange;
+use Domain\Comments\CommentsDomain;
 use Domain\Comments\Tests\TestCase;
+use Domain\Rules\RulesDomain;
 use Tests\Fixtures\Modules\Notes\Models\NotePage;
 use Tests\Support\CommitsHookRows;
+use Tests\Support\DomainBoot;
 use Tests\Support\InstallsNotesModule;
 
 /**
@@ -32,6 +35,14 @@ final class CommentFixturesTest extends TestCase
         'number_groups',
         'command_receipts',
     ];
+
+    /**
+     * Comments with Rules, which the Notes test module this test writes its pages in requires.
+     */
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(CommentsDomain::class, RulesDomain::class);
+    }
 
     protected function setUp(): void
     {

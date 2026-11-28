@@ -133,8 +133,8 @@ final class StateEventDispatcher extends Dispatcher
     }
 
     /**
-     * Runs each listener of a journal fact isolated, the closures and the state bridge registered here too, so a
-     * failure is reported as that listener's own and never stops the listeners after it.
+     * Runs each listener of a journal fact isolated, the closures registered here too, so a failure is reported as that
+     * listener's own and never stops the listeners after it; the state bridge reports its own.
      *
      * @return list<Closure>
      */
@@ -168,11 +168,12 @@ final class StateEventDispatcher extends Dispatcher
 
     /**
      * The listener as it runs for the event: wrapped in isolation when the event is a journal fact and nothing has
-     * wrapped it yet, such as a closure or the state bridge.
+     * wrapped it yet, such as a closure.
      */
     private function isolated(string $eventName, mixed $listener): mixed
     {
-        if (! IsolatedListener::isolates($eventName)) {
+        // The state bridge reports its own after-commit failures and leaves a failure heard at once to its caller.
+        if ($listener === StateEventDelivery::LISTENER || ! IsolatedListener::isolates($eventName)) {
             return $listener;
         }
 

@@ -9,6 +9,9 @@ use App\Access\StateEvents\StateEventScope;
 use App\Accounts\Enums\CommandEntry;
 use App\Bus\Contracts\Command;
 use App\Bus\Exceptions\CommandNotRegistered;
+use App\Bus\Exceptions\CommittedFactListenerFailed;
+use App\Bus\Publication;
+use App\Bus\Values\ListenerRun;
 use App\Contracts\Events\Event;
 use App\Declarations\Exceptions\StateEventMethodUnregistered;
 use App\Engine\Enums\StateEventStage;
@@ -62,6 +65,7 @@ final readonly class StateEventDelivery
         private StateEventActivity $activity,
         private LoggerInterface $log,
         private StateEventScope $scope,
+        private Publication $publication,
     ) {}
 
     public function receive(Event $event): void
@@ -231,11 +235,19 @@ final readonly class StateEventDelivery
             'failure' => $failure::class,
         ]);
 
-        if ($dispatch->isAfterCommit) {
-            throw StateEventAfterCommitFailed::during($dispatch->event::class, $stage, $failure);
+        // A failure after the commit is the bridge's own listener failure: reported, never thrown to the producer.
+        // One heard at once, with no transaction around it, belongs to whoever dispatched the fact.
+        if (! $dispatch->isAfterCommit) {
+            throw $failure;
         }
 
-        throw $failure;
+        $listener = implode('@', self::LISTENER);
+        $this->publication->fail(CommittedFactListenerFailed::of(
+            $dispatch->event::class,
+            $listener,
+            StateEventAfterCommitFailed::during($dispatch->event::class, $stage, $failure),
+            new ListenerRun($listener, $dispatch->event),
+        ));
     }
 
     /**
