@@ -25,7 +25,9 @@ use Throwable;
  * Retries a driver worker's progress or activity report that failed: a throw out of the command bus means its
  * transaction rolled back, since nothing after the commit throws to the caller, so sending it again is safe and the
  * handlers' replay checks take a repeat once. A fence or a refusal stops the retries; recording a retry never hides
- * the report's own failure.
+ * the report's own failure. A report that gave up for a live process is sent again by the next worker, since the
+ * driver rebuilds its reports from the process's state; one that gave up after the process ended is not recovered,
+ * and the gave_up row and the reported exception are its evidence.
  */
 final readonly class WorkerReportRetries
 {
@@ -85,8 +87,8 @@ final readonly class WorkerReportRetries
     }
 
     /**
-     * Keeps the retry as a row of the process's runtime, with the request and its attempt when the report names one;
-     * a recording that fails is reported and the retry goes on without its row.
+     * Keeps the retry as a row of the process, and of its runtime when it has one, with the request and its attempt
+     * when the report names one; a recording that fails is reported and the retry goes on without its row.
      */
     private function record(
         DriverWork $work,
@@ -96,11 +98,6 @@ final readonly class WorkerReportRetries
     ): RetryAttempt|null {
         try {
             $process = HostProcess::query()->whereKey($work->processId)->sole();
-
-            if ($process->agent_runtime_id === null) {
-                return null;
-            }
-
             $isProgress = $report instanceof NotifyRequestProgressCommand;
 
             return $this->transaction->run(fn () => RetryAttempt::create(

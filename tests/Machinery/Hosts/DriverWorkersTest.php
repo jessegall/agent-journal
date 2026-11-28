@@ -6,6 +6,8 @@ namespace Tests\Machinery\Hosts;
 
 use App\Agents\Drivers\Commands\NotifyRuntimeActivity\NotifyRuntimeActivityCommand;
 use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\RetriedAction;
+use App\Agents\Drivers\Enums\RetryOutcome;
 use App\Agents\Drivers\Exceptions\WorkerReportFailed;
 use App\Agents\Drivers\Work\DriverRestartSignal;
 use App\Agents\Drivers\Work\DriverWork;
@@ -14,6 +16,7 @@ use App\Agents\Drivers\Work\WorkerReportRetries;
 use App\Exceptions\WorkerFenced;
 use App\Hosts\Enums\HostProcessPurpose;
 use App\Hosts\Protocol\HostInstructionType;
+use App\Models\Drivers\RetryAttempt;
 use App\Models\Hosts\HostInstruction;
 use App\Processes\Enums\RuntimeActivity;
 use App\Time\Contracts\ServerClock;
@@ -171,6 +174,8 @@ final class DriverWorkersTest extends TestCase
             fn () => throw WorkerFenced::forProcess($work->processId, $work->generation, $work->generation + 1),
         ), WorkerFenced::class);
         $this->assertSame(1, $sends);
+        $row = RetryAttempt::query()->where('host_process_id', $work->processId)->sole();
+        $this->assertSame([RetryOutcome::Cancelled, 'lease lost'], [$row->outcome, $row->evidence]);
     }
 
     public function test_a_retry_whose_recording_fails_is_still_sent_again(): void
@@ -203,6 +208,54 @@ final class DriverWorkersTest extends TestCase
 
         $this->assertSame(['sent', 2], [$answer, $sends]);
         Exceptions::assertReported(ModelNotFoundException::class);
+    }
+
+    public function test_a_failed_report_of_a_process_with_no_runtime_is_kept_as_its_process_row(): void
+    {
+        $this->fakeSleep();
+        $process = $this->journal->hostProcessCalled('shell');
+        $work = $this->journal->service(DriverWorkers::class)->begin($process->id);
+        $sends = 0;
+
+        $this->journal->service(WorkerReportRetries::class)->run(
+            $work,
+            $this->activityReport(),
+            function () use (&$sends): string {
+                if (++$sends < 2) {
+                    throw new RuntimeException('The activity report did not commit.');
+                }
+
+                return 'sent';
+            },
+            fn () => null,
+        );
+
+        $row = RetryAttempt::query()->where('host_process_id', $process->id)->sole();
+        $this->assertSame(
+            [null, RetriedAction::WorkerReport, RetryOutcome::Succeeded],
+            [$row->agent_runtime_id, $row->action, $row->outcome],
+        );
+    }
+
+    public function test_four_failed_sends_leave_a_given_up_row(): void
+    {
+        $this->fakeSleep();
+        $process = $this->journal->hostProcessCalled('shell');
+        $work = $this->journal->service(DriverWorkers::class)->begin($process->id);
+
+        $this->assertThrows(fn () => $this->journal->service(WorkerReportRetries::class)->run(
+            $work,
+            $this->activityReport(),
+            fn () => throw new RuntimeException('The activity report did not commit.'),
+            fn () => null,
+        ), WorkerReportFailed::class);
+
+        $rows = RetryAttempt::query()->where('host_process_id', $process->id)->orderBy('retry')->limit(4)->get();
+        $this->assertSame(
+            [RetryOutcome::Failed, RetryOutcome::Failed, RetryOutcome::GaveUp],
+            $rows->pluck('outcome')->all(),
+        );
+        $this->assertSame('activity report for runtime runtime failed: '.RuntimeException::class, $rows[0]->failure);
     }
 
     private function fakeSleep(): FakeMonotonicClock
