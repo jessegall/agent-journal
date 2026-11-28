@@ -276,12 +276,12 @@ final class RetireAgentTest extends TestCase
         $this->journal->showDriverArrangements();
 
         $host = $this->enrollHost();
-        $opened = $this->open($host);
+        $this->open($host, DriverType::ofJournalStart());
         $agentId = SessionProcess::query()->withoutGlobalScopes()->sole()->agent_id;
 
         $this->app->make(CommandBus::class)->run(new RetireAgentCommand($agentId));
 
-        // The journal takes a start at once, so retirement cancels none: the start ends with its process.
+        // The journal takes a start it drives at once, so retirement cancels none: the start ends with its process.
         $this->assertSame(
             SessionProcessStatus::Starting,
             SessionProcess::query()->withoutGlobalScopes()->sole()->status,
@@ -440,7 +440,10 @@ final class RetireAgentTest extends TestCase
         return $host;
     }
 
-    private function open(EnrolledHost $host): OpenedRuntime
+    /**
+     * A runtime of a new agent on the host, in the terminal its owner runs unless the journal is to drive it.
+     */
+    private function open(EnrolledHost $host, DriverType $driverType = DriverType::Terminal): OpenedRuntime
     {
         $this->actAsOwner();
         $agent = Agent::create('Held agent '.Str::random(6), 'main-agent', $this->localProject());
@@ -451,7 +454,7 @@ final class RetireAgentTest extends TestCase
             'claude-code',
             '2.1.332',
             'claude',
-            DriverType::Terminal,
+            $driverType,
             'claude-opus-5-5',
         );
 

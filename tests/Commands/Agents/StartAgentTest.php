@@ -193,7 +193,7 @@ final class StartAgentTest extends TestCase
 
     public function test_a_start_runs_with_the_chosen_account_and_the_journal_takes_it_to_prove_it(): void
     {
-        $receipt = $this->start($this->request());
+        $receipt = $this->start($this->request(driverType: DriverType::ofJournalStart()));
 
         $start = SessionProcess::query()->withoutGlobalScopes()->sole();
         $account = Account::query()->withoutGlobalScopes()->where('account_protocol', 'claude-code')->sole();
@@ -261,7 +261,7 @@ final class StartAgentTest extends TestCase
 
     public function test_a_journal_driven_start_a_host_took_up_stays_active_without_session_heartbeats(): void
     {
-        $receipt = $this->start($this->request());
+        $receipt = $this->start($this->request(driverType: DriverType::ofJournalStart()));
         $probe = HostProcess::query()
             ->where('agent_runtime_id', AgentRuntime::findForSession($receipt->sessionId)?->id)
             ->where('purpose', HostProcessPurpose::BuildProbe)
