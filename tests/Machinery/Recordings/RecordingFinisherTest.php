@@ -123,6 +123,16 @@ final class RecordingFinisherTest extends TestCase
         ]));
     }
 
+    public function test_a_variable_kept_by_its_name_only_is_no_known_value(): void
+    {
+        $run = $this->runOf([$this->hostExchange([$this->heartbeat()], [
+            'JOURNAL_START_TOKEN' => '{env:JOURNAL_START_TOKEN}',
+            'JOURNAL_URL' => 'https://real.example/journal',
+        ])]);
+
+        $this->assertSame(['https://real.example/journal'], $run->knownValues());
+    }
+
     public function test_a_session_variable_of_the_recording_user_refuses_the_run(): void
     {
         $this->assertRefusedKeepingTheEarlierFolder(RecordedEnvironmentRefused::class, fn () => $this->runOf([

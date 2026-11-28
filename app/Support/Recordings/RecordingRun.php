@@ -43,13 +43,20 @@ final readonly class RecordingRun
     }
 
     /**
-     * The real values a faked recording must not hold: every value the run's processes were given.
+     * The real values a faked recording must not hold: every value the run's processes were given; an opening that
+     * kept a variable by its name only, as {env:NAME}, gave none.
      *
      * @return list<string>
      */
     public function knownValues(): array
     {
-        return array_values(array_unique(array_values($this->environment())));
+        $given = array_filter(
+            $this->environment(),
+            fn (string $value, string $name) => $value !== "{env:{$name}}",
+            ARRAY_FILTER_USE_BOTH,
+        );
+
+        return array_values(array_unique(array_values($given)));
     }
 
     /**
