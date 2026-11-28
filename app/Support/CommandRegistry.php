@@ -6,6 +6,7 @@ namespace App\Support;
 
 use App\Accounts\Enums\CommandEntry;
 use App\Attributes\Commands\Authorize;
+use App\Bus\Attributes\ReceiptPartition;
 use App\Bus\CommandCall;
 use App\Bus\CommandDeclarations;
 use App\Bus\CommandOwner;
@@ -152,6 +153,14 @@ final readonly class CommandRegistry
     public function retentionOf(string $command): ReceiptRetention
     {
         return $this->entry($command)->retention;
+    }
+
+    /**
+     * The receipt partition the command declares; none for a command receipted under the request's key alone.
+     */
+    public function receiptPartitionOf(string $command): ReceiptPartition|null
+    {
+        return $this->entry($command)->receiptPartition;
     }
 
     /**

@@ -58,8 +58,10 @@ use Tests\Fixtures\Modules\Notes\Commands\PinNote\PinNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\RecordNoteEffect\RecordNoteEffectCommand;
 use Tests\Fixtures\Modules\Notes\Commands\RefuseNote\RefuseNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\RetainNote\RetainNoteCommand;
+use Tests\Fixtures\Modules\Notes\Commands\RoomNote\RoomNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\SetIntegerSettingThenFail\SetIntegerSettingThenFailCommand;
 use Tests\Fixtures\Modules\Notes\Commands\SystemNote\SystemNoteCommand;
+use Tests\Fixtures\Modules\Notes\Commands\TwoRoomsNote\TwoRoomsNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\UserNote\UserNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Fixtures\Modules\Notes\Contracts\NoteResolver;
@@ -226,6 +228,8 @@ final class NotesDomain extends Domain implements
             LimitNoteCommand::class,
             CopyLimitNoteCommand::class,
             SetIntegerSettingThenFailCommand::class,
+            RoomNoteCommand::class,
+            TwoRoomsNoteCommand::class,
         ];
     }
 

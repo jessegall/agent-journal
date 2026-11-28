@@ -39,6 +39,7 @@ final readonly class RegisterCommands implements Pipe
                 rules: $this->propertyRules->of($declared->declaration()),
                 authorize: $declared->authorize,
                 entry: $declared->entry,
+                receiptPartition: $declared->receiptPartition(),
             );
         }
 

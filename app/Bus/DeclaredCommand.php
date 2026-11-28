@@ -11,6 +11,7 @@ use App\Attributes\Commands\Entry;
 use App\Attributes\Commands\RepeatableRead;
 use App\Attributes\Commands\RetainedActorRequestKey;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
+use App\Bus\Attributes\ReceiptPartition;
 use App\Bus\Concerns\Reflects;
 use App\Bus\Exceptions\CommandDeclarationInvalid;
 use App\Engine\Enums\CommandEffectType;
@@ -126,6 +127,14 @@ final readonly class DeclaredCommand
         }
 
         return ReceiptRetention::standard();
+    }
+
+    /**
+     * The receipt partition the command declares; none for a command receipted under the request's key alone.
+     */
+    public function receiptPartition(): ReceiptPartition|null
+    {
+        return $this->reflect($this->command)->attributes(ReceiptPartition::class)->first()->getOrElse(null);
     }
 
     /**
