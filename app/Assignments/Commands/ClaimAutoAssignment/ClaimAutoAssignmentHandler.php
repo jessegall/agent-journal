@@ -12,11 +12,12 @@ use App\Assignments\Commands\AssignRecordForMaintenance\AssignRecordForMaintenan
 use App\Assignments\Contracts\AssignedWorkResolver;
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\AutoAssignmentWriter;
-use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Support\AssigneeIdentity;
+use App\Support\AssignmentResult;
 use App\Support\AutoAssignmentFact;
 use App\Support\RecordIdentity;
+use Generator;
 
 final readonly class ClaimAutoAssignmentHandler implements CommandHandler
 {
@@ -27,17 +28,22 @@ final readonly class ClaimAutoAssignmentHandler implements CommandHandler
         private AssignmentProviders $providers,
         private AssignedWorkResolver $work,
         private AssignmentRoom $room,
-        private CommandBus $commands,
     ) {}
 
-    public function handle(ClaimAutoAssignmentCommand $command): AutoAssignmentOutcome
+    /**
+     * @return Generator<int, AssignRecordForMaintenanceCommand, AssignmentResult, AutoAssignmentOutcome>
+     */
+    public function handle(ClaimAutoAssignmentCommand $command): Generator
     {
         $this->maintenance->assertMaintenanceGranted(AssignRecordForMaintenanceCommand::FILL_SCOPE);
 
-        return $this->writer->claim($command->key, $this->claim(...));
+        return yield from $this->writer->claim($command->key, $this->claim(...));
     }
 
-    private function claim(AutoAssignmentFact $fact): AutoAssignmentOutcome
+    /**
+     * @return Generator<int, AssignRecordForMaintenanceCommand, AssignmentResult, AutoAssignmentOutcome>
+     */
+    private function claim(AutoAssignmentFact $fact): Generator
     {
         if (! $this->availability->allows($fact)) {
             return AutoAssignmentOutcome::unavailable();
@@ -64,7 +70,7 @@ final readonly class ClaimAutoAssignmentHandler implements CommandHandler
 
         $record = new RecordIdentity($type, $candidates[0]);
         $assigner->requireCandidate($record);
-        $assignmentChange = $this->commands->run(new AssignRecordForMaintenanceCommand($record, $holder));
+        $assignmentChange = yield new AssignRecordForMaintenanceCommand($record, $holder);
 
         if ($assignmentChange->hasChanges()) {
             return AutoAssignmentOutcome::assigned($record);
