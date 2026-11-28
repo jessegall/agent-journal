@@ -9,6 +9,7 @@ enum RetriedAction: string
     case TurnOpen = 'turn-open';
     case Wake = 'wake';
     case WorkerReport = 'worker-report';
+    case Continue = 'continue';
     case Listener = 'listener';
 
     public function label(): string
@@ -17,6 +18,7 @@ enum RetriedAction: string
             self::TurnOpen => 'Turn open',
             self::Wake => 'Wake',
             self::WorkerReport => 'Worker report',
+            self::Continue => 'Continue',
             self::Listener => 'Listener',
         };
     }

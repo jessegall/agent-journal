@@ -20,8 +20,11 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
+ * One automatic retry of a failed action, as transport evidence: when it is due, when it ran and how it ended. An
+ * outcome only moves forward from pending; a settled row is never rewritten.
+ *
  * @property string $id
- * @property string $agent_runtime_id
+ * @property string|null $agent_runtime_id
  * @property string|null $driver_request_id
  * @property string|null $host_process_id
  * @property RetriedAction $action
@@ -31,6 +34,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $failure
  * @property string|null $evidence
  * @property CarbonImmutable $retry_at
+ * @property CarbonImmutable|null $ran_at
  * @property RetryOutcome|null $outcome
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
@@ -46,6 +50,7 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
         return [
             'action' => RetriedAction::class,
             'retry_at' => 'immutable_datetime',
+            'ran_at' => 'immutable_datetime',
             'outcome' => RetryOutcome::class,
         ];
     }
@@ -54,7 +59,7 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
 
     /** Keeps the attempt and the point at which it can be tried. */
     public static function create(
-        string $runtimeId,
+        string|null $runtimeId,
         RetriedAction $action,
         int $retry,
         string $failure,
@@ -80,13 +85,42 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
 
     // ----------[ Mutations ]----------
 
-    /** Keeps the attempt's result and any evidence supplied by its handler. */
-    public function settle(RetryOutcome $outcome, string|null $evidence = null): void
+    /**
+     * Keeps the result of a pending attempt and any evidence its handler supplied, and says whether it settled it; a
+     * row already settled is left as it is. Run under the caller's transaction, which holds the row's lock.
+     */
+    public function settle(RetryOutcome $outcome, string|null $evidence = null): bool
     {
+        if ($this->outcome !== null || ! self::query()->whereKey($this->id)->pending()->lockForUpdate()->exists()) {
+            $this->refresh();
+
+            return false;
+        }
+
         $this->outcome = $outcome;
         $this->evidence = $evidence;
         $this->saveAndAssert();
         $this->raise(new RetryAttemptSettled($this->id, $outcome));
+
+        return true;
+    }
+
+    /**
+     * Takes the attempt for this caller when it is due and nobody ran it yet, marking when it ran; another caller that
+     * asks after gets false. Run under the caller's transaction, which holds the row's lock.
+     */
+    public function claimDue(CarbonImmutable $now): bool
+    {
+        if (! self::query()->whereKey($this->id)->due($now)->lockForUpdate()->exists()) {
+            $this->refresh();
+
+            return false;
+        }
+
+        $this->ran_at = $now;
+        $this->saveAndAssert();
+
+        return true;
     }
 
     // ----------[ Queries ]----------
@@ -96,6 +130,9 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
         return self::query()->ofRequest($request)->highestRetryFirst()->first();
     }
 
+    /**
+     * The pending attempt of the request's current version; none when that version has none or it is settled.
+     */
     public static function findForVersion(DriverRequest $request): self|null
     {
         if ($request->attempt_version === 0) {
@@ -105,6 +142,7 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
         return self::query()
             ->ofRequest($request)
             ->atVersion($request->attempt_version)
+            ->pending()
             ->first();
     }
 
@@ -129,6 +167,28 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
     protected function atVersion(Builder $query, int $version): void
     {
         $query->where('attempt_version', $version);
+    }
+
+    /**
+     * The attempts not settled yet.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function pending(Builder $query): void
+    {
+        $query->whereNull('outcome');
+    }
+
+    /**
+     * The pending attempts whose time has come and that nobody ran yet.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function due(Builder $query, CarbonImmutable $now): void
+    {
+        $query->pending()->whereNull('ran_at')->where('retry_at', '<=', $now);
     }
 
     /** @param  Builder<self>  $query */

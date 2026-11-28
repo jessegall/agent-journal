@@ -12,7 +12,7 @@ return new class extends Migration
     {
         Schema::create('retry_attempts', function (Blueprint $table): void {
             $table->ulid('id')->primary();
-            $table->ulid('agent_runtime_id')->index();
+            $table->ulid('agent_runtime_id')->nullable()->index();
             $table->ulid('driver_request_id')->nullable();
             $table->ulid('host_process_id')->nullable();
             $table->string('action', 24);
@@ -22,6 +22,7 @@ return new class extends Migration
             $table->text('failure');
             $table->text('evidence')->nullable();
             $table->timestampTz('retry_at');
+            $table->timestampTz('ran_at')->nullable();
             $table->string('outcome', 16)->nullable();
             $table->timestampsTz();
 
