@@ -42,7 +42,7 @@ final class AnswerFrameTest extends TestCase
         parent::setUp();
 
         $this->unit = new EventUnit();
-        $this->work = new AnswerWork($this->unit);
+        $this->work = AnswerWork::of($this->unit);
         $this->origin = new StandInOrigin(true, fn () => self::REPLY);
     }
 

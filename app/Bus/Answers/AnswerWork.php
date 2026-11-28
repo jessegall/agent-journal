@@ -7,6 +7,7 @@ namespace App\Bus\Answers;
 use App\Bus\Contracts\AnswerOrigin;
 use App\Bus\Contracts\ChildOperation;
 use App\Bus\EventUnit;
+use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\Exceptions\HandlerAnswerRefused;
 use App\Bus\Values\QueuedCommand;
 use App\Bus\Values\QueuedPush;
@@ -41,7 +42,20 @@ final class AnswerWork
 
     private bool $isFinishing = false;
 
-    public function __construct(private readonly EventUnit $unit) {}
+    private function __construct(private readonly EventUnit|null $unit) {}
+
+    public static function of(EventUnit $unit): self
+    {
+        return new self($unit);
+    }
+
+    /**
+     * Work with no transaction around it: a plain result passes, a fact or later work is refused.
+     */
+    public static function outsideUnit(): self
+    {
+        return new self(null);
+    }
 
     /**
      * Counts one accepted part, and refuses the one past the attempt's limit.
@@ -63,6 +77,7 @@ final class AnswerWork
 
     public function enqueueCommand(AnswerOrigin $origin, ChildOperation $child): void
     {
+        $this->unitFor($origin);
         $this->commands[] = new QueuedCommand($origin, $child, $this->sequence++);
     }
 
@@ -71,11 +86,13 @@ final class AnswerWork
      */
     public function enqueueEvent(AnswerOrigin $origin, Event $event): void
     {
-        $origin->during(fn () => $this->unit->stage($event));
+        $unit = $this->unitFor($origin);
+        $origin->during(fn () => $unit->stage($event));
     }
 
     public function enqueuePush(AnswerOrigin $origin, AgentState $state): void
     {
+        $this->unitFor($origin);
         $this->pushes[] = new QueuedPush($origin, $state, $this->sequence++);
     }
 
@@ -116,5 +133,17 @@ final class AnswerWork
     public function endFinish(): void
     {
         $this->isFinishing = false;
+    }
+
+    /**
+     * @throws EventUnitRefused
+     */
+    private function unitFor(AnswerOrigin $origin): EventUnit
+    {
+        if ($this->unit === null) {
+            throw EventUnitRefused::answerOutsideUnit($origin->method());
+        }
+
+        return $this->unit;
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
+use App\Bus\Answers\AnswerWork;
 use App\Bus\Contracts\CommandFacts;
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\Contracts\Work\UnitOfWork;
@@ -15,9 +16,10 @@ use Illuminate\Database\ConnectionInterface;
 use Throwable;
 
 /**
- * What a transaction owner does with its event unit: open one with the transaction, drain its required work and refuse
- * a failed unit before commit, mark the batch ready after commit, erase it on rollback and detach it on every exit. A
- * joining command drains its own work before it returns.
+ * What a transaction owner does with its event unit: open one, with its attempt's answer work, with the transaction,
+ * run the queued child commands and drain its required work, refuse a failed unit before commit, mark the batch ready
+ * after commit, erase it on rollback and detach it on every exit. A joining command drains its own work before it
+ * returns.
  */
 final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
 {
@@ -47,10 +49,11 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
         Closure $rollBack,
     ): mixed {
         $unit = $this->units->open($connection);
+        $answers = $this->units->workFor($connection)->get();
 
         try {
             $result = $work();
-            $this->drain->runTransactionListeners($unit);
+            $this->finishAnswers($unit, $answers);
 
             if ($unit->hasFailed()) {
                 throw EventUnitRefused::failedBeforeCommit($owner);
@@ -156,5 +159,16 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
         $this->drain->runTransactionListeners($unit);
 
         return $result;
+    }
+
+    /**
+     * Runs the attempt's queued child commands and the required listeners of the facts they and the producers staged,
+     * until neither has anything left, before the unit is sealed.
+     */
+    private function finishAnswers(EventUnit $unit, AnswerWork $answers): void
+    {
+        do {
+            $this->drain->runTransactionListeners($unit);
+        } while ($answers->runNextCommand());
     }
 }

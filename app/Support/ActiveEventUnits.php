@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Bus\Answers\AnswerWork;
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\EventUnit;
 use App\Exceptions\OverlappingTransactionOwner;
@@ -12,8 +13,8 @@ use Illuminate\Database\ConnectionInterface;
 use PhpOption\Option;
 
 /**
- * The event unit active for each database connection in this execution, scoped so an Octane request or a queued job
- * never sees another's; the capture asks it at each save. Laravel shares one transaction manager across connections,
+ * The event unit active for each database connection in this execution, with its attempt's answer work, scoped so an
+ * Octane request or a queued job never sees another's; the capture asks it at each save. Laravel shares one transaction manager across connections,
  * so only one connection's owner may hold a unit at a time.
  */
 final class ActiveEventUnits
@@ -22,6 +23,13 @@ final class ActiveEventUnits
      * @var array<string, EventUnit>
      */
     private array $units = [];
+
+    /**
+     * The work each open unit's attempt still owes its producers, opened and closed with the unit.
+     *
+     * @var array<string, AnswerWork>
+     */
+    private array $works = [];
 
     public function __construct(private readonly FactStaging $staging) {}
 
@@ -47,12 +55,26 @@ final class ActiveEventUnits
             throw OverlappingTransactionOwner::on($name, $open[0]);
         }
 
-        return $this->units[$name] = new EventUnit($this->staging);
+        $unit = new EventUnit($this->staging);
+        $this->works[$name] = AnswerWork::of($unit);
+
+        return $this->units[$name] = $unit;
+    }
+
+    /**
+     * The answer work of the unit open for the connection's transaction, if an owner opened one.
+     *
+     * @return Option<AnswerWork>
+     */
+    public function workFor(ConnectionInterface $connection): Option
+    {
+        return Option::fromValue($this->works[self::nameOf($connection)] ?? null);
     }
 
     public function close(ConnectionInterface $connection): void
     {
-        unset($this->units[self::nameOf($connection)]);
+        $name = self::nameOf($connection);
+        unset($this->units[$name], $this->works[$name]);
     }
 
     private static function nameOf(ConnectionInterface $connection): string
