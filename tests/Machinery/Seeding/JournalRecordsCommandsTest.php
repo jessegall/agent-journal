@@ -25,9 +25,9 @@ use Tests\Support\Seeding\TestJournal;
 use Tests\TestCase;
 
 /**
- * Commands sunk by the journal end in the sink instead of their handlers: a route's command is recorded with the
- * whole frame it passed and writes nothing, a refused request sinks nothing, an arranged reply comes back, a replayed
- * key reaches the sink once, and the asserts fail on other arguments, another order or a short trail.
+ * Commands the journal records end in the recorder instead of their handlers: a route's command is recorded with the
+ * whole frame it passed and writes nothing, a refused request records nothing, an arranged reply comes back, a
+ * replayed key reaches the recorder once, and the asserts fail on other arguments, another order or a short trail.
  */
 #[TestsMachinery(TestJournal::class)]
 final class JournalRecordsCommandsTest extends TestCase

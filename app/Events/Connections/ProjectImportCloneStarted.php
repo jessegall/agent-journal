@@ -9,7 +9,7 @@ use App\Connections\Contracts\ProjectImportEvent;
 /**
  * An import of a repository started cloning.
  */
-final readonly class ProjectImportCloning implements ConnectionEvent, ProjectImportEvent
+final readonly class ProjectImportCloneStarted implements ConnectionEvent, ProjectImportEvent
 {
     public function __construct(public string $importId) {}
 }

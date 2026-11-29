@@ -41,14 +41,14 @@ final class SettleProblemUpgradeTest extends TestCase
         $start = CarbonImmutable::parse('2026-11-28 15:00:00');
         $this->journal->travelTo($start)->useServerClockAt($start);
         $this->journal->owner()->publishRelease(self::RELEASE)->enrollHost('Mac', [base_path()]);
-        $this->runsRelease('6.1.4');
+        $this->runRelease('6.1.4');
     }
 
     public function test_the_inventory_naming_its_release_fixes_the_problem(): void
     {
         $problem = $this->fixing();
 
-        $this->runsRelease(self::RELEASE);
+        $this->runRelease(self::RELEASE);
 
         $fixed = Problem::query()->findOrFail($problem->id);
         $this->assertSame(
@@ -97,7 +97,7 @@ final class SettleProblemUpgradeTest extends TestCase
     {
         $problem = $this->fixing();
 
-        $this->runsRelease('6.1.9');
+        $this->runRelease('6.1.9');
 
         $this->assertSame(ProblemStatus::Fixing, Problem::query()->findOrFail($problem->id)->status);
     }
@@ -120,7 +120,7 @@ final class SettleProblemUpgradeTest extends TestCase
         return $this->journal->hostInstructionsOn('Mac')[0];
     }
 
-    private function runsRelease(string $release): void
+    private function runRelease(string $release): void
     {
         $this->journal->asSystem(new NotifyHostInventoryCommand($this->hostId(), HostInventoryPayload::from([
             'protocol' => 1,

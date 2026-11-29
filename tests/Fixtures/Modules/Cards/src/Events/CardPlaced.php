@@ -9,7 +9,7 @@ use App\Contracts\Events\Event;
 /**
  * One card of a deal; a handler yields it as an AfterCommit part, so it is published after the commit.
  */
-final readonly class CardDeal implements Event
+final readonly class CardPlaced implements Event
 {
     public function __construct(public string $card) {}
 }

@@ -26,7 +26,7 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**
- * In local development a start refused for an unverified image is healed when the local build's archive holds exactly
+ * In local development a start refused for an unverified image goes on when the local build's archive holds exactly
  * that image: it is recorded and the start runs again under a new request; an image the archive does not hold, or a
  * journal that is not local, stays refused.
  */

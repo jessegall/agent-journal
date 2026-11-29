@@ -7,7 +7,7 @@ namespace App\Models\Projects;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Events\Connections\ProjectImportCloning;
+use App\Events\Connections\ProjectImportCloneStarted;
 use App\Events\Connections\ProjectImportFinished;
 use App\Events\Connections\ProjectImportRequested;
 use App\Models\Support\JournalModel;
@@ -128,7 +128,7 @@ final class ProjectImport extends JournalModel implements ReadableModel
     {
         $this->status = ProjectImportStatus::Cloning;
         $this->saveAndAssert();
-        $this->raise(new ProjectImportCloning($this->id));
+        $this->raise(new ProjectImportCloneStarted($this->id));
     }
 
     /**

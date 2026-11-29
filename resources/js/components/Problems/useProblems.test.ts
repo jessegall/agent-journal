@@ -164,7 +164,7 @@ describe("the Problems console reads", () => {
           ],
           nextSequence: 5,
           hasMore: false,
-          retentionGap: false,
+          hasRetentionGap: false,
         },
       },
     });

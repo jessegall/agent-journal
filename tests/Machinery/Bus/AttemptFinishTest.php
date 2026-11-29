@@ -12,7 +12,7 @@ use App\Bus\RequestKey;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Facades\Event;
 use Tests\Fixtures\Modules\Cards\Commands\DealCards\DealCardsCommand;
-use Tests\Fixtures\Modules\Cards\Events\CardDeal;
+use Tests\Fixtures\Modules\Cards\Events\CardPlaced;
 use Tests\Fixtures\Modules\Notes\Commands\CatchNote\CatchNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\QueueNotes\QueueNotesCommand;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;
@@ -89,13 +89,13 @@ final class AttemptFinishTest extends TestCase
 
     public function test_a_replayed_receipt_yields_no_new_fact(): void
     {
-        Event::fake([CardDeal::class]);
+        Event::fake([CardPlaced::class]);
         $this->app->make(RequestKey::class)->set(self::KEY);
 
         $this->bus()->run(new DealCardsCommand('red'));
         $this->bus()->run(new DealCardsCommand('red'));
 
-        Event::assertDispatchedTimes(CardDeal::class, 2);
+        Event::assertDispatchedTimes(CardPlaced::class, 2);
     }
 
     private function bus(): CommandBus

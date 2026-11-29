@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
-use App\Pipes\StateLoading\CastPropertyValues;
+use App\Pipes\StateLoading\ConvertPropertyValues;
 use App\Pipes\StateLoading\RestoreState;
 use App\Stacks\AgentState;
 use App\Support\StateLoading\StateArguments;
@@ -25,7 +25,7 @@ final readonly class BuildStatePipeline implements PipelineDefinition
     public function pipes(): array
     {
         return [
-            CastPropertyValues::class,
+            ConvertPropertyValues::class,
             RestoreState::class,
         ];
     }

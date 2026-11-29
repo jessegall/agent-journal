@@ -106,7 +106,7 @@ final class StateEventDeliveryTest extends TestCase
         $this->assertSame(['watching', 'watching', 'writing'], $this->app->make(NoteEffects::class)->labels);
     }
 
-    public function test_a_fact_heard_by_many_live_stacks_is_collected_with_one_read_of_their_agents(): void
+    public function test_a_fact_many_live_stacks_listen_for_is_collected_with_one_read_of_their_agents(): void
     {
         $targets = [$this->target];
 

@@ -331,7 +331,7 @@ function ask(choice: ProblemHelpChoice, note: string): void {
             class="flex cursor-pointer items-center gap-2 text-small text-text-2"
           >
             <Toggle
-              :model-value="summary.autoFix"
+              :model-value="summary.isAutoFixed"
               label="Fix known problems myself"
               :disabled="busy"
               @update:model-value="problems.setAuto"

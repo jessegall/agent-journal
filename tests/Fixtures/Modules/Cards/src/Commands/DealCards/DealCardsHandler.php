@@ -8,7 +8,7 @@ use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use Generator;
 use Tests\Fixtures\Modules\Cards\Commands\DrawCard\DrawCardCommand;
-use Tests\Fixtures\Modules\Cards\Events\CardDeal;
+use Tests\Fixtures\Modules\Cards\Events\CardPlaced;
 use Tests\Fixtures\Modules\Cards\Exceptions\DealFailed;
 
 final class DealCardsHandler implements CommandHandler
@@ -20,10 +20,10 @@ final class DealCardsHandler implements CommandHandler
     {
         $first = yield new DrawCardCommand($command->deck);
 
-        yield new AfterCommit(new CardDeal($first));
+        yield new AfterCommit(new CardPlaced($first));
         $second = yield new DrawCardCommand($command->deck);
 
-        yield new AfterCommit(new CardDeal($second));
+        yield new AfterCommit(new CardPlaced($second));
 
         if ($command->fails) {
             throw DealFailed::afterTheSecondCard();

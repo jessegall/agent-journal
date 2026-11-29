@@ -71,7 +71,7 @@ final class NotifyHostProcessTest extends TestCase
             ->assertResult(HostProcessStatus::Running, $this->journal->hostProcessCalled('shell')->status);
     }
 
-    public function test_a_heal_starts_the_runtimes_next_generation_and_an_exit_ends_its_session(): void
+    public function test_a_restart_starts_the_runtimes_next_generation_and_an_exit_ends_its_session(): void
     {
         $this->chooseActiveAccounts();
         $this->journal->owner()->showDriverArrangements()->idleAgent('Driven')->enrollHost('Mac', [base_path()]);

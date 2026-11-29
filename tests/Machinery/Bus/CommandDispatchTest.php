@@ -18,7 +18,7 @@ use Tests\Fixtures\Modules\Cards\Commands\QueueCard\QueueCardCommand;
 use Tests\Fixtures\Modules\Cards\Commands\ReturnCard\ReturnCardCommand;
 use Tests\Fixtures\Modules\Cards\Commands\TerminalCard\TerminalCardCommand;
 use Tests\Fixtures\Modules\Cards\Commands\YieldCard\YieldCardCommand;
-use Tests\Fixtures\Modules\Cards\Events\CardDeal;
+use Tests\Fixtures\Modules\Cards\Events\CardPlaced;
 use Tests\Fixtures\Modules\Cards\Exceptions\DealFailed;
 use Tests\Fixtures\Modules\Notes\Commands\ClearNotes\ClearNotesCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
@@ -72,7 +72,7 @@ final class CommandDispatchTest extends CommandBusTestCase
     {
         $bus = $this->cardBus();
         $dealt = [];
-        Event::listen(CardDeal::class, function (CardDeal $fact) use (&$dealt): void {
+        Event::listen(CardPlaced::class, function (CardPlaced $fact) use (&$dealt): void {
             $dealt[] = $fact->card;
         });
 
@@ -84,11 +84,11 @@ final class CommandDispatchTest extends CommandBusTestCase
     public function test_a_rollback_after_a_yielded_fact_publishes_nothing(): void
     {
         $bus = $this->cardBus();
-        Event::fake([CardDeal::class]);
+        Event::fake([CardPlaced::class]);
 
         $this->assertThrows(fn () => $bus->run(new DealCardsCommand('red', fails: true)), DealFailed::class);
 
-        Event::assertNotDispatched(CardDeal::class);
+        Event::assertNotDispatched(CardPlaced::class);
     }
 
     public function test_an_unregistered_command_is_refused_before_anything_runs(): void

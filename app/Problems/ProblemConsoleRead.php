@@ -66,7 +66,7 @@ final readonly class ProblemConsoleRead
             'cleared' => Problem::query()->closedAs(ProblemStatus::Cleared)->count(),
             'fixed' => Problem::query()->closedAs(ProblemStatus::Fixed)->count(),
             'ignored' => Problem::query()->active()->hiddenFrom($owner)->count(),
-            'autoFix' => $snapshot->boolean($this->core->fixKnownProblems),
+            'isAutoFixed' => $snapshot->boolean($this->core->fixKnownProblems),
             'settingsRevision' => $snapshot->revision,
             'transitionSequence' => ProblemChange::resolveLatestSequence(),
             'ruleCount' => ProblemAutoFix::query()->byActor($owner)->count(),
@@ -147,7 +147,7 @@ final readonly class ProblemConsoleRead
             ]))->values()->all(),
             'nextSequence' => $shown->last()->sequence ?? $cursor->after,
             'hasMore' => $changes->count() > ProblemPage::SIZE,
-            'retentionGap' => $cursor->after > 0 && $oldestKept > $cursor->after + 1,
+            'hasRetentionGap' => $cursor->after > 0 && $oldestKept > $cursor->after + 1,
         ]);
     }
 
@@ -234,8 +234,8 @@ final readonly class ProblemConsoleRead
                 'recipient' => $recipient === null ? null : $names->nameOf($recipient),
                 'conversationUrl' => $inbox === null ? null : $this->conversation->authorizedUrl($inbox),
                 'hostsUrl' => null,
-                'helpAvailable' => $isHelpAvailable && $problem->active_key !== null,
-                'recipientRead' => $recipient !== null && in_array(
+                'hasHelp' => $isHelpAvailable && $problem->active_key !== null,
+                'isRecipientRead' => $recipient !== null && in_array(
                     "{$problem->message_id}|{$recipient->actorType()}|{$recipient->actorId()}",
                     $read,
                     true,

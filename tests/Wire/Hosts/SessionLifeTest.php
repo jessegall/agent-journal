@@ -255,7 +255,7 @@ final class SessionLifeTest extends TestCase
                 ->proveStart(HostProcessPurpose::AgentTerminal, 'terminal'))
             ->hostProcess('terminal', fn (TestHostProcess $terminal) => $terminal
                 ->driveUntil($this->composerShownOn('terminal')));
-        $this->typeTaken('crash', fn (Assert $journal) => $this->isHealed($journal, 1));
+        $this->typeTaken('crash', fn (Assert $journal) => $this->isRestarted($journal, 1));
         $this->journal->hostProcess('terminal', fn (TestHostProcess $terminal) => $terminal
             ->driveUntil($restarted(1))
             ->driveUntil($this->composerShownOn('terminal')));
@@ -266,7 +266,7 @@ final class SessionLifeTest extends TestCase
         $this->journal->hostProcess('terminal', fn (TestHostProcess $terminal) => $terminal
             ->driveUntil($answered)
             ->driveUntil($this->stillOn('terminal')));
-        $this->typeTaken('crash', fn (Assert $journal) => $this->isHealed($journal, 2));
+        $this->typeTaken('crash', fn (Assert $journal) => $this->isRestarted($journal, 2));
 
         $this->journal
             ->hostProcess('terminal', fn (TestHostProcess $terminal) => $terminal->driveUntil($restarted(2)))
@@ -478,7 +478,7 @@ final class SessionLifeTest extends TestCase
     /**
      * The terminal's process was restarted the times, and Claude Code started once more than that.
      */
-    private function isHealed(Assert $journal, int $times): bool
+    private function isRestarted(Assert $journal, int $times): bool
     {
         return $journal->value('hostProcesses.terminal.generation') >= $times
             && count($journal->value('testHost.claudeStarts')) > $times;

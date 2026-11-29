@@ -26,8 +26,8 @@ function row(extra: Record<string, unknown> = {}, section = "open") {
     recipient: null,
     conversationUrl: null,
     hostsUrl: null,
-    helpAvailable: true,
-    recipientRead: false,
+    hasHelp: true,
+    isRecipientRead: false,
     repairAction: null,
     repairTrigger: null,
     repairResult: null,
@@ -85,7 +85,7 @@ describe("a problem row", () => {
       row({
         recipient: "Agent 1",
         conversationUrl: "/?chat",
-        recipientRead: true,
+        isRecipientRead: true,
       }).text(),
     ).toContain("Agent 1 is looking at it");
   });

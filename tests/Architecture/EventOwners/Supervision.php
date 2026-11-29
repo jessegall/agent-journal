@@ -65,7 +65,7 @@ return [
     ],
     AskLevelTurnRequestRecorded::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'AskLevel::recordWake',
+        'owner' => 'AskLevel::recordTurnRequest',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new AskLevelTurnRequestRecorded('ask', 'level', 'asked for a turn'),

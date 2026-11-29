@@ -62,7 +62,7 @@ final class ProblemConsoleReadTest extends TestCase
             [1, 1, 1, 1, 1, 0, true, $this->owner->actorId()],
             [
                 $summary->errors, $summary->warnings, $summary->ignored, $summary->cleared, $summary->fixed,
-                $summary->fixing, $summary->autoFix, $summary->ownerId,
+                $summary->fixing, $summary->isAutoFixed, $summary->ownerId,
             ],
         );
     }
@@ -131,9 +131,9 @@ final class ProblemConsoleReadTest extends TestCase
             array_map(fn ($entry) => $entry->sequence, $after->entries),
             $after->nextSequence,
             $after->hasMore,
-            $after->retentionGap,
+            $after->hasRetentionGap,
         ]);
-        $this->assertTrue($gap->retentionGap);
+        $this->assertTrue($gap->hasRetentionGap);
     }
 
     public function test_anyone_but_the_owner_reads_nothing(): void

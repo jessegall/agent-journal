@@ -6,7 +6,7 @@ namespace Tests\Commands\Messages;
 
 use App\Events\Messages\MessageHandlingGranted;
 use App\Messages\Commands\ClaimMessage\ClaimMessageCommand;
-use App\Messages\Commands\HandleReadMessage\HandleReadMessageCommand;
+use App\Messages\Commands\HandleMessageRead\HandleMessageReadCommand;
 use App\Messages\Enums\ReaderAction;
 use App\Models\Messages\Message;
 use App\Models\Messages\MessageHandling;
@@ -20,7 +20,7 @@ use Tests\TestCase;
  * Every participating reader of a message gets its own grant, once; after a claim only the claimant handles it; a
  * reader whose policy answers another action, or who has not read the message, gets nothing.
  */
-#[TestsCommand(HandleReadMessageCommand::class)]
+#[TestsCommand(HandleMessageReadCommand::class)]
 final class HandleReadMessageTest extends TestCase
 {
     use CommitsHookRows;
@@ -71,6 +71,6 @@ final class HandleReadMessageTest extends TestCase
 
     private function handle(string $name): bool
     {
-        return $this->journal->actAs($name)->run(new HandleReadMessageCommand($this->message->id));
+        return $this->journal->actAs($name)->run(new HandleMessageReadCommand($this->message->id));
     }
 }

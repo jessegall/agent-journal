@@ -71,7 +71,7 @@ use App\Events\Connections\ProjectCommandFinished;
 use App\Events\Connections\ProjectCommandProcessRecorded;
 use App\Events\Connections\ProjectCommandReconciled;
 use App\Events\Connections\ProjectCreated;
-use App\Events\Connections\ProjectImportCloning;
+use App\Events\Connections\ProjectImportCloneStarted;
 use App\Events\Connections\ProjectImportFinished;
 use App\Events\Connections\ProjectImportRequested;
 use App\Events\Connections\ProjectInvitationIssued;
@@ -296,12 +296,12 @@ return [
         'producers' => [],
         'sample' => fn () => new PlacementGrantRevoked('grant', 'agent'),
     ],
-    ProjectImportCloning::class => [
+    ProjectImportCloneStarted::class => [
         'role' => EventRole::RowFact,
         'owner' => 'ProjectImport::markCloning',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new ProjectImportCloning('import'),
+        'sample' => fn () => new ProjectImportCloneStarted('import'),
     ],
     BindingRuntimeLeaseRevoked::class => [
         'role' => EventRole::RowFact,

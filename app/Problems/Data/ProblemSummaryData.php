@@ -22,7 +22,7 @@ final class ProblemSummaryData extends Data
         public readonly int $cleared,
         public readonly int $fixed,
         public readonly int $ignored,
-        public readonly bool $autoFix,
+        public readonly bool $isAutoFixed,
         public readonly int $settingsRevision,
         public readonly int $transitionSequence,
         public readonly int $ruleCount,

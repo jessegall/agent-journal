@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Messages\Commands\HandleReadMessage;
+namespace App\Messages\Commands\HandleMessageRead;
 
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
@@ -16,7 +16,7 @@ use App\Support\Command;
  * @extends Command<bool>
  */
 #[Authorize(MessagePolicy::class, AccessType::Read)]
-final readonly class HandleReadMessageCommand extends Command
+final readonly class HandleMessageReadCommand extends Command
 {
     public function __construct(public string $messageId) {}
 }

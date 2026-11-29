@@ -42,7 +42,7 @@ final class FinishProjectImportTest extends TestCase
         );
     }
 
-    public function test_an_obsolete_attempt_changes_nothing_and_a_failure_keeps_its_reason(): void
+    public function test_an_outdated_attempt_changes_nothing_and_a_failure_keeps_its_reason(): void
     {
         $import = $this->reserved();
 

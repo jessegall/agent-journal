@@ -31,10 +31,10 @@ final readonly class MessageWork
         }
 
         $exclusive = $action === ReaderAction::Claim;
-        $mine = MessageHandling::findOfReader($message->id, $reader);
+        $own = MessageHandling::findOfReader($message->id, $reader);
 
-        if ($mine !== null) {
-            return $mine->exclusive === $exclusive;
+        if ($own !== null) {
+            return $own->exclusive === $exclusive;
         }
 
         $blocked = $exclusive ? MessageHandling::isGranted($message->id) : MessageHandling::isClaimed($message->id);

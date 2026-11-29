@@ -8,7 +8,7 @@ use App\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\TransactionAnswerListener;
 use App\Events\Messages\MessageRead;
 use App\Messages\Commands\ClaimMessage\ClaimMessageCommand;
-use App\Messages\Commands\HandleReadMessage\HandleReadMessageCommand;
+use App\Messages\Commands\HandleMessageRead\HandleMessageReadCommand;
 use App\Messages\Contracts\MessageReaderPolicy;
 use App\Messages\Enums\ReaderAction;
 use App\Messages\ReadActorCommands;
@@ -25,7 +25,7 @@ final readonly class AssignReadMessageWork implements TransactionAnswerListener
     public function __construct(private MessageReaderPolicy $policy, private ReadActorCommands $commands) {}
 
     /**
-     * @return Generator<int, ClaimMessageCommand|HandleReadMessageCommand, bool, void>
+     * @return Generator<int, ClaimMessageCommand|HandleMessageReadCommand, bool, void>
      */
     public function handle(MessageRead $read): Generator
     {
@@ -40,6 +40,6 @@ final readonly class AssignReadMessageWork implements TransactionAnswerListener
 
         yield $action === ReaderAction::Claim
             ? new ClaimMessageCommand($read->messageId)
-            : new HandleReadMessageCommand($read->messageId);
+            : new HandleMessageReadCommand($read->messageId);
     }
 }

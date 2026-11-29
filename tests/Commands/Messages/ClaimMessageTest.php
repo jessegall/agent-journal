@@ -7,7 +7,7 @@ namespace Tests\Commands\Messages;
 use App\Events\Messages\MessageClaimed;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Messages\Commands\ClaimMessage\ClaimMessageCommand;
-use App\Messages\Commands\HandleReadMessage\HandleReadMessageCommand;
+use App\Messages\Commands\HandleMessageRead\HandleMessageReadCommand;
 use App\Messages\Enums\ReaderAction;
 use App\Models\Messages\Message;
 use App\Models\Messages\MessageHandling;
@@ -57,7 +57,7 @@ final class ClaimMessageTest extends TestCase
         $this->readersDo(ReaderAction::Claim, ['Planner' => ReaderAction::Participate]);
         $this->read('Planner');
         $this->read('Reviewer');
-        $this->journal->actAs('Planner')->run(new HandleReadMessageCommand($this->message->id));
+        $this->journal->actAs('Planner')->run(new HandleMessageReadCommand($this->message->id));
 
         $this->assertFalse($this->claim('Reviewer'));
         $this->assertSame(

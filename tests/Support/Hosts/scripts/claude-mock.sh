@@ -44,7 +44,7 @@ play_terminal() {
     local installation="$1"
     shift
     local transcript
-    transcript=$(transcript_path "$@")
+    transcript=$(find_transcript_path "$@")
     if [ -f "$installation/scenario" ]; then
         exec "$installation/bin/journal-terminal" mock scenario \
             --scenario "$(cat "$installation/scenario")" --repo "$(cat "$installation/repository")" \
@@ -55,7 +55,7 @@ play_terminal() {
 }
 
 # Claude Code keeps the conversation of --session-id or --resume in its configuration folder, by working folder.
-transcript_path() {
+find_transcript_path() {
     local conversation=unnamed
     while [ "$#" -gt 1 ]; do
         case "$1" in

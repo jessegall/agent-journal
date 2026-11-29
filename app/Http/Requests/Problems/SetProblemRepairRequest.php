@@ -29,7 +29,7 @@ final class SetProblemRepairRequest extends FormRequest
         ];
     }
 
-    public function enabled(): bool
+    public function isEnabled(): bool
     {
         return $this->boolean('enabled');
     }

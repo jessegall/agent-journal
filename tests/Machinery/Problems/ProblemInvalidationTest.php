@@ -48,7 +48,7 @@ final class ProblemInvalidationTest extends TestCase
         Event::fake([PageChanged::class]);
     }
 
-    public function test_problem_and_preference_changes_tell_only_the_owner_with_an_empty_signal(): void
+    public function test_problem_and_preference_changes_notify_only_the_owner_with_an_empty_signal(): void
     {
         $owner = $this->app->make(NotifyProblemOwner::class);
 
@@ -61,7 +61,7 @@ final class ProblemInvalidationTest extends TestCase
         ] && ! str_contains((string) json_encode($signal->broadcastWith()), 'secret'));
     }
 
-    public function test_only_the_fix_setting_tells_the_owner(): void
+    public function test_only_the_fix_setting_notifies_the_owner(): void
     {
         $setting = $this->app->make(NotifyProblemSetting::class);
 
@@ -71,7 +71,7 @@ final class ProblemInvalidationTest extends TestCase
         Event::assertDispatchedTimes(PageChanged::class, 1);
     }
 
-    public function test_only_the_recipients_read_of_the_handoff_tells_the_owner(): void
+    public function test_only_the_recipients_read_of_the_handoff_notifies_the_owner(): void
     {
         $agent = ActorReference::forAgent('01JAGENT000000000000000001');
         $problem = Problem::create(new ProblemObservation(

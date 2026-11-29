@@ -12,7 +12,7 @@ use App\Support\StateLoading\StateArguments;
 /**
  * Casts the saved values of the state's data properties, written into it as it is restored.
  */
-final readonly class CastPropertyValues implements Pipe
+final readonly class ConvertPropertyValues implements Pipe
 {
     /**
      * @throws StateValuesRefused

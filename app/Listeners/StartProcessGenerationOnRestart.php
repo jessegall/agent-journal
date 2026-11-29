@@ -12,7 +12,7 @@ use App\Models\Hosts\HostProcess;
 use App\Time\Contracts\ServerClock;
 
 /**
- * A healed agent process starts its runtime's next process generation, so reports of the crashed one are refused.
+ * A restarted agent process starts its runtime's next process generation, so reports of the crashed one are refused.
  */
 #[InCommandTransaction]
 final readonly class StartProcessGenerationOnRestart implements Listener

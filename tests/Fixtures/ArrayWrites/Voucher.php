@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $title
  * @property string $state
  */
-final class Ticket extends Model
+final class Voucher extends Model
 {
     public static function created(string $title): self
     {
@@ -32,11 +32,11 @@ final class Ticket extends Model
 
     public static function assigned(string $title): self
     {
-        $ticket = new self();
-        $ticket->title = $title;
-        $ticket->save();
+        $voucher = new self();
+        $voucher->title = $title;
+        $voucher->save();
 
-        return $ticket;
+        return $voucher;
     }
 
     public static function closeAll(): void

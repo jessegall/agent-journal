@@ -56,7 +56,7 @@ final class ChangeProblemTest extends TestCase
 
         foreach (['Mac', 'Box', 'Pi'] as $host) {
             $this->journal->enrollHost($host, [base_path()]);
-            $this->runsRelease($host, '6.1.4');
+            $this->runRelease($host, '6.1.4');
         }
     }
 
@@ -178,7 +178,7 @@ final class ChangeProblemTest extends TestCase
         return Problem::query()->activeFor($subject)->firstOrFail();
     }
 
-    private function runsRelease(string $host, string $release): void
+    private function runRelease(string $host, string $release): void
     {
         $this->journal->asSystem(new NotifyHostInventoryCommand(
             $this->journal->hostCalled($host)->hostId,

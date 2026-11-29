@@ -7,7 +7,7 @@ namespace Tests\Fixtures\ArrayWrites;
 /**
  * A value class built from an array, which is no row and passes.
  */
-final readonly class TicketLabel
+final readonly class VoucherLabel
 {
     /**
      * @param  list<string>  $words

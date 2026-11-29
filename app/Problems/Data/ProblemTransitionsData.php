@@ -21,6 +21,6 @@ final class ProblemTransitionsData extends Data
         public readonly array $entries,
         public readonly int $nextSequence,
         public readonly bool $hasMore,
-        public readonly bool $retentionGap,
+        public readonly bool $hasRetentionGap,
     ) {}
 }

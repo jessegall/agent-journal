@@ -791,14 +791,14 @@ return [
     ],
     DriverRequestTurnClaimed::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'DriverRequest::claimWake',
+        'owner' => 'DriverRequest::claimTurnRequest',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new DriverRequestTurnClaimed('request', 1),
     ],
     DriverRequestTurnAcknowledged::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'DriverRequest::acknowledgeWake',
+        'owner' => 'DriverRequest::acknowledgeTurnRequest',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new DriverRequestTurnAcknowledged('request', 1),

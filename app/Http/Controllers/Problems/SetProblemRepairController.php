@@ -27,7 +27,7 @@ final readonly class SetProblemRepairController
         CommandBus $commands,
         PageActionAnswers $answers,
     ): RedirectResponse {
-        $commands->run($settings->boolean($core->fixKnownProblems, $request->enabled(), $request->revision()));
+        $commands->run($settings->boolean($core->fixKnownProblems, $request->isEnabled(), $request->revision()));
 
         return $answers->back();
     }

@@ -50,7 +50,7 @@ async function cancelAutoFix(): Promise<void> {
   (autoFixButton.value?.$el as HTMLElement | undefined)?.focus();
 }
 
-function autoFix(): void {
+function isAutoFixed(): void {
   confirming.value = false;
   emit("act", "auto-fix");
 }
@@ -140,7 +140,7 @@ function autoFix(): void {
           role="status"
         >
           {{
-            problem.recipientRead
+            problem.isRecipientRead
               ? `${problem.recipient} is looking at it`
               : `Sent to ${problem.recipient}`
           }}
@@ -170,7 +170,7 @@ function autoFix(): void {
               variant="primary"
               :disabled="busy"
               data-auto-fix-confirm
-              @click="autoFix"
+              @click="isAutoFixed"
               >Auto-fix from now on</Button
             >
             <Button size="sm" @click="cancelAutoFix">Cancel</Button>
@@ -207,7 +207,7 @@ function autoFix(): void {
             >Open Hosts</Link
           >
           <Button
-            v-if="problem.helpAvailable"
+            v-if="problem.hasHelp"
             size="sm"
             variant="bordered"
             :disabled="busy || !!problem.conversationUrl"

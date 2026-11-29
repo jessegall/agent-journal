@@ -116,7 +116,7 @@ export function useProblems() {
     transitionSequence = caught.nextSequence;
     const labels = caught.entries.map((entry) => entry.label).filter(Boolean);
 
-    if (caught.retentionGap) {
+    if (caught.hasRetentionGap) {
       labels.unshift("Problems changed while you were away.");
     }
 

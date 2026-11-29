@@ -42,7 +42,7 @@ final class FixProblemTest extends TestCase
         parent::setUp();
 
         $this->journal->owner()->publishRelease(self::RELEASE)->enrollHost('Mac', [base_path()]);
-        $this->runsRelease('Mac', '6.1.4');
+        $this->runRelease('Mac', '6.1.4');
     }
 
     public function test_a_claim_places_one_signed_upgrade_and_the_problem_shows_fixing(): void
@@ -109,7 +109,7 @@ final class FixProblemTest extends TestCase
     public function test_a_refused_claim_is_released_with_its_reason_and_the_next_claim_goes_on(): void
     {
         $this->journal->enrollHost('Box', [base_path()]);
-        $this->runsRelease('Box', '6.1.4');
+        $this->runRelease('Box', '6.1.4');
         $busy = $this->queue('Mac');
         $idle = $this->queue('Box');
         $this->journal->host('Mac', fn (TestEnrolledHost $mac) => $mac->openProcess('shell'));
@@ -124,7 +124,7 @@ final class FixProblemTest extends TestCase
         $this->assertCount(1, $this->journal->hostInstructionsOn('Box'));
     }
 
-    private function runsRelease(string $host, string $release): void
+    private function runRelease(string $host, string $release): void
     {
         $this->journal->asSystem(new NotifyHostInventoryCommand(
             $this->journal->hostCalled($host)->hostId,
