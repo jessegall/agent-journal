@@ -3,7 +3,6 @@ import Button from "@kit/Button";
 import Dialog from "@kit/Dialog";
 import Icon from "@kit/Icon";
 import Input from "@kit/Input";
-import Textarea from "@kit/Textarea";
 import { useAppContext } from "@kit/appContext";
 import { keyedPost } from "@kit/keyedPost";
 import { newRequestId } from "@kit/requestId";
@@ -16,9 +15,9 @@ import StartLocationFields from "./StartLocationFields.vue";
 import type { ProjectLocationData } from "@kit/CoreTypes";
 
 /**
- * New chat: a new main agent's driver, account, model, effort, project and file mode, the last choice preselected,
- * with an optional title and first message. Start makes the chat and starts its agent in one request, so a refused
- * start makes nothing and keeps every choice.
+ * New chat, made quiet: one fixed height, four labelled rows (Name, Agent, Project, Files) with hairlines between
+ * them, the last choice preselected. Start makes the chat and starts its agent in one request and opens the chat, whose
+ * composer takes the first message; a refused start makes nothing and keeps every choice.
  */
 const props = defineProps<{ open: boolean; agentName: string }>();
 const emit = defineEmits<{ close: []; started: [agentId: string]; openConnectedProjects: [] }>();
@@ -29,7 +28,6 @@ const { viewer } = useAppContext();
 const viewerId = viewer.value.id ?? "guest";
 const choice = useStartDriverChoice(() => readNewChatChoice(viewerId));
 const title = ref("");
-const firstMessage = ref("");
 const location = ref<ProjectLocationData | null>(null);
 const workspaceMode = ref<"direct" | "worktree" | null>(null);
 const writesDirectly = ref(false);
@@ -41,19 +39,6 @@ const rememberedLocation =
 const isStarting = ref(false);
 const refusal = ref<string | null>(null);
 let requestId = newRequestId();
-
-const summary = computed(() =>
-  [
-    choice.chosen.value?.label,
-    choice.model.value,
-    choice.effort.value && `${choice.effort.value} effort`,
-    location.value && `${location.value.label} on ${location.value.machine}`,
-    workspaceMode.value === "worktree" ? "its own worktree" : workspaceMode.value === "direct" ? "the files directly" : null,
-    location.value && "reads and writes",
-  ]
-    .filter(Boolean)
-    .join(" · "),
-);
 
 /**
  * Why Start cannot run yet, the one guard Start, every shortcut and its tooltip read; none when it can.
@@ -71,7 +56,7 @@ const startLabel = computed(() => {
   if (isStarting.value) return "Starting…";
   if (refusal.value) return "Start again";
 
-  return firstMessage.value.trim() ? "Start and send" : "Start";
+  return "Start";
 });
 
 function close(): void {
@@ -107,7 +92,6 @@ function start(): void {
       accountId: chosen.accountId,
       accountRevision: chosen.accountRevision,
       title: title.value.trim() || null,
-      firstMessage: firstMessage.value.trim() || null,
       sourceType: place.sourceType,
       sourceId: place.sourceId,
       workspaceMode: files,
@@ -150,63 +134,61 @@ function startFromAnywhere(event: KeyboardEvent): void {
     mobile-sheet
     @close="close"
   >
-    <div class="space-y-3" data-new-chat-dialog @keydown="startFromAnywhere">
-      <p class="m-0 text-small text-text-3">
-        With a new main agent · it becomes {{ agentName }}
-      </p>
-      <template v-if="choice.startable.value.length === 0">
-        <div class="flex items-center gap-2.5" data-no-account>
-          <Icon name="users" :size="14" />
-          <b class="text-title font-medium text-text"
-            >No account is signed in</b
-          >
-          <span class="flex-1"></span>
-          <Button variant="primary" :href="accountsPage.url()" data-add-account
-            >Add an account</Button
-          >
+    <div
+      class="flex h-[min(468px,calc(100vh-96px))] flex-col overflow-y-auto"
+      data-new-chat-dialog
+      @keydown="startFromAnywhere"
+    >
+      <div class="divide-y divide-border">
+        <div class="flex items-center gap-3 py-2.5" data-new-chat-row="name">
+          <span class="w-16 flex-none text-small text-text-3">Name</span>
+          <Input
+            v-model="title"
+            class="flex-1 border-transparent hover:border-border"
+            :maxlength="TITLE_MAXIMUM"
+            :placeholder="agentName"
+            :disabled="isStarting"
+            aria-label="Name"
+            autofocus
+            data-new-chat-title
+            @keydown.enter.prevent="start"
+          />
         </div>
-      </template>
-      <template v-else>
-        <StartChoiceFields
-          :choice="choice"
-          :disabled="isStarting"
-          @submit="start"
-        />
-      </template>
-      <StartLocationFields
-        v-model:location="location"
-        v-model:mode="workspaceMode"
-        v-model:writes-directly="writesDirectly"
-        :agent-name="agentName"
-        :disabled="isStarting"
-        :remembered="rememberedLocation"
-        @submit="start"
-        @open-connected-projects="emit('openConnectedProjects')"
-      />
-      <label class="block text-small text-text-3">
-        Title (optional)
-        <Input
-          v-model="title"
-          :maxlength="TITLE_MAXIMUM"
-          :placeholder="agentName"
-          :disabled="isStarting"
-          data-new-chat-title
-          @keydown.enter.prevent="start"
-        />
-      </label>
-      <label class="block text-small text-text-3">
-        First message (optional)
-        <Textarea
-          v-model="firstMessage"
-          :rows="3"
-          :disabled="isStarting"
-          :placeholder="`What should ${agentName} work on? It is sent as soon as the agent has started.`"
-          data-new-chat-message
-        />
-      </label>
+        <div class="flex items-start gap-3 py-2.5" data-new-chat-row="agent">
+          <span class="w-16 flex-none pt-1.5 text-small text-text-3">Agent</span>
+          <div class="min-w-0 flex-1">
+            <template v-if="choice.startable.value.length === 0">
+              <div class="flex items-center gap-2.5" data-no-account>
+                <Icon name="users" :size="14" />
+                <b class="text-title font-medium text-text">No account is signed in</b>
+                <span class="flex-1"></span>
+                <Button variant="primary" :href="accountsPage.url()" data-add-account>Add an account</Button>
+              </div>
+            </template>
+            <template v-else>
+              <StartChoiceFields :choice="choice" :disabled="isStarting" @submit="start" />
+            </template>
+          </div>
+        </div>
+        <div class="flex items-start gap-3 py-2.5" data-new-chat-row="project">
+          <span class="w-16 flex-none pt-1.5 text-small text-text-3">Project</span>
+          <div class="min-w-0 flex-1">
+            <StartLocationFields
+              v-model:location="location"
+              v-model:mode="workspaceMode"
+              v-model:writes-directly="writesDirectly"
+              :agent-name="agentName"
+              :disabled="isStarting"
+              :remembered="rememberedLocation"
+              @submit="start"
+              @open-connected-projects="emit('openConnectedProjects')"
+            />
+          </div>
+        </div>
+      </div>
       <p
         v-if="refusal"
-        class="m-0 flex items-center gap-1.5 text-small text-danger"
+        class="m-0 mt-2 flex items-center gap-1.5 text-small text-danger"
         role="alert"
         data-new-chat-refusal
       >
@@ -214,13 +196,7 @@ function startFromAnywhere(event: KeyboardEvent): void {
       </p>
     </div>
     <template #footer>
-      <span
-        class="flex-1 text-small text-text-3"
-        :role="isStarting ? 'status' : undefined"
-        >{{
-          isStarting ? "Making the chat and starting its agent…" : summary
-        }}</span
-      >
+      <span class="flex-1" />
       <Button :disabled="isStarting" data-new-chat-cancel @click="close"
         >Cancel</Button
       >

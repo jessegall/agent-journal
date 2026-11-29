@@ -20,7 +20,7 @@ use Tests\Support\Seeding\TestJournal;
 use Tests\Support\TestProjects;
 
 /**
- * The owner opens a new chat: another main agent, made with the driver and model its first message starts it on.
+ * The owner opens a new chat: another main agent, made with the driver and model it starts on.
  */
 #[TestsRoute('POST', 'agents.create-main')]
 final class CreateMainPostTest extends GuardedRouteEntryTestCase

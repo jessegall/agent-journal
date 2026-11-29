@@ -117,17 +117,18 @@ describe("the New chat dialog", () => {
     await flushPromises();
 
     expect(posts).toHaveLength(0);
-    expect(view.text()).toContain("Claude Code · sonnet · medium effort");
-    expect(view.text()).toContain("it becomes Agent 4");
+    expect(view.get("[data-new-chat-row=agent]").text()).toContain("Claude Code");
+    expect(view.get("[data-new-chat-row=agent]").text()).toContain("Work (Max)");
+    expect(view.get("[data-new-chat-title] input, input[data-new-chat-title]").attributes("placeholder")).toBe("Agent 4");
   });
 
-  it("starts the chat in one request with its title and first message, then reports the new agent", async () => {
+  it("starts the chat in one request with its name and no first message, then reports the new agent", async () => {
     const view = dialog();
     await flushPromises();
     await chooseProject(view, 0, "worktree");
     await view.get("[data-new-chat-title] input, input[data-new-chat-title]").setValue("Fix the queue");
-    await view.get("[data-new-chat-message] textarea, textarea[data-new-chat-message]").setValue("Look at the worker.");
-    expect(view.get("[data-new-chat-start]").text()).toBe("Start and send");
+    expect(view.find("[data-new-chat-message]").exists()).toBe(false);
+    expect(view.get("[data-new-chat-start]").text()).toBe("Start");
 
     await view.get("[data-new-chat-start]").trigger("click");
     posts[0].outcome.onAccepted({ createdAgentId: "agent-4" });
@@ -140,12 +141,24 @@ describe("the New chat dialog", () => {
       accountId: "acc-1",
       accountRevision: 3,
       title: "Fix the queue",
-      firstMessage: "Look at the worker.",
       sourceType: "installation",
       sourceId: "env-1",
       workspaceMode: "worktree",
     });
+    expect(posts[0].body).not.toHaveProperty("firstMessage");
     expect(view.emitted("started")?.[0]).toEqual(["agent-4"]);
+  });
+
+  it("keeps one fixed height whatever it shows, with the name row first", async () => {
+    const view = dialog();
+    await flushPromises();
+
+    expect(view.get("[data-new-chat-dialog]").classes()).toContain("h-[min(468px,calc(100vh-96px))]");
+    expect(view.findAll("[data-new-chat-row]").map((row) => row.attributes("data-new-chat-row"))).toEqual([
+      "name",
+      "agent",
+      "project",
+    ]);
   });
 
   it("keeps every choice after a refusal, says nothing was made and offers Start again", async () => {

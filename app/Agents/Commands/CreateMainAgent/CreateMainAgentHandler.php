@@ -8,11 +8,9 @@ use App\Agents\Commands\CreateAgent\CreateAgentCommand;
 use App\Agents\Commands\StartProfileMain\StartProfileMainCommand;
 use App\Agents\Contracts\MainAgentConversations;
 use App\Agents\Values\NewConversationStart;
-use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
-use App\Events\Agents\NewConversationOpened;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentStartChoice;
 use App\Support\ActorReference;
@@ -36,7 +34,7 @@ final readonly class CreateMainAgentHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, CreateAgentCommand|AfterCommit, mixed, ActorReference>
+     * @return Generator<int, CreateAgentCommand, mixed, ActorReference>
      */
     public function handle(CreateMainAgentCommand $command): Generator
     {
@@ -53,7 +51,7 @@ final readonly class CreateMainAgentHandler implements CommandHandler
         AgentStartChoice::create($actor->id, $command->driver, $command->model, $command->account);
 
         if ($command->conversation !== null) {
-            yield from $this->startConversation($command, $command->conversation, $actor, $name);
+            $this->startConversation($command, $command->conversation, $actor, $name);
         }
 
         return $actor;
@@ -64,8 +62,8 @@ final readonly class CreateMainAgentHandler implements CommandHandler
         NewConversationStart $conversation,
         ActorReference $actor,
         string $name,
-    ): Generator {
-        $inboxId = $this->conversations->open($actor, $conversation->title ?? $name);
+    ): void {
+        $this->conversations->open($actor, $conversation->title ?? $name);
 
         $this->keys->forPart('start', fn () => $this->commands->run(new StartProfileMainCommand(
             strtolower((string) Str::ulid()),
@@ -76,10 +74,5 @@ final readonly class CreateMainAgentHandler implements CommandHandler
             chosenAccount: $command->account,
             effort: $conversation->effort,
         )));
-
-        // A message numbers itself in a transaction of its own, so the first one goes out after the commit.
-        if ($conversation->firstMessage !== null) {
-            yield new AfterCommit(new NewConversationOpened($actor->id, $inboxId, $conversation->firstMessage));
-        }
     }
 }

@@ -60,7 +60,7 @@ final class CreateMainAgentTest extends TestCase
             DefaultDrivers::CODEX,
             'gpt-5.5',
             null,
-            new NewConversationStart('medium', 'Fix the queue', 'Look at the queue worker.'),
+            new NewConversationStart('medium', 'Fix the queue'),
         );
 
         $this->assertThrows(fn () => $this->journal->runAs('Owner', $command), AgentConversationUnavailable::class);
@@ -83,8 +83,8 @@ final class CreateMainAgentTest extends TestCase
                 throw new RuntimeException('stop after the chat is named');
             }
         });
-        $titled = new NewConversationStart('medium', 'Fix the queue', null);
-        $untitled = new NewConversationStart('medium', null, null);
+        $titled = new NewConversationStart('medium', 'Fix the queue');
+        $untitled = new NewConversationStart('medium', null);
         $project = $this->localWorkspace();
 
         foreach ([$titled, $untitled] as $chat) {

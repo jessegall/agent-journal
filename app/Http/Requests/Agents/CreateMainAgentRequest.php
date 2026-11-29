@@ -26,11 +26,6 @@ use Illuminate\Validation\Rules\Enum;
 final class CreateMainAgentRequest extends FormRequest
 {
     /**
-     * The longest first message a new conversation sends.
-     */
-    public const int FIRST_MESSAGE_MAXIMUM = 20000;
-
-    /**
      * @return array<string, list<string|Enum>>
      */
     public function rules(): array
@@ -65,17 +60,12 @@ final class CreateMainAgentRequest extends FormRequest
                 'nullable',
                 'string',
                 'max:32',
-                'required_with:title,firstMessage',
+                'required_with:title',
             ],
             'title' => [
                 'nullable',
                 'string',
                 'max:'.NewConversationStart::TITLE_MAXIMUM,
-            ],
-            'firstMessage' => [
-                'nullable',
-                'string',
-                'max:'.self::FIRST_MESSAGE_MAXIMUM,
             ],
             'sourceType' => [
                 'nullable',
@@ -131,14 +121,13 @@ final class CreateMainAgentRequest extends FormRequest
     }
 
     /**
-     * The dialog that starts a new agent's start: the effort, and the title and first message when the user wrote them.
+     * The dialog that starts a new agent's start: the effort, and the title when the user wrote one.
      */
     private function conversationStart(): NewConversationStart
     {
         return new NewConversationStart(
             $this->string('effort')->lower()->toString(),
             $this->filled('title') ? $this->string('title')->trim()->toString() : null,
-            $this->filled('firstMessage') ? $this->string('firstMessage')->toString() : null,
         );
     }
 }

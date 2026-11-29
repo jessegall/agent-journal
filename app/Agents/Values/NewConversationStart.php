@@ -18,6 +18,5 @@ final readonly class NewConversationStart
     public function __construct(
         public string $effort,
         public string|null $title,
-        public string|null $firstMessage,
     ) {}
 }

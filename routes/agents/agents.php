@@ -15,7 +15,6 @@ use App\Http\Controllers\Agents\InterruptAgentController;
 use App\Http\Controllers\Agents\RecheckDriverSwitchController;
 use App\Http\Controllers\Agents\RetireAgentController;
 use App\Http\Controllers\Agents\RetryDriverSwitchController;
-use App\Http\Controllers\Agents\RetryFirstMessageController;
 use App\Http\Controllers\Agents\StartAgentController;
 use App\Http\Controllers\Agents\StopAgentController;
 use App\Http\Controllers\Api\RecordHeartbeatController;
@@ -49,11 +48,6 @@ Route::post('/agents/{agent}/effort', ChangeAgentEffortController::class)
     ->middleware(['web', 'auth', 'journal.user'])
     ->whereUlid('agent')
     ->name('agents.effort');
-
-Route::post('/agents/{agent}/first-message/retry', RetryFirstMessageController::class)
-    ->middleware(['web', 'auth', 'journal.user'])
-    ->whereUlid('agent')
-    ->name('agents.first-message.retry');
 
 Route::post('/agents/{agent}/start', StartAgentController::class)
     ->middleware(['web', 'auth', 'journal.user'])

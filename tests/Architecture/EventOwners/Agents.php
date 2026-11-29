@@ -7,9 +7,6 @@ use App\Agents\Drivers\Enums\HoldReason;
 use App\Agents\Drivers\Enums\RetryOutcome;
 use App\Agents\Enums\DispatchDecision;
 use App\Events\Agents\AgentDispatchDecided;
-use App\Events\Agents\FirstMessageRetried;
-use App\Events\Agents\FirstMessageRetryTaken;
-use App\Events\Agents\NewConversationOpened;
 use App\Events\Sessions\AccountSettingsRequested;
 use App\Events\Sessions\AccountUseChanged;
 use App\Events\Sessions\ActivityRecorded;
@@ -180,20 +177,6 @@ return [
             'app/Agents/Drivers/Commands/NotifyStopped/NotifyStoppedHandler.php',
             'app/Agents/Commands/RetireAgent/RetireAgentHandler.php',
             'app/Accounts/Commands/SettleAccountUses/SettleAccountUsesHandler.php',
-        ],
-    ],
-    FirstMessageRetried::class => [
-        'role' => EventRole::CommandFact,
-        'migrated' => false,
-        'producers' => [
-            'app/Agents/Commands/RetryFirstMessage/RetryFirstMessageHandler.php',
-        ],
-    ],
-    NewConversationOpened::class => [
-        'role' => EventRole::CommandFact,
-        'migrated' => false,
-        'producers' => [
-            'app/Agents/Commands/CreateMainAgent/CreateMainAgentHandler.php',
         ],
     ],
     AgentImageRefused::class => [
@@ -1029,13 +1012,6 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new AgentDispatchDecided('request', DispatchDecision::Approved),
-    ],
-    FirstMessageRetryTaken::class => [
-        'role' => EventRole::RowFact,
-        'owner' => 'FirstMessageDelivery::takeRetry',
-        'migrated' => true,
-        'producers' => [],
-        'sample' => fn () => new FirstMessageRetryTaken('agent'),
     ],
     RetryAttemptSettled::class => [
         'role' => EventRole::RowFact,
