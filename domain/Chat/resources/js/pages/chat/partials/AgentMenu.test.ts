@@ -69,7 +69,7 @@ describe("AgentMenu", () => {
     expect(menu.get("[data-agent-driver-line]").text()).toBe("Claude Code · opus");
     expect(menu.find("[data-agent-model]").exists()).toBe(true);
     expect(menu.find("[data-agent-effort]").exists()).toBe(true);
-    expect(menu.get("[data-switch-driver]").text()).toContain("Another program or account");
+    expect(menu.get("[data-switch-driver]").text()).toContain("Another driver or account");
     expect(menu.get("[data-end-session]").text()).toBe("End session");
     expect(menu.find('input[role="combobox"]').exists()).toBe(false);
     expect(menu.find("[data-new-chat]").exists()).toBe(false);

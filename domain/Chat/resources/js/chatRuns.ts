@@ -13,6 +13,7 @@ type RunState = keyof (typeof labels)[RunType];
 export type ChatRun = {
   id: string;
   at: string;
+  type: RunType;
   label: string;
   state: RunState;
   lines: AgentLogLineData[];
@@ -39,7 +40,10 @@ function stateOf(type: RunType, line: AgentLogLineData, session: SessionActivity
     return "active";
   }
 
-  if (line.retryAt !== null || (type === "turn" && line.type === "turn-requested")) {
+  // A requested turn runs only while the session works; once the session is idle again the request was answered.
+  const isTurnRunning = type === "turn" && line.type === "turn-requested" && session === "working";
+
+  if (line.retryAt !== null || isTurnRunning) {
     return "active";
   }
 
@@ -75,6 +79,30 @@ export function chatRuns(lines: AgentLogLineData[], session: SessionActivityStat
 
     const state = stateOf(type, last, index === groups.length - 1 ? session : "idle");
 
-    return [{ id: first.id, at: first.at, state, label: labels[type][state], lines }];
+    return [{ id: first.id, at: first.at, type, state, label: labels[type][state], lines }];
   });
+}
+
+/**
+ * The one log of a turn: every run of the turn as one, named for the step that runs while it runs, and once the
+ * agent's reply has arrived for what it did with its count of steps ("Worked on your message · 3 steps").
+ */
+export function turnLog(runs: ChatRun[], hasReplied: boolean): ChatRun {
+  const first = runs[0];
+  const last = runs[runs.length - 1];
+  const lines = runs.flatMap((run) => run.lines);
+  const failed = runs.find((run) => run.state === "failed");
+  const steps = `${lines.length} ${lines.length === 1 ? "step" : "steps"}`;
+
+  if (!hasReplied && last.state === "active") {
+    return { ...last, id: first.id, at: first.at, lines };
+  }
+
+  if (failed !== undefined) {
+    return { ...failed, id: first.id, at: first.at, lines };
+  }
+
+  const label = runs.every((run) => run.type === "start") ? `Started the agent · ${steps}` : `Worked on your message · ${steps}`;
+
+  return { id: first.id, at: first.at, type: last.type, state: "done", label, lines };
 }

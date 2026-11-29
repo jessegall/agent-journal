@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Button from "@library/Button";
 import { onMounted, onUnmounted, ref } from "vue";
 import type { AgentLogLineData } from "@generated/types/chat";
 import { clockOf } from "../../../agentLogTimes";
@@ -23,8 +24,8 @@ function countdownOf(retryAt: string): string {
 <template>
   <ol class="flex flex-col gap-0.5 text-left" aria-label="Log">
     <li v-for="line in lines" :key="line.id">
-      <button
-        type="button"
+      <Button
+        variant="bare"
         class="flex max-w-full items-baseline gap-1.5 rounded-control text-left text-meta hover:text-text-3"
         :class="failed && line.isFailure ? 'text-danger' : 'text-text-4'"
         :data-debug-line="line.type"
@@ -38,7 +39,7 @@ function countdownOf(retryAt: string): string {
           · {{ line.detail }} {{ countdownOf(line.retryAt) }}
         </span>
         <span v-else-if="line.detail !== ''" class="min-w-0">· {{ line.detail }}</span>
-      </button>
+      </Button>
     </li>
   </ol>
 </template>

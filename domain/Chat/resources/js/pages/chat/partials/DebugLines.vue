@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Button from "@library/Button";
 import Icon from "@library/Icon";
 import { ref } from "vue";
 import type { ChatRun } from "../../../chatRuns";
@@ -13,8 +14,8 @@ const isUnfolded = ref(false);
 
 <template>
   <div class="group flex flex-col items-start gap-0.5" data-debug-lines>
-    <button
-      type="button"
+    <Button
+      variant="bare"
       class="inline-flex items-center gap-1.5 rounded-control text-[10.5px] hover:text-text-3"
       :class="run.state === 'failed' ? 'text-danger' : 'text-text-4'"
       :aria-expanded="isUnfolded"
@@ -23,7 +24,7 @@ const isUnfolded = ref(false);
     >
       <WorkingLabel :active="run.state === 'active'">{{ run.label }}</WorkingLabel>
       <Icon name="caret" :size="10" :class="{ 'rotate-180': isUnfolded }" />
-    </button>
+    </Button>
     <AgentLogLines
       v-if="isUnfolded"
       class="pl-4"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Button from "@library/Button";
 import Avatar from "@library/Avatar";
 import Dot from "@library/Dot";
 import Icon from "@library/Icon";
@@ -47,8 +48,8 @@ function toggle(index: number): void {
     <h3 class="mt-3 mb-3 text-title font-medium text-text">Starting {{ agent.name }}</h3>
     <ol class="flex flex-col items-start gap-2">
       <li v-for="(step, index) in steps" :key="step.label">
-        <button
-          type="button"
+        <Button
+          variant="bare"
           class="group relative flex items-center gap-2.5 rounded-control text-small"
           :class="index === current ? 'text-text' : 'text-text-4'"
           :disabled="index > current"
@@ -70,7 +71,7 @@ function toggle(index: number): void {
               :class="{ 'rotate-180 opacity-100': openStep === index }"
             />
           </span>
-        </button>
+        </Button>
         <div v-if="openStep === index" class="chat-starting-lines pt-1 pl-6">
           <AgentLogLines
             v-if="step.lines.length > 0"

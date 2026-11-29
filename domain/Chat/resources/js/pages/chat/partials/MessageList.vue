@@ -3,7 +3,7 @@ import { timeOfDay } from "@library/format";
 import TextLink from "@library/TextLink";
 import QuietLine from "@library/QuietLine";
 import { computed, useTemplateRef } from "vue";
-import type { ChatRun } from "../../../chatRuns";
+import { turnLog, type ChatRun } from "../../../chatRuns";
 import DebugLines from "./DebugLines.vue";
 import type { DockCardEnvelope } from "@library/dockCards";
 import { ACTING_AGENT, groupTurns } from "../../../chatTurns";
@@ -105,16 +105,32 @@ const rows = computed((): LogRow[] => {
   });
 });
 
+// Each turn's runs as one log at the top of the agent's reply they led to; a turn still waiting for its reply keeps its
+// log after the last message, below the message it answers.
+// A finished run after the last message, when that message is the agent's own, ended the turn of that reply: it joins
+// the reply's log rather than standing alone.
+function lastReplyAfter(run: ChatRun): string {
+  const last = rows.value.at(-1)?.entry;
+
+  if (last === undefined || last.message === undefined || isOwn(last) || run.state === "active") {
+    return "";
+  }
+
+  return last.id;
+}
+
 const runsByRow = computed(() => {
   const runs = new Map<string, ChatRun[]>();
 
   for (const run of props.runs) {
-    const row = rows.value.find(({ entry }) => Date.parse(entry.createdAt) >= Date.parse(run.at));
-    const key = row?.entry.id ?? "";
+    const reply = rows.value.find(
+      ({ entry }) => entry.message !== undefined && !isOwn(entry) && Date.parse(entry.createdAt) >= Date.parse(run.at),
+    );
+    const key = reply?.entry.id ?? lastReplyAfter(run);
     runs.set(key, [...(runs.get(key) ?? []), run]);
   }
 
-  return runs;
+  return new Map([...runs].map(([key, turnRuns]) => [key, [turnLog(turnRuns, key !== "")]]));
 });
 
 const reactions = computed(() => reactionsByMessage(props.entries, props.viewer));

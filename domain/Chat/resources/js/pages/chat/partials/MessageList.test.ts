@@ -2,6 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import type { ChatEntryData } from "@generated/types/chat";
+import type { ChatRun } from "../../../chatRuns";
 import type { ConversationIntent } from "../../../composables/useConversationIntents";
 
 vi.mock("@inertiajs/vue3", () => ({
@@ -71,6 +72,7 @@ function listOf(
     refused?: { entry: object; reason: string }[];
     viewer?: string;
     startWait?: string | null;
+    runs?: ChatRun[];
   } = {},
 ) {
   return mount(MessageList, {
@@ -85,6 +87,7 @@ function listOf(
       inboxId: "inbox-chat",
       startWait: props.startWait ?? null,
       addresseeName: "Agent 3",
+      runs: props.runs ?? [],
     } as never,
   });
 }
@@ -206,5 +209,24 @@ describe("MessageList", () => {
 
     expect(list.text()).not.toContain("Unread");
     expect(list.findAll("[data-delivery]")).toHaveLength(0);
+  });
+
+  it("draws a turn's runs as one log after the owner's message, at the top of the agent's reply", () => {
+    const run = (id: string, at: string, type: ChatRun["type"]): ChatRun => ({
+      id, at, type, state: "done", label: "Opened a turn", lines: [],
+    });
+    const list = listOf({
+      entries: [message(1, "user:user-1", "You"), message(3, "agent:agent-3", "Agent 3")],
+      runs: [run("start", "2026-11-22T13:02:00Z", "start"), run("turn", "2026-11-22T13:02:30Z", "turn")],
+    });
+
+    const order = list.findAll("[data-debug-lines], [data-scroll-key], .contents").map((element) => element.text());
+    const logs = list.findAll("[data-debug-lines]");
+
+    expect(logs).toHaveLength(1);
+    expect(logs[0].text()).toContain("Worked on your message · 0 steps");
+    expect(order.findIndex((text) => text.includes("message 1"))).toBeLessThan(
+      order.findIndex((text) => text.includes("Worked on your message")),
+    );
   });
 });

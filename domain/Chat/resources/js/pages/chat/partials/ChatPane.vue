@@ -186,10 +186,14 @@ function closeSwitch(): void {
  */
 const timeline = useChatTimeline(conversation);
 
+// A new chat shows its starting screen until the agent's first message arrives, also after the owner wrote first.
 const startsChat = computed(() => {
   const state = selected.value?.status.sessionState;
+  const hasAgentMessage = timeline.entries.value.some(
+    (entry) => entry.type === "message" && entry.author !== conversation.value?.viewer,
+  );
 
-  return !timeline.hasOlder.value && !timeline.entries.value.some((entry) => entry.type === "message") &&
+  return !timeline.hasOlder.value && !hasAgentMessage &&
     (state === "starting" || state === "verifying" || state === "failed" || state === "refused");
 });
 const runs = computed(() => chatRuns(conversation.value?.debugLines ?? [], selected.value?.status.sessionState ?? "idle"));
@@ -457,6 +461,7 @@ watch(isShown, readOnOpen);
         </p>
       </template>
       <template v-if="isShown">
+        <Transition name="chat-handover" mode="out-in">
         <ChatStarting
           v-if="startsChat && selected"
           :key="conversation.inboxId"
@@ -464,7 +469,7 @@ watch(isShown, readOnOpen);
           :lines="conversation.debugLines"
           @open="(lineId) => (agentLogAt = { lineId })"
         />
-        <template v-else>
+        <div v-else :key="`chat-${conversation.inboxId}`" class="flex min-h-0 flex-1 flex-col gap-2" data-chat-shown>
           <MessageList
             :key="conversation.inboxId"
             :runs="runs"
@@ -534,7 +539,8 @@ watch(isShown, readOnOpen);
             @replied="replyingTo = null"
             @cancel-reply="replyingTo = null"
           />
-        </template>
+        </div>
+        </Transition>
         <template v-if="agentLogAt !== null && selected">
           <AgentLogPanel
             :key="selected.id"
@@ -570,3 +576,32 @@ watch(isShown, readOnOpen);
     </template>
   </section>
 </template>
+
+<style scoped>
+/* Home v6 step 39: the starting screen fades out rising 4 px, then the chat fades in; none with reduced motion. */
+.chat-handover-leave-active {
+  transition:
+    opacity 240ms ease,
+    transform 240ms ease;
+}
+
+.chat-handover-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.chat-handover-enter-active {
+  transition: opacity 320ms ease;
+}
+
+.chat-handover-enter-from {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-handover-leave-active,
+  .chat-handover-enter-active {
+    transition: none;
+  }
+}
+</style>

@@ -19,12 +19,10 @@ use App\Navigation\Contracts\DraftProducerProvider;
 use App\Navigation\Contracts\MenuProvider;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
-use App\Navigation\Contracts\SectionProvider;
 use App\Navigation\Declarations\Menu;
 use App\Navigation\Declarations\MenuItem;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
-use App\Profiles\Enums\SlotContextType;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Values\ShareRecordDefinition;
@@ -32,7 +30,6 @@ use App\Support\Domain;
 use App\Support\Exports;
 use App\Support\ProjectCode;
 use App\Support\SearchSource;
-use App\Text\Declarations\Section;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Documents\Commands\ChangeDocumentDetails\ChangeDocumentDetailsCommand;
@@ -54,7 +51,6 @@ use Domain\Documents\Contracts\Drafts\DraftResolver;
 use Domain\Documents\Contracts\Reports\ReportReader;
 use Domain\Documents\Contracts\Reports\ReportResolver;
 use Domain\Documents\Data\CloseCard;
-use Domain\Documents\Data\DockData;
 use Domain\Documents\Data\DockSuggestion;
 use Domain\Documents\Data\DocumentFilters;
 use Domain\Documents\Data\DocumentsPaneData;
@@ -103,7 +99,6 @@ use Domain\Documents\Http\Pages\LibraryPageBuilder;
 use Domain\Documents\Http\Pages\LibraryPageData;
 use Domain\Documents\Http\Pages\ReportPageBuilder;
 use Domain\Documents\Http\Pages\ReportPageData;
-use Domain\Documents\Http\Pages\Resolvers\DocumentDockResolver;
 use Domain\Documents\Http\Pages\RevisionPageBuilder;
 use Domain\Documents\Http\Pages\RevisionPageData;
 use Domain\Documents\Http\Windows\DocumentsWindowBuilder;
@@ -140,7 +135,6 @@ final class DocumentsDomain extends Domain implements
     NavigationProvider,
     PageProvider,
     PolicyProvider,
-    SectionProvider,
     ShareRecordContributor
 {
     use HasLinkRecords;
@@ -187,7 +181,6 @@ final class DocumentsDomain extends Domain implements
             ->contracts(AttachmentReader::class, DocumentReader::class, ReportReader::class)
             ->values(
                 DockSuggestion::class,
-                DockData::class,
                 CloseCard::class,
                 RecordInspection::class,
                 SettlementCard::class,
@@ -399,20 +392,6 @@ final class DocumentsDomain extends Domain implements
                 ->at('reports/{report}')
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('reports/{report}/settle', SettleReportPageController::class, 'settle-report')),
-        ];
-    }
-
-    public function sections(): array
-    {
-        return [
-            Section::make(
-                'records',
-                'Documents and reports',
-                'chat.dock',
-                SlotContextType::Session,
-                DocumentDockResolver::class,
-                'DocumentDock.vue',
-            ),
         ];
     }
 
