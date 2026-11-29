@@ -49,6 +49,11 @@ class ReadyState extends AgentState implements UniqueState
         return ! $event instanceof SessionFact || $event->sessionId === $this->sessionId;
     }
 
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
+
     // ----------[ Hooks ]----------
 
     public function onToolRequested(ToolRequested $input): Decision

@@ -85,6 +85,11 @@ final class WorkOnTaskState extends AgentState implements DurableState, WorkStat
         return ! $this->isWorking;
     }
 
+    public function isWaitingOnAgent(): bool
+    {
+        return $this->isWorking;
+    }
+
     public function stateSubject(): RecordIdentity
     {
         return new RecordIdentity(Task::linkType(), $this->taskId);

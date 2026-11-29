@@ -130,4 +130,9 @@ enum FolderType: string
             self::CommandPair => 'a command or its handler named for its folder (Commands/<Name>/<Name>Command or <Name>Handler)',
         };
     }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
 }

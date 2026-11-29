@@ -68,6 +68,11 @@ final class AnswerMessageState extends AgentState implements DurableState, Uniqu
         return $this->isAnswered;
     }
 
+    public function isWaitingOnAgent(): bool
+    {
+        return ! $this->isAnswered;
+    }
+
     /**
      * @return Option<AgentText>
      */

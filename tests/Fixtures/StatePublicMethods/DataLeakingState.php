@@ -22,4 +22,9 @@ final class DataLeakingState extends AgentState
     {
         return $this->count;
     }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
 }

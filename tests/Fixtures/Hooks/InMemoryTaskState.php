@@ -38,6 +38,11 @@ final class InMemoryTaskState extends AgentState implements UniqueSubjectState
         return ! $this->tasks->isStarted($this->number);
     }
 
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
+
     /**
      * @return Option<AgentText>
      */

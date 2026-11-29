@@ -42,7 +42,13 @@ final class HookInputTest extends TestCase
     {
         $input = HookInputs::of($hook);
         $recording = new RecordState();
-        $plainState = new class extends AgentState {};
+        $plainState = new class extends AgentState
+        {
+            public function isWaitingOnAgent(): bool
+            {
+                return false;
+            }
+        };
 
         $this->assertSame($method, $input->methodName());
         $this->assertEquals(Decision::delegate(), $input->answerBy($recording));
@@ -55,5 +61,10 @@ final class HookInputTest extends TestCase
         $hook = TestActors::hookIdentity(7, 9, 'hook-7', 'digest-7');
 
         $this->assertSame($hook, new StopRequested($hook, new StopDetails('turn-7', true, ''))->identity());
+    }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
     }
 }

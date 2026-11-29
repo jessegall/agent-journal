@@ -67,6 +67,11 @@ final class ReadSkillState extends AgentState implements UniqueState
         return $this->hasBeenAsked && $this->skillKeys === [];
     }
 
+    public function isWaitingOnAgent(): bool
+    {
+        return $this->skillKeys !== [];
+    }
+
     /**
      * @return Option<AgentText>
      */

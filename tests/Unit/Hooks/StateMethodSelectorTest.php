@@ -53,7 +53,13 @@ final class StateMethodSelectorTest extends TestCase
                 return true;
             }
         };
-        $default = new class extends AgentState {};
+        $default = new class extends AgentState
+        {
+            public function isWaitingOnAgent(): bool
+            {
+                return false;
+            }
+        };
         $stack = new AgentStack([
             $this->frame('ordinary', $ordinary),
             $this->frame('inherited', $inherited),
@@ -103,5 +109,10 @@ final class StateMethodSelectorTest extends TestCase
             CarbonImmutable::now(),
             isTypeEnabled: $isEnabled,
         );
+    }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
     }
 }

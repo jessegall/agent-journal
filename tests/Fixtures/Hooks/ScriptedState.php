@@ -47,6 +47,11 @@ final class ScriptedState extends AgentState
         return $this->hasFinished;
     }
 
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
+
     public function onSessionStart(SessionStarted $input): Decision
     {
         return $this->answer();

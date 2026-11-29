@@ -31,4 +31,9 @@ class FinishableState extends AgentState implements UniqueSubjectState
     {
         return $this->hasFinished->has($this->subject);
     }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
 }

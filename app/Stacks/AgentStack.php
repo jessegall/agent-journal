@@ -132,6 +132,20 @@ final readonly class AgentStack implements HookDecider
     }
 
     /**
+     * Whether a live state waits on the agent to act.
+     */
+    public function isWaitingOnAgent(): bool
+    {
+        foreach ($this->frames as $frame) {
+            if ($frame->isLive() && $frame->state->isWaitingOnAgent()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * The instruction of the top live state that has one.
      *
      * @return Option<AgentText>

@@ -28,4 +28,9 @@ final class StopAnswerState extends AgentState
     {
         return $this->answer;
     }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
 }

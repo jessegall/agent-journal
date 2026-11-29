@@ -16,4 +16,9 @@ final class UnreadState extends AgentState
     {
         throw SimulatedFailure::of('A state type that does not tick was restored.');
     }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
 }

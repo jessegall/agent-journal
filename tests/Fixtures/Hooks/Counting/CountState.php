@@ -27,4 +27,9 @@ final class CountState extends AgentState
     {
         return $this->values->count;
     }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
 }

@@ -9,4 +9,10 @@ use App\Stacks\AgentState;
 /**
  * A state named with the gerund, which the names scan refuses: it should be ReadLedgerState.
  */
-abstract class ReadingLedgerState extends AgentState {}
+abstract class ReadingLedgerState extends AgentState
+{
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
+}

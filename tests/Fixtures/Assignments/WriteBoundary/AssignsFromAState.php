@@ -16,4 +16,9 @@ final class AssignsFromAState extends AgentState
     {
         return $writer::class;
     }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
 }

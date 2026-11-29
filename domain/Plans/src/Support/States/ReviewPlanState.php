@@ -56,6 +56,11 @@ final class ReviewPlanState extends AgentState implements DurableState, UniqueSu
         return ! $this->isReviewing;
     }
 
+    public function isWaitingOnAgent(): bool
+    {
+        return $this->isReviewing;
+    }
+
     /**
      * @return Option<AgentText>
      */

@@ -39,6 +39,11 @@ final class ClosingWordsState extends AgentState implements BaseState
         return new SubjectReference($this->sessionId, 0);
     }
 
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
+
     // ----------[ Hooks ]----------
 
     /**

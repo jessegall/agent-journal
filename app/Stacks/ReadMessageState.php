@@ -78,6 +78,11 @@ final class ReadMessageState extends AgentState implements DurableState, UniqueS
         return $this->hasEntered && $this->unreadIds === [];
     }
 
+    public function isWaitingOnAgent(): bool
+    {
+        return $this->unreadIds !== [];
+    }
+
     /**
      * @return Option<AgentText>
      */

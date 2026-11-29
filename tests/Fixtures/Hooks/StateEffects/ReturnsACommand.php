@@ -18,4 +18,9 @@ final class ReturnsACommand extends AgentState
     {
         return new UnlinkRecordsCommand(new RecordIdentity('tasks.task', '1'), new RecordIdentity('tasks.task', '2'));
     }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
 }

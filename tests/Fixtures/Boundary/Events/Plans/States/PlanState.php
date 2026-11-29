@@ -10,4 +10,9 @@ use Tests\Fixtures\Boundary\Events\Tasks\Events\TaskClosed as Closed;
 final class PlanState extends AgentState
 {
     public function onTaskClosed(Closed $event): void {}
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
 }

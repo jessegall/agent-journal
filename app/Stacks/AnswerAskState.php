@@ -60,6 +60,11 @@ final class AnswerAskState extends AgentState implements DurableState, UniqueSub
         return ! $this->isOpen;
     }
 
+    public function isWaitingOnAgent(): bool
+    {
+        return $this->isOpen;
+    }
+
     /**
      * @return Option<AgentText>
      */

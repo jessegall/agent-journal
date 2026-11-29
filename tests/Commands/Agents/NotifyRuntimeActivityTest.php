@@ -17,6 +17,7 @@ use App\Agents\Drivers\Values\RequestReportBinding;
 use App\Exceptions\HostReportRefused;
 use App\Hooks\Exceptions\StaleProcessGeneration;
 use App\Hooks\NativeTurnRecords;
+use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Drivers\DriverRequest;
 use App\Models\Projects\Host;
@@ -107,6 +108,32 @@ final class NotifyRuntimeActivityTest extends TestCase
         // The journal sends the wake's whole prompt; the host makes none up.
         $prompt = $this->app->make(AgentTexts::class)->render(AgentText::of('core.drivers.pending_work'));
         $this->assertSame($prompt, $claimed->requests[0]->message);
+    }
+
+    public function test_a_wake_of_an_idle_session_whose_stack_holds_an_unread_message_goes_to_the_host(): void
+    {
+        [$host, $opened] = $this->openRuntime();
+        $this->journal->asSystem(
+            new NotifyRuntimeActivityCommand(
+                $host->hostId,
+                $opened->runtimeId,
+                RuntimeActivity::Idle,
+                HoldReason::None,
+                1,
+            ),
+        );
+
+        // The message puts a reading state on the agent's stack and asks for it: the wake must open a turn.
+        $chat = $this->journal->sharedInbox('Owner', 'Driven agent 1')->sharedInboxOf('Owner', 'Driven agent 1');
+        $this->asOwner(new SendMessageCommand($chat->id, 'Tell me a joke.'));
+
+        $claimed = $this->journal->claimRequestsOnHost($host->hostId, 10);
+
+        $this->assertCount(1, $claimed->requests);
+        $this->assertSame(
+            RequestProgress::Staged,
+            DriverRequest::query()->where('operation', DriverOperation::Wake)->sole()->progress,
+        );
     }
 
     public function test_a_new_process_with_nothing_unshown_asks_for_no_wake(): void

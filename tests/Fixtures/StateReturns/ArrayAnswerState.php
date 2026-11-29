@@ -56,4 +56,9 @@ final class ArrayAnswerState extends AgentState
     {
         yield Decision::delegate();
     }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
 }

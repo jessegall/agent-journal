@@ -66,4 +66,9 @@ final class WriteNoteState extends AgentState implements DurableState
     {
         throw NoteWorkFailed::whileListening();
     }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
 }

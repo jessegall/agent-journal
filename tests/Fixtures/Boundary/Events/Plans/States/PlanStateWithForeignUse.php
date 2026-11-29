@@ -18,4 +18,9 @@ final class PlanStateWithForeignUse extends AgentState
     {
         return TaskClosed::class;
     }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
 }

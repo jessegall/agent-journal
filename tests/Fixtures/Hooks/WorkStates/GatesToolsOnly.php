@@ -18,4 +18,9 @@ final class GatesToolsOnly extends AgentState
     {
         return Decision::deny(TestText::of('Edits wait.'));
     }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
 }

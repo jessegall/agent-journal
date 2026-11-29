@@ -32,6 +32,11 @@ final class AwaitAnswerState extends AgentState implements TickableState
         return $this->isSettled;
     }
 
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
+
     public function onTick(TickContext $tick): TickCommands
     {
         if ($tick->enteredAt->diffInSeconds($tick->now) < self::REMIND_AFTER_SECONDS) {

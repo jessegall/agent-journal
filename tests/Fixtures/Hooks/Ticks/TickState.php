@@ -30,6 +30,11 @@ final class TickState extends AgentState implements TickableState
         return $this->hasFinished->has($this->subject);
     }
 
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
+
     public function onTick(TickContext $tick): TickCommands
     {
         return TickCommands::none();

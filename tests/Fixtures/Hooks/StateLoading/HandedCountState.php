@@ -18,6 +18,11 @@ final class HandedCountState extends AgentState
         return $this->toolUses > 4;
     }
 
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
+
     public function useTool(): void
     {
         $this->toolUses++;

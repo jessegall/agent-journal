@@ -9,15 +9,18 @@ use App\Agents\Drivers\Enums\DriverOperation;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Hosts\ClaimedRequests;
 use App\Models\Agents\AgentRuntime;
+use App\Models\Agents\AgentStackRow;
 use App\Models\Drivers\DriverRequest;
 use App\Models\Sessions\SessionProcess;
 use App\Models\Sessions\SessionRequest;
 use App\Processes\Enums\RuntimeActivity;
 use App\Stacks\PendingWorkSources;
+use App\Stacks\StackRestorer;
 use App\Support\ActorReference;
 use App\Time\Contracts\ServerClock;
 use App\Values\AgentText;
 use App\Values\ClaimedRequest;
+use App\Values\StackTarget;
 use Illuminate\Support\Collection;
 
 /**
@@ -31,6 +34,7 @@ final readonly class DriverRequestClaims
         private PendingWorkSources $pendingWork,
         private AgentTexts $texts,
         private ServerClock $clock,
+        private StackRestorer $restorer,
     ) {}
 
     /**
@@ -222,12 +226,24 @@ final readonly class DriverRequestClaims
             return false;
         }
 
-        if ($this->pendingWork->hasWorkFor(ActorReference::of($runtime->session->agent))) {
+        if ($this->pendingWork->hasWorkFor(ActorReference::of($runtime->session->agent)) || $this->isStackWaitingOnAgent($runtime)) {
             return false;
         }
 
         $request->settleWithoutWork();
 
         return true;
+    }
+
+    /**
+     * Whether a live state on the session's stack waits on the agent, such as a reading state with unread messages.
+     */
+    private function isStackWaitingOnAgent(AgentRuntime $runtime): bool
+    {
+        $target = new StackTarget($runtime->session->agent_id, $runtime->agent_session_id);
+
+        return AgentStackRow::findActiveAuthorizedFor($target)
+            ->map(fn (AgentStackRow $row) => $this->restorer->restore($row->frames, $row->target)->isWaitingOnAgent())
+            ->getOrElse(false);
     }
 }

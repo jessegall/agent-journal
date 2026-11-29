@@ -32,4 +32,9 @@ final class WatchNoteState extends AgentState
     {
         yield from $event->ordinary;
     }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
 }

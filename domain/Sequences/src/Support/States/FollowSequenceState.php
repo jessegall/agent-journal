@@ -57,6 +57,11 @@ final class FollowSequenceState extends AgentState implements DurableState
         return ! $this->isFollowing;
     }
 
+    public function isWaitingOnAgent(): bool
+    {
+        return $this->isFollowing;
+    }
+
     /**
      * @return Option<AgentText>
      */

@@ -52,4 +52,9 @@ class TaskWatchState extends AgentState implements DurableState
 
         return new RecordTaskCancelledCommand($event->taskId, $this->runNumber);
     }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
 }

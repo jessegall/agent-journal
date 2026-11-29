@@ -33,6 +33,11 @@ final class CountFactsState extends AgentState
         return $this->received >= $this->limit;
     }
 
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
+
     // ----------[ Hooks ]----------
 
     public function onStop(StopRequested $input): Decision

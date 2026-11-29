@@ -54,6 +54,11 @@ final class StateMethodsTest extends TestCase
         yield 'event name' => [
             new class extends AgentState
             {
+                public function isWaitingOnAgent(): bool
+                {
+                    return false;
+                }
+
                 public function onTaskStart(TaskStarted $event): null
                 {
                     return null;
@@ -65,6 +70,11 @@ final class StateMethodsTest extends TestCase
         yield 'non-concrete parameter' => [
             new class extends AgentState
             {
+                public function isWaitingOnAgent(): bool
+                {
+                    return false;
+                }
+
                 public function onTaskStarted(Event $event): null
                 {
                     return null;
@@ -76,6 +86,11 @@ final class StateMethodsTest extends TestCase
         yield 'static method' => [
             new class extends AgentState
             {
+                public function isWaitingOnAgent(): bool
+                {
+                    return false;
+                }
+
                 public static function onTaskStarted(TaskStarted $event): null
                 {
                     return null;
@@ -87,6 +102,11 @@ final class StateMethodsTest extends TestCase
         yield 'nullable answer' => [
             new class extends AgentState
             {
+                public function isWaitingOnAgent(): bool
+                {
+                    return false;
+                }
+
                 public function onTaskStarted(TaskStarted $event): Decision|null
                 {
                     return null;
@@ -98,6 +118,11 @@ final class StateMethodsTest extends TestCase
         yield 'array answer' => [
             new class extends AgentState
             {
+                public function isWaitingOnAgent(): bool
+                {
+                    return false;
+                }
+
                 /**
                  * @return list<Decision>
                  */
@@ -114,6 +139,11 @@ final class StateMethodsTest extends TestCase
     {
         $state = new class extends AgentState
         {
+            public function isWaitingOnAgent(): bool
+            {
+                return false;
+            }
+
             public function onTaskStarted(TaskStarted $event): UnlinkRecordsCommand|Decision
             {
                 return Decision::delegate();
@@ -127,6 +157,11 @@ final class StateMethodsTest extends TestCase
     {
         $state = new class extends AgentState
         {
+            public function isWaitingOnAgent(): bool
+            {
+                return false;
+            }
+
             public function onTaskStarted(TaskStarted $event): AgentState|Decision
             {
                 return Decision::delegate();
@@ -140,6 +175,17 @@ final class StateMethodsTest extends TestCase
     public function test_the_base_state_passes_each_hook(string $hook): void
     {
         $input = HookInputs::of($hook);
-        $this->assertEquals(Decision::delegate(), $input->answerBy(new class extends AgentState {}));
+        $this->assertEquals(Decision::delegate(), $input->answerBy(new class extends AgentState
+        {
+            public function isWaitingOnAgent(): bool
+            {
+                return false;
+            }
+        }));
+    }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
     }
 }

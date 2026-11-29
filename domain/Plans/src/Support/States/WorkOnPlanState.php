@@ -60,6 +60,11 @@ final class WorkOnPlanState extends AgentState implements DurableState, WorkStat
         return ! $this->isOpen;
     }
 
+    public function isWaitingOnAgent(): bool
+    {
+        return $this->isOpen;
+    }
+
     /**
      * @return Option<AgentText>
      */

@@ -58,6 +58,11 @@ final class ChangeEffortState extends AgentState
         return $this->isSettled;
     }
 
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
+
     public function listensTo(Event $event): bool
     {
         return $event instanceof DriverRequestEvent && $event->requestId === $this->requestId;

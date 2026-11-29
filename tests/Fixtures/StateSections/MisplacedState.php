@@ -17,6 +17,11 @@ use PhpOption\Option;
  */
 final class MisplacedState extends AgentState
 {
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
+
     // ----------[ Hooks ]----------
 
     /**

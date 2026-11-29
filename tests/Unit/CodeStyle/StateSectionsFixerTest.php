@@ -67,4 +67,9 @@ final class StateSectionsFixerTest extends TestCase
 
         $this->assertSame($expected, $tokens->generateCode());
     }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
 }

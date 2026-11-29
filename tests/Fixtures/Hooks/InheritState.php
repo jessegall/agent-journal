@@ -12,4 +12,9 @@ use App\Stacks\AgentState;
 class InheritState extends AgentState
 {
     use InheritedHandlers;
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
 }

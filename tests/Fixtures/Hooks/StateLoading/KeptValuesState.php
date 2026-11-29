@@ -43,6 +43,11 @@ final class KeptValuesState extends AgentState
         return ! $this->isOpen || $this->hasFinished->has($this->subject);
     }
 
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
+
     public function close(): void
     {
         $this->isOpen = false;

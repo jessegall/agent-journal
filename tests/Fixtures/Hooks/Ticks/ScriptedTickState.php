@@ -28,4 +28,9 @@ final class ScriptedTickState extends AgentState implements TickableState
     {
         return $this->script->tick($this->subject, $tick);
     }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return false;
+    }
 }

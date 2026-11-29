@@ -64,6 +64,11 @@ final class LogDueState extends AgentState implements UniqueSubjectState
         return $this->isLogged;
     }
 
+    public function isWaitingOnAgent(): bool
+    {
+        return ! $this->isLogged;
+    }
+
     /**
      * @return Option<AgentText>
      */
