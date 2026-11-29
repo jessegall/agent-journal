@@ -17,6 +17,7 @@ use App\Connections\Data\FileThreadData;
 use App\Connections\Data\FileWindowData;
 use App\Connections\Data\InstallAttemptListData;
 use App\Connections\Data\InstallAttemptRowData;
+use App\Connections\Data\IntegrationConnectPartData;
 use App\Connections\Data\IntegrationServiceData;
 use App\Connections\Data\JoinTargetData;
 use App\Connections\Data\ProjectBindingRowData;
@@ -38,7 +39,7 @@ use App\Http\Pages\ConnectProjectPageBuilder;
 use App\Http\Pages\DeviceApprovalPageBuilder;
 use App\Http\Pages\FilePageBuilder;
 use App\Http\Pages\Integrations\IntegrationPageBuilder;
-use App\Http\Pages\Integrations\IntegrationPageData;
+use App\Http\Pages\Integrations\IntegrationsPageData;
 use App\Http\Pages\ProjectPageBuilder;
 use App\Http\Windows\FileWindowBuilder;
 use App\Http\Windows\ProjectWindowBuilder;
@@ -60,13 +61,13 @@ use App\Web\Enums\WindowPlace;
 final class ConnectionsPages implements NativePartProvider, NavigationProvider, PageProvider, TypeProvider
 {
     /**
-     * The Connected projects part Settings draws from the window's own data.
+     * The Connected projects part Settings draws from the window's own data, and the Integrations reader's Connect.
      *
      * @return list<string>
      */
     public function nativeParts(): array
     {
-        return ['ConnectedProjectsPart.vue'];
+        return ['ConnectedProjectsPart.vue', 'IntegrationConnectPart.vue'];
     }
 
     public function pages(): array
@@ -97,9 +98,9 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
                 ->key('integrations')
                 ->title('Integrations')
                 ->icon(Icon::Connections)
-                ->pageType(IntegrationPageData::class)
+                ->pageType(IntegrationsPageData::class)
                 ->pageBuilder(IntegrationPageBuilder::class)
-                ->component('IntegrationPage.vue')
+                ->declaredLayout()
                 ->finish()
                 ->at('integrations')
                 ->visibleWhen(IntegrationsEnabledCheck::class),
@@ -152,7 +153,7 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
         return [
             FilePaneData::class,
             ProjectPaneData::class,
-            IntegrationPageData::class,
+            IntegrationConnectPartData::class,
             IntegrationServiceData::class,
             BindingListData::class,
             BindingProviderData::class,

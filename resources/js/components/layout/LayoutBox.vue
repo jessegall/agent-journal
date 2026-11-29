@@ -13,7 +13,7 @@ import SettingGroup from "@/components/library/SettingGroup.vue";
 import SwitchCase from "@/components/library/SwitchCase.vue";
 import type { LayoutPartData } from "@/generated/types/core";
 
-// A box of a declared layout, by its style: a divider, a row, a card, a reader, the settings parts, a page with its
+// A box of a declared layout, by its style: a divider, a row, a bulleted list under its title, a card, a reader, the settings parts, a page with its
 // head, list, empty state and footer, a bar, or a split of its first child as a list beside the rest as its reader.
 // Each larger style is drawn by a component of its own; a card box draws its head, time and actions in the kit Card.
 const props = defineProps<{ part: LayoutPartData }>();
@@ -43,6 +43,16 @@ function readerPart(key: string): LayoutPartData | undefined {
         <template v-for="child in part.children" :key="child.key">
           <LayoutPart :part="child" />
         </template>
+      </div>
+    </template>
+    <template #bullets>
+      <div data-layout-box="bullets" class="flex flex-col gap-1">
+        <LayoutPart :part="part.children[0]" />
+        <ul class="m-0 flex list-disc flex-col gap-1 pl-5">
+          <template v-for="child in part.children.slice(1)" :key="child.key">
+            <LayoutPart :part="child" />
+          </template>
+        </ul>
       </div>
     </template>
     <template #reader>

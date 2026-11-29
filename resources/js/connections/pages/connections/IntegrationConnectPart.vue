@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { IntegrationServiceData } from '@generated/types/connections';
-import { start } from '@generated/routes/connections/integrations';
+import { reconnect, start } from '@generated/routes/connections/integrations';
 import Button from '@library/Button';
 import Field from '@library/Field';
 import Input from '@library/Input';
@@ -9,10 +9,10 @@ import { newRequestId } from '@library/requestId';
 import { computed, nextTick, ref, useTemplateRef } from 'vue';
 
 /**
- * Connect to one service at its hosted address, or for GitHub and GitLab at a self-hosted one: a second button opens
- * one address field with Connect and Cancel, and a self-hosted address that fails offers itself again (Home v6 step 36).
+ * The Integrations reader's Connect: the hosted address, or for GitHub and GitLab a self-hosted one through one address
+ * field; an account the service stopped accepting is connected again instead (Home v6 steps 36 and 37).
  */
-const props = defineProps<{ service: IntegrationServiceData; savedBase: string }>();
+const props = defineProps<{ service: IntegrationServiceData; savedBase: string; reconnectAccountId: string }>();
 
 const form = ref<{ address: string; error: string } | null>(null);
 const failedAddress = ref('');
@@ -23,15 +23,22 @@ const addressField = useTemplateRef<InstanceType<typeof Input>>('addressField');
 const selfHostedButton = useTemplateRef<HTMLElement>('selfHostedButton');
 let requestId = newRequestId();
 
-const canConnect = computed(() => props.service.actions.includes('connect'));
+const canConnect = computed(() => props.reconnectAccountId !== '' || props.service.actions.includes('connect'));
 const placeholder = computed(() => `https://${new URL(props.service.defaultBase).hostname.split('.')[0]}.example.com`);
+const primaryLabel = computed(() => {
+  if (props.reconnectAccountId !== '') return 'Connect again';
+
+  return refusal.value !== '' && failedAddress.value === '' ? 'Try again' : `Connect ${props.service.label}`;
+});
 const selfHostedLabel = computed(() => (failedAddress.value !== '' ? 'Try that address again' : `Connect a self-hosted ${props.service.label}`));
 
 function connect(baseAddress: string): void {
   busy.value = true;
   refusal.value = '';
   status.value = `Opening ${props.service.label}…`;
-  keyedPost(start(props.service.key).url, { requestId, baseAddress }, requestId, {
+  const isAgain = props.reconnectAccountId !== '';
+  const address = isAgain ? reconnect(props.reconnectAccountId).url : start(props.service.key).url;
+  keyedPost(address, isAgain ? { requestId } : { requestId, baseAddress }, requestId, {
     onAccepted: (flash) => {
       const handoff = flash.integrationHandoff;
       if (typeof handoff === 'string') {
@@ -97,9 +104,9 @@ function connectSelfHosted(): void {
           data-integration-action="connect"
           @click="connect(service.defaultBase)"
         >
-          {{ refusal && failedAddress === '' ? 'Try again' : `Connect ${service.label}` }}
+          {{ primaryLabel }}
         </Button>
-        <template v-if="service.supportsSelfHosting">
+        <template v-if="service.supportsSelfHosting && reconnectAccountId === ''">
           <span ref="selfHostedButton" class="contents">
             <Button variant="bordered" size="sm" :disabled="busy || !canConnect" data-integration-action="self-hosted" @click="openForm">
               {{ selfHostedLabel }}

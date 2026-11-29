@@ -2,21 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages\Integrations;
+namespace App\Connections\Data;
 
-use App\Connections\Data\IntegrationAccountListData;
-use App\Connections\Data\IntegrationAttemptData;
-use App\Connections\Data\IntegrationServiceData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Integrations page: one card per installed integration module, the whole catalogue on every load, the owner's
+ * What the Integrations page shows its owner: one card per installed integration module, the whole catalogue on every load, the owner's
  * accounts a page at a time, and the owner's Connects still under way. Nothing of another owner is read.
  */
-#[TypeScript]
-final class IntegrationPageData extends Data
+final class IntegrationCatalogueData extends Data
 {
     /**
      * @param  list<IntegrationServiceData>  $services

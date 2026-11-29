@@ -65,6 +65,7 @@ enum LayoutTag: string
                 'header',
                 'group',
                 'divider',
+                'bullets',
                 'split',
                 'bar',
                 'reader',
@@ -91,6 +92,9 @@ enum LayoutTag: string
                 'chip',
                 'icon',
                 'driver',
+                'service',
+                'service-large',
+                'bullet',
                 'spoken',
             ],
             self::Collection => [

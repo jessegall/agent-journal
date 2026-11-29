@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import Chip from "@/components/library/Chip.vue";
 import DriverMark from "@/components/library/DriverMark.vue";
+import ServiceMark from "@/components/library/ServiceMark.vue";
 import Icon from "@/components/library/Icon.vue";
 import type { IconName } from "@/components/library/Icon.vue";
 import StateBadge from "@/components/library/StateBadge.vue";
@@ -37,6 +38,15 @@ const badgeTone = computed(() => (props.part.tone ?? "quiet") as BadgeTone);
     </template>
     <template #driver>
       <DriverMark :driver="part.text ?? ''" />
+    </template>
+    <template #service>
+      <ServiceMark :provider="part.text ?? ''" :label="part.text ?? ''" />
+    </template>
+    <template #service-large>
+      <ServiceMark :provider="part.text ?? ''" :label="part.text ?? ''" :size="36" />
+    </template>
+    <template #bullet>
+      <li class="text-body text-text">{{ part.text }}</li>
     </template>
     <template #chip>
       <Chip>{{ part.text }}</Chip>
