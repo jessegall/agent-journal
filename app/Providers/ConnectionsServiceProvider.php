@@ -48,6 +48,7 @@ use App\Projects\ProjectDestination;
 use App\Projects\ProjectDirectory;
 use App\Projects\ProjectEdges;
 use App\Projects\ProjectFiles;
+use App\Projects\ProjectImportReconciler;
 use App\Projects\ProjectReadRetentionService;
 use App\Records\Contracts\RecordProviderRegistration;
 use App\Resolvers\AgentDirectory;
@@ -109,6 +110,9 @@ final class ConnectionsServiceProvider extends ServiceProvider
         $this->loadCoreRoutes('connections/connections.php');
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule
+                ->call(fn (ProjectImportReconciler $imports) => $imports->reconcile(CarbonImmutable::now()))
+                ->everyFiveMinutes();
             $schedule
                 ->call(fn (ProjectReadRetentionService $pruning) => $pruning->prune(CarbonImmutable::now()))
                 ->everyMinute();

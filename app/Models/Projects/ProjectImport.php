@@ -212,6 +212,22 @@ final class ProjectImport extends JournalModel implements EventSource, ReadableM
             ->cursorPaginate(self::PAGE_MAXIMUM, cursor: $cursor);
     }
 
+    /**
+     * The imports of any owner that have not ended and have not moved since the time given, oldest first.
+     *
+     * @return list<self>
+     */
+    public static function findNonterminalBefore(CarbonImmutable $before, int $limit): array
+    {
+        return array_values(self::query()
+            ->nonterminal()
+            ->where('updated_at', '<', $before)
+            ->orderBy('updated_at')
+            ->limit($limit)
+            ->get()
+            ->all());
+    }
+
     // ----------[ Scopes ]----------
 
     /**
