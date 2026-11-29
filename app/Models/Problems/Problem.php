@@ -451,7 +451,18 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
     #[Scope]
     protected function openOfType(Builder $query, ProblemType $type): void
     {
-        $query->where('status', ProblemStatus::Open->value)->where('active_key', 'like', "{$type->value}:%");
+        $query->open()->where('active_key', 'like', "{$type->value}:%");
+    }
+
+    /**
+     * The occurrences still open: neither fixed, cleared nor ignored.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function open(Builder $query): void
+    {
+        $query->where('status', ProblemStatus::Open->value);
     }
 
     /**

@@ -172,7 +172,7 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
     public static function findOfRequests(Collection $requests, int $limit): array
     {
         return array_values(self::query()
-            ->whereIn('driver_request_id', $requests->modelKeys())
+            ->ofRequests($requests)
             ->ofActions([RetriedAction::Wake, RetriedAction::TurnOpen])
             ->newestRecordedFirst()
             ->limit($limit)
@@ -250,6 +250,16 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
     protected function ofRequest(Builder $query, DriverRequest $request): void
     {
         $query->where('driver_request_id', $request->id);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  Collection<int, DriverRequest>  $requests
+     */
+    #[Scope]
+    protected function ofRequests(Builder $query, Collection $requests): void
+    {
+        $query->whereIn('driver_request_id', $requests->modelKeys());
     }
 
     /** @param  Builder<self>  $query */

@@ -55,7 +55,7 @@ final readonly class ProblemConsoleRead
     public function summary(ActorReference $owner): ProblemSummaryData
     {
         $this->assertOwner();
-        $open = fn () => Problem::query()->active()->where('status', ProblemStatus::Open->value)->shownTo($owner);
+        $open = fn () => Problem::query()->active()->open()->shownTo($owner);
         $snapshot = $this->settings->snapshot($this->core);
 
         $counts = [
