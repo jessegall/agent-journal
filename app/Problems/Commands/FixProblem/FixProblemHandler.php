@@ -7,6 +7,7 @@ namespace App\Problems\Commands\FixProblem;
 use App\Bus\Contracts\CommandHandler;
 use App\Problems\ProblemRepairs;
 use Carbon\CarbonImmutable;
+use Generator;
 
 /**
  * Claims the one queued repair the command names.
@@ -15,8 +16,8 @@ final readonly class FixProblemHandler implements CommandHandler
 {
     public function __construct(private ProblemRepairs $repairs) {}
 
-    public function handle(FixProblemCommand $command): void
+    public function handle(FixProblemCommand $command): Generator
     {
-        $this->repairs->claim($command->problemId, $command->intentKey, CarbonImmutable::now());
+        yield from $this->repairs->claim($command->problemId, $command->intentKey, CarbonImmutable::now());
     }
 }

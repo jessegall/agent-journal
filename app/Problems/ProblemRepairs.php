@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Problems;
 
-use App\Accounts\Enums\CommandEntry;
-use App\Bus\Contracts\JournalCommands;
 use App\Hosts\Commands\UpgradeIdleHost\UpgradeIdleHostCommand;
 use App\Hosts\HostUpgradePlans;
 use App\Models\Hosts\HostInstruction;
@@ -17,6 +15,7 @@ use App\Problems\Exceptions\ProblemRefused;
 use App\Problems\Values\ProblemVersion;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
+use Generator;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -27,13 +26,10 @@ final readonly class ProblemRepairs
 {
     private const int CHUNK_LIMIT = 100;
 
-    private const string TRUSTED_ENTRY = 'problem host upgrade';
-
     public function __construct(
         private LockedProblemTargets $targets,
         private ProblemPreferences $preferences,
         private HostUpgradePlans $plans,
-        private JournalCommands $journal,
     ) {}
 
     /**
@@ -41,11 +37,12 @@ final readonly class ProblemRepairs
      *
      * @throws ProblemRefused
      */
-    public function start(ProblemVersion $shown, string $key, CarbonImmutable $now): void
+    public function start(ProblemVersion $shown, string $key, CarbonImmutable $now): Generator
     {
         $target = $this->targets->lockFor($shown->id);
         $target->problem->assertCurrent($shown->version);
-        $this->accept($target, $key, ProblemRepairTrigger::Owner, $now);
+
+        yield from $this->accept($target, $key, ProblemRepairTrigger::Owner, $now);
     }
 
     /**
@@ -106,7 +103,7 @@ final readonly class ProblemRepairs
      *
      * @throws ProblemRefused
      */
-    public function claim(string $problemId, string $intentKey, CarbonImmutable $now): void
+    public function claim(string $problemId, string $intentKey, CarbonImmutable $now): Generator
     {
         $target = $this->targets->lockFor($problemId);
         $problem = $target->problem;
@@ -122,7 +119,7 @@ final readonly class ProblemRepairs
             return;
         }
 
-        $this->accept($target, $intent->key, $intent->trigger, $now);
+        yield from $this->accept($target, $intent->key, $intent->trigger, $now);
     }
 
     /**
@@ -177,16 +174,13 @@ final readonly class ProblemRepairs
         string $key,
         ProblemRepairTrigger $trigger,
         CarbonImmutable $now,
-    ): void {
+    ): Generator {
         $problem = $target->problem;
         $this->preferences->assertMayFix($problem);
         $release = $target->release();
 
-        $instructionId = $this->journal->runAsJournal(
-            CommandEntry::HostControl,
-            self::TRUSTED_ENTRY,
-            new UpgradeIdleHostCommand($target->host->id, $release),
-        );
+        // The upgrade runs as the journal's host control, through the audited edge CoreCommands declares.
+        $instructionId = yield new UpgradeIdleHostCommand($target->host->id, $release);
 
         $problem->beginRepair($key, $instructionId, $release, $trigger, $now);
     }

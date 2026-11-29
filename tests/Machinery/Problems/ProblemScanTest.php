@@ -38,6 +38,7 @@ final class ProblemScanTest extends TestCase
     {
         parent::setUp();
 
+        $this->journal->owner();
         $this->start = CarbonImmutable::parse('2026-11-28 15:00:00');
         $this->journal->travelTo($this->start)->useServerClockAt($this->start);
         $this->snapshotIs([[

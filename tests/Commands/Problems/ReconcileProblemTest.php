@@ -27,6 +27,14 @@ final class ReconcileProblemTest extends TestCase
 
     private const string SERVICE = 'scheduler';
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // A journal's problems are its owner's; a changed problem notifies the owner's pages.
+        $this->journal->owner();
+    }
+
     public function test_a_given_up_service_opens_one_occurrence_and_the_same_evidence_changes_nothing(): void
     {
         $this->reconcile($this->snapshot($this->failing(exitStatus: 1)));
