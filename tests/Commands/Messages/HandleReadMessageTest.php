@@ -38,9 +38,9 @@ final class HandleReadMessageTest extends TestCase
     public function test_every_participating_reader_gets_one_grant(): void
     {
         $this->readersDo(ReaderAction::Participate);
+        Event::fake([MessageHandlingGranted::class]);
         $this->read('Planner');
         $this->read('Reviewer');
-        Event::fake([MessageHandlingGranted::class]);
 
         $answers = [$this->handle('Planner'), $this->handle('Reviewer'), $this->handle('Planner')];
 

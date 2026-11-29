@@ -68,7 +68,7 @@ final class ClaimMessageTest extends TestCase
 
     public function test_a_member_without_a_read_or_no_longer_attached_holds_no_claim(): void
     {
-        $this->readersDo(ReaderAction::Claim);
+        $this->readersDo(ReaderAction::Observe);
         $this->read('Reviewer');
         $this->journal->run(new LeaveInboxCommand($this->message->inbox_id, [$this->journal->actorCalled('Reviewer')]));
 
@@ -79,8 +79,8 @@ final class ClaimMessageTest extends TestCase
     public function test_a_replay_answers_the_saved_claim_and_raises_no_second_fact(): void
     {
         $this->readersDo(ReaderAction::Claim);
-        $this->read('Planner');
         Event::fake([MessageClaimed::class]);
+        $this->read('Planner');
 
         $first = $this->claim('Planner');
         $again = $this->claim('Planner');
