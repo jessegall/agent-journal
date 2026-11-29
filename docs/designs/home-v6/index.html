@@ -4818,13 +4818,17 @@ if(dn)dn.insertAdjacentHTML('beforeend',R12_NOTES.map(([t,x])=>`<div><b>${t}</b>
    ===================================================================================================================== */
 {
 const IG_BASE=()=>[
-  {id:'github',t:'GitHub',mk:'GH',who:'@studio-team',on:true,git:true,what:['Clone any repository your account can read, private ones too','Open a pull request from an agent\'s branch','Read the issues and reviews an agent is asked about']},
-  {id:'gitlab',t:'GitLab',mk:'GL',who:'@studio-team',on:false,git:true,what:['Clone any repository your account can read','Open a merge request from an agent\'s branch','Read the issues an agent is asked about']},
+  {id:'github',t:'GitHub',mk:'GH',who:'@studio-team',on:true,git:true,self:{t:'GitHub Enterprise Server',eg:'https://github.example.com'},what:['Clone any repository your account can read, private ones too','Open a pull request from an agent\'s branch','Read the issues and reviews an agent is asked about']},
+  {id:'gitlab',t:'GitLab',mk:'GL',who:'@studio-team',on:false,git:true,self:{t:'GitLab self-managed',eg:'https://gitlab.example.com'},what:['Clone any repository your account can read','Open a merge request from an agent\'s branch','Read the issues an agent is asked about']},
   {id:'linear',t:'Linear',mk:'Li',who:'Studio workspace',on:true,what:['Read the issue an agent is asked to work on','Comment an agent\'s progress on it','Move it along when the work is done']},
   {id:'jira',t:'Jira',mk:'Ji',who:'studio.atlassian.net',on:false,what:['Read the issue an agent is asked to work on','Comment an agent\'s progress on it','Move it along when the work is done']},
   {id:'sentry',t:'Sentry',mk:'Se',who:'studio-web',on:false,what:['Read an error and its stack for an agent','Link a fix to the error it solves']},
   {id:'slack',t:'Slack',mk:'Sl',who:'#studio-dev',on:false,what:['Tell a channel when an agent needs you','Answer an agent\'s question from Slack']}];
-let IG=IG_BASE(),IGSEL='github',IGF=null,IGLOCAL=true,IGNO=false;
+let IG=IG_BASE(),IGSEL='github',IGF=null,IGLOCAL=true,IGNO=false,IGMUTE=false;
+/* Round 32 (user 34911): a service with a self-hosted variant offers it as a secondary button under Connect; it asks
+   for the installation's web address first. Only GitHub (Enterprise Server) and GitLab (self-managed) have one. */
+let IGSELF=null;
+const hostOf=u=>u.replace(/^https:\/\//,'').replace(/\/.*$/,'');
 const igOf=id=>IG.find(x=>x.id===id);
 window.igGitOn=()=>IG.some(x=>x.git&&x.on);
 /* Each service's own mark, simplified to stay crisp at 20 px, in its own colours; GitHub follows the text colour and
@@ -4839,45 +4843,61 @@ const MK16={
 const tile=(x,big)=>MK16[x.id]?`<span class="im16 svg16${big?' lg':''}" aria-hidden="true">${MK16[x.id]}</span>`:`<span class="im16${big?' lg':''}" aria-hidden="true">${x.mk}</span>`;
 window.igMark=id=>MK16[id]||'';
 function igList(){return IG.map(x=>{const sel=x.id===IGSEL;
-  return `<button class="lrow agrid ig16" data-ig="${x.id}" data-fk="ig:${x.id}" ${sel?'aria-selected="true"':''}>${tile(x)}<span class="nm2"><span class="t">${x.t}</span><small>${x.on?'Connected as '+esc(x.who):esc(x.what[0])}</small></span>${x.on?'<span class="st"><span class="dot solid"></span>Connected</span>':''}</button>`}).join('')}
+  return `<button class="lrow agrid ig16" data-ig="${x.id}" data-fk="ig:${x.id}" ${sel?'aria-selected="true"':''}>${tile(x)}<span class="nm2"><span class="t">${x.t}</span><small>${x.on?'Connected as '+esc(x.who)+(x.host?' on '+esc(x.host):''):esc(x.what[0])}</small></span>${x.on?'<span class="st"><span class="dot solid"></span>Connected</span>':''}</button>`}).join('')}
 function igDetail(){const x=igOf(IGSEL);if(!x)return `<div class="empty"><b>Nothing selected</b>Choose a service.</div>`;const f=IGF&&IGF.id===x.id?IGF:null;
   const status=f&&f.phase==='tunnel'?'<p class="st11" role="status"><span class="spin"></span>Opening a temporary link for the way back…</p>'
     :f&&f.phase==='leaving'?`<p class="st11" role="status"><span class="spin"></span>Opening ${x.t}…</p>`
     :f&&f.phase==='service'?`<p class="st11" role="status"><span class="spin"></span>Waiting for ${x.t}…</p>`
     :f&&f.phase==='back'?'<p class="st11" role="status"><span class="spin"></span>Connecting…</p>'
     :f&&f.fail?`<p class="why14" role="alert">${esc(f.fail)}</p>`:'';
-  const busy=f&&f.phase;
+  const busy=f&&f.phase,form=IGSELF&&IGSELF.id===x.id&&!x.on?IGSELF:null;
+  const again=f&&f.fail?(f.host?'Try that address again':'Try again'):'';
   const btn=x.on?`<button class="btn sm" data-igoff data-fk="igoff">Disconnect</button>`
-    :`<button class="btn sm primary" data-igon data-fk="igon" ${busy?'disabled aria-busy="true"':''}>${f&&f.fail?'Try again':'Connect '+x.t}</button>`;
-  return `<div class="reader"><div class="ih16">${tile(x,true)}<div><h2>${x.t}</h2><div class="meta">${x.on?`Connected as <b>${esc(x.who)}</b>`:'Not connected'}</div></div></div>
+    :form?'':`<button class="btn sm primary" data-igon data-fk="igon" ${busy?'disabled aria-busy="true"':''}>${again&&!f.host?again:'Connect '+x.t}</button>${x.self?`<button class="btn sm bordered" data-igself data-fk="igself" ${busy?'disabled':''}>${again&&f.host?again:'Connect a self-hosted '+x.t}</button>`:''}`;
+  /* The address step: one field, what it is for, and Connect or Cancel; the hosted Connect waits behind it. */
+  const ask=form?`<form class="is32" data-igform novalidate><b>Connect a self-hosted ${x.t}</b>
+      <label for="igurl">Its web address</label><input class="field${form.bad?' bad':''}" id="igurl" data-igurl type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="${x.self.eg}" value="${esc(form.url)}" aria-describedby="igurl-h"${form.bad?' aria-invalid="true"':''}>
+      <small id="igurl-h"${form.bad?' class="bad" role="alert"':''}>${form.bad?esc(form.bad):`The address you open ${x.self.t} at. The journal sends you there to authorize it.`}</small>
+      <div class="ia16"><button class="btn sm primary" data-igselfgo data-fk="igselfgo">Connect</button><button type="button" class="btn sm" data-igselfno data-fk="igselfno">Cancel</button></div></form>`:'';
+  return `<div class="reader"><div class="ih16">${tile(x,true)}<div><h2>${x.t}</h2><div class="meta">${x.on?`Connected as <b>${esc(x.who)}</b>${x.host?` on ${esc(x.host)}`:''}`:'Not connected'}</div></div></div>
     <h4 class="ix16">It lets the journal</h4><ul class="iw16">${x.what.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
-    <div class="ia16">${btn}</div>${status}</div>`}
+    ${btn?`<div class="ia16 ia32">${btn}</div>`:''}${ask}${status}</div>`}
 PAGES_EXTRA.push({id:'integrations',t:'Integrations',ic:'plug',line:'the services the journal connects to: each with its mark, whether it is connected and as whom, what it lets the journal do, and Connect or Disconnect.',
   html:()=>shell('Integrations','',String(IG.filter(x=>x.on).length)+' connected','',igList(),igDetail())});
 /* The service's own page, drawn here only so the prototype can play the round trip. */
 function svHtml(){const x=igOf(IGF.id);
   return `<div class="scrim" data-svno></div><div class="cdlg sv16" id="sv16" role="dialog" aria-modal="true" aria-labelledby="sv16t">
-    <header><span class="url16">${x.id}.com · authorize</span><small>The service's own page, drawn for the prototype</small></header>
+    <header><span class="url16">${IGF.host?esc(IGF.host):x.id+'.com'} · authorize</span><small>The service's own page, drawn for the prototype</small></header>
     <div class="cbody"><div class="svh16">${tile({mk:'J'},true)}<span class="ar16" aria-hidden="true">⇄</span>${tile(x,true)}</div>
       <h3 id="sv16t">Authorize Journal</h3><p class="svw16">Signed in as <b>${esc(x.who)}</b></p>
       <ul class="iw16">${x.what.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>
     <footer><span class="gap"></span><button class="btn sm" data-svno data-fk="svno">Cancel</button><button class="btn sm primary" data-svok data-fk="svok">Authorize</button></footer></div>`}
-function igConnect(){const x=igOf(IGSEL);if(!x||x.on||(IGF&&IGF.phase))return;const f=IGF={id:x.id,phase:IGLOCAL?'tunnel':'leaving'};render();
+function igConnect(host){const x=igOf(IGSEL);if(!x||x.on||(IGF&&IGF.phase))return;const f=IGF={id:x.id,host:typeof host==='string'?host:null,phase:IGLOCAL?'tunnel':'leaving'};render();
   const go=()=>{if(IGF!==f)return;f.phase='leaving';render();setTimeout(()=>{if(IGF!==f)return;f.phase='service';render();focusFk('svok')},700)};
-  if(IGLOCAL)setTimeout(go,1100);else setTimeout(()=>{if(IGF!==f)return;f.phase='service';render();focusFk('svok')},700)}
+  /* A self-hosted address that does not answer stops at once, with the address and what to check. */
+  const reach=()=>{if(IGF!==f)return true;if(!(f.host&&IGMUTE))return true;IGMUTE=false;
+    IGF={id:x.id,host:f.host,fail:`Nothing answered at ${f.host}. Check the address, and that this journal can reach it.`};render();focusFk('igself');return false};
+  if(IGLOCAL)setTimeout(()=>{if(reach())go()},1100);else setTimeout(()=>{if(!reach()||IGF!==f)return;f.phase='service';render();focusFk('svok')},700)}
 function igBack(ok){const f=IGF,x=igOf(f.id);
   if(!ok){IGF=null;render();focusFk('igon');toast(`${x.t} was not connected`);return}
   f.phase='back';render();
   setTimeout(()=>{if(IGF!==f)return;if(IGNO){IGNO=false;IGF={id:x.id,fail:`${x.t} did not connect: access was not granted.`};render();focusFk('igon');return}
-    x.on=true;IGF=null;render();focusFk('igoff');toast(`${x.t} connected as ${x.who}`)},900)}
+    x.on=true;x.host=f.host;IGF=null;IGSELF=null;render();focusFk('igoff');toast(`${x.t} connected as ${x.who}${x.host?' on '+x.host:''}`)},900)}
 AFTER_RENDER.push(()=>{const old=$('#sv16h');if(old)old.remove();if(page!=='integrations'||!IGF||IGF.phase!=='service')return;const m=$('#main');if(!m)return;
   m.insertAdjacentHTML('beforeend',`<div id="sv16h">${svHtml()}</div>`);const g=$('#sv16');
   $$('[data-svno]').forEach(b=>b.onclick=()=>igBack(false));$('[data-svok]',g).onclick=()=>igBack(true);
   g.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();igBack(false)}}});
 WIRE_EXTRA.push(on=>{
   on('[data-ig]',b=>b.onclick=()=>{IGSEL=b.dataset.ig;if(IGF&&IGF.fail)IGF=null;render();focusFk('ig:'+IGSEL)});
-  on('[data-igon]',b=>b.onclick=igConnect);
-  on('[data-igoff]',b=>b.onclick=()=>{const x=igOf(IGSEL);x.on=false;render();focusFk('igon');toast(`${x.t} disconnected`,()=>{x.on=true;render()})})});
+  on('[data-igon]',b=>b.onclick=()=>igConnect());
+  on('[data-igoff]',b=>b.onclick=()=>{const x=igOf(IGSEL),was=x.host;x.on=false;x.host=null;render();focusFk('igon');toast(`${x.t} disconnected`,()=>{x.on=true;x.host=was;render()})});
+  on('[data-igself]',b=>b.onclick=()=>{const f=IGF&&IGF.id===IGSEL&&IGF.fail?IGF:null;IGSELF={id:IGSEL,url:f&&f.host?'https://'+f.host:'',bad:''};IGF=null;render();focusFk('igurl')});
+  on('[data-igurl]',i=>{i.dataset.fk='igurl';i.oninput=()=>{IGSELF.url=i.value;if(IGSELF.bad){IGSELF.bad='';const h=$('#igurl-h');if(h){h.className='';h.removeAttribute('role')}i.classList.remove('bad');i.removeAttribute('aria-invalid')}}});
+  on('[data-igselfno]',b=>b.onclick=()=>{IGSELF=null;render();focusFk('igself')});
+  on('[data-igform]',g=>{g.onsubmit=e=>{e.preventDefault();const u=IGSELF.url.trim().replace(/\/+$/,'');
+      if(!/^https:\/\/[^\s/]+\.[^\s/]+/.test(u)){IGSELF.bad=u?'Enter the full address, starting with https://':'Enter its web address first';render();focusFk('igurl');return}
+      const host=hostOf(u);IGSELF=null;igConnect(host)};
+    g.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();IGSELF=null;render();focusFk('igself')}}})});
 {const s=document.querySelector('symbol#cog');if(s)s.insertAdjacentHTML('afterend','<symbol id="plug" viewBox="0 0 16 16"><path d="M6 2.25v3M10 2.25v3M4.75 5.25h6.5v2.25a3.25 3.25 0 0 1-6.5 0zM8 10.75v3"/></symbol>')}
 document.head.insertAdjacentHTML('beforeend',`<style>
 .im16{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border-radius:6px;background:var(--chip);border:1px solid var(--line);color:var(--text);font-size:10.5px;font-weight:600;letter-spacing:.02em}
@@ -4894,6 +4914,15 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .iw16 li{position:relative;padding-left:16px;color:var(--text-2);line-height:1.5}
 .iw16 li::before{content:'';position:absolute;left:3px;top:.62em;width:4px;height:4px;border-radius:50%;background:var(--text-4)}
 .ia16{margin-top:20px;display:flex;gap:8px}
+/* Round 32: the self-hosted way is a secondary button under the hosted Connect; its address step replaces both. */
+.ia32{flex-direction:column;align-items:flex-start}
+.is32{margin-top:20px;display:flex;flex-direction:column;gap:6px;max-width:360px}
+.is32 b{font-weight:500;color:var(--text);margin-bottom:4px}
+.is32 label{font-size:var(--text-small);color:var(--text-2)}
+.is32 .field{width:100%}
+.is32 small{font-size:var(--text-small);color:var(--text-3);line-height:1.45}
+.is32 small.bad{color:var(--danger)}
+.is32 .ia16{margin-top:8px}
 .cdlg.sv16{width:400px;max-width:calc(100% - 24px);top:96px}
 .sv16 header{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;height:52px}
 .sv16 .url16{font-family:var(--font-mono);font-size:var(--text-small);color:var(--text-2)}
@@ -4904,14 +4933,15 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .sv16 h3{margin:0 0 4px;text-align:center;font-weight:600}
 .svw16{margin:0 0 14px;text-align:center;font-size:var(--text-small);color:var(--text-3)}
 </style>`);
-STEPS.integ=['36 · Integrations','A new page in the sidebar, Integrations: GitHub and Linear connected, each named with the account it connected as; GitLab, Jira, Sentry and Slack not. Each row has its mark and one line; the chosen one shows what it lets the journal do and Connect or Disconnect (Disconnect has Undo). New project from Git now clones any repository the connected Git account can read (step 34).',''];
+STEPS.integ=['36 · Integrations','A new page in the sidebar, Integrations: GitHub and Linear connected, each named with the account it connected as; GitLab, Jira, Sentry and Slack not. Each row has its mark and one line; the chosen one shows what it lets the journal do and Connect or Disconnect (Disconnect has Undo). A service with a self-hosted variant has a secondary button under Connect: GitLab shows Connect GitLab and, under it, Connect a self-hosted GitLab (GitLab self-managed); GitHub has Connect a self-hosted GitHub (GitHub Enterprise Server) when it is not connected; Linear, Jira, Sentry and Slack have none. The self-hosted button asks for the installation\'s web address in its place (Connect or Cancel, Esc cancels), checks it starts with https://, then goes the same round trip to that address, and the service reads Connected as @studio-team on gitlab.example.com. “The address does not answer” shows its one line with the address and Try that address again. New project from Git now clones any repository the connected Git account can read (step 34).',''];
 STEPS.igconnect=['37 · Connecting a service','GitHub is not connected. Connect GitHub: on a local journal one quiet line while it opens a temporary link for the way back, then Opening GitHub…, the service\'s own page (drawn here: Authorize or Cancel), and back here: Connecting…, then Connected as @studio-team. Cancel there leaves it as it was. “The service says no” shows the one line that says so, with Try again.',''];
-['integ','igconnect'].forEach(k=>Object.defineProperty(STEPS[k],2,{get:()=>`<button class="tbtn" data-iglocal aria-pressed="${IGLOCAL}">This journal runs locally</button>${k==='igconnect'?` <button class="tbtn" data-igno aria-pressed="${IGNO}">The service says no</button>`:''}`}));
-LOADERS.push(()=>{IG=IG_BASE();IGSEL='github';IGF=null;IGNO=false;if(step==='igconnect')igOf('github').on=false;if(step==='integ'||step==='igconnect')page='integrations'});
+['integ','igconnect'].forEach(k=>Object.defineProperty(STEPS[k],2,{get:()=>`<button class="tbtn" data-iglocal aria-pressed="${IGLOCAL}">This journal runs locally</button>${k==='igconnect'?` <button class="tbtn" data-igno aria-pressed="${IGNO}">The service says no</button>`:''} <button class="tbtn" data-igmute aria-pressed="${IGMUTE}">The address does not answer</button>`}));
+LOADERS.push(()=>{IG=IG_BASE();IGSEL='github';IGF=null;IGNO=false;IGMUTE=false;IGSELF=null;if(step==='igconnect')igOf('github').on=false;if(step==='integ'||step==='igconnect')page='integrations'});
 AFTER_RENDER.push(()=>{if(page!=='integrations'||!['integ','igconnect'].includes(step)||own)return;const sl=$('#sLine');if(!sl)return;
   sl.innerHTML=`<b>${STEPS[step][0]}</b> · ${STEPS[step][1]} ${STEPS[step][2]}`;
   const l=$('[data-iglocal]',sl);if(l)l.onclick=()=>{IGLOCAL=!IGLOCAL;render()};
-  const n=$('[data-igno]',sl);if(n)n.onclick=()=>{IGNO=!IGNO;render()}});
+  const n=$('[data-igno]',sl);if(n)n.onclick=()=>{IGNO=!IGNO;render()};
+  const u=$('[data-igmute]',sl);if(u)u.onclick=()=>{IGMUTE=!IGMUTE;render()}});
 ['integ','igconnect'].forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=STEPS[k][0];b.onclick=()=>{step=k;page='home';load()};$('#steps').append(b)});
 const R17_NOTES=[['Integrations (round 17)','A page in the sidebar between Documents and Accounts: the services the journal connects to (GitHub, GitLab, Linear, Jira, Sentry, Slack), each with its mark, Connected as whom, and what it lets the journal do. Connect goes to the service in one click and comes back connected; on a local journal a quiet line shows while it opens a temporary link for the way back. Disconnect has Undo. A refusal is one line with Try again.']];
 NOTE_CARDS.push(...R17_NOTES);
