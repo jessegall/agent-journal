@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Agents;
 
 use App\Agents\Drivers\DefaultDrivers;
+use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Drivers\Setup\DriverImageRecipe;
 use App\Exceptions\DriverImageMismatch;
 use App\Exceptions\DriverImageUnfrozen;
@@ -32,7 +33,7 @@ final class FrozenDriverImageTest extends TestCase
 
     public function test_a_session_runs_the_version_it_froze_after_the_pin_moved(): void
     {
-        [$host, $opened] = $this->openRuntime();
+        [$host, $opened] = $this->openRuntime(driverType: DriverType::Headless);
         $session = AgentSession::query()->findOrFail($opened->sessionId);
         $profile = $this->journal->driverProfile(DefaultDrivers::CLAUDE_CODE);
         $beforeFreeze = $session->pinnedBuildOf($profile);
@@ -53,7 +54,7 @@ final class FrozenDriverImageTest extends TestCase
 
     public function test_a_rebuilt_image_of_another_digest_never_replaces_the_frozen_one(): void
     {
-        [$host, $opened] = $this->openRuntime();
+        [$host, $opened] = $this->openRuntime(driverType: DriverType::Headless);
         $session = AgentSession::query()->findOrFail($opened->sessionId);
         [$image, $recipe] = $this->readyImageOn($host->hostId, '2.1.200');
         $session->freezeDriverImage($image, $recipe);
@@ -67,7 +68,7 @@ final class FrozenDriverImageTest extends TestCase
 
     public function test_a_session_that_froze_no_image_has_none_to_run(): void
     {
-        [, $opened] = $this->openRuntime();
+        [, $opened] = $this->openRuntime(driverType: DriverType::Headless);
 
         $this->journal->assertRefused(
             DriverImageUnfrozen::class,
