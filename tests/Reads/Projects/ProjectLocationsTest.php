@@ -8,13 +8,13 @@ use App\Agents\Enums\ExecutionModeType;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Host;
 use App\Models\Projects\ProjectBinding;
-use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Data\ProjectLocationData;
 use App\Projects\Enums\ArrangementType;
 use App\Projects\Enums\LocationRefusal;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectLocationRefused;
+use App\Projects\ProjectDirectory;
 use App\Projects\Values\BindingFolder;
 use App\Projects\Values\ProjectWorkspace;
 use App\Values\BindingDocker;
@@ -27,10 +27,9 @@ use Tests\Support\TestProjects;
 use Tests\TestCase;
 
 /**
- * The owner chooses where a new agent starts from one paged, searchable list of the installation's own environment and
- * the folders connected machines linked, a duplicate label told apart by machine and environment; a start names one
- * exactly and is checked again (stories 'Distinguish duplicate labels', 'Find a later project', 'Stale project
- * selection', 'Respect project scope', 'Select the owning machine').
+ * A new agent starts from one paged list of the installation and the linked folders, checked again at the start (stories
+ * 'Distinguish duplicate labels', 'Find a later project', 'Stale project selection', 'Respect project scope', 'Select
+ * the owning machine').
  */
 #[TestsRead(ProjectDirectory::class)]
 final class ProjectLocationsTest extends TestCase
