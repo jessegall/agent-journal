@@ -51,7 +51,11 @@ final readonly class StartTransaction implements Pipe
 
         $attempt = fn (): CommandOutcome => $this->attempt($run, $next, $deadline);
 
-        return $run->isRetry() ? ReadMeter::ofCurrentScope()->withinSchedule('transaction retry', $attempt) : $attempt();
+        if ($run->isRetry()) {
+            return ReadMeter::ofCurrentScope()->withinSchedule('transaction retry', $attempt);
+        }
+
+        return $attempt();
     }
 
     /**

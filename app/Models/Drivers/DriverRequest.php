@@ -405,6 +405,7 @@ final class DriverRequest extends JournalModel implements ReadableModel
         if ($attempt !== null) {
             $attempt->settle(RetryOutcome::Cancelled, self::CANCELLED);
         }
+
         $this->finish(RequestProgress::Cancelled, null);
         $this->raise(new DriverRequestCancelled($this->id));
     }

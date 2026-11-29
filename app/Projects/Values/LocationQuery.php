@@ -81,6 +81,10 @@ final readonly class LocationQuery
             return null;
         }
 
-        return $cursor->isBoundTo($search, $viewer->text()) ? $cursor->cursor : null;
+        if ($cursor->isBoundTo($search, $viewer->text())) {
+            return $cursor->cursor;
+        }
+
+        return null;
     }
 }

@@ -13,6 +13,7 @@ final readonly class RecordHostCallFailureHandler implements CommandHandler
     public function handle(RecordHostCallFailureCommand $command): void
     {
         $host = Host::query()->lockForUpdate()->findOrFail($command->hostId);
+
         $host->recordCallFailure(
             $command->route,
             $command->status,

@@ -55,17 +55,21 @@ final readonly class RecordedProtocolParts
         $types = self::merged($protocol, 'types');
         $calls = self::callsUsed($exchanges, $allCalls);
         $instructions = self::instructionsUsed($exchanges, (array) $protocol['instructions']);
+
         $used = [
             'calls' => array_intersect_key($allCalls, array_flip($calls)),
             'instructions' => array_intersect_key((array) $protocol['instructions'], array_flip($instructions)),
         ];
+
         $reached = self::reached($used, $types, (array) $protocol['enums']);
+
         $parts = [
             ...array_intersect_key($protocol, array_flip(self::SHARED)),
             ...$used,
             'types' => array_intersect_key($types, array_flip($reached)),
             'enums' => array_intersect_key((array) $protocol['enums'], array_flip($reached)),
         ];
+
         ksort($parts);
 
         return hash('sha256', (string) json_encode($parts, JSON_UNESCAPED_SLASHES));
@@ -82,7 +86,10 @@ final readonly class RecordedProtocolParts
         $merged = (array) $protocol[$section];
 
         foreach ((array) ($protocol['protocols'] ?? []) as $version) {
-            $merged = [...$merged, ...(array) ($version[$section] ?? [])];
+            $merged = [
+                ...$merged,
+                ...(array) ($version[$section] ?? []),
+            ];
         }
 
         return $merged;
@@ -148,7 +155,11 @@ final readonly class RecordedProtocolParts
      */
     private static function reached(array $used, array $types, array $enums): array
     {
-        $known = [...array_keys($types), ...array_keys($enums)];
+        $known = [
+            ...array_keys($types),
+            ...array_keys($enums),
+        ];
+
         $reached = [];
         $pending = self::namesIn($used, $known);
 

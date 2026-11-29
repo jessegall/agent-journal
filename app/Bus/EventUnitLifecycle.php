@@ -231,7 +231,10 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
 
                 $unit->markReady();
 
-                return [$result, $unit];
+                return [
+                    $result,
+                    $unit,
+                ];
             },
         );
 

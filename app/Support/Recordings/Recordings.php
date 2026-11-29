@@ -65,6 +65,7 @@ final readonly class Recordings
         }
 
         $recording = ScenarioRecording::of($manifest, $exchanges);
+
         $reason = $manifest->staleReasonFor(
             $this->files->digest($definition),
             $this->protocolParts->digestOf($recording->exchanges()),

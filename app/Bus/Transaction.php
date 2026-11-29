@@ -83,9 +83,11 @@ final readonly class Transaction
     private function apply(TransactionOptions $options): void
     {
         $connection = $this->databases->connection();
+
         $options->isolation->forAll(fn (TransactionIsolation $isolation) => $connection->statement(
             'SET TRANSACTION ISOLATION LEVEL '.strtoupper($isolation->value).($options->isReadOnly ? ' READ ONLY' : ''),
         ));
+
         $connection->statement("SET LOCAL lock_timeout = '{$options->lockMilliseconds}ms'");
         $connection->statement("SET LOCAL statement_timeout = '{$options->statementMilliseconds}ms'");
     }

@@ -16,6 +16,10 @@ enum TransactionIsolation: string
 
     public static function neededBy(CommandCall $call): self
     {
-        return $call->isRepeatableReadNeeded() ? self::RepeatableRead : self::ReadCommitted;
+        if ($call->isRepeatableReadNeeded()) {
+            return self::RepeatableRead;
+        }
+
+        return self::ReadCommitted;
     }
 }

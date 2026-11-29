@@ -71,7 +71,11 @@ final readonly class ReadRequestKey
             return self::answeredOk($response, $declaration);
         };
 
-        return $usesBusReceipt && $givenKey !== '' ? $this->key->within($givenKey, $answer) : $answer();
+        if ($usesBusReceipt && $givenKey !== '') {
+            return $this->key->within($givenKey, $answer);
+        }
+
+        return $answer();
     }
 
     /**

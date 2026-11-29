@@ -43,6 +43,7 @@ final readonly class RetryDriverRequestHandler implements CommandHandler
         if ($attempt !== null) {
             $attempt->settle(RetryOutcome::Cancelled, self::CANCELLED_BY_USER);
         }
+
         $request->retrySafely();
 
         return $this->recovery->record($request, RecoveryAction::Retried, $command->reason);

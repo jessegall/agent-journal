@@ -67,6 +67,7 @@ final readonly class JournalAssignableProvider implements JournalAssignableProvi
             SupervisorDefinitions::GRAPH_LOCK,
             fn () => $this->asks->lock(new AskReference($assignment->record->id)),
         );
+
         $this->requireRouteEditor($ask);
 
         $pending = $ask->requirePending($assignment->expectedVersion);

@@ -33,6 +33,7 @@ final readonly class AskService
     ): Ask {
         $reference = Ask::resolveNewReference();
         $subject = $type->resolver()->resolve($type->subject(), $reference, $work);
+
         $route = $this->lock->lock(
             SupervisorDefinitions::GRAPH_LOCK,
             fn () => $this->routes->routeFor($requester, $type->key()),
@@ -65,6 +66,7 @@ final readonly class AskService
     ): Ask {
         $reference = Ask::resolveNewReference();
         $subject = $type->resolver()->resolve($type->subject(), $reference, $work);
+
         $route = $this->lock->lock(
             SupervisorDefinitions::GRAPH_LOCK,
             fn () => $this->routes->routeForProfile($routeProfile, $type->key()),
