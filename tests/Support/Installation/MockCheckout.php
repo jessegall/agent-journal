@@ -29,8 +29,8 @@ final readonly class MockCheckout
         'resources/recordings/scenarios/claude-code/terminal-turn.json',
     ];
 
-    // A person's home and temporary folder whose names hold spaces, as a machine value a recording fakes may.
-    private const string RECORDING_HOME = 'home of a person';
+    // A user's home and temporary folder whose names hold spaces, as a machine value a recording fakes may.
+    private const string RECORDING_HOME = 'home of a user';
 
     private const string RECORDING_TEMPORARY = 'temporary files';
 

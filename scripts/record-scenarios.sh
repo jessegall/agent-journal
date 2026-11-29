@@ -106,7 +106,7 @@ play_scenario() {
 }
 
 # A play stopped part-way can leave the agents' Docker daemon down, which the next scenario needs running.
-# A person's own terminal runs on this machine, so its home, its user's names and the run's scratch folder are faked.
+# A user's own terminal runs on this machine, so its home, its user's names and the run's scratch folder are faked.
 play_recording() {
     local owner="$1" scenario="$2" scratch="$3" value
     set --

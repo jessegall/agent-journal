@@ -52,7 +52,7 @@ final readonly class RecordingFinisher
      */
     /**
      * @param  list<string>  $machineValues  the recording machine's own values, such as its home folder and its user's
-     *                                       names, which a person's own terminal carries and the journal cannot know
+     *                                       names, which a user's own terminal carries and the journal cannot know
      */
     public function finish(RecordingRun $run, array $machineValues = []): FilePath
     {

@@ -101,7 +101,7 @@ final class RecordingFakesTest extends TestCase
         new RecordingFakes([], [])->assertClean($opening, ['journal-runner@sha256:1']);
     }
 
-    public function test_a_persons_own_terminal_on_their_machine_is_clean_and_keeps_that_it_was_one(): void
+    public function test_a_users_own_terminal_on_their_machine_is_clean_and_keeps_that_it_was_one(): void
     {
         $opening = RecordingOpening::ofProcess('terminal', $this->planWith(['LANG=C.UTF-8'])->payload(), 0)->asOwnTerminal();
 

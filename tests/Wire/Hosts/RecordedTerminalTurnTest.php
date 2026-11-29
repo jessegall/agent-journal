@@ -18,7 +18,7 @@ use Tests\Support\WithActiveAccount;
 use Tests\TestCase;
 
 /**
- * Recorded terminal turns run through the person's terminal and the real relay against recorded programs.
+ * Recorded terminal turns run through the user's own terminal and the real relay against recorded programs.
  */
 #[OverTheWire]
 #[TimeLimit(seconds: 240, reason: 'It runs a terminal, relay and served journal through a whole recorded turn.')]

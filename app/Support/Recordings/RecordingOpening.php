@@ -109,7 +109,7 @@ final readonly class RecordingOpening implements JsonSerializable
     }
 
     /**
-     * The opening of a person's own terminal, which runs on their machine, not in an image, by design.
+     * The opening of a user's own terminal, which runs on their machine, not in an image, by design.
      */
     public function asOwnTerminal(): self
     {
