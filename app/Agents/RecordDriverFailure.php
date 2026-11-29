@@ -10,6 +10,7 @@ use App\Events\Sessions\DriverFailed;
 use App\Models\Drivers\FailureReceipt;
 use App\Models\Sessions\SessionProcess;
 use App\Support\Inputs\Values\HookIdentity;
+use App\Support\StackTransaction;
 
 /**
  * Receives a driver's failure notification once per native event and publishes it as a safe fact; a retry of the
@@ -17,9 +18,15 @@ use App\Support\Inputs\Values\HookIdentity;
  */
 final readonly class RecordDriverFailure
 {
-    public function __construct(private AnswerFrames $answers) {}
+    public function __construct(private AnswerFrames $answers, private StackTransaction $transaction) {}
 
     public function record(HookIdentity $hook, FailureDetails $details): void
+    {
+        // A hook call runs no command, so the receipt and its fact commit in a unit of their own.
+        $this->transaction->run(fn () => $this->recordOnce($hook, $details));
+    }
+
+    private function recordOnce(HookIdentity $hook, FailureDetails $details): void
     {
         if (! FailureReceipt::create($hook, $details->failure)) {
             return;
