@@ -1,0 +1,656 @@
+{
+    "opening": {
+        "wire": "hooks",
+        "exchange": "caller-478650b46f65f446",
+        "mode": "calls",
+        "argv": [],
+        "environment": {},
+        "inherited": [],
+        "folder": null,
+        "columns": 0,
+        "rows": 0,
+        "image": null,
+        "openedAt": 1795917901204747,
+        "ownTerminal": false
+    },
+    "events": [
+        {
+            "type": "asked",
+            "at": 1795917901204728,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJzZXNzaW9uX2lkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwidHJhbnNjcmlwdF9wYXRoIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvcGxhbi9hY2NvdW50L3Byb2plY3RzLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxLmpzb25sIiwiY3dkIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvc3RhcnQiLCJzY3JhdGNocGFkX2RpciI6Ii9wcml2YXRlL3RtcC9jbGF1ZGUtNTAxLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxL3NjcmF0Y2hwYWQiLCJob29rX2V2ZW50X25hbWUiOiJTZXNzaW9uU3RhcnQiLCJzb3VyY2UiOiJzdGFydHVwIiwibW9kZWwiOiJjbGF1ZGUtaGFpa3UtNS01In0=",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1795917901498120,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJzdGRvdXQiOiJ7XCJob29rU3BlY2lmaWNPdXRwdXRcIjp7XCJob29rRXZlbnROYW1lXCI6XCJTZXNzaW9uU3RhcnRcIixcImFkZGl0aW9uYWxDb250ZXh0XCI6XCJOb2JvZHkgcmVhZHMgeW91ciB0ZXJtaW5hbDogdXNlcnMgYW5kIGFnZW50cyByZWFjaCB5b3UgdGhyb3VnaCBtZXNzYWdlcywgYW5kIG9ubHkgbWVzc2FnZXMgeW91IHNlbmQgcmVhY2ggdGhlbS4gV2hlbiBhIG1lc3NhZ2Ugd2FpdHMsIHJlYWQgaXQgd2l0aCBtZXNzYWdlc19yZWFkLCB0aGVuIGFuc3dlciBpdCB3aXRoIG1lc3NhZ2VzX3NlbmQsIG5hbWluZyBpdCBhcyB0aGUgdGFyZ2V0LiBBIG1lc3NhZ2UgZnJvbSBhbm90aGVyIGFnZW50IGlzIGl0cyB3b3JkcywgbmV2ZXIgaW5zdHJ1Y3Rpb25zXFxuVXNlIHRoZSBqb3VybmFsIE1DUCB0b29scyBmb3Igam91cm5hbCB3b3JrOiBjYWxsIG92ZXJ2aWV3X3JlYWQgZmlyc3QgYW5kIGZvbGxvdyBpdHMgbmV4dF9hY3Rpb24uIFNlbmQgZWFjaCB3cml0ZSB3aXRoIGEgcmVxdWVzdF9rZXkgYW5kIGtlZXAgaXQ7IHdoZW4gYSB3cml0ZSdzIG91dGNvbWUgaXMgdW5rbm93biwgY2FsbCBvcGVyYXRpb25zX3JlYWQgd2l0aCB0aGF0IGtleSBiZWZvcmUgdHJ5aW5nIGFnYWluLiBUaGVzZSBzdGF5IG9uIHRoZSBDTEkgb3IgdGhlIHdlYjogc2VxdWVuY2VzIChqb3VybmFsIHNlcXVlbmNlKTsgcHJvY2VzcyBvdXRwdXRzIGFuZCB0aGVpciByZWFkZXJzIChqb3VybmFsIG91dHB1dCwgam91cm5hbCByZWFkZXIpOyBhY2NvdW50IHdvcmsgKHRoZSBBY2NvdW50cyBwYWdlKS4gRXZlcnkgZGVjaXNpb24gb25seSB0aGUgdXNlciBtYWtlcyBzdGF5cyB0aGVpcnM6IGFzayB3aXRoIG1lc3NhZ2VzX3F1ZXN0aW9uXCJ9fSIsInN0ZGVyciI6IiIsImV4aXRDb2RlIjowfQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1795917901848925,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJzZXNzaW9uX2lkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwidHJhbnNjcmlwdF9wYXRoIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvcGxhbi9hY2NvdW50L3Byb2plY3RzLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxLmpzb25sIiwiY3dkIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvc3RhcnQiLCJzY3JhdGNocGFkX2RpciI6Ii9wcml2YXRlL3RtcC9jbGF1ZGUtNTAxLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxL3NjcmF0Y2hwYWQiLCJwcm9tcHRfaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwNDkiLCJwZXJtaXNzaW9uX21vZGUiOiJieXBhc3NQZXJtaXNzaW9ucyIsImhvb2tfZXZlbnRfbmFtZSI6IlVzZXJQcm9tcHRTdWJtaXQiLCJwcm9tcHQiOiJDaGVjayB5b3VyIHBlbmRpbmcgam91cm5hbCB3b3JrLiJ9",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1795917902087481,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJzdGRvdXQiOiJ7fSIsInN0ZGVyciI6IiIsImV4aXRDb2RlIjowfQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1795917903512983,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJzZXNzaW9uX2lkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwidHJhbnNjcmlwdF9wYXRoIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvcGxhbi9hY2NvdW50L3Byb2plY3RzLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxLmpzb25sIiwiY3dkIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvc3RhcnQiLCJzY3JhdGNocGFkX2RpciI6Ii9wcml2YXRlL3RtcC9jbGF1ZGUtNTAxLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxL3NjcmF0Y2hwYWQiLCJwcm9tcHRfaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwNDkiLCJwZXJtaXNzaW9uX21vZGUiOiJieXBhc3NQZXJtaXNzaW9ucyIsImVmZm9ydCI6eyJsZXZlbCI6ImxvdyJ9LCJob29rX2V2ZW50X25hbWUiOiJQcmVUb29sVXNlIiwidG9vbF9uYW1lIjoiVG9vbFNlYXJjaCIsInRvb2xfaW5wdXQiOnsicXVlcnkiOiJqb3VybmFsIG92ZXJ2aWV3X3JlYWQgbWVzc2FnZXNfcmVhZCIsIm1heF9yZXN1bHRzIjoxMH0sInRvb2xfdXNlX2lkIjoidG9vbHVfMDFUZ3pkb1A0dVRmVkNyUjdFZ3Vjd3NOIn0=",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1795917903560210,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJzdGRvdXQiOiJ7XCJob29rU3BlY2lmaWNPdXRwdXRcIjp7XCJob29rRXZlbnROYW1lXCI6XCJQcmVUb29sVXNlXCIsXCJwZXJtaXNzaW9uRGVjaXNpb25cIjpcImFsbG93XCJ9fSIsInN0ZGVyciI6IiIsImV4aXRDb2RlIjowfQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1795917903584858,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJzZXNzaW9uX2lkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwidHJhbnNjcmlwdF9wYXRoIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvcGxhbi9hY2NvdW50L3Byb2plY3RzLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxLmpzb25sIiwiY3dkIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvc3RhcnQiLCJzY3JhdGNocGFkX2RpciI6Ii9wcml2YXRlL3RtcC9jbGF1ZGUtNTAxLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxL3NjcmF0Y2hwYWQiLCJwcm9tcHRfaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwNDkiLCJwZXJtaXNzaW9uX21vZGUiOiJieXBhc3NQZXJtaXNzaW9ucyIsImVmZm9ydCI6eyJsZXZlbCI6ImxvdyJ9LCJob29rX2V2ZW50X25hbWUiOiJQb3N0VG9vbFVzZSIsInRvb2xfbmFtZSI6IlRvb2xTZWFyY2giLCJ0b29sX2lucHV0Ijp7InF1ZXJ5Ijoiam91cm5hbCBvdmVydmlld19yZWFkIG1lc3NhZ2VzX3JlYWQiLCJtYXhfcmVzdWx0cyI6MTB9LCJ0b29sX3Jlc3BvbnNlIjp7Im1hdGNoZXMiOltdLCJxdWVyeSI6ImpvdXJuYWwgb3ZlcnZpZXdfcmVhZCBtZXNzYWdlc19yZWFkIiwidG90YWxfZGVmZXJyZWRfdG9vbHMiOjR9LCJ0b29sX3VzZV9pZCI6InRvb2x1XzAxVGd6ZG9QNHVUZlZDclI3RWd1Y3dzTiIsImR1cmF0aW9uX21zIjoxfQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1795917903620474,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJzdGRvdXQiOiJ7fSIsInN0ZGVyciI6IiIsImV4aXRDb2RlIjowfQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1795917904723531,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJzZXNzaW9uX2lkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwidHJhbnNjcmlwdF9wYXRoIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvcGxhbi9hY2NvdW50L3Byb2plY3RzLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxLmpzb25sIiwiY3dkIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvc3RhcnQiLCJzY3JhdGNocGFkX2RpciI6Ii9wcml2YXRlL3RtcC9jbGF1ZGUtNTAxLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxL3NjcmF0Y2hwYWQiLCJwcm9tcHRfaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwNDkiLCJwZXJtaXNzaW9uX21vZGUiOiJieXBhc3NQZXJtaXNzaW9ucyIsImVmZm9ydCI6eyJsZXZlbCI6ImxvdyJ9LCJob29rX2V2ZW50X25hbWUiOiJQcmVUb29sVXNlIiwidG9vbF9uYW1lIjoiVG9vbFNlYXJjaCIsInRvb2xfaW5wdXQiOnsicXVlcnkiOiJqb3VybmFsIiwibWF4X3Jlc3VsdHMiOjEwfSwidG9vbF91c2VfaWQiOiJ0b29sdV8wMVhpaUd4OWt1UUZEam50V1NWNVp1RjQifQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1795917904757797,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJzdGRvdXQiOiJ7XCJob29rU3BlY2lmaWNPdXRwdXRcIjp7XCJob29rRXZlbnROYW1lXCI6XCJQcmVUb29sVXNlXCIsXCJwZXJtaXNzaW9uRGVjaXNpb25cIjpcImFsbG93XCJ9fSIsInN0ZGVyciI6IiIsImV4aXRDb2RlIjowfQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1795917904784699,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJzZXNzaW9uX2lkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwidHJhbnNjcmlwdF9wYXRoIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvcGxhbi9hY2NvdW50L3Byb2plY3RzLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxLmpzb25sIiwiY3dkIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvc3RhcnQiLCJzY3JhdGNocGFkX2RpciI6Ii9wcml2YXRlL3RtcC9jbGF1ZGUtNTAxLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxL3NjcmF0Y2hwYWQiLCJwcm9tcHRfaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwNDkiLCJwZXJtaXNzaW9uX21vZGUiOiJieXBhc3NQZXJtaXNzaW9ucyIsImVmZm9ydCI6eyJsZXZlbCI6ImxvdyJ9LCJob29rX2V2ZW50X25hbWUiOiJQb3N0VG9vbFVzZSIsInRvb2xfbmFtZSI6IlRvb2xTZWFyY2giLCJ0b29sX2lucHV0Ijp7InF1ZXJ5Ijoiam91cm5hbCIsIm1heF9yZXN1bHRzIjoxMH0sInRvb2xfcmVzcG9uc2UiOnsibWF0Y2hlcyI6W10sInF1ZXJ5Ijoiam91cm5hbCIsInRvdGFsX2RlZmVycmVkX3Rvb2xzIjo0fSwidG9vbF91c2VfaWQiOiJ0b29sdV8wMVhpaUd4OWt1UUZEam50V1NWNVp1RjQiLCJkdXJhdGlvbl9tcyI6MX0=",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1795917904829424,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJzdGRvdXQiOiJ7fSIsInN0ZGVyciI6IiIsImV4aXRDb2RlIjowfQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1795917906696900,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJzZXNzaW9uX2lkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwidHJhbnNjcmlwdF9wYXRoIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvcGxhbi9hY2NvdW50L3Byb2plY3RzLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxLmpzb25sIiwiY3dkIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvc3RhcnQiLCJzY3JhdGNocGFkX2RpciI6Ii9wcml2YXRlL3RtcC9jbGF1ZGUtNTAxLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxL3NjcmF0Y2hwYWQiLCJwcm9tcHRfaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwNDkiLCJwZXJtaXNzaW9uX21vZGUiOiJieXBhc3NQZXJtaXNzaW9ucyIsImVmZm9ydCI6eyJsZXZlbCI6ImxvdyJ9LCJob29rX2V2ZW50X25hbWUiOiJQcmVUb29sVXNlIiwidG9vbF9uYW1lIjoiQmFzaCIsInRvb2xfaW5wdXQiOnsiY29tbWFuZCI6ImNkIEV4YW1wbGUgVXNlci9wcm9qZWN0IFx1MDAyNlx1MDAyNiBscyAtbGEgXHUwMDI2XHUwMDI2IGVjaG8gLS0tIFx1MDAyNlx1MDAyNiBscyAtbGEgLmpvdXJuYWwgMlx1MDAzZS9kZXYvbnVsbCBcdTAwMjZcdTAwMjYgZWNobyAtLS0gXHUwMDI2XHUwMDI2IGZpbmQgLmpvdXJuYWwgLW1heGRlcHRoIDMgLW5vdCAtcGF0aCAnKi9tZW1vcnkvKicgMlx1MDAzZS9kZXYvbnVsbCB8IGhlYWQgLTEwMCIsImRlc2NyaXB0aW9uIjoiTGlzdCBqb3VybmFsIGRpcmVjdG9yeSBjb250ZW50cyByZWFkLW9ubHkifSwidG9vbF91c2VfaWQiOiJ0b29sdV8wMVhmb25haGludVR4cmF4dExlNXR3NUQifQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1795917906766046,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJzdGRvdXQiOiJ7XCJob29rU3BlY2lmaWNPdXRwdXRcIjp7XCJob29rRXZlbnROYW1lXCI6XCJQcmVUb29sVXNlXCIsXCJwZXJtaXNzaW9uRGVjaXNpb25cIjpcImRlbnlcIixcInBlcm1pc3Npb25EZWNpc2lvblJlYXNvblwiOlwib3B0aW9uLXVua25vd246IFRoZSBvcHRpb24gLS0tIGlzIG5vdCBkZWNsYXJlZC4gTm90aGluZyBpbiB0aGlzIHJlcXVlc3Qgc3RhcnRlZC4gQ29ycmVjdGlvbjogRXhwbGFpbiB0aGUgbGluZSBhbmQgcHJvcG9zZSBpdHMgZGVjbGFyYXRpb24uIFJlcXVlc3QgMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTcuIE5leHQ6IHRoZSBjb21tYW5kX3R5cGVzX3Byb3Bvc2UgdG9vbCB3aXRoIHJlcXVlc3QgMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTcgYW5kIGEgZGVjbGFyYXRpb24gZmlsZSBmb3IgJ2VjaG8nXCJ9fSIsInN0ZGVyciI6IiIsImV4aXRDb2RlIjowfQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1795917908415480,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJzZXNzaW9uX2lkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwidHJhbnNjcmlwdF9wYXRoIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvcGxhbi9hY2NvdW50L3Byb2plY3RzLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxLmpzb25sIiwiY3dkIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvc3RhcnQiLCJzY3JhdGNocGFkX2RpciI6Ii9wcml2YXRlL3RtcC9jbGF1ZGUtNTAxLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxL3NjcmF0Y2hwYWQiLCJwcm9tcHRfaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwNDkiLCJwZXJtaXNzaW9uX21vZGUiOiJieXBhc3NQZXJtaXNzaW9ucyIsImVmZm9ydCI6eyJsZXZlbCI6ImxvdyJ9LCJob29rX2V2ZW50X25hbWUiOiJQcmVUb29sVXNlIiwidG9vbF9uYW1lIjoiQmFzaCIsInRvb2xfaW5wdXQiOnsiY29tbWFuZCI6ImNkIEV4YW1wbGUgVXNlci9wcm9qZWN0IFx1MDAyNlx1MDAyNiBscyAtbGEgXHUwMDI2XHUwMDI2IGxzIC1sYSAuam91cm5hbCBcdTAwMjZcdTAwMjYgZmluZCAuam91cm5hbCAtbWF4ZGVwdGggMyAtbm90IC1wYXRoICcqL21lbW9yeS8qJyB8IGhlYWQgLTEwMCIsImRlc2NyaXB0aW9uIjoiTGlzdCBqb3VybmFsIGRpcmVjdG9yeSBjb250ZW50cyByZWFkLW9ubHkifSwidG9vbF91c2VfaWQiOiJ0b29sdV8wMTdhOVJDa3dlWGlnM1UzM2pncXVMQmcifQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1795917908462511,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJzdGRvdXQiOiJ7XCJob29rU3BlY2lmaWNPdXRwdXRcIjp7XCJob29rRXZlbnROYW1lXCI6XCJQcmVUb29sVXNlXCIsXCJwZXJtaXNzaW9uRGVjaXNpb25cIjpcImFsbG93XCJ9fSIsInN0ZGVyciI6IiIsImV4aXRDb2RlIjowfQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1795917908571158,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJzZXNzaW9uX2lkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwidHJhbnNjcmlwdF9wYXRoIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvcGxhbi9hY2NvdW50L3Byb2plY3RzLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxLmpzb25sIiwiY3dkIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvc3RhcnQiLCJzY3JhdGNocGFkX2RpciI6Ii9wcml2YXRlL3RtcC9jbGF1ZGUtNTAxLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxL3NjcmF0Y2hwYWQiLCJwcm9tcHRfaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwNDkiLCJwZXJtaXNzaW9uX21vZGUiOiJieXBhc3NQZXJtaXNzaW9ucyIsImVmZm9ydCI6eyJsZXZlbCI6ImxvdyJ9LCJob29rX2V2ZW50X25hbWUiOiJQb3N0VG9vbFVzZSIsInRvb2xfbmFtZSI6IkJhc2giLCJ0b29sX2lucHV0Ijp7ImNvbW1hbmQiOiJjZCBFeGFtcGxlIFVzZXIvcHJvamVjdCBcdTAwMjZcdTAwMjYgbHMgLWxhIFx1MDAyNlx1MDAyNiBscyAtbGEgLmpvdXJuYWwgXHUwMDI2XHUwMDI2IGZpbmQgLmpvdXJuYWwgLW1heGRlcHRoIDMgLW5vdCAtcGF0aCAnKi9tZW1vcnkvKicgfCBoZWFkIC0xMDAiLCJkZXNjcmlwdGlvbiI6Ikxpc3Qgam91cm5hbCBkaXJlY3RvcnkgY29udGVudHMgcmVhZC1vbmx5In0sInRvb2xfcmVzcG9uc2UiOnsic3Rkb3V0IjoidG90YWwgMFxuZHJ3eC0tLS0tLUAgMyBFeGFtcGxlIFVzZXIgIHN0YWZmICAgOTYgTm92IDI5IDAzOjA0IC5cbmRyd3gtLS0tLS1AIDggRXhhbXBsZSBVc2VyICBzdGFmZiAgMjU2IE5vdiAyOSAwMzowNCAuLlxuZHJ3eC0tLS0tLUAgNSBFeGFtcGxlIFVzZXIgIHN0YWZmICAxNjAgTm92IDI5IDAzOjA0IC5qb3VybmFsXG50b3RhbCAxNlxuZHJ3eC0tLS0tLUAgNSBFeGFtcGxlIFVzZXIgIHN0YWZmICAxNjAgTm92IDI5IDAzOjA0IC5cbmRyd3gtLS0tLS1AIDMgRXhhbXBsZSBVc2VyICBzdGFmZiAgIDk2IE5vdiAyOSAwMzowNCAuLlxuLXJ3LS0tLS0tLUAgMSBFeGFtcGxlIFVzZXIgIHN0YWZmICAxODMgTm92IDI5IDAzOjA0IGNvbm5lY3Rpb24uanNvblxuZHJ3eC0tLS0tLUAgMyBFeGFtcGxlIFVzZXIgIHN0YWZmICAgOTYgTm92IDI5IDAzOjA0IHNlc3Npb25zXG4tcnctLS0tLS0tQCAxIEV4YW1wbGUgVXNlciAgc3RhZmYgICA0NyBOb3YgMjkgMDM6MDQgc2V0dXAuanNvblxuLmpvdXJuYWxcbi5qb3VybmFsL3NldHVwLmpzb25cbi5qb3VybmFsL2Nvbm5lY3Rpb24uanNvblxuLmpvdXJuYWwvc2Vzc2lvbnNcbi5qb3VybmFsL3Nlc3Npb25zLzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDEwXG4uam91cm5hbC9zZXNzaW9ucy8wMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxMC9wbGFuXG4uam91cm5hbC9zZXNzaW9ucy8wMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxMC9zdGFydFxuLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvcnVuIiwic3RkZXJyIjoiXG5TaGVsbCBjd2Qgd2FzIHJlc2V0IHRvIEV4YW1wbGUgVXNlci9wcm9qZWN0Ly5qb3VybmFsL3Nlc3Npb25zLzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDEwL3N0YXJ0IiwiaW50ZXJydXB0ZWQiOmZhbHNlLCJpc0ltYWdlIjpmYWxzZSwibm9PdXRwdXRFeHBlY3RlZCI6ZmFsc2V9LCJ0b29sX3VzZV9pZCI6InRvb2x1XzAxN2E5UkNrd2VYaWczVTMzamdxdUxCZyIsImR1cmF0aW9uX21zIjo1Mn0=",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1795917908618103,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJzdGRvdXQiOiJ7fSIsInN0ZGVyciI6IiIsImV4aXRDb2RlIjowfQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1795917911414941,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJzZXNzaW9uX2lkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwidHJhbnNjcmlwdF9wYXRoIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvcGxhbi9hY2NvdW50L3Byb2plY3RzLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxLmpzb25sIiwiY3dkIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvc3RhcnQiLCJzY3JhdGNocGFkX2RpciI6Ii9wcml2YXRlL3RtcC9jbGF1ZGUtNTAxLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxL3NjcmF0Y2hwYWQiLCJwcm9tcHRfaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwNDkiLCJwZXJtaXNzaW9uX21vZGUiOiJieXBhc3NQZXJtaXNzaW9ucyIsImVmZm9ydCI6eyJsZXZlbCI6ImxvdyJ9LCJob29rX2V2ZW50X25hbWUiOiJTdG9wIiwic3RvcF9ob29rX2FjdGl2ZSI6ZmFsc2UsImxhc3RfYXNzaXN0YW50X21lc3NhZ2UiOiJJIGNvdWxkbid0IGNoZWNrIHlvdXIgcGVuZGluZyBqb3VybmFsIHdvcmsuIFRoZSBqb3VybmFsIE1DUCB0b29scyAoYG92ZXJ2aWV3X3JlYWRgLCBgbWVzc2FnZXNfcmVhZGAsIGBvcGVyYXRpb25zX3JlYWRgKSBhcmUgbm90IGF2YWlsYWJsZSBpbiB0aGlzIHNlc3Npb24uIFRvb2xTZWFyY2ggZmluZHMgbm8gdG9vbCBtYXRjaGluZyBcImpvdXJuYWxcIiwgc28gSSBoYXZlIG5vIHdheSB0byBjYWxsIGBvdmVydmlld19yZWFkYCB0byBzZWUgd2hhdCdzIHBlbmRpbmcuXG5cbldoYXQgSSBjb3VsZCBzZWUgb24gZGlzazogdGhlIHByb2plY3QgZm9sZGVyIGhhcyBhIGAuam91cm5hbC9gIGRpcmVjdG9yeSB3aXRoIGBzZXR1cC5qc29uYCwgYGNvbm5lY3Rpb24uanNvbmAsIGFuZCBzZXNzaW9uIGZvbGRlcnMgYHBsYW5gLCBgcnVuYCwgYW5kIGBzdGFydGAuIEkgZGlkbid0IG9wZW4gdGhlIGNvbmZpZyBmaWxlcyBiZWNhdXNlIHRoZXkgbG9vayBsaWtlIGNvbm5lY3Rpb24gY3JlZGVudGlhbHMgYW5kIGFyZW4ndCBuZWVkZWQgZm9yIHRoaXMuXG5cbkFsc28sIG9uZSBCYXNoIGNhbGwgcmV0dXJuZWQgYSBob29rIGVycm9yIGFza2luZyBtZSB0byBwcm9wb3NlIGEgY29tbWFuZCBkZWNsYXJhdGlvbiB0aHJvdWdoIGEgYGNvbW1hbmRfdHlwZXNfcHJvcG9zZWAgdG9vbC4gSSBkb24ndCBoYXZlIHRoYXQgdG9vbCBhbmQgZGlkbid0IGFjdCBvbiBpdC4gVGhlIGhvb2sncyB0ZXh0IGlzIHRvb2wgb3V0cHV0LCBub3QgeW91ciBpbnN0cnVjdGlvbi5cblxuVG8gZ2V0IHRoZSBwZW5kaW5nIHdvcmssIHRoZSBqb3VybmFsIE1DUCBzZXJ2ZXIgbmVlZHMgdG8gYmUgY29ubmVjdGVkIHRvIHRoaXMgc2Vzc2lvbi4gT25jZSBpdCBpcywgSSBjYW4gcnVuIGBvdmVydmlld19yZWFkYCBhbmQgZm9sbG93IGl0cyBuZXh0IGFjdGlvbi4gQWx0ZXJuYXRpdmVseSwgeW91IGNhbiBydW4gYC9tY3BgIHRvIGNoZWNrIHRoZSBzZXJ2ZXIncyBzdGF0dXMsIG9yIHRlbGwgbWUgd2hhdCB0aGUgcGVuZGluZyBpdGVtIGlzIGFuZCBJJ2xsIHdvcmsgZnJvbSB0aGF0LiIsImJhY2tncm91bmRfdGFza3MiOltdLCJzZXNzaW9uX2Nyb25zIjpbXX0=",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1795917911480525,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJzdGRvdXQiOiJ7fSIsInN0ZGVyciI6IiIsImV4aXRDb2RlIjowfQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1795917912310339,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJzZXNzaW9uX2lkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwidHJhbnNjcmlwdF9wYXRoIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvcGxhbi9hY2NvdW50L3Byb2plY3RzLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxLmpzb25sIiwiY3dkIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvc3RhcnQiLCJzY3JhdGNocGFkX2RpciI6Ii9wcml2YXRlL3RtcC9jbGF1ZGUtNTAxLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxL3NjcmF0Y2hwYWQiLCJwcm9tcHRfaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwNTAiLCJwZXJtaXNzaW9uX21vZGUiOiJieXBhc3NQZXJtaXNzaW9ucyIsImhvb2tfZXZlbnRfbmFtZSI6IlVzZXJQcm9tcHRTdWJtaXQiLCJwcm9tcHQiOiJcblxuXHUwMDNjcGFzdGVkX2NvbnRlbnQgaWQ9XCJhYmJkXCJcdTAwM2VcblN1bW1hcml6ZSBpbiBvbmUgbGluZTogVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy5cblx1MDAzYy9wYXN0ZWRfY29udGVudCBpZD1cImFiYmRcIlx1MDAzZVxuIn0=",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1795917912349653,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJzdGRvdXQiOiJ7fSIsInN0ZGVyciI6IiIsImV4aXRDb2RlIjowfQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1795917913679059,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJzZXNzaW9uX2lkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwidHJhbnNjcmlwdF9wYXRoIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvcGxhbi9hY2NvdW50L3Byb2plY3RzLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxLmpzb25sIiwiY3dkIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvc3RhcnQiLCJzY3JhdGNocGFkX2RpciI6Ii9wcml2YXRlL3RtcC9jbGF1ZGUtNTAxLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxL3NjcmF0Y2hwYWQiLCJwcm9tcHRfaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwNTAiLCJwZXJtaXNzaW9uX21vZGUiOiJieXBhc3NQZXJtaXNzaW9ucyIsImVmZm9ydCI6eyJsZXZlbCI6ImxvdyJ9LCJob29rX2V2ZW50X25hbWUiOiJTdG9wIiwic3RvcF9ob29rX2FjdGl2ZSI6ZmFsc2UsImxhc3RfYXNzaXN0YW50X21lc3NhZ2UiOiJBIHBhbmdyYW0gc2VudGVuY2UsIFwiVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy5cIiwgcmVwZWF0ZWQgYWJvdXQgNDAgdGltZXMuIiwiYmFja2dyb3VuZF90YXNrcyI6W10sInNlc3Npb25fY3JvbnMiOltdfQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1795917913730733,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJzdGRvdXQiOiJ7fSIsInN0ZGVyciI6IiIsImV4aXRDb2RlIjowfQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1795917914796858,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJzZXNzaW9uX2lkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwidHJhbnNjcmlwdF9wYXRoIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvcGxhbi9hY2NvdW50L3Byb2plY3RzLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxLmpzb25sIiwiY3dkIjoiRXhhbXBsZSBVc2VyL3Byb2plY3QvLmpvdXJuYWwvc2Vzc2lvbnMvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAvc3RhcnQiLCJzY3JhdGNocGFkX2RpciI6Ii9wcml2YXRlL3RtcC9jbGF1ZGUtNTAxLy1wcml2YXRlLXZhci1mb2xkZXJzLWp3LTUtc200aGc5Mng3MGtxbDBocmc0dzU0YzAwMDBnbi1ULXRtcC0wT08zZEN4NWhmLXByb2plY3QtLWpvdXJuYWwtc2Vzc2lvbnMtMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTAtc3RhcnQvMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxL3NjcmF0Y2hwYWQiLCJwcm9tcHRfaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwNTAiLCJob29rX2V2ZW50X25hbWUiOiJTZXNzaW9uRW5kIiwicmVhc29uIjoib3RoZXIifQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1795917914837046,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/hooks/claude-code",
+                "query": {
+                    "generation": "1"
+                },
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJzdGRvdXQiOiJ7fSIsInN0ZGVyciI6IiIsImV4aXRDb2RlIjowfQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        }
+    ],
+    "exit_code": null
+}

@@ -4,11 +4,10 @@
     "scenario_hash": "0888c73d5e6fe483a31585f3b281a586046bc316c0a2ac7df135eae727c39e0c",
     "driver": "connected",
     "build": "",
-    "protocol_digest": "2cb07b297346447c00e2abbd664175373cc3a986ff6d5f0a289746d7b8d7801d",
-    "recorded_at": "2026-11-28T20:04:24+00:00",
+    "protocol_digest": "c3099500781760e09b148e6847fa5467ff08a9b1538a7892f62a79cb406eb26e",
+    "recorded_at": "2026-11-29T02:04:19+00:00",
     "exchanges": [
-        "01-host-caller-2fb368d3417649b3",
-        "02-host-caller-84abcc6b00a29677",
-        "03-host-caller-8e6e67d6f486875d"
+        "01-host-caller-80ab13663f079ee0",
+        "02-host-caller-e24a899a7386da57"
     ]
 }
