@@ -14,7 +14,7 @@ use Carbon\CarbonImmutable;
 
 /**
  * The screen the terminal page shows of an agent terminal the journal drives, taken from the frames its host streams
- * into the process's feed: the newest frame of each post is the screen, a shielded one shown hidden.
+ * into the process's feed: the newest frame of each post is the screen, a redacted one shown hidden.
  */
 final readonly class HostFrameScreenPublisher
 {
@@ -49,7 +49,7 @@ final readonly class HostFrameScreenPublisher
             'is_too_large' => false,
             'is_unreadable' => false,
             'has_no_terminal' => false,
-            'is_shielded' => $frame->isShielded,
+            'is_redacted' => $frame->isRedacted,
             'stream' => 'host',
         ]);
     }

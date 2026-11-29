@@ -281,7 +281,7 @@ final readonly class TerminalControls
     }
 
     /**
-     * Leaves private entry without a value; the session stays shielded until the host sees a verified public redraw.
+     * Leaves private entry without a value; the session stays redacted until the host sees a verified public redraw.
      *
      * @throws TerminalControlRefused
      * @throws TerminalViewRefused

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Terminals\Enums;
 
 /**
- * What a viewer's terminal shows: the live screen, nothing newer, a screen as last reported, no preview of a shielded
+ * What a viewer's terminal shows: the live screen, nothing newer, a screen as last reported, no preview of a redacted
  * screen, a lost contained attachment, the last screen of an ended terminal, or a restart that asks for a fresh open.
  */
 enum TerminalFrameStatus: string

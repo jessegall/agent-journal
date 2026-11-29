@@ -37,7 +37,7 @@ export type TerminalFailure = { kind: "refused" | "lost"; message: string };
 
 /**
  * What the terminal shows: opening, refused, the live screen, an older host's last reported screen, no preview of a
- * shielded screen, a host that stopped proving itself alive, or the last screen of a terminal that ended.
+ * redacted screen, a host that stopped proving itself alive, or the last screen of a terminal that ended.
  */
 export type TerminalScreenState =
   | "opening"

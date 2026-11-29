@@ -352,7 +352,7 @@ export class TerminalControl {
     const sequence = this.nextSequence;
     this.publish({
       state: "controlling",
-      notice: "The screen stays shielded until the terminal redraws.",
+      notice: "The screen stays redacted until the terminal redraws.",
     });
 
     try {

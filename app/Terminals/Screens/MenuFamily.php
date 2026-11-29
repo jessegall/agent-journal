@@ -55,11 +55,11 @@ final readonly class MenuFamily
     }
 
     /**
-     * The rule the host shields this family's screen by, its keywords as the family knows them.
+     * The rule the host redacts this family's screen by, its keywords as the family knows them.
      */
-    public function shieldRule(): ShieldRule
+    public function redactRule(): RedactRule
     {
-        return new ShieldRule($this->keywords, self::FEWEST_KEYWORDS);
+        return new RedactRule($this->keywords, self::FEWEST_KEYWORDS);
     }
 
     /**

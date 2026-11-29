@@ -13,7 +13,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * Opening a private entry instructs the host to shield the process's screen and input until it closes; the instruction carries nothing.
+ * Opening a private entry instructs the host to redaction the process's screen and input until it closes; the instruction carries nothing.
  */
 #[TestsCommand(OpenHostPrivateEntryCommand::class)]
 final class OpenHostPrivateEntryTest extends TestCase

@@ -57,7 +57,7 @@ func Start(command *exec.Cmd, plan hostapi.OpenPlan, display io.Writer, post fun
 }
 
 func newSession(plan hostapi.OpenPlan, post func(hostapi.Output) error, clock func() time.Time) (*Session, error) {
-	shown, err := newScreen(int(plan.Size.Columns), int(plan.Size.Rows), plan.ShieldRules)
+	shown, err := newScreen(int(plan.Size.Columns), int(plan.Size.Rows), plan.RedactRules)
 	if err != nil {
 		return nil, err
 	}
@@ -267,7 +267,7 @@ func (session *Session) printed(printed []byte) {
 	session.screenChanged()
 	wasPrivate := session.privateEntry != nil || session.waitForRedraw
 	session.waitForRedraw = false
-	if !session.raw || wasPrivate || session.screen.IsShielded() {
+	if !session.raw || wasPrivate || session.screen.IsRedacted() {
 		return
 	}
 	_ = session.post(hostapi.Output{Chunks: hostapi.ChunksOf(hostapi.StandardOutput, session.offset, printed)})
@@ -278,7 +278,7 @@ func (session *Session) printed(printed []byte) {
 func (session *Session) PostSide(stream string, offset int64, printed []byte) error {
 	session.output.Lock()
 	defer session.output.Unlock()
-	if session.privateEntry != nil || session.waitForRedraw || session.screen.IsShielded() {
+	if session.privateEntry != nil || session.waitForRedraw || session.screen.IsRedacted() {
 		return nil
 	}
 	return session.post(hostapi.Output{Chunks: hostapi.ChunksOf(stream, offset, printed)})

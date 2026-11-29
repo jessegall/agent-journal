@@ -6,8 +6,8 @@ import (
 	"journal-runner/hostapi"
 )
 
-// matchesShield is whether enough of the rule's keywords appear on the rows.
-func matchesShield(rule hostapi.ShieldRule, rows []string) bool {
+// matchesRedactRule is whether enough of the rule's keywords appear on the rows.
+func matchesRedactRule(rule hostapi.RedactRule, rows []string) bool {
 	text := strings.ToLower(strings.Join(rows, "\n"))
 	present := 0
 	for _, keyword := range rule.Keywords {
@@ -18,10 +18,10 @@ func matchesShield(rule hostapi.ShieldRule, rows []string) bool {
 	return rule.MinKeywords > 0 && present >= rule.MinKeywords
 }
 
-// isShielded is whether any of the rules matches the rows.
-func isShielded(rules []hostapi.ShieldRule, rows []string) bool {
+// isRedacted is whether any of the rules matches the rows.
+func isRedacted(rules []hostapi.RedactRule, rows []string) bool {
 	for _, rule := range rules {
-		if matchesShield(rule, rows) {
+		if matchesRedactRule(rule, rows) {
 			return true
 		}
 	}

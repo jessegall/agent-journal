@@ -386,7 +386,7 @@ final class TerminalDriver implements ProcessDriver
 
     private function onFrame(HostFramePayload $frame): DriverActions
     {
-        if ($frame->isShielded) {
+        if ($frame->isRedacted) {
             return DriverActions::none();
         }
 
@@ -870,7 +870,7 @@ final class TerminalDriver implements ProcessDriver
 
         $isNamedScript = $request->operation === DriverOperation::KeyScript->value;
 
-        if ($isNamedScript && ! $frame->isShielded && $move->reason !== null) {
+        if ($isNamedScript && ! $frame->isRedacted && $move->reason !== null) {
             return $this->navigationNeeded($request, $move, $move->reason, $frame);
         }
 

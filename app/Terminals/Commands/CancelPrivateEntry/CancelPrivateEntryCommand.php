@@ -10,7 +10,7 @@ use App\Policies\AgentMaintenancePolicy;
 use App\Support\Command;
 
 /**
- * A writer leaves private entry without a value; the session stays shielded until a verified public redraw.
+ * A writer leaves private entry without a value; the session stays redacted until a verified public redraw.
  *
  * @extends Command<string>
  */

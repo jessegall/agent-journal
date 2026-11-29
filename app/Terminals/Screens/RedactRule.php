@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Terminals\Screens;
 
-use App\Hosts\Protocol\Payloads\HostShieldRulePayload;
+use App\Hosts\Protocol\Payloads\HostRedactRulePayload;
 
 /**
  * A screen the host must never send: one that asks for a secret, known by enough of its keywords appearing on it in
- * any case. The host shields such a frame before it leaves, so neither the journal nor a recording sees its rows.
+ * any case. The host redacts such a frame before it leaves, so neither the journal nor a recording sees its rows.
  */
-final readonly class ShieldRule
+final readonly class RedactRule
 {
     /**
      * @param  list<string>  $keywords
@@ -20,8 +20,8 @@ final readonly class ShieldRule
     /**
      * The rule as a plan carries it.
      */
-    public function protocolData(): HostShieldRulePayload
+    public function protocolData(): HostRedactRulePayload
     {
-        return HostShieldRulePayload::from(['keywords' => $this->keywords, 'min_keywords' => $this->fewestKeywords]);
+        return HostRedactRulePayload::from(['keywords' => $this->keywords, 'min_keywords' => $this->fewestKeywords]);
     }
 }

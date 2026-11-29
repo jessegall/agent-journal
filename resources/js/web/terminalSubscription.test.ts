@@ -74,7 +74,7 @@ function frameOf(sequence: number, changes: Partial<ScreenFrameData> = {}): Scre
         isTooLarge: false,
         isUnreadable: false,
         hasNoTerminal: false,
-        isShielded: false,
+        isRedacted: false,
         privacyRevision: 0,
         stream: 'stream',
         proof: sequence,
@@ -160,7 +160,7 @@ describe('TerminalSubscription', () => {
         expect(client.reads[1].held).toEqual({ interest: 'interest-1', epoch: 'epoch', stream: 'stream', after: 5 });
     });
 
-    it('blanks the screen at once on a privacy change and on a preview the host shielded', async () => {
+    it('blanks the screen at once on a privacy change and on a preview the host redacted', async () => {
         const { client, subscription } = await opened();
         client.reads[0].answer.resolve(liveAnswer(1));
         await settled();

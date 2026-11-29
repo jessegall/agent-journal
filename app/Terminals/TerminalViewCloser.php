@@ -105,7 +105,7 @@ final readonly class TerminalViewCloser implements TerminalViewCloserContract
 
     /**
      * What the read interest sees next: unchanged while nothing newer is kept, the live frame, a frame as last
-     * reported, no preview of a shielded screen, the last frame once the terminal or the interest ended, or restarted
+     * reported, no preview of a redacted screen, the last frame once the terminal or the interest ended, or restarted
      * once the session runs in a new generation.
      *
      * @throws TerminalViewRefused
@@ -193,7 +193,7 @@ final readonly class TerminalViewCloser implements TerminalViewCloserContract
             ]);
         }
 
-        if ($received->frame->isShielded) {
+        if ($received->frame->isRedacted) {
             return TerminalFrameData::from([
                 'status' => TerminalFrameStatus::PreviewUnavailable,
                 'identity' => $identity,

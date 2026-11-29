@@ -38,7 +38,7 @@ final class EnrollHostTest extends TestCase
         $this->assertSame(0, Host::query()->where('credential_hash', $enrolled->secret)->count());
     }
 
-    public function test_a_name_enrolled_again_keeps_its_one_host_with_the_new_secret_and_no_old_alarm(): void
+    public function test_a_name_enrolled_again_keeps_its_one_host_with_the_new_secret_and_no_old_warning(): void
     {
         $enroll = new EnrollHostCommand('local', [base_path()], ArrangementType::Contained);
         $first = $this->journal->asSystem($enroll);

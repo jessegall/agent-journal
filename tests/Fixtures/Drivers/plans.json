@@ -34,7 +34,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -118,7 +118,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [
+        "redact_rules": [
             {
                 "keywords": [
                     "custom api key",
@@ -215,7 +215,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [
+        "redact_rules": [
             {
                 "keywords": [
                     "custom api key",
@@ -312,7 +312,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [
+        "redact_rules": [
             {
                 "keywords": [
                     "custom api key",
@@ -409,7 +409,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [
+        "redact_rules": [
             {
                 "keywords": [
                     "custom api key",
@@ -510,7 +510,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -602,7 +602,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -694,7 +694,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -786,7 +786,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -918,7 +918,7 @@
             "status"
         ],
         "read_files": [],
-        "shield_rules": [
+        "redact_rules": [
             {
                 "keywords": [
                     "custom api key",
@@ -993,7 +993,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -1121,7 +1121,7 @@
             "status"
         ],
         "read_files": [],
-        "shield_rules": [
+        "redact_rules": [
             {
                 "keywords": [
                     "custom api key",
@@ -1196,7 +1196,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -1324,7 +1324,7 @@
             "status"
         ],
         "read_files": [],
-        "shield_rules": [
+        "redact_rules": [
             {
                 "keywords": [
                     "custom api key",
@@ -1399,7 +1399,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -1527,7 +1527,7 @@
             "status"
         ],
         "read_files": [],
-        "shield_rules": [
+        "redact_rules": [
             {
                 "keywords": [
                     "custom api key",
@@ -1602,7 +1602,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -1703,7 +1703,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -1769,7 +1769,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -1870,7 +1870,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -1936,7 +1936,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -2037,7 +2037,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -2103,7 +2103,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -2204,7 +2204,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -2270,7 +2270,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -2385,7 +2385,7 @@
             "status"
         ],
         "read_files": [],
-        "shield_rules": [
+        "redact_rules": [
             {
                 "keywords": [
                     "custom api key",
@@ -2453,7 +2453,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -2568,7 +2568,7 @@
             "status"
         ],
         "read_files": [],
-        "shield_rules": [
+        "redact_rules": [
             {
                 "keywords": [
                     "custom api key",
@@ -2636,7 +2636,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -2751,7 +2751,7 @@
             "status"
         ],
         "read_files": [],
-        "shield_rules": [
+        "redact_rules": [
             {
                 "keywords": [
                     "custom api key",
@@ -2819,7 +2819,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -2934,7 +2934,7 @@
             "status"
         ],
         "read_files": [],
-        "shield_rules": [
+        "redact_rules": [
             {
                 "keywords": [
                     "custom api key",
@@ -3002,7 +3002,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -3093,7 +3093,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -3152,7 +3152,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -3243,7 +3243,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -3302,7 +3302,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -3393,7 +3393,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -3452,7 +3452,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -3543,7 +3543,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -3602,7 +3602,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -3730,7 +3730,7 @@
             "status"
         ],
         "read_files": [],
-        "shield_rules": [
+        "redact_rules": [
             {
                 "keywords": [
                     "custom api key",
@@ -3810,7 +3810,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -3938,7 +3938,7 @@
             "status"
         ],
         "read_files": [],
-        "shield_rules": [
+        "redact_rules": [
             {
                 "keywords": [
                     "custom api key",
@@ -4018,7 +4018,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -4146,7 +4146,7 @@
             "status"
         ],
         "read_files": [],
-        "shield_rules": [
+        "redact_rules": [
             {
                 "keywords": [
                     "custom api key",
@@ -4226,7 +4226,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -4354,7 +4354,7 @@
             "status"
         ],
         "read_files": [],
-        "shield_rules": [
+        "redact_rules": [
             {
                 "keywords": [
                     "custom api key",
@@ -4434,7 +4434,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -4535,7 +4535,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [
@@ -4606,7 +4606,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -4707,7 +4707,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [
@@ -4778,7 +4778,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -4879,7 +4879,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [
@@ -4950,7 +4950,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -5051,7 +5051,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [
@@ -5122,7 +5122,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -5157,7 +5157,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -5227,7 +5227,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -5306,7 +5306,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -5382,7 +5382,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -5463,7 +5463,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -5540,7 +5540,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -5622,7 +5622,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -5701,7 +5701,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -5785,7 +5785,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -5855,7 +5855,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -5925,7 +5925,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -5997,7 +5997,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -6069,7 +6069,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -6142,7 +6142,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -6215,7 +6215,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -6290,7 +6290,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -6365,7 +6365,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -6435,7 +6435,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -6505,7 +6505,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -6577,7 +6577,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -6649,7 +6649,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -6722,7 +6722,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -6795,7 +6795,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -6870,7 +6870,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -6945,7 +6945,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -7015,7 +7015,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -7054,7 +7054,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -7120,7 +7120,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -7159,7 +7159,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -7227,7 +7227,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -7266,7 +7266,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -7334,7 +7334,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -7373,7 +7373,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -7442,7 +7442,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -7481,7 +7481,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -7550,7 +7550,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -7589,7 +7589,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -7660,7 +7660,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -7699,7 +7699,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -7770,7 +7770,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],
@@ -7809,7 +7809,7 @@
         ],
         "side_sockets": [],
         "read_files": [],
-        "shield_rules": [],
+        "redact_rules": [],
         "fence": null,
         "kept_files": [],
         "state_files": [],

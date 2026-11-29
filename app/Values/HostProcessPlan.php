@@ -13,7 +13,7 @@ use App\Hosts\Protocol\HostInstructionType;
 use App\Hosts\Protocol\HostProcessType;
 use App\Hosts\Protocol\Payloads\HostOpenPlanPayload;
 use App\Hosts\Protocol\Payloads\HostRestartFilePayload;
-use App\Terminals\Screens\ShieldRule;
+use App\Terminals\Screens\RedactRule;
 
 /**
  * How a host opens one process: its purpose, terminal or pipes, whether it is restarted, argv and environment, folder,
@@ -43,7 +43,7 @@ final readonly class HostProcessPlan
      * @param  list<string>  $inherit
      * @param  list<string>  $sideSockets
      * @param  list<string>  $readFiles
-     * @param  list<ShieldRule>  $shieldRules
+     * @param  list<RedactRule>  $redactRules
      * @param  list<string>  $restartArgv
      * @param  list<string>  $keptFiles
      * @param  list<PlanStateFile>  $stateFiles
@@ -67,9 +67,9 @@ final readonly class HostProcessPlan
          */
         public array $readFiles = [],
         /**
-         * The screens of a terminal the host shields before any frame of them leaves the machine.
+         * The screens of a terminal the host redacts before any frame of them leaves the machine.
          */
-        public array $shieldRules = [],
+        public array $redactRules = [],
         /**
          * What a process the host restarts after a crash runs once its restart file exists, such as a resume.
          */
@@ -178,7 +178,7 @@ final readonly class HostProcessPlan
             'inherit' => $this->inherit,
             'side_sockets' => $this->sideSockets,
             'read_files' => $this->readFiles,
-            'shield_rules' => array_map(fn (ShieldRule $rule) => $rule->protocolData(), $this->shieldRules),
+            'redact_rules' => array_map(fn (RedactRule $rule) => $rule->protocolData(), $this->redactRules),
             'fence' => $this->fence,
             'kept_files' => $this->keptFiles,
             'state_files' => array_map(fn (PlanStateFile $file) => $file->protocolData(), $this->stateFiles),

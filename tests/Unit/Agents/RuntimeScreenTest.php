@@ -39,18 +39,18 @@ final class RuntimeScreenTest extends TestCase
         $this->assertArrayHasKey('isTooLarge', $frame->toArray());
     }
 
-    public function test_a_shield_frame_hydrates_its_privacy_and_an_older_host_frame_is_public(): void
+    public function test_a_redacted_frame_hydrates_its_privacy_and_an_older_host_frame_is_public(): void
     {
-        $shield = ScreenFrameData::from([
+        $redacted = ScreenFrameData::from([
             ...$this->payload('epoch-1', 3),
             'rows' => [],
-            'is_shielded' => true,
+            'is_redacted' => true,
             'privacy_revision' => 2,
         ]);
         $older = $this->frame('epoch-1', 3);
 
-        $this->assertSame([true, 2, []], [$shield->isShielded, $shield->privacyRevision, $shield->rows]);
-        $this->assertSame([false, 0], [$older->isShielded, $older->privacyRevision]);
+        $this->assertSame([true, 2, []], [$redacted->isRedacted, $redacted->privacyRevision, $redacted->rows]);
+        $this->assertSame([false, 0], [$older->isRedacted, $older->privacyRevision]);
     }
 
     public function test_a_frame_hydrates_its_stream_and_liveness_proof(): void

@@ -34,7 +34,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Admits a signed host call from the hosts the route's role names: enrolled hosts, journal.host:relay for a connected
  * folder's own routes, or journal.host:shared for both, where a relay needs a live binding. The host is bound for this
- * request only, and each answered call is kept for its link alarm.
+ * request only, and each answered call is kept for its link warning.
  */
 #[Dispatches(RecordHostCallFailureCommand::class)]
 #[Dispatches(RecordHostCallAnsweredCommand::class)]

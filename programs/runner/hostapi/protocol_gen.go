@@ -194,7 +194,7 @@ type Frame struct {
 	Captured     int64    `json:"captured"`
 	UnchangedMs  []int64  `json:"unchanged_ms"`
 	Title        string   `json:"title,omitempty"`
-	IsShielded   bool     `json:"is_shielded,omitempty"`
+	IsRedacted   bool     `json:"is_redacted,omitempty"`
 }
 
 // Chunk is the chunk of host protocol 1.
@@ -251,7 +251,7 @@ type OpenPlan struct {
 	Inherit         []string                `json:"inherit"`
 	SideSockets     []string                `json:"side_sockets"`
 	ReadFiles       []string                `json:"read_files,omitempty"`
-	ShieldRules     []ShieldRule            `json:"shield_rules,omitempty"`
+	RedactRules     []RedactRule            `json:"redact_rules,omitempty"`
 	Fence           string                  `json:"fence,omitempty"`
 	KeptFiles       []string                `json:"kept_files,omitempty"`
 	StateFiles      []StateFile             `json:"state_files,omitempty"`
@@ -281,8 +281,8 @@ type StateFile struct {
 	Fields string `json:"fields"`
 }
 
-// ShieldRule is the shield_rule of host protocol 1.
-type ShieldRule struct {
+// RedactRule is the redact_rule of host protocol 1.
+type RedactRule struct {
 	Keywords    []string `json:"keywords"`
 	MinKeywords int      `json:"min_keywords"`
 }

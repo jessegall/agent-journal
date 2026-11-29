@@ -161,7 +161,7 @@ dispatched on the event dispatcher for plain observers that run no commands. Lis
 | `pass_budget_ms` | 800 | How long a pass may tick frames; the frames left wait for the next pass. |
 | `command_budget_ms` | 250 | The intended limit of one tick command. |
 | `batch_size` | 100 | Frames selected per pass. |
-| `watchdog_seconds` | 10 | The process alarm that ends a hung pass. |
+| `loop_timeout_seconds` | 10 | The process alarm that ends a hung pass. |
 
 The engine has its own database connection, `engine` in `config/database.php`. It must reach PostgreSQL directly or
 through a session-pinned proxy, because a transaction-pooling proxy breaks the advisory lock. The connection never
@@ -182,9 +182,9 @@ The budgets above are provisional limits. They are to be measured by running `en
 | 500 | 5 | not yet measured |
 | 1000 | 10 | not yet measured |
 
-## The watchdog
+## The loop timeout
 
-Each pass runs under `pcntl_alarm(watchdog_seconds)` with SIGALRM left at its default action, which ends the process
+Each pass runs under `pcntl_alarm(loop_timeout_seconds)` with SIGALRM left at its default action, which ends the process
 even inside a blocking call. Nothing may install a SIGALRM handler. Checked in the app image (`dunglas/frankenphp:1-php8.5`
 with pcntl): `pcntl_alarm(1)` during `sleep(5)`, and during a blocking `exec('sleep 5')` with async signals and a
 SIGTERM handler installed, both end PHP with exit code 142 (128 + SIGALRM). A blocking PDO query was not checked.
@@ -195,7 +195,7 @@ SIGTERM handler installed, both end PHP with exit code 142 (128 + SIGALRM). A bl
   reconsider the same interval. Handlers' rechecks keep that harmless. Durable counters or money need their own
   processed-through checkpoint in their own domain.
 - **No unattended isolation of a poison frame.** An ordinary exception is logged and the next frame runs. A frame that
-  hangs again and again makes the watchdog end the process every time; the operator disables or fixes that state type
+  hangs again and again makes the loop timeout end the process every time; the operator disables or fixes that state type
   and restarts.
 - **No protection from an uninterruptible kernel hang.**
 - **No fencing of remote side effects.** The advisory lock gives one cooperating database writer, not more.

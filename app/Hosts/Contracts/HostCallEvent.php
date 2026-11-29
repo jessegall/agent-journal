@@ -7,7 +7,7 @@ namespace App\Hosts\Contracts;
 use App\Contracts\Events\Event;
 
 /**
- * A host's call failed or was answered, which raises or clears its link alarm.
+ * A host's call failed or was answered, which raises or clears its link warning.
  */
 interface HostCallEvent extends Event
 {

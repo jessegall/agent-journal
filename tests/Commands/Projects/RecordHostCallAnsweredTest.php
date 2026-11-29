@@ -25,13 +25,13 @@ final class RecordHostCallAnsweredTest extends TestCase
 
     private const array TABLES = ['hosts'];
 
-    private const string FAILING_ROUTE = '/host/link-alarm-test/failing';
+    private const string FAILING_ROUTE = '/host/link-warning-test/failing';
 
     private const string REASON = 'Maximum execution time of 30 seconds exceeded';
 
     private const string ANSWERED_ROUTE = '/host/instructions/claim?limit=10&wait=0';
 
-    private const string FAILING_ROUTE_ANSWERED = '/host/link-alarm-test/answered';
+    private const string FAILING_ROUTE_ANSWERED = '/host/link-warning-test/answered';
 
     /**
      * Whether the failing route still fails; set false, it answers.
@@ -47,7 +47,7 @@ final class RecordHostCallAnsweredTest extends TestCase
         Route::post(self::FAILING_ROUTE_ANSWERED, fn () => [])->middleware(
             'journal.host:'.HostRouteRole::Shared->value,
         );
-        Route::post('/host/link-alarm-test/records/{record}', fn () => [])->middleware(
+        Route::post('/host/link-warning-test/records/{record}', fn () => [])->middleware(
             'journal.host:'.HostRouteRole::Shared->value,
         );
     }
@@ -70,7 +70,7 @@ final class RecordHostCallAnsweredTest extends TestCase
         $this->assertNull(Host::query()->findOrFail($host->hostId)->link_failure);
     }
 
-    public function test_an_answer_on_another_route_leaves_the_failing_route_alarmed(): void
+    public function test_an_answer_on_another_route_leaves_the_failing_route_warned(): void
     {
         $host = $this->journal->enrolledHost();
         $this->journal->hostCall($host, 'POST', self::FAILING_ROUTE)->assertServerError();
@@ -85,7 +85,7 @@ final class RecordHostCallAnsweredTest extends TestCase
     {
         $host = $this->journal->enrolledHost();
         $since = CarbonImmutable::now()->toIso8601String();
-        $failed = '/host/link-alarm-test/records/01m8h3xety90hj842kd9rpgsq1';
+        $failed = '/host/link-warning-test/records/01m8h3xety90hj842kd9rpgsq1';
         $reported = [['route' => $failed, 'status' => 0, 'reason' => self::REASON, 'since' => $since]];
         $this->journal->hostCall(
             $host,
@@ -97,12 +97,12 @@ final class RecordHostCallAnsweredTest extends TestCase
         $this->travel(2)->minutes();
         $this->assertNotNull(Host::query()->findOrFail($host->hostId)->link_failure);
 
-        $this->journal->hostCall($host, 'POST', '/host/link-alarm-test/records/01m8hc3dency2hby7hmjhybk01')->assertSuccessful();
+        $this->journal->hostCall($host, 'POST', '/host/link-warning-test/records/01m8hc3dency2hby7hmjhybk01')->assertSuccessful();
 
         $this->assertNull(Host::query()->findOrFail($host->hostId)->link_failure);
     }
 
-    public function test_a_failure_shorter_than_a_minute_raises_no_alarm(): void
+    public function test_a_failure_shorter_than_a_minute_raises_no_warning(): void
     {
         $host = $this->journal->enrolledHost();
 
@@ -112,7 +112,7 @@ final class RecordHostCallAnsweredTest extends TestCase
         $this->assertFalse(Host::query()->findOrFail($host->hostId)->hasLinkFailureBefore($cutoff));
     }
 
-    public function test_a_claim_the_journal_stopped_before_answering_raises_the_alarm_when_the_host_reports_it(): void
+    public function test_a_claim_the_journal_stopped_before_answering_raises_the_warning_when_the_host_reports_it(): void
     {
         $host = $this->journal->enrolledHost();
         $since = CarbonImmutable::now()->toIso8601String();

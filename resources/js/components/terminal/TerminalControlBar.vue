@@ -412,7 +412,7 @@ async function copy(text: string): Promise<void> {
     </template>
     <template v-if="view.state === 'private_opening'">
       <p class="text-small text-text-2">
-        Shielding the screen before private input…
+        Redacting the screen before private input…
       </p>
     </template>
     <template v-if="view.state === 'private'">

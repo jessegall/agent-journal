@@ -484,7 +484,7 @@ Severity
 Share
 Share for
 Shell actions
-Shielding the screen before private input…
+Redacting the screen before private input…
 Show again
 Show everything
 Show in notifications

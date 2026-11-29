@@ -9,7 +9,7 @@ use App\Attributes\Commands\Entry;
 use App\Support\Command;
 
 /**
- * Keeps a server error the journal answered a host's call with, for the alarm a failing host link raises. Run for an
+ * Keeps a server error the journal answered a host's call with, for the warning a failing host link raises. Run for an
  * authenticated host by the journal itself (internal, not exported).
  *
  * @extends Command<void>

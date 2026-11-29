@@ -64,3 +64,8 @@ verb:fence	metaphor (doc 161): a worker another took over is refused as replaced
 nonce	metaphor (doc 161): the secret an installation sends to get its binding back is its installation secret
 ticket	metaphor (doc 161): the one-time secret of an install line is its invitation code
 tickets	metaphor (doc 161): say invitation codes
+watchdog	metaphor (doc 161): the timeout that stops a stuck engine loop is its loop timeout
+shield	metaphor (doc 161): a screen region hidden so a secret is not shown is redacted
+shielded	metaphor (doc 161): say redacted
+shields	metaphor (doc 161): say redacts
+alarmed	metaphor (doc 161): a recorded warning about a host is a warning

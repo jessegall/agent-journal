@@ -13,7 +13,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * Closing a private entry instructs the host to end the shield it put up; the instruction carries nothing.
+ * Closing a private entry instructs the host to end the redaction it put up; the instruction carries nothing.
  */
 #[TestsCommand(CloseHostPrivateEntryCommand::class)]
 final class CloseHostPrivateEntryTest extends TestCase

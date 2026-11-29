@@ -43,8 +43,8 @@ final class HostFramePayload extends Data
         public readonly array $unchangedMs,
         #[OptionalField]
         public readonly string|null $title = null,
-        #[MapName('is_shielded')]
+        #[MapName('is_redacted')]
         #[OptionalField]
-        public readonly bool $isShielded = false,
+        public readonly bool $isRedacted = false,
     ) {}
 }

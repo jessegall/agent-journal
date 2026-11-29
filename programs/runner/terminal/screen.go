@@ -17,12 +17,12 @@ type Screen struct {
 	rows            []string
 	changedAt       []int64
 	inputGeneration uint64
-	shields         []hostapi.ShieldRule
+	redacts         []hostapi.RedactRule
 }
 
-// IsShielded is whether the screen now shows one the journal named as never to leave the machine.
-func (screen *Screen) IsShielded() bool {
-	return isShielded(screen.shields, screen.reader.Snapshot().Rows)
+// IsRedacted is whether the screen now shows one the journal named as never to leave the machine.
+func (screen *Screen) IsRedacted() bool {
+	return isRedacted(screen.redacts, screen.reader.Snapshot().Rows)
 }
 
 // Feed draws the printed bytes and marks the rows they changed at the host's monotonic time.
@@ -46,9 +46,9 @@ func (screen *Screen) Feed(printed []byte, now int64) {
 // Frame is the screen now, each row with how long it has not changed.
 func (screen *Screen) Frame(now int64) hostapi.Frame {
 	snapshot := screen.reader.Snapshot()
-	if isShielded(screen.shields, snapshot.Rows) {
+	if isRedacted(screen.redacts, snapshot.Rows) {
 		return hostapi.Frame{Rows: []string{}, Columns: snapshot.Columns, Buffer: string(snapshot.Buffer), Captured: now,
-			UnchangedMs: []int64{}, IsShielded: true}
+			UnchangedMs: []int64{}, IsRedacted: true}
 	}
 	screen.mutex.Lock()
 	defer screen.mutex.Unlock()
@@ -95,10 +95,10 @@ func (screen *Screen) RaiseInputGeneration() uint64 {
 	return screen.inputGeneration
 }
 
-func newScreen(columns, rows int, shields []hostapi.ShieldRule) (*Screen, error) {
+func newScreen(columns, rows int, redacts []hostapi.RedactRule) (*Screen, error) {
 	reader, err := screen.NewEmulatorReader(columns, rows, screen.DefaultLimits, nil)
 	if err != nil {
 		return nil, err
 	}
-	return &Screen{reader: reader, shields: shields}, nil
+	return &Screen{reader: reader, redacts: redacts}, nil
 }

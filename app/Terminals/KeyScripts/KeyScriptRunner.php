@@ -33,7 +33,7 @@ final readonly class KeyScriptRunner
     ) {}
 
     /**
-     * What the run does on the frame, with the run as it stands after it. A shielded frame is never acted on.
+     * What the run does on the frame, with the run as it stands after it. A redacted frame is never acted on.
      */
     public function moveOn(ScreenLayout $layout, KeyScriptRun $run, HostFramePayload $frame): KeyMove
     {
@@ -49,7 +49,7 @@ final readonly class KeyScriptRunner
      */
     private function onStep(ScreenLayout $layout, KeyScriptRun $run, HostFramePayload $frame): KeyMove
     {
-        if ($frame->isShielded) {
+        if ($frame->isRedacted) {
             return KeyMove::failed($run);
         }
 

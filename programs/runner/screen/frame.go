@@ -13,7 +13,7 @@ import (
 )
 
 // Frame is the screen as currently shown: every row as runs of one style, the cursor, the buffer and the size. A
-// shielded frame stands for a screen the host would not export, with no rows and no cursor.
+// redacted frame stands for a screen the host would not export, with no rows and no cursor.
 type Frame struct {
 	Epoch         string           `json:"epoch"`
 	Sequence      uint64           `json:"sequence"`
@@ -26,7 +26,7 @@ type Frame struct {
 	IsTooLarge    bool             `json:"is_too_large"`
 	IsUnreadable  bool             `json:"is_unreadable"`
 	HasNoTerminal bool             `json:"has_no_terminal"`
-	IsShielded    bool             `json:"is_shielded"`
+	IsRedacted    bool             `json:"is_redacted"`
 	// Stream names the sender that sent the frame: a sender started over is a new stream, its sequence from one.
 	Stream string `json:"stream"`
 }
@@ -59,16 +59,16 @@ func (reader *EmulatorReader) Frame(epoch string, sequence uint64, now time.Time
 	return reader.frame(epoch, sequence, now)
 }
 
-// ShieldFrame is the placeholder that stands for the screen while a capture barrier is closed: no rows, no cursor.
-func (reader *EmulatorReader) ShieldFrame(epoch string, sequence uint64, now time.Time) Frame {
+// RedactFrame is the placeholder that stands for the screen while a capture barrier is closed: no rows, no cursor.
+func (reader *EmulatorReader) RedactFrame(epoch string, sequence uint64, now time.Time) Frame {
 	reader.lock.Lock()
 	defer reader.lock.Unlock()
 
-	return reader.shieldFrame(epoch, sequence, now)
+	return reader.redactFrame(epoch, sequence, now)
 }
 
-// shieldFrame is the placeholder frame; the caller holds the lock.
-func (reader *EmulatorReader) shieldFrame(epoch string, sequence uint64, now time.Time) Frame {
+// redactFrame is the placeholder frame; the caller holds the lock.
+func (reader *EmulatorReader) redactFrame(epoch string, sequence uint64, now time.Time) Frame {
 	return Frame{
 		Epoch:      epoch,
 		Sequence:   sequence,
@@ -76,7 +76,7 @@ func (reader *EmulatorReader) shieldFrame(epoch string, sequence uint64, now tim
 		Columns:    reader.terminal.Width(),
 		Rows:       [][]Run{},
 		Buffer:     reader.buffer(),
-		IsShielded: true,
+		IsRedacted: true,
 	}
 }
 

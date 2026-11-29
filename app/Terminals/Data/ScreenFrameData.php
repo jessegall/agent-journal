@@ -37,7 +37,7 @@ final class ScreenFrameData extends Data
         public readonly bool $isTooLarge,
         public readonly bool $isUnreadable,
         public readonly bool $hasNoTerminal,
-        public readonly bool $isShielded = false,
+        public readonly bool $isRedacted = false,
         public readonly int $privacyRevision = 0,
         public readonly string|null $stream = null,
         public readonly int $proof = 0,

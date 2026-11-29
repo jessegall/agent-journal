@@ -30,7 +30,7 @@ final class HostOpenPlanPayload extends Data
      * @param  list<string>  $inherit
      * @param  list<string>  $sideSockets
      * @param  list<string>  $readFiles
-     * @param  list<HostShieldRulePayload>  $shieldRules
+     * @param  list<HostRedactRulePayload>  $redactRules
      * @param  list<string>  $keptFiles
      * @param  list<HostStateFilePayload>  $stateFiles
      */
@@ -66,10 +66,10 @@ final class HostOpenPlanPayload extends Data
         #[MapName('read_files')]
         #[OptionalField]
         public readonly array $readFiles = [],
-        #[MapName('shield_rules')]
-        #[DataCollectionOf(HostShieldRulePayload::class)]
+        #[MapName('redact_rules')]
+        #[DataCollectionOf(HostRedactRulePayload::class)]
         #[OptionalField]
-        public readonly array $shieldRules = [],
+        public readonly array $redactRules = [],
         #[OptionalField]
         public readonly string|null $fence = null,
         #[MapName('kept_files')]

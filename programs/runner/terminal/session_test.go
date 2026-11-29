@@ -166,12 +166,12 @@ func (discardingTerminal) Close() error                    { return nil }
 func (discardingTerminal) Resize(uint16, uint16) error     { return nil }
 func (discardingTerminal) Size() (uint16, uint16, error)   { return 40, 5, nil }
 
-// A screen the journal named as secret leaves as a shielded frame with no rows.
-func TestAShieldedScreenLeavesWithoutItsRows(t *testing.T) {
+// A screen the journal named as secret leaves as a redacted frame with no rows.
+func TestARedactedScreenLeavesWithoutItsRows(t *testing.T) {
 	clock := &fakeClock{now: time.Date(2026, 11, 26, 10, 0, 0, 0, time.UTC)}
 	posted := &postedOutputs{}
 	plan := hostapi.OpenPlan{SpoolBytes: 1 << 20, DrainMs: 5000, ExitLogLines: 20, ExitLogBytes: 4096, Type: "terminal", Size: hostapi.TerminalSize{Columns: 40, Rows: 5},
-		ShieldRules: []hostapi.ShieldRule{{Keywords: []string{"custom api key", "use this api key"}, MinKeywords: 2}}}
+		RedactRules: []hostapi.RedactRule{{Keywords: []string{"custom api key", "use this api key"}, MinKeywords: 2}}}
 	outputs, err := newSession(plan, posted.post, clock.Now)
 	if err != nil {
 		t.Fatal(err)
@@ -181,8 +181,8 @@ func TestAShieldedScreenLeavesWithoutItsRows(t *testing.T) {
 
 	frame := screen.Frame(outputs.monotonic())
 
-	if !frame.IsShielded || len(frame.Rows) != 0 {
-		t.Fatalf("the secret screen left with %d rows, shielded %v", len(frame.Rows), frame.IsShielded)
+	if !frame.IsRedacted || len(frame.Rows) != 0 {
+		t.Fatalf("the secret screen left with %d rows, redacted %v", len(frame.Rows), frame.IsRedacted)
 	}
 }
 
@@ -258,13 +258,13 @@ func TestAPrivateEntryNobodyClosesEndsAtItsDeadline(t *testing.T) {
 	}
 }
 
-// While a shield rule matches the screen, no chunk of the process leaves either: a side socket's bytes are withheld
+// While a redact rule matches the screen, no chunk of the process leaves either: a side socket's bytes are withheld
 // with its frames, and they flow again once the screen no longer matches.
-func TestAShieldedScreenWithholdsTheProcesssChunksOnEveryStream(t *testing.T) {
+func TestARedactedScreenWithholdsTheProcesssChunksOnEveryStream(t *testing.T) {
 	clock := &fakeClock{now: time.Date(2026, 11, 26, 10, 0, 0, 0, time.UTC)}
 	posted := &postedOutputs{}
 	plan := hostapi.OpenPlan{SpoolBytes: 1 << 20, DrainMs: 5000, ExitLogLines: 20, ExitLogBytes: 4096, Type: "terminal", Size: hostapi.TerminalSize{Columns: 40, Rows: 5},
-		ShieldRules: []hostapi.ShieldRule{{Keywords: []string{"custom api key", "use this api key"}, MinKeywords: 2}}}
+		RedactRules: []hostapi.RedactRule{{Keywords: []string{"custom api key", "use this api key"}, MinKeywords: 2}}}
 	outputs, err := newSession(plan, posted.post, clock.Now)
 	if err != nil {
 		t.Fatal(err)
@@ -281,7 +281,7 @@ func TestAShieldedScreenWithholdsTheProcesssChunksOnEveryStream(t *testing.T) {
 		chunks += len(output.Chunks)
 	}
 	if chunks != 1 {
-		t.Fatalf("%d side socket chunks left the machine, want only the one sent after the shielded screen", chunks)
+		t.Fatalf("%d side socket chunks left the machine, want only the one sent after the redacted screen", chunks)
 	}
 }
 

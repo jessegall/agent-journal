@@ -50,7 +50,7 @@ still be watched.
   (`app/Terminals/Commands/EndTerminalViews/EndTerminalViewsCommand.php`) ends lapsed views and views of stopped
   runtimes, and deletes views that ended a day ago.
 - The host streams a terminal's screen as frames in the process's output (`programs/runner/screen/frame.go`), and
-  the journal keeps the newest frame of each post as the screen (`app/Terminals/HostFrameScreenPublisher.php`); a shielded
+  the journal keeps the newest frame of each post as the screen (`app/Terminals/HostFrameScreenPublisher.php`); a redacted
   frame is shown hidden.
 - Only the latest frame per runtime is kept, in the cache, for 60 seconds after it arrived
   (`app/Terminals/RuntimeScreen.php`); a frame is never written to the database or a log.

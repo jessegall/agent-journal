@@ -25,7 +25,7 @@ final readonly class RuntimeScreen
     /**
      * Keeps the frame as the runtime's latest when its identity is the current one or newer, and says whether it did.
      * The caller holds the runtime's row lock, so registration changes and admissions of one runtime never interleave;
-     * a shield frame replaces the stored public one with no rows.
+     * a redaction frame replaces the stored public one with no rows.
      */
     public function admit(ScreenRegistration $registration, ScreenFrameData $frame, CarbonImmutable $receivedAt): bool
     {

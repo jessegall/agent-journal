@@ -10,7 +10,7 @@ use App\Support\Command;
 
 /**
  * Revokes every host still enrolled under an installation name, so a machine that is gone stops calling and stops
- * raising its alarms; it answers how many it revoked.
+ * raising its warnings; it answers how many it revoked.
  *
  * @extends Command<int>
  */

@@ -125,7 +125,7 @@ final readonly class DriverProfile
             inherit: $this->inheritedOn($environment->inherited, $start->executablePlace),
             sideSockets: $plan->sideSockets,
             readFiles: $environment->readFiles,
-            shieldRules: $isTerminal ? $this->layout()->shieldRules() : [],
+            redactRules: $isTerminal ? $this->layout()->redactRules() : [],
             restartArgv: $plan->restartWhenFile === null
                 ? []
                 : $this->placed($arguments->build($start->resumed()), $start->executablePlace),

@@ -37,15 +37,15 @@ final readonly class ScreenLayout
     ) {}
 
     /**
-     * The rules the host shields the screens of the layout's secret families by, so none of them leaves the machine.
+     * The rules the host redacts the screens of the layout's secret families by, so none of them leaves the machine.
      *
-     * @return list<ShieldRule>
+     * @return list<RedactRule>
      */
-    public function shieldRules(): array
+    public function redactRules(): array
     {
         $secret = array_filter($this->menus, fn (MenuFamily $family) => $family->isSecret);
 
-        return array_values(array_map(fn (MenuFamily $family) => $family->shieldRule(), $secret));
+        return array_values(array_map(fn (MenuFamily $family) => $family->redactRule(), $secret));
     }
 
     /**

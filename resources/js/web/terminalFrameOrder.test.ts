@@ -15,7 +15,7 @@ function frameOf(epoch: string, sequence: number, stream: string | null = 's1'):
         isTooLarge: false,
         isUnreadable: false,
         hasNoTerminal: false,
-        isShielded: false,
+        isRedacted: false,
         privacyRevision: 0,
         stream,
         proof: 0,
