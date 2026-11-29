@@ -83,14 +83,14 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
     public function locations(string $search, string|null $cursor): ProjectLocationPageData
     {
         if (! $this->canStartAgents()) {
-            return new ProjectLocationPageData([], null);
+            return $this->locationPage([], null);
         }
 
         $actor = $this->actors->actor();
         $owner = $actor->isAgent() ? $this->agentProjects->projectOf($actor->id) : ProjectOwner::global();
 
         if ($actor->isAgent() && $owner->isGlobal()) {
-            return new ProjectLocationPageData([], null);
+            return $this->locationPage([], null);
         }
 
         $installation = $cursor === null ? $this->installationLocation()
@@ -107,10 +107,22 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
 
         $next = $bindings->nextCursor();
 
-        return new ProjectLocationPageData(
+        return $this->locationPage(
             [...$installation, ...array_map($this->bindingLocation(...), array_values($bindings->items()))],
             $next?->encode(),
         );
+    }
+
+    /**
+     * @param  list<ProjectLocationData>  $locations
+     */
+    private function locationPage(array $locations, string|null $nextCursor): ProjectLocationPageData
+    {
+        return ProjectLocationPageData::from([
+            'locations' => $locations,
+            'nextCursor' => $nextCursor,
+            'scratchFolderDescription' => $this->arrangement->scratchFolderDescription(),
+        ]);
     }
 
     public function workspaceFor(

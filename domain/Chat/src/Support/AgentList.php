@@ -6,6 +6,7 @@ namespace Domain\Chat\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\AgentInspection;
+use App\Hosts\ArrangementSetting;
 use App\Messages\Contracts\MessageParticipants;
 use App\Models\Agents\Agent;
 use App\Models\Inboxes\InboxMember;
@@ -49,6 +50,7 @@ final readonly class AgentList
         private MessageParticipants $participants,
         private ProfileResolver $profiles,
         private QuestionSummaryReader $questions,
+        private ArrangementSetting $arrangement,
     ) {}
 
     /**
@@ -143,12 +145,14 @@ final readonly class AgentList
         ): AgentOptionData {
             $row = $byAgent[$agent->agentId];
 
-            return AgentOptionData::from($agent, new AgentChatSummary(
+            $activity = new AgentChatSummary(
                 $agent->agentId === $designated || in_array($agent->profileKey, $mainProfiles, true),
                 $unread[$row->inboxId] ?? 0,
                 $row->lastActiveAt === null ? null : CarbonImmutable::parse($row->lastActiveAt),
                 in_array($row->inboxId, $waiting, true),
-            ));
+            );
+
+            return AgentOptionData::fromAgentOption($agent, $activity, $this->arrangement->scratchFolderDescription());
         }, $agents);
     }
 

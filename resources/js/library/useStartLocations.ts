@@ -12,6 +12,7 @@ export function useStartLocations() {
     const nextCursor = ref<string | null>(null);
     const isLoading = ref(false);
     const search = ref('');
+    const scratchFolderDescription = ref('');
     let latest = 0;
 
     function read(cursor: string | null): void {
@@ -34,6 +35,7 @@ export function useStartLocations() {
 
                 locations.value = cursor === null ? page.locations : [...locations.value, ...page.locations];
                 nextCursor.value = page.nextCursor;
+                scratchFolderDescription.value = page.scratchFolderDescription;
             },
             onFinish: () => {
                 if (asked === latest) {
@@ -47,6 +49,7 @@ export function useStartLocations() {
         locations,
         nextCursor,
         isLoading,
+        scratchFolderDescription,
         search,
         /** Reads the first page of the search. */
         find(words: string): void {

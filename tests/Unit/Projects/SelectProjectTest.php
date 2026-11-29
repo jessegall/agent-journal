@@ -157,7 +157,7 @@ final class SelectProjectTest extends TestCase
 
             public function locations(string $search, string|null $cursor): ProjectLocationPageData
             {
-                return new ProjectLocationPageData([], null);
+                return new ProjectLocationPageData([], null, 'The agent keeps its own folder.');
             }
 
             public function workspaceFor(

@@ -117,7 +117,6 @@ onMounted(() => reader.find(""));
           @click="choose(null)"
         >
           <span class="text-text">No project</span>
-          <span class="text-meta text-text-3">An empty folder of its own</span>
         </MenuItem>
         <MenuItem
           v-for="row in reader.locations.value"
@@ -144,7 +143,7 @@ onMounted(() => reader.find(""));
       </div>
     </Popover>
     <p v-if="location === null" class="m-0 text-small text-text-3" data-empty-folder>
-      It starts in an empty folder of its own; a project can be given to it later.
+      {{ reader.scratchFolderDescription.value }}
     </p>
     <p v-else-if="location.refusal !== null" class="m-0 text-small text-danger" role="alert" data-project-refusal>
       {{ location.refusal }}

@@ -18,7 +18,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * An agent Home lists, live or idle, with the actions it offers now and its chat with the viewer as the chat list shows
  * it.
  *
- * @method static static from(array<string, mixed>|HomeAgent $agent, AgentChatSummary ...$activity)
  */
 #[TypeScript]
 final class AgentOptionData extends Data
@@ -67,10 +66,14 @@ final class AgentOptionData extends Data
         public readonly bool $waitsOnYou,
         // Where its next session starts: project, machine, environment, files mode and worktree branch.
         public readonly AgentWorkspaceData|null $workspace = null,
+        public readonly string|null $scratchFolderDescription = null,
     ) {}
 
-    public static function fromAgentOption(HomeAgent $agent, AgentChatSummary $activity): self
-    {
+    public static function fromAgentOption(
+        HomeAgent $agent,
+        AgentChatSummary $activity,
+        string $scratchFolderDescription,
+    ): self {
         return self::from([
             'id' => $agent->agentId,
             'name' => $agent->name,
@@ -99,6 +102,7 @@ final class AgentOptionData extends Data
             'lastActiveAt' => $activity->lastActiveAt?->toIso8601String(),
             'waitsOnYou' => $activity->waitsOnYou,
             'workspace' => $agent->workspace,
+            'scratchFolderDescription' => $agent->workspace === null ? $scratchFolderDescription : null,
         ]);
     }
 }

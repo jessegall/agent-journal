@@ -51,10 +51,11 @@ final readonly class LocationQuery
     {
         $page = $directory->locations($this->search, $this->cursor);
 
-        return new ProjectLocationPageData(
-            $page->locations,
-            $page->nextCursor === null ? null : $this->wrap($page->nextCursor),
-        );
+        return ProjectLocationPageData::from([
+            'locations' => $page->locations,
+            'nextCursor' => $page->nextCursor === null ? null : $this->wrap($page->nextCursor),
+            'scratchFolderDescription' => $page->scratchFolderDescription,
+        ]);
     }
 
     private function wrap(string $cursor): string

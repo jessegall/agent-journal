@@ -20,7 +20,15 @@ function location(label: string) {
 }
 
 function answer(reload: Reload, labels: string[], nextCursor: string | null): void {
-    reload.onSuccess({ props: { startLocations: { locations: labels.map(location), nextCursor } } });
+    reload.onSuccess({
+        props: {
+            startLocations: {
+                locations: labels.map(location),
+                nextCursor,
+                scratchFolderDescription: 'The agent keeps its own folder.',
+            },
+        },
+    });
     reload.onFinish();
 }
 

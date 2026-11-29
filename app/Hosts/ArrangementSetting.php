@@ -97,6 +97,13 @@ final readonly class ArrangementSetting
         );
     }
 
+    public function scratchFolderDescription(): string
+    {
+        return $this->arrangement->isContained()
+            ? 'Files in its scratch folder are lost when its container ends.'
+            : 'The agent keeps an empty folder of its own for its files.';
+    }
+
     /**
      * The source an agent's chosen workspace comes from: the installation's configured source for its own
      * environment, the folder a binding registered on its own host, or the volume of a published import.

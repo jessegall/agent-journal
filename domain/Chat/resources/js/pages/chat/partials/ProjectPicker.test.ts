@@ -39,6 +39,7 @@ vi.mock("@library/useStartLocations", () => ({
   useStartLocations: () => ({
     locations: reader.locations,
     nextCursor: reader.nextCursor,
+    scratchFolderDescription: makeRef("The agent keeps an empty folder of its own for its files."),
     isLoading: reader.isLoading,
     search: reader.search,
     find: (words: string) => {

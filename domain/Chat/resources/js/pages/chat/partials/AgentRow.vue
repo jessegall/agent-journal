@@ -23,12 +23,14 @@ const emit = defineEmits<{ switchDriver: []; sessionEnded: [] }>();
 
 const name = computed(() => (props.agent.isMain ? `${props.agent.name} · main` : props.agent.name));
 // The model and effort in quiet text; an agent with no session names none.
-// Where the next session starts, from the workspace the agent was made with: it stays the same on every turn request.
+// Where the next session starts.
 const workspaceLine = computed(() => {
   const workspace = props.agent.workspace;
 
   if (!workspace) {
-    return "";
+    return props.agent.scratchFolderDescription
+      ? `No project · ${props.agent.scratchFolderDescription}`
+      : "No project";
   }
 
   const files = workspace.mode === "worktree" ? `Git worktree ${workspace.branch ?? ""}`.trim() : "the files directly";
