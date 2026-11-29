@@ -41,8 +41,9 @@ final class RecoverDraftToolTest extends McpToolEntryTestCase
 
         $opened = $journal->runAs('Writer', new OpenDocumentCommand((string) $document->number));
 
+        $documentDraft = DocumentDraft::query()->where('document_id', $document->id)->sole();
         $retained = RetainedDraft::create(
-            DocumentDraft::query()->where('document_id', $document->id)->sole(),
+            $documentDraft,
             'The session ended.',
             ActorReference::of($start->agent),
         );

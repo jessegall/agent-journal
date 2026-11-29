@@ -87,12 +87,14 @@ final class CancelPlanTest extends TestCase
             [$plan->fresh()?->status, $plan->fresh()?->cancel_reason],
         );
 
+        $task = Task::query()->whereKey($plan->taskIds())->orderBy('number')->pluck('status');
         $this->assertSame(
             [TaskStatus::Open, TaskStatus::Started],
-            Task::query()->whereKey($plan->taskIds())->orderBy('number')->pluck('status')->all(),
+            $task->all(),
         );
 
-        $this->assertSame($assignments, AssignmentRecord::query()->withoutGlobalScopes()->count());
+        $assignmentRecord = AssignmentRecord::query()->withoutGlobalScopes()->count();
+        $this->assertSame($assignments, $assignmentRecord);
         $this->journal->assertEventCount(PlanCancelled::class, 1);
     }
 

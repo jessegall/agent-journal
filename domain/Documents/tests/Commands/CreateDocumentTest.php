@@ -150,7 +150,8 @@ final class CreateDocumentTest extends TestCase
             self::TITLE_REQUIRED,
         );
 
-        $this->assertSame(0, Document::query()->count());
+        $document = Document::query()->count();
+        $this->assertSame(0, $document);
     }
 
     public function test_a_two_line_abstract_or_too_many_links_leaves_no_row_and_names_the_field(): void
@@ -274,7 +275,8 @@ final class CreateDocumentTest extends TestCase
             new CreateDocumentCommand('Design', 'What we build', "Text\n", TestProjects::local()->id, [$task]),
         );
 
-        $this->assertSame(1, Link::query()->count());
+        $link = Link::query()->count();
+        $this->assertSame(1, $link);
 
         $message = $this->messageFor(8);
         $this->actAsAgent(9);
@@ -288,7 +290,8 @@ final class CreateDocumentTest extends TestCase
 
             $this->fail('A document about a private message was created.');
         } catch (RecordUnavailable) {
-            $this->assertSame(1, Document::query()->count());
+            $document = Document::query()->count();
+            $this->assertSame(1, $document);
         }
 
         $this->expectException(CommandInputInvalid::class);
@@ -331,10 +334,12 @@ final class CreateDocumentTest extends TestCase
         $this->bus()->run(new CreateDocumentCommand('Guide', 'For everyone', "Text\n", ProjectOwner::GLOBAL_KEY));
 
         $this->journal->actAs('Ada');
-        $this->assertSame([null], Document::query()->pluck('project_id')->all());
+        $document = Document::query()->pluck('project_id');
+        $this->assertSame([null], $document->all());
         $this->journal->actAs('Cy');
 
-        $this->assertEqualsCanonicalizing([$shop, null], Document::query()->pluck('project_id')->all());
+        $document3 = Document::query()->pluck('project_id');
+        $this->assertEqualsCanonicalizing([$shop, null], $document3->all());
     }
 
     public function test_an_agent_cannot_make_a_global_document(): void
@@ -345,7 +350,8 @@ final class CreateDocumentTest extends TestCase
             new CreateDocumentCommand('Guide', 'For everyone', "Text\n", ProjectOwner::GLOBAL_KEY),
         ));
 
-        $this->assertSame(0, Document::query()->acrossProjects()->count());
+        $document = Document::query()->acrossProjects()->count();
+        $this->assertSame(0, $document);
     }
 
     public function test_a_report_belongs_to_the_project_of_the_agent_that_files_it(): void
@@ -355,7 +361,8 @@ final class CreateDocumentTest extends TestCase
 
         $this->bus()->run(new CreateReportCommand('Check', 'What we found', "Text\n", $shop));
 
-        $this->assertSame([$shop], Report::query()->pluck('project_id')->all());
+        $report = Report::query()->pluck('project_id');
+        $this->assertSame([$shop], $report->all());
     }
 
     private function bus(): CommandBus

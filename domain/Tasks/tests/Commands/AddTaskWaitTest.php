@@ -69,7 +69,8 @@ final class AddTaskWaitTest extends TestCase
             TaskWaitRefused::class,
         );
 
-        $this->assertSame(1, TaskWait::query()->count());
+        $taskWait = TaskWait::query()->count();
+        $this->assertSame(1, $taskWait);
     }
 
     private function runCommand(object $command): void

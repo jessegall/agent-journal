@@ -70,9 +70,10 @@ final class RemoveTaskWaitTest extends TestCase
 
         $this->runCommand(new RemoveTaskWaitCommand($this->second->id, $this->first->id));
 
+        $taskWaitHistory = TaskWaitHistory::query()->orderBy('created_at')->orderBy('id')->pluck('change');
         $this->assertSame(
             [TaskWaitChange::Added, TaskWaitChange::Removed],
-            TaskWaitHistory::query()->orderBy('created_at')->orderBy('id')->pluck('change')->all(),
+            $taskWaitHistory->all(),
         );
 
         $this->assertSame([$this->second->id], $this->waits()->readyAmong([$this->second->id]));

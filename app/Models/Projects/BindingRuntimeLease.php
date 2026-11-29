@@ -9,6 +9,7 @@ use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
 use App\Events\Connections\BindingRuntimeLeaseRevoked;
 use App\Events\Connections\BindingRuntimeStopConfirmed;
+use App\Events\Connections\ProjectBindingLeased;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
@@ -59,7 +60,8 @@ final class BindingRuntimeLease extends JournalModel implements ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * The runtime's lease in its generation, made on its first renewal and moved to the new expiry on each one after.
+     * The runtime's own lease on the folder under its agent's grant, in its generation, made on its first renewal and
+     * moved to the new expiry on each one after; every runtime of the folder holds its own, so two never share one.
      */
     public static function create(
         ProjectBinding $binding,
@@ -76,6 +78,7 @@ final class BindingRuntimeLease extends JournalModel implements ReadableModel
         $lease->grant_id = $grant->id;
         $lease->expires_at = $expiresAt;
         $lease->saveAndAssert();
+        $lease->raise(new ProjectBindingLeased($binding->id, $runtimeId));
 
         return $lease;
     }

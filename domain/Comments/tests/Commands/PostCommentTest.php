@@ -111,7 +111,8 @@ final class PostCommentTest extends TestCase
             SubmissionKeyConflict::class,
         );
 
-        $this->assertSame(1, Comment::query()->count());
+        $comment = Comment::query()->count();
+        $this->assertSame(1, $comment);
     }
 
     public function test_a_record_that_is_not_there_takes_no_comment(): void
@@ -123,7 +124,8 @@ final class PostCommentTest extends TestCase
             RecordUnavailable::class,
         );
 
-        $this->assertSame(0, Comment::query()->count());
+        $comment = Comment::query()->count();
+        $this->assertSame(0, $comment);
     }
 
     public function test_a_comment_on_the_whole_note_is_listed_and_leads_to_the_note(): void

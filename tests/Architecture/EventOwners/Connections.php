@@ -304,7 +304,7 @@ return [
     ],
     ProjectBindingLeased::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'ProjectBinding::holdLease',
+        'owner' => 'BindingRuntimeLease::create',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProjectBindingLeased('binding', 'runtime'),

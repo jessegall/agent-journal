@@ -68,8 +68,10 @@ final class ReadPostTest extends GuardedRouteEntryTestCase
      */
     private function readOf(RouteCall $call, string $messageId): RouteCall
     {
+        $message = Message::query()->findOrFail($messageId);
+
         return $call
-            ->reply(ReadMessageCommand::class, ShownMessage::of(Message::query()->findOrFail($messageId)))
+            ->reply(ReadMessageCommand::class, ShownMessage::of($message))
             ->expects(ReadMessageCommand::class, ['messageId' => $messageId]);
     }
 }

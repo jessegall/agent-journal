@@ -46,9 +46,10 @@ final class AddPhaseTest extends TestCase
             $this->journal->run(new AddPhaseCommand($this->plan->id, $title));
         }
 
+        $phase = Phase::query()->where('plan_id', $this->plan->id)->orderBy('number')->pluck('title');
         $this->assertSame(
             ['Read', 'Build', 'Check'],
-            Phase::query()->where('plan_id', $this->plan->id)->orderBy('number')->pluck('title')->all(),
+            $phase->all(),
         );
     }
 
@@ -67,6 +68,7 @@ final class AddPhaseTest extends TestCase
             PlanMissing::class,
         );
 
-        $this->assertSame(0, Phase::query()->count());
+        $phase = Phase::query()->count();
+        $this->assertSame(0, $phase);
     }
 }

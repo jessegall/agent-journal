@@ -65,10 +65,10 @@ final class StartSequenceTest extends TestCase
 
     public function test_a_failed_push_rolls_the_start_back(): void
     {
-        AgentStackRow::query()->withoutGlobalScopes()
+        $stack = AgentStackRow::query()->withoutGlobalScopes()
             ->forTarget($this->journal->sessionOf('Writer')->target)
-            ->sole()
-            ->closeAt(CarbonImmutable::now());
+            ->sole();
+        $stack->closeAt(CarbonImmutable::now());
 
         $this->journal->assertRefused(StackAlreadyClosed::class, fn () => $this->runs->startRun(self::RUN, 'Writer'));
 

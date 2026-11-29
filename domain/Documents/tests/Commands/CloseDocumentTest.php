@@ -115,7 +115,8 @@ final class CloseDocumentTest extends TestCase
         $this->assertSame(self::BODY, $this->documents()->revision(1, 1)->body);
         $this->assertTrue($this->documents()->revision(1, 1)->isHistorical);
         $this->assertCount(2, $this->documents()->revisions(1, 1));
-        $this->assertSame(0, DocumentDraft::query()->count());
+        $documentDraft = DocumentDraft::query()->count();
+        $this->assertSame(0, $documentDraft);
     }
 
     public function test_an_unchanged_draft_adds_no_revision_and_a_repeated_close_returns_the_first_outcome(): void
@@ -129,7 +130,8 @@ final class CloseDocumentTest extends TestCase
         $this->assertSame([1, false], [$first->revisionNumber, $first->isPublished]);
 
         $this->assertEquals($first, $repeated);
-        $this->assertSame(1, DocumentClose::query()->count());
+        $documentClose = DocumentClose::query()->count();
+        $this->assertSame(1, $documentClose);
         $this->assertSame('1', $this->documents()->show(1)->revision);
     }
 
@@ -241,13 +243,15 @@ final class CloseDocumentTest extends TestCase
         DB::transaction(fn () => $this->endSession(9, 90));
         DB::transaction(fn () => $this->endSession(8, 80));
 
-        $this->assertSame(0, DocumentDraft::query()->count());
+        $documentDraft = DocumentDraft::query()->count();
+        $this->assertSame(0, $documentDraft);
 
         $this->assertSame(['2', '1'], [$this->documents()->show(1)->revision, $this->documents()->show(2)->revision]);
 
+        $documentClose = DocumentClose::query()->orderBy('closed_at')->get();
         $this->assertSame(
             [CloseCause::Lifecycle, CloseCause::Lifecycle],
-            DocumentClose::query()->orderBy('closed_at')->get()->pluck('cause')->all(),
+            $documentClose->pluck('cause')->all(),
         );
     }
 
@@ -271,8 +275,10 @@ final class CloseDocumentTest extends TestCase
             SimulatedFailure::class,
         );
 
-        $this->assertSame(1, DocumentDraft::query()->count());
-        $this->assertSame(0, DocumentClose::query()->count());
+        $documentDraft = DocumentDraft::query()->count();
+        $this->assertSame(1, $documentDraft);
+        $documentClose = DocumentClose::query()->count();
+        $this->assertSame(0, $documentClose);
     }
 
     private function documents(): DocumentResolver

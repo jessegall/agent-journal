@@ -96,7 +96,8 @@ final class RecordPhaseCheckTest extends TestCase
             PhaseCheckRefused::class,
         );
 
-        $this->assertSame(0, PhaseCheck::query()->count());
+        $phaseCheck = PhaseCheck::query()->count();
+        $this->assertSame(0, $phaseCheck);
     }
 
     public function test_a_receipt_from_before_the_last_task_change_is_stale(): void

@@ -85,7 +85,8 @@ final class UnassignPlanWorkTest extends TestCase
 
         $this->unassignWork($this->working->assignmentIdentity(), $root->reference);
 
-        $this->assertSame(0, AssignmentRecord::query()->count());
+        $assignmentRecord = AssignmentRecord::query()->count();
+        $this->assertSame(0, $assignmentRecord);
     }
 
     /**

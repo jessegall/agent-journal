@@ -54,7 +54,8 @@ final class CommitUploadTest extends TestCase
         }
 
         $bus->run(new AppendUploadCommand($id, 0, $part, $chunkDigest));
-        $this->assertSame(32, TextUploadChunk::query()->count());
+        $textUploadChunk = TextUploadChunk::query()->count();
+        $this->assertSame(32, $textUploadChunk);
 
         $this->assertThrows(
             fn () => $bus->run(new AppendUploadCommand($id, 0, 'different', hash('sha256', 'different'))),

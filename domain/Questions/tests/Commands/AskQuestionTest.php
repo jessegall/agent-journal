@@ -95,7 +95,8 @@ final class AskQuestionTest extends TestCase
             );
         }
 
-        $this->assertSame(0, Question::query()->count());
+        $question = Question::query()->count();
+        $this->assertSame(0, $question);
     }
 
     public function test_a_chat_the_asker_is_not_in_and_a_target_outside_the_chat_are_refused(): void
@@ -119,7 +120,8 @@ final class AskQuestionTest extends TestCase
             InboxUnavailable::class,
         );
 
-        $this->assertSame(0, Question::query()->count());
+        $question = Question::query()->count();
+        $this->assertSame(0, $question);
     }
 
     public function test_a_question_asked_by_an_agent_of_one_project_is_missing_under_another(): void
@@ -136,7 +138,8 @@ final class AskQuestionTest extends TestCase
         ));
 
         $this->journal->actAs('Owner')->selectProject('B');
-        $this->assertFalse(Question::query()->whereKey($questionId)->exists());
+        $question = Question::query()->whereKey($questionId)->exists();
+        $this->assertFalse($question);
         $this->journal->selectProject('A');
         $this->assertSame($projectA->id, Question::query()->findOrFail($questionId)->project_id);
     }

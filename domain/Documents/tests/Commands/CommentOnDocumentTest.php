@@ -102,7 +102,8 @@ final class CommentOnDocumentTest extends TestCase
             DocumentMissing::class,
         );
 
-        $this->assertSame(0, Comment::query()->count());
+        $comment = Comment::query()->count();
+        $this->assertSame(0, $comment);
     }
 
     public function test_a_user_comments_on_the_whole_document_and_on_an_exact_quote_without_changing_it(): void

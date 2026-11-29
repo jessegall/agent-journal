@@ -67,8 +67,9 @@ final class RuleFixtures
 
         Assert::assertSame(RuleStatus::Active, $rule->status, "The rule {$name} does not hold.");
 
+        $rule2 = Rule::query()->active()->whereKey($rule->id)->exists();
         Assert::assertTrue(
-            Rule::query()->active()->whereKey($rule->id)->exists(),
+            $rule2,
             "The rule {$name} is not among those that hold.",
         );
 

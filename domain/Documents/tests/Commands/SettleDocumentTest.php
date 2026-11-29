@@ -178,7 +178,8 @@ final class SettleDocumentTest extends TestCase
             $this->facts,
         );
 
-        $this->assertCount(1, Document::query()->sole()->settlements());
+        $document = Document::query()->sole();
+        $this->assertCount(1, $document->settlements());
     }
 
     private function documents(): DocumentResolver

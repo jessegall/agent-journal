@@ -52,7 +52,8 @@ final class HideLeftInboxNotificationsTest extends TestCase
         );
 
         $this->assertSame(1, $hidden);
-        $this->assertSame(1, NotificationReceipt::query()->whereNull('hidden_at')->count());
+        $notificationReceipt = NotificationReceipt::query()->whereNull('hidden_at')->count();
+        $this->assertSame(1, $notificationReceipt);
     }
 
     private function ask(string $agent): void

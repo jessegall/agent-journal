@@ -4,16 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\Library;
 
-use App\Web\Attributes\Optional;
-use App\Web\Attributes\WindowOnly;
-use App\Web\Creation\Buildable;
 use Spatie\LaravelData\Data;
 
-#[WindowOnly, Optional]
+#[\App\Web\Attributes\WindowOnly, \App\Web\Attributes\Optional]
 final class BooksPaneData extends Data
 {
-    /** @use Buildable<BooksPaneDataFields> */
-    use Buildable;
+    /** @use \App\Web\Creation\Buildable<BooksPaneDataFields> */
+    use \App\Web\Creation\Buildable;
 
     protected const string FIELDS = BooksPaneDataFields::class;
 

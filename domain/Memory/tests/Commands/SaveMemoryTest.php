@@ -65,7 +65,8 @@ final class SaveMemoryTest extends TestCase
         $second = $this->journal->run(new SaveMemoryCommand('Once.', 5), self::REQUEST_KEY);
 
         $this->assertSame($first, $second);
-        $this->assertSame(1, Memory::query()->count());
+        $memory = Memory::query()->count();
+        $this->assertSame(1, $memory);
     }
 
     public function test_a_blank_text_and_a_weight_outside_one_to_ten_are_refused_naming_the_field(): void
@@ -88,7 +89,8 @@ final class SaveMemoryTest extends TestCase
             'weight:',
         );
 
-        $this->assertSame(0, Memory::query()->count());
+        $memory = Memory::query()->count();
+        $this->assertSame(0, $memory);
     }
 
     public function test_the_lightest_and_the_heaviest_weight_are_kept_under_the_next_numbers(): void
@@ -96,6 +98,7 @@ final class SaveMemoryTest extends TestCase
         $this->journal->run(new SaveMemoryCommand('Lightest.', Memory::LIGHTEST));
         $this->journal->run(new SaveMemoryCommand('Heaviest.', Memory::HEAVIEST));
 
-        $this->assertSame([1, 2], Memory::query()->orderBy('number')->pluck('number')->all());
+        $memory = Memory::query()->orderBy('number')->pluck('number');
+        $this->assertSame([1, 2], $memory->all());
     }
 }

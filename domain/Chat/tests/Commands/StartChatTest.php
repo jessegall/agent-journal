@@ -36,15 +36,18 @@ final class StartChatTest extends TestCase
     {
         $inboxId = $this->journal->run(new StartChatCommand($this->members()));
 
-        $this->assertTrue(Inbox::query()->whereKey($inboxId)->exists());
-        $this->assertSame(0, Message::query()->inInbox($inboxId)->count());
+        $inbox = Inbox::query()->whereKey($inboxId)->exists();
+        $this->assertTrue($inbox);
+        $message = Message::query()->inInbox($inboxId)->count();
+        $this->assertSame(0, $message);
     }
 
     public function test_an_editor_starts_with_text(): void
     {
         $inboxId = $this->journal->run(new StartChatCommand($this->members(), firstMessage: 'Look at the plan.'));
 
-        $this->journal->assertMessageSent(Inbox::query()->findOrFail($inboxId), 'Owner', 'Look at the plan.');
+        $inbox = Inbox::query()->findOrFail($inboxId);
+        $this->journal->assertMessageSent($inbox, 'Owner', 'Look at the plan.');
     }
 
     public function test_a_retried_start_returns_the_saved_chat_and_sends_once(): void
@@ -56,7 +59,8 @@ final class StartChatTest extends TestCase
         $again = $this->journal->run($start, $key);
 
         $this->assertSame($first, $again);
-        $this->journal->assertMessageSent(Inbox::query()->findOrFail($first), 'Owner', 'Look at the plan.');
+        $inbox = Inbox::query()->findOrFail($first);
+        $this->journal->assertMessageSent($inbox, 'Owner', 'Look at the plan.');
     }
 
     public function test_a_titled_start_of_members_with_a_chat_reaches_that_chat(): void

@@ -83,6 +83,7 @@ final class CreateChatMessageTest extends TestCase
             ChatSourceRefused::class,
         );
 
-        $this->assertSame($before, ChatMessage::query()->withoutGlobalScopes()->count());
+        $chatMessage = ChatMessage::query()->withoutGlobalScopes()->count();
+        $this->assertSame($before, $chatMessage);
     }
 }

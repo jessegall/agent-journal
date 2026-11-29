@@ -11,7 +11,6 @@ use App\Concerns\OrdersById;
 use App\Connections\Enums\BindingReadiness;
 use App\Events\Connections\ProjectBindingCreated;
 use App\Events\Connections\ProjectBindingEnvironmentAssigned;
-use App\Events\Connections\ProjectBindingLeased;
 use App\Events\Connections\ProjectBindingLeaseEnded;
 use App\Events\Connections\ProjectBindingReadinessChanged;
 use App\Events\Connections\ProjectBindingRevoked;
@@ -214,20 +213,6 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
         }
 
         return $this->presence_receipt;
-    }
-
-    /**
-     * Renews one runtime's own lease on the folder under its agent's grant, in its generation; every runtime of the
-     * folder holds its own, so two workers never share one.
-     */
-    public function holdLease(
-        string $runtimeId,
-        int $runtimeGeneration,
-        PlacementGrant $grant,
-        CarbonImmutable $expiresAt,
-    ): void {
-        BindingRuntimeLease::create($this, $runtimeId, $runtimeGeneration, $grant, $expiresAt);
-        $this->raise(new ProjectBindingLeased($this->id, $runtimeId));
     }
 
     /**

@@ -150,7 +150,8 @@ final class PostTextCommentTest extends TestCase
             TargetHasNoText::class,
         );
 
-        $this->assertSame(0, Comment::query()->count());
+        $comment = Comment::query()->count();
+        $this->assertSame(0, $comment);
     }
 
     public function test_a_comment_on_lines_of_a_version_is_checked_against_that_text(): void
@@ -159,8 +160,9 @@ final class PostTextCommentTest extends TestCase
         $project = Project::create('shop', 'Shop');
         $environment = Environment::createForDefault($project);
 
+        $host = Host::query()->findOrFail($this->host->hostId);
         $this->binding = ProjectBinding::create(
-            Host::query()->findOrFail($this->host->hostId),
+            $host,
             $project,
             $environment,
             Agent::create('Shop main agent', 'main-agent', $environment->installation_workspace),
@@ -176,7 +178,8 @@ final class PostTextCommentTest extends TestCase
             new PostTextCommentCommand($target, 'Why empty?', TextRange::lines($digest, 3, 3), (string) Str::uuid()),
         );
 
-        $this->assertSame([$digest], CommentAnchor::query()->pluck('version_id')->all());
+        $commentAnchor = CommentAnchor::query()->pluck('version_id');
+        $this->assertSame([$digest], $commentAnchor->all());
 
         $this->expectException(InvalidTextRange::class);
 
@@ -191,8 +194,9 @@ final class PostTextCommentTest extends TestCase
         $project = Project::create('shop', 'Shop');
         $environment = Environment::createForDefault($project);
 
+        $host = Host::query()->findOrFail($this->host->hostId);
         $this->binding = ProjectBinding::create(
-            Host::query()->findOrFail($this->host->hostId),
+            $host,
             $project,
             $environment,
             Agent::create('Shop main agent', 'main-agent', $environment->installation_workspace),
@@ -282,7 +286,8 @@ final class PostTextCommentTest extends TestCase
         try {
             $this->bus()->run(new PostCommentCommand($snapshot, 'Hello.', (string) Str::uuid()));
         } finally {
-            $this->assertSame(0, Comment::query()->count());
+            $comment = Comment::query()->count();
+            $this->assertSame(0, $comment);
         }
     }
 

@@ -99,7 +99,8 @@ final class UndockSourceTest extends TestCase
         $retried = $this->runKeyed($this->dockTask(), $key);
 
         $this->assertEquals($added, $retried);
-        $this->assertSame(0, DockPlacement::query()->count());
+        $dockPlacement = DockPlacement::query()->count();
+        $this->assertSame(0, $dockPlacement);
     }
 
     public function test_a_guessed_placement_is_nothing_to_act_on(): void
@@ -117,7 +118,8 @@ final class UndockSourceTest extends TestCase
         );
 
         $this->assertEquals(DockResult::unavailable(), $guessed);
-        $this->assertSame(1, DockPlacement::query()->count());
+        $dockPlacement = DockPlacement::query()->count();
+        $this->assertSame(1, $dockPlacement);
     }
 
     private function dockTask(): DockSourceCommand

@@ -93,7 +93,8 @@ final class RecoverDraftTest extends TestCase
         $stack->run(fn () => $listener->handle($closed));
         $stack->run(fn () => $listener->handle($closed));
         $kept = RetainedDraft::query()->sole();
-        $this->assertSame(0, DocumentDraft::query()->count());
+        $documentDraft = DocumentDraft::query()->count();
+        $this->assertSame(0, $documentDraft);
         $this->assertSame('1', $this->app->make(DocumentResolver::class)->show($created->number)->revision);
         $notice = DriverRequest::query()->where('operation', DriverOperation::Deliver)->sole()->parts[0];
         $this->assertInstanceOf(MessageTextData::class, $notice);

@@ -84,7 +84,8 @@ final class LogTaskRunTest extends TestCase
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
 
         $this->assertThrows(fn () => $this->runCommand(new LogTaskRunCommand($task->id, 1, 'No run yet.')));
-        $this->assertSame(0, TaskLogEntry::query()->where('task_id', $task->id)->count());
+        $taskLogEntry = TaskLogEntry::query()->where('task_id', $task->id)->count();
+        $this->assertSame(0, $taskLogEntry);
     }
 
     /**

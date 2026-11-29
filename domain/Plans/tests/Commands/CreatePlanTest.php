@@ -105,7 +105,8 @@ final class CreatePlanTest extends TestCase
             "{$field}:",
         );
 
-        $this->assertSame(0, Plan::query()->count());
+        $plan = Plan::query()->count();
+        $this->assertSame(0, $plan);
     }
 
     public function test_a_plan_belongs_to_its_project_and_its_phase_takes_the_same(): void

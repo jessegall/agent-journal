@@ -69,6 +69,7 @@ final class CreateReminderTest extends TestCase
             'dueAt:',
         );
 
-        $this->assertSame(0, Reminder::query()->count());
+        $reminder = Reminder::query()->count();
+        $this->assertSame(0, $reminder);
     }
 }

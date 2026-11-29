@@ -166,9 +166,9 @@ final class AgentDispatchRequest extends JournalModel implements ReadableModel
     /**
      * The request made under the start id; none before it was asked.
      */
-    public static function findForStartRequest(string $startRequestId): self|null
+    public static function findForStartRequest(string $requestId): self|null
     {
-        return self::query()->forStartRequest($startRequestId)->first();
+        return self::query()->forStartRequest($requestId)->first();
     }
 
     public static function findLockedById(string $id): self
@@ -182,8 +182,8 @@ final class AgentDispatchRequest extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function forStartRequest(Builder $query, string $startRequestId): void
+    protected function forStartRequest(Builder $query, string $requestId): void
     {
-        $query->where('start_request_id', $startRequestId);
+        $query->where('start_request_id', $requestId);
     }
 }

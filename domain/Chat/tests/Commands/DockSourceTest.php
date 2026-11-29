@@ -126,7 +126,8 @@ final class DockSourceTest extends TestCase
         $this->assertSame([DockOutcome::Added, DockOutcome::Present], [$added->outcome, $present->outcome]);
 
         $this->assertSame($added->placementId, $present->placementId);
-        $this->assertSame(1, DockPlacement::query()->count());
+        $dockPlacement = DockPlacement::query()->count();
+        $this->assertSame(1, $dockPlacement);
     }
 
     public function test_a_placement_carries_its_sources_project_and_a_dock_under_one_project_shows_only_its_own(): void
@@ -150,8 +151,10 @@ final class DockSourceTest extends TestCase
         );
 
         $this->journal->selectProject('B');
-        $this->assertSame(1, DockPlacement::query()->count());
-        $this->assertTrue(DockPlacement::query()->whereKey($inB->placementId)->exists());
+        $dockPlacement6 = DockPlacement::query()->count();
+        $this->assertSame(1, $dockPlacement6);
+        $dockPlacement = DockPlacement::query()->whereKey($inB->placementId)->exists();
+        $this->assertTrue($dockPlacement);
     }
 
     public function test_an_agent_out_of_sight_is_refused_before_anything_is_docked(): void
@@ -161,7 +164,8 @@ final class DockSourceTest extends TestCase
         try {
             $this->app->make(DockRequests::class)->inboxWith(strtolower((string) Str::ulid()));
         } finally {
-            $this->assertSame(0, DockPlacement::query()->count());
+            $dockPlacement = DockPlacement::query()->count();
+            $this->assertSame(0, $dockPlacement);
         }
     }
 
@@ -220,7 +224,8 @@ final class DockSourceTest extends TestCase
             ->expectsOutputToContain("\"outcome\":\"added\",\"placementId\":\"{$placement->id}\"")
             ->assertExitCode(0);
 
-        $this->assertSame(0, DockPlacement::query()->count());
+        $dockPlacement = DockPlacement::query()->count();
+        $this->assertSame(0, $dockPlacement);
     }
 
     public function test_an_agent_in_several_conversations_names_one_before_anything_is_docked(): void
@@ -246,7 +251,8 @@ final class DockSourceTest extends TestCase
             ->expectsOutputToContain(ChatUnavailable::unnamed()->getMessage())
             ->assertFailed();
 
-        $this->assertSame(0, DockPlacement::query()->count());
+        $dockPlacement = DockPlacement::query()->count();
+        $this->assertSame(0, $dockPlacement);
     }
 
     public function test_a_message_docked_from_its_row_answers_added_then_present_and_shows_its_first_line(): void
@@ -273,7 +279,8 @@ final class DockSourceTest extends TestCase
         $this->assertSame(DockOutcome::Added, $this->runKeyed($dock, (string) Str::ulid())->outcome);
         $this->assertSame(DockOutcome::Present, $this->runKeyed($dock, (string) Str::ulid())->outcome);
 
-        $this->assertSame(['Build ready'], $this->dockedTitles(Inbox::query()->findOrFail($inboxId)));
+        $inbox = Inbox::query()->findOrFail($inboxId);
+        $this->assertSame(['Build ready'], $this->dockedTitles($inbox));
     }
 
     public function test_notes_docked_by_the_owner_and_an_agent_show_each_side_only_what_it_may_read(): void
@@ -308,8 +315,9 @@ final class DockSourceTest extends TestCase
 
         $this->agent->startRequest($this->app);
 
+        $inbox = Inbox::query()->findOrFail($this->chatInboxId);
         $listed = $this->app->make(DockPageReader::class)
-            ->of(Inbox::query()->findOrFail($this->chatInboxId), DockPageReader::LARGEST_CARD_LIMIT)
+            ->of($inbox, DockPageReader::LARGEST_CARD_LIMIT)
             ->toArray();
 
         $this->assertSame(
@@ -327,7 +335,8 @@ final class DockSourceTest extends TestCase
             new UndockSourceCommand(null, $placement->id, Note::linkType(), $agentsNote->id),
         ));
 
-        $this->assertSame(1, DockPlacement::query()->count());
+        $dockPlacement = DockPlacement::query()->count();
+        $this->assertSame(1, $dockPlacement);
     }
 
     private function dockTask(): DockSourceCommand

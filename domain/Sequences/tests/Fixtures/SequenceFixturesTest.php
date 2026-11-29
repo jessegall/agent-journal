@@ -52,10 +52,8 @@ final class SequenceFixturesTest extends TestCase
             ['Read the brief.'],
         );
 
-        AgentStackRow::query()->withoutGlobalScopes()->where(
-            'session_id',
-            $this->journal->sessionOf('Ada')->id,
-        )->sole()->closeAt(CarbonImmutable::now());
+        $stack = AgentStackRow::query()->withoutGlobalScopes()->where('session_id', $this->journal->sessionOf('Ada')->id)->sole();
+        $stack->closeAt(CarbonImmutable::now());
 
         $this->journal->assertRefused(StackAlreadyClosed::class, fn () => $runs->startRun('Close', 'Ada'));
 

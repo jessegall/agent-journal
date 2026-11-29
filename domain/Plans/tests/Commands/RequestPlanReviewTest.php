@@ -132,7 +132,8 @@ final class RequestPlanReviewTest extends TestCase
 
         $this->assertThrows(fn () => $this->runCommand(new RequestPlanReviewCommand($plan->id, [$this->owner()])));
         $this->assertSame(PlanStatus::Planned, $plan->refresh()->status);
-        $this->assertSame(0, PlanReviewEdition::query()->count());
+        $planReviewEdition = PlanReviewEdition::query()->count();
+        $this->assertSame(0, $planReviewEdition);
     }
 
     public function test_an_agent_named_as_reviewer_gets_the_review_on_its_stack(): void

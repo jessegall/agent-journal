@@ -105,7 +105,8 @@ final class CreateTaskTest extends TestCase
             "{$field}:",
         );
 
-        $this->assertSame(0, Task::query()->count());
+        $task = Task::query()->count();
+        $this->assertSame(0, $task);
     }
 
     public function test_a_task_carries_the_environment_of_the_binding_it_was_made_through(): void
@@ -119,8 +120,10 @@ final class CreateTaskTest extends TestCase
         $this->assertSame($research, $reviewed->environment_id);
         $this->assertSame($production, $shipped->environment_id);
         $this->assertNull($here->environment_id);
-        $this->assertSame([$reviewed->id], Task::query()->inEnvironments([$research])->pluck('id')->all());
-        $this->assertSame(3, Task::query()->inEnvironments([])->count());
+        $task6 = Task::query()->inEnvironments([$research])->pluck('id');
+        $this->assertSame([$reviewed->id], $task6->all());
+        $task = Task::query()->inEnvironments([])->count();
+        $this->assertSame(3, $task);
     }
 
     public function test_a_task_of_an_agent_belongs_to_its_project_and_is_missing_under_another(): void
@@ -132,7 +135,8 @@ final class CreateTaskTest extends TestCase
 
         $this->assertSame($shop, Task::query()->findOrFail($taskId)->project_id);
         $this->journal->actAs('Ada');
-        $this->assertNull(Task::query()->find($taskId));
+        $task = Task::query()->find($taskId);
+        $this->assertNull($task);
     }
 
     public function test_an_agent_naming_another_project_is_refused_and_makes_nothing(): void
@@ -143,7 +147,8 @@ final class CreateTaskTest extends TestCase
             new CreateTaskCommand('Elsewhere', 'Not mine.', $this->journal->projectCalled('Shop')->id),
         ));
 
-        $this->assertSame(0, Task::query()->acrossProjects()->count());
+        $task = Task::query()->acrossProjects()->count();
+        $this->assertSame(0, $task);
     }
 
     public function test_the_environment_of_another_project_is_refused_and_nothing_is_saved(): void
@@ -152,7 +157,8 @@ final class CreateTaskTest extends TestCase
         $shopEnvironment = Environment::create($this->journal->projectCalled('Shop'), 'Shop work')->id;
 
         $this->assertThrows(fn () => $this->createThrough($shopEnvironment, 'Crossed'), QueryException::class);
-        $this->assertSame(0, Task::query()->count());
+        $task = Task::query()->count();
+        $this->assertSame(0, $task);
     }
 
     private function localId(): string

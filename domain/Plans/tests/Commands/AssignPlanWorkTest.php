@@ -112,12 +112,13 @@ final class AssignPlanWorkTest extends TestCase
 
         $this->assertCount(4, $result->changes);
 
+        $assignmentRecord = AssignmentRecord::query()->get();
         $this->assertEqualsCanonicalizing([
             [Plan::linkType(), $this->plan->id],
             [Phase::linkType(), $this->working->id],
             [Phase::linkType(), $this->empty->id],
             ['tasks.task', $this->open->id],
-        ], AssignmentRecord::query()->get()->map(
+        ], $assignmentRecord->map(
             fn (AssignmentRecord $row) => [
                 $row->record_type,
                 $row->record_id,
@@ -141,7 +142,8 @@ final class AssignPlanWorkTest extends TestCase
             TaskMissing::class,
         );
 
-        $this->assertSame(0, AssignmentRecord::query()->count());
+        $assignmentRecord = AssignmentRecord::query()->count();
+        $this->assertSame(0, $assignmentRecord);
     }
 
     public function test_work_added_after_a_cascade_takes_no_holder_from_it(): void
@@ -152,10 +154,12 @@ final class AssignPlanWorkTest extends TestCase
         $this->planStructure()->addTasks($this->working, [$late->id]);
         $this->planStructure()->addPhase($this->plan, 'Added later');
 
-        $this->assertSame(4, AssignmentRecord::query()->count());
+        $assignmentRecord2 = AssignmentRecord::query()->count();
+        $this->assertSame(4, $assignmentRecord2);
 
+        $assignmentRecord = AssignmentRecord::query()->where('record_type', 'tasks.task')->where('record_id', $late->id)->exists();
         $this->assertFalse(
-            AssignmentRecord::query()->where('record_type', 'tasks.task')->where('record_id', $late->id)->exists(),
+            $assignmentRecord,
         );
     }
 

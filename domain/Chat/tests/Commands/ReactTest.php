@@ -61,6 +61,7 @@ final class ReactTest extends TestCase
             );
         }
 
-        $this->assertSame(1, Message::query()->withoutGlobalScopes()->count());
+        $message = Message::query()->withoutGlobalScopes()->count();
+        $this->assertSame(1, $message);
     }
 }

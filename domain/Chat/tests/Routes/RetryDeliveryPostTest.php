@@ -37,7 +37,8 @@ final class RetryDeliveryPostTest extends GuardedRouteEntryTestCase
             ->pairChatOf('Owner', 'Planner');
 
         $messageId = $this->journal->runAs('Owner', new SendMessageCommand($chat->id, 'Run the checks.'));
-        Message::query()->findOrFail($messageId)->failDelivery('The start was refused.', CarbonImmutable::now());
+        $message2 = Message::query()->findOrFail($messageId);
+        $message2->failDelivery('The start was refused.', CarbonImmutable::now());
 
         $this->journal->route('POST', 'chat.retry-delivery', payload: [
             'messageId' => $messageId,

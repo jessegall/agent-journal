@@ -18,6 +18,7 @@ use App\Events\Connections\HostProcessLost;
 use App\Events\Connections\HostProcessRestarted;
 use App\Events\Connections\HostReleaseRecorded;
 use App\Events\Connections\HostUpgradeFailed;
+use App\Events\Connections\ProjectBindingRevoked;
 use App\Events\Links\LinksRemoved;
 use App\Events\Messages\MessageDeliveryChanged;
 use App\Events\Messages\MessageRead;
@@ -26,6 +27,7 @@ use App\Events\Problems\ProblemChanged;
 use App\Events\Problems\ProblemPreferencesChanged;
 use App\Events\Processes\OutputChunkCommitted;
 use App\Events\Processes\RunOutcomeRecorded;
+use App\Events\Sessions\AgentRuntimeClosed;
 use App\Events\Sessions\AgentSessionEnded;
 use App\Events\Sessions\DriverRequestApplied;
 use App\Events\Sessions\SessionClosed;
@@ -133,6 +135,8 @@ final class TransactionListenerLaneTest extends TestCase
                 HostUpgradeFailed::class,
                 ProblemChanged::class,
                 ProblemPreferencesChanged::class,
+                AgentRuntimeClosed::class,
+                ProjectBindingRevoked::class,
             ],
             array_keys($registry->byEvent(ListenerLane::InCommandTransaction)),
         );

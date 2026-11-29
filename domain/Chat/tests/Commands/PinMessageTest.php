@@ -43,7 +43,8 @@ final class PinMessageTest extends TestCase
         $this->pin();
         $this->pin();
 
-        $this->assertSame(1, MessagePin::query()->withoutGlobalScopes()->count());
+        $messagePin = MessagePin::query()->withoutGlobalScopes()->count();
+        $this->assertSame(1, $messagePin);
         $this->assertSame([$this->messageId], array_column($this->pinned(), 'id'));
 
         $this->asAgent($this->reviewer);

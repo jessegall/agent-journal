@@ -40,7 +40,8 @@ final class RemoveMemoryTest extends TestCase
         $removed = $this->journal->run(new RemoveMemoryCommand($this->memory->id));
 
         $this->assertSame($this->memory->id, $removed);
-        $this->assertSame(0, Memory::query()->count());
+        $memory = Memory::query()->count();
+        $this->assertSame(0, $memory);
     }
 
     public function test_another_agents_memory_is_not_there_for_it_and_stays(): void
@@ -53,6 +54,7 @@ final class RemoveMemoryTest extends TestCase
         );
 
         $this->journal->actAs('Keeper');
-        $this->assertSame(1, Memory::query()->count());
+        $memory = Memory::query()->count();
+        $this->assertSame(1, $memory);
     }
 }

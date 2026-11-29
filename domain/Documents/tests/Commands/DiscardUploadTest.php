@@ -57,7 +57,8 @@ final class DiscardUploadTest extends TestCase
         $this->assertThrows(fn () => $this->consume($ids[0], UploadType::DocumentBody), UploadIncomplete::class);
 
         $other->startRequest($this->app);
-        $this->assertFalse(TextUpload::query()->whereKey($ids[0])->exists());
+        $textUpload = TextUpload::query()->whereKey($ids[0])->exists();
+        $this->assertFalse($textUpload);
         $this->begin('e');
         $this->assertThrows(fn () => $bus->run(new DiscardUploadCommand($ids[0])), UploadExpired::class);
 

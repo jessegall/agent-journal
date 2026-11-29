@@ -10,6 +10,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
+use App\Models\Projects\BindingRuntimeLease;
 use App\Models\Projects\PlacementGrant;
 use App\Models\Projects\ProjectBinding;
 use App\Projects\Values\PlacementTuple;
@@ -62,7 +63,7 @@ final readonly class RenewRuntimeLeaseHandler implements CommandHandler
 
         $now = CarbonImmutable::now();
         $expiresAt = $now->addSeconds(RuntimeLease::SECONDS);
-        $binding->holdLease($runtime->id, $runtime->process_generation, $grant, $expiresAt);
+        BindingRuntimeLease::create($binding, $runtime->id, $runtime->process_generation, $grant, $expiresAt);
 
         return new RuntimeLease(
             $runtime->id,

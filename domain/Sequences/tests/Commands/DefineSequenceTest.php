@@ -53,7 +53,8 @@ final class DefineSequenceTest extends TestCase
         $sequenceId = $this->journal->run(new DefineSequenceCommand('Release', [self::step('tests')], $projectA->id));
 
         $this->journal->selectProject('B');
-        $this->assertFalse(Sequence::query()->whereKey($sequenceId)->exists());
+        $sequence = Sequence::query()->whereKey($sequenceId)->exists();
+        $this->assertFalse($sequence);
         $this->journal->selectProject('A');
         $this->assertSame($projectA->id, Sequence::query()->findOrFail($sequenceId)->project_id);
     }
@@ -68,7 +69,8 @@ final class DefineSequenceTest extends TestCase
         $this->journal->selectProject('B');
 
         $this->assertTrue($seeded->projectOwner()->isGlobal());
-        $this->assertTrue(Sequence::query()->whereKey($seeded->id)->exists());
+        $sequence = Sequence::query()->whereKey($seeded->id)->exists();
+        $this->assertTrue($sequence);
     }
 
     private static function step(string $id): SequenceStep

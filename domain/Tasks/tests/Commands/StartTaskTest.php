@@ -249,7 +249,8 @@ final class StartTaskTest extends TestCase
     {
         $task = $this->tasks->taskCalled('Owned work');
 
-        AgentStackRow::query()->withoutGlobalScopes()->forTarget($this->journal->sessionOf('First')->target)->sole()
+        $agentStackRow = AgentStackRow::query()->withoutGlobalScopes()->forTarget($this->journal->sessionOf('First')->target)->sole();
+        $agentStackRow
             ->closeAt(CarbonImmutable::now());
 
         $this->journal->actAs('First');
@@ -278,8 +279,10 @@ final class StartTaskTest extends TestCase
         $this->assertThrows(fn () => $this->start($task), RuntimeException::class);
 
         $this->assertSame(TaskStatus::Open, $task->refresh()->status);
-        $this->assertSame(0, TaskRun::query()->where('task_id', $task->id)->count());
-        $this->assertSame($stackRows, AgentStackRow::query()->withoutGlobalScopes()->count());
+        $taskRun = TaskRun::query()->where('task_id', $task->id)->count();
+        $this->assertSame(0, $taskRun);
+        $agentStackRow = AgentStackRow::query()->withoutGlobalScopes()->count();
+        $this->assertSame($stackRows, $agentStackRow);
     }
 
     private function tasks(): TaskFixtures

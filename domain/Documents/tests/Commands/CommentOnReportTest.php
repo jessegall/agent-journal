@@ -63,6 +63,7 @@ final class CommentOnReportTest extends TestCase
             ReportMissing::class,
         );
 
-        $this->assertSame(0, Comment::query()->count());
+        $comment = Comment::query()->count();
+        $this->assertSame(0, $comment);
     }
 }

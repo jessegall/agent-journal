@@ -79,7 +79,8 @@ final class PlanFixturesTest extends TestCase
             ->addPhase('Build')
             ->withPhase('Build', fn (TestPhase $phase) => $phase->place($plan))));
 
-        $this->assertSame(0, PhaseTask::query()->count());
+        $phaseTask = PhaseTask::query()->count();
+        $this->assertSame(0, $phaseTask);
     }
 
     public function test_two_phases_with_one_title_under_two_plans_stay_apart(): void
@@ -109,8 +110,10 @@ final class PlanFixturesTest extends TestCase
         ) => $plan
             ->addPhase('Build')));
 
-        $this->assertSame(1, Plan::query()->count());
-        $this->assertSame(0, Phase::query()->count());
+        $plan2 = Plan::query()->count();
+        $this->assertSame(1, $plan2);
+        $phase = Phase::query()->count();
+        $this->assertSame(0, $phase);
     }
 
     public function test_a_plan_in_a_state_and_a_started_plan_stand_in_their_state(): void

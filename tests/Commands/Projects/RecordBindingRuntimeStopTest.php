@@ -40,7 +40,7 @@ final class RecordBindingRuntimeStopTest extends TestCase
         $this->notifyClaudeCode('nonce-aaaaaaaaaaaaaaaa', $binding);
         $runtime = '01JAAAAAAAAAAAAAAAAAAAAAAA';
         $grant = $this->grantOn($binding);
-        $this->bindingOf($binding)->holdLease($runtime, 1, $grant, CarbonImmutable::now()->subMinute());
+        BindingRuntimeLease::create($this->bindingOf($binding), $runtime, 1, $grant, CarbonImmutable::now()->subMinute());
 
         $this->assertTrue($this->bindingOf($binding)->isStopUnconfirmedAt(CarbonImmutable::now()));
 
@@ -57,8 +57,8 @@ final class RecordBindingRuntimeStopTest extends TestCase
         $this->notifyClaudeCode('nonce-aaaaaaaaaaaaaaaa', $binding);
         $grant = $this->grantOn($binding);
         $later = CarbonImmutable::now()->addMinutes(5);
-        $this->bindingOf($binding)->holdLease('01JAAAAAAAAAAAAAAAAAAAAAAA', 1, $grant, $later);
-        $this->bindingOf($binding)->holdLease('01JBBBBBBBBBBBBBBBBBBBBBBB', 1, $grant, $later);
+        BindingRuntimeLease::create($this->bindingOf($binding), '01JAAAAAAAAAAAAAAAAAAAAAAA', 1, $grant, $later);
+        BindingRuntimeLease::create($this->bindingOf($binding), '01JBBBBBBBBBBBBBBBBBBBBBBB', 1, $grant, $later);
 
         $this->stop($binding, '01JAAAAAAAAAAAAAAAAAAAAAAA');
         $held = fn () => BindingRuntimeLease::query()->orderBy('runtime_id')->get()

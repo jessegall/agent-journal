@@ -101,7 +101,8 @@ final class ProposeRuleTest extends TestCase
             RuleMissing::class,
         );
 
-        $this->assertSame(0, Rule::query()->count());
+        $rule = Rule::query()->count();
+        $this->assertSame(0, $rule);
     }
 
     #[DataProvider('refusedProposals')]
@@ -116,7 +117,8 @@ final class ProposeRuleTest extends TestCase
             "{$field}:",
         );
 
-        $this->assertSame(0, Rule::query()->count());
+        $rule = Rule::query()->count();
+        $this->assertSame(0, $rule);
     }
 
     public function test_a_text_and_reason_at_their_limits_are_proposed(): void

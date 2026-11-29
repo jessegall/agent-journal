@@ -21,13 +21,9 @@ use Spatie\LaravelData\Data;
 final class SurfaceVisitData extends Data
 {
     public function __construct(
-        #[ActingActor, Hidden]
-        public readonly ActorReference $actor,
-        #[RouteKey('agent')]
-        public readonly string $target,
-        #[QueryInput('label')]
-        public readonly string $label,
-        #[SlotArgument, Hidden]
-        public readonly SlotContext|null $slot,
+        #[ActingActor, Hidden] public readonly ActorReference $actor,
+        #[RouteKey('agent')] public readonly string $target,
+        #[QueryInput('label')] public readonly string $label,
+        #[SlotArgument, Hidden] public readonly SlotContext|null $slot,
     ) {}
 }

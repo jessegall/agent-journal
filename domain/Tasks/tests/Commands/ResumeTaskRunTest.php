@@ -79,7 +79,9 @@ final class ResumeTaskRunTest extends TestCase
 
         $this->assertNull($this->holderOf($run));
         $this->assertSame(1, $this->runAs($worker, new ResumeTaskRunCommand($run->id)));
-        $this->assertTrue($this->holderOf($run)?->isSameAs(ActorReference::of($worker->agent()->firstOrFail())));
+        $holder = $this->holderOf($run);
+        $agent = $worker->agent()->firstOrFail();
+        $this->assertTrue($holder !== null && $holder->isSameAs(ActorReference::of($agent)));
     }
 
     public function test_a_resume_under_another_current_task_is_refused_and_changes_nothing(): void
