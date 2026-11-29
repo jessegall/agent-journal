@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Agents\Drivers\Commands\AcknowledgeWake;
+namespace App\Agents\Drivers\Commands\AcknowledgeTurnRequest;
 
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\Enums\DriverOperation;
@@ -13,28 +13,28 @@ use App\Models\Drivers\DriverRequest;
 use App\Time\Contracts\ServerClock;
 
 /**
- * Marks each staged or applying wake of the session's runtime as answered by activity now; a session without a runtime
+ * Marks each staged or applying turn request of the session's runtime as answered by activity now; a session without a runtime
  * has none.
  */
-final readonly class AcknowledgeWakeHandler implements CommandHandler
+final readonly class AcknowledgeTurnRequestHandler implements CommandHandler
 {
     public function __construct(private ServerClock $clock, private DriverCatalogue $drivers) {}
 
-    public function handle(AcknowledgeWakeCommand $command): void
+    public function handle(AcknowledgeTurnRequestCommand $command): void
     {
         $runtime = AgentRuntime::findForSession($command->sessionId);
 
-        // A turn's wake settles when its turn ends, so its hooks' activity leaves it open, as its driver says.
-        if ($runtime === null || ! $this->drivers->forRuntime($runtime)->isWakeSettledByActivity()) {
+        // A turn's turn request settles when its turn ends, so its hooks' activity leaves it open, as its driver says.
+        if ($runtime === null || ! $this->drivers->forRuntime($runtime)->isTurnRequestSettledByActivity()) {
             return;
         }
 
         DriverRequest::query()
             ->ofAgentRuntime($runtime->id)
-            ->withOperation(DriverOperation::Wake)
+            ->withOperation(DriverOperation::RequestTurn)
             ->withAnyProgress([RequestProgress::Staged, RequestProgress::Applying])
             ->lockForUpdate()
             ->get()
-            ->each(fn (DriverRequest $wake) => $wake->acknowledgeActivityAt($this->clock->now()));
+            ->each(fn (DriverRequest $turnRequest) => $turnRequest->acknowledgeActivityAt($this->clock->now()));
     }
 }

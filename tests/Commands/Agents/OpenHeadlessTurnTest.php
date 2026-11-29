@@ -531,9 +531,9 @@ final class OpenHeadlessTurnTest extends TestCase
         $request = DriverRequest::query()->findOrFail($attempt->driver_request_id);
         $lost = $this->journal->service(StackTransaction::class)->run(fn () => RetryAttempt::create(
             null,
-            RetriedAction::Wake,
+            RetriedAction::RequestTurn,
             1,
-            'The wake failed.',
+            'The turn request failed.',
             $attempt->retry_at->subMinute(),
         ));
         RetryAttempt::query()->whereKey($lost->id)->update(['agent_runtime_id' => TestIds::of(404)]);

@@ -105,11 +105,11 @@ final class AgentStatusTest extends TestCase
                 'Starting',
                 [],
             ],
-            'generic refusal of the initial wake' => [
+            'generic refusal of the initial turn request' => [
                 self::live(
                     self::runtime(RuntimeActivity::Starting),
                     start: SessionProcessStatus::Pending,
-                    request: self::refusedWake(),
+                    request: self::refusedTurnRequest(),
                 ),
                 SessionActivityStatus::Unknown,
                 'Status unknown',
@@ -285,15 +285,15 @@ final class AgentStatusTest extends TestCase
     }
 
     /**
-     * A wake nobody knows the end of carried nothing of its own, so it does not leave the session
+     * A turn request nobody knows the end of carried nothing of its own, so it does not leave the session
      * on Status unknown; an uncertain delivery still does, until a user settles it.
      */
-    public function test_an_uncertain_wake_leaves_the_session_as_its_runtime_reports_it(): void
+    public function test_an_uncertain_turn_request_leaves_the_session_as_its_runtime_reports_it(): void
     {
         $idle = self::runtime(RuntimeActivity::Idle);
 
         $afterWake = AgentStatusDecision::of(
-            self::live($idle, request: self::uncertain(DriverOperation::Wake)),
+            self::live($idle, request: self::uncertain(DriverOperation::RequestTurn)),
             self::operators(false),
         );
         $afterDelivery = AgentStatusDecision::of(
@@ -498,12 +498,12 @@ final class AgentStatusTest extends TestCase
         );
     }
 
-    private static function refusedWake(): DriverRequestStatus
+    private static function refusedTurnRequest(): DriverRequestStatus
     {
         return new DriverRequestStatus(
             requestId: '01jd8x0g9m3qz6v4k2t7r5w1cj',
             sequence: 1,
-            operation: DriverOperation::Wake,
+            operation: DriverOperation::RequestTurn,
             progress: RequestProgress::Failed,
             outcome: RequestOutcome::Refused,
             expectedTiming: ExpectedTiming::Unknown,

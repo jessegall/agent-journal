@@ -6,17 +6,17 @@ namespace App\Actors;
 
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
 use App\Actors\Contracts\CurrentAgentRuntimes;
-use App\Sessions\AgentWakes;
+use App\Sessions\AgentTurnRequests;
 use App\Support\ActorReference;
 
 /**
- * Wakes the actor's current runtime through WakeAgent, keyed by the origin, or reports that it runs in none.
+ * Asks the actor's current runtime for a turn through RequestTurn, keyed by the origin, or reports that it runs in none.
  */
 final readonly class ActorAttention implements ActorAttentionContract
 {
     public function __construct(
         private CurrentAgentRuntimes $runtimes,
-        private AgentWakes $wakes,
+        private AgentTurnRequests $turnRequests,
     ) {}
 
     public function request(ActorReference $actor, AttentionOrigin $origin): AttentionOutcome
@@ -28,7 +28,7 @@ final readonly class ActorAttention implements ActorAttentionContract
         }
 
         $target = $runtime->get()->target;
-        $receipt = $this->wakes->wake($target, $origin->keyFor($actor));
+        $receipt = $this->turnRequests->request($target, $origin->keyFor($actor));
 
         return AttentionOutcome::accepted($receipt->requestId, $receipt->sequence);
     }

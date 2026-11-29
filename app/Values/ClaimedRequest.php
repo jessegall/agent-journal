@@ -37,7 +37,7 @@ final readonly class ClaimedRequest
         public string $sessionId,
         public string|null $sessionProcessId,
         public int $processGeneration,
-        // Whether this is the start's bootstrap: the initial wake of a start still proving its conversation, which
+        // Whether this is the start's bootstrap: the initial turn request of a start still proving its conversation, which
         // carries no message text and makes the driver prove its conversation without a turn.
         public bool $shouldBootstrap = false,
     ) {}
@@ -69,7 +69,7 @@ final readonly class ClaimedRequest
     }
 
     /**
-     * The same claim carrying another message: the prompt its wake presents, or a private input's value for the host.
+     * The same claim carrying another message: the prompt its turn request presents, or a private input's value for the host.
      */
     public function withMessage(string $message): self
     {

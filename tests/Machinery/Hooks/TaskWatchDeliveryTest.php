@@ -86,11 +86,11 @@ final class TaskWatchDeliveryTest extends TestCase
 
         $this->dispatch(new TaskFinished(TestIds::of(43), TaskStatus::Started, 'entry'));
         $this->assertSame([], $this->app->make(TaskWatchLog::class)->records);
-        $this->assertSame([], $attention->wakes);
+        $this->assertSame([], $attention->turnRequests);
         $trace = [];
 
         $this->dispatch(new TaskFinished($taskId, TaskStatus::Started, 'entry'));
-        $this->assertSame([], $attention->wakes);
+        $this->assertSame([], $attention->turnRequests);
         $this->dispatch(new TaskCancelled($taskId, TaskStatus::Started, 'entry'));
 
         $actorId = $this->target->agentId;
@@ -102,7 +102,7 @@ final class TaskWatchDeliveryTest extends TestCase
             "cancelled/$taskId/2/$actorId",
             "cancelled/$taskId/1/$actorId",
         ], $this->app->make(TaskWatchLog::class)->records);
-        $this->assertSame([], $attention->wakes);
+        $this->assertSame([], $attention->turnRequests);
         $this->assertSame(
             [
                 TaskFinished::class,

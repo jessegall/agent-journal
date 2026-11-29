@@ -11,7 +11,7 @@ use App\Hooks\CallStages\WalkedCall;
 use App\Hooks\Pipes\Answer\ComposeForeground;
 use App\Hooks\Pipes\Answer\FindReplay;
 use App\Hooks\Pipes\Answer\HandOverWaitingMessages;
-use App\Hooks\Pipes\Answer\KeepMessagesAndWake;
+use App\Hooks\Pipes\Answer\KeepMessagesAndRequestTurn;
 use App\Hooks\Pipes\Answer\LockStack;
 use App\Hooks\Pipes\Answer\PrepareCall;
 use App\Hooks\Pipes\Answer\PublishHookEffects;
@@ -45,7 +45,7 @@ final readonly class AnswerHookPipeline implements PipelineDefinition
             WalkStack::class,
             Step::conditional(
                 fn (WalkedCall $walked) => $walked->leavesMessagesWithIdleAgent(),
-                then: KeepMessagesAndWake::class,
+                then: KeepMessagesAndRequestTurn::class,
                 else: HandOverWaitingMessages::class,
             ),
             RecordRunningTool::class,

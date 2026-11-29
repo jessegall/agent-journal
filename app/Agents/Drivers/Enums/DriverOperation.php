@@ -13,7 +13,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 enum DriverOperation: string
 {
     case Deliver = 'deliver';
-    case Wake = 'wake';
+    case RequestTurn = 'request_turn';
     case ChangeModel = 'change_model';
     case ChangeEffort = 'change_effort';
     case Interrupt = 'interrupt';
@@ -82,15 +82,15 @@ enum DriverOperation: string
     }
 
     /**
-     * Whether the operation sets the agent to work: a delivery, a wake or a key script, which a held runtime waits for.
+     * Whether the operation sets the agent to work: a delivery, a turn request or a key script, which a held runtime waits for.
      */
     public function startsWork(): bool
     {
-        return in_array($this, [self::Deliver, self::Wake, self::KeyScript], true);
+        return in_array($this, [self::Deliver, self::RequestTurn, self::KeyScript], true);
     }
 
     public function opensTurn(): bool
     {
-        return in_array($this, [self::Wake, self::Deliver], true);
+        return in_array($this, [self::RequestTurn, self::Deliver], true);
     }
 }

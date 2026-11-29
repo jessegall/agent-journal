@@ -10,18 +10,18 @@ use App\Actors\Contracts\ActorAttention;
 use App\Support\ActorReference;
 
 /**
- * Keeps every attention request instead of waking a runtime: who was asked, and the wake key of the origin.
+ * Keeps every attention request instead of asking a runtime: who was asked, and the turn request key of the origin.
  */
 final class RecordedAttention implements ActorAttention
 {
     /**
      * @var list<array{ActorReference, string}>
      */
-    public array $wakes = [];
+    public array $turnRequests = [];
 
     public function request(ActorReference $actor, AttentionOrigin $origin): AttentionOutcome
     {
-        $this->wakes[] = [$actor, $origin->keyFor($actor)];
+        $this->turnRequests[] = [$actor, $origin->keyFor($actor)];
 
         return AttentionOutcome::noRuntime();
     }

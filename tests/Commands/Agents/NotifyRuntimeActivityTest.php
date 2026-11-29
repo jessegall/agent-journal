@@ -6,7 +6,7 @@ namespace Tests\Commands\Agents;
 
 use App\Actors\Contracts\AgentTexts;
 use App\Agents\Commands\DeliverAgent\DeliverAgentCommand;
-use App\Agents\Commands\WakeAgent\WakeAgentCommand;
+use App\Agents\Commands\RequestTurn\RequestTurnCommand;
 use App\Agents\Drivers\Commands\NotifyRequestProgress\NotifyRequestProgressCommand;
 use App\Agents\Drivers\Commands\NotifyRuntimeActivity\NotifyRuntimeActivityCommand;
 use App\Agents\Drivers\Enums\DriverOperation;
@@ -33,7 +33,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**
- * A host reports a runtime's activity: an idle wake with nothing pending starts no turn while one with work goes to the
+ * A host reports a runtime's activity: an idle turn request with nothing pending starts no turn while one with work goes to the
  * host, a heartbeat keeps the report fresh, a report of an older generation is refused, and only a change of state notifies
  * the pages.
  */
@@ -59,7 +59,7 @@ final class NotifyRuntimeActivityTest extends TestCase
         'links',
     ];
 
-    public function test_a_wake_of_an_idle_session_with_nothing_pending_settles_as_no_work_and_starts_no_turn(): void
+    public function test_a_turn_request_of_an_idle_session_with_nothing_pending_settles_as_no_work_and_starts_no_turn(): void
     {
         $this->app->make(PendingWorkSources::class)->register(CountedPendingWork::class);
         CountedPendingWork::$count = 0;
@@ -73,16 +73,16 @@ final class NotifyRuntimeActivityTest extends TestCase
                 1,
             ),
         );
-        $this->asOwner(new WakeAgentCommand($this->agentIdOf($opened), $opened->sessionId, 'wake-1'));
+        $this->asOwner(new RequestTurnCommand($this->agentIdOf($opened), $opened->sessionId, 'turn-request-1'));
 
         $claimed = $this->journal->claimRequestsOnHost($host->hostId, 10);
 
-        $wake = DriverRequest::query()->where('operation', DriverOperation::Wake)->sole();
+        $turnRequest = DriverRequest::query()->where('operation', DriverOperation::RequestTurn)->sole();
         $this->assertSame([], $claimed->requests);
-        $this->assertSame([RequestProgress::Applied, RequestOutcome::NoWork], [$wake->progress, $wake->outcome]);
+        $this->assertSame([RequestProgress::Applied, RequestOutcome::NoWork], [$turnRequest->progress, $turnRequest->outcome]);
     }
 
-    public function test_a_wake_of_an_idle_session_with_pending_work_goes_to_the_host(): void
+    public function test_a_turn_request_of_an_idle_session_with_pending_work_goes_to_the_host(): void
     {
         $this->app->make(PendingWorkSources::class)->register(CountedPendingWork::class);
         CountedPendingWork::$count = 1;
@@ -96,21 +96,21 @@ final class NotifyRuntimeActivityTest extends TestCase
                 1,
             ),
         );
-        $this->asOwner(new WakeAgentCommand($this->agentIdOf($opened), $opened->sessionId, 'wake-1'));
+        $this->asOwner(new RequestTurnCommand($this->agentIdOf($opened), $opened->sessionId, 'turn-request-1'));
 
         $claimed = $this->journal->claimRequestsOnHost($host->hostId, 10);
 
         $this->assertCount(1, $claimed->requests);
         $this->assertSame(
             RequestProgress::Staged,
-            DriverRequest::query()->where('operation', DriverOperation::Wake)->sole()->progress,
+            DriverRequest::query()->where('operation', DriverOperation::RequestTurn)->sole()->progress,
         );
-        // The journal sends the wake's whole prompt; the host makes none up.
+        // The journal sends the turn request's whole prompt; the host makes none up.
         $prompt = $this->app->make(AgentTexts::class)->render(AgentText::of('core.drivers.pending_work'));
         $this->assertSame($prompt, $claimed->requests[0]->message);
     }
 
-    public function test_a_wake_of_an_idle_session_whose_stack_holds_an_unread_message_goes_to_the_host(): void
+    public function test_a_turn_request_of_an_idle_session_whose_stack_holds_an_unread_message_goes_to_the_host(): void
     {
         [$host, $opened] = $this->openRuntime();
         $this->journal->asSystem(
@@ -123,7 +123,7 @@ final class NotifyRuntimeActivityTest extends TestCase
             ),
         );
 
-        // The message puts a reading state on the agent's stack and asks for it: the wake must open a turn.
+        // The message puts a reading state on the agent's stack and asks for it: the turn request must open a turn.
         $chat = $this->journal->sharedInbox('Owner', 'Driven agent 1')->sharedInboxOf('Owner', 'Driven agent 1');
         $this->asOwner(new SendMessageCommand($chat->id, 'Tell me a joke.'));
 
@@ -132,11 +132,11 @@ final class NotifyRuntimeActivityTest extends TestCase
         $this->assertCount(1, $claimed->requests);
         $this->assertSame(
             RequestProgress::Staged,
-            DriverRequest::query()->where('operation', DriverOperation::Wake)->sole()->progress,
+            DriverRequest::query()->where('operation', DriverOperation::RequestTurn)->sole()->progress,
         );
     }
 
-    public function test_a_new_process_with_nothing_unshown_asks_for_no_wake(): void
+    public function test_a_new_process_with_nothing_unshown_asks_for_no_turn_request(): void
     {
         [$host, $opened] = $this->openRuntime();
         $asked = $this->wakesAskedOf($opened);
@@ -278,14 +278,14 @@ final class NotifyRuntimeActivityTest extends TestCase
     }
 
     /**
-     * How many times the runtime's wakes were asked for, over all its wake requests.
+     * How many times the runtime's turn requests were asked for, over all its turn request requests.
      */
     private function wakesAskedOf(OpenedRuntime $opened): int
     {
         return (int) DriverRequest::query()
             ->where('agent_runtime_id', $opened->runtimeId)
-            ->where('operation', DriverOperation::Wake)
-            ->sum('wake_requested');
+            ->where('operation', DriverOperation::RequestTurn)
+            ->sum('turn_requested');
     }
 
     private function deliver(OpenedRuntime $opened, string $key, string $message): DriverReceipt

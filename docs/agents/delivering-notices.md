@@ -6,7 +6,7 @@ change it is about, so either both are stored or neither is.
 
 ## How
 
-Inside the command handler that changes the subject, dispatch the exported `DeliverAgent` command (or `WakeAgent`
+Inside the command handler that changes the subject, dispatch the exported `DeliverAgent` command (or `RequestTurn`
 when the agent only has to look at its pending work) with:
 
 - an idempotency key derived from the subject change, so a replayed command delivers nothing twice;
@@ -28,5 +28,5 @@ earlier requests.
 
 ## Today
 
-Messages wake their receiver this way (plan 16, task 829). No other owner notifies an agent yet; the agent finds
+Messages ask their receiver for a turn this way (plan 16, task 829). No other owner notifies an agent yet; the agent finds
 assigned work at its next hook through its work stack.

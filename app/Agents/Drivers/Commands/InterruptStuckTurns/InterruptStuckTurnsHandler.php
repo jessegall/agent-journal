@@ -26,7 +26,7 @@ final readonly class InterruptStuckTurnsHandler implements CommandHandler
     public function __construct(private EngineAccess $access, private DriverRequestLedger $requests) {}
 
     /**
-     * Each delivery or wake still applying past the limit gets one interrupt of its runtime, named by the request, and
+     * Each delivery or turn request still applying past the limit gets one interrupt of its runtime, named by the request, and
      * the runtime is held as interrupted, as a user's interrupt holds it.
      */
     public function handle(InterruptStuckTurnsCommand $command): void

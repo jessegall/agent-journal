@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Drivers\Commands\NotifyRequestProgress;
 
 use App\Accounts\Enums\CommandEntry;
-use App\Agents\Drivers\Enums\HostWakeRefusal;
+use App\Agents\Drivers\Enums\HostTurnRefusal;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Drivers\Values\RequestReportBinding;
@@ -35,7 +35,7 @@ final readonly class NotifyRequestProgressCommand extends Command
         public RequestOutcome|null $outcome,
         public ScriptProgress|null $script = null,
         public NavigationRoundReport|null $navigation = null,
-        public HostWakeRefusal|null $refusal = null,
+        public HostTurnRefusal|null $refusal = null,
         public bool $hasCreatedNoProcess = false,
         public RequestReportBinding|null $binding = null,
         /**

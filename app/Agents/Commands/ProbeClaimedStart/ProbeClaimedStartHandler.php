@@ -110,7 +110,7 @@ final readonly class ProbeClaimedStartHandler implements CommandHandler
 
     /**
      * The image row the start runs on, locked: the one it waits on, else the one of the recipe its session froze, else
-     * the driver's current one, so a deploy between a wait and its wake leaves the start on what it waited for.
+     * the driver's current one, so a deploy between a wait and its turn request leaves the start on what it waited for.
      */
     private function imageOf(
         HostDriverImageWait|null $wait,

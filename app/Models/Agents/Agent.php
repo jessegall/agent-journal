@@ -172,7 +172,7 @@ final class Agent extends JournalModel implements
     }
 
     /**
-     * The runtime of the current session, when that session runs under a driver that can be woken.
+     * The runtime of the current session, when that session runs under a driver that can be asked for a turn.
      *
      * @return Option<RunningRuntime>
      */

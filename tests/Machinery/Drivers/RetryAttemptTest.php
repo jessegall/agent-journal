@@ -95,9 +95,9 @@ final class RetryAttemptTest extends TestCase
             foreach ([3, 2, 1] as $minutesAgo) {
                 $row = $this->transaction(fn () => RetryAttempt::create(
                     null,
-                    RetriedAction::Wake,
+                    RetriedAction::RequestTurn,
                     1,
-                    'the wake failed',
+                    'the turn request failed',
                     $now->subMinutes($minutesAgo + $runtime * 10),
                 ));
                 RetryAttempt::query()->whereKey($row->id)->update(['agent_runtime_id' => TestIds::of($runtime)]);
@@ -105,7 +105,7 @@ final class RetryAttemptTest extends TestCase
             }
         }
 
-        $swept = RetryAttempt::findFirstDueOfRuntimes($now, [RetriedAction::Wake], 2);
+        $swept = RetryAttempt::findFirstDueOfRuntimes($now, [RetriedAction::RequestTurn], 2);
 
         $this->assertSame(
             [$oldest[3], $oldest[2]],
@@ -122,7 +122,7 @@ final class RetryAttemptTest extends TestCase
             null,
             RetriedAction::Continue,
             1,
-            'the wake failed',
+            'the turn request failed',
             CarbonImmutable::parse(self::NOW),
         ));
     }

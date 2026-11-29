@@ -32,7 +32,7 @@ final readonly class HostInstructionClaim
     }
 
     /**
-     * How long a claim that found nothing may wait for a wake: no longer than asked, and no longer than until an
+     * How long a claim that found nothing may wait for a turn request: no longer than asked, and no longer than until an
      * unanswered instruction may be handed out again.
      */
     public function waitSeconds(int $asked): int

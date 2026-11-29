@@ -37,7 +37,7 @@ use Throwable;
 /**
  * Runs the worker of one process: it takes the process over, goes on where the worker before it stopped, and then
  * hands its process driver each output, request and instruction answer as it arrives, until it is replaced, asked to
- * restart or the process ends. Nothing polls: a step waits on the process's feed and its runtime's wakes.
+ * restart or the process ends. Nothing polls: a step waits on the process's feed and its runtime's turn requests.
  */
 final readonly class DriverWorker
 {

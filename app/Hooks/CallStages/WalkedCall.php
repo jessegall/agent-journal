@@ -23,7 +23,7 @@ final readonly class WalkedCall
     ) {}
 
     /**
-     * Whether the answer carries messages for an agent it leaves idle: they are kept for its next turn, and it is woken.
+     * Whether the answer carries messages for an agent it leaves idle: they are kept for its next turn, and it is asked for a turn.
      */
     public function leavesMessagesWithIdleAgent(): bool
     {

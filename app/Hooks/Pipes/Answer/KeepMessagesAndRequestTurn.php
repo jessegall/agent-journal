@@ -10,9 +10,9 @@ use App\Hooks\CallStages\WalkedCall;
 use App\Models\Agents\PendingAgentMessage;
 
 /**
- * Keeps the messages of an answer that leaves its agent idle for the agent's next turn, and wakes the agent for them.
+ * Keeps the messages of an answer that leaves its agent idle for the agent's next turn, and asks the agent for a turn for them.
  */
-final readonly class KeepMessagesAndWake implements Pipe
+final readonly class KeepMessagesAndRequestTurn implements Pipe
 {
     public function __construct(private ActorAttention $attention) {}
 

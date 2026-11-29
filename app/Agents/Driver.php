@@ -92,7 +92,7 @@ final readonly class Driver implements DriverContract
         $this->handling->endWith($process, $fact);
     }
 
-    public function isWakeSettledByActivity(): bool
+    public function isTurnRequestSettledByActivity(): bool
     {
         return $this->handling->isWakeSettledByActivity();
     }

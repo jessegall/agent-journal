@@ -9,7 +9,7 @@ use App\Messages\Data\MessageTextData;
 
 /**
  * What a driver request carries beside its operation: the message to deliver, the model or effort to switch to, or
- * the key script to run with its version and parameters; an interrupt, stop or wake carries nothing.
+ * the key script to run with its version and parameters; an interrupt, stop or turn request carries nothing.
  */
 final readonly class DriverRequestPayload
 {

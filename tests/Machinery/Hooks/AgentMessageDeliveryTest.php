@@ -29,7 +29,7 @@ use Tests\Support\TestActors;
 use Tests\TestCase;
 
 /**
- * A state's message line on a real hook walk: a stop that leaves the agent idle keeps the message and wakes the agent, its
+ * A state's message line on a real hook walk: a stop that leaves the agent idle keeps the message and asks the agent for a turn, its
  * next hook hands the message over, and a busy agent gets it in the reply like any context.
  */
 #[TestsMachinery(PendingWorkSources::class)]
@@ -37,7 +37,7 @@ final class AgentMessageDeliveryTest extends TestCase
 {
     use CommittedHookStack;
 
-    public function test_an_allowed_stop_keeps_the_message_and_wakes_the_idle_agent(): void
+    public function test_an_allowed_stop_keeps_the_message_and_asks_for_a_turn_the_idle_agent(): void
     {
         Agent::query()->findOrFail($this->target->agentId)->adoptRuntime(
             AgentSession::query()->findOrFail($this->target->sessionId),
@@ -48,13 +48,13 @@ final class AgentMessageDeliveryTest extends TestCase
 
         $this->assertSame('{}', $reply);
         $this->assertSame(1, PendingAgentMessage::countFor($this->target->actorReference()));
-        $this->assertSame(1, DriverRequest::query()->where('operation', DriverOperation::Wake)->count());
+        $this->assertSame(1, DriverRequest::query()->where('operation', DriverOperation::RequestTurn)->count());
         $this->assertTrue(
             $this->app->make(PendingWorkSources::class)->hasWorkFor($this->target->actorReference()),
         );
     }
 
-    public function test_the_turn_the_wake_starts_gets_the_message_as_context_once(): void
+    public function test_the_turn_the_turn_request_starts_gets_the_message_as_context_once(): void
     {
         $this->journal->pushState($this->target, new MessageState());
         $this->answerStop();
@@ -70,7 +70,7 @@ final class AgentMessageDeliveryTest extends TestCase
         );
     }
 
-    public function test_a_busy_agent_gets_the_message_in_the_reply_and_is_not_woken(): void
+    public function test_a_busy_agent_gets_the_message_in_the_reply_and_is_not_asked_for_a_turn(): void
     {
         $this->journal->pushState($this->target, new MessageState());
         $answer = $this->journal->answerHook(
@@ -85,7 +85,7 @@ final class AgentMessageDeliveryTest extends TestCase
 
         $this->assertSame(MessageState::TEXT, $this->contextOf($reply));
         $this->assertSame(0, PendingAgentMessage::countFor($this->target->actorReference()));
-        $this->assertSame(0, DriverRequest::query()->where('operation', DriverOperation::Wake)->count());
+        $this->assertSame(0, DriverRequest::query()->where('operation', DriverOperation::RequestTurn)->count());
     }
 
     private function answerPrompt(string $callId): string

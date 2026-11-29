@@ -17,7 +17,7 @@ use Illuminate\Process\Factory;
 final class DriverSupervisor
 {
     /**
-     * The wait that lasts until a wake comes.
+     * The wait that lasts until a turn request comes.
      */
     public const int UNTIL_WOKEN = 0;
 

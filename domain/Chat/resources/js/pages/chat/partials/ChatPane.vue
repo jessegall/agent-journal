@@ -509,7 +509,7 @@ watch(isShown, readOnOpen);
         <template v-if="selected">
           <VerifyingSessionCard :agent="selected" />
         </template>
-        <!-- The composer never hides: a message to an agent that runs no session wakes it, and it reads the chat first. -->
+        <!-- The composer never hides: a message to an agent that runs no session asks it for a turn, and it reads the chat first. -->
         <Composer
           :draft-key="key"
           :agent="agentIdsInChat.length === 1 ? (selected?.id ?? null) : null"

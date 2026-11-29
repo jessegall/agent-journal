@@ -387,7 +387,7 @@ final class HostInstruction extends JournalModel implements ReadableModel
 
     /**
      * The seconds until the first instruction the host claimed and has not answered may be handed out again, at least one;
-     * null when it holds none, so a claim that waits wakes in time to hand it out.
+     * null when it holds none, so a claim that waits turn requests in time to hand it out.
      */
     public static function resolveSecondsUntilRetakeable(Host $host, CarbonImmutable $now): int|null
     {

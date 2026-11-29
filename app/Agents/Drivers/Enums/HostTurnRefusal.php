@@ -12,7 +12,7 @@ use App\Sessions\Enums\StartRefusalType;
  * Why a host refused a request, from the closed set journal-runner may report (contracts.RefusalReason); a reason
  * outside it is kept as unknown, never as a guess.
  */
-enum HostWakeRefusal: string
+enum HostTurnRefusal: string
 {
     case ContainerUnavailable = 'container-unavailable';
     case ImageUnverified = 'image-unverified';
@@ -60,7 +60,7 @@ enum HostWakeRefusal: string
             self::PinnedBuildMissing => StartRefusalReason::PinnedBuildMissing,
             self::NotSignedIn => StartRefusalReason::NotSignedIn,
             self::ConversationUnknown => StartRefusalReason::ConversationUnknown,
-            // no_observation answers Check status, never a start, so on a start's wake it is no reason the start knows
+            // no_observation answers Check status, never a start, so on a start's turn request it is no reason the start knows
             self::NoObservation, self::Unknown => StartRefusalReason::Unknown,
         };
     }

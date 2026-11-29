@@ -164,7 +164,7 @@ final readonly class ProcessFeed
     private static function unprefixed(string $stream): string
     {
         $start = strpos($stream, 'host:process:');
-        $start = $start === false ? strpos($stream, 'driver:wake:') : $start;
+        $start = $start === false ? strpos($stream, 'driver:turn request:') : $start;
 
         if ($start === false) {
             return $stream;

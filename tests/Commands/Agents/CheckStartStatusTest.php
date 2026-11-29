@@ -9,17 +9,17 @@ use App\Agents\Drivers\Commands\NotifyRequestProgress\NotifyRequestProgressComma
 use App\Agents\Drivers\DefaultDrivers;
 use App\Agents\Drivers\Enums\DriverOperation;
 use App\Agents\Drivers\Enums\DriverType;
-use App\Agents\Drivers\Enums\HostWakeRefusal;
+use App\Agents\Drivers\Enums\HostTurnRefusal;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Enums\ConversationModeType;
 use App\Hosts\EnrolledHost;
 use App\Models\Agents\AgentSession;
 use App\Models\Drivers\DriverRequest;
 use App\Models\Sessions\SessionRequest;
-use App\Sessions\AgentWakes;
+use App\Sessions\AgentTurnRequests;
 use App\Sessions\Enums\StartOriginType;
 use App\Sessions\Enums\StartReadiness;
-use App\Sessions\InitialWakeSettlement;
+use App\Sessions\InitialTurnRequestSettlement;
 use App\Sessions\ReadinessCheckExpiry;
 use App\Sessions\Values\StartPolicy;
 use App\Support\ActorReference;
@@ -66,13 +66,13 @@ final class CheckStartStatusTest extends TestCase
 
     public function test_check_status_settles_a_lost_ready_report_with_the_hosts_kept_one(): void
     {
-        [$host, $opened, $wake, $record] = $this->startWithMessage();
+        [$host, $opened, $turnRequest, $record] = $this->startWithMessage();
         $this->claimedIds($host);
 
         $this->assertTrue($this->checkStatus($record));
         $this->assertTrue($this->checkStatus($record));
         $check = $this->claimed($host);
-        $this->notifyApplied($host, $wake, self::CONVERSATION);
+        $this->notifyApplied($host, $turnRequest, self::CONVERSATION);
         $this->answerCheck($host, $check[0]->requestId, RequestProgress::Applied);
 
         $this->assertSame(
@@ -86,16 +86,16 @@ final class CheckStartStatusTest extends TestCase
 
     public function test_check_status_asks_the_host_of_a_ready_start_and_a_refusal_keeps_its_proof(): void
     {
-        [$host, , $wake, $record] = $this->startWithMessage();
+        [$host, , $turnRequest, $record] = $this->startWithMessage();
         $this->claimedIds($host);
-        $this->notifyApplied($host, $wake, self::CONVERSATION);
+        $this->notifyApplied($host, $turnRequest, self::CONVERSATION);
         $readiness = $record->refresh()->readiness;
 
         $this->assertTrue($this->checkStatus($record));
         $check = $this->claimed($host)[0];
         $this->assertSame(DriverOperation::ResendReadiness->value, $check->operation);
 
-        $this->answerCheck($host, $check->requestId, RequestProgress::Failed, HostWakeRefusal::NoObservation);
+        $this->answerCheck($host, $check->requestId, RequestProgress::Failed, HostTurnRefusal::NoObservation);
 
         $this->assertSame($readiness, $record->refresh()->readiness);
     }
@@ -107,7 +107,7 @@ final class CheckStartStatusTest extends TestCase
         $this->checkStatus($record);
         $check = $this->claimed($host)[0];
 
-        $this->answerCheck($host, $check->requestId, RequestProgress::Failed, HostWakeRefusal::NoObservation);
+        $this->answerCheck($host, $check->requestId, RequestProgress::Failed, HostTurnRefusal::NoObservation);
 
         $this->assertSame(StartReadiness::Uncertain, $record->refresh()->readiness);
         $this->assertSame([], $this->claimedIds($host));
@@ -143,7 +143,7 @@ final class CheckStartStatusTest extends TestCase
         EnrolledHost $host,
         string $requestId,
         RequestProgress $progress,
-        HostWakeRefusal|null $refusal = null,
+        HostTurnRefusal|null $refusal = null,
     ): void {
         $this->journal->asSystem(new NotifyRequestProgressCommand(
             $host->hostId,
@@ -179,9 +179,9 @@ final class CheckStartStatusTest extends TestCase
             None::create(),
         );
         $record->startedAs($session);
-        $receipt = $this->app->make(AgentWakes::class)->wake(
+        $receipt = $this->app->make(AgentTurnRequests::class)->request(
             new StackTarget($session->agent_id, $session->id),
-            InitialWakeSettlement::keyOf($session->id),
+            InitialTurnRequestSettlement::keyOf($session->id),
         );
 
         return [
@@ -208,21 +208,21 @@ final class CheckStartStatusTest extends TestCase
         return $this->journal->claimRequestsOnHost($host->hostId, 10)->requests;
     }
 
-    private function notifyApplied(EnrolledHost $host, DriverRequest $wake, string $conversation): void
+    private function notifyApplied(EnrolledHost $host, DriverRequest $turnRequest, string $conversation): void
     {
-        $wake->refresh();
+        $turnRequest->refresh();
         $this->journal->asSystem(new NotifyRequestProgressCommand(
             $host->hostId,
-            $wake->id,
-            $wake->attempt_version,
+            $turnRequest->id,
+            $turnRequest->attempt_version,
             RequestProgress::Applying,
             null,
             null,
         ));
         $this->journal->asSystem(new NotifyRequestProgressCommand(
             $host->hostId,
-            $wake->id,
-            $wake->attempt_version,
+            $turnRequest->id,
+            $turnRequest->attempt_version,
             RequestProgress::Applied,
             $conversation,
             null,

@@ -55,7 +55,7 @@ a failing listener is reported and cannot undo the message.
 ## Attention and the hooks
 
 A send asks every member of the destination to attend (`InboxAttention`, one `MessageAttention` row each). A member
-whose current session runs under a driver is woken inside the send's transaction (`AgentWakes`); one without a runtime
+whose current session runs under a driver is asked for a turn inside the send's transaction (`AgentTurnRequests`); one without a runtime
 is recorded as such. The hooks report pending inbox work (`PendingInboxWork`), and before the stack is restored they
 accept incoming work: `MessageAnswerActivation` gives an agent one answering frame for its oldest standing claim, named
 by that claim (`AnswerMessageStateReference::forClaim`), which finishes when the question is answered or the claim

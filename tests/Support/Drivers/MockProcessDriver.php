@@ -18,7 +18,7 @@ use App\Values\RowGuard;
 
 /**
  * The mock program's driver: on output it pastes into the composer as the one step of one request, on a request
- * it signals SIGUSR1 and on an answer SIGUSR2, so a test sees each wake as the order it made.
+ * it signals SIGUSR1 and on an answer SIGUSR2, so a test sees each turn request as the order it made.
  */
 final readonly class MockProcessDriver implements ProcessDriver
 {

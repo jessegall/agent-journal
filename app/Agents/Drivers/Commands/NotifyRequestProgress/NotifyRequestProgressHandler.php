@@ -21,7 +21,7 @@ use App\Models\Drivers\RuntimeEvent;
 use App\Models\Sessions\SessionRequest;
 use App\Navigation\NavigationRoundReports;
 use App\Processes\Enums\RuntimeEventType;
-use App\Sessions\InitialWakeSettlement;
+use App\Sessions\InitialTurnRequestSettlement;
 use App\Sessions\StartIdentity;
 use App\Terminals\TerminalGrantReports;
 use App\Time\Contracts\ServerClock;
@@ -40,7 +40,7 @@ final readonly class NotifyRequestProgressHandler implements CommandHandler
     public function __construct(
         private HostRuntimes $runtimes,
         private NavigationRoundReports $navigationReports,
-        private InitialWakeSettlement $initialWakes,
+        private InitialTurnRequestSettlement $initialTurnRequests,
         private TerminalGrantReports $terminalGrants,
         private StartIdentity $startIdentity,
         private RequestRetries $retries,
@@ -106,17 +106,17 @@ final readonly class NotifyRequestProgressHandler implements CommandHandler
 
         $failure = $command->refusal?->startReason()->explanation() ?? 'The request did not complete.';
 
-        $safeWake = $request->operation === DriverOperation::Wake
+        $isSafeTurnRequest = $request->operation === DriverOperation::RequestTurn
             && $command->hasCreatedNoProcess
             && $command->refusal?->needsAttention() === false;
 
-        if ($safeWake && $this->retries->retryIfSafe($request, RetriedAction::Wake, $failure)) {
+        if ($isSafeTurnRequest && $this->retries->retryIfSafe($request, RetriedAction::RequestTurn, $failure)) {
             yield new AfterCommit(new SessionStateChanged($runtime->agent_session_id));
 
             return;
         }
 
-        if (! $safeWake) {
+        if (! $isSafeTurnRequest) {
             $this->retries->finishWithoutRetry($request, RequestRetries::outcomeOfRefusal($command->refusal), $failure);
         }
 
@@ -127,7 +127,7 @@ final readonly class NotifyRequestProgressHandler implements CommandHandler
         // Only the request that starts the session's process, proved never to have made one, settles its start; any
         // other refused request keeps its own failure and leaves the session as it is.
         if ($request->canRetry()) {
-            $this->initialWakes->settle($request, $runtime, $command);
+            $this->initialTurnRequests->settle($request, $runtime, $command);
         }
 
         // A host that could not send its ready report again leaves an unverified start without proof: it stays held,
@@ -138,7 +138,7 @@ final readonly class NotifyRequestProgressHandler implements CommandHandler
                 ->forAll(fn (SessionRequest $start) => $start->markReadinessUnseen());
         }
 
-        if ($request->isInitialWakeOf($runtime->agent_session_id)) {
+        if ($request->isInitialTurnRequestOf($runtime->agent_session_id)) {
             $this->startIdentity->settle($runtime, $command);
         }
 

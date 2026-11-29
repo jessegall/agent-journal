@@ -318,7 +318,7 @@ describe("ChatPane", () => {
     expect(pane.find('[aria-label="Composer"]').exists()).toBe(true);
   });
 
-  it("keeps an ended chat's history and its composer, whose message wakes the agent, and its agent menu", async () => {
+  it("keeps an ended chat's history and its composer, whose message asks the agent for a turn, and its agent menu", async () => {
     revealedProps.value = new Set(["window_chat_conversation"]);
     const chat = chatWith("conversation-1");
     chat.agents[0] = { ...chat.agents[0], status: chatAgentStatus("stopped", "Stopped") };

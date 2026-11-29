@@ -55,7 +55,7 @@ trait OpensRuntimes
 
     /**
      * An open headless runtime for the named agent's one session, or for this session, so a command that needs a
-     * runtime to wake has one.
+     * runtime to turn request has one.
      */
     public function syntheticRuntime(string|AgentSession $agent): self
     {

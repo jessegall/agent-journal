@@ -6,7 +6,7 @@ namespace Domain\Chat\Enums;
 
 /**
  * What one line of an agent's technical log notifies: its start asked, refused or ended, a host process started or
- * ended, a wake or a turn opened or failed.
+ * ended, a turn request or a turn opened or failed.
  */
 enum AgentLogLineType: string
 {
@@ -16,8 +16,8 @@ enum AgentLogLineType: string
     case ProcessStarted = 'process-started';
     case ProcessEnded = 'process-ended';
     case ProcessFailed = 'process-failed';
-    case Woke = 'woke';
-    case WakeFailed = 'wake-failed';
+    case TurnRequested = 'turn-requested';
+    case TurnRequestFailed = 'turn-request-failed';
     case TurnOpened = 'turn-opened';
     case TurnFailed = 'turn-failed';
     case Retrying = 'retrying';
@@ -27,7 +27,7 @@ enum AgentLogLineType: string
     {
         return in_array(
             $this,
-            [self::StartRefused, self::ProcessFailed, self::WakeFailed, self::TurnFailed, self::GaveUp],
+            [self::StartRefused, self::ProcessFailed, self::TurnRequestFailed, self::TurnFailed, self::GaveUp],
             true,
         );
     }
@@ -44,8 +44,8 @@ enum AgentLogLineType: string
             self::ProcessStarted => 'Process started',
             self::ProcessEnded => 'Process ended',
             self::ProcessFailed => 'Process failed',
-            self::Woke => 'Woke',
-            self::WakeFailed => 'Wake failed',
+            self::TurnRequested => 'Turn requested',
+            self::TurnRequestFailed => 'Turn request failed',
             self::TurnOpened => 'Turn opened',
             self::TurnFailed => 'Turn failed',
             self::Retrying => 'Retrying',

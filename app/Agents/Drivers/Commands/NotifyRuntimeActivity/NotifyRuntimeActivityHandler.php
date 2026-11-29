@@ -73,7 +73,7 @@ final readonly class NotifyRuntimeActivityHandler implements CommandHandler
             );
         }
 
-        // A new process starts a new context, so text the old one was shown is presented to it again from a wake.
+        // A new process starts a new context, so text the old one was shown is presented to it again from a turn request.
         if ($isNewProcess && $command->activity === RuntimeActivity::Idle) {
             $this->presentBacklog($runtime, $command->processGeneration);
         }

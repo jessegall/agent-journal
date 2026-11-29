@@ -7,12 +7,12 @@ namespace App\Events\Sessions;
 use App\Agents\Drivers\Contracts\DriverRequestEvent;
 
 /**
- * A host claimed a wake up to the watermark given.
+ * A turn request was acknowledged up to the watermark given.
  */
-final readonly class DriverRequestWakeClaimed implements DriverRequestEvent, SessionEvent
+final readonly class DriverRequestTurnAcknowledged implements DriverRequestEvent, SessionEvent
 {
     public function __construct(
         public string $requestId,
-        public int $requested,
+        public int $acknowledged,
     ) {}
 }

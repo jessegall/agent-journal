@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Hooks;
 
-use App\Agents\Drivers\Commands\AcknowledgeWake\AcknowledgeWakeCommand;
+use App\Agents\Drivers\Commands\AcknowledgeTurnRequest\AcknowledgeTurnRequestCommand;
 use App\Agents\Drivers\Commands\RecordPromptTurn\RecordPromptTurnCommand;
 use App\Agents\Drivers\Contracts\NativeTurnRecords as NativeTurnRecordsContract;
 use App\Bus\Contracts\CommandBus;
@@ -13,7 +13,7 @@ use App\Models\Agents\AgentRuntime;
 
 /**
  * Checks a hook call's process generation against its runtime, records the native turns its prompts start and
- * acknowledges the wake the call answers.
+ * acknowledges the turn request the call answers.
  * Sessions without a runtime (starts from before the drivers, tests) pass untouched.
  */
 final readonly class NativeTurnRecords implements NativeTurnRecordsContract
@@ -33,12 +33,12 @@ final readonly class NativeTurnRecords implements NativeTurnRecordsContract
     }
 
     /**
-     * An authenticated hook of the session is activity after its wake was taken: it acknowledges the watermark the
+     * An authenticated hook of the session is activity after its turn request was taken: it acknowledges the watermark the
      * host claimed, and never reads or answers a message.
      */
-    public function acknowledgeWake(string $sessionId): void
+    public function acknowledgeTurnRequest(string $sessionId): void
     {
-        $this->commands->run(new AcknowledgeWakeCommand($sessionId));
+        $this->commands->run(new AcknowledgeTurnRequestCommand($sessionId));
     }
 
     /**

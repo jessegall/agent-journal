@@ -25,7 +25,7 @@ use Illuminate\Support\Collection;
 
 /**
  * Hands out the pending requests of the runtimes given in turn per runtime; a session's stop waits until its subagents
- * are proven stopped. A wake of an idle session with no pending work anywhere is settled as NoWork here and never
+ * are proven stopped. A turn request of an idle session with no pending work anywhere is settled as NoWork here and never
  * handed out, so no turn starts for nothing.
  */
 final readonly class DriverRequestClaims
@@ -162,7 +162,7 @@ final readonly class DriverRequestClaims
                 $isBootstrap = in_array($sessionId, $held, true);
 
                 if ($isBootstrap) {
-                    if (! $request->isInitialWakeOf($sessionId)) {
+                    if (! $request->isInitialTurnRequestOf($sessionId)) {
                         continue;
                     }
 
@@ -171,7 +171,7 @@ final readonly class DriverRequestClaims
 
                 $request->stage($now);
                 $claim = $request->claimed($runtime, $starts[$runtime->agent_session_id] ?? null, $isBootstrap);
-                $claimed[] = $this->withWakePrompt($request, $claim);
+                $claimed[] = $this->withTurnPrompt($request, $claim);
 
                 if (count($claimed) === $limit) {
                     break;
@@ -208,11 +208,11 @@ final readonly class DriverRequestClaims
     }
 
     /**
-     * A wake carries the pending-work prompt; the agent's states say what waits, such as an unread message.
+     * A turn request carries the pending-work prompt; the agent's states say what waits, such as an unread message.
      */
-    private function withWakePrompt(DriverRequest $request, ClaimedRequest $claim): ClaimedRequest
+    private function withTurnPrompt(DriverRequest $request, ClaimedRequest $claim): ClaimedRequest
     {
-        if ($request->operation !== DriverOperation::Wake) {
+        if ($request->operation !== DriverOperation::RequestTurn) {
             return $claim;
         }
 
@@ -221,7 +221,7 @@ final readonly class DriverRequestClaims
 
     private function settledWithoutWork(DriverRequest $request, AgentRuntime $runtime): bool
     {
-        if ($request->operation !== DriverOperation::Wake || $runtime->activity !== RuntimeActivity::Idle) {
+        if ($request->operation !== DriverOperation::RequestTurn || $runtime->activity !== RuntimeActivity::Idle) {
             return false;
         }
 

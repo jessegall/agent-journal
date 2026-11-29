@@ -12,7 +12,7 @@ use App\Values\AgentText;
 use App\Values\StepOutcome;
 
 /**
- * Records the host's step outcome on the run that waits on it, resumes that run and wakes its actor to go on.
+ * Records the host's step outcome on the run that waits on it, resumes that run and asks its actor for a turn to go on.
  */
 final readonly class RecordScriptStepResultHandler implements CommandHandler
 {

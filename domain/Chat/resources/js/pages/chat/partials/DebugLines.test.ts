@@ -11,8 +11,8 @@ const KINDS: Array<[AgentLogLineData["type"], string, boolean]> = [
   ["process-started", "Process started", false],
   ["process-ended", "Process ended", false],
   ["process-failed", "Process failed", true],
-  ["woke", "Woke", false],
-  ["wake-failed", "Wake failed", true],
+  ["turn-requested", "Turn requested", false],
+  ["turn-request-failed", "Turn request failed", true],
   ["turn-opened", "Turn opened", false],
   ["turn-failed", "Turn failed", true],
   ["retrying", "Retrying", false],
@@ -51,7 +51,7 @@ describe("DebugLines", () => {
 
   it("keeps the lines folded into one small icon until it is pressed, red when a step failed", async () => {
     const lines = mount(DebugLines, {
-      props: { lines: [lineOf("woke", "Woke", false), lineOf("wake-failed", "Wake failed", true)] },
+      props: { lines: [lineOf("turn-requested", "Turn requested", false), lineOf("turn-request-failed", "Turn request failed", true)] },
     });
 
     expect(lines.find("[data-debug-line]").exists()).toBe(false);
@@ -71,12 +71,12 @@ describe("DebugLines", () => {
   });
 
   it("opens Technical details at the line pressed, and shows nothing with no line", async () => {
-    const lines = mount(DebugLines, { props: { lines: [lineOf("wake-failed", "Wake failed", true)] } });
+    const lines = mount(DebugLines, { props: { lines: [lineOf("turn-request-failed", "Turn request failed", true)] } });
     await lines.get("[data-debug-toggle]").trigger("click");
 
     await lines.get("[data-debug-line]").trigger("click");
 
-    expect(lines.emitted("open")).toEqual([["line-wake-failed"]]);
+    expect(lines.emitted("open")).toEqual([["line-turn-request-failed"]]);
     expect(mount(DebugLines, { props: { lines: [] } }).find("[data-debug-lines]").exists()).toBe(false);
   });
 
@@ -113,8 +113,8 @@ describe("DebugLines", () => {
 
   it("shows a refused or cancelled retry as such, never in red", async () => {
     const lines = await unfolded([
-      retryLine("refused", "Wake · retry 1 of 3 · refused", null),
-      retryLine("cancelled", "Wake · retry 2 of 3 · cancelled", null),
+      retryLine("refused", "Turn request · retry 1 of 3 · refused", null),
+      retryLine("cancelled", "Turn request · retry 2 of 3 · cancelled", null),
     ]);
 
     const shown = lines.findAll('[data-debug-line="retrying"]');

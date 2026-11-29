@@ -55,9 +55,9 @@ interface Driver
     public function endWith(HostProcess $process, HostProcessEndEvent $fact): void;
 
     /**
-     * Whether any activity of the woken agent settles its wake, rather than the end of the turn the wake opened.
+     * Whether any activity of the asked for a turn agent settles its turn request, rather than the end of the turn the turn request opened.
      */
-    public function isWakeSettledByActivity(): bool;
+    public function isTurnRequestSettledByActivity(): bool;
 
     /**
      * Whether the end of the runtime's own process ends the runtime, rather than leaving it to its driver to go on.

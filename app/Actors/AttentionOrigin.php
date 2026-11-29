@@ -8,7 +8,7 @@ use App\Support\ActorReference;
 
 /**
  * An attention request and its source, such as a receipt, hook, navigation operation or event dispatch.
- * Its type and id derive a stable wake key for each actor.
+ * Its type and id derive a stable turn request key for each actor.
  */
 final readonly class AttentionOrigin
 {
@@ -51,7 +51,7 @@ final readonly class AttentionOrigin
     }
 
     /**
-     * A navigation request in one of its rounds: each round wakes the one who answers it once. The host's raise that opened it
+     * A navigation request in one of its rounds: each round asks the one who answers it for a turn, once. The host's raise that opened it
      * has no bus receipt; its operation key stands in for one.
      */
     public static function navigation(string $requestId, int $round, string $raiseKey): self
@@ -71,7 +71,7 @@ final readonly class AttentionOrigin
 
     /**
      * A runtime's new process that came up idle while the agent holds text it was not shown: the same report
-     * sent twice asks for the same wake.
+     * sent twice asks for the same turn request.
      */
     public static function sessionProcess(string $runtimeId, int $generation): self
     {

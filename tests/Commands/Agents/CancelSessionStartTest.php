@@ -15,11 +15,11 @@ use App\Hosts\Protocol\HostProcessReportType;
 use App\Models\Agents\AgentSession;
 use App\Models\Drivers\DriverRequest;
 use App\Models\Sessions\SessionRequest;
-use App\Sessions\AgentWakes;
+use App\Sessions\AgentTurnRequests;
 use App\Sessions\Enums\SessionStatus;
 use App\Sessions\Enums\StartOriginType;
 use App\Sessions\Enums\StartReadiness;
-use App\Sessions\InitialWakeSettlement;
+use App\Sessions\InitialTurnRequestSettlement;
 use App\Sessions\OpenedRuntime;
 use App\Sessions\Values\StartPolicy;
 use App\Support\ActorReference;
@@ -85,7 +85,7 @@ final class CancelSessionStartTest extends TestCase
 
     public function test_a_ready_report_after_the_start_was_cancelled_changes_nothing(): void
     {
-        [$host, $opened, $wake, $record] = $this->startWithMessage();
+        [$host, $opened, $turnRequest, $record] = $this->startWithMessage();
         $this->claimedIds($host);
         $this->asOwner(new CancelSessionStartCommand(
             AgentSession::query()->findOrFail($opened->sessionId)->agent_id,
@@ -93,7 +93,7 @@ final class CancelSessionStartTest extends TestCase
             'cancel-1',
         ));
 
-        $this->notifyApplied($host, $wake, self::CONVERSATION);
+        $this->notifyApplied($host, $turnRequest, self::CONVERSATION);
 
         $this->assertSame([StartReadiness::Cancelled, null], [$record->refresh()->readiness, $record->native_id]);
         $this->assertNotContains($opened->firstRequestId, $this->claimedIds($host));
@@ -124,9 +124,9 @@ final class CancelSessionStartTest extends TestCase
             ActorReference::system(),
         );
         $record->startedAs($session);
-        $receipt = $this->app->make(AgentWakes::class)->wake(
+        $receipt = $this->app->make(AgentTurnRequests::class)->request(
             new StackTarget($session->agent_id, $session->id),
-            InitialWakeSettlement::keyOf($session->id),
+            InitialTurnRequestSettlement::keyOf($session->id),
         );
 
         return [$host, $opened, DriverRequest::query()->findOrFail($receipt->requestId), $record];
@@ -148,21 +148,21 @@ final class CancelSessionStartTest extends TestCase
         return $this->journal->claimRequestsOnHost($host->hostId, 10)->requests;
     }
 
-    private function notifyApplied(EnrolledHost $host, DriverRequest $wake, string $conversation): void
+    private function notifyApplied(EnrolledHost $host, DriverRequest $turnRequest, string $conversation): void
     {
-        $wake->refresh();
+        $turnRequest->refresh();
         $this->journal->asSystem(new NotifyRequestProgressCommand(
             $host->hostId,
-            $wake->id,
-            $wake->attempt_version,
+            $turnRequest->id,
+            $turnRequest->attempt_version,
             RequestProgress::Applying,
             null,
             null,
         ));
         $this->journal->asSystem(new NotifyRequestProgressCommand(
             $host->hostId,
-            $wake->id,
-            $wake->attempt_version,
+            $turnRequest->id,
+            $turnRequest->attempt_version,
             RequestProgress::Applied,
             $conversation,
             null,

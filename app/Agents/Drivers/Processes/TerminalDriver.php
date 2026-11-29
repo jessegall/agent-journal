@@ -263,7 +263,7 @@ final class TerminalDriver implements ProcessDriver
     {
         return match (DriverOperation::tryFrom($request->operation)) {
             DriverOperation::Deliver,
-            DriverOperation::Wake,
+            DriverOperation::RequestTurn,
             DriverOperation::ChangeModel,
             DriverOperation::ChangeEffort,
             DriverOperation::KeyScript => $this->stage($request),

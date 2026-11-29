@@ -6,7 +6,7 @@ namespace Tests\Commands\Sessions;
 
 use App\Agents\Commands\DeliverAgent\DeliverAgentCommand;
 use App\Agents\Commands\InterruptAgent\InterruptAgentCommand;
-use App\Agents\Commands\WakeAgent\WakeAgentCommand;
+use App\Agents\Commands\RequestTurn\RequestTurnCommand;
 use App\Agents\Drivers\Commands\NotifyRuntimeActivity\NotifyRuntimeActivityCommand;
 use App\Agents\Drivers\Enums\HoldReason;
 use App\Exceptions\DriverRequestRefused;
@@ -77,7 +77,7 @@ final class ReleaseAgentHoldTest extends TestCase
         [$host, $opened] = $this->openRuntime();
         $agentId = $this->agentIdOf($opened);
         $this->asOwner(new InterruptAgentCommand($agentId, $opened->sessionId, 'interrupt-1'));
-        $this->asOwner(new WakeAgentCommand($agentId, $opened->sessionId, 'wake-after-interrupt'));
+        $this->asOwner(new RequestTurnCommand($agentId, $opened->sessionId, 'turn-request-after-interrupt'));
         $runtime = fn () => AgentRuntime::query()->findOrFail($opened->runtimeId);
         $this->assertSame(HoldReason::Interrupted, $runtime()->hold_reason);
 

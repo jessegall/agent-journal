@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class ClaimedRequestPromptTest extends TestCase
 {
-    public function test_a_delivery_is_told_its_parts_and_a_wake_its_message(): void
+    public function test_a_delivery_is_told_its_parts_and_a_turn_request_its_message(): void
     {
         $parts = [new MessageTextData('Read this.'), new MessageAttachmentData('attachment-1', 'sha256:ab', 'plan.md')];
         $attachment = 'Attachment "plan.md": read it with the attachments_read tool, attachment_id attachment-1.';

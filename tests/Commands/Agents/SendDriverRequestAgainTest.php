@@ -8,7 +8,7 @@ use App\Agents\Commands\DeliverAgent\DeliverAgentCommand;
 use App\Agents\Drivers\Commands\NotifyRequestProgress\NotifyRequestProgressCommand;
 use App\Agents\Drivers\Commands\RetryDriverRequest\RetryDriverRequestCommand;
 use App\Agents\Drivers\Commands\SendDriverRequestAgain\SendDriverRequestAgainCommand;
-use App\Agents\Drivers\Enums\HostWakeRefusal;
+use App\Agents\Drivers\Enums\HostTurnRefusal;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Exceptions\DriverRequestRefused;
@@ -88,7 +88,7 @@ final class SendDriverRequestAgainTest extends TestCase
             $progress,
             null,
             RequestOutcome::EntryUnavailable,
-            refusal: HostWakeRefusal::ContainerUnavailable,
+            refusal: HostTurnRefusal::ContainerUnavailable,
             hasCreatedNoProcess: true,
         ));
     }

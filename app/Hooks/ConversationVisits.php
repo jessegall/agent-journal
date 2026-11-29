@@ -87,7 +87,7 @@ final readonly class ConversationVisits implements ConversationVisitsContract
 
     /**
      * The conversation the driver's hook entered proves which conversation the session's start runs, for a driver whose
-     * wake reports none, such as a terminal: the start becomes ready and its held messages go out, and a start bound
+     * turn request reports none, such as a terminal: the start becomes ready and its held messages go out, and a start bound
      * to another conversation is refused.
      */
     private function proveStart(string $sessionId, string $nativeId): void

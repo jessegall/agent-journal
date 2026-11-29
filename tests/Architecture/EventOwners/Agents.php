@@ -64,8 +64,8 @@ use App\Events\Sessions\DriverRequestScriptProgressed;
 use App\Events\Sessions\DriverRequestStaged;
 use App\Events\Sessions\DriverRequestSuperseded;
 use App\Events\Sessions\DriverRequestSuspectedDuplicate;
-use App\Events\Sessions\DriverRequestWakeAcknowledged;
-use App\Events\Sessions\DriverRequestWakeClaimed;
+use App\Events\Sessions\DriverRequestTurnAcknowledged;
+use App\Events\Sessions\DriverRequestTurnClaimed;
 use App\Events\Sessions\DriverSwitchCancelled;
 use App\Events\Sessions\DriverSwitchConfirmed;
 use App\Events\Sessions\DriverSwitchPreflighted;
@@ -789,19 +789,19 @@ return [
         'producers' => [],
         'sample' => fn () => new DriverRequestHeld('request', HoldReason::None),
     ],
-    DriverRequestWakeClaimed::class => [
+    DriverRequestTurnClaimed::class => [
         'role' => EventRole::RowFact,
         'owner' => 'DriverRequest::claimWake',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new DriverRequestWakeClaimed('request', 1),
+        'sample' => fn () => new DriverRequestTurnClaimed('request', 1),
     ],
-    DriverRequestWakeAcknowledged::class => [
+    DriverRequestTurnAcknowledged::class => [
         'role' => EventRole::RowFact,
         'owner' => 'DriverRequest::acknowledgeWake',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new DriverRequestWakeAcknowledged('request', 1),
+        'sample' => fn () => new DriverRequestTurnAcknowledged('request', 1),
     ],
     DriverTurnFinished::class => [
         'role' => EventRole::RowFact,

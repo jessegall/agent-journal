@@ -10,7 +10,7 @@ use Illuminate\Contracts\Container\Container;
 
 /**
  * The modules that count an actor's pending work, registered by their service providers. It keeps class names only
- * and builds each source when it is asked, so a wake of an idle session can say whether there is anything to do.
+ * and builds each source when it is asked, so a turn request of an idle session can say whether there is anything to do.
  */
 final class PendingWorkSources
 {

@@ -30,12 +30,12 @@ final readonly class AskAttention
     {
         $holder = $level->actor();
         $this->offerNext($holder);
-        $level->recordWake($this->wake($holder, AttentionOrigin::ask($level->ask_id, $level->version)));
+        $level->recordTurnRequest($this->requestTurn($holder, AttentionOrigin::ask($level->ask_id, $level->version)));
     }
 
     public function retainReply(Ask $ask, AskLevel $level, string $body): void
     {
-        $level->answer($body, $this->wake($ask->actor(), AttentionOrigin::askReply($ask->id)));
+        $level->answer($body, $this->requestTurn($ask->actor(), AttentionOrigin::askReply($ask->id)));
     }
 
     public function offerNext(ActorReference $holder): void
@@ -64,7 +64,7 @@ final readonly class AskAttention
 
         if ($level->attention === AskLevel::PENDING_DELIVERY) {
             $requester = $ask->actor();
-            $level->recordAttention($this->wake($requester, AttentionOrigin::askReply($ask->id)));
+            $level->recordAttention($this->requestTurn($requester, AttentionOrigin::askReply($ask->id)));
         }
 
         if (! $ask->open || $ask->version !== $level->version) {
@@ -74,12 +74,12 @@ final readonly class AskAttention
         $holder = $level->actor();
         $this->offerNext($holder);
 
-        if ($level->wake === AskLevel::PENDING_DELIVERY) {
-            $level->recordWake($this->wake($holder, AttentionOrigin::ask($level->ask_id, $level->version)));
+        if ($level->turn_request === AskLevel::PENDING_DELIVERY) {
+            $level->recordTurnRequest($this->requestTurn($holder, AttentionOrigin::ask($level->ask_id, $level->version)));
         }
     }
 
-    private function wake(ActorReference $actor, AttentionOrigin $origin): string
+    private function requestTurn(ActorReference $actor, AttentionOrigin $origin): string
     {
         if (! $actor->isAgent()) {
             return self::CARD;

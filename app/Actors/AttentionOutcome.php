@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Actors;
 
 /**
- * What came of asking an actor for attention: a wake its runtime accepted, or no runtime to wake.
+ * What came of asking an actor for attention: a turn request its runtime accepted, or no runtime to turn request.
  */
 final readonly class AttentionOutcome
 {

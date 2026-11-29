@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Listeners;
 
 use App\Agents\Drivers\Enums\DriverOperation;
-use App\Listeners\WakeAgentsForMessage;
+use App\Listeners\RequestTurnsForMessage;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Models\Drivers\DriverRequest;
 use Tests\Support\Agents\OpensLedgerRuntimes;
@@ -14,11 +14,11 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**
- * A message sent into an inbox wakes every agent attached to it but the sender, so an idle agent reads it; the sender
- * is not woken by its own message.
+ * A message sent into an inbox turn requests every agent attached to it but the sender, so an idle agent reads it; the sender
+ * is not asked for a turn by its own message.
  */
-#[TestsMachinery(WakeAgentsForMessage::class)]
-final class WakeAgentsForMessageTest extends TestCase
+#[TestsMachinery(RequestTurnsForMessage::class)]
+final class RequestTurnsForMessageTest extends TestCase
 {
     use CommitsHookRows;
     use OpensLedgerRuntimes;
@@ -41,7 +41,7 @@ final class WakeAgentsForMessageTest extends TestCase
         'messages',
     ];
 
-    public function test_a_message_to_an_agents_inbox_asks_its_runtime_to_wake(): void
+    public function test_a_message_to_an_agents_inbox_asks_its_runtime_to_turn_request(): void
     {
         [, $opened] = $this->openRuntime();
         $this->journal->sharedInbox('Owner', 'Driven agent 1');
@@ -54,6 +54,6 @@ final class WakeAgentsForMessageTest extends TestCase
 
     private function wakesAsked(): int
     {
-        return (int) DriverRequest::query()->where('operation', DriverOperation::Wake)->sum('wake_requested');
+        return (int) DriverRequest::query()->where('operation', DriverOperation::RequestTurn)->sum('turn_requested');
     }
 }

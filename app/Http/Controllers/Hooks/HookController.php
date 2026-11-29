@@ -71,7 +71,7 @@ final readonly class HookController
             $sessionId = $access->target()->sessionId;
             $generation = $request->processGeneration();
             $this->turns->checkGeneration($sessionId, $generation);
-            $this->turns->acknowledgeWake($sessionId);
+            $this->turns->acknowledgeTurnRequest($sessionId);
 
             $call = $adapter->callFor($hookInput, $access->hookIdentity());
             $capabilities = $adapter->capabilities();

@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
 /**
- * The placement an agent's starts on a linked folder run under, one per agent: continue, wake and a driver switch
+ * The placement an agent's starts on a linked folder run under, one per agent: continue, turn request and a driver switch
  * load it by the agent, and a start whose placement no longer matches it whole is refused, even on the same host.
  *
  * @property string $id

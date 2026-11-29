@@ -33,7 +33,7 @@ const hasFailedStart = computed(() => ["failed", "refused"].includes(props.agent
 const openChats = useOpenChats(useAppContext().viewer.value.id ?? "guest");
 const name = computed(() => (props.agent.isMain ? `${props.agent.name} · main` : props.agent.name));
 // The model and effort in quiet text; an agent with no session names none.
-// Where the next session starts, from the workspace the agent was made with: it stays the same on every wake.
+// Where the next session starts, from the workspace the agent was made with: it stays the same on every turn request.
 const workspaceLine = computed(() => {
   const workspace = props.agent.workspace;
 

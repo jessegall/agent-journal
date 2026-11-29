@@ -73,11 +73,11 @@ final readonly class DriverRequestLedger
     }
 
     /**
-     * The open wake of the runtime, if one waits, so another wake raises its watermark instead of adding a row.
+     * The open turn request of the runtime, if one waits, so another turn request raises its watermark instead of adding a row.
      */
-    public function openWake(StackTarget $target): DriverRequest|null
+    public function openTurnRequest(StackTarget $target): DriverRequest|null
     {
-        return $this->openOf($target, DriverOperation::Wake);
+        return $this->openOf($target, DriverOperation::RequestTurn);
     }
 
     /**

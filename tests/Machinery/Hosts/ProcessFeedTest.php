@@ -14,7 +14,7 @@ use Tests\TestCase;
 
 /**
  * A process's output is kept for an hour: its latest frame, and the frames and chunks after a cursor, which a worker
- * waits on together with its runtime's wakes.
+ * waits on together with its runtime's turn requests.
  */
 #[TestsMachinery(ProcessFeed::class)]
 final class ProcessFeedTest extends TestCase

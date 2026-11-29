@@ -8,7 +8,7 @@ use App\Agents\Data\DriverRequestStatus;
 use App\Agents\Drivers\Enums\DriverOperation;
 use App\Agents\Drivers\Enums\ExpectedTiming;
 use App\Agents\Drivers\Enums\HoldReason;
-use App\Agents\Drivers\Enums\HostWakeRefusal;
+use App\Agents\Drivers\Enums\HostTurnRefusal;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Drivers\Enums\RetryOutcome;
@@ -34,15 +34,15 @@ use App\Events\Sessions\DriverRequestScriptProgressed;
 use App\Events\Sessions\DriverRequestStaged;
 use App\Events\Sessions\DriverRequestSuperseded;
 use App\Events\Sessions\DriverRequestSuspectedDuplicate;
-use App\Events\Sessions\DriverRequestWakeAcknowledged;
-use App\Events\Sessions\DriverRequestWakeClaimed;
+use App\Events\Sessions\DriverRequestTurnAcknowledged;
+use App\Events\Sessions\DriverRequestTurnClaimed;
 use App\Exceptions\NavigationRaiseRefused;
 use App\Messages\Data\MessagePartData;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
-use App\Sessions\InitialWakeSettlement;
+use App\Sessions\InitialTurnRequestSettlement;
 use App\Support\RuntimeStates;
 use App\Values\ClaimedRequest;
 use App\Values\DriverReceipt;
@@ -73,7 +73,7 @@ use Spatie\LaravelData\DataCollection;
  * @property string|null $effort
  * @property RequestProgress $progress
  * @property RequestOutcome|null $outcome
- * @property HostWakeRefusal|null $refusal_reason
+ * @property HostTurnRefusal|null $refusal_reason
  * @property bool $no_process_created
  * @property int|null $retried_from_version
  * @property string|null $possible_duplicate_of_id
@@ -81,9 +81,9 @@ use Spatie\LaravelData\DataCollection;
  * @property CarbonImmutable|null $expected_observed_at
  * @property string|null $actual_binding
  * @property int $attempt_version
- * @property int $wake_requested
- * @property int $wake_acknowledged
- * @property int|null $wake_claimed
+ * @property int $turn_requested
+ * @property int $turn_acknowledged
+ * @property int|null $turn_claimed
  * @property CarbonImmutable|null $staged_at
  * @property CarbonImmutable|null $offer_after
  * @property string|null $script_id
@@ -129,7 +129,7 @@ final class DriverRequest extends JournalModel implements ReadableModel
             'operation' => DriverOperation::class,
             'progress' => RequestProgress::class,
             'outcome' => RequestOutcome::class,
-            'refusal_reason' => HostWakeRefusal::class,
+            'refusal_reason' => HostTurnRefusal::class,
             'no_process_created' => 'boolean',
             'expected_timing' => ExpectedTiming::class,
             'expected_observed_at' => 'immutable_datetime',
@@ -196,7 +196,7 @@ final class DriverRequest extends JournalModel implements ReadableModel
     public function giveBack(CarbonImmutable $offerAfter): void
     {
         $this->moveTo(RequestProgress::Accepted);
-        $this->wake_claimed = null;
+        $this->turn_claimed = null;
         $this->staged_at = null;
         $this->offer_after = $offerAfter;
         $this->saveAndAssert();
@@ -204,12 +204,12 @@ final class DriverRequest extends JournalModel implements ReadableModel
     }
 
     /**
-     * Hands the request to its host; a wake keeps the watermark the host claims, so a later wake stays pending.
+     * Hands the request to its host; a turn request keeps the watermark the host claims, so a later turn request stays pending.
      */
     public function stage(CarbonImmutable $at): void
     {
         $this->moveTo(RequestProgress::Staged);
-        $this->wake_claimed = $this->wake_requested;
+        $this->turn_claimed = $this->turn_requested;
         $this->staged_at = $at;
         $this->offer_after = null;
         $this->saveAndAssert();
@@ -259,7 +259,7 @@ final class DriverRequest extends JournalModel implements ReadableModel
     {
         $this->offer_after = $offerAfter;
         $this->staged_at = null;
-        $this->wake_claimed = null;
+        $this->turn_claimed = null;
         $this->actual_binding = null;
         $this->refusal_reason = null;
         $this->retrySafely();
@@ -299,32 +299,32 @@ final class DriverRequest extends JournalModel implements ReadableModel
     }
 
     /**
-     * Claims the wake up to the requested watermark, so a later wake request raises it instead of adding a row.
+     * Claims the turn request up to the requested watermark, so a later turn request request raises it instead of adding a row.
      */
-    public function claimWake(int $requested): void
+    public function claimTurnRequest(int $requested): void
     {
-        $this->wake_requested = max($requested, $this->wake_requested);
+        $this->turn_requested = max($requested, $this->turn_requested);
         $this->row_version++;
         $this->saveAndAssert();
-        $this->raise(new DriverRequestWakeClaimed($this->id, $requested));
+        $this->raise(new DriverRequestTurnClaimed($this->id, $requested));
     }
 
     /**
-     * The driver saw the request's wakes up to the number given; a lower number changes nothing.
+     * The driver saw the request's turn requests up to the number given; a lower number changes nothing.
      */
-    public function acknowledgeWake(int $acknowledged): void
+    public function acknowledgeTurnRequest(int $acknowledged): void
     {
-        $this->wake_acknowledged = max($acknowledged, $this->wake_acknowledged);
+        $this->turn_acknowledged = max($acknowledged, $this->turn_acknowledged);
         $this->row_version++;
         $this->saveAndAssert();
-        $this->raise(new DriverRequestWakeAcknowledged($this->id, $acknowledged));
+        $this->raise(new DriverRequestTurnAcknowledged($this->id, $acknowledged));
     }
 
     /**
      * Keeps why the host refused the request and whether it proved no process of the driver was made; settling a
      * start on it is the start's own decision.
      */
-    public function recordRefusal(HostWakeRefusal $reason, bool $hasCreatedNoProcess): void
+    public function recordRefusal(HostTurnRefusal $reason, bool $hasCreatedNoProcess): void
     {
         $this->refusal_reason = $reason;
         $this->no_process_created = $hasCreatedNoProcess;
@@ -457,18 +457,18 @@ final class DriverRequest extends JournalModel implements ReadableModel
     }
 
     /**
-     * Activity of the woken session after the host took the wake acknowledges what the host claimed: a wake promises
-     * attention, not reading. A wake raised since goes back to pending for the next claim.
+     * Activity of the asked for a turn session after the host took the turn request acknowledges what the host claimed: a turn request promises
+     * attention, not reading. A turn request raised since goes back to pending for the next claim.
      */
     public function acknowledgeActivityAt(CarbonImmutable $activityAt): void
     {
-        if ($this->wake_claimed === null || $this->staged_at === null || $activityAt->lessThan($this->staged_at)) {
+        if ($this->turn_claimed === null || $this->staged_at === null || $activityAt->lessThan($this->staged_at)) {
             return;
         }
 
-        $this->acknowledgeWake($this->wake_claimed);
+        $this->acknowledgeTurnRequest($this->turn_claimed);
 
-        if ($this->wake_requested > $this->wake_claimed) {
+        if ($this->turn_requested > $this->turn_claimed) {
             $this->accept();
 
             return;
@@ -478,11 +478,11 @@ final class DriverRequest extends JournalModel implements ReadableModel
     }
 
     /**
-     * Settles a wake of an idle session with nothing pending: no turn starts.
+     * Settles a turn request of an idle session with nothing pending: no turn starts.
      */
     public function settleWithoutWork(): void
     {
-        $this->wake_acknowledged = $this->wake_requested;
+        $this->turn_acknowledged = $this->turn_requested;
         $this->markApplied('no_pending_work', RequestOutcome::NoWork);
     }
 
@@ -538,11 +538,11 @@ final class DriverRequest extends JournalModel implements ReadableModel
     }
 
     /**
-     * Whether a user may say how an uncertain delivery ended; a wake has no delivery to resolve.
+     * Whether a user may say how an uncertain delivery ended; a turn request has no delivery to resolve.
      */
     public function canResolve(): bool
     {
-        return $this->progress === RequestProgress::DeliveryUncertain && $this->operation !== DriverOperation::Wake;
+        return $this->progress === RequestProgress::DeliveryUncertain && $this->operation !== DriverOperation::RequestTurn;
     }
 
     /**
@@ -586,28 +586,28 @@ final class DriverRequest extends JournalModel implements ReadableModel
     }
 
     /**
-     * Whether this request starts the session's process: its initial wake, or the first message it was opened with.
+     * Whether this request starts the session's process: its initial turn request, or the first message it was opened with.
      */
     public function isStartingRequestOf(string $sessionId): bool
     {
-        return $this->isInitialWakeOf($sessionId)
+        return $this->isInitialTurnRequestOf($sessionId)
             || ($this->operation === DriverOperation::Deliver && $this->sequence === 1);
     }
 
     /**
-     * Whether this is the wake a start gives its new session, which bootstraps its driver.
+     * Whether this is the turn request a start gives its new session, which bootstraps its driver.
      */
-    public function isInitialWakeOf(string $sessionId): bool
+    public function isInitialTurnRequestOf(string $sessionId): bool
     {
-        return $this->operation === DriverOperation::Wake
-            && $this->idempotency_key === InitialWakeSettlement::keyOf($sessionId);
+        return $this->operation === DriverOperation::RequestTurn
+            && $this->idempotency_key === InitialTurnRequestSettlement::keyOf($sessionId);
     }
 
     // ----------[ Transformers ]----------
 
     /**
      * The request as its host receives it to carry out, bound to the runtime's session and process generation and the
-     * session's supervised start, if it has one; a bootstrap is the initial wake of a start still proving its
+     * session's supervised start, if it has one; a bootstrap is the initial turn request of a start still proving its
      * conversation.
      */
     public function claimed(AgentRuntime $runtime, string|null $sessionProcessId, bool $isBootstrap): ClaimedRequest
@@ -769,7 +769,7 @@ final class DriverRequest extends JournalModel implements ReadableModel
     }
 
     /**
-     * How many turns of the session's runtime ended: each wake and message whose turn the driver reported done.
+     * How many turns of the session's runtime ended: each turn request and message whose turn the driver reported done.
      */
     public static function countTurnsEndedOf(string $sessionId): int
     {
@@ -781,7 +781,7 @@ final class DriverRequest extends JournalModel implements ReadableModel
 
         return self::query()
             ->ofRuntime($runtime)
-            ->withAnyOperation([DriverOperation::Wake, DriverOperation::Deliver])
+            ->withAnyOperation([DriverOperation::RequestTurn, DriverOperation::Deliver])
             ->withProgress(RequestProgress::Applied)
             ->count();
     }
@@ -875,14 +875,14 @@ final class DriverRequest extends JournalModel implements ReadableModel
     }
 
     /**
-     * The deliveries and wakes still applying since before this moment: turns that have run that long.
+     * The deliveries and turn requests still applying since before this moment: turns that have run that long.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function turnsApplyingSince(Builder $query, CarbonImmutable $before): void
     {
-        $query->whereIn('operation', [DriverOperation::Deliver, DriverOperation::Wake])
+        $query->whereIn('operation', [DriverOperation::Deliver, DriverOperation::RequestTurn])
             ->where('progress', RequestProgress::Applying)
             ->where('updated_at', '<', $before);
     }

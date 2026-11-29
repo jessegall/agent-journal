@@ -10,7 +10,7 @@ namespace App\Agents\Drivers\Enums;
 enum RetriedAction: string
 {
     case TurnOpen = 'turn-open';
-    case Wake = 'wake';
+    case RequestTurn = 'request-turn';
     case WorkerReport = 'worker-report';
     case Continue = 'continue';
 
@@ -18,7 +18,7 @@ enum RetriedAction: string
     {
         return match ($this) {
             self::TurnOpen => 'Turn open',
-            self::Wake => 'Wake',
+            self::RequestTurn => 'Turn request',
             self::WorkerReport => 'Progress report',
             self::Continue => 'Continue',
         };
@@ -30,7 +30,7 @@ enum RetriedAction: string
      */
     public function isShownWhileWaiting(): bool
     {
-        return $this === self::Wake || $this === self::TurnOpen;
+        return $this === self::RequestTurn || $this === self::TurnOpen;
     }
 
     /**
@@ -40,7 +40,7 @@ enum RetriedAction: string
     {
         return match ($this) {
             self::TurnOpen => "Turn opened on retry {$retry}",
-            self::Wake => "Woke on retry {$retry}",
+            self::RequestTurn => "Woke on retry {$retry}",
             self::WorkerReport => "Progress report sent on retry {$retry}",
             self::Continue => "Agent continued on retry {$retry}",
         };
@@ -52,7 +52,7 @@ enum RetriedAction: string
     public function gaveUpAfter(int $retries, string $failure): string
     {
         return match ($this) {
-            self::TurnOpen, self::Wake => "{$this->label()} failed after {$retries} retries: {$failure}",
+            self::TurnOpen, self::RequestTurn => "{$this->label()} failed after {$retries} retries: {$failure}",
             self::WorkerReport => "Progress report failed after {$retries} retries",
             self::Continue => "Agent could not continue after {$retries} retries",
         };

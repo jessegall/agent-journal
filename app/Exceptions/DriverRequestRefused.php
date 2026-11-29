@@ -69,7 +69,7 @@ final class DriverRequestRefused extends RuntimeException implements CommandRefu
     {
         return new self(
             sprintf(
-                'Request %s is no uncertain delivery; only an uncertain delivery, never a wake, is resolved.',
+                'Request %s is no uncertain delivery; only an uncertain delivery, never a turn request, is resolved.',
                 $requestId,
             ),
         );

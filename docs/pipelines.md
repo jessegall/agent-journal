@@ -25,7 +25,7 @@ final readonly class AnswerHookPipeline implements PipelineDefinition
             WalkStack::class,
             Step::conditional(
                 fn (WalkedCall $walked) => $walked->leavesMessagesWithIdleAgent(),
-                then: KeepMessagesAndWake::class,
+                then: KeepMessagesAndRequestTurn::class,
                 else: HandOverWaitingMessages::class,
             ),
             SaveCall::class,

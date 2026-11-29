@@ -11,7 +11,7 @@ use App\Concerns\OrdersById;
 use App\Events\Asks\AskLevelAnswered;
 use App\Events\Asks\AskLevelAssigned;
 use App\Events\Asks\AskLevelAttentionRecorded;
-use App\Events\Asks\AskLevelWakeRecorded;
+use App\Events\Asks\AskLevelTurnRequestRecorded;
 use App\Models\Support\Accessor;
 use App\Models\Support\HasActorColumns;
 use App\Models\Support\JournalModel;
@@ -33,7 +33,7 @@ use PhpOption\Option;
  * @property int $route_version
  * @property CarbonImmutable $accepted_at
  * @property string|null $result
- * @property string|null $wake
+ * @property string|null $turn_request
  * @property string|null $attention
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -100,13 +100,13 @@ final class AskLevel extends JournalModel implements ReadableModel
     }
 
     /**
-     * The level keeps how its target was woken.
+     * The level keeps how its target was asked for a turn.
      */
-    public function recordWake(string $wake): void
+    public function recordTurnRequest(string $turnRequest): void
     {
-        $this->wake = $wake;
+        $this->turn_request = $turnRequest;
         $this->save();
-        $this->raise(new AskLevelWakeRecorded($this->ask_id, $this->id, $wake));
+        $this->raise(new AskLevelTurnRequestRecorded($this->ask_id, $this->id, $turnRequest));
     }
 
     /**

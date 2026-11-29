@@ -78,10 +78,10 @@ final class AgentWorkspaceTest extends TestCase
         $this->assertSame(WorkspaceMode::Direct, $frozen->execution_policy->workspace?->mode);
     }
 
-    public function test_a_wake_of_the_agent_starts_in_the_same_workspace_as_its_first_start(): void
+    public function test_a_turn_request_of_the_agent_starts_in_the_same_workspace_as_its_first_start(): void
     {
         $first = TestStart::start();
-        $wake = $this->app->make(AgentSessions::class)->start(
+        $turnRequest = $this->app->make(AgentSessions::class)->start(
             $first->agent,
             TestSelections::of(),
             TestSelections::requestId(),
@@ -89,7 +89,7 @@ final class AgentWorkspaceTest extends TestCase
 
         $this->assertEquals(
             SessionPolicy::create($first->session, StartPolicy::mainOnHost())->execution_policy->workspace,
-            SessionPolicy::create($wake, StartPolicy::mainOnHost())->execution_policy->workspace,
+            SessionPolicy::create($turnRequest, StartPolicy::mainOnHost())->execution_policy->workspace,
         );
     }
 }

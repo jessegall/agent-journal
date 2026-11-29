@@ -26,7 +26,7 @@ use Domain\Chat\Enums\AgentLogLineType;
 
 /**
  * An agent's technical log from the journal's own records: each newest session as one start, with its refusals, its
- * processes and how they ended, its wakes and turns, in plain words, never an id, a server path or a request number.
+ * processes and how they ended, its turn requests and turns, in plain words, never an id, a server path or a request number.
  */
 final readonly class AgentStartLog
 {
@@ -88,7 +88,7 @@ final readonly class AgentStartLog
 
         $requests = DriverRequest::query()
             ->ofAgentRuntimes(AgentRuntime::query()->ofSessions([$session->id])->runtimeIds())
-            ->withAnyOperation([DriverOperation::Wake, DriverOperation::Deliver])
+            ->withAnyOperation([DriverOperation::RequestTurn, DriverOperation::Deliver])
             ->limit(self::LINE_LIMIT)
             ->get();
 
@@ -254,7 +254,7 @@ final readonly class AgentStartLog
         $lines = [];
 
         foreach ($requests as $request) {
-            $isWake = $request->operation === DriverOperation::Wake;
+            $isTurnRequest = $request->operation === DriverOperation::RequestTurn;
             $failed = in_array($request->progress, [RequestProgress::Failed, RequestProgress::Unavailable], true);
 
             if ($failed) {
@@ -265,9 +265,9 @@ final readonly class AgentStartLog
                 $lines[] = $this->failure(
                     $request->id,
                     $request->updated_at,
-                    $isWake ? AgentLogLineType::WakeFailed : AgentLogLineType::TurnFailed,
+                    $isTurnRequest ? AgentLogLineType::TurnRequestFailed : AgentLogLineType::TurnFailed,
                     $request->refusal_reason?->startReason()->explanation()
-                        ?? ($isWake ? 'The agent did not answer its wake.' : 'The turn did not go through.'),
+                        ?? ($isTurnRequest ? 'The agent did not answer its turn request.' : 'The turn did not go through.'),
                     implode(' · ', array_filter([
                         $request->operation->value,
                         $request->progress->value,
@@ -279,11 +279,11 @@ final readonly class AgentStartLog
             }
 
             if ($request->progress === RequestProgress::Applied) {
-                $lines[] = $isWake
+                $lines[] = $isTurnRequest
                     ? $this->line(
                         $request->id,
                         $request->updated_at,
-                        AgentLogLineType::Woke,
+                        AgentLogLineType::TurnRequested,
                         'answered'.$this->tookOf($request->created_at, $request->updated_at, ' in '),
                     )
                     : $this->line(
@@ -313,7 +313,7 @@ final readonly class AgentStartLog
     }
 
     /**
-     * The chat's retry lines: one per series, its newest row replacing the ones before it. A wake or turn open shows
+     * The chat's retry lines: one per series, its newest row replacing the ones before it. A turn request or turn open shows
      * while it waits, counting down, and when it succeeds; any series shows one red line when it gives up.
      *
      * @param  list<RetryAttempt>  $attempts
@@ -355,7 +355,7 @@ final readonly class AgentStartLog
             }
 
             if ($newest->outcome === RetryOutcome::Succeeded) {
-                $type = $action === RetriedAction::Wake ? AgentLogLineType::Woke : AgentLogLineType::TurnOpened;
+                $type = $action === RetriedAction::RequestTurn ? AgentLogLineType::TurnRequested : AgentLogLineType::TurnOpened;
                 $lines[] = $this->line("{$series}-retry", $newest->updated_at, $type, $action->succeededOn($retry));
             }
         }
@@ -413,7 +413,7 @@ final readonly class AgentStartLog
 
         foreach ($attempts as $attempt) {
             $series = match ($attempt->action) {
-                RetriedAction::Wake, RetriedAction::TurnOpen => "request-{$attempt->driver_request_id}",
+                RetriedAction::RequestTurn, RetriedAction::TurnOpen => "request-{$attempt->driver_request_id}",
                 RetriedAction::Continue => "continue-{$attempt->agent_runtime_id}",
                 RetriedAction::WorkerReport => "report-{$attempt->host_process_id}",
             };

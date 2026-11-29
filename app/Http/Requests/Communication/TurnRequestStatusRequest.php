@@ -6,7 +6,7 @@ namespace App\Http\Requests\Communication;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-final class WakeStatusRequest extends FormRequest
+final class TurnRequestStatusRequest extends FormRequest
 {
     /**
      * @return array<string, list<mixed>>

@@ -67,10 +67,10 @@ final class OfferNextAskTest extends TestCase
         $attention = $this->mock(ActorAttention::class);
         $attention->shouldReceive('request')->withArgs(
             fn (ActorReference $actor, AttentionOrigin $origin) => $actor->isSameAs($holder),
-        )->twice()->andReturn(AttentionOutcome::accepted('holder-wake', 1));
+        )->twice()->andReturn(AttentionOutcome::accepted('holder-turn-request', 1));
         $attention->shouldReceive('request')->withArgs(
             fn (ActorReference $actor, AttentionOrigin $origin) => $actor->isSameAs($author),
-        )->twice()->andReturn(AttentionOutcome::noRuntime(), AttentionOutcome::accepted('reply-wake', 1));
+        )->twice()->andReturn(AttentionOutcome::noRuntime(), AttentionOutcome::accepted('reply-turn-request', 1));
         $now = CarbonImmutable::now();
         new AgentStackRow()->startFor(
             new StackTarget($recipient->agent->id, $recipient->session->id),
@@ -109,7 +109,7 @@ final class OfferNextAskTest extends TestCase
         $delivery = $this->app->make(AskAttention::class);
         $delivery->recover();
         $delivery->recover();
-        $this->assertSame('reply-wake', $firstLevel->refresh()->attention);
+        $this->assertSame('reply-turn-request', $firstLevel->refresh()->attention);
     }
 
     private function activateProfiles(): void

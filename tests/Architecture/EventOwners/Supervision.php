@@ -9,7 +9,7 @@ use App\Events\Asks\AskEscalated;
 use App\Events\Asks\AskLevelAnswered;
 use App\Events\Asks\AskLevelAssigned;
 use App\Events\Asks\AskLevelAttentionRecorded;
-use App\Events\Asks\AskLevelWakeRecorded;
+use App\Events\Asks\AskLevelTurnRequestRecorded;
 use App\Events\SupervisorLinks\SupervisorLinkChanged;
 use App\Models\Agents\Agent;
 use App\Support\ActorReference;
@@ -63,12 +63,12 @@ return [
         'producers' => [],
         'sample' => fn () => new AskLevelAnswered('ask', 'level'),
     ],
-    AskLevelWakeRecorded::class => [
+    AskLevelTurnRequestRecorded::class => [
         'role' => EventRole::RowFact,
         'owner' => 'AskLevel::recordWake',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new AskLevelWakeRecorded('ask', 'level', 'woken'),
+        'sample' => fn () => new AskLevelTurnRequestRecorded('ask', 'level', 'asked for a turn'),
     ],
     AskLevelAttentionRecorded::class => [
         'role' => EventRole::RowFact,

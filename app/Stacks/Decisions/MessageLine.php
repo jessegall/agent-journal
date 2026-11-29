@@ -8,7 +8,7 @@ use App\Stacks\Decisions\Contracts\AnswerPart;
 use App\Values\AgentText;
 
 /**
- * A line a state adds to the agent's context that also wakes the agent when the hook leaves it idle, and is kept for
+ * A line a state adds to the agent's context that also asks the agent for a turn when the hook leaves it idle, and is kept for
  * its next hook.
  */
 final readonly class MessageLine implements AnswerPart

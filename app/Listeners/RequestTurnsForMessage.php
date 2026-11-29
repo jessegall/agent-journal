@@ -14,10 +14,10 @@ use App\Models\Inboxes\InboxMember;
 
 /**
  * Asks every agent attached to the inbox but the sender for its attention, in the same transaction as the message, so
- * an idle agent wakes to read it; an agent that runs no session is not woken.
+ * an idle agent turn requests to read it; an agent that runs no session is not asked for a turn.
  */
 #[InCommandTransaction]
-final readonly class WakeAgentsForMessage implements Listener
+final readonly class RequestTurnsForMessage implements Listener
 {
     public function __construct(private ActorAttention $attention) {}
 

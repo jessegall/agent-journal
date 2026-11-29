@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Drivers\Work;
 
 use App\Agents\Drivers\Contracts\DriverCatalogue;
-use App\Agents\Drivers\Enums\HostWakeRefusal;
+use App\Agents\Drivers\Enums\HostTurnRefusal;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Drivers\Enums\RetriedAction;
@@ -14,7 +14,7 @@ use App\Models\Agents\AgentRuntime;
 use App\Models\Drivers\DriverRequest;
 use App\Models\Drivers\RetryAttempt;
 use App\Models\Hosts\HostInstruction;
-use App\Sessions\InitialWakeSettlement;
+use App\Sessions\InitialTurnRequestSettlement;
 use App\Support\StackTransaction;
 use App\Time\Contracts\ServerClock;
 use App\Values\RetrySchedule;
@@ -37,7 +37,7 @@ final readonly class RequestRetries
         private ExceptionHandler $exceptions,
         private DriverCatalogue $drivers,
         private RuntimeWorkerNotifier $workers,
-        private InitialWakeSettlement $initialWakes,
+        private InitialTurnRequestSettlement $initialTurnRequests,
         private ContinuationRetries $continuations,
     ) {}
 
@@ -105,7 +105,7 @@ final readonly class RequestRetries
      * The outcome a series ends with when a refusal ended it: refused when the refusal needs someone to look at the
      * runtime, failed otherwise.
      */
-    public static function outcomeOfRefusal(HostWakeRefusal|null $refusal): RetryOutcome
+    public static function outcomeOfRefusal(HostTurnRefusal|null $refusal): RetryOutcome
     {
         if ($refusal?->needsAttention() === true) {
             return RetryOutcome::Refused;
@@ -182,7 +182,7 @@ final readonly class RequestRetries
             return;
         }
 
-        $refusal = HostWakeRefusal::ofOpenRefusal($instruction->refusal);
+        $refusal = HostTurnRefusal::ofOpenRefusal($instruction->refusal);
         $outcome = $instruction->hasExpired() ? RequestOutcome::EntryUnavailable : RequestOutcome::Refused;
         $request->markUnavailable($outcome);
         $request->recordRefusal($refusal, true);
@@ -201,7 +201,7 @@ final readonly class RequestRetries
         $runtime = $request->runtime;
 
         if ($runtime !== null) {
-            $this->initialWakes->settleRefusedOpen($request, $runtime, $refusal);
+            $this->initialTurnRequests->settleRefusedOpen($request, $runtime, $refusal);
         }
     }
 
@@ -215,7 +215,7 @@ final readonly class RequestRetries
         $now = $this->clock->now();
 
         $actions = [
-            RetriedAction::Wake,
+            RetriedAction::RequestTurn,
             RetriedAction::TurnOpen,
             RetriedAction::Continue,
         ];

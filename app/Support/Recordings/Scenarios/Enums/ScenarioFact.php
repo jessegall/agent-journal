@@ -50,13 +50,13 @@ enum ScenarioFact: string
     public function isReached(ScenarioRun $run): bool
     {
         return match ($this) {
-            // The session answered its first wake, as the page shows it: a terminal start proves no conversation id.
+            // The session answered its first turn request, as the page shows it: a terminal start proves no conversation id.
             self::Answering => DriverRequest::hasAppliedOf(
                 (string) $run->lastAgent()->current_session_id,
-                DriverOperation::Wake,
+                DriverOperation::RequestTurn,
             ),
             self::StartRefused => $this->isStartRefused($run),
-            // A turn ends when its wake or message is applied: the driver reports it so once the turn is done.
+            // A turn ends when its turn request or message is applied: the driver reports it so once the turn is done.
             self::TurnEnded => $run->turnsAsked() > 0 && $this->turnsEndedOf($run) >= $run->turnsAsked(),
             self::Interrupted => DriverRequest::hasAppliedOf(
                 (string) $run->lastAgent()->current_session_id,

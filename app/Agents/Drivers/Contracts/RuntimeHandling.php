@@ -35,7 +35,7 @@ interface RuntimeHandling
     public function isRunByJournal(): bool;
 
     /**
-     * Whether any activity of the woken agent settles its wake, rather than the end of the turn the wake opened.
+     * Whether any activity of the asked for a turn agent settles its turn request, rather than the end of the turn the turn request opened.
      */
     public function isWakeSettledByActivity(): bool;
 

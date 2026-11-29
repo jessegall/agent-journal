@@ -12,7 +12,7 @@ use App\Support\ActorReference;
 use App\Values\AgentText;
 
 /**
- * Keeps guidance as a message for the actor's next hook and asks for its attention, so a sleeping actor wakes to it.
+ * Keeps guidance as a message for the actor's next hook and asks for its attention, so a sleeping actor turn requests to it.
  */
 final readonly class ActorGuidance implements ActorGuidanceContract
 {

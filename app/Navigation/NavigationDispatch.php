@@ -13,7 +13,7 @@ use App\Navigation\Enums\NavigationHandler;
 use App\Support\ActorReference;
 
 /**
- * Puts a navigation request in front of whoever answers it: main, whose occupant is woken once per request
+ * Puts a navigation request in front of whoever answers it: main, whose occupant is asked for a turn once per request
  * and round, unless the stopped runtime is that occupant's own, which the user keeps holding.
  */
 final readonly class NavigationDispatch
@@ -43,9 +43,9 @@ final readonly class NavigationDispatch
     }
 
     /**
-     * Gives the request to main and wakes its occupant for this round; with nobody seated the request
+     * Gives the request to main and asks its occupant for a turn for this round; with nobody seated the request
      * waits, given to the desk, for whoever sits down or for its expiry. A host's raise has no bus receipt, so the
-     * raise's own operation key names where the wake came from.
+     * raise's own operation key names where the turn request came from.
      */
     public function deliver(NavigationRequest $request, int|null $round = null): void
     {

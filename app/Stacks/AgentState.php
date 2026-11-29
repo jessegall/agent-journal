@@ -42,7 +42,7 @@ abstract class AgentState implements HookDecider, HookHandler
     }
 
     /**
-     * Whether the state waits on the agent to act, such as on unread messages, so a wake of an idle agent opens a turn
+     * Whether the state waits on the agent to act, such as on unread messages, so a turn request of an idle agent opens a turn
      * for it. Every state answers it from its own values.
      */
     abstract public function isWaitingOnAgent(): bool;

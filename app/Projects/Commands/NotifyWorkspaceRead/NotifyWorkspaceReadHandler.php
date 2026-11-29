@@ -12,7 +12,7 @@ use App\Values\AgentText;
 use App\Values\WorkspaceFacts;
 
 /**
- * Records the host's sample on the read it answers and wakes the actor that waits on it.
+ * Records the host's sample on the read it answers and asks the actor that waits on it for a turn.
  */
 final readonly class NotifyWorkspaceReadHandler implements CommandHandler
 {

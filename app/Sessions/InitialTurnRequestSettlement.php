@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sessions;
 
 use App\Agents\Drivers\Commands\NotifyRequestProgress\NotifyRequestProgressCommand;
-use App\Agents\Drivers\Enums\HostWakeRefusal;
+use App\Agents\Drivers\Enums\HostTurnRefusal;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
 use App\Models\Drivers\DriverRequest;
@@ -18,7 +18,7 @@ use App\Sessions\Contracts\StartTransaction;
  * process made, or whose open order was refused once its retries were spent. Anything else, such as a stale report,
  * settles nothing, and the session and its credentials stay as they are.
  */
-final readonly class InitialWakeSettlement
+final readonly class InitialTurnRequestSettlement
 {
     public function __construct(
         private StartTransaction $transaction,
@@ -26,7 +26,7 @@ final readonly class InitialWakeSettlement
     ) {}
 
     /**
-     * The wake key of a start's initial wake, which the start gives it.
+     * The turn request key of a start's initial turn request, which the start gives it.
      */
     public static function keyOf(string $sessionId): string
     {
@@ -48,14 +48,14 @@ final readonly class InitialWakeSettlement
             return;
         }
 
-        $this->refuseStart($sessionId, $binding->sessionProcessId, $report->refusal ?? HostWakeRefusal::Unknown);
+        $this->refuseStart($sessionId, $binding->sessionProcessId, $report->refusal ?? HostTurnRefusal::Unknown);
     }
 
     /**
      * Settles the start whose own request opened a process the host refused, or let expire unclaimed, once its
      * retries are spent: the order never ran, so the start never started; the refusal is its evidence.
      */
-    public function settleRefusedOpen(DriverRequest $starting, AgentRuntime $runtime, HostWakeRefusal $refusal): void
+    public function settleRefusedOpen(DriverRequest $starting, AgentRuntime $runtime, HostTurnRefusal $refusal): void
     {
         $sessionId = $runtime->agent_session_id;
 
@@ -74,7 +74,7 @@ final readonly class InitialWakeSettlement
      * Refuses the session's current start when it is the one named, with the host's reason, and marks the session
      * exited; a newer start is left as it is.
      */
-    private function refuseStart(string $sessionId, string $startId, HostWakeRefusal $refusal): void
+    private function refuseStart(string $sessionId, string $startId, HostTurnRefusal $refusal): void
     {
         $this->transaction->runForSession($sessionId, function () use ($sessionId, $startId, $refusal): void {
             $start = SessionProcess::findLockedCurrentOf($sessionId);

@@ -28,9 +28,9 @@ use App\Models\Projects\Project;
 use App\Models\Sessions\SessionPolicy;
 use App\Models\Sessions\SessionRequest;
 use App\Sessions\AgentSessions;
-use App\Sessions\AgentWakes;
+use App\Sessions\AgentTurnRequests;
 use App\Sessions\Enums\StartOriginType;
-use App\Sessions\InitialWakeSettlement;
+use App\Sessions\InitialTurnRequestSettlement;
 use App\Sessions\PendingStartRegistration;
 use App\Sessions\StartedAgent;
 use App\Sessions\StartReceipt;
@@ -54,7 +54,7 @@ final readonly class StartAgentHandler implements CommandHandler
         private PendingStartRegistration $pendingStarts,
         private PendingStartSecrets $pendingSecrets,
         private ContainerAdmission $containers,
-        private AgentWakes $wakes,
+        private AgentTurnRequests $turnRequests,
         private PinnedBuilds $builds,
         private DriverCatalogue $drivers,
         private ExclusiveAccountUse $accountSharing,
@@ -136,7 +136,7 @@ final readonly class StartAgentHandler implements CommandHandler
 
         $started->session->keepDriverLabel($record->driver_label);
         $this->pendingStarts->register($started->session, $account);
-        $this->wakeOnHost($started);
+        $this->requestTurnOnHost($started);
         SessionPolicy::create($started->session, $request->policy);
         $record->startedAs($started->session);
         $this->pendingSecrets->keep($request->requestId, $started);
@@ -190,17 +190,17 @@ final readonly class StartAgentHandler implements CommandHandler
     }
 
     /**
-     * The host learns of a runtime it was handed by claiming a request for it, so the new runtime gets a wake.
+     * The host learns of a runtime it was handed by claiming a request for it, so the new runtime gets a turn request.
      */
-    private function wakeOnHost(StartedAgent $started): void
+    private function requestTurnOnHost(StartedAgent $started): void
     {
         if ($started->runtime === null) {
             return;
         }
 
-        $this->wakes->wake(
+        $this->turnRequests->request(
             new StackTarget($started->session->agent_id, $started->session->id),
-            InitialWakeSettlement::keyOf($started->session->id),
+            InitialTurnRequestSettlement::keyOf($started->session->id),
         );
     }
 

@@ -7,7 +7,7 @@ namespace App\Events\Sessions;
 use App\Agents\Drivers\Contracts\DriverRequestEvent;
 
 /**
- * The host refused to wake a driver request.
+ * The host refused a driver's turn request.
  */
 final readonly class DriverRequestRefusalRecorded implements DriverRequestEvent, SessionEvent
 {

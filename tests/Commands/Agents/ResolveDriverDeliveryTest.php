@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\DeliverAgent\DeliverAgentCommand;
-use App\Agents\Commands\WakeAgent\WakeAgentCommand;
+use App\Agents\Commands\RequestTurn\RequestTurnCommand;
 use App\Agents\Drivers\Commands\NotifyRequestProgress\NotifyRequestProgressCommand;
 use App\Agents\Drivers\Commands\ResolveDriverDelivery\ResolveDriverDeliveryCommand;
 use App\Agents\Drivers\Commands\RetryDriverRequest\RetryDriverRequestCommand;
@@ -20,7 +20,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**
- * An uncertain delivery is resolved, not retried, and a wake has no delivery to resolve.
+ * An uncertain delivery is resolved, not retried, and a turn request has no delivery to resolve.
  */
 #[TestsCommand(ResolveDriverDeliveryCommand::class)]
 final class ResolveDriverDeliveryTest extends TestCase
@@ -69,15 +69,15 @@ final class ResolveDriverDeliveryTest extends TestCase
         $this->assertSame(RequestProgress::Unavailable, $request->fresh()?->progress);
     }
 
-    public function test_a_wake_has_no_delivery_to_resolve(): void
+    public function test_a_turn_request_has_no_delivery_to_resolve(): void
     {
         [, $opened] = $this->openRuntime();
-        $wake = $this->asOwner(new WakeAgentCommand($this->agentIdOf($opened), $opened->sessionId, 'wake-1'));
-        $request = DriverRequest::query()->findOrFail($wake->requestId);
+        $turnRequest = $this->asOwner(new RequestTurnCommand($this->agentIdOf($opened), $opened->sessionId, 'turn-request-1'));
+        $request = DriverRequest::query()->findOrFail($turnRequest->requestId);
 
         $this->expectException(DriverRequestRefused::class);
 
-        $this->asOwner(new ResolveDriverDeliveryCommand($request->id, $request->row_version, true, 'it woke'));
+        $this->asOwner(new ResolveDriverDeliveryCommand($request->id, $request->row_version, true, 'it took a turn'));
     }
 
     private function deliver(OpenedRuntime $opened, string $key, string $message): DriverReceipt

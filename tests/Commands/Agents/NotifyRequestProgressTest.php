@@ -14,7 +14,7 @@ use App\Agents\Drivers\Commands\NotifyRequestProgress\NotifyRequestProgressComma
 use App\Agents\Drivers\DefaultDrivers;
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Drivers\Enums\HoldReason;
-use App\Agents\Drivers\Enums\HostWakeRefusal;
+use App\Agents\Drivers\Enums\HostTurnRefusal;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Drivers\Enums\RetryOutcome;
@@ -31,13 +31,13 @@ use App\Models\Drivers\RetryAttempt;
 use App\Models\Drivers\RuntimeEvent;
 use App\Models\Projects\Host;
 use App\Models\Sessions\SessionRequest;
-use App\Sessions\AgentWakes;
+use App\Sessions\AgentTurnRequests;
 use App\Sessions\Contracts\AgentDirectory;
 use App\Sessions\Enums\SessionStatus;
 use App\Sessions\Enums\StartOriginType;
 use App\Sessions\Enums\StartReadiness;
 use App\Sessions\Enums\StartRefusalReason;
-use App\Sessions\InitialWakeSettlement;
+use App\Sessions\InitialTurnRequestSettlement;
 use App\Sessions\OpenedRuntime;
 use App\Sessions\Values\StartPolicy;
 use App\Support\ActorReference;
@@ -167,15 +167,15 @@ final class NotifyRequestProgressTest extends TestCase
     {
         [$host, $signedOut] = $this->openHostClaimedRuntime(firstMessage: 'Signed out');
         $this->journal->claimRequestsOnHost($host->hostId, 10);
-        $wake = DriverRequest::query()->findOrFail($signedOut->firstRequestId);
+        $turnRequest = DriverRequest::query()->findOrFail($signedOut->firstRequestId);
         $this->journal->asSystem(new NotifyRequestProgressCommand(
             $host->hostId,
-            $wake->id,
-            $wake->attempt_version,
+            $turnRequest->id,
+            $turnRequest->attempt_version,
             RequestProgress::Failed,
             null,
             RequestOutcome::Refused,
-            refusal: HostWakeRefusal::NotSignedIn,
+            refusal: HostTurnRefusal::NotSignedIn,
             hasCreatedNoProcess: true,
         ));
 
@@ -270,12 +270,12 @@ final class NotifyRequestProgressTest extends TestCase
 
     public function test_a_message_sent_during_startup_goes_out_once_after_the_bootstrap_proves_its_conversation(): void
     {
-        [$host, $opened, $wake, $record] = $this->startWithMessage();
+        [$host, $opened, $turnRequest, $record] = $this->startWithMessage();
 
-        $this->assertSame([$wake->id], $this->claimedIds($host));
+        $this->assertSame([$turnRequest->id], $this->claimedIds($host));
         $this->assertSame(StartReadiness::PreparingIdentity, $record->refresh()->readiness);
 
-        $this->notifyApplied($host, $wake, self::CONVERSATION);
+        $this->notifyApplied($host, $turnRequest, self::CONVERSATION);
 
         $this->assertSame([$opened->firstRequestId], $this->claimedIds($host));
         $this->assertSame([], $this->claimedIds($host));
@@ -285,13 +285,13 @@ final class NotifyRequestProgressTest extends TestCase
         );
     }
 
-    public function test_a_start_whose_wake_proves_no_conversation_is_proved_by_the_conversation_its_hook_entered(): void
+    public function test_a_start_whose_turn_request_proves_no_conversation_is_proved_by_the_conversation_its_hook_entered(): void
     {
-        [$host, $opened, $wake, $record] = $this->startWithMessage();
-        $this->assertSame([$wake->id], $this->claimedIds($host));
+        [$host, $opened, $turnRequest, $record] = $this->startWithMessage();
+        $this->assertSame([$turnRequest->id], $this->claimedIds($host));
 
-        // A terminal driver applies its wake without naming the conversation; the message stays held.
-        $this->notifyApplied($host, $wake, null);
+        // A terminal driver applies its turn request without naming the conversation; the message stays held.
+        $this->notifyApplied($host, $turnRequest, null);
         $this->assertSame([], $this->claimedIds($host));
 
         DB::transaction(fn () => $this->app->make(ConversationVisits::class)->entered(
@@ -306,18 +306,18 @@ final class NotifyRequestProgressTest extends TestCase
         $this->assertSame(StartReadiness::Ready, $record->refresh()->readiness);
     }
 
-    public function test_only_the_initial_wake_of_a_preparing_start_is_claimed_as_its_bootstrap(): void
+    public function test_only_the_initial_turn_request_of_a_preparing_start_is_claimed_as_its_bootstrap(): void
     {
-        [$host, $opened, $wake] = $this->startWithMessage();
+        [$host, $opened, $turnRequest] = $this->startWithMessage();
 
         $bootstrap = $this->claimed($host);
-        $this->notifyApplied($host, $wake, self::CONVERSATION);
+        $this->notifyApplied($host, $turnRequest, self::CONVERSATION);
         $after = $this->claimed($host);
 
         $pendingWork = $this->app->make(AgentTexts::class)->render(AgentText::of('core.drivers.pending_work'));
         $this->assertSame(
             [[
-                $wake->id,
+                $turnRequest->id,
                 true,
                 $pendingWork,
             ]],
@@ -344,14 +344,14 @@ final class NotifyRequestProgressTest extends TestCase
 
     public function test_a_failed_bootstrap_leaves_the_start_holding_its_message(): void
     {
-        [$host, $opened, $wake, $record] = $this->startWithMessage();
+        [$host, $opened, $turnRequest, $record] = $this->startWithMessage();
         $this->claimedIds($host);
-        $wake->refresh();
+        $turnRequest->refresh();
 
         $this->journal->asSystem(new NotifyRequestProgressCommand(
             $host->hostId,
-            $wake->id,
-            $wake->attempt_version,
+            $turnRequest->id,
+            $turnRequest->attempt_version,
             RequestProgress::Failed,
             null,
             null,
@@ -365,22 +365,22 @@ final class NotifyRequestProgressTest extends TestCase
         );
     }
 
-    public function test_a_wake_that_fails_twice_retries_before_releasing_its_message_once(): void
+    public function test_a_turn_request_that_fails_twice_retries_before_releasing_its_message_once(): void
     {
         $now = CarbonImmutable::now();
         $this->journal->useServerClockAt($now);
-        [$host, $opened, $wake] = $this->startWithMessage();
-        $this->assertSame([$wake->id], $this->claimedIds($host));
+        [$host, $opened, $turnRequest] = $this->startWithMessage();
+        $this->assertSame([$turnRequest->id], $this->claimedIds($host));
 
         foreach ([5, 10] as $wait) {
-            $this->notifyProgress($host->hostId, $wake->id, RequestProgress::Unavailable);
+            $this->notifyProgress($host->hostId, $turnRequest->id, RequestProgress::Unavailable);
             $this->assertSame([], $this->claimedIds($host));
             $now = $now->addSeconds($wait);
             $this->journal->moveServerClockTo($now);
-            $this->assertSame([$wake->id], $this->claimedIds($host));
+            $this->assertSame([$turnRequest->id], $this->claimedIds($host));
         }
 
-        $this->notifyApplied($host, $wake, self::CONVERSATION);
+        $this->notifyApplied($host, $turnRequest, self::CONVERSATION);
 
         $this->assertSame([$opened->firstRequestId], $this->claimedIds($host));
         $this->assertSame([], $this->claimedIds($host));
@@ -389,26 +389,26 @@ final class NotifyRequestProgressTest extends TestCase
         $this->assertSame([RetryOutcome::Failed, RetryOutcome::Succeeded], $attempts->pluck('outcome')->all());
     }
 
-    public function test_a_wake_that_exhausts_its_three_retries_keeps_its_final_failure(): void
+    public function test_a_turn_request_that_exhausts_its_three_retries_keeps_its_final_failure(): void
     {
         $now = CarbonImmutable::now();
         $this->journal->useServerClockAt($now);
-        [$host, $opened, $wake] = $this->startWithMessage();
-        $this->assertSame([$wake->id], $this->claimedIds($host));
+        [$host, $opened, $turnRequest] = $this->startWithMessage();
+        $this->assertSame([$turnRequest->id], $this->claimedIds($host));
 
         foreach ([5, 10, 20] as $wait) {
-            $this->notifyProgress($host->hostId, $wake->id, RequestProgress::Unavailable);
+            $this->notifyProgress($host->hostId, $turnRequest->id, RequestProgress::Unavailable);
             $now = $now->addSeconds($wait);
             $this->journal->moveServerClockTo($now);
-            $this->assertSame([$wake->id], $this->claimedIds($host));
+            $this->assertSame([$turnRequest->id], $this->claimedIds($host));
         }
 
         $start = $this->journal->startOfSession($opened->sessionId);
         $runtime = AgentRuntime::query()->findOrFail($opened->runtimeId);
         $binding = new RequestReportBinding($opened->sessionId, $start->id, $runtime->process_generation);
-        $this->notifyProgress($host->hostId, $wake->id, RequestProgress::Unavailable, $binding);
+        $this->notifyProgress($host->hostId, $turnRequest->id, RequestProgress::Unavailable, $binding);
 
-        $this->assertSame(RequestProgress::Unavailable, $wake->refresh()->progress);
+        $this->assertSame(RequestProgress::Unavailable, $turnRequest->refresh()->progress);
         $this->assertTrue($start->refresh()->isRefused());
         $attempts = RetryAttempt::query()->ofSession($opened->sessionId)->orderBy('retry')->limit(4)->get();
         $this->assertSame([5, 10, 20], $attempts->pluck('wait_seconds')->all());
@@ -420,12 +420,12 @@ final class NotifyRequestProgressTest extends TestCase
 
     public function test_another_conversation_refuses_the_start_and_the_message_stays_held(): void
     {
-        [$host, $opened, $wake, $record] = $this->startWithMessage();
+        [$host, $opened, $turnRequest, $record] = $this->startWithMessage();
         $record->bindIdentity(self::CONVERSATION);
         $record->markIdentityUncertain();
         $this->claimedIds($host);
 
-        $this->notifyApplied($host, $wake, 'conversation-2');
+        $this->notifyApplied($host, $turnRequest, 'conversation-2');
 
         $this->assertSame(
             [StartReadiness::Refused, StartRefusalReason::IdentityMismatch->value],
@@ -440,11 +440,11 @@ final class NotifyRequestProgressTest extends TestCase
 
     public function test_a_bootstrap_report_after_the_start_was_refused_changes_nothing(): void
     {
-        [$host, , $wake, $record] = $this->startWithMessage();
+        [$host, , $turnRequest, $record] = $this->startWithMessage();
         $this->claimedIds($host);
         $record->refuseFor(StartRefusalReason::IdentityMismatch);
 
-        $this->notifyApplied($host, $wake, self::CONVERSATION);
+        $this->notifyApplied($host, $turnRequest, self::CONVERSATION);
 
         $this->assertSame([StartReadiness::Refused, null], [$record->refresh()->readiness, $record->native_id]);
         $this->assertSame([], $this->claimedIds($host));
@@ -495,7 +495,7 @@ final class NotifyRequestProgressTest extends TestCase
             $progress,
             null,
             RequestOutcome::EntryUnavailable,
-            refusal: HostWakeRefusal::ContainerUnavailable,
+            refusal: HostTurnRefusal::ContainerUnavailable,
             hasCreatedNoProcess: true,
             binding: $binding,
         ));
@@ -524,9 +524,9 @@ final class NotifyRequestProgressTest extends TestCase
             None::create(),
         );
         $record->startedAs($session);
-        $receipt = $this->app->make(AgentWakes::class)->wake(
+        $receipt = $this->app->make(AgentTurnRequests::class)->request(
             new StackTarget($session->agent_id, $session->id),
-            InitialWakeSettlement::keyOf($session->id),
+            InitialTurnRequestSettlement::keyOf($session->id),
         );
 
         return [
@@ -553,21 +553,21 @@ final class NotifyRequestProgressTest extends TestCase
         return array_map(fn (ClaimedRequest $request) => $request->requestId, $this->claimed($host));
     }
 
-    private function notifyApplied(EnrolledHost $host, DriverRequest $wake, string|null $conversation): void
+    private function notifyApplied(EnrolledHost $host, DriverRequest $turnRequest, string|null $conversation): void
     {
-        $wake->refresh();
+        $turnRequest->refresh();
         $this->journal->asSystem(new NotifyRequestProgressCommand(
             $host->hostId,
-            $wake->id,
-            $wake->attempt_version,
+            $turnRequest->id,
+            $turnRequest->attempt_version,
             RequestProgress::Applying,
             null,
             null,
         ));
         $this->journal->asSystem(new NotifyRequestProgressCommand(
             $host->hostId,
-            $wake->id,
-            $wake->attempt_version,
+            $turnRequest->id,
+            $turnRequest->attempt_version,
             RequestProgress::Applied,
             $conversation,
             null,

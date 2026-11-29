@@ -212,7 +212,7 @@ final class AgentStatusDecision
         ] : $switch;
 
         if ($evidence->sessionProcess?->isStarting() === true) {
-            if (self::isWakeRefused($evidence->request)) {
+            if (self::isTurnRequestRefused($evidence->request)) {
                 return self::unknown($evidence);
             }
 
@@ -281,12 +281,12 @@ final class AgentStatusDecision
     }
 
     /**
-     * Whether the host refused the session's wake without proving it never started a process: the start stays for
+     * Whether the host refused the session's turn request without proving it never started a process: the start stays for
      * reconciliation, neither starting nor ended.
      */
-    private static function isWakeRefused(DriverRequestStatus|null $request): bool
+    private static function isTurnRequestRefused(DriverRequestStatus|null $request): bool
     {
-        return $request?->operation === DriverOperation::Wake
+        return $request?->operation === DriverOperation::RequestTurn
             && in_array($request->progress, [RequestProgress::Failed, RequestProgress::Unavailable], true);
     }
 

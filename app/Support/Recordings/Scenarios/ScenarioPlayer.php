@@ -8,7 +8,7 @@ use App\Accounts\Enums\CommandEntry;
 use App\Accounts\SignInChallenges;
 use App\Accounts\Values\SignInStarted;
 use App\Agents\AgentStartOnMessage;
-use App\Agents\Commands\WakeAgent\WakeAgentCommand;
+use App\Agents\Commands\RequestTurn\RequestTurnCommand;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\JournalCommands;
@@ -373,8 +373,8 @@ final readonly class ScenarioPlayer
             if ($session !== null && $session !== $previous) {
                 $key = strtolower((string) Str::ulid());
                 $run->holdStartRequest($key);
-                $wake = new WakeAgentCommand($agent->id, $session, $key);
-                $this->requestKey->within($key, fn () => $this->commands->run($wake));
+                $turnRequest = new RequestTurnCommand($agent->id, $session, $key);
+                $this->requestKey->within($key, fn () => $this->commands->run($turnRequest));
 
                 return;
             }
@@ -431,7 +431,7 @@ final readonly class ScenarioPlayer
         $this->requestKey->within($key, function () use ($run, $step, $agent, $inbox, $key): void {
             $isStarted = $this->owner->within(fn (): bool => $this->starts->prepare($agent->id, null));
 
-            // The start's own wake is the turn that reads the message; a running session takes one more turn.
+            // The start's own turn request is the turn that reads the message; a running session takes one more turn.
             if ($isStarted) {
                 $run->holdStartRequest($key);
             } else {

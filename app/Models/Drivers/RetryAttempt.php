@@ -161,7 +161,7 @@ final class RetryAttempt extends JournalModel implements ReadableModel
     }
 
     /**
-     * The pending wake or turn-open attempt of the request's current version; none when that version has none or it is
+     * The pending turn request or turn-open attempt of the request's current version; none when that version has none or it is
      * settled. A worker's report retries of the request are a series of their own.
      */
     public static function findForVersion(DriverRequest $request): self|null
@@ -173,13 +173,13 @@ final class RetryAttempt extends JournalModel implements ReadableModel
         return self::query()
             ->ofRequest($request)
             ->atVersion($request->attempt_version)
-            ->ofActions([RetriedAction::Wake, RetriedAction::TurnOpen])
+            ->ofActions([RetriedAction::RequestTurn, RetriedAction::TurnOpen])
             ->pending()
             ->first();
     }
 
     /**
-     * The wake and turn-open attempts of these requests, newest first, at most the limit.
+     * The turn request and turn-open attempts of these requests, newest first, at most the limit.
      *
      * @param  Collection<int, DriverRequest>  $requests
      * @return list<self>
@@ -188,7 +188,7 @@ final class RetryAttempt extends JournalModel implements ReadableModel
     {
         return array_values(self::query()
             ->ofRequests($requests)
-            ->ofActions([RetriedAction::Wake, RetriedAction::TurnOpen])
+            ->ofActions([RetriedAction::RequestTurn, RetriedAction::TurnOpen])
             ->newestRecordedFirst()
             ->limit($limit)
             ->get()

@@ -9,7 +9,7 @@ use Carbon\CarbonImmutable;
 
 /**
  * One worker's hold of one process: its generation, its process driver, where it read the process's feed and its
- * runtime's wakes up to, and when it last renewed its lease.
+ * runtime's turn requests up to, and when it last renewed its lease.
  */
 final class DriverWork
 {

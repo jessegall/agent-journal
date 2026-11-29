@@ -261,7 +261,7 @@ final class SessionRequest extends JournalModel implements ReadableModel
     }
 
     /**
-     * The start was refused for this reason after it was accepted, such as by the host that could not wake it: the
+     * The start was refused for this reason after it was accepted, such as by the host that could not ask it for a turn: the
      * record keeps the reason as its receipt, and its session stays named.
      */
     public function refuseFor(

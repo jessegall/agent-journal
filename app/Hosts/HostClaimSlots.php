@@ -81,7 +81,7 @@ final readonly class HostClaimSlots
     }
 
     /**
-     * Ends every claim the host holds open now: woken, such a claim passes the wake on and claims nothing.
+     * Ends every claim the host holds open now: asked for a turn, such a claim passes the turn request on and claims nothing.
      */
     public function endEarlierClaims(string $hostId): void
     {

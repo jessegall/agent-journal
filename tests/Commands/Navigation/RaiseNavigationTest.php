@@ -108,7 +108,7 @@ final class RaiseNavigationTest extends TestCase
         $this->assertSame(0, NavigationRequest::query()->acrossActors()->count());
     }
 
-    public function test_a_helpers_request_goes_to_the_main_inbox_and_wakes_its_member_once_per_round(): void
+    public function test_a_helpers_request_goes_to_the_main_inbox_and_asks_for_a_turn_its_member_once_per_round(): void
     {
         $this->journal->installInboxes();
         $this->attention = new RecordedAttention();
@@ -127,11 +127,11 @@ final class RaiseNavigationTest extends TestCase
         $holder = $this->holderOf($navigation);
         $mainInbox = Inbox::findMain();
         $this->assertSame([$mainInbox->assigneeIdentity()->type, $mainInbox->id], [$holder->type, $holder->id]);
-        $keys = array_column($this->attention->wakes, 1);
+        $keys = array_column($this->attention->turnRequests, 1);
         $this->assertCount(3, $keys);
         $this->assertSame($keys[0], $keys[1]);
         $this->assertNotSame($keys[0], $keys[2]);
-        $this->assertTrue($this->attention->wakes[0][0]->isSameAs(ActorReference::of($main)));
+        $this->assertTrue($this->attention->turnRequests[0][0]->isSameAs(ActorReference::of($main)));
         $pending = $this->app->make(PendingWorkSources::class);
         $this->assertTrue($this->inTransaction(fn () => $pending->hasWorkFor(ActorReference::of($main))));
     }
@@ -152,7 +152,7 @@ final class RaiseNavigationTest extends TestCase
         $this->assertSame(NavigationHandler::User, $handler);
     }
 
-    public function test_with_nobody_attached_the_request_waits_at_the_inbox_and_wakes_nobody(): void
+    public function test_with_nobody_attached_the_request_waits_at_the_inbox_and_asks_for_a_turn_nobody(): void
     {
         $this->journal->installInboxes();
         $this->attention = new RecordedAttention();
@@ -163,12 +163,12 @@ final class RaiseNavigationTest extends TestCase
         $dispatch = $this->app->make(NavigationDispatch::class);
         $this->inTransaction(fn () => $dispatch->deliver($navigation, 1));
 
-        $this->assertSame([], $this->attention->wakes);
+        $this->assertSame([], $this->attention->turnRequests);
         $mainInbox = Inbox::findMain();
         $this->assertSame($mainInbox->id, $this->holderOf($navigation)->id);
     }
 
-    public function test_a_raise_opens_one_request_holds_the_runtime_and_wakes_once_when_sent_twice(): void
+    public function test_a_raise_opens_one_request_holds_the_runtime_and_asks_for_a_turn_once_when_sent_twice(): void
     {
         $this->journal->installInboxes();
         $this->app->instance(AccessSettings::class, new AccessSettings('owner'));
@@ -189,7 +189,7 @@ final class RaiseNavigationTest extends TestCase
         $runtime = AgentRuntime::query()->findOrFail($opened->runtimeId);
         $this->assertSame(HoldReason::NavigationNeeded, $runtime->hold_reason);
         $this->assertSame(2, $request->fresh()?->script_step);
-        $this->assertCount(1, $this->attention->wakes);
+        $this->assertCount(1, $this->attention->turnRequests);
     }
 
     public function test_a_second_runtime_raising_the_same_menu_waits_and_opens_nothing(): void
@@ -278,7 +278,7 @@ final class RaiseNavigationTest extends TestCase
         $entry = $this->libraryEntry('2.1.332');
         [$host, $opened, $request] = $this->stalledScriptOnHost();
         $before = NavigationRequest::query()->acrossActors()->count();
-        $wakes = count($this->attention->wakes);
+        $turnRequests = count($this->attention->turnRequests);
 
         $answer = $this->raiseThroughHost($host, $opened, $request);
 
@@ -289,7 +289,7 @@ final class RaiseNavigationTest extends TestCase
         ]);
         $this->assertSame('GPT-6', data_get($answer, 'entry.steps.0.choose'));
         $this->assertSame($before, NavigationRequest::query()->acrossActors()->count());
-        $this->assertCount($wakes, $this->attention->wakes);
+        $this->assertCount($turnRequests, $this->attention->turnRequests);
     }
 
     public function test_an_entry_proven_on_another_build_only_is_answered_guarded(): void

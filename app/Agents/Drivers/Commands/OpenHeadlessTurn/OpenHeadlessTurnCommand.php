@@ -9,7 +9,7 @@ use App\Attributes\Commands\Entry;
 use App\Support\Command;
 
 /**
- * Opens the next turn of a headless Claude Code runtime: its oldest waiting delivery or wake runs as one process with
+ * Opens the next turn of a headless Claude Code runtime: its oldest waiting delivery or turn request runs as one process with
  * the prompt in its argv, once the build is proven and no turn is live; it answers the process id, or none. Run when
  * work is accepted, the build is proven or a turn ends.
  *

@@ -43,11 +43,11 @@ final class DriverRequestStatus extends Data
     ) {}
 
     /**
-     * Whether the request is a delivery nobody knows the end of, which a user settles; an uncertain wake carried
+     * Whether the request is a delivery nobody knows the end of, which a user settles; an uncertain turn request carried
      * nothing of its own, so the session's own reports say how it stands.
      */
     public function isUnsettledDelivery(): bool
     {
-        return $this->progress === RequestProgress::DeliveryUncertain && $this->operation !== DriverOperation::Wake;
+        return $this->progress === RequestProgress::DeliveryUncertain && $this->operation !== DriverOperation::RequestTurn;
     }
 }

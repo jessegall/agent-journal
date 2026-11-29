@@ -7,7 +7,7 @@ namespace Tests\Commands\Agents;
 use App\Agents\Commands\DeliverAgent\DeliverAgentCommand;
 use App\Agents\Drivers\Commands\NotifyRequestProgress\NotifyRequestProgressCommand;
 use App\Agents\Drivers\Commands\RetryDriverRequest\RetryDriverRequestCommand;
-use App\Agents\Drivers\Enums\HostWakeRefusal;
+use App\Agents\Drivers\Enums\HostTurnRefusal;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Drivers\Enums\RetriedAction;
@@ -91,7 +91,7 @@ final class RetryDriverRequestTest extends TestCase
             RequestProgress::Failed,
             null,
             RequestOutcome::EntryUnavailable,
-            refusal: HostWakeRefusal::ContainerUnavailable,
+            refusal: HostTurnRefusal::ContainerUnavailable,
             hasCreatedNoProcess: true,
         ));
         $request->refresh();
@@ -183,7 +183,7 @@ final class RetryDriverRequestTest extends TestCase
         $request = DriverRequest::query()->findOrFail($receipt->requestId);
         $this->transaction(function () use ($request): void {
             $request->markUnavailable(RequestOutcome::EntryUnavailable);
-            $request->recordRefusal(HostWakeRefusal::ContainerUnavailable, true);
+            $request->recordRefusal(HostTurnRefusal::ContainerUnavailable, true);
         });
 
         $this->asOwner(new RetryDriverRequestCommand($request->id, $request->refresh()->row_version, 'again'));
@@ -276,8 +276,8 @@ final class RetryDriverRequestTest extends TestCase
         $this->assertSame(
             [RetryOutcome::Refused, RetryOutcome::Failed, RetryOutcome::Failed],
             [
-                RequestRetries::outcomeOfRefusal(HostWakeRefusal::NotSignedIn),
-                RequestRetries::outcomeOfRefusal(HostWakeRefusal::ContainerUnavailable),
+                RequestRetries::outcomeOfRefusal(HostTurnRefusal::NotSignedIn),
+                RequestRetries::outcomeOfRefusal(HostTurnRefusal::ContainerUnavailable),
                 RequestRetries::outcomeOfRefusal(null),
             ],
         );
@@ -348,7 +348,7 @@ final class RetryDriverRequestTest extends TestCase
             $progress,
             null,
             RequestOutcome::EntryUnavailable,
-            refusal: HostWakeRefusal::ContainerUnavailable,
+            refusal: HostTurnRefusal::ContainerUnavailable,
             hasCreatedNoProcess: true,
         ));
     }

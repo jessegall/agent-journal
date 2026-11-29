@@ -222,17 +222,17 @@ final class StartAgentTest extends TestCase
         $this->assertSame(0, AgentSession::query()->where('agent_id', $this->researcher->id)->count());
     }
 
-    public function test_a_main_start_opens_its_runtime_on_the_host_that_runs_it_and_wakes_it_there(): void
+    public function test_a_main_start_opens_its_runtime_on_the_host_that_runs_it_and_asks_for_a_turn_it_there(): void
     {
         $host = Host::query()->sole();
 
         $receipt = $this->start($this->request());
 
         $runtime = AgentRuntime::findForSession($receipt->sessionId);
-        $wake = DriverRequest::query()->where('agent_runtime_id', $runtime?->id)->sole();
+        $turnRequest = DriverRequest::query()->where('agent_runtime_id', $runtime?->id)->sole();
         $this->assertSame(
-            [$host->id, base_path(), DriverOperation::Wake],
-            [$runtime?->host_id, $runtime?->canonical_folder, $wake->operation],
+            [$host->id, base_path(), DriverOperation::RequestTurn],
+            [$runtime?->host_id, $runtime?->canonical_folder, $turnRequest->operation],
         );
     }
 

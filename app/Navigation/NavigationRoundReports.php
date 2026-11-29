@@ -16,7 +16,7 @@ use App\Values\ScriptProgress;
 /**
  * Takes what the host saw after a round of the main agent: the screen after becomes the request's current screen,
  * a proof the host saw proves the request and settles its stalled key script, a proof it did not see sends the main
- * agent back to answering, and the main desk is woken for the next round.
+ * agent back to answering, and the main desk is asked for a turn for the next round.
  */
 final readonly class NavigationRoundReports
 {

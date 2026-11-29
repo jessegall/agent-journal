@@ -33,9 +33,9 @@ return new class extends Migration
             $table->timestampTz('expected_observed_at')->nullable();
             $table->string('actual_binding')->nullable();
             $table->unsignedInteger('attempt_version')->default(0);
-            $table->unsignedBigInteger('wake_requested')->default(0);
-            $table->unsignedBigInteger('wake_acknowledged')->default(0);
-            $table->unsignedBigInteger('wake_claimed')->nullable();
+            $table->unsignedBigInteger('turn_requested')->default(0);
+            $table->unsignedBigInteger('turn_acknowledged')->default(0);
+            $table->unsignedBigInteger('turn_claimed')->nullable();
             $table->timestampTz('staged_at')->nullable();
             $table->timestampTz('offer_after')->nullable();
             $table->string('script_id')->nullable();
@@ -54,8 +54,8 @@ return new class extends Migration
             $table->unique(['agent_runtime_id', 'idempotency_key']);
         });
 
-        // One open wake per runtime: a second is refused by the database, not by a check that could race.
-        DB::statement("CREATE UNIQUE INDEX driver_requests_one_open_wake ON driver_requests (agent_runtime_id) WHERE operation = 'wake' AND progress IN ('accepted', 'staged', 'applying')");
+        // One open turn request per runtime: a second is refused by the database, not by a check that could race.
+        DB::statement("CREATE UNIQUE INDEX driver_requests_one_open_turn_request ON driver_requests (agent_runtime_id) WHERE operation = 'request_turn' AND progress IN ('accepted', 'staged', 'applying')");
     }
 
     public function down(): void

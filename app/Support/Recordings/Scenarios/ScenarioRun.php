@@ -359,7 +359,7 @@ final class ScenarioRun
     }
 
     /**
-     * How many turns the play asked of its session: the start's wake and each message sent since.
+     * How many turns the play asked of its session: the start's turn request and each message sent since.
      */
     public function turnsAsked(): int
     {
