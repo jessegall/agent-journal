@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Bus\Answers;
 
 use App\Bus\Contracts\AnswerOrigin;
+use App\Contracts\Events\Event;
 use App\Bus\EventUnit;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\Support\ActiveEventUnits;
@@ -78,5 +79,14 @@ final readonly class AnswerFrames
             $this->forOrigin(ProducerAnswerOrigin::forListener('held work', $this->children)),
             $returned,
         );
+    }
+
+    /**
+     * Gives the open attempt one fact for after its commit, as an AfterCommit part, for a helper whose callers are no
+     * producers: it takes its place in the unit's ordered stream at once.
+     */
+    public function afterCommit(Event $fact): void
+    {
+        $this->driveScoped(static fn (): Generator => yield new AfterCommit($fact));
     }
 }
