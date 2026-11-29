@@ -4992,7 +4992,7 @@ function bootHtml(c){const b=BOOT[c],nm=esc(MEM[agentOf(c)].name),P=PROG[progOf(
     <span class="mk15 bk20" data-st="working">${P.mk('s14')}</span>
     <h3>Starting ${nm}</h3>
     <ol class="bl20">${BOOT_STEPS.map(row).join('')}</ol>
-    <button type="button" class="lk td20" data-boottech="${c}" data-fk="boottech:${c}" aria-expanded="${b.open}" aria-controls="bt20-${c}">${BOOT_STEPS[Math.min(b.phase,2)]}${I('caret','s13')}</button>
+    <button type="button" class="lk td20 live" data-boottech="${c}" data-fk="boottech:${c}" aria-expanded="${b.open}" aria-controls="bt20-${c}"><span class="lb22">${BOOT_STEPS[Math.min(b.phase,2)]}</span><span class="dots22" aria-hidden="true"><i></i><i></i><i></i></span>${I('caret','s13')}</button>
     ${b.open?`<div class="tl20" id="bt20-${c}">${b.log.map(([t,x,y])=>`<div class="dbg"><span class="tm">${t.slice(0,5)}</span><span class="mk8"><span class="dt"></span></span><span class="tx">${esc(x)} <i>· ${esc(y)}</i></span></div>`).join('')||'<div class="dbg"><span class="tx"><i>Nothing yet</i></span></div>'}</div>`:''}
   </div>`}
 const r19Chat=chatHtml;
@@ -5053,6 +5053,7 @@ if(dn)dn.insertAdjacentHTML('beforeend',R20_NOTES.map(([t,x])=>`<div><b>${t}</b>
 {
 const TX21={};
 const evOf=(c,m)=>{const s=(TECH[c]||[]).find(x=>x.n===m[1]);return s&&s.ev.find(x=>x.id===m[2])};
+const DOTS22='<span class="dots22" aria-hidden="true"><i></i><i></i><i></i></span>';
 const isTech=(c,m)=>m&&m[0]==='dbg'&&(()=>{const e=evOf(c,m);return !!e&&!e.end})();
 const r20Dbg=EXTRA_KIND.dbg;
 EXTRA_KIND.dbg=(c,m)=>{const ms=CONV[c].msgs,i=ms.indexOf(m);if(i<0||!isTech(c,m))return r20Dbg(c,m);
@@ -5061,7 +5062,8 @@ EXTRA_KIND.dbg=(c,m)=>{const ms=CONV[c].msgs,i=ms.indexOf(m);if(i<0||!isTech(c,m
   const s=(TECH[c]||[]).find(x=>x.n===m[1]),fail=!!(s&&s.fail);
   if(f===i){let live=false;for(let j=f;j<ms.length&&isTech(c,ms[j]);j++){const e=evOf(c,ms[j]);if(e.live||e.wait!=null)live=true}
     const said=live?'Starting the agent':fail?'The agent did not start':'Started the agent';
-    head=`<button type="button" class="tx21${fail?' bad':''}" data-tx21="${key}" data-fk="tx21:${key}" aria-expanded="${open}"${live?' role="status"':''}><span>${said}</span>${I('caret','s13')}</button>`}
+    /* Round 24 (user 33595): while it runs, three soft dots beside it and a gentle glimmer across the label. */
+    head=`<button type="button" class="tx21${fail?' bad':''}${live?' live':''}" data-tx21="${key}" data-fk="tx21:${key}" aria-expanded="${open}"${live?' role="status"':''}><span class="lb22">${said}</span>${live?DOTS22:''}${I('caret','s13')}</button>`}
   const line=open?r20Dbg(c,m):'';
   return head+(open?`<div class="xl21">${fail?line:line.replace('class="dbg bad"','class="dbg"')}</div>`:'')};
 WIRE_EXTRA.push(on=>on('[data-tx21]',b=>b.onclick=()=>{const k=b.dataset.tx21;TX21[k]=!TX21[k];render();focusFk('tx21:'+k)}));
@@ -5088,6 +5090,14 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .tx21:hover{color:var(--text-3);opacity:1}
 .tx21 .i{width:10px;height:10px;color:inherit}
 .tx21.bad{opacity:1}
+/* Round 24: the working state of an entry: three dots pulsing in turn, and the label glimmering softly. */
+.dots22{display:inline-flex;gap:2px;align-items:center;margin-left:1px}
+.dots22 i{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.35;animation:dt22 1.4s ease-in-out infinite}
+.dots22 i:nth-child(2){animation-delay:.2s}.dots22 i:nth-child(3){animation-delay:.4s}
+@keyframes dt22{0%,80%,100%{opacity:.25}40%{opacity:.9}}
+.live .lb22,.td20.live .lb22{background:linear-gradient(90deg,var(--text-4) 0%,var(--text-4) 35%,var(--text-2) 50%,var(--text-4) 65%,var(--text-4) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gl22 2.8s linear infinite}
+@keyframes gl22{from{background-position:100% 0}to{background-position:-150% 0}}
+@media (prefers-reduced-motion:reduce){.dots22 i{animation:none;opacity:.55}.live .lb22,.td20.live .lb22{animation:none;background:none;color:inherit}}
 .xl21{padding-left:22px}
 .xl21+.xl21{margin-top:-2px}
 </style>`);
