@@ -4,15 +4,15 @@
     "scenario_hash": "583aa0ebc28e90034047c767b35683a775322f8f67ebd8003660158f8433fe00",
     "driver": "claude-code",
     "build": "2.1.332",
-    "protocol_digest": "90e216c0aaf301568f78e3f7f565af19db3807a305c740063687c724d1833e79",
-    "recorded_at": "2026-11-28T20:01:55+00:00",
+    "protocol_digest": "f151cbf61b771655fd6012a8a74b9bee23b6ab5abc9bbce28a5f7fef3f50140c",
+    "recorded_at": "2026-11-29T01:55:14+00:00",
     "exchanges": [
         "01-host-caller-8e6e67d6f486875d",
-        "02-hooks-caller-7056b244afaaaccd",
-        "03-agent-caller-7056b244afaaaccd",
+        "02-hooks-caller-39dbea4aec3bdf88",
+        "03-agent-caller-39dbea4aec3bdf88",
         "04-docker-daemon",
-        "05-driver-01m8hvzf1mv0sr4a9qwq5gxtt5",
-        "06-driver-01m8hvzfqeqvrxhcv8w9jpfyr2",
-        "07-driver-01m8hvzgqjxjggrep4xhvj8h8g"
+        "05-driver-01m8jg6bqagprcnrcpc2hazanq",
+        "06-driver-01m8jg6c72h5pm6qnmc17ab4eh",
+        "07-driver-01m8jg6dctqfb1542bdsc154w6"
     ]
 }

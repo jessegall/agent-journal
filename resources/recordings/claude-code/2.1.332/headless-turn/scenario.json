@@ -4,18 +4,18 @@
     "scenario_hash": "2db8be0c8c211d66008c4583e5c991ead520c8b78b3a3641a13d5ec2d117bf33",
     "driver": "claude-code",
     "build": "2.1.332",
-    "protocol_digest": "90e216c0aaf301568f78e3f7f565af19db3807a305c740063687c724d1833e79",
-    "recorded_at": "2026-11-28T20:01:08+00:00",
+    "protocol_digest": "f151cbf61b771655fd6012a8a74b9bee23b6ab5abc9bbce28a5f7fef3f50140c",
+    "recorded_at": "2026-11-29T01:54:51+00:00",
     "exchanges": [
         "01-host-caller-8e6e67d6f486875d",
-        "02-hooks-caller-8d9f2da57bc13501",
-        "03-hooks-caller-eb7d938a6436a49f",
-        "04-agent-caller-8d9f2da57bc13501",
-        "05-agent-caller-eb7d938a6436a49f",
+        "02-hooks-caller-a35682be882d7df0",
+        "03-hooks-caller-cebc8cb8a49d262f",
+        "04-agent-caller-a35682be882d7df0",
+        "05-agent-caller-cebc8cb8a49d262f",
         "06-docker-daemon",
-        "07-driver-01m8hvxw4dahdt3t9fcj82jhgj",
-        "08-driver-01m8hvxwzhxn1bm62j3d4n1brs",
-        "09-driver-01m8hvy0nn6m1stctg3eyr7q8t",
-        "10-driver-01m8hvy9kya0qkmnskb29tsvzm"
+        "07-driver-01m8jg5sr0pg49mgygcam3msvf",
+        "08-driver-01m8jg5t7zh2efwtnhrb4w10gn",
+        "09-driver-01m8jg5v4yhfbgbqm5ymf236w8",
+        "10-driver-01m8jg62e9brvtxr622kvrcgar"
     ]
 }
