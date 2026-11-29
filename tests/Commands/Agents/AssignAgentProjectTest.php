@@ -12,6 +12,7 @@ use App\Models\Agents\AgentProjectChange;
 use App\Models\Agents\AgentSession;
 use App\Projects\Values\CurrentPlacement;
 use App\Projects\Values\NoProject;
+use App\Sessions\Contracts\AgentDirectory;
 use Tests\Fixtures\Agents\TestSelections;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -43,6 +44,12 @@ final class AssignAgentProjectTest extends TestCase
         $agent = $journal->agentCalled('Ava');
         $waiting = AgentProjectChange::create($agent, TestSelections::requestId(), new NoProject(), null);
 
+        $directory = $this->app->make(AgentDirectory::class);
+        $option = $directory->visibleAgent($agent->id);
+        $this->assertSame($waiting->id, $option->waitingChangeId);
+        $this->assertStringEndsWith('then has no project', $option->waitingProjectLine);
+        $this->assertSame(0, $option->projectRevision);
+
         $journal->assertRefused(
             AgentProjectChangeRefused::class,
             fn () => $journal->run(new AssignAgentProjectCommand($agent->id, new CurrentPlacement(), 0, null)),
@@ -53,6 +60,7 @@ final class AssignAgentProjectTest extends TestCase
         $this->assertSame(AgentProjectOutcome::Withdrawn, $receipt->outcome);
         $this->assertTrue($receipt->withdrawnTarget->isGlobal());
         $this->assertSame(AgentProjectChangeStage::Withdrawn, $waiting->fresh()?->stage);
+        $this->assertNull($directory->visibleAgent($agent->id)->waitingProjectLine);
         $this->assertSame(0, $agent->fresh()?->project_revision);
     }
 }

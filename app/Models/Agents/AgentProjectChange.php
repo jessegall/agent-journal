@@ -9,6 +9,7 @@ use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Concerns\BoundedReads;
 use App\Events\Sessions\AgentProjectChangeApplied;
 use App\Events\Sessions\AgentProjectChangeFailed;
+use App\Events\Sessions\AgentProjectChangePending;
 use App\Events\Sessions\AgentProjectChangeReplaced;
 use App\Events\Sessions\AgentProjectChangeWithdrawn;
 use App\Models\Support\JournalModel;
@@ -34,6 +35,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property WorkspaceMode|null $workspace_mode
  * @property AgentProjectChangeStage $stage
  * @property string|null $failure_reason
+ * @property string|null $target_label
  */
 final class AgentProjectChange extends JournalModel
 {
@@ -72,6 +74,7 @@ final class AgentProjectChange extends JournalModel
         }
 
         $change->saveAndAssert();
+        $change->raise(new AgentProjectChangePending($change->id, $agent->id));
 
         return $change;
     }
@@ -161,6 +164,37 @@ final class AgentProjectChange extends JournalModel
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * @param list<string> $agentIds
+     * @return array<string, self>
+     */
+    public static function latestOfAgents(array $agentIds): array
+    {
+        return self::query()
+            ->whereIn('agent_project_changes.agent_id', $agentIds)
+            ->leftJoin('projects', 'projects.id', '=', 'agent_project_changes.project_id')
+            ->select('agent_project_changes.*', 'projects.label as target_label')
+            ->distinct('agent_project_changes.agent_id')
+            ->orderBy('agent_project_changes.agent_id')
+            ->orderByDesc('agent_project_changes.id')
+            ->limit(count($agentIds))
+            ->get()
+            ->keyBy('agent_id')
+            ->all();
+    }
+
+    public function waitingLine(string|null $project): string|null
+    {
+        if (! $this->isPending()) {
+            return null;
+        }
+
+        $current = $project === null ? 'No project' : "In {$project}";
+        $next = $this->target_label === null ? 'has no project' : "moves to {$this->target_label}";
+
+        return "{$current} until its session ends, then {$next}";
+    }
 
     public static function findOpenOf(string $agentId): self|null
     {

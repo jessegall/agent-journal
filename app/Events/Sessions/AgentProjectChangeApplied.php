@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Events\Sessions;
 
-final readonly class AgentProjectChangeApplied implements SessionEvent
+use App\Navigation\Contracts\ClientUpdate;
+
+final readonly class AgentProjectChangeApplied implements ClientUpdate, SessionEvent
 {
     public function __construct(
         public string $changeId,

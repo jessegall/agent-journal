@@ -17,6 +17,7 @@ use App\Agents\ResumableConversation;
 use App\Exceptions\StackTargetRefused;
 use App\Hosts\Contracts\HostOperatorAccess;
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentProjectChange;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\MainAgentDesignation;
@@ -162,11 +163,13 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
             ->groupBy('agent_id');
 
         $workspaces = AgentWorkspaces::summariesOf($agents);
+        $projectChanges = AgentProjectChange::latestOfAgents($agents->map(fn (Agent $agent) => $agent->id)->all());
 
         $now = $this->clock->now();
 
         return array_values($agents->map(function (Agent $agent) use (
             $workspaces,
+            $projectChanges,
             $now,
             $sessions,
             $runtimes,
@@ -202,6 +205,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
                 $canStop,
                 $now,
                 $workspaces[$agent->id] ?? null,
+                $projectChanges[$agent->id] ?? null,
             );
         })->all());
     }
@@ -259,6 +263,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
         bool $canStop,
         CarbonImmutable $now,
         AgentWorkspaceData|null $workspace,
+        AgentProjectChange|null $projectChange,
     ): HomeAgent {
         $session = $facts->session;
         $runtime = $facts->runtime;
@@ -304,6 +309,10 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
             $runtime === null ? PauseReason::None : $runtime->pause_reason,
             sessionEffort: $session?->effort,
             workspace: $workspace,
+            projectRevision: $agent->project_revision,
+            waitingChangeId: $projectChange?->isPending() === true ? $projectChange->id : null,
+            waitingProjectLine: $projectChange?->waitingLine($workspace?->project),
+            failedProjectReason: $projectChange?->failure_reason,
         );
     }
 }
