@@ -18,7 +18,13 @@ interface InstructionRefusals
      */
     public function ofHostAction(ProfileDefinition $profile, string $name, array $accesses): string|null;
 
+    /**
+     * Why the profile may not read the object's member, or null when its read entitlement allows it.
+     */
     public function ofRead(ProfileDefinition $profile, string $object, string $member): string|null;
 
+    /**
+     * Why the profile may not run the keyword, or null when its host scope allows every effect the keyword has.
+     */
     public function ofKeyword(ProfileDefinition $profile, string $keyword): string|null;
 }

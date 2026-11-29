@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Machinery;
 
 use App\Accounts\NoAccountsYet;
 use App\Support\Layout\LayoutActionData;
+use App\Support\Layout\LayoutNativeData;
 use App\Support\Layout\LayoutPartData;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Http\Pages\ChatPageBuilder;
@@ -49,10 +50,14 @@ final class NoAccountsYetTest extends TestCase
         $this->assertInstanceOf(Optional::class, $this->window()->noAccounts);
     }
 
+    /**
+     * The chat the page's one part draws, as the page builder read it.
+     */
     private function window(): ChatData
     {
-        $visit = Request::create('/');
+        $native = $this->app->make(ChatPageBuilder::class)->build(Request::create('/'))->layout()->root->children[0]->native;
+        $this->assertInstanceOf(LayoutNativeData::class, $native);
 
-        return $this->app->make(ChatPageBuilder::class)->build($visit);
+        return ChatData::from($native->props);
     }
 }

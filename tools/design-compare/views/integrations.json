@@ -29,6 +29,6 @@
                 "wait": 800
             }
         ],
-        "part": ".reader"
+        "part": "section article"
     }
 }

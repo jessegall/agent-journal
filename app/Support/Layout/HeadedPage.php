@@ -11,9 +11,9 @@ namespace App\Support\Layout;
 final readonly class HeadedPage
 {
     /**
-     * @param  list<LayoutPartData>  $headParts
+     * @param  list<LayoutPartData>  $parts
      */
-    public static function of(string $key, array $headParts, LayoutPartData $body): DeclaredLayoutData
+    public static function of(string $key, array $parts, LayoutPartData $body): DeclaredLayoutData
     {
         return DeclaredLayoutData::build()
             ->root(
@@ -26,7 +26,7 @@ final readonly class HeadedPage
                             ->asBox()
                             ->key('header')
                             ->style('page-head')
-                            ->children(...$headParts)
+                            ->children(...$parts)
                             ->finish(),
                         $body,
                     )
