@@ -10,8 +10,14 @@ import type { ProjectLocationData } from "@library/CoreTypes";
 import { computed, nextTick, onMounted, ref, useId, useTemplateRef, watch } from "vue";
 
 /** A searchable choice of project and machine, with No project first. */
-const props = defineProps<{ disabled: boolean; everyProject?: boolean }>();
+const props = defineProps<{
+  disabled: boolean;
+  everyProject?: boolean;
+  shownChoice?: { label: string; machine: string };
+}>();
 const location = defineModel<ProjectLocationData | null>("location", { required: true });
+
+const emit = defineEmits<{ choose: [row: ProjectLocationData | null]; locations: [rows: ProjectLocationData[]] }>();
 
 const listId = `project-picker-${useId()}`;
 const noProjectId = `${listId}-none`;
@@ -51,6 +57,7 @@ function toggle(): void {
 
 async function choose(row: ProjectLocationData | null): Promise<void> {
   location.value = row;
+  emit("choose", row);
   isOpen.value = false;
   search.value = "";
   await nextTick();
@@ -61,6 +68,7 @@ watch(search, (words) => {
   activeId.value = null;
   reader.find(words);
 });
+watch(reader.locations, (rows) => emit("locations", rows));
 onMounted(() => reader.find(""));
 </script>
 
@@ -85,6 +93,10 @@ onMounted(() => reader.find(""));
       <span v-if="location !== null" class="min-w-0 flex-1 truncate">
         <span class="text-text">{{ location.label }}</span>
         <span class="ml-1.5 text-text-3">{{ location.machine }}</span>
+      </span>
+      <span v-else-if="shownChoice" class="min-w-0 flex-1 truncate">
+        <span class="text-text">{{ shownChoice.label }}</span>
+        <span class="ml-1.5 text-text-3">{{ shownChoice.machine }}</span>
       </span>
       <span v-else class="flex-1 text-text">No project</span>
       <Icon name="caret" :size="13" class="flex-none text-text-3" />
@@ -112,7 +124,7 @@ onMounted(() => reader.find(""));
           v-if="search.trim() === ''"
           :id="noProjectId"
           option
-          :checked="location === null"
+          :checked="location === null && !shownChoice"
           data-project-none
           @click="choose(null)"
         >
@@ -142,10 +154,10 @@ onMounted(() => reader.find(""));
         </Button>
       </div>
     </Popover>
-    <p v-if="location === null" class="m-0 text-small text-text-3" data-empty-folder>
+    <p v-if="location === null && !shownChoice" class="m-0 text-small text-text-3" data-empty-folder>
       {{ reader.scratchFolderDescription.value }}
     </p>
-    <p v-else-if="location.refusal !== null" class="m-0 text-small text-danger" role="alert" data-project-refusal>
+    <p v-else-if="location && location.refusal !== null" class="m-0 text-small text-danger" role="alert" data-project-refusal>
       {{ location.refusal }}
     </p>
   </div>

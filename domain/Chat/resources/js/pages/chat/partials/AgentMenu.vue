@@ -3,8 +3,10 @@ import Button from "@library/Button";
 import DriverMark from "@library/DriverMark";
 import Icon from "@library/Icon";
 import Popover from "@library/Popover";
+import { useAppContext } from "@library/appContext";
 import type { AgentOptionData } from "@generated/types/chat";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
+import AgentProjectDialog from "./AgentProjectDialog.vue";
 import AgentRunSettings from "./AgentRunSettings.vue";
 import StopConfirmation from "./StopConfirmation.vue";
 import { useSessionEnd } from "../../../composables/useSessionEnd";
@@ -23,6 +25,20 @@ const trigger = useTemplateRef<InstanceType<typeof Button>>("trigger");
 const anchor = computed<HTMLElement | null>(() => trigger.value?.$el ?? null);
 const controls = useTemplateRef<HTMLElement>("controls");
 const isOpen = ref(false);
+const isProjectOpen = ref(false);
+const { viewer } = useAppContext();
+const canChangeProject = computed(() => viewer.value.type === "owner" && !props.agent.isRetired);
+const projectLabel = computed(() => props.agent.workspace?.project ?? "No project");
+
+function openProject(): void {
+  isProjectOpen.value = true;
+  isOpen.value = false;
+}
+
+function closeProject(): void {
+  isProjectOpen.value = false;
+  anchor.value?.focus();
+}
 
 const name = computed(() => (props.agent.isMain ? `${props.agent.name} · main` : props.agent.name));
 const driverLine = computed(() =>
@@ -32,7 +48,7 @@ const canEnd = computed(() => props.agent.status.actions.some((action) => action
 const isWorking = computed(() => props.agent.status.actions.some((action) => action.type === "interrupt"));
 
 // The controls the arrows move between, in the order they show; a disabled End session is skipped.
-const MENU_CONTROLS = "button[data-agent-model], button[data-agent-effort], [data-switch-driver], [data-end-session]:not([disabled])";
+const MENU_CONTROLS = "button[data-agent-model], button[data-agent-effort], [data-switch-driver], [data-agent-project], [data-end-session]:not([disabled])";
 
 function focusables(): HTMLElement[] {
   return [...(controls.value?.querySelectorAll<HTMLElement>(MENU_CONTROLS) ?? [])];
@@ -48,7 +64,7 @@ watch(isOpen, async (open) => {
     return;
   }
 
-  if (!isEndAsked.value) {
+  if (!isEndAsked.value && !isProjectOpen.value) {
     anchor.value?.focus();
   }
 });
@@ -135,6 +151,19 @@ function endSession(): void {
             <small class="text-badge text-text-3">Another driver or account</small>
           </Button>
         </div>
+        <div v-if="canChangeProject" class="border-t border-line px-1.5 py-1">
+          <Button
+            variant="bare"
+            type="button"
+            class="flex w-full items-center justify-between gap-2 rounded-field px-1.5 py-1 text-left hover:bg-hover"
+            aria-haspopup="dialog"
+            data-agent-project
+            @click="openProject"
+          >
+            <span class="text-body text-text">Project</span>
+            <span class="truncate text-badge text-text-3">{{ projectLabel }}</span>
+          </Button>
+        </div>
         <div class="border-t border-line px-1.5 py-1">
           <Button
             variant="bare"
@@ -150,6 +179,7 @@ function endSession(): void {
         </div>
       </div>
     </Popover>
+    <AgentProjectDialog v-if="isProjectOpen" :agent="agent" @close="closeProject" />
     <template v-if="isEndAsked">
       <StopConfirmation
         :agent-name="agent.name"

@@ -11,7 +11,12 @@ type FilesMode = "direct" | "worktree";
  * New chat's Files row: Project files or Worktree, one always chosen once a project is: Worktree where the project
  * allows one, else Project files, applied again whenever the project changes. Project files waits for Allow writes.
  */
-const props = defineProps<{ location: ProjectLocationData | null; agentName: string; disabled: boolean }>();
+const props = defineProps<{
+  location: ProjectLocationData | null;
+  agentName: string;
+  disabled: boolean;
+  startingMode?: FilesMode;
+}>();
 const mode = defineModel<FilesMode | null>("mode", { required: true });
 const writesDirectly = defineModel<boolean>("writesDirectly", { required: true });
 
@@ -32,9 +37,13 @@ const chosen = computed<FilesMode>({
 });
 
 watch(
-  () => (project.value === null ? null : `${project.value.sourceType}:${project.value.sourceId}`),
+  () => project.value,
   () => {
-    mode.value = project.value === null ? null : canUseWorktree.value ? "worktree" : "direct";
+    if (project.value === null) {
+      mode.value = null;
+    } else {
+      mode.value = props.startingMode ?? (canUseWorktree.value ? "worktree" : "direct");
+    }
     writesDirectly.value = false;
   },
   { immediate: true },
