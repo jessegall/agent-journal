@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\RunStopConditions;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Contracts\JournalCommands;
 use App\Hosts\Commands\RunFenced\RunFencedCommand;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Sessions\StopCheck;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Values\StopCondition;
+use Generator;
 
 /**
  * Instructs the host to run the attempt's conditions under the session's fence on its runtime's host, the agent itself
@@ -20,11 +19,12 @@ use App\Values\StopCondition;
  */
 final readonly class RunStopConditionsHandler implements CommandHandler
 {
-    private const string TRUSTED_ENTRY = 'stop conditions';
+    public function __construct(private SessionPolicyReader $policies) {}
 
-    public function __construct(private SessionPolicyReader $policies, private JournalCommands $commands) {}
-
-    public function handle(RunStopConditionsCommand $command): void
+    /**
+     * @return Generator<int, RunFencedCommand, string, void>
+     */
+    public function handle(RunStopConditionsCommand $command): Generator
     {
         $attempt = StopCheck::query()->acrossSessions()->lockForUpdate()->findOrFail($command->attemptId);
 
@@ -57,6 +57,6 @@ final readonly class RunStopConditionsHandler implements CommandHandler
             $conditions->attemptSeconds * 1000,
         );
 
-        $attempt->runUnder($this->commands->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, $fenced));
+        $attempt->runUnder(yield $fenced);
     }
 }

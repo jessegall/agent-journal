@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\SettleFencedStopCheck;
 
-use App\Accounts\Enums\CommandEntry;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Contracts\JournalCommands;
 use App\Hooks\Data\StopConditionResultData;
 use App\Hosts\Enums\HostInstructionStatus;
 use App\Hosts\Protocol\Payloads\HostFencedResultPayload;
@@ -17,20 +16,23 @@ use App\Sessions\Commands\RecordStopConditionResults\RecordStopConditionResultsC
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Values\StopCondition;
+use Generator;
 
 /**
  * Records each condition's result the host answered, in the order the conditions ran; a run the host refused, such
  * as while a process of the session still ran, leaves the attempt unresolved, so the agent's next stop asks again.
  */
+#[AtomicChildren('Each attempt's results are recorded in the transaction that settles its instruction.')]
 final readonly class SettleFencedStopCheckHandler implements CommandHandler
 {
-    private const string TRUSTED_ENTRY = 'stop conditions';
-
     private const string REFUSED_SUBMISSION = 'fence-refused';
 
-    public function __construct(private SessionPolicyReader $policies, private JournalCommands $commands) {}
+    public function __construct(private SessionPolicyReader $policies) {}
 
-    public function handle(SettleFencedStopCheckCommand $command): void
+    /**
+     * @return Generator<int, RecordStopConditionResultsCommand, mixed, void>
+     */
+    public function handle(SettleFencedStopCheckCommand $command): Generator
     {
         $instruction = HostInstruction::findLocked($command->instructionId);
 
@@ -68,7 +70,7 @@ final readonly class SettleFencedStopCheckHandler implements CommandHandler
                 $reports,
             );
 
-            $this->commands->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, $record);
+            yield $record;
         }
     }
 
