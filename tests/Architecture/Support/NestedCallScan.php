@@ -82,6 +82,9 @@ final readonly class NestedCallScan implements FileScan
         return $faults;
     }
 
+    /**
+     * @phpstan-assert-if-true MethodCall|NullsafeMethodCall|StaticCall $node
+     */
     private static function isCall(Node $node): bool
     {
         return $node instanceof MethodCall || $node instanceof NullsafeMethodCall || $node instanceof StaticCall;
