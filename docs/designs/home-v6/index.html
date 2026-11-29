@@ -4937,7 +4937,9 @@ function scrollDraw(){$$('#main .chatcol .scroll').forEach(s=>{const chat=s.quer
   if(st.mode==='free'){sp.style.height=(st.sp||0)+'px';s._t=performance.now()+60;s.scrollTop=st.at;return}
   const a=chat.querySelector(`[data-mi="${st.i}"]`),box=a&&(a.closest('.mine')||a);
   if(st.mode==='anchor'&&box){const top=Math.max(0,relTop(box,s)-16),need=top+s.clientHeight-s.scrollHeight;
-    if(need>0){sp.style.height=need+'px';st.sp=need;set(top,st.fresh);st.fresh=false;return}
+    /* Round 31 (user 33661): no scroll animation, so nothing slides in from the bottom; the view is placed at once and
+       only the sent message settles where it lands, a short, calm fade and rise. */
+    if(need>0){sp.style.height=need+'px';st.sp=need;if(st.fresh)box.classList.add('land19');set(top,false);st.fresh=false;return}
     st.mode='follow'}
   sp.style.height='0px';st.sp=0;set(s.scrollHeight-s.clientHeight,false)})}
 AFTER_RENDER.push(scrollDraw);
@@ -4964,15 +4966,18 @@ function play19(){const c='main',run=++RUN19;if(!CONV[c])return;
     msg[2]=words.slice(0,pi+1).map((w,k)=>(k<pi?w:w.slice(0,wi)).join(' ')).filter(Boolean).map(p=>esc(p)).join('<br><br>');
     if(pi>=words.length){msg[2]=REPLY19.map(esc).join('<br><br>');STATE[c]='Idle · waits for you';render();return}
     render();setTimeout(tick,110)},700)}
-STEPS.scroll19=['38 · Sending, and the reply that follows','A short chat starts at the top, not pinned to the bottom. Press Play a send (or type and send): your message moves near the top of the chat with empty room below it, and the reply streams into that room without the view moving. Once the reply reaches the composer, the view follows it, keeping the newest line just above the composer. Scroll up to read back while it streams: the following stops; scroll back down to the end, or send again, and it follows again.',''];
+STEPS.scroll19=['38 · Sending, and the reply that follows','A short chat starts at the top, not pinned to the bottom. Press Play a send (or type and send): your message appears where it lands, near the top of the chat, settling with a short, calm fade (nothing slides in from the bottom), with empty room below it, and the reply streams into that room without the view moving. Once the reply reaches the composer, the view follows it, keeping the newest line just above the composer. Scroll up to read back while it streams: the following stops; scroll back down to the end, or send again, and it follows again.',''];
 Object.defineProperty(STEPS.scroll19,2,{get:()=>`<button class="tbtn" data-play19>Play a send</button> <button class="tbtn" data-again19>Start again</button>`});
 LOADERS.push(()=>{RUN19++;Object.keys(SC).forEach(k=>delete SC[k]);if(step!=='scroll19')return;
   CONV.main.msgs=[['day','Today'],['me','Morning. Anything from last night?'],['ag','09:02','Two things finished overnight: the Go host now cleans up its stray shells after a restart, and the release tasks are ordered. Nothing waits on you.']];
   STATE.main='Idle · waits for you';MC.open=['main'];MC.seen=['main'];A.mainConv='main'});
 AFTER_RENDER.push(()=>{const sl=$('#sLine');if(!sl)return;const p=$('[data-play19]',sl);if(p)p.onclick=play19;const g=$('[data-again19]',sl);if(g)g.onclick=()=>{step='scroll19';page='home';load()}});
 {const b=document.createElement('button');b.dataset.k='scroll19';b.textContent=STEPS.scroll19[0];b.onclick=()=>{step='scroll19';page='home';load()};$('#steps').append(b)}
-document.head.insertAdjacentHTML('beforeend',`<style>.sp19{flex:none;pointer-events:none}</style>`);
-const R19_NOTES=[['The scroll on send (round 19)','Sending moves your message near the top of the chat, 16 px under its edge, with empty room below for the reply; the reply grows into that room and the view stays still. When the reply reaches the composer the view follows it, the newest line just above the composer. Scrolling up stops the following; scrolling back to the end, or sending, starts it again. A short chat sits at the top. With reduced motion the move is instant.']];
+document.head.insertAdjacentHTML('beforeend',`<style>.sp19{flex:none;pointer-events:none}
+.land19{animation:land19 .24s var(--ease-journal,ease-out) both}
+@keyframes land19{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.land19{animation:none}}</style>`);
+const R19_NOTES=[['The scroll on send (round 19)','Sending places your message near the top of the chat at once, 16 px under its edge, with empty room below for the reply; the view does not scroll there, the message only settles in place with a 0.24 s fade and 6 px rise; the reply grows into that room and the view stays still. When the reply reaches the composer the view follows it, the newest line just above the composer. Scrolling up stops the following; scrolling back to the end, or sending, starts it again. A short chat sits at the top. With reduced motion the message simply appears.']];
 NOTE_CARDS.push(...R19_NOTES);
 if(dn)dn.insertAdjacentHTML('beforeend',R19_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
 }
