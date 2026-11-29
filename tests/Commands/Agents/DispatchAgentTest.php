@@ -7,7 +7,6 @@ namespace Tests\Commands\Agents;
 use App\Agents\Commands\DispatchAgent\DispatchAgentCommand;
 use App\Agents\Commands\DispatchAgent\DispatchPending;
 use App\Agents\Exceptions\DispatchRefused;
-use App\Bus\Contracts\CommandBus;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentDispatchRequest;
 use App\Models\Projects\Environment;
@@ -37,7 +36,7 @@ final class DispatchAgentTest extends TestCase
         $this->journal->actAsAgentIds($parent->agent->id, $parent->session->id);
         $agents = Agent::query()->count();
 
-        $pending = $this->app->make(CommandBus::class)->run(new DispatchAgentCommand(
+        $pending = $this->journal->run(new DispatchAgentCommand(
             strtolower((string) Str::ulid()),
             ProfileKey::from('read-only-helper'),
             'Reviewer',
@@ -90,7 +89,7 @@ final class DispatchAgentTest extends TestCase
     {
         $this->journal->assertRefused(
             DispatchRefused::class,
-            fn () => $this->app->make(CommandBus::class)->run($command),
+            fn () => $this->journal->run($command),
             fn (DispatchRefused $refusal) => $this->assertSame($expected->getMessage(), $refusal->getMessage()),
         );
     }

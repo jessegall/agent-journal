@@ -11,13 +11,13 @@ use App\Agents\HelperStarts;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentDispatchRequest;
+use App\Models\Agents\AgentSession;
 use App\Models\Projects\Environment;
 use App\Models\Projects\ProjectBinding;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Resolvers\ProfileSelections;
-use App\Values\ModelSelection;
 
 /**
  * Makes the helper in its workspace and starts it under its parent's session, both in this command, so a refused start
@@ -42,7 +42,7 @@ final readonly class DispatchAgentHandler implements CommandHandler
             throw DispatchRefused::noParentAgent();
         }
 
-        $profile = $this->profiles->select($command->profile, ModelSelection::fromInput(null), null, null);
+        $profile = $this->profiles->selectForHelper($command->profile, AgentSession::query()->findOrFail($parent->current_session_id)->selection->driver);
         $writes = $profile->base->mayChangeWorkspaceFiles();
         $mode = $command->workspaceMode ?? ($writes ? WorkspaceMode::Worktree : WorkspaceMode::Direct);
         $mustFinishClean = $profile->startPolicy()->stopConditions->requiresCleanWorktree();

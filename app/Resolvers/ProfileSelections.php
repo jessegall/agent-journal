@@ -32,6 +32,21 @@ final readonly class ProfileSelections implements ProfileSelectionsContract
         string|null $driverKey,
         string|null $effort,
     ): ProfileSelection {
+        return $this->selected($profile, $requested, $driverKey, $effort, null);
+    }
+
+    public function selectForHelper(ProfileKey $profile, string $parentDriver): ProfileSelection
+    {
+        return $this->selected($profile, ModelSelection::profileDefault(), null, null, $parentDriver);
+    }
+
+    private function selected(
+        ProfileKey $profile,
+        ModelSelection $requested,
+        string|null $driverKey,
+        string|null $effort,
+        string|null $parentDriver,
+    ): ProfileSelection {
         $snapshot = $this->profiles->snapshotFor($profile);
         $start = $snapshot->start;
 
@@ -43,7 +58,7 @@ final readonly class ProfileSelections implements ProfileSelectionsContract
             $snapshot->base->defaultDriverType,
         );
 
-        $selected = SelectedDriver::resolve($driverKey, $requested, $effort, $defaults, null, $this->drivers);
+        $selected = SelectedDriver::resolve($driverKey, $requested, $effort, $defaults, $parentDriver, $this->drivers);
 
         return new ProfileSelection(
             $selected,

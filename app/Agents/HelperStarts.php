@@ -9,10 +9,10 @@ use App\Agents\Commands\DispatchAgent\DispatchReceipt;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Enums\ConversationModeType;
 use App\Bus\Contracts\CommandBus;
+use App\Models\Agents\AgentSession;
 use App\Projects\Values\ProjectWorkspace;
 use App\Resolvers\ProfileSelections;
 use App\Sessions\Enums\StartOriginType;
-use App\Values\ModelSelection;
 use App\Values\ProfileKey;
 use App\Values\StartRequest;
 
@@ -32,7 +32,8 @@ final readonly class HelperStarts
         string $work,
         string $requestId,
     ): DispatchReceipt {
-        $profile = $this->profiles->select($profileKey, ModelSelection::fromInput(null), null, null);
+        $parentDriver = AgentSession::query()->findOrFail($parentSessionId)->selection->driver;
+        $profile = $this->profiles->selectForHelper($profileKey, $parentDriver);
 
         $helper = $this->commands->run(
             new CreateAgentCommand($name, $profileKey->key, $workspace->projectId, $workspace),

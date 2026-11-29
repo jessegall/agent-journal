@@ -26,4 +26,11 @@ interface ProfileSelections
         string|null $driverKey,
         string|null $effort,
     ): ProfileSelection;
+
+    /**
+     * A helper's start on its profile's default model, on its parent's driver when the profile names none.
+     *
+     * @throws ProfileMissing
+     */
+    public function selectForHelper(ProfileKey $profile, string $parentDriver): ProfileSelection;
 }
