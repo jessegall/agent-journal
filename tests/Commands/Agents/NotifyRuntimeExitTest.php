@@ -10,6 +10,7 @@ use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\DriverRequestLedger;
 use App\Agents\Drivers\Enums\DriverOperation;
+use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Hosts\EnrolledHost;
 use App\Models\Agents\Agent;
@@ -108,7 +109,7 @@ final class NotifyRuntimeExitTest extends TestCase
 
     public function test_retiring_an_agent_with_a_running_runtime_stops_it_through_its_host(): void
     {
-        [$host, $opened] = $this->openRuntime();
+        [$host, $opened] = $this->openRuntime(driverType: DriverType::Headless);
 
         $this->asOwner(new RetireAgentCommand($this->agentIdOf($opened)));
 

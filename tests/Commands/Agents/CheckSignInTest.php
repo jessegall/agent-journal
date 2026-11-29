@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\CheckSignIn\CheckSignInCommand;
-use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Enums\SessionProcessStatus;
 use App\Hosts\Protocol\HostRefusal;
 use App\Models\Agents\AgentRuntime;
@@ -141,7 +140,7 @@ final class CheckSignInTest extends TestCase
             ->enrollContainedHost('Box', [base_path()])
             ->readyDriverImagesOn('Box');
         $this->journal->withAgent('Boxed', fn (TestAgent $boxed) => $boxed
-            ->openRuntime('Box', base_path(), driverType: DriverType::Terminal)
+            ->openRuntime('Box', base_path(), firstMessage: 'Run: ls.')
             ->passBuildProbe('Boxed'));
         $opened = $this->journal->openedRuntimeOf('Boxed');
         $start = $this->journal->startOfSession($opened->sessionId);
