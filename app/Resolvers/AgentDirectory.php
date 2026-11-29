@@ -7,6 +7,8 @@ namespace App\Resolvers;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\AgentInspection;
+use App\Agents\AgentWorkspaces;
+use App\Agents\Data\AgentWorkspaceData;
 use App\Agents\Drivers\Enums\HoldReason;
 use App\Agents\Enums\AccessType;
 use App\Agents\Enums\AgentAction;
@@ -151,9 +153,12 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
         $conversations = DriverConversation::query()->ofAgents($ids)->newestCreatedFirst()
             ->limit(self::AGENTS_SHOWN * self::CONVERSATIONS_SHOWN)->get()->groupBy('agent_id');
 
+        $workspaces = AgentWorkspaces::summariesOf($agents);
+
         $now = $this->clock->now();
 
         return array_values($agents->map(function (Agent $agent) use (
+            $workspaces,
             $now,
             $sessions,
             $runtimes,
@@ -188,6 +193,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
                 $refusals[$agent->id] ?? null,
                 $canStop,
                 $now,
+                $workspaces[$agent->id] ?? null,
             );
         })->all());
     }
@@ -244,6 +250,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
         string|null $startRefusal,
         bool $canStop,
         CarbonImmutable $now,
+        AgentWorkspaceData|null $workspace,
     ): HomeAgent {
         $session = $facts->session;
         $runtime = $facts->runtime;
@@ -288,6 +295,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
             $session?->model,
             $runtime === null ? HoldReason::None : $runtime->hold_reason,
             sessionEffort: $session?->effort,
+            workspace: $workspace,
         );
     }
 }

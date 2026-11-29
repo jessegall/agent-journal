@@ -35,6 +35,18 @@ const hasFailedStart = computed(() => ["failed", "refused"].includes(props.agent
 const openChats = useOpenChats(useAppContext().viewer.value.id ?? "guest");
 const name = computed(() => (props.agent.isMain ? `${props.agent.name} · main` : props.agent.name));
 // The model and effort in quiet text; an agent with no session names none.
+// Where the next session starts, from the workspace the agent was made with: it stays the same on every wake.
+const workspaceLine = computed(() => {
+  const workspace = props.agent.workspace;
+
+  if (!workspace) {
+    return "";
+  }
+
+  const files = workspace.mode === "worktree" ? `Git worktree ${workspace.branch ?? ""}`.trim() : "the files directly";
+
+  return `${workspace.project} on ${workspace.machine} · ${files}`;
+});
 const settings = computed(() =>
   [props.agent.sessionModel, props.agent.sessionEffort].filter((part) => part !== null && part !== "").join(" · "),
 );
@@ -88,6 +100,9 @@ function openBeside(other: AgentOptionData): void {
             <span class="text-meta whitespace-nowrap text-text-4 @max-[560px]:hidden" data-agent-settings>{{
               settings
             }}</span>
+          </template>
+          <template v-if="workspaceLine !== ''">
+            <span class="text-meta truncate text-text-4 @max-[700px]:hidden" data-agent-workspace>{{ workspaceLine }}</span>
           </template>
           <Icon name="caret" :size="13" class="rotate-180 text-text-3" />
         </span>

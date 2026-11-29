@@ -6,15 +6,17 @@ namespace Tests\Machinery\Agents;
 
 use App\Agents\Drivers\Enums\DriverType;
 use App\Models\Agents\Agent;
-use App\Models\Sessions\SessionPolicy;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
+use App\Models\Sessions\SessionPolicy;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Values\ProjectWorkspace;
+use App\Sessions\AgentSessions;
 use App\Sessions\Values\FrozenWorkspace;
 use App\Sessions\Values\StartPolicy;
 use Illuminate\Database\QueryException;
+use Tests\Fixtures\Agents\TestSelections;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -74,5 +76,20 @@ final class AgentWorkspaceTest extends TestCase
             $frozen->execution_policy->workspace,
         );
         $this->assertSame(WorkspaceMode::Direct, $frozen->execution_policy->workspace?->mode);
+    }
+
+    public function test_a_wake_of_the_agent_starts_in_the_same_workspace_as_its_first_start(): void
+    {
+        $first = TestStart::start();
+        $wake = $this->app->make(AgentSessions::class)->start(
+            $first->agent,
+            TestSelections::of(),
+            TestSelections::requestId(),
+        );
+
+        $this->assertEquals(
+            SessionPolicy::create($first->session, StartPolicy::mainOnHost())->execution_policy->workspace,
+            SessionPolicy::create($wake, StartPolicy::mainOnHost())->execution_policy->workspace,
+        );
     }
 }
