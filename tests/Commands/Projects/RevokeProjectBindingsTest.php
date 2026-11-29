@@ -11,7 +11,7 @@ use App\Models\Projects\Project;
 use App\Models\Projects\ProjectBinding;
 use App\Models\Projects\ProjectInvitation;
 use App\Projects\Commands\RevokeProjectBindings\RevokeProjectBindingsCommand;
-use App\Projects\Values\InstallTicket;
+use App\Projects\Values\InvitationCode;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Connections\ConnectsProjects;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -33,13 +33,13 @@ final class RevokeProjectBindingsTest extends TestCase
 
     public function test_several_chosen_bindings_are_revoked_at_once_each_with_its_outcome(): void
     {
-        $this->issueLine('ticket-one');
-        $first = (string) $this->redeemLine('ticket-one', 'nonce-aaaaaaaaaaaaaaaa')->assertCreated()->json('bindingId');
+        $this->issueLine('code-one');
+        $first = (string) $this->redeemLine('code-one', 'installation-secret-aaaaaaaaaaaaaaaa')->assertCreated()->json('bindingId');
         ProjectInvitation::create(
             InstallAttempt::create($this->owner->id, 'join-action', $this->mainOf(Project::query()->sole())),
-            InstallTicket::digestOf('ticket-two'),
+            InvitationCode::digestOf('code-two'),
         );
-        $second = (string) $this->redeemLine('ticket-two', 'nonce-bbbbbbbbbbbbbbbb')->assertCreated()->json('bindingId');
+        $second = (string) $this->redeemLine('code-two', 'installation-secret-bbbbbbbbbbbbbbbb')->assertCreated()->json('bindingId');
 
         $this->journal->asOwner(new RevokeProjectBindingsCommand([$first, $second]));
 

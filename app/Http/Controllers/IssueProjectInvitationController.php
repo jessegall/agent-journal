@@ -10,11 +10,11 @@ use App\Connections\InstallLine;
 use App\Http\Requests\Connections\IssueProjectInvitationRequest;
 use App\Http\Responses\PageActionAnswers;
 use App\Projects\Commands\IssueProjectInvitation\IssueProjectInvitationCommand;
-use App\Projects\Values\InstallTicket;
+use App\Projects\Values\InvitationCode;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * Issues an install line through the bus and answers it once. The ticket is made here, so the command, its receipt
+ * Issues an install line through the bus and answers it once. The invitation code is made here, so the command, its receipt
  * and every log hold only its digest. The window's form gets it as a one-time flash beside the page, never in the
  * page's props or history.
  */
@@ -32,11 +32,11 @@ final readonly class IssueProjectInvitationController
         InstallLine $line,
         PageActionAnswers $answers,
     ): RedirectResponse {
-        $ticket = InstallTicket::generate();
-        $issued = $commands->run($request->commandFor($ticket));
+        $invitationCode = InvitationCode::generate();
+        $issued = $commands->run($request->commandFor($invitationCode));
 
         $answer = [
-            'installLine' => $line->for($ticket),
+            'installLine' => $line->for($invitationCode),
             'expiresAt' => $issued->expiresAt,
             'invitationId' => $issued->invitationId,
             'attemptReference' => $issued->attemptReference,

@@ -76,7 +76,7 @@ final class OpenBindingMainRuntimeTest extends TestCase
         'inbox_members',
     ];
 
-    private const string NONCE = 'nonce-aaaaaaaaaaaaaaaa';
+    private const string INSTALLATION_SECRET = 'installation-secret-aaaaaaaaaaaaaaaa';
 
     protected function setUp(): void
     {
@@ -89,7 +89,7 @@ final class OpenBindingMainRuntimeTest extends TestCase
 
     public function test_a_start_that_names_no_model_takes_its_profiles_default(): void
     {
-        $binding = $this->connected('the-ticket', self::NONCE);
+        $binding = $this->connected('the-code', self::INSTALLATION_SECRET);
 
         $started = $this->start($binding, ['model' => 'default'])->assertCreated();
 
@@ -101,7 +101,7 @@ final class OpenBindingMainRuntimeTest extends TestCase
 
     public function test_the_binding_opens_a_terminal_runtime_without_ordering_any_host_work(): void
     {
-        $binding = $this->connected('the-ticket', self::NONCE);
+        $binding = $this->connected('the-code', self::INSTALLATION_SECRET);
         $orders = HostInstruction::query()->count();
 
         $opened = $this->start($binding, [])->assertCreated();
@@ -115,7 +115,7 @@ final class OpenBindingMainRuntimeTest extends TestCase
 
     public function test_the_answer_records_an_ordered_terminal_and_grants_its_hooks_access(): void
     {
-        $binding = $this->connected('the-ticket', self::NONCE);
+        $binding = $this->connected('the-code', self::INSTALLATION_SECRET);
         $orders = HostInstruction::query()->count();
 
         $opened = $this->start($binding, [])->assertCreated();
@@ -137,7 +137,7 @@ final class OpenBindingMainRuntimeTest extends TestCase
 
     public function test_retrying_the_same_start_keeps_its_terminal(): void
     {
-        $binding = $this->connected('the-ticket', self::NONCE);
+        $binding = $this->connected('the-code', self::INSTALLATION_SECRET);
         $ask = ['startId' => (string) Str::uuid()];
         $opened = $this->start($binding, $ask)->assertCreated();
 
@@ -151,7 +151,7 @@ final class OpenBindingMainRuntimeTest extends TestCase
 
     public function test_the_terminal_that_ran_stops_its_start_on_exit(): void
     {
-        $binding = $this->connected('the-ticket', self::NONCE);
+        $binding = $this->connected('the-code', self::INSTALLATION_SECRET);
         $opened = $this->start($binding, [])->assertCreated();
         $this->journal->nameHostProcess('terminal', $opened->json('process_id'));
 
@@ -169,7 +169,7 @@ final class OpenBindingMainRuntimeTest extends TestCase
 
     public function test_a_terminal_that_never_ran_refuses_its_start(): void
     {
-        $binding = $this->connected('the-ticket', self::NONCE);
+        $binding = $this->connected('the-code', self::INSTALLATION_SECRET);
         $opened = $this->start($binding, [])->assertCreated();
 
         $this->journal->nameHostProcess('terminal', $opened->json('process_id'))
@@ -185,7 +185,7 @@ final class OpenBindingMainRuntimeTest extends TestCase
 
     public function test_two_missing_heartbeats_lose_the_terminal_after_it_ran(): void
     {
-        $binding = $this->connected('the-ticket', self::NONCE);
+        $binding = $this->connected('the-code', self::INSTALLATION_SECRET);
         $opened = $this->start($binding, [])->assertCreated();
         $this->journal->nameHostProcess('terminal', $opened->json('process_id'));
         $process = $this->journal->hostProcessCalled('terminal');
@@ -210,7 +210,7 @@ final class OpenBindingMainRuntimeTest extends TestCase
 
     public function test_the_restarted_relay_keeps_a_held_terminal_and_loses_it_if_absent(): void
     {
-        $binding = $this->connected('the-ticket', self::NONCE);
+        $binding = $this->connected('the-code', self::INSTALLATION_SECRET);
         $opened = $this->start($binding, [])->assertCreated();
         $this->journal->nameHostProcess('terminal', $opened->json('process_id'))
             ->hostProcess('terminal', fn (TestHostProcess $terminal) => $terminal
@@ -243,7 +243,7 @@ final class OpenBindingMainRuntimeTest extends TestCase
 
     public function test_a_start_answers_the_plan_its_device_runs_on_the_owners_terminal(): void
     {
-        $binding = $this->connected('the-ticket', self::NONCE);
+        $binding = $this->connected('the-code', self::INSTALLATION_SECRET);
 
         $plan = $this->start($binding, [])->assertCreated()->json('plan');
 
@@ -267,7 +267,7 @@ final class OpenBindingMainRuntimeTest extends TestCase
 
     public function test_the_owners_terminal_gets_a_home_of_its_own_and_keeps_its_sign_in_between_sessions(): void
     {
-        $binding = $this->connected('the-ticket', self::NONCE);
+        $binding = $this->connected('the-code', self::INSTALLATION_SECRET);
 
         $plan = $this->start($binding, [])->assertCreated()->json('plan');
 
@@ -289,7 +289,7 @@ final class OpenBindingMainRuntimeTest extends TestCase
 
     public function test_the_owners_terminal_has_every_first_run_screen_answered_for_its_work_folder(): void
     {
-        $binding = $this->connected('the-ticket', self::NONCE);
+        $binding = $this->connected('the-code', self::INSTALLATION_SECRET);
 
         $plan = $this->start($binding, [])->assertCreated()->json('plan');
 
@@ -319,7 +319,7 @@ final class OpenBindingMainRuntimeTest extends TestCase
         $this->app->make(AssignmentTransaction::class)->run(
             fn () => $this->journal->seatMainAgent($serverMain),
         );
-        $binding = $this->connected('the-ticket', self::NONCE);
+        $binding = $this->connected('the-code', self::INSTALLATION_SECRET);
 
         $this->start($binding, [])->assertCreated();
 
@@ -336,20 +336,20 @@ final class OpenBindingMainRuntimeTest extends TestCase
     /**
      * A redeemed binding whose relay reported it can run Claude Code isolated.
      */
-    private function connected(string $ticket, string $nonce): ProjectBinding
+    private function connected(string $invitationCode, string $installationSecret): ProjectBinding
     {
-        $binding = $this->redeemed($ticket, $nonce);
-        $this->notifyClaudeCode($nonce, $binding->id);
+        $binding = $this->redeemed($invitationCode, $installationSecret);
+        $this->notifyClaudeCode($installationSecret, $binding->id);
 
         return $binding;
     }
 
-    private function redeemed(string $ticket, string $nonce): ProjectBinding
+    private function redeemed(string $invitationCode, string $installationSecret): ProjectBinding
     {
-        $this->issueLine($ticket);
+        $this->issueLine($invitationCode);
 
         return ProjectBinding::query()->findOrFail(
-            $this->redeemLine($ticket, $nonce)->assertCreated()->json('bindingId'),
+            $this->redeemLine($invitationCode, $installationSecret)->assertCreated()->json('bindingId'),
         );
     }
 
@@ -358,16 +358,16 @@ final class OpenBindingMainRuntimeTest extends TestCase
      */
     private function start(ProjectBinding $binding, array $changes): TestResponse
     {
-        return $this->signedStart(self::NONCE, $binding, $changes);
+        return $this->signedStart(self::INSTALLATION_SECRET, $binding, $changes);
     }
 
     /**
      * @param  array<string, string>  $changes
      */
-    private function signedStart(string $nonce, ProjectBinding $binding, array $changes): TestResponse
+    private function signedStart(string $installationSecret, ProjectBinding $binding, array $changes): TestResponse
     {
         return $this->signedRelayCall(
-            $this->relayCredential($nonce),
+            $this->relayCredential($installationSecret),
             "/host/bindings/{$binding->id}/runtimes",
             [
                 'rootId' => $binding->root_id,

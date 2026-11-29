@@ -114,7 +114,7 @@ final class Environment extends JournalModel implements ProjectOwned, ReadableMo
             ->whereKey($id)
             ->ofProject($projectId)
             ->lockForUpdate()
-            ->firstOr(InvitationUnusable::throwing()->forTicket());
+            ->firstOr(InvitationUnusable::throwing()->forInvitationCode());
     }
 
     /**

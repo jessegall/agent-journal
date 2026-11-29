@@ -10,7 +10,7 @@ use App\Projects\Values\BindingFolder;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * A relay's redemption of an install line, accepted over TLS only: the ticket, the credential its host will sign
+ * A relay's redemption of an install line, accepted over TLS only: the invitation code, the credential its host will sign
  * with and the folder it connects.
  */
 final class RedeemProjectInvitationRequest extends FormRequest
@@ -29,13 +29,13 @@ final class RedeemProjectInvitationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'ticket' => [
+            'invitationCode' => [
                 'required',
                 'string',
                 'max:128',
                 'regex:/^[A-Za-z0-9_-]+$/',
             ],
-            'installationNonce' => [
+            'installationSecret' => [
                 'required',
                 'string',
                 'min:16',
@@ -80,14 +80,14 @@ final class RedeemProjectInvitationRequest extends FormRequest
     public function command(): RedeemProjectInvitationCommand
     {
         return new RedeemProjectInvitationCommand(
-            $this->string('ticket')->toString(),
+            $this->string('invitationCode')->toString(),
             $this->string('hostCredential')->toString(),
             $this->string('projectLabel')->toString(),
             new BindingFolder(
                 $this->string('rootId')->toString(),
                 $this->string('canonicalRoot')->toString(),
                 $this->string('machineLabel')->toString(),
-                $this->string('installationNonce')->toString(),
+                $this->string('installationSecret')->toString(),
                 $this->filled('rootIdentity') ? $this->string('rootIdentity')->toString() : null,
             ),
         );

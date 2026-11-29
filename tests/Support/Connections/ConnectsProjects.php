@@ -8,7 +8,7 @@ use App\Api\SignedCall;
 use App\Models\Access\User;
 use App\Models\Projects\InstallAttempt;
 use App\Models\Projects\ProjectInvitation;
-use App\Projects\Values\InstallTicket;
+use App\Projects\Values\InvitationCode;
 use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
 use App\Settings\Values\SettingReference;
 use Carbon\CarbonImmutable;
@@ -17,7 +17,7 @@ use Illuminate\Testing\TestResponse;
 
 /**
  * A server that issues install lines: an owner, connecting switched on, an https origin and a published release; and
- * a relay's redemption of a line, its credential made from its nonce.
+ * a relay's redemption of a line, its credential made from its installation secret.
  */
 trait ConnectsProjects
 {
@@ -47,39 +47,39 @@ trait ConnectsProjects
         );
     }
 
-    private function issueLine(string $ticket): ProjectInvitation
+    private function issueLine(string $invitationCode): ProjectInvitation
     {
         return ProjectInvitation::create(
             InstallAttempt::create($this->owner->id, 'action-'.bin2hex(random_bytes(4)), null),
-            InstallTicket::digestOf($ticket),
+            InvitationCode::digestOf($invitationCode),
         );
     }
 
-    private function redeemLine(string $ticket, string $nonce): TestResponse
+    private function redeemLine(string $invitationCode, string $installationSecret): TestResponse
     {
         return $this->postJson(
             'https://localhost/api/project-connections/redeem',
-            $this->redemptionBody($ticket, $nonce),
+            $this->redemptionBody($invitationCode, $installationSecret),
         );
     }
 
     /**
-     * The credential a relay of this nonce signs with.
+     * The credential a relay of this installation secret signs with.
      */
-    private function relayCredential(string $nonce): string
+    private function relayCredential(string $installationSecret): string
     {
-        return "relay-credential-{$nonce}-".str_repeat('x', 16);
+        return "relay-credential-{$installationSecret}-".str_repeat('x', 16);
     }
 
     /**
      * @return array<string, string|int>
      */
-    private function redemptionBody(string $ticket, string $nonce): array
+    private function redemptionBody(string $invitationCode, string $installationSecret): array
     {
         return [
-            'ticket' => $ticket,
-            'installationNonce' => $nonce,
-            'hostCredential' => $this->relayCredential($nonce),
+            'invitationCode' => $invitationCode,
+            'installationSecret' => $installationSecret,
+            'hostCredential' => $this->relayCredential($installationSecret),
             'rootId' => 'root-'.bin2hex(random_bytes(4)),
             'canonicalRoot' => '/Users/owner/shop',
             'rootIdentity' => '64768:1234:42',
@@ -125,21 +125,21 @@ trait ConnectsProjects
     /**
      * Reports the binding's relay present on a set-up folder and reconciled, as a relay that set its folder up does.
      */
-    private function notifyClaudeCode(string $nonce, string $bindingId): void
+    private function notifyClaudeCode(string $installationSecret, string $bindingId): void
     {
-        $this->notifyPresence($nonce, $bindingId);
+        $this->notifyPresence($installationSecret, $bindingId);
     }
 
     /**
      * Reports the binding's relay present on a set-up folder and reconciled.
      */
-    private function notifyPresence(string $nonce, string $bindingId): void
+    private function notifyPresence(string $installationSecret, string $bindingId): void
     {
         $this->signedRelayCall(
-            $this->relayCredential($nonce),
+            $this->relayCredential($installationSecret),
             "/host/bindings/{$bindingId}/presence",
             [
-                'bootId' => 'boot-'.$nonce,
+                'bootId' => 'boot-'.$installationSecret,
                 'sequence' => 1,
                 'release' => '1.0.0',
                 'provisioning' => 'succeeded',

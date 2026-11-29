@@ -8,7 +8,7 @@ use App\Connections\ServerOrigin;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * A relay's signed ask, over TLS only, for the binding its installation nonce made, after the reply to its redemption
+ * A relay's signed ask, over TLS only, for the binding its installation secret made, after the reply to its redemption
  * was lost.
  */
 final class RecoverBindingRequest extends FormRequest
@@ -26,7 +26,7 @@ final class RecoverBindingRequest extends FormRequest
      */
     public function rules(): array
     {
-        return ['installationNonce' => [
+        return ['installationSecret' => [
             'required',
             'string',
             'min:16',
@@ -34,8 +34,8 @@ final class RecoverBindingRequest extends FormRequest
         ]];
     }
 
-    public function installationNonce(): string
+    public function installationSecret(): string
     {
-        return $this->string('installationNonce')->toString();
+        return $this->string('installationSecret')->toString();
     }
 }

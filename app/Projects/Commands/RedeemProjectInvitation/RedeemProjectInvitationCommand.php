@@ -20,7 +20,7 @@ use App\Support\Command;
 final readonly class RedeemProjectInvitationCommand extends Command
 {
     public function __construct(
-        public string $ticket,
+        public string $invitationCode,
         public string $hostCredential,
         public string $projectLabel,
         public BindingFolder $folder,

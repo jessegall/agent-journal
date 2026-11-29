@@ -7,7 +7,7 @@ namespace Tests\Routes\Connections;
 use App\Hosts\EnrolledHost;
 use App\Projects\Commands\PollDeviceGrant\PollDeviceGrantCommand;
 use App\Projects\Values\DevicePollOutcome;
-use App\Projects\Values\InstallTicket;
+use App\Projects\Values\InvitationCode;
 use Tests\Support\Connections\ConnectsProjects;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -23,7 +23,7 @@ final class DeviceGrantsPollPostTest extends RouteEntryTestCase
 {
     use ConnectsProjects;
 
-    private const string NONCE = 'nonce-0123456789abcdef';
+    private const string INSTALLATION_SECRET = 'installation-secret-0123456789abcdef';
 
     protected function arrange(TestJournal $journal): RouteCall
     {
@@ -36,7 +36,7 @@ final class DeviceGrantsPollPostTest extends RouteEntryTestCase
             ->reply(PollDeviceGrantCommand::class, new DevicePollOutcome(DevicePollOutcome::ISSUED, 'DG-1'))
             ->expects(PollDeviceGrantCommand::class, [
                 'hostId' => $relay->hostId,
-                'deviceCodeDigest' => InstallTicket::digestOf('the-device-code'),
+                'deviceCodeDigest' => InvitationCode::digestOf('the-device-code'),
             ]);
     }
 
@@ -47,11 +47,11 @@ final class DeviceGrantsPollPostTest extends RouteEntryTestCase
      */
     private function redeemedRelay(): array
     {
-        $this->issueLine('the-ticket');
-        $redemption = $this->redeemLine('the-ticket', self::NONCE)->assertCreated();
+        $this->issueLine('the-code');
+        $redemption = $this->redeemLine('the-code', self::INSTALLATION_SECRET)->assertCreated();
 
         return [
-            new EnrolledHost((string) $redemption->json('hostId'), $this->relayCredential(self::NONCE)),
+            new EnrolledHost((string) $redemption->json('hostId'), $this->relayCredential(self::INSTALLATION_SECRET)),
             (string) $redemption->json('bindingId'),
         ];
     }

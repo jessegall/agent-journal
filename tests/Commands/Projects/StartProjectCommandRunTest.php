@@ -17,7 +17,7 @@ use App\Projects\Commands\StartProjectCommandRun\StartProjectCommandRunCommand;
 use App\Projects\Enums\ArrangementType;
 use App\Projects\Exceptions\DeviceGrantRefused;
 use App\Projects\Values\BindingFolder;
-use App\Projects\Values\InstallTicket;
+use App\Projects\Values\InvitationCode;
 use App\Values\PresenceReport;
 use Domain\Comments\CommentsDomain;
 use Illuminate\Testing\TestResponse;
@@ -114,8 +114,8 @@ final class StartProjectCommandRunTest extends TestCase
         [$otherStart, $other] = $this->connectedStart();
         $stream = $this->recordedRun('request-1', $start, $binding, 'live-worker');
         $otherStream = $this->recordedRun('request-2', $otherStart, $other, 'live-worker');
-        $grant = DeviceGrant::create($binding, InstallTicket::digestOf('device-code'), 'ABCD-EFGH', 'start-1');
-        $grant->issue(InstallTicket::digestOf('device-grant'));
+        $grant = DeviceGrant::create($binding, InvitationCode::digestOf('device-code'), 'ABCD-EFGH', 'start-1');
+        $grant->issue(InvitationCode::digestOf('device-grant'));
 
         $owner = $this->journal->owner()->ownerUser();
         $this->actingAs($owner)->deleteJson("/project-connections/bindings/{$binding->id}")->assertOk();
@@ -124,7 +124,7 @@ final class StartProjectCommandRunTest extends TestCase
         $this->expectException(DeviceGrantRefused::class);
 
         try {
-            DeviceGrant::findUsableByDigest(InstallTicket::digestOf('device-grant'));
+            DeviceGrant::findUsableByDigest(InvitationCode::digestOf('device-grant'));
         } finally {
             $this->assertFalse($stream->fresh()?->isRunning());
             $this->assertTrue($otherStream->fresh()?->isRunning());

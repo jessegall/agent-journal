@@ -21,7 +21,7 @@ func mockConnect(arguments []string) error {
 	if err != nil {
 		return err
 	}
-	ticket, err := readTicket(os.Stdin)
+	invitationCode, err := readInvitationCode(os.Stdin)
 	if err != nil {
 		return err
 	}
@@ -29,7 +29,7 @@ func mockConnect(arguments []string) error {
 		state: device.ConnectionState{Folder: arguments[1], CanonicalRoot: folder},
 		origin: arguments[0], transport: &http.Client{Timeout: 30 * time.Second},
 	}
-	binding, err := connection.redeem(context.Background(), ticket)
+	binding, err := connection.redeem(context.Background(), invitationCode)
 	if err != nil {
 		return err
 	}

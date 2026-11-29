@@ -12,7 +12,7 @@ use App\Connections\Values\DeviceCaller;
 use App\Exceptions\ActorUnavailable;
 use App\Models\Projects\DeviceGrant;
 use App\Projects\Exceptions\DeviceGrantRefused;
-use App\Projects\Values\InstallTicket;
+use App\Projects\Values\InvitationCode;
 use App\Support\ActorReference;
 use App\Support\ContainerScope;
 use Closure;
@@ -39,7 +39,7 @@ final readonly class AuthenticateDeviceGrant
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $grant = DeviceGrant::findUsableByDigest(InstallTicket::digestOf((string) $request->bearerToken()));
+        $grant = DeviceGrant::findUsableByDigest(InvitationCode::digestOf((string) $request->bearerToken()));
         $caller = new DeviceCaller($grant->id, $grant->binding_id, (string) $grant->approved_by_user_id);
         $approver = $this->approverOf($caller);
 

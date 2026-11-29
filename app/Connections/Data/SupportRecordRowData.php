@@ -10,7 +10,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One step of a connected folder's support record as the owner reads it: what was done, by which kind of actor and
- * its id, on which project, and when. It names identifiers only, never a ticket, code, bearer or secret.
+ * its id, on which project, and when. It names identifiers only, never an invitation code, code, bearer or secret.
  */
 #[TypeScript]
 final class SupportRecordRowData extends Data

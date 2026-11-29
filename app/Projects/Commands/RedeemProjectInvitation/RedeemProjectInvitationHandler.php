@@ -29,7 +29,7 @@ use App\Support\ActorReference;
 use Illuminate\Support\Str;
 
 /**
- * Redeems an install line in one transaction: it locks the line by its ticket's digest and refuses it when it is not
+ * Redeems an install line in one transaction: it locks the line by its invitation code's digest and refuses it when it is not
  * live, its issuer is not the owner or connecting is off; then it makes the host, the project and its environment, the
  * binding and its main agent, and spends the line.
  */
@@ -45,12 +45,12 @@ final readonly class RedeemProjectInvitationHandler implements CommandHandler
 
     public function handle(RedeemProjectInvitationCommand $command): Redemption
     {
-        $invitation = ProjectInvitation::findLockedRedeemableFor($command->ticket);
+        $invitation = ProjectInvitation::findLockedRedeemableFor($command->invitationCode);
 
         $issuerIsOwner = $invitation->issuer_user_id === $this->admission->owner()->actorId();
 
         if (! $this->availability->canIssue() || ! $issuerIsOwner) {
-            throw InvitationUnusable::forTicket();
+            throw InvitationUnusable::forInvitationCode();
         }
 
         $attemptId = $invitation->attemptId();

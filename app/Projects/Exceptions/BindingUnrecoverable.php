@@ -12,7 +12,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * A recovery that returns nothing: an unknown nonce, another host's nonce, a revoked host or a call that is not
+ * A recovery that returns nothing: an unknown installation secret, another host's installation secret, a revoked host or a call that is not
  * signed rightly all answer alike, so the answer never says which.
  */
 final class BindingUnrecoverable extends RuntimeException implements CodedRefusal

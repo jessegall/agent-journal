@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Connections;
 
+use App\Connections\Exceptions\InvitationCodeMalformed;
 use App\Connections\Exceptions\ReleaseMissing;
 use App\Connections\Exceptions\ServerOriginInvalid;
-use App\Connections\Exceptions\TicketMalformed;
 use App\Files\Contracts\Files;
 use App\Files\Enums\Place;
 use App\Values\FilePath;
 
 /**
  * The shell script an install line pipes into sh: resources/connections/install.sh with this server's canonical origin, the
- * current release, the digest of its second-stage installer and the one-time ticket filled in.
+ * current release, the digest of its second-stage installer and the one-time invitation code filled in.
  */
 final readonly class InstallScript
 {
@@ -28,14 +28,14 @@ final readonly class InstallScript
     ) {}
 
     /**
-     * @throws TicketMalformed
+     * @throws InvitationCodeMalformed
      * @throws ReleaseMissing
      * @throws ServerOriginInvalid
      */
-    public function render(string $ticket): string
+    public function render(string $invitationCode): string
     {
-        if (preg_match('/\A[A-Za-z0-9_-]+\z/', $ticket) !== 1) {
-            throw TicketMalformed::outsideBase64Url();
+        if (preg_match('/\A[A-Za-z0-9_-]+\z/', $invitationCode) !== 1) {
+            throw InvitationCodeMalformed::outsideBase64Url();
         }
 
         $release = $this->releases->current();
@@ -44,7 +44,7 @@ final readonly class InstallScript
             '@@ORIGIN@@' => $this->origin->canonical(),
             '@@VERSION@@' => $release->version,
             '@@RELAY_SHA256@@' => $release->sharedDigestOf(self::SECOND_STAGE),
-            '@@TICKET@@' => $ticket,
+            '@@INVITATION_CODE@@' => $invitationCode,
         ]);
     }
 }

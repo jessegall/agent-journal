@@ -8,8 +8,8 @@ use Monolog\LogRecord;
 use Monolog\Processor\ProcessorInterface;
 
 /**
- * Keeps an install line's ticket and a relay's credential out of every log record: the ticket segment of an
- * /install/{ticket} path is replaced wherever a message or context names it, and the ticket, credential and nonce
+ * Keeps an install line's invitation code and a relay's credential out of every log record: the invitation code segment of an
+ * /install/{invitationCode} path is replaced wherever a message or context names it, and the invitation code, credential and installation secret
  * fields of a redeem or recover body are replaced by name.
  */
 final class InstallSecretRedaction implements ProcessorInterface
@@ -20,9 +20,9 @@ final class InstallSecretRedaction implements ProcessorInterface
      * The fields of the connection routes' bodies that hold a secret.
      */
     private const array SECRET_FIELDS = [
-        'ticket',
+        'invitationCode',
         'hostCredential',
-        'installationNonce',
+        'installationSecret',
         'deviceCode',
         'grant',
     ];

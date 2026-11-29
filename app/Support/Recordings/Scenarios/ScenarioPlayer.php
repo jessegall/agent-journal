@@ -62,7 +62,7 @@ final readonly class ScenarioPlayer
 
     public const string MACHINE_CHANGE_DONE = RecordingDrafts::DRAFTS.'/machine-change.done';
 
-    public const string CONNECTION_TICKET = RecordingDrafts::DRAFTS.'/connection-ticket';
+    public const string CONNECTION_INVITATION_CODE = RecordingDrafts::DRAFTS.'/connection-invitation-code';
 
     /**
      * How long the player waits between two looks at a fact or a machine change.
@@ -390,12 +390,12 @@ final readonly class ScenarioPlayer
      */
     private function connectProject(ScenarioRun $run, Closure $changeMachine): void
     {
-        $ticket = $run->holdConnectionAttempt();
-        $file = FilePath::in(Place::Project, self::CONNECTION_TICKET);
+        $invitationCode = $run->holdConnectionAttempt();
+        $file = FilePath::in(Place::Project, self::CONNECTION_INVITATION_CODE);
 
         $status = $this->files->writtenFor(
             $file,
-            $ticket->secret."\n",
+            $invitationCode->secret."\n",
             Permissions::OwnerOnly,
             fn (): int => $changeMachine([self::CONNECT_PROJECT]),
         );

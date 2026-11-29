@@ -20,19 +20,19 @@ final class InstallGetTest extends RouteEntryTestCase
 {
     use ConnectsProjects;
 
-    private const string NONCE = 'nonce-0123456789abcdef';
+    private const string INSTALLATION_SECRET = 'installation-secret-0123456789abcdef';
 
     private const string UNUSABLE_LINE = 'journal: this install line cannot be used. '
         ."Copy a new one from the journal.\n";
 
-    public function test_the_script_holds_its_ticket_and_downloads_again_without_spending_the_line(): void
+    public function test_the_script_holds_its_invitation_code_and_downloads_again_without_spending_the_line(): void
     {
-        $invitation = $this->issueLine('the-ticket');
+        $invitation = $this->issueLine('the-code');
 
         foreach ([1, 2] as $download) {
             $this->assertStringContainsString(
-                'the-ticket',
-                (string) $this->journal->route('GET', 'connections.install', ['ticket' => 'the-ticket'])->assertOk()->getContent(),
+                'the-code',
+                (string) $this->journal->route('GET', 'connections.install', ['invitationCode' => 'the-code'])->assertOk()->getContent(),
                 "download {$download}",
             );
         }
@@ -42,21 +42,21 @@ final class InstallGetTest extends RouteEntryTestCase
 
     public function test_a_revoked_line_answers_the_generic_failure(): void
     {
-        $invitation = $this->issueLine('the-ticket');
+        $invitation = $this->issueLine('the-code');
         $this->journal->asOwner(new RevokeProjectInvitationCommand($invitation->id));
 
         $this->assertSame(
             self::UNUSABLE_LINE,
-            $this->journal->route('GET', 'connections.install', ['ticket' => 'the-ticket'])->assertNotFound()->getContent(),
+            $this->journal->route('GET', 'connections.install', ['invitationCode' => 'the-code'])->assertNotFound()->getContent(),
         );
     }
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $this->issueLine('the-ticket');
+        $this->issueLine('the-code');
 
         return RouteCall::as(Caller::Public)->parameters([
-            'ticket' => 'the-ticket',
+            'invitationCode' => 'the-code',
         ]);
     }
 }

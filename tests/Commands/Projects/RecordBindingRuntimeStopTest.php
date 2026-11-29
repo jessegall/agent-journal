@@ -35,9 +35,9 @@ final class RecordBindingRuntimeStopTest extends TestCase
 
     public function test_an_ended_lease_reads_stop_unconfirmed_until_its_stop_receipt_and_a_repeat_changes_nothing(): void
     {
-        $this->issueLine('the-ticket');
-        $binding = (string) $this->redeemLine('the-ticket', 'nonce-aaaaaaaaaaaaaaaa')->assertCreated()->json('bindingId');
-        $this->notifyClaudeCode('nonce-aaaaaaaaaaaaaaaa', $binding);
+        $this->issueLine('the-code');
+        $binding = (string) $this->redeemLine('the-code', 'installation-secret-aaaaaaaaaaaaaaaa')->assertCreated()->json('bindingId');
+        $this->notifyClaudeCode('installation-secret-aaaaaaaaaaaaaaaa', $binding);
         $runtime = '01JAAAAAAAAAAAAAAAAAAAAAAA';
         $grant = $this->grantOn($binding);
         BindingRuntimeLease::create($this->bindingOf($binding), $runtime, 1, $grant, CarbonImmutable::now()->subMinute());
@@ -52,9 +52,9 @@ final class RecordBindingRuntimeStopTest extends TestCase
 
     public function test_two_runtimes_hold_two_leases_each_ending_alone_and_a_revocation_ends_both(): void
     {
-        $this->issueLine('the-ticket');
-        $binding = (string) $this->redeemLine('the-ticket', 'nonce-aaaaaaaaaaaaaaaa')->assertCreated()->json('bindingId');
-        $this->notifyClaudeCode('nonce-aaaaaaaaaaaaaaaa', $binding);
+        $this->issueLine('the-code');
+        $binding = (string) $this->redeemLine('the-code', 'installation-secret-aaaaaaaaaaaaaaaa')->assertCreated()->json('bindingId');
+        $this->notifyClaudeCode('installation-secret-aaaaaaaaaaaaaaaa', $binding);
         $grant = $this->grantOn($binding);
         $later = CarbonImmutable::now()->addMinutes(5);
         BindingRuntimeLease::create($this->bindingOf($binding), '01JAAAAAAAAAAAAAAAAAAAAAAA', 1, $grant, $later);

@@ -57,7 +57,7 @@ use PhpOption\Option;
  * @property string|null $root_identity
  * @property string $project_label
  * @property string $machine_label
- * @property string $installation_nonce
+ * @property string $installation_secret
  * @property int $authority_generation
  * @property BindingReadiness $readiness
  * @property CarbonImmutable|null $last_contact_at
@@ -148,7 +148,7 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
         $binding->root_identity = $folder->rootIdentity;
         $binding->project_label = $project->label;
         $binding->machine_label = $folder->machineLabel;
-        $binding->installation_nonce = $folder->installationNonce;
+        $binding->installation_secret = $folder->installationSecret;
         $binding->authority_generation = 1;
         $binding->readiness = BindingReadiness::Pending;
         $binding->report_sequence = 0;
@@ -599,15 +599,15 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
     }
 
     /**
-     * The binding this host's redemption made under its installation nonce.
+     * The binding this host's redemption made under its installation secret.
      *
      * @throws BindingUnrecoverable
      */
-    public static function findForHostByNonce(string $hostId, string $installationNonce): self
+    public static function findForHostByInstallationSecret(string $hostId, string $installationSecret): self
     {
         return self::query()
             ->onHost($hostId)
-            ->withInstallationNonce($installationNonce)
+            ->withInstallationSecret($installationSecret)
             ->firstOr(BindingUnrecoverable::throwing()->generic());
     }
 
@@ -743,14 +743,14 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
     }
 
     /**
-     * The binding redeemed under the installation nonce.
+     * The binding redeemed under the installation secret.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withInstallationNonce(Builder $query, string $nonce): void
+    protected function withInstallationSecret(Builder $query, string $installationSecret): void
     {
-        $query->where('installation_nonce', $nonce);
+        $query->where('installation_secret', $installationSecret);
     }
 
     /**

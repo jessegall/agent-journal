@@ -12,13 +12,13 @@ use App\Models\Projects\ProjectBinding;
 use App\Projects\Values\Redemption;
 
 /**
- * Finds the binding of this host's nonce, audits the recovery and answers its identifiers.
+ * Finds the binding of this host's installation secret, audits the recovery and answers its identifiers.
  */
 final readonly class RecoverProjectBindingHandler implements CommandHandler
 {
     public function handle(RecoverProjectBindingCommand $command): Redemption
     {
-        $binding = ProjectBinding::findForHostByNonce($command->hostId, $command->installationNonce);
+        $binding = ProjectBinding::findForHostByInstallationSecret($command->hostId, $command->installationSecret);
 
         ConnectionAudit::createForBinding(
             ConnectionAuditType::Recovered,

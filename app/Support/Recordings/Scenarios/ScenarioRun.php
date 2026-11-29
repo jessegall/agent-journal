@@ -17,7 +17,7 @@ use App\Models\Projects\HostDriverImage;
 use App\Models\Projects\InstallAttempt;
 use App\Models\Projects\ProjectBinding;
 use App\Projects\Commands\IssueProjectInvitation\IssueProjectInvitationCommand;
-use App\Projects\Values\InstallTicket;
+use App\Projects\Values\InvitationCode;
 use App\Support\Recordings\Scenarios\Enums\ScenarioFact;
 use App\Support\Recordings\Scenarios\Exceptions\ScenarioInvalid;
 use Carbon\CarbonImmutable;
@@ -61,7 +61,7 @@ final class ScenarioRun
 
     private int|null $installerExit = null;
 
-    private InstallTicket $connectionTicket;
+    private InvitationCode $connectionInvitationCode;
 
     private InstallAttempt|null $connectionAttempt = null;
 
@@ -187,16 +187,16 @@ final class ScenarioRun
 
     public function issueConnection(): IssueProjectInvitationCommand
     {
-        $this->connectionTicket = InstallTicket::generate();
+        $this->connectionInvitationCode = InvitationCode::generate();
 
-        return new IssueProjectInvitationCommand($this->connectionTicket->digest(), $this->stepKey(), null);
+        return new IssueProjectInvitationCommand($this->connectionInvitationCode->digest(), $this->stepKey(), null);
     }
 
-    public function holdConnectionAttempt(): InstallTicket
+    public function holdConnectionAttempt(): InvitationCode
     {
         $this->connectionAttempt = InstallAttempt::findWithKey($this->owner->id, $this->stepKey());
 
-        return $this->connectionTicket;
+        return $this->connectionInvitationCode;
     }
 
     public function isConnected(): bool

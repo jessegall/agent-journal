@@ -1,5 +1,5 @@
 // Package diagnostics keeps a binding's recent relay events and writes them, with the ids and versions that name the
-// install, as one bundle the owner can send; the bundle never carries the credential, a grant, a ticket, an
+// install, as one bundle the owner can send; the bundle never carries the credential, a grant, an invitation code, an
 // environment value or a file's contents.
 package diagnostics
 
@@ -166,7 +166,7 @@ func lastFailures(events []Event) []Event {
 }
 
 // secretsOf are the values the binding's state holds that no bundle may show: the host secret, each terminal
-// sign-in's bearer, and the staged install record's credential and nonce.
+// sign-in's bearer, and the staged install record's credential and installation secret.
 func secretsOf(binding device.Binding, state device.ConnectionState) []string {
 	secrets := []string{binding.Secret}
 	signIns, _ := state.SignIns()
@@ -174,7 +174,7 @@ func secretsOf(binding device.Binding, state device.ConnectionState) []string {
 		secrets = append(secrets, signIn.Grant)
 	}
 	if staged, err := state.Staged(); err == nil {
-		secrets = append(secrets, staged.HostCredential, staged.InstallationNonce)
+		secrets = append(secrets, staged.HostCredential, staged.InstallationSecret)
 	}
 
 	return secrets

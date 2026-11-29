@@ -19,27 +19,27 @@ import (
 	"journal-runner/upgrade"
 )
 
-// errTicketMissing is returned when standard input holds no install line ticket.
-var errTicketMissing = errors.New("no install line ticket on standard input")
+// errInvitationCodeMissing is returned when standard input holds no install line invitation code.
+var errInvitationCodeMissing = errors.New("no install line invitationCode on standard input")
 
-// errLineUnusable is the plain refusal of a ticket the journal would not redeem and no staged connection recovers.
+// errLineUnusable is the plain refusal of an invitation code the journal would not redeem and no staged connection recovers.
 var errLineUnusable = errors.New("this install line cannot be used: copy a new one from the journal")
 
-// connect redeems an install line for the project folder it runs in. The ticket is read from standard input, never
+// connect redeems an install line for the project folder it runs in. The invitation code is read from standard input, never
 // from an argument; the host credential is made here, kept in the private state folder and never printed. With
-// --resume it finishes a staged install without its ticket; with --abandon it removes one the journal never committed.
+// --resume it finishes a staged install without its invitation code; with --abandon it removes one the journal never committed.
 func connect(arguments []string) error {
 	flags := flag.NewFlagSet("connect", flag.ContinueOnError)
-	ticketStdin := flags.Bool("ticket-stdin", false, "read the install line's ticket from standard input")
-	resume := flags.Bool("resume", false, "finish this folder's staged install, without its ticket")
+	invitationCodeStdin := flags.Bool("invitation-code-stdin", false, "read the install line's invitationCode from standard input")
+	resume := flags.Bool("resume", false, "finish this folder's staged install, without its invitationCode")
 	abandon := flags.Bool("abandon", false, "remove this folder's staged install the journal never committed")
 	origin := flags.String("origin", "", "the journal's canonical https origin")
 	stateFolder := flags.String("state", device.DefaultStateFolder(), "the host's private state folder")
 	if err := flags.Parse(arguments); err != nil {
 		return err
 	}
-	if !*resume && !*abandon && (!*ticketStdin || *origin == "") {
-		return fmt.Errorf("usage: journal-runner connect --ticket-stdin --origin <https origin> | --resume | --abandon [--state <folder>]")
+	if !*resume && !*abandon && (!*invitationCodeStdin || *origin == "") {
+		return fmt.Errorf("usage: journal-runner connect --invitation-code-stdin --origin <https origin> | --resume | --abandon [--state <folder>]")
 	}
 
 	target, err := resolveTarget()
@@ -97,10 +97,10 @@ func connect(arguments []string) error {
 	return nil
 }
 
-// redeemConfirmed checks and confirms the folder, so a refusal leaves the line unspent, prints the ticket-free command
+// redeemConfirmed checks and confirms the folder, so a refusal leaves the line unspent, prints the invitation-code-free command
 // that finishes the install if this run is cut short, and redeems the line read from standard input.
 func (connection projectConnection) redeemConfirmed(target targetFolder, installation host.Installation) (device.Binding, error) {
-	ticket, err := readTicket(os.Stdin)
+	invitationCode, err := readInvitationCode(os.Stdin)
 	if err != nil {
 		return device.Binding{}, err
 	}
@@ -117,7 +117,7 @@ func (connection projectConnection) redeemConfirmed(target targetFolder, install
 	fmt.Printf("journal: if this stops before it ends, finish it in %s with: %q connect --resume\n",
 		target.root, filepath.Join(installation.Folder, "bin", "journal-runner"))
 
-	binding, err := connection.redeem(context.Background(), ticket)
+	binding, err := connection.redeem(context.Background(), invitationCode)
 	if err != nil || !runsContainers {
 		return binding, err
 	}
@@ -148,9 +148,9 @@ type projectConnection struct {
 	transport *http.Client
 }
 
-// redeem stages the folder's credential and nonce, redeems the ticket and keeps the binding. A reply that was lost,
+// redeem stages the folder's credential and installation secret, redeems the invitation code and keeps the binding. A reply that was lost,
 // in this run or an earlier one, is recovered with the staged credential instead of redeeming again.
-func (connection projectConnection) redeem(ctx context.Context, ticket string) (device.Binding, error) {
+func (connection projectConnection) redeem(ctx context.Context, invitationCode string) (device.Binding, error) {
 	unlock, err := connection.state.Lock()
 	if err != nil {
 		return device.Binding{}, err
@@ -174,7 +174,7 @@ func (connection projectConnection) redeem(ctx context.Context, ticket string) (
 	if err != nil {
 		return device.Binding{}, err
 	}
-	redemption, err := client.Redeem(ctx, connection.transport, pending.Origin, redeemRequest(ticket, pending, identity))
+	redemption, err := client.Redeem(ctx, connection.transport, pending.Origin, redeemRequest(invitationCode, pending, identity))
 	if err != nil {
 		redemption, err = connection.recover(ctx, pending, err)
 	}
@@ -236,7 +236,7 @@ func ownInstallation() (host.Installation, error) {
 	return host.Installation{Folder: filepath.Dir(filepath.Dir(program))}, nil
 }
 
-// recover asks for the binding the staged nonce made after a redemption that failed: a lost reply, or a ticket an
+// recover asks for the binding the staged installation secret made after a redemption that failed: a lost reply, or an invitation code an
 // earlier run of this folder already spent. When nothing is recovered, the redemption's own refusal stands.
 func (connection projectConnection) recover(
 	ctx context.Context,
@@ -254,11 +254,11 @@ func (connection projectConnection) recover(
 	return client.Redemption{}, fmt.Errorf("%w (%w)", errLineUnusable, redeemFailure)
 }
 
-func redeemRequest(ticket string, pending device.PendingConnection, identity project.RootIdentity) client.RedeemRequest {
+func redeemRequest(invitationCode string, pending device.PendingConnection, identity project.RootIdentity) client.RedeemRequest {
 	return client.RedeemRequest{
 		RootIdentity:      identity.String(),
-		Ticket:            ticket,
-		InstallationNonce: pending.InstallationNonce,
+		InvitationCode:            invitationCode,
+		InstallationSecret: pending.InstallationSecret,
 		HostCredential:    pending.HostCredential,
 		RootID:            pending.RootID,
 		CanonicalRoot:     pending.CanonicalRoot,
@@ -276,13 +276,13 @@ func originOf(redemption client.Redemption, pending device.PendingConnection) st
 	return redemption.CanonicalOrigin
 }
 
-// readTicket is the first line of standard input, trimmed.
-func readTicket(input *os.File) (string, error) {
+// readInvitationCode is the first line of standard input, trimmed.
+func readInvitationCode(input *os.File) (string, error) {
 	line, err := bufio.NewReader(input).ReadString('\n')
-	ticket := strings.TrimSpace(line)
-	if ticket == "" {
-		return "", errors.Join(errTicketMissing, err)
+	invitationCode := strings.TrimSpace(line)
+	if invitationCode == "" {
+		return "", errors.Join(errInvitationCodeMissing, err)
 	}
 
-	return ticket, nil
+	return invitationCode, nil
 }

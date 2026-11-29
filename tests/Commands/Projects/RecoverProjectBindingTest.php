@@ -34,14 +34,14 @@ final class RecoverProjectBindingTest extends TestCase
 
     private const string TARGET = '/api/project-connections/recover';
 
-    private const string NONCE = 'nonce-aaaaaaaaaaaaaaaa';
+    private const string INSTALLATION_SECRET = 'installation-secret-aaaaaaaaaaaaaaaa';
 
     public function test_a_relay_that_lost_its_reply_gets_the_same_identifiers_back(): void
     {
-        $this->issueLine('the-ticket');
-        $redeemed = $this->redeemLine('the-ticket', self::NONCE)->assertCreated();
+        $this->issueLine('the-code');
+        $redeemed = $this->redeemLine('the-code', self::INSTALLATION_SECRET)->assertCreated();
 
-        $recovered = $this->recover($this->relayCredential(self::NONCE), self::NONCE)->assertOk();
+        $recovered = $this->recover($this->relayCredential(self::INSTALLATION_SECRET), self::INSTALLATION_SECRET)->assertOk();
 
         foreach (['hostId', 'projectId', 'bindingId'] as $identifier) {
             $this->assertSame($redeemed->json($identifier), $recovered->json($identifier));
@@ -50,36 +50,36 @@ final class RecoverProjectBindingTest extends TestCase
 
     public function test_a_replayed_call_id_is_refused(): void
     {
-        $this->issueLine('the-ticket');
-        $this->redeemLine('the-ticket', self::NONCE)->assertCreated();
+        $this->issueLine('the-code');
+        $this->redeemLine('the-code', self::INSTALLATION_SECRET)->assertCreated();
         $callId = (string) Str::uuid();
 
-        $this->recover($this->relayCredential(self::NONCE), self::NONCE, $callId)->assertOk();
-        $this->assertGeneric($this->recover($this->relayCredential(self::NONCE), self::NONCE, $callId));
+        $this->recover($this->relayCredential(self::INSTALLATION_SECRET), self::INSTALLATION_SECRET, $callId)->assertOk();
+        $this->assertGeneric($this->recover($this->relayCredential(self::INSTALLATION_SECRET), self::INSTALLATION_SECRET, $callId));
     }
 
-    public function test_a_strangers_nonce_an_unknown_nonce_and_a_revoked_host_get_the_generic_failure(): void
+    public function test_a_strangers_installation_secret_an_unknown_installation_secret_and_a_revoked_host_get_the_generic_failure(): void
     {
-        $this->issueLine('ticket-one');
-        $this->issueLine('ticket-two');
-        $this->redeemLine('ticket-one', self::NONCE)->assertCreated();
-        $this->redeemLine('ticket-two', 'nonce-bbbbbbbbbbbbbbbb')->assertCreated();
+        $this->issueLine('code-one');
+        $this->issueLine('code-two');
+        $this->redeemLine('code-one', self::INSTALLATION_SECRET)->assertCreated();
+        $this->redeemLine('code-two', 'installation-secret-bbbbbbbbbbbbbbbb')->assertCreated();
 
-        $this->assertGeneric($this->recover($this->relayCredential('nonce-bbbbbbbbbbbbbbbb'), self::NONCE));
-        $this->assertGeneric($this->recover($this->relayCredential(self::NONCE), 'nonce-unknownunknown'));
-        $this->assertGeneric($this->recover('a-credential-nobody-holds-'.str_repeat('x', 16), self::NONCE));
+        $this->assertGeneric($this->recover($this->relayCredential('installation-secret-bbbbbbbbbbbbbbbb'), self::INSTALLATION_SECRET));
+        $this->assertGeneric($this->recover($this->relayCredential(self::INSTALLATION_SECRET), 'installation-secret-unknownunknown'));
+        $this->assertGeneric($this->recover('a-credential-nobody-holds-'.str_repeat('x', 16), self::INSTALLATION_SECRET));
 
-        Host::query()->where('credential_hash', Host::hashOf($this->relayCredential(self::NONCE)))->sole()
+        Host::query()->where('credential_hash', Host::hashOf($this->relayCredential(self::INSTALLATION_SECRET)))->sole()
             ->revokeAt(CarbonImmutable::now());
-        $this->assertGeneric($this->recover($this->relayCredential(self::NONCE), self::NONCE));
+        $this->assertGeneric($this->recover($this->relayCredential(self::INSTALLATION_SECRET), self::INSTALLATION_SECRET));
     }
 
-    private function recover(string $credential, string $nonce, string|null $callId = null): TestResponse
+    private function recover(string $credential, string $installationSecret, string|null $callId = null): TestResponse
     {
         return $this->signedRelayCall(
             $credential,
             self::TARGET,
-            ['installationNonce' => $nonce],
+            ['installationSecret' => $installationSecret],
             $callId ?? (string) Str::uuid(),
         );
     }

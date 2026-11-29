@@ -24,7 +24,7 @@ final class InvitationUnusable extends RuntimeException implements CodedRefusal,
      */
     use ThrowsLater;
 
-    public static function forTicket(): self
+    public static function forInvitationCode(): self
     {
         return new self('This install line cannot be used.');
     }

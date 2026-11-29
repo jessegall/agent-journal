@@ -23,8 +23,8 @@ var errCommitted = errors.New(
 	"the journal already connected this folder: finish the install with journal-runner connect --resume, or run journal disconnect",
 )
 
-// resume finishes a staged install without its ticket: the binding kept already, or the one the journal committed
-// for the staged credential and nonce, recovered through the recover route. A staged install the journal never
+// resume finishes a staged install without its invitation code: the binding kept already, or the one the journal committed
+// for the staged credential and installation secret, recovered through the recover route. A staged install the journal never
 // committed asks for a line again; an outcome the journal did not answer keeps the staged install as it is.
 func (connection projectConnection) resume(ctx context.Context) (device.Binding, error) {
 	unlock, err := connection.state.Lock()
@@ -87,15 +87,15 @@ func (connection projectConnection) abandon(ctx context.Context, out io.Writer) 
 	return nil
 }
 
-// committedRedemption is the binding the journal committed for the staged credential and nonce. A refusal (the
-// recover route answers one generic refusal to a credential or nonce it does not know) means nothing was committed;
+// committedRedemption is the binding the journal committed for the staged credential and installation secret. A refusal (the
+// recover route answers one generic refusal to a credential or installation secret it does not know) means nothing was committed;
 // any other failure leaves the outcome unknown.
 func (connection projectConnection) committedRedemption(
 	ctx context.Context,
 	pending device.PendingConnection,
 ) (client.Redemption, error) {
 	enrollment := device.Enrollment{JournalURL: pending.Origin, Secret: pending.HostCredential}
-	redemption, err := client.ForRemoteProject(enrollment, connection.transport).Recover(ctx, pending.InstallationNonce)
+	redemption, err := client.ForRemoteProject(enrollment, connection.transport).Recover(ctx, pending.InstallationSecret)
 	if errors.Is(err, client.ErrRefused) {
 		return client.Redemption{}, errNotCommitted
 	}

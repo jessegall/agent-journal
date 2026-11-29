@@ -35,7 +35,7 @@ final class RecordBindingRuntimeTest extends TestCase
         'users', 'accounts', 'active_accounts', 'inboxes', 'inbox_members',
     ];
 
-    private const string NONCE = 'nonce-aaaaaaaaaaaaaaaa';
+    private const string INSTALLATION_SECRET = 'installation-secret-aaaaaaaaaaaaaaaa';
 
     protected function setUp(): void
     {
@@ -48,7 +48,7 @@ final class RecordBindingRuntimeTest extends TestCase
 
     public function test_a_start_asked_again_under_its_id_answers_the_one_runtime_it_opened(): void
     {
-        $binding = $this->connected('the-ticket', self::NONCE);
+        $binding = $this->connected('the-code', self::INSTALLATION_SECRET);
 
         $first = $this->start($binding, ['startId' => 'start-1'])->assertCreated();
         $again = $this->start($binding, ['startId' => 'start-1'])->assertOk();
@@ -61,19 +61,19 @@ final class RecordBindingRuntimeTest extends TestCase
     /**
      * A redeemed binding whose relay reported it can run Claude Code isolated.
      */
-    private function connected(string $ticket, string $nonce): ProjectBinding
+    private function connected(string $invitationCode, string $installationSecret): ProjectBinding
     {
-        $binding = $this->redeemed($ticket, $nonce);
-        $this->notifyClaudeCode($nonce, $binding->id);
+        $binding = $this->redeemed($invitationCode, $installationSecret);
+        $this->notifyClaudeCode($installationSecret, $binding->id);
 
         return $binding;
     }
 
-    private function redeemed(string $ticket, string $nonce): ProjectBinding
+    private function redeemed(string $invitationCode, string $installationSecret): ProjectBinding
     {
-        $this->issueLine($ticket);
+        $this->issueLine($invitationCode);
 
-        return ProjectBinding::query()->findOrFail($this->redeemLine($ticket, $nonce)->assertCreated()->json('bindingId'));
+        return ProjectBinding::query()->findOrFail($this->redeemLine($invitationCode, $installationSecret)->assertCreated()->json('bindingId'));
     }
 
     /**
@@ -81,16 +81,16 @@ final class RecordBindingRuntimeTest extends TestCase
      */
     private function start(ProjectBinding $binding, array $changes): TestResponse
     {
-        return $this->signedStart(self::NONCE, $binding, $changes);
+        return $this->signedStart(self::INSTALLATION_SECRET, $binding, $changes);
     }
 
     /**
      * @param  array<string, string>  $changes
      */
-    private function signedStart(string $nonce, ProjectBinding $binding, array $changes): TestResponse
+    private function signedStart(string $installationSecret, ProjectBinding $binding, array $changes): TestResponse
     {
         return $this->signedRelayCall(
-            $this->relayCredential($nonce),
+            $this->relayCredential($installationSecret),
             "/host/bindings/{$binding->id}/runtimes",
             [
                 'rootId' => $binding->root_id,

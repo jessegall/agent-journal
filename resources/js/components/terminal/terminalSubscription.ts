@@ -101,13 +101,13 @@ function isSameStream(
 }
 
 /**
- * One view's subscription to an agent's terminal. Every open is a new subscription nonce with its own read interest;
- * an answer of a retired nonce, another stream or another privacy revision is dropped, and a privacy or identity
+ * One view's subscription to an agent's terminal. Every open has a new open number with its own read interest;
+ * an answer of a retired open number, another stream or another privacy revision is dropped, and a privacy or identity
  * change, a hide or a denial clears the screen at once. The screen counts live only until the remaining lifetime the
  * journal relayed runs out on this client's clock.
  */
 export class TerminalSubscription {
-  private nonce = 0;
+  private openNumber = 0;
   private interest: string | null = null;
   private opening = false;
   private reading = false;
@@ -150,12 +150,12 @@ export class TerminalSubscription {
     this.retire();
     this.stopped = false;
     this.restarted = false;
-    const nonce = this.nonce;
+    const openNumber = this.openNumber;
     this.opening = true;
     this.publish(blank("opening", this.now()));
     this.client.open(this.newRequestId(), this.reads.signal).then(
       (interest) => {
-        if (nonce !== this.nonce) {
+        if (openNumber !== this.openNumber) {
           this.closeQuietly(interest.readInterestId);
 
           return;
@@ -166,7 +166,7 @@ export class TerminalSubscription {
       },
       (failure: unknown) => {
         this.opening = false;
-        this.fail(nonce, failure);
+        this.fail(openNumber, failure);
       },
     );
   }
@@ -188,7 +188,7 @@ export class TerminalSubscription {
     if (this.reading) {
       return;
     }
-    const nonce = this.nonce;
+    const openNumber = this.openNumber;
     const drawn = this.current.frame;
     this.reading = true;
     this.client
@@ -204,13 +204,13 @@ export class TerminalSubscription {
       .then(
         (answer) => {
           this.reading = false;
-          if (nonce === this.nonce) {
+          if (openNumber === this.openNumber) {
             this.accept(answer);
           }
         },
         (failure: unknown) => {
           this.reading = false;
-          this.fail(nonce, failure);
+          this.fail(openNumber, failure);
         },
       );
   }
@@ -219,9 +219,9 @@ export class TerminalSubscription {
     if (this.interest === null) {
       return;
     }
-    const nonce = this.nonce;
+    const openNumber = this.openNumber;
     this.client.renew(this.interest).catch((failure: unknown) => {
-      if (nonce === this.nonce && this.failureOf(failure).kind === "refused") {
+      if (openNumber === this.openNumber && this.failureOf(failure).kind === "refused") {
         this.open();
       }
     });
@@ -321,8 +321,8 @@ export class TerminalSubscription {
     });
   }
 
-  private fail(nonce: number, failure: unknown): void {
-    if (nonce !== this.nonce) {
+  private fail(openNumber: number, failure: unknown): void {
+    if (openNumber !== this.openNumber) {
       return;
     }
     const reason = this.failureOf(failure);
@@ -337,7 +337,7 @@ export class TerminalSubscription {
   }
 
   private retire(): void {
-    this.nonce++;
+    this.openNumber++;
     this.reads.abort();
     this.reads = new AbortController();
     this.reading = false;

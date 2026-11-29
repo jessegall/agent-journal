@@ -81,7 +81,7 @@ check_installer() {
 
 run_installer() {
     sh "$3/install-relay.sh" "$1" "$2" "$3" <<'JOURNAL_TICKET'
-@@TICKET@@
+@@INVITATION_CODE@@
 JOURNAL_TICKET
 }
 

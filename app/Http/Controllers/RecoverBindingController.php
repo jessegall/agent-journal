@@ -16,8 +16,8 @@ use App\Projects\Exceptions\BindingUnrecoverable;
 use Illuminate\Http\JsonResponse;
 
 /**
- * Gives a relay that lost its redemption's reply the identifiers of the binding its nonce made, found by the host its
- * signed call authenticates. A call the host cannot sign rightly and a nonce that is not its own get one answer.
+ * Gives a relay that lost its redemption's reply the identifiers of the binding its installation secret made, found by the host its
+ * signed call authenticates. A call the host cannot sign rightly and an installation secret that is not its own get one answer.
  */
 final readonly class RecoverBindingController
 {
@@ -33,7 +33,7 @@ final readonly class RecoverBindingController
             throw BindingUnrecoverable::generic($refusal);
         }
 
-        $recover = new RecoverProjectBindingCommand($host->hostId, $request->installationNonce());
+        $recover = new RecoverProjectBindingCommand($host->hostId, $request->installationSecret());
         $redemption = $dispatchers->runAsJournal(CommandEntry::HostControl, 'binding recovery', $recover);
 
         return new JsonResponse([

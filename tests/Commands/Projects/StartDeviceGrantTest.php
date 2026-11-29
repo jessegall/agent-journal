@@ -30,7 +30,7 @@ final class StartDeviceGrantTest extends TestCase
         'settings_records', 'users',
     ];
 
-    private const string NONCE = 'nonce-aaaaaaaaaaaaaaaa';
+    private const string INSTALLATION_SECRET = 'installation-secret-aaaaaaaaaaaaaaaa';
 
     /**
      * The domains this test uses beside core.
@@ -56,9 +56,9 @@ final class StartDeviceGrantTest extends TestCase
 
     private function connected(): string
     {
-        $this->issueLine('the-ticket');
+        $this->issueLine('the-code');
 
-        return (string) $this->redeemLine('the-ticket', self::NONCE)->assertCreated()->json('bindingId');
+        return (string) $this->redeemLine('the-code', self::INSTALLATION_SECRET)->assertCreated()->json('bindingId');
     }
 
     /**
@@ -67,7 +67,7 @@ final class StartDeviceGrantTest extends TestCase
     private function relay(string $target, array $body): TestResponse
     {
         return $this->signedRelayCall(
-            $this->relayCredential(self::NONCE),
+            $this->relayCredential(self::INSTALLATION_SECRET),
             $target,
             $body,
             (string) Str::uuid(),

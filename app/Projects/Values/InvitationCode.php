@@ -8,7 +8,7 @@ namespace App\Projects\Values;
  * The one-time secret of an install line: 32 random bytes as base64url. It lives only in the line shown to the owner
  * and in the URL the line fetches; the journal keeps its digest.
  */
-final readonly class InstallTicket
+final readonly class InvitationCode
 {
     private const int RANDOM_BYTES = 32;
 
@@ -20,11 +20,11 @@ final readonly class InstallTicket
     }
 
     /**
-     * The stored form of a ticket: its digest, so the ticket itself is never kept.
+     * The stored form of an invitation code: its digest, so the invitation code itself is never kept.
      */
-    public static function digestOf(string $ticket): string
+    public static function digestOf(string $invitationCode): string
     {
-        return hash('sha256', $ticket);
+        return hash('sha256', $invitationCode);
     }
 
     public function digest(): string

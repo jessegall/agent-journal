@@ -8,7 +8,7 @@ use App\Connections\Contracts\ProjectInvitationEvent;
 use DateTimeImmutable;
 
 /**
- * The owner issued an install line. It carries the invitation and when it expires, never the ticket.
+ * The owner issued an install line. It carries the invitation and when it expires, never the invitation code.
  */
 final readonly class ProjectInvitationIssued implements ConnectionEvent, ProjectInvitationEvent
 {

@@ -24,14 +24,14 @@ final class RedeemPostTest extends RouteEntryTestCase
 {
     use ConnectsProjects;
 
-    private const string NONCE = 'nonce-0123456789abcdef';
+    private const string INSTALLATION_SECRET = 'installation-secret-0123456789abcdef';
 
     public function test_a_redemption_without_tls_is_refused_and_nothing_is_sent(): void
     {
-        $this->issueLine('the-ticket');
+        $this->issueLine('the-code');
         $this->journal->sinkCommands();
 
-        $this->journal->jsonRoute('POST', 'connections.redeem', payload: $this->redemptionBody('the-ticket', self::NONCE))
+        $this->journal->jsonRoute('POST', 'connections.redeem', payload: $this->redemptionBody('the-code', self::INSTALLATION_SECRET))
             ->assertForbidden();
 
         $this->journal->assertDispatchedExactly([]);
@@ -39,12 +39,12 @@ final class RedeemPostTest extends RouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $this->issueLine('the-ticket');
+        $this->issueLine('the-code');
         // A relay redeems over https only, as the request refuses plain http.
         $this->app->make(UrlGenerator::class)->forceScheme('https');
 
         return RouteCall::as(Caller::Public)
-            ->payload($this->redemptionBody('the-ticket', self::NONCE))
+            ->payload($this->redemptionBody('the-code', self::INSTALLATION_SECRET))
             ->reply(RedeemProjectInvitationCommand::class, new Redemption(
                 strtolower((string) Str::ulid()),
                 TestProjects::local()->id,
@@ -53,8 +53,8 @@ final class RedeemPostTest extends RouteEntryTestCase
                 'Shop',
             ))
             ->expects(RedeemProjectInvitationCommand::class, [
-                'ticket' => 'the-ticket',
-                'hostCredential' => $this->relayCredential(self::NONCE),
+                'invitationCode' => 'the-code',
+                'hostCredential' => $this->relayCredential(self::INSTALLATION_SECRET),
                 'projectLabel' => 'Shop',
             ]);
     }

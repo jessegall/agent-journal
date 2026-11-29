@@ -87,7 +87,7 @@ final class PlayScenarioCommandTest extends TestCase
         $this->assertTrue(File::exists("{$folder}/scenario.json"));
     }
 
-    public function test_connect_project_hands_the_ticket_to_the_local_installer_separately_from_its_arguments(): void
+    public function test_connect_project_hands_the_invitation_code_to_the_local_installer_separately_from_its_arguments(): void
     {
         $origin = 'https://journal.example.com';
         $release = 'recording-release';
@@ -103,14 +103,14 @@ final class PlayScenarioCommandTest extends TestCase
         $this->writeScenario('connected/first-claim', '{"steps":[{"do":"connect-project"}]}');
 
         $arguments = $this->project.'/'.ScenarioPlayer::MACHINE_CHANGE;
-        $ticketFile = $this->project.'/'.ScenarioPlayer::CONNECTION_TICKET;
+        $invitationCodeFile = $this->project.'/'.ScenarioPlayer::CONNECTION_INVITATION_CODE;
         $done = $this->project.'/'.ScenarioPlayer::MACHINE_CHANGE_DONE;
         $sleeper = $this->createMock(Sleeper::class);
         $sleeper->expects($this->once())->method('sleep')->willReturnCallback(
-            function () use ($arguments, $ticketFile, $done, $origin, $release): void {
-                $ticket = trim(File::get($ticketFile));
+            function () use ($arguments, $invitationCodeFile, $done, $origin, $release): void {
+                $invitationCode = trim(File::get($invitationCodeFile));
                 $this->assertSame([ScenarioPlayer::CONNECT_PROJECT, $origin, $release], explode("\n", trim(File::get($arguments))));
-                $this->assertNotNull(ProjectInvitation::findRedeemableFor($ticket)->id);
+                $this->assertNotNull(ProjectInvitation::findRedeemableFor($invitationCode)->id);
                 File::put($done, "7\n");
             },
         );
@@ -118,7 +118,7 @@ final class PlayScenarioCommandTest extends TestCase
 
         $this->play('connected/first-claim')->expectsOutputToContain('exited with code 7')->assertFailed();
 
-        $this->assertFalse(File::exists($ticketFile));
+        $this->assertFalse(File::exists($invitationCodeFile));
     }
 
     private function writeScenario(string $name, string $file): void

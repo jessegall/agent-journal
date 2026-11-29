@@ -20,7 +20,7 @@ final class ProblemTextTest extends TestCase
 
     public function test_an_address_a_token_and_line_breaks_are_taken_out(): void
     {
-        $name = ProblemText::name("mac\nhttps://journal.home/install/7f3c?ticket=x a1b2c3d4e5f6g7h8i9j0k1l2m3n4");
+        $name = ProblemText::name("mac\nhttps://journal.home/install/7f3c?code=x a1b2c3d4e5f6g7h8i9j0k1l2m3n4");
 
         $this->assertStringStartsWith('mac', $name);
         $this->assertStringNotContainsString('https', $name);

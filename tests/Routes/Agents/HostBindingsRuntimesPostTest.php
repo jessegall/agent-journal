@@ -31,7 +31,7 @@ final class HostBindingsRuntimesPostTest extends GuardedRouteEntryTestCase
 {
     use ConnectsProjects;
 
-    private const string NONCE = 'nonce-0123456789abcdef';
+    private const string INSTALLATION_SECRET = 'installation-secret-0123456789abcdef';
 
     protected function arrange(TestJournal $journal): RouteCall
     {
@@ -91,11 +91,11 @@ final class HostBindingsRuntimesPostTest extends GuardedRouteEntryTestCase
      */
     private function redeemedRelay(): array
     {
-        $this->issueLine('the-ticket');
-        $redemption = $this->redeemLine('the-ticket', self::NONCE)->assertCreated();
+        $this->issueLine('the-code');
+        $redemption = $this->redeemLine('the-code', self::INSTALLATION_SECRET)->assertCreated();
 
         return [
-            new EnrolledHost((string) $redemption->json('hostId'), $this->relayCredential(self::NONCE)),
+            new EnrolledHost((string) $redemption->json('hostId'), $this->relayCredential(self::INSTALLATION_SECRET)),
             (string) $redemption->json('bindingId'),
         ];
     }

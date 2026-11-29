@@ -10,7 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Each step of connecting a project: who took it, on what, and how it ended; never a ticket, credential or path.
+        // Each step of connecting a project: who took it, on what, and how it ended; never an invitation code, credential or path.
         Schema::create('connection_audits', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->string('type');

@@ -11,7 +11,7 @@ use App\Projects\Exceptions\InvitationUnusable;
 use Illuminate\Http\Response;
 
 /**
- * Answers the URL of an install line with the script for its ticket. Fetching never spends the line. Every refusal
+ * Answers the URL of an install line with the script for its invitation code. Fetching never spends the line. Every refusal
  * is the same generic failure, so the answer never says whether connecting is switched on or whether the line is
  * unknown, expired, spent or revoked.
  */
@@ -24,18 +24,18 @@ final readonly class InstallScriptController
         'Cache-Control' => 'no-store, private',
     ];
 
-    public function __invoke(string $ticket, InstallLineAvailability $availability, InstallScript $script): Response
+    public function __invoke(string $invitationCode, InstallLineAvailability $availability, InstallScript $script): Response
     {
         if (! $availability->canIssue()) {
             return new Response(self::FAILURE, Response::HTTP_NOT_FOUND, self::HEADERS);
         }
 
         try {
-            ProjectInvitation::findRedeemableFor($ticket);
+            ProjectInvitation::findRedeemableFor($invitationCode);
         } catch (InvitationUnusable) {
             return new Response(self::FAILURE, Response::HTTP_NOT_FOUND, self::HEADERS);
         }
 
-        return new Response($script->render($ticket), Response::HTTP_OK, self::HEADERS);
+        return new Response($script->render($invitationCode), Response::HTTP_OK, self::HEADERS);
     }
 }

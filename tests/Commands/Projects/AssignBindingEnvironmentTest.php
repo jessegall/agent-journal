@@ -33,7 +33,7 @@ final class AssignBindingEnvironmentTest extends TestCase
 
     public function test_a_binding_with_no_environment_starts_nothing_until_the_owner_assigns_one(): void
     {
-        $binding = $this->connected('new-ticket', 'nonce-aaaaaaaaaaaaaaaa');
+        $binding = $this->connected('new-code', 'installation-secret-aaaaaaaaaaaaaaaa');
         $main = $binding->environment_id;
         ProjectBinding::query()->whereKey($binding->id)->update(['environment_id' => null]);
 
@@ -44,12 +44,12 @@ final class AssignBindingEnvironmentTest extends TestCase
         $this->assertFalse(ProjectBinding::query()->findOrFail($binding->id)->isEnvironmentUnassigned());
     }
 
-    private function connected(string $ticket, string $nonce): ProjectBinding
+    private function connected(string $invitationCode, string $installationSecret): ProjectBinding
     {
-        $this->issueLine($ticket);
+        $this->issueLine($invitationCode);
 
-        $redeemed = $this->redeemLine($ticket, $nonce)->assertCreated();
-        $this->notifyClaudeCode($nonce, (string) $redeemed->json('bindingId'));
+        $redeemed = $this->redeemLine($invitationCode, $installationSecret)->assertCreated();
+        $this->notifyClaudeCode($installationSecret, (string) $redeemed->json('bindingId'));
 
         return ProjectBinding::query()->findOrFail($redeemed->json('bindingId'));
     }
@@ -57,7 +57,7 @@ final class AssignBindingEnvironmentTest extends TestCase
     private function start(ProjectBinding $binding): TestResponse
     {
         return $this->signedRelayCall(
-            $this->relayCredential('nonce-aaaaaaaaaaaaaaaa'),
+            $this->relayCredential('installation-secret-aaaaaaaaaaaaaaaa'),
             "/host/bindings/{$binding->id}/runtimes",
             [
                 'rootId' => $binding->root_id,

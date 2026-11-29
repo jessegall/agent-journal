@@ -25,7 +25,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**
- * The owner gets one install line whose script downloads and no log or row holds its ticket; a viewer and a signed-out
+ * The owner gets one install line whose script downloads and no log or row holds its invitation code; a viewer and a signed-out
  * visitor are refused, asking again replaces the line, and no line is issued while connecting projects is off.
  */
 #[TestsCommand(IssueProjectInvitationCommand::class)]
@@ -65,16 +65,16 @@ final class IssueProjectInvitationTest extends TestCase
         });
     }
 
-    public function test_the_owner_gets_one_line_and_no_log_or_row_holds_its_ticket(): void
+    public function test_the_owner_gets_one_line_and_no_log_or_row_holds_its_invitation_code(): void
     {
         $this->switchOn();
 
-        $ticket = $this->ticketOf($this->issue('action-1'));
-        $this->assertSame(1, ProjectInvitation::query()->withTicket($ticket)->count());
+        $invitationCode = $this->invitationCodeOf($this->issue('action-1'));
+        $this->assertSame(1, ProjectInvitation::query()->withInvitationCode($invitationCode)->count());
         $this->assertNull(ProjectInvitation::query()->sole()->spent_at);
 
         foreach ($this->logLines as $line) {
-            $this->assertStringNotContainsString($ticket, $line);
+            $this->assertStringNotContainsString($invitationCode, $line);
         }
 
         foreach ([
@@ -82,16 +82,16 @@ final class IssueProjectInvitationTest extends TestCase
             'project_invitations',
             'install_attempts',
         ] as $table) {
-            $this->assertStringNotContainsString($ticket, (string) json_encode(DB::table($table)->get()));
+            $this->assertStringNotContainsString($invitationCode, (string) json_encode(DB::table($table)->get()));
         }
     }
 
-    public function test_asking_again_under_the_same_action_replaces_the_line_and_the_old_ticket_is_spent(): void
+    public function test_asking_again_under_the_same_action_replaces_the_line_and_the_old_invitation_code_is_spent(): void
     {
         $this->switchOn();
 
-        $first = $this->ticketOf($this->issue('action-1'));
-        $second = $this->ticketOf($this->issue('action-1'));
+        $first = $this->invitationCodeOf($this->issue('action-1'));
+        $second = $this->invitationCodeOf($this->issue('action-1'));
 
         $this->assertNotSame($first, $second);
         $this->assertSame(1, ProjectInvitation::query()->pending()->count());
@@ -247,9 +247,9 @@ final class IssueProjectInvitationTest extends TestCase
         $this->assertFalse($this->availability()->canIssue());
     }
 
-    private function isRedeemable(string $ticket): bool
+    private function isRedeemable(string $invitationCode): bool
     {
-        return ProjectInvitation::query()->withTicket($ticket)->sole()->isRedeemableAt(CarbonImmutable::now());
+        return ProjectInvitation::query()->withInvitationCode($invitationCode)->sole()->isRedeemableAt(CarbonImmutable::now());
     }
 
     /**
@@ -263,7 +263,7 @@ final class IssueProjectInvitationTest extends TestCase
     /**
      * @param  array<string, mixed>  $issued
      */
-    private function ticketOf(array $issued): string
+    private function invitationCodeOf(array $issued): string
     {
         $this->assertMatchesRegularExpression(self::LINE, (string) $issued['installLine']);
         preg_match(self::LINE, (string) $issued['installLine'], $match);

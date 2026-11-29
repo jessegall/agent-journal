@@ -15,7 +15,7 @@ import (
 )
 
 // terminalPath is the controlling terminal connect asks on before it uses the install line; never standard input,
-// which carries the ticket and may be piped.
+// which carries the invitation code and may be piped.
 var terminalPath = "/dev/tty"
 
 // errFolderNotConfirmed is returned when the user did not confirm the folder; nothing was connected.

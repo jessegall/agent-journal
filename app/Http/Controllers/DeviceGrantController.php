@@ -13,7 +13,7 @@ use App\Hosts\Contracts\SignedHostCalls;
 use App\Models\Projects\DeviceGrant;
 use App\Projects\Commands\PollDeviceGrant\PollDeviceGrantCommand;
 use App\Projects\Commands\StartDeviceGrant\StartDeviceGrantCommand;
-use App\Projects\Values\InstallTicket;
+use App\Projects\Values\InvitationCode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -31,7 +31,7 @@ final readonly class DeviceGrantController
     public function start(Request $request, JournalCommands $dispatchers): JsonResponse
     {
         $host = $this->calls->verifyRelay($request);
-        $deviceCode = InstallTicket::generate();
+        $deviceCode = InvitationCode::generate();
         $userCode = implode('-', str_split(Str::upper(Str::random(8)), 4));
         $binding = $request->string('binding')->toString();
         $givenStartKey = $request->string('startKey')->toString();
@@ -54,8 +54,8 @@ final readonly class DeviceGrantController
     public function poll(Request $request, JournalCommands $dispatchers): JsonResponse
     {
         $host = $this->calls->verifyRelay($request);
-        $grant = InstallTicket::generate();
-        $deviceCode = InstallTicket::digestOf($request->string('deviceCode')->toString());
+        $grant = InvitationCode::generate();
+        $deviceCode = InvitationCode::digestOf($request->string('deviceCode')->toString());
         $poll = new PollDeviceGrantCommand($host->hostId, $deviceCode, $grant->digest());
         $polled = $dispatchers->runAsJournal(CommandEntry::HostControl, 'device grant', $poll);
 

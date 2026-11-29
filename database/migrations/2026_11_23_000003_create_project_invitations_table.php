@@ -10,10 +10,10 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // A one-time install line: only the digest of its ticket is kept, never the ticket.
+        // A one-time install line: only the digest of its invitation code is kept, never the invitation code.
         Schema::create('project_invitations', function (Blueprint $table) {
             $table->ulid('id')->primary();
-            $table->char('ticket_digest', 64)->unique();
+            $table->char('code_digest', 64)->unique();
             $table->string('issuer_user_id');
             $table->string('mode');
             $table->foreignUlid('project_id')->nullable()->constrained('projects')->restrictOnDelete();

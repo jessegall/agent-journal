@@ -25,19 +25,19 @@ const (
 	relayReportName       = "relay.json"
 	// credentialBytes gives a credential of 64 base64url characters, as strong as the secret Host makes.
 	credentialBytes = 48
-	nonceBytes      = 16
+	installationSecretBytes      = 16
 	rootIDBytes     = 16
 )
 
 // PendingConnection is what a relay stages, privately, before it redeems an install line: the opaque id it names the
-// folder by, the credential its host will sign with and the installation's one-time nonce. A reply that is lost is
-// recovered with the same credential and nonce.
+// folder by, the credential its host will sign with and the installation's one-time secret. A reply that is lost is
+// recovered with the same credential and installation secret.
 type PendingConnection struct {
 	Origin            string `json:"origin"`
 	CanonicalRoot     string `json:"canonical_root"`
 	RootID            string `json:"root_id"`
 	HostCredential    string `json:"host_credential"`
-	InstallationNonce string `json:"installation_nonce"`
+	InstallationSecret string `json:"installation_secret"`
 }
 
 // Binding is a project folder's connection once redeemed: the host enrollment it signs with and the project and
@@ -250,7 +250,7 @@ func (state ConnectionState) Pending(origin string) (PendingConnection, error) {
 	for _, value := range []struct {
 		target *string
 		bytes  int
-	}{{&pending.RootID, rootIDBytes}, {&pending.HostCredential, credentialBytes}, {&pending.InstallationNonce, nonceBytes}} {
+	}{{&pending.RootID, rootIDBytes}, {&pending.HostCredential, credentialBytes}, {&pending.InstallationSecret, installationSecretBytes}} {
 		random, err := randomText(value.bytes)
 		if err != nil {
 			return PendingConnection{}, err

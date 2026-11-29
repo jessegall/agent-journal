@@ -10,7 +10,7 @@ use App\Models\Projects\ProjectBinding;
 use App\Projects\Commands\ApproveDeviceGrant\ApproveDeviceGrantCommand;
 use App\Projects\Commands\RevokeDeviceGrant\RevokeDeviceGrantCommand;
 use App\Projects\Enums\DeviceGrantStatus;
-use App\Projects\Values\InstallTicket;
+use App\Projects\Values\InvitationCode;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\TasksDomain;
 use Illuminate\Support\Str;
@@ -37,7 +37,7 @@ final class RevokeDeviceGrantTest extends TestCase
         'settings_records', 'users',
     ];
 
-    private const string NONCE = 'nonce-aaaaaaaaaaaaaaaa';
+    private const string INSTALLATION_SECRET = 'installation-secret-aaaaaaaaaaaaaaaa';
 
     /**
      * The domains this test uses beside core.
@@ -67,7 +67,7 @@ final class RevokeDeviceGrantTest extends TestCase
         $binding = $this->connected();
         $first = $this->approvedGrant($binding);
         $this->approvedGrant($binding);
-        $revoked = DeviceGrant::query()->where('grant_digest', InstallTicket::digestOf($first))->sole();
+        $revoked = DeviceGrant::query()->where('grant_digest', InvitationCode::digestOf($first))->sole();
 
         $this->journal->asOwner(new RevokeDeviceGrantCommand($revoked->id));
 
@@ -87,9 +87,9 @@ final class RevokeDeviceGrantTest extends TestCase
 
     private function connected(): string
     {
-        $this->issueLine('the-ticket');
+        $this->issueLine('the-code');
 
-        return (string) $this->redeemLine('the-ticket', self::NONCE)->assertCreated()->json('bindingId');
+        return (string) $this->redeemLine('the-code', self::INSTALLATION_SECRET)->assertCreated()->json('bindingId');
     }
 
     /**
@@ -98,7 +98,7 @@ final class RevokeDeviceGrantTest extends TestCase
     private function relay(string $target, array $body): TestResponse
     {
         return $this->signedRelayCall(
-            $this->relayCredential(self::NONCE),
+            $this->relayCredential(self::INSTALLATION_SECRET),
             $target,
             $body,
             (string) Str::uuid(),

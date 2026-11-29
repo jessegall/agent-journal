@@ -47,13 +47,13 @@ def answer_on_terminal(terminal):
 
 
 def connect(folder, command):
-    ticket = os.dup(sys.stdin.fileno())
+    invitation_code = os.dup(sys.stdin.fileno())
     child, terminal = pty.fork()
     if child == 0:
         os.chdir(folder)
-        os.dup2(ticket, sys.stdin.fileno())
+        os.dup2(invitation_code, sys.stdin.fileno())
         os.execv(command[0], command)
-    os.close(ticket)
+    os.close(invitation_code)
     try:
         answer_on_terminal(terminal)
     except BaseException:

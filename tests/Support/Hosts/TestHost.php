@@ -856,9 +856,9 @@ final class TestHost
         $installation = $this->installation();
 
         if ($arguments[0] === ScenarioPlayer::CONNECT_PROJECT) {
-            $ticket = file_get_contents(base_path(ScenarioPlayer::CONNECTION_TICKET));
-            Assert::assertIsString($ticket);
-            $connected = $this->processes->path($project)->input($ticket)->timeout(40)->run([
+            $invitationCode = file_get_contents(base_path(ScenarioPlayer::CONNECTION_INVITATION_CODE));
+            Assert::assertIsString($invitationCode);
+            $connected = $this->processes->path($project)->input($invitationCode)->timeout(40)->run([
                 "{$installation}/bin/journal-runner", 'mock', 'connect', $this->journalUrl(), $state,
             ]);
             Assert::assertTrue($connected->successful(), $connected->errorOutput());

@@ -12,7 +12,7 @@ use App\Events\Connections\ProjectInvitationSpent;
 use App\Models\Support\JournalModel;
 use App\Projects\Enums\InvitationMode;
 use App\Projects\Exceptions\InvitationUnusable;
-use App\Projects\Values\InstallTicket;
+use App\Projects\Values\InvitationCode;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * @property string $id
- * @property string $ticket_digest
+ * @property string $code_digest
  * @property string $issuer_user_id
  * @property InvitationMode $mode
  * @property string|null $project_id
@@ -61,13 +61,13 @@ final class ProjectInvitation extends JournalModel implements ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * The attempt's line, kept by the digest of its ticket and expiring LIFETIME_MINUTES from now: for a new project,
+     * The attempt's line, kept by the digest of its invitation code and expiring LIFETIME_MINUTES from now: for a new project,
      * or to join the attempt's project, issued by the attempt's owner.
      */
-    public static function create(InstallAttempt $attempt, string $ticketDigest): self
+    public static function create(InstallAttempt $attempt, string $invitationCodeDigest): self
     {
         $invitation = new self();
-        $invitation->ticket_digest = $ticketDigest;
+        $invitation->code_digest = $invitationCodeDigest;
         $invitation->issuer_user_id = $attempt->owner_user_id;
         $invitation->mode = $attempt->mode;
         $invitation->project_id = $attempt->project_id;
@@ -148,28 +148,28 @@ final class ProjectInvitation extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /**
-     * The line this ticket opens, if it can still be redeemed now: unknown, expired, spent and revoked lines are
+     * The line this invitation code opens, if it can still be redeemed now: unknown, expired, spent and revoked lines are
      * refused alike.
      *
      * @throws InvitationUnusable
      */
-    public static function findRedeemableFor(string $ticket): self
+    public static function findRedeemableFor(string $invitationCode): self
     {
-        return self::query()->pending()->withTicket($ticket)->firstOr(InvitationUnusable::throwing()->forTicket());
+        return self::query()->pending()->withInvitationCode($invitationCode)->firstOr(InvitationUnusable::throwing()->forInvitationCode());
     }
 
     /**
-     * The line this ticket opens, if it can still be redeemed now, locked until the transaction ends.
+     * The line this invitation code opens, if it can still be redeemed now, locked until the transaction ends.
      *
      * @throws InvitationUnusable
      */
-    public static function findLockedRedeemableFor(string $ticket): self
+    public static function findLockedRedeemableFor(string $invitationCode): self
     {
         return self::query()
             ->pending()
-            ->withTicket($ticket)
+            ->withInvitationCode($invitationCode)
             ->lockForUpdate()
-            ->firstOr(InvitationUnusable::throwing()->forTicket());
+            ->firstOr(InvitationUnusable::throwing()->forInvitationCode());
     }
 
     /**
@@ -211,14 +211,14 @@ final class ProjectInvitation extends JournalModel implements ReadableModel
     }
 
     /**
-     * The invitation the ticket redeems.
+     * The invitation the invitation code redeems.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withTicket(Builder $query, string $ticket): void
+    protected function withInvitationCode(Builder $query, string $invitationCode): void
     {
-        $query->where('ticket_digest', InstallTicket::digestOf($ticket));
+        $query->where('code_digest', InvitationCode::digestOf($invitationCode));
     }
 
     /**

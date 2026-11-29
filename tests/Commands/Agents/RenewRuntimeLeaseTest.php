@@ -48,7 +48,7 @@ final class RenewRuntimeLeaseTest extends TestCase
         'users',
     ];
 
-    private const string NONCE = 'nonce-aaaaaaaaaaaaaaaa';
+    private const string INSTALLATION_SECRET = 'installation-secret-aaaaaaaaaaaaaaaa';
 
     public function test_a_live_main_runtime_renews_its_lease_by_server_time(): void
     {
@@ -105,7 +105,7 @@ final class RenewRuntimeLeaseTest extends TestCase
         $binding = $this->connected();
 
         $receipt = $this->signedRelayCall(
-            $this->relayCredential(self::NONCE),
+            $this->relayCredential(self::INSTALLATION_SECRET),
             "/host/bindings/{$binding->id}/presence",
             [
                 'bootId' => 'boot-1', 'sequence' => 1, 'release' => '1.0.0',
@@ -119,8 +119,8 @@ final class RenewRuntimeLeaseTest extends TestCase
 
     private function connected(): ProjectBinding
     {
-        $this->issueLine('the-ticket');
-        $redeemed = $this->redeemLine('the-ticket', self::NONCE)->assertCreated();
+        $this->issueLine('the-code');
+        $redeemed = $this->redeemLine('the-code', self::INSTALLATION_SECRET)->assertCreated();
 
         return ProjectBinding::query()->whereKey($redeemed->json('bindingId'))->sole();
     }
@@ -157,7 +157,7 @@ final class RenewRuntimeLeaseTest extends TestCase
     private function renew(ProjectBinding $binding, AgentRuntime $runtime): TestResponse
     {
         return $this->signedRelayCall(
-            $this->relayCredential(self::NONCE),
+            $this->relayCredential(self::INSTALLATION_SECRET),
             "/host/bindings/{$binding->id}/runtimes/{$runtime->id}/lease",
             ['authorityGeneration' => $binding->authority_generation, 'runtimeGeneration' => 1],
             (string) Str::uuid(),

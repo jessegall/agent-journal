@@ -61,3 +61,6 @@ healing	metaphor (doc 161): say restarting or repairing
 deposed	metaphor (doc 161): a worker another took over is replaced
 deposes	metaphor (doc 161): say replaces
 verb:fence	metaphor (doc 161): a worker another took over is refused as replaced (RefuseReplacedWorker)
+nonce	metaphor (doc 161): the secret an installation sends to get its binding back is its installation secret
+ticket	metaphor (doc 161): the one-time secret of an install line is its invitation code
+tickets	metaphor (doc 161): say invitation codes

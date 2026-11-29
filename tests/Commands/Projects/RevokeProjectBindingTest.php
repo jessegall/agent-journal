@@ -18,7 +18,7 @@ use App\Models\Projects\ProjectInvitation;
 use App\Projects\Commands\RevokeProjectBinding\RevokeProjectBindingCommand;
 use App\Projects\Values\BindingFolder;
 use App\Projects\Values\BindingOutcome;
-use App\Projects\Values\InstallTicket;
+use App\Projects\Values\InvitationCode;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -51,12 +51,12 @@ final class RevokeProjectBindingTest extends TestCase
         'users',
     ];
 
-    private const string NONCE = 'nonce-aaaaaaaaaaaaaaaa';
+    private const string INSTALLATION_SECRET = 'installation-secret-aaaaaaaaaaaaaaaa';
 
     public function test_the_console_revokes_a_connected_folder_and_its_host_as_the_owner(): void
     {
-        $this->issueLine('ticket-one');
-        $binding = (string) $this->redeemLine('ticket-one', self::NONCE)->assertCreated()->json('bindingId');
+        $this->issueLine('code-one');
+        $binding = (string) $this->redeemLine('code-one', self::INSTALLATION_SECRET)->assertCreated()->json('bindingId');
 
         $this->artisan('connections:revoke', ['binding' => $binding])->assertSuccessful();
 
@@ -66,10 +66,10 @@ final class RevokeProjectBindingTest extends TestCase
 
     public function test_two_tabs_revoking_one_binding_get_its_one_revocation_time_and_one_audit(): void
     {
-        $this->issueLine('ticket-one');
+        $this->issueLine('code-one');
         $binding = (string) $this->redeemLine(
-            'ticket-one',
-            'nonce-aaaaaaaaaaaaaaaa',
+            'code-one',
+            'installation-secret-aaaaaaaaaaaaaaaa',
         )->assertCreated()->json('bindingId');
 
         $first = $this->journal->asOwner(new RevokeProjectBindingCommand($binding));
@@ -91,8 +91,8 @@ final class RevokeProjectBindingTest extends TestCase
 
     public function test_a_live_bindings_relay_claims_on_a_shared_route_until_the_binding_is_revoked(): void
     {
-        $this->issueLine('the-ticket');
-        $binding = (string) $this->redeemLine('the-ticket', self::NONCE)->assertCreated()->json('bindingId');
+        $this->issueLine('the-code');
+        $binding = (string) $this->redeemLine('the-code', self::INSTALLATION_SECRET)->assertCreated()->json('bindingId');
 
         $this->relayClaim()->assertOk();
 
@@ -104,36 +104,36 @@ final class RevokeProjectBindingTest extends TestCase
 
     public function test_a_relay_is_refused_an_enrolled_hosts_route(): void
     {
-        $this->issueLine('the-ticket');
+        $this->issueLine('the-code');
         $binding = ProjectBinding::query()->with('host')->findOrFail(
-            $this->redeemLine('the-ticket', self::NONCE)->assertCreated()->json('bindingId'),
+            $this->redeemLine('the-code', self::INSTALLATION_SECRET)->assertCreated()->json('bindingId'),
         );
 
-        $this->signedRelayCall($this->relayCredential(self::NONCE), '/host/sign-ins/claim', [], (string) Str::uuid())
+        $this->signedRelayCall($this->relayCredential(self::INSTALLATION_SECRET), '/host/sign-ins/claim', [], (string) Str::uuid())
             ->assertForbidden()
             ->assertJsonPath('message', HostRoleRefused::forEnrolledOnly($binding->host_id)->getMessage());
     }
 
     public function test_a_revoked_bindings_host_is_refused_while_the_projects_other_binding_answers(): void
     {
-        $this->issueLine('ticket-one');
+        $this->issueLine('code-one');
         $first = ProjectBinding::query()->findOrFail(
-            $this->redeemLine('ticket-one', 'nonce-aaaaaaaaaaaaaaaa')->assertCreated()->json('bindingId'),
+            $this->redeemLine('code-one', 'installation-secret-aaaaaaaaaaaaaaaa')->assertCreated()->json('bindingId'),
         );
         ProjectInvitation::create(
             InstallAttempt::create($this->owner->id, 'join-action', $this->mainOf(Project::query()->sole())),
-            InstallTicket::digestOf('ticket-two'),
+            InvitationCode::digestOf('code-two'),
         );
-        $this->redeemLine('ticket-two', 'nonce-bbbbbbbbbbbbbbbb')->assertCreated();
+        $this->redeemLine('code-two', 'installation-secret-bbbbbbbbbbbbbbbb')->assertCreated();
 
         $this->journal->asOwner(new RevokeProjectBindingCommand($first->id));
 
-        $this->relayClaim('nonce-aaaaaaaaaaaaaaaa')->assertUnauthorized();
+        $this->relayClaim('installation-secret-aaaaaaaaaaaaaaaa')->assertUnauthorized();
         $revoked = ProjectBinding::query()->findOrFail($first->id);
         $this->assertSame(BindingReadiness::Revoked, $revoked->readinessAt(CarbonImmutable::now()));
         $this->assertSame(2, $revoked->authority_generation);
         $this->assertSame(2, ProjectBinding::query()->where('project_id', $first->project_id)->count());
-        $this->recoverBinding('nonce-bbbbbbbbbbbbbbbb')->assertOk();
+        $this->recoverBinding('installation-secret-bbbbbbbbbbbbbbbb')->assertOk();
     }
 
     public function test_every_step_is_audited_with_its_actor_and_no_secret(): void
@@ -141,8 +141,8 @@ final class RevokeProjectBindingTest extends TestCase
         $this->issueByOwner('action-1');
         $line = $this->issueByOwner('action-1');
         preg_match('#/install/([A-Za-z0-9_-]+) #', (string) $line['installLine'], $match);
-        $binding = $this->redeemLine($match[1], 'nonce-aaaaaaaaaaaaaaaa')->assertCreated()->json('bindingId');
-        $this->recoverBinding('nonce-aaaaaaaaaaaaaaaa')->assertOk();
+        $binding = $this->redeemLine($match[1], 'installation-secret-aaaaaaaaaaaaaaaa')->assertCreated()->json('bindingId');
+        $this->recoverBinding('installation-secret-aaaaaaaaaaaaaaaa')->assertOk();
         $this->journal->asOwner(new RevokeProjectBindingCommand($binding));
 
         $audits = array_reverse(self::newestAudits());
@@ -159,15 +159,15 @@ final class RevokeProjectBindingTest extends TestCase
         );
         $stored = (string) json_encode(array_map(fn (ConnectionAudit $audit) => $audit->getAttributes(), $audits));
         $this->assertStringNotContainsString($match[1], $stored);
-        $this->assertStringNotContainsString($this->relayCredential('nonce-aaaaaaaaaaaaaaaa'), $stored);
+        $this->assertStringNotContainsString($this->relayCredential('installation-secret-aaaaaaaaaaaaaaaa'), $stored);
         $this->assertStringNotContainsString('/Users/owner/shop', $stored);
     }
 
     public function test_a_binding_refuses_a_main_agent_of_another_project(): void
     {
-        $this->issueLine('the-ticket');
+        $this->issueLine('the-code');
         $binding = ProjectBinding::query()->with('host')->findOrFail(
-            $this->redeemLine('the-ticket', self::NONCE)->assertCreated()->json('bindingId'),
+            $this->redeemLine('the-code', self::INSTALLATION_SECRET)->assertCreated()->json('bindingId'),
         );
         $project = Project::query()->sole();
         $profile = Agent::query()->findOrFail($binding->main_agent_id)->profile_key;
@@ -184,14 +184,14 @@ final class RevokeProjectBindingTest extends TestCase
             $project,
             $this->mainOf($project),
             $stranger,
-            new BindingFolder('root-two', '/Users/owner/other', 'Laptop', 'nonce-cccccccccccccccc'),
+            new BindingFolder('root-two', '/Users/owner/other', 'Laptop', 'installation-secret-cccccccccccccccc'),
         );
     }
 
     private function relayClaim(): TestResponse
     {
         return $this->signedRelayCall(
-            $this->relayCredential(self::NONCE),
+            $this->relayCredential(self::INSTALLATION_SECRET),
             '/host/instructions/claim?limit=1&wait=0',
             [],
             (string) Str::uuid(),
@@ -206,12 +206,12 @@ final class RevokeProjectBindingTest extends TestCase
         return $this->issuedLine(['issuanceKey' => $issuanceKey]);
     }
 
-    private function recoverBinding(string $nonce): TestResponse
+    private function recoverBinding(string $installationSecret): TestResponse
     {
         return $this->signedRelayCall(
-            $this->relayCredential($nonce),
+            $this->relayCredential($installationSecret),
             '/api/project-connections/recover',
-            ['installationNonce' => $nonce],
+            ['installationSecret' => $installationSecret],
             (string) Str::uuid(),
         );
     }

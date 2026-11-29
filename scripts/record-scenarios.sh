@@ -159,7 +159,7 @@ run_machine_change() {
 
 connect_recorded_project() {
     [ -n "$1" ] || return 1
-    docker compose exec -T app cat /app/storage/recordings/drafts/connection-ticket |
+    docker compose exec -T app cat /app/storage/recordings/drafts/connection-invitation-code |
         sh programs/runner/scripts/install-relay.sh --for-recording "$1" "$2" "$3" "$PWD/scripts/record-project-relay.py"
 }
 

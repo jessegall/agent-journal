@@ -39,7 +39,7 @@ final readonly class IssueProjectInvitationHandler implements CommandHandler
             $pending->revoke();
         }
 
-        $invitation = ProjectInvitation::create($attempt, $command->ticketDigest);
+        $invitation = ProjectInvitation::create($attempt, $command->invitationCodeDigest);
         $type = $isFirstLine ? ConnectionAuditType::Issued : ConnectionAuditType::Replaced;
         ConnectionAudit::createForInvitation($type, $owner, $invitation);
 

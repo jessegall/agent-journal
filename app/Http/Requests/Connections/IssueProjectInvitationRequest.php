@@ -6,7 +6,7 @@ namespace App\Http\Requests\Connections;
 
 use App\Http\Requests\Concerns\ReadsOptionalText;
 use App\Projects\Commands\IssueProjectInvitation\IssueProjectInvitationCommand;
-use App\Projects\Values\InstallTicket;
+use App\Projects\Values\InvitationCode;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -56,12 +56,12 @@ final class IssueProjectInvitationRequest extends FormRequest
     }
 
     /**
-     * The command for a new line, carrying only the digest of its ticket.
+     * The command for a new line, carrying only the digest of its invitation code.
      */
-    public function commandFor(InstallTicket $ticket): IssueProjectInvitationCommand
+    public function commandFor(InvitationCode $invitationCode): IssueProjectInvitationCommand
     {
         return new IssueProjectInvitationCommand(
-            $ticket->digest(),
+            $invitationCode->digest(),
             $this->issuanceKey(),
             $this->projectId(),
             $this->environmentId(),

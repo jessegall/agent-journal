@@ -21,7 +21,7 @@ return new class extends Migration
             $table->text('canonical_root');
             $table->string('project_label');
             $table->string('machine_label');
-            $table->string('installation_nonce')->unique();
+            $table->string('installation_secret')->unique();
             $table->unsignedInteger('authority_generation')->default(1);
             $table->string('readiness')->default('pending');
             $table->timestampTz('last_contact_at')->nullable();

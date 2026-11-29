@@ -10,11 +10,11 @@ import (
 	"time"
 )
 
-// RedeemRequest mirrors App\Http\Requests\Connections\RedeemProjectInvitationRequest: an install line's ticket, the
+// RedeemRequest mirrors App\Http\Requests\Connections\RedeemProjectInvitationRequest: an install line's invitation code, the
 // credential this relay's host will sign with and the folder it connects.
 type RedeemRequest struct {
-	Ticket            string `json:"ticket"`
-	InstallationNonce string `json:"installationNonce"`
+	InvitationCode            string `json:"invitationCode"`
+	InstallationSecret string `json:"installationSecret"`
 	HostCredential    string `json:"hostCredential"`
 	RootID            string `json:"rootId"`
 	CanonicalRoot     string `json:"canonicalRoot"`
@@ -41,7 +41,7 @@ const (
 )
 
 // Redeem spends an install line once. It is the one call a relay makes before it has a host, so it is not signed;
-// the ticket is its authority. A reply that never arrives is ErrUncertain: recover with the same credential and nonce.
+// the invitation code is its authority. A reply that never arrives is ErrUncertain: recover with the same credential and installation secret.
 func Redeem(ctx context.Context, transport *http.Client, origin string, request RedeemRequest) (Redemption, error) {
 	content, err := json.Marshal(request)
 	if err != nil {
@@ -56,10 +56,10 @@ func Redeem(ctx context.Context, transport *http.Client, origin string, request 
 	return answer, nil
 }
 
-// Recover asks, signed with the credential the redemption staged, for the binding this installation nonce made.
-func (client *Client) Recover(ctx context.Context, installationNonce string) (Redemption, error) {
+// Recover asks, signed with the credential the redemption staged, for the binding this installation secret made.
+func (client *Client) Recover(ctx context.Context, installationSecret string) (Redemption, error) {
 	answer := Redemption{}
-	err := client.call(ctx, recoverTarget, map[string]string{"installationNonce": installationNonce}, &answer)
+	err := client.call(ctx, recoverTarget, map[string]string{"installationSecret": installationSecret}, &answer)
 
 	return answer, err
 }

@@ -10,7 +10,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One row of the owner's install attempts: reference, target, state, version, creation time and a spent one's
- * binding. Never a ticket.
+ * binding. Never an invitation code.
  */
 #[TypeScript]
 final class InstallAttemptRowData extends Data

@@ -17,14 +17,14 @@ use Tests\Support\Seeding\TestJournal;
 use Tests\Support\TestProjects;
 
 /**
- * A relay that lost what it redeemed recovers its binding by its installation nonce.
+ * A relay that lost what it redeemed recovers its binding by its installation secret.
  */
 #[TestsRoute('POST', 'connections.recover')]
 final class RecoverPostTest extends RouteEntryTestCase
 {
     use ConnectsProjects;
 
-    private const string NONCE = 'nonce-0123456789abcdef';
+    private const string INSTALLATION_SECRET = 'installation-secret-0123456789abcdef';
 
     protected function arrange(TestJournal $journal): RouteCall
     {
@@ -32,7 +32,7 @@ final class RecoverPostTest extends RouteEntryTestCase
 
         return RouteCall::as(Caller::Public, $relay)
             ->payload([
-                'installationNonce' => self::NONCE,
+                'installationSecret' => self::INSTALLATION_SECRET,
             ])
             ->reply(RecoverProjectBindingCommand::class, new Redemption(
                 $relay->hostId,
@@ -43,7 +43,7 @@ final class RecoverPostTest extends RouteEntryTestCase
             ))
             ->expects(RecoverProjectBindingCommand::class, [
                 'hostId' => $relay->hostId,
-                'installationNonce' => self::NONCE,
+                'installationSecret' => self::INSTALLATION_SECRET,
             ]);
     }
 
@@ -54,11 +54,11 @@ final class RecoverPostTest extends RouteEntryTestCase
      */
     private function redeemedRelay(): array
     {
-        $this->issueLine('the-ticket');
-        $redemption = $this->redeemLine('the-ticket', self::NONCE)->assertCreated();
+        $this->issueLine('the-code');
+        $redemption = $this->redeemLine('the-code', self::INSTALLATION_SECRET)->assertCreated();
 
         return [
-            new EnrolledHost((string) $redemption->json('hostId'), $this->relayCredential(self::NONCE)),
+            new EnrolledHost((string) $redemption->json('hostId'), $this->relayCredential(self::INSTALLATION_SECRET)),
             (string) $redemption->json('bindingId'),
         ];
     }

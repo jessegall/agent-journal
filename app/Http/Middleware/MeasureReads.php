@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Measures each request from before its actor is known until its response is built, and logs what it read. A path
- * that carries a secret, an install line's ticket or a share's token, is logged without it.
+ * that carries a secret, an install line's invitation code or a share's token, is logged without it.
  */
 final readonly class MeasureReads
 {

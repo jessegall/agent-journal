@@ -52,15 +52,15 @@ final class RecordBindingPresenceTest extends TestCase
         'inbox_members',
     ];
 
-    private const string NONCE = 'nonce-aaaaaaaaaaaaaaaa';
+    private const string INSTALLATION_SECRET = 'installation-secret-aaaaaaaaaaaaaaaa';
 
     private const string EARLIER_SESSIONS = 'reported what became of its earlier sessions';
 
     public function test_a_first_provisioned_report_turns_the_binding_ready_with_no_runtime(): void
     {
-        $binding = $this->connected(self::NONCE);
+        $binding = $this->connected(self::INSTALLATION_SECRET);
 
-        $reply = $this->notify(self::NONCE, $binding, 'boot-1', 1)->assertOk();
+        $reply = $this->notify(self::INSTALLATION_SECRET, $binding, 'boot-1', 1)->assertOk();
 
         $fresh = ProjectBinding::query()->findOrFail($binding);
         $this->assertSame(BindingReadiness::Ready, $fresh->readinessAt(CarbonImmutable::now()));
@@ -70,12 +70,12 @@ final class RecordBindingPresenceTest extends TestCase
 
     public function test_a_report_of_an_older_setup_after_a_new_one_changes_nothing(): void
     {
-        $binding = $this->connected(self::NONCE);
-        $this->notify(self::NONCE, $binding, 'boot-1', 1, setupGeneration: 2)->assertOk();
+        $binding = $this->connected(self::INSTALLATION_SECRET);
+        $this->notify(self::INSTALLATION_SECRET, $binding, 'boot-1', 1, setupGeneration: 2)->assertOk();
         $before = ProjectBinding::query()->findOrFail($binding);
 
         $this->travel(10)->seconds();
-        $stale = $this->notify(self::NONCE, $binding, 'boot-1', 2, setupGeneration: 1)->assertOk();
+        $stale = $this->notify(self::INSTALLATION_SECRET, $binding, 'boot-1', 2, setupGeneration: 1)->assertOk();
 
         $after = ProjectBinding::query()->findOrFail($binding);
         $this->assertSame(2, $stale->json('setupGeneration'));
@@ -86,12 +86,12 @@ final class RecordBindingPresenceTest extends TestCase
 
     public function test_a_replayed_older_sequence_changes_nothing(): void
     {
-        $binding = $this->connected(self::NONCE);
-        $this->notify(self::NONCE, $binding, 'boot-1', 5)->assertOk();
+        $binding = $this->connected(self::INSTALLATION_SECRET);
+        $this->notify(self::INSTALLATION_SECRET, $binding, 'boot-1', 5)->assertOk();
         $before = ProjectBinding::query()->findOrFail($binding);
 
         $this->travel(10)->seconds();
-        $this->notify(self::NONCE, $binding, 'boot-1', 3)->assertOk();
+        $this->notify(self::INSTALLATION_SECRET, $binding, 'boot-1', 3)->assertOk();
 
         $after = ProjectBinding::query()->findOrFail($binding);
         $this->assertSame(5, $after->report_sequence);
@@ -100,29 +100,29 @@ final class RecordBindingPresenceTest extends TestCase
 
     public function test_a_new_boot_takes_over_a_live_one_only_when_it_asks(): void
     {
-        $binding = $this->connected(self::NONCE);
-        $this->notify(self::NONCE, $binding, 'boot-1', 1)->assertOk();
+        $binding = $this->connected(self::INSTALLATION_SECRET);
+        $this->notify(self::INSTALLATION_SECRET, $binding, 'boot-1', 1)->assertOk();
 
-        $this->notify(self::NONCE, $binding, 'boot-2', 1)->assertConflict();
-        $taken = $this->notify(self::NONCE, $binding, 'boot-2', 1, isTakeover: true)->assertOk();
+        $this->notify(self::INSTALLATION_SECRET, $binding, 'boot-2', 1)->assertConflict();
+        $taken = $this->notify(self::INSTALLATION_SECRET, $binding, 'boot-2', 1, isTakeover: true)->assertOk();
 
         $this->assertSame(2, $taken->json('generation'));
     }
 
     public function test_a_report_from_another_host_is_refused(): void
     {
-        $binding = $this->connected(self::NONCE);
-        $this->connected('nonce-bbbbbbbbbbbbbbbb');
+        $binding = $this->connected(self::INSTALLATION_SECRET);
+        $this->connected('installation-secret-bbbbbbbbbbbbbbbb');
 
-        $this->notify('nonce-bbbbbbbbbbbbbbbb', $binding, 'boot-1', 1)->assertForbidden();
+        $this->notify('installation-secret-bbbbbbbbbbbbbbbb', $binding, 'boot-1', 1)->assertForbidden();
 
         $this->assertSame(BindingReadiness::Pending, ProjectBinding::query()->findOrFail($binding)->readiness);
     }
 
     public function test_the_binding_reads_offline_once_its_presence_expires_with_no_report(): void
     {
-        $binding = $this->connected(self::NONCE);
-        $this->notify(self::NONCE, $binding, 'boot-1', 1)->assertOk();
+        $binding = $this->connected(self::INSTALLATION_SECRET);
+        $this->notify(self::INSTALLATION_SECRET, $binding, 'boot-1', 1)->assertOk();
 
         $this->travel(ProjectBinding::PRESENCE_SECONDS + 1)->seconds();
 
@@ -136,9 +136,9 @@ final class RecordBindingPresenceTest extends TestCase
         $this->app->make(JournalCommands::class)
             ->runAsJournal(CommandEntry::HostControl, 'inbox install', new InstallInboxesCommand());
 
-        $binding = $this->connectedBinding('the-ticket', self::NONCE);
+        $binding = $this->connectedBinding('the-code', self::INSTALLATION_SECRET);
         $this->signedRelayCall(
-            $this->relayCredential(self::NONCE),
+            $this->relayCredential(self::INSTALLATION_SECRET),
             "/host/bindings/{$binding->id}/presence",
             [
                 'bootId' => 'boot-after-sleep',
@@ -160,16 +160,16 @@ final class RecordBindingPresenceTest extends TestCase
         $this->assertSame(0, AgentRuntime::query()->count());
     }
 
-    private function connected(string $nonce): string
+    private function connected(string $installationSecret): string
     {
-        $ticket = 'ticket-'.$nonce;
-        $this->issueLine($ticket);
+        $invitationCode = 'code-'.$installationSecret;
+        $this->issueLine($invitationCode);
 
-        return (string) $this->redeemLine($ticket, $nonce)->assertCreated()->json('bindingId');
+        return (string) $this->redeemLine($invitationCode, $installationSecret)->assertCreated()->json('bindingId');
     }
 
     private function notify(
-        string $nonce,
+        string $installationSecret,
         string $binding,
         string $bootId,
         int $sequence,
@@ -177,7 +177,7 @@ final class RecordBindingPresenceTest extends TestCase
         int $setupGeneration = 1,
     ): TestResponse {
         return $this->signedRelayCall(
-            $this->relayCredential($nonce),
+            $this->relayCredential($installationSecret),
             "/host/bindings/{$binding}/presence",
             [
                 'bootId' => $bootId,
@@ -194,20 +194,20 @@ final class RecordBindingPresenceTest extends TestCase
     /**
      * A redeemed binding whose relay reported it can run Claude Code isolated.
      */
-    private function connectedBinding(string $ticket, string $nonce): ProjectBinding
+    private function connectedBinding(string $invitationCode, string $installationSecret): ProjectBinding
     {
-        $binding = $this->redeemed($ticket, $nonce);
-        $this->notifyClaudeCode($nonce, $binding->id);
+        $binding = $this->redeemed($invitationCode, $installationSecret);
+        $this->notifyClaudeCode($installationSecret, $binding->id);
 
         return $binding;
     }
 
-    private function redeemed(string $ticket, string $nonce): ProjectBinding
+    private function redeemed(string $invitationCode, string $installationSecret): ProjectBinding
     {
-        $this->issueLine($ticket);
+        $this->issueLine($invitationCode);
 
         return ProjectBinding::query()->findOrFail(
-            $this->redeemLine($ticket, $nonce)->assertCreated()->json('bindingId'),
+            $this->redeemLine($invitationCode, $installationSecret)->assertCreated()->json('bindingId'),
         );
     }
 
@@ -216,16 +216,16 @@ final class RecordBindingPresenceTest extends TestCase
      */
     private function start(ProjectBinding $binding, array $changes): TestResponse
     {
-        return $this->signedStart(self::NONCE, $binding, $changes);
+        return $this->signedStart(self::INSTALLATION_SECRET, $binding, $changes);
     }
 
     /**
      * @param  array<string, string>  $changes
      */
-    private function signedStart(string $nonce, ProjectBinding $binding, array $changes): TestResponse
+    private function signedStart(string $installationSecret, ProjectBinding $binding, array $changes): TestResponse
     {
         return $this->signedRelayCall(
-            $this->relayCredential($nonce),
+            $this->relayCredential($installationSecret),
             "/host/bindings/{$binding->id}/runtimes",
             [
                 'rootId' => $binding->root_id,

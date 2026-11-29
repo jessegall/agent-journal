@@ -48,17 +48,17 @@ final class RedeemProjectInvitationTest extends TestCase
         'agent_sessions',
     ];
 
-    private const string TICKET = 'Tk3_x-9QvZ0aB1cD2eF3gH4iJ5kL6mN7oP8qR9sT0u';
+    private const string INVITATION_CODE = 'Tk3_x-9QvZ0aB1cD2eF3gH4iJ5kL6mN7oP8qR9sT0u';
 
     private const string GENERIC = 'This install line cannot be used.';
 
     public function test_a_redemption_makes_exactly_one_host_binding_and_main_agent_and_spends_the_line(): void
     {
-        $invitation = $this->issueLine(self::TICKET);
+        $invitation = $this->issueLine(self::INVITATION_CODE);
         $hosts = Host::query()->count();
         $agents = Agent::query()->count();
 
-        $reply = $this->redeemLine(self::TICKET, 'nonce-aaaaaaaaaaaaaaaa')->assertCreated();
+        $reply = $this->redeemLine(self::INVITATION_CODE, 'installation-secret-aaaaaaaaaaaaaaaa')->assertCreated();
 
         $binding = ProjectBinding::query()->sole();
         $this->assertSame($hosts + 1, Host::query()->count());
@@ -69,7 +69,7 @@ final class RedeemProjectInvitationTest extends TestCase
         $this->assertNull($reply->json('protocol'));
         $this->assertSame('https://journal.example.com', $reply->json('canonicalOrigin'));
         $this->assertSame(
-            Host::hashOf($this->relayCredential('nonce-aaaaaaaaaaaaaaaa')),
+            Host::hashOf($this->relayCredential('installation-secret-aaaaaaaaaaaaaaaa')),
             Host::query()->findOrFail($binding->host_id)->credential_hash,
         );
         $this->assertSame($binding->id, $invitation->fresh()?->binding_id);
@@ -78,9 +78,9 @@ final class RedeemProjectInvitationTest extends TestCase
 
     public function test_the_main_agent_works_in_its_binding_from_the_start(): void
     {
-        $this->issueLine(self::TICKET);
+        $this->issueLine(self::INVITATION_CODE);
 
-        $this->redeemLine(self::TICKET, 'nonce-aaaaaaaaaaaaaaaa')->assertCreated();
+        $this->redeemLine(self::INVITATION_CODE, 'installation-secret-aaaaaaaaaaaaaaaa')->assertCreated();
 
         $binding = ProjectBinding::query()->sole();
         $main = Agent::query()->findOrFail($binding->main_agent_id);
@@ -92,53 +92,53 @@ final class RedeemProjectInvitationTest extends TestCase
 
     public function test_the_binding_keeps_the_filesystem_identity_of_the_root_it_was_connected_from(): void
     {
-        $this->issueLine(self::TICKET);
+        $this->issueLine(self::INVITATION_CODE);
 
-        $this->redeemLine(self::TICKET, 'nonce-aaaaaaaaaaaaaaaa')->assertCreated();
+        $this->redeemLine(self::INVITATION_CODE, 'installation-secret-aaaaaaaaaaaaaaaa')->assertCreated();
 
         $this->assertSame('64768:1234:42', ProjectBinding::query()->sole()->root_identity);
     }
 
-    public function test_a_second_redemption_an_expired_revoked_or_wrong_ticket_get_the_same_generic_failure(): void
+    public function test_a_second_redemption_an_expired_revoked_or_wrong_invitation_code_get_the_same_generic_failure(): void
     {
-        $this->issueLine(self::TICKET);
-        $this->redeemLine(self::TICKET, 'nonce-aaaaaaaaaaaaaaaa')->assertCreated();
+        $this->issueLine(self::INVITATION_CODE);
+        $this->redeemLine(self::INVITATION_CODE, 'installation-secret-aaaaaaaaaaaaaaaa')->assertCreated();
 
-        $this->assertGeneric($this->redeemLine(self::TICKET, 'nonce-bbbbbbbbbbbbbbbb'));
-        $this->assertGeneric($this->redeemLine('wrong-ticket', 'nonce-cccccccccccccccc'));
+        $this->assertGeneric($this->redeemLine(self::INVITATION_CODE, 'installation-secret-bbbbbbbbbbbbbbbb'));
+        $this->assertGeneric($this->redeemLine('wrong-code', 'installation-secret-cccccccccccccccc'));
 
-        $revoked = $this->issueLine('revoked-ticket');
+        $revoked = $this->issueLine('revoked-code');
         $revoked->revoke();
-        $this->assertGeneric($this->redeemLine('revoked-ticket', 'nonce-dddddddddddddddd'));
+        $this->assertGeneric($this->redeemLine('revoked-code', 'installation-secret-dddddddddddddddd'));
 
-        $this->issueLine('expired-ticket');
+        $this->issueLine('expired-code');
         $this->travel(ProjectInvitation::LIFETIME_MINUTES + 1)->minutes();
-        $this->assertGeneric($this->redeemLine('expired-ticket', 'nonce-eeeeeeeeeeeeeeee'));
+        $this->assertGeneric($this->redeemLine('expired-code', 'installation-secret-eeeeeeeeeeeeeeee'));
 
         $this->assertSame(1, ProjectBinding::query()->count());
     }
 
     public function test_a_failure_inside_the_transaction_leaves_no_host_and_the_line_still_usable(): void
     {
-        $this->issueLine('first-ticket');
-        $this->redeemLine('first-ticket', 'nonce-aaaaaaaaaaaaaaaa')->assertCreated();
-        $this->issueLine(self::TICKET);
+        $this->issueLine('first-code');
+        $this->redeemLine('first-code', 'installation-secret-aaaaaaaaaaaaaaaa')->assertCreated();
+        $this->issueLine(self::INVITATION_CODE);
         $hosts = Host::query()->count();
 
-        $this->redeemLine(self::TICKET, 'nonce-aaaaaaaaaaaaaaaa')->assertServerError();
+        $this->redeemLine(self::INVITATION_CODE, 'installation-secret-aaaaaaaaaaaaaaaa')->assertServerError();
 
         $this->assertSame($hosts, Host::query()->count());
         $this->assertSame(1, ProjectBinding::query()->count());
-        $this->redeemLine(self::TICKET, 'nonce-ffffffffffffffff')->assertCreated();
+        $this->redeemLine(self::INVITATION_CODE, 'installation-secret-ffffffffffffffff')->assertCreated();
     }
 
     public function test_the_same_label_twice_makes_two_distinct_bindings(): void
     {
-        $this->issueLine('ticket-one');
-        $this->issueLine('ticket-two');
+        $this->issueLine('code-one');
+        $this->issueLine('code-two');
 
-        $this->redeemLine('ticket-one', 'nonce-aaaaaaaaaaaaaaaa')->assertCreated();
-        $this->redeemLine('ticket-two', 'nonce-bbbbbbbbbbbbbbbb')->assertCreated();
+        $this->redeemLine('code-one', 'installation-secret-aaaaaaaaaaaaaaaa')->assertCreated();
+        $this->redeemLine('code-two', 'installation-secret-bbbbbbbbbbbbbbbb')->assertCreated();
 
         $this->assertSame(2, ProjectBinding::query()->count());
         $this->assertSame(2, Project::query()->distinct()->count('key'));
@@ -146,7 +146,7 @@ final class RedeemProjectInvitationTest extends TestCase
 
     public function test_a_new_line_makes_one_project_with_one_main_environment_and_the_binding_in_it(): void
     {
-        $binding = $this->connected('new-ticket', 'nonce-aaaaaaaaaaaaaaaa');
+        $binding = $this->connected('new-code', 'installation-secret-aaaaaaaaaaaaaaaa');
 
         $environments = Environment::query()->where('project_id', $binding->project_id)->get();
         $this->assertSame(1, Project::query()->count());
@@ -156,11 +156,11 @@ final class RedeemProjectInvitationTest extends TestCase
 
     public function test_a_join_line_lands_in_the_environment_it_names(): void
     {
-        $first = $this->connected('new-ticket', 'nonce-aaaaaaaaaaaaaaaa');
+        $first = $this->connected('new-code', 'installation-secret-aaaaaaaaaaaaaaaa');
         $research = Environment::create(Project::query()->sole(), 'Research');
-        $ticket = $this->joinTicket($first->project_id, $research->id);
+        $invitationCode = $this->joinInvitationCode($first->project_id, $research->id);
 
-        $joined = $this->redeemLine($ticket, 'nonce-bbbbbbbbbbbbbbbb')->assertCreated();
+        $joined = $this->redeemLine($invitationCode, 'installation-secret-bbbbbbbbbbbbbbbb')->assertCreated();
 
         $binding = ProjectBinding::query()->findOrFail($joined->json('bindingId'));
         $this->assertSame($research->id, $binding->environment_id);
@@ -168,12 +168,12 @@ final class RedeemProjectInvitationTest extends TestCase
 
     public function test_a_join_line_whose_environment_is_gone_is_refused_and_stays_unspent(): void
     {
-        $first = $this->connected('new-ticket', 'nonce-aaaaaaaaaaaaaaaa');
+        $first = $this->connected('new-code', 'installation-secret-aaaaaaaaaaaaaaaa');
         $research = Environment::create(Project::query()->sole(), 'Research');
-        $ticket = $this->joinTicket($first->project_id, $research->id);
+        $invitationCode = $this->joinInvitationCode($first->project_id, $research->id);
         $research->delete();
 
-        $this->redeemLine($ticket, 'nonce-bbbbbbbbbbbbbbbb')->assertNotFound();
+        $this->redeemLine($invitationCode, 'installation-secret-bbbbbbbbbbbbbbbb')->assertNotFound();
 
         $this->assertSame(1, ProjectInvitation::query()->pending()->count());
         $this->assertSame(1, ProjectBinding::query()->count());
@@ -227,8 +227,8 @@ final class RedeemProjectInvitationTest extends TestCase
     public function test_a_spent_attempt_answers_its_binding_and_issues_no_new_line(): void
     {
         $issued = $this->issuedLine(['issuanceKey' => 'tab-a']);
-        preg_match('#/install/([A-Za-z0-9_-]+)#', (string) $issued['installLine'], $ticket);
-        $binding = $this->redeemLine($ticket[1], 'nonce-aaaaaaaaaaaaaaaa')->assertCreated()->json('bindingId');
+        preg_match('#/install/([A-Za-z0-9_-]+)#', (string) $issued['installLine'], $invitationCode);
+        $binding = $this->redeemLine($invitationCode[1], 'installation-secret-aaaaaaaaaaaaaaaa')->assertCreated()->json('bindingId');
 
         $stale = $this->refusedLine(['issuanceKey' => 'tab-a', 'attemptReference' => $issued['attemptReference']]);
 
@@ -245,25 +245,25 @@ final class RedeemProjectInvitationTest extends TestCase
         $response->assertNotFound()->assertJsonPath('message', self::GENERIC)->assertJsonPath('details', []);
     }
 
-    private function connected(string $ticket, string $nonce): ProjectBinding
+    private function connected(string $invitationCode, string $installationSecret): ProjectBinding
     {
-        $this->issueLine($ticket);
+        $this->issueLine($invitationCode);
 
-        $redeemed = $this->redeemLine($ticket, $nonce)->assertCreated();
-        $this->notifyClaudeCode($nonce, (string) $redeemed->json('bindingId'));
+        $redeemed = $this->redeemLine($invitationCode, $installationSecret)->assertCreated();
+        $this->notifyClaudeCode($installationSecret, (string) $redeemed->json('bindingId'));
 
         return ProjectBinding::query()->findOrFail($redeemed->json('bindingId'));
     }
 
-    private function joinTicket(string $projectId, string $environmentId): string
+    private function joinInvitationCode(string $projectId, string $environmentId): string
     {
         $issued = $this->issuedLine([
             'issuanceKey' => 'join-'.Str::random(6),
             'projectId' => $projectId,
             'environmentId' => $environmentId,
         ]);
-        preg_match('#/install/([A-Za-z0-9_-]+)#', (string) $issued['installLine'], $ticket);
+        preg_match('#/install/([A-Za-z0-9_-]+)#', (string) $issued['installLine'], $invitationCode);
 
-        return $ticket[1];
+        return $invitationCode[1];
     }
 }

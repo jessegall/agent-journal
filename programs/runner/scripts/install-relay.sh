@@ -1,11 +1,11 @@
 #!/bin/sh
 # The second stage of an install line: checks this folder and computer, installs the verified release, connects the
-# folder and puts journal on PATH.   sh install-relay.sh <origin> <version> <downloads folder>   (ticket on stdin)
+# folder and puts journal on PATH.   sh install-relay.sh <origin> <version> <downloads folder>   (invitation code on stdin)
 set -u
 
 main() {
-    local origin=$1 version=$2 downloads=$3 ticket target root installation placement connected
-    ticket=$(head -n 1)
+    local origin=$1 version=$2 downloads=$3 invitation_code target root installation placement connected
+    invitation_code=$(head -n 1)
     umask 077
     target=$(target_name "$downloads") || exit 1
     check_tools
@@ -14,7 +14,7 @@ main() {
     check_project_folder "$root"
     placement=$(find_command_placement) || exit 1
     installation=$(install_release "$origin" "$version" "$downloads" "$target" "$HOME/.journal-runner") || exit 1
-    connect_folder "$root" "$ticket" "$origin" "$installation"
+    connect_folder "$root" "$invitation_code" "$origin" "$installation"
     connected=$?
     place_command "$placement" "$installation/bin/journal" "$root"
     notify_connected "$connected" "$installation/bin/journal"
@@ -145,7 +145,7 @@ install_release() {
 # Ends 0 once the journal acknowledged the setup, 2 when its relay has not reached the journal yet; the line is spent.
 connect_folder() {
     local status
-    (cd "$1" && printf '%s\n' "$2" | "$4/bin/journal-runner" connect --ticket-stdin --origin "$3")
+    (cd "$1" && printf '%s\n' "$2" | "$4/bin/journal-runner" connect --invitation-code-stdin --origin "$3")
     status=$?
     case "$status" in
         0 | 2) return "$status" ;;
@@ -194,7 +194,7 @@ record_project() {
     installation=$(install_release "$origin" "$version" "$scratch/downloads" "$target" "$scratch/state") || return 1
     printf "%s\n" "$installation" > "$scratch/installation" || return 1
     python3 "$helper" connect "$scratch/project" \
-        "$installation/bin/journal-runner" connect --ticket-stdin --origin "$origin" --state "$scratch/state"
+        "$installation/bin/journal-runner" connect --invitation-code-stdin --origin "$origin" --state "$scratch/state"
 }
 
 if [ "${1:-}" = --for-recording ]; then

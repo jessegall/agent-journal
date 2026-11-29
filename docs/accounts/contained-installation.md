@@ -185,7 +185,7 @@ account shows as signed in.
 
 ### Install lines need the journal's own address, with no redirect
 
-An install line (`curl -fsSL https://<origin>/install/<ticket> | sh`) carries a live secret in its URL, and the
+An install line (`curl -fsSL https://<origin>/install/<invitation code> | sh`) carries a live secret in its URL, and the
 installer downloads every release file from that same origin. Before switching on Connect a project:
 
 - Set `agents.server_origin` to the canonical HTTPS origin users copy lines for, such as
@@ -195,7 +195,7 @@ installer downloads every release file from that same origin. Before switching o
   journal must serve it directly"; `journal-runner install-release` stops with a release-verification error and
   installs nothing.
 - Keep the proxy's access log from recording the path of `/install/*`, or strip its last segment, as the journal's
-  own log does: the journal answers it with `Cache-Control: no-store, private` and redacts the ticket, the relay
+  own log does: the journal answers it with `Cache-Control: no-store, private` and redacts the invitation code, the relay
   credential and the device code from every log record it writes.
 - Check it on the deployed server, from outside, before you issue the first line:
   `curl -sS -o /dev/null -w '%{http_code}\n' https://journal.example.com/releases/current/manifest.json` must print

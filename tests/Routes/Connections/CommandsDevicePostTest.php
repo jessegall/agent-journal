@@ -29,7 +29,7 @@ final class CommandsDevicePostTest extends RouteEntryTestCase
 {
     use ConnectsProjects;
 
-    private const string NONCE = 'nonce-0123456789abcdef';
+    private const string INSTALLATION_SECRET = 'installation-secret-0123456789abcdef';
 
     private const string SESSION_USE_REFUSAL = 'runs in a provider session';
 
@@ -104,11 +104,11 @@ final class CommandsDevicePostTest extends RouteEntryTestCase
      */
     private function redeemedRelay(): array
     {
-        $this->issueLine('the-ticket');
-        $redemption = $this->redeemLine('the-ticket', self::NONCE)->assertCreated();
+        $this->issueLine('the-code');
+        $redemption = $this->redeemLine('the-code', self::INSTALLATION_SECRET)->assertCreated();
 
         return [
-            new EnrolledHost((string) $redemption->json('hostId'), $this->relayCredential(self::NONCE)),
+            new EnrolledHost((string) $redemption->json('hostId'), $this->relayCredential(self::INSTALLATION_SECRET)),
             (string) $redemption->json('bindingId'),
         ];
     }
@@ -118,7 +118,7 @@ final class CommandsDevicePostTest extends RouteEntryTestCase
      */
     private function relay(string $target, array $body): TestResponse
     {
-        return $this->signedRelayCall($this->relayCredential(self::NONCE), $target, $body, (string) Str::uuid());
+        return $this->signedRelayCall($this->relayCredential(self::INSTALLATION_SECRET), $target, $body, (string) Str::uuid());
     }
 
     /**

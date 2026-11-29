@@ -6,7 +6,7 @@ namespace App\Projects\Values;
 
 /**
  * What issuing an install line answers: the invitation, when it expires, in ISO 8601, and the install attempt it
- * belongs to by its public reference and the version it is at now. The ticket is never part of it.
+ * belongs to by its public reference and the version it is at now. The invitation code is never part of it.
  */
 final readonly class IssuedInvitation
 {
