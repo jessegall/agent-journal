@@ -24,7 +24,8 @@ class InteractiveHelperReportListener(SaveListener[Changed[HookCall]]):
     def handle(self, event: Changed[HookCall], context: Context) -> None:
         call = event.row
         was_allowed = event.old_row is not None and event.old_row.answer == HookAnswer.ALLOWED
-        if call.hook != HookEventName.STOP.value or call.answer != HookAnswer.ALLOWED or was_allowed:
+        # a stop that waits on background work is a pause, not the end of the job: the session goes on when it ends
+        if call.hook != HookEventName.STOP.value or call.answer != HookAnswer.ALLOWED or was_allowed or call.has_background_work:
             return
         helper = self.agents.find(call.session_agent_id)
         if helper.ended_at is None and self.types.is_helper(helper.role) and self.types.find(helper.role).is_interactive:
