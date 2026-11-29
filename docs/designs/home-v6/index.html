@@ -4958,13 +4958,15 @@ let RUN19=0;
 function play19(){const c='main',run=++RUN19;if(!CONV[c])return;
   CONV[c].msgs.push(['me','How do the start retries work now?',undefined,{dl:{s:'sent',to:[['a1','read']]}}]);const i=CONV[c].msgs.length-1;
   SC[c]={mode:'anchor',i,fresh:true};STATE[c]='Working on your message';render();
-  const words=REPLY19.map(p=>p.split(' '));let pi=0,wi=0,msg=null;
-  setTimeout(function tick(){if(run!==RUN19||!CONV[c])return;
-    if(!msg){msg=['ag','now',''];CONV[c].msgs.push(msg)}
+  const words=REPLY19.map(p=>p.split(' '));let pi=0,wi=0;
+  /* Round 31: the reply is there at once, holding the turn's one log; its text streams in under the log. */
+  const T=window.turnLog,id=T.make(c,'Worked on your message'),mk=T.mark(id),msg=['ag','now',mk];CONV[c].msgs.push(msg);render();
+  T.run(id,[{pend:'Opening the turn',x:'Turn opened',d:'your message went in',ms:700},{pend:'Reading StartRetry.php',x:'Read app/Agents/StartRetry.php',d:'88 lines',ms:900}],()=>run===RUN19&&!!CONV[c]).then(ok=>{if(ok)setTimeout(tick,200)});
+  function tick(){if(run!==RUN19||!CONV[c])return;
     for(let n=0;n<3&&pi<words.length;n++){wi++;if(wi>words[pi].length){pi++;wi=1}}
-    msg[2]=words.slice(0,pi+1).map((w,k)=>(k<pi?w:w.slice(0,wi)).join(' ')).filter(Boolean).map(p=>esc(p)).join('<br><br>');
-    if(pi>=words.length){msg[2]=REPLY19.map(esc).join('<br><br>');STATE[c]='Idle · waits for you';render();return}
-    render();setTimeout(tick,110)},700)}
+    msg[2]=mk+words.slice(0,pi+1).map((w,k)=>(k<pi?w:w.slice(0,wi)).join(' ')).filter(Boolean).map(p=>esc(p)).join('<br><br>');
+    if(pi>=words.length){msg[2]=mk+REPLY19.map(esc).join('<br><br>');STATE[c]='Idle · waits for you';render();return}
+    render();setTimeout(tick,110)}}
 STEPS.scroll19=['38 · Sending, and the reply that follows','A short chat starts at the top, not pinned to the bottom. Press Play a send (or type and send): your message appears where it lands, near the top of the chat, settling with a short, calm fade (nothing slides in from the bottom), with empty room below it, and the reply streams into that room without the view moving. Once the reply reaches the composer, the view follows it, keeping the newest line just above the composer. Scroll up to read back while it streams: the following stops; scroll back down to the end, or send again, and it follows again.',''];
 Object.defineProperty(STEPS.scroll19,2,{get:()=>`<button class="tbtn" data-play19>Play a send</button> <button class="tbtn" data-again19>Start again</button>`});
 LOADERS.push(()=>{RUN19++;Object.keys(SC).forEach(k=>delete SC[k]);if(step!=='scroll19')return;
@@ -5022,11 +5024,13 @@ window.bootChat=function(c){const run={};BOOT[c]={phase:0,open:false,log:[],run}
     if(k<BOOT_LOG[i].length){b.log.push([clock(),...BOOT_LOG[i][k],i]);render();setTimeout(()=>next(i,k+1),900);return}
     if(i<2){b.phase=i+1;STATE[c]=i===0?'Starting the agent':'Starting · verifying';render();setTimeout(()=>next(i+1,0),700);return}
     setTimeout(()=>{const b2=BOOT[c];if(!b2||b2.run!==run||!CONV[c])return;b2.phase=3;STATE[c]='Idle · waits for you';
-      CONV[c].msgs.push(['ag','now',`${MEM[agentOf(c)].name} here. What should I work on?`]);render();focusFk('compose:'+c)},2200)};
+      /* Round 31: the start's lines live on as the one log at the top of the agent's hello. */
+      const T=window.turnLog,id=T.make(c,'Started the agent',b2.log.map(([tm,x,y])=>[tm,x,y]),false);
+      CONV[c].msgs.push(['ag','now',T.mark(id)+`${MEM[agentOf(c)].name} here. What should I work on?`]);render();focusFk('compose:'+c)},2200)};
   setTimeout(()=>next(0,0),1200)};
 WIRE_EXTRA.push(on=>on('[data-bstep]',b=>b.onclick=()=>{const [c,i]=b.dataset.bstep.split('|'),k=BOOT[c];if(!k)return;const was=!!(k.steps&&k.steps[i]);k.steps={};if(!was)k.steps[i]=true;render();focusFk(`bstep:${c}:${i}`)}));
 STEPS.boot20=['39 · A new chat starting','Agent 4 was just started from New chat. Until it is ready there is no composer: the chat shows, a fixed distance from its top and centred across, Starting Agent 4 with its mark breathing, and its three steps, Preparing, Starting the agent and Ready, each ticked as it passes. Each step is its own disclosure, with no separate log toggle: click a passed or active step to unfold its own log lines under it, in the chat\'s log style, and click again to fold them; one step is open at a time, and the active step keeps its working dots and its glimmer. The block never moves: only the steps\' text decides its centring. Every step\'s marker has one fixed slot whatever its state, and the working dots and the caret sit after the label out of the flow. Nothing is centred vertically: the block sits about 200 px from the chat\'s top (less on a short window) and flows down, so an open step\'s lines, with no box or border, push only what is below them down. Each step writes five to eight lines, one by one, so the start takes about twenty seconds to review. When it is ready the composer appears, focused, and Agent 4 says hello. Every chat started from New chat opens this way.',''];
-Object.defineProperty(STEPS.boot20,2,{get:()=>`<button class="tbtn" data-again20>Play again</button>`});
+Object.defineProperty(STEPS.boot20,2,{get:()=>`<button class="tbtn" data-again20>Play again</button>${BOOT[A.mainConv]&&BOOT[A.mainConv].phase>=3?` <button class="tbtn" data-send31>${window.next31(A.mainConv)==='follow'?'Send a follow-up':'Send the first message'}</button>`:''}`});
 LOADERS.push(()=>{Object.keys(BOOT).forEach(k=>delete BOOT[k]);if(step!=='boot20')return;seed();
   const c=newChat7(),a=agentOf(c),n=PK[c].n;delete PK[c];delete NOSESS[c];MEM[a].name='Agent '+n;CONV[c].name='Agent '+n;MAINS.add(a);
   MC.open=['main','m2',c];MC.seen=[c,'main','m2'];A.mainConv=c;setTimeout(()=>{if(step==='boot20'&&CONV[c])window.bootChat(c)},40)});
@@ -5128,8 +5132,9 @@ WIRE_EXTRA.push(on=>on('[data-tx21]',b=>b.onclick=()=>{const k=b.dataset.tx21;TX
 const r20Composer=composer;
 composer=function(c){return r20Composer(c).replace(/<button class="ib tech8[\s\S]*?<\/button>/,'')};
 STEPS.tx21=['40 · What the agent is doing, in the chat','Agent 1 wakes and its start retries once. What the journal does around it is one very small, very faint line in the chat, no icon, no count, no rule: it says what is happening, “Starting the agent”, then “Started the agent”. Click it to open its lines in place, each with its time; click again to close. The retry that worked is not shown as a failure: only a final failure turns the line red (“The agent did not start”, step 24). The starting screen (step 39) names its step the same way. Steps 22 to 24 show the same.',''];
-Object.defineProperty(STEPS.tx21,2,{get:()=>`<button class="tbtn" data-again21>Play again</button>`});
-const play21=()=>{TRUN++;CONV.main.msgs=TECH_BASE();techSeed();NOSESS.main='asleep';STATE.main='Idle';if(CPANEL&&CPANEL.kind==='tech')CPANEL=null;render();techPlay('main',TECH_PLANS.retry)};
+Object.defineProperty(STEPS.tx21,2,{get:()=>`<button class="tbtn" data-again21>Play again</button> <button class="tbtn" data-send31>Send a follow-up</button>`});
+/* Round 31: the wake is one log inside Agent 1's reply (window.send31). */
+const play21=()=>{TRUN++;CONV.main.msgs=TECH_BASE();techSeed();NOSESS.main='asleep';STATE.main='Idle';if(CPANEL&&CPANEL.kind==='tech')CPANEL=null;render();window.send31('main','wake')};
 LOADERS.push(()=>{Object.keys(TX21).forEach(k=>delete TX21[k]);if(step!=='tx21')return;MC.open=['main'];MC.seen=['main'];A.mainConv='main';CONV.main.msgs=TECH_BASE();
   NOSESS.main='asleep';STATE.main='Idle';setTimeout(()=>{if(step==='tx21')play21()},300)});
 AFTER_RENDER.push(()=>{const sl=$('#sLine');if(!sl)return;const g=$('[data-again21]',sl);if(g)g.onclick=()=>{Object.keys(TX21).forEach(k=>delete TX21[k]);play21()}});
@@ -5161,6 +5166,81 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 const R21_NOTES=[['What the agent is doing, in the chat (rounds 21 and 23)','No log button above the composer. Each run of technical lines (a wake, a start and its retries) is one very small, very faint line in the chat\'s flow, with no icon, count or rule, saying what is happening: Starting the agent, then Started the agent. It opens its lines in place and closes again. A retry that worked is not a failure; only a final failure is red (The agent did not start), and that start keeps its red line in the chat. The starting screen names its step the same way.']];
 NOTE_CARDS.push(...R21_NOTES);
 if(dn)dn.insertAdjacentHTML('beforeend',R21_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
+}
+
+/* =====================================================================================================================
+   Round 31: one log per turn, inside the agent's reply (user 34907). Everything the agent does for a turn (opening
+   the turn, starting or waking the agent, its runs) is one quiet line at the top of its reply, after the message it
+   answers. It says what runs now, with the busy dots only while a step runs; when the turn is done it names what
+   happened, and it opens its lines in place. A new chat keeps its own starting screen (step 39).
+   ===================================================================================================================== */
+{
+const TLOG={},SENT={};let TLID=0;
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+const stamp=()=>{const d=new Date();return [d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':')};
+const T31={
+  make:(c,done,lines,live)=>{const id=++TLID;TLOG[id]={c,done,lines:lines||[],now:'',wait:null,live:live!==false,open:false};return id},
+  mark:id=>`<!--tl:${id}-->`,
+  /* Runs the turn's steps: a step that runs shows its words and the dots; a wait shows the countdown without them. */
+  run:async(id,steps,alive)=>{const t=TLOG[id];
+    for(const st of steps){if(!alive())return false;
+      if(st.wait){t.lines.push([stamp(),st.x,st.d]);t.now=st.x;
+        for(let w=st.wait;w>0;w--){t.wait=w;render();await nap(250);if(!alive())return false}t.wait=null;continue}
+      t.now=st.pend;render();await nap(st.ms||800);if(!alive())return false;t.lines.push([stamp(),st.x,st.d])}
+    t.live=false;t.now='';render();return true},
+  /* The reply streams in under the log, in the same message. */
+  say:async(msg,id,text,alive)=>{const w=text.split(' ');
+    for(let n=3;n<w.length+3;n+=3){if(!alive())return;msg[2]=T31.mark(id)+esc(w.slice(0,n).join(' '));render();await nap(90)}}};
+function tlHtml(id){const t=TLOG[id];if(!t)return '';const runs=t.live&&t.wait==null,open=t.open;
+  const said=t.live?(t.wait!=null?`${t.now} · next try in ${t.wait} s`:t.now):`${t.done} · ${t.lines.length} steps`;
+  const lines=open?`<div class="xl31" id="tl31-${id}">${t.lines.map(([tm,x,y])=>`<div class="dbg"><span class="tm">${tm.slice(0,5)}</span><span class="mk8"><span class="dt"></span></span><span class="tx">${esc(x)}${y?` <i>· ${esc(y)}</i>`:''}</span></div>`).join('')||'<div class="dbg"><span class="tx"><i>Nothing yet</i></span></div>'}</div>`:'';
+  return `<button type="button" class="tx21 tl31${runs?' live':''}" data-tl31="${id}" data-fk="tl31:${id}" aria-expanded="${open}" aria-controls="tl31-${id}"${t.live?' role="status"':''}><span class="lb22">${esc(said)}</span>${runs?'<span class="dots22" aria-hidden="true"><i></i><i></i><i></i></span>':''}${I('caret','s13')}</button>${lines}`}
+const r30Chat=chatHtml;
+chatHtml=function(c){return r30Chat(c).replace(/<!--tl:(\d+)-->/g,(_,id)=>tlHtml(+id))};
+WIRE_EXTRA.push(on=>on('[data-tl31]',b=>b.onclick=()=>{const t=TLOG[b.dataset.tl31];if(!t)return;t.open=!t.open;render();focusFk('tl31:'+b.dataset.tl31)}));
+/* The turns the steps play: a first message and a follow-up to a running agent, and a wake of a sleeping one. */
+const OPEN31={pend:'Opening the turn',x:'Turn opened',d:'your message went in',ms:700};
+const PLANS31={
+  first:{msg:'Check the bell toast on small screens.',done:'Worked on your message',steps:[OPEN31,
+    {pend:'Reading Toast.vue',x:'Read resources/js/components/Toast.vue',d:'142 lines',ms:900},
+    {pend:'Running the toast tests',x:'Ran Toast.test.ts',d:'6 passed in 2.1 s',ms:1500}],
+    reply:'The toast is fine at 360 px except for one thing: its close button wraps under the text when the title is long. I can pin the button to the right edge and let the title shorten instead.'},
+  follow:{msg:'Yes, do that.',done:'Worked on your message',steps:[OPEN31,
+    {pend:'Editing Toast.vue',x:'Edited resources/js/components/Toast.vue',d:'4 lines',ms:1000},
+    {pend:'Running the toast tests',x:'Ran Toast.test.ts',d:'7 passed in 2.3 s',ms:1500}],
+    reply:'Done. The close button stays on the right and a long title ends in an ellipsis; I added a test for a long title at 360 px.'},
+  wake:{msg:'Check the bell toast on small screens.',done:'Started the agent and worked on your message',wake:true,steps:[
+    {pend:'Starting its container',x:'Container started',d:'journal-agent-1 · 0.9 s',ms:700},
+    {pend:'Checking the sign-in',x:'Sign-in checked',d:'Work (Max)',ms:600},
+    {pend:'Starting Claude Code',x:'Process started',d:'claude · pid 48219',ms:800},
+    {wait:10,x:'Wake failed, no answer in 30 s',d:'attempt 1 of 3'},
+    {pend:'Waking it, attempt 2 of 3',x:'Woke on attempt 2 of 3',d:'answered in 1.4 s',ms:1000},OPEN31,
+    {pend:'Reading Toast.vue',x:'Read resources/js/components/Toast.vue',d:'142 lines',ms:900}],
+    reply:'Back with you. The toast is fine at 360 px except for its close button, which wraps under a long title. I can pin it to the right edge.'}};
+/* Sends one scripted message: your message, then the reply holding its one log, then the reply's words. */
+async function send31(c,key){const p=PLANS31[key],a=agentOf(c),my=SENT[c]=(SENT[c]||0)+1,alive=()=>SENT[c]===my&&!!CONV[c];
+  const dl={s:'sent',to:[[a,p.wake?'waiting':'delivering']]};CONV[c].msgs.push(['me',esc(p.msg),undefined,{dl}]);
+  const id=T31.make(c,p.done),msg=['ag','now',T31.mark(id)];CONV[c].msgs.push(msg);STATE[c]=p.wake?'Starting the agent':'Working on your message';render();
+  if(!await T31.run(id,p.steps,alive))return;dl.to=[[a,'delivered']];delete NOSESS[c];STATE[c]='Working on your message';render();
+  await T31.say(msg,id,p.reply,alive);if(!alive())return;STATE[c]='Idle · waits for you';render()}
+const next31=c=>CONV[c].msgs.some(m=>m[0]==='me'&&m[1]===esc(PLANS31.first.msg))?'follow':'first';
+window.turnLog=T31;window.send31=send31;
+/* Step 39: once the start is done, the agent's hello carries the start's lines as its one log. */
+AFTER_RENDER.push(()=>{const sl=$('#sLine');if(!sl)return;
+  const f=$('[data-send31]',sl);if(f)f.onclick=()=>{const c=A.mainConv;if(!CONV[c])return;send31(c,step==='tx21'?'follow':next31(c))}});
+window.next31=c=>CONV[c]?next31(c):'first';
+STEPS.boot20[1]+=' Once it is ready, the starting screen is gone and its lines live on as the one log in Agent 4\'s hello: “Started the agent · 18 steps”, closed, at the top of the reply. Send the first message, then a follow-up: each reply opens with its own one log, right after your message, naming what runs now (Opening the turn, Reading Toast.vue, Running the toast tests) with the dots while it runs; when done it reads “Worked on your message · 3 steps” and the answer follows it in the same message.';
+STEPS.tx21[1]='Agent 1 is asleep; your message wakes it. Everything the journal and the agent do for that turn is one very small, very faint line at the top of Agent 1\'s reply, right after your message, never rows before it. It names what runs now, Starting its container, Checking the sign-in, Starting Claude Code, with three soft dots and a glimmer while a step runs. A wake that fails waits without dots: “Wake failed, no answer in 30 s · next try in 7 s”. Then Waking it, attempt 2 of 3, Opening the turn, Reading Toast.vue; the answer streams in under the line, and the line reads “Started the agent and worked on your message · 7 steps”. Click it to open its lines in place, each with its time; click again to close. Send a follow-up: its reply has its own one log, after your new message. Only a final failure is red (step 24).';
+STEPS.scroll19[1]+=' The reply opens with its one log, Opening the turn and Reading StartRetry.php with the dots while each runs, then “Worked on your message · 2 steps” above the text.';
+document.head.insertAdjacentHTML('beforeend',`<style>
+.tl31{margin:1px 0 4px}
+.tl31[aria-expanded=true]{margin-bottom:2px}
+.xl31{display:flex;flex-direction:column;gap:2px;padding:0 0 6px}
+.xl31 .dbg{cursor:default}
+</style>`);
+const R31_NOTES=[['One log per turn (round 31)','Everything the agent does for one turn (opening it, starting or waking the agent, reading, running) is one faint line at the top of its reply, right after your message: never separate rows before it, and never a second line for the same turn. While a step runs it says that step with three soft dots; a wait for the next try shows a countdown without dots; when the turn ends it names what happened and how many steps, and opens its lines in place. A new chat keeps its own starting screen; its lines then become the one log of the agent\'s hello.']];
+NOTE_CARDS.push(...R31_NOTES);
+if(dn)dn.insertAdjacentHTML('beforeend',R31_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
 }
 load();
 })();
