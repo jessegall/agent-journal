@@ -37,7 +37,11 @@ final readonly class DeclaredTypes
      * @param  Closure(list<string>, string): (list<string>|null)  $answers  what a call answers on receivers of these
      *                                                                       types, when the caller knows; null otherwise
      */
-    public function __construct(private Closure $answers) {}
+    /**
+     * @param  (Closure(Expr): (list<string>|null))|null  $values  the types of expressions the caller reads itself, such as
+     *                                                             literals or yields; null where it reads none
+     */
+    public function __construct(private Closure $answers, private Closure|null $values = null) {}
 
     /**
      * @return list<string>
@@ -46,6 +50,12 @@ final readonly class DeclaredTypes
     {
         if ($depth > self::DEEPEST) {
             return [];
+        }
+
+        $own = $this->values === null ? null : ($this->values)($expression);
+
+        if ($own !== null) {
+            return $own;
         }
 
         return match (true) {

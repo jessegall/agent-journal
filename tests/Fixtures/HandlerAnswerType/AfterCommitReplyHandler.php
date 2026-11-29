@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\PhpStan\HandlerAnswerType;
+namespace Tests\Fixtures\HandlerAnswerType;
 
 use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;

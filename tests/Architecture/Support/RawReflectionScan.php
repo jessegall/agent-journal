@@ -159,7 +159,11 @@ final readonly class RawReflectionScan implements FileScan
         return match (true) {
             $node instanceof Expr\New_ => array_map(
                 fn (string $name) => self::finding($node, "new {$name}", self::CONSTRUCTION_HINT),
-                self::natives($node->class instanceof Name ? [$node->class->toString()] : $this->types->typesOf($node->class)),
+                self::natives(match (true) {
+                    $node->class instanceof Name => [$node->class->toString()],
+                    $node->class instanceof Expr => $this->types->typesOf($node->class),
+                    default => [],
+                }),
             ),
             $node instanceof Expr\StaticCall && $node->class instanceof Name && $node->name instanceof Identifier => array_map(
                 fn (string $name) => self::finding($node, "{$name}::{$node->name->toString()}()", self::CONSTRUCTION_HINT),
@@ -248,7 +252,7 @@ final readonly class RawReflectionScan implements FileScan
     }
 
     /**
-     * @param  list<Stmt\ClassLike>  $classes
+     * @param  array<Stmt\ClassLike>  $classes
      * @return list<array{line: int, message: string}>
      */
     private function publicSignatureFindings(array $classes): array
@@ -276,7 +280,7 @@ final readonly class RawReflectionScan implements FileScan
     }
 
     /**
-     * @param  list<Identifier|Name|ComplexType|null>  $types
+     * @param  array<Identifier|Name|ComplexType|null>  $types
      * @return list<array{line: int, message: string}>
      */
     private static function signatureFindings(Node $node, array $types): array
@@ -305,7 +309,7 @@ final readonly class RawReflectionScan implements FileScan
     }
 
     /**
-     * @param  list<string>  $names
+     * @param  array<string>  $names
      * @return list<string>
      */
     private static function natives(array $names): array

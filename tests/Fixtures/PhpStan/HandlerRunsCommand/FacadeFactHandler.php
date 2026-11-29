@@ -6,7 +6,7 @@ namespace Tests\Fixtures\PhpStan\HandlerRunsCommand;
 
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandHandler;
-use Tests\Fixtures\PhpStan\HandlerAnswerType\CardDrawn;
+use Tests\Fixtures\HandlerAnswerType\CardDrawn;
 
 final readonly class FacadeFactHandler implements CommandHandler
 {

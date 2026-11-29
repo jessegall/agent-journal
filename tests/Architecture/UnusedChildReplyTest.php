@@ -18,7 +18,7 @@ final class UnusedChildReplyTest extends TestCase
     private const string HOW_TO_FIX = 'Each of these handlers yields a child and never uses its reply: run it after the'
         .' commit, or mark the handler AtomicChildren when it must commit with the handler:';
 
-    private const string FIXTURES = 'tests/Fixtures/PhpStan/HandlerAnswerType';
+    private const string FIXTURES = 'tests/Fixtures/HandlerAnswerType';
 
     public function test_no_handler_yields_a_child_whose_reply_it_never_uses(): void
     {
@@ -28,7 +28,7 @@ final class UnusedChildReplyTest extends TestCase
     public function test_only_an_unused_reply_of_an_unmarked_handler_is_found(): void
     {
         $this->assertSame(
-            [self::FIXTURES.'/UnusedDrawHandler.php:14 Tests\Fixtures\PhpStan\HandlerAnswerType\UnusedDrawHandler yields Tests\Fixtures\PhpStan\HandlerAnswerType\DrawCardCommand'],
+            [self::FIXTURES.'/UnusedDrawHandler.php:14 Tests\Fixtures\HandlerAnswerType\UnusedDrawHandler yields Tests\Fixtures\HandlerAnswerType\DrawCardCommand'],
             $this->unusedRepliesIn([self::FIXTURES]),
         );
     }

@@ -27,6 +27,8 @@ parameters:
         - tests/Architecture/Seeding/*
         # The attribute rules' own fixtures break the rules on purpose; their tests analyse them alone.
         - tests/Fixtures/PhpStan/*
+        # The handler answer fixtures hold wrong results on purpose; HandlerAnswerTypeTest reads their syntax trees.
+        - tests/Fixtures/HandlerAnswerType/*
         # The raw reflection fixtures use native reflection on purpose; RawReflectionTest reads their syntax trees.
         - tests/Fixtures/RawReflection/*
         # The static factory scan's fixture repeats calls and passes loose names on purpose; StaticFactoryScanTest reads it.
@@ -52,9 +54,6 @@ parameters:
         - tests/Fixtures/ArrayWrites/*
 
     level: 7
-
-rules:
-    - Tests\Architecture\PhpStan\HandlerAnswerTypeRule
 
 services:
     # In a command handler a yield answers the child command's declared result, and null for any other part.

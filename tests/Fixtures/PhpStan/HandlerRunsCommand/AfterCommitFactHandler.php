@@ -8,7 +8,7 @@ use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandHandler;
 use Generator;
-use Tests\Fixtures\PhpStan\HandlerAnswerType\CardDrawn;
+use Tests\Fixtures\HandlerAnswerType\CardDrawn;
 
 final readonly class AfterCommitFactHandler implements CommandHandler
 {
