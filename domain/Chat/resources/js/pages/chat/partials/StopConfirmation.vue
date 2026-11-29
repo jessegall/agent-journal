@@ -3,9 +3,10 @@ import Button from "@library/Button";
 import Dialog from "@library/Dialog";
 
 /**
- * Asks before the agent's session ends, naming the agent and what ending does; Close leaves everything as it is.
+ * Asks before the agent's session ends; only while the agent works it says that ending stops it. Cancel is focused
+ * first, and a refused end stays in the dialog with its reason.
  */
-defineProps<{ agentName: string; isPending: boolean }>();
+defineProps<{ agentName: string; isWorking: boolean; isPending: boolean; refusal: string | null }>();
 
 const emit = defineEmits<{ confirm: []; close: [] }>();
 </script>
@@ -14,17 +15,21 @@ const emit = defineEmits<{ confirm: []; close: [] }>();
   <Dialog
     :open="true"
     :title="`End ${agentName}'s session?`"
-    @close="emit('close')"
+    size="sm"
+    initial-focus="[data-cancel-end]"
+    @close="!isPending && emit('close')"
   >
-    <p class="text-body text-text">
-      Ending stops this session; the conversation stays, and your next message
-      starts the agent again.
-    </p>
+    <template v-if="isWorking">
+      <p class="text-body text-text">{{ agentName }} is working; this stops it.</p>
+    </template>
+    <template v-if="refusal">
+      <p class="text-small text-danger" role="alert">{{ refusal }}</p>
+    </template>
     <template #footer>
-      <Button variant="ghost" @click="emit('close')">Cancel</Button>
-      <Button variant="danger" :pending="isPending" @click="emit('confirm')"
-        >End session</Button
-      >
+      <Button variant="ghost" :disabled="isPending" data-cancel-end @click="emit('close')">Cancel</Button>
+      <Button variant="danger" :pending="isPending" data-confirm-end @click="emit('confirm')">{{
+        isPending ? "Ending…" : "End session"
+      }}</Button>
     </template>
   </Dialog>
 </template>

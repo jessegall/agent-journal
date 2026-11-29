@@ -25,7 +25,7 @@ import SessionAction from "./SessionAction.vue";
  */
 const props = defineProps<{ agent: AgentOptionData }>();
 
-// The actions another part of the chat draws: the composer's Stop, the chat list's End session and Switch driver….
+// The actions another part of the chat draws: the composer's Stop, the agent menu's End session and Switch driver.
 type BarActionType = Exclude<StatusActionData["type"], "interrupt" | "stop" | "switch">;
 
 const reload = useWindowReload();

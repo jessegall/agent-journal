@@ -2,7 +2,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 /**
  * The asks a chat sends to Home's one chat bar and its own list, from wherever it shows: New chat and choosing a chat
- * reach the bar's tabs; the list of one agent's chat opens from the caret on its tab or Option+F.
+ * reach the bar's tabs; the chat list opens from Find in the chat bar or Option+F.
  */
 
 // Each ask is counted, so asking twice for the same chat list answers twice.
@@ -38,7 +38,7 @@ export function requestChatList(agentId: string): void {
 }
 
 /**
- * Opens the list through the callback whenever the chat list of the agent it shows is chatListAsks for.
+ * Opens the list through the callback whenever Option+F asks for the chat list of the agent it shows.
  */
 export function onChatListRequest(agentId: () => string | undefined, open: () => void): void {
   watch(chatListAsks, (ask) => {

@@ -42,8 +42,8 @@ function change(setting: "model" | "effort", value: string | null): void {
 </script>
 
 <template>
-  <div v-if="agent.sessionId !== null && look" class="flex flex-wrap items-center gap-2 px-3 py-2" data-agent-run-settings>
-    <div class="flex items-center gap-1.5 text-small text-text-3">
+  <div v-if="agent.sessionId !== null && look" class="flex flex-col gap-1.5 border-b border-line px-3 py-2" data-agent-run-settings>
+    <div class="flex items-center justify-between gap-1.5 text-small text-text-3">
       <span aria-hidden="true">Model</span>
       <Select
         :model-value="agent.sessionModel"
@@ -53,7 +53,7 @@ function change(setting: "model" | "effort", value: string | null): void {
         @update:model-value="(chosen: string | null) => change('model', chosen)"
       />
     </div>
-    <div class="flex items-center gap-1.5 text-small text-text-3">
+    <div class="flex items-center justify-between gap-1.5 text-small text-text-3">
       <span aria-hidden="true">Effort</span>
       <Select
         :model-value="agent.sessionEffort"

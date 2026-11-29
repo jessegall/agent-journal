@@ -73,7 +73,10 @@ vi.mock("./Composer.vue", () => ({
   default: { name: "Composer", template: '<form aria-label="Composer" />' },
 }));
 vi.mock("./ConversationMenu.vue", () => ({
-  default: { name: "ConversationMenu", props: ["placement"], template: "<div />" },
+  default: { name: "ConversationMenu", template: "<div />" },
+}));
+vi.mock("./AgentMenu.vue", () => ({
+  default: { name: "AgentMenu", props: ["agent"], template: "<div><slot name=\"trigger\" /></div>" },
 }));
 vi.mock("./AgentSessionActions.vue", () => ({
   default: { template: "<div />" },
@@ -337,13 +340,14 @@ describe("ChatPane", () => {
     expect(pane.find("[data-agent-row]").exists()).toBe(true);
   });
 
-  it("places the agent's menu above the composer, so it opens upward over the chat", async () => {
+  it("places the agent's own menu above the composer, and no chat list there", async () => {
     revealedProps.value = new Set(["window_chat_conversation"]);
     const pane = mountPane();
     await flushPromises();
 
-    const menu = pane.get("[data-agent-row]").findComponent({ name: "ConversationMenu" });
-    expect(menu.props("placement")).toBe("above");
+    const row = pane.get("[data-agent-row]");
+    expect(row.findComponent({ name: "AgentMenu" }).props("agent")).toMatchObject({ id: pane.props("chat").agents[0].id });
+    expect(row.findComponent({ name: "ConversationMenu" }).exists()).toBe(false);
   });
 
   it("keeps showing a chat whose start runs as starting after a reload, with its composer", async () => {

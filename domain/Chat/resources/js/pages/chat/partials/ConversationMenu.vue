@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import Button from "@library/Button";
+import IconButton from "@library/IconButton";
+import Kbd from "@library/Kbd";
+import Icon from "@library/Icon";
 import ListBox from "@library/ListBox";
 import ChipButton from "@library/ChipButton";
 import Popover from "@library/Popover";
@@ -8,15 +11,10 @@ import { useHostProp } from "@library/hostProp";
 import { computed, ref, useTemplateRef, watch } from "vue";
 import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
 import { CHAT_LIST_FILTERS, chatListRows, type ChatListFilter } from "../../../chatList";
-import AgentRunSettings from "./AgentRunSettings.vue";
-import ConversationActions from "./ConversationActions.vue";
 import ConversationRow from "./ConversationRow.vue";
-import StopConfirmation from "./StopConfirmation.vue";
 import { onChatListRequest, requestChatChoice } from "../../../composables/useChatBarAsks";
 import { useAgentPages } from "../../../composables/useAgentPages";
 import { chooseChat } from "../../../chatChoice";
-import { useSessionEnd } from "../../../composables/useSessionEnd";
-import { useTurnInterrupt } from "../../../composables/useTurnInterrupt";
 import {
   carriesRecord,
   droppedRecord,
@@ -25,9 +23,9 @@ import {
 } from "../../../composables/useHandOver";
 
 /**
- * The one chat list, opened from the agent's name above its composer, the caret on its tab or Option+F, so the user
- * finds and opens any agent's chat: a search, filters, the chats on Home then the recent ones, retired agents behind a
- * toggle, and a bottom that stays. Shift+Enter opens a chat beside this one, and a dropped record is handed to that agent.
+ * The one chat list, opened from Find in the chat bar or Option+F, so the user finds and opens any agent's chat: a
+ * search, filters, the chats on Home then the recent ones, retired agents behind a toggle, and New chat at its foot.
+ * Shift+Enter opens a chat beside this one, and a dropped record is handed to that agent.
  */
 const props = withDefaults(
   defineProps<{
@@ -37,24 +35,18 @@ const props = withDefaults(
     selectedAgentId: string | undefined;
     // The chats Home shows now, listed first under On Home.
     openAgentIds: string[];
-    // Opened from above the composer, the list opens upward over the chat and moves nothing.
-    placement?: "below" | "above";
   }>(),
-  { placement: "below", nextAgents: null },
+  { nextAgents: null },
 );
 
 const emit = defineEmits<{
   newChat: [];
   openBeside: [agent: AgentOptionData];
-  switchDriver: [];
-  technicalDetails: [];
 }>();
-
-defineSlots<{ trigger(): unknown }>();
 
 const LIST_ID = "chat-list-rows";
 
-const trigger = useTemplateRef<InstanceType<typeof Button>>("trigger");
+const trigger = useTemplateRef<InstanceType<typeof IconButton>>("trigger");
 const anchor = computed<HTMLElement | null>(() => trigger.value?.$el ?? null);
 const isOpen = ref(false);
 const search = ref("");
@@ -120,35 +112,6 @@ const activeRowId = computed({
   },
 });
 
-const chosenAgent = computed(() => props.agents.find((agent) => agent.id === props.selectedAgentId));
-// The chosen agent's own terminal, offered while it runs in one.
-const terminalAgent = computed(() =>
-  chosenAgent.value?.hasTerminal === true && chosenAgent.value.sessionId !== null
-    ? chosenAgent.value
-    : undefined,
-);
-// The chosen agent while its status offers to stop its turn: Stop the turn keeps its session.
-const workingAgent = computed(() =>
-  chosenAgent.value?.status.actions.some((action) => action.type === "interrupt") === true
-    ? chosenAgent.value
-    : undefined,
-);
-const turnInterrupt = useTurnInterrupt();
-
-function stopTurn(): void {
-  isOpen.value = false;
-
-  if (workingAgent.value !== undefined) {
-    turnInterrupt.interrupt(workingAgent.value);
-  }
-}
-// The chosen agent, while its status offers to end its session; End session asks first.
-const endableAgent = computed(() =>
-  chosenAgent.value?.status.actions.some((action) => action.type === "stop") === true
-    ? chosenAgent.value
-    : undefined,
-);
-
 watch([search, filter, showsRetired], () => (activeIndex.value = 0));
 // Each opening of the list starts on its first row, never where the last one was left.
 watch(isOpen, (open) => {
@@ -195,16 +158,6 @@ function newChat(): void {
   emit("newChat");
 }
 
-function openTechnicalDetails(): void {
-  isOpen.value = false;
-  emit("technicalDetails");
-}
-
-function switchDriver(): void {
-  isOpen.value = false;
-  emit("switchDriver");
-}
-
 function openActive(): void {
   if (activeAgent.value !== undefined) {
     choose(activeAgent.value);
@@ -222,7 +175,7 @@ function openActiveBeside(event: KeyboardEvent): void {
   openBeside(activeAgent.value);
 }
 
-// The caret on the chosen tab and Option+F ask for the list of the agent this chat shows.
+// Option+F asks for the list of the agent this chat shows.
 onChatListRequest(() => props.selectedAgentId, () => (isOpen.value = true));
 
 function openOnDrag(event: DragEvent): void {
@@ -238,21 +191,6 @@ function handTo(event: DragEvent, agent: AgentOptionData): void {
   choose(agent);
 }
 
-const isEndAsked = ref(false);
-const sessionEnd = useSessionEnd();
-
-function endSession(): void {
-  const agent = endableAgent.value;
-
-  if (agent !== undefined) {
-    sessionEnd.end(agent, () => (isEndAsked.value = false));
-  }
-}
-
-function askEnd(): void {
-  isOpen.value = false;
-  isEndAsked.value = true;
-}
 </script>
 
 <template>
@@ -261,20 +199,16 @@ function askEnd(): void {
     @dragenter="openOnDrag"
     @dragover="carriesRecord($event) && $event.preventDefault()"
   >
-    <Button
-      variant="bare"
+    <IconButton
       ref="trigger"
-      type="button"
-      class="flex items-center gap-2.5 rounded-field py-[3px] pr-1.5 pl-[3px] text-left hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
-      aria-haspopup="dialog"
-      :aria-expanded="isOpen"
+      icon="search"
+      label="Find a chat or an agent · ⌥F"
+      haspopup="dialog"
+      :expanded="isOpen"
       data-chat-list-trigger
       @click="toggle"
-    >
-      <slot name="trigger" />
-    </Button>
-    <Popover v-model:open="isOpen" label="Chats" :anchor="anchor" :width="384" :placement="placement" :align="placement === 'above' ? 'right' : 'left'">
-      <AgentRunSettings v-if="chosenAgent && placement === 'above'" :agent="chosenAgent" />
+    />
+    <Popover v-model:open="isOpen" label="Chats" :anchor="anchor" :width="384" placement="below" align="right">
       <div @keydown.capture="openActiveBeside">
         <SearchField
           v-model="search"
@@ -378,30 +312,21 @@ function askEnd(): void {
           </Button>
         </template>
       </ListBox>
-      <ConversationActions
-        :chosen-agent="chosenAgent"
-        :terminal-agent="terminalAgent"
-        :endable-agent="endableAgent"
-        :working-agent="workingAgent"
-        @stop-turn="stopTurn"
-        @technical-details="openTechnicalDetails"
-        @new-chat="newChat"
-        @switch-driver="switchDriver"
-        @end-session="askEnd"
-      />
+      <div class="border-t border-line px-3 py-2">
+        <Button
+          variant="bare"
+          type="button"
+          class="flex w-full items-center gap-2 rounded-field px-1.5 py-1 text-left text-body text-text hover:bg-hover"
+          data-new-chat
+          @click="newChat"
+        >
+          <Icon name="plus" :size="14" />
+          <span class="flex flex-1 flex-col leading-[1.25]"
+            >New chat<small class="text-badge text-text-3">Starts another main agent</small></span
+          >
+          <Kbd>⌥N</Kbd>
+        </Button>
+      </div>
     </Popover>
-    <template v-if="isEndAsked && endableAgent">
-      <StopConfirmation
-        :agent-name="endableAgent.name"
-        :is-pending="sessionEnd.isPending.value"
-        @confirm="endSession"
-        @close="isEndAsked = false"
-      />
-    </template>
-    <template v-if="sessionEnd.refusal.value">
-      <p class="text-small text-danger" role="alert">
-        {{ sessionEnd.refusal.value }}
-      </p>
-    </template>
   </div>
 </template>

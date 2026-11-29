@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useAppContext } from "@library/appContext";
 import { router } from "@inertiajs/vue3";
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from "vue";
 import { arrivalAnnouncement } from "../../../composables/arrivalAnnouncement";
 import { useChatTimeline } from "../../../composables/useChatTimeline";
 import { openedRecordOf, recordKey } from "../../../recordPanel";
@@ -13,7 +13,6 @@ import type { AgentOptionData, ChatData } from "@generated/types/chat";
 import type { DockCardEnvelope } from "@library/dockCards";
 import type { ReplyTarget } from "../../../composables/useConversationIntents";
 import Button from "@library/Button";
-import Icon from "@library/Icon";
 import LayoutEmptyPage from "@library/LayoutEmptyPage";
 import { isRevealed } from "@library/protectedView";
 import { liveStage, retryLiveConnection } from "@library/liveConnection";
@@ -185,6 +184,13 @@ function closeSwitch(): void {
  * This view's own entries of the chat, merged by id in order, and paged back on request.
  */
 const timeline = useChatTimeline(conversation);
+
+const paneElement = useTemplateRef<HTMLElement>("paneElement");
+
+// After the user ended the agent's session, the keyboard continues in the composer.
+function focusComposer(): void {
+  void nextTick(() => paneElement.value?.querySelector<HTMLElement>('[aria-label="Composer"] textarea')?.focus());
+}
 
 // A room the viewer lost takes the focus with it: the keyboard continues from the chat list's trigger.
 watch(timeline.accessEnded, (ended) => {
@@ -384,26 +390,19 @@ watch(isShown, readOnOpen);
 
 <template>
   <section
+    ref="paneElement"
     class="@container flex h-full min-h-0 flex-col gap-2 px-[clamp(16px,4%,24px)]"
     aria-label="Chat"
   >
     <template v-if="offersChoice">
-      <div class="border-b border-border py-2">
+      <div class="flex items-center gap-2 border-b border-border py-2">
+        <span class="min-w-0 flex-1 truncate text-body text-text">{{ selected?.name ?? "Choose an agent" }}</span>
         <ConversationMenu
           :agents="chat.agents"
           :next-agents="chat.nextAgents"
           :selected-agent-id="chat.selectedAgentId"
           :open-agent-ids="selected ? [selected.id] : []"
-          @switch-driver="openSwitch"
-          @technical-details="agentLogAt = { lineId: null }"
-        >
-          <template #trigger>
-            <span class="text-body text-text">{{
-              selected?.name ?? "Choose an agent"
-            }}</span>
-            <Icon name="caret" :size="14" />
-          </template>
-        </ConversationMenu>
+        />
       </div>
     </template>
     <template v-if="isSwitchOpen && selected">
@@ -484,12 +483,11 @@ watch(isShown, readOnOpen);
         <template v-if="selected && !offersChoice">
           <AgentRow
             :agent="selected"
-            :agents="chat.agents"
-            :next-agents="chat.nextAgents"
             :inbox-id="conversation.inboxId"
             :seed="conversation.runningCommand"
             @switch-driver="openSwitch"
             @technical-details="agentLogAt = { lineId: null }"
+            @session-ended="focusComposer"
           />
         </template>
         <template v-else-if="selected">

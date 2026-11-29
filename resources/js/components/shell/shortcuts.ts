@@ -28,6 +28,13 @@ export const shortcutGroups: { title: string; shortcuts: Shortcut[] }[] = [
     ],
   },
   {
+    title: "Chats",
+    shortcuts: [
+      { keys: ["Alt", "N"], does: "New chat" },
+      { keys: ["Alt", "F"], does: "Find a chat or an agent" },
+    ],
+  },
+  {
     title: "Documents",
     shortcuts: [
       { keys: ["↑", "↓"], does: "Move the line cursor" },

@@ -34,7 +34,12 @@ const announcement = useStatusAnnouncement(
 
 <template>
   <div class="relative z-90 flex h-full min-w-0 flex-1 items-center gap-2" data-chosen-agent>
-    <ChatTabs :agents="data.agents" :selected-agent-id="data.selectedAgentId" :column-agent-ids="columnAgentIds" />
+    <ChatTabs
+      :agents="data.agents"
+      :next-agents="data.nextAgents"
+      :selected-agent-id="data.selectedAgentId"
+      :column-agent-ids="columnAgentIds"
+    />
     <template v-if="data.isSetupRequired">
       <span class="text-small whitespace-nowrap text-text-3"
         >No main agent yet: run <code>php artisan agents:install</code>.</span

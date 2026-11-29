@@ -9,24 +9,23 @@ import Toast from "@library/Toast";
 import { useAppContext } from "@library/appContext";
 import { useHostProp } from "@library/hostProp";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import type { AgentOptionData } from "@generated/types/chat";
+import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
 import { agentStateOf } from "../../../sessionLooks";
 import { useOpenChats } from "../../../composables/useOpenChats";
 import ChatLayoutPicker from "./ChatLayoutPicker.vue";
-import {
-  onChatChoiceRequest,
-  onNewChatRequest,
-  requestChatList,
-} from "../../../composables/useChatBarAsks";
+import ConversationMenu from "./ConversationMenu.vue";
+import { onChatChoiceRequest, onNewChatRequest } from "../../../composables/useChatBarAsks";
 import { chooseHomeChat } from "../../../chatChoice";
 import NewChatDialog from "./NewChatDialog.vue";
 
 /**
  * The open chats in Home's one chat bar, so the user moves between several agents: each tab shows the agent, its state
- * and unread count, the chosen one a caret that opens the chat list, and closing one leaves the agent working.
+ * and unread count, and closing one leaves the agent working. Find opens the chat list, which finds any chat.
  */
 const props = defineProps<{
   agents: AgentOptionData[];
+  // Where the chat list's next page starts; none when the agents given are all there are.
+  nextAgents: AgentPageCursorData | null;
   selectedAgentId: string | undefined;
   // The chats that have a column side by side, which their tabs underline.
   columnAgentIds: string[];
@@ -97,6 +96,17 @@ function chooseTab(id: string): void {
   if (agent !== undefined) {
     choose(agent);
   }
+}
+
+// Opening a chat beside the chosen one opens its tab and shows the open chats side by side.
+function openBeside(other: AgentOptionData): void {
+  openChats.open(other.id);
+
+  if (props.selectedAgentId !== undefined) {
+    openChats.open(props.selectedAgentId);
+  }
+
+  openChats.showColumns(Math.max(2, openChats.chats.columns));
 }
 
 function opened(agentId: string): void {
@@ -202,16 +212,6 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
                 >
               </template>
             </Tab>
-            <template v-if="agent.id === selectedAgentId">
-              <IconButton
-                icon="caret"
-                size="xs"
-                :tooltip="false"
-                :label="`The chat list, from ${agent.name}'s chat`"
-                :data-tab-caret="agent.id"
-                @click="requestChatList(agent.id)"
-              />
-            </template>
             <IconButton
               icon="close"
               size="xs"
@@ -238,7 +238,15 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
       <span class="@max-[820px]/bar:hidden">New chat</span>
     </Button>
     <span class="flex-1"></span>
-    <span class="flex flex-none items-center pr-1">
+    <span class="flex flex-none items-center gap-0.5 pr-1">
+      <ConversationMenu
+        :agents="agents"
+        :next-agents="nextAgents"
+        :selected-agent-id="selectedAgentId"
+        :open-agent-ids="openChats.chats.agentIds"
+        @new-chat="openNewChat"
+        @open-beside="openBeside"
+      />
       <ChatLayoutPicker />
     </span>
     <NewChatDialog

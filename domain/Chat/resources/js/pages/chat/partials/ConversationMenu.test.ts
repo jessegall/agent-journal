@@ -42,13 +42,12 @@ const agents = [
   chatAgent("old", "Old writer", { isRetired: true }),
 ];
 
-async function openList(shown: AgentOptionData[] = agents, placement?: "above") {
+async function openList(shown: AgentOptionData[] = agents) {
   const list = mount(ConversationMenu, {
     props: {
       agents: shown,
       selectedAgentId: "main",
       openAgentIds: ["main"],
-      placement,
     },
   });
   await list.get("[data-chat-list-trigger]").trigger("click");
@@ -171,9 +170,13 @@ describe("ConversationMenu", () => {
     expect(list.find("[data-add-someone]").exists()).toBe(false);
   });
 
-  it("opens upward when it is placed above, as the agent's menu over the composer is", async () => {
-    expect((await openList(agents, "above")).find("[data-popover-above]").exists()).toBe(true);
-    expect((await openList()).find("[data-popover-above]").exists()).toBe(false);
+  it("opens from Find, named for what it finds with its shortcut", async () => {
+    const list = await openList();
+    const find = list.get("[data-chat-list-trigger]");
+
+    expect(find.attributes("aria-label")).toBe("Find a chat or an agent · ⌥F");
+    expect(find.attributes("aria-expanded")).toBe("true");
+    expect(list.find("[data-popover-above]").exists()).toBe(false);
   });
 
   it("opens a chat with Enter after moving to it, and beside this one with Shift+Enter", async () => {
@@ -193,19 +196,21 @@ describe("ConversationMenu", () => {
     expect(visited).toEqual(["main"]);
   });
 
-  it("offers End session only while the chosen agent's status offers to stop it, and asks first", async () => {
-    const idle = await openList();
-    expect(idle.get("[data-end-session]").attributes("disabled")).toBeDefined();
-
-    const working = await openList([
+  it("holds New chat at its foot and no agent's actions", async () => {
+    const list = await openList([
       chatAgent("main", "Main agent", {
         sessionId: "session-1",
+        hasTerminal: true,
         status: { ...agents[0].status, actions: [{ type: "stop", label: "End session" }] },
       }),
     ]);
-    await working.get("[data-end-session]").trigger("click");
+    await list.get("[data-new-chat]").trigger("click");
 
-    expect(working.findComponent({ name: "StopConfirmation" }).exists()).toBe(true);
+    expect(list.emitted("newChat")).toHaveLength(1);
+    for (const action of ["end-session", "switch-driver", "technical-details", "stop-turn", "open-terminal"]) {
+      expect(list.find(`[data-${action}]`).exists()).toBe(false);
+    }
+    expect(list.find("[data-agent-run-settings]").exists()).toBe(false);
   });
 
   it("hands a record let go on a chat to that agent, whose chat opens", async () => {

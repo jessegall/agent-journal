@@ -34,7 +34,7 @@ function agentWith(facts: Partial<AgentOptionData> = {}): AgentOptionData {
 }
 
 function rowOf(agent: AgentOptionData) {
-  return mount(AgentRow, { props: { agent, agents: [agent], nextAgents: null, inboxId: "chat-1", seed: null } });
+  return mount(AgentRow, { props: { agent, inboxId: "chat-1", seed: null } });
 }
 
 describe("AgentRow", () => {
@@ -71,12 +71,14 @@ describe("AgentRow", () => {
     expect(row.find("[data-agent-settings]").exists()).toBe(false);
   });
 
-  it("opens the chat list with the agent's actions from its name", async () => {
+  it("opens the agent's own menu from its name, and no chat list", async () => {
     const row = rowOf(agentWith());
 
-    await row.get("[data-chat-list-trigger]").trigger("click");
+    await row.get("[data-agent-menu-trigger]").trigger("click");
     await flushPromises();
 
-    expect(row.get("[data-chat-list-trigger]").attributes("aria-expanded")).toBe("true");
+    expect(row.get("[data-agent-menu-trigger]").attributes("aria-expanded")).toBe("true");
+    expect(row.find("[data-agent-menu]").exists()).toBe(true);
+    expect(row.find("[data-chat-list-trigger]").exists()).toBe(false);
   });
 });

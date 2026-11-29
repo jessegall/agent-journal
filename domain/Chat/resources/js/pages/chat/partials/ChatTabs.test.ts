@@ -46,7 +46,7 @@ vi.mock("@library/keyedPost", () => ({
 
 const { default: ChatTabs } = await import("./ChatTabs.vue");
 const { useOpenChats } = await import("../../../composables/useOpenChats");
-const { onChatListRequest, requestNewChat } = await import("../../../composables/useChatBarAsks");
+const { requestChatList, requestNewChat } = await import("../../../composables/useChatBarAsks");
 
 function mainAgent(id: string, name: string, sessionState = "idle"): AgentOptionData {
   return {
@@ -67,6 +67,7 @@ function tabsFor(selectedAgentId: string, columnAgentIds: string[] = []) {
   return mount(ChatTabs, {
     props: {
       agents,
+      nextAgents: null,
       selectedAgentId,
       columnAgentIds,
     },
@@ -194,25 +195,32 @@ describe("ChatTabs", () => {
     expect(tabs.findComponent({ name: "NewChatDialog" }).exists()).toBe(false);
   });
 
-  it("carries a caret on the chosen tab alone, which asks for that chat's list", async () => {
+  it("opens the chat list from Find, and when Option+F asks for it, with no caret on any tab", async () => {
     useOpenChats("user-tabs").open("agent-3");
-    const asked: string[] = [];
-    const tabs = mount({
-      setup() {
-        onChatListRequest(() => "agent-2", () => asked.push("agent-2"));
+    const tabs = tabsFor("agent-2");
+    const find = tabs.get("[data-chat-list-trigger]");
 
-        return {};
-      },
-      template: "<div />",
-    });
-    const row = tabsFor("agent-2");
+    expect(tabs.find("[data-tab-caret]").exists()).toBe(false);
+    expect(find.attributes("aria-label")).toBe("Find a chat or an agent · ⌥F");
+    await find.trigger("click");
+    await flushPromises();
+    expect(find.attributes("aria-expanded")).toBe("true");
 
-    expect(row.findAll("[data-tab-caret]").map((caret) => caret.attributes("data-tab-caret"))).toEqual(["agent-2"]);
-    await row.get('[data-tab-caret="agent-2"]').trigger("click");
+    await find.trigger("click");
+    requestChatList("agent-2");
+    await flushPromises();
+    expect(find.attributes("aria-expanded")).toBe("true");
+  });
+
+  it("opens New chat from the chat list's foot", async () => {
+    const tabs = tabsFor("agent-2");
+
+    await tabs.get("[data-chat-list-trigger]").trigger("click");
+    await flushPromises();
+    await tabs.get("[data-new-chat]").trigger("click");
     await flushPromises();
 
-    expect(asked).toEqual(["agent-2"]);
-    tabs.unmount();
+    expect(tabs.findComponent({ name: "NewChatDialog" }).exists()).toBe(true);
   });
 
   it("picks two chats side by side from the one layout icon, underlining the tabs that have a column", async () => {
