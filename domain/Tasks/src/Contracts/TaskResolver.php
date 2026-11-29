@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Contracts;
 
-use App\Support\Layout\LayoutRowData;
-use Domain\Tasks\Values\TaskFilters;
-use Domain\Tasks\Values\TaskList;
 use App\CommandRules\Enums\ReadView;
+use App\Exceptions\AgentActorRequired;
+use App\Support\Layout\LayoutRowData;
 use Domain\Tasks\Data\TaskDetails;
 use Domain\Tasks\Exceptions\TaskMissing;
-use App\Exceptions\AgentActorRequired;
+use Domain\Tasks\Values\TaskFilters;
+use Domain\Tasks\Values\TaskList;
 use Domain\Tasks\Values\TaskSummary;
 use PhpOption\Option;
 

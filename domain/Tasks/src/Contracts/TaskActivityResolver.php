@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Contracts;
 
 use Domain\Tasks\Exceptions\TaskMissing;
-use Domain\Tasks\Values\TaskLogPage;
 use Domain\Tasks\Values\TaskHistoryPage;
+use Domain\Tasks\Values\TaskLogPage;
 use Domain\Tasks\Values\TaskProofPage;
 
 /**

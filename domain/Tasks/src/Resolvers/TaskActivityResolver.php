@@ -6,13 +6,13 @@ namespace Domain\Tasks\Resolvers;
 
 use Domain\Tasks\Contracts\TaskActivityResolver as TaskActivityResolverContract;
 use Domain\Tasks\Contracts\TaskVisibility;
-use Domain\Tasks\Models\TaskLogEntry;
-use Domain\Tasks\Values\TaskLogPage;
-use Illuminate\Database\Eloquent\Collection;
-use Domain\Tasks\Models\TaskHistoryEntry;
-use Domain\Tasks\Values\TaskHistoryPage;
 use Domain\Tasks\Models\TaskCheck;
+use Domain\Tasks\Models\TaskHistoryEntry;
+use Domain\Tasks\Models\TaskLogEntry;
+use Domain\Tasks\Values\TaskHistoryPage;
+use Domain\Tasks\Values\TaskLogPage;
 use Domain\Tasks\Values\TaskProofPage;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Reads a task's log, history and proofs a bounded page at a time for a caller who may read the task, reading one row
