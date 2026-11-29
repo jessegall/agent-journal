@@ -31,10 +31,6 @@ final class CreateMainAgentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'requestId' => [
-                'required',
-                'ulid',
-            ],
             'driver' => [
                 'required',
                 'string',

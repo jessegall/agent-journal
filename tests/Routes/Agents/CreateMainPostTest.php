@@ -31,7 +31,6 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
 
         foreach (['claude-opus-5-5', 'claude-sonnet-5-5'] as $model) {
             $this->journal->route('POST', 'agents.create-main', payload: [
-                'requestId' => strtolower((string) Str::ulid()),
                 'driver' => DefaultDrivers::CLAUDE_CODE,
                 'model' => $model,
             ])->assertRedirect()->assertInertiaFlash(CreateMainAgentController::CREATED_AGENT);
@@ -51,14 +50,13 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner()->idleAgent('Main', 'main-agent');
         $body = [
-            'requestId' => strtolower((string) Str::ulid()),
             'driver' => DefaultDrivers::CLAUDE_CODE,
             'model' => 'claude-opus-5-5',
         ];
         $agents = fn () => Agent::query()->where('name', 'like', 'Agent %')->pluck('id')->all();
 
         // The page sends its request key as the Idempotency-Key header, the same on a repeat of the same post.
-        $key = ['Idempotency-Key' => $body['requestId']];
+        $key = ['Idempotency-Key' => strtolower((string) Str::ulid())];
 
         $this->journal->route('POST', 'agents.create-main', payload: $body, headers: $key)->assertRedirect();
         $first = $agents();
@@ -76,7 +74,6 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
         $agents = Agent::query()->count();
 
         $this->journal->route('POST', 'agents.create-main', payload: [
-            'requestId' => strtolower((string) Str::ulid()),
             'driver' => DefaultDrivers::CLAUDE_CODE,
             'model' => 'claude-opus-5-5',
             'sourceType' => 'binding',
@@ -92,7 +89,6 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
         $this->journal->owner();
 
         $this->journal->route('POST', 'agents.create-main', payload: [
-            'requestId' => strtolower((string) Str::ulid()),
             'driver' => DefaultDrivers::CLAUDE_CODE,
             'model' => 'default',
             'sourceType' => 'laptop',
@@ -106,7 +102,6 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
         $this->journal->owner();
 
         $this->journal->route('POST', 'agents.create-main', payload: [
-            'requestId' => strtolower((string) Str::ulid()),
             'driver' => DefaultDrivers::CLAUDE_CODE,
             'model' => 'default',
             'title' => 'Fix the queue',
@@ -118,7 +113,6 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
         $this->journal->owner();
 
         $this->journal->route('POST', 'agents.create-main', payload: [
-            'requestId' => strtolower((string) Str::ulid()),
             'driver' => DefaultDrivers::CLAUDE_CODE,
             'model' => 'default',
             'effort' => 'medium',
@@ -133,7 +127,6 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
 
         return RouteCall::as(Caller::User)
             ->payload([
-                'requestId' => strtolower((string) Str::ulid()),
                 'driver' => DefaultDrivers::CLAUDE_CODE,
                 'model' => 'default',
             ])

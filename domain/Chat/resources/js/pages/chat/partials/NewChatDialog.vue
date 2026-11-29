@@ -101,7 +101,6 @@ function start(): void {
   keyedPost(
     createMainAgent.url(),
     {
-      requestId: key,
       driver: chosen.family,
       model: chosen.model,
       effort: chosen.effort,
