@@ -25,12 +25,9 @@ final readonly class ReadIdempotencyKey
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $this->key->set((string) $request->headers->get(self::HEADER, (string) Str::ulid()));
-
-        try {
-            return $next($request);
-        } finally {
-            $this->key->forget();
-        }
+        return $this->key->within(
+            (string) $request->headers->get(self::HEADER, (string) Str::ulid()),
+            fn (): Response => $next($request),
+        );
     }
 }

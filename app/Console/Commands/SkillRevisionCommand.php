@@ -25,9 +25,7 @@ final class SkillRevisionCommand extends Command
 
     public function handle(SkillAuthoringService $console): int
     {
-        return $this->printRefusals(function () use ($console) {
-            $console->actAsOwner();
-
+        return $this->printRefusals($console, function () use ($console) {
             $revision = SkillRevision::findNumbered(
                 $console->storedSkill($this->skillNumber()),
                 (int) $this->argument('revision'),

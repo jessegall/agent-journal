@@ -22,6 +22,7 @@ use App\Skills\Values\SkillRevisionResult;
 use App\Support\MarkdownText;
 use App\Values\SkillKey;
 use App\Values\SkillSection;
+use Closure;
 use Illuminate\Support\Str;
 
 /**
@@ -37,11 +38,18 @@ final readonly class SkillAuthoringService
     ) {}
 
     /**
+     * Runs the work as the configured owner, then gives back the actor held before.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     *
      * @throws ConsoleOwnerMissing
      */
-    public function actAsOwner(): void
+    public function within(Closure $work): mixed
     {
-        $this->console->actAsOwner();
+        return $this->console->within(fn (): mixed => $work());
     }
 
     /**

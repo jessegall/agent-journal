@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Support;
 
 use App\Files\Contracts\Files;
-use App\Files\Enums\Permissions;
 use App\Files\Enums\Place;
-use App\Files\Values\Depth;
 use App\Values\FilePath;
 use Illuminate\Process\Factory as ProcessFactory;
 
@@ -40,25 +38,21 @@ final readonly class PintFormatter
      */
     public function formattedAll(array $sources): array
     {
-        $folder = FilePath::in(Place::Temporary, 'pint-'.bin2hex(random_bytes(6)));
-        $this->files->makeFolder($folder, Permissions::Shared);
-        $files = [];
+        return $this->files->scratchFolder(function (FilePath $folder) use ($sources): array {
+            $files = [];
 
-        foreach (array_keys($sources) as $index => $key) {
-            $files[$key] = $folder->child("{$index}.php");
-            $this->files->write($files[$key], $sources[$key]);
-        }
+            foreach (array_keys($sources) as $index => $key) {
+                $files[$key] = $folder->child("{$index}.php");
+                $this->files->write($files[$key], $sources[$key]);
+            }
 
-        try {
             $this->processes->newPendingProcess()->path(base_path())->run([
                 'vendor/bin/pint',
                 $this->files->realPath($folder),
             ]);
 
             return array_map(fn (FilePath $file) => $this->files->read($file), $files);
-        } finally {
-            $this->files->deleteFolder($folder, Depth::levels(Depth::LEVEL_LIMIT));
-        }
+        });
     }
 
     /**

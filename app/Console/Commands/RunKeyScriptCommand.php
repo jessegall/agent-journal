@@ -23,17 +23,18 @@ final class RunKeyScriptCommand extends Command
 
     public function handle(ConsoleOwner $owner, CommandBus $commands): int
     {
-        $owner->actAsOwner();
         $requestKey = $this->option('request-key');
-        $key = $owner->useRequestKey($requestKey === null ? null : (string) $requestKey);
-        $agentId = (string) $this->argument('agent');
-        $session = AgentSession::query()->runningFor($agentId)->newestCreatedFirst()->firstOrFail();
-        $script = (string) $this->argument('script');
-        $receipt = $commands->run(new RunKeyScript($agentId, $session->id, $key, $script, $this->parameters()));
 
-        $this->line("Key script {$script} is request {$receipt->requestId} for agent {$agentId}.");
+        return $owner->withinKeyed($requestKey === null ? null : (string) $requestKey, function (string $key) use ($commands): int {
+            $agentId = (string) $this->argument('agent');
+            $session = AgentSession::query()->runningFor($agentId)->newestCreatedFirst()->firstOrFail();
+            $script = (string) $this->argument('script');
+            $receipt = $commands->run(new RunKeyScript($agentId, $session->id, $key, $script, $this->parameters()));
 
-        return self::SUCCESS;
+            $this->line("Key script {$script} is request {$receipt->requestId} for agent {$agentId}.");
+
+            return self::SUCCESS;
+        });
     }
 
     /**

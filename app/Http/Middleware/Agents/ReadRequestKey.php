@@ -61,11 +61,7 @@ final readonly class ReadRequestKey
 
         $givenKey = $request->string(self::FIELD)->value();
 
-        if ($usesBusReceipt && $givenKey !== '') {
-            $this->key->set($givenKey);
-        }
-
-        try {
+        $answer = function () use ($next, $request, $declaration): Response {
             $response = $next($request);
 
             if ($response->isSuccessful()) {
@@ -73,9 +69,9 @@ final readonly class ReadRequestKey
             }
 
             return self::answeredOk($response, $declaration);
-        } finally {
-            $this->key->forget();
-        }
+        };
+
+        return $usesBusReceipt && $givenKey !== '' ? $this->key->within($givenKey, $answer) : $answer();
     }
 
     /**

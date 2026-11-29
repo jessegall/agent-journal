@@ -54,7 +54,7 @@ final readonly class RunStateCommand implements Listener
         ));
 
         $status = $this->commands->requiresRequestKey($command::class)
-            ? $this->requestKey->independently($this->keyOf($answered), $run)
+            ? $this->requestKey->within($this->keyOf($answered), $run)
             : $run();
 
         if ($status !== CommandOriginStatus::Eligible) {

@@ -29,23 +29,20 @@ final class InstallShippedReadersCommand extends Command
      */
     public function handle(ConsoleOwner $owner, ShippedReaderInstaller $installer): int
     {
-        $project = $this->project();
-        $owner->actAsOwner();
+        return $owner->within(function () use ($installer): int {
+            $project = $this->project();
 
-        try {
             $installed = $installer->install(ToolVersions::ofProject(base_path()), base_path(), $project);
-        } finally {
-            $owner->finish();
-        }
 
-        if ($installed === []) {
-            $this->line('No installed tool matches a shipped reader.');
+            if ($installed === []) {
+                $this->line('No installed tool matches a shipped reader.');
+
+                return self::SUCCESS;
+            }
+
+            $this->line('Approved: '.implode(', ', $installed).'.');
 
             return self::SUCCESS;
-        }
-
-        $this->line('Approved: '.implode(', ', $installed).'.');
-
-        return self::SUCCESS;
+        });
     }
 }

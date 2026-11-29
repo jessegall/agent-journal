@@ -42,13 +42,11 @@ final readonly class AuthenticateUser
             throw JournalAccessDenied::forUser();
         }
 
-        $this->actors->set($user, $this->authorityOf($user, $request));
-
-        try {
-            return $next($request);
-        } finally {
-            $this->actors->clear();
-        }
+        return $this->actors->within(
+            ActorReference::of($user),
+            $this->authorityOf($user, $request),
+            fn (): Response => $next($request),
+        );
     }
 
     /**

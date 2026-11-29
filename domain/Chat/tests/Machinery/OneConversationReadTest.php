@@ -89,7 +89,7 @@ final class OneConversationReadTest extends TestCase
     {
         $visit = Request::create('/', 'GET', $query);
 
-        return $this->app->make(RequestKey::class)->independently(
+        return $this->app->make(RequestKey::class)->within(
             (string) Str::ulid(),
             fn () => $this->app->make(ChatWindowBuilder::class)->build($visit),
         );

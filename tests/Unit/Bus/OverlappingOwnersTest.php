@@ -20,12 +20,10 @@ final class OverlappingOwnersTest extends TestCase
         $database = $this->app->make(DatabaseManager::class);
         $this->app->make('config')->set('database.connections.second', [...$database->connection()->getConfig(), 'name' => 'second']);
         $units = $this->app->make(ActiveEventUnits::class);
-        $units->open($database->connection());
-
         $this->expectExceptionObject(OverlappingTransactionOwner::on('second', $database->getDefaultConnection()));
 
         try {
-            $units->open($database->connection('second'));
+            $units->within($database->connection(), fn () => $units->within($database->connection('second'), fn () => null));
         } finally {
             $database->purge('second');
         }
@@ -35,12 +33,13 @@ final class OverlappingOwnersTest extends TestCase
     {
         $database = $this->app->make(DatabaseManager::class);
         $units = $this->app->make(ActiveEventUnits::class);
-        $units->open($database->connection());
-        $this->app->forgetScopedInstances();
+        $units->within($database->connection(), function () use ($database): void {
+            $this->app->forgetScopedInstances();
+            $next = $this->app->make(ActiveEventUnits::class);
 
-        $next = $this->app->make(ActiveEventUnits::class);
+            $this->assertTrue($next->activeFor($database->connection())->isEmpty());
+        });
 
-        $this->assertNotSame($units, $next);
-        $this->assertTrue($next->activeFor($database->connection())->isEmpty());
+        $this->assertTrue($units->activeFor($database->connection())->isEmpty());
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine;
 
 use App\Engine\Exceptions\EngineConnectionLost;
+use Closure;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 
@@ -21,7 +22,26 @@ final class AdvisoryEngineLock
         private readonly EngineSettings $settings,
     ) {}
 
-    public function acquire(): void
+    /**
+     * Runs the work holding the engine's lock, and lets it go when the work ends, also when it throws.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    public function hold(Closure $work): mixed
+    {
+        $this->acquire();
+
+        try {
+            return $work();
+        } finally {
+            $this->release();
+        }
+    }
+
+    private function acquire(): void
     {
         $connection = $this->connection();
         $connection->statement('select pg_advisory_lock(?)', [$this->settings->lockKey]);
@@ -51,7 +71,7 @@ final class AdvisoryEngineLock
         }
     }
 
-    public function release(): void
+    private function release(): void
     {
         if ($this->ownerBackendId === null) {
             return;

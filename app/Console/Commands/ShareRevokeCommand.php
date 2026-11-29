@@ -20,16 +20,13 @@ final class ShareRevokeCommand extends Command
 
     public function handle(ConsoleOwner $owner, CommandBus $commands): int
     {
-        $owner->actAsOwner();
+        return $owner->withinKeyed($this->option('request-key') === null ? null : (string) $this->option('request-key'), function (string $key) use ($commands): int {
 
-        $key = $owner->useRequestKey(
-            $this->option('request-key') === null ? null : (string) $this->option('request-key'),
-        );
+            $summary = $commands->run(new RevokeShareCommand((string) $this->argument('share'), $key));
 
-        $summary = $commands->run(new RevokeShareCommand((string) $this->argument('share'), $key));
+            $this->line("Share {$summary->number} is {$summary->status->value}.");
 
-        $this->line("Share {$summary->number} is {$summary->status->value}.");
-
-        return self::SUCCESS;
+            return self::SUCCESS;
+        });
     }
 }

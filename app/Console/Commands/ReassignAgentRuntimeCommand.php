@@ -24,10 +24,9 @@ final class ReassignAgentRuntimeCommand extends Command
      */
     public function handle(ConsoleOwner $owner, CommandBus $commands): int
     {
-        $owner->actAsOwner();
-        $host = $this->option('host');
+        return $owner->within(function () use ($commands): int {
+            $host = $this->option('host');
 
-        try {
             $generation = $commands->run(new ReassignAgentRuntime(
                 (string) $this->argument('agent'),
                 (string) $this->argument('session'),
@@ -36,12 +35,10 @@ final class ReassignAgentRuntimeCommand extends Command
                 (string) $this->option('proof'),
                 (string) $this->option('reason'),
             ));
-        } finally {
-            $owner->finish();
-        }
 
-        $this->line("Reassigned: the runtime starts again as process generation {$generation}.");
+            $this->line("Reassigned: the runtime starts again as process generation {$generation}.");
 
-        return self::SUCCESS;
+            return self::SUCCESS;
+        });
     }
 }

@@ -11,10 +11,11 @@ use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Exceptions\CredentialRejected;
 use App\Hosts\Exceptions\ApiSignatureInvalid;
+use App\Support\ActorReference;
 use App\Support\AgentContext;
+use App\Support\ContainerScope;
 use Carbon\CarbonImmutable;
 use Closure;
-use Illuminate\Container\Container;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -33,7 +34,7 @@ final readonly class AuthenticateAgent
 
     public function __construct(
         private AgentContextFactory $contexts,
-        private Container $container,
+        private ContainerScope $scope,
         private CurrentActorSetter $actors,
         private CommandBus $commands,
         private PresenceWindow $presence,
@@ -54,17 +55,16 @@ final readonly class AuthenticateAgent
         }
 
         $context = $admitted->context;
-        $this->container->instance(AgentContext::class, $context);
-        $this->actors->set($context, $admitted->authority);
 
-        try {
-            $this->refreshHeartbeatOf($context);
+        return $this->scope->with(AgentContext::class, $context, fn (): Response => $this->actors->within(
+            ActorReference::of($context),
+            $admitted->authority,
+            function () use ($context, $next, $request): Response {
+                $this->refreshHeartbeatOf($context);
 
-            return $next($request);
-        } finally {
-            $this->actors->clear();
-            $this->container->forgetInstance(AgentContext::class);
-        }
+                return $next($request);
+            },
+        ));
     }
 
     /**

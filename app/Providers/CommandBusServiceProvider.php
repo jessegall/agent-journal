@@ -13,7 +13,6 @@ use App\Bus\CommandOriginChecks;
 use App\Bus\CommandStops;
 use App\Bus\CommandTransaction;
 use App\Bus\CommittedListenerFailures;
-use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CallerReceipts as CallerReceiptsContract;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandEnd as CommandEndContract;
@@ -50,7 +49,6 @@ use App\Resolvers\OperationResolver;
 use App\Support\ActiveEventUnits;
 use App\Support\CallerReceipts;
 use App\Support\CommandRegistry;
-use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -125,7 +123,6 @@ final class CommandBusServiceProvider extends ServiceProvider
             static fn (ConnectionEstablished $event) => self::refuseExplicitTransactionsOn($event->connection),
         );
 
-        $events->listen(CommandFinished::class, static fn () => self::finishConsoleOwner());
         // The audited child edges are checked once the commands are registered, so a bad edge stops the boot.
         $this->app->booted(fn () => $this->app->make(TrustedChildren::class));
     }
@@ -136,14 +133,6 @@ final class CommandBusServiceProvider extends ServiceProvider
         $connection->beforeStartingTransaction(
             static fn () => Container::getInstance()->make(CurrentTransaction::class)->assertNoExplicitTransaction(),
         );
-    }
-
-    /**
-     * A console command's owner leaves with it, so the next command starts with no actor.
-     */
-    private static function finishConsoleOwner(): void
-    {
-        Container::getInstance()->make(ConsoleOwner::class)->finish();
     }
 
     /**

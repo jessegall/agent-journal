@@ -50,12 +50,10 @@ final class AdvisoryEngineLockTest extends TestCase
     {
         $lock = $this->app->make(AdvisoryEngineLock::class);
 
-        $lock->acquire();
-
-        $this->assertTrue($lock->isHeld());
-        $this->assertFalse($this->doesRivalTakeTheLock());
-
-        $lock->release();
+        $lock->hold(function () use ($lock): void {
+            $this->assertTrue($lock->isHeld());
+            $this->assertFalse($this->doesRivalTakeTheLock());
+        });
 
         $this->assertFalse($lock->isHeld());
         $this->assertTrue($this->doesRivalTakeTheLock());
@@ -64,16 +62,17 @@ final class AdvisoryEngineLockTest extends TestCase
     public function test_a_terminated_engine_session_loses_the_lock_and_never_reconnects(): void
     {
         $lock = $this->app->make(AdvisoryEngineLock::class);
-        $lock->acquire();
         $engine = $this->databases->connection('engine');
-        $enginePid = (int) $engine->scalar('select pg_backend_pid()');
-
-        $this->rival()->statement('select pg_terminate_backend(?)', [$enginePid]);
-
-        $this->assertFalse($lock->isHeld());
-        $this->assertTrue($this->doesRivalTakeTheLock());
         $this->expectException(EngineConnectionLost::class);
-        $engine->scalar('select 1');
+
+        $lock->hold(function () use ($lock, $engine): void {
+            $enginePid = (int) $engine->scalar('select pg_backend_pid()');
+            $this->rival()->statement('select pg_terminate_backend(?)', [$enginePid]);
+
+            $this->assertFalse($lock->isHeld());
+            $this->assertTrue($this->doesRivalTakeTheLock());
+            $engine->scalar('select 1');
+        });
     }
 
     private function doesRivalTakeTheLock(): bool

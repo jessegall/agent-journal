@@ -24,20 +24,16 @@ final class SendDriverRequestAgainCommand extends Command
      */
     public function handle(ConsoleOwner $owner, CommandBus $commands): int
     {
-        $owner->actAsOwner();
-
-        try {
+        return $owner->within(function () use ($commands): int {
             $requestId = $commands->run(new SendDriverRequestAgain(
                 (string) $this->argument('request'),
                 (bool) $this->option('confirm-duplicate'),
                 (string) $this->option('reason'),
             ));
-        } finally {
-            $owner->finish();
-        }
 
-        $this->line("Sent again as request {$requestId}; it may arrive twice.");
+            $this->line("Sent again as request {$requestId}; it may arrive twice.");
 
-        return self::SUCCESS;
+            return self::SUCCESS;
+        });
     }
 }

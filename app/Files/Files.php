@@ -290,6 +290,29 @@ final class Files implements FilesContract
         }
     }
 
+    public function scratchFolder(Closure $work): mixed
+    {
+        $folder = FilePath::in(Place::Temporary, 'journal-scratch-'.bin2hex(random_bytes(8)));
+        $this->makeFolder($folder, Permissions::Shared);
+
+        try {
+            return $work($folder);
+        } finally {
+            $this->deleteFolder($folder, Depth::levels(Depth::LEVEL_LIMIT));
+        }
+    }
+
+    public function writtenFor(FilePath $file, string $bytes, Permissions $permissions, Closure $work): mixed
+    {
+        $this->write($file, $bytes, $permissions);
+
+        try {
+            return $work();
+        } finally {
+            $this->delete($file);
+        }
+    }
+
     public function freeSpace(Place $place): int
     {
         $free = disk_free_space($this->roots->root($place));

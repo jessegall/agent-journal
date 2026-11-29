@@ -104,22 +104,12 @@ final class CommandDispatchTest extends CommandBusTestCase
     public function test_the_ninth_nested_dispatch_is_refused_and_the_count_comes_back_down(): void
     {
         $nesting = $this->app->make(CommandNesting::class);
+        $nest = function (int $level) use (&$nest, $nesting): void {
+            $nesting->within(AddItemCommand::class, fn () => $level < 9 ? $nest($level + 1) : null);
+        };
 
-        foreach (range(1, 8) as $level) {
-            $nesting->enter(AddItemCommand::class);
-        }
-
-        try {
-            $nesting->enter(AddItemCommand::class);
-            $this->fail('A ninth level was let through.');
-        } catch (CommandNestingTooDeep) {
-            foreach (range(1, 8) as $level) {
-                $nesting->leave();
-            }
-        }
-
-        $nesting->enter(AddItemCommand::class);
-        $this->addToAssertionCount(1);
+        $this->assertThrows(fn () => $nest(1), CommandNestingTooDeep::class);
+        $this->assertTrue($nesting->isEmpty());
     }
 
     private function cardBus(): CommandBus

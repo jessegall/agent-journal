@@ -25,6 +25,7 @@ use App\Bus\TransactionListenerDrain;
 use App\Bus\Values\TransactionOptions;
 use App\Support\ActiveEventUnits;
 use App\Support\StackTransaction;
+use Closure;
 use Domain\Rules\RulesDomain;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\TasksDomain;
@@ -325,10 +326,7 @@ final class RunInTransactionTest extends TestCase
         $this->app->make(Dispatcher::class)->listen(RowRenamed::class, function (): void {
             throw new RuntimeException('the broadcaster failed');
         });
-        $nesting = $this->app->make(CommandNesting::class);
-        $nesting->enter(StartTaskCommand::class);
-
-        try {
+        $this->app->make(CommandNesting::class)->within(StartTaskCommand::class, function () use ($first, $second): void {
             $this->commit(function () use ($first, $second): void {
                 $first->rename('first');
                 $second->rename('second');
@@ -339,9 +337,7 @@ final class RunInTransactionTest extends TestCase
                 RuntimeException::class,
                 self::FAILURE,
             );
-        } finally {
-            $nesting->leave();
-        }
+        });
 
         $this->assertCount(2, $sink->taken);
     }
@@ -551,31 +547,33 @@ final class RunInTransactionTest extends TestCase
     public function test_saves_of_a_b_a_yield_their_facts_in_save_order(): void
     {
         $this->prepareEventUnit();
-        $unit = $this->openUnit();
-        [$first, $second] = [new RaisingRow(), new RaisingRow()];
+        $this->withinUnit(function (EventUnit $unit): void {
+            [$first, $second] = [new RaisingRow(), new RaisingRow()];
 
-        $first->rename('x');
-        $second->rename('y');
-        $first->rename('z');
-        $this->drain($unit, []);
+            $first->rename('x');
+            $second->rename('y');
+            $first->rename('z');
+            $this->drain($unit, []);
 
-        $this->assertEquals(
-            [new RowRenamed($first->id, 'x'), new RowRenamed($second->id, 'y'), new RowRenamed($first->id, 'z')],
-            $unit->batch(),
-        );
+            $this->assertEquals(
+                [new RowRenamed($first->id, 'x'), new RowRenamed($second->id, 'y'), new RowRenamed($first->id, 'z')],
+                $unit->batch(),
+            );
+        });
     }
 
     public function test_a_selectively_faked_business_event_leaves_the_capture_on(): void
     {
         $this->prepareEventUnit();
         Event::fake([RowRenamed::class]);
-        $unit = $this->openUnit();
-        $row = new RaisingRow();
+        $this->withinUnit(function (EventUnit $unit): void {
+            $row = new RaisingRow();
 
-        $row->rename('x');
-        $this->drain($unit, []);
+            $row->rename('x');
+            $this->drain($unit, []);
 
-        $this->assertEquals([new RowRenamed($row->id, 'x')], $unit->batch());
+            $this->assertEquals([new RowRenamed($row->id, 'x')], $unit->batch());
+        });
     }
 
     public function test_many_saves_without_facts_hold_only_the_row_saved_last(): void
@@ -600,33 +598,35 @@ final class RunInTransactionTest extends TestCase
     public function test_a_transaction_listener_runs_on_drain_and_its_fact_follows_its_siblings(): void
     {
         $this->prepareEventUnit();
-        $unit = $this->openUnit();
-        [$first, $second] = [new RaisingRow(), new RaisingRow()];
+        $this->withinUnit(function (EventUnit $unit): void {
+            [$first, $second] = [new RaisingRow(), new RaisingRow()];
 
-        $first->rename('first');
-        $second->rename('second');
-        $this->drain($unit, [RowRenamed::class => [NotesFirstRename::class.'@handle']]);
+            $first->rename('first');
+            $second->rename('second');
+            $this->drain($unit, [RowRenamed::class => [NotesFirstRename::class.'@handle']]);
 
-        $this->assertEquals(
-            [new RowRenamed($first->id, 'first'), new RowRenamed($second->id, 'second'), new RowNoted($first->id)],
-            $unit->batch(),
-        );
+            $this->assertEquals(
+                [new RowRenamed($first->id, 'first'), new RowRenamed($second->id, 'second'), new RowNoted($first->id)],
+                $unit->batch(),
+            );
+        });
     }
 
     public function test_a_loop_of_transaction_listeners_stops_at_the_limit_naming_the_chain(): void
     {
         $this->prepareEventUnit();
-        $unit = $this->openUnit();
-        new RaisingRow()->rename('again');
-        $chain = array_fill(0, TransactionListenerDrain::CAUSAL_DEPTH_LIMIT + 1, RowRenamed::class);
+        $this->withinUnit(function (EventUnit $unit): void {
+            new RaisingRow()->rename('again');
+            $chain = array_fill(0, TransactionListenerDrain::CAUSAL_DEPTH_LIMIT + 1, RowRenamed::class);
 
-        $this->expectExceptionObject(CausalDepthExceeded::along($chain, TransactionListenerDrain::CAUSAL_DEPTH_LIMIT));
+            $this->expectExceptionObject(CausalDepthExceeded::along($chain, TransactionListenerDrain::CAUSAL_DEPTH_LIMIT));
 
-        try {
-            $this->drain($unit, [RowRenamed::class => [RenamesAgain::class.'@handle']]);
-        } finally {
-            $this->assertTrue($unit->hasFailed());
-        }
+            try {
+                $this->drain($unit, [RowRenamed::class => [RenamesAgain::class.'@handle']]);
+            } finally {
+                $this->assertTrue($unit->hasFailed());
+            }
+        });
     }
 
     public function test_only_a_model_that_raises_events_registers_the_capture(): void
@@ -640,9 +640,12 @@ final class RunInTransactionTest extends TestCase
         $this->assertFalse($dispatcher?->hasListeners('eloquent.saved: '.OwnRowWriter::class));
     }
 
-    private function openUnit(): EventUnit
+    /**
+     * @param  Closure(EventUnit): void  $work
+     */
+    private function withinUnit(Closure $work): void
     {
-        return $this->app->make(ActiveEventUnits::class)->open(new RaisingRow()->getConnection());
+        $this->app->make(ActiveEventUnits::class)->within(new RaisingRow()->getConnection(), fn (EventUnit $unit) => $work($unit));
     }
 
     /**
@@ -792,11 +795,12 @@ final class RunInTransactionTest extends TestCase
         $this->prepareRaisedOutsideUnit();
         $this->app->make(OutsideCommandAllowance::class)->forbid();
         $row = new RaisingRow();
-        $this->app->make(ActiveEventUnits::class)->open($row->getConnection());
+        $this->app->make(ActiveEventUnits::class)->within($row->getConnection(), function () use ($row): void {
 
-        $row->rename('inside');
+            $row->rename('inside');
 
-        $this->assertTrue($row->exists);
+            $this->assertTrue($row->exists);
+        });
     }
 
     public function test_in_the_tests_a_bare_save_keeps_its_fact_on_the_instance(): void
@@ -870,17 +874,17 @@ final class RunInTransactionTest extends TestCase
     private function command(callable $work): void
     {
         $call = CommandCall::of(new StartTaskCommand('task'), 'Tasks', true, false, null);
-        $nesting = $this->app->make(CommandNesting::class);
-        $nesting->enter(StartTaskCommand::class);
 
         try {
-            $this->app->make(RunInTransaction::class)->handle($call, function () use ($work): null {
-                $work();
+            $this->app->make(CommandNesting::class)->within(
+                StartTaskCommand::class,
+                fn () => $this->app->make(RunInTransaction::class)->handle($call, function () use ($work): null {
+                    $work();
 
-                return null;
-            });
+                    return null;
+                }),
+            );
         } finally {
-            $nesting->leave();
             $this->app->make(Publication::class)->release();
         }
     }
@@ -888,16 +892,17 @@ final class RunInTransactionTest extends TestCase
     public function test_an_insert_if_absent_opens_one_slot_when_it_inserts_and_none_when_the_row_exists(): void
     {
         $this->prepareCaptureSafeWrites();
-        $unit = $this->openUnit();
+        $this->withinUnit(function (EventUnit $unit): void {
 
-        $inserted = RaisingRow::claimOnce(7, 'first');
-        $repeated = RaisingRow::claimOnce(7, 'second');
-        $this->drainCaptureSafeWrites($unit);
+            $inserted = RaisingRow::claimOnce(7, 'first');
+            $repeated = RaisingRow::claimOnce(7, 'second');
+            $this->drainCaptureSafeWrites($unit);
 
-        $this->assertTrue($inserted->exists);
-        $this->assertSame([], $repeated->takeRaisedEvents());
-        $this->assertEquals([new RowRenamed(7, 'first')], $unit->batch());
-        $this->assertSame('first', RaisingRow::query()->findOrFail(7)->name);
+            $this->assertTrue($inserted->exists);
+            $this->assertSame([], $repeated->takeRaisedEvents());
+            $this->assertEquals([new RowRenamed(7, 'first')], $unit->batch());
+            $this->assertSame('first', RaisingRow::query()->findOrFail(7)->name);
+        });
     }
 
     public function test_a_counter_changed_and_saved_is_captured(): void
@@ -906,13 +911,13 @@ final class RunInTransactionTest extends TestCase
         $row = new RaisingRow();
         $row->name = 'counted';
         $row->save();
-        $unit = $this->openUnit();
+        $this->withinUnit(function (EventUnit $unit) use ($row): void {
+            $row->countVisit();
+            $this->drainCaptureSafeWrites($unit);
 
-        $row->countVisit();
-        $this->drainCaptureSafeWrites($unit);
-
-        $this->assertSame(1, $row->refresh()->times);
-        $this->assertEquals([new RowRenamed($row->id, 'counted')], $unit->batch());
+            $this->assertSame(1, $row->refresh()->times);
+            $this->assertEquals([new RowRenamed($row->id, 'counted')], $unit->batch());
+        });
     }
 
     private function drainCaptureSafeWrites(EventUnit $unit): void

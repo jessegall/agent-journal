@@ -9,6 +9,7 @@ use App\Access\Values\OwnerAuthority;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Exceptions\ConsoleOwnerMissing;
 use App\Support\ActorReference;
+use Closure;
 use Illuminate\Support\Str;
 
 /**
@@ -24,32 +25,36 @@ final readonly class ConsoleOwner
     ) {}
 
     /**
+     * Runs the work as the configured owner, then gives back the actor held before, also when the work throws.
+     *
+     * @template TResult
+     *
+     * @param  Closure(ActorReference): TResult  $work  takes the owner
+     * @return TResult
+     *
      * @throws ConsoleOwnerMissing
      */
-    public function actAsOwner(): ActorReference
+    public function within(Closure $work): mixed
     {
         $owner = $this->admission->owner();
-        $this->actors->set($owner, new OwnerAuthority('the console'));
 
-        return $owner;
+        return $this->actors->within($owner, new OwnerAuthority('the console'), fn (): mixed => $work($owner));
     }
 
     /**
-     * Ends the actor's turn when a console command finishes, so the next command starts with none.
+     * Runs the work as the configured owner under the given request key, or a new one, so its write runs once.
+     *
+     * @template TResult
+     *
+     * @param  Closure(string): TResult  $work  takes the request key
+     * @return TResult
+     *
+     * @throws ConsoleOwnerMissing
      */
-    public function finish(): void
-    {
-        $this->actors->clear();
-    }
-
-    /**
-     * Keys this command's write under the given key, or a new one; returns the key.
-     */
-    public function useRequestKey(string|null $requestKey): string
+    public function withinKeyed(string|null $requestKey, Closure $work): mixed
     {
         $key = $requestKey ?? (string) Str::ulid();
-        $this->key->set($key);
 
-        return $key;
+        return $this->within(fn (): mixed => $this->key->within($key, fn (): mixed => $work($key)));
     }
 }

@@ -25,21 +25,17 @@ final class ReleaseAgentHoldCommand extends Command
      */
     public function handle(ConsoleOwner $owner, CommandBus $commands): int
     {
-        $owner->actAsOwner();
-
-        try {
+        return $owner->within(function () use ($commands): int {
             $commands->run(new ReleaseAgentHold(
                 (string) $this->argument('agent'),
                 (string) $this->argument('session'),
                 HoldReason::from((string) $this->option('hold')),
                 (string) $this->option('reason'),
             ));
-        } finally {
-            $owner->finish();
-        }
 
-        $this->line('Released.');
+            $this->line('Released.');
 
-        return self::SUCCESS;
+            return self::SUCCESS;
+        });
     }
 }

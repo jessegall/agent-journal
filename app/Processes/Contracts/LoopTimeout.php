@@ -4,18 +4,20 @@ declare(strict_types=1);
 
 namespace App\Processes\Contracts;
 
+use Closure;
+
 /**
  * Ends the process when a pass runs past its time, even inside a blocking call.
  */
 interface LoopTimeout
 {
     /**
-     * Ends the process if it is not disarmed within the seconds.
+     * Runs the work, ending the process when it runs past the seconds; the timeout is called off when it ends.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
      */
-    public function arm(int $seconds): void;
-
-    /**
-     * Calls off the loop timeout armed before.
-     */
-    public function disarm(): void;
+    public function within(int $seconds, Closure $work): mixed;
 }

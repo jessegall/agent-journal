@@ -39,7 +39,7 @@ final readonly class HealLocalAgentImage implements Listener
 
         $requestId = strtolower((string) Str::ulid());
 
-        $this->keys->independently(
+        $this->keys->within(
             $requestId,
             fn () => $this->commands->run(new StartAgentCommand($event->request->again($requestId))),
         );

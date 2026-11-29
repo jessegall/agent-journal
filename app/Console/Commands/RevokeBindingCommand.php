@@ -25,11 +25,12 @@ final class RevokeBindingCommand extends Command
      */
     public function handle(ConsoleOwner $owner, CommandBus $commands): int
     {
-        $owner->actAsOwner();
-        $commands->run(new RevokeProjectBinding($this->bindingId()));
-        $this->line("The connected folder {$this->bindingId()} is revoked.");
+        return $owner->within(function () use ($commands): int {
+            $commands->run(new RevokeProjectBinding($this->bindingId()));
+            $this->line("The connected folder {$this->bindingId()} is revoked.");
 
-        return self::SUCCESS;
+            return self::SUCCESS;
+        });
     }
 
     /**

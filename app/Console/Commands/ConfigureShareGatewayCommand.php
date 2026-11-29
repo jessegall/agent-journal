@@ -23,32 +23,29 @@ final class ConfigureShareGatewayCommand extends Command
 
     public function handle(ConsoleOwner $owner, GatewaySecrets $secrets, CommandBus $commands): int
     {
-        $owner->actAsOwner();
-        $references = array_values(array_map(strval(...), (array) $this->option('secret')));
+        return $owner->withinKeyed($this->option('request-key') === null ? null : (string) $this->option('request-key'), function (string $key) use ($secrets, $commands): int {
+            $references = array_values(array_map(strval(...), (array) $this->option('secret')));
 
-        foreach ($references as $reference) {
-            $secrets->store($reference, (string) $this->secret("Enter the secret {$reference}"));
-        }
+            foreach ($references as $reference) {
+                $secrets->store($reference, (string) $this->secret("Enter the secret {$reference}"));
+            }
 
-        $key = $owner->useRequestKey(
-            $this->option('request-key') === null ? null : (string) $this->option('request-key'),
-        );
+            $configuration = $commands->run(new ConfigureShareGateway(
+                (string) $this->argument('gateway'),
+                (string) $this->option('program-version'),
+                (string) $this->option('host'),
+                (string) $this->option('origin'),
+                (int) $this->option('port'),
+                $references,
+                (bool) $this->option('default'),
+                $key,
+            ));
 
-        $configuration = $commands->run(new ConfigureShareGateway(
-            (string) $this->argument('gateway'),
-            (string) $this->option('program-version'),
-            (string) $this->option('host'),
-            (string) $this->option('origin'),
-            (int) $this->option('port'),
-            $references,
-            (bool) $this->option('default'),
-            $key,
-        ));
+            $this->line(
+                "The {$configuration->gatewayKey()} gateway is at version {$configuration->configurationVersion}.",
+            );
 
-        $this->line(
-            "The {$configuration->gatewayKey()} gateway is at version {$configuration->configurationVersion}.",
-        );
-
-        return self::SUCCESS;
+            return self::SUCCESS;
+        });
     }
 }

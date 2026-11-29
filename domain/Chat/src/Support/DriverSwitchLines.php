@@ -77,7 +77,7 @@ final readonly class DriverSwitchLines
             return;
         }
 
-        $this->requestKey->independently(
+        $this->requestKey->within(
             "driver-switch-{$switch->id}",
             fn () => $this->journal->runAsJournal(
                 CommandEntry::Application,

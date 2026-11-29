@@ -25,7 +25,7 @@ final class AcceptedReceipt
      * @param  Closure(): TResult  $work
      * @return TResult
      */
-    public function independently(Closure $work): mixed
+    public function within(Closure $work): mixed
     {
         $before = $this->receiptId;
         $this->receiptId = null;

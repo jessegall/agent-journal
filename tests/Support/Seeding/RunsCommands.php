@@ -38,14 +38,10 @@ trait RunsCommands
      */
     public function run(Command $command, string|null $requestKey = null): mixed
     {
-        $key = $this->app->make(RequestKey::class);
-        $key->set($requestKey ?? (string) Str::ulid());
-
-        try {
-            return $this->refusingOutsideWrites(fn (): mixed => $this->app->make(CommandBus::class)->run($command));
-        } finally {
-            $key->forget();
-        }
+        return $this->app->make(RequestKey::class)->within(
+            $requestKey ?? (string) Str::ulid(),
+            fn (): mixed => $this->refusingOutsideWrites(fn (): mixed => $this->app->make(CommandBus::class)->run($command)),
+        );
     }
 
     /**
@@ -59,14 +55,7 @@ trait RunsCommands
      */
     public function keyed(Closure $work): mixed
     {
-        $key = $this->app->make(RequestKey::class);
-        $key->set((string) Str::ulid());
-
-        try {
-            return $work();
-        } finally {
-            $key->forget();
-        }
+        return $this->app->make(RequestKey::class)->within((string) Str::ulid(), $work);
     }
 
     /**

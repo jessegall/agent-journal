@@ -45,15 +45,6 @@ final class RequestKey implements RequestKeyContract
     }
 
     /**
-     * Ends the request's key, so nothing after the request is keyed by it.
-     */
-    public function forget(): void
-    {
-        $this->key = null;
-        $this->isReceiptTaken = false;
-    }
-
-    /**
      * Notes that the outermost command took its receipt under the request's key.
      */
     public function markReceiptTaken(): void
@@ -111,7 +102,7 @@ final class RequestKey implements RequestKeyContract
      * @param  Closure(): TResult  $work
      * @return TResult
      */
-    public function independently(string $key, Closure $work): mixed
+    public function within(string $key, Closure $work): mixed
     {
         $before = [
             $this->key,
@@ -145,7 +136,7 @@ final class RequestKey implements RequestKeyContract
             return $work();
         }
 
-        return $this->independently((string) $this->partitionKeyFor($part), $work);
+        return $this->within((string) $this->partitionKeyFor($part), $work);
     }
 
     /**

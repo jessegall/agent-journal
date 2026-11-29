@@ -228,7 +228,7 @@ final readonly class ScenarioPlayer
 
         if ($step->stepType->isCommand()) {
             // A step is one request of the owner, so a command that runs only under a request key gets its own.
-            $result = $this->requestKey->independently(
+            $result = $this->requestKey->within(
                 strtolower((string) Str::ulid()),
                 fn () => $this->commands->run($step->commandFor($run, $this->drivers)),
             );
@@ -346,7 +346,7 @@ final readonly class ScenarioPlayer
     private function startTerminal(ScenarioRun $run, ScenarioStep $step, Closure $changeMachine): void
     {
         if (! $run->isConnected()) {
-            $this->requestKey->independently($run->stepKey(), fn () => $this->commands->run($run->issueConnection()));
+            $this->requestKey->within($run->stepKey(), fn () => $this->commands->run($run->issueConnection()));
             $this->connectProject($run, $changeMachine);
             $this->waitFor($run, ScenarioFact::Connected, self::HOST_RESTART_SECOND_LIMIT);
         }
@@ -374,7 +374,7 @@ final readonly class ScenarioPlayer
                 $key = strtolower((string) Str::ulid());
                 $run->holdStartRequest($key);
                 $wake = new WakeAgentCommand($agent->id, $session, $key);
-                $this->requestKey->independently($key, fn () => $this->commands->run($wake));
+                $this->requestKey->within($key, fn () => $this->commands->run($wake));
 
                 return;
             }
@@ -393,13 +393,12 @@ final readonly class ScenarioPlayer
         $ticket = $run->holdConnectionAttempt();
         $file = FilePath::in(Place::Project, self::CONNECTION_TICKET);
 
-        $this->files->write($file, $ticket->secret."\n", Permissions::OwnerOnly);
-
-        try {
-            $status = $changeMachine([self::CONNECT_PROJECT]);
-        } finally {
-            $this->files->delete($file);
-        }
+        $status = $this->files->writtenFor(
+            $file,
+            $ticket->secret."\n",
+            Permissions::OwnerOnly,
+            fn (): int => $changeMachine([self::CONNECT_PROJECT]),
+        );
 
         if ($status !== 0) {
             throw ScenarioStuck::projectNotConnected($run->scenario->name, $status);
@@ -422,21 +421,15 @@ final readonly class ScenarioPlayer
             ActorReference::of($agent),
         ];
 
-        $inbox = $this->requestKey->independently(
+        $inbox = $this->requestKey->within(
             strtolower((string) Str::ulid()),
             fn () => $this->commands->run(new OpenInboxCommand($members, $agent->name)),
         );
 
         $key = strtolower((string) Str::ulid());
 
-        $this->requestKey->independently($key, function () use ($run, $step, $agent, $inbox, $key): void {
-            $this->owner->actAsOwner();
-
-            try {
-                $isStarted = $this->starts->prepare($agent->id, null);
-            } finally {
-                $this->owner->finish();
-            }
+        $this->requestKey->within($key, function () use ($run, $step, $agent, $inbox, $key): void {
+            $isStarted = $this->owner->within(fn (): bool => $this->starts->prepare($agent->id, null));
 
             // The start's own wake is the turn that reads the message; a running session takes one more turn.
             if ($isStarted) {

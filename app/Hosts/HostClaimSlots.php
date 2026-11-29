@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Hosts;
 
+use Closure;
 use Illuminate\Contracts\Redis\Factory as RedisFactory;
 use Illuminate\Redis\Connections\Connection;
 use Illuminate\Support\Str;
@@ -32,6 +33,25 @@ final readonly class HostClaimSlots
         $this->connection()->command('set', [self::key($hostId), $token, ['ex' => self::SLOT_SECONDS]]);
 
         return $token;
+    }
+
+    /**
+     * Runs a claim of the host in the host's slot, and gives the slot back when it ends, unless a newer claim took it.
+     *
+     * @template TResult
+     *
+     * @param  Closure(string): TResult  $claim  takes the token the slot is held by
+     * @return TResult
+     */
+    public function within(string $hostId, Closure $claim): mixed
+    {
+        $token = $this->take($hostId);
+
+        try {
+            return $claim($token);
+        } finally {
+            $this->release($hostId, $token);
+        }
     }
 
     /**

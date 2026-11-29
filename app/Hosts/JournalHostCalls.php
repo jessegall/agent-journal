@@ -44,13 +44,12 @@ final readonly class JournalHostCalls implements HostCalls
     public function claimInstruction(HostContext $host, int $limit, int $wait): HostClaimedInstructionsPayload
     {
         $deposesAnother = $this->slots->isTaken($host->hostId);
-        $slot = $this->slots->take($host->hostId);
 
-        if ($deposesAnother) {
-            $this->wake->wakeHost($host->hostId);
-        }
+        return $this->slots->within($host->hostId, function (string $slot) use ($host, $deposesAnother, $limit, $wait): HostClaimedInstructionsPayload {
+            if ($deposesAnother) {
+                $this->wake->wakeHost($host->hostId);
+            }
 
-        try {
             $claim = new ClaimHostInstructionsCommand($host->hostId, $limit);
             $claimed = $this->commands->run($claim);
             $waitSeconds = $claimed->waitSeconds($wait);
@@ -65,9 +64,7 @@ final readonly class JournalHostCalls implements HostCalls
             }
 
             return $claimed->reply();
-        } finally {
-            $this->slots->release($host->hostId, $slot);
-        }
+        });
     }
 
     #[Dispatches(NotifyHostInstructionCommand::class)]

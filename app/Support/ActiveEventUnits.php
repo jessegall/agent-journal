@@ -8,6 +8,7 @@ use App\Bus\Answers\AnswerWork;
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\EventUnit;
 use App\Exceptions\OverlappingTransactionOwner;
+use Closure;
 use Illuminate\Database\Connection;
 use Illuminate\Database\ConnectionInterface;
 use PhpOption\Option;
@@ -44,9 +45,17 @@ final class ActiveEventUnits
     }
 
     /**
-     * Opens a fresh unit for the connection's transaction: the seam a transaction owner registers through.
+     * Runs the work with a fresh unit open for the connection's transaction, the seam a transaction owner registers
+     * through, and closes the unit however the work ends.
+     *
+     * @template TResult
+     *
+     * @param  Closure(EventUnit, AnswerWork): TResult  $work  takes the unit and its attempt's answer work
+     * @return TResult
+     *
+     * @throws OverlappingTransactionOwner when another connection's owner holds a unit open
      */
-    public function open(ConnectionInterface $connection): EventUnit
+    public function within(ConnectionInterface $connection, Closure $work): mixed
     {
         $name = self::nameOf($connection);
         $open = array_keys($this->units);
@@ -56,9 +65,15 @@ final class ActiveEventUnits
         }
 
         $unit = new EventUnit($this->staging);
-        $this->works[$name] = AnswerWork::of($unit);
+        $answers = AnswerWork::of($unit);
+        $this->units[$name] = $unit;
+        $this->works[$name] = $answers;
 
-        return $this->units[$name] = $unit;
+        try {
+            return $work($unit, $answers);
+        } finally {
+            unset($this->units[$name], $this->works[$name]);
+        }
     }
 
     /**
@@ -81,12 +96,6 @@ final class ActiveEventUnits
         $name = array_search($unit, $this->units, true);
 
         return Option::fromValue($name === false ? null : ($this->works[$name] ?? null));
-    }
-
-    public function close(ConnectionInterface $connection): void
-    {
-        $name = self::nameOf($connection);
-        unset($this->units[$name], $this->works[$name]);
     }
 
     private static function nameOf(ConnectionInterface $connection): string

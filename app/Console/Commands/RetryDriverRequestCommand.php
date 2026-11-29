@@ -24,20 +24,16 @@ final class RetryDriverRequestCommand extends Command
      */
     public function handle(ConsoleOwner $owner, CommandBus $commands): int
     {
-        $owner->actAsOwner();
-
-        try {
+        return $owner->within(function () use ($commands): int {
             $rowVersion = $commands->run(new RetryDriverRequest(
                 (string) $this->argument('request'),
                 (int) $this->option('row-version'),
                 (string) $this->option('reason'),
             ));
-        } finally {
-            $owner->finish();
-        }
 
-        $this->line("Sent again. Its row version is now {$rowVersion}.");
+            $this->line("Sent again. Its row version is now {$rowVersion}.");
 
-        return self::SUCCESS;
+            return self::SUCCESS;
+        });
     }
 }

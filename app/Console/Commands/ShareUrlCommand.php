@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Bus\ConsoleOwner;
 use App\Sharing\Support\ShareLinkResolver;
+use App\Support\ActorReference;
 use Illuminate\Console\Command;
 
 /**
@@ -20,16 +21,18 @@ final class ShareUrlCommand extends Command
 
     public function handle(ConsoleOwner $owner, ShareLinkResolver $links): int
     {
-        $url = $links->linkFor($owner->actAsOwner(), (string) $this->argument('share'));
+        return $owner->within(function (ActorReference $actor) use ($links): int {
+            $url = $links->linkFor($actor, (string) $this->argument('share'));
 
-        if ($url->isEmpty()) {
-            $this->error('This share has no address now: it is not active, has expired, or was granted by another owner.');
+            if ($url->isEmpty()) {
+                $this->error('This share has no address now: it is not active, has expired, or was granted by another owner.');
 
-            return self::FAILURE;
-        }
+                return self::FAILURE;
+            }
 
-        $this->line($url->get());
+            $this->line($url->get());
 
-        return self::SUCCESS;
+            return self::SUCCESS;
+        });
     }
 }

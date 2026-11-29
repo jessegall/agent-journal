@@ -10,8 +10,8 @@ use App\Bus\Enums\AnswerSlot;
 use App\Bus\EventUnit;
 use App\Stacks\AgentState;
 use PHPUnit\Framework\TestCase;
-use Tests\Fixtures\Bus\Answers\RecordingStatePushes;
 use Tests\Fixtures\Bus\Answers\MockOrigin;
+use Tests\Fixtures\Bus\Answers\RecordingStatePushes;
 
 /**
  * The attempt's pushes are prepared one per turn in the order they were given, the second above the first, and then

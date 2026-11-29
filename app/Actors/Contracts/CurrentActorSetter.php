@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Actors\Contracts;
 
 use App\Access\Contracts\AuthoritySource;
+use App\Support\ActorReference;
+use Closure;
 
 /**
  * Makes an authenticated actor the one of this request, with the source of its authority, in one step, and forgets
@@ -21,4 +23,14 @@ interface CurrentActorSetter
      * Forgets the actor once the request or job that acted for it ends.
      */
     public function clear(): void;
+
+    /**
+     * Runs the work as the actor under the authority, then gives back the actor held before, also when it throws.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    public function within(ActorReference $actor, AuthoritySource $authority, Closure $work): mixed;
 }

@@ -60,7 +60,7 @@ final class ProblemConversationTest extends TestCase
 
     private function pair(ActorReference $agent): ProblemHandoffConversation
     {
-        return $this->app->make(RequestKey::class)->independently(
+        return $this->app->make(RequestKey::class)->within(
             (string) Str::ulid(),
             fn () => $this->app->make(ProblemConversationContract::class)->pairWith($agent),
         );

@@ -30,8 +30,7 @@ final class SkillRetireCommand extends Command
         $requestId = (string) ($this->option('request-id') ?? Str::ulid());
         $this->line("Request id: {$requestId}");
 
-        return $this->printRefusals(function () use ($console, $commands, $requestId) {
-            $console->actAsOwner();
+        return $this->printRefusals($console, function () use ($console, $commands, $requestId) {
             $skill = $console->storedSkill($this->skillNumber());
 
             $retiredSkill = $commands->run(new RetireSkillCommand(

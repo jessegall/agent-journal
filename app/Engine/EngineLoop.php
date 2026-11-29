@@ -57,28 +57,28 @@ final class EngineLoop
      */
     public function run(): int
     {
-        $this->lock->acquire();
-        $previousPassStart = $this->clock->nanoseconds();
-        $boundary = $previousPassStart;
-
         try {
-            while (true) {
-                $boundary = $this->waitForBoundaryAfter($boundary);
+            return $this->lock->hold(function (): int {
+                $previousPassStart = $this->clock->nanoseconds();
+                $boundary = $previousPassStart;
 
-                if ($this->isStopping) {
-                    return self::STOPPED;
+                while (true) {
+                    $boundary = $this->waitForBoundaryAfter($boundary);
+
+                    if ($this->isStopping) {
+                        return self::STOPPED;
+                    }
+
+                    if (! $this->lock->isHeld()) {
+                        $this->log->error('Engine lost its lock and stops');
+
+                        return self::LOCK_LOST;
+                    }
+
+                    $previousPassStart = $this->runPass($boundary, $previousPassStart);
                 }
-
-                if (! $this->lock->isHeld()) {
-                    $this->log->error('Engine lost its lock and stops');
-
-                    return self::LOCK_LOST;
-                }
-
-                $previousPassStart = $this->runPass($boundary, $previousPassStart);
-            }
+            });
         } finally {
-            $this->lock->release();
             $this->databases->disconnect($this->settings->connection);
         }
     }
@@ -112,17 +112,14 @@ final class EngineLoop
     {
         $start = $this->clock->nanoseconds();
         $event = new EngineTicked(CarbonImmutable::now(), ElapsedTime::between($previousPassStart, $start));
-        $this->loopTimeout->arm($this->settings->loopTimeoutSeconds);
 
         try {
-            $this->pass->run(function () use ($event, $start): void {
+            $this->loopTimeout->within($this->settings->loopTimeoutSeconds, fn () => $this->pass->run(function () use ($event, $start): void {
                 $this->container->make(EngineTickedDelivery::class)->deliver($event);
                 $this->container->make(TickDelivery::class)->deliver($start);
-            });
+            }));
         } catch (Throwable $failure) {
             $this->log->error('Engine pass failed', ['exception' => $failure]);
-        } finally {
-            $this->loopTimeout->disarm();
         }
 
         $this->log->info('Engine pass', [

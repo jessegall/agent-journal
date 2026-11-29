@@ -29,22 +29,19 @@ final class SaveCommandAliasCommand extends Command
      */
     public function handle(ConsoleOwner $owner, CommandBus $commands): int
     {
-        $project = $this->project();
-        $owner->actAsOwner();
+        return $owner->within(function () use ($commands): int {
+            $project = $this->project();
 
-        try {
             $revision = $commands->run(new SaveCommandAlias(
                 $project->id,
                 (string) $this->argument('name'),
                 (string) $this->argument('line'),
                 array_values(array_map('strval', (array) $this->option('argument'))),
             ));
-        } finally {
-            $owner->finish();
-        }
 
-        $this->line("Saved. The alias is at revision {$revision}.");
+            $this->line("Saved. The alias is at revision {$revision}.");
 
-        return self::SUCCESS;
+            return self::SUCCESS;
+        });
     }
 }

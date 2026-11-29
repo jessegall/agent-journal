@@ -11,6 +11,7 @@ use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\ProfileProposal;
 use App\Profiles\Values\ActivatedProfile;
 use App\Profiles\Values\DraftExpectations;
+use App\Profiles\Values\ProfileActivation;
 use Illuminate\Console\Command;
 use Illuminate\Container\Attributes\Config;
 
@@ -41,16 +42,15 @@ final class ProfileActivateCommand extends Command
         array $profiles,
     ): int {
         try {
-            $owner->actAsOwner();
+            $activation = $owner->within(fn (): ProfileActivation => $commands->run(new ActivateProfilesCommand(
+                ProfileProposal::fromConfiguration($profiles)->withBuiltIns(),
+                DraftExpectations::fromOptions(array_values(array_filter($this->option('draft'), is_string(...)))),
+            )));
         } catch (ConsoleOwnerMissing) {
             $this->warn(self::NO_OWNER_YET);
 
             return self::SUCCESS;
         }
-
-        $proposal = ProfileProposal::fromConfiguration($profiles)->withBuiltIns();
-        $drafts = DraftExpectations::fromOptions(array_values(array_filter($this->option('draft'), is_string(...))));
-        $activation = $commands->run(new ActivateProfilesCommand($proposal, $drafts));
 
         $this->line("Configuration {$activation->configurationHash}");
 

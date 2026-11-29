@@ -76,9 +76,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
             return;
         }
 
-        $work->beginFinish();
-
-        try {
+        $work->finishing(function () use ($unit, $work): void {
             do {
                 $this->currentTransaction->assertNoFailedJoinedCommand();
                 $work->assertHealthy($unit);
@@ -109,9 +107,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
 
             $this->currentTransaction->assertNoFailedJoinedCommand();
             $work->assertHealthy($unit);
-        } finally {
-            $work->endFinish();
-        }
+        });
     }
 
     /**
@@ -211,36 +207,36 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
      */
     private function runUnit(ConnectionInterface $connection, string $owner, Closure $work, Closure $transaction): mixed
     {
-        $unit = $this->units->open($connection);
-        $answers = $this->units->workFor($connection)->get();
+        [$result, $unit] = $this->units->within(
+            $connection,
+            function (EventUnit $unit, AnswerWork $answers) use ($work, $owner, $transaction): array {
+                try {
+                    $result = $transaction(function () use ($work, $unit, $answers, $owner): mixed {
+                        $result = $work();
+                        $this->finish($unit, $answers);
 
-        try {
-            $result = $transaction(function () use ($work, $unit, $answers, $owner): mixed {
-                $result = $work();
-                $this->finish($unit, $answers);
+                        if ($unit->hasFailed()) {
+                            throw EventUnitRefused::failedBeforeCommit($owner);
+                        }
 
-                if ($unit->hasFailed()) {
-                    throw EventUnitRefused::failedBeforeCommit($owner);
+                        $unit->seal();
+
+                        return $result;
+                    });
+                } catch (Throwable $failure) {
+                    $unit->erase();
+
+                    throw $failure;
                 }
 
-                $unit->seal();
+                $unit->markReady();
 
-                return $result;
-            });
+                return [$result, $unit];
+            },
+        );
 
-            $unit->markReady();
-            $this->units->close($connection);
-            $this->publication->takeCommitted($unit);
+        $this->publication->takeCommitted($unit);
 
-            return $result;
-        } catch (Throwable $failure) {
-            if (! $unit->isReady()) {
-                $unit->erase();
-            }
-
-            throw $failure;
-        } finally {
-            $this->units->close($connection);
-        }
+        return $result;
     }
 }

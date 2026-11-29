@@ -29,22 +29,25 @@ final class CurrentTransaction
     private EventUnitRefused|null $ignoredFailure = null;
 
     /**
-     * Enters the command's run as the current transaction, with no joined failure yet.
+     * Runs the work with the command's run as the current transaction, with no joined failure yet, and leaves it
+     * however the work ends: a failure belongs to that run alone, so a transaction opened after it is clean.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
      */
-    public function enter(CommandTransactionRun $run): void
+    public function within(CommandTransactionRun $run, Closure $work): mixed
     {
         $this->run = $run;
         $this->ignoredFailure = null;
-    }
 
-    /**
-     * Leaves the transaction however the run ended: a failure belongs to that run alone, so a transaction opened after
-     * it, such as one keeping a refusal, is clean.
-     */
-    public function leave(): void
-    {
-        $this->run = null;
-        $this->ignoredFailure = null;
+        try {
+            return $work();
+        } finally {
+            $this->run = null;
+            $this->ignoredFailure = null;
+        }
     }
 
     /**

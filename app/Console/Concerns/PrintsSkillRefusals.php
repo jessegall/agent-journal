@@ -14,6 +14,7 @@ use App\Skills\Exceptions\MarkdownInvalid;
 use App\Skills\Exceptions\SkillConditionInvalid;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillMissing;
+use App\Skills\SkillAuthoringService;
 use Closure;
 use Illuminate\Console\Command;
 
@@ -27,10 +28,10 @@ trait PrintsSkillRefusals
     /**
      * @param  Closure(): list<string>  $work  the lines to print when it succeeds
      */
-    private function printRefusals(Closure $work): int
+    private function printRefusals(SkillAuthoringService $console, Closure $work): int
     {
         try {
-            foreach ($work() as $line) {
+            foreach ($console->within($work) as $line) {
                 $this->line($line);
             }
         } catch (

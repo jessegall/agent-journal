@@ -341,13 +341,8 @@ final class DockSourceTest extends TestCase
     private function runKeyed(Command $command, string $key): DockResult
     {
         $this->journal->actAsUserId($this->owner->id);
-        $this->app->make(RequestKey::class)->set($key);
 
-        try {
-            return $this->app->make(CommandBus::class)->run($command);
-        } finally {
-            $this->app->make(RequestKey::class)->forget();
-        }
+        return $this->app->make(RequestKey::class)->within($key, fn () => $this->app->make(CommandBus::class)->run($command));
     }
 
     /**

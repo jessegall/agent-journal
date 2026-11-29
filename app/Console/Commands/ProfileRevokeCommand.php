@@ -22,12 +22,13 @@ final class ProfileRevokeCommand extends Command
 
     public function handle(ConsoleOwner $owner, CommandBus $commands): int
     {
-        $owner->actAsOwner();
-        $keys = array_map(fn (mixed $key) => ProfileKey::from((string) $key), (array) $this->argument('keys'));
-        $revoked = $commands->run(new RevokeProfilesCommand(array_values($keys)));
+        return $owner->within(function () use ($commands): int {
+            $keys = array_map(fn (mixed $key) => ProfileKey::from((string) $key), (array) $this->argument('keys'));
+            $revoked = $commands->run(new RevokeProfilesCommand(array_values($keys)));
 
-        $this->line("Revoked {$revoked} profiles.");
+            $this->line("Revoked {$revoked} profiles.");
 
-        return self::SUCCESS;
+            return self::SUCCESS;
+        });
     }
 }

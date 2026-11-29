@@ -96,6 +96,9 @@ final readonly class AdvisoryLock
     }
 
     /**
+     * Takes the session lock, waiting for it no longer than the deadline allows; the wait's limit is the session's
+     * own, so it is set for this one statement and reset after it.
+     *
      * @throws StackLockTimedOut
      */
     private function takeSessionLock(Connection $connection, string $name, StackOperationDeadline $deadline): void

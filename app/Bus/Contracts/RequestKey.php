@@ -16,11 +16,6 @@ interface RequestKey
     public function set(string $key): void;
 
     /**
-     * Drops the key once the request that carried it ends.
-     */
-    public function forget(): void;
-
-    /**
      * The key of this request's write, or null when the call carries none.
      */
     public function key(): string|null;
@@ -38,7 +33,7 @@ interface RequestKey
      * @param  Closure(): TResult  $work
      * @return TResult
      */
-    public function independently(string $key, Closure $work): mixed;
+    public function within(string $key, Closure $work): mixed;
 
     /**
      * Runs the work under a key of its own, made from the request's key and the part, so each part of one request runs

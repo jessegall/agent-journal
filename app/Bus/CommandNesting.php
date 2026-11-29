@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Bus\Exceptions\CommandNestingTooDeep;
+use Closure;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -21,15 +22,29 @@ final class CommandNesting
     private array $commands = [];
 
     /**
+     * Runs the command's work one level deeper, and comes back up when it ends, also when it throws.
+     *
+     * @template TResult
+     *
      * @param  class-string  $command
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     *
+     * @throws CommandNestingTooDeep when the commands are nested as deep as they may go
      */
-    public function enter(string $command): void
+    public function within(string $command, Closure $work): mixed
     {
         if (count($this->commands) >= self::LIMIT) {
             throw CommandNestingTooDeep::at(count($this->commands) + 1);
         }
 
         $this->commands[] = $command;
+
+        try {
+            return $work();
+        } finally {
+            array_pop($this->commands);
+        }
     }
 
     /**
@@ -51,10 +66,5 @@ final class CommandNesting
     public function isEmpty(): bool
     {
         return $this->commands === [];
-    }
-
-    public function leave(): void
-    {
-        array_pop($this->commands);
     }
 }

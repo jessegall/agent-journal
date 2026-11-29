@@ -14,6 +14,7 @@ use App\Bus\Values\QueuedCommand;
 use App\Bus\Values\QueuedPush;
 use App\Contracts\Events\Event;
 use App\Stacks\AgentState;
+use Closure;
 
 /**
  * The work one transaction attempt still owes its producers: queued child commands and pending pushes, each first in
@@ -195,14 +196,20 @@ final class AnswerWork
         return $this->isFinishing;
     }
 
-    public function beginFinish(): void
+    /**
+     * Runs the finish of the attempt, marked as finishing until it ends, so a finish never runs inside itself.
+     *
+     * @param  Closure(): void  $finish
+     */
+    public function finishing(Closure $finish): void
     {
         $this->isFinishing = true;
-    }
 
-    public function endFinish(): void
-    {
-        $this->isFinishing = false;
+        try {
+            $finish();
+        } finally {
+            $this->isFinishing = false;
+        }
     }
 
     /**

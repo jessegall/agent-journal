@@ -31,8 +31,7 @@ final class SkillMakeCommand extends Command
         $requestId = (string) ($this->option('request-id') ?? Str::ulid());
         $this->line("Request id: {$requestId}");
 
-        return $this->printRefusals(function () use ($console, $commands, $requestId) {
-            $console->actAsOwner();
+        return $this->printRefusals($console, function () use ($console, $commands, $requestId) {
             $key = (string) $this->argument('key');
 
             $draft = new SkillDraft(

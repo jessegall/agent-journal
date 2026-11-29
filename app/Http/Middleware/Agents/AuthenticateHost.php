@@ -22,9 +22,9 @@ use App\Projects\Commands\RecordHostCallAnswered\RecordHostCallAnsweredCommand;
 use App\Projects\Commands\RecordHostCallFailure\RecordHostCallFailureCommand;
 use App\Projects\Enums\HostRouteRole;
 use App\Support\Command;
+use App\Support\ContainerScope;
 use Carbon\CarbonImmutable;
 use Closure;
-use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as IlluminateResponse;
@@ -53,7 +53,7 @@ final readonly class AuthenticateHost
     private const int FAILED_CALL_LIMIT = 20;
 
     public function __construct(
-        private Container $container,
+        private ContainerScope $scope,
         private SignedHostCalls $calls,
         private LocalProjectHosts $localHosts,
         private ActorStore $actors,
@@ -79,9 +79,7 @@ final readonly class AuthenticateHost
             return new JsonResponse(['message' => $refusal->getMessage()], Response::HTTP_FORBIDDEN);
         }
 
-        $this->container->instance(HostContext::class, $context);
-
-        try {
+        $response = $this->scope->with(HostContext::class, $context, function () use ($context, $routeRole, $request, $next): Response {
             if ($context->bindingIds !== [] || ! $routeRole->isForEnrolledHosts()) {
                 $this->relayReader->assertRequest($request);
                 $request->attributes->set(self::RELAY_REQUEST, true);
@@ -89,13 +87,11 @@ final readonly class AuthenticateHost
 
             $handle = fn (): Response => $next($request);
 
-            $response = $this->entrance->through(
+            return $this->entrance->through(
                 CommandEntry::HostControl,
                 fn (): Response => $this->actors->actAsSystem('host request', $handle),
             );
-        } finally {
-            $this->container->forgetInstance(HostContext::class);
-        }
+        });
 
         $this->recordCallOutcome($context->hostId, $request, $response);
 

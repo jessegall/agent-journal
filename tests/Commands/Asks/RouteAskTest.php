@@ -61,13 +61,10 @@ final class RouteAskTest extends TestCase
         $record = $ask->assignmentIdentity();
         $bus = $this->app->make(CommandBus::class);
         $keys = $this->app->make(RequestKey::class);
-        $keys->set('public-assign-ask');
-
-        $this->assertThrows(
+        $keys->within('public-assign-ask', fn () => $this->assertThrows(
             fn () => $bus->run(new AssignRecordCommand($record, $holder->assigneeIdentity())),
             AssignmentTypeInternal::class,
-        );
-        $keys->forget();
+        ));
         $this->assertSame(AskRouteStatus::Assigned, $bus->run(new RouteAskCommand(new AskReference($ask->id), 0)));
         $assignment = AssignmentRecord::query()->forRecord($record)->firstOrFail()->toAssignment;
         $this->assertTrue($assignment->holder()->isSameAs($holder->assigneeIdentity()));

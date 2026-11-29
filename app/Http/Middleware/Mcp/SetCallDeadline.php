@@ -8,10 +8,10 @@ use App\Engine\Enums\RefusalCode;
 use App\Mcp\Data\JsonRpcIdData;
 use App\Sessions\Contracts\AgentCallContext;
 use App\Sessions\Exceptions\AgentContextMissing;
+use App\Support\ContainerScope;
 use App\Support\StackOperationDeadline;
 use Carbon\CarbonImmutable;
 use Closure;
-use Illuminate\Container\Container;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -29,7 +29,7 @@ final readonly class SetCallDeadline
 
     private const int SERVER_ERROR = -32000;
 
-    public function __construct(private Container $container, private AgentCallContext $calls) {}
+    public function __construct(private ContainerScope $scope, private AgentCallContext $calls) {}
 
     /**
      * @param  Closure(Request): Response  $next
@@ -49,14 +49,7 @@ final readonly class SetCallDeadline
             return $this->expired($request);
         }
 
-        $default = $this->container->make(StackOperationDeadline::class);
-        $this->container->instance(StackOperationDeadline::class, $deadline);
-
-        try {
-            return $next($request);
-        } finally {
-            $this->container->instance(StackOperationDeadline::class, $default);
-        }
+        return $this->scope->with(StackOperationDeadline::class, $deadline, fn (): Response => $next($request));
     }
 
     private function expired(Request $request): JsonResponse

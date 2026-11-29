@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine;
 
 use App\Processes\Contracts\LoopTimeout as LoopTimeoutContract;
+use Closure;
 
 /**
  * The process alarm: SIGALRM keeps its default disposition, which terminates the process, because a PHP handler may
@@ -12,13 +13,14 @@ use App\Processes\Contracts\LoopTimeout as LoopTimeoutContract;
  */
 final readonly class LoopTimeout implements LoopTimeoutContract
 {
-    public function arm(int $seconds): void
+    public function within(int $seconds, Closure $work): mixed
     {
         pcntl_alarm($seconds);
-    }
 
-    public function disarm(): void
-    {
-        pcntl_alarm(0);
+        try {
+            return $work();
+        } finally {
+            pcntl_alarm(0);
+        }
     }
 }

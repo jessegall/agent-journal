@@ -26,21 +26,22 @@ final class ImportProfileDraftCommand extends Command
 
     public function handle(ConsoleOwner $owner, CommandBus $commands, Files $files): int
     {
-        $owner->actAsOwner();
-        $profile = ProfileKey::from((string) $this->argument('profile'));
-        $expected = DraftExpectations::fromOptions([$profile->key.'='.(string) $this->argument('expected')]);
-        $source = self::read($files, (string) $this->argument('source'));
-        $definitions = self::readCommands($files, (string) $this->argument('commands'));
+        return $owner->within(function () use ($commands, $files): int {
+            $profile = ProfileKey::from((string) $this->argument('profile'));
+            $expected = DraftExpectations::fromOptions([$profile->key.'='.(string) $this->argument('expected')]);
+            $source = self::read($files, (string) $this->argument('source'));
+            $definitions = self::readCommands($files, (string) $this->argument('commands'));
 
-        $revision = $commands->run(new SaveProfileDraftCommand(
-            $profile,
-            $expected->revisionOf($profile),
-            ScriptSource::fromDefinitions($source, $definitions),
-        ));
+            $revision = $commands->run(new SaveProfileDraftCommand(
+                $profile,
+                $expected->revisionOf($profile),
+                ScriptSource::fromDefinitions($source, $definitions),
+            ));
 
-        $this->line("{$profile}: draft revision {$revision}");
+            $this->line("{$profile}: draft revision {$revision}");
 
-        return self::SUCCESS;
+            return self::SUCCESS;
+        });
     }
 
     private static function read(Files $files, string $path): string

@@ -11,9 +11,12 @@ use App\Bus\CommandEntrance;
 use App\Bus\Transaction;
 use App\Reads\Contracts\ReadLog;
 use App\Reads\ReadMeter;
+use App\Support\ActorReference;
+use App\Support\ContainerScope;
 use App\Support\StackOperationDeadline;
 use App\Time\Contracts\MonotonicClock;
 use App\Values\TrustedEntryAuthority;
+use Closure;
 use Illuminate\Contracts\Foundation\Application;
 
 /**
@@ -31,6 +34,7 @@ final readonly class EnginePass
         private EngineSettings $settings,
         private ReadLog $reads,
         private Transaction $transaction,
+        private ContainerScope $scope,
     ) {}
 
     /**
@@ -41,48 +45,48 @@ final readonly class EnginePass
      */
     public function run(callable $work): mixed
     {
-        $this->app->forgetScopedInstances();
-        $previousDeadline = $this->app->getBindings()[StackOperationDeadline::class] ?? null;
-        $this->bindPassDeadline($this->clock->nanoseconds());
+        return $this->scope->fresh(fn (): mixed => $this->scope->binding(
+            StackOperationDeadline::class,
+            $this->passDeadline($this->clock->nanoseconds()),
+            fn (): mixed => $this->runMeasured($work),
+        ));
+    }
+
+    /**
+     * @template TValue
+     *
+     * @param  callable(): TValue  $work
+     * @return TValue
+     */
+    private function runMeasured(callable $work): mixed
+    {
         $meter = ReadMeter::ofCurrentScope();
         $meter->begin();
 
         try {
-            $authority = new TrustedEntryAuthority('engine pass');
-            $this->app->make(CurrentActorSetter::class)->set(new SystemActor(), $authority);
-
-            return $this->app->make(CommandEntrance::class)->through(CommandEntry::EngineMaintenance, $work(...));
+            return $this->app->make(CurrentActorSetter::class)->within(
+                ActorReference::of(new SystemActor()),
+                new TrustedEntryAuthority('engine pass'),
+                fn (): mixed => $this->app->make(CommandEntrance::class)->through(CommandEntry::EngineMaintenance, $work(...)),
+            );
         } finally {
-            $this->app->make(CurrentActorSetter::class)->clear();
             $this->app->make(EngineAccess::class)->clear();
             $this->transaction->rollBackLeftOpen();
             $this->reads->record('engine pass', $meter->end());
-            $this->restoreDeadline($previousDeadline);
-            $this->app->forgetScopedInstances();
         }
     }
 
     /**
      * Every command of the pass gets the time the pass has left, so its lock and statement limits end with the pass.
+     *
+     * @return Closure(): StackOperationDeadline
      */
-    private function bindPassDeadline(int $startNanoseconds): void
+    private function passDeadline(int $startNanoseconds): Closure
     {
         $budget = $this->settings->passBudgetMilliseconds;
 
-        $this->app->bind(StackOperationDeadline::class, fn () => new StackOperationDeadline(
+        return fn (): StackOperationDeadline => new StackOperationDeadline(
             $budget - intdiv($this->clock->nanoseconds() - $startNanoseconds, self::NANOSECONDS_PER_MILLISECOND),
-        ));
-    }
-
-    /**
-     * @param  array{concrete: \Closure, shared: bool}|null  $previous
-     */
-    private function restoreDeadline(array|null $previous): void
-    {
-        if ($previous === null) {
-            return;
-        }
-
-        $this->app->bind(StackOperationDeadline::class, $previous['concrete'], $previous['shared']);
+        );
     }
 }

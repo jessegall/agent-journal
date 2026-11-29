@@ -19,13 +19,14 @@ final class DriverApproveCommand extends Command
 
     public function handle(ConsoleOwner $owner, CommandBus $commands): int
     {
-        $owner->actAsOwner();
-        $key = DriverKey::from((string) $this->argument('key'));
-        $builds = array_values(array_map(strval(...), (array) $this->option('build')));
-        $commands->run(new ApproveDriverCommand($key, $builds));
+        return $owner->within(function () use ($commands): int {
+            $key = DriverKey::from((string) $this->argument('key'));
+            $builds = array_values(array_map(strval(...), (array) $this->option('build')));
+            $commands->run(new ApproveDriverCommand($key, $builds));
 
-        $this->line("Approved {$key} with ".count($builds).' builds.');
+            $this->line("Approved {$key} with ".count($builds).' builds.');
 
-        return self::SUCCESS;
+            return self::SUCCESS;
+        });
     }
 }

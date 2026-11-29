@@ -42,48 +42,47 @@ final readonly class MiddlewareRunner
      */
     public function handle(Command $command, Closure $next): mixed
     {
-        $this->nesting->enter($command::class);
-
         try {
-            $name = $command::class;
-            $owner = $this->registry->ownerOf($name);
+            return $this->nesting->within($command::class, function () use ($command, $next): mixed {
+                $name = $command::class;
+                $owner = $this->registry->ownerOf($name);
 
-            $call = CommandCall::of(
-                $command,
-                $owner,
-                $this->registry->isExported($name),
-                $this->registry->isRepeatableReadNeeded($name),
-                $this->actors->hasActor() ? $this->actors->actor() : null,
-            );
+                $call = CommandCall::of(
+                    $command,
+                    $owner,
+                    $this->registry->isExported($name),
+                    $this->registry->isRepeatableReadNeeded($name),
+                    $this->actors->hasActor() ? $this->actors->actor() : null,
+                );
 
-            $inside = fn (CommandCall $current, Closure $handler) => $this->through(
-                [...$this->core(CommandFrame::INSIDE), ...$this->module($name, MiddlewareStage::InsideTransaction)],
-                $current,
-                $handler,
-            );
-
-            $steps = [
-                ...$this->core(CommandFrame::FIRST),
-                fn (
-                    CommandCall $current,
-                    Closure $next,
-                ) => $this->isAvailable($owner) ? $next($current) : throw DomainDisabled::for($owner, $name),
-                fn (CommandCall $current, Closure $next) => $this->through(
-                    $this->module($name, MiddlewareStage::BeforeTransaction),
+                $inside = fn (CommandCall $current, Closure $handler) => $this->through(
+                    [...$this->core(CommandFrame::INSIDE), ...$this->module($name, MiddlewareStage::InsideTransaction)],
                     $current,
-                    $next,
-                ),
-                $this->container->make(CommandFrame::TRANSACTION),
-                $inside,
-            ];
+                    $handler,
+                );
 
-            return $this->through(
-                $steps,
-                $call,
-                fn (CommandCall $current) => $this->handOver($current, $next),
-            );
+                $steps = [
+                    ...$this->core(CommandFrame::FIRST),
+                    fn (
+                        CommandCall $current,
+                        Closure $next,
+                    ) => $this->isAvailable($owner) ? $next($current) : throw DomainDisabled::for($owner, $name),
+                    fn (CommandCall $current, Closure $next) => $this->through(
+                        $this->module($name, MiddlewareStage::BeforeTransaction),
+                        $current,
+                        $next,
+                    ),
+                    $this->container->make(CommandFrame::TRANSACTION),
+                    $inside,
+                ];
+
+                return $this->through(
+                    $steps,
+                    $call,
+                    fn (CommandCall $current) => $this->handOver($current, $next),
+                );
+            });
         } finally {
-            $this->nesting->leave();
 
             if ($this->nesting->isEmpty()) {
                 $this->publication->release();

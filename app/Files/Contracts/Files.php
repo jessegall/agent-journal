@@ -188,6 +188,27 @@ interface Files
     public function scratch(Closure $work, string $extension = ''): mixed;
 
     /**
+     * Runs the work with a new folder in the temporary place, removed with everything in it when the work ends or
+     * throws.
+     *
+     * @template T
+     *
+     * @param  Closure(FilePath): T  $work
+     * @return T
+     */
+    public function scratchFolder(Closure $work): mixed;
+
+    /**
+     * Runs the work while the file holds the bytes, and removes the file when the work ends or throws.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $work
+     * @return T
+     */
+    public function writtenFor(FilePath $file, string $bytes, Permissions $permissions, Closure $work): mixed;
+
+    /**
      * The bytes free on the disk that holds the place's root.
      */
     public function freeSpace(Place $place): int;

@@ -14,8 +14,8 @@ use App\Models\Projects\DeviceGrant;
 use App\Projects\Exceptions\DeviceGrantRefused;
 use App\Projects\Values\InstallTicket;
 use App\Support\ActorReference;
+use App\Support\ContainerScope;
 use Closure;
-use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -27,7 +27,7 @@ use Symfony\Component\HttpFoundation\Response;
 final readonly class AuthenticateDeviceGrant
 {
     public function __construct(
-        private Container $container,
+        private ContainerScope $scope,
         private ActorResolver $resolver,
         private CurrentActorSetter $actors,
     ) {}
@@ -43,15 +43,11 @@ final readonly class AuthenticateDeviceGrant
         $caller = new DeviceCaller($grant->id, $grant->binding_id, (string) $grant->approved_by_user_id);
         $approver = $this->approverOf($caller);
 
-        $this->container->instance(DeviceCaller::class, $caller);
-        $this->actors->set($approver, new OwnerAuthority("the terminal sign-in {$caller->grantId}"));
-
-        try {
-            return $next($request);
-        } finally {
-            $this->actors->clear();
-            $this->container->forgetInstance(DeviceCaller::class);
-        }
+        return $this->scope->with(DeviceCaller::class, $caller, fn (): Response => $this->actors->within(
+            ActorReference::of($approver),
+            new OwnerAuthority("the terminal sign-in {$caller->grantId}"),
+            fn (): Response => $next($request),
+        ));
     }
 
     /**
