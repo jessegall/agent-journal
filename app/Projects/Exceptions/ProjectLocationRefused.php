@@ -12,7 +12,7 @@ use App\Projects\Enums\LocationRefusal;
 use RuntimeException;
 
 /**
- * A start location refused at the start: one the starter may not use reads as unavailable and tells nothing of its
+ * A start location refused at the start: one the starter may not use reads as unavailable and names nothing of its
  * project; one it may use says why it cannot start there now.
  */
 final class ProjectLocationRefused extends RuntimeException implements CodedRefusal, CommandRefusal

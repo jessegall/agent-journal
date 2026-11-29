@@ -229,10 +229,9 @@ final readonly class ContainerManifest
     }
 
     /**
-     * The manifest of one session's start in the driver image the session froze: its workspace mounted at /workspace
-     * as its arrangement places it, the source itself with its .journal folder masked or the agent's own worktree,
-     * writable only when the session writes; its driver its own terminal process when the execution policy makes it
-     * attachable.
+     * The manifest of one session's start in the driver image it froze: its workspace at /workspace as its arrangement
+     * places it, writable only when the session writes, and its driver its own terminal process when the execution
+     * policy makes it attachable.
      *
      * @param  list<HostContainerLabelPayload>  $labels
      *

@@ -7,10 +7,9 @@ import { keyedPost } from '@kit/keyedPost';
 import { computed, nextTick, ref } from 'vue';
 
 /**
- * New project from Git: a public https address and Clone, refused before anything starts when it is empty, not https
- * or carries a sign-in; then a row per import, newest first, waiting, cloning, ready, or failed with its reason and
- * Try again. An uncertain answer keeps the request id, so sending again finds the same import; a changed address
- * starts a new one. The same address twice shows its one row and moves focus to it.
+ * New project from Git: a public https address and Clone, refused at once when empty, not https or holding a sign-in;
+ * then a row per import, newest first, with its state and Try again. A repeat finds the same import by its request id,
+ * and the same address twice moves focus to its one row.
  */
 const props = defineProps<{ imports: ProjectImportRowData[] }>();
 

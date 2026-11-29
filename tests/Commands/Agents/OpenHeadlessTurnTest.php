@@ -228,7 +228,7 @@ final class OpenHeadlessTurnTest extends TestCase
     }
 
     /**
-     * The turn's driver tells what the agent does: working while the turn runs, idle once it ended, and an idle agent
+     * The turn's driver shows what the agent does: working while the turn runs, idle once it ended, and an idle agent
      * stays idle, not unknown, however long it waits for the next message.
      */
     public function test_a_turn_shows_its_agent_working_then_idle_and_idle_holds(): void

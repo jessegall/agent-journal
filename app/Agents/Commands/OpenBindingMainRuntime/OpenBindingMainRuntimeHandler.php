@@ -20,10 +20,9 @@ final readonly class OpenBindingMainRuntimeHandler implements CommandHandler
     ) {}
 
     /**
-     * The same opening as OpenAgentRuntime for a top-level runtime, without the seat at this journal's main desk: a
-     * connected project's main agent belongs to its own project and environment, so its start never fences the main
-     * agent seated here. Once its runtime is adopted, the agent's placement on the folder is granted, so every later
-     * claim and renewal compares against it whole.
+     * Opens a connected project's main runtime as OpenAgentRuntime does, without this journal's main seat, so it never
+     * fences the main agent here; once the runtime is adopted, its placement on the folder is granted for every later
+     * claim and renewal.
      */
     public function handle(OpenBindingMainRuntimeCommand $command): OpenedRuntime
     {

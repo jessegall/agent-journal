@@ -11,10 +11,9 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**
- * resources/host-scripts/project-import.sh run for real with Git against a stand-in volume: a clone is published once
- * with its receipt, a lost connection leaves nothing published, a stale attempt writes nothing, partial staging is
- * cloned again, and an already published project completes its publication without cloning (stories 'Clone a
- * repository', 'Retry network failure', 'Recover publication').
+ * project-import.sh run for real with Git on a stand-in volume: a clone is published once with its receipt, a lost
+ * connection or a stale attempt publishes nothing, and a published project finishes without cloning again (stories
+ * 'Clone a repository', 'Retry network failure', 'Recover publication').
  */
 #[TestsMachinery(HelperRuns::class)]
 final class ProjectImportScriptTest extends TestCase

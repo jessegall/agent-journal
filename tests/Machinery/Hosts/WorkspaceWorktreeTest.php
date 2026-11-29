@@ -11,11 +11,9 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**
- * resources/host-scripts/workspace-worktree.sh run for real with Git, as its helper container runs it: each agent gets
- * its own worktree of the root's committed HEAD on its own branch, reopened as it is on the next start, an interrupted
- * preparation finished only on its own receipt, and any mismatch refused with every file kept (stories 'Fork committed
- * content', 'Isolate two writers', 'Resume unfinished edits', 'Refuse a plain folder', 'Handle empty history', 'Detect
- * a collision', 'Survive preparation loss').
+ * workspace-worktree.sh run for real with Git: each agent gets its own worktree of the committed HEAD on its own
+ * branch, reopened on the next start, an interrupted preparation finished on its own receipt, and a mismatch refused
+ * with every file kept (doc 165's worktree stories, from 'Fork committed content' to 'Survive preparation loss').
  */
 #[TestsMachinery(HelperRuns::class)]
 final class WorkspaceWorktreeTest extends TestCase

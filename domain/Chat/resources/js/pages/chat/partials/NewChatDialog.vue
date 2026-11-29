@@ -16,10 +16,9 @@ import StartLocationFields from "./StartLocationFields.vue";
 import type { ProjectLocationData } from "@generated/types/core";
 
 /**
- * New chat: a new main agent, chosen before anything is made, on a signed-in driver, its account when there are
- * several, the model and the effort (the last new chat's choice preselected), the project it works in and how it
- * works in its files, with an optional title and first message. Start makes the chat and starts its agent in one
- * request, so a refused start makes nothing and keeps every choice.
+ * New chat: a new main agent's driver, account, model, effort, project and file mode, the last choice preselected,
+ * with an optional title and first message. Start makes the chat and starts its agent in one request, so a refused
+ * start makes nothing and keeps every choice.
  */
 const props = defineProps<{ open: boolean; agentName: string }>();
 const emit = defineEmits<{ close: []; started: [agentId: string]; openConnectedProjects: [] }>();

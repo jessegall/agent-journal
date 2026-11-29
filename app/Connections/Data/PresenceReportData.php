@@ -11,10 +11,9 @@ use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Data;
 
 /**
- * A relay's presence report as journal-runner sends it (client.PresenceReport): its boot, sequence, release, the
- * combinations it can run, how setting up the folder ended, whether it takes over a live boot, the setup
- * generation of the folder it reports for, whether this boot reported what became of its earlier sessions, and the
- * Docker daemon it probed, when the owner let the folder's agents run in Docker.
+ * A relay's presence report as journal-runner sends it (client.PresenceReport): its boot and release, what it can run,
+ * the folder's setup and its generation, whether it takes over a live boot or reconciled its earlier sessions, and the
+ * Docker daemon it probed when the owner lets the folder's agents run in Docker.
  */
 final class PresenceReportData extends Data
 {

@@ -15,10 +15,9 @@ use App\Support\Command;
 use App\Values\ProfileKey;
 
 /**
- * A parent agent starts a subagent on the profile, named, to do the work: in the source named, else the parent's own
- * registered source, and in the mode named, else a worktree for a writer and the files directly for a reader. The
- * parent is the agent that asks. The answer is the subagent's receipt, naming where it works, or the request waiting for
- * the owner when the subagent would work in another project.
+ * A parent agent starts a named subagent on a profile to do the work, in the named source or its own, in a worktree for
+ * a writer and directly for a reader unless a mode is named; it answers the subagent's receipt, or the request that
+ * waits for the owner when the subagent would work in another project.
  *
  * @extends Command<DispatchAnswer>
  */

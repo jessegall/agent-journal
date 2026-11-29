@@ -7,9 +7,8 @@ import type { ProjectLocationData } from "@generated/types/core";
 import { computed, onMounted, ref, watch } from "vue";
 
 /**
- * The New chat dialog's Project and Files: a searchable list of the places the new agent may start in, six at a time,
- * each named by its project, machine and environment, and the two ways it may work in their files. Working in the
- * files directly waits for an explicit yes; a worktree is offered only where the machine showed a Git folder with a
+ * The New chat dialog's Project and Files: a searchable list of start places by project, machine and environment, and
+ * how the agent works in their files: directly after an explicit yes, or in a worktree where the folder has a Git
  * commit. Changing the project clears what no longer fits and says why.
  */
 const props = defineProps<{

@@ -48,8 +48,8 @@ final readonly class RunCommandTransactionPipeline implements PipelineDefinition
                 then: JoinOpenTransaction::class,
                 else: Step::attempted(
                     BeginAttempt::class,
-                    run: fn (CommandTransactionRun $run, int $attempt) => $run->forAttempt($attempt),
-                    retry: $this->shouldRetry(...),
+                    fn (CommandTransactionRun $run, int $attempt) => $run->forAttempt($attempt),
+                    $this->shouldRetry(...),
                 ),
             ),
             HoldTransaction::class,

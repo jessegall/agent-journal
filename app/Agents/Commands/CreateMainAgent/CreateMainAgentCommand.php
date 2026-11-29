@@ -17,12 +17,9 @@ use App\Values\ChosenAccount;
 use App\Values\ProjectOwner;
 
 /**
- * A user adds another main agent working in the workspace chosen, named by its number, on the driver, model and
- * account chosen here.
- * From the dialog that starts a new agent it is started at once in the same command, at the effort chosen, in a
- * conversation named by the title with the first message sent there, so a refused start leaves no agent behind. The
- * answer is its actor. Its request key is the actor's across sessions: a lost reply asked again with the same body
- * answers the same agent, and a changed body under that key is a conflict.
+ * A user adds another main agent in the chosen workspace, driver, model and account; from the new agent dialog it
+ * starts at once in a conversation with its first message, so a refused start leaves no agent. A repeated request
+ * answers the same agent, and a changed body under its key is a conflict.
  *
  * @extends Command<ActorReference>
  */

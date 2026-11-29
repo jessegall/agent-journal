@@ -17,9 +17,8 @@ use App\Projects\Values\ProjectWorkspace;
 use App\Support\ActorReference;
 
 /**
- * Locks the import and publishes it once: a delivery repeated after publication answers the same project, an
- * obsolete attempt changes nothing, and only a published clone makes a project, its default environment and its main
- * agent with its desk, in the same transaction.
+ * Locks the import and publishes it once: a repeated delivery answers the same project, an outdated attempt changes
+ * nothing, and only a published clone makes the project, its environment and its main agent, in one transaction.
  */
 final readonly class FinishProjectImportHandler implements CommandHandler
 {
