@@ -42,6 +42,11 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final class PlacementGrant extends JournalModel implements ReadableModel
 {
+    /**
+     * The most grants one folder holds that a read lists at once.
+     */
+    public const int LISTED_MAXIMUM = 100;
+
     use BoundedReads;
     use Linkable;
     use OrdersById;
@@ -162,12 +167,16 @@ final class PlacementGrant extends JournalModel implements ReadableModel
     /**
      * Revokes every grant on the binding's folder, as its revocation ends them.
      */
-    public static function revokeAllOn(string $bindingId, CarbonImmutable $revokedAt): void
+    /**
+     * The grants placed on the folder not revoked yet, at most the listed number.
+     *
+     * @return list<self>
+     */
+    public static function findUnrevokedOnBinding(string $bindingId): array
     {
-        self::query()
-            ->onSource(ProjectSourceType::Binding, $bindingId)
-            ->unrevoked()
-            ->update(['revoked_at' => $revokedAt]);
+        return array_values(
+            self::query()->onSource(ProjectSourceType::Binding, $bindingId)->unrevoked()->limit(self::LISTED_MAXIMUM)->get()->all(),
+        );
     }
 
     // ----------[ Scopes ]----------

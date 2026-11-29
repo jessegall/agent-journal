@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Connections\Enums\BindingReadiness;
 use App\Connections\Enums\CommandRunStatus;
+use App\Events\Connections\BindingRuntimeLeaseRevoked;
 use App\Events\Connections\BindingRuntimeRecorded;
 use App\Events\Connections\BindingRuntimeStopConfirmed;
 use App\Events\Connections\DeviceGrantApproved;
@@ -293,6 +294,13 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProjectImportCloning('import'),
+    ],
+    BindingRuntimeLeaseRevoked::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'BindingRuntimeLease::revoke',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new BindingRuntimeLeaseRevoked('binding', 'runtime'),
     ],
     ProjectBindingLeased::class => [
         'role' => EventRole::RowFact,

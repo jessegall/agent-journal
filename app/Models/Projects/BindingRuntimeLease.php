@@ -7,6 +7,7 @@ namespace App\Models\Projects;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
+use App\Events\Connections\BindingRuntimeLeaseRevoked;
 use App\Events\Connections\BindingRuntimeStopConfirmed;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
@@ -60,6 +61,16 @@ final class BindingRuntimeLease extends JournalModel implements ReadableModel
     /**
      * Takes the device's receipt that the runtime stopped; a receipt taken already changes nothing.
      */
+    /**
+     * Ends the lease with the folder it was held on, which was revoked.
+     */
+    public function revoke(CarbonImmutable $revokedAt): void
+    {
+        $this->revoked_at = $revokedAt;
+        $this->saveAndAssert();
+        $this->raise(new BindingRuntimeLeaseRevoked($this->binding_id, $this->runtime_id));
+    }
+
     public function confirmStop(CarbonImmutable $confirmedAt): void
     {
         if ($this->stop_confirmed_at !== null) {
@@ -136,9 +147,16 @@ final class BindingRuntimeLease extends JournalModel implements ReadableModel
     /**
      * Revokes every lease the binding holds, as its revocation ends them; the runtimes' files stay.
      */
-    public static function revokeAllOn(string $bindingId, CarbonImmutable $revokedAt): void
+    /**
+     * The leases on the folder not revoked yet, at most the listed number.
+     *
+     * @return list<self>
+     */
+    public static function findUnrevokedOn(string $bindingId): array
     {
-        self::query()->where('binding_id', $bindingId)->whereNull('revoked_at')->update(['revoked_at' => $revokedAt]);
+        return array_values(
+            self::query()->where('binding_id', $bindingId)->whereNull('revoked_at')->limit(self::LISTED_MAXIMUM)->get()->all(),
+        );
     }
 
     // ----------[ Scopes ]----------

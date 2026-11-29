@@ -6,6 +6,7 @@ namespace App\Bus;
 
 use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\Exceptions\ExplicitTransactionInCommand;
+use App\Bus\Values\CommandTransactionRun;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
 use Throwable;
@@ -17,9 +18,10 @@ use Throwable;
 #[Scoped]
 final class TransactionHolder
 {
-    private string|null $command = null;
-
-    private string|null $isolation = null;
+    /**
+     * The run of the command that holds the transaction, none while no command does.
+     */
+    private CommandTransactionRun|null $run = null;
 
     /**
      * The refusal a joined command's failure left, naming it and the command it ran inside.
@@ -29,10 +31,9 @@ final class TransactionHolder
     /**
      * Marks the command as the one holding the open transaction, with no joined failure yet.
      */
-    public function hold(CommandCall $call, string $isolation): void
+    public function hold(CommandTransactionRun $run): void
     {
-        $this->command = $call->name();
-        $this->isolation = $isolation;
+        $this->run = $run;
         $this->ignoredFailure = null;
     }
 
@@ -42,8 +43,7 @@ final class TransactionHolder
      */
     public function release(): void
     {
-        $this->command = null;
-        $this->isolation = null;
+        $this->run = null;
         $this->ignoredFailure = null;
     }
 
@@ -60,7 +60,7 @@ final class TransactionHolder
         try {
             return $work();
         } catch (Throwable $failure) {
-            $this->ignoredFailure ??= EventUnitRefused::ignoredFailure((string) $this->command, $call->name());
+            $this->ignoredFailure ??= EventUnitRefused::ignoredFailure((string) $this->holderName(), $call->name());
 
             throw $failure;
         }
@@ -68,17 +68,17 @@ final class TransactionHolder
 
     public function isHeld(): bool
     {
-        return $this->command !== null;
+        return $this->run !== null;
     }
 
     public function holderName(): string|null
     {
-        return $this->command;
+        return $this->run?->name();
     }
 
     public function isolation(): string|null
     {
-        return $this->isolation;
+        return $this->run?->isolation->value;
     }
 
     public function hasFailedJoinedCommand(): bool
@@ -103,8 +103,8 @@ final class TransactionHolder
      */
     public function assertNoExplicitTransaction(): void
     {
-        if ($this->command !== null) {
-            throw ExplicitTransactionInCommand::for($this->command);
+        if ($this->run !== null) {
+            throw ExplicitTransactionInCommand::for($this->run->name());
         }
     }
 }

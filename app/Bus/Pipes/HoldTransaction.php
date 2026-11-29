@@ -30,7 +30,7 @@ final readonly class HoldTransaction implements Pipe
      */
     public function handle(CommandTransactionRun $run, Closure $next): CommandOutcome
     {
-        $this->holder->hold($run->call, $run->isolation->value);
+        $this->holder->hold($run);
 
         try {
             $outcome = $next($run);

@@ -9,6 +9,7 @@ use App\Models\Projects\BindingRuntimeLease;
 use App\Models\Projects\PlacementGrant;
 use App\Models\Projects\ProjectBinding;
 use App\Projects\Commands\RecordBindingRuntimeStop\RecordBindingRuntimeStopCommand;
+use App\Projects\Commands\RevokeProjectBinding\RevokeProjectBindingCommand;
 use App\Projects\Values\PlacementTuple;
 use Carbon\CarbonImmutable;
 use Tests\Support\CommitsHookRows;
@@ -64,7 +65,7 @@ final class RecordBindingRuntimeStopTest extends TestCase
         $held = fn () => BindingRuntimeLease::query()->orderBy('runtime_id')->get()
             ->map(fn (BindingRuntimeLease $lease) => $lease->isHeldAt($now))->all();
         $afterOneStop = $held();
-        $this->bindingOf($binding)->revoke();
+        $this->journal->asOwner(new RevokeProjectBindingCommand($binding));
 
         $this->assertSame(
             [[false, true], [false, false], true],

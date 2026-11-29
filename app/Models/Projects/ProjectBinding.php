@@ -263,8 +263,6 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
         $this->readiness = BindingReadiness::Revoked;
         $this->revoked_at = $now;
         $this->saveAndAssert();
-        BindingRuntimeLease::revokeAllOn($this->id, $now);
-        PlacementGrant::revokeAllOn($this->id, $now);
         $this->raise(new ProjectBindingRevoked($this->id, $this->authority_generation, $now));
     }
 
