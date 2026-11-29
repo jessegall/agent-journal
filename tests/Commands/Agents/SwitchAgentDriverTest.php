@@ -10,11 +10,14 @@ use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\DefaultDrivers;
 use App\Agents\Drivers\Enums\DriverSwitchStage;
 use App\Agents\Drivers\Enums\DriverType;
+use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Exceptions\DriverSwitchStale;
 use App\Agents\Values\DriverSwitchReceipt;
 use App\Bus\Contracts\CommandBus;
 use App\Models\Accounts\Account;
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentProjectChange;
+use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Drivers\DriverSwitch;
 use App\Models\Projects\Host;
@@ -22,6 +25,7 @@ use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\PolicyOverride;
 use App\Profiles\ProposedProfile;
+use App\Projects\Values\NoProject;
 use App\Sessions\StartReceipt;
 use App\Values\ChosenAccount;
 use App\Values\DriverSwitchTarget;
@@ -81,6 +85,20 @@ final class SwitchAgentDriverTest extends TestCase
         $this->switchTo($requestId, $old->sessionId, $this->accounts['codex']);
 
         $this->assertSame(DriverSwitchStage::Refused, DriverSwitch::query()->where('request_id', $requestId)->sole()->stage);
+    }
+
+    public function test_a_waiting_project_change_refuses_a_switch_before_creating_it(): void
+    {
+        $this->activate(self::main(ModelTier::Inventive, DefaultDrivers::CLAUDE_CODE));
+        $session = AgentSession::query()->findOrFail($this->start('default', null)->sessionId);
+        $request = strtolower((string) Str::ulid());
+        AgentProjectChange::create($this->main, $request, new NoProject(), $session);
+
+        $this->journal->assertRefused(
+            AgentProjectChangeRefused::class,
+            fn () => $this->switchTo($request, $session->id, $this->accounts['codex']),
+        );
+        $this->assertSame(0, DriverSwitch::query()->count());
     }
 
     public function test_a_switch_that_expects_another_session_is_stale(): void

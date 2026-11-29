@@ -8,6 +8,7 @@ use App\Bus\AdvisoryLock;
 use App\Exceptions\AgentBusy;
 use App\Exceptions\StartRefused;
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentProjectChange;
 use App\Models\Agents\AgentSession;
 use App\Sessions\Contracts\BuiltInStartProfiles;
 use App\Sessions\Exceptions\AgentNotAvailable;
@@ -48,8 +49,17 @@ final readonly class AgentSessions
                 throw StartRefused::forRetiredAgent($agent->id, $retired);
             }
 
+            if (AgentProjectChange::findOpenOf($agent->id) !== null) {
+                throw StartRefused::projectChanging($agent->name);
+            }
+
             return $work();
         });
+    }
+
+    public function holdChangeLock(string $agentId): void
+    {
+        $this->lock->lock("agent-change:{$agentId}", static fn () => null);
     }
 
     /**
