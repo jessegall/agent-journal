@@ -9,6 +9,7 @@ use App\Assignments\Contracts\AssignableProvider;
 use App\Exceptions\RecordUnavailable;
 use App\Models\Drivers\NavigationRequest;
 use App\Support\RecordIdentity;
+use App\Values\ProjectOwner;
 
 /**
  * Navigation requests as assignable records: the journal gives each to the desk that answers it, and a request's work
@@ -35,6 +36,14 @@ final readonly class NavigationRequestProvider implements AssignableProvider
             ->all();
 
         return RecordIdentity::among($records, $found);
+    }
+
+    public function ownersOf(array $records): array
+    {
+        $ids = array_map(fn (RecordIdentity $record) => $record->id, $records);
+        $found = NavigationRequest::query()->acrossActors()->whereKey($ids)->limit(count($ids))->pluck('id')->all();
+
+        return array_fill_keys($found, ProjectOwner::global());
     }
 
     /**

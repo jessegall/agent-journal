@@ -53,6 +53,11 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
         ));
     }
 
+    public function ownersOf(array $records): array
+    {
+        return Phase::projectOwnersAmong(array_map(fn (RecordIdentity $record) => $record->id, $records));
+    }
+
     /**
      * The phases among the records whose tasks all ended, with every phase's tasks read in one query.
      *

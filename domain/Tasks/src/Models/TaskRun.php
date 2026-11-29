@@ -13,6 +13,7 @@ use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
 use App\Support\RecordIdentity;
+use App\Values\ProjectOwner;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskRunStatus;
 use Domain\Tasks\Events\TaskRunEnded;
@@ -140,6 +141,25 @@ final class TaskRun extends JournalModel implements Assignable, ReadableModel
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * @param  list<string>  $ids
+     * @return array<string, ProjectOwner>
+     */
+    public static function projectOwnersAmong(array $ids): array
+    {
+        $projects = self::query()->whereKey($ids)
+            ->join('tasks', 'tasks.id', '=', 'task_runs.task_id')
+            ->limit(count($ids))
+            ->pluck('tasks.project_id', 'task_runs.id')
+            ->all();
+
+        return array_map(
+            fn (string|null $project) => $project === null ? ProjectOwner::global() : ProjectOwner::ofProject($project),
+            $projects,
+        );
+    }
+
 
     /**
      * The started runs among exact task and run number pairs, in one bounded query; a pair never started is left out.

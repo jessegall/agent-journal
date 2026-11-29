@@ -8,6 +8,7 @@ use App\Support\AssigneeIdentity;
 use App\Support\Assignment;
 use App\Support\AssignmentResult;
 use App\Support\RecordIdentity;
+use Closure;
 use PhpOption\Option;
 
 /**
@@ -33,4 +34,11 @@ interface AssignmentStorage
      * Removes every assignment the actor holds, of every record type, for Core's retirement of that actor.
      */
     public function releaseAll(AssigneeIdentity $holder): AssignmentResult;
+
+    /**
+     * Releases the chosen subset of the holder's locked assignments.
+     *
+     * @param  Closure(list<Assignment>): list<Assignment>  $choose
+     */
+    public function releaseWhere(AssigneeIdentity $holder, Closure $choose): AssignmentResult;
 }
