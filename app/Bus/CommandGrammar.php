@@ -10,6 +10,7 @@ use App\Support\ProjectCode;
 use App\Support\ReflectedMethod;
 use App\Support\Reflector;
 use BackedEnum;
+use Generator;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\PropertyForMorph;
 use Spatie\LaravelData\Contracts\PropertyMorphableData;
@@ -70,7 +71,8 @@ final readonly class CommandGrammar
     {
         $type = $handle->returnType();
 
-        if ($type->isDefined() && $type->get()->isNamedAs('void')) {
+        // A handler that yields its answer in parts returns a Generator; the frame checks each part it yields.
+        if ($type->isDefined() && ($type->get()->isNamedAs('void') || $type->get()->isNamedAs(Generator::class))) {
             return null;
         }
 

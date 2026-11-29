@@ -11,6 +11,8 @@ use App\Sessions\States\ProfileState;
 use App\Stacks\Decisions\ContextLine;
 use App\Stacks\Decisions\MessageLine;
 use App\Stacks\HookAnswerOrigin;
+use App\Stacks\StartPayloads\SessionStart;
+use App\Stacks\States;
 use App\Support\Command;
 use App\Support\Inputs\StopRequested;
 use App\Support\Inputs\Values\HookIdentity;
@@ -58,10 +60,8 @@ trait AsksTheProfileState
 
     private function profileStateOf(TestStart $start): ProfileState
     {
-        return $this->profileStates[$start->session->id] ??= $this->app->make(ProfileState::class, [
-            'agentId' => $start->agent->id,
-            'sessionId' => $start->session->id,
-        ]);
+        return $this->profileStates[$start->session->id] ??= $this->app->make(States::class)
+            ->makeAs(ProfileState::class, new SessionStart($start->session->target));
     }
 
     private function typeOf(HookAnswerOrigin $answer): AnswerType
