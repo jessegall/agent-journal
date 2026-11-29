@@ -19,6 +19,7 @@ use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Contracts\CurrentActor;
 use App\Actors\Contracts\CurrentAgentRuntimes as CurrentAgentRuntimesContract;
 use App\Actors\Resolvers\CurrentAgentRuntimes;
+use App\Agents\AgentProjectCompletion;
 use App\Agents\Activity\Contracts\ActivityLog as ActivityLogContract;
 use App\Agents\ActivityLog;
 use App\Agents\ActivityRetention;
@@ -287,6 +288,13 @@ final class AgentsServiceProvider extends ServiceProvider
             fn (Schedule $schedule) => $schedule
                 ->call(fn (ActivityRetention $pruning) => $pruning->prune())
                 ->hourly(),
+        );
+
+        $this->callAfterResolving(
+            Schedule::class,
+            fn (Schedule $schedule) => $schedule
+                ->call(fn (AgentProjectCompletion $changes) => $changes->recover())
+                ->everyThirtySeconds(),
         );
 
         $starts = new SessionProcessScope(static fn () => Container::getInstance()->make(CurrentActor::class));
