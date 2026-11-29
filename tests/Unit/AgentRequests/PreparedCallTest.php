@@ -104,7 +104,7 @@ final class PreparedCallTest extends TestCase
     public function test_a_post_meets_the_recorded_journals_answer_to_the_same_frame(): void
     {
         $this->journal->agentApi(fn (TestAgentApi $journal) => $journal
-            ->playing('claude-code/terminal-turn')
+            ->playing('claude-code/headless-turn')
             ->assertAnswersFrame(1, fn (AgentClientSettings $settings, string $path, string $body) => $this->app
                 ->make(AgentRequestClient::class)
                 ->post($settings, $path, $body)));
@@ -113,7 +113,7 @@ final class PreparedCallTest extends TestCase
     public function test_post_signs_the_same_envelope_as_before(): void
     {
         Http::record();
-        $this->journal->agentApi(fn (TestAgentApi $journal) => $journal->playing('claude-code/terminal-turn')
+        $this->journal->agentApi(fn (TestAgentApi $journal) => $journal->playing('claude-code/headless-turn')
             ->withFrame(1, function (AgentClientSettings $settings, RecordedCall $asked): void {
                 $this->app->make(AgentRequestClient::class)->post($settings, $asked->path, $asked->body);
 

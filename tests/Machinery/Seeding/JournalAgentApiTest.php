@@ -23,17 +23,17 @@ final class JournalAgentApiTest extends TestCase
     public function test_a_recorded_frame_meets_the_recorded_answer(): void
     {
         $this->journal->agentApi(fn (TestAgentApi $journal) => $journal
-            ->playing('claude-code/terminal-turn')
+            ->playing('claude-code/headless-turn')
             ->assertAnswersFrame(1, $this->sendAsAgent(...)));
     }
 
     public function test_a_frame_the_recording_does_not_hold_fails_the_test(): void
     {
         $this->expectException(AssertionFailedError::class);
-        $this->expectExceptionMessage('claude-code/terminal-turn');
+        $this->expectExceptionMessage('claude-code/headless-turn');
 
         $this->journal->agentApi(fn (TestAgentApi $journal) => $journal
-            ->playing('claude-code/terminal-turn')
+            ->playing('claude-code/headless-turn')
             ->assertAnswersFrame(1, fn (AgentClientSettings $settings, string $path) => $this->sendAsAgent(
                 $settings,
                 $path,

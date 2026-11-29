@@ -39,10 +39,10 @@ final class JournalMockHostTest extends TestCase
     public function test_the_recorded_host_reports_and_prints_for_the_tests_own_process(): void
     {
         $this->journal->mockHost('Mac', fn (MockHost $host) => $host
-            ->playing('claude-code/terminal-turn')
+            ->playing('claude-code/headless-turn')
             ->answers(HostInstructionType::OpenContainer)
             ->sends(HostRoute::NotifyProcessReport)
-            ->sends(HostRoute::NotifyProcessOutput, nth: 4));
+            ->sends(HostRoute::NotifyProcessOutput));
 
         $process = $this->journal->hostProcessCalled('probe')->id;
         $entries = $this->journal->service(ProcessFeed::class)->after($process, ProcessFeed::FIRST_CURSOR, 0);
@@ -59,7 +59,7 @@ final class JournalMockHostTest extends TestCase
         $this->expectExceptionMessage(HostRefusal::Unsafe->value);
 
         $this->journal->mockHost('Mac', fn (MockHost $host) => $host
-            ->playing('claude-code/terminal-turn')
+            ->playing('claude-code/headless-turn')
             ->refuses(HostInstructionType::OpenContainer, HostRefusal::Unsafe));
     }
 }

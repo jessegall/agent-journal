@@ -81,7 +81,7 @@ final class RecordingValuesTest extends TestCase
      */
     private function recordedOutputPaths(): array
     {
-        $calls = $this->app->make(Recordings::class)->scenario('claude-code', 'terminal-turn')->calls(Wire::Host);
+        $calls = $this->app->make(Recordings::class)->scenario('claude-code', 'headless-turn')->calls(Wire::Host);
         $paths = array_values(array_unique(array_map(
             fn (RecordedCall $call) => $call->path,
             array_filter($calls, fn (RecordedCall $call) => str_ends_with($call->path, '/output')),
