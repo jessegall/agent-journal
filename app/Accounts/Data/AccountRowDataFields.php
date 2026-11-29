@@ -35,6 +35,12 @@ final class AccountRowDataFields
 
     private bool $isActive;
 
+    private bool $isStartDefault;
+
+    private string|null $startModel;
+
+    private string|null $startEffort;
+
     private int $runningCount;
 
     private bool $hasCheckedAt = false;
@@ -210,7 +216,20 @@ final class AccountRowDataFields
             ->cleanupProblem($account->cleanup_problem)
             ->awaitsCleanupRetry($account->awaitsCleanupRetry())
             ->isHeldForCheck($account->isHeldForCheck())
-            ->isCheckInconclusive($account->isCheckInconclusive());
+            ->isCheckInconclusive($account->isCheckInconclusive())
+            ->startDefaults($account->is_start_default, $account->start_model, $account->start_effort);
+    }
+
+    /**
+     * Whether new agents start on the account, and the model and effort they run there; none keeps its driver's own.
+     */
+    public function startDefaults(bool $isStartDefault, string|null $startModel, string|null $startEffort): self
+    {
+        $this->isStartDefault = $isStartDefault;
+        $this->startModel = $startModel;
+        $this->startEffort = $startEffort;
+
+        return $this;
     }
 
     public function finish(): AccountRowData
@@ -249,6 +268,10 @@ final class AccountRowDataFields
 
         if (! isset($this->isActive)) {
             throw MissingFields::forType(AccountRowData::class, 'isActive');
+        }
+
+        if (! isset($this->isStartDefault)) {
+            throw MissingFields::forType(AccountRowData::class, 'isStartDefault');
         }
 
         if (! isset($this->runningCount)) {
@@ -297,6 +320,9 @@ final class AccountRowDataFields
             identity: $this->identity,
             workspace: $this->workspace,
             isActive: $this->isActive,
+            isStartDefault: $this->isStartDefault,
+            startModel: $this->startModel,
+            startEffort: $this->startEffort,
             runningCount: $this->runningCount,
             checkedAt: $this->checkedAt,
             expiresAt: $this->expiresAt,

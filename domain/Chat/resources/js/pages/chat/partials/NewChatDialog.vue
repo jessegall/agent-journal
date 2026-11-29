@@ -72,15 +72,18 @@ function refuse(reason: string): void {
   requestId = newRequestId();
 }
 
-/** Goes to Accounts to change the defaults, keeping this choice so New chat opens on it when the user comes back. */
+/**
+ * Goes to Accounts to change the defaults. A changed choice is kept, so New chat opens on it again; an untouched one
+ * is not, so New chat opens on the new defaults.
+ */
 function changeDefaults(): void {
   const chosen = choice.choice();
 
-  if (chosen !== null) {
+  if (chosen !== null && !choice.isDefault.value) {
     keepNewChatDraft(viewerId, chosen);
   }
 
-  router.visit(accountsPage.url());
+  router.visit(accountsPage.url({ query: { back: "new-chat" } }));
 }
 
 function start(): void {

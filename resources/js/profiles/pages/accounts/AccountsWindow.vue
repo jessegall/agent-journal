@@ -3,6 +3,8 @@ import type {
     AccountListData,
     AccountRowData,
 } from '@generated/types/accounts';
+import { usePage } from '@inertiajs/vue3';
+import { home } from '@/routes';
 import Button from '@kit/Button';
 import EmptyState from '@kit/EmptyState';
 import Icon from '@kit/Icon';
@@ -22,25 +24,21 @@ import AccountRecovery from './partials/AccountRecovery.vue';
 import AccountRow from './partials/AccountRow.vue';
 import AddAccountWizard from './partials/AddAccountWizard.vue';
 import { signInAgainLabel } from '../../accountLooks';
-import {
-    changeNumberOf,
-    isChosen,
-    newestSelections,
-} from '../../accountSelections';
 import { rejoinableAttempt, isLive, signInMethodOf } from '../../signIn';
 import type { WizardRequest } from '../../signIn';
 import { useUsageClock } from '../../usageClock';
 
 /**
- * The owner's saved driver accounts in one list: which one each driver's new starts use, choosing, renaming and adding
- * one through the wizard. A reload answering an older choice never takes back a newer one, and while the list is only
- * kept after a failed refresh nothing can be added.
+ * The owner's saved driver accounts in one list: which one new chats start on, renaming and adding one through the
+ * wizard. While the list is only kept after a failed refresh nothing can be added.
  */
 const data = defineProps<AccountListData>();
 
-const selections = ref(data.selections);
 const now = useUsageClock(() => data.rows);
 const request = ref<WizardRequest | null>(null);
+// Reached from New chat's Change the defaults, the page offers the way back to it, which reopens New chat.
+const isFromNewChat = new URL(usePage().url, 'http://page').searchParams.get('back') === 'new-chat';
+const newChatAgain = home.url({ query: { newChat: '1' } });
 const isStale = useIsStale();
 const { drivers } = useAppContext();
 // The labels of the drivers an account may be added for, as the empty list names them.
@@ -48,12 +46,6 @@ const driverLabels = computed(() => drivers.value.map((look) => look.label).join
 const list = ref<HTMLElement | null>(null);
 
 useScrollAnchor(list, () => data.rows);
-
-watch(
-    () => data.selections,
-    (arrived) =>
-        (selections.value = newestSelections(selections.value, arrived)),
-);
 
 /**
  * The sign-in of a new account that still waits on the host, which the header offers to resume.
@@ -153,6 +145,15 @@ function resumeOrAgain(row: AccountRowData): void {
     <div ref="root" class="mx-auto flex w-full max-w-[760px] flex-col sm:pt-4">
         <PageHeader title="Accounts" :count="data.rows.length">
             <template #actions>
+                <template v-if="isFromNewChat">
+                    <Button
+                        variant="bordered"
+                        size="small"
+                        :href="newChatAgain"
+                        data-back-to-new-chat
+                        >Back to New chat</Button
+                    >
+                </template>
                 <template v-if="waitingSignIn !== undefined && !isStale">
                     <Button
                         variant="bordered"
@@ -218,10 +219,6 @@ function resumeOrAgain(row: AccountRowData): void {
                 <template v-for="row in data.rows" :key="row.id">
                     <AccountRow
                         :account="row"
-                        :is-chosen="isChosen(selections, row.driver, row.id)"
-                        :selection-change-number="
-                            changeNumberOf(selections, row.driver)
-                        "
                         :now="now"
                         @sign-in-again="resumeOrAgain(row)"
                     >

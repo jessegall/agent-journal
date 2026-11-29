@@ -14,8 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One saved account as its owner sees it: its name, driver, how it signs in, its state, the identity and workspace its
- * driver reported, whether new starts use it, how many starts run on it, when it was last checked and the usage its
- * drivers reported. Never its folder or a credential.
+ * driver reported, whether new starts use it and with which model and effort, how many starts run on it, when it was
+ * last checked and the usage its drivers reported. Never its folder or a credential.
  */
 #[TypeScript]
 final class AccountRowData extends Data
@@ -38,6 +38,9 @@ final class AccountRowData extends Data
         public readonly string|null $identity,
         public readonly string|null $workspace,
         public readonly bool $isActive,
+        public readonly bool $isStartDefault,
+        public readonly string|null $startModel,
+        public readonly string|null $startEffort,
         public readonly int $runningCount,
         public readonly string|null $checkedAt,
         public readonly string|null $expiresAt,

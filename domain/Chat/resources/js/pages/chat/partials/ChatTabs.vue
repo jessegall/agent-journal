@@ -131,7 +131,23 @@ function openOnShortcut(event: KeyboardEvent): void {
   }
 }
 
-onMounted(() => window.addEventListener("keydown", openOnShortcut));
+onMounted(() => {
+  window.addEventListener("keydown", openOnShortcut);
+  openNewChatAsked();
+});
+
+// Back to New chat on Accounts comes to Home with newChat=1: it opens New chat once and leaves the address clean.
+function openNewChatAsked(): void {
+  const address = new URL(window.location.href);
+
+  if (address.searchParams.get("newChat") !== "1") {
+    return;
+  }
+
+  address.searchParams.delete("newChat");
+  window.history.replaceState(window.history.state, "", `${address.pathname}${address.search}${address.hash}`);
+  openNewChat();
+}
 onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
 </script>
 

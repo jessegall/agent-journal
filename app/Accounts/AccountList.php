@@ -8,7 +8,6 @@ use App\Accounts\Contracts\AccountUses;
 use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\AccountListPageData;
 use App\Accounts\Data\AccountRowData;
-use App\Accounts\Data\AccountSelectionData;
 use App\Accounts\Data\AccountUsageData;
 use App\Accounts\Data\DriverMethodsData;
 use App\Accounts\Data\PendingAttemptCleanupData;
@@ -93,7 +92,7 @@ final readonly class AccountList
         }
 
         if ($isAdding) {
-            $fields->addForm($this->addForm($rows, array_values($selections), $now));
+            $fields->addForm($this->addForm($rows, $now));
         }
 
         return $fields->finish();
@@ -126,13 +125,11 @@ final readonly class AccountList
 
     /**
      * @param  list<AccountRowData>  $rows
-     * @param  list<ActiveAccount>  $selections
      */
-    private function addForm(array $rows, array $selections, CarbonImmutable $now): AccountListData
+    private function addForm(array $rows, CarbonImmutable $now): AccountListData
     {
         return AccountListData::build()
             ->rows($rows)
-            ->selections(array_map(AccountSelectionData::fromSelection(...), $selections))
             ->attempts(array_map(SignInAttemptData::fromAttempt(...), SignInAttempt::findRecentFor($now)))
             ->pendingCleanups(array_map(PendingAttemptCleanupData::fromAttempt(...), SignInAttempt::findPendingCleanups()))
             ->methods(array_map(

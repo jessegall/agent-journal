@@ -5,6 +5,7 @@ import { defineComponent, h, reactive } from 'vue';
 
 type SentForm = {
     submit: ReturnType<typeof vi.fn>;
+    sent?: () => Record<string, unknown>;
     label?: string;
     errors: Record<string, string>;
 };
@@ -18,11 +19,13 @@ vi.mock('@inertiajs/vue3', () => ({
             ...fields,
             errors: {} as Record<string, string>,
             processing: false,
+            sent: undefined as (() => Record<string, unknown>) | undefined,
             submit: vi.fn(),
             clearErrors() {
                 form.errors = {};
             },
-            transform() {
+            transform(make: () => Record<string, unknown>) {
+                form.sent = make;
                 return form;
             },
             optimistic() {
@@ -43,8 +46,8 @@ vi.mock('@generated/routes/accounts', () => ({
     accountStart: ({ session }: { session: string }) => ({
         url: `/starts/${session}`,
     }),
-    activate: ({ account }: { account: string }) => ({
-        url: `/accounts/${account}/activate`,
+    startDefaults: ({ account }: { account: string }) => ({
+        url: `/accounts/${account}/start-defaults`,
         method: 'post',
     }),
     rename: ({ account }: { account: string }) => ({
@@ -96,6 +99,9 @@ function account(overrides: Partial<AccountRowData> = {}): AccountRowData {
         identity: null,
         workspace: null,
         isActive: false,
+        isStartDefault: false,
+        startModel: null,
+        startEffort: null,
         runningCount: 0,
         checkedAt: null,
         expiresAt: null,
@@ -109,13 +115,12 @@ function account(overrides: Partial<AccountRowData> = {}): AccountRowData {
     };
 }
 
-function row(props: { account?: AccountRowData; isChosen?: boolean } = {}) {
+function row(props: { account?: AccountRowData } = {}) {
     return mount(AccountRow, {
         attachTo: document.body,
         global: { stubs: { teleport: true } },
         props: {
             account: props.account ?? account(),
-            isChosen: props.isChosen ?? false,
             now: new Date('2026-11-21T12:00:00Z'),
         },
     });
@@ -150,6 +155,15 @@ async function openSettings(shown: ReturnType<typeof row>): Promise<void> {
     await flushPromises();
 }
 
+/** The form that sent the account's new-chat defaults, once one was sent. */
+function startDefaultsForm(): SentForm | undefined {
+    return forms.find((form) =>
+        form.submit.mock.calls.some(
+            ([route]) => route.url === '/accounts/acc-1/start-defaults',
+        ),
+    );
+}
+
 function button(shown: ReturnType<typeof row>, text: string) {
     return shown.findAll('button').find((found) => found.text() === text);
 }
@@ -160,13 +174,17 @@ afterEach(() => {
 });
 
 describe('an account row', () => {
-    it('reads its driver, what it bills, its state and whether it is the default in one line under its name', () => {
-        const line = row({ isChosen: true }).find('li > div > div');
+    it('reads its driver, what it bills, its state and whether new chats start on it in one line under its name', () => {
+        const line = row({ account: account({ isStartDefault: true }) }).find(
+            'li > div > div',
+        );
 
         expect(line.text()).toContain('Codex subscription');
-        expect(line.text()).toContain('Default');
+        expect(line.text()).toContain('default for new chats');
         expect(line.text()).toContain('Signed in');
-        expect(row().find('li > div > div').text()).not.toContain('Default');
+        expect(row().find('li > div > div').text()).not.toContain(
+            'default for new chats',
+        );
     });
 
     it('reads usage as term and value pairs with zoned times and no live announcements', async () => {
@@ -314,23 +332,16 @@ describe('the settings dialog', () => {
         expect(naming!.submit).toHaveBeenCalledTimes(1);
     });
 
-    it('shows why a default choice was refused when another was chosen meanwhile', async () => {
+    it('shows why the journal refused a default', async () => {
         const shown = row();
         await openSettings(shown);
 
-        await button(shown, 'Make default')!.trigger('click');
-        const choosing = forms.find((form) =>
-            form.submit.mock.calls.some(
-                ([route]) => route.url === '/accounts/acc-1/activate',
-            ),
-        );
-        choosing!.errors.command =
-            'Another default account was chosen for codex meanwhile; the current one is shown.';
+        await shown.get('[data-start-default]').trigger('click');
+        startDefaultsForm()!.errors.command =
+            'Codex offers no model named gpt-9.';
         await flushPromises();
 
-        expect(shown.text()).toContain(
-            'Another default account was chosen for codex meanwhile',
-        );
+        expect(shown.text()).toContain('Codex offers no model named gpt-9.');
     });
 
     it('puts the saved name back on Escape and keeps the dialog open', async () => {
@@ -363,20 +374,69 @@ describe('the settings dialog', () => {
         expect(shown.text()).toContain("A name can't have a slash in it.");
     });
 
-    it('makes another account the default, and says so for the default one', async () => {
+    it('makes another account the default for new chats, and says so for the default one', async () => {
         const other = row();
         await openSettings(other);
-        await button(other, 'Make default')!.trigger('click');
-
-        expect(forms.some((form) => form.submit.mock.calls.length === 1)).toBe(
-            true,
+        expect(other.get('[data-start-default-line]').text()).toBe(
+            'New chat starts on another account.',
         );
 
-        const chosen = row({ isChosen: true });
+        await other.get('[data-start-default]').trigger('click');
+
+        expect(startDefaultsForm()!.sent!()).toEqual({
+            isDefault: true,
+            model: null,
+            effort: null,
+        });
+
+        const chosen = row({ account: account({ isStartDefault: true }) });
         await openSettings(chosen);
 
-        expect(chosen.text()).toContain('DefaultDefault');
-        expect(button(chosen, 'Make default')).toBeUndefined();
+        expect(chosen.get('[data-start-default]').attributes('aria-checked')).toBe(
+            'true',
+        );
+        expect(
+            chosen.get('[data-start-default]').attributes('disabled'),
+        ).toBeDefined();
+        expect(chosen.get('[data-start-default-line]').text()).toBe(
+            'New chat starts on this account.',
+        );
+    });
+
+    it('cannot make an account that must sign in again the default', async () => {
+        const signedOut = row({
+            account: account({ status: 'unauthenticated' }),
+        });
+        await openSettings(signedOut);
+
+        expect(
+            signedOut.get('[data-start-default]').attributes('disabled'),
+        ).toBeDefined();
+        expect(signedOut.get('[data-start-default-line]').text()).toBe(
+            'Sign in first.',
+        );
+    });
+
+    it("sends the model and effort new chats run on it, from its driver's own", async () => {
+        const shown = row({
+            account: account({ startModel: null, startEffort: 'high' }),
+        });
+        await openSettings(shown);
+
+        await shown.get('button[data-start-model]').trigger('click');
+        const list = shown
+            .get('button[data-start-model]')
+            .attributes('aria-controls');
+        await shown
+            .findAll(`#${list} [role="option"]`)
+            .find((option) => option.text() === 'gpt-6.1-terra')!
+            .trigger('click');
+
+        expect(startDefaultsForm()!.sent!()).toEqual({
+            isDefault: false,
+            model: 'gpt-6.1-terra',
+            effort: 'high',
+        });
     });
 
     it('asks inside the same dialog before it removes, with Back focused', async () => {
@@ -404,12 +464,15 @@ describe('the settings dialog', () => {
 
     it('shows how many agents still run while a removed account drains, and Back keeps it', async () => {
         const draining = row({
-            account: account({ status: 'removing', runningCount: 2 }),
-            isChosen: true,
+            account: account({
+                status: 'removing',
+                runningCount: 2,
+                isStartDefault: true,
+            }),
         });
         expect(draining.text()).toContain('Removing');
         expect(draining.text()).toContain('2 agents still running');
-        expect(draining.text()).not.toContain('subscription·Default');
+        expect(draining.text()).not.toContain('default for new chats');
         draining.unmount();
 
         const kept = row({ account: account({}) });
@@ -517,7 +580,6 @@ describe('usage on an open page', () => {
     it('gives the same account in two windows two name fields of their own', async () => {
         const props = {
             account: account(),
-            isChosen: false,
             now: new Date('2026-11-21T12:00:00Z'),
         };
         const both = mount(

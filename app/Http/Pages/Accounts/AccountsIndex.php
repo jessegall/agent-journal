@@ -27,12 +27,13 @@ use App\Support\Layout\ListPage;
 use App\Support\Layout\ListPaging;
 use App\Support\Layout\SettingsGroup;
 use App\Support\Layout\SettingsRow;
+use App\Support\Layout\SettingsRowFields;
 use Carbon\CarbonImmutable;
 
 /**
  * The accounts as the design draws them: each by its driver mark, name, type and sign-in state, and the reader of the
- * chosen one with Name, Make default, Sign-in and its usage readings. Add account opens the native sign-in flow in the
- * reader, since its steps are not declared.
+ * chosen one with Name, the defaults for new chats, Sign-in and its usage readings. Add account opens the native
+ * sign-in flow in the reader, since its steps are not declared.
  */
 final readonly class AccountsIndex extends AccountsPage
 {
@@ -110,14 +111,14 @@ final readonly class AccountsIndex extends AccountsPage
 
     /**
      * The row's second line as the design words it: what kind of account it is, such as Claude Code subscription,
-     * then default when new starts use it.
+     * then default for new chats when new chats start on it.
      */
     private function detailOf(AccountRowData $row): string
     {
         $type = $this->typeOf($row);
 
-        if ($row->isActive) {
-            return "{$type} · default";
+        if ($row->isStartDefault) {
+            return "{$type} · default for new chats";
         }
 
         return $type;
@@ -225,15 +226,15 @@ final readonly class AccountsIndex extends AccountsPage
     }
 
     /**
-     * The account as the design draws it: its Name, Make default for a signed-in account that is not the default yet,
-     * and the Sign-in row with its state or the button that signs in again.
+     * The account as the design draws it: its Name, for a signed-in account whether new chats start on it and their
+     * model and effort there, and the Sign-in row with its state or the button that signs in again.
      */
     private function identityGroup(AccountRowData $row): SettingsGroup
     {
         $rows = [$this->nameRow($row)];
 
         if ($row->status === AccountStatus::Authenticated) {
-            $rows[] = $this->defaultRow($row);
+            $rows = [...$rows, ...$this->startDefaultRows($row)];
         }
 
         $rows[] = SettingsRow::build()
@@ -288,39 +289,94 @@ final readonly class AccountsIndex extends AccountsPage
             ->finish();
     }
 
-    private function defaultRow(AccountRowData $row): SettingsRow
+    /**
+     * Default for new chats, and the model and effort new chats run on the account; each row sends its own field with
+     * the other two as they stand, as the route takes all three.
+     *
+     * @return list<SettingsRow>
+     */
+    private function startDefaultRows(AccountRowData $row): array
     {
-        $help = 'Agents use this account when no other is named.';
+        $family = $this->drivers->family($row->driver);
+        $standing = [
+            'isDefault' => $row->isStartDefault ? '1' : '0',
+            'model' => $row->startModel ?? '',
+            'effort' => $row->startEffort ?? '',
+        ];
 
-        $activate = LayoutFormData::build()
+        return [
+            $this->startDefaultRow(
+                $row,
+                $standing,
+                'Default for new chats',
+                LayoutFieldData::build()->name('isDefault')->value($standing['isDefault'])->finish(),
+                'toggle',
+            )->help($row->isStartDefault ? 'New chat starts on this account.' : 'New chat starts on another account.')
+                ->finish(),
+            $this->startDefaultRow(
+                $row,
+                $standing,
+                'Model for new chats',
+                $this->startChoice('model', $standing['model'], $family->models),
+                'choice',
+            )->help("The model new chats run on this account; the driver's own when none is chosen.")
+                ->finish(),
+            $this->startDefaultRow(
+                $row,
+                $standing,
+                'Effort for new chats',
+                $this->startChoice('effort', $standing['effort'], $family->effortChoices()),
+                'choice',
+            )->help("The effort new chats run on this account; the driver's own when none is chosen.")
+                ->finish(),
+        ];
+    }
+
+    /**
+     * One live row of the defaults: a form to the start-defaults route sending its field, with the other values fixed.
+     *
+     * @param  array<string, string>  $standing
+     */
+    private function startDefaultRow(
+        AccountRowData $row,
+        array $standing,
+        string $label,
+        LayoutFieldData $field,
+        string $style,
+    ): SettingsRowFields {
+        $form = LayoutFormData::build()
             ->method(ActionMethod::Post)
-            ->href(route('accounts.activate', ['account' => $row->id], false))
+            ->href(route('accounts.start-defaults', ['account' => $row->id], false))
+            ->fixed(array_diff_key($standing, [$field->name => true]))
             ->isKeyed(true)
             ->finish();
 
         return SettingsRow::build()
-            ->key('default')
-            ->label('Make default')
+            ->key("start-{$field->name}")
+            ->label($label)
             ->control(
                 LayoutPartData::build()
                     ->asForm()
-                    ->key('activate')
-                    ->form($activate)
+                    ->key("start-defaults-{$field->name}")
+                    ->form($form)
                     ->style('live')
                     ->children(
-                        LayoutPartData::build()
-                            ->asField()
-                            ->key('isDefault')
-                            ->label('Make default')
-                            ->field(
-                                LayoutFieldData::build()->name('isDefault')->value($row->isActive ? '1' : '0')->finish(),
-                            )
-                            ->style('toggle')
-                            ->finish(),
+                        LayoutPartData::build()->asField()->key($field->name)->label($label)->field($field)->style($style)->finish(),
                     )
                     ->finish(),
-            )
-            ->help($help)
+            );
+    }
+
+    /**
+     * @param  list<string>  $choices
+     */
+    private function startChoice(string $name, string $value, array $choices): LayoutFieldData
+    {
+        return LayoutFieldData::build()
+            ->name($name)
+            ->value($value)
+            ->options(['', ...$choices])
+            ->optionLabels(["The driver's own", ...$choices])
             ->finish();
     }
 

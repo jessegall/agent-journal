@@ -28,10 +28,13 @@ const account = {
         description: 'Sign in on the Claude site.',
         billingLabel: 'Subscription',
     },
-    state: 'authenticated',
+    status: 'authenticated',
     identity: null,
     workspace: null,
     isActive: false,
+    isStartDefault: false,
+    startModel: null,
+    startEffort: null,
     runningCount: 0,
     checkedAt: null,
     expiresAt: null,
@@ -47,7 +50,7 @@ function row() {
     return mount(AccountRow, {
         attachTo: document.body,
         global: { stubs: { teleport: true } },
-        props: { account, isChosen: false, now: new Date('2026-11-21T12:00:00Z') },
+        props: { account, now: new Date('2026-11-21T12:00:00Z') },
     });
 }
 
@@ -69,13 +72,13 @@ describe('the Inertia submits of an account row, as the page sends them', () => 
         holdsContract('account-retry-cleanup', sent.at(-1));
     });
 
-    it('makes the account the default and removes it from its settings', async () => {
+    it('makes the account the default for new chats and removes it from its settings', async () => {
         const shown = row();
         await shown.find('[aria-label="Settings of Work"]').trigger('click');
         await flushPromises();
 
-        await press(shown, 'Make default');
-        holdsContract('account-activate', sent.at(-1));
+        await shown.get('[data-start-default]').trigger('click');
+        holdsContract('account-start-defaults', sent.at(-1));
         await press(shown, 'Remove account');
         await flushPromises();
         await press(shown, 'Remove account');

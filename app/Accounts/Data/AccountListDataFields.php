@@ -11,9 +11,6 @@ final class AccountListDataFields
     /** @var list<AccountRowData> */
     private array $rows;
 
-    /** @var list<AccountSelectionData> */
-    private array $selections;
-
     /** @var list<SignInAttemptData> */
     private array $attempts;
 
@@ -27,14 +24,6 @@ final class AccountListDataFields
     public function rows(array $rows): self
     {
         $this->rows = $rows;
-
-        return $this;
-    }
-
-    /** @param list<AccountSelectionData> $selections */
-    public function selections(array $selections): self
-    {
-        $this->selections = $selections;
 
         return $this;
     }
@@ -69,10 +58,6 @@ final class AccountListDataFields
             throw MissingFields::forType(AccountListData::class, 'rows');
         }
 
-        if (! isset($this->selections)) {
-            throw MissingFields::forType(AccountListData::class, 'selections');
-        }
-
         if (! isset($this->attempts)) {
             throw MissingFields::forType(AccountListData::class, 'attempts');
         }
@@ -87,7 +72,6 @@ final class AccountListDataFields
 
         return new AccountListData(
             rows: $this->rows,
-            selections: $this->selections,
             attempts: $this->attempts,
             pendingCleanups: $this->pendingCleanups,
             methods: $this->methods,

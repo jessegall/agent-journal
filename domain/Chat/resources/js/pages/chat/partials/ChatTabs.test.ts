@@ -171,6 +171,16 @@ describe("ChatTabs", () => {
     expect(tabs.findComponent({ name: "NewChatDialog" }).exists()).toBe(true);
   });
 
+  it("opens New chat once when Back to New chat on Accounts asked for it, and leaves the address clean", async () => {
+    window.history.replaceState(null, "", "/?newChat=1");
+
+    const tabs = tabsFor("agent-2");
+    await flushPromises();
+
+    expect(tabs.findComponent({ name: "NewChatDialog" }).exists()).toBe(true);
+    expect(window.location.search).toBe("");
+  });
+
   it("opens the started chat's tab once the dialog has started it", async () => {
     const tabs = tabsFor("agent-2");
     await tabs.get("[data-new-chat-tab]").trigger("click");

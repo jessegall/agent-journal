@@ -24,11 +24,9 @@ const { driverLabel } = useAppContext();
 const props = withDefaults(
     defineProps<{
         account: AccountRowData;
-        isChosen: boolean;
-        selectionChangeNumber?: number;
         now?: Date;
     }>(),
-    { now: () => new Date(), selectionChangeNumber: 0 },
+    { now: () => new Date() },
 );
 const emit = defineEmits<{ signInAgain: [] }>();
 
@@ -121,11 +119,10 @@ function recheckAccount(): void {
                 class="flex flex-wrap items-center gap-x-1.5 gap-y-px text-small text-text-3"
             >
                 <span class="whitespace-nowrap">{{ billing }}</span>
-                <template v-if="isChosen && !isLeaving">
+                <template v-if="account.isStartDefault && !isLeaving">
                     <span class="text-text-4">·</span>
-                    <span
-                        class="rounded-badge border border-line px-1.5 text-[11px] leading-4 text-text-2"
-                        >Default</span
+                    <span class="whitespace-nowrap text-text-2" data-start-default-mark
+                        >default for new chats</span
                     >
                 </template>
                 <span class="text-text-4">·</span>
@@ -203,8 +200,6 @@ function recheckAccount(): void {
         </div>
         <AccountSettingsDialog
             :account="account"
-            :is-chosen="isChosen"
-            :selection-change-number="selectionChangeNumber"
             :is-open="isOpen"
             :now="now"
             @close="isOpen = false"

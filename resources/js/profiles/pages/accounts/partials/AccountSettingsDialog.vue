@@ -5,30 +5,29 @@ import type {
     AccountRowData,
 } from '@generated/types/accounts';
 import type { WindowResult } from '@kit/PageTypes';
-import { accountStart, activate, remove } from '@generated/routes/accounts';
+import { accountStart, remove, startDefaults } from '@generated/routes/accounts';
 import { Link, useForm } from '@inertiajs/vue3';
 import Button from '@kit/Button';
 import Dialog from '@kit/Dialog';
 import Field from '@kit/Field';
+import Select from '@kit/Select';
+import Toggle from '@kit/Toggle';
 import { formSendingHooks } from '@kit/usePageChanges';
 import { computed, nextTick, ref, useId, watch } from 'vue';
 import AccountFactList from './AccountFactList.vue';
 import AccountUsageDetails from './AccountUsageDetails.vue';
-import { chosenIn } from '../../../accountSelections';
 import { useAccountNaming } from '../../../accountNaming';
 import { rowStateLook, signInAgainLabel } from '../../../accountLooks';
 
-const { driverLabel } = useAppContext();
+const { driverLabel, drivers } = useAppContext();
 
 /**
- * Everything about one account in one dialog: its way back when it must sign in again, its name, whether it is the
- * default, the facts the row leaves out, the usage its drivers reported and its recent starts. Removing it asks
+ * Everything about one account in one dialog: its way back when it must sign in again, its name, whether new chats
+ * start on it and with which model and effort, the facts the row leaves out, the usage its drivers reported and its recent starts. Removing it asks
  * inside the same dialog, with Back focused, so Enter never removes by accident.
  */
 const props = defineProps<{
     account: AccountRowData;
-    isChosen: boolean;
-    selectionChangeNumber: number;
     isOpen: boolean;
     now: Date;
 }>();
@@ -47,10 +46,7 @@ const { naming, refusal, canSave, saved, revert, save } = useAccountNaming(
 );
 const choosing = useForm({});
 
-/**
- * Why the journal refused the choice, such as another default chosen meanwhile in another tab; the rows already
- * show the server's choice again, so the owner can choose anew.
- */
+/** Why the journal refused a default, such as a model its driver no longer offers. */
 const choiceRefusal = computed(
     () =>
         (choosing.errors as Record<string, string | undefined>).command ?? null,
@@ -62,9 +58,28 @@ const isLeaving = computed(
     () =>
         props.account.status === 'removing' || props.account.status === 'removed',
 );
-const canBeDefault = computed(
-    () => props.account.status === 'authenticated' && !props.isChosen,
+const canBeDefault = computed(() => props.account.status === 'authenticated');
+const look = computed(() =>
+    drivers.value.find((driver) => driver.family === props.account.driver),
 );
+const modelOptions = computed(() =>
+    (look.value?.models ?? []).map((model) => ({ value: model, label: model })),
+);
+const effortOptions = computed(() =>
+    (look.value?.efforts ?? []).map((effort) => ({
+        value: effort,
+        label: effort,
+    })),
+);
+const defaultLine = computed(() => {
+    if (props.account.isStartDefault) {
+        return 'New chat starts on this account.';
+    }
+
+    return canBeDefault.value
+        ? 'New chat starts on another account.'
+        : 'Sign in first.';
+});
 
 // Dates read as day, month, year and hours:minutes: 21 Nov 2026, 13:52.
 const shortDate = new Intl.DateTimeFormat(undefined, {
@@ -90,9 +105,14 @@ const running = computed(() => {
 });
 
 const recentStartsTerm = 'Recent starts';
+const defaultTerm = 'Default for new chats';
+const modelTerm = 'Model for new chats';
+const effortTerm = 'Effort for new chats';
 const useFacts = computed(() => {
     const facts = [
-        { term: 'Default', value: '' },
+        { term: defaultTerm, value: '' },
+        { term: modelTerm, value: '' },
+        { term: effortTerm, value: '' },
         { term: 'Running now', value: running.value },
     ];
 
@@ -159,35 +179,23 @@ function escapeName(event: KeyboardEvent): void {
 }
 
 /**
- * Makes the account the default at once on both rows: the old default loses its mark and this one gains it, until the
- * server answers. A choice made meanwhile by someone else refuses this one, and both rows show the server's choice.
+ * Sets what new chats start with on this account: whether it is the account they start on, and its model and effort;
+ * turning it on moves the default here from another account.
  */
-function makeDefault(): void {
-    const { driver, id } = props.account;
-    const changeNumber = props.selectionChangeNumber;
+function setStartDefaults(change: {
+    isDefault?: boolean;
+    model?: string | null;
+    effort?: string | null;
+}): void {
+    const { isStartDefault, startModel, startEffort } = props.account;
 
     choosing
-        .transform(() => ({ expectedChangeNumber: changeNumber }))
-        .optimistic<{ page: WindowResult<AccountListData> }>((shown) => {
-            if (shown.page.status !== 'ready') {
-                return {};
-            }
-
-            const selections = chosenIn(
-                shown.page.data.selections,
-                driver,
-                id,
-                changeNumber,
-            );
-
-            return {
-                page: {
-                    ...shown.page,
-                    data: { ...shown.page.data, selections },
-                },
-            };
-        })
-        .submit(activate({ account: id }), {
+        .transform(() => ({
+            isDefault: change.isDefault ?? isStartDefault,
+            model: change.model === undefined ? startModel : change.model,
+            effort: change.effort === undefined ? startEffort : change.effort,
+        }))
+        .submit(startDefaults({ account: props.account.id }), {
             preserveScroll: true,
             ...formSendingHooks(),
         });
@@ -315,40 +323,46 @@ function signInAgain(): void {
                     Use
                 </h4>
                 <AccountFactList :facts="useFacts">
-                    <template #Default>
+                    <template #[defaultTerm]>
                         <span class="flex flex-wrap items-center gap-2">
-                            <template v-if="isChosen">
+                            <Toggle
+                                :model-value="account.isStartDefault"
+                                label="Default for new chats"
+                                :disabled="!canBeDefault || account.isStartDefault || choosing.processing"
+                                data-start-default
+                                @update:model-value="setStartDefaults({ isDefault: true })"
+                            />
+                            <span class="text-small text-text-2" data-start-default-line>{{
+                                defaultLine
+                            }}</span>
+                            <template v-if="choiceRefusal !== null">
                                 <span
-                                    class="rounded-badge border border-line px-1.5 text-[11px] leading-4 whitespace-nowrap text-text-2"
-                                    >Default</span
+                                    class="basis-full text-small text-danger"
+                                    role="alert"
+                                    >{{ choiceRefusal }}</span
                                 >
-                            </template>
-                            <template v-else-if="canBeDefault">
-                                <span class="text-text-2">No</span>
-                                <Button
-                                    variant="bordered"
-                                    size="small"
-                                    :pending="choosing.processing"
-                                    @click="makeDefault"
-                                    >Make default</Button
-                                >
-                                <template v-if="choiceRefusal !== null">
-                                    <span
-                                        class="basis-full text-small text-danger"
-                                        role="alert"
-                                        >{{ choiceRefusal }}</span
-                                    >
-                                </template>
-                            </template>
-                            <template v-else-if="needsSignIn">
-                                <span class="text-text-2"
-                                    >Sign in first to make it the default</span
-                                >
-                            </template>
-                            <template v-else>
-                                <span class="text-text-2">No</span>
                             </template>
                         </span>
+                    </template>
+                    <template #[modelTerm]>
+                        <Select
+                            :model-value="account.startModel"
+                            :options="modelOptions"
+                            placeholder="The driver's own"
+                            aria-label="Model for new chats"
+                            data-start-model
+                            @update:model-value="(model: string | null) => setStartDefaults({ model })"
+                        />
+                    </template>
+                    <template #[effortTerm]>
+                        <Select
+                            :model-value="account.startEffort"
+                            :options="effortOptions"
+                            placeholder="The driver's own"
+                            aria-label="Effort for new chats"
+                            data-start-effort
+                            @update:model-value="(effort: string | null) => setStartDefaults({ effort })"
+                        />
                     </template>
                     <template #[recentStartsTerm]>
                         <ul class="m-0 flex list-none flex-col gap-1 p-0">

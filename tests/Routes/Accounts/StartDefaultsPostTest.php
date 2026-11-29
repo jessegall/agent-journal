@@ -7,13 +7,12 @@ namespace Tests\Routes\Accounts;
 use App\Accounts\Commands\SetStartDefaults\SetStartDefaultsCommand;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
-use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * The owner sets what new chats start with on one of their accounts: whether it is the default, its model and effort.
+ * The owner makes one of their accounts the one new chats start on, as the Accounts page sends it.
  */
 #[TestsRoute('POST', 'accounts.start-defaults')]
 final class StartDefaultsPostTest extends GuardedRouteEntryTestCase
@@ -23,14 +22,14 @@ final class StartDefaultsPostTest extends GuardedRouteEntryTestCase
         $journal->owner()->user('Member');
         $accountId = strtolower((string) Str::ulid());
 
-        return RouteCall::as(Caller::User)
-            ->parameters(['account' => $accountId])
-            ->payload(['isDefault' => true, 'model' => 'sonnet', 'effort' => 'high'])
+        return RouteCall::recorded('account-start-defaults', [
+            '01JPAGEREQUESTACCOUNT00000' => $accountId,
+        ])
             ->expects(SetStartDefaultsCommand::class, [
                 'accountId' => $accountId,
                 'isDefault' => true,
-                'model' => 'sonnet',
-                'effort' => 'high',
+                'model' => null,
+                'effort' => null,
             ])
             ->hiddenFrom('Member');
     }

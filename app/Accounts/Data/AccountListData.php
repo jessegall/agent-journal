@@ -22,7 +22,6 @@ final class AccountListData extends Data
 
     /**
      * @param  list<AccountRowData>  $rows
-     * @param  list<AccountSelectionData>  $selections
      * @param  list<SignInAttemptData>  $attempts
      * @param  list<PendingAttemptCleanupData>  $pendingCleanups
      * @param  list<DriverMethodsData>  $methods
@@ -30,8 +29,6 @@ final class AccountListData extends Data
     public function __construct(
         #[DataCollectionOf(AccountRowData::class)]
         public readonly array $rows,
-        #[DataCollectionOf(AccountSelectionData::class)]
-        public readonly array $selections,
         #[DataCollectionOf(SignInAttemptData::class)]
         public readonly array $attempts,
         #[DataCollectionOf(PendingAttemptCleanupData::class)]

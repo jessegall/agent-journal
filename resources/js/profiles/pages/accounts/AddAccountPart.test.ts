@@ -24,7 +24,7 @@ const { default: AddAccountPart } = await import('./AddAccountPart.vue');
 
 function part() {
     return mount(AddAccountPart, {
-        props: { rows: [], methods: [], attempts: [], selections: [], pendingCleanups: [] } as never,
+        props: { rows: [], methods: [], attempts: [], pendingCleanups: [] } as never,
     });
 }
 

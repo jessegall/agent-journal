@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Accounts;
 
+use App\Accounts\Commands\SetStartDefaults\SetStartDefaultsCommand;
 use App\Http\Middleware\Web\HandleInertiaRequests;
 use App\Http\Requests\Profiles\AccountsInput;
 use App\Http\Responses\LoaderProps;
@@ -44,6 +45,38 @@ final class AccountsGetTest extends GuardedRouteEntryTestCase
                 ->has('page.data.root.children.1.children.0.children.0.children.0.rows', 1)
                 ->where('page.data.root.children.1.children.0.children.0.children.0.rows.0.label', 'Account 26')
                 ->where('page.data.root.children.1.children.1.children.0.text', 'Account 01'));
+    }
+
+    public function test_a_signed_in_account_reads_its_defaults_for_new_chats_each_as_a_live_row(): void
+    {
+        $journal = $this->journal->owner()->installProfiles()->chooseActiveAccount('claude-code', 'Work', '/journal/accounts/work');
+        $work = $journal->chosenAccounts()['claude-code'];
+        $journal->asOwner(new SetStartDefaultsCommand($work->id, true, 'opus', 'high'));
+
+        $page = AssertableInertia::fromTestResponse(
+            $this->actingAs($journal->ownerUser())->get(route('accounts.accounts', ['account' => $work->id])),
+        )->toArray()['props']['page'];
+        $parts = collect(self::partsOf($page['data']['root']))->keyBy('key');
+
+        $this->assertStringContainsString('subscription · default for new chats', (string) json_encode($page, JSON_UNESCAPED_UNICODE));
+        $this->assertSame(['model' => 'opus', 'effort' => 'high'], $parts['start-defaults-isDefault']['form']['fixed']);
+        $this->assertSame(['isDefault' => '1', 'effort' => 'high'], $parts['start-defaults-model']['form']['fixed']);
+        $this->assertSame(['isDefault' => '1', 'model' => 'opus'], $parts['start-defaults-effort']['form']['fixed']);
+        $this->assertStringEndsWith("/accounts/{$work->id}/start-defaults", $parts['start-defaults-model']['form']['href']);
+        $this->assertSame('opus', $parts['model']['field']['value']);
+    }
+
+    /**
+     * Every part of a layout tree, depth first.
+     *
+     * @param  array<string, mixed>  $part
+     * @return list<array<string, mixed>>
+     */
+    private static function partsOf(array $part): array
+    {
+        $children = $part['children'] ?? [];
+
+        return [$part, ...array_merge([], ...array_map(self::partsOf(...), is_array($children) ? $children : []))];
     }
 
     public function test_the_add_query_is_validated_before_cast(): void

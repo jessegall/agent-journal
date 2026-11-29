@@ -1,0 +1,10 @@
+{
+    "method": "POST",
+    "url": "/accounts/01JPAGEREQUESTACCOUNT00000/start-defaults",
+    "body": {
+        "isDefault": true,
+        "model": null,
+        "effort": null
+    },
+    "headers": {}
+}

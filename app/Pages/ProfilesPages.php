@@ -10,7 +10,6 @@ use App\Accounts\Data\AccountMonthCostData;
 use App\Accounts\Data\AccountNoticeData;
 use App\Accounts\Data\AccountNoticesData;
 use App\Accounts\Data\AccountRowData;
-use App\Accounts\Data\AccountSelectionData;
 use App\Accounts\Data\AccountStartData;
 use App\Accounts\Data\AccountThreadTokensData;
 use App\Accounts\Data\AccountUsageData;
@@ -41,7 +40,6 @@ use App\Asks\Enums\SupervisorCoverageType;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Declarations\PageLoaders;
-use App\Http\Controllers\ActivateAccountController;
 use App\Http\Controllers\CancelSignInController;
 use App\Http\Controllers\DismissAccountNoticeController;
 use App\Http\Controllers\RecheckAccountController;
@@ -117,7 +115,6 @@ final class ProfilesPages implements NativePartProvider, NavigationProvider, Pag
                     ->add('sign-in-receipt', SignInReceiptLoader::class)
                     ->add('start-accounts', StartAccountsLoader::class))
                 ->actions(fn (PageActions $actions) => $actions
-                    ->post('{account}/activate', ActivateAccountController::class, 'activate')
                     ->post('{account}/start-defaults', SetStartDefaultsController::class, 'start-defaults')
                     ->patch('{account}', RenameAccountController::class, 'rename')
                     ->post('sign-ins', StartSignInController::class, 'start-sign-in')
@@ -200,7 +197,6 @@ final class ProfilesPages implements NativePartProvider, NavigationProvider, Pag
             AccountNoticeData::class,
             AccountNoticesData::class,
             AccountRowData::class,
-            AccountSelectionData::class,
             AccountStartData::class,
             AccountThreadTokensData::class,
             AccountUsageData::class,
