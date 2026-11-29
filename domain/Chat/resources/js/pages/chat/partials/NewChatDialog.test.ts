@@ -24,6 +24,7 @@ vi.mock("@inertiajs/vue3", () => ({
         viewer: { id: "user-dialog" },
         drivers: [
           { family: "claude-code", label: "Claude Code", models: ["sonnet", "opus"], efforts: ["low", "medium"], defaultEffort: "medium" },
+          { family: "codex", label: "Codex", models: ["gpt"], efforts: ["medium"], defaultEffort: "medium" },
         ],
         startAccounts: [
           {
@@ -197,17 +198,52 @@ describe("the New chat dialog", () => {
     expect(dialogText(dialog())).toContain("Work (Max)");
   });
 
-  it("keeps one fixed height whatever it shows, with the name row first", async () => {
+  it("starts without a project and leaves all workspace fields out of the request", async () => {
+    localStorage.setItem("journal.new-chat-place.user-dialog", JSON.stringify({ sourceType: "installation", sourceId: "env-1" }));
     const view = dialog();
     await flushPromises();
 
-    expect(view.get("[data-new-chat-dialog]").classes()).toContain("h-[min(468px,calc(100vh-96px))]");
+    expect(view.get("[data-project-combobox]").text()).toBe("No project");
+    expect(view.get("[data-empty-folder]").text()).toContain("an empty folder of its own");
     expect(view.findAll("[data-new-chat-row]").map((row) => row.attributes("data-new-chat-row"))).toEqual([
       "name",
       "agent",
       "project",
-      "files",
     ]);
+
+    await view.get("[data-new-chat-start]").trigger("click");
+    expect(posts[0].body).not.toHaveProperty("sourceType");
+    expect(posts[0].body).not.toHaveProperty("sourceId");
+    expect(posts[0].body).not.toHaveProperty("workspaceMode");
+  });
+
+  it("offers No project first and removes Files when the project is cleared", async () => {
+    const view = dialog();
+    await flushPromises();
+    await pickProject(view, 1);
+    expect(view.get("[data-project-combobox]").text()).toContain("Owner laptop");
+    expect(view.find('[data-new-chat-row="files"]').exists()).toBe(true);
+
+    await view.get("[data-project-combobox]").trigger("click");
+    await flushPromises();
+    expect(view.get("[data-project-rows]").findAll('[role="option"]')[0].text()).toContain("No project");
+    await view.get("[data-project-none]").trigger("click");
+
+    expect(view.find('[data-new-chat-row="files"]').exists()).toBe(false);
+    expect(view.get("[data-new-chat-start]").attributes("disabled")).toBeUndefined();
+  });
+
+  it("offers the Accounts link in the open Agent list for unsigned drivers", async () => {
+    const view = dialog();
+    await flushPromises();
+    expect(view.find("[data-add-account]").exists()).toBe(false);
+
+    await view.get("[data-agent-card]").trigger("click");
+    await flushPromises();
+
+    expect(view.get("[data-add-account]").attributes("href")).toBe("/accounts");
+    expect(view.findAll("[data-agent-account]")).toHaveLength(2);
+    expect(view.get('[aria-label="Accounts"]').text()).not.toContain("Codex");
   });
 
   it("keeps every choice after a refusal, says nothing was made and offers Start again", async () => {
@@ -225,12 +261,12 @@ describe("the New chat dialog", () => {
     expect(view.emitted("started")).toBeUndefined();
   });
 
-  it("waits for a project and, in the project files, for Allow writes before it starts", async () => {
+  it("waits for Allow writes when Project files is selected", async () => {
     const view = dialog();
     await flushPromises();
     const start = () => view.get("[data-new-chat-start]");
 
-    expect(start().attributes("title")).toBe("Choose the project the agent works in.");
+    expect(start().attributes("disabled")).toBeUndefined();
     await pickProject(view, 1);
 
     expect(view.get('[data-files-choice] [data-segment="direct"]').attributes("aria-checked")).toBe("true");

@@ -11,30 +11,12 @@ export type NewChatChoice = {
   effort: string;
 };
 
-/** The place the last new chat started in, kept in this browser and checked against the list again on open. */
-export type NewChatPlace = {
-  sourceType: string;
-  sourceId: string;
-};
-
-function placeKeyOf(viewerId: string): string {
-  return `journal.new-chat-place.${viewerId}`;
-}
-
 function draftKeyOf(viewerId: string): string {
   return `journal.new-chat-draft.${viewerId}`;
 }
 
 function decodedObject<T>(decoded: unknown): T | null {
   return typeof decoded === "object" && decoded !== null ? (decoded as T) : null;
-}
-
-export function readNewChatPlace(viewerId: string): Partial<NewChatPlace> | null {
-  return readStoredJson<Partial<NewChatPlace>>("local", placeKeyOf(viewerId), decodedObject);
-}
-
-export function keepNewChatPlace(viewerId: string, place: NewChatPlace): void {
-  keepStoredJson("local", placeKeyOf(viewerId), place);
 }
 
 /** Keeps the dialog's choice while the user changes the defaults on Accounts, so New chat opens on it once more. */
