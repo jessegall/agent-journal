@@ -37,20 +37,45 @@ func TestAScenarioNeverRecordedIsMissing(t *testing.T) {
 
 // A recording whose scenario changed after it was made is stale, in the words the PHP side uses.
 func TestARecordingOfAChangedScenarioIsStale(t *testing.T) {
-	root, _ := Root()
-	copied := t.TempDir()
-	copyTree(t, filepath.Join(root, "resources/recordings/host/folders"), filepath.Join(copied, "resources/recordings/host/folders"))
-	definition := filepath.Join(copied, "resources/recordings/scenarios/host/folders.json")
-	copyFile(t, filepath.Join(root, "resources/recordings/scenarios/host/folders.json"), definition)
-	changed, _ := os.ReadFile(definition)
-	if err := os.WriteFile(definition, append(changed, '\n'), 0o644); err != nil {
-		t.Fatal(err)
-	}
+	copied := copiedFolders(t)
+	appendLine(t, filepath.Join(copied, "resources/recordings/scenarios/host/folders.json"))
 
 	_, err := Load(copied, "host", "folders")
 
 	if !errors.Is(err, ErrRecordingStale) || !strings.Contains(err.Error(), staleScenario) {
 		t.Fatalf("loading a changed scenario gave %v", err)
+	}
+}
+
+func TestARecordingOfAChangedProtocolFileIsStale(t *testing.T) {
+	copied := copiedFolders(t)
+	appendLine(t, filepath.Join(copied, rootMark))
+
+	_, err := Load(copied, "host", "folders")
+
+	if !errors.Is(err, ErrRecordingStale) || !strings.Contains(err.Error(), staleProtocolFile) {
+		t.Fatalf("loading a recording after the protocol file changed gave %v", err)
+	}
+}
+
+// copiedFolders is a root holding the host's folders recording, its definition and the protocol file, copied.
+func copiedFolders(t *testing.T) string {
+	t.Helper()
+	root, _ := Root()
+	copied := t.TempDir()
+	copyTree(t, filepath.Join(root, "resources/recordings/host/folders"), filepath.Join(copied, "resources/recordings/host/folders"))
+	for _, file := range []string{"resources/recordings/scenarios/host/folders.json", rootMark} {
+		copyFile(t, filepath.Join(root, file), filepath.Join(copied, file))
+	}
+	return copied
+}
+
+// appendLine changes the file by a line at its end.
+func appendLine(t *testing.T, file string) {
+	t.Helper()
+	content, _ := os.ReadFile(file)
+	if err := os.WriteFile(file, append(content, '\n'), 0o644); err != nil {
+		t.Fatal(err)
 	}
 }
 
