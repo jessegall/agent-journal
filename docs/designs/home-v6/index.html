@@ -3485,7 +3485,7 @@ function start7(c){const k=pk7(c),nm=MEM[agentOf(c)].name,ok=okProgs(),no=Object
     :`<b>Start a new main agent</b><small>Choose what runs it. It becomes Agent ${k.n}; your first message goes after it starts.</small>`;
   return wrap(`<div class="hd"><span class="av">${k.ran?tabIcon(c):I('plus','s14')}</span><div>${head}</div></div>
     <div class="lab" id="st7l-p-${c}">Provider</div><div class="opts7 p" role="radiogroup" aria-labelledby="st7l-p-${c}">${ok.map(p=>opt('prog',p,PROG[p].t,acctOf(p),`<span class="av">${PROG[p].mk('s18')}</span>`)).join('')}</div>
-    ${no.length?`<p class="q7">${no.map(p=>PROG[p].t).join(' and ')} ${no.length>1?'are':'is'} not signed in. <button class="lk" data-st7acc>Add an account</button></p>`:''}
+    ${no.length?`<p class="q7"><button class="lk" data-st7acc>Add an account</button></p>`:''}
     <div class="lab" id="st7l-m-${c}">Model</div><div class="opts7 m" role="radiogroup" aria-labelledby="st7l-m-${c}">${P.models.map(m=>opt('model',m,m,MDESC[m]||'')).join('')}</div>
     <div class="lab" id="st7l-e-${c}">Effort</div><div class="opts7 e" role="radiogroup" aria-labelledby="st7l-e-${c}">${EFF[k.prog].map(e=>opt('effort',e,e,'')).join('')}</div>
     <div class="go">${k.err?`<span class="w bad" role="alert">${I('alert','s14')}The start failed: ${esc(k.err)}. <span>Nothing was lost; change a choice, or Start again.</span></span>`
@@ -4112,7 +4112,7 @@ function ncHtml(){const k=NC,n=ncN(),ok=okProgs(),no=Object.keys(PROG).filter(p=
     :`<p class="with">With <b>a new main agent</b> · it becomes Agent ${n}</p>
       <fieldset ${dis}><span class="lab" id="ncl-a">Account</span><div class="opts7 p" role="radiogroup" aria-labelledby="ncl-a">${ncAccts().filter(x=>x.ok).map(x=>{const v=x.p+'::'+x.n,on=k.prog===x.p&&k.acct===x.n;
         return `<button class="opt7" role="radio" aria-checked="${on}" tabindex="${on?0:-1}" data-ncopt="acct2|${esc(v)}" ${dis}><span class="av">${PROG[x.p].mk('s18')}</span><span class="t"><b>${esc(x.n)}</b><small>${esc(PROG[x.p].t)}</small></span></button>`}).join('')}</div>
-      ${ncOff().length?`<p class="q7">${esc(ncOff().join(' and '))} ${ncOff().length>1?'need':'needs'} signing in. <button class="lk" data-ncacc>Accounts</button></p>`:''}
+      ${ncOff().length?`<p class="q7"><button class="lk" data-ncacc>Add an account</button></p>`:''}
       <span class="lab" id="ncl-m">Model</span><div class="opts7 m" role="radiogroup" aria-labelledby="ncl-m">${P.models.map(m=>opt('model',m,m,MDESC[m]||'')).join('')}</div>
       <span class="lab" id="ncl-e">Effort</span><div class="opts7 e" role="radiogroup" aria-labelledby="ncl-e">${EFF[k.prog].map(e=>opt('effort',e,e,'')).join('')}</div>
       ${projHtml(k,n)}
