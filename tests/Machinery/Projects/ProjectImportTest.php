@@ -30,8 +30,8 @@ final class ProjectImportTest extends TestCase
     {
         [$owner, $hostId] = $this->ownerAndHost();
 
-        $first = ProjectImport::reserve($owner, 'key-1', self::REPOSITORY, $hostId);
-        $again = ProjectImport::reserve($owner, 'key-1', self::REPOSITORY, $hostId);
+        $first = ProjectImport::create($owner, 'key-1', self::REPOSITORY, $hostId);
+        $again = ProjectImport::create($owner, 'key-1', self::REPOSITORY, $hostId);
 
         $this->assertSame(
             [$first->id, 1, 'shop', ProjectImportStatus::Pending, 1],
@@ -40,27 +40,26 @@ final class ProjectImportTest extends TestCase
         $this->assertStringEndsWith("-project-{$first->id}", $first->volume);
         $this->journal->assertRefused(
             ProjectImportRefused::class,
-            fn () => ProjectImport::reserve($owner, 'key-1', 'https://github.com/acme/other.git', $hostId),
+            fn () => ProjectImport::create($owner, 'key-1', 'https://github.com/acme/other.git', $hostId),
         );
     }
 
-    public function test_a_failed_import_is_tried_again_under_a_new_attempt_and_an_old_completion_is_refused(): void
+    public function test_a_failed_import_is_tried_again_under_a_new_attempt_once(): void
     {
         [$owner, $hostId] = $this->ownerAndHost();
-        $import = ProjectImport::reserve($owner, 'key-1', self::REPOSITORY, $hostId);
+        $import = ProjectImport::create($owner, 'key-1', self::REPOSITORY, $hostId);
 
         $import->recordFailure("clone failed\u{0007}: network unreachable");
         $import->nextAttempt();
 
         $this->assertSame([2, ProjectImportStatus::Pending, null], [$import->attempt, $import->status, $import->failure]);
-        $this->journal->assertRefused(ProjectImportRefused::class, fn () => $import->assertCurrentAttempt(1));
         $this->journal->assertRefused(ProjectImportRefused::class, fn () => $import->nextAttempt());
     }
 
     public function test_publishing_sets_the_project_and_environment_together(): void
     {
         [$owner, $hostId] = $this->ownerAndHost();
-        $import = ProjectImport::reserve($owner, 'key-1', self::REPOSITORY, $hostId);
+        $import = ProjectImport::create($owner, 'key-1', self::REPOSITORY, $hostId);
         $project = Project::create('shop-import', $import->label);
         $environment = Environment::createForDefault($project);
 

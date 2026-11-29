@@ -11,8 +11,8 @@ use PhpParser\Node\Stmt\ClassConst;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\UseItem;
 use PhpParser\NodeFinder;
-use PhpParser\ParserFactory;
 use PHPUnit\Framework\TestCase;
+use Tests\Architecture\Support\ParsedFile;
 
 /**
  * The one class mover, tools/refactoring/move.php over the syntax-tree engine: a rename in place, a whole namespace, a
@@ -183,7 +183,7 @@ final class MoveToolTest extends TestCase
                 'implements' => ['App\\Contracts\\Hosts'],
                 'members' => ['LABEL', 'kept', 'hosts'],
                 'comments' => ['hosts' => ['// The hosts it was handed.']],
-                'classes read' => ['Kept'],
+                'classes read' => ['App\\Values\\Kept'],
             ],
             $this->shapeOfKept(),
         );
@@ -316,9 +316,7 @@ final class MoveToolTest extends TestCase
      */
     private function shapeOfKept(): array
     {
-        $tree = new ParserFactory()->createForHostVersion()->parse(
-            (string) file_get_contents($this->tree.'/app/Values/Kept.php'),
-        ) ?? [];
+        $tree = ParsedFile::fromPath($this->tree.'/app/Values/Kept.php')->statements;
         $finder = new NodeFinder();
         $class = $finder->findFirstInstanceOf($tree, Class_::class);
         $members = [];

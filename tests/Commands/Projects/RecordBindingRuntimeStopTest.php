@@ -61,9 +61,9 @@ final class RecordBindingRuntimeStopTest extends TestCase
         $this->bindingOf($binding)->holdLease('01JBBBBBBBBBBBBBBBBBBBBBBB', 1, $grant, $later);
 
         $this->stop($binding, '01JAAAAAAAAAAAAAAAAAAAAAAA');
-        $now = CarbonImmutable::now();
         $held = fn () => BindingRuntimeLease::query()->orderBy('runtime_id')->get()
-            ->map(fn (BindingRuntimeLease $lease) => $lease->isHeldAt($now))->all();
+            ->map(fn (BindingRuntimeLease $lease) => $lease->revoked_at === null && $lease->stop_confirmed_at === null)
+            ->all();
         $afterOneStop = $held();
         $this->journal->asOwner(new RevokeProjectBindingCommand($binding));
 
@@ -80,7 +80,7 @@ final class RecordBindingRuntimeStopTest extends TestCase
     {
         $folder = $this->bindingOf($binding);
 
-        return PlacementGrant::grantFor(
+        return PlacementGrant::create(
             PlacementTuple::current($folder, Agent::query()->findOrFail($folder->main_agent_id)),
         );
     }

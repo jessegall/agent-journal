@@ -20,7 +20,8 @@ final readonly class RevokeProjectInvitationHandler implements CommandHandler
     {
         $invitation = ProjectInvitation::findLockedPending($command->invitationId);
         $attemptId = $invitation->attemptId();
-        InstallAttempt::findLockedById($attemptId)->cancel($command->seenVersion);
+        $installAttempt = InstallAttempt::findLockedById($attemptId);
+        $installAttempt->cancel($command->seenVersion);
         $invitation->revoke();
 
         ConnectionAudit::createForInvitation(

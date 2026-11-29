@@ -42,7 +42,7 @@ final readonly class AgentWorkspaces
         $summaries = [];
 
         foreach ($agents as $agent) {
-            $workspace = $agent->workspace();
+            $workspace = $agent->workspace;
 
             $summaries[$agent->id] = new AgentWorkspaceData(
                 (string) $projects->get($agent->project_id)?->label,

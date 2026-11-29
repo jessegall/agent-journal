@@ -120,7 +120,7 @@ final class CreateMainAgentRequest extends FormRequest
     private function workspace(ProjectDirectory $projects): ProjectWorkspace
     {
         if (! $this->filled('sourceType')) {
-            return Environment::findDefaultOf(Project::findLocal()->id)->installationWorkspace();
+            return Environment::findDefaultOf(Project::findLocal()->id)->installation_workspace;
         }
 
         return $projects->workspaceFor(

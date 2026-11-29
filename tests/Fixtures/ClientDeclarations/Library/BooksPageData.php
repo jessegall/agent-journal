@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\Library;
 
+use App\Web\Creation\Buildable;
 use Spatie\LaravelData\Data;
 
 final class BooksPageData extends Data
 {
-    /** @use \App\Web\Creation\Buildable<BooksPageDataFields> */
-    use \App\Web\Creation\Buildable;
+    /** @use Buildable<BooksPageDataFields> */
+    use Buildable;
 
     protected const string FIELDS = BooksPageDataFields::class;
 

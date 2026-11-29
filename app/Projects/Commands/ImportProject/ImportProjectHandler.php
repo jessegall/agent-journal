@@ -30,10 +30,12 @@ final readonly class ImportProjectHandler implements CommandHandler
         $owner = $command->dispatchedBy();
         $host = Host::findImportHost() ?? throw HostUnavailable::forImports();
 
-        if (count(ProjectImport::findOpenPageOf($owner, null)->items()) >= self::OPEN_MAXIMUM) {
+        $projectImport = ProjectImport::findOpenPageOf($owner, null);
+
+        if (count($projectImport->items()) >= self::OPEN_MAXIMUM) {
             throw UnsafeRepository::tooManyOpen(self::OPEN_MAXIMUM);
         }
 
-        return ProjectImport::reserve($owner, $command->requestKey, $repository, $host->id)->id;
+        return ProjectImport::create($owner, $command->requestKey, $repository, $host->id)->id;
     }
 }

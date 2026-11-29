@@ -33,7 +33,8 @@ final readonly class EndStartWithItsProcess implements Listener
 
         if ($process->purpose->canRefuseStart()
             && $process->started_at === null && ! $runtime->hasProvenStart()) {
-            SessionProcess::findLockedById($process->session_process_id)->refuse($fact->evidence);
+            $sessionProcess = SessionProcess::findLockedById($process->session_process_id);
+            $sessionProcess->refuse($fact->evidence);
 
             return;
         }

@@ -11,6 +11,7 @@ final readonly class RetryDriverSwitchHandler implements CommandHandler
 {
     public function handle(RetryDriverSwitchCommand $command): void
     {
-        DriverSwitch::findLockedById($command->switchId)->retryStart();
+        $driverSwitch = DriverSwitch::findLockedById($command->switchId);
+        $driverSwitch->retryStart();
     }
 }

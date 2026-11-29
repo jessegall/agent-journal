@@ -34,12 +34,12 @@ use App\Projects\Contracts\AgentProjects;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
 use App\Projects\Contracts\FileComments;
 use App\Projects\Contracts\HeldFileVersions;
-use App\Projects\Contracts\HostAddresses;
+use App\Projects\Contracts\HostAddresses as HostAddressesContract;
 use App\Projects\Contracts\ProjectDestination as ProjectDestinationContract;
 use App\Projects\Contracts\ProjectDirectory as ProjectDirectoryContract;
 use App\Projects\Contracts\ProjectEdges as ProjectEdgesContract;
 use App\Projects\CurrentProject;
-use App\Projects\DnsHostAddresses;
+use App\Projects\HostAddresses;
 use App\Projects\LocalProjectHosts;
 use App\Projects\NoFileComments;
 use App\Projects\NoHeldFileVersions;
@@ -83,7 +83,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
         $this->app->bind(AgentProjects::class, AgentDirectory::class);
         $this->app->bind(ProjectDestinationContract::class, ProjectDestination::class);
         $this->app->bind(ProjectDirectoryContract::class, ProjectDirectory::class);
-        $this->app->bind(HostAddresses::class, DnsHostAddresses::class);
+        $this->app->bind(HostAddressesContract::class, HostAddresses::class);
 
         $this->app->bind(ProjectCommands::class, fn () => new ProjectCommands(
             $this->app->make(JournalRoutes::class),

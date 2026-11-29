@@ -11,6 +11,7 @@ final readonly class ChangeLayoutHandler implements CommandHandler
 {
     public function handle(ChangeLayoutCommand $command): void
     {
-        Layout::findLockedForChange($command->layoutId)->saveNameAndShape($command->name, $command->shape);
+        $layout = Layout::findLockedForChange($command->layoutId);
+        $layout->saveNameAndShape($command->name, $command->shape);
     }
 }

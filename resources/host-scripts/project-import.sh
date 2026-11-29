@@ -1,11 +1,7 @@
 #!/bin/sh
-# Clones a public repository into a project volume the journal hosts, once per attempt, and publishes it as project/.
-# Under a lock of the volume, the attempt is fenced: an attempt older than the fence writes nothing. The clone goes to
-# staging/<attempt>/, is checked, gets its private .journal and a receipt, and is renamed to project/ in one step; a
-# published project is never cloned, cleaned or replaced again, and its receipt completes a lost publication.
-# Prints one category and the attempt, then exits 0, except a broken volume, which exits 1:
-#   ok <attempt>, stale <attempt>, network, not-found-or-private, storage-full, empty, refused-url.
-# Usage: project-import.sh <volume root> <repository> <attempt>
+# Clones a public repository into a journal-hosted volume once per attempt, fenced under the volume's lock, and publishes
+# it as project/ in one rename; prints ok, stale (with the attempt), network, not-found-or-private, storage-full, empty
+# or refused-url and exits 0, or broken-volume and exits 1. Usage: project-import.sh <volume root> <repository> <attempt>
 set -u
 
 main() {
@@ -15,8 +11,9 @@ main() {
     [ -d "$root" ] && [ ! -L "$root" ] || { echo broken-volume; exit 1; }
 
     mkdir -p "$root/.import" "$root/staging"
-    lock "$root"
-    trap 'unlock' EXIT
+    local lock="$root/.import/lock"
+    take_lock "$lock" || { echo network; exit 0; }
+    trap "rmdir '$lock' 2>/dev/null" EXIT
 
     local fence published
     fence="$(cat "$root/.import/fence" 2>/dev/null || echo 0)"
@@ -44,8 +41,8 @@ main() {
 }
 
 git_safely() {
-    HOME=/tmp GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/false \
-        SSH_AUTH_SOCK= GIT_ALLOW_PROTOCOL="${GIT_ALLOW_PROTOCOL:-https}" \
+    env -u SSH_AUTH_SOCK HOME=/tmp GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 \
+        env GIT_ASKPASS=/bin/false GIT_ALLOW_PROTOCOL="${GIT_ALLOW_PROTOCOL:-https}" \
         git -c core.hooksPath=/dev/null -c credential.helper= -c http.followRedirects=false \
         -c submodule.recurse=false -c core.fsmonitor=false "$@"
 }
@@ -75,19 +72,14 @@ prepare() {
         { rm -rf "$staging"; echo storage-full; return 1; }
 }
 
-lock() {
+# The volume's lock, waited for a minute at most.
+take_lock() {
     local tries=0
-    LOCK="$1/.import/lock"
-    until mkdir "$LOCK" 2>/dev/null; do
+    until mkdir "$1" 2>/dev/null; do
         tries=$((tries + 1))
-        [ "$tries" -ge 60 ] && { LOCK=""; echo network; exit 0; }
+        [ "$tries" -ge 60 ] && return 1
         sleep 1
     done
-}
-
-unlock() {
-    [ -n "${LOCK:-}" ] && rmdir "$LOCK" 2>/dev/null
-    return 0
 }
 
 main "$@"

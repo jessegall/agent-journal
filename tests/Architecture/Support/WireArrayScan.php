@@ -25,7 +25,7 @@ final readonly class WireArrayScan implements FileScan
 
     public function key(): string
     {
-        return 'wire-arrays-1';
+        return 'wire-arrays-2';
     }
 
     public function findingsIn(ParsedFile $file): array
@@ -60,8 +60,8 @@ final readonly class WireArrayScan implements FileScan
 
         if ($receiver instanceof Expr\StaticCall && $receiver->class instanceof Node\Name
             && $receiver->class->getLast() === 'ToolResult' && $receiver->name instanceof Node\Identifier
-            && $receiver->name->toString() === 'ok') {
-            return 'ToolResult::ok';
+            && $receiver->name->toString() === 'succeeded') {
+            return 'ToolResult::succeeded';
         }
 
         return null;

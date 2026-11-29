@@ -45,8 +45,20 @@ final readonly class ChatDepartures implements InboxParticipationEnding
         foreach ($chats as $inboxId) {
             $this->addresses->changeMembers(
                 (string) $inboxId,
-                fn () => InboxMember::findActive((string) $inboxId, $actor)?->leave($this->clock->now()),
+                fn () => $this->leave((string) $inboxId, $actor),
             );
+        }
+    }
+
+    /**
+     * The actor leaves the inbox now, if it is a member.
+     */
+    private function leave(string $inboxId, ActorReference $actor): void
+    {
+        $member = InboxMember::findActive($inboxId, $actor);
+
+        if ($member !== null) {
+            $member->leave($this->clock->now());
         }
     }
 }

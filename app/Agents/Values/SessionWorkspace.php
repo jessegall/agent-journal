@@ -28,7 +28,7 @@ final readonly class SessionWorkspace
      */
     public static function of(Agent $agent, bool $isWritable): self
     {
-        $workspace = $agent->workspace();
+        $workspace = $agent->workspace;
 
         return new self($workspace->mode, $workspace->environmentId, $agent->id, $isWritable, $workspace->sourceType);
     }

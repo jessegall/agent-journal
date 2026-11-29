@@ -29,10 +29,9 @@ final readonly class OpenBindingMainRuntimeHandler implements CommandHandler
         $runtime = $command->asAgentRuntime(DriverType::ofOwnTerminal());
         $opened = $this->runtimes->handle($runtime->withDispatcher($command->dispatchedBy()));
 
-        PlacementGrant::grantFor(PlacementTuple::current(
-            ProjectBinding::findLockedById($command->bindingId),
-            Agent::query()->findOrFail($command->agentId),
-        ));
+        $binding = ProjectBinding::findLockedById($command->bindingId);
+        $agent = Agent::query()->findOrFail($command->agentId);
+        PlacementGrant::create(PlacementTuple::current($binding, $agent));
 
         return $opened;
     }

@@ -12,9 +12,10 @@ final readonly class RecordHostCallAnsweredHandler implements CommandHandler
 {
     public function handle(RecordHostCallAnsweredCommand $command): void
     {
-        Host::query()
+        $host = Host::query()
             ->lockForUpdate()
-            ->findOrFail($command->hostId)
-            ->recordCallAnswered($command->route, $command->reportedFailures, CarbonImmutable::now());
+            ->findOrFail($command->hostId);
+
+        $host->recordCallAnswered($command->route, $command->reportedFailures, CarbonImmutable::now());
     }
 }

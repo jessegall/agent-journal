@@ -71,7 +71,9 @@ final readonly class TerminalControls
             throw TerminalViewRefused::unknownInterest();
         }
 
-        if (! Host::query()->whereKey($runtime->host_id)->sole()->canCarryOutBrowserInput()) {
+        $host = Host::query()->whereKey($runtime->host_id)->sole();
+
+        if (! $host->canCarryOutBrowserInput()) {
             throw TerminalControlRefused::watchOnly();
         }
 
@@ -434,7 +436,9 @@ final readonly class TerminalControls
      */
     private function assertCarriesOut(AgentRuntime $runtime, TerminalInputType $type): void
     {
-        if (! Host::query()->whereKey($runtime->host_id)->sole()->carriesOutBrowserInputOf($type)) {
+        $host = Host::query()->whereKey($runtime->host_id)->sole();
+
+        if (! $host->carriesOutBrowserInputOf($type)) {
             throw TerminalControlRefused::watchOnly();
         }
     }
@@ -529,14 +533,15 @@ final readonly class TerminalControls
      */
     private function fieldsOf(TerminalGrant $grant, CarbonImmutable $now): array
     {
+        $host = Host::query()->whereKey($grant->host_id)->sole();
+
         return [
             'takeId' => $grant->take_id,
             'grantId' => $grant->grant_id,
             'status' => $grant->status,
             'expiresInSeconds' => max(0, (int) ceil($now->diffInSeconds($grant->expires_at, false))),
             'nextSequence' => $grant->next_sequence,
-            'isPrivateEntry' => Host::query()->whereKey($grant->host_id)->sole()
-                ->carriesOutBrowserInputOf(TerminalInputType::Private),
+            'isPrivateEntry' => $host->carriesOutBrowserInputOf(TerminalInputType::Private),
         ];
     }
 }

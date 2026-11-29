@@ -33,11 +33,12 @@ final readonly class AbandonNavigationHandler implements CommandHandler
 
         $this->endings->abandon($navigation, $command->reason);
 
-        DriverRequest::query()
+        $driverRequest = DriverRequest::query()
             ->whereKey($navigation->driver_request_id)
             ->lockForUpdate()
-            ->firstOrFail()
-            ->fail(RequestOutcome::EntryUnavailable);
+            ->firstOrFail();
+
+        $driverRequest->fail(RequestOutcome::EntryUnavailable);
 
         return $navigation->getKey();
     }

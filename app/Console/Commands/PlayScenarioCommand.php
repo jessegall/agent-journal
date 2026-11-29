@@ -145,7 +145,7 @@ final class PlayScenarioCommand extends Command
 
         // Each play makes its own agents, so nothing an earlier play left running can hold this one up.
         $project = Project::findLocal()->id;
-        $workspace = Environment::findDefaultOf($project)->installationWorkspace();
+        $workspace = Environment::findDefaultOf($project)->installation_workspace;
 
         foreach ($names as $name) {
             $made = $commands->run(

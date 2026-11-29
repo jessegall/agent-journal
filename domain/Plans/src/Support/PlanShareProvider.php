@@ -40,10 +40,11 @@ final readonly class PlanShareProvider implements ShareRecordProvider
      */
     public function ownerOf(RecordIdentity $record): ProjectOwner
     {
-        return Plan::query()
+        $plan = Plan::query()
             ->whereKey($record->id)
-            ->firstOr(RecordUnavailable::throwing()->forActor($record))
-            ->projectOwner();
+            ->firstOr(RecordUnavailable::throwing()->forActor($record));
+
+        return $plan->projectOwner();
     }
 
     /**

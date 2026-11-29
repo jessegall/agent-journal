@@ -24,7 +24,8 @@ final readonly class FenceDriverWorker implements CommandMiddleware
         $processId = $this->lease->processId();
 
         if ($processId !== null && ! $this->nesting->isNested()) {
-            HostProcess::findLocked($processId)->assertWorker($this->lease->generation());
+            $hostProcess = HostProcess::findLocked($processId);
+            $hostProcess->assertWorker($this->lease->generation());
         }
 
         return $next($call);

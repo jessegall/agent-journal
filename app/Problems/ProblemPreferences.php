@@ -68,7 +68,11 @@ final readonly class ProblemPreferences
     public function show(ActorReference $owner, ProblemVersion $shown): void
     {
         $problem = $this->current($shown);
-        ProblemIgnore::query()->byActor($owner)->forProblem($problem)->first()?->show();
+        $ignore = ProblemIgnore::query()->byActor($owner)->forProblem($problem)->first();
+
+        if ($ignore !== null) {
+            $ignore->show();
+        }
     }
 
     /**

@@ -112,7 +112,7 @@ final class ScenarioStep extends Data
         // The creation step makes the agent the later steps name, so it names no agent the run holds yet.
         if ($this->stepType === ScenarioStepType::CreateMainAgent) {
             return new CreateMainAgentCommand(
-                Environment::findDefaultOf(Project::findLocal()->id)->installationWorkspace(),
+                Environment::findDefaultOf(Project::findLocal()->id)->installation_workspace,
                 $run->scenario->driver(),
                 $this->startModel($run),
                 null,

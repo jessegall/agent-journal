@@ -57,7 +57,11 @@ final class InboxMemberSet extends JournalModel implements ReadableModel
      */
     public static function detach(Inbox $inbox): void
     {
-        self::findForInbox($inbox->id)?->deleteAndAssert();
+        $address = self::findForInbox($inbox->id);
+
+        if ($address !== null) {
+            $address->deleteAndAssert();
+        }
     }
 
     // ----------[ Asserts ]----------

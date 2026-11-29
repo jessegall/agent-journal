@@ -11,6 +11,7 @@ final readonly class RecordAgentEffortHandler implements CommandHandler
 {
     public function handle(RecordAgentEffortCommand $command): void
     {
-        AgentRuntime::findLockedForSession($command->sessionId)->recordAppliedEffort($command->effort);
+        $agentRuntime = AgentRuntime::findLockedForSession($command->sessionId);
+        $agentRuntime->recordAppliedEffort($command->effort);
     }
 }

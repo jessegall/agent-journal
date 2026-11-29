@@ -13,7 +13,7 @@ use Tests\TestCase;
 /**
  * workspace-worktree.sh run for real with Git: each agent gets its own worktree of the committed HEAD on its own
  * branch, reopened on the next start, an interrupted preparation finished on its own receipt, and a mismatch refused
- * with every file kept (doc 165's worktree stories, from 'Fork committed content' to 'Survive preparation loss').
+ * with every file kept.
  */
 #[TestsMachinery(HelperRuns::class)]
 final class WorkspaceWorktreeTest extends TestCase

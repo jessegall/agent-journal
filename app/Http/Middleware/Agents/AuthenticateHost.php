@@ -121,7 +121,9 @@ final readonly class AuthenticateHost
 
         $reported = $this->reportedFailures($request);
 
-        if (Host::query()->findOrFail($hostId)->hasAnswerToRecord($route, $reported, CarbonImmutable::now())) {
+        $host = Host::query()->findOrFail($hostId);
+
+        if ($host->hasAnswerToRecord($route, $reported, CarbonImmutable::now())) {
             $this->runForHost(new RecordHostCallAnsweredCommand($hostId, $route, $reported));
         }
     }
@@ -181,7 +183,9 @@ final readonly class AuthenticateHost
      */
     private function servingContext(HostContext $context, HostRouteRole $role): HostContext
     {
-        if (! Host::query()->findOrFail($context->hostId)->isConnectedFolderRelay()) {
+        $host = Host::query()->findOrFail($context->hostId);
+
+        if (! $host->isConnectedFolderRelay()) {
             if ($role->isForEnrolledHosts()) {
                 return $context;
             }

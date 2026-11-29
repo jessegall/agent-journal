@@ -18,7 +18,7 @@ final readonly class SettleHostUpgradeHandler implements CommandHandler
 {
     public function handle(SettleHostUpgradeCommand $command): void
     {
-        $host = Host::findLocked(HostInstruction::findHostIdOf($command->instructionId));
+        $host = Host::findLocked(HostInstruction::resolveHostIdOf($command->instructionId));
         $instruction = HostInstruction::findLocked($command->instructionId);
 
         if ($instruction->status !== HostInstructionStatus::Refused) {

@@ -61,7 +61,7 @@ final class FinishProjectImportTest extends TestCase
     {
         $this->journal->owner();
 
-        return ProjectImport::reserve(
+        return ProjectImport::create(
             ActorReference::forUser($this->journal->ownerUser()->id),
             'key-1',
             'https://github.com/acme/shop.git',

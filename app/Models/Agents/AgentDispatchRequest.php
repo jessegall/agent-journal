@@ -17,6 +17,8 @@ use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
 /**
@@ -62,6 +64,46 @@ final class AgentDispatchRequest extends JournalModel implements ReadableModel
             'decision' => DispatchDecision::class,
             'decided_at' => 'immutable_datetime',
         ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * The parent's request, waiting for the owner; asked again under the same start id, it is the one made first.
+     */
+    public static function create(
+        Agent $parent,
+        string $parentSessionId,
+        string $projectId,
+        ProjectSourceType $sourceType,
+        string $sourceId,
+        WorkspaceMode $mode,
+        string $profileKey,
+        string $name,
+        string $work,
+        string $startRequestId,
+    ): self {
+        $existing = self::findForStartRequest($startRequestId);
+
+        if ($existing !== null) {
+            return $existing;
+        }
+
+        $request = new self();
+        $request->parent_agent_id = $parent->id;
+        $request->parent_session_id = $parentSessionId;
+        $request->project_id = $projectId;
+        $request->source_type = $sourceType;
+        $request->source_id = $sourceId;
+        $request->workspace_mode = $mode;
+        $request->profile_key = $profileKey;
+        $request->name = $name;
+        $request->work = $work;
+        $request->start_request_id = $startRequestId;
+        $request->digest = $request->current_digest;
+        $request->saveAndAssert();
+
+        return $request;
     }
 
     // ----------[ Mutations ]----------
@@ -122,45 +164,26 @@ final class AgentDispatchRequest extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /**
-     * The parent's request, waiting for the owner; asked again under the same start id, it is the one made first.
+     * The request made under the start id; none before it was asked.
      */
-    public static function ask(
-        Agent $parent,
-        string $parentSessionId,
-        string $projectId,
-        ProjectSourceType $sourceType,
-        string $sourceId,
-        WorkspaceMode $mode,
-        string $profileKey,
-        string $name,
-        string $work,
-        string $startRequestId,
-    ): self {
-        $existing = self::query()->where('start_request_id', $startRequestId)->first();
-
-        if ($existing !== null) {
-            return $existing;
-        }
-
-        $request = new self();
-        $request->parent_agent_id = $parent->id;
-        $request->parent_session_id = $parentSessionId;
-        $request->project_id = $projectId;
-        $request->source_type = $sourceType;
-        $request->source_id = $sourceId;
-        $request->workspace_mode = $mode;
-        $request->profile_key = $profileKey;
-        $request->name = $name;
-        $request->work = $work;
-        $request->start_request_id = $startRequestId;
-        $request->digest = $request->current_digest;
-        $request->saveAndAssert();
-
-        return $request;
+    public static function findForStartRequest(string $startRequestId): self|null
+    {
+        return self::query()->forStartRequest($startRequestId)->first();
     }
 
     public static function findLockedById(string $id): self
     {
         return self::query()->whereKey($id)->lockForUpdate()->firstOrFail();
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forStartRequest(Builder $query, string $startRequestId): void
+    {
+        $query->where('start_request_id', $startRequestId);
     }
 }

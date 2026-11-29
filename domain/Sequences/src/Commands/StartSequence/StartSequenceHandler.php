@@ -21,6 +21,7 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
     {
         $target = $this->sessions->requireActive($command->sessionId);
 
-        SequenceRun::findLockedById($command->sequenceRunId)->startFor($target->actorReference(), $target->sessionId);
+        $sequenceRun = SequenceRun::findLockedById($command->sequenceRunId);
+        $sequenceRun->startFor($target->actorReference(), $target->sessionId);
     }
 }

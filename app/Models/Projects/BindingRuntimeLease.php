@@ -56,6 +56,30 @@ final class BindingRuntimeLease extends JournalModel implements ReadableModel
         ];
     }
 
+    // ----------[ Constructors ]----------
+
+    /**
+     * The runtime's lease in its generation, made on its first renewal and moved to the new expiry on each one after.
+     */
+    public static function create(
+        ProjectBinding $binding,
+        string $runtimeId,
+        int $generation,
+        PlacementGrant $grant,
+        CarbonImmutable $expiresAt,
+    ): self {
+        $lease = self::query()->ofRuntime($runtimeId, $generation)->lockForUpdate()->firstOr(fn () => new self());
+
+        $lease->binding_id = $binding->id;
+        $lease->runtime_id = $runtimeId;
+        $lease->runtime_generation = $generation;
+        $lease->grant_id = $grant->id;
+        $lease->expires_at = $expiresAt;
+        $lease->saveAndAssert();
+
+        return $lease;
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -71,6 +95,9 @@ final class BindingRuntimeLease extends JournalModel implements ReadableModel
         $this->raise(new BindingRuntimeLeaseRevoked($this->binding_id, $this->runtime_id));
     }
 
+    /**
+     * Records when the host confirmed the runtime stopped, once; a second confirmation changes nothing.
+     */
     public function confirmStop(CarbonImmutable $confirmedAt): void
     {
         if ($this->stop_confirmed_at !== null) {
@@ -85,14 +112,6 @@ final class BindingRuntimeLease extends JournalModel implements ReadableModel
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the lease is held: neither revoked nor stopped, and not past its expiry.
-     */
-    public function isHeldAt(CarbonImmutable $serverTime): bool
-    {
-        return $this->revoked_at === null && $this->stop_confirmed_at === null && $serverTime->lessThan($this->expires_at);
-    }
-
-    /**
      * Whether the lease ran out with no stop of its runtime confirmed.
      */
     public function isStopUnconfirmedAt(CarbonImmutable $serverTime): bool
@@ -103,31 +122,6 @@ final class BindingRuntimeLease extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /**
-     * The runtime's lease in its generation, made on its first renewal and moved to the new expiry on each one after.
-     */
-    public static function renew(
-        ProjectBinding $binding,
-        string $runtimeId,
-        int $generation,
-        PlacementGrant $grant,
-        CarbonImmutable $expiresAt,
-    ): self {
-        $lease = self::query()
-            ->ofRuntime($runtimeId, $generation)
-            ->lockForUpdate()
-            ->first() ?? new self();
-
-        $lease->binding_id = $binding->id;
-        $lease->runtime_id = $runtimeId;
-        $lease->runtime_generation = $generation;
-        $lease->grant_id = $grant->id;
-        $lease->expires_at = $expiresAt;
-        $lease->saveAndAssert();
-
-        return $lease;
-    }
-
-    /**
      * The runtime's leases on the binding that wait for its stop to be confirmed, newest first.
      *
      * @return list<self>
@@ -135,18 +129,15 @@ final class BindingRuntimeLease extends JournalModel implements ReadableModel
     public static function findUnstoppedOn(string $bindingId, string $runtimeId): array
     {
         return array_values(self::query()
-            ->where('binding_id', $bindingId)
-            ->where('runtime_id', $runtimeId)
-            ->whereNull('stop_confirmed_at')
-            ->orderByDesc('runtime_generation')
+            ->onBinding($bindingId)
+            ->ofRuntimeId($runtimeId)
+            ->unstopped()
+            ->newestGenerationFirst()
             ->limit(self::LISTED_MAXIMUM)
             ->get()
             ->all());
     }
 
-    /**
-     * Revokes every lease the binding holds, as its revocation ends them; the runtimes' files stay.
-     */
     /**
      * The leases on the folder not revoked yet, at most the listed number.
      *
@@ -155,11 +146,58 @@ final class BindingRuntimeLease extends JournalModel implements ReadableModel
     public static function findUnrevokedOn(string $bindingId): array
     {
         return array_values(
-            self::query()->where('binding_id', $bindingId)->whereNull('revoked_at')->limit(self::LISTED_MAXIMUM)->get()->all(),
+            self::query()->onBinding($bindingId)->unrevoked()->limit(self::LISTED_MAXIMUM)->get()->all(),
         );
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onBinding(Builder $query, string $bindingId): void
+    {
+        $query->where('binding_id', $bindingId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofRuntimeId(Builder $query, string $runtimeId): void
+    {
+        $query->where('runtime_id', $runtimeId);
+    }
+
+    /**
+     * The leases whose runtime's stop is not confirmed yet.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unstopped(Builder $query): void
+    {
+        $query->whereNull('stop_confirmed_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unrevoked(Builder $query): void
+    {
+        $query->whereNull('revoked_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestGenerationFirst(Builder $query): void
+    {
+        $query->orderByDesc('runtime_generation');
+    }
 
     /**
      * @param  Builder<self>  $query

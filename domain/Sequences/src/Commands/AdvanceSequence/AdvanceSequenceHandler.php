@@ -14,6 +14,7 @@ final readonly class AdvanceSequenceHandler extends SequenceCommandHandler
 {
     public function handle(AdvanceSequenceCommand $command): void
     {
-        SequenceRun::findLockedById($command->sequenceRunId)->advance();
+        $sequenceRun = SequenceRun::findLockedById($command->sequenceRunId);
+        $sequenceRun->advance();
     }
 }

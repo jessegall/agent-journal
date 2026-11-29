@@ -31,10 +31,11 @@ final readonly class DocumentSummaries implements SummaryProvider
 
     public function ownerOf(string $id): ProjectOwner
     {
-        return Document::query()
+        $document = Document::query()
             ->whereKey($id)
-            ->firstOr(RecordUnavailable::throwing()->forModel(Document::class, $id))
-            ->projectOwner();
+            ->firstOr(RecordUnavailable::throwing()->forModel(Document::class, $id));
+
+        return $document->projectOwner();
     }
 
     public function visibleSummaries(array $ids): array

@@ -214,6 +214,11 @@ function isObjectPart(string $source, string $part): bool
  */
 function isScalarPart(string $source, string $part): bool
 {
+    // A refined string such as lowercase-string&non-falsy-string is a string still.
+    if (str_contains($part, '&')) {
+        return array_all(explode('&', $part), fn (string $refined) => preg_match(SCALAR_TYPES, $refined) === 1);
+    }
+
     if (preg_match(SCALAR_TYPES, $part) === 1) {
         return true;
     }

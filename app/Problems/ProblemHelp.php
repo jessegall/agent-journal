@@ -112,7 +112,7 @@ final readonly class ProblemHelp
     public function newRecipient(ProblemHelpStart $choice): ProblemRecipient
     {
         $actor = $this->commands->run(new CreateMainAgentCommand(
-            Environment::findDefaultOf(Project::findLocal()->id)->installationWorkspace(),
+            Environment::findDefaultOf(Project::findLocal()->id)->installation_workspace,
             $choice->driver,
             $choice->model,
             $choice->account,

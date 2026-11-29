@@ -20,12 +20,16 @@ final readonly class ProfileRecords implements ProfileResolver, ProfileScripts
 {
     public function snapshotFor(ProfileKey $key): ProfileSnapshot
     {
-        return ProfileRevision::findCurrentOf($this->admitted($key))->snapshot($key);
+        $profileRevision = ProfileRevision::findCurrentOf($this->admitted($key));
+
+        return $profileRevision->snapshot($key);
     }
 
     public function snapshotAt(ProfileKey $key, int $revision): ProfileSnapshot
     {
-        return ProfileRevision::findNumbered(Profile::findByKey($key), $revision)->snapshot($key);
+        $profileRevision = ProfileRevision::findNumbered(Profile::findByKey($key), $revision);
+
+        return $profileRevision->snapshot($key);
     }
 
     public function scriptAt(ProfileKey $key, int $revision): ProfileScript
@@ -35,7 +39,9 @@ final readonly class ProfileRecords implements ProfileResolver, ProfileScripts
 
     public function admittedPin(ProfileKey $key, int $revision): ProfileSnapshot
     {
-        return ProfileRevision::findNumbered($this->admitted($key), $revision)->snapshot($key);
+        $profileRevision = ProfileRevision::findNumbered($this->admitted($key), $revision);
+
+        return $profileRevision->snapshot($key);
     }
 
     public function has(ProfileKey $key): bool

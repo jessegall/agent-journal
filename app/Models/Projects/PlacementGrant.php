@@ -8,6 +8,7 @@ use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
 use App\Events\Connections\PlacementGrantRevoked;
+use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectMembership;
 use App\Projects\Enums\ProjectSourceType;
@@ -17,6 +18,7 @@ use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 /**
  * The placement an agent's starts on a linked folder run under, one per agent: continue, wake and a driver switch
@@ -35,6 +37,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $access
  * @property int $runtime_generation
  * @property CarbonImmutable|null $revoked_at
+ * @property-read PlacementTuple $placement
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  *
@@ -65,6 +68,35 @@ final class PlacementGrant extends JournalModel implements ReadableModel
         ];
     }
 
+    // ----------[ Constructors ]----------
+
+    /**
+     * The agent's grant at the placement, made the first time it starts there and placed anew on a later start; a
+     * revoked grant is never placed again.
+     *
+     * @throws BindingRuntimeRefused when the agent's grant was revoked
+     */
+    public static function create(PlacementTuple $placement): self
+    {
+        $grant = self::query()->ofAgent($placement->agentId)->lockForUpdate()->firstOr(fn () => new self());
+        $grant->assertNotRevoked($placement);
+
+        $grant->agent_id = $placement->agentId;
+        $grant->project_id = $placement->projectId;
+        $grant->environment_id = $placement->environmentId;
+        $grant->source_type = $placement->sourceType;
+        $grant->source_id = $placement->sourceId;
+        $grant->host_id = $placement->hostId;
+        $grant->daemon_id = $placement->daemonId;
+        $grant->root_identity = $placement->rootIdentity;
+        $grant->authority_generation = $placement->authorityGeneration;
+        $grant->access = $placement->access;
+        $grant->runtime_generation = $placement->runtimeGeneration;
+        $grant->saveAndAssert();
+
+        return $grant;
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -84,14 +116,19 @@ final class PlacementGrant extends JournalModel implements ReadableModel
      */
     public function places(PlacementTuple $placement): bool
     {
-        return $this->revoked_at === null && $this->placement()->isSameAs($placement);
+        return $this->revoked_at === null && $this->placement->isSameAs($placement);
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Accessors ]----------
 
-    public function placement(): PlacementTuple
+    /**
+     * Where the grant places the agent, as the tuple a start compares.
+     *
+     * @return Attribute<PlacementTuple, never>
+     */
+    protected function placement(): Attribute
     {
-        return new PlacementTuple(
+        return Accessor::get(fn (): PlacementTuple => new PlacementTuple(
             $this->project_id,
             $this->environment_id,
             $this->source_type,
@@ -103,7 +140,7 @@ final class PlacementGrant extends JournalModel implements ReadableModel
             $this->agent_id,
             $this->access,
             $this->runtime_generation,
-        );
+        ));
     }
 
     // ----------[ Asserts ]----------
@@ -119,42 +156,22 @@ final class PlacementGrant extends JournalModel implements ReadableModel
             throw BindingRuntimeRefused::grantRevoked($this->source_id);
         }
 
-        if (! $this->placement()->isSameAs($placement)) {
+        if (! $this->placement->isSameAs($placement)) {
             throw BindingRuntimeRefused::placementChanged($this->source_id);
         }
     }
 
-    // ----------[ Queries ]----------
-
     /**
-     * The agent's grant at the placement, made the first time it starts there and placed anew on a later start; a
-     * revoked grant is never placed again.
-     *
      * @throws BindingRuntimeRefused when the agent's grant was revoked
      */
-    public static function grantFor(PlacementTuple $placement): self
+    private function assertNotRevoked(PlacementTuple $placement): void
     {
-        $grant = self::query()->ofAgent($placement->agentId)->lockForUpdate()->first() ?? new self();
-
-        if ($grant->revoked_at !== null) {
+        if ($this->revoked_at !== null) {
             throw BindingRuntimeRefused::grantRevoked($placement->sourceId);
         }
-
-        $grant->agent_id = $placement->agentId;
-        $grant->project_id = $placement->projectId;
-        $grant->environment_id = $placement->environmentId;
-        $grant->source_type = $placement->sourceType;
-        $grant->source_id = $placement->sourceId;
-        $grant->host_id = $placement->hostId;
-        $grant->daemon_id = $placement->daemonId;
-        $grant->root_identity = $placement->rootIdentity;
-        $grant->authority_generation = $placement->authorityGeneration;
-        $grant->access = $placement->access;
-        $grant->runtime_generation = $placement->runtimeGeneration;
-        $grant->saveAndAssert();
-
-        return $grant;
     }
+
+    // ----------[ Queries ]----------
 
     /**
      * The agent's grant, none before it first started on a linked folder.
@@ -164,9 +181,6 @@ final class PlacementGrant extends JournalModel implements ReadableModel
         return self::query()->ofAgent($agentId)->first();
     }
 
-    /**
-     * Revokes every grant on the binding's folder, as its revocation ends them.
-     */
     /**
      * The grants placed on the folder not revoked yet, at most the listed number.
      *

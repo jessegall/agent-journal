@@ -1,11 +1,7 @@
 #!/bin/sh
-# Gives one agent its own Git worktree of the project root, on branch journal/<environment>/<agent>, from the root's
-# committed HEAD resolved once. A receipt next to the checkout records base, branch and checkout before Git adds it, so
-# an interrupted preparation finishes only matching work, and a ready worktree is reopened as it is. Nothing is ever
-# removed: a mismatch stops with its one word, and every file stays for the owner.
-# Prints "ready <base>" on success; otherwise one word and exit 1:
-#   not-git, no-commit, unsafe-id, symlink, foreign, collision, missing, busy.
-# Usage: workspace-worktree.sh <root> <environment id> <agent id>
+# Gives one agent its own Git worktree of the root's committed HEAD on journal/<environment>/<agent>, finishing an
+# interrupted preparation from its receipt and removing nothing; prints ready <base>, or one of not-git, no-commit,
+# unsafe-id, symlink, foreign, collision, missing, busy and exits 1. Usage: workspace-worktree.sh <root> <env> <agent>
 set -u
 
 main() {
@@ -24,8 +20,10 @@ main() {
     private_folder "$folder"
     ignore_journal_folder "$root"
 
-    lock "$root"
-    trap 'unlock' EXIT
+    local lock
+    lock="$(lock_path "$root")"
+    take_lock "$lock" || refuse busy
+    trap "rmdir '$lock' 2>/dev/null" EXIT
     if [ -e "$receipt" ] || [ -L "$receipt" ]; then
         settle "$root" "$branch" "$checkout" "$receipt" "$agent"
     else
@@ -76,21 +74,21 @@ ignore_journal_folder() {
 }
 
 # One preparation at a time per repository, across every environment that shares its objects.
-lock() {
-    local common tries=0
+lock_path() {
+    local common
     common="$(git_in "$1" rev-parse --git-common-dir)"
     case "$common" in /*) ;; *) common="$1/$common" ;; esac
-    LOCK="$common/journal-worktree.lock"
-    until mkdir "$LOCK" 2>/dev/null; do
-        tries=$((tries + 1))
-        [ "$tries" -ge 30 ] && { LOCK=""; refuse busy; }
-        sleep 1
-    done
+    echo "$common/journal-worktree.lock"
 }
 
-unlock() {
-    [ -n "${LOCK:-}" ] && rmdir "$LOCK" 2>/dev/null
-    return 0
+# The repository's lock, waited for thirty seconds at most.
+take_lock() {
+    local tries=0
+    until mkdir "$1" 2>/dev/null; do
+        tries=$((tries + 1))
+        [ "$tries" -ge 30 ] && return 1
+        sleep 1
+    done
 }
 
 # A first preparation: the path and the branch are free, the base is resolved once and the receipt is written before

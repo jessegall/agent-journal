@@ -11,6 +11,7 @@ final readonly class RecordAgentModelHandler implements CommandHandler
 {
     public function handle(RecordAgentModelCommand $command): void
     {
-        AgentRuntime::findLockedForSession($command->sessionId)->recordAppliedModel($command->model);
+        $agentRuntime = AgentRuntime::findLockedForSession($command->sessionId);
+        $agentRuntime->recordAppliedModel($command->model);
     }
 }

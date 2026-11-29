@@ -114,7 +114,9 @@ final readonly class RunClaims implements RunClaimsContract
         if ($work->holder()->isSameAs($claimant)) {
             $claim = $this->responsibilities->assign($run, $claimant)->reference;
 
-            return new RunClaim($claim, ClaimAuthorization::findForDirectRun($claim, $work->reference)->sourceIds());
+            $claimAuthorization = ClaimAuthorization::findForDirectRun($claim, $work->reference);
+
+            return new RunClaim($claim, $claimAuthorization->sourceIds());
         }
 
         if ($work->holder()->type !== Inbox::ASSIGNEE_TYPE) {

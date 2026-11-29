@@ -7,11 +7,9 @@ namespace Tests\Commands\Projects;
 use App\Bus\Contracts\CommandBus;
 use App\Models\Projects\ProjectImport;
 use App\Projects\Commands\ImportProject\ImportProjectCommand;
-use App\Projects\Commands\RetryProjectImport\RetryProjectImportCommand;
 use App\Projects\Contracts\HostAddresses;
 use App\Projects\Exceptions\ProjectImportRefused;
 use App\Projects\Exceptions\UnsafeRepository;
-use App\Support\ActorReference;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -19,8 +17,8 @@ use Tests\TestCase;
 
 /**
  * The owner loads a public repository once per request key, an address that would reach a sign-in, this machine or a
- * private network is refused by its category alone, and only the owner's failed import is tried again (stories
- * 'Double submit', 'Reject an unsafe URL', 'Retry network failure').
+ * private network is refused by its category alone, by its category alone (stories 'Double submit',
+ * 'Reject an unsafe URL').
  */
 #[TestsCommand(ImportProjectCommand::class)]
 final class ImportProjectTest extends TestCase
@@ -101,32 +99,8 @@ final class ImportProjectTest extends TestCase
         ];
     }
 
-    public function test_only_the_owners_failed_import_is_tried_again(): void
-    {
-        $id = $this->import('key-1', 'https://github.com/acme/shop.git');
-        $this->journal->assertRefused(ProjectImportRefused::class, fn () => $this->retry($id));
-
-        ProjectImport::query()->findOrFail($id)->recordFailure('network unreachable');
-        $this->retry($id);
-
-        $this->assertSame(2, ProjectImport::query()->findOrFail($id)->attempt);
-        $other = ProjectImport::reserve(
-            ActorReference::forUser('01JOTHEROWNER0000000000001'),
-            'key-2',
-            'https://github.com/acme/shop.git',
-            ProjectImport::query()->findOrFail($id)->host_id,
-        );
-        $other->recordFailure('network unreachable');
-        $this->journal->assertRefused(ProjectImportRefused::class, fn () => $this->retry($other->id));
-    }
-
     private function import(string $key, string $address): string
     {
         return $this->app->make(CommandBus::class)->run(new ImportProjectCommand($key, $address));
-    }
-
-    private function retry(string $id): void
-    {
-        $this->app->make(CommandBus::class)->run(new RetryProjectImportCommand($id));
     }
 }

@@ -11,6 +11,8 @@ final readonly class RecordAccountFailureHandler implements CommandHandler
 {
     public function handle(RecordAccountFailureCommand $command): bool
     {
-        return Account::findLockedForJournal($command->accountId)->requestCheck($command->generation);
+        $account = Account::findLockedForJournal($command->accountId);
+
+        return $account->requestCheck($command->generation);
     }
 }

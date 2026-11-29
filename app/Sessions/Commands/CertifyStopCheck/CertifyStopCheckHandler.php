@@ -11,6 +11,7 @@ final readonly class CertifyStopCheckHandler implements CommandHandler
 {
     public function handle(CertifyStopCheckCommand $command): void
     {
-        StopCheck::findOfStop($command->stop())->certify();
+        $stopCheck = StopCheck::findOfStop($command->stop());
+        $stopCheck->certify();
     }
 }

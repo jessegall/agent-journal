@@ -107,7 +107,10 @@ final class PipesDoTheirOwnWorkTest extends TestCase
             default => null,
         };
 
+        // A call handed the pipe's own work as a closure, such as a holder's within(), runs that work: it forwards nothing.
         return $call instanceof MethodCall
+            && ! array_any($call->getArgs(), fn (Node\Arg $argument) => $argument->value instanceof Node\Expr\Closure
+                || $argument->value instanceof Node\Expr\ArrowFunction)
             && $call->var instanceof PropertyFetch
             && $call->var->var instanceof Variable
             && $call->var->var->name === 'this'

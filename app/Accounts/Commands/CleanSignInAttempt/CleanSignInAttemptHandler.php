@@ -11,6 +11,8 @@ final readonly class CleanSignInAttemptHandler implements CommandHandler
 {
     public function handle(CleanSignInAttemptCommand $command): bool
     {
-        return SignInAttempt::findLockedForJournal($command->attemptId)->applyCleanup($command->progress);
+        $signInAttempt = SignInAttempt::findLockedForJournal($command->attemptId);
+
+        return $signInAttempt->applyCleanup($command->progress);
     }
 }

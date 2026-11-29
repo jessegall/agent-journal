@@ -135,7 +135,8 @@ final class ReadMessageState extends AgentState implements DurableState, UniqueS
     {
         if ($event->inboxId === $this->inboxId && ! $this->isOwnAgent($event->sender)) {
             $this->unreadIds = array_values(array_unique([...$this->unreadIds, $event->messageId]));
-            Message::query()->findOrFail($event->messageId)->markDelivered(CarbonImmutable::now());
+            $message = Message::query()->findOrFail($event->messageId);
+            $message->markDelivered(CarbonImmutable::now());
         }
     }
 

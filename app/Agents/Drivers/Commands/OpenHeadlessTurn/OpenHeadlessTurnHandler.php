@@ -59,7 +59,8 @@ final readonly class OpenHeadlessTurnHandler implements CommandHandler
         while ($work !== [] && DriverOperation::from($work[0]->operation)->changesASetting()) {
             $model = $work[0]->model ?? $model;
             $effort = $work[0]->effort ?? $effort;
-            DriverRequest::findLockedById($work[0]->requestId)->markApplied(self::APPLIED_AT_NEXT_START);
+            $driverRequest = DriverRequest::findLockedById($work[0]->requestId);
+            $driverRequest->markApplied(self::APPLIED_AT_NEXT_START);
             $work = $this->claims->claimWorkFor(collect([$runtime->id => $runtime]), 1)->requests;
         }
 

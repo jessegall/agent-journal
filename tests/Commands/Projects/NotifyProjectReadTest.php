@@ -162,7 +162,7 @@ final class NotifyProjectReadTest extends TestCase
             Host::query()->findOrFail($host->hostId),
             $project,
             $environment,
-            Agent::create('Shop main agent', 'main-agent', $environment->installationWorkspace()),
+            Agent::create('Shop main agent', 'main-agent', $environment->installation_workspace),
             new BindingFolder('root-'.Str::random(6), '/Users/owner/shop', 'Owner laptop', Str::random(16)),
         );
     }

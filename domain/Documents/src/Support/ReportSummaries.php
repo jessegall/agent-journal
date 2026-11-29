@@ -35,10 +35,11 @@ final readonly class ReportSummaries implements SummaryProvider
 
     public function ownerOf(string $id): ProjectOwner
     {
-        return Report::query()
+        $report = Report::query()
             ->whereKey($id)
-            ->firstOr(RecordUnavailable::throwing()->forModel(Report::class, $id))
-            ->projectOwner();
+            ->firstOr(RecordUnavailable::throwing()->forModel(Report::class, $id));
+
+        return $report->projectOwner();
     }
 
     public function visibleSummaries(array $ids): array

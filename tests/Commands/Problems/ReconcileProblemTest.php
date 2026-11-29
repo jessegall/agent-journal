@@ -39,7 +39,7 @@ final class ReconcileProblemTest extends TestCase
     {
         $this->reconcile($this->snapshot($this->failing(exitStatus: 1)));
         $opened = $this->active();
-        $changes = ProblemChange::findLatestSequence();
+        $changes = ProblemChange::resolveLatestSequence();
 
         $this->reconcile($this->snapshot($this->failing(exitStatus: 1), observedAt: '2026-11-28T15:00:30Z'));
 
@@ -48,7 +48,7 @@ final class ReconcileProblemTest extends TestCase
             [$opened->version, $opened->status, $opened->since->format('H:i')],
         );
         $this->assertSame([$opened->id, 1], [$this->active()->id, $this->active()->version]);
-        $this->assertSame($changes, ProblemChange::findLatestSequence());
+        $this->assertSame($changes, ProblemChange::resolveLatestSequence());
     }
 
     public function test_a_changed_reason_changes_the_fingerprint_and_version_and_keeps_the_first_time(): void

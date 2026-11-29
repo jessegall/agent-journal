@@ -146,7 +146,7 @@ final class RenewRuntimeLeaseTest extends TestCase
         [$runtime] = $this->app->make(AgentRuntimes::class)->open($started->session, $intent, 'start-token');
         $runtime->load('session');
         // Opening the binding's main runtime grants its placement, as OpenBindingMainRuntime does.
-        PlacementGrant::grantFor(PlacementTuple::current(
+        PlacementGrant::create(PlacementTuple::current(
             ProjectBinding::query()->findOrFail($binding->id),
             Agent::query()->findOrFail($agent->id),
         ));

@@ -400,7 +400,11 @@ final class DriverRequest extends JournalModel implements ReadableModel
      */
     public function cancel(): void
     {
-        RetryAttempt::findForVersion($this)?->settle(RetryOutcome::Cancelled, self::CANCELLED);
+        $attempt = RetryAttempt::findForVersion($this);
+
+        if ($attempt !== null) {
+            $attempt->settle(RetryOutcome::Cancelled, self::CANCELLED);
+        }
         $this->finish(RequestProgress::Cancelled, null);
         $this->raise(new DriverRequestCancelled($this->id));
     }

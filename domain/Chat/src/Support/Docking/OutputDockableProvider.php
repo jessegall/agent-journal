@@ -48,10 +48,11 @@ final readonly class OutputDockableProvider implements DockableProvider
     {
         $runId = self::parsed($id)->getOrThrow(DockSourceUnavailable::of($definition->type, $id))[0];
 
-        return ProcessRun::query()
+        $processRun = ProcessRun::query()
             ->whereKey($runId)
-            ->firstOr(DockSourceUnavailable::throwing()->of($definition->type, $id))
-            ->projectOwner();
+            ->firstOr(DockSourceUnavailable::throwing()->of($definition->type, $id));
+
+        return $processRun->projectOwner();
     }
 
     public function cardsFor(DockDefinition $definition, array $ids, CardContext $context): array

@@ -151,7 +151,7 @@ return [
     ],
     InboxOpened::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'Inbox::open',
+        'owner' => 'Inbox::create',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new InboxOpened('inbox'),

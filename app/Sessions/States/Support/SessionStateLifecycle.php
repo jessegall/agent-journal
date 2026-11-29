@@ -109,7 +109,8 @@ final readonly class SessionStateLifecycle
     {
         $this->transaction->assertOpen($target);
 
-        AgentStackRow::findLockedAuthorizedFor($target)->closeAt(CarbonImmutable::now());
+        $agentStack = AgentStackRow::findLockedAuthorizedFor($target);
+        $agentStack->closeAt(CarbonImmutable::now());
     }
 
     /**

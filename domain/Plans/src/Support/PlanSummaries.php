@@ -35,10 +35,11 @@ final readonly class PlanSummaries implements SummaryProvider
 
     public function ownerOf(string $id): ProjectOwner
     {
-        return Plan::query()
+        $plan = Plan::query()
             ->whereKey($id)
-            ->firstOr(RecordUnavailable::throwing()->forModel(Plan::class, $id))
-            ->projectOwner();
+            ->firstOr(RecordUnavailable::throwing()->forModel(Plan::class, $id));
+
+        return $plan->projectOwner();
     }
 
     public function visibleSummaries(array $ids): array

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Projects;
 
-use App\Projects\Contracts\HostAddresses;
+use App\Projects\Contracts\HostAddresses as HostAddressesContract;
 
 /**
  * A host name's addresses as the system's resolver gives them; an address literal is its own.
  */
-final readonly class DnsHostAddresses implements HostAddresses
+final readonly class HostAddresses implements HostAddressesContract
 {
     public function of(string $hostName): array
     {

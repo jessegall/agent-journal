@@ -41,10 +41,11 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
      */
     public function ownerOf(RecordIdentity $record): ProjectOwner
     {
-        return Document::query()
+        $document = Document::query()
             ->whereKey($record->id)
-            ->firstOr(RecordUnavailable::throwing()->forActor($record))
-            ->projectOwner();
+            ->firstOr(RecordUnavailable::throwing()->forActor($record));
+
+        return $document->projectOwner();
     }
 
     /**

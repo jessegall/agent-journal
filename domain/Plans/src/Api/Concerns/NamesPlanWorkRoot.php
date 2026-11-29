@@ -38,6 +38,8 @@ trait NamesPlanWorkRoot
 
         $plan = $records->identify(RecordReference::of('plan', RecordReference::number($this->rootPlan)));
 
-        return Phase::findNumberedInPlanId($plan->id, $number)->assignmentIdentity();
+        $phase = Phase::findNumberedInPlanId($plan->id, $number);
+
+        return $phase->assignmentIdentity();
     }
 }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Commands\Problems;
+namespace Tests\Machinery\Problems;
 
 use App\Hosts\Commands\MarkFailedUpgrades\MarkFailedUpgradesCommand;
 use App\Hosts\Commands\NotifyHostInventory\NotifyHostInventoryCommand;

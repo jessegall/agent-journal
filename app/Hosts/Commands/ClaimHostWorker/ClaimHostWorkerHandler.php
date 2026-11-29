@@ -17,6 +17,8 @@ final readonly class ClaimHostWorkerHandler implements CommandHandler
 
     public function handle(ClaimHostWorkerCommand $command): int
     {
-        return HostProcess::findLocked($command->processId)->claimWorker($this->clock->now());
+        $hostProcess = HostProcess::findLocked($command->processId);
+
+        return $hostProcess->claimWorker($this->clock->now());
     }
 }

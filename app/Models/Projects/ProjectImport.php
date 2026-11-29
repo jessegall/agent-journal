@@ -74,6 +74,40 @@ final class ProjectImport extends JournalModel implements ReadableModel
         ];
     }
 
+    // ----------[ Constructors ]----------
+
+    /**
+     * The owner's import of the repository on the journal host under the request key, reserved before any Docker work
+     * and cloned once this commits; the same key with the same repository and host is the import made first, and with
+     * another one it is refused.
+     *
+     * @throws ProjectImportRefused when the key was used for another import
+     */
+    public static function create(ActorReference $owner, string $requestKey, string $repository, string $hostId): self
+    {
+        $existing = self::findUnderRequestKey($owner, $requestKey);
+
+        if ($existing !== null) {
+            $existing->assertSameImport($requestKey, $repository, $hostId);
+
+            return $existing;
+        }
+
+        $import = new self();
+        $import->id = strtolower((string) Str::ulid());
+        $import->actor_type = $owner->type;
+        $import->actor_id = $owner->id;
+        $import->request_key = $requestKey;
+        $import->host_id = $hostId;
+        $import->repository = $repository;
+        $import->label = self::labelOf($repository);
+        $import->volume = self::installationName()."-project-{$import->id}";
+        $import->attempt = 0;
+        $import->requestClone();
+
+        return $import;
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -83,10 +117,7 @@ final class ProjectImport extends JournalModel implements ReadableModel
      */
     public function nextAttempt(): void
     {
-        if ($this->status !== ProjectImportStatus::Failed) {
-            throw ProjectImportRefused::notFailed($this->id);
-        }
-
+        $this->assertFailed();
         $this->requestClone();
     }
 
@@ -133,14 +164,22 @@ final class ProjectImport extends JournalModel implements ReadableModel
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses a completion of an attempt that is no longer the current one.
-     *
-     * @throws ProjectImportRefused
+     * @throws ProjectImportRefused when the import did not fail
      */
-    public function assertCurrentAttempt(int $attempt): void
+    private function assertFailed(): void
     {
-        if ($attempt !== $this->attempt) {
-            throw ProjectImportRefused::obsoleteAttempt($this->id, $attempt);
+        if ($this->status !== ProjectImportStatus::Failed) {
+            throw ProjectImportRefused::notFailed($this->id);
+        }
+    }
+
+    /**
+     * @throws ProjectImportRefused when the key was used for another repository or host
+     */
+    private function assertSameImport(string $requestKey, string $repository, string $hostId): void
+    {
+        if ($this->repository !== $repository || $this->host_id !== $hostId) {
+            throw ProjectImportRefused::keyReused($requestKey);
         }
     }
 
@@ -184,47 +223,17 @@ final class ProjectImport extends JournalModel implements ReadableModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * The owner's import of the repository on the journal host under the request key, reserved before any Docker work
-     * and cloned once this commits; the same key with the same repository and host is the import made first, and with
-     * another one it is refused.
-     *
-     * @throws ProjectImportRefused when the key was used for another import
-     */
-    public static function reserve(ActorReference $owner, string $requestKey, string $repository, string $hostId): self
-    {
-        $existing = self::query()
-            ->where('actor_type', $owner->type)
-            ->where('actor_id', $owner->id)
-            ->where('request_key', $requestKey)
-            ->first();
-
-        if ($existing !== null) {
-            if ($existing->repository !== $repository || $existing->host_id !== $hostId) {
-                throw ProjectImportRefused::keyReused($requestKey);
-            }
-
-            return $existing;
-        }
-
-        $import = new self();
-        $import->id = strtolower((string) Str::ulid());
-        $import->actor_type = $owner->type;
-        $import->actor_id = $owner->id;
-        $import->request_key = $requestKey;
-        $import->host_id = $hostId;
-        $import->repository = $repository;
-        $import->label = self::labelOf($repository);
-        $import->volume = self::installationName()."-project-{$import->id}";
-        $import->attempt = 0;
-        $import->requestClone();
-
-        return $import;
-    }
-
     public static function findLockedById(string $id): self
     {
         return self::query()->whereKey($id)->lockForUpdate()->firstOrFail();
+    }
+
+    /**
+     * The owner's import made under the request key; none before it was made.
+     */
+    public static function findUnderRequestKey(ActorReference $owner, string $requestKey): self|null
+    {
+        return self::query()->ofActor($owner)->underRequestKey($requestKey)->first();
     }
 
     /**
@@ -232,7 +241,7 @@ final class ProjectImport extends JournalModel implements ReadableModel
      */
     public static function findReadyById(string $id): self|null
     {
-        return self::query()->whereKey($id)->where('status', ProjectImportStatus::Ready)->first();
+        return self::query()->whereKey($id)->ready()->first();
     }
 
     /**
@@ -240,7 +249,7 @@ final class ProjectImport extends JournalModel implements ReadableModel
      */
     public static function findForAttempt(string $id, int $attempt): self|null
     {
-        return self::query()->whereKey($id)->where('attempt', $attempt)->first();
+        return self::query()->whereKey($id)->ofAttempt($attempt)->first();
     }
 
     /**
@@ -253,7 +262,7 @@ final class ProjectImport extends JournalModel implements ReadableModel
         return self::query()
             ->ofActor($owner)
             ->nonterminal()
-            ->orderBy('id')
+            ->oldestFirst()
             ->cursorPaginate(self::PAGE_MAXIMUM, cursor: $cursor);
     }
 
@@ -264,7 +273,7 @@ final class ProjectImport extends JournalModel implements ReadableModel
      */
     public static function findPageOf(ActorReference $owner, string|null $cursor): CursorPaginator
     {
-        return self::query()->ofActor($owner)->orderByDesc('id')->cursorPaginate(self::PAGE_MAXIMUM, cursor: $cursor);
+        return self::query()->ofActor($owner)->newestFirst()->cursorPaginate(self::PAGE_MAXIMUM, cursor: $cursor);
     }
 
     /**
@@ -276,14 +285,51 @@ final class ProjectImport extends JournalModel implements ReadableModel
     {
         return array_values(self::query()
             ->nonterminal()
-            ->where('updated_at', '<', $before)
-            ->orderBy('updated_at')
+            ->unmovedSince($before)
             ->limit($limit)
             ->get()
             ->all());
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function underRequestKey(Builder $query, string $requestKey): void
+    {
+        $query->where('request_key', $requestKey);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ready(Builder $query): void
+    {
+        $query->where('status', ProjectImportStatus::Ready);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofAttempt(Builder $query, int $attempt): void
+    {
+        $query->where('attempt', $attempt);
+    }
+
+    /**
+     * The imports that have not moved since the time given, the stillest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unmovedSince(Builder $query, CarbonImmutable $before): void
+    {
+        $query->where('updated_at', '<', $before)->orderBy('updated_at');
+    }
 
     /**
      * @param  Builder<self>  $query

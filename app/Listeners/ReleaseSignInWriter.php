@@ -22,6 +22,7 @@ final readonly class ReleaseSignInWriter implements Listener
             return;
         }
 
-        Account::findLockedForJournal($finished->accountId)->endSignInAgain($finished->attemptId);
+        $account = Account::findLockedForJournal($finished->accountId);
+        $account->endSignInAgain($finished->attemptId);
     }
 }

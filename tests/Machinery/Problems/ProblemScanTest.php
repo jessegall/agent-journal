@@ -55,12 +55,12 @@ final class ProblemScanTest extends TestCase
 
         $this->scan();
         $opened = Problem::query()->active()->pluck('active_key')->sort()->values()->all();
-        $changes = ProblemChange::findLatestSequence();
+        $changes = ProblemChange::resolveLatestSequence();
         $this->scan();
 
         $this->assertSame(["host-link:{$host}", 'installation-service:scheduler'], $opened);
         $this->assertSame(2, Problem::query()->active()->count());
-        $this->assertSame($changes, ProblemChange::findLatestSequence());
+        $this->assertSame($changes, ProblemChange::resolveLatestSequence());
     }
 
     public function test_a_host_that_answers_on_its_failing_route_is_cleared_within_one_scan(): void

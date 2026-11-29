@@ -138,7 +138,7 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
         string|null $id = null,
     ): self {
         $binding = new self();
-        $binding->id = $id ?? self::newId();
+        $binding->id = $id ?? self::resolveNewId();
         $binding->host_id = $host->id;
         $binding->project_id = $project->id;
         $mainAgent->assertSameProjectAs($binding);
@@ -226,7 +226,7 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
         PlacementGrant $grant,
         CarbonImmutable $expiresAt,
     ): void {
-        BindingRuntimeLease::renew($this, $runtimeId, $runtimeGeneration, $grant, $expiresAt);
+        BindingRuntimeLease::create($this, $runtimeId, $runtimeGeneration, $grant, $expiresAt);
         $this->raise(new ProjectBindingLeased($this->id, $runtimeId));
     }
 
@@ -366,9 +366,9 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
      */
     public function workspace(WorkspaceMode $mode): ProjectWorkspace
     {
-        $environmentId = $this->environment_id ?? throw BindingRuntimeRefused::environmentUnassigned($this->id);
+        $this->assertEnvironmentAssigned();
 
-        return new ProjectWorkspace($this->project_id, $environmentId, ProjectSourceType::Binding, $this->id, $mode);
+        return new ProjectWorkspace($this->project_id, $this->environment_id, ProjectSourceType::Binding, $this->id, $mode);
     }
 
     /**
@@ -478,6 +478,18 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
     // ----------[ Asserts ]----------
 
     /**
+     * @throws BindingRuntimeRefused when the binding works in no environment yet
+     *
+     * @phpstan-assert !null $this->environment_id
+     */
+    private function assertEnvironmentAssigned(): void
+    {
+        if ($this->environment_id === null) {
+            throw BindingRuntimeRefused::environmentUnassigned($this->id);
+        }
+    }
+
+    /**
      * Refuses a report from another boot while the live one has not been taken over.
      *
      * @throws PresenceRefused
@@ -525,7 +537,7 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
     /**
      * A new binding's id, allocated before the binding is made, so its main agent can name it as its workspace.
      */
-    public static function newId(): string
+    public static function resolveNewId(): string
     {
         return strtolower((string) Str::ulid());
     }
@@ -568,12 +580,10 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
     ): CursorPaginator {
         return self::query()
             ->unrevoked()
-            ->when($projectId !== null, fn (Builder $query) => $query->where('project_id', $projectId))
+            ->ofProjectWhenNamed($projectId)
             ->labelsHolding($search)
             ->with(['host', 'environment'])
-            ->orderBy('project_label')
-            ->orderBy('machine_label')
-            ->orderBy('id')
+            ->inStartLocationOrder()
             ->cursorPaginate($limit, cursor: $cursor);
     }
 
@@ -585,7 +595,9 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
      */
     public static function findStartLocation(string $id): Option
     {
-        return Option::fromValue(self::query()->unrevoked()->with(['host', 'environment'])->find($id));
+        $binding = self::query()->unrevoked()->with(['host', 'environment'])->find($id);
+
+        return Option::fromValue($binding);
     }
 
     /**
@@ -711,6 +723,28 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The bindings of the one project when one is named, of every project otherwise.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofProjectWhenNamed(Builder $query, string|null $projectId): void
+    {
+        $query->when($projectId !== null, fn (Builder $named) => $named->where('project_id', $projectId));
+    }
+
+    /**
+     * By project label, machine and id, so a cursor reads the next slice in the same order.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inStartLocationOrder(Builder $query): void
+    {
+        $query->orderBy('project_label')->orderBy('machine_label')->orderBy('id');
+    }
 
     /**
      * The host's bindings.

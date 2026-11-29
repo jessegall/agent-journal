@@ -174,7 +174,7 @@ final class RevokeProjectBindingTest extends TestCase
         $stranger = Agent::create(
             'stranger',
             $profile,
-            Environment::createForDefault(Project::create('other', 'Other'))->installationWorkspace(),
+            Environment::createForDefault(Project::create('other', 'Other'))->installation_workspace,
         );
 
         $this->expectException(CrossProjectEdge::class);

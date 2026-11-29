@@ -33,7 +33,7 @@ final class TestProjects
      */
     public static function localWorkspace(): ProjectWorkspace
     {
-        return Environment::findDefaultOf(self::local()->id)->installationWorkspace();
+        return Environment::findDefaultOf(self::local()->id)->installation_workspace;
     }
 
     /**

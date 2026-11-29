@@ -180,9 +180,8 @@ final readonly class DriverRequestClaims
         }
 
         if ($bootstrapped !== []) {
-            SessionRequest::findLockedAcceptedOf($bootstrapped)->each(
-                fn (SessionRequest $record) => $record->prepareIdentity(),
-            );
+            $accepted = SessionRequest::findLockedAcceptedOf($bootstrapped);
+            $accepted->each(fn (SessionRequest $record) => $record->prepareIdentity());
         }
 
         return $claimed;

@@ -25,7 +25,8 @@ final readonly class NotifyRunOutcome implements Listener
 
     public function handle(RunOutcomeRecorded $fact): void
     {
-        $recipients = ProcessRun::findForAnyActor($fact->runId)->outcomeRecipients($fact->result);
+        $processRun = ProcessRun::findForAnyActor($fact->runId);
+        $recipients = $processRun->outcomeRecipients($fact->result);
 
         if ($recipients === []) {
             return;

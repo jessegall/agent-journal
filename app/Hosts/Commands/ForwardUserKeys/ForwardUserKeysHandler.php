@@ -32,7 +32,8 @@ final readonly class ForwardUserKeysHandler implements CommandHandler
             HostInstructionPlacement::KEY_SECONDS,
         );
 
-        HostProcess::findLocked($command->processId)->raiseInputGeneration();
+        $hostProcess = HostProcess::findLocked($command->processId);
+        $hostProcess->raiseInputGeneration();
 
         return $instruction->getKey();
     }

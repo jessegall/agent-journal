@@ -39,7 +39,9 @@ final class PhaseRequest extends FormRequest
         try {
             $number = $this->routeNumber('phase');
 
-            return Phase::findNumberedIn($plan, $number)->setRelation('plan', $plan);
+            $phase = Phase::findNumberedIn($plan, $number);
+
+            return $phase->setRelation('plan', $plan);
         } catch (PhaseMissing $missingPhase) {
             throw new NotFoundHttpException(previous: $missingPhase);
         }

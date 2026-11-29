@@ -93,7 +93,11 @@ final readonly class RequestRetries
     {
         // An applied request's retry succeeded: SettleAppliedRequestRetry settles it, never as a failure.
         if ($request->progress->isFinal() && $request->progress !== RequestProgress::Applied) {
-            RetryAttempt::findForVersion($request)?->settle($outcome, $failure);
+            $attempt = RetryAttempt::findForVersion($request);
+
+            if ($attempt !== null) {
+                $attempt->settle($outcome, $failure);
+            }
         }
     }
 
@@ -284,9 +288,10 @@ final readonly class RequestRetries
             return;
         }
 
-        $this->transaction->run(
-            fn () => RetryAttempt::query()->findOrFail($attemptId)->settle(RetryOutcome::Succeeded),
-        );
+        $this->transaction->run(function () use ($attemptId): void {
+            $attempt = RetryAttempt::query()->findOrFail($attemptId);
+            $attempt->settle(RetryOutcome::Succeeded);
+        });
     }
 
     /**

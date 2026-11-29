@@ -79,7 +79,7 @@ final readonly class SessionContainers
 
         $rules = $this->arrangement->mountRules(
             $account,
-            $agent->workspace(),
+            $agent->workspace,
             $this->drivers->ofFamily($runtime->family)->containerMounts(),
         );
 

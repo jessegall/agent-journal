@@ -12,8 +12,9 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\QueryException;
 
 /**
- * A PostgreSQL advisory lock on a name, so work that means the same thing runs one at a time: with a transaction open
- * the transaction holds it until it commits or rolls back, and with none the database session holds it for the work.
+ * A PostgreSQL advisory lock on a name, so the work of every holder of one name runs one at a time: with a transaction
+ * open the transaction holds it until it commits or rolls back, and with none the database session holds it for the
+ * work.
  */
 final readonly class AdvisoryLock
 {

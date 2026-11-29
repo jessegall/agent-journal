@@ -62,18 +62,22 @@ final readonly class UploadStore
 
     public function seal(string $uploadId): void
     {
-        TextUpload::findLocked($uploadId)->seal();
+        $textUpload = TextUpload::findLocked($uploadId);
+        $textUpload->seal();
     }
 
     public function discard(string $uploadId): void
     {
-        TextUpload::findLocked($uploadId)->delete();
+        $textUpload = TextUpload::findLocked($uploadId);
+        $textUpload->delete();
     }
 
     public function consume(string $uploadId, UploadType $type): string
     {
         $this->transaction->assertRunning($this->database->connection());
 
-        return TextUpload::findLocked($uploadId)->consume($type);
+        $textUpload = TextUpload::findLocked($uploadId);
+
+        return $textUpload->consume($type);
     }
 }

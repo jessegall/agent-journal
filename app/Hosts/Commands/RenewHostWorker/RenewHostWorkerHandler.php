@@ -17,6 +17,7 @@ final readonly class RenewHostWorkerHandler implements CommandHandler
 
     public function handle(RenewHostWorkerCommand $command): void
     {
-        HostProcess::findLocked($command->processId)->renewWorker($command->workerGeneration, $this->clock->now());
+        $hostProcess = HostProcess::findLocked($command->processId);
+        $hostProcess->renewWorker($command->workerGeneration, $this->clock->now());
     }
 }

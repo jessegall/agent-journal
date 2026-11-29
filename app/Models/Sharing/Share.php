@@ -347,11 +347,9 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
             return None::create();
         }
 
-        return Option::fromValue(
-            ShareGatewayConfiguration::query()->findOrFail(
-                $this->share_gateway_configuration_id,
-            )->shareUrl($this->token_ciphertext),
-        );
+        $configuration = ShareGatewayConfiguration::query()->findOrFail($this->share_gateway_configuration_id);
+
+        return Option::fromValue($configuration->shareUrl($this->token_ciphertext));
     }
 
     // ----------[ Answers ]----------

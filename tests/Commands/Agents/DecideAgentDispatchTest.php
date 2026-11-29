@@ -71,7 +71,7 @@ final class DecideAgentDispatchTest extends TestCase
         $parent = $this->journal->owner()->installProfiles()->signedStart('Main');
         $other = Environment::createForDefault(Project::create('other', 'Other'));
 
-        return AgentDispatchRequest::ask(
+        return AgentDispatchRequest::create(
             Agent::query()->findOrFail($parent->agent->id),
             $parent->session->id,
             $other->project_id,

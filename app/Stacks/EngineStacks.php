@@ -31,7 +31,9 @@ final readonly class EngineStacks
         $this->transaction->assertOpen($target);
         $this->access->assertTargetGranted($target);
 
-        if (! AgentSession::findSharedLockFor($target->sessionId)->isActive()) {
+        $agentSession = AgentSession::findSharedLockFor($target->sessionId);
+
+        if (! $agentSession->isActive()) {
             throw StackTargetRefused::forTarget($target->description());
         }
 

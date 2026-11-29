@@ -81,7 +81,8 @@ final readonly class StartClaims
      */
     private function assertPlacementHolds(AgentRuntime $runtime): void
     {
-        $agent = AgentSession::query()->findOrFail($runtime->agent_session_id)->agent()->firstOrFail();
+        $agentSession = AgentSession::query()->findOrFail($runtime->agent_session_id);
+        $agent = $agentSession->agent()->firstOrFail();
         $grant = PlacementGrant::findForAgent($agent->id);
 
         if ($grant !== null) {
@@ -145,7 +146,9 @@ final readonly class StartClaims
             return null;
         }
 
-        if (! AgentSession::query()->findOrFail($sessionId)->isActive()) {
+        $agentSession = AgentSession::query()->findOrFail($sessionId);
+
+        if (! $agentSession->isActive()) {
             $start->cancelPending();
 
             return null;

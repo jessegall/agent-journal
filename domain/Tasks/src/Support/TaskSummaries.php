@@ -34,10 +34,11 @@ final readonly class TaskSummaries implements SummaryProvider
 
     public function ownerOf(string $id): ProjectOwner
     {
-        return Task::query()
+        $task = Task::query()
             ->whereKey($id)
-            ->firstOr(RecordUnavailable::throwing()->forModel(Task::class, $id))
-            ->projectOwner();
+            ->firstOr(RecordUnavailable::throwing()->forModel(Task::class, $id));
+
+        return $task->projectOwner();
     }
 
     public function visibleSummaries(array $ids): array

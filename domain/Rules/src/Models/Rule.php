@@ -186,7 +186,8 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, Readabl
             return;
         }
 
-        $replaced = self::query()->findOrFail($this->replaces_rule_id)->projectOwner();
+        $row = self::query()->findOrFail($this->replaces_rule_id);
+        $replaced = $row->projectOwner();
 
         if ($replaced->key() !== $owner->key()) {
             throw CrossProjectEdge::forRecord("rule {$this->number}");
@@ -240,7 +241,9 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, Readabl
      */
     public static function resolveOwnerKeyOf(string $id): string
     {
-        return self::query()->findOrFail($id)->projectOwner()->key();
+        $row = self::query()->findOrFail($id);
+
+        return $row->projectOwner()->key();
     }
 
     /**

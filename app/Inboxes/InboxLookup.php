@@ -7,7 +7,7 @@ namespace App\Inboxes;
 use App\Actors\Contracts\CurrentActor;
 use App\Exceptions\InboxUnavailable;
 use App\Inboxes\Contracts\InboxEligibility;
-use App\Inboxes\Contracts\InboxLookup;
+use App\Inboxes\Contracts\InboxLookup as InboxLookupContract;
 use App\Inboxes\Values\InboxMembers;
 use App\Messages\Enums\InboxPermission;
 use App\Models\Inboxes\Inbox;
@@ -16,7 +16,7 @@ use App\Models\Inboxes\InboxMember;
 /**
  * Core's inbox lookup: what the current actor reaches is checked against its attachment after the address resolves.
  */
-final readonly class AttachedInboxLookup implements InboxLookup
+final readonly class InboxLookup implements InboxLookupContract
 {
     public function __construct(private CurrentActor $actors, private InboxEligibility $eligibility) {}
 

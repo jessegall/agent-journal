@@ -53,7 +53,7 @@ final readonly class DispatchAgentHandler implements CommandHandler
         }
 
         // An omitted source is the parent's registered source, never the worktree the parent may run in.
-        $parentWorkspace = $parent->workspace();
+        $parentWorkspace = $parent->workspace;
         $sourceType = $command->sourceType ?? $parentWorkspace->sourceType;
         $sourceId = $command->sourceId ?? $parentWorkspace->sourceId;
 
@@ -65,7 +65,7 @@ final readonly class DispatchAgentHandler implements CommandHandler
 
         // A subagent of another project waits for its owner, who approves exactly this request; the parent cannot.
         if ($targetProject !== $parent->project_id) {
-            $request = AgentDispatchRequest::ask(
+            $request = AgentDispatchRequest::create(
                 $parent,
                 $parent->current_session_id,
                 $targetProject,

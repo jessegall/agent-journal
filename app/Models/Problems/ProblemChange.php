@@ -68,7 +68,7 @@ final class ProblemChange extends JournalModel implements ReadableModel
      * The number the next change takes; the caller holds the installation's revision lock until it commits, so no
      * reader sees a later number before an earlier one.
      */
-    public static function findNextSequence(): int
+    public static function resolveNextSequence(): int
     {
         return (int) self::query()->max('sequence') + 1;
     }
@@ -76,7 +76,7 @@ final class ProblemChange extends JournalModel implements ReadableModel
     /**
      * The newest number given out, the cursor a first visit starts from; none before the first change.
      */
-    public static function findLatestSequence(): int
+    public static function resolveLatestSequence(): int
     {
         return (int) self::query()->max('sequence');
     }

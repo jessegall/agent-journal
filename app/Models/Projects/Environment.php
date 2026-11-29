@@ -7,6 +7,7 @@ namespace App\Models\Projects;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Connections\EnvironmentOpened;
+use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
@@ -18,11 +19,13 @@ use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 /**
  * @property string $id
  * @property string $project_id
  * @property string $label
+ * @property-read ProjectWorkspace $installation_workspace
  * @property CarbonImmutable|null $created_at
  *
  * @mixin \Eloquent
@@ -71,20 +74,22 @@ final class Environment extends JournalModel implements ProjectOwned, ReadableMo
         return $environment;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Accessors ]----------
 
     /**
      * Working directly in the installation's configured source for this environment, the source named by its id.
+     *
+     * @return Attribute<ProjectWorkspace, never>
      */
-    public function installationWorkspace(): ProjectWorkspace
+    protected function installationWorkspace(): Attribute
     {
-        return new ProjectWorkspace(
+        return Accessor::get(fn (): ProjectWorkspace => new ProjectWorkspace(
             $this->project_id,
             $this->id,
             ProjectSourceType::Installation,
             $this->id,
             WorkspaceMode::Direct,
-        );
+        ));
     }
 
     // ----------[ Queries ]----------

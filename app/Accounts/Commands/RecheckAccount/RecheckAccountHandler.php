@@ -11,6 +11,7 @@ final readonly class RecheckAccountHandler implements CommandHandler
 {
     public function handle(RecheckAccountCommand $command): void
     {
-        Account::findLockedForChange($command->accountId)->recheck();
+        $account = Account::findLockedForChange($command->accountId);
+        $account->recheck();
     }
 }

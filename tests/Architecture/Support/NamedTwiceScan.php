@@ -23,7 +23,7 @@ final readonly class NamedTwiceScan implements FileScan
 
     public function key(): string
     {
-        return 'named-twice-2';
+        return 'named-twice-3';
     }
 
     public function findingsIn(ParsedFile $file): array
@@ -68,7 +68,8 @@ final readonly class NamedTwiceScan implements FileScan
 
     private static function firstLiteral(Expr\MethodCall $call): string
     {
-        $first = $call->getArgs()[0] ?? null;
+        // A first-class callable such as $this->make(...) holds no arguments to read.
+        $first = $call->isFirstClassCallable() ? null : ($call->getArgs()[0] ?? null);
 
         return $first !== null && $first->value instanceof String_ ? $first->value->value : '';
     }

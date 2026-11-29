@@ -37,6 +37,6 @@ final class WireArraysTest extends TestCase
 
         $sinks = array_column(ScanCache::findings(new WireArrayScan(), [$fixture]), 'sink');
 
-        $this->assertSame(['new JsonResponse', 'ToolResult::ok'], $sinks);
+        $this->assertSame(['new JsonResponse', 'ToolResult::succeeded'], $sinks);
     }
 }

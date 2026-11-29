@@ -57,7 +57,8 @@ final readonly class PartAssessments
     public function assess(PartRun $part, ApprovedPair $pair): string
     {
         $replayed = $this->replays->replay($pair->reader, $pair->contract, $part);
-        ReaderPosition::findReplayOf($part, $pair->reader, $replayed->consumed)->rewindTo($replayed->consumed);
+        $readerPosition = ReaderPosition::findReplayOf($part, $pair->reader, $replayed->consumed);
+        $readerPosition->rewindTo($replayed->consumed);
         $validation = $this->validator->validate($part, $replayed->assessment, $replayed->consumed, $pair->contract);
         $run = ProcessRun::findForAnyActor($part->process_run_id);
         $assessment = OutputAssessment::create($run, $part, $pair->declaration, $pair->reader, $replayed, $validation);

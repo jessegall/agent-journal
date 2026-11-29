@@ -30,9 +30,8 @@ final class ProjectImportListData extends Data
      */
     public static function fromPage(CursorPaginator $page): self
     {
-        return new self(
-            array_values(array_map(ProjectImportRowData::fromImport(...), $page->items())),
-            $page->nextCursor()?->encode(),
-        );
+        $next = $page->nextCursor();
+
+        return new self(array_values(array_map(ProjectImportRowData::fromImport(...), $page->items())), $next?->encode());
     }
 }

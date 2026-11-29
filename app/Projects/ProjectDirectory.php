@@ -96,9 +96,11 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             $cursor,
         );
 
+        $next = $bindings->nextCursor();
+
         return new ProjectLocationPageData(
             [...$installation, ...array_map($this->bindingLocation(...), array_values($bindings->items()))],
-            $bindings->nextCursor()?->encode(),
+            $next?->encode(),
         );
     }
 
@@ -137,7 +139,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             throw ProjectLocationRefused::because(LocationRefusal::GitUnproved);
         }
 
-        return $environment->installationWorkspace()->withMode($mode);
+        return $environment->installation_workspace->withMode($mode);
     }
 
     /**

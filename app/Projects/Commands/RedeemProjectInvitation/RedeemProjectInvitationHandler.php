@@ -69,7 +69,7 @@ final readonly class RedeemProjectInvitationHandler implements CommandHandler
 
         // The binding's id is allocated first, so its main agent works in that folder from the start; both rows are
         // written in this transaction.
-        $bindingId = ProjectBinding::newId();
+        $bindingId = ProjectBinding::resolveNewId();
 
         $mainAgent = Agent::create(
             "{$project->label} main agent",

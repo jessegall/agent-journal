@@ -36,10 +36,11 @@ final readonly class RunDockableProvider implements DockableProvider
 
     public function ownerOf(DockDefinition $definition, string $id): ProjectOwner
     {
-        return ProcessRun::query()
+        $processRun = ProcessRun::query()
             ->whereKey($id)
-            ->firstOr(DockSourceUnavailable::throwing()->of($definition->type, $id))
-            ->projectOwner();
+            ->firstOr(DockSourceUnavailable::throwing()->of($definition->type, $id));
+
+        return $processRun->projectOwner();
     }
 
     public function cardsFor(DockDefinition $definition, array $ids, CardContext $context): array

@@ -210,12 +210,13 @@ final class RetryAttempt extends JournalModel implements ReadableModel
             ->ofActions($actions)
             ->withRuntime();
 
-        return array_values(self::query()->fromSub($ranked, 'retry_attempts')
-            ->firstOfItsRuntime()
+        $attempts = self::query()->fromSub($ranked, 'retry_attempts')
+            ->earliestOfItsRuntime()
             ->oldestDueFirst()
             ->limit($limit)
-            ->get()
-            ->all());
+            ->get();
+
+        return array_values($attempts->all());
     }
 
     /**
@@ -273,7 +274,7 @@ final class RetryAttempt extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function firstOfItsRuntime(Builder $query): void
+    protected function earliestOfItsRuntime(Builder $query): void
     {
         $query->where('runtime_rank', 1);
     }

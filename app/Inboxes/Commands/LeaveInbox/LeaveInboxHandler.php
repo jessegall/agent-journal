@@ -21,7 +21,11 @@ final readonly class LeaveInboxHandler implements CommandHandler
     {
         $this->addresses->changeMembers($command->inboxId, function () use ($command): void {
             foreach ($command->actors as $actor) {
-                InboxMember::findActive($command->inboxId, $actor)?->leave($this->clock->now());
+                $member = InboxMember::findActive($command->inboxId, $actor);
+
+                if ($member !== null) {
+                    $member->leave($this->clock->now());
+                }
             }
         });
     }

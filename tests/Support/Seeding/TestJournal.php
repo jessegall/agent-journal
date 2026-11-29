@@ -850,6 +850,6 @@ final class TestJournal
         $environment = Environment::query()->inProject($home->id)->oldest('id')->first()
             ?? Environment::createForDefault($home);
 
-        return $environment->installationWorkspace();
+        return $environment->installation_workspace;
     }
 }

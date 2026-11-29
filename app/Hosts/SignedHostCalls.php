@@ -76,7 +76,9 @@ final readonly class SignedHostCalls implements SignedHostCallsContract
     {
         $context = $this->verify($request);
 
-        if (! Host::query()->findOrFail($context->hostId)->isConnectedFolderRelay()) {
+        $host = Host::query()->findOrFail($context->hostId);
+
+        if (! $host->isConnectedFolderRelay()) {
             throw HostRoleRefused::forRelayOnly($context->hostId);
         }
 

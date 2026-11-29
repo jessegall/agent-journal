@@ -41,7 +41,11 @@ final readonly class SendDriverRequestAgainHandler implements CommandHandler
         }
 
         // Sending again ends any waiting series of the original; automatic retries never send again.
-        RetryAttempt::findForVersion($original)?->settle(RetryOutcome::Cancelled, self::CANCELLED_BY_USER);
+        $attempt = RetryAttempt::findForVersion($original);
+
+        if ($attempt !== null) {
+            $attempt->settle(RetryOutcome::Cancelled, self::CANCELLED_BY_USER);
+        }
 
         $again = DriverRequest::create(
             $runtime,

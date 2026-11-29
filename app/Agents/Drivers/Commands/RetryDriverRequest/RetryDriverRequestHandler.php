@@ -38,7 +38,11 @@ final readonly class RetryDriverRequestHandler implements CommandHandler
         }
 
         // The user's own Retry ends the waiting series; the new version's next failure starts a fresh one.
-        RetryAttempt::findForVersion($request)?->settle(RetryOutcome::Cancelled, self::CANCELLED_BY_USER);
+        $attempt = RetryAttempt::findForVersion($request);
+
+        if ($attempt !== null) {
+            $attempt->settle(RetryOutcome::Cancelled, self::CANCELLED_BY_USER);
+        }
         $request->retrySafely();
 
         return $this->recovery->record($request, RecoveryAction::Retried, $command->reason);

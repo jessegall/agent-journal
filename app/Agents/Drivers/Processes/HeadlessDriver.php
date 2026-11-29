@@ -257,7 +257,9 @@ final class HeadlessDriver implements ProcessDriver
         }
 
         // A worker resumes a turn while its process is still ordered, so only a lost process reports nothing.
-        if (HostProcess::query()->findOrFail($this->process->id)->isLost()) {
+        $hostProcess = HostProcess::query()->findOrFail($this->process->id);
+
+        if ($hostProcess->isLost()) {
             return null;
         }
 

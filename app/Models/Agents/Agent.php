@@ -22,6 +22,7 @@ use App\Exceptions\ModelMissing;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Models\Inboxes\InboxMember;
+use App\Models\Support\Accessor;
 use App\Models\Support\HasProjectColumn;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectScope;
@@ -38,6 +39,7 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Override;
 use PhpOption\None;
@@ -53,6 +55,7 @@ use PhpOption\Some;
  * @property ProjectSourceType $source_type
  * @property string $source_id
  * @property WorkspaceMode $workspace_mode
+ * @property-read ProjectWorkspace $workspace
  * @property CarbonImmutable|null $retired_at
  * @property string|null $current_session_id
  * @property int $runtime_generation
@@ -169,20 +172,6 @@ final class Agent extends JournalModel implements
     }
 
     /**
-     * The workspace the agent was made to work in, as it was chosen then.
-     */
-    public function workspace(): ProjectWorkspace
-    {
-        return new ProjectWorkspace(
-            $this->project_id,
-            $this->environment_id,
-            $this->source_type,
-            $this->source_id,
-            $this->workspace_mode,
-        );
-    }
-
-    /**
      * The runtime of the current session, when that session runs under a driver that can be woken.
      *
      * @return Option<RunningRuntime>
@@ -208,6 +197,24 @@ final class Agent extends JournalModel implements
     public function actorId(): string
     {
         return $this->id;
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * The workspace the agent was made to work in, as it was chosen then.
+     *
+     * @return Attribute<ProjectWorkspace, never>
+     */
+    protected function workspace(): Attribute
+    {
+        return Accessor::get(fn (): ProjectWorkspace => new ProjectWorkspace(
+            $this->project_id,
+            $this->environment_id,
+            $this->source_type,
+            $this->source_id,
+            $this->workspace_mode,
+        ));
     }
 
     // ----------[ Queries ]----------

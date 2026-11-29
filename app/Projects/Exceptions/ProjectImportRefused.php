@@ -28,11 +28,6 @@ final class ProjectImportRefused extends RuntimeException implements CodedRefusa
         return new self("The request key {$requestKey} was used for another import.", RefusalCode::RequestKeyConflict);
     }
 
-    public static function obsoleteAttempt(string $importId, int $attempt): self
-    {
-        return new self("Attempt {$attempt} of import {$importId} is no longer the current one.");
-    }
-
     public static function notFailed(string $importId): self
     {
         return new self("Import {$importId} did not fail, so it is not tried again.", RefusalCode::StateBlocked);

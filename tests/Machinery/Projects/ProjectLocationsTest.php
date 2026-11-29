@@ -137,7 +137,7 @@ final class ProjectLocationsTest extends TestCase
                     $chosen->id,
                     WorkspaceMode::Direct,
                 ),
-                $main->installationWorkspace(),
+                $main->installation_workspace,
             ],
             [
                 $this->directory->workspaceFor($chosen->id, ProjectSourceType::Binding, WorkspaceMode::Direct),
