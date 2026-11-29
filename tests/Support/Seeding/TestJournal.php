@@ -661,6 +661,15 @@ final class TestJournal
         return $this->users[$name] ?? throw FixtureRefused::missingAlias('user', $name, self::OWNER);
     }
 
+    public function rememberAgent(string $name, Agent $agent): self
+    {
+        $this->assertNameFree($name);
+        $this->agents[$name] = $agent;
+        $this->startNames[$name] = [];
+
+        return $this;
+    }
+
     public function agentCalled(string $name): Agent
     {
         return $this->agents[$name] ?? throw FixtureRefused::missingAlias('agent', $name, self::OWNER);

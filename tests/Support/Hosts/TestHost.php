@@ -14,6 +14,7 @@ use App\Hosts\Enums\HostProcessPurpose;
 use App\Hosts\Enums\RestartPolicy;
 use App\Hosts\Protocol\HostProcessType;
 use App\Models\Agents\AgentRuntime;
+use App\Models\Projects\Host;
 use App\Projects\Enums\ArrangementType;
 use App\Sessions\AgentClientSettings;
 use App\Support\HelperMounts;
@@ -122,6 +123,7 @@ final class TestHost
      */
     private InvokedProcess|null $daemon = null;
 
+    /** @param list<string> $startRoots */
     private function __construct(
         private readonly TestJournal $journal,
         public readonly string $name,
@@ -130,6 +132,7 @@ final class TestHost
         private readonly string $database,
         private readonly string $ownerEmail,
         private readonly ArrangementType $arrangement,
+        private readonly array $startRoots,
         private readonly bool $showsDriverArrangements,
         private readonly PlayedScenario|null $playing,
         private readonly Scenario|null $terminalScenario,
@@ -162,6 +165,7 @@ final class TestHost
             $database,
             $ownerEmail,
             $arrangement,
+            Host::query()->findOrFail($host->hostId)->start_roots,
             $showsDriverArrangements,
             $playing,
             $terminalScenario,
@@ -1045,7 +1049,7 @@ final class TestHost
         $command = [
             self::binary(), 'protocol', '--state', $state, '--docker', $docker, '--until-input-ends',
             '--installation', $this->installation(), '--hook-command', "{$this->installation()}/bin/journal-hook",
-            '--arrangement', $this->arrangement->value, '--start-roots', $this->folder,
+            '--arrangement', $this->arrangement->value, '--start-roots', implode(',', $this->startRoots),
         ];
 
         if ($this->arrangement->isContained()) {
