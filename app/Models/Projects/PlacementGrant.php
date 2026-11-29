@@ -9,6 +9,7 @@ use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
 use App\Events\Connections\PlacementGrantRevoked;
 use App\Models\Support\JournalModel;
+use App\Models\Support\ProjectMembership;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Exceptions\BindingRuntimeRefused;
 use App\Projects\Values\PlacementTuple;
@@ -44,6 +45,7 @@ final class PlacementGrant extends JournalModel implements ReadableModel
     use BoundedReads;
     use Linkable;
     use OrdersById;
+    use ProjectMembership;
 
     /**
      * @return array<string, string>

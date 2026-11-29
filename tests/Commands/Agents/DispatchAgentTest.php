@@ -45,7 +45,7 @@ final class DispatchAgentTest extends TestCase
             $other->id,
         ));
 
-        $request = AgentDispatchRequest::query()->sole();
+        $request = AgentDispatchRequest::query()->inProject($other->project_id)->sole();
         $this->assertInstanceOf(DispatchPending::class, $pending);
         $this->assertSame(
             [$request->id, $other->project_id, WorkspaceMode::Direct, $agents],

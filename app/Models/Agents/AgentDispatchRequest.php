@@ -11,6 +11,7 @@ use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
 use App\Events\Agents\AgentDispatchDecided;
 use App\Models\Support\JournalModel;
+use App\Models\Support\ProjectMembership;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Records\Contracts\ReadableModel;
@@ -45,6 +46,7 @@ final class AgentDispatchRequest extends JournalModel implements ReadableModel
     use BoundedReads;
     use Linkable;
     use OrdersById;
+    use ProjectMembership;
 
     /**
      * @return array<string, string>

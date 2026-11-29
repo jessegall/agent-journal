@@ -11,6 +11,7 @@ use App\Events\Connections\ProjectImportCloning;
 use App\Events\Connections\ProjectImportFinished;
 use App\Events\Connections\ProjectImportRequested;
 use App\Models\Support\JournalModel;
+use App\Models\Support\ProjectMembership;
 use App\Projects\Enums\ProjectImportStatus;
 use App\Projects\Exceptions\ProjectImportRefused;
 use App\Records\Contracts\ReadableModel;
@@ -50,6 +51,7 @@ final class ProjectImport extends JournalModel implements ReadableModel
     use BoundedReads;
     use Linkable;
     use OrdersById;
+    use ProjectMembership;
 
     /**
      * The most of a failure's words an import keeps.
