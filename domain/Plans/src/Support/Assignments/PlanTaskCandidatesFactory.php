@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support\Assignments;
 
+use App\Assignments\CandidatesDescription;
+use App\Assignments\CandidatesMembers;
 use App\Assignments\Contracts\AssignmentCandidates;
 use App\Assignments\Contracts\AssignmentCandidatesFactory;
 use App\Assignments\Enums\CandidatesInputType;
 use App\Assignments\Exceptions\AssignmentCandidatesTooLarge;
 use App\Assignments\Exceptions\AssignmentCandidatesUnavailable;
-use App\Assignments\CandidatesDescription;
-use App\Assignments\CandidatesMembers;
 use App\Support\ActorReference;
 use App\Support\CandidatesReference;
 use App\Support\RecordIdentity;
-use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Exceptions\PlanCandidatesRefused;
+use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Models\Plan;
 use Illuminate\Container\Attributes\Scoped;
 

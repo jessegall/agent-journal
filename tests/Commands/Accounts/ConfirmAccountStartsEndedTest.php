@@ -6,8 +6,8 @@ namespace Tests\Commands\Accounts;
 
 use App\Access\Values\OwnerAuthority;
 use App\Accounts\Commands\CancelAccountStarts\CancelAccountStartsCommand;
-use App\Accounts\Commands\PauseAccountStarts\PauseAccountStartsCommand;
 use App\Accounts\Commands\ConfirmAccountStartsEnded\ConfirmAccountStartsEndedCommand;
+use App\Accounts\Commands\PauseAccountStarts\PauseAccountStartsCommand;
 use App\Accounts\Contracts\AccountStarts;
 use App\Accounts\Exceptions\AccountInUse;
 use App\Actors\Contracts\CurrentActorSetter;

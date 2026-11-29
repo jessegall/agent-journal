@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Commands\CommandRules;
 
-use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Commands\CancelCommandRequest\CancelCommandRequestCommand;
+use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Enums\RequestPauseReason;
 use App\CommandRules\Enums\RequestStatus;
 use App\CommandRules\Exceptions\RequestTransitionRefused;

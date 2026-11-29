@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands;
 
-use Domain\Plans\Commands\RequestPlanReview\RequestPlanReviewCommand;
 use Domain\Plans\Commands\CancelPlanReview\CancelPlanReviewCommand;
+use Domain\Plans\Commands\RequestPlanReview\RequestPlanReviewCommand;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Commands\Asks;
 
 use App\Asks\Commands\AskSupervisor\AskSupervisorCommand;
-use App\Asks\Commands\ReplyToAsk\ReplyToAskCommand;
 use App\Asks\Commands\CancelAsk\CancelAskCommand;
+use App\Asks\Commands\ReplyToAsk\ReplyToAskCommand;
 use App\Asks\Contracts\AskReader;
 use App\Asks\Exceptions\AskRefused;
 use App\Bus\Contracts\CommandBus;

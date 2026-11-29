@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
-use App\Api\Assignments\ListAssignmentCandidatesPayload;
 use App\Api\Assignments\CandidatesList;
+use App\Api\Assignments\ListAssignmentCandidatesPayload;
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Data\CandidatesDefinitionData;
 

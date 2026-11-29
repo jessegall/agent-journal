@@ -81,7 +81,11 @@ final readonly class SignedCall
     ): string {
         return self::sign(
             $token,
-            [...self::signedFields($method, $url, $callId, $issuedAt, $body), $profile->key, (string) $profile->revision],
+            [
+                ...self::signedFields($method, $url, $callId, $issuedAt, $body),
+                $profile->key,
+                (string) $profile->revision,
+            ],
         );
     }
 

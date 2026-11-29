@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support\Assignments;
 
-use App\Assignments\Contracts\AssignmentCandidates;
 use App\Assignments\CandidatesMembers;
+use App\Assignments\Contracts\AssignmentCandidates;
 
 /**
  * The tasks a reference listed, in its order; a task that ended stays a member, and the assigner skips it.

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Commands\CommandRules;
 
+use App\CommandRules\Commands\CancelRuleProposal\CancelRuleProposalCommand;
 use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
 use App\CommandRules\Commands\ReviseRuleProposal\ReviseRuleProposalCommand;
-use App\CommandRules\Commands\CancelRuleProposal\CancelRuleProposalCommand;
 use App\CommandRules\Enums\ProposalStatus;
 use App\CommandRules\Enums\RequestPauseReason;
 use App\CommandRules\Exceptions\RuleProposalRefused;

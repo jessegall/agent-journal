@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support\Assignments;
 
-use App\Assignments\Contracts\AssignmentCandidates;
 use App\Assignments\CandidatesMembers;
+use App\Assignments\Contracts\AssignmentCandidates;
 
 /**
  * Every task, without listing them: the assigner picks the open ones nobody holds.
