@@ -34,6 +34,8 @@ interface ProjectDirectory
      */
     public function locations(string $search, string|null $cursor): ProjectLocationPageData;
 
+    public function ownerLocations(string $search, string|null $cursor): ProjectLocationPageData;
+
     /**
      * The workspace of the start location the starter named, its authorization checked again now; a location it may
      * not use is refused without a word about it.

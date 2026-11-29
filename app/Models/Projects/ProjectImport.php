@@ -19,11 +19,13 @@ use App\Projects\Exceptions\ProjectImportRefused;
 use App\Projects\Values\StartPlace;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
+use App\Support\TextSearch;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 /**
@@ -47,6 +49,9 @@ use Illuminate\Support\Str;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  *
+ * @property-read Host $host
+ * @property-read Project|null $project
+ * @property-read Environment|null $environment
  * @mixin \Eloquent
  */
 final class ProjectImport extends JournalModel implements ReadableModel
@@ -238,7 +243,38 @@ final class ProjectImport extends JournalModel implements ReadableModel
             && $host->runsPlacement($placement);
     }
 
+    /** @return BelongsTo<Host, $this> */
+    public function host(): BelongsTo
+    {
+        return $this->belongsTo(Host::class);
+    }
+
+    /** @return BelongsTo<Environment, $this> */
+    public function environment(): BelongsTo
+    {
+        return $this->belongsTo(Environment::class);
+    }
+
     // ----------[ Queries ]----------
+
+    /** @return CursorPaginator<int, self> */
+    public static function findStartLocationsAfter(
+        string $search,
+        string|null $projectId,
+        int $limit,
+        string|null $cursor,
+    ): CursorPaginator {
+        return self::query()
+            ->ready()
+            ->whereNotNull('project_id')
+            ->whereNotNull('environment_id')
+            ->when($projectId !== null, fn (Builder $named) => $named->where('project_id', $projectId))
+            ->labelsHolding($search)
+            ->with(['project', 'environment', 'host'])
+            ->orderBy('label')
+            ->orderBy('id')
+            ->cursorPaginate($limit, cursor: $cursor);
+    }
 
     public static function findLockedById(string $id): self
     {
@@ -338,6 +374,21 @@ final class ProjectImport extends JournalModel implements ReadableModel
     /**
      * @param  Builder<self>  $query
      */
+    #[Scope]
+    protected function labelsHolding(Builder $query, string $search): void
+    {
+        if (trim($search) === '') {
+            return;
+        }
+
+        $pattern = '%'.TextSearch::literal($search).'%';
+        $query->where(fn (Builder $labels) => $labels
+            ->whereLike('label', $pattern, caseSensitive: false)
+            ->orWhereRelation('project', 'label', 'ilike', $pattern)
+            ->orWhereRelation('environment', 'label', 'ilike', $pattern));
+    }
+
+    /** @param Builder<self> $query */
     #[Scope]
     protected function ready(Builder $query): void
     {

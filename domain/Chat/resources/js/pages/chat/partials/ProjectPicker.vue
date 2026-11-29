@@ -10,12 +10,12 @@ import type { ProjectLocationData } from "@library/CoreTypes";
 import { computed, nextTick, onMounted, ref, useId, useTemplateRef, watch } from "vue";
 
 /** A searchable choice of project and machine, with No project first. */
-const props = defineProps<{ disabled: boolean }>();
+const props = defineProps<{ disabled: boolean; everyProject?: boolean }>();
 const location = defineModel<ProjectLocationData | null>("location", { required: true });
 
 const listId = `project-picker-${useId()}`;
 const noProjectId = `${listId}-none`;
-const reader = useStartLocations();
+const reader = useStartLocations({ everyProject: props.everyProject });
 const search = ref("");
 const isOpen = ref(false);
 const activeId = ref<string | null>(null);

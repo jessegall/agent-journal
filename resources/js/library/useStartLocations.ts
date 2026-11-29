@@ -7,7 +7,7 @@ import type { ProjectLocationData, ProjectLocationPageData } from '@generated/ty
  * the project field reloads: a new search starts at the first page, the next page joins the rows already shown, and
  * an answer to an older search is dropped.
  */
-export function useStartLocations() {
+export function useStartLocations({ everyProject = false } = {}) {
     const locations = shallowRef<ProjectLocationData[]>([]);
     const nextCursor = ref<string | null>(null);
     const isLoading = ref(false);
@@ -25,7 +25,11 @@ export function useStartLocations() {
             async: true,
             preserveUrl: true,
             preserveErrors: true,
-            data: { locationQuery: query, locationCursor: cursor ?? '' },
+            data: {
+                locationQuery: query,
+                locationCursor: cursor ?? '',
+                ...(everyProject ? { locationEveryProject: '1' } : {}),
+            },
             onSuccess: (visit) => {
                 const page = visit.props.startLocations as ProjectLocationPageData | undefined;
 

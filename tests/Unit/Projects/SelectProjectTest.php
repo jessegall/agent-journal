@@ -155,6 +155,11 @@ final class SelectProjectTest extends TestCase
                 return [];
             }
 
+            public function ownerLocations(string $search, string|null $cursor): ProjectLocationPageData
+            {
+                return $this->locations($search, $cursor);
+            }
+
             public function locations(string $search, string|null $cursor): ProjectLocationPageData
             {
                 return new ProjectLocationPageData([], null, 'The agent keeps its own folder.');

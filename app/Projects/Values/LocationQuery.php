@@ -34,6 +34,7 @@ final readonly class LocationQuery
         public string $search,
         public string|null $cursor,
         private ActorReference $viewer,
+        private bool $everyProject,
     ) {}
 
     public static function fromRequest(Request $request, ActorReference $viewer): self
@@ -41,7 +42,9 @@ final readonly class LocationQuery
         $search = trim($request->string('locationQuery')->limit(self::SEARCH_MAXIMUM, '')->toString());
         $cursor = $request->string('locationCursor')->toString();
 
-        return new self($search, self::unwrap($cursor, $search, $viewer), $viewer);
+        $everyProject = $request->boolean('locationEveryProject');
+
+        return new self($search, self::unwrap($cursor, $search, $viewer, $everyProject), $viewer, $everyProject);
     }
 
     /**
@@ -49,7 +52,9 @@ final readonly class LocationQuery
      */
     public function pageIn(ProjectDirectory $directory): ProjectLocationPageData
     {
-        $page = $directory->locations($this->search, $this->cursor);
+        $page = $this->everyProject
+            ? $directory->ownerLocations($this->search, $this->cursor)
+            : $directory->locations($this->search, $this->cursor);
 
         return ProjectLocationPageData::from([
             'locations' => $page->locations,
@@ -60,7 +65,7 @@ final readonly class LocationQuery
 
     private function wrap(string $cursor): string
     {
-        $json = new LocationCursorData($this->search, $this->viewer->text(), $cursor)->toJson();
+        $json = new LocationCursorData($this->search, $this->viewer->text(), $cursor, $this->everyProject)->toJson();
 
         return rtrim(strtr(base64_encode($json), '+/', '-_'), '=');
     }
@@ -68,7 +73,7 @@ final readonly class LocationQuery
     /**
      * The directory's cursor the wrapped one carries, when it was made for this search and viewer; none otherwise.
      */
-    private static function unwrap(string $wrapped, string $search, ActorReference $viewer): string|null
+    private static function unwrap(string $wrapped, string $search, ActorReference $viewer, bool $everyProject): string|null
     {
         if ($wrapped === '' || strlen($wrapped) > self::CURSOR_MAXIMUM) {
             return null;
@@ -82,7 +87,7 @@ final readonly class LocationQuery
             return null;
         }
 
-        if ($cursor->isBoundTo($search, $viewer->text())) {
+        if ($cursor->isBoundTo($search, $viewer->text(), $everyProject)) {
             return $cursor->cursor;
         }
 

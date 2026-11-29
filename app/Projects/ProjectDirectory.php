@@ -13,6 +13,7 @@ use App\Connections\Enums\BindingReadiness;
 use App\Hosts\ArrangementSetting;
 use App\Models\Agents\Agent;
 use App\Models\Projects\Environment;
+use App\Models\Projects\Host;
 use App\Models\Projects\Project;
 use App\Models\Projects\ProjectBinding;
 use App\Models\Projects\ProjectImport;
@@ -50,6 +51,8 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
      * The machine the installation's own environment is told apart by.
      */
     public const string INSTALLATION_MACHINE = 'This journal';
+
+    private const string IMPORT_CURSOR_PREFIX = 'imports:';
 
     public function __construct(
         private CurrentProject $projects,
@@ -101,19 +104,46 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             ->map(fn (ProjectLocationData $location) => [$location])
             ->getOrElse([]) : [];
 
-        $bindings = ProjectBinding::findStartLocationsAfter(
-            $search,
-            $owner->isGlobal() ? null : $owner->projectId(),
-            self::LOCATION_PAGE_MAXIMUM - count($installation),
-            $cursor,
-        );
+        $projectId = $owner->isGlobal() ? null : $owner->projectId();
+        $locations = $installation;
+        $importCursor = null;
 
-        $next = $bindings->nextCursor();
+        if (str_starts_with((string) $cursor, self::IMPORT_CURSOR_PREFIX)) {
+            $importCursor = substr((string) $cursor, strlen(self::IMPORT_CURSOR_PREFIX));
+        } else {
+            $bindings = ProjectBinding::findStartLocationsAfter(
+                $search,
+                $projectId,
+                self::LOCATION_PAGE_MAXIMUM - count($installation),
+                $cursor,
+            );
+
+            $locations = [...$locations, ...array_map($this->bindingLocation(...), array_values($bindings->items()))];
+            $next = $bindings->nextCursor();
+
+            if ($next !== null) {
+                return $this->locationPage($locations, $next->encode());
+            }
+        }
+
+        $space = self::LOCATION_PAGE_MAXIMUM - count($locations);
+        $imports = ProjectImport::findStartLocationsAfter($search, $projectId, max(1, $space), $importCursor);
+
+        if ($space === 0) {
+            return $this->locationPage($locations, $imports->isEmpty() ? null : self::IMPORT_CURSOR_PREFIX);
+        }
+
+        $next = $imports->nextCursor();
 
         return $this->locationPage(
-            [...$installation, ...array_map($this->bindingLocation(...), array_values($bindings->items()))],
-            $next?->encode(),
+            [...$locations, ...array_map($this->importLocation(...), array_values($imports->items()))],
+            $next === null ? null : self::IMPORT_CURSOR_PREFIX.$next->encode(),
         );
+    }
+
+    public function ownerLocations(string $search, string|null $cursor): ProjectLocationPageData
+    {
+        return $this->asOwnerAcrossProjects(fn () => $this->locations($search, $cursor));
     }
 
     /**
@@ -233,8 +263,10 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             throw ProjectLocationRefused::because(LocationRefusal::ImportsUnavailable);
         }
 
-        if (! $import->hostCanRun($import->volumeHost(), ExecutionModeType::RequiredContainer)) {
-            throw ProjectLocationRefused::because(LocationRefusal::MachineOffline);
+        $refusal = self::importRefusal($import, $import->volumeHost());
+
+        if ($refusal !== null) {
+            throw ProjectLocationRefused::because($refusal);
         }
 
         return new ProjectWorkspace(
@@ -307,6 +339,33 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
         return Project::findLocalWhenMade()
             ->filter(fn (Project $project) => $admits($project->id))
             ->map(fn (Project $project) => Environment::findDefaultOf($project->id));
+    }
+
+    private function importLocation(ProjectImport $import): ProjectLocationData
+    {
+        $refusal = self::importRefusal($import, $import->host);
+        assert($import->environment !== null);
+
+        return new ProjectLocationData(
+            ProjectSourceType::Import,
+            $import->id,
+            $import->label,
+            $import->environment->label,
+            self::INSTALLATION_MACHINE,
+            $refusal === null,
+            true,
+            WorkspaceMode::cases(),
+            $refusal?->text(),
+            null,
+            null,
+        );
+    }
+
+    private static function importRefusal(ProjectImport $import, Host $host): LocationRefusal|null
+    {
+        return $import->hostCanRun($host, ExecutionModeType::RequiredContainer)
+            ? null
+            : LocationRefusal::MachineOffline;
     }
 
     private function bindingLocation(ProjectBinding $binding): ProjectLocationData
