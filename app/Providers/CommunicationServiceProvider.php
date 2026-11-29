@@ -39,6 +39,7 @@ use App\Messages\Contracts\MessageParticipants as MessageParticipantsContract;
 use App\Messages\Contracts\MessageReaderPolicy as MessageReaderPolicyContract;
 use App\Messages\MessageParticipants;
 use App\Messages\MessageReaderPolicy;
+use App\Messages\ReaderWorkProfiles;
 use App\Models\Inboxes\Inbox;
 use App\Models\Messages\Message;
 use App\Notifications\Contracts\NotificationDelivery as NotificationDeliveryContract;
@@ -77,6 +78,7 @@ final class CommunicationServiceProvider extends ServiceProvider
         $this->app->scoped(MainInboxContract::class, MainInbox::class);
         $this->app->scoped(InboxLookup::class, AttachedInboxLookup::class);
         $this->app->bind(MessageReaderPolicyContract::class, MessageReaderPolicy::class);
+        $this->app->scoped(ReaderWorkProfiles::class);
         $this->app->scoped(SharedHoldersContract::class, SharedHolders::class);
         $this->app->singleton(DestinationRegistry::class);
         $this->app->scoped(AssignmentDestinationResolverContract::class, AssignmentDestinationResolver::class);

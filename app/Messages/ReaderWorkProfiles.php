@@ -13,11 +13,22 @@ use App\Values\ProfileKey;
 
 /**
  * What a reader's profile says about the work of a message it read: the explicit choice of the profile revision its
- * session runs, else its role's default. Agents answer by default, as they always did; a user only reads.
+ * session runs, else its role's default. Agents answer by default, as they always did; a user only reads. One request
+ * reads each reader's answer once, as a bulk read raises a fact per message.
  */
-final readonly class ReaderWorkProfiles
+final class ReaderWorkProfiles
 {
+    /**
+     * @var array<string, ReaderAction>
+     */
+    private array $actions = [];
+
     public function actionFor(ActorReference $reader): ReaderAction
+    {
+        return $this->actions[$reader->text()] ??= $this->readActionFor($reader);
+    }
+
+    private function readActionFor(ActorReference $reader): ReaderAction
     {
         if (! $reader->isAgent()) {
             return ReaderAction::Observe;
