@@ -12,6 +12,7 @@ use App\Support\CommandRegistry;
 use App\Support\DeclaredType;
 use App\Support\Reflector;
 use Closure;
+use Generator;
 use PhpOption\Option;
 use Stringable;
 use Tests\Support\Bus\Exceptions\SunkReplyRefused;
@@ -90,6 +91,11 @@ final class CommandSink implements CommandEnd
     {
         if ($type->isVoid()) {
             throw SunkReplyRefused::forVoid($command);
+        }
+
+        // A handler that yields its answer declares its result only in its command's doc type, which PHPStan checks.
+        if ($type->isNamedAs(Generator::class)) {
+            return $reply;
         }
 
         if ($reply instanceof Stringable && ! $type->accepts($reply) && $type->accepts((string) $reply)) {

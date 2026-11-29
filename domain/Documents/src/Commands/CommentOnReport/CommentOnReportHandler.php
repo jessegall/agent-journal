@@ -10,17 +10,18 @@ use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\ReportResolver;
 use Domain\Documents\Support\RecordComments;
+use Generator;
 
 final readonly class CommentOnReportHandler extends DocumentCommandHandler
 {
     public function __construct(private RecordComments $comments) {}
 
-    public function handle(CommentOnReportCommand $command): string
+    public function handle(CommentOnReportCommand $command): Generator
     {
         $reference = RecordReference::idOrNumber($command->reportId);
         $id = is_int($reference) ? ReportResolver::published($reference)->id : $reference;
 
-        return $this->comments->post(
+        return yield $this->comments->commentOn(
             new RecordIdentity(Report::linkType(), $id),
             $command->body,
             CommentOnReportCommand::class,
