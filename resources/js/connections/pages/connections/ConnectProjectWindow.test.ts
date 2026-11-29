@@ -138,7 +138,7 @@ function windowWith(canIssue: boolean) {
     });
 }
 
-/** Mounts the page, whose one Link a local project card makes the install line in place. */
+/** Mounts the page, whose one Link a project card makes the install line in place. */
 async function openedWindow() {
     return windowWith(true);
 }
@@ -197,12 +197,16 @@ describe('ConnectProjectWindow', () => {
         });
     });
 
-    it('draws one Link a local project card that makes the line in place, with no second card or dialog', () => {
+    it('draws one Link a project card that makes the line in place, with no second card or dialog', () => {
         const wrapper = windowWith(true);
         const card = wrapper.get('section[aria-labelledby="link-local-project"]');
 
-        expect(card.get('h2').text()).toBe('Link a local project');
-        expect(card.text()).toContain('A project folder on a computer, linked to this journal.');
+        expect(card.get('h2').text()).toBe('Link a project');
+        expect(card.text()).toContain('a project folder on a computer, linked to this journal.');
+        expect(card.findAll('[data-link-project-ways] [role="group"] button').map((each) => each.text())).toEqual([
+            'Choose a GitHub repo',
+            'Use the terminal',
+        ]);
         expect(card.findAll('button').map((each) => each.text())).toContain('Generate install line');
         expect(wrapper.findAll('section[aria-labelledby="link-local-project"]')).toHaveLength(1);
         expect(wrapper.text()).not.toContain('Connect a project');

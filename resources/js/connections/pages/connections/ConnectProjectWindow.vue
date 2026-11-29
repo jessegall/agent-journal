@@ -16,6 +16,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import BindingRow from './partials/BindingRow.vue';
 import InstallAttemptList from './partials/InstallAttemptList.vue';
 import InstallLinePanel from './partials/InstallLinePanel.vue';
+import LinkProjectWays from './partials/LinkProjectWays.vue';
 import ReleasePlatforms from './partials/ReleasePlatforms.vue';
 
 /**
@@ -272,14 +273,20 @@ function revokeBinding(bindingId: string, deviceName: string): void {
             aria-labelledby="link-local-project"
         >
             <div class="flex flex-col gap-0.5">
-                <h2 id="link-local-project" class="font-medium">Link a local project</h2>
-                <p class="text-small text-muted-foreground">A project folder on a computer, linked to this journal.</p>
+                <h2 id="link-local-project" class="font-medium">Link a project</h2>
+                <p class="text-small text-muted-foreground">
+                    A GitHub repository the journal keeps, or a project folder on a computer, linked to this journal.
+                </p>
             </div>
             <template v-for="reason in data.holdReasons" :key="reason">
                 <p class="text-small text-muted-foreground">{{ reason }}</p>
             </template>
             <template v-if="data.canIssue">
-                <InstallLinePanel :projects="data.projects" :attempts="attempts.rows" :fresh="fresh" />
+                <LinkProjectWays :can-import="false">
+                    <template #line>
+                        <InstallLinePanel :projects="data.projects" :attempts="attempts.rows" :fresh="fresh" />
+                    </template>
+                </LinkProjectWays>
             </template>
             <ReleasePlatforms :release="data.release" />
             <template v-if="refusal !== null">
