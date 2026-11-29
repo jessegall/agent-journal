@@ -351,7 +351,7 @@ final readonly class PhpProtocolRenderer
                      * Places the {$type} instruction on the process, to be carried out within the seconds.
                      *
                      * @throws HostProtocolRefused
-                     * @throws WorkerFenced
+                     * @throws WorkerReplaced
                      */
                     public function {$method}(
                         string \$processId,
