@@ -18,6 +18,8 @@ final readonly class ContinueIntegrationController
     #[Dispatches(ContinueIntegrationCommand::class)]
     public function __invoke(string $attempt, CommandBus $commands, PageActionAnswers $answers): RedirectResponse
     {
-        return $answers->backWith(StartIntegrationController::HANDOFF, $commands->run(new ContinueIntegrationCommand($attempt)));
+        $handoff = $commands->run(new ContinueIntegrationCommand($attempt));
+
+        return $answers->backWith(StartIntegrationController::HANDOFF, $handoff);
     }
 }

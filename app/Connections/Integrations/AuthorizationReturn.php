@@ -8,7 +8,6 @@ use App\Connections\Exceptions\IntegrationAttemptRefused;
 use App\Connections\Exceptions\IntegrationExchangeFailed;
 use App\Connections\Exceptions\IntegrationPolicyChanged;
 use App\Connections\Integrations\Enums\AttemptPhase;
-use App\Connections\Integrations\Values\InstanceBase;
 use App\Models\Connections\ConnectAttempt;
 use App\Models\Connections\IntegrationApplication;
 use App\Models\Connections\IntegrationCandidate;
@@ -43,10 +42,17 @@ final readonly class AuthorizationReturn
      * @param  array<string, string>  $query
      * @param  array<string, string>  $cookies
      */
-    public function receive(string $module, string $stage, array $query, array $cookies, CarbonImmutable $now): AttemptPhase
-    {
-        $attempt = ConnectAttempt::findByState($query['state'] ?? '') ?? throw IntegrationAttemptRefused::stateMismatch();
-        $browser = $cookies[BrowserHandoff::COOKIE_PREFIX.$attempt->id] ?? throw IntegrationAttemptRefused::browserMismatch();
+    public function receive(
+        string $module,
+        string $stage,
+        array $query,
+        array $cookies,
+        CarbonImmutable $now,
+    ): AttemptPhase {
+        $attempt = ConnectAttempt::findByState($query['state'] ?? '')
+            ?? throw IntegrationAttemptRefused::stateMismatch();
+        $browser = $cookies[BrowserHandoff::COOKIE_PREFIX.$attempt->id]
+            ?? throw IntegrationAttemptRefused::browserMismatch();
         $expected = CallbackAddress::at($this->callbackOrigin)->returnFor($attempt->provider, 'authorization');
 
         if ($module !== $attempt->provider || $stage !== 'authorization' || $attempt->redirect_uri !== $expected) {
@@ -59,7 +65,8 @@ final readonly class AuthorizationReturn
 
         $code = $query['code'] ?? throw IntegrationAttemptRefused::stateMismatch();
         $application = IntegrationApplication::query()->findOrFail($attempt->application_id);
-        $attempt->startExchanging(hash('sha256', $query['state']), hash('sha256', $browser), strtolower((string) Str::ulid()), $now);
+        $claimId = strtolower((string) Str::ulid());
+        $attempt->startExchanging(hash('sha256', $query['state']), hash('sha256', $browser), $claimId, $now);
         $candidate = $this->candidates->reserve($attempt, $application->approved_policy_digest);
 
         try {
@@ -75,7 +82,10 @@ final readonly class AuthorizationReturn
 
     private function deny(ConnectAttempt $attempt, string $state, string $browser, CarbonImmutable $now): AttemptPhase
     {
-        if (! hash_equals((string) $attempt->state_digest, hash('sha256', $state)) || ! hash_equals((string) $attempt->browser_digest, hash('sha256', $browser))) {
+        $isOwnReturn = hash_equals((string) $attempt->state_digest, hash('sha256', $state))
+            && hash_equals((string) $attempt->browser_digest, hash('sha256', $browser));
+
+        if (! $isOwnReturn) {
             throw IntegrationAttemptRefused::browserMismatch();
         }
 
@@ -92,10 +102,17 @@ final readonly class AuthorizationReturn
         string $code,
         CarbonImmutable $now,
     ): void {
-        $policy = $this->policies->policyFor($attempt->provider, InstanceBase::fromHttps($application->canonical_base), (string) $application->oauth_client_id, $attempt->redirect_uri);
+        $policy = $this->policies->policyOf($application, $attempt->redirect_uri);
         $definition = $this->registry->get($attempt->provider)->definition;
 
-        $this->approvals->borrow($application->approved_policy_digest, $policy, function (IntegrationPolicy $approved) use ($attempt, $application, $candidate, $code, $definition, $now): void {
+        $exchange = function (IntegrationPolicy $approved) use (
+            $attempt,
+            $application,
+            $candidate,
+            $code,
+            $definition,
+            $now,
+        ): void {
             $grant = $this->exchange->exchange(
                 $approved,
                 $this->secrets->value((string) $application->secret_ref, $application->id),
@@ -107,6 +124,8 @@ final readonly class AuthorizationReturn
             $who = $this->identity->read($approved, $definition, $grant->accessToken);
             $candidate->recordIdentity($who['subject'], $who['tenant'], $who['label'], $now);
             $attempt->awaitConfirmation();
-        });
+        };
+
+        $this->approvals->borrow($application->approved_policy_digest, $policy, $exchange);
     }
 }

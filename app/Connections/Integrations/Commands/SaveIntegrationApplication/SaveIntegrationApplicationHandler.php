@@ -28,7 +28,13 @@ final readonly class SaveIntegrationApplicationHandler implements CommandHandler
         $application = IntegrationApplication::findLockedOfOwner($command->applicationId, $command->dispatchedBy());
         $this->secrets->value($command->secretRef, $application->id);
         $callback = $application->callback_origin.'/integrations/callback/'.$application->provider.'/authorization';
-        $policy = $this->policies->policyFor($application->provider, InstanceBase::fromHttps($application->canonical_base), $command->clientId, $callback);
-        $application->recordRegistration($command->clientId, $command->clientId, '', $command->secretRef, $this->approvals->approve($policy));
+        $policy = $this->policies->policyFor(
+            $application->provider,
+            InstanceBase::fromHttps($application->canonical_base),
+            $command->clientId,
+            $callback,
+        );
+        $approved = $this->approvals->approve($policy);
+        $application->recordRegistration($command->clientId, $command->clientId, '', $command->secretRef, $approved);
     }
 }

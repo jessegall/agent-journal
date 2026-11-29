@@ -12,5 +12,9 @@ use App\Connections\Integrations\Enums\IntegrationAccountStatus;
  */
 final readonly class IntegrationAccountChanged implements ConnectionEvent, IntegrationEvent
 {
-    public function __construct(public string $accountId, public string $ownerId, public IntegrationAccountStatus $status) {}
+    public function __construct(
+        public string $accountId,
+        public string $ownerId,
+        public IntegrationAccountStatus $status,
+    ) {}
 }

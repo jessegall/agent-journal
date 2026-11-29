@@ -28,9 +28,12 @@ final readonly class SecureCallbackResponse
      */
     public static function page(string $sentence): Response
     {
-        $html = '<!doctype html><html lang="en"><meta charset="utf-8"><title>Journal</title><p>'.e($sentence).'</p></html>';
+        $html = '<!doctype html><html lang="en"><meta charset="utf-8"><title>Journal</title>'
+            .'<p>'.e($sentence).'</p></html>';
 
-        return new Response($html, Response::HTTP_OK, ['Content-Type' => 'text/html; charset=utf-8', ...PrivateResponseHeaders::HEADERS]);
+        $headers = ['Content-Type' => 'text/html; charset=utf-8', ...PrivateResponseHeaders::HEADERS];
+
+        return new Response($html, Response::HTTP_OK, $headers);
     }
 
     /**

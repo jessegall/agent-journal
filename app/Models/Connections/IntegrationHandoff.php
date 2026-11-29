@@ -71,23 +71,24 @@ final class IntegrationHandoff extends JournalModel implements ReadableModel
      * Spends the ticket for its step and answers its attempt, once the check of what else the step needs passed; a
      * ticket spent before, for another step or past its deadline spends nothing, and a failed check leaves it unspent.
      *
-     * @param  (Closure(ConnectAttempt): void)|null  $check
+     * @param  Closure(ConnectAttempt): void  $check  refuses, by throwing, an attempt the step cannot go on with
      */
-    public static function spend(string $ticket, HandoffStep $step, CarbonImmutable $now, Closure|null $check = null): ConnectAttempt
+    public static function spend(string $ticket, HandoffStep $step, CarbonImmutable $now, Closure $check): ConnectAttempt
     {
         $handoff = self::query()
             ->where('ticket_digest', hash('sha256', $ticket))
             ->where('step', $step->value)
             ->whereNull('used_at')
             ->where('expires_at', '>', $now)
-            ->first() ?? throw IntegrationAttemptRefused::ticketSpent();
+            ->firstOr(fn () => throw IntegrationAttemptRefused::ticketSpent());
         $attempt = ConnectAttempt::query()->findOrFail($handoff->attempt_id);
 
-        if ($check !== null) {
-            $check($attempt);
-        }
+        $check($attempt);
 
-        $spent = self::query()->whereKey($handoff->id)->whereNull('used_at')->update(['used_at' => $now, 'updated_at' => $now]);
+        $spent = self::query()
+            ->whereKey($handoff->id)
+            ->whereNull('used_at')
+            ->update(['used_at' => $now, 'updated_at' => $now]);
 
         if ($spent !== 1) {
             throw IntegrationAttemptRefused::ticketSpent();

@@ -29,7 +29,8 @@ final readonly class AuthorizationExchange
         string $verifier,
     ): GrantBundle {
         $token = $policy->recipient(RecipientPurpose::Token, 'token');
-        $response = $this->transport->pinned($token)->asForm()->acceptJson()->timeout(self::TIMEOUT_SECONDS)->post($token->url(), [
+        $request = $this->transport->pinned($token)->asForm()->acceptJson()->timeout(self::TIMEOUT_SECONDS);
+        $response = $request->post($token->url(), [
             'grant_type' => 'authorization_code',
             'client_id' => $policy->clientId,
             'client_secret' => $clientSecret,

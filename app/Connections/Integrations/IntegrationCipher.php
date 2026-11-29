@@ -26,8 +26,13 @@ final readonly class IntegrationCipher
         private string $keyVersion,
     ) {}
 
-    public function seal(string $reference, string $registration, int $generation, #[SensitiveParameter] string $plaintext): string
-    {
+    public function seal(
+        string $reference,
+        string $registration,
+        int $generation,
+        #[SensitiveParameter]
+        string $plaintext,
+    ): string {
         $nonce = random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
         $sealed = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt(
             $plaintext,

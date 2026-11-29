@@ -54,16 +54,24 @@ final readonly class ConfirmIntegrationHandler implements CommandHandler
         $application = IntegrationApplication::query()->findOrFail($attempt->application_id);
 
         try {
-            $authorization = ExternalAuthorization::claim($owner, $application->issuer, (string) $application->oauth_client_id, (string) $candidate->subject_id, (string) $candidate->tenant_key);
+            $authorization = ExternalAuthorization::claim(
+                $owner,
+                $application->issuer,
+                (string) $application->oauth_client_id,
+                (string) $candidate->subject_id,
+                (string) $candidate->tenant_key,
+            );
         } catch (IntegrationAttemptRefused $refused) {
             $this->abandon($attempt, $candidate, AttemptPhase::Cancelled, $refused->getMessage(), $now);
 
             throw $refused;
         }
 
-        $grant = $this->secrets->read($candidate->reserved_secret_ref, $application->id, IntegrationCandidates::CANDIDATE_GENERATION);
+        $generation = IntegrationCandidates::CANDIDATE_GENERATION;
+        $grant = $this->secrets->read($candidate->reserved_secret_ref, $application->id, $generation);
         $secretRef = 'grant-'.strtolower((string) Str::ulid());
-        $account = IntegrationAccount::attach($owner, $application, $authorization, (string) $candidate->label, $grant->scopes, $secretRef);
+        $label = (string) $candidate->label;
+        $account = IntegrationAccount::attach($owner, $application, $authorization, $label, $grant->scopes, $secretRef);
         $this->secrets->stage($secretRef, $application->id, $account->generation, $grant);
         $candidate->markAttached();
         $attempt->complete($account);
@@ -72,8 +80,13 @@ final readonly class ConfirmIntegrationHandler implements CommandHandler
         return $account->id;
     }
 
-    private function abandon(ConnectAttempt $attempt, IntegrationCandidate $candidate, AttemptPhase $outcome, string $reason, CarbonImmutable $now): void
-    {
+    private function abandon(
+        ConnectAttempt $attempt,
+        IntegrationCandidate $candidate,
+        AttemptPhase $outcome,
+        string $reason,
+        CarbonImmutable $now,
+    ): void {
         $attempt->end($outcome, $reason);
         $candidate->queueCleanup($reason);
         $this->ingress->release($attempt->id, $now);

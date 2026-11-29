@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Connections\Integrations;
 
-use LogicException;
+use App\Connections\Exceptions\IntegrationSecretRefused;
 use SensitiveParameter;
 
 /**
@@ -60,6 +60,6 @@ final readonly class GrantBundle
      */
     public function __serialize(): array
     {
-        throw new LogicException('A grant bundle is never serialized; pass its secret reference instead.');
+        throw IntegrationSecretRefused::serialized();
     }
 }

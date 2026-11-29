@@ -51,8 +51,13 @@ final class ExternalAuthorization extends JournalModel implements ReadableModel
     /**
      * Claims the grant family for the owner; the family another owner holds is refused and left as it is.
      */
-    public static function claim(ActorReference $owner, string $issuer, string $clientId, string $subject, string $tenant): self
-    {
+    public static function claim(
+        ActorReference $owner,
+        string $issuer,
+        string $clientId,
+        string $subject,
+        string $tenant,
+    ): self {
         $authorization = new self();
         $authorization->issuer = $issuer;
         $authorization->oauth_client_id = $clientId;

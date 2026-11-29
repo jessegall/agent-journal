@@ -14,7 +14,6 @@ use App\Models\Connections\ConnectAttempt;
 use App\Models\Connections\IntegrationCandidate;
 use Carbon\CarbonImmutable;
 use Illuminate\Filesystem\Filesystem;
-use LogicException;
 use Tests\Support\Connections\ArrangesConnectAttempts;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -67,7 +66,7 @@ final class IntegrationSecretsTest extends TestCase
         $secrets->stage('grant-one', 'application-1', 1, $this->grant());
 
         $this->assertThrows(fn () => $secrets->stage('grant-one', 'application-1', 1, $this->grant()));
-        $this->assertThrows(fn () => serialize($this->grant()), LogicException::class);
+        $this->assertThrows(fn () => serialize($this->grant()), IntegrationSecretRefused::class);
         $this->assertStringNotContainsString('access-token', print_r($this->grant(), true));
     }
 

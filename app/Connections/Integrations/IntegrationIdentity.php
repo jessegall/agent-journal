@@ -21,8 +21,12 @@ final readonly class IntegrationIdentity
     /**
      * @return array{subject: string, label: string, tenant: string}
      */
-    public function read(IntegrationPolicy $policy, IntegrationDefinition $definition, #[SensitiveParameter] string $accessToken): array
-    {
+    public function read(
+        IntegrationPolicy $policy,
+        IntegrationDefinition $definition,
+        #[SensitiveParameter]
+        string $accessToken,
+    ): array {
         $identity = $policy->recipient(RecipientPurpose::Identity, 'identity');
         $request = $this->transport->pinned($identity)->withToken($accessToken)->acceptJson()->timeout(10);
         $response = $definition->identity->profile === IdentityProfile::Graphql
@@ -45,22 +49,32 @@ final readonly class IntegrationIdentity
         return [
             'subject' => $subject,
             'label' => $label,
-            'tenant' => isset($bindings['tenant']) ? $this->at($answer, $bindings['tenant']) : ExternalAuthorization::NO_TENANT,
+            'tenant' => $this->tenantOf($answer, $bindings),
         ];
+    }
+
+    /**
+     * @param  array<string, string>  $bindings
+     */
+    private function tenantOf(mixed $answer, array $bindings): string
+    {
+        return array_key_exists('tenant', $bindings) ? $this->at($answer, $bindings['tenant']) : ExternalAuthorization::NO_TENANT;
     }
 
     private function at(mixed $answer, string $pointer): string
     {
+        $value = $answer;
+
         foreach (array_slice(explode('/', $pointer), 1) as $segment) {
             $key = str_replace(['~1', '~0'], ['/', '~'], $segment);
 
-            if (! is_array($answer) || ! array_key_exists($key, $answer)) {
+            if (! is_array($value) || ! array_key_exists($key, $value)) {
                 return '';
             }
 
-            $answer = $answer[$key];
+            $value = $value[$key];
         }
 
-        return is_string($answer) || is_int($answer) ? (string) $answer : '';
+        return is_string($value) || is_int($value) ? (string) $value : '';
     }
 }

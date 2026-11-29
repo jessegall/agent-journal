@@ -60,9 +60,14 @@ final class IntegrationApplication extends JournalModel implements ReadableModel
     /**
      * The owner's application for the policy's module and instance, claimed once before any provider is contacted.
      */
-    public static function forInstance(ActorReference $owner, IntegrationPolicy $policy, string $callbackOrigin, string $approvedDigest): self
-    {
-        $key = hash('sha256', implode("\n", [$owner->type, $owner->id, $policy->module, $policy->base, $callbackOrigin]));
+    public static function forInstance(
+        ActorReference $owner,
+        IntegrationPolicy $policy,
+        string $callbackOrigin,
+        string $approvedDigest,
+    ): self {
+        $parts = [$owner->type, $owner->id, $policy->module, $policy->base, $callbackOrigin];
+        $key = hash('sha256', implode("\n", $parts));
         $application = new self();
         $application->registration_key = $key;
         $application->owner_type = $owner->type;
@@ -85,8 +90,13 @@ final class IntegrationApplication extends JournalModel implements ReadableModel
      * Keeps what the provider registered (its public ids and a reference to the sealed client secret, never the
      * secret) and the policy approved for this client, which every later use of its credentials must still match.
      */
-    public function recordRegistration(string $externalAppId, string $clientId, string $slug, string $secretRef, string $approvedDigest): void
-    {
+    public function recordRegistration(
+        string $externalAppId,
+        string $clientId,
+        string $slug,
+        string $secretRef,
+        string $approvedDigest,
+    ): void {
         $this->external_app_id = $externalAppId;
         $this->oauth_client_id = $clientId;
         $this->slug = $slug;
@@ -100,7 +110,12 @@ final class IntegrationApplication extends JournalModel implements ReadableModel
 
     public static function findLockedOfOwner(string $id, ActorReference $owner): self
     {
-        return self::query()->whereKey($id)->where('owner_type', $owner->type)->where('owner_id', $owner->id)->lockForUpdate()->firstOrFail();
+        return self::query()
+            ->whereKey($id)
+            ->where('owner_type', $owner->type)
+            ->where('owner_id', $owner->id)
+            ->lockForUpdate()
+            ->firstOrFail();
     }
 
     // ----------[ Predicates ]----------

@@ -6,7 +6,6 @@ namespace App\Connections\Integrations;
 
 use App\Connections\Exceptions\IntegrationAttemptRefused;
 use App\Connections\Integrations\Enums\HandoffStep;
-use App\Connections\Integrations\Values\InstanceBase;
 use App\Models\Connections\ConnectAttempt;
 use App\Models\Connections\IntegrationApplication;
 use App\Models\Connections\IntegrationHandoff;
@@ -40,7 +39,7 @@ final readonly class BrowserHandoff
      */
     public function start(ConnectAttempt $attempt, CarbonImmutable $now): string
     {
-        return CallbackAddress::at($this->callbackOrigin)->stepUrl(HandoffStep::Handoff->value, IntegrationHandoff::mint($attempt, HandoffStep::Handoff, $now));
+        return $this->stepUrl($attempt, HandoffStep::Handoff, $now);
     }
 
     /**
@@ -51,11 +50,20 @@ final readonly class BrowserHandoff
      */
     public function handoff(string $ticket, CarbonImmutable $now): array
     {
-        $attempt = IntegrationHandoff::spend($ticket, HandoffStep::Handoff, $now);
+        $attempt = IntegrationHandoff::spend($ticket, HandoffStep::Handoff, $now, function (ConnectAttempt $attempt): void {
+            if ($attempt->phase->hasEnded()) {
+                throw IntegrationAttemptRefused::ticketSpent();
+            }
+        });
         $browser = Str::random(43);
         $attempt->bindBrowser(hash('sha256', $browser));
         $challenge = IntegrationHandoff::mint($attempt, HandoffStep::Challenge, $now);
-        $cookie = Cookie::create(self::COOKIE_PREFIX.$attempt->id, $browser, $attempt->expires_at, CallbackAddress::PREFIX, null, true, true, false, Cookie::SAMESITE_LAX);
+        $cookie = Cookie::create(self::COOKIE_PREFIX.$attempt->id, $browser)
+            ->withExpires($attempt->expires_at)
+            ->withPath(CallbackAddress::PREFIX)
+            ->withSecure()
+            ->withHttpOnly()
+            ->withSameSite(Cookie::SAMESITE_LAX);
 
         return [rtrim($this->journalAddress, '/')."/project-connections/integrations/challenge/{$challenge}", $cookie];
     }
@@ -65,13 +73,14 @@ final readonly class BrowserHandoff
      */
     public function challenge(string $ticket, string $ownerType, string $ownerId, CarbonImmutable $now): string
     {
-        $attempt = IntegrationHandoff::spend($ticket, HandoffStep::Challenge, $now, function (ConnectAttempt $attempt) use ($ownerType, $ownerId): void {
+        $isOwner = function (ConnectAttempt $attempt) use ($ownerType, $ownerId): void {
             if ($attempt->owner_type !== $ownerType || $attempt->owner_id !== $ownerId) {
                 throw IntegrationAttemptRefused::browserMismatch();
             }
-        });
+        };
+        $attempt = IntegrationHandoff::spend($ticket, HandoffStep::Challenge, $now, $isOwner);
 
-        return CallbackAddress::at($this->callbackOrigin)->stepUrl(HandoffStep::Continue->value, IntegrationHandoff::mint($attempt, HandoffStep::Continue, $now));
+        return $this->stepUrl($attempt, HandoffStep::Continue, $now);
     }
 
     /**
@@ -83,13 +92,14 @@ final readonly class BrowserHandoff
     public function continue(string $ticket, array $cookies, CarbonImmutable $now): string
     {
         $browser = '';
-        $attempt = IntegrationHandoff::spend($ticket, HandoffStep::Continue, $now, function (ConnectAttempt $attempt) use ($cookies, &$browser): void {
+        $isOwnBrowser = function (ConnectAttempt $attempt) use ($cookies, &$browser): void {
             $browser = $cookies[self::COOKIE_PREFIX.$attempt->id] ?? throw IntegrationAttemptRefused::browserMismatch();
 
             if (! hash_equals((string) $attempt->browser_digest, hash('sha256', $browser))) {
                 throw IntegrationAttemptRefused::browserMismatch();
             }
-        });
+        };
+        $attempt = IntegrationHandoff::spend($ticket, HandoffStep::Continue, $now, $isOwnBrowser);
         $application = IntegrationApplication::query()->findOrFail($attempt->application_id);
 
         if (! $application->isRegistered()) {
@@ -101,8 +111,16 @@ final readonly class BrowserHandoff
         $verifierRef = 'verifier-'.strtolower((string) Str::ulid());
         $this->secrets->stageValue($verifierRef, $attempt->id, $verifier);
         $attempt->awaitConsent(hash('sha256', $state), hash('sha256', $browser), $verifierRef);
-        $policy = $this->policies->policyFor($attempt->provider, InstanceBase::fromHttps($application->canonical_base), (string) $application->oauth_client_id, $attempt->redirect_uri);
+        $policy = $this->policies->policyOf($application, $attempt->redirect_uri);
+        $definition = $this->registry->get($attempt->provider)->definition;
 
-        return $this->authorization->url($policy, $this->registry->get($attempt->provider)->definition, $attempt->redirect_uri, $state, $verifier);
+        return $this->authorization->url($policy, $definition, $attempt->redirect_uri, $state, $verifier);
+    }
+
+    private function stepUrl(ConnectAttempt $attempt, HandoffStep $step, CarbonImmutable $now): string
+    {
+        $ticket = IntegrationHandoff::mint($attempt, $step, $now);
+
+        return CallbackAddress::at($this->callbackOrigin)->stepUrl($step->value, $ticket);
     }
 }

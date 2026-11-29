@@ -38,8 +38,9 @@ final readonly class StartIntegrationHandler implements CommandHandler
         $base = InstanceBase::fromHttps($command->baseAddress);
         $redirect = CallbackAddress::at($this->callbackOrigin)->returnFor($command->provider, 'authorization');
         $unregistered = $this->policies->policyFor($command->provider, $base, '', $redirect);
-        $application = IntegrationApplication::forInstance($owner, $unregistered, $this->callbackOrigin, $this->approvals->approve($unregistered));
-        $policy = $this->policies->policyFor($command->provider, $base, (string) $application->oauth_client_id, $redirect);
+        $approved = $this->approvals->approve($unregistered);
+        $application = IntegrationApplication::forInstance($owner, $unregistered, $this->callbackOrigin, $approved);
+        $policy = $this->policies->policyOf($application, $redirect);
         $fingerprint = hash('sha256', implode("\n", [$command->provider, $base->root, $policy->digest()]));
         $attempt = ConnectAttempt::reserve($owner, $command->requestId, $fingerprint, $application, $redirect, $now);
         $this->ingress->acquire($attempt->id, $now);

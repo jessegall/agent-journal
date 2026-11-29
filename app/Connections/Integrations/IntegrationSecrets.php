@@ -37,7 +37,8 @@ final readonly class IntegrationSecrets
      */
     public function stageValue(string $reference, string $owner, #[SensitiveParameter] string $value): void
     {
-        $this->files->create($this->path($reference), $this->cipher->seal($reference, $owner, 0, $value), Permissions::OwnerOnly);
+        $sealed = $this->cipher->seal($reference, $owner, 0, $value);
+        $this->files->create($this->path($reference), $sealed, Permissions::OwnerOnly);
     }
 
     public function value(string $reference, string $owner): string
@@ -55,7 +56,8 @@ final readonly class IntegrationSecrets
      */
     public function read(string $reference, string $registration, int $generation): GrantBundle
     {
-        $json = $this->cipher->open($reference, $registration, $generation, $this->files->read($this->path($reference)));
+        $sealed = $this->files->read($this->path($reference));
+        $json = $this->cipher->open($reference, $registration, $generation, $sealed);
 
         return GrantBundle::fromSealed(json_decode($json, true, 4, JSON_THROW_ON_ERROR));
     }

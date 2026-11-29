@@ -22,8 +22,15 @@ final class IntegrationSecretRefused extends RuntimeException
         return new self('A secret reference holds a character outside lower-case letters, digits and dashes.');
     }
 
+    public static function serialized(): self
+    {
+        return new self('A grant bundle is never serialized; pass its secret reference instead.');
+    }
+
     public static function unopenable(Throwable|null $cause = null): self
     {
-        return new self('The sealed credentials do not open under this reference, registration and generation.', previous: $cause);
+        $reason = 'The sealed credentials do not open under this reference, registration and generation.';
+
+        return new self($reason, previous: $cause);
     }
 }

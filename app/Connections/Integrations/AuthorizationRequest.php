@@ -35,6 +35,8 @@ final readonly class AuthorizationRequest
             $parameters['scope'] = implode($definition->auth->scopeSeparator, $definition->auth->scopes);
         }
 
-        return $policy->recipient(RecipientPurpose::Authorize, 'authorize')->url().'?'.http_build_query($parameters, '', '&', PHP_QUERY_RFC3986);
+        $authorize = $policy->recipient(RecipientPurpose::Authorize, 'authorize')->url();
+
+        return $authorize.'?'.http_build_query($parameters, '', '&', PHP_QUERY_RFC3986);
     }
 }

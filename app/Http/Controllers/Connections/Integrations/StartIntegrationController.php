@@ -19,8 +19,12 @@ final readonly class StartIntegrationController
     public const string HANDOFF = 'integrationHandoff';
 
     #[Dispatches(StartIntegrationCommand::class)]
-    public function __invoke(string $provider, StartIntegrationRequest $request, CommandBus $commands, PageActionAnswers $answers): RedirectResponse
-    {
+    public function __invoke(
+        string $provider,
+        StartIntegrationRequest $request,
+        CommandBus $commands,
+        PageActionAnswers $answers,
+    ): RedirectResponse {
         return $answers->backWith(self::HANDOFF, $commands->run($request->command($provider)));
     }
 }

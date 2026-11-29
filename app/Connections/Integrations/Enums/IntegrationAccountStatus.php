@@ -13,4 +13,12 @@ enum IntegrationAccountStatus: string
     case ReconnectRequired = 'reconnect-required';
     case Disconnecting = 'disconnecting';
     case Disconnected = 'disconnected';
+
+    /**
+     * Whether the account still holds a grant a disconnect can stop.
+     */
+    public function isUsable(): bool
+    {
+        return $this === self::Active || $this === self::ReconnectRequired;
+    }
 }

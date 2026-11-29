@@ -8,6 +8,7 @@ use App\Connections\Integrations\Values\InstanceBase;
 use App\Connections\Integrations\Values\ModuleDigests;
 use App\Files\Contracts\Files;
 use App\Files\Enums\Place;
+use App\Models\Connections\IntegrationApplication;
 use App\Values\FilePath;
 
 /**
@@ -26,8 +27,19 @@ final readonly class ConnectPolicies
     public function policyFor(string $module, InstanceBase $base, string $clientId, string $callback): IntegrationPolicy
     {
         $definition = $this->registry->get($module)->definition;
+        $addresses = $definition->addressesAt($base);
 
-        return IntegrationPolicy::of($definition, $definition->addressesAt($base), $clientId, $callback, $this->digestsOf($module));
+        return IntegrationPolicy::of($definition, $addresses, $clientId, $callback, $this->digestsOf($module));
+    }
+
+    /**
+     * The policy of an application's own instance and client, for a return to the given callback.
+     */
+    public function policyOf(IntegrationApplication $application, string $callback): IntegrationPolicy
+    {
+        $base = InstanceBase::fromHttps($application->canonical_base);
+
+        return $this->policyFor($application->provider, $base, (string) $application->oauth_client_id, $callback);
     }
 
     private function digestsOf(string $module): ModuleDigests
@@ -38,6 +50,8 @@ final readonly class ConnectPolicies
             return $installed->digests;
         }
 
-        return ModuleSnapshot::of($this->files, FilePath::in(Place::Project, ModuleLoader::SHIPPED_ROOT."/{$module}"))->digests;
+        $folder = FilePath::in(Place::Project, ModuleLoader::SHIPPED_ROOT."/{$module}");
+
+        return ModuleSnapshot::of($this->files, $folder)->digests;
     }
 }

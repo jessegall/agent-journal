@@ -20,6 +20,9 @@ final readonly class IntegrationCandidates
     // A candidate is sealed before it belongs to an account generation; attaching it seals it again under the account's.
     public const int CANDIDATE_GENERATION = 0;
 
+    private const string UNCERTAIN_REASON = 'The connection stopped while the provider answered; remove its'
+        .' authorization at the provider and connect again.';
+
     public function __construct(private IntegrationSecrets $secrets) {}
 
     /**
@@ -35,7 +38,8 @@ final readonly class IntegrationCandidates
      */
     public function stage(IntegrationCandidate $candidate, ConnectAttempt $attempt, GrantBundle $grant): void
     {
-        $this->secrets->stage($candidate->reserved_secret_ref, $attempt->application_id, self::CANDIDATE_GENERATION, $grant);
+        $reference = $candidate->reserved_secret_ref;
+        $this->secrets->stage($reference, $attempt->application_id, self::CANDIDATE_GENERATION, $grant);
         $candidate->markStaged();
     }
 
@@ -55,7 +59,7 @@ final readonly class IntegrationCandidates
             return;
         }
 
-        $attempt->end(AttemptPhase::Uncertain, 'The connection stopped while the provider answered; remove its authorization at the provider and connect again.');
+        $attempt->end(AttemptPhase::Uncertain, self::UNCERTAIN_REASON);
         $candidate->queueCleanup('uncertain issuance');
     }
 

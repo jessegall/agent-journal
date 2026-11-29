@@ -19,8 +19,12 @@ use Illuminate\Support\Str;
 final readonly class SaveIntegrationApplicationController
 {
     #[Dispatches(SaveIntegrationApplicationCommand::class)]
-    public function __invoke(string $application, SaveIntegrationApplicationRequest $request, IntegrationSecrets $secrets, CommandBus $commands): RedirectResponse
-    {
+    public function __invoke(
+        string $application,
+        SaveIntegrationApplicationRequest $request,
+        IntegrationSecrets $secrets,
+        CommandBus $commands,
+    ): RedirectResponse {
         $reference = 'client-'.strtolower((string) Str::ulid());
         $secrets->stageValue($reference, $application, $request->clientSecret());
         $commands->run(new SaveIntegrationApplicationCommand($application, $request->clientId(), $reference));

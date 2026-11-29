@@ -136,8 +136,12 @@ final class ConnectAttempt extends JournalModel implements ReadableModel
      * Claims the attempt's one code exchange after a valid return, in one conditional update that only one caller can
      * win: the phase, state, browser and deadline are all checked by it, so a replayed or late return claims nothing.
      */
-    public function startExchanging(string $stateDigest, string $browserDigest, string $claimId, CarbonImmutable $now): void
-    {
+    public function startExchanging(
+        string $stateDigest,
+        string $browserDigest,
+        string $claimId,
+        CarbonImmutable $now,
+    ): void {
         $this->assertIn(AttemptPhase::AwaitingConsent);
         $this->assertLive($now);
 
@@ -191,7 +195,8 @@ final class ConnectAttempt extends JournalModel implements ReadableModel
             return;
         }
 
-        $this->reason = Str::limit(trim((string) preg_replace('/[^\P{C}\n]+/u', '', $reason)), self::REASON_MAXIMUM - 3);
+        $printable = trim((string) preg_replace('/[^\P{C}\n]+/u', '', $reason));
+        $this->reason = Str::limit($printable, self::REASON_MAXIMUM - 3);
         $this->moveTo($outcome);
     }
 

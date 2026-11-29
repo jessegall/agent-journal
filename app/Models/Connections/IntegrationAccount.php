@@ -112,7 +112,7 @@ final class IntegrationAccount extends JournalModel implements ReadableModel
             throw IntegrationAttemptRefused::staleGeneration($generation, $this->generation);
         }
 
-        if ($this->status === IntegrationAccountStatus::Active || $this->status === IntegrationAccountStatus::ReconnectRequired) {
+        if ($this->status->isUsable()) {
             $this->changeTo(IntegrationAccountStatus::Disconnecting);
         }
     }
