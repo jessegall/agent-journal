@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ReadShare;
 
-use App\Bus\TransactionHolder;
+use App\Bus\CurrentTransaction;
 use App\Models\Sharing\Share;
 use App\Models\Sharing\ShareAudit;
 use App\Models\Sharing\ShareMember;
@@ -44,7 +44,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
     private const int CHILDREN_PAGE = 50;
 
     public function __construct(
-        private TransactionHolder $holder,
+        private CurrentTransaction $currentTransaction,
         private ReadPermits $permits,
         private OwnerSharePolicy $policy,
         private ShareRecordRegistry $records,
@@ -58,7 +58,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
      */
     public function handle(ReadShareCommand $command): SharedPage
     {
-        if ($this->holder->holderName() !== ReadShareCommand::class) {
+        if ($this->currentTransaction->commandName() !== ReadShareCommand::class) {
             throw ShareReadNested::insideAnother();
         }
 

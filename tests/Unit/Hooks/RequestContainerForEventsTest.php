@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Hooks;
 
-use App\Bus\TransactionHolder;
+use App\Bus\CurrentTransaction;
 use App\Support\Octane\RequestEventContainer;
 use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Fixtures\Hooks\Octane\ContainerRecordingListener;
@@ -20,14 +20,14 @@ final class RequestContainerForEventsTest extends TestCase
     {
         $events = $this->app->make(Dispatcher::class);
         $events->listen('octane.sandbox-check', ContainerRecordingListener::class);
-        $workerCommand = $this->app->make(TransactionHolder::class);
+        $workerCommand = $this->app->make(CurrentTransaction::class);
         $sandbox = clone $this->app;
         $sandbox->forgetScopedInstances();
 
         new RequestEventContainer()->handle((object) ['sandbox' => $sandbox]);
         $events->dispatch('octane.sandbox-check');
 
-        $this->assertSame($sandbox->make(TransactionHolder::class), ContainerRecordingListener::$holder);
-        $this->assertNotSame($workerCommand, ContainerRecordingListener::$holder);
+        $this->assertSame($sandbox->make(CurrentTransaction::class), ContainerRecordingListener::$currentTransaction);
+        $this->assertNotSame($workerCommand, ContainerRecordingListener::$currentTransaction);
     }
 }

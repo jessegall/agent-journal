@@ -12,11 +12,11 @@ use Illuminate\Container\Attributes\Scoped;
 use Throwable;
 
 /**
- * Which command holds the transaction of this request, in what isolation, and which command joined to it failed, if
- * one did. Scoped, so a worker serving the next request starts with none.
+ * The transaction this request is in, if any: the run of the command that entered it, and which command joined to it
+ * failed, if one did. Scoped, so a worker serving the next request starts with none.
  */
 #[Scoped]
-final class TransactionHolder
+final class CurrentTransaction
 {
     /**
      * The run of the command that holds the transaction, none while no command does.
@@ -29,19 +29,19 @@ final class TransactionHolder
     private EventUnitRefused|null $ignoredFailure = null;
 
     /**
-     * Marks the command as the one holding the open transaction, with no joined failure yet.
+     * Enters the command's run as the current transaction, with no joined failure yet.
      */
-    public function hold(CommandTransactionRun $run): void
+    public function enter(CommandTransactionRun $run): void
     {
         $this->run = $run;
         $this->ignoredFailure = null;
     }
 
     /**
-     * Clears the mark however the run ended: a failure belongs to that run alone, so a transaction opened after it,
-     * such as one keeping a refusal, is clean.
+     * Leaves the transaction however the run ended: a failure belongs to that run alone, so a transaction opened after
+     * it, such as one keeping a refusal, is clean.
      */
-    public function release(): void
+    public function leave(): void
     {
         $this->run = null;
         $this->ignoredFailure = null;
@@ -60,18 +60,18 @@ final class TransactionHolder
         try {
             return $work();
         } catch (Throwable $failure) {
-            $this->ignoredFailure ??= EventUnitRefused::ignoredFailure((string) $this->holderName(), $call->name());
+            $this->ignoredFailure ??= EventUnitRefused::ignoredFailure((string) $this->commandName(), $call->name());
 
             throw $failure;
         }
     }
 
-    public function isHeld(): bool
+    public function isActive(): bool
     {
         return $this->run !== null;
     }
 
-    public function holderName(): string|null
+    public function commandName(): string|null
     {
         return $this->run?->name();
     }

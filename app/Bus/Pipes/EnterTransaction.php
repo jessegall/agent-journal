@@ -5,22 +5,22 @@ declare(strict_types=1);
 namespace App\Bus\Pipes;
 
 use App\Bus\Contracts\Pipe;
+use App\Bus\CurrentTransaction;
 use App\Bus\EventUnitLifecycle;
-use App\Bus\TransactionHolder;
 use App\Bus\Values\CommandOutcome;
 use App\Bus\Values\CommandTransactionRun;
 use Closure;
 use Illuminate\Database\ConnectionInterface;
 
 /**
- * Holds the transaction for the command while the rest runs, so a command it runs joins it and a joined failure is
- * not passed over, and finishes its attempt while it still holds it: queued children join its isolation, and work added
- * while outer middleware unwound is drained with them.
+ * Enters the command into the current transaction while the rest runs, so a command it runs joins it and a joined
+ * failure is not passed over, and finishes its unit before it leaves: queued children join its isolation, and work
+ * added while outer middleware unwound is drained with them.
  */
-final readonly class HoldTransaction implements Pipe
+final readonly class EnterTransaction implements Pipe
 {
     public function __construct(
-        private TransactionHolder $holder,
+        private CurrentTransaction $currentTransaction,
         private ConnectionInterface $database,
         private EventUnitLifecycle $lifecycle,
     ) {}
@@ -30,16 +30,16 @@ final readonly class HoldTransaction implements Pipe
      */
     public function handle(CommandTransactionRun $run, Closure $next): CommandOutcome
     {
-        $this->holder->hold($run);
+        $this->currentTransaction->enter($run);
 
         try {
             $outcome = $next($run);
             $this->lifecycle->finishOpen($this->database);
-            $this->holder->assertNoFailedJoinedCommand();
+            $this->currentTransaction->assertNoFailedJoinedCommand();
 
             return $outcome;
         } finally {
-            $this->holder->release();
+            $this->currentTransaction->leave();
         }
     }
 }

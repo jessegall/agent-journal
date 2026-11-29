@@ -7,7 +7,7 @@ namespace App\Bus\Pipelines;
 use App\Bus\Contracts\PipelineDefinition;
 use App\Bus\Contracts\RetriedConflict;
 use App\Bus\Exceptions\CommandRetryExhausted;
-use App\Bus\Pipes\HoldTransaction;
+use App\Bus\Pipes\EnterTransaction;
 use App\Bus\Pipes\JoinOpenTransaction;
 use App\Bus\Pipes\RunCommand;
 use App\Bus\Pipes\StartTransaction;
@@ -52,7 +52,7 @@ final readonly class RunCommandTransactionPipeline implements PipelineDefinition
                     $this->shouldRetry(...),
                 ),
             ),
-            HoldTransaction::class,
+            EnterTransaction::class,
             RunCommand::class,
         ];
     }

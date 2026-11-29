@@ -29,6 +29,7 @@ use App\Bus\Contracts\OwnerCommands as OwnerCommandsContract;
 use App\Bus\Contracts\Refusals\RefusalMapper as RefusalMapperContract;
 use App\Bus\Contracts\RequestKey as RequestKeyContract;
 use App\Bus\Contracts\Work\UnitOfWork;
+use App\Bus\CurrentTransaction;
 use App\Bus\DispatcherFactStaging;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\JournalCommands;
@@ -41,7 +42,6 @@ use App\Bus\Publication;
 use App\Bus\RefusalMapper;
 use App\Bus\RequestKey;
 use App\Bus\RowCapture;
-use App\Bus\TransactionHolder;
 use App\Bus\TrustedChildren;
 use App\Console\Commands\PruneReceiptsCommand;
 use App\CoreCommands;
@@ -132,9 +132,9 @@ final class CommandBusServiceProvider extends ServiceProvider
 
     private static function refuseExplicitTransactionsOn(Connection $connection): void
     {
-        // Resolved on each call, never captured: under Octane each request has its own TransactionHolder.
+        // Resolved on each call, never captured: under Octane each request has its own CurrentTransaction.
         $connection->beforeStartingTransaction(
-            static fn () => Container::getInstance()->make(TransactionHolder::class)->assertNoExplicitTransaction(),
+            static fn () => Container::getInstance()->make(CurrentTransaction::class)->assertNoExplicitTransaction(),
         );
     }
 

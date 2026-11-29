@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Bus\Pipes;
 
 use App\Bus\Contracts\Pipe;
+use App\Bus\CurrentTransaction;
 use App\Bus\Enums\TransactionIsolation;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\Exceptions\CommandTransactionMismatch;
 use App\Bus\OuterTransactionOwner;
-use App\Bus\TransactionHolder;
 use App\Bus\Values\CommandOutcome;
 use App\Bus\Values\CommandTransactionRun;
 use App\Support\ActiveEventUnits;
@@ -25,7 +25,7 @@ final readonly class JoinOpenTransaction implements Pipe
 {
     public function __construct(
         private ConnectionInterface $database,
-        private TransactionHolder $holder,
+        private CurrentTransaction $currentTransaction,
         private EventUnitLifecycle $lifecycle,
         private ActiveEventUnits $units,
         private OuterTransactionOwner $outerOwner,
@@ -38,16 +38,16 @@ final readonly class JoinOpenTransaction implements Pipe
     {
         $joined = $run->inIsolation($this->joinableIsolation($run));
 
-        if (! $this->holder->isHeld() && ! $this->isEnlisted()) {
+        if (! $this->currentTransaction->isActive() && ! $this->isEnlisted()) {
             throw CommandTransactionMismatch::notEnlisted($run->name());
         }
 
-        if (! $this->holder->isHeld() && $this->isUnownedOuterTransaction()) {
+        if (! $this->currentTransaction->isActive() && $this->isUnownedOuterTransaction()) {
             return $this->lifecycle->run($this->database, $run->name(), fn () => $next($joined), fn () => null, fn () => null);
         }
 
-        return $this->lifecycle->within($this->database, fn () => $this->holder->isHeld()
-            ? new CommandOutcome($this->holder->joined($run->call, fn () => $run->runCommand()->reply))
+        return $this->lifecycle->within($this->database, fn () => $this->currentTransaction->isActive()
+            ? new CommandOutcome($this->currentTransaction->joined($run->call, fn () => $run->runCommand()->reply))
             : $next($joined));
     }
 
@@ -57,9 +57,9 @@ final readonly class JoinOpenTransaction implements Pipe
      */
     private function joinableIsolation(CommandTransactionRun $run): TransactionIsolation
     {
-        $open = $this->holder->isolation() ?? (string) $this->database->scalar('SHOW transaction_isolation');
+        $open = $this->currentTransaction->isolation() ?? (string) $this->database->scalar('SHOW transaction_isolation');
 
-        if (! $this->holder->isHeld() && $this->openTransactionHasNoLimits()) {
+        if (! $this->currentTransaction->isActive() && $this->openTransactionHasNoLimits()) {
             throw CommandTransactionMismatch::for(
                 $run->name(),
                 'the open transaction has no lock and statement limits; open it through the bus or the stack transaction',
@@ -67,7 +67,7 @@ final readonly class JoinOpenTransaction implements Pipe
         }
 
         if ($open !== $run->isolation->value) {
-            $outer = $this->holder->holderName() ?? 'code outside the bus';
+            $outer = $this->currentTransaction->commandName() ?? 'code outside the bus';
 
             throw CommandTransactionMismatch::for(
                 $run->name(),

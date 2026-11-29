@@ -28,7 +28,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
         private TransactionListenerDrain $drain,
         private Publication $publication,
         private ConnectionInterface $database,
-        private TransactionHolder $holder,
+        private CurrentTransaction $currentTransaction,
         private Container $container,
     ) {}
 
@@ -94,7 +94,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
 
         try {
             do {
-                $this->holder->assertNoFailedJoinedCommand();
+                $this->currentTransaction->assertNoFailedJoinedCommand();
                 $work->assertHealthy($unit);
 
                 if ($work->runNextCommand()) {
@@ -121,7 +121,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
                 break;
             } while (true);
 
-            $this->holder->assertNoFailedJoinedCommand();
+            $this->currentTransaction->assertNoFailedJoinedCommand();
             $work->assertHealthy($unit);
         } finally {
             $work->endFinish();
