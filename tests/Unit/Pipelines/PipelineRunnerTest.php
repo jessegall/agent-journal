@@ -9,8 +9,10 @@ use App\Pipelines\Support\BuiltSteps;
 use App\Pipelines\Support\PipelineRunner;
 use App\Pipelines\Support\Step;
 use App\Reflection\CatalogueReflectorFactory;
+use Closure;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Tests\Fixtures\Pipelines\AddOneToCount;
 use Tests\Fixtures\Pipelines\Counted;
 use Tests\Fixtures\Pipelines\CountIntoWordsPipeline;
@@ -19,7 +21,9 @@ use Tests\Fixtures\Pipelines\CountTextPipeline;
 use Tests\Fixtures\Pipelines\CountWords;
 use Tests\Fixtures\Pipelines\CountWordsPipeline;
 use Tests\Fixtures\Pipelines\DropFirstWord;
+use Tests\Fixtures\Pipelines\RefuseEarlyAttempt;
 use Tests\Fixtures\Pipelines\Words;
+use Throwable;
 
 /**
  * A pipeline hands each step's stage to the next, nests pipelines, repeats rounds and chooses steps, is resolved once
@@ -103,6 +107,28 @@ final class PipelineRunnerTest extends TestCase
         $long = $pipelines->runSteps($dropWhenLong, new Words('three small words'), Words::class);
 
         $this->assertSame(['two words', 'small words'], [$short->text, $long->text]);
+    }
+
+    public function test_an_attempted_step_runs_again_from_each_attempts_value_while_its_failure_is_retried(): void
+    {
+        $pipelines = new PipelineRunner(new CatalogueReflectorFactory(), []);
+        $attempted = fn (Closure $retry) => [
+            Step::attempted(
+                RefuseEarlyAttempt::class,
+                run: fn (Words $words, int $attempt) => new Words("attempt {$attempt}"),
+                retry: $retry,
+            ),
+        ];
+
+        $passed = $pipelines->runSteps(
+            $attempted(fn (Throwable $failure) => $failure instanceof RuntimeException),
+            new Words('start'),
+            Words::class,
+        );
+
+        $this->assertSame('attempt 3', $passed->text);
+        $this->expectExceptionMessage('attempt 1 refused');
+        $pipelines->runSteps($attempted(fn () => false), new Words('start'), Words::class);
     }
 
     public function test_a_pipe_handed_a_stage_it_does_not_take_is_named(): void

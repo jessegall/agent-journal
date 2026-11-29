@@ -8,8 +8,8 @@ use App\Bus\Contracts\Pipable;
 use Closure;
 
 /**
- * A step a pipeline lists inline beside its pipes and pipelines: steps repeated round after round, one of two steps
- * run on a condition, or a step a resolver names for each value. It only says what runs; the runner runs it.
+ * A step a pipeline lists inline beside its pipes and pipelines: steps repeated round after round, steps attempted
+ * again after a failure, one of two steps run on a condition, or a step a resolver names for each value. It only says what runs; the runner runs it.
  */
 abstract readonly class Step implements Pipable
 {
@@ -38,6 +38,19 @@ abstract readonly class Step implements Pipable
         string|Step|array $else = [],
     ): ConditionalStep {
         return new ConditionalStep($condition, is_array($then) ? $then : [$then], is_array($else) ? $else : [$else]);
+    }
+
+    /**
+     * Runs the steps and the rest of the pipeline after them, again from a fresh value for each attempt, while a
+     * failure is one the caller retries.
+     *
+     * @param  class-string<Pipable>|Step|list<class-string<Pipable>|Step>  $steps
+     * @param  Closure  $run  takes the value and the attempt's number, from 1, and answers the value the attempt runs on
+     * @param  Closure  $retry  takes the failure and the attempt's value, and answers whether another attempt runs
+     */
+    public static function attempted(string|Step|array $steps, Closure $run, Closure $retry): AttemptedStep
+    {
+        return new AttemptedStep(is_array($steps) ? $steps : [$steps], $run, $retry);
     }
 
     /**

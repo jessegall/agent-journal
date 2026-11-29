@@ -139,6 +139,8 @@ keyed by the pipeline, so a module changes a pipeline's behaviour without touchi
   as its own `$next`.
 - `Step::repeated(steps, while:)` runs the steps round after round while the condition holds. Inside a round, `$next`
   ends at the end of the round.
+- `Step::attempted(steps, run:, retry:)` runs the steps and the rest of the pipeline after them, and runs them again after
+  a failure while `retry` says so; `run` makes each attempt's value from the carried one and the attempt's number. The command transaction pipeline retries a conflicted transaction this way.
 - `Step::resolvedBy(resolver)` runs the pipe or pipeline the resolver names for the value.
 
 ## Inner pipelines and adapters

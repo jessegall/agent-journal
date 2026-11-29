@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Bus\Pipes;
+
+use App\Bus\Contracts\Pipe;
+use App\Bus\Enums\TransactionIsolation;
+use App\Bus\EventUnitLifecycle;
+use App\Bus\Exceptions\CommandTransactionMismatch;
+use App\Bus\OuterTransactionOwner;
+use App\Bus\RunningCommand;
+use App\Bus\Values\CommandOutcome;
+use App\Bus\Values\CommandTransactionRun;
+use App\Support\ActiveEventUnits;
+use Closure;
+use Illuminate\Database\ConnectionInterface;
+
+/**
+ * A command that comes while a transaction is open joins it, with no savepoint, once its isolation and limits fit: a
+ * command inside a running one runs joined to it, the first inside a stack transaction becomes the running command, and
+ * the first inside a registered outer owner's transaction owns its unit.
+ */
+final readonly class JoinOpenTransaction implements Pipe
+{
+    public function __construct(
+        private ConnectionInterface $database,
+        private RunningCommand $running,
+        private EventUnitLifecycle $lifecycle,
+        private ActiveEventUnits $units,
+        private OuterTransactionOwner $outerOwner,
+    ) {}
+
+    /**
+     * @param  Closure(CommandTransactionRun): CommandOutcome  $next
+     */
+    public function handle(CommandTransactionRun $run, Closure $next): CommandOutcome
+    {
+        $joined = $run->inIsolation($this->joinableIsolation($run));
+
+        if (! $this->running->isRunning() && ! $this->isEnlisted()) {
+            throw CommandTransactionMismatch::notEnlisted($run->name());
+        }
+
+        if (! $this->running->isRunning() && $this->isUnownedOuterTransaction()) {
+            return $this->lifecycle->run($this->database, $run->name(), fn () => $next($joined), fn () => null, fn () => null);
+        }
+
+        return $this->lifecycle->within($this->database, fn () => $this->running->isRunning()
+            ? new CommandOutcome($this->running->joined($run->call, fn () => $run->runCommand()->reply))
+            : $next($joined));
+    }
+
+    /**
+     * A command joins only a transaction of its own isolation that has its lock and statement limits; the answer is
+     * that isolation.
+     */
+    private function joinableIsolation(CommandTransactionRun $run): TransactionIsolation
+    {
+        $open = $this->running->isolation() ?? (string) $this->database->scalar('SHOW transaction_isolation');
+
+        if (! $this->running->isRunning() && $this->openTransactionHasNoLimits()) {
+            throw CommandTransactionMismatch::for(
+                $run->name(),
+                'the open transaction has no lock and statement limits; open it through the bus or the stack transaction',
+            );
+        }
+
+        if ($open !== $run->isolation->value) {
+            $outer = $this->running->name() ?? 'code outside the bus';
+
+            throw CommandTransactionMismatch::for(
+                $run->name(),
+                "it needs {$run->isolation->value} and the transaction {$outer} opened is {$open}",
+            );
+        }
+
+        return $run->isolation;
+    }
+
+    /**
+     * Whether an owner enlisted the open transaction: a unit is open on it, or the registered outer owner will open one.
+     */
+    private function isEnlisted(): bool
+    {
+        return $this->units->activeFor($this->database)->isDefined() || $this->outerOwner->isRegistered();
+    }
+
+    /**
+     * Whether the open transaction is the registered outer owner's with no unit yet, so this command owns one.
+     */
+    private function isUnownedOuterTransaction(): bool
+    {
+        return $this->outerOwner->isRegistered() && $this->units->activeFor($this->database)->isEmpty();
+    }
+
+    private function openTransactionHasNoLimits(): bool
+    {
+        return $this->database->scalar("SELECT current_setting('lock_timeout')") === '0';
+    }
+}
