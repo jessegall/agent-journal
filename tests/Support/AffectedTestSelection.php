@@ -85,18 +85,22 @@ final readonly class AffectedTestSelection
     }
 
     /**
-     * A PHPUnit filter that runs exactly the taken methods, each as Class::method with any of its data sets.
+     * A PHPUnit filter that runs exactly the taken methods, with any of their data sets, and every method of the
+     * architecture tests: each class is named once, since a pattern naming every method grows past what PCRE compiles.
      */
     public function filter(): string
     {
         $names = [];
 
-        foreach ([...$this->testsByFile, ...$this->architectureByFile] as $test) {
-            foreach ($test['methods'] as $method) {
-                $names[] = preg_quote("{$test['class']}::{$method}", '/');
-            }
+        foreach ($this->testsByFile as $test) {
+            $methods = implode('|', array_map(fn (string $method) => preg_quote($method, '/'), $test['methods']));
+            $names[] = preg_quote($test['class'], '/')."::(?:{$methods})(?: with data set .*)?";
         }
 
-        return '/^(?:'.implode('|', $names).')(?: with data set .*)?$/';
+        foreach ($this->architectureByFile as $test) {
+            $names[] = preg_quote($test['class'], '/').'::.+';
+        }
+
+        return '/^(?:'.implode('|', $names).')$/';
     }
 }

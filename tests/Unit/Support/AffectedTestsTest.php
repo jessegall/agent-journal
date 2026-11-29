@@ -67,6 +67,31 @@ final class AffectedTestsTest extends TestCase
         $this->assertMatchesRegularExpression($crowded->filter(), 'Fixture\Tests\Architecture\LayersTest::test_names');
     }
 
+    public function test_the_filter_of_a_wide_selection_still_compiles_and_names_only_what_it_takes(): void
+    {
+        $methods = array_map(fn (int $number) => "test_a_long_descriptive_test_method_name_number_{$number}", range(1, 100));
+        $architecture = [];
+
+        foreach (range(1, 400) as $number) {
+            $architecture["tests/Architecture/Rule{$number}Test.php"] = [
+                'class' => "Tests\\Architecture\\Rule{$number}Test",
+                'methods' => array_map(fn (int $method) => "test_rule_{$number}_holds_in_case_{$method}", range(1, 3)),
+            ];
+        }
+
+        $selection = new AffectedTestSelection(
+            ['tests/WideTest.php' => ['class' => 'Tests\\WideTest', 'methods' => $methods]],
+            0,
+            0,
+            $architecture,
+        );
+
+        $this->assertMatchesRegularExpression($selection->filter(), 'Tests\\WideTest::test_a_long_descriptive_test_method_name_number_100');
+        $this->assertMatchesRegularExpression($selection->filter(), 'Tests\\WideTest::test_a_long_descriptive_test_method_name_number_7 with data set #0');
+        $this->assertMatchesRegularExpression($selection->filter(), 'Tests\\Architecture\\Rule400Test::test_rule_400_holds_in_case_3');
+        $this->assertDoesNotMatchRegularExpression($selection->filter(), 'Tests\\WideTest::test_another_method');
+    }
+
     private function affectedBy(string $file): AffectedTestSelection
     {
         return new AffectedTests(base_path(self::TREE))->for([$file]);
