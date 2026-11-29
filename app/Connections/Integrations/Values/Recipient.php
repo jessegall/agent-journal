@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace App\Connections\Integrations\Values;
 
+use App\Connections\Exceptions\InstanceAddressRefused;
 use App\Connections\Integrations\Enums\AuthMechanism;
 use App\Connections\Integrations\Enums\RecipientPurpose;
 use App\Settings\Enums\ActionMethod;
 
 /**
+ * @phpstan-type RecipientSnapshot array{
+ *     purpose: string, name: string, method: string, host: string, port: int, url: string, mechanism: string
+ * }
+ *
  * One destination the journal may send an integration's credentials to: what for, the exact method, host, port and
  * https address template, and how the credentials travel. Typed path values are filled in only at the template's
  * placeholders, each encoded on its own, so a request never reaches a path the approval did not name.
@@ -36,13 +41,15 @@ final readonly class Recipient
         $urlTemplate = $addresses->root($endpoint->address).$endpoint->path;
         $origin = parse_url($addresses->root($endpoint->address));
 
-        return new self($purpose, $name, $method, $origin['host'] ?? '', $origin['port'] ?? 443, $urlTemplate, $mechanism);
+        $host = $origin['host'] ?? throw InstanceAddressRefused::notHttps();
+
+        return new self($purpose, $name, $method, $host, $origin['port'] ?? 443, $urlTemplate, $mechanism);
     }
 
     /**
      * The recipient as an approval kept it, such as the original revoke address a cleanup must still use.
      *
-     * @param  array{purpose: string, name: string, method: string, host: string, port: int, url: string, mechanism: string}  $snapshot
+     * @param  RecipientSnapshot  $snapshot
      */
     public static function fromSnapshot(array $snapshot): self
     {
@@ -71,7 +78,7 @@ final readonly class Recipient
     }
 
     /**
-     * @return array{purpose: string, name: string, method: string, host: string, port: int, url: string, mechanism: string}
+     * @return RecipientSnapshot
      */
     public function snapshot(): array
     {

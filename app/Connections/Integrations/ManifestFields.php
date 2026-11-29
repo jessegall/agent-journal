@@ -27,7 +27,9 @@ final readonly class ManifestFields
             throw IntegrationRefused::field($module, $path === '' ? '/' : $path, 'it is a list, not an object');
         }
 
-        /** @var array<string, mixed> $members */
+        /**
+         * @var array<string, mixed> $members
+         */
         return new self($module, $path, $members);
     }
 
@@ -133,7 +135,9 @@ final readonly class ManifestFields
             }
         }
 
-        /** @var list<non-empty-string> $value */
+        /**
+         * @var list<non-empty-string> $value
+         */
         return $value;
     }
 

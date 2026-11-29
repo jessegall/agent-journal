@@ -15,7 +15,12 @@ final readonly class ScriptDeclaration
 
     private const int LONGEST_TIMEOUT_SECONDS = 60;
 
-    private function __construct(public string $key, public string $path, public string $runtime, public int $timeoutSeconds) {}
+    private function __construct(
+        public string $key,
+        public string $path,
+        public string $runtime,
+        public int $timeoutSeconds,
+    ) {}
 
     public static function read(ManifestFields $fields): self
     {
@@ -28,7 +33,9 @@ final readonly class ScriptDeclaration
         }
 
         if ($timeout < 1 || $timeout > self::LONGEST_TIMEOUT_SECONDS) {
-            throw $fields->refusal('timeoutSeconds', 'it is not between 1 and '.self::LONGEST_TIMEOUT_SECONDS.' seconds');
+            $longest = self::LONGEST_TIMEOUT_SECONDS;
+
+            throw $fields->refusal('timeoutSeconds', "it is not between 1 and {$longest} seconds");
         }
 
         return new self(

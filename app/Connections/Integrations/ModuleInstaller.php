@@ -36,13 +36,19 @@ final readonly class ModuleInstaller
      * Installs the module in the folder; installing the same contents from the same place again answers the receipt
      * it already has.
      */
-    public function install(FilePath $folder, ModuleOrigin|null $origin = null, ModuleDigests|null $approved = null): ModuleInstallReceipt
-    {
+    public function install(
+        FilePath $folder,
+        ModuleOrigin|null $origin = null,
+        ModuleDigests|null $approved = null,
+    ): ModuleInstallReceipt {
         return $this->publish($folder, $origin, $approved, isUpdate: false);
     }
 
-    public function update(FilePath $folder, ModuleOrigin|null $origin = null, ModuleDigests|null $approved = null): ModuleInstallReceipt
-    {
+    public function update(
+        FilePath $folder,
+        ModuleOrigin|null $origin = null,
+        ModuleDigests|null $approved = null,
+    ): ModuleInstallReceipt {
         return $this->publish($folder, $origin, $approved, isUpdate: true);
     }
 
@@ -85,13 +91,20 @@ final readonly class ModuleInstaller
     public function definitions(): array
     {
         return array_values(array_map(
-            fn (ModuleInstallReceipt $receipt) => $this->loader->definitionAt($this->path($receipt->release), $receipt->key),
+            fn (ModuleInstallReceipt $receipt) => $this->loader->definitionAt(
+                $this->path($receipt->release),
+                $receipt->key,
+            ),
             $this->index(),
         ));
     }
 
-    private function publish(FilePath $folder, ModuleOrigin|null $origin, ModuleDigests|null $approved, bool $isUpdate): ModuleInstallReceipt
-    {
+    private function publish(
+        FilePath $folder,
+        ModuleOrigin|null $origin,
+        ModuleDigests|null $approved,
+        bool $isUpdate,
+    ): ModuleInstallReceipt {
         $this->files->makeFolder($this->path(self::INSTALLED), Permissions::Shared);
 
         return $this->files->locked($this->path(self::LOCK), function () use ($folder, $origin, $approved, $isUpdate) {
@@ -112,7 +125,14 @@ final readonly class ModuleInstaller
             }
 
             $release = self::INSTALLED."/{$key}/".substr($origin->revision, 0, 40);
-            $receipt = new ModuleInstallReceipt($key, $origin, $snapshot->digests, $release, $current === null ? '' : $current->release, CarbonImmutable::now()->toIso8601String());
+            $receipt = new ModuleInstallReceipt(
+                $key,
+                $origin,
+                $snapshot->digests,
+                $release,
+                $current === null ? '' : $current->release,
+                CarbonImmutable::now()->toIso8601String(),
+            );
 
             if ($current !== null && $current->isSameContentAs($receipt)) {
                 return $current;
@@ -127,7 +147,8 @@ final readonly class ModuleInstaller
             }
 
             // The whole candidate set is checked before anything becomes active; a duplicate key refuses it.
-            IntegrationRegistry::of([...$shipped, ...$this->definitionsBut($key), $snapshot->definition], new ManifestProvider());
+            $candidates = [...$shipped, ...$this->definitionsBut($key), $snapshot->definition];
+            IntegrationRegistry::of($candidates, new ManifestProvider());
             $this->writeRelease($snapshot, $release, $receipt);
             $this->writeIndex([...$index, $key => $receipt]);
 
@@ -140,7 +161,10 @@ final readonly class ModuleInstaller
      */
     private function definitionsBut(string $key): array
     {
-        return array_values(array_filter($this->definitions(), fn (IntegrationDefinition $definition) => $definition->key !== $key));
+        return array_values(array_filter(
+            $this->definitions(),
+            fn (IntegrationDefinition $definition) => $definition->key !== $key,
+        ));
     }
 
     private function writeRelease(ModuleSnapshot $snapshot, string $release, ModuleInstallReceipt $receipt): void
@@ -157,7 +181,7 @@ final readonly class ModuleInstaller
             $this->files->create($file, $bytes);
         }
 
-        $this->files->create($staging->child('receipt.json'), json_encode($receipt->snapshot(), JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT));
+        $this->files->create($staging->child('receipt.json'), self::json($receipt->snapshot()));
         $this->files->makeFolder($this->path($release)->parent(), Permissions::Shared);
         $this->files->move($staging, $this->path($release));
     }
@@ -168,8 +192,17 @@ final readonly class ModuleInstaller
     private function writeIndex(array $index): void
     {
         $next = $this->path(self::INDEX.'.next');
-        $this->files->write($next, json_encode(array_map(fn (ModuleInstallReceipt $receipt) => $receipt->snapshot(), $index), JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT));
+        $receipts = array_map(fn (ModuleInstallReceipt $receipt) => $receipt->snapshot(), $index);
+        $this->files->write($next, self::json($receipts));
         $this->files->move($next, $this->path(self::INDEX));
+    }
+
+    /**
+     * @param  array<string, mixed>  $value
+     */
+    private static function json(array $value): string
+    {
+        return json_encode($value, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT);
     }
 
     private function path(string $relative): FilePath

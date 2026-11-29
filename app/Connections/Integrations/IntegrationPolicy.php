@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Connections\Integrations;
 
+use App\Connections\Integrations\Declarations\RevokeDeclaration;
 use App\Connections\Integrations\Enums\AuthMechanism;
 use App\Connections\Integrations\Enums\IdentityProfile;
 use App\Connections\Integrations\Enums\RecipientPurpose;
@@ -44,9 +45,23 @@ final readonly class IntegrationPolicy
     ): self {
         $auth = $definition->auth;
         $recipients = [
-            Recipient::at(RecipientPurpose::Authorize, 'authorize', ActionMethod::Get, $addresses, $auth->authorizeEndpoint, AuthMechanism::BrowserRedirect),
-            Recipient::at(RecipientPurpose::Token, 'token', ActionMethod::Post, $addresses, $auth->tokenEndpoint, AuthMechanism::ClientSecretForm),
-            self::revokeRecipient($definition, $addresses),
+            Recipient::at(
+                RecipientPurpose::Authorize,
+                'authorize',
+                ActionMethod::Get,
+                $addresses,
+                $auth->authorizeEndpoint,
+                AuthMechanism::BrowserRedirect,
+            ),
+            Recipient::at(
+                RecipientPurpose::Token,
+                'token',
+                ActionMethod::Post,
+                $addresses,
+                $auth->tokenEndpoint,
+                AuthMechanism::ClientSecretForm,
+            ),
+            self::revokeRecipient($auth->revoke, $addresses),
             Recipient::at(
                 RecipientPurpose::Identity,
                 'identity',
@@ -58,11 +73,25 @@ final readonly class IntegrationPolicy
         ];
 
         foreach ($definition->actions as $action) {
-            $recipients[] = Recipient::at(RecipientPurpose::Action, $action->key, $action->method, $addresses, $action->endpoint, AuthMechanism::BearerToken);
+            $recipients[] = Recipient::at(
+                RecipientPurpose::Action,
+                $action->key,
+                $action->method,
+                $addresses,
+                $action->endpoint,
+                AuthMechanism::BearerToken,
+            );
         }
 
         if ($definition->git !== null) {
-            $recipients[] = Recipient::at(RecipientPurpose::Git, 'git', ActionMethod::Post, $addresses, $definition->git->base, AuthMechanism::GitPassword);
+            $recipients[] = Recipient::at(
+                RecipientPurpose::Git,
+                'git',
+                ActionMethod::Post,
+                $addresses,
+                $definition->git->base,
+                AuthMechanism::GitPassword,
+            );
         }
 
         $byKey = [];
@@ -131,14 +160,14 @@ final readonly class IntegrationPolicy
         return hash('sha256', json_encode($this->snapshot(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
     }
 
-    private static function revokeRecipient(IntegrationDefinition $definition, InstanceAddresses $addresses): Recipient
+    private static function revokeRecipient(RevokeDeclaration $revoke, InstanceAddresses $addresses): Recipient
     {
-        [$method, $mechanism] = match ($definition->auth->revoke->profile) {
+        [$method, $mechanism] = match ($revoke->profile) {
             RevokeProfile::GithubGrant => [ActionMethod::Delete, AuthMechanism::ClientBasic],
             RevokeProfile::FormToken => [ActionMethod::Post, AuthMechanism::BearerToken],
             RevokeProfile::FormClientToken => [ActionMethod::Post, AuthMechanism::ClientSecretForm],
         };
 
-        return Recipient::at(RecipientPurpose::Revoke, 'revoke', $method, $addresses, $definition->auth->revoke->endpoint, $mechanism);
+        return Recipient::at(RecipientPurpose::Revoke, 'revoke', $method, $addresses, $revoke->endpoint, $mechanism);
     }
 }

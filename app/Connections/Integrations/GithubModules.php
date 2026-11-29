@@ -45,7 +45,9 @@ final readonly class GithubModules
 
             $this->processes->newPendingProcess()->run(['git', 'init', '--quiet', $path])->throw();
 
-            if (! $git(['fetch', '--quiet', '--depth', '1', '--no-recurse-submodules', rtrim($repository, '/'), $ref])->successful()) {
+            $fetch = ['fetch', '--quiet', '--depth', '1', '--no-recurse-submodules', rtrim($repository, '/'), $ref];
+
+            if (! $git($fetch)->successful()) {
                 throw ModuleInstallRefused::notFetched($repository, $ref);
             }
 

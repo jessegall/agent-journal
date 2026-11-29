@@ -12,5 +12,8 @@ use App\Connections\Integrations\ModuleBindings;
  */
 interface IntegrationProvider
 {
+    /**
+     * Registers what the module declares, so the journal runs its actions and holds its code until it is approved.
+     */
     public function register(IntegrationDefinition $definition, ModuleBindings $bindings): void;
 }

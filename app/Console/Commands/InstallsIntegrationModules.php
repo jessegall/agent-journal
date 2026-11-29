@@ -20,15 +20,24 @@ use App\Values\FilePath;
  */
 trait InstallsIntegrationModules
 {
-    private function publishModule(Files $files, ModuleInstaller $installer, GithubModules $github, string $source, bool $isUpdate): int
-    {
+    private function publishModule(
+        Files $files,
+        ModuleInstaller $installer,
+        GithubModules $github,
+        string $source,
+        bool $isUpdate,
+    ): int {
         $publish = function (FilePath $folder, ModuleOrigin|null $origin) use ($files, $installer, $isUpdate): int {
             foreach (ModuleSnapshot::of($files, $folder)->description() as $line) {
                 $this->line($line);
             }
 
-            $approved = $this->option('approve-manifest') === null ? null : new ModuleDigests((string) $this->option('approve-manifest'), (string) $this->option('approve-code'));
-            $receipt = $isUpdate ? $installer->update($folder, $origin, $approved) : $installer->install($folder, $origin, $approved);
+            $approved = $this->option('approve-manifest') === null
+                ? null
+                : new ModuleDigests((string) $this->option('approve-manifest'), (string) $this->option('approve-code'));
+            $receipt = $isUpdate
+                ? $installer->update($folder, $origin, $approved)
+                : $installer->install($folder, $origin, $approved);
             $this->info("Installed {$receipt->key} at {$receipt->origin->revision} in {$receipt->release}.");
             $this->call('queue:restart');
 

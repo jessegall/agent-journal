@@ -28,7 +28,9 @@ final readonly class IntegrationTransport
     ];
 
     // Reached only through an operator's trusted instance: private, shared and benchmark networks.
-    private const array PRIVATE = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '100.64.0.0/10', '198.18.0.0/15', 'fc00::/7'];
+    private const array PRIVATE = [
+        '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '100.64.0.0/10', '198.18.0.0/15', 'fc00::/7',
+    ];
 
     /**
      * @param  list<array{host: string, port: int, prefix: string, network: string}>  $trustedInstances

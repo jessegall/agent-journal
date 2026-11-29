@@ -43,7 +43,7 @@ final class IntegrationServiceData extends Data
         return new self(
             $definition->key,
             $definition->label,
-            $definition->addresses->defaultBase->root,
+            $definition->addresses->defaultRoot(),
             $definition->addresses->supportsSelfHosting(),
             $definition->auth->permissions,
             $definition->capabilities,

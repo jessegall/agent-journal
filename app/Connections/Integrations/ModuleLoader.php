@@ -73,9 +73,13 @@ final readonly class ModuleLoader
         }
 
         if ($this->files->stat($manifest)->size > self::LARGEST_MANIFEST_BYTES) {
-            throw IntegrationRefused::unreadable($module, 'its manifest is larger than '.self::LARGEST_MANIFEST_BYTES.' bytes');
+            $largest = self::LARGEST_MANIFEST_BYTES;
+
+            throw IntegrationRefused::unreadable($module, "its manifest is larger than {$largest} bytes");
         }
 
-        return IntegrationDefinition::fromManifest($module, $this->files->readAtMost($manifest, self::LARGEST_MANIFEST_BYTES));
+        $json = $this->files->readAtMost($manifest, self::LARGEST_MANIFEST_BYTES);
+
+        return IntegrationDefinition::fromManifest($module, $json);
     }
 }

@@ -16,13 +16,19 @@ use App\Connections\Integrations\Declarations\ScriptDeclaration;
  */
 final class ModuleBindings
 {
-    /** @var array<string, ActionDeclaration> */
+    /**
+     * @var array<string, ActionDeclaration>
+     */
     private array $actions = [];
 
-    /** @var array<string, BindingDeclaration> */
+    /**
+     * @var array<string, BindingDeclaration>
+     */
     private array $values = [];
 
-    /** @var list<HandlerDeclaration|HookDeclaration|ScriptDeclaration> */
+    /**
+     * @var list<HandlerDeclaration|HookDeclaration|ScriptDeclaration>
+     */
     private array $awaitingApproval = [];
 
     public function registerAction(ActionDeclaration $action): void

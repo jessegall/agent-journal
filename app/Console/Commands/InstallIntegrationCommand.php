@@ -18,7 +18,10 @@ final class InstallIntegrationCommand extends Command
 {
     use InstallsIntegrationModules;
 
-    protected $signature = 'integration:install {source : A local module folder or https://github.com/<owner>/<repository>} {--ref=HEAD : The branch, tag or commit to fetch from GitHub} {--approve-manifest= : The manifest digest you approve} {--approve-code= : The code digest you approve}';
+    protected $signature = 'integration:install {source : A local module folder or https://github.com/<owner>/<repository>}
+        {--ref=HEAD : The branch, tag or commit to fetch from GitHub}
+        {--approve-manifest= : The manifest digest you approve}
+        {--approve-code= : The code digest you approve}';
 
     protected $description = 'Install an integration module';
 

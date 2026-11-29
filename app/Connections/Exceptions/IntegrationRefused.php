@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Connections\Exceptions;
 
 use RuntimeException;
+use Throwable;
 
 /**
  * An integration module the journal refuses before it builds anything from it, naming the module and the JSON path
@@ -14,14 +15,18 @@ final class IntegrationRefused extends RuntimeException
 {
     public const string WHOLE_MANIFEST = '/';
 
-    private function __construct(public readonly string $module, public readonly string $path, string $message)
-    {
-        parent::__construct($message);
+    private function __construct(
+        public readonly string $module,
+        public readonly string $path,
+        string $message,
+        Throwable|null $cause = null,
+    ) {
+        parent::__construct($message, previous: $cause);
     }
 
-    public static function unreadable(string $module, string $reason): self
+    public static function unreadable(string $module, string $reason, Throwable|null $cause = null): self
     {
-        return new self($module, self::WHOLE_MANIFEST, "The integration module {$module} cannot be read: {$reason}.");
+        return new self($module, self::WHOLE_MANIFEST, "The integration module {$module} cannot be read: {$reason}.", $cause);
     }
 
     public static function duplicateMember(string $module, string $path): self
@@ -29,9 +34,9 @@ final class IntegrationRefused extends RuntimeException
         return new self($module, $path, "The integration module {$module} names {$path} twice.");
     }
 
-    public static function field(string $module, string $path, string $reason): self
+    public static function field(string $module, string $path, string $reason, Throwable|null $cause = null): self
     {
-        return new self($module, $path, "The integration module {$module} is refused at {$path}: {$reason}.");
+        return new self($module, $path, "The integration module {$module} is refused at {$path}: {$reason}.", $cause);
     }
 
     public static function duplicateKey(string $key): self

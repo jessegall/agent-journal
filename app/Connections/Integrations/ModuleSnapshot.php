@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Connections\Integrations;
 
 use App\Connections\Exceptions\IntegrationRefused;
+use App\Connections\Integrations\Declarations\ScriptDeclaration;
 use App\Connections\Integrations\Values\ModuleDigests;
 use App\Files\Contracts\Files;
 use App\Files\Enums\EntryType;
@@ -31,7 +32,11 @@ final readonly class ModuleSnapshot
     /**
      * @param  array<string, string>  $files  each file's bytes by its path relative to the module's root
      */
-    private function __construct(public IntegrationDefinition $definition, public ModuleDigests $digests, public array $files) {}
+    private function __construct(
+        public IntegrationDefinition $definition,
+        public ModuleDigests $digests,
+        public array $files,
+    ) {}
 
     public static function of(Files $files, FilePath $folder): self
     {
@@ -61,7 +66,9 @@ final readonly class ModuleSnapshot
             $bytes += $before->size;
 
             if (count($contents) >= self::MOST_FILES || $bytes > self::MOST_BYTES) {
-                throw IntegrationRefused::unreadable($folder->name(), 'it is larger than '.self::MOST_FILES.' files or '.self::MOST_BYTES.' bytes');
+                [$files, $bytes] = [self::MOST_FILES, self::MOST_BYTES];
+
+                throw IntegrationRefused::unreadable($folder->name(), "it is larger than {$files} files or {$bytes} bytes");
             }
 
             $contents[$relative] = $files->readAtMost($entry->path, self::MOST_BYTES);
@@ -84,17 +91,20 @@ final readonly class ModuleSnapshot
     public function description(): array
     {
         $definition = $this->definition;
-        $code = $definition->isDataOnly()
-            ? 'none: the shared provider runs its manifest'
-            : implode(', ', [$definition->provider, ...array_map(fn ($handler) => $handler->class, $definition->handlers), ...array_map(fn ($script) => $script->path, $definition->scripts)]);
+        $code = $definition->isDataOnly() ? 'none: the shared provider runs its manifest' : implode(', ', $definition->code());
+        $addresses = [];
+
+        foreach ($definition->addresses->hosted as $name => $address) {
+            $addresses[] = "{$name} {$address}";
+        }
 
         return [
             "Module {$definition->key} ({$definition->label})",
             "Manifest digest {$this->digests->manifest}",
             "Code digest {$this->digests->code}",
             "Code it runs: {$code}",
-            'Hosted addresses: '.implode(', ', array_map(fn ($name, $address) => "{$name} {$address}", array_keys($definition->addresses->hosted), $definition->addresses->hosted)),
-            'Self-hosted: '.($definition->addresses->supportsSelfHosting() ? 'yes, at the address an owner enters' : 'no'),
+            'Hosted addresses: '.implode(', ', $addresses),
+            'Self-hosted: '.($definition->addresses->supportsSelfHosting() ? 'at the address an owner enters' : 'no'),
             'Capabilities: '.implode(', ', $definition->capabilities),
         ];
     }
@@ -106,18 +116,15 @@ final readonly class ModuleSnapshot
     {
         $manifest = $contents[ModuleLoader::MANIFEST]
             ?? throw IntegrationRefused::unreadable($folderName, 'its folder holds no '.ModuleLoader::MANIFEST.' file');
-        $key = json_decode($manifest, true)['key'] ?? $folderName;
-        $definition = IntegrationDefinition::fromManifest(is_string($key) ? $key : $folderName, $manifest);
-        $scripts = array_map(fn ($script) => $script->path, $definition->scripts);
+        $definition = IntegrationDefinition::fromPackage($manifest);
+        $scripts = array_map(fn (ScriptDeclaration $script) => $script->path, $definition->scripts);
         $code = [];
 
         foreach ($contents as $path => $bytes) {
-            $isCode = (str_starts_with($path, 'src/') && str_ends_with($path, '.php')) || in_array($path, $scripts, true);
-
-            if ($isCode) {
+            if ((str_starts_with($path, 'src/') && str_ends_with($path, '.php')) || in_array($path, $scripts, true)) {
                 $code[] = $path."\0".hash('sha256', $bytes);
-            } elseif ($path !== ModuleLoader::MANIFEST && (preg_match(self::RUNNABLE, $path) === 1 || preg_match(self::DOCUMENTATION, $path) !== 1)) {
-                throw IntegrationRefused::unreadable($definition->key, "{$path} is neither its manifest, its code nor its documentation");
+            } elseif ($path !== ModuleLoader::MANIFEST && ! self::isDocumentation($path)) {
+                throw IntegrationRefused::unreadable($definition->key, "{$path} is not its manifest, code or documentation");
             }
         }
 
@@ -126,5 +133,10 @@ final readonly class ModuleSnapshot
             new ModuleDigests(hash('sha256', $manifest), hash('sha256', implode("\n", $code))),
             $contents,
         );
+    }
+
+    private static function isDocumentation(string $path): bool
+    {
+        return preg_match(self::DOCUMENTATION, $path) === 1 && preg_match(self::RUNNABLE, $path) !== 1;
     }
 }

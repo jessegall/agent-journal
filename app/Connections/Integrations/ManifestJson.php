@@ -25,7 +25,7 @@ final class ManifestJson
         try {
             $decoded = json_decode($json, true, 64, JSON_THROW_ON_ERROR);
         } catch (JsonException $refused) {
-            throw IntegrationRefused::unreadable($module, $refused->getMessage());
+            throw IntegrationRefused::unreadable($module, $refused->getMessage(), $refused);
         }
 
         if (! is_array($decoded) || (array_is_list($decoded) && $decoded !== [])) {

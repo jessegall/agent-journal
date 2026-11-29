@@ -95,7 +95,10 @@ final readonly class IntegrationDefinition
             $fields->objects('handlers'),
         );
         $scripts = array_map(ScriptDeclaration::read(...), $fields->objects('scripts'));
-        $operations = [...array_map(fn ($action) => $action->key, $actions), ...array_map(fn ($handler) => $handler->key, $handlers)];
+        $operations = [
+            ...array_map(fn (ActionDeclaration $action) => $action->key, $actions),
+            ...array_map(fn (HandlerDeclaration $handler) => $handler->key, $handlers),
+        ];
         self::refuseRepeatedKeys($fields, 'actions and handlers', $operations);
         self::refuseRepeatedKeys($fields, 'scripts', array_map(fn ($script) => $script->key, $scripts));
         $scriptKeys = array_map(fn (ScriptDeclaration $script) => $script->key, $scripts);
@@ -114,10 +117,40 @@ final readonly class IntegrationDefinition
             self::routesOf($fields, $addresses),
             $actions,
             $handlers,
-            array_map(fn (ManifestFields $binding) => BindingDeclaration::read($binding, $operations), $fields->objects('bindings')),
-            array_map(fn (ManifestFields $hook) => HookDeclaration::read($hook, $scriptKeys), $fields->objects('hooks')),
+            array_map(
+                fn (ManifestFields $binding) => BindingDeclaration::read($binding, $operations),
+                $fields->objects('bindings'),
+            ),
+            array_map(
+                fn (ManifestFields $hook) => HookDeclaration::read($hook, $scriptKeys),
+                $fields->objects('hooks'),
+            ),
             $scripts,
         );
+    }
+
+    /**
+     * Reads a module's manifest as a package supplies it, whatever folder it came in: its key names the module.
+     */
+    public static function fromPackage(string $json): self
+    {
+        $key = ManifestFields::of('the package', ManifestJson::decode('the package', $json))->string('key');
+
+        return self::fromManifest($key, $json);
+    }
+
+    /**
+     * The PHP classes and scripts of the module's own that would run once approved, its provider first.
+     *
+     * @return list<string>
+     */
+    public function code(): array
+    {
+        return [
+            $this->provider,
+            ...array_map(fn (HandlerDeclaration $handler) => $handler->class, $this->handlers),
+            ...array_map(fn (ScriptDeclaration $script) => $script->path, $this->scripts),
+        ];
     }
 
     /**

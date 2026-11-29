@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Connections\Integrations\Declarations;
 
 use App\Connections\Exceptions\InstanceAddressRefused;
+use App\Connections\Exceptions\IntegrationRefused;
 use App\Connections\Integrations\ManifestFields;
 use App\Connections\Integrations\Values\EndpointTemplate;
 use App\Connections\Integrations\Values\InstanceAddresses;
@@ -34,7 +35,9 @@ final readonly class AddressDeclaration
     {
         $fields->onlyMembers(['defaultBase', 'hosted', 'selfHosted']);
         $hosted = self::addressesOf($fields, 'hosted', isAbsoluteAllowed: true);
-        $selfHosted = $fields->has('selfHosted') ? self::addressesOf($fields, 'selfHosted', isAbsoluteAllowed: false) : [];
+        $selfHosted = $fields->has('selfHosted')
+            ? self::addressesOf($fields, 'selfHosted', isAbsoluteAllowed: false)
+            : [];
 
         if ($selfHosted !== [] && array_keys($selfHosted) !== array_keys($hosted)) {
             throw $fields->refusal('selfHosted', 'it does not name the same addresses as hosted');
@@ -49,6 +52,11 @@ final readonly class AddressDeclaration
     public function names(): array
     {
         return array_keys($this->hosted);
+    }
+
+    public function defaultRoot(): string
+    {
+        return $this->defaultBase->root;
     }
 
     public function supportsSelfHosting(): bool
@@ -83,7 +91,10 @@ final readonly class AddressDeclaration
     {
         $endpoint = $fields->string($name);
 
-        if (preg_match('~^\{([a-z]+)\}(.*)$~', $endpoint, $parts) !== 1 || ! in_array($parts[1], $this->names(), true)) {
+        $startsAtAddress = preg_match('~^\{([a-z]+)\}(.*)$~', $endpoint, $parts) === 1
+            && in_array($parts[1], $this->names(), true);
+
+        if (! $startsAtAddress) {
             throw $fields->refusal($name, 'it does not start at one of the module\'s addresses');
         }
 
@@ -115,8 +126,8 @@ final readonly class AddressDeclaration
 
         try {
             return InstanceBase::fromHttps($defaultBase);
-        } catch (InstanceAddressRefused) {
-            throw $fields->refusal('defaultBase', 'it is not a plain https address');
+        } catch (InstanceAddressRefused $refused) {
+            throw IntegrationRefused::field($fields->module, "{$fields->path}/defaultBase", $refused->getMessage(), $refused);
         }
     }
 
@@ -132,10 +143,9 @@ final readonly class AddressDeclaration
         }
 
         foreach ($addresses as $address => $template) {
-            $path = preg_match('~^\{base\}(.*)$~', $template, $parts) === 1 ? $parts[1] : null;
-            $isValid = $path === null
-                ? $isAbsoluteAllowed && preg_match(self::ORIGIN, $template) === 1
-                : preg_match(self::PATH, $path) === 1 && ! str_ends_with($path, '/');
+            $isValid = preg_match('~^\{base\}(.*)$~', $template, $parts) === 1
+                ? preg_match(self::PATH, $parts[1]) === 1 && ! str_ends_with($parts[1], '/')
+                : $isAbsoluteAllowed && preg_match(self::ORIGIN, $template) === 1;
 
             if (! $isValid) {
                 throw $fields->object($name)->refusal($address, $isAbsoluteAllowed

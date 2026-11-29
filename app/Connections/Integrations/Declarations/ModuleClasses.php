@@ -14,6 +14,8 @@ use Illuminate\Support\Str;
  */
 final class ModuleClasses
 {
+    private const string CLASS_NAME = '~^[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)+$~';
+
     public static function namespaceOf(string $moduleKey): string
     {
         return 'JournalIntegrations\\'.Str::studly($moduleKey).'\\';
@@ -24,13 +26,15 @@ final class ModuleClasses
      */
     public static function in(ManifestFields $fields, string $name, string $namespace): string
     {
-        $class = $fields->matching($name, '~^[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)+$~', 'a PHP class name');
+        $class = $fields->matching($name, self::CLASS_NAME, 'a PHP class name');
 
         if (! str_starts_with($class, $namespace)) {
             throw $fields->refusal($name, "it is not a class of the module's namespace {$namespace}");
         }
 
-        /** @var class-string $class */
+        /**
+         * @var class-string $class
+         */
         return $class;
     }
 

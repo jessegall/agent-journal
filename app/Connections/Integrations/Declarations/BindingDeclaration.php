@@ -12,7 +12,12 @@ use App\Connections\Integrations\ManifestFields;
  */
 final readonly class BindingDeclaration
 {
-    private function __construct(public string $key, public string $source, public string $pointer, public ValueType $type) {}
+    private function __construct(
+        public string $key,
+        public string $source,
+        public string $pointer,
+        public ValueType $type,
+    ) {}
 
     /**
      * @param  list<string>  $operations  the keys of the module's actions and handlers

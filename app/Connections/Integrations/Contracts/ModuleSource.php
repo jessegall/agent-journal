@@ -9,5 +9,8 @@ namespace App\Connections\Integrations\Contracts;
  */
 interface ModuleSource
 {
+    /**
+     * The folder of the module's code, relative to the root of what was fetched.
+     */
     public function folder(): string;
 }

@@ -18,6 +18,6 @@ final readonly class IntegrationPageBuilder implements PageBuilder
 
     public function build(Request $visit): IntegrationPageData
     {
-        return new IntegrationPageData(array_map(IntegrationServiceData::fromModule(...), $this->registry->all()));
+        return IntegrationPageData::from(['services' => array_map(IntegrationServiceData::fromModule(...), $this->registry->all())]);
     }
 }
