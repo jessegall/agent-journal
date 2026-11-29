@@ -41,10 +41,16 @@ final class RunningCommand
         $this->ignoredFailure = null;
 
         try {
-            return $work();
+            $result = $work();
+            $this->assertNoFailedJoinedCommand();
+
+            return $result;
         } finally {
+            // A failure belongs to this run alone: a transaction opened after it, such as one keeping a refusal, is
+            // clean.
             $this->command = null;
             $this->isolation = null;
+            $this->ignoredFailure = null;
         }
     }
 

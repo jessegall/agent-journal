@@ -151,10 +151,8 @@ final readonly class RunInTransaction implements CommandMiddleware
                 $this->database->statement('SET TRANSACTION ISOLATION LEVEL '.strtoupper($isolation));
                 $this->database->statement("SET LOCAL lock_timeout = '{$deadline->lockMilliseconds()}ms'");
                 $this->database->statement("SET LOCAL statement_timeout = '{$deadline->milliseconds}ms'");
-                $commandReply = $this->running->running($call, $isolation, fn () => $this->finishing($call, $next));
-                $this->running->assertNoFailedJoinedCommand();
 
-                return $commandReply;
+                return $this->running->running($call, $isolation, fn () => $this->finishing($call, $next));
             },
             fn () => $this->database->commit(),
             fn () => $this->database->rollBack(),
