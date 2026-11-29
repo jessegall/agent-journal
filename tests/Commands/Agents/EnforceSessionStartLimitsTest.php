@@ -15,6 +15,7 @@ use App\Models\Sessions\SessionRequest;
 use App\Sessions\Enums\StartOriginType;
 use App\Sessions\SessionStartLimits;
 use App\Sessions\StartHeartbeats;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Sessions\Values\StartPolicy;
 use App\Support\ActorReference;
 use App\Support\RecordIdentity;
@@ -104,7 +105,7 @@ final class EnforceSessionStartLimitsTest extends TestCase
             ActorReference::system(),
             None::create(),
         )->startedAs($start->session);
-        SessionPolicy::create($start->session, $request->policy);
+        SessionPolicy::create($start->session, FrozenWorkspace::ofAgent($start->agent), $request->policy);
 
         return $start;
     }

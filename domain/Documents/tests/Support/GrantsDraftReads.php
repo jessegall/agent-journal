@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Support;
 
 use App\Models\Sessions\SessionPolicy;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Sessions\Values\StartPolicy;
 use App\Values\AccessPolicy;
 use App\Values\OperationGrant;
@@ -23,7 +24,7 @@ trait GrantsDraftReads
         $grant = new OperationGrant('docs_drafts_read', [$source]);
         $access = new AccessPolicy([], [], $start->access->processes, [$grant]);
 
-        SessionPolicy::create($parent->session, new StartPolicy(
+        SessionPolicy::create($parent->session, FrozenWorkspace::ofAgent($parent->agent), new StartPolicy(
             $access,
             $start->stopConditions,
             $start->execution,

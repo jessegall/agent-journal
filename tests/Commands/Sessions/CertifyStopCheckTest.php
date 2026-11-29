@@ -10,6 +10,7 @@ use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
 use App\Sessions\Commands\OpenStopCheck\OpenStopCheckCommand;
 use App\Sessions\Commands\RecordStopConditionResults\RecordStopConditionResultsCommand;
 use App\Sessions\Enums\StopConditionResultType;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Sessions\Values\StartPolicy;
 use App\Sessions\Values\StopConditions;
 use App\Values\StopCondition;
@@ -58,7 +59,7 @@ final class CertifyStopCheckTest extends TestCase
     private function withConditions(TestStart $start): TestStart
     {
         $policy = StartPolicy::mainOnHost();
-        SessionPolicy::create($start->session, new StartPolicy(
+        SessionPolicy::create($start->session, FrozenWorkspace::ofAgent($start->agent), new StartPolicy(
             $policy->access,
             new StopConditions([StopCondition::cleanWorktree()]),
             $policy->execution,

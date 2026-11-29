@@ -35,9 +35,11 @@ use App\Models\Hosts\HostInstruction;
 use App\Models\Hosts\HostProcess;
 use App\Models\Support\JournalModel;
 use App\Projects\Enums\ArrangementType;
+use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Exceptions\HostArrangementRefused;
 use App\Projects\Values\StartPlace;
 use App\Records\Contracts\ReadableModel;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Terminals\Enums\TerminalInputType;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -802,25 +804,29 @@ final class Host extends JournalModel implements ReadableModel
     }
 
     /**
-     * Where a main start of an agent of the project runs: for the local project the first serving enrolled host that
-     * runs this placement, in its start folder; for a connected project the relay host of one of its serving bindings,
-     * in that binding's folder. The journal proves the driver's build on that host before the start runs.
+     * Where a main start of the frozen source runs.
      *
      * @throws HostUnavailable
-     * @throws StartRefused when no folder of the connected project serves it now
+     * @throws StartRefused
      */
     public static function resolveRunningStart(
-        Project $project,
+        FrozenWorkspace $workspace,
         string $driver,
         ExecutionModeType $placement,
         DriverType $driverType,
     ): StartPlace {
-        if (! $project->isLocal()) {
-            $binding = ProjectBinding::findServingStart($project, $placement);
+        return match ($workspace->sourceType) {
+            ProjectSourceType::Installation => self::installationStart($driver, $placement, $driverType),
+            ProjectSourceType::Binding => ProjectBinding::findServingStart($workspace, $placement)->startPlace(),
+            ProjectSourceType::Import => ProjectImport::findImportStart($workspace->sourceId, $placement),
+        };
+    }
 
-            return new StartPlace($binding->host_id, $binding->canonical_root);
-        }
-
+    private static function installationStart(
+        string $driver,
+        ExecutionModeType $placement,
+        DriverType $driverType,
+    ): StartPlace {
         $host = new Collection(self::findServingEnrolled())->first(
             fn (self $host) => $host->runsPlacement($placement),
             HostUnavailable::throwing()->forStart($driver, $driverType),

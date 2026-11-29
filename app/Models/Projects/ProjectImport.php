@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace App\Models\Projects;
 
+use App\Agents\Enums\ExecutionModeType;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
 use App\Events\Connections\ProjectImportCloneStarted;
 use App\Events\Connections\ProjectImportFinished;
 use App\Events\Connections\ProjectImportRequested;
+use App\Exceptions\StartRefused;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectMembership;
 use App\Projects\Enums\ProjectImportStatus;
 use App\Projects\Exceptions\ProjectImportRefused;
+use App\Projects\Values\StartPlace;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
@@ -221,6 +224,20 @@ final class ProjectImport extends JournalModel implements ReadableModel
         return Container::getInstance()->make('config')->string('journal.agents.installation_name');
     }
 
+    public function volumeHost(): Host
+    {
+        return Host::query()->findOrFail($this->host_id);
+    }
+
+    public function hostCanRun(Host $host, ExecutionModeType $placement): bool
+    {
+        return $host->id === $this->host_id
+            && $host->arrangement->isContained()
+            && ! $host->isRevoked()
+            && $host->isReachable()
+            && $host->runsPlacement($placement);
+    }
+
     // ----------[ Queries ]----------
 
     public static function findLockedById(string $id): self
@@ -242,6 +259,22 @@ final class ProjectImport extends JournalModel implements ReadableModel
     public static function findReadyById(string $id): self|null
     {
         return self::query()->whereKey($id)->ready()->first();
+    }
+
+    public static function findImportStart(string $id, ExecutionModeType $placement): StartPlace
+    {
+        $import = self::findReadyById($id);
+        if ($import === null) {
+            throw StartRefused::importHostUnavailable();
+        }
+
+        $host = $import->volumeHost();
+
+        if (! $import->hostCanRun($host, $placement)) {
+            throw StartRefused::importHostUnavailable();
+        }
+
+        return new StartPlace($host->id, $host->startFolder());
     }
 
     /**

@@ -30,8 +30,10 @@ use App\Projects\Values\BindingFolder;
 use App\Projects\Values\PresenceReceipt;
 use App\Projects\Values\ProjectWorkspace;
 use App\Projects\Values\ProviderEligibility;
+use App\Projects\Values\StartPlace;
 use App\Reads\Values\RelationRead;
 use App\Records\Contracts\ReadableModel;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Support\TextSearch;
 use App\Values\BindingDocker;
 use App\Values\DriverFamily;
@@ -528,26 +530,28 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
     }
 
     /**
-     * The first unrevoked binding of the connected project that is ready now and whose relay runs the placement, for a
-     * main start of one of the project's agents.
+     * The exact linked folder frozen for a start, if its relay still serves that placement.
      *
-     * @throws StartRefused when no folder of the project serves it now
+     * @throws StartRefused
      */
-    public static function findServingStart(Project $project, ExecutionModeType $placement): self
+    public static function findServingStart(FrozenWorkspace $workspace, ExecutionModeType $placement): self
     {
         $now = CarbonImmutable::now();
+        $binding = self::findServingInstall($workspace->sourceId);
 
-        $bindings = self::query()
-            ->inProject($project->id)
-            ->unrevoked()
-            ->with('host')
-            ->get();
+        if ($binding === null
+            || $binding->project_id !== $workspace->projectId
+            || $binding->readinessAt($now) !== BindingReadiness::Ready
+            || ! $binding->servesPlacementAt($placement, $now)) {
+            throw StartRefused::projectNotServed(Project::findForId($workspace->projectId)->label);
+        }
 
-        return $bindings->first(
-            fn (self $binding) => $binding->readinessAt($now) === BindingReadiness::Ready
-                && $binding->servesPlacementAt($placement, $now),
-            StartRefused::throwing()->projectNotServed($project->label),
-        );
+        return $binding;
+    }
+
+    public function startPlace(): StartPlace
+    {
+        return new StartPlace($this->host_id, $this->canonical_root);
     }
 
     /**

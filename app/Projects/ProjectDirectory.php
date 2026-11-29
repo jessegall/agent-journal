@@ -7,6 +7,7 @@ namespace App\Projects;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
+use App\Agents\Enums\ExecutionModeType;
 use App\Connections\Enums\BindingReadiness;
 use App\Hosts\ArrangementSetting;
 use App\Models\Agents\Agent;
@@ -166,6 +167,10 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
 
         if (! $import->isReady() || $import->environment_id === null) {
             throw ProjectLocationRefused::because(LocationRefusal::ImportsUnavailable);
+        }
+
+        if (! $import->hostCanRun($import->volumeHost(), ExecutionModeType::RequiredContainer)) {
+            throw ProjectLocationRefused::because(LocationRefusal::MachineOffline);
         }
 
         return new ProjectWorkspace(

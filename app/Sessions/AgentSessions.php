@@ -17,9 +17,8 @@ use Carbon\CarbonImmutable;
 use Closure;
 
 /**
- * Starts and ends the journal sessions of agents; a child session names its parent. A session starts under the agent's
- * shared lifecycle lock in the start's transaction, so a retired agent never gets one, and under its start reservation,
- * which two starts never hold together.
+ * Starts and ends agent sessions. A start takes the agent's exclusive start reservation before its shared lifecycle
+ * lock so another start waits without locking the agent row.
  */
 final readonly class AgentSessions
 {
@@ -30,9 +29,8 @@ final readonly class AgentSessions
     ) {}
 
     /**
-     * Takes the agent's shared lifecycle lock for a start, the first lock every start takes, so a retirement waits
-     * for it and a retired agent is refused; then the agent's exclusive start reservation until the commit, so a
-     * competing start waits and sees this one's session. Both stay held past the work, until the transaction ends.
+     * Holds the start reservation, then the shared lifecycle lock, until the transaction ends.
+     * The lifecycle lock refuses a retired agent and makes retirement wait for the start.
      *
      * @template TResult
      *
@@ -43,13 +41,15 @@ final readonly class AgentSessions
      */
     public function lockForStart(Agent $agent, Closure $work): mixed
     {
-        try {
-            $this->lifecycle->lockShared($agent->id);
-        } catch (AgentNotAvailable $retired) {
-            throw StartRefused::forRetiredAgent($agent->id, $retired);
-        }
+        return $this->lock->lock("agent-start:{$agent->id}", function () use ($agent, $work): mixed {
+            try {
+                $this->lifecycle->lockShared($agent->id);
+            } catch (AgentNotAvailable $retired) {
+                throw StartRefused::forRetiredAgent($agent->id, $retired);
+            }
 
-        return $this->lock->lock("agent-start:{$agent->id}", $work);
+            return $work();
+        });
     }
 
     /**

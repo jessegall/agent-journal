@@ -69,7 +69,7 @@ final class AgentWorkspaceTest extends TestCase
     {
         $start = TestStart::start();
 
-        $frozen = SessionPolicy::create($start->session, StartPolicy::mainOnHost());
+        $frozen = SessionPolicy::create($start->session, FrozenWorkspace::ofAgent($start->agent), StartPolicy::mainOnHost());
 
         $this->assertSame(
             FrozenWorkspace::ofAgent($start->agent)->get()->toArray(),
@@ -88,8 +88,8 @@ final class AgentWorkspaceTest extends TestCase
         );
 
         $this->assertEquals(
-            SessionPolicy::create($first->session, StartPolicy::mainOnHost())->execution_policy->workspace,
-            SessionPolicy::create($turnRequest, StartPolicy::mainOnHost())->execution_policy->workspace,
+            SessionPolicy::create($first->session, FrozenWorkspace::ofAgent($first->agent), StartPolicy::mainOnHost())->execution_policy->workspace,
+            SessionPolicy::create($turnRequest, FrozenWorkspace::ofAgent($first->agent), StartPolicy::mainOnHost())->execution_policy->workspace,
         );
     }
 }

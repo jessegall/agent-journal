@@ -9,6 +9,7 @@ use App\Models\Sessions\SessionPolicy;
 use App\Models\Sessions\StopCheck;
 use App\Sessions\Commands\HoldStopCheck\HoldStopCheckCommand;
 use App\Sessions\Enums\StopCheckStatus;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Sessions\Values\StartPolicy;
 use App\Sessions\Values\StopConditions;
 use App\Values\StopCondition;
@@ -43,7 +44,7 @@ final class HoldStopCheckTest extends TestCase
     private function withConditions(TestStart $start): TestStart
     {
         $policy = StartPolicy::mainOnHost();
-        SessionPolicy::create($start->session, new StartPolicy(
+        SessionPolicy::create($start->session, FrozenWorkspace::ofAgent($start->agent), new StartPolicy(
             $policy->access,
             new StopConditions([StopCondition::cleanWorktree()]),
             $policy->execution,

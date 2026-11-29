@@ -14,18 +14,22 @@ use App\Agents\Values\RuntimeIntent;
 use App\Bus\Contracts\CommandHandler;
 use App\Contracts\Work\ActorStackSessions;
 use App\Exceptions\HostUnavailable;
+use App\Exceptions\StartRefused;
 use App\Hosts\ArrangementSetting;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
 use App\Models\Projects\Host;
+use App\Models\Projects\ProjectImport;
 use App\Models\Sessions\SessionPolicy;
+use App\Projects\Enums\ProjectSourceType;
 use App\Sessions\AgentSessions;
 use App\Sessions\Contracts\BuiltInStartProfiles;
 use App\Sessions\Contracts\ProfileSelections;
 use App\Sessions\OpenedRuntime;
 use App\Sessions\PendingStartRegistration;
 use App\Sessions\StartSessions;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Support\ContainerAdmission;
 use App\Values\ModelSelection;
 use App\Values\ProfileKey;
@@ -51,15 +55,13 @@ final readonly class OpenAgentRuntimeHandler implements CommandHandler
     {
         $host = Host::query()->find($command->hostId);
 
-        if ($host === null || $host->isRevoked()) {
+        if ($host === null) {
             throw HostUnavailable::forHost($command->hostId);
         }
 
         if (! $host->permitsFolder($command->folder)) {
             throw StartRootRefused::outsideRoots($command->folder);
         }
-
-        $this->arrangement->assertFits($host);
 
         $parent = $this->parentSessionFor($command);
 
@@ -76,7 +78,13 @@ final readonly class OpenAgentRuntimeHandler implements CommandHandler
             $command->shouldSaveDriverType,
         );
 
+        $requestId = $this->sessions->lockForStart(
+            Agent::query()->findOrFail($command->agentId),
+            fn () => (string) Str::ulid(),
+        );
         $agent = Agent::query()->findOrFail($command->agentId);
+        $workspace = FrozenWorkspace::ofAgent($agent);
+
         // The built-in profiles are installed by the first read of one, so the agent's profile exists from here on.
         $policy = $this->builtInProfiles->policyFor($agent->profile_key);
 
@@ -91,9 +99,14 @@ final readonly class OpenAgentRuntimeHandler implements CommandHandler
         $pinned = $this->drivers->pinned($command->driver, $command->driverType);
         $this->arrangement->assertContainable($pinned->support->supportOf(DriverCapability::RunContained));
 
-        $requestId = $this->sessions->lockForStart($agent, fn () => (string) Str::ulid());
-        // A connected folder's relay runs its agents on the user's own machine, never in this journal's containers.
         $mode = $policy->execution->mode;
+        $workspace->forAll(fn (FrozenWorkspace $workspace) => $this->assertImportPlacement($workspace, $host, $mode));
+
+        if ($host->isRevoked()) {
+            throw HostUnavailable::forHost($host->id);
+        }
+
+        $this->arrangement->assertFits($host);
 
         if ($mode === ExecutionModeType::RequiredContainer && $host->runsPlacement($mode)) {
             $this->containers->admit($selection->driver, $policy->execution);
@@ -111,9 +124,22 @@ final readonly class OpenAgentRuntimeHandler implements CommandHandler
         );
 
         $this->pendingStarts->register($started->session, $account);
-        SessionPolicy::create($started->session, $policy);
+        SessionPolicy::create($started->session, $workspace, $policy);
 
         return $started->opened();
+    }
+
+    private function assertImportPlacement(FrozenWorkspace $workspace, Host $host, ExecutionModeType $mode): void
+    {
+        if ($workspace->sourceType !== ProjectSourceType::Import) {
+            return;
+        }
+
+        $import = ProjectImport::findReadyById($workspace->sourceId);
+
+        if ($import === null || ! $import->hostCanRun($host, $mode)) {
+            throw StartRefused::importHostUnavailable();
+        }
     }
 
     /**

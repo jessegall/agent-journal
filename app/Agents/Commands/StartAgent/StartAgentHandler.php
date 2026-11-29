@@ -24,7 +24,6 @@ use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Drivers\DriverSwitch;
 use App\Models\Projects\Host;
-use App\Models\Projects\Project;
 use App\Models\Sessions\SessionPolicy;
 use App\Models\Sessions\SessionRequest;
 use App\Sessions\AgentSessions;
@@ -35,10 +34,12 @@ use App\Sessions\PendingStartRegistration;
 use App\Sessions\StartedAgent;
 use App\Sessions\StartReceipt;
 use App\Sessions\StartSessions;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Support\ContainerAdmission;
 use App\Values\StackTarget;
 use App\Values\StartRequest;
 use Generator;
+use PhpOption\Option;
 
 /**
  * Starts inside the command's transaction: the request's record first, locked, so a repeat finds its start or refusal;
@@ -98,11 +99,11 @@ final readonly class StartAgentHandler implements CommandHandler
             return $this->receiptOf($request, $session, false);
         }
 
-        // Where the start runs, then the agent's lifecycle and start reservation, then the container's admission, then the
-        // driver's account, then the session: the order of every start.
+        // Reserve before reading the workspace, then admit the container and account before opening a session.
+        $this->sessions->reserveStart(Agent::query()->findOrFail($request->agentId));
         $agent = Agent::query()->findOrFail($request->agentId);
-        $runtime = $this->hostRuntimeOf($request, $agent);
-        $this->sessions->reserveStart($agent);
+        $workspace = FrozenWorkspace::ofAgent($agent);
+        $runtime = $this->hostRuntimeOf($request, $workspace);
 
         if (DriverSwitch::findOpenOf($agent->id)?->stage->blocksWriter() === true) {
             throw AgentBusy::forAgent($agent->id);
@@ -137,7 +138,7 @@ final readonly class StartAgentHandler implements CommandHandler
         $started->session->keepDriverLabel($record->driver_label);
         $this->pendingStarts->register($started->session, $account);
         $this->requestTurnOnHost($started);
-        SessionPolicy::create($started->session, $request->policy);
+        SessionPolicy::create($started->session, $workspace, $request->policy);
         $record->startedAs($started->session);
         $this->pendingSecrets->keep($request->requestId, $started);
 
@@ -152,14 +153,14 @@ final readonly class StartAgentHandler implements CommandHandler
     }
 
     /**
-     * A main start runs where its agent's project runs it: the local project's host that runs its driver build,
-     * placement and driver type in that host's start folder, or a connected project's serving binding in its folder;
-     * a start an owner runs through its own host's start socket opens no runtime here.
+     * A main start's runtime is placed by the workspace it freezes.
+     *
+     * @param  Option<FrozenWorkspace>  $workspace
      *
      * @throws HostUnavailable
-     * @throws StartRefused when no folder of the agent's connected project serves it now
+     * @throws StartRefused
      */
-    private function hostRuntimeOf(StartRequest $request, Agent $agent): RuntimeIntent|null
+    private function hostRuntimeOf(StartRequest $request, Option $workspace): RuntimeIntent|null
     {
         if ($request->origin !== StartOriginType::MainStart) {
             return null;
@@ -169,7 +170,7 @@ final readonly class StartAgentHandler implements CommandHandler
         $build = $this->builds->versionOf($driver);
 
         $place = Host::resolveRunningStart(
-            Project::findForId($agent->project_id),
+            $workspace->get(),
             $driver,
             $request->execution()->mode,
             $request->driverType,
