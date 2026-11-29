@@ -153,7 +153,7 @@ onMounted(() => reader.find(""));
         <template v-else-if="location !== null">
           <span class="min-w-0 flex-1 truncate">
             <span class="text-text">{{ location.label }}</span>
-            <span class="text-text-3"> {{ location.machine }}</span>
+            <span class="ml-1.5 text-text-3">{{ location.machine }}</span>
           </span>
         </template>
         <template v-else>

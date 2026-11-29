@@ -46,7 +46,7 @@ const value = computed({
     </template>
     <template #choice>
       <div class="flex flex-col gap-1">
-        <span :id="choiceLabelId" class="text-field text-text">{{
+        <span :id="choiceLabelId" class="text-field text-text" data-field-label>{{
           part.text
         }}</span>
         <Select

@@ -16,6 +16,7 @@ const emit = defineEmits<{ confirm: []; close: [] }>();
     :open="true"
     :title="`End ${agentName}'s session?`"
     size="sm"
+    :flush="!isWorking && !refusal"
     initial-focus="[data-cancel-end]"
     @close="!isPending && emit('close')"
   >

@@ -12,7 +12,7 @@ type ReloadOptions = {
     onFinish: () => void;
     onCancel: () => void;
 };
-type Visit = { method: string; only: string[]; headers: Record<string, string>; deferredProps?: boolean };
+type Visit = { method: string; only: string[]; headers: Record<string, string>; url: URL; deferredProps?: boolean };
 type BeforeListener = (event: { detail: { visit: Visit } }) => boolean | void;
 
 const reloads: ReloadOptions[] = [];
@@ -38,7 +38,7 @@ vi.mock('@inertiajs/vue3', () => ({
         },
         reload: (options: ReloadOptions) => {
             // The tab's own read goes through the before event too, and must be let through.
-            ownBeforeAnswers.push(fireBefore({ method: 'get', only: options.only, headers: {} }));
+            ownBeforeAnswers.push(fireBefore({ method: 'get', only: options.only, headers: {}, url: new URL(window.location.href) }));
             reloads.push(options);
         },
         visit: vi.fn(),
@@ -59,8 +59,8 @@ async function changes() {
     return { ...module, router, purge, traceLive, shell };
 }
 
-function liveVisit(only: string[] = ['page']): Visit {
-    return { method: 'get', only, headers: {} };
+function liveVisit(only: string[] = ['page'], address = window.location.href): Visit {
+    return { method: 'get', only, headers: {}, url: new URL(address) };
 }
 
 function answer(read: ReloadOptions, how: 'applied' | 'network' | number): void {
@@ -100,17 +100,25 @@ describe('usePageChanges', () => {
     it('never cancels a form, a navigation or a loader call', async () => {
         await changes();
 
-        expect(fireBefore({ method: 'post', only: [], headers: {} })).toBeUndefined();
-        expect(fireBefore({ method: 'get', only: [], headers: {} })).toBeUndefined();
-        expect(fireBefore({ method: 'get', only: ['load_chat_rows'], headers: { 'X-Journal-Loader': 'chat.rows' } }))
+        const here = new URL(window.location.href);
+        expect(fireBefore({ method: 'post', only: [], headers: {}, url: here })).toBeUndefined();
+        expect(fireBefore({ method: 'get', only: [], headers: {}, url: here })).toBeUndefined();
+        expect(fireBefore({ method: 'get', only: ['load_chat_rows'], headers: { 'X-Journal-Loader': 'chat.rows' }, url: here }))
             .toBeUndefined();
+        expect(reloads).toHaveLength(0);
+    });
+
+    it('lets a reload that changes the address through with its data, as choosing a chat does', async () => {
+        await changes();
+
+        expect(fireBefore(liveVisit(['page'], `${window.location.origin}/?agent=agent-2`))).toBeUndefined();
         expect(reloads).toHaveLength(0);
     });
 
     it('lets the first load of deferred live props through, so a page arriving again fills its windows', async () => {
         await changes();
 
-        expect(fireBefore({ method: 'get', only: ['page'], headers: {}, deferredProps: true })).toBeUndefined();
+        expect(fireBefore({ method: 'get', only: ['page'], headers: {}, url: new URL(window.location.href), deferredProps: true })).toBeUndefined();
         expect(reloads).toHaveLength(0);
     });
 

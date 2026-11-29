@@ -361,7 +361,9 @@ function isLiveVisit(visit: PendingVisit): boolean {
     // Inertia sets the flag on the visit it sends for deferred props, though its PendingVisit type does not name it.
     const loadsDeferredProps = 'deferredProps' in visit && visit.deferredProps === true;
 
+    // A signal reads the page's own address again; a reload that changes the address, such as choosing a chat, is not one.
     return visit.method === 'get'
+        && visit.url.search === window.location.search
         && visit.only.length > 0
         && !(LOADER_HEADER in visit.headers)
         && !loadsDeferredProps

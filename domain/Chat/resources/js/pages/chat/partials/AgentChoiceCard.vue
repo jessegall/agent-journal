@@ -117,7 +117,7 @@ function changeDefaults(): void {
         <Avatar :participant="{ kind: 'agent', driver: entry.driver.family }" />
         <span class="min-w-0 flex-1 truncate">
           <span class="text-small text-text">{{ entry.account.label }}</span>
-          <span class="text-meta text-text-3" data-agent-settings> {{ settings }}</span>
+          <span class="ml-1.5 text-meta text-text-3" data-agent-settings>{{ settings }}</span>
         </span>
         <template v-if="choice.isDefault.value">
           <span class="text-meta text-text-3" data-agent-default>Default</span>
