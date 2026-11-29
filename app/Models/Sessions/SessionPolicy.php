@@ -68,7 +68,9 @@ final class SessionPolicy extends JournalModel implements ReadableModel
      */
     public static function create(AgentSession $session, StartPolicy $policy): self
     {
-        $policy = $policy->inWorkspace(FrozenWorkspace::of($session->loadMissing('agent')->agent));
+        $policy = FrozenWorkspace::ofAgent($session->loadMissing('agent')->agent)
+            ->map($policy->inWorkspace(...))
+            ->getOrElse($policy);
         $frozen = new self();
         $frozen->session_id = $session->id;
         $frozen->profile_key = $policy->profileKey;

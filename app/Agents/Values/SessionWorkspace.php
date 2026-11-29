@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Agents\Values;
 
 use App\Files\Values\RelativeWorkspacePath;
-use App\Models\Agents\Agent;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
+use App\Sessions\Values\FrozenWorkspace;
 
 /**
  * What a session's container has at /workspace: its agent's source worked directly, or the agent's own Git worktree
@@ -26,11 +26,9 @@ final readonly class SessionWorkspace
     /**
      * The agent's frozen workspace choice, writable when the session's access changes files.
      */
-    public static function of(Agent $agent, bool $isWritable): self
+    public static function ofFrozen(FrozenWorkspace $workspace, string $agentId, bool $isWritable): self
     {
-        $workspace = $agent->chosenWorkspace()->get();
-
-        return new self($workspace->mode, $workspace->environmentId, $agent->id, $isWritable, $workspace->sourceType);
+        return new self($workspace->mode, $workspace->environmentId, $agentId, $isWritable, $workspace->sourceType);
     }
 
     /**

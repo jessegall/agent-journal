@@ -68,6 +68,7 @@ final readonly class ArrangementSetting
      * workspace and the one account folder it may mount is the session's own, when it has an account. A contained
      * start whose workspace has no source is refused before any container exists.
      *
+     * @param  Option<ProjectWorkspace>  $workspace
      * @param  list<ManifestMount>  $driverMounts  the mounts the session's driver adds
      *
      * @throws WorkspaceSourceMissing
@@ -75,17 +76,23 @@ final readonly class ArrangementSetting
      */
     public function mountRules(
         SelectedAccount|null $account,
-        ProjectWorkspace $workspace,
+        Option $workspace,
         array $driverMounts,
     ): HelperMounts {
         if (! $this->arrangement->isContained()) {
             return HelperMounts::local();
         }
 
+        $accountSource = $account === null ? null : HelperMounts::accountFolder($account->folder());
+
+        if ($workspace->isEmpty()) {
+            return HelperMounts::containedScratch($this->installationName, $accountSource, $driverMounts);
+        }
+
         return HelperMounts::contained(
             $this->installationName,
-            $account === null ? null : HelperMounts::accountFolder($account->folder()),
-            $this->sourceOf($workspace),
+            $accountSource,
+            $this->sourceOf($workspace->get()),
             $driverMounts,
         );
     }

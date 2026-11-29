@@ -418,7 +418,7 @@ final class StartAgentTest extends TestCase
         $frozen = $this->app->make(SessionPolicyReader::class)->policyFor($receipt->sessionId);
         $this->assertSame(1, SessionPolicy::query()->where('session_id', $receipt->sessionId)->count());
         $agent = Agent::query()->findOrFail($request->agentId);
-        $this->assertSame($request->policy->inWorkspace(FrozenWorkspace::of($agent))->digest(), $frozen->digest());
+        $this->assertSame($request->policy->inWorkspace(FrozenWorkspace::ofAgent($agent)->get())->digest(), $frozen->digest());
     }
 
     public function test_a_frozen_policy_cannot_change(): void

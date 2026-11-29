@@ -17,6 +17,7 @@ use App\Hosts\Protocol\Payloads\HostContainerVolumePayload;
 use App\Sessions\Values\ExecutionPolicy;
 use App\Support\HelperMounts;
 use App\Values\ExecutionBudgets;
+use PhpOption\Option;
 
 /**
  * The whole container the journal has its host start, as the host hands it to Docker: the image by digest, the user
@@ -233,6 +234,7 @@ final readonly class ContainerManifest
      * places it, writable only when the session writes, and its driver its own terminal process when the execution
      * policy makes it attachable.
      *
+     * @param  Option<SessionWorkspace>  $workspace
      * @param  list<HostContainerLabelPayload>  $labels
      *
      * @throws ManifestRefused
@@ -241,7 +243,7 @@ final readonly class ContainerManifest
         string $sessionId,
         string $image,
         string $localFolder,
-        SessionWorkspace $workspace,
+        Option $workspace,
         ExecutionPolicy $policy,
         string $network,
         HelperMounts $rules,
