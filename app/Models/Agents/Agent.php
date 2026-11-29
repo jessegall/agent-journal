@@ -26,6 +26,7 @@ use App\Exceptions\ModelMissing;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Models\Inboxes\InboxMember;
+use App\Models\Projects\Project;
 use App\Models\Support\HasProjectColumn;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectScope;
@@ -42,6 +43,7 @@ use App\Values\ProjectSelection;
 use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -67,6 +69,7 @@ use PhpOption\Some;
  * @property DriverType|null $driver_type_preference
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read Project|null $project
  * @property-read Collection<int, InboxMember> $inboxMemberships
  * @property-read int|null $inbox_memberships_count
  *
@@ -88,6 +91,8 @@ final class Agent extends JournalModel implements
     use OrdersByCreation;
     use OrdersById;
     use TakesPartInMessages;
+
+    private const int PROJECT_LIST_MAXIMUM = 100;
 
     /**
      * @return array<string, string>
@@ -356,6 +361,31 @@ final class Agent extends JournalModel implements
         return $agents->keyBy('id')->all();
     }
 
+    /** @return LengthAwarePaginator<int, self> */
+    public static function listedInProject(string $projectId, int $page): LengthAwarePaginator
+    {
+        return self::listedPage(self::query()->inSelection(ProjectSelection::of($projectId)), $page);
+    }
+
+    /** @return LengthAwarePaginator<int, self> */
+    public static function listedOutsideProject(string $projectId, int $page): LengthAwarePaginator
+    {
+        return self::listedPage(self::query()->outsideProject($projectId), $page);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @return LengthAwarePaginator<int, self>
+     */
+    private static function listedPage(Builder $query, int $page): LengthAwarePaginator
+    {
+        $query->unretired()->with('project')->byCreatedAt();
+        $total = $query->count();
+        $last = max(1, (int) ceil($total / self::PROJECT_LIST_MAXIMUM));
+
+        return $query->paginate(self::PROJECT_LIST_MAXIMUM, page: min($page, $last), total: $total);
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -401,4 +431,11 @@ final class Agent extends JournalModel implements
     {
         new ProjectScope(static fn () => $selection, false)->apply($query, $query->getModel());
     }
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function outsideProject(Builder $query, string $projectId): void
+    {
+        $query->where(fn (Builder $outside) => $outside->where('project_id', '!=', $projectId)->orWhereNull('project_id'));
+    }
+
 }

@@ -54,6 +54,8 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
 
     private const string IMPORT_CURSOR_PREFIX = 'imports:';
 
+    private const int PROJECT_LOCATION_MAXIMUM = 100;
+
     public function __construct(
         private CurrentProject $projects,
         private CurrentActor $actors,
@@ -88,6 +90,19 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
 
     public function locations(string $search, string|null $cursor): ProjectLocationPageData
     {
+        return $this->pageOfLocations($search, $cursor, self::LOCATION_PAGE_MAXIMUM);
+    }
+
+    public function locationsOfProject(string $projectId): ProjectLocationPageData
+    {
+        return $this->asOwnerAcrossProjects(fn () => $this->projects->within(
+            ProjectSelection::of($projectId),
+            fn () => $this->pageOfLocations('', null, self::PROJECT_LOCATION_MAXIMUM),
+        ));
+    }
+
+    private function pageOfLocations(string $search, string|null $cursor, int $limit): ProjectLocationPageData
+    {
         if (! $this->canStartAgents()) {
             return $this->locationPage([], null);
         }
@@ -114,7 +129,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             $bindings = ProjectBinding::findStartLocationsAfter(
                 $search,
                 $projectId,
-                self::LOCATION_PAGE_MAXIMUM - count($installation),
+                $limit - count($installation),
                 $cursor,
             );
 
@@ -126,7 +141,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             }
         }
 
-        $space = self::LOCATION_PAGE_MAXIMUM - count($locations);
+        $space = $limit - count($locations);
         $imports = ProjectImport::findStartLocationsAfter($search, $projectId, max(1, $space), $importCursor);
 
         if ($space === 0) {

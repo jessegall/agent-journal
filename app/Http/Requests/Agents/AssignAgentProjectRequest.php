@@ -29,7 +29,7 @@ final class AssignAgentProjectRequest extends AgentProjectRequest
             'place' => ['missing_with:withdraw', 'required_without:withdraw', 'string', WorkspacePlace::validationRule()],
             'allowsDirectWrites' => $this->string('place')->endsWith(':'.WorkspaceMode::Direct->value)
                 ? ['required', 'accepted']
-                : ['missing_with:withdraw', 'sometimes', 'accepted'],
+                : ['missing_with:withdraw', 'sometimes', 'boolean'],
         ];
     }
 

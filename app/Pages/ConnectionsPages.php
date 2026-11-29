@@ -43,6 +43,8 @@ use App\Http\Pages\FilePageData;
 use App\Http\Pages\Integrations\IntegrationPageBuilder;
 use App\Http\Pages\Integrations\IntegrationsPageData;
 use App\Http\Pages\ProjectPageBuilder;
+use App\Http\Pages\Projects\ProjectsPageBuilder;
+use App\Http\Pages\Projects\ProjectsPageData;
 use App\Http\Pages\ProjectPageData;
 use App\Http\Windows\FileWindowBuilder;
 use App\Http\Windows\ProjectWindowBuilder;
@@ -95,6 +97,16 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
                 ->declaredLayout()
                 ->finish()
                 ->at('devices/{code}')
+                ->visibleWhen(ConnectionsOwnerCheck::class),
+            Page::build()
+                ->key('projects')
+                ->title('Projects')
+                ->icon(Icon::Project)
+                ->pageType(ProjectsPageData::class)
+                ->pageBuilder(ProjectsPageBuilder::class)
+                ->declaredLayout()
+                ->finish()
+                ->at('projects')
                 ->visibleWhen(ConnectionsOwnerCheck::class),
             // Shown only once integrations are switched on.
             Page::build()

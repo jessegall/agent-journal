@@ -155,6 +155,11 @@ final class SelectProjectTest extends TestCase
                 return [];
             }
 
+            public function locationsOfProject(string $projectId): ProjectLocationPageData
+            {
+                return $this->locations('', null);
+            }
+
             public function ownerLocations(string $search, string|null $cursor): ProjectLocationPageData
             {
                 return $this->locations($search, $cursor);
