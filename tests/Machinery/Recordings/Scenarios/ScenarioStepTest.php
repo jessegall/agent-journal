@@ -100,7 +100,7 @@ final class ScenarioStepTest extends TestCase
         $chat = $scenario->steps[0]->commandFor($run, $this->app->make(DriverCatalogue::class));
 
         $this->assertInstanceOf(CreateMainAgentCommand::class, $chat);
-        $this->assertSame($project->id, $chat->projectId);
+        $this->assertSame($project->id, $chat->workspace->projectId);
         $this->assertSame(
             ['claude-code', 'claude-haiku-5-5', null, []],
             [$chat->driver, $chat->model, $chat->account, $scenario->agentsMadeBeforePlay()],

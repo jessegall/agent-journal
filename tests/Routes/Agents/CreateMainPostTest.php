@@ -57,12 +57,15 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
         ];
         $agents = fn () => Agent::query()->where('name', 'like', 'Agent %')->pluck('id')->all();
 
-        $this->journal->route('POST', 'agents.create-main', payload: $body)->assertRedirect();
+        // The page sends its request key as the Idempotency-Key header, the same on a repeat of the same post.
+        $key = ['Idempotency-Key' => $body['requestId']];
+
+        $this->journal->route('POST', 'agents.create-main', payload: $body, headers: $key)->assertRedirect();
         $first = $agents();
-        $this->journal->route('POST', 'agents.create-main', payload: $body)
+        $this->journal->route('POST', 'agents.create-main', payload: $body, headers: $key)
             ->assertRedirect()
             ->assertInertiaFlash(CreateMainAgentController::CREATED_AGENT, $first[0]);
-        $this->journal->route('POST', 'agents.create-main', payload: [...$body, 'model' => 'claude-sonnet-5-5']);
+        $this->journal->route('POST', 'agents.create-main', payload: [...$body, 'model' => 'claude-sonnet-5-5'], headers: $key);
 
         $this->assertSame([1, $first], [count($first), $agents()]);
     }
