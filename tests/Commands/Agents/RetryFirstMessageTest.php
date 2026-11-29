@@ -9,8 +9,8 @@ use App\Agents\Commands\RetryFirstMessage\RetryFirstMessageCommand;
 use App\Agents\Exceptions\FirstMessageRetryRefused;
 use App\Bus\Contracts\CommandBus;
 use App\Models\Agents\FirstMessageDelivery;
+use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
@@ -20,17 +20,20 @@ use Tests\TestCase;
 #[TestsCommand(RetryFirstMessageCommand::class)]
 final class RetryFirstMessageTest extends TestCase
 {
-    use RefreshHookDatabase;
+    use CommitsHookRows;
+
+    /**
+     * The retry's resend runs after its commit in a command of its own, so the rows are committed for real.
+     */
+    private const array TABLES = ['first_message_deliveries'];
 
     public function test_a_failed_first_message_is_retried_once_and_a_second_retry_is_refused(): void
     {
         $agent = $this->journal->owner()->idleAgent('Writer')->agentCalled('Writer');
-        $commands = $this->app->make(CommandBus::class);
-        $commands->run(
-            new RecordFirstMessageFailureCommand($agent->id, '01JINBOX000000000000000001', 'Fix it.', 'gone'),
-        );
+        $chat = $this->journal->sharedInbox('Owner', 'Writer')->sharedInboxOf('Owner', 'Writer');
+        $this->journal->asOwner(new RecordFirstMessageFailureCommand($agent->id, $chat->id, 'Fix it.', 'gone'));
 
-        $commands->run(new RetryFirstMessageCommand($agent->id));
+        $this->journal->asOwner(new RetryFirstMessageCommand($agent->id));
 
         $delivery = FirstMessageDelivery::query()->where('agent_id', $agent->id)->sole();
         $this->assertSame(
@@ -39,7 +42,7 @@ final class RetryFirstMessageTest extends TestCase
         );
         $this->journal->assertRefused(
             FirstMessageRetryRefused::class,
-            fn () => $commands->run(new RetryFirstMessageCommand($agent->id)),
+            fn () => $this->journal->asOwner(new RetryFirstMessageCommand($agent->id)),
         );
     }
 
