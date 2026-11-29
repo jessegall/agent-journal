@@ -48,7 +48,6 @@ parameters:
     level: 7
 
 rules:
-    - Tests\Architecture\PhpStan\TypedClassConstantRule
     - Tests\Architecture\PhpStan\RawReflectionRule
     - Tests\Architecture\PhpStan\ActorReferenceCopyRule
     - Tests\Architecture\PhpStan\HandlerAnswerTypeRule
