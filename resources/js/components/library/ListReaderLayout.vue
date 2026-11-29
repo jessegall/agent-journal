@@ -53,6 +53,7 @@ withDefaults(
           </div>
         </template>
         <div
+          class="mx-auto w-full"
           :class="{
             'max-w-190': readerWidth === 'standard',
             'max-w-180': readerWidth === 'settings',

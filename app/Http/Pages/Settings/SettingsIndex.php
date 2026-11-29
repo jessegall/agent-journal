@@ -39,6 +39,7 @@ use App\Support\Layout\LayoutRowData;
 use App\Support\Layout\ListPage;
 use App\Support\Layout\SettingsGroup;
 use App\Support\Layout\SettingsRow;
+use App\Web\Enums\ReaderWidth;
 
 /**
  * The settings of every owner: one section per declared group, General and Connected projects first, then each
@@ -105,6 +106,7 @@ final readonly class SettingsIndex extends SettingsPage
                     ->fillsPage(true)
                     ->finish(),
             )
+            ->withReaderWidth(ReaderWidth::Settings)
             ->withReader(
                 LayoutBackData::build()->href(route('settings.settings', [], false))->label('Settings')->finish(),
                 ...($isFromIntegrations ? [$this->backToIntegrations()] : []),
