@@ -50,7 +50,7 @@ describe("the agent's Model and Effort", () => {
 
     expect(posts[0].url).toBe("/agents/agent-2/model");
     expect(posts[0].body).toMatchObject({ sessionId: "session-1", model: "sonnet" });
-    expect(settings.get("[data-agent-run-change]").text()).toBe("You changed Agent 2 to sonnet · from its next session");
+    expect(settings.get("[data-agent-run-change]").text()).toBe("You changed Agent 2 to sonnet");
   });
 
   it("says a change applies from the next turn while the agent works", async () => {
@@ -61,6 +61,6 @@ describe("the agent's Model and Effort", () => {
     posts[0].outcome.onAccepted();
     await settings.vm.$nextTick();
 
-    expect(settings.get("[data-agent-run-change]").text()).toBe("You changed Agent 2 to high effort · from its next turn");
+    expect(settings.get("[data-agent-run-change]").text()).toBe("You changed Agent 2 to high effort");
   });
 });

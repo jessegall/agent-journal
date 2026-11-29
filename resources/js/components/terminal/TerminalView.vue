@@ -78,7 +78,7 @@ const announcement = computed(
       preview_unavailable: "Terminal preview unavailable",
       not_reporting: "",
       connection_lost: "Terminal connection lost",
-      ended: "Session ended",
+      ended: "Ended",
     })[screen.value.state],
 );
 const alert = computed(() => {

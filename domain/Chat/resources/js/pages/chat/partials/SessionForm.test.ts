@@ -211,12 +211,12 @@ describe("the Switch driver dialog", () => {
     expect(posted.at(-1)?.body).toMatchObject({ stopsTurn: true });
   });
 
-  it("starts nothing for an agent with no session: the choice waits for its next message", async () => {
+  it("says only that an agent with no session is idle", async () => {
     const stopped = agentOn({ sessionId: null, status: statusOf({ sessionState: "stopped", label: "Stopped" }) });
     const form = mount(SessionForm, { props: { agent: stopped } });
     await flushPromises();
 
-    expect(form.get("[data-no-session]").text()).toContain("nothing starts now");
+    expect(form.get("[data-no-session]").text()).toBe("Agent 1 is idle.");
     await form.get('[data-segment="codex"]').trigger("click");
     await flushPromises();
     await switchButton(form).trigger("click");

@@ -78,8 +78,8 @@ const emit = defineEmits<{ newChat: []; switchDriver: []; endSession: []; stopTu
           :disabled="endableAgent === undefined"
           :title="
             endableAgent === undefined
-              ? 'No session is running'
-              : 'Ends the session; the chat stays, and your next message starts a new one'
+              ? 'Idle'
+              : 'Ends the session; the chat stays'
           "
           @click="emit('endSession')"
           >End session</Button

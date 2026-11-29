@@ -40,7 +40,7 @@ enum SessionActivityStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Stopped => 'Stopped',
+            self::Stopped => 'Idle',
             self::Starting => 'Starting',
             self::Working => 'Working',
             self::Idle => 'Idle',

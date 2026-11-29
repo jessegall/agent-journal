@@ -40,7 +40,7 @@ enum AgentLogLineType: string
         return match ($this) {
             self::StartAsked => 'Start asked',
             self::StartRefused => 'Start refused',
-            self::StartEnded => 'Session ended',
+            self::StartEnded => 'Ended',
             self::ProcessStarted => 'Process started',
             self::ProcessEnded => 'Process ended',
             self::ProcessFailed => 'Process failed',

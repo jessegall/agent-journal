@@ -8,7 +8,7 @@ import { computed, ref } from "vue";
 
 /**
  * The Model and Effort of the agent's session, under its menu's header: only the models and efforts its driver offers,
- * and a change says when it applies, from the agent's next turn while it works, else from its next session.
+ * and a change says only what changed.
  */
 const props = defineProps<{ agent: AgentOptionData }>();
 
@@ -28,11 +28,10 @@ function change(setting: "model" | "effort", value: string): void {
 
   const key = newRequestId();
   const route = setting === "model" ? changeAgentModel : changeAgentEffort;
-  const when = props.agent.status.sessionState === "working" ? "from its next turn" : "from its next session";
   refusal.value = null;
   keyedPost(route.url(props.agent.id), { requestId: key, sessionId, [setting]: value }, key, {
     onAccepted: () => {
-      changed.value = `You changed ${props.agent.name} to ${setting === "effort" ? `${value} effort` : value} · ${when}`;
+      changed.value = `You changed ${props.agent.name} to ${setting === "effort" ? `${value} effort` : value}`;
     },
     onRefused: (reason) => (refusal.value = reason ?? `The ${setting} was not changed.`),
     onUncertain: () => (refusal.value = `We could not confirm the ${setting} changed.`),

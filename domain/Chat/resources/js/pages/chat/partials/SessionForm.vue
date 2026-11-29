@@ -93,7 +93,7 @@ function chooseNextStart(choice: DriverChoice): void {
     { requestId: key, ...choiceFields(choice) },
     key,
     {
-      onAccepted: () => (noteAfterChoice.value = `Saved: the next message starts ${props.agent.name} on ${picker.driverLabel.value}.`),
+      onAccepted: () => (noteAfterChoice.value = `You changed ${props.agent.name} to ${picker.driverLabel.value}`),
       onRefused: (reason) => (refusal.value = reason),
       onUncertain: () => (refusal.value = "We could not confirm the choice was saved; open the dialog again."),
     },
@@ -181,7 +181,7 @@ switching.resume();
       </template>
       <template v-if="!hasSession">
         <p class="text-small text-text-3" data-no-session>
-          No session is running: nothing starts now, and the next message starts {{ agent.name }} on the new driver.
+          {{ agent.name }} is idle.
         </p>
       </template>
       <template v-if="switching.progress.value && switching.state.value !== 'idle'">

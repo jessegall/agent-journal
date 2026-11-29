@@ -228,7 +228,7 @@ final class NotifyRequestProgressTest extends TestCase
 
         $this->notifyExit($host, $opened);
 
-        $this->assertSame('Stopped', $this->statusOf($agentId)->label);
+        $this->assertSame('Idle', $this->statusOf($agentId)->label);
     }
 
     public function test_a_stopped_key_script_resumes_from_its_step_or_is_cancelled(): void

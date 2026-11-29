@@ -90,7 +90,7 @@ final class AgentStatusTest extends TestCase
             'dismissed refusal after reload' => [
                 self::stopped(null),
                 SessionActivityStatus::Stopped,
-                'Stopped',
+                'Idle',
                 [],
             ],
             'replayed sessionless receipt' => [

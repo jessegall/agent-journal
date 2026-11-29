@@ -107,7 +107,7 @@ function stateLineOf(screen: TerminalScreen, ageSeconds: number): string {
     not_reporting: `The agent's host stopped reporting; the screen was last updated at ${lastUpdate}`,
     connection_lost:
       "Terminal connection lost; the session still runs. Retry checks whether it is back.",
-    ended: `Session ended at ${timeOfDay(screen.endedAt)}`,
+    ended: `Ended at ${timeOfDay(screen.endedAt)}`,
   }[screen.state];
 }
 

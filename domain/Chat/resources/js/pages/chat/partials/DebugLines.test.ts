@@ -7,7 +7,7 @@ import DebugLines from "./DebugLines.vue";
 const KINDS: Array<[AgentLogLineData["type"], string, boolean]> = [
   ["start-asked", "Start asked", false],
   ["start-refused", "Start refused", true],
-  ["start-ended", "Session ended", false],
+  ["start-ended", "Ended", false],
   ["process-started", "Process started", false],
   ["process-ended", "Process ended", false],
   ["process-failed", "Process failed", true],
