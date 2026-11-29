@@ -4984,10 +4984,14 @@ if(dn)dn.insertAdjacentHTML('beforeend',R19_NOTES.map(([t,x])=>`<div><b>${t}</b>
 {
 const BOOT={};
 const BOOT_STEPS=['Preparing','Starting the agent','Ready'];
-const BOOT_LOG=[['Workspace prepared','agent-journal on MacBook Pro · worktree journal/agent-4'],['Agent started','Claude Code · Opus · High effort'],['Session verified','Work (Max)']];
+const BOOT_LOG=[[['Workspace prepared','agent-journal on MacBook Pro · worktree journal/agent-4'],['Image ready','pinned, already on the machine']],
+  [['Agent started','Claude Code · Opus · High effort'],['Sign-in checked','Work (Max)']],[['Session verified','its first turn is open']]];
 function bootHtml(c){const b=BOOT[c],nm=esc(MEM[agentOf(c)].name),P=PROG[progOf(c)];
-  const row=(t,i)=>{const st=i<b.phase?'done':i===b.phase?'now':'next';
-    return `<li class="bs20 ${st}"><span class="bm20" aria-hidden="true">${st==='done'?I('tick','s14'):st==='now'?'<span class="sd12 working"></span>':'<span class="ring20"></span>'}</span><span>${t}</span>${st==='now'?'<span class="sr20">, now</span>':''}</li>`};
+  /* Round 26 (user 33613): each step is its own disclosure; it unfolds its own log lines under it. */
+  const row=(t,i)=>{const st=i<b.phase?'done':i===b.phase?'now':'next',open=!!(b.steps&&b.steps[i]),lines=b.log.filter(x=>x[3]===i);
+    const body=open?`<div class="sl26" id="bs26-${c}-${i}">${lines.map(([tm,x,y])=>`<div class="dbg"><span class="tm">${tm.slice(0,5)}</span><span class="mk8"><span class="dt"></span></span><span class="tx">${esc(x)} <i>· ${esc(y)}</i></span></div>`).join('')||`<div class="dbg"><span class="tx"><i>${st==='now'?'Working on it':'Nothing yet'}</i></span></div>`}</div>`:'';
+    return `<li class="bs20 ${st}"><button type="button" class="sb26${st==='now'?' live':''}" data-bstep="${c}|${i}" data-fk="bstep:${c}:${i}" aria-expanded="${open}" aria-controls="bs26-${c}-${i}" ${st==='next'?'disabled':''}>
+      <span class="bm20" aria-hidden="true">${st==='done'?I('tick','s14'):st==='now'?'<span class="sd12 working"></span>':'<span class="ring20"></span>'}</span><span class="lb22">${t}</span>${st==='now'?'<span class="dots22" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr20">, now</span>':''}${st==='next'?'':I('caret','s13')}</button>${body}</li>`};
   return `<div class="boot20" role="status" aria-live="polite">
     <span class="mk15 bk20" data-st="working">${P.mk('s14')}</span>
     <h3>Starting ${nm}</h3>
@@ -5002,16 +5006,16 @@ function bootBar(c){const b=BOOT[c];
 const r19Chat=chatHtml;
 chatHtml=function(c){if(BOOT[c]&&BOOT[c].phase<3)return bootHtml(c);return r19Chat(c)};
 const r19Composer=composer;
-composer=function(c){if(BOOT[c]&&BOOT[c].phase<3)return bootBar(c);return r19Composer(c)};
+composer=function(c){if(BOOT[c]&&BOOT[c].phase<3)return '';return r19Composer(c)};
 const clock=()=>{const d=new Date();return [d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':')};
 /* Plays the start: each step a moment, its log line under Log, then the composer. */
 window.bootChat=function(c){const run={};BOOT[c]={phase:0,open:false,log:[],run};STATE[c]='Starting';render();
-  const next=i=>{const b=BOOT[c];if(!b||b.run!==run||!CONV[c])return;b.log.push([clock(),...BOOT_LOG[i]]);
+  const next=i=>{const b=BOOT[c];if(!b||b.run!==run||!CONV[c])return;BOOT_LOG[i].forEach(l=>b.log.push([clock(),...l,i]));
     if(i<2){b.phase=i+1;STATE[c]=i===0?'Starting the agent':'Starting · verifying';render();setTimeout(()=>next(i+1),i===0?1800:900);return}
     b.phase=3;STATE[c]='Idle · waits for you';CONV[c].msgs.push(['ag','now',`${MEM[agentOf(c)].name} here. What should I work on?`]);render();focusFk('compose:'+c)};
   setTimeout(()=>next(0),1600)};
-WIRE_EXTRA.push(on=>on('[data-boottech]',b=>b.onclick=()=>{const k=BOOT[b.dataset.boottech];if(!k)return;k.open=!k.open;render();focusFk('boottech:'+b.dataset.boottech)}));
-STEPS.boot20=['39 · A new chat starting','Agent 4 was just started from New chat. Until it is ready there is no composer: the chat shows, centred both ways, Starting Agent 4 with its mark breathing, and its three steps, Preparing, Starting the agent and Ready, each ticked as it passes; the block holds only that, so nothing in it moves. At the bottom, where the composer will appear, under a short faint line, the current step as a tiny faint entry with its working dots, like the one in the chat; it opens upward, one quiet line per step with its time, and closes again. When it is ready the composer appears, focused, and Agent 4 says hello. Every chat started from New chat opens this way.',''];
+WIRE_EXTRA.push(on=>on('[data-bstep]',b=>b.onclick=()=>{const [c,i]=b.dataset.bstep.split('|'),k=BOOT[c];if(!k)return;k.steps=k.steps||{};k.steps[i]=!k.steps[i];render();focusFk(`bstep:${c}:${i}`)}));
+STEPS.boot20=['39 · A new chat starting','Agent 4 was just started from New chat. Until it is ready there is no composer: the chat shows, centred both ways, Starting Agent 4 with its mark breathing, and its three steps, Preparing, Starting the agent and Ready, each ticked as it passes. Each step is its own disclosure, with no separate log toggle: click a passed or active step to unfold its own log lines under it, in the chat's log style, and click again to fold them; the active step keeps its working dots and its glimmer. The block stays centred while steps open. When it is ready the composer appears, focused, and Agent 4 says hello. Every chat started from New chat opens this way.',''];
 Object.defineProperty(STEPS.boot20,2,{get:()=>`<button class="tbtn" data-again20>Play again</button>`});
 LOADERS.push(()=>{Object.keys(BOOT).forEach(k=>delete BOOT[k]);if(step!=='boot20')return;seed();
   const c=newChat7(),a=agentOf(c),n=PK[c].n;delete PK[c];delete NOSESS[c];MEM[a].name='Agent '+n;CONV[c].name='Agent '+n;MAINS.add(a);
@@ -5049,6 +5053,19 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .bb25 .tl20{bottom:calc(100% - 6px)}
 .td25[aria-expanded=false] .i:last-child{transform:rotate(180deg)}
 .td25[aria-expanded=true] .i:last-child{transform:none}
+/* Round 26: each step is a disclosure; its lines unfold under it in the chat's log style. */
+.bs20{flex-direction:column;align-items:flex-start;gap:2px}
+.sb26{display:inline-flex;align-items:center;gap:10px;padding:0;border:0;background:transparent;font:inherit;font-size:var(--text-small);color:inherit;cursor:pointer;text-align:left}
+.sb26[disabled]{cursor:default}
+.sb26 .i:last-child{width:10px;height:10px;color:var(--text-4);opacity:0;transition:opacity var(--duration-hover) var(--ease-journal)}
+.sb26:hover .i:last-child,.sb26:focus-visible .i:last-child,.sb26[aria-expanded=true] .i:last-child{opacity:1}
+.sb26[aria-expanded=true] .i:last-child{transform:rotate(180deg)}
+.sb26:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+.sb26.live .lb22{background:linear-gradient(90deg,var(--text-2) 0%,var(--text-2) 35%,var(--text) 50%,var(--text-2) 65%,var(--text-2) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gl22 2.8s linear infinite}
+.sb26 .dots22{color:var(--text-3)}
+@media (prefers-reduced-motion:reduce){.sb26.live .lb22{animation:none;background:none;color:inherit}}
+.sl26{display:flex;flex-direction:column;gap:2px;padding:2px 0 4px 24px;min-width:300px}
+.sl26 .dbg{cursor:default}
 .sr20{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>`);
 const R20_NOTES=[['A new chat starting (round 20)','Until the agent is ready the chat has no composer. Centred both ways: the driver mark breathing, Starting Agent n, and three steps (Preparing, Starting the agent, Ready), each ticked as it passes, the current one with the working dot. Under them Log, closed by default and only offered in this state, with one line per step and its time. When ready, the composer appears, focused, and the agent says hello.']];
