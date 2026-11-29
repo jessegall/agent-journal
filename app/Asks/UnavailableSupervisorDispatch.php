@@ -9,7 +9,7 @@ use App\Processes\Contracts\SupervisorDispatch;
 use App\Processes\Values\SupervisorRequest;
 
 /**
- * The supervisor dispatch while no domain provides helpers: no start is possible, so the ask waits and escalates.
+ * The supervisor dispatch while no domain provides subagents: no start is possible, so the ask waits and escalates.
  */
 final readonly class UnavailableSupervisorDispatch implements SupervisorDispatch
 {

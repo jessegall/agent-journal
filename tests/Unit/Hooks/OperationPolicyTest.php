@@ -46,7 +46,7 @@ final class OperationPolicyTest extends TestCase
             1,
         );
 
-        $decision = $this->ready(ProfileBase::readOnlyHelper()->defaultAccess())
+        $decision = $this->ready(ProfileBase::readOnlySubagent()->defaultAccess())
             ->onToolRequested(new ToolRequested($this->hook(), $read));
 
         $this->assertSame(AnswerType::Deny, $decision->answerType());
@@ -54,7 +54,7 @@ final class OperationPolicyTest extends TestCase
 
     public function test_a_reader_reads_and_searches_its_workspace(): void
     {
-        $ready = $this->ready(ProfileBase::readOnlyHelper()->defaultAccess());
+        $ready = $this->ready(ProfileBase::readOnlySubagent()->defaultAccess());
         $read = ClaudeCodeTool::Read->operation(new DriverToolInput(['file_path' => 'app/Models/Task.php']));
         $search = ClaudeCodeTool::Grep->operation(new DriverToolInput(['pattern' => 'Task']));
 
@@ -67,7 +67,7 @@ final class OperationPolicyTest extends TestCase
 
     public function test_a_writer_patch_with_one_forbidden_change_is_denied_whole(): void
     {
-        $writer = ProfileBase::writingHelper()->defaultAccess();
+        $writer = ProfileBase::writingSubagent()->defaultAccess();
         $withoutDeletes = new AccessPolicy($writer->paths, [], ProcessGrants::everything(), [], ['file:delete']);
         $patch = new FileChanges([
             new FileChange('app/Models/Task.php', FileOperation::Edit),

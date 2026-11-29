@@ -40,7 +40,7 @@ final readonly class ProfileBase
         // What its sessions may use in a container on a server; locally every start keeps the defaults.
         public ExecutionBudgets $containedBudgets,
         // Whether its driver is its container's own terminal process, which the host attaches to, again after a
-        // restart: the main agent's is; a helper runs without a terminal.
+        // restart: the main agent's is; a subagent runs without a terminal.
         public bool $isAttachable,
         // How its sessions run when a start names no driver type.
         public DriverType $defaultDriverType,
@@ -71,13 +71,13 @@ final readonly class ProfileBase
     }
 
     /**
-     * A helper that reads and runs commands in a container and changes no workspace file.
+     * A subagent that reads and runs commands in a container and changes no workspace file.
      */
-    public static function readOnlyHelper(): self
+    public static function readOnlySubagent(): self
     {
         return new self(
             'read-only-helper',
-            'Read-only helper',
+            'Read-only subagent',
             'Reads, searches and runs commands in a container, and changes no file of the project.',
             ModelTier::General,
             [...self::journalWork(), AccessType::Execute],
@@ -94,13 +94,13 @@ final readonly class ProfileBase
     }
 
     /**
-     * A helper that changes the workspace, always in a required container, and leaves a clean worktree.
+     * A subagent that changes the workspace, always in a required container, and leaves a clean worktree.
      */
-    public static function writingHelper(): self
+    public static function writingSubagent(): self
     {
         return new self(
             'writing-helper',
-            'Writing helper',
+            'Writing subagent',
             'Changes the project\'s files for one bounded job, in a container of its own.',
             ModelTier::General,
             [...self::journalWork(), ...self::running()],
@@ -123,8 +123,8 @@ final readonly class ProfileBase
     {
         return [
             self::mainAgent(),
-            self::writingHelper(),
-            self::readOnlyHelper(),
+            self::writingSubagent(),
+            self::readOnlySubagent(),
         ];
     }
 

@@ -35,8 +35,8 @@ final class AgentInstructionsTest extends TestCase
     {
         $this->journal->actAsUserId(TestIds::of(7));
         $this->app->make(CommandBus::class)->run(new ActivateProfilesCommand(TestProposals::of(
-            TestProposals::profile('journal-reviewer', ProfileBase::readOnlyHelper(), 'Review_carefully.'),
-            TestProposals::profile('journal-researcher', ProfileBase::readOnlyHelper(), 'Cite_sources.'),
+            TestProposals::profile('journal-reviewer', ProfileBase::readOnlySubagent(), 'Review_carefully.'),
+            TestProposals::profile('journal-researcher', ProfileBase::readOnlySubagent(), 'Cite_sources.'),
         )));
 
         $reviewer = $this->remindersOf($this->sessionOn('journal-reviewer'));

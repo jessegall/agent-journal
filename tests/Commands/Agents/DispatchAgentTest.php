@@ -20,7 +20,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A parent dispatches a helper in its own project: a helper of another project waits for its owner's approval, a
+ * A parent dispatches a subagent in its own project: a subagent of another project waits for its owner's approval, a
  * writer that must finish on a clean worktree never shares the files directly, and no one but a running agent
  * dispatches; each refusal makes no agent (stories 'Default to parent's project', 'Keep child approvals').
  */

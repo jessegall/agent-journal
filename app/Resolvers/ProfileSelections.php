@@ -35,7 +35,7 @@ final readonly class ProfileSelections implements ProfileSelectionsContract
         return $this->selected($profile, $requested, $driverKey, $effort, null);
     }
 
-    public function selectForHelper(ProfileKey $profile, string $parentDriver): ProfileSelection
+    public function selectForSubagent(ProfileKey $profile, string $parentDriver): ProfileSelection
     {
         return $this->selected($profile, ModelSelection::profileDefault(), null, null, $parentDriver);
     }

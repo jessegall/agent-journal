@@ -7,7 +7,7 @@ namespace App\Agents\Commands\DecideAgentDispatch;
 use App\Agents\Commands\DispatchAgent\DispatchReceipt;
 use App\Agents\Enums\DispatchDecision;
 use App\Agents\Exceptions\DispatchRefused;
-use App\Agents\HelperStarts;
+use App\Agents\SubagentDispatcher;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentDispatchRequest;
@@ -16,11 +16,11 @@ use App\Values\ProfileKey;
 
 /**
  * Takes the owner's decision once, on exactly the request shown; an approval rechecks that the parent still runs the
- * session that asked and that the owner may use the place, then starts the helper in the owner's scope.
+ * session that asked and that the owner may use the place, then starts the subagent in the owner's scope.
  */
 final readonly class DecideAgentDispatchHandler implements CommandHandler
 {
-    public function __construct(private ProjectDirectory $directory, private HelperStarts $helpers) {}
+    public function __construct(private ProjectDirectory $directory, private SubagentDispatcher $subagentDispatcher) {}
 
     public function handle(DecideAgentDispatchCommand $command): DispatchReceipt|null
     {
@@ -40,7 +40,7 @@ final readonly class DecideAgentDispatchHandler implements CommandHandler
 
         $request->decide(DispatchDecision::Approved, $command->digest);
 
-        return $this->helpers->start(
+        return $this->subagentDispatcher->start(
             $request->parent_session_id,
             ProfileKey::from($request->profile_key),
             $this->directory->workspaceFor($request->source_id, $request->source_type, $request->workspace_mode),

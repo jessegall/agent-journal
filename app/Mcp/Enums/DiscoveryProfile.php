@@ -7,6 +7,6 @@ namespace App\Mcp\Enums;
 enum DiscoveryProfile: string
 {
     case MainAgent = 'main-agent';
-    case WritingHelper = 'writing-helper';
-    case ReadOnlyHelper = 'read-only-helper';
+    case WritingSubagent = 'writing-helper';
+    case ReadOnlySubagent = 'read-only-helper';
 }

@@ -32,8 +32,8 @@ final class PolicyValuesTest extends TestCase
     public function test_each_role_gets_its_section_51_grants(): void
     {
         $main = ProfileBase::mainAgent()->defaultAccess()->paths[0];
-        $resolver = ProfileBase::readOnlyHelper()->defaultAccess()->paths[0];
-        $writer = ProfileBase::writingHelper()->defaultAccess()->paths[0];
+        $resolver = ProfileBase::readOnlySubagent()->defaultAccess()->paths[0];
+        $writer = ProfileBase::writingSubagent()->defaultAccess()->paths[0];
 
         $this->assertTrue($main->permits(AccessType::Delete));
         $this->assertFalse($main->permits(AccessType::Publish));
@@ -44,7 +44,7 @@ final class PolicyValuesTest extends TestCase
         $this->assertTrue($writer->permits(AccessType::Edit));
         $this->assertTrue($writer->permits(AccessType::Build));
         $this->assertFalse($writer->permits(AccessType::Publish));
-        $this->assertSame([], ProfileBase::writingHelper()->defaultAccess()->destinations);
+        $this->assertSame([], ProfileBase::writingSubagent()->defaultAccess()->destinations);
     }
 
     public function test_a_decision_names_its_rule(): void
@@ -73,7 +73,7 @@ final class PolicyValuesTest extends TestCase
             [],
             1,
         );
-        $writer = ProfileBase::writingHelper()->defaultAccess();
+        $writer = ProfileBase::writingSubagent()->defaultAccess();
         $denying = new AccessPolicy(
             $writer->paths,
             [],
@@ -98,7 +98,7 @@ final class PolicyValuesTest extends TestCase
             [false, AccessRuleType::ExplicitDenial],
             [$denying->decide($push)->isAllowed, $denying->decide($push)->rule],
         );
-        $readOnly = ProfileBase::readOnlyHelper()->defaultAccess();
+        $readOnly = ProfileBase::readOnlySubagent()->defaultAccess();
         $this->assertSame(
             [false, AccessRuleType::NotGranted],
             [$readOnly->decide($edit)->isAllowed, $readOnly->decide($edit)->rule],
@@ -129,10 +129,10 @@ final class PolicyValuesTest extends TestCase
             [StopCondition::CLEAN_WORKTREE],
             array_map(
                 fn (StopCondition $condition) => $condition->key,
-                ProfileBase::writingHelper()->defaultStopConditions(),
+                ProfileBase::writingSubagent()->defaultStopConditions(),
             ),
         );
-        $this->assertSame([], ProfileBase::readOnlyHelper()->defaultStopConditions());
+        $this->assertSame([], ProfileBase::readOnlySubagent()->defaultStopConditions());
         $this->assertSame(30, new StopConditions([])->attemptSeconds);
 
         $this->assertRefused(
@@ -181,7 +181,7 @@ final class PolicyValuesTest extends TestCase
             ],
         );
         $this->assertSame(ExecutionModeType::ProtectedHost, ProfileBase::mainAgent()->defaultExecutionMode());
-        $this->assertSame(ExecutionModeType::RequiredContainer, ProfileBase::readOnlyHelper()->defaultExecutionMode());
+        $this->assertSame(ExecutionModeType::RequiredContainer, ProfileBase::readOnlySubagent()->defaultExecutionMode());
         $this->assertSame(
             ExecutionModeType::RequiredContainer,
             new ExecutionPolicy(
@@ -192,7 +192,7 @@ final class PolicyValuesTest extends TestCase
             )->mode,
         );
 
-        $this->assertTrue(ProfileBase::writingHelper()->isContainerRequired());
+        $this->assertTrue(ProfileBase::writingSubagent()->isContainerRequired());
         $this->assertRefused(
             ExecutionPolicyInvalid::class,
             fn () => new ExecutionPolicy(ExecutionModeType::RequiredContainer, null, $budgets, []),

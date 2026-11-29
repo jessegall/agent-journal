@@ -7,7 +7,7 @@ namespace App\Agents\Enums;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What an agent did: read a file, ran a command, edited a file, started or finished a helper, or posted a message.
+ * What an agent did: read a file, ran a command, edited a file, started or finished a subagent, or posted a message.
  */
 #[TypeScript]
 enum ActivityType: string

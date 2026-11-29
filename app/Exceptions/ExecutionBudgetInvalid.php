@@ -9,7 +9,7 @@ use InvalidArgumentException;
 
 /**
  * Execution budgets a host cannot give: a limit of zero or less, swap different from memory, or more than the host's
- * maximum for one helper.
+ * maximum for one subagent.
  */
 final class ExecutionBudgetInvalid extends InvalidArgumentException implements CommandRefusal
 {

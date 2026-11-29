@@ -7,7 +7,7 @@ namespace App\Agents\Commands\DispatchAgent;
 use App\Agents\Contracts\DispatchAnswer;
 
 /**
- * A helper asked for on another project, waiting for its owner: the request the owner approves or declines, and the
+ * A subagent asked for on another project, waiting for its owner: the request the owner approves or declines, and the
  * digest of exactly what was asked.
  */
 final readonly class DispatchPending implements DispatchAnswer

@@ -13,7 +13,7 @@ use App\Values\StopConditionResultReport;
 /**
  * The host ran a stop attempt's conditions and reports every result at once; the attempt settles as passed, failed
  * or unresolved. The same submission again answers the stored state; a changed one is refused.
- * Run for an authenticated host by the journal itself: a helper never posts its own results.
+ * Run for an authenticated host by the journal itself: a subagent never posts its own results.
  *
  * @extends Command<StopCheckStatus>
  */

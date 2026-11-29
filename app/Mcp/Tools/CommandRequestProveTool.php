@@ -21,7 +21,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[Name(self::NAME)]
 #[IsDestructive(false)]
 #[Dispatches(ProveReaderCommand::class)]
-#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingHelper)]
+#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingSubagent)]
 #[Description("Prove a held command request's reader revision against its sample runs, for the owner's approval.")]
 final class CommandRequestProveTool extends JournalWriteTool
 {

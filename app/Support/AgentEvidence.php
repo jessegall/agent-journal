@@ -31,7 +31,7 @@ final readonly class AgentEvidence
         public bool $canCancelStart,
         public bool $hasTerminal = false,
         public bool $canStop = false,
-        public bool $waitsOnHelpers = false,
+        public bool $waitsOnSubagents = false,
         public bool $canReconcile = false,
         // The readiness of the live session's latest start; none for a session that began from no start record.
         public StartReadiness|null $readiness = null,

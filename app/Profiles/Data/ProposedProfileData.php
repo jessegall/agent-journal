@@ -45,7 +45,7 @@ final class ProposedProfileData extends Data
     ) {}
 
     /**
-     * How many helpers the profile may have; a value it does not know refuses the proposal.
+     * How many subagents the profile may have; a value it does not know refuses the proposal.
      *
      * @throws ProfileProposalRefused
      */

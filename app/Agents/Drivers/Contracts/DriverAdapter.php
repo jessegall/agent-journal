@@ -33,7 +33,7 @@ interface DriverAdapter
 
     /**
      * The driver's own tools that start or reach another agent; they are always denied, since only the journal's
-     * helpers and workers are ever started.
+     * subagents and workers are ever started.
      *
      * @return list<string>
      */

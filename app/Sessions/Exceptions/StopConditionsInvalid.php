@@ -9,7 +9,7 @@ use InvalidArgumentException;
 
 /**
  * Stop conditions that cannot run as defined: too many, too slow, too much output, a repeated key, an executable
- * found by search, or a writing helper without clean-worktree.
+ * found by search, or a writing subagent without clean-worktree.
  */
 final class StopConditionsInvalid extends InvalidArgumentException implements CommandRefusal
 {

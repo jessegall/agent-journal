@@ -21,7 +21,7 @@ use Laravel\Mcp\ResponseFactory;
  * A journal tool that changes something: it hands its checked arguments to one bus command and answers with the
  * receipt; a refusal of that command is the tool's refusal.
  */
-#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingHelper)]
+#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingSubagent)]
 abstract class JournalWriteTool extends JournalTool
 {
     final public function schema(JsonSchema $schema): array

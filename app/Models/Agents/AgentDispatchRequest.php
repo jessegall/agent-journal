@@ -16,8 +16,8 @@ use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
 
 /**
- * A helper a parent asked for on another project, waiting for the owner: the parent and its session, where the
- * helper would work and how, its profile, name and work, and a digest over all of it, so the owner approves exactly
+ * A subagent a parent asked for on another project, waiting for the owner: the parent and its session, where the
+ * subagent would work and how, its profile, name and work, and a digest over all of it, so the owner approves exactly
  * that request, once, and a changed choice needs a new one.
  *
  * @property string $id

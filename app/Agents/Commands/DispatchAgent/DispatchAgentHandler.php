@@ -7,7 +7,7 @@ namespace App\Agents\Commands\DispatchAgent;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Contracts\DispatchAnswer;
 use App\Agents\Exceptions\DispatchRefused;
-use App\Agents\HelperStarts;
+use App\Agents\SubagentDispatcher;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentDispatchRequest;
@@ -20,8 +20,8 @@ use App\Projects\Enums\WorkspaceMode;
 use App\Resolvers\ProfileSelections;
 
 /**
- * Makes the helper in its workspace and starts it under its parent's session, both in this command, so a refused start
- * makes no helper and no checkout. A helper in another project is kept as a request for its owner, and nothing else is
+ * Makes the subagent in its workspace and starts it under its parent's session, both in this command, so a refused start
+ * makes no subagent and no checkout. A subagent in another project is kept as a request for its owner, and nothing else is
  * made until the owner approves it.
  */
 final readonly class DispatchAgentHandler implements CommandHandler
@@ -30,7 +30,7 @@ final readonly class DispatchAgentHandler implements CommandHandler
         private CurrentActor $actors,
         private ProfileSelections $profiles,
         private ProjectDirectory $directory,
-        private HelperStarts $helpers,
+        private SubagentDispatcher $subagentDispatcher,
     ) {}
 
     public function handle(DispatchAgentCommand $command): DispatchAnswer
@@ -42,7 +42,7 @@ final readonly class DispatchAgentHandler implements CommandHandler
             throw DispatchRefused::noParentAgent();
         }
 
-        $profile = $this->profiles->selectForHelper($command->profile, AgentSession::query()->findOrFail($parent->current_session_id)->selection->driver);
+        $profile = $this->profiles->selectForSubagent($command->profile, AgentSession::query()->findOrFail($parent->current_session_id)->selection->driver);
         $writes = $profile->base->mayChangeWorkspaceFiles();
         $mode = $command->workspaceMode ?? ($writes ? WorkspaceMode::Worktree : WorkspaceMode::Direct);
         $mustFinishClean = $profile->startPolicy()->stopConditions->requiresCleanWorktree();
@@ -62,7 +62,7 @@ final readonly class DispatchAgentHandler implements CommandHandler
             throw DispatchRefused::approvalNeeded();
         }
 
-        // A helper of another project waits for its owner, who approves exactly this request; the parent cannot.
+        // A subagent of another project waits for its owner, who approves exactly this request; the parent cannot.
         if ($targetProject !== $parent->project_id) {
             $request = AgentDispatchRequest::ask(
                 $parent,
@@ -80,7 +80,7 @@ final readonly class DispatchAgentHandler implements CommandHandler
             return new DispatchPending($request->id, $request->digest);
         }
 
-        return $this->helpers->start(
+        return $this->subagentDispatcher->start(
             $parent->current_session_id,
             $command->profile,
             $this->directory->workspaceFor($sourceId, $sourceType, $mode),
@@ -91,7 +91,7 @@ final readonly class DispatchAgentHandler implements CommandHandler
     }
 
     /**
-     * The project the source belongs to, read across projects, so a helper of another project is told apart before
+     * The project the source belongs to, read across projects, so a subagent of another project is told apart before
      * anything is made.
      */
     private static function projectOfSource(ProjectSourceType $sourceType, string $sourceId): string|null

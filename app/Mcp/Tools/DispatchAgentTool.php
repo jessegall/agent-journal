@@ -24,7 +24,7 @@ use Symfony\Component\Uid\Ulid;
 #[IsDestructive(false)]
 #[Name('dispatch_agent')]
 #[Dispatches(DispatchAgentCommand::class)]
-#[Description('Start a helper on a profile to do the work you describe: in your own project\'s folder unless source_type and source_id name another place, as a Git worktree of its own for a writer and the files directly for a reader unless workspace_mode says otherwise. A helper on another project needs its owner\'s approval.')]
+#[Description('Start a subagent on a profile to do the work you describe: in your own project\'s folder unless source_type and source_id name another place, as a Git worktree of its own for a writer and the files directly for a reader unless workspace_mode says otherwise. A subagent on another project needs its owner\'s approval.')]
 final class DispatchAgentTool extends JournalWriteTool
 {
     protected function writeSchema(JsonSchema $schema): array
@@ -61,7 +61,7 @@ final class DispatchAgentTool extends JournalWriteTool
     }
 
     /**
-     * The helper's start id, the same for every call under one request key, so a repeated call finds its first start.
+     * The subagent's start id, the same for every call under one request key, so a repeated call finds its first start.
      */
     private static function startIdOf(string $requestKey): string
     {

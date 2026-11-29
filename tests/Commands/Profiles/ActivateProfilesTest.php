@@ -157,7 +157,7 @@ final class ActivateProfilesTest extends TestCase
         $this->assertSame(2, $snapshot->revision);
         $this->assertSame(self::REVIEW_TWICE, $snapshot->instructions);
         $this->assertSame([], $snapshot->skillAllowlist);
-        $this->assertSame(ProfileBase::readOnlyHelper()->key, $snapshot->base->key);
+        $this->assertSame(ProfileBase::readOnlySubagent()->key, $snapshot->base->key);
 
         $profile = Profile::findByKey(ProfileKey::from('journal-reviewer'));
         $this->assertSame(self::REVIEW_ONCE, ProfileRevision::findNumbered($profile, 1)->instructions);
@@ -351,11 +351,11 @@ final class ActivateProfilesTest extends TestCase
 
     public function test_a_reader_profile_is_a_read_only_helper(): void
     {
-        $activation = $this->activateProfile('journal-reviewer', ProfileBase::readOnlyHelper());
+        $activation = $this->activateProfile('journal-reviewer', ProfileBase::readOnlySubagent());
 
         $snapshot = $this->resolver()->snapshotFor(ProfileKey::from('journal-reviewer'));
 
-        $this->assertSame(ProfileBase::readOnlyHelper()->key, $snapshot->base->key);
+        $this->assertSame(ProfileBase::readOnlySubagent()->key, $snapshot->base->key);
         $start = $snapshot->start;
         $this->assertSame(DefaultDrivers::CLAUDE_CODE, $start->preferredDriver);
         $this->assertSame([], $start->stopConditions->conditions);
@@ -366,12 +366,12 @@ final class ActivateProfilesTest extends TestCase
 
     public function test_a_writer_profile_keeps_clean_worktree_and_the_required_container(): void
     {
-        $this->activateProfile('journal-worker', ProfileBase::writingHelper());
+        $this->activateProfile('journal-worker', ProfileBase::writingSubagent());
 
         $snapshot = $this->resolver()->snapshotFor(ProfileKey::from('journal-worker'));
 
         $start = $snapshot->start;
-        $this->assertSame(ProfileBase::writingHelper()->key, $snapshot->base->key);
+        $this->assertSame(ProfileBase::writingSubagent()->key, $snapshot->base->key);
         $this->assertSame(
             [StopCondition::CLEAN_WORKTREE],
             array_map(fn (StopCondition $condition) => $condition->key, $start->stopConditions->conditions),
@@ -386,7 +386,7 @@ final class ActivateProfilesTest extends TestCase
         $this->app->instance(ArrangementSetting::class, ArrangementSetting::fromConfig('contained', 'acme', '{}'));
         $this->app->instance(AgentImage::class, AgentImage::fromConfig($image));
         $this->activateProfile('journal-main', ProfileBase::mainAgent());
-        $this->activateProfile('journal-reviewer', ProfileBase::readOnlyHelper());
+        $this->activateProfile('journal-reviewer', ProfileBase::readOnlySubagent());
 
         $main = $this->resolver()->snapshotFor(ProfileKey::from('journal-main'))->start->execution;
         $helper = $this->resolver()->snapshotFor(ProfileKey::from('journal-reviewer'))->start->execution;
@@ -400,8 +400,8 @@ final class ActivateProfilesTest extends TestCase
     public function test_each_built_in_profile_defaults_to_headless(): void
     {
         $this->activateProfile('journal-main', ProfileBase::mainAgent());
-        $this->activateProfile('journal-reviewer', ProfileBase::readOnlyHelper());
-        $this->activateProfile('journal-worker', ProfileBase::writingHelper());
+        $this->activateProfile('journal-reviewer', ProfileBase::readOnlySubagent());
+        $this->activateProfile('journal-worker', ProfileBase::writingSubagent());
 
         $driverTypes = array_map(
             fn (string $key) => $this->resolver()->snapshotFor(ProfileKey::from($key))->base->defaultDriverType,
@@ -423,7 +423,7 @@ final class ActivateProfilesTest extends TestCase
 
     public function test_the_proposal_file_changes_nothing_the_reader_answers(): void
     {
-        $this->activateProfile('journal-reviewer', ProfileBase::readOnlyHelper());
+        $this->activateProfile('journal-reviewer', ProfileBase::readOnlySubagent());
         $before = $this->resolver()->snapshotFor(ProfileKey::from('journal-reviewer'));
 
         $proposal = ['profiles' => ['journal-reviewer' => ['base' => 'writing-helper']]];
@@ -434,13 +434,13 @@ final class ActivateProfilesTest extends TestCase
         $this->assertSame($before->base->key, $after->base->key);
         $this->assertEquals($before->start->provenance, $after->start->provenance);
         $this->artisan('profile:show', ['key' => 'journal-reviewer'])
-            ->expectsOutputToContain('Starts from: Read-only helper')
+            ->expectsOutputToContain('Starts from: Read-only subagent')
             ->assertSuccessful();
     }
 
     public function test_a_damaged_start_policy_column_fails_the_read(): void
     {
-        $this->activateProfile('journal-reviewer', ProfileBase::readOnlyHelper());
+        $this->activateProfile('journal-reviewer', ProfileBase::readOnlySubagent());
         DB::table('profile_revisions')->update(['start_policy' => '{"class_grants": 3}']);
 
         $this->expectException(CannotCreateData::class);
@@ -534,7 +534,7 @@ final class ActivateProfilesTest extends TestCase
     {
         return TestProposals::profile(
             'journal-reviewer',
-            ProfileBase::readOnlyHelper(),
+            ProfileBase::readOnlySubagent(),
             $instructions,
             ModelTier::Inventive,
             $allowlist,
@@ -656,8 +656,8 @@ final class ActivateProfilesTest extends TestCase
     {
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
         $this->app->make(CommandBus::class)->run(new ActivateProfilesCommand(TestProposals::of(
-            TestProposals::profile(self::EXECUTOR, ProfileBase::writingHelper(), withheldGrants: $withheld),
-            TestProposals::profile(self::WRITER, ProfileBase::writingHelper()),
+            TestProposals::profile(self::EXECUTOR, ProfileBase::writingSubagent(), withheldGrants: $withheld),
+            TestProposals::profile(self::WRITER, ProfileBase::writingSubagent()),
         )));
     }
 

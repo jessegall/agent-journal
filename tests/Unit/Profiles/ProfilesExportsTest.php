@@ -43,13 +43,13 @@ final class ProfilesExportsTest extends TestCase
         $absent = ProfileSnapshot::from([
             'key' => ProfileKey::from('journal-reviewer'),
             'revision' => 1,
-            'base' => ProfileBase::readOnlyHelper(),
+            'base' => ProfileBase::readOnlySubagent(),
             'instructions' => 'Review the change.',
             'preferredTier' => ModelTier::Inventive,
             'skillAllowlist' => null,
             'requiredSkills' => [],
-            'start' => TestStartPolicies::for(ProfileBase::readOnlyHelper()),
-            'authorization' => BuiltInAuthorizations::for(ProfileBase::readOnlyHelper()),
+            'start' => TestStartPolicies::for(ProfileBase::readOnlySubagent()),
+            'authorization' => BuiltInAuthorizations::for(ProfileBase::readOnlySubagent()),
         ]);
         $none = ProfileSnapshot::from([
             ...$absent->all(),

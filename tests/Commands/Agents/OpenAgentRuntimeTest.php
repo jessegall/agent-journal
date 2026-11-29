@@ -377,7 +377,7 @@ final class OpenAgentRuntimeTest extends TestCase
         $this->app->make(CommandBus::class)->run(new ActivateProfilesCommand(TestProposals::of(
             TestProposals::profile(
                 'journal-reviewer',
-                ProfileBase::readOnlyHelper(),
+                ProfileBase::readOnlySubagent(),
                 'Review.',
                 requiredSkills: $requiredSkills,
             ),

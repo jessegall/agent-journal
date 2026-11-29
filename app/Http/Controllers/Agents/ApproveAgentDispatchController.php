@@ -13,7 +13,7 @@ use App\Http\Responses\PageActionAnswers;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * The owner approves a helper a parent asked for on another project, exactly as shown, and returns to the page.
+ * The owner approves a subagent a parent asked for on another project, exactly as shown, and returns to the page.
  */
 final readonly class ApproveAgentDispatchController
 {

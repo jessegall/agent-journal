@@ -483,7 +483,7 @@ final class AgentSession extends JournalModel implements ReadableModel
      */
     public static function isRunningFor(string $sessionId, string $agentId): bool
     {
-        return self::query()->whereKey($sessionId)->running()->ofAgentOrItsHelpers($agentId)->exists();
+        return self::query()->whereKey($sessionId)->running()->ofAgentOrItsSubagents($agentId)->exists();
     }
 
     /**
@@ -728,7 +728,7 @@ final class AgentSession extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofAgentOrItsHelpers(Builder $query, string $agentId): void
+    protected function ofAgentOrItsSubagents(Builder $query, string $agentId): void
     {
         $agentSessions = self::query()->select('id')->ofAgents([$agentId]);
 
@@ -787,7 +787,7 @@ final class AgentSession extends JournalModel implements ReadableModel
      * @param  array<array-key, string>|Builder<covariant Model>|Closure  $ids
      */
     #[Scope]
-    protected function helpersOfAny(Builder $query, array|Builder|Closure $ids): void
+    protected function subagentsOfAny(Builder $query, array|Builder|Closure $ids): void
     {
         $query->whereIn('parent_session_id', $ids);
     }

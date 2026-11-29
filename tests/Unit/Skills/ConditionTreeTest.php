@@ -68,11 +68,11 @@ final class ConditionTreeTest extends TestCase
         );
         $this->assertSame(
             ConditionOutcome::Match,
-            Conditions::profileBases(ProfileBase::readOnlyHelper())->evaluate($this->reviewerOn('codex'))->outcome,
+            Conditions::profileBases(ProfileBase::readOnlySubagent())->evaluate($this->reviewerOn('codex'))->outcome,
         );
         $this->assertSame(
             ConditionOutcome::NoMatch,
-            Conditions::profileBases(ProfileBase::writingHelper())->evaluate($this->reviewerOn('codex'))->outcome,
+            Conditions::profileBases(ProfileBase::writingSubagent())->evaluate($this->reviewerOn('codex'))->outcome,
         );
         $this->assertSame(
             'profile-free',
@@ -255,13 +255,13 @@ final class ConditionTreeTest extends TestCase
         $snapshot = ProfileSnapshot::from([
             'key' => ProfileKey::from('journal-reviewer'),
             'revision' => 1,
-            'base' => ProfileBase::readOnlyHelper(),
+            'base' => ProfileBase::readOnlySubagent(),
             'instructions' => 'Review.',
             'preferredTier' => ModelTier::Inventive,
             'skillAllowlist' => null,
             'requiredSkills' => [],
-            'start' => TestStartPolicies::for(ProfileBase::readOnlyHelper()),
-            'authorization' => BuiltInAuthorizations::for(ProfileBase::readOnlyHelper()),
+            'start' => TestStartPolicies::for(ProfileBase::readOnlySubagent()),
+            'authorization' => BuiltInAuthorizations::for(ProfileBase::readOnlySubagent()),
         ]);
 
         return new SkillContext(

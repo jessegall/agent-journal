@@ -51,7 +51,7 @@ final class JournalProfilesTest extends TestCase
     public function test_a_saved_draft_and_an_activated_profile_read_back_as_their_saved_revision(): void
     {
         $draft = ProfileKey::from('draft-test');
-        $reviewer = TestProposals::profile('journal-reviewer', ProfileBase::readOnlyHelper(), 'Review the change.');
+        $reviewer = TestProposals::profile('journal-reviewer', ProfileBase::readOnlySubagent(), 'Review the change.');
 
         $this->journal->savedProfileDraft($draft, new ScriptSource('first'))->savedProfileDraft(
             $draft,

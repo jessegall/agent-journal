@@ -125,13 +125,13 @@ final class SkillSelectionTest extends TestCase
         $snapshot = ProfileSnapshot::from([
             'key' => ProfileKey::from('journal-reviewer'),
             'revision' => 1,
-            'base' => ProfileBase::readOnlyHelper(),
+            'base' => ProfileBase::readOnlySubagent(),
             'instructions' => 'Review.',
             'preferredTier' => ModelTier::Inventive,
             'skillAllowlist' => $allowlist,
             'requiredSkills' => $required,
-            'start' => TestStartPolicies::for(ProfileBase::readOnlyHelper()),
-            'authorization' => BuiltInAuthorizations::for(ProfileBase::readOnlyHelper()),
+            'start' => TestStartPolicies::for(ProfileBase::readOnlySubagent()),
+            'authorization' => BuiltInAuthorizations::for(ProfileBase::readOnlySubagent()),
         ]);
 
         return new SkillContext(

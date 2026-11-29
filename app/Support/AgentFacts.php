@@ -28,7 +28,7 @@ final readonly class AgentFacts
         public DriverRequest|null $request,
         public DriverSwitch|null $switch,
         public SessionStartOutcome|null $startOutcome,
-        public bool $waitsOnHelpers,
+        public bool $waitsOnSubagents,
         public StartReadiness|null $readiness,
         public bool $waitsForDriverImage,
     ) {}
@@ -59,7 +59,7 @@ final readonly class AgentFacts
             $session !== null && (($isOwnerStart && $startInProgress) || $this->readiness?->isUnverified() === true),
             $this->runtime?->hasScreen() === true,
             $canStop && $session !== null,
-            $this->waitsOnHelpers,
+            $this->waitsOnSubagents,
             $canStop,
             $this->readiness,
             $this->waitsForDriverImage,

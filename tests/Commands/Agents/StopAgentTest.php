@@ -37,7 +37,7 @@ use Tests\TestCase;
 
 /**
  * Stopping an agent: a stopping runtime refuses new requests, two stops of one generation converge on one request, a
- * stop waiting for its helpers says so, and ending the main stops its helpers first.
+ * stop waiting for its subagents says so, and ending the main stops its subagents first.
  */
 #[TestsCommand(StopAgentCommand::class)]
 final class StopAgentTest extends TestCase
@@ -45,7 +45,7 @@ final class StopAgentTest extends TestCase
     use CommitsHookRows;
     use OpensLedgerRuntimes;
 
-    private const string STOPPING_LABEL = 'Stopping · Waiting for helpers';
+    private const string STOPPING_LABEL = 'Stopping · Waiting for subagents';
 
     private const array TABLES = [
         'agents',
@@ -112,8 +112,8 @@ final class StopAgentTest extends TestCase
     public function test_a_stop_waiting_for_its_helpers_says_so(): void
     {
         [, $main] = $this->openRuntime(driverType: DriverType::Headless);
-        [, $helper] = $this->openRuntime(driverType: DriverType::Headless);
-        AgentSession::query()->whereKey($helper->sessionId)->update(['parent_session_id' => $main->sessionId]);
+        [, $subagent] = $this->openRuntime(driverType: DriverType::Headless);
+        AgentSession::query()->whereKey($subagent->sessionId)->update(['parent_session_id' => $main->sessionId]);
         $agentId = $this->agentIdOf($main);
 
         $this->asOwner(new StopAgentCommand($agentId, $main->sessionId, 'stop-main'));
@@ -124,14 +124,14 @@ final class StopAgentTest extends TestCase
     public function test_ending_the_main_stops_its_helpers_first_and_hands_its_own_stop_over_once_they_are_proven(): void
     {
         [$mainHost, $main] = $this->openRuntime(driverType: DriverType::Headless);
-        [$helperHost, $helper] = $this->openRuntime(driverType: DriverType::Headless);
-        AgentSession::query()->whereKey($helper->sessionId)->update(['parent_session_id' => $main->sessionId]);
+        [$helperHost, $subagent] = $this->openRuntime(driverType: DriverType::Headless);
+        AgentSession::query()->whereKey($subagent->sessionId)->update(['parent_session_id' => $main->sessionId]);
         $stopOf = fn (OpenedRuntime $opened) => DriverRequest::query()->where('agent_runtime_id', $opened->runtimeId)
             ->where('operation', DriverOperation::Stop)->sole();
 
         $this->asOwner(new StopAgentCommand($this->agentIdOf($main), $main->sessionId, 'stop-main'));
 
-        $this->assertSame(RuntimeActivity::Stopping, AgentRuntime::query()->findOrFail($helper->runtimeId)->activity);
+        $this->assertSame(RuntimeActivity::Stopping, AgentRuntime::query()->findOrFail($subagent->runtimeId)->activity);
         $this->assertSame(
             [],
             $this->journal->claimRequestsOnHost($mainHost->hostId, 10)->requests,
@@ -143,7 +143,7 @@ final class StopAgentTest extends TestCase
             [DriverOperation::Stop->value],
             array_map(fn ($request) => $request->operation, $helperClaim->requests),
         );
-        $this->notifyExit($helperHost, $helper);
+        $this->notifyExit($helperHost, $subagent);
 
         $mainClaim = $this->journal->claimRequestsOnHost($mainHost->hostId, 10);
         $this->assertSame(
@@ -151,7 +151,7 @@ final class StopAgentTest extends TestCase
             array_map(fn ($request) => $request->operation, $mainClaim->requests),
         );
         $this->assertSame(SessionStatus::Active, AgentSession::query()->findOrFail($main->sessionId)->status);
-        $this->assertSame(RequestProgress::Applied, $stopOf($helper)->progress);
+        $this->assertSame(RequestProgress::Applied, $stopOf($subagent)->progress);
     }
 
     private function statusOf(string $agentId): AgentStatus

@@ -70,7 +70,7 @@ final class AgentStatusDecision
 
     /**
      * An accepted stop of the live session decides until the exit of its generation is proved: Stopping while it is
-     * under way or applied without that proof, waiting for helpers while they still run, unconfirmed when its delivery
+     * under way or applied without that proof, waiting for subagents while they still run, unconfirmed when its delivery
      * is uncertain or the host falls silent, and Retry stop when it failed and may be sent again to the same target.
      */
     private static function stopping(AgentEvidence $evidence, DriverRequestStatus $stop): AgentStatus|null
@@ -118,8 +118,8 @@ final class AgentStatusDecision
             return null;
         }
 
-        $label = $stop->progress === RequestProgress::Accepted && $evidence->waitsOnHelpers
-            ? 'Stopping · Waiting for helpers'
+        $label = $stop->progress === RequestProgress::Accepted && $evidence->waitsOnSubagents
+            ? 'Stopping · Waiting for subagents'
             : SessionActivityStatus::Stopping->label();
 
         return self::labelled(SessionActivityStatus::Stopping, $label, $evidence, [], $operation);

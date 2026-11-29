@@ -35,7 +35,7 @@ enum AccessType: string
     }
 
     /**
-     * Whether this access changes files or runs what changes them, which a read-only helper's workspace never allows.
+     * Whether this access changes files or runs what changes them, which a read-only subagent's workspace never allows.
      */
     public function changesFiles(): bool
     {

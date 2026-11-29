@@ -22,7 +22,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * The owner decides a helper request for another project once, on exactly the request shown: a second decision, a
+ * The owner decides a subagent request for another project once, on exactly the request shown: a second decision, a
  * request changed since it was shown, or a parent that no longer runs the session that asked, is refused (story
  * 'Choose a second project').
  */

@@ -9,7 +9,7 @@ use App\Engine\Enums\RefusalCode;
 use RuntimeException;
 
 /**
- * The facts a skill selection needs cannot be read for this agent: it never started, or it is a helper started
+ * The facts a skill selection needs cannot be read for this agent: it never started, or it is a subagent started
  * without the profile it needs. Nothing is selected for it.
  */
 final class SkillContextUnavailable extends RuntimeException implements CodedRefusal

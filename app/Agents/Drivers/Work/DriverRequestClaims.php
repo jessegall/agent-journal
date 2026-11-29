@@ -24,7 +24,7 @@ use App\Values\StackTarget;
 use Illuminate\Support\Collection;
 
 /**
- * Hands out the pending requests of the runtimes given in turn per runtime; a session's stop waits until its helpers
+ * Hands out the pending requests of the runtimes given in turn per runtime; a session's stop waits until its subagents
  * are proven stopped. A wake of an idle session with no pending work anywhere is settled as NoWork here and never
  * handed out, so no turn starts for nothing.
  */
@@ -87,13 +87,13 @@ final readonly class DriverRequestClaims
         $now = $this->clock->now();
         $sessions = $this->sessionsOf($runtimes);
         $starts = SessionProcess::resolveLatestIdsOfSessions($sessions);
-        $waitingOnHelpers = AgentRuntime::resolveSessionsWaitingOnHelpers($sessions);
+        $waitingOnSubagents = AgentRuntime::resolveSessionsWaitingOnSubagents($sessions);
         $claimed = [];
 
         foreach ($control as $request) {
             $runtime = $runtimes->get($request->agent_runtime_id);
 
-            if ($this->isStopWaitingOnHelpers($request, $runtime, $waitingOnHelpers)) {
+            if ($this->isStopWaitingOnSubagents($request, $runtime, $waitingOnSubagents)) {
                 continue;
             }
 
@@ -198,11 +198,11 @@ final readonly class DriverRequestClaims
     }
 
     /**
-     * A stop of a session whose helpers are not all proven stopped stays waiting, so the helpers end first.
+     * A stop of a session whose subagents are not all proven stopped stays waiting, so the subagents end first.
      *
      * @param  list<string>  $waiting
      */
-    private function isStopWaitingOnHelpers(DriverRequest $request, AgentRuntime $runtime, array $waiting): bool
+    private function isStopWaitingOnSubagents(DriverRequest $request, AgentRuntime $runtime, array $waiting): bool
     {
         return $request->operation === DriverOperation::Stop
             && in_array($runtime->agent_session_id, $waiting, true);

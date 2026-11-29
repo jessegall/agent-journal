@@ -8,7 +8,7 @@ use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Enums\StopConditionResultType;
 
 /**
- * Where a stop attempt stands and how each of its conditions ended, by condition key, with the summaries a helper
+ * Where a stop attempt stands and how each of its conditions ended, by condition key, with the summaries a subagent
  * reads; never the raw output.
  */
 final readonly class StopCheckResult
@@ -42,7 +42,7 @@ final readonly class StopCheckResult
     }
 
     /**
-     * The reasons of the conditions that refused the stop, one line each, for the helper to act on.
+     * The reasons of the conditions that refused the stop, one line each, for the subagent to act on.
      */
     public function failureSummary(): string
     {

@@ -12,8 +12,8 @@ use App\Policies\AgentMaintenancePolicy;
 use App\Support\Command;
 
 /**
- * The owner approves or declines a helper a parent asked for on another project, exactly as shown: Approve starts that
- * helper once, Decline starts nothing. The answer is the started helper's receipt, none for a decline.
+ * The owner approves or declines a subagent a parent asked for on another project, exactly as shown: Approve starts that
+ * subagent once, Decline starts nothing. The answer is the started subagent's receipt, none for a decline.
  *
  * @extends Command<DispatchReceipt|null>
  */

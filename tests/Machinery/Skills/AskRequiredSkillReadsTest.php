@@ -158,7 +158,7 @@ final class AskRequiredSkillReadsTest extends TestCase
     {
         $profile = TestProposals::profile(
             'journal-reviewer',
-            ProfileBase::readOnlyHelper(),
+            ProfileBase::readOnlySubagent(),
             'Review.',
             requiredSkills: $skills,
         );

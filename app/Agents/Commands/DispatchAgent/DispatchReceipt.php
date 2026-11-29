@@ -8,7 +8,7 @@ use App\Agents\Contracts\DispatchAnswer;
 use App\Projects\Enums\WorkspaceMode;
 
 /**
- * The helper a parent dispatched: the agent and its session, and where it works and what it may do there, as the
+ * The subagent a parent dispatched: the agent and its session, and where it works and what it may do there, as the
  * parent's chat names the start.
  */
 final readonly class DispatchReceipt implements DispatchAnswer
@@ -36,7 +36,7 @@ final readonly class DispatchReceipt implements DispatchAnswer
     }
 
     /**
-     * The start as the parent reads it: where the helper works, in which mode, and whether it may write.
+     * The start as the parent reads it: where the subagent works, in which mode, and whether it may write.
      */
     public function line(string $parentName, string $helperName): string
     {

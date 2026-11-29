@@ -28,9 +28,9 @@ interface ProfileSelections
     ): ProfileSelection;
 
     /**
-     * A helper's start on its profile's default model, on its parent's driver when the profile names none.
+     * A subagent's start on its profile's default model, on its parent's driver when the profile names none.
      *
      * @throws ProfileMissing
      */
-    public function selectForHelper(ProfileKey $profile, string $parentDriver): ProfileSelection;
+    public function selectForSubagent(ProfileKey $profile, string $parentDriver): ProfileSelection;
 }

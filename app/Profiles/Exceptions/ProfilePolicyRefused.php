@@ -17,7 +17,7 @@ final class ProfilePolicyRefused extends InvalidArgumentException implements Com
     {
         return new self(
             sprintf(
-                'Profile %s is a read-only helper that would change workspace files; a profile that changes the workspace must be a writing_helper.',
+                'Profile %s is a read-only subagent that would change workspace files; a profile that changes the workspace must be a writing_helper.',
                 $key,
             ),
         );
@@ -40,7 +40,7 @@ final class ProfilePolicyRefused extends InvalidArgumentException implements Com
 
     public static function writerOutsideContainer(ProfileKey $key): self
     {
-        return new self("Profile {$key} is a writing helper, which always runs in a required container.");
+        return new self("Profile {$key} is a writing subagent, which always runs in a required container.");
     }
 
     public static function conflictingCondition(ProfileKey $key, string $condition): self

@@ -698,11 +698,11 @@ final class AgentRuntime extends JournalModel implements ReadableModel
     }
 
     /**
-     * The runtimes of the session's running helpers that are not stopping yet, each with its session.
+     * The runtimes of the session's running subagents that are not stopping yet, each with its session.
      *
      * @return list<self>
      */
-    public static function findRunningHelpersOf(string $sessionId): array
+    public static function findRunningSubagentsOf(string $sessionId): array
     {
         return array_values(self::query()
             ->with('session')
@@ -713,20 +713,20 @@ final class AgentRuntime extends JournalModel implements ReadableModel
     }
 
     /**
-     * Of the sessions given, those with a helper whose runtime is not proven stopped yet, so their own stop waits.
+     * Of the sessions given, those with a subagent whose runtime is not proven stopped yet, so their own stop waits.
      *
      * @param  list<string>  $ids
      * @return list<string>
      */
-    public static function resolveSessionsWaitingOnHelpers(array $ids): array
+    public static function resolveSessionsWaitingOnSubagents(array $ids): array
     {
-        $sessionsWithRunningHelpers = AgentSession::query()
-            ->helpersOfAny($ids)
+        $sessionsWithRunningSubagents = AgentSession::query()
+            ->subagentsOfAny($ids)
             ->withLiveRuntime()
             ->pluck('parent_session_id')
             ->all();
 
-        return array_values(array_filter($ids, fn (string $id) => in_array($id, $sessionsWithRunningHelpers, true)));
+        return array_values(array_filter($ids, fn (string $id) => in_array($id, $sessionsWithRunningSubagents, true)));
     }
 
     /**
@@ -831,14 +831,14 @@ final class AgentRuntime extends JournalModel implements ReadableModel
     }
 
     /**
-     * The runtimes of the running helpers started under the session.
+     * The runtimes of the running subagents started under the session.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function helpingSession(Builder $query, string $sessionId): void
     {
-        $query->whereHas('session', fn (Builder $helpers) => $helpers->helpersOfAny([$sessionId])->running());
+        $query->whereHas('session', fn (Builder $subagents) => $subagents->subagentsOfAny([$sessionId])->running());
     }
 
     /**

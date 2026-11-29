@@ -131,7 +131,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
             ->bySequenceDescending()->limit(self::AGENTS_SHOWN * 2)->get()->unique('agent_runtime_id')
             ->keyBy('agent_runtime_id');
 
-        $waitingOnHelpers = AgentRuntime::resolveSessionsWaitingOnHelpers(array_values(array_map(
+        $waitingOnSubagents = AgentRuntime::resolveSessionsWaitingOnSubagents(array_values(array_map(
             strval(...),
             $sessions->pluck('id')->all(),
         )));
@@ -168,7 +168,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
             $conversations,
             $refusals,
             $startOutcomes,
-            $waitingOnHelpers,
+            $waitingOnSubagents,
             $readiness,
             $canStop,
             $imageWaits,
@@ -185,7 +185,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
                     $requests->get((string) $runtime?->id),
                     $switches->get($agent->id),
                     $startOutcomes[$agent->id] ?? null,
-                    in_array($session?->id, $waitingOnHelpers, true),
+                    in_array($session?->id, $waitingOnSubagents, true),
                     $readiness[(string) $session?->id] ?? null,
                     in_array($starts->get((string) $session?->id)?->id, $imageWaits, true),
                 ),

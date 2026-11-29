@@ -13,7 +13,7 @@ use Spatie\LaravelData\Support\Transformation\TransformationContextFactory;
 
 /**
  * The resources one start may use: every limit above zero, memory and swap equal, and none above
- * the host's maxima for one helper.
+ * the host's maxima for one subagent.
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ExecutionBudgets extends Data
@@ -103,7 +103,7 @@ final class ExecutionBudgets extends Data
     }
 
     /**
-     * The main agent's budget in its container, larger than a helper's: 4 cores, 8 GiB memory and swap, 512
+     * The main agent's budget in its container, larger than a subagent's: 4 cores, 8 GiB memory and swap, 512
      * processes, 4,096 files, a 1 GiB tmp, a 256 MiB home, a 20 GiB workspace and twelve hours.
      */
     public static function mainAgent(): self

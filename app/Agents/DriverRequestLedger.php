@@ -108,13 +108,13 @@ final readonly class DriverRequestLedger
     }
 
     /**
-     * Asks the runtime to stop: a stop request, after which it takes no more requests. The session's running helpers
+     * Asks the runtime to stop: a stop request, after which it takes no more requests. The session's running subagents
      * are asked first, and the host is handed this stop only once each of them is proven stopped.
      */
     public function stop(StackTarget $target, string $idempotencyKey): DriverRequest
     {
-        foreach (AgentRuntime::findRunningHelpersOf($target->sessionId) as $helper) {
-            $this->stop($helper->session->target, "{$idempotencyKey}:helper:{$helper->agent_session_id}");
+        foreach (AgentRuntime::findRunningSubagentsOf($target->sessionId) as $subagent) {
+            $this->stop($subagent->session->target, "{$idempotencyKey}:subagent:{$subagent->agent_session_id}");
         }
 
         $request = $this->append($target, DriverOperation::Stop, $idempotencyKey, DriverRequestPayload::nothing());

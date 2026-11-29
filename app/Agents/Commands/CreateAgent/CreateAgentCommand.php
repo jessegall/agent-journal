@@ -16,7 +16,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
  * Creates an agent of a project with a name and the profile it starts with, and answers its actor; its owner, such as
- * Helpers, decides who it serves.
+ * Subagents, decides who it serves.
  *
  * @extends Command<ActorReference>
  */
@@ -28,7 +28,7 @@ final readonly class CreateAgentCommand extends Command implements ProjectComman
         public string $name,
         public string $profileKey,
         public string $projectId,
-        // The workspace a delegated helper was dispatched to; without one the project's default environment is used.
+        // The workspace a delegated subagent was dispatched to; without one the project's default environment is used.
         public ProjectWorkspace|null $workspace = null,
     ) {}
 

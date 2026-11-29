@@ -11,7 +11,7 @@ use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
- * One protected command whose exit must be zero before a helper may finish: an absolute executable run with argv,
+ * One protected command whose exit must be zero before a subagent may finish: an absolute executable run with argv,
  * never a shell line, within its own time and output limits.
  */
 #[MapName(SnakeCaseMapper::class)]
@@ -102,7 +102,7 @@ final class StopCondition extends Data
     }
 
     /**
-     * The built-in check every writing helper must pass: no tracked or untracked change is left uncommitted.
+     * The built-in check every writing subagent must pass: no tracked or untracked change is left uncommitted.
      */
     public static function cleanWorktree(): self
     {

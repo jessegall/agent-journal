@@ -100,7 +100,7 @@ final class RevokeProfilesTest extends TestCase
     {
         return TestProposals::profile(
             'journal-reviewer',
-            ProfileBase::readOnlyHelper(),
+            ProfileBase::readOnlySubagent(),
             $instructions,
             ModelTier::Inventive,
             $allowlist,

@@ -17,10 +17,10 @@ use App\Values\ProfileKey;
 use App\Values\StartRequest;
 
 /**
- * Makes a helper in its workspace and starts it under its parent's session, as nested commands of the dispatch or of
- * the owner's approval, so a refused start makes no helper and no checkout; its access is its profile's.
+ * Makes a subagent in its workspace and starts it under its parent's session, as nested commands of the dispatch or of
+ * the owner's approval, so a refused start makes no subagent and no checkout; its access is its profile's.
  */
-final readonly class HelperStarts
+final readonly class SubagentDispatcher
 {
     public function __construct(private ProfileSelections $profiles, private CommandBus $commands) {}
 
@@ -33,15 +33,15 @@ final readonly class HelperStarts
         string $requestId,
     ): DispatchReceipt {
         $parentDriver = AgentSession::query()->findOrFail($parentSessionId)->selection->driver;
-        $profile = $this->profiles->selectForHelper($profileKey, $parentDriver);
+        $profile = $this->profiles->selectForSubagent($profileKey, $parentDriver);
 
-        $helper = $this->commands->run(
+        $subagent = $this->commands->run(
             new CreateAgentCommand($name, $profileKey->key, $workspace->projectId, $workspace),
         );
 
         $receipt = $this->commands->run(new StartAgentCommand(new StartRequest(
             $requestId,
-            $helper->id,
+            $subagent->id,
             $profile->selection,
             StartOriginType::OwnerRequest,
             null,
@@ -53,7 +53,7 @@ final readonly class HelperStarts
         )));
 
         return new DispatchReceipt(
-            $helper->id,
+            $subagent->id,
             $receipt->sessionId,
             $workspace->projectId,
             $workspace->environmentId,

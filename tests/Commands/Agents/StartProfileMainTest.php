@@ -100,7 +100,7 @@ final class StartProfileMainTest extends TestCase
 
     public function test_a_helper_profile_cannot_start_a_main(): void
     {
-        $this->activate(TestProposals::profile('journal-main', ProfileBase::readOnlyHelper()));
+        $this->activate(TestProposals::profile('journal-main', ProfileBase::readOnlySubagent()));
 
         $this->expectException(ProfileCannotCoordinate::class);
 

@@ -19,7 +19,7 @@ enum StopConditionResultType: string
     case NotRun = 'not_run';
 
     /**
-     * Whether the condition proved the helper may not stop yet; an unknown, cancelled or skipped one proves nothing.
+     * Whether the condition proved the subagent may not stop yet; an unknown, cancelled or skipped one proves nothing.
      */
     public function refusesStop(): bool
     {
