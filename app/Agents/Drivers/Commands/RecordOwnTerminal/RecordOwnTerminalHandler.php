@@ -27,7 +27,7 @@ final readonly class RecordOwnTerminalHandler implements CommandHandler
 
         $terminal = $runtime->hostProcesses()->live()->ofPurposes([HostProcessPurpose::AgentTerminal])->first();
 
-        // The program's own conversation, which its first terminal starts and every later one resumes.
+        // The driver's own conversation, which its first terminal starts and every later one resumes.
         if ($runtime->conversation_id === null) {
             $runtime->chooseConversation((string) Str::uuid());
         }

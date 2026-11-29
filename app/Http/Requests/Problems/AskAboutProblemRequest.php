@@ -13,7 +13,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * A handoff: the problem and version the owner saw, an existing agent with the session it showed or a new agent's
- * program, model and account, and an optional note.
+ * driver, model and account, and an optional note.
  */
 final class AskAboutProblemRequest extends FormRequest
 {

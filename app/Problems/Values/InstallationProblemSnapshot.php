@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Problems\Values;
 
+use App\Problems\Data\InstallationSnapshotData;
 use App\Problems\Enums\InstallationFaultCode;
 use App\Problems\Enums\InstallationServiceType;
 use App\Problems\Exceptions\InvalidInstallationSnapshot;
 use Carbon\CarbonImmutable;
 use JsonException;
+use Spatie\LaravelData\Exceptions\CannotCreateData;
+use TypeError;
 
 /**
  * The updater's last complete observation of the installation (storage/installation/faults.json, version 1), read
@@ -63,11 +66,11 @@ final readonly class InstallationProblemSnapshot
 
         $document = self::document($bytes);
 
-        if (($document['version'] ?? null) !== self::VERSION) {
+        if ($document->version !== self::VERSION) {
             throw InvalidInstallationSnapshot::because('its version is not 1');
         }
 
-        $observedAt = self::utcTime($document['observedAt'] ?? null, 'observedAt');
+        $observedAt = self::utcTime($document->observedAt, 'observedAt');
 
         if ($observedAt->lt($now->subSeconds(self::FRESH_SECONDS))) {
             throw InvalidInstallationSnapshot::because('it is older than 15 minutes');
@@ -77,7 +80,7 @@ final readonly class InstallationProblemSnapshot
             throw InvalidInstallationSnapshot::because('it was observed ahead of the journal clock');
         }
 
-        return new self(true, $observedAt->toIso8601ZuluString(), array_values(self::servicesOf($document['services'] ?? null)));
+        return new self(true, $observedAt->toIso8601ZuluString(), array_values(self::servicesOf($document->services)));
     }
 
     // ----------[ Answers ]----------
@@ -121,22 +124,15 @@ final readonly class InstallationProblemSnapshot
 
     // ----------[ Internals ]----------
 
-    /**
-     * @return array<string, mixed>
-     */
-    private static function document(string $bytes): array
+    private static function document(string $bytes): InstallationSnapshotData
     {
         try {
-            $document = json_decode($bytes, true, 8, JSON_THROW_ON_ERROR);
+            return InstallationSnapshotData::from(json_decode($bytes, true, 8, JSON_THROW_ON_ERROR));
         } catch (JsonException) {
             throw InvalidInstallationSnapshot::because('it is not JSON');
+        } catch (CannotCreateData|TypeError) {
+            throw InvalidInstallationSnapshot::because('it does not hold a version, an observedAt time and its services');
         }
-
-        if (! is_array($document) || array_is_list($document)) {
-            throw InvalidInstallationSnapshot::because('it is not an object');
-        }
-
-        return $document;
     }
 
     /**

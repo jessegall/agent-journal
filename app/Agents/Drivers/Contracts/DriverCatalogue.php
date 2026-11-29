@@ -57,6 +57,9 @@ interface DriverCatalogue
      */
     public function family(string $key): DriverFamily;
 
+    /**
+     * The family of the driver a start names, by its name.
+     */
     public function familyForStart(string $name): DriverFamily;
 
     /**

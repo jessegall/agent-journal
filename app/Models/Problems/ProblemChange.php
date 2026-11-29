@@ -42,7 +42,6 @@ final class ProblemChange extends JournalModel implements ReadableModel
         return [
             'sequence' => 'integer',
             'transition' => ProblemTransitionType::class,
-            'created_at' => 'immutable_datetime',
         ];
     }
 

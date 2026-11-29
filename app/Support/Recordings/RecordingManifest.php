@@ -12,7 +12,7 @@ use JsonSerializable;
 /**
  * What a recorded scenario was made of: the recording format and host protocol, the scenario's digest, the driver
  * and its build, the digest of the host protocol file it speaks, when it was recorded and its exchanges. A recording is
- * stale once any of them no longer holds for the code as it is; a change to the programs that run it is not one.
+ * stale once any of them no longer holds for the code as it is; a change to the code of the image that runs it is not one.
  */
 final readonly class RecordingManifest implements JsonSerializable
 {

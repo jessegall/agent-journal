@@ -174,7 +174,7 @@ start_recorded_terminal() {
 }
 
 # A recording's own terminal is signed out in its scratch folder, so it keeps the sign-in of an account the journal
-# holds for the run (question 88); the copy lives in the scratch state only and goes with it.
+# holds for the run; the copy lives in the scratch state only and goes with it.
 provide_recorded_sign_in() {
     local binding kept
     [ "$2" = claude-code ] || return 0

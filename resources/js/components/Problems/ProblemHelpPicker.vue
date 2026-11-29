@@ -6,7 +6,7 @@ import type { ProblemHelpData, ProblemRowData } from '@/types/generated';
 import type { ProblemHelpChoice, ProblemPicker } from './problemTypes';
 
 /**
- * Ask for help: who helps with the problem, an agent with its state or a new one, whose program, model and account
+ * Ask for help: who helps with the problem, an agent with its state or a new one, whose driver, model and account
  * show only once it is chosen; a search and pages when there are more agents than one page; an optional plain note
  * that stays when a refused send asks for another choice. Send waits for a choice and Cancel sends nothing.
  */
@@ -21,15 +21,15 @@ const driver = ref('');
 const model = ref('');
 const accountId = ref('');
 const note = ref('');
-const program = computed(() => props.page?.startAccounts.find((entry) => entry.driver === driver.value));
-const accounts = computed(() => program.value?.accounts.filter((account) => !account.unavailableReason) ?? []);
+const driverEntry = computed(() => props.page?.startAccounts.find((entry) => entry.driver === driver.value));
+const accounts = computed(() => driverEntry.value?.accounts.filter((account) => !account.unavailableReason) ?? []);
 const account = computed(() => accounts.value.find((candidate) => candidate.id === accountId.value));
 const isNewAgent = computed(() => picked.value === NEW_AGENT);
 const canSend = computed(
     () => picked.value !== '' && (!isNewAgent.value || (driver.value !== '' && model.value !== '' && account.value !== undefined)),
 );
 
-watch(program, (current) => {
+watch(driverEntry, (current) => {
     model.value = current?.defaultModel ?? '';
     accountId.value = accounts.value.find((item) => item.isDefault)?.id ?? '';
 });
@@ -116,8 +116,8 @@ function send(): void {
             <fieldset v-if="isNewAgent" class="m-0 grid gap-2 rounded-field border border-border p-2" data-start-choices>
                 <legend class="px-1 text-meta text-text-3">Start choices</legend>
                 <label class="grid grid-cols-[5rem_1fr] items-center gap-2 text-small">
-                    Program
-                    <select v-model="driver" data-start-program>
+                    Driver
+                    <select v-model="driver" data-start-driver>
                         <option v-for="entry in page?.startAccounts" :key="entry.driver" :value="entry.driver">
                             {{ entry.driver }}
                         </option>

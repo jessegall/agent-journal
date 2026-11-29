@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Problems\Values;
 
+use App\Problems\Data\ProblemCursorData;
 use App\Support\ActorReference;
 use JsonException;
+use Spatie\LaravelData\Exceptions\CannotCreateData;
+use TypeError;
 
 /**
  * Where a page of one console list starts, as an opaque cursor bound to its list, its filter and its viewer: a
@@ -41,16 +44,13 @@ final readonly class ProblemPage
 
         try {
             $json = (string) base64_decode(strtr($cursor, '-_', '+/'), true);
-            $fields = json_decode($json, true, 3, JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
+            $fields = ProblemCursorData::from(json_decode($json, true, 3, JSON_THROW_ON_ERROR));
+        } catch (JsonException|CannotCreateData|TypeError) {
             return self::first($list);
         }
 
-        $isBound = is_array($fields) && ($fields['l'] ?? null) === $list && ($fields['v'] ?? null) === $viewer->text();
-        $offset = is_array($fields) ? ($fields['o'] ?? null) : null;
-
-        if ($isBound && is_int($offset) && $offset >= 0) {
-            return new self($list, $offset);
+        if ($fields->list === $list && $fields->viewer === $viewer->text() && $fields->offset >= 0) {
+            return new self($list, $fields->offset);
         }
 
         return self::first($list);
@@ -75,7 +75,7 @@ final readonly class ProblemPage
 
     private function cursor(int $offset, ActorReference $viewer): string
     {
-        $json = json_encode(['l' => $this->list, 'v' => $viewer->text(), 'o' => $offset], JSON_THROW_ON_ERROR);
+        $json = new ProblemCursorData($this->list, $viewer->text(), $offset)->toJson();
 
         return rtrim(strtr(base64_encode($json), '+/', '-_'), '=');
     }

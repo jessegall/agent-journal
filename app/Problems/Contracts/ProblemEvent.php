@@ -13,5 +13,8 @@ use App\Problems\Values\ProblemTransition;
  */
 interface ProblemEvent extends Event
 {
+    /**
+     * The change of the problem this event reports.
+     */
     public function transition(): ProblemTransition;
 }

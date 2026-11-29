@@ -106,7 +106,7 @@ final readonly class ProblemHelp
     }
 
     /**
-     * A new main agent of the local project, started for the problem with the program, model and account chosen.
+     * A new main agent of the local project, started for the problem with the driver, model and account chosen.
      */
     public function newRecipient(ProblemHelpStart $choice): ProblemRecipient
     {

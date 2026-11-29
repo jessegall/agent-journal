@@ -9,7 +9,7 @@ use App\Problems\ProblemHelp;
 use App\Values\ChosenAccount;
 
 /**
- * A new agent the owner starts to help: its program, model and account, the saved default when none is chosen.
+ * A new agent the owner starts to help: its driver, model and account, the saved default when none is chosen.
  */
 final readonly class ProblemHelpStart implements ProblemHelpChoice
 {
