@@ -150,6 +150,12 @@ const endableAgent = computed(() =>
 );
 
 watch([search, filter, showsRetired], () => (activeIndex.value = 0));
+// Each opening of the list starts on its first row, never where the last one was left.
+watch(isOpen, (open) => {
+  if (open) {
+    activeIndex.value = 0;
+  }
+});
 
 function rowId(agent: AgentOptionData): string {
   return `chat-list-row-${agent.id}`;

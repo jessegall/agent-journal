@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { flushPromises, mount } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import type { PropType } from "vue";
 import { provideHostProp } from "@kit/hostProp";
@@ -22,7 +22,7 @@ vi.mock("@inertiajs/vue3", () => ({
     url: "/",
     props: { viewer: { id: "user-window" }, drivers: [] },
   }),
-  router: { reload: (options: Reload) => reloads.push(options) },
+  router: { reload: (options: Reload) => reloads.push(options), on: () => () => undefined },
 }));
 vi.mock("./partials/ChatPane.vue", () => ({
   default: {
@@ -73,6 +73,9 @@ function mountOnHome(data: ChatData) {
     { props: { data } },
   );
 }
+
+// A window left mounted would read its columns again when the next test opens its chats.
+enableAutoUnmount(afterEach);
 
 describe("ChatWindow", () => {
   beforeEach(() => {

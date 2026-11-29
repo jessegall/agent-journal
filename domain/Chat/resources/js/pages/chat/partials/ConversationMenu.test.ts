@@ -42,12 +42,13 @@ const agents = [
   chatAgent("old", "Old writer", { isRetired: true }),
 ];
 
-async function openList(shown: AgentOptionData[] = agents) {
+async function openList(shown: AgentOptionData[] = agents, placement?: "above") {
   const list = mount(ConversationMenu, {
     props: {
       agents: shown,
       selectedAgentId: "main",
       openAgentIds: ["main"],
+      placement,
     },
   });
   await list.get("[data-chat-list-trigger]").trigger("click");
@@ -168,6 +169,11 @@ describe("ConversationMenu", () => {
     expect(list.text()).not.toContain("Group");
     expect(list.find("[data-new-group]").exists()).toBe(false);
     expect(list.find("[data-add-someone]").exists()).toBe(false);
+  });
+
+  it("opens upward when it is placed above, as the agent's menu over the composer is", async () => {
+    expect((await openList(agents, "above")).find("[data-popover-above]").exists()).toBe(true);
+    expect((await openList()).find("[data-popover-above]").exists()).toBe(false);
   });
 
   it("opens a chat with Enter after moving to it, and beside this one with Shift+Enter", async () => {

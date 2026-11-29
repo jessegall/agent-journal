@@ -24,10 +24,12 @@ function card(changes: Partial<PlanCardData> = {}): PlanCardData {
         number: '12',
         title: longTitle,
         type: 'build',
-        state: 'planned',
+        status: 'planned',
         isFocused: false,
         finishedTasks: 3,
+        cancelledTasks: 0,
         totalTasks: 8,
+        isReadyToFinish: false,
         ...changes,
     } as PlanCardData;
 }

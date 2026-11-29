@@ -20,8 +20,12 @@ vi.mock("@inertiajs/vue3", () => ({
   Link: { template: "<a><slot /></a>" },
   usePage: () => ({ url: "/", props: { drivers: declaredLooks, viewer: { id: "user-tabs" } } }),
   router: {
-    reload: (options: { only: string[]; data: { agent: string } }) => {
-      visited.push(options.data.agent);
+    // A reload that names an agent visits its chat; the New chat dialog's reload of its start locations names none.
+    reload: (options: { only: string[]; data?: { agent?: string } }) => {
+      if (options.data?.agent !== undefined) {
+        visited.push(options.data.agent);
+      }
+
       reloaded.push(options.only);
     },
   },

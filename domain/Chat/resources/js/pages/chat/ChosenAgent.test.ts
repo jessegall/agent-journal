@@ -17,7 +17,7 @@ function chatWith(agent: Partial<AgentOptionData>, isSetupRequired = false): Cha
       {
         id: "agent-1",
         name: "Main agent",
-        status: { sessionState: "idle", label: "Idle", actions: [] },
+        status: { sessionState: "idle", label: "Idle", reason: null, actions: [] },
         ...agent,
       },
     ],
@@ -34,7 +34,8 @@ describe("ChosenAgent", () => {
     expect(bar.find("[data-chat-tabs]").exists()).toBe(true);
     expect(bar.find("[data-chat-list-trigger]").exists()).toBe(false);
     expect(bar.text()).not.toContain("Main agent");
-    expect(bar.text()).not.toContain("Idle");
+    expect(bar.get("[aria-live]").text()).toBe("Idle");
+    expect(bar.text().replace(bar.get("[aria-live]").text(), "")).not.toContain("Idle");
   });
 
   it("says when the installation has no main agent yet", () => {
