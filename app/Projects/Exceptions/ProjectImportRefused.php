@@ -38,6 +38,11 @@ final class ProjectImportRefused extends RuntimeException implements CodedRefusa
         return new self("Import {$importId} did not fail, so it is not tried again.", RefusalCode::StateBlocked);
     }
 
+    public static function notTheOwners(string $importId): self
+    {
+        return new self("Import {$importId} is not one of yours to try again.", RefusalCode::Forbidden);
+    }
+
     public function refusalCode(): RefusalCode
     {
         return $this->code;

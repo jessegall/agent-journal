@@ -766,6 +766,21 @@ final class Host extends JournalModel implements EventSource, ReadableModel
     }
 
     /**
+     * The host that holds the journal's own project volumes: the first serving enrolled host that runs agents in
+     * containers and relays no connected folder; none while the journal has no such host.
+     */
+    public static function findImportHost(): self|null
+    {
+        foreach (self::findServingEnrolled() as $host) {
+            if ($host->arrangement->isContained() && ! $host->isConnectedFolderRelay()) {
+                return $host;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * The enrolled hosts that are not revoked; an installation has a handful.
      *
      * @return list<self>
