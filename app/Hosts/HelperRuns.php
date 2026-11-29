@@ -11,6 +11,7 @@ use App\Files\Enums\Place;
 use App\Files\ManifestMount;
 use App\Hosts\Protocol\Payloads\HostContainerManifestPayload;
 use App\Hosts\Protocol\Payloads\HostContainerRunPayload;
+use App\Models\Projects\ProjectImport;
 use App\Support\HelperMounts;
 use App\Values\FilePath;
 use Illuminate\Container\Attributes\Config;
@@ -51,6 +52,11 @@ final readonly class HelperRuns
     private const string ACCOUNT_TARGET = '/account';
 
     private const string SESSIONS_TARGET = '/sessions';
+
+    /**
+     * Where an import's volume is mounted for its clone.
+     */
+    private const string IMPORT_TARGET = '/volume';
 
     /**
      * The memory folder a clone keeps its key in, the driver user's alone, where nothing can be run.
@@ -169,6 +175,19 @@ final readonly class HelperRuns
             'tmpfs' => [['target' => '/tmp', 'options' => self::CLONE_TMPFS]],
             'mounts' => [ManifestMount::volume($volume, ContainerManifest::WORKDIR, true)],
         ], self::CLONE_ENVIRONMENT, $deployKeySecret);
+    }
+
+    /**
+     * The run that clones a public repository into its import's volume under the import's current attempt and
+     * publishes it as the volume's project folder; reaching only https, with no sign-in, hook or submodule.
+     */
+    public function importProject(ProjectImport $import): HostContainerRunPayload
+    {
+        return $this->run('project-import', [self::IMPORT_TARGET, $import->repository, (string) $import->attempt], [
+            'network' => 'bridge',
+            'tmpfs' => [['target' => '/tmp', 'options' => self::CLONE_TMPFS]],
+            'mounts' => [ManifestMount::volume($import->volume, self::IMPORT_TARGET, true)],
+        ], [...self::CLONE_ENVIRONMENT, 'GIT_ALLOW_PROTOCOL=https']);
     }
 
     /**
