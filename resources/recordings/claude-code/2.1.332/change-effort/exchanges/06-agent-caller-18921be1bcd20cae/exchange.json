@@ -1,0 +1,199 @@
+{
+    "opening": {
+        "wire": "agent",
+        "exchange": "caller-18921be1bcd20cae",
+        "mode": "calls",
+        "argv": [],
+        "environment": {},
+        "inherited": [],
+        "folder": null,
+        "columns": 0,
+        "rows": 0,
+        "image": null,
+        "openedAt": 1795915782829597,
+        "ownTerminal": false
+    },
+    "events": [
+        {
+            "type": "asked",
+            "at": 1795915782829585,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/agent/processes/runs/00000000000000000000000042/output/summary",
+                "query": {},
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "e30=",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1795915782836775,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/agent/processes/runs/00000000000000000000000042/output/summary",
+                "query": {},
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJsYWJlbCI6ImRpYWdub3N0aWMgb3V0cHV0IiwibW9kZSI6ImV2aWRlbmNlIiwibGlmZWN5Y2xlIjoicXVldWVkIiwicGFydHMiOlt7Im5vZGUiOjEsImF0dGVtcHQiOjEsIm9wZXJhdGlvbiI6ImFjbWUgdmVyaWZ5IiwibGlmZWN5Y2xlIjoiZW5kZWQiLCJlbmQiOiJleGl0ZWQiLCJjb2RlIjowLCJjYXB0dXJlIjoiY29tcGxldGUiLCJieXRlcyI6eyJzdGRvdXQiOjUxfSwicmVzdWx0Ijp7InR5cGUiOiJldmlkZW5jZV9vbmx5Iiwib3V0Y29tZSI6bnVsbCwicmVjZWlwdF9pZCI6bnVsbCwicHJvYmxlbXMiOltdfX1dfQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1795915782843628,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/agent/processes/runs/00000000000000000000000042/output/tail",
+                "query": {},
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJwYXJ0IjoxLCJzdHJlYW0iOiJzdGRvdXQiLCJsaW5lcyI6NTB9",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1795915782849366,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/agent/processes/runs/00000000000000000000000042/output/tail",
+                "query": {},
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJsYWJlbCI6ImRpYWdub3N0aWMgb3V0cHV0Iiwic3RyZWFtIjoic3Rkb3V0IiwidGV4dCI6IntcInRlc3RcIjpcImFcIixcInN0YXR1c1wiOlwib2tcIn1cbntcInBhc3NlZFwiOjEsXCJmYWlsZWRcIjowfSIsImJlZm9yZSI6MCwiZW5kIjo1MH0=",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1795915782913696,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/agent/processes/runs/00000000000000000000000043/output/summary",
+                "query": {},
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "e30=",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1795915782921818,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/agent/processes/runs/00000000000000000000000043/output/summary",
+                "query": {},
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJsYWJlbCI6ImRpYWdub3N0aWMgb3V0cHV0IiwibW9kZSI6ImV2aWRlbmNlIiwibGlmZWN5Y2xlIjoicXVldWVkIiwicGFydHMiOlt7Im5vZGUiOjEsImF0dGVtcHQiOjEsIm9wZXJhdGlvbiI6ImFjbWUgdmVyaWZ5IiwibGlmZWN5Y2xlIjoiZW5kZWQiLCJlbmQiOiJleGl0ZWQiLCJjb2RlIjoxLCJjYXB0dXJlIjoiY29tcGxldGUiLCJieXRlcyI6eyJzdGRvdXQiOjUzfSwicmVzdWx0Ijp7InR5cGUiOiJldmlkZW5jZV9vbmx5Iiwib3V0Y29tZSI6bnVsbCwicmVjZWlwdF9pZCI6bnVsbCwicHJvYmxlbXMiOltdfX1dfQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1795915782929345,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/agent/processes/runs/00000000000000000000000043/output/tail",
+                "query": {},
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJwYXJ0IjoxLCJzdHJlYW0iOiJzdGRvdXQiLCJsaW5lcyI6NTB9",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1795915782934695,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/agent/processes/runs/00000000000000000000000043/output/tail",
+                "query": {},
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJsYWJlbCI6ImRpYWdub3N0aWMgb3V0cHV0Iiwic3RyZWFtIjoic3Rkb3V0IiwidGV4dCI6IntcInRlc3RcIjpcImFcIixcInN0YXR1c1wiOlwiZmFpbFwifVxue1wicGFzc2VkXCI6MCxcImZhaWxlZFwiOjF9IiwiYmVmb3JlIjowLCJlbmQiOjUyfQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        }
+    ],
+    "exit_code": null
+}

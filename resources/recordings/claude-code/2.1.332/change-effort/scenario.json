@@ -4,13 +4,25 @@
     "scenario_hash": "5ff7fde0872d2b3e79f5162126317ee9d701e7ccd91c04af60b8decb8c3d36ce",
     "driver": "claude-code",
     "build": "2.1.332",
-    "protocol_digest": "2cb07b297346447c00e2abbd664175373cc3a986ff6d5f0a289746d7b8d7801d",
-    "recorded_at": "2026-11-28T22:52:06+00:00",
+    "protocol_digest": "3ae50a72f077f3fc6dd7c0519e98c92c4ac63eeefe1da5957155117a83a67fdc",
+    "recorded_at": "2026-11-29T01:30:06+00:00",
     "exchanges": [
-        "01-host-caller-8e6e67d6f486875d",
-        "02-host-caller-aec666b0dc9a2926",
-        "03-hooks-caller-b5f4f4f5f84e5078",
-        "04-docker-daemon",
-        "05-driver-01m8j5pz7z0mb17208dms7jaw5"
+        "01-host-caller-0f2efaafd1d4052f",
+        "02-host-caller-8e6e67d6f486875d",
+        "03-hooks-caller-88d6ec70f9e07905",
+        "04-agent-caller-16ebd0354e87e71e",
+        "05-agent-caller-1780c4243640ac79",
+        "06-agent-caller-18921be1bcd20cae",
+        "07-agent-caller-2d19916f13d3f5ff",
+        "08-agent-caller-668dee10cde34690",
+        "09-agent-caller-7c4fb2b6239c0582",
+        "10-agent-caller-8ccbf152485388f1",
+        "11-agent-caller-9aff11f5842c15bc",
+        "12-agent-caller-b359374d6bd42bbc",
+        "13-agent-caller-b7b0413cd0a329bd",
+        "14-agent-caller-c0b806118a2c0fb2",
+        "15-agent-caller-e87f17fa5f59f1b4",
+        "16-docker-daemon",
+        "17-driver-01m8jer7hha4dj0x3c4ga2tmbp"
     ]
 }
