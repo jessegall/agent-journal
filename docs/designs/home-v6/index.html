@@ -4994,7 +4994,7 @@ const BOOT_STEPS=['Preparing','Starting the agent','Ready'];
 const BOOT_LOG=[
   [['Project found','agent-journal on MacBook Pro'],['Runner answered','MacBook Pro · Docker ready'],['Worktree made','journal/agent-4 from version-6'],['Checkout ready','1,284 files'],['Image found','journal-agent · pinned, already on the machine'],['Account mounted','Work (Max) · read only']],
   [['Container created','journal-agent-4'],['Container started','in 1.2 s'],['Hooks installed','6 of 6'],['Journal tools connected','42 tools'],['Claude Code started','2.1 · Opus · High effort'],['Sign-in checked','Work (Max)'],['Memories loaded','4 memories']],
-  [['First turn opened','reads the journal'],['Journal read','the overview and its open tasks'],['Session verified','its session is live'],['Turn finished','in 3.4 s'],['Ready','waits for you']]];
+  [['First turn opened','reads the journal'],['Journal read','the overview and its open tasks'],['Session verified','its session is live'],['Turn finished','in 3.4 s'],['First message arrived','its hello is in the chat']]];
 function bootHtml(c){const b=BOOT[c],nm=esc(MEM[agentOf(c)].name),P=PROG[progOf(c)];
   /* Round 26 (user 33613): each step is its own disclosure; it unfolds its own log lines under it. */
   const row=(t,i)=>{const st=i<b.phase?'done':i===b.phase?'now':'next',open=!!(b.steps&&b.steps[i]),lines=b.log.filter(x=>x[3]===i);
@@ -5017,16 +5017,29 @@ chatHtml=function(c){if(BOOT[c]&&BOOT[c].phase<3)return bootHtml(c);return r19Ch
 const r19Composer=composer;
 composer=function(c){if(BOOT[c]&&BOOT[c].phase<3)return '';return r19Composer(c)};
 const clock=()=>{const d=new Date();return [d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':')};
+/* The cross-fade from the starting screen to the chat: out 240 ms easing in, then in 320 ms with the journal's ease;
+   with reduced motion the chat simply replaces the screen. Each render resumes the fade where it stands. */
+const FADE20={out:240,in:320,calm:()=>!matchMedia('(prefers-reduced-motion: reduce)').matches};
+AFTER_RENDER.push(()=>{if(!FADE20.calm())return;Object.entries(BOOT).forEach(([c,b])=>{const now=Date.now();
+  if(b.outAt&&b.phase<3){const el=$(`.chat[data-chat="${c}"] .boot20`);if(el)el.style.animation=`out20 ${FADE20.out}ms cubic-bezier(.4,0,1,1) ${b.outAt-now}ms both`}
+  if(b.inAt&&now-b.inAt<FADE20.in){$$(`.chatcol[data-chatdrop="${c}"]`).forEach(el=>el.style.animation=`in20 ${FADE20.in}ms var(--ease-journal) ${b.inAt-now}ms both`)}})});
+document.head.insertAdjacentHTML('beforeend',`<style>
+@keyframes out20{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-4px)}}
+@keyframes in20{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+</style>`);
 /* Plays the start: each step a moment, its log line under Log, then the composer. */
 window.bootChat=function(c){const run={};BOOT[c]={phase:0,open:false,log:[],run};STATE[c]='Starting';render();
   /* Each step's lines arrive one by one (900 ms apart); the step passes after its last line, and Ready holds a moment. */
   const next=(i,k)=>{const b=BOOT[c];if(!b||b.run!==run||!CONV[c])return;
     if(k<BOOT_LOG[i].length){b.log.push([clock(),...BOOT_LOG[i][k],i]);render();setTimeout(()=>next(i,k+1),900);return}
     if(i<2){b.phase=i+1;STATE[c]=i===0?'Starting the agent':'Starting · verifying';render();setTimeout(()=>next(i+1,0),700);return}
-    setTimeout(()=>{const b2=BOOT[c];if(!b2||b2.run!==run||!CONV[c])return;b2.phase=3;STATE[c]='Idle · waits for you';
+    /* Round 31 (users 34937, 34939): the screen holds until the agent's first message arrives (Ready's last line);
+       that arrival alone starts a calm cross-fade: the screen fades out, then the chat with the hello fades in. */
+    const b1=BOOT[c];b1.outAt=Date.now();render();
+    setTimeout(()=>{const b2=BOOT[c];if(!b2||b2.run!==run||!CONV[c])return;b2.phase=3;b2.inAt=Date.now();STATE[c]='Idle · waits for you';
       /* Round 31: the start's lines live on as the one log at the top of the agent's hello. */
       const T=window.turnLog,id=T.make(c,'Started the agent',b2.log.map(([tm,x,y])=>[tm,x,y]),false);
-      CONV[c].msgs.push(['ag','now',T.mark(id)+`${MEM[agentOf(c)].name} here. What should I work on?`]);render();focusFk('compose:'+c)},2200)};
+      CONV[c].msgs.push(['ag','now',T.mark(id)+`${MEM[agentOf(c)].name} here. What should I work on?`]);render();focusFk('compose:'+c)},FADE20.calm()?FADE20.out:0)};
   setTimeout(()=>next(0,0),1200)};
 WIRE_EXTRA.push(on=>on('[data-bstep]',b=>b.onclick=()=>{const [c,i]=b.dataset.bstep.split('|'),k=BOOT[c];if(!k)return;const was=!!(k.steps&&k.steps[i]);k.steps={};if(!was)k.steps[i]=true;render();focusFk(`bstep:${c}:${i}`)}));
 STEPS.boot20=['39 · A new chat starting','Agent 4 was just started from New chat. Until it is ready there is no composer: the chat shows, a fixed distance from its top and centred across, Starting Agent 4 with its mark breathing, and its three steps, Preparing, Starting the agent and Ready, each ticked as it passes. Each step is its own disclosure, with no separate log toggle: click a passed or active step to unfold its own log lines under it, in the chat\'s log style, and click again to fold them; one step is open at a time, and the active step keeps its working dots and its glimmer. The block never moves: only the steps\' text decides its centring. Every step\'s marker has one fixed slot whatever its state, and the working dots and the caret sit after the label out of the flow. Nothing is centred vertically: the block sits about 200 px from the chat\'s top (less on a short window) and flows down, so an open step\'s lines, with no box or border, push only what is below them down. Each step writes five to eight lines, one by one, so the start takes about twenty seconds to review. When it is ready the composer appears, focused, and Agent 4 says hello. Every chat started from New chat opens this way.',''];
@@ -5229,7 +5242,7 @@ window.turnLog=T31;window.send31=send31;
 AFTER_RENDER.push(()=>{const sl=$('#sLine');if(!sl)return;
   const f=$('[data-send31]',sl);if(f)f.onclick=()=>{const c=A.mainConv;if(!CONV[c])return;send31(c,step==='tx21'?'follow':next31(c))}});
 window.next31=c=>CONV[c]?next31(c):'first';
-STEPS.boot20[1]+=' Once it is ready, the starting screen is gone and its lines live on as the one log in Agent 4\'s hello: “Started the agent · 18 steps”, closed, at the top of the reply. Send the first message, then a follow-up: each reply opens with its own one log, right after your message, naming what runs now (Opening the turn, Reading Toast.vue, Running the toast tests) with the dots while it runs; when done it reads “Worked on your message · 3 steps” and the answer follows it in the same message.';
+STEPS.boot20[1]+=' The starting screen stays up until the agent\'s first message arrives in the chat, the last line of Ready. Only then does it go, in one calm cross-fade: the screen fades out and rises 4 px over 240 ms, then the chat, its hello and the composer fade in and settle 4 px over 320 ms with the journal\'s ease; with reduced motion the chat simply replaces it. Its lines live on as the one log in Agent 4\'s hello: “Started the agent · 18 steps”, closed, at the top of the reply. Send the first message, then a follow-up: each reply opens with its own one log, right after your message, naming what runs now (Opening the turn, Reading Toast.vue, Running the toast tests) with the dots while it runs; when done it reads “Worked on your message · 3 steps” and the answer follows it in the same message.';
 STEPS.tx21[1]='Agent 1 is asleep; your message wakes it. Everything the journal and the agent do for that turn is one very small, very faint line at the top of Agent 1\'s reply, right after your message, never rows before it. It names what runs now, Starting its container, Checking the sign-in, Starting Claude Code, with three soft dots and a glimmer while a step runs. A wake that fails waits without dots: “Wake failed, no answer in 30 s · next try in 7 s”. Then Waking it, attempt 2 of 3, Opening the turn, Reading Toast.vue; the answer streams in under the line, and the line reads “Started the agent and worked on your message · 7 steps”. Click it to open its lines in place, each with its time; click again to close. Send a follow-up: its reply has its own one log, after your new message. Only a final failure is red (step 24).';
 STEPS.scroll19[1]+=' The reply opens with its one log, Opening the turn and Reading StartRetry.php with the dots while each runs, then “Worked on your message · 2 steps” above the text.';
 document.head.insertAdjacentHTML('beforeend',`<style>
