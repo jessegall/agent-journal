@@ -17,10 +17,9 @@ use Illuminate\Database\ConnectionInterface;
 use Throwable;
 
 /**
- * What a transaction owner does with its event unit: open one, with its attempt's answer work, with the transaction,
- * run the queued child commands and drain its required work, refuse a failed unit before commit, mark the batch ready
- * after commit, erase it on rollback and detach it on every exit. A joining command drains its own work before it
- * returns.
+ * What a transaction owner does with its event unit: open it with its attempt's answer work, run its queued children
+ * and required work, refuse a failed unit before commit, mark the batch ready after commit, erase it on rollback and
+ * detach it on every exit; a joining command drains its own work before it returns.
  */
 final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
 {
@@ -81,10 +80,9 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
     }
 
     /**
-     * Brings the attempt to quiet before seal: one item per turn, the next queued child command first, then the
-     * required listeners of pending facts, then preparing the next push, then saving the next prepared stack, until
-     * none is left. It does not run again inside itself, and refuses to
-     * go on past a spent limit, a failed joined command or a failed unit.
+     * Brings the attempt to quiet before seal, one item per turn: the next queued child, the required listeners of
+     * pending facts, the next push, the next prepared stack. It never runs inside itself, and stops at a spent limit,
+     * a failed joined command or a failed unit.
      */
     public function finish(EventUnit $unit, AnswerWork $work): void
     {
@@ -101,6 +99,9 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
                 if ($work->runNextCommand()) {
                     continue;
                 }
+
+                // The row saved last still holds its facts in the open slot until it is sealed.
+                $unit->seal();
 
                 if ($unit->hasPending()) {
                     $this->drain->runTransactionListeners($unit);

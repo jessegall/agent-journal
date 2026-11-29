@@ -85,16 +85,16 @@ final class RunInTransactionTest extends TestCase
     private const string INNER_FAILURE = 'inner command failed';
 
     /**
-     * The transaction level each hearing of the audit happened at.
+     * The transaction level the audit was received at, each time.
      *
      * @var list<int>
      */
-    private array $heardAt = [];
+    private array $receivedAt = [];
 
     /**
      * @var list<string>
      */
-    private array $heard = [];
+    private array $received = [];
 
     /**
      * The domains these tests use beside core.
@@ -180,18 +180,18 @@ final class RunInTransactionTest extends TestCase
         $this->app->make(StackTransaction::class)->run(fn () => $bus->run(new PinNoteCommand($id)));
     }
 
-    public function test_a_plain_dispatch_inside_a_committed_command_is_heard_after_the_commit(): void
+    public function test_a_plain_dispatch_inside_a_committed_command_is_received_after_the_commit(): void
     {
         $this->prepareCommandEventsAfterCommit();
         $levelOutside = $this->app->make(ConnectionInterface::class)->transactionLevel();
 
-        $this->app->make(CommandBus::class)->run(new AuditNoteCommand('heard'));
+        $this->app->make(CommandBus::class)->run(new AuditNoteCommand('received'));
 
-        $this->assertSame([$levelOutside], $this->heardAt);
+        $this->assertSame([$levelOutside], $this->receivedAt);
         $this->assertSame(1, $this->rowCount());
     }
 
-    public function test_a_plain_dispatch_inside_a_rolled_back_command_is_never_heard(): void
+    public function test_a_plain_dispatch_inside_a_rolled_back_command_is_never_received(): void
     {
         $this->prepareCommandEventsAfterCommit();
         $this->assertThrows(
@@ -199,16 +199,16 @@ final class RunInTransactionTest extends TestCase
             NoteWorkFailed::class,
         );
 
-        $this->assertSame([], $this->heardAt);
+        $this->assertSame([], $this->receivedAt);
         $this->assertSame(0, $this->rowCount());
     }
 
-    public function test_a_dispatch_outside_any_command_is_heard_at_once(): void
+    public function test_a_dispatch_outside_any_command_is_received_at_once(): void
     {
         $this->prepareCommandEventsAfterCommit();
         $this->app->make(Dispatcher::class)->dispatch(new NoteAudited());
 
-        $this->assertCount(1, $this->heardAt);
+        $this->assertCount(1, $this->receivedAt);
     }
 
     public function test_a_listener_receives_the_fact_only_once_another_connection_reads_the_committed_row(): void
@@ -264,9 +264,9 @@ final class RunInTransactionTest extends TestCase
         $second = new RaisingRow();
         $second->name = 'b';
         $second->save();
-        $heard = [];
-        $listener = function (RowRenamed $renamed) use (&$heard): void {
-            $heard[] = $renamed->name;
+        $received = [];
+        $listener = function (RowRenamed $renamed) use (&$received): void {
+            $received[] = $renamed->name;
 
             if ($renamed->name === 'failing') {
                 throw new RuntimeException('the broadcaster failed');
@@ -281,11 +281,11 @@ final class RunInTransactionTest extends TestCase
             $second->rename('next');
         });
 
-        $this->assertSame(['failing', 'next'], $heard);
+        $this->assertSame(['failing', 'next'], $received);
         $this->assertSame('failing', $first->refresh()->name);
     }
 
-    public function test_the_listener_after_a_failing_one_still_hears_each_fact(): void
+    public function test_the_listener_after_a_failing_one_still_receives_each_fact(): void
     {
         $this->preparePublication();
         $first = new RaisingRow();
@@ -294,7 +294,7 @@ final class RunInTransactionTest extends TestCase
         $second = new RaisingRow();
         $second->name = 'b';
         $second->save();
-        $heard = [];
+        $received = [];
         $dispatcher = $this->app->make(Dispatcher::class);
         $failing = function (RowRenamed $renamed): void {
             if ($renamed->name === 'failing') {
@@ -302,8 +302,8 @@ final class RunInTransactionTest extends TestCase
             }
         };
         $dispatcher->listen(RowRenamed::class, $failing);
-        $dispatcher->listen(RowRenamed::class, function (RowRenamed $renamed) use (&$heard): void {
-            $heard[] = $renamed->name;
+        $dispatcher->listen(RowRenamed::class, function (RowRenamed $renamed) use (&$received): void {
+            $received[] = $renamed->name;
         });
 
         $this->journal->expectListenerFailure($failing);
@@ -313,7 +313,7 @@ final class RunInTransactionTest extends TestCase
             $second->rename('next');
         });
 
-        $this->assertSame(['failing', 'next'], $heard);
+        $this->assertSame(['failing', 'next'], $received);
     }
 
     public function test_a_commands_own_failure_survives_a_sink_failing_on_an_earlier_listener(): void
@@ -350,10 +350,10 @@ final class RunInTransactionTest extends TestCase
         $this->preparePublication();
         $sink = $this->keptFailures();
         [$outer, $sibling, $nested] = [$this->row(), $this->row(), $this->row()];
-        $heard = [];
+        $received = [];
         $dispatcher = $this->app->make(Dispatcher::class);
-        $dispatcher->listen(RowRenamed::class, function (RowRenamed $renamed) use (&$heard): void {
-            $heard[] = $renamed->name;
+        $dispatcher->listen(RowRenamed::class, function (RowRenamed $renamed) use (&$received): void {
+            $received[] = $renamed->name;
         });
         $dispatcher->listen(RowRenamed::class, function (RowRenamed $renamed) use ($nested): void {
             if ($renamed->name === 'outer') {
@@ -371,7 +371,7 @@ final class RunInTransactionTest extends TestCase
             $sibling->rename('sibling');
         });
 
-        $this->assertSame(['outer', 'sibling', 'nested'], $heard);
+        $this->assertSame(['outer', 'sibling', 'nested'], $received);
         $this->assertCount(1, $sink->taken);
     }
 
@@ -820,15 +820,15 @@ final class RunInTransactionTest extends TestCase
         $row = new RaisingRow();
         $row->name = 'start';
         $row->save();
-        $heardInside = null;
+        $receivedInside = null;
 
-        $this->command(function () use ($row, &$heardInside): void {
+        $this->command(function () use ($row, &$receivedInside): void {
             $row->rename('first');
-            $heardInside = $this->heard;
+            $receivedInside = $this->received;
         });
 
-        $this->assertSame([], $heardInside);
-        $this->assertSame(['renamed first', 'noted'], $this->heard);
+        $this->assertSame([], $receivedInside);
+        $this->assertSame(['renamed first', 'noted'], $this->received);
     }
 
     public function test_a_refusing_transaction_listener_rolls_back_and_its_refusal_reaches_the_caller(): void
@@ -848,7 +848,7 @@ final class RunInTransactionTest extends TestCase
         );
 
         $this->assertSame('start', $row->refresh()->name);
-        $this->assertSame([], $this->heard);
+        $this->assertSame([], $this->received);
     }
 
     public function test_a_command_that_throws_sends_no_facts(): void
@@ -864,7 +864,7 @@ final class RunInTransactionTest extends TestCase
             throw new RuntimeException('the command failed');
         }), RuntimeException::class);
 
-        $this->assertSame([], $this->heard);
+        $this->assertSame([], $this->received);
     }
 
     /**
@@ -940,7 +940,7 @@ final class RunInTransactionTest extends TestCase
         $this->app->make(Dispatcher::class)->listen(
             NoteAudited::class,
             function () use ($database): void {
-                $this->heardAt[] = $database->transactionLevel();
+                $this->receivedAt[] = $database->transactionLevel();
             },
         );
     }
@@ -1012,8 +1012,8 @@ final class RunInTransactionTest extends TestCase
         $required = [RowRenamed::class => [NotesFirstRename::class.'@handle']];
         $this->app->instance(ListenerRegistry::class, new ListenerRegistry($required));
         $dispatcher = $this->app->make(Dispatcher::class);
-        $dispatcher->listen(RowRenamed::class, fn (RowRenamed $renamed) => $this->heard[] = "renamed {$renamed->name}");
-        $dispatcher->listen(RowNoted::class, fn () => $this->heard[] = 'noted');
+        $dispatcher->listen(RowRenamed::class, fn (RowRenamed $renamed) => $this->received[] = "renamed {$renamed->name}");
+        $dispatcher->listen(RowNoted::class, fn () => $this->received[] = 'noted');
     }
 
     /**

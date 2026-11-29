@@ -59,22 +59,32 @@ final class MessageReadEntry extends JournalModel implements EventSource, Readab
     // ----------[ Constructors ]----------
 
     /**
-     * Records the reader's read of the message on its locked row: the first read raises MessageRead once, a later one
-     * only moves its last read time. A read that loses the insert to a concurrent first read of the same reader raises
-     * nothing, since the winner raised it.
+     * Records the reader's first read of a message it has not read, raising MessageRead; a concurrent first read of the
+     * same reader that inserted first keeps its row, and this one raises nothing.
      */
     public static function create(Message $message, MessageSender&MessageReceiver $reader, CarbonImmutable $at): void
     {
-        $entry = self::findOfReader($message, $reader);
+        $entry = new self();
+        $entry->message_id = $message->id;
+        $entry->reader_type = $reader->participantType();
+        $entry->reader_id = $reader->participantId();
+        $entry->read_at = $at;
+        $entry->last_read_at = $at;
 
-        if ($entry !== null) {
-            $entry->last_read_at = $at;
-            $entry->saveAndAssert();
-
-            return;
+        if ($entry->insertIfAbsent()) {
+            $entry->raise(new MessageRead($message->id, $message->inbox_id, ActorReference::of($reader)));
         }
+    }
 
-        self::recordFirst($message, $reader, $at);
+    // ----------[ Mutations ]----------
+
+    /**
+     * The reader read the message again: only its last read time moves.
+     */
+    public function readAgain(CarbonImmutable $at): void
+    {
+        $this->last_read_at = $at;
+        $this->saveAndAssert();
     }
 
     // ----------[ Relations ]----------
@@ -88,27 +98,6 @@ final class MessageReadEntry extends JournalModel implements EventSource, Readab
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * Records the reader's first read of a message it has not read, raising MessageRead; a concurrent first read of the
-     * same reader that inserted first keeps its row, and this one raises nothing.
-     */
-    public static function recordFirst(
-        Message $message,
-        MessageSender&MessageReceiver $reader,
-        CarbonImmutable $at,
-    ): void {
-        $entry = new self();
-        $entry->message_id = $message->id;
-        $entry->reader_type = $reader->participantType();
-        $entry->reader_id = $reader->participantId();
-        $entry->read_at = $at;
-        $entry->last_read_at = $at;
-
-        if ($entry->insertIfAbsent()) {
-            $entry->raise(new MessageRead($message->id, $message->inbox_id, ActorReference::of($reader)));
-        }
-    }
 
     /**
      * The reader's entry for the message; none before the first read.

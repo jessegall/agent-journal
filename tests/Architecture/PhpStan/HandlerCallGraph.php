@@ -50,8 +50,9 @@ final readonly class HandlerCallGraph
 
         foreach ($calls as $file => $written) {
             foreach ($written as [$caller, $targets, $call, $line]) {
+                // PHPStan walks a nullsafe call once more as a plain call, so one call is kept once.
                 if ($call !== null) {
-                    $refused[$caller][] = new HandlerRefusedReach($call, $file, $line, []);
+                    $refused[$caller]["{$file}:{$line}:{$call}"] = new HandlerRefusedReach($call, $file, $line, []);
 
                     continue;
                 }
@@ -68,7 +69,9 @@ final readonly class HandlerCallGraph
 
         $edgeLists = array_map(array_keys(...), $edges);
 
-        return new self($edgeLists, $refused, self::leadingTo($edgeLists, array_keys($refused)), $roots);
+        $refusedLists = array_map(array_values(...), $refused);
+
+        return new self($edgeLists, $refusedLists, self::leadingTo($edgeLists, array_keys($refused)), $roots);
     }
 
     /**

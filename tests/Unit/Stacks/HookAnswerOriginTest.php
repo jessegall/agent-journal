@@ -40,12 +40,12 @@ final class HookAnswerOriginTest extends TestCase
         })());
 
         $this->assertEquals($returned->decision(), $yielded->decision());
-        $this->assertSame(AnswerType::Deny, $yielded->decision()->answerType());
+        $this->assertSame(AnswerType::Deny, $yielded->decision()->get()->answerType());
     }
 
-    public function test_nothing_answered_delegates(): void
+    public function test_nothing_answered_gives_no_decision(): void
     {
-        $this->assertSame(AnswerType::Delegate, $this->answer(null)->decision()->answerType());
+        $this->assertTrue($this->answer(null)->decision()->isEmpty());
     }
 
     public function test_a_plain_fact_and_an_after_commit_give_the_same_effects_in_order(): void
@@ -79,7 +79,7 @@ final class HookAnswerOriginTest extends TestCase
 
         $this->assertSame(
             [AnswerType::Deny, [$state], [$line]],
-            [$answer->decision()->answerType(), $answer->pushes(), $answer->lines()],
+            [$answer->decision()->get()->answerType(), $answer->pushes(), $answer->lines()],
         );
     }
 
@@ -104,7 +104,7 @@ final class HookAnswerOriginTest extends TestCase
     {
         $answer = $this->answer(new ArrayIterator([new InboxOpened('inbox'), Decision::deny('no')]));
 
-        $this->assertSame(AnswerType::Deny, $answer->decision()->answerType());
+        $this->assertSame(AnswerType::Deny, $answer->decision()->get()->answerType());
         $this->assertCount(1, $answer->effects());
     }
 

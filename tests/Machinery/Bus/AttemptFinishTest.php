@@ -12,7 +12,7 @@ use App\Bus\RequestKey;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Facades\Event;
 use Tests\Fixtures\Modules\Cards\Commands\DealCards\DealCardsCommand;
-use Tests\Fixtures\Modules\Cards\Events\CardDealt;
+use Tests\Fixtures\Modules\Cards\Events\CardDeal;
 use Tests\Fixtures\Modules\Notes\Commands\CatchNote\CatchNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\QueueNotes\QueueNotesCommand;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;
@@ -22,10 +22,9 @@ use Tests\Support\TestIds;
 use Tests\TestCase;
 
 /**
- * An attempt finishes to quiet before it seals: work declared with then() joins its queue in order and runs before the
- * commit, a queued child that fails rolls the root back, a caught child failure still fails the root, and the next
- * attempt starts with empty queues. A transaction no owner enlisted is refused before any write, and a replayed
- * receipt gives no fact again.
+ * An attempt finishes to quiet before it seals: then() work runs in order before the commit, a failed queued or caught
+ * child fails the root, the next attempt starts empty, an unenlisted transaction is refused before any write, and a
+ * replayed receipt gives no fact again.
  */
 #[TestsMachinery(EventUnitLifecycle::class)]
 final class AttemptFinishTest extends TestCase
@@ -90,13 +89,13 @@ final class AttemptFinishTest extends TestCase
 
     public function test_a_replayed_receipt_yields_no_new_fact(): void
     {
-        Event::fake([CardDealt::class]);
+        Event::fake([CardDeal::class]);
         $this->app->make(RequestKey::class)->set(self::KEY);
 
         $this->bus()->run(new DealCardsCommand('red'));
         $this->bus()->run(new DealCardsCommand('red'));
 
-        Event::assertDispatchedTimes(CardDealt::class, 2);
+        Event::assertDispatchedTimes(CardDeal::class, 2);
     }
 
     private function bus(): CommandBus

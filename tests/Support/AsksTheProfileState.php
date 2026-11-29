@@ -14,6 +14,7 @@ use App\Stacks\HookAnswerOrigin;
 use App\Stacks\StartPayloads\SessionStart;
 use App\Stacks\States;
 use App\Support\Command;
+use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
 use App\Support\Inputs\Values\HookIdentity;
 use App\Values\StackTarget;
@@ -66,7 +67,7 @@ trait AsksTheProfileState
 
     private function typeOf(HookAnswerOrigin $answer): AnswerType
     {
-        $type = $answer->decision()->answerType();
+        $type = $answer->decision()->map(fn (Decision $decision) => $decision->answerType())->getOrElse(AnswerType::Delegate);
 
         return $type === AnswerType::Delegate ? AnswerType::Allow : $type;
     }

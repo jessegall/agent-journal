@@ -34,7 +34,14 @@ final readonly class ReadMessageHandler implements CommandHandler
             throw InboxUnavailable::forActor($message->inbox_id);
         }
 
-        MessageReadEntry::create($message, $reader, $this->clock->now());
+        $entry = MessageReadEntry::findOfReader($message, $reader);
+        $at = $this->clock->now();
+
+        if ($entry === null) {
+            MessageReadEntry::create($message, $reader, $at);
+        } else {
+            $entry->readAgain($at);
+        }
 
         return ShownMessage::of($message);
     }

@@ -104,6 +104,15 @@ final class OrderedStreamTest extends TestCase
         $this->assertSame(['M one', 'M two', 'L progress of one', 'L progress of two'], $this->released);
     }
 
+    public function test_the_fact_of_the_last_save_releases_after_the_commit(): void
+    {
+        $row = $this->row();
+
+        $this->commit(fn () => $row->rename('last'));
+
+        $this->assertSame(['M last'], $this->released);
+    }
+
     public function test_a_rollback_releases_nothing(): void
     {
         $row = $this->row();

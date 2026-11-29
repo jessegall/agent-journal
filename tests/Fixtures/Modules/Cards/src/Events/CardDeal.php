@@ -7,9 +7,9 @@ namespace Tests\Fixtures\Modules\Cards\Events;
 use App\Contracts\Events\Event;
 
 /**
- * A card was dealt; a handler gives it as an AfterCommit, so it publishes after the commit in its place.
+ * One card of a deal; a handler yields it as an AfterCommit part, so it is published after the commit.
  */
-final readonly class CardDealt implements Event
+final readonly class CardDeal implements Event
 {
     public function __construct(public string $card) {}
 }

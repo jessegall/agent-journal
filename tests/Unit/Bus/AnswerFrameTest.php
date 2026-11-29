@@ -22,10 +22,9 @@ use Tests\Fixtures\Bus\Answers\StandInOrigin;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 
 /**
- * AnswerFrame::accept tells every part apart in one place: a returned, yielded or terminal command gives the same
- * reply; then() work waits for the attempt's end; AfterCommit and a plain fact take the same place in the ordered
- * stream; a part its slot does not take is refused, naming the method and the part's type; a failed yielded child is
- * thrown back at its yield; and the attempt refuses the part past its limit.
+ * AnswerFrame::accept takes every part in one place: any child gives the same reply, then() waits for the attempt's
+ * end, AfterCommit and a fact share the ordered stream, a part its slot refuses names method and type, a failed child
+ * is thrown back at its yield, and the part past the limit is refused.
  */
 final class AnswerFrameTest extends TestCase
 {

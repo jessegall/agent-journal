@@ -22,7 +22,7 @@ use Generator;
  * Records each condition's result the host answered, in the order the conditions ran; a run the host refused, such
  * as while a process of the session still ran, leaves the attempt unresolved, so the agent's next stop asks again.
  */
-#[AtomicChildren('Each attempt's results are recorded in the transaction that settles its instruction.')]
+#[AtomicChildren('The results of each attempt are recorded in the transaction that settles its instruction.')]
 final readonly class SettleFencedStopCheckHandler implements CommandHandler
 {
     private const string REFUSED_SUBMISSION = 'fence-refused';
