@@ -13,7 +13,6 @@ use App\Models\Connections\IntegrationAccount;
 use App\Models\Connections\IntegrationApplication;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
-use Illuminate\Container\Attributes\Config;
 
 /**
  * Reads what the Integrations page shows its owner from the registry of loaded modules and the owner's own rows.
@@ -22,8 +21,7 @@ final readonly class IntegrationCatalogue
 {
     public function __construct(
         private IntegrationRegistry $registry,
-        #[Config('journal.integrations.callback_origin')]
-        private string $callbackOrigin,
+        private CallbackTunnel $tunnel,
     ) {}
 
     /**
@@ -36,7 +34,7 @@ final readonly class IntegrationCatalogue
             fn (IntegrationModule $module) => IntegrationServiceData::forOwner(
                 $module,
                 in_array($module->key(), $registered, true),
-                $this->callbackOrigin !== '',
+                $this->tunnel->origin() !== '',
             ),
             $this->registry->all(),
         );

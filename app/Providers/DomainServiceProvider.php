@@ -204,7 +204,12 @@ class DomainServiceProvider extends ServiceProvider
 
     private function settingRegistry(DomainRegistry $registry, DomainSwitches $switches): SettingRegistry
     {
-        $settings = $registry->settingDeclarations(new CoreSettings($switches->groups()));
+        $core = new CoreSettings(
+            $switches->groups(),
+            config()->string('journal.integrations.callback_origin'),
+            config()->string('journal.integrations.callback_gateway'),
+        );
+        $settings = $registry->settingDeclarations($core);
 
         foreach ($settings->definitions() as $definition) {
             if (! $definition instanceof EmptySettingsDefinition) {

@@ -9,7 +9,6 @@ use App\Models\Connections\ConnectAttempt;
 use App\Models\Connections\IntegrationApplication;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
-use Illuminate\Container\Attributes\Config;
 
 /**
  * Begins a Connect: freezes the instance and its recipients, approves them for the owner, claims the owner's
@@ -22,8 +21,7 @@ final readonly class ConnectStarts
         private IntegrationApprovals $approvals,
         private CallbackIngress $ingress,
         private ClientConsentGate $gate,
-        #[Config('journal.integrations.callback_origin')]
-        private string $callbackOrigin,
+        private CallbackTunnel $tunnel,
     ) {}
 
     public function start(
@@ -33,10 +31,10 @@ final readonly class ConnectStarts
         string $requestId,
         CarbonImmutable $now,
     ): ConnectAttempt {
-        $redirect = CallbackAddress::at($this->callbackOrigin)->returnFor($provider, 'authorization');
+        $redirect = CallbackAddress::at($this->tunnel->origin())->returnFor($provider, 'authorization');
         $unregistered = $this->policies->policyFor($provider, $base, '', $redirect);
         $approved = $this->approvals->approve($unregistered);
-        $application = IntegrationApplication::create($owner, $unregistered, $this->callbackOrigin, $approved);
+        $application = IntegrationApplication::create($owner, $unregistered, $this->tunnel->origin(), $approved);
         $policy = $this->policies->policyOf($application, $redirect);
         $fingerprint = hash('sha256', implode("\n", [$provider, $base->root, $policy->digest()]));
         $attempt = ConnectAttempt::create($owner, $requestId, $fingerprint, $application, $redirect, $now);

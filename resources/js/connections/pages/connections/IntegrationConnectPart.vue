@@ -145,9 +145,6 @@ function connectSelfHosted(): void {
         </div>
       </form>
     </template>
-    <template v-if="!service.isCallbackReady">
-      <p class="m-0 text-small text-text-3">Connect needs the address the service returns to; it is not set on this journal.</p>
-    </template>
     <template v-if="status">
       <p class="m-0 text-small text-text-2" role="status">{{ status }}</p>
     </template>

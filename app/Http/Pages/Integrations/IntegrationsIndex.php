@@ -128,7 +128,7 @@ final readonly class IntegrationsIndex
         }
 
         if ($connected === null) {
-            $standing[] = $this->connectPart($service, $accounts);
+            $standing[] = $service->isCallbackReady ? $this->connectPart($service, $accounts) : $this->noTunnel($service);
         }
 
         return [DetailPage::build()->title($service->label)->finish()
@@ -250,6 +250,37 @@ final readonly class IntegrationsIndex
                     ->key("{$key}-send")
                     ->label($label)
                     ->action(LayoutActionData::build()->submits(true)->finish())
+                    ->finish(),
+            )
+            ->finish();
+    }
+
+    /**
+     * In place of Connect while the journal has no way back from the service: what is missing, and the way to the tunnel
+     * settings, which lead back here (Home v6 step 41).
+     */
+    private function noTunnel(IntegrationServiceData $service): LayoutPartData
+    {
+        $settings = route('settings.settings', ['section' => 'tunnel', 'back' => 'integrations'], false);
+
+        return LayoutPartData::build()
+            ->asBox()
+            ->key('no-tunnel')
+            ->style('stack')
+            ->children(
+                LayoutPartData::build()
+                    ->asNotice()
+                    ->key('no-tunnel-notice')
+                    ->style('warning')
+                    ->title('No tunnel is set up')
+                    ->detail("After you authorize {$service->label}, it sends you back to this journal at a public https "
+                        .'address, and this journal has none yet. Set up a tunnel, and Connect comes back here.')
+                    ->finish(),
+                LayoutPartData::build()
+                    ->asAction()
+                    ->key('set-up-tunnel')
+                    ->label('Set up the tunnel')
+                    ->action(LayoutActionData::build()->href($settings)->finish())
                     ->finish(),
             )
             ->finish();

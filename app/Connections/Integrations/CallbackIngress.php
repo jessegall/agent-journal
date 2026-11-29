@@ -11,7 +11,6 @@ use App\Models\Sharing\ShareGatewayEndpoint;
 use App\Models\Sharing\ShareGatewayOperation;
 use App\Sharing\Enums\GatewayOperationType;
 use Carbon\CarbonImmutable;
-use Illuminate\Container\Attributes\Config;
 
 /**
  * Where a Connect attempt's provider returns the browser to: a public deployment's fixed callback origin, or the
@@ -21,15 +20,12 @@ use Illuminate\Container\Attributes\Config;
 final readonly class CallbackIngress
 {
     public function __construct(
-        #[Config('journal.integrations.callback_origin')]
-        private string $callbackOrigin,
-        #[Config('journal.integrations.callback_gateway')]
-        private string $gatewayConfigurationId,
+        private CallbackTunnel $tunnel,
     ) {}
 
     public function isPublic(): bool
     {
-        return $this->gatewayConfigurationId === '';
+        return $this->tunnel->gateway() === '';
     }
 
     /**
@@ -37,17 +33,17 @@ final readonly class CallbackIngress
      */
     public function acquire(string $attemptId, CarbonImmutable $now): CallbackAddress
     {
-        if ($this->callbackOrigin === '') {
+        if ($this->tunnel->origin() === '') {
             throw CallbackIngressRefused::notConfigured();
         }
 
-        $address = CallbackAddress::at($this->callbackOrigin);
+        $address = CallbackAddress::at($this->tunnel->origin());
 
         if ($this->isPublic()) {
             return $address;
         }
 
-        $configuration = ShareGatewayConfiguration::query()->findOrFail($this->gatewayConfigurationId);
+        $configuration = ShareGatewayConfiguration::query()->findOrFail($this->tunnel->gateway());
         $lease = CallbackLease::create($attemptId, $configuration->id, $now);
         $endpoint = ShareGatewayEndpoint::findNewestRunningOf($configuration)->getOrElse(null);
 
@@ -88,7 +84,7 @@ final readonly class CallbackIngress
             return;
         }
 
-        $configuration = ShareGatewayConfiguration::query()->findOrFail($this->gatewayConfigurationId);
+        $configuration = ShareGatewayConfiguration::query()->findOrFail($this->tunnel->gateway());
 
         $isNeeded = CallbackLease::hasLiveOf($configuration->id, $now);
 

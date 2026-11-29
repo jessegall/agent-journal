@@ -29,8 +29,7 @@ final readonly class BrowserHandoff
         private ConnectPolicies $policies,
         private IntegrationRegistry $registry,
         private AuthorizationRequest $authorization,
-        #[Config('journal.integrations.callback_origin')]
-        private string $callbackOrigin,
+        private CallbackTunnel $tunnel,
         #[Config('app.url')]
         private string $journalAddress,
     ) {}
@@ -116,7 +115,7 @@ final readonly class BrowserHandoff
     {
         $code = IntegrationHandoff::create($attempt, $step, $now);
 
-        return CallbackAddress::at($this->callbackOrigin)->stepUrl($step->value, $code);
+        return CallbackAddress::at($this->tunnel->origin())->stepUrl($step->value, $code);
     }
 
     /**

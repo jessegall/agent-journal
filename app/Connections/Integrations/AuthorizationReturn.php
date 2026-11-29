@@ -14,7 +14,6 @@ use App\Models\Connections\ConnectAttempt;
 use App\Models\Connections\IntegrationApplication;
 use App\Models\Connections\IntegrationCandidate;
 use Carbon\CarbonImmutable;
-use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Str;
 
 /**
@@ -33,8 +32,7 @@ final readonly class AuthorizationReturn
         private IntegrationIdentity $identity,
         private IntegrationRegistry $registry,
         private CallbackIngress $ingress,
-        #[Config('journal.integrations.callback_origin')]
-        private string $callbackOrigin,
+        private CallbackTunnel $tunnel,
     ) {}
 
     /**
@@ -52,7 +50,7 @@ final readonly class AuthorizationReturn
         $attempt = ConnectAttempt::findByState($answer->state)
             ?? throw IntegrationAttemptRefused::stateMismatch();
         $browser = AttemptCookie::browserOf($cookies, $attempt->id);
-        $expected = CallbackAddress::at($this->callbackOrigin)->returnFor($attempt->provider, 'authorization');
+        $expected = CallbackAddress::at($this->tunnel->origin())->returnFor($attempt->provider, 'authorization');
 
         if ($module !== $attempt->provider || $stage !== 'authorization' || $attempt->redirect_uri !== $expected) {
             throw IntegrationAttemptRefused::stateMismatch();

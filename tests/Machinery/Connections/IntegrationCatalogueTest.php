@@ -16,6 +16,8 @@ use App\Connections\Integrations\Values\ModuleDigests;
 use App\Models\Connections\ExternalAuthorization;
 use App\Models\Connections\IntegrationAccount;
 use App\Models\Connections\IntegrationApplication;
+use App\Settings\CoreSettings;
+use App\Settings\SettingRegistry;
 use App\Support\ActorReference;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -42,8 +44,11 @@ final class IntegrationCatalogueTest extends TestCase
 
     public function test_the_owner_reads_only_their_own_accounts_with_the_actions_their_status_allows(): void
     {
-        config(['journal.integrations.callback_origin' => 'https://callbacks.example']);
-        $this->journal->owner();
+        $this->journal->owner()->setting(
+            SettingRegistry::CORE,
+            $this->app->make(CoreSettings::class)->tunnelAddress,
+            'https://callbacks.example',
+        );
         $owner = ActorReference::forUser($this->journal->ownerUser()->id);
         $other = ActorReference::forUser('01JOTHER000000000000000002');
         $this->connectedAccount($owner, '42');

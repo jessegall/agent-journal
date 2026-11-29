@@ -27,6 +27,8 @@ final readonly class SettingsPageBuilder implements PageBuilder
     {
         $input = $this->requests->forVisit(ConnectProjectRequest::class, $visit);
 
-        return $this->layout->layout($input->cursors());
+        $isFromIntegrations = $visit->string('back')->toString() === 'integrations';
+
+        return $this->layout->layout($input->cursors(), $visit->string('section')->toString(), $isFromIntegrations);
     }
 }

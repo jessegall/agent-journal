@@ -17,6 +17,8 @@ use App\Connections\Integrations\Values\InstanceBase;
 use App\Models\Connections\ExternalAuthorization;
 use App\Models\Connections\IntegrationAccount;
 use App\Models\Connections\IntegrationApplication;
+use App\Settings\CoreSettings;
+use App\Settings\SettingRegistry;
 use App\Support\ActorReference;
 use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -40,12 +42,14 @@ trait ArrangesOwnersConnects
         $this->sealedFolder = sys_get_temp_dir().'/owner-connects-'.bin2hex(random_bytes(6));
         mkdir($this->sealedFolder, 0o700, true);
         config([
-            'journal.integrations.callback_origin' => self::ORIGIN,
-            'journal.integrations.callback_gateway' => '',
             'journal.files.places.integration-secrets' => $this->sealedFolder,
             'journal.integrations.secrets_key' => base64_encode(str_repeat('k', SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES)),
         ]);
-        $this->journal->owner();
+        $this->journal->owner()->setting(
+            SettingRegistry::CORE,
+            $this->app->make(CoreSettings::class)->tunnelAddress,
+            self::ORIGIN,
+        );
     }
 
     protected function forgetConnects(): void

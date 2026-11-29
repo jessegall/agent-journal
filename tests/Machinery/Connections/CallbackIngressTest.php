@@ -9,6 +9,8 @@ use App\Connections\Integrations\CallbackIngress;
 use App\Models\Connections\CallbackLease;
 use App\Models\Sharing\ShareGatewayConfiguration;
 use App\Models\Sharing\ShareGatewayOperation;
+use App\Settings\CoreSettings;
+use App\Settings\SettingRegistry;
 use App\Sharing\Commands\ClaimGatewayOperation\ClaimGatewayOperationCommand;
 use App\Sharing\Commands\RecordGatewayHealth\RecordGatewayHealthCommand;
 use App\Sharing\Commands\RecordGatewayOutcome\RecordGatewayOutcomeCommand;
@@ -109,7 +111,12 @@ final class CallbackIngressTest extends SharingTestCase
      */
     private function ingress(string $origin = FakeShareGateway::PUBLIC_ORIGIN, bool $isPublic = false): CallbackIngress
     {
-        return new CallbackIngress($origin, $isPublic ? '' : $this->configuration->id);
+        $core = $this->app->make(CoreSettings::class);
+        $this->journal
+            ->setting(SettingRegistry::CORE, $core->tunnelAddress, $origin)
+            ->setting(SettingRegistry::CORE, $core->tunnelGateway, $isPublic ? '' : $this->configuration->id);
+
+        return $this->app->make(CallbackIngress::class);
     }
 
     /**

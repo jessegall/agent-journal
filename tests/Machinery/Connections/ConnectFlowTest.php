@@ -22,6 +22,8 @@ use App\Connections\Integrations\Values\ChallengeStep;
 use App\Connections\Integrations\Values\ProviderAnswer;
 use App\Models\Connections\ConnectAttempt;
 use App\Models\Connections\IntegrationApplication;
+use App\Settings\CoreSettings;
+use App\Settings\SettingRegistry;
 use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\Cookie;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -50,12 +52,14 @@ final class ConnectFlowTest extends TestCase
         $this->secrets = sys_get_temp_dir().'/connect-flow-'.bin2hex(random_bytes(6));
         mkdir($this->secrets, 0o700, true);
         config([
-            'journal.integrations.callback_origin' => self::ORIGIN,
-            'journal.integrations.callback_gateway' => '',
             'journal.files.places.integration-secrets' => $this->secrets,
             'journal.integrations.secrets_key' => base64_encode(str_repeat('k', SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES)),
         ]);
-        $this->journal->owner();
+        $this->journal->owner()->setting(
+            SettingRegistry::CORE,
+            $this->app->make(CoreSettings::class)->tunnelAddress,
+            self::ORIGIN,
+        );
     }
 
     protected function tearDown(): void

@@ -26,10 +26,15 @@ use App\Settings\Enums\SettingType;
 use App\Settings\SettingRegistry;
 use App\Settings\SettingsValues;
 use App\Support\Layout\DeclaredLayoutData;
+use App\Support\Layout\EmptyListState;
+use App\Support\Layout\LayoutActionData;
+use App\Support\Layout\LayoutBackData;
 use App\Support\Layout\LayoutFieldData;
 use App\Support\Layout\LayoutFormData;
 use App\Support\Layout\LayoutNativeData;
 use App\Support\Layout\LayoutPartData;
+use App\Support\Layout\LayoutRowData;
+use App\Support\Layout\ListPage;
 use App\Support\Layout\SettingsGroup;
 use App\Support\Layout\SettingsRow;
 
@@ -42,6 +47,7 @@ final readonly class SettingsIndex extends SettingsPage
 {
     private const array ORDER = [
         'general',
+        'tunnel',
         'connected_projects',
         'tasks',
         'plans',
@@ -62,22 +68,82 @@ final readonly class SettingsIndex extends SettingsPage
         private ConnectedProjects $projects,
     ) {}
 
-    public function layout(ConnectionCursors $cursors): DeclaredLayoutData
+    /**
+     * Settings as a list and a page (Home v6 step 42): each group a row, On or Off for a switched one, and the chosen
+     * group's settings in the reader, its switch at its top.
+     *
+     * @param  string  $chosen  the key of the group to read, or '' for the first
+     * @param  bool  $isFromIntegrations  whether the Integrations warning sent the owner here, so the page leads back
+     */
+    public function layout(ConnectionCursors $cursors, string $chosen, bool $isFromIntegrations): DeclaredLayoutData
     {
-        $sections = [];
+        $groups = [];
 
         foreach ($this->catalogue->everyOwner() as $owner) {
             foreach ($owner->groups as $group) {
-                $sections[] = [
-                    $this->rank($owner, $group),
-                    $this->sectionOf($owner, $group, $cursors),
-                ];
+                $groups[] = [$this->rank($owner, $group), $owner, $group];
             }
         }
 
-        usort($sections, fn (array $first, array $second) => $first[0] <=> $second[0]);
+        usort($groups, fn (array $first, array $second) => $first[0] <=> $second[0]);
+        $chosenKey = $chosen === '' && $groups !== [] ? $groups[0][2]->identity->key : $chosen;
+        $reader = array_values(array_filter($groups, fn (array $ranked) => $ranked[2]->identity->key === $chosenKey));
 
-        return SettingsGroup::page(...array_map(fn (array $ranked) => $ranked[1], $sections));
+        return ListPage::build()
+            ->title('Settings')
+            ->rows($groups, fn (array $ranked) => $this->rowOfGroup($ranked[2], $chosenKey))
+            ->empty(
+                EmptyListState::build()
+                    ->title('No settings')
+                    ->detail('Nothing this journal runs declares a setting.')
+                    ->icon('settings')
+                    ->actions([])
+                    ->fillsPage(true)
+                    ->finish(),
+            )
+            ->withReader(
+                LayoutBackData::build()->href(route('settings.settings', [], false))->label('Settings')->finish(),
+                ...($isFromIntegrations ? [$this->backToIntegrations()] : []),
+                ...array_map(fn (array $ranked) => $this->sectionOf($ranked[1], $ranked[2], $cursors)->part(), $reader),
+            )
+            ->finish();
+    }
+
+    private function backToIntegrations(): LayoutPartData
+    {
+        return LayoutPartData::build()
+            ->asAction()
+            ->key('back-to-integrations')
+            ->label('Back to Integrations')
+            ->action(LayoutActionData::build()->href(route('connections.integrations', [], false))->finish())
+            ->style('ghost')
+            ->finish();
+    }
+
+    /**
+     * A group in the list: its name, what it is for, and On or Off when it has a switch.
+     */
+    private function rowOfGroup(SettingGroupData $group, string $chosenKey): LayoutRowData
+    {
+        $row = LayoutRowData::build()
+            ->key($group->identity->key)
+            ->label($group->label)
+            ->detail($group->description ?? '')
+            ->query(['section' => $group->identity->key])
+            ->isCurrent($group->identity->key === $chosenKey);
+
+        if ($this->isSwitched($group)) {
+            $row = $row->trailing([
+                LayoutPartData::build()
+                    ->asBadge()
+                    ->key('state')
+                    ->text($this->isOn($group) ? 'On' : 'Off')
+                    ->tone($this->isOn($group) ? 'good' : 'quiet')
+                    ->finish(),
+            ]);
+        }
+
+        return $row->finish();
     }
 
     /**
