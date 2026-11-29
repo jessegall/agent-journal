@@ -75,7 +75,7 @@ final readonly class DispatchAgentHandler implements CommandHandler
                 $command->profile->key,
                 $command->name,
                 $command->work,
-                $command->requestId,
+                $command->startId(),
             );
 
             return new DispatchPending($request->id, $request->digest);
@@ -87,7 +87,7 @@ final readonly class DispatchAgentHandler implements CommandHandler
             $this->directory->workspaceFor($sourceId, $sourceType, $mode),
             $command->name,
             $command->work,
-            $command->requestId,
+            $command->startId(),
         );
     }
 

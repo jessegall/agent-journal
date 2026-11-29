@@ -13,6 +13,7 @@ use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Support\Command;
 use App\Values\ProfileKey;
+use Symfony\Component\Uid\Ulid;
 
 /**
  * A parent agent starts a named subagent on a profile to do the work, in the named source or its own, in a worktree for
@@ -26,7 +27,7 @@ use App\Values\ProfileKey;
 final readonly class DispatchAgentCommand extends Command
 {
     public function __construct(
-        public string $requestId,
+        public string $requestKey,
         public ProfileKey $profile,
         public string $name,
         public string $work,
@@ -34,4 +35,14 @@ final readonly class DispatchAgentCommand extends Command
         public string|null $sourceId = null,
         public WorkspaceMode|null $workspaceMode = null,
     ) {}
+
+    /**
+     * The subagent's start id, the same for every call under the request key, so a repeated call finds its first start.
+     */
+    public function startId(): string
+    {
+        $digest = substr(hash('sha256', "dispatch_agent|{$this->requestKey}", true), 0, 16);
+
+        return strtolower(Ulid::fromBinary($digest)->toBase32());
+    }
 }

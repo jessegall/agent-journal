@@ -12,13 +12,11 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArguments;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
-use App\Values\ProfileKey;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
-use Symfony\Component\Uid\Ulid;
 
 #[IsIdempotent]
 #[IsDestructive(false)]
@@ -42,8 +40,8 @@ final class DispatchAgentTool extends JournalWriteTool
     protected function command(ToolArguments $arguments): Command
     {
         return new DispatchAgentCommand(
-            self::startIdOf($arguments->text('request_key')),
-            ProfileKey::from($arguments->text('profile')),
+            $arguments->text('request_key'),
+            $arguments->profileKey('profile'),
             $arguments->text('name'),
             $arguments->text('work'),
             $arguments->optionalEnum('source_type', ProjectSourceType::class),
@@ -58,15 +56,5 @@ final class DispatchAgentTool extends JournalWriteTool
     protected function present(mixed $commandReply): ToolResult
     {
         return ToolResult::succeeded($commandReply->fields());
-    }
-
-    /**
-     * The subagent's start id, the same for every call under one request key, so a repeated call finds its first start.
-     */
-    private static function startIdOf(string $requestKey): string
-    {
-        $digest = substr(hash('sha256', "dispatch_agent|{$requestKey}", true), 0, 16);
-
-        return strtolower(Ulid::fromBinary($digest)->toBase32());
     }
 }

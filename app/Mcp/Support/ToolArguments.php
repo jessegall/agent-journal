@@ -8,6 +8,7 @@ use App\Mcp\Exceptions\ContinuationInvalid;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
 use App\Mcp\Exceptions\ToolArgumentUnknown;
 use App\Support\RecordReference;
+use App\Values\ProfileKey;
 use BackedEnum;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
@@ -290,6 +291,16 @@ final readonly class ToolArguments
         }
 
         return $argument;
+    }
+
+    /**
+     * A profile the caller names by its key.
+     *
+     * @throws ToolArgumentInvalid
+     */
+    public function profileKey(string $name): ProfileKey
+    {
+        return ProfileKey::from($this->text($name));
     }
 
     /**

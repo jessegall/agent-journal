@@ -50,6 +50,9 @@ trait RaisesEvents
         return $raised;
     }
 
+    /**
+     * Keeps a fact about the row for its unit to publish once the row commits; a fact raised with no unit is refused.
+     */
     protected function raise(Event $event): void
     {
         Container::getInstance()->make(RowCapture::class)->raising($this);

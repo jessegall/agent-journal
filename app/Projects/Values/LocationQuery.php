@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Projects\Values;
 
 use App\Projects\Contracts\ProjectDirectory;
+use App\Projects\Data\LocationCursorData;
 use App\Projects\Data\ProjectLocationPageData;
 use App\Support\ActorReference;
 use Illuminate\Http\Request;
 use JsonException;
+use Spatie\LaravelData\Exceptions\CannotCreateData;
+use TypeError;
 
 /**
  * What a reload of the start locations asks: a search over project, environment and machine, and where the page
@@ -56,7 +59,7 @@ final readonly class LocationQuery
 
     private function wrap(string $cursor): string
     {
-        $json = json_encode(['s' => $this->search, 'v' => $this->viewer->text(), 'c' => $cursor], JSON_THROW_ON_ERROR);
+        $json = new LocationCursorData($this->search, $this->viewer->text(), $cursor)->toJson();
 
         return rtrim(strtr(base64_encode($json), '+/', '-_'), '=');
     }
@@ -71,22 +74,13 @@ final readonly class LocationQuery
         }
 
         try {
-            $json = (string) base64_decode(strtr($wrapped, '-_', '+/'), true);
-            $fields = json_decode($json, true, 3, JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
+            $cursor = LocationCursorData::from(
+                json_decode((string) base64_decode(strtr($wrapped, '-_', '+/'), true), true, 3, JSON_THROW_ON_ERROR),
+            );
+        } catch (JsonException|CannotCreateData|TypeError) {
             return null;
         }
 
-        $isBound = is_array($fields)
-            && ($fields['s'] ?? null) === $search
-            && ($fields['v'] ?? null) === $viewer->text();
-
-        $cursor = is_array($fields) ? ($fields['c'] ?? null) : null;
-
-        if ($isBound && is_string($cursor)) {
-            return $cursor;
-        }
-
-        return null;
+        return $cursor->isBoundTo($search, $viewer->text()) ? $cursor->cursor : null;
     }
 }

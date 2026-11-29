@@ -103,6 +103,8 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
     public const int PAGE_LIMIT = 25;
 
     /**
+     * @column docker_capabilities list<string>
+     *
      * @return array<string, string>
      */
     protected function casts(): array
