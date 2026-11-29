@@ -156,6 +156,7 @@ final class NotesDomain extends Domain implements
         return [
             WriteNoteState::class,
             WatchNoteState::class,
+            GuideNoteState::class,
         ];
     }
 

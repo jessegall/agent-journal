@@ -43,6 +43,7 @@ use Tests\Fixtures\Modules\Notes\Events\NotePublished;
 use Tests\Fixtures\Modules\Notes\Events\NoteWritten;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;
 use Tests\Fixtures\Modules\Notes\Support\NoteEffects;
+use Tests\Fixtures\Modules\Notes\WatchedNote;
 use Tests\Fixtures\Modules\Notes\WatchNoteState;
 use Tests\Fixtures\Modules\Notes\WriteNoteState;
 use Tests\Support\CommittedHookStack;
@@ -50,7 +51,6 @@ use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\InstallsCommandModules;
 use Tests\Support\RegistersNoteStates;
-use Tests\Support\States\TestStart;
 use Tests\Support\TestIds;
 use Tests\Support\TestStartAuthority;
 use Tests\Support\TestText;
@@ -94,7 +94,7 @@ final class StateEventDeliveryTest extends TestCase
         $this->journal->pushState($this->target, new WriteNoteState());
         $this->journal->pushState(
             $this->target,
-            new WatchNoteState(new TestStart(new SubjectReference('lower', 1))),
+            new WatchNoteState(new WatchedNote(new SubjectReference('lower', 1))),
         );
         $this->journal->pushState($this->target, new WatchNoteState());
 
@@ -185,7 +185,7 @@ final class StateEventDeliveryTest extends TestCase
 
         $this->app->make(Dispatcher::class)->dispatch(new NoteWritten(asksForGuide: true));
 
-        $this->assertSame('guide', array_last($this->storedTypeKeys()));
+        $this->assertSame('notes.guide', array_last($this->storedTypeKeys()));
     }
 
     public function test_a_fact_no_state_listens_for_reaches_no_stack(): void
@@ -214,7 +214,7 @@ final class StateEventDeliveryTest extends TestCase
         $this->journal->pushState($this->target, new WriteNoteState());
         $this->journal->pushState(
             $this->target,
-            new WatchNoteState(new TestStart(new SubjectReference('original', 1))),
+            new WatchNoteState(new WatchedNote(new SubjectReference('original', 1))),
         );
         $this->journal->pushState($this->target, ScriptedState::passing());
 
@@ -223,7 +223,7 @@ final class StateEventDeliveryTest extends TestCase
             if ($command->label === 'cover') {
                 $this->app->make(AgentStacks::class)->push(
                     $this->target,
-                    new WatchNoteState(new TestStart(new SubjectReference('New cover.', 1))),
+                    new WatchNoteState(new WatchedNote(new SubjectReference('New cover.', 1))),
                 );
             }
         });
