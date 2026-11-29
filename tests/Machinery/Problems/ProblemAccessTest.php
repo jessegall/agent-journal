@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Problems;
 
 use App\Problems\ProblemAccess;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
@@ -12,6 +13,7 @@ use Tests\TestCase;
  * Only the journal's admitted owner may see or act on problems: an inbox member, a guest and another user may not
  * (stories 'An inbox member requests optional problem props directly' and 'A guest guesses a problem action URL').
  */
+#[TestsMachinery(ProblemAccess::class)]
 final class ProblemAccessTest extends TestCase
 {
     use RefreshHookDatabase;

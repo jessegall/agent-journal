@@ -6,10 +6,13 @@ namespace Tests\Machinery\Drivers;
 
 use App\Agents\Drivers\Enums\RetriedAction;
 use App\Agents\Drivers\Enums\RetryOutcome;
+use App\Jobs\ContinueAgentWhenDue;
 use App\Models\Drivers\RetryAttempt;
 use App\Support\StackTransaction;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Support\Facades\Queue;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TestIds;
 use Tests\TestCase;
@@ -17,11 +20,19 @@ use Tests\TestCase;
 /**
  * A retry row's outcome only moves forward from pending, and a due row is claimed by one caller only.
  */
+#[TestsMachinery(RetryAttempt::class)]
 final class RetryAttemptTest extends TestCase
 {
     use RefreshHookDatabase;
 
     private const string NOW = '2026-11-28 12:00:00';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // The sync queue would run a scheduled retry at once, before its time, and settle the row under the test.
+        Queue::fake([ContinueAgentWhenDue::class]);
+    }
 
     public function test_a_row_with_no_runtime_saves(): void
     {

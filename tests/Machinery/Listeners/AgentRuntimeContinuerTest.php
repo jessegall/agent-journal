@@ -31,12 +31,14 @@ use App\Values\StartRequest;
 use PhpOption\None;
 use Tests\Fixtures\Agents\TestSelections;
 use Tests\Support\Agents\OpensLedgerRuntimes;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
  * Each listener that continues an agent runtime names the runtime of its own fact, and none for a fact of another kind.
  */
+#[TestsMachinery(AgentRuntimeContinuer::class)]
 final class AgentRuntimeContinuerTest extends TestCase
 {
     use OpensLedgerRuntimes;
