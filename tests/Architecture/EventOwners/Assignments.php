@@ -24,7 +24,8 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [
-            'app/Assignments/AssignmentFactPublisher.php',
+            'app/Assignments/WriteAssignments.php',
+            'app/Agents/Commands/RetireAgent/RetireAgentHandler.php',
         ],
     ],
     AutoAssignmentConfigured::class => [

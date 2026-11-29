@@ -8,7 +8,10 @@ use App\Assignments\AssignmentChange;
 use App\Assignments\Enums\AssignmentReason;
 use App\Navigation\Contracts\ClientUpdate;
 use App\Support\ActorReference;
+use App\Support\AssignmentResult;
+use Carbon\CarbonImmutable;
 use DateTimeImmutable;
+use Illuminate\Support\Str;
 
 /**
  * The one fact a command that changed assignments raises, after its transaction committed: who did it, why, and every
@@ -27,4 +30,12 @@ final readonly class AssignmentsChanged implements AssignmentEvent, ClientUpdate
         public array $changes,
         public DateTimeImmutable $occurredAt,
     ) {}
+
+    /**
+     * The fact of a change some actor made for a reason: a new operation id and the time now.
+     */
+    public static function forChange(ActorReference $actor, AssignmentReason $reason, AssignmentResult $change): self
+    {
+        return new self((string) Str::uuid(), $actor, $reason, $change->changes, CarbonImmutable::now());
+    }
 }

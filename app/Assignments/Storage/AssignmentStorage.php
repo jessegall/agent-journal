@@ -10,7 +10,7 @@ use App\Assignments\Contracts\AssignmentStorage as AssignmentStorageContract;
 use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Assignments\Exceptions\AssignmentConflict;
 use App\Assignments\Exceptions\AssignmentTransactionRequired;
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AnswerFrames;
 use App\Events\Assignments\AssignmentsEnded;
 use App\Models\Records\AssignmentRecord;
 use App\Support\AssigneeIdentity;
@@ -29,7 +29,7 @@ use PhpOption\Some;
  */
 final readonly class AssignmentStorage implements AssignmentStorageContract
 {
-    public function __construct(private ConnectionInterface $database, private CommandFacts $facts) {}
+    public function __construct(private ConnectionInterface $database, private AnswerFrames $answers) {}
 
     /**
      * The record's current assignment, its row locked for update.
@@ -84,7 +84,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
     {
         $this->assertInTransaction();
         AssignmentRecord::query()->forRecord($current->record)->whereKey($current->reference->id)->delete();
-        $this->facts->publishAfterCommit(new AssignmentsEnded([$current->reference->id]));
+        $this->answers->afterCommit(new AssignmentsEnded([$current->reference->id]));
 
         return AssignmentRecord::create($current->record, $holder)->toAssignment;
     }
@@ -93,7 +93,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
     {
         $this->assertInTransaction();
         AssignmentRecord::query()->forRecord($current->record)->whereKey($current->reference->id)->delete();
-        $this->facts->publishAfterCommit(new AssignmentsEnded([$current->reference->id]));
+        $this->answers->afterCommit(new AssignmentsEnded([$current->reference->id]));
     }
 
     /**
@@ -115,7 +115,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
 
         if ($released !== []) {
             $endedIds = array_values(array_map('strval', $rows->modelKeys()));
-            $this->facts->publishAfterCommit(new AssignmentsEnded($endedIds));
+            $this->answers->afterCommit(new AssignmentsEnded($endedIds));
         }
 
         return new AssignmentResult(
