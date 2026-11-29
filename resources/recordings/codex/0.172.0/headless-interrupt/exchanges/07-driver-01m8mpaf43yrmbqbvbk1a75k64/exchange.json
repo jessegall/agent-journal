@@ -1,0 +1,42 @@
+{
+    "opening": {
+        "wire": "driver",
+        "exchange": "01m8mpaf43yrmbqbvbk1a75k64",
+        "mode": "process",
+        "argv": [
+            "codex",
+            "--version"
+        ],
+        "environment": {},
+        "inherited": [],
+        "folder": "/workspace",
+        "columns": 0,
+        "rows": 0,
+        "image": "sha256:35917074b767ac7bcf4a38df7a2fcdb58b5c047355df0179238e4925e1448d3e",
+        "openedAt": 1795990830271954,
+        "ownTerminal": false
+    },
+    "events": [
+        {
+            "type": "printed",
+            "at": 1795990830456542,
+            "bytes": "V0FSTklORzogcHJvY2VlZGluZywgZXZlbiB0aG91Z2ggd2UgY291bGQgbm90IGNyZWF0ZSBQQVRIIGFsaWFzZXM6IFBlcm1pc3Npb24gZGVuaWVkIChvcyBlcnJvciAxMykK",
+            "stream": "stderr",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795990830478330,
+            "bytes": "Y29kZXgtY2xpIDAuMTcyLjAK",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        }
+    ],
+    "exit_code": 0
+}

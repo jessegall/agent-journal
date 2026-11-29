@@ -1,0 +1,38 @@
+{
+    "driver": "driver",
+    "driver_version": "sha256:35917074b767ac7bcf4a38df7a2fcdb58b5c047355df0179238e4925e1448d3e",
+    "profile": "",
+    "mode": "process",
+    "geometry": {
+        "columns": 0,
+        "rows": 0
+    },
+    "recorded_at": "2026-11-29T22:19:50.753630+00:00",
+    "initial_state": {
+        "working_folder": "/workspace",
+        "arguments": [
+            "codex",
+            "--version"
+        ],
+        "environment_names": []
+    },
+    "output": [
+        {
+            "offset": 298797000,
+            "stream": "stderr",
+            "bytes": "V0FSTklORzogcHJvY2VlZGluZywgZXZlbiB0aG91Z2ggd2UgY291bGQgbm90IGNyZWF0ZSBQQVRIIGFsaWFzZXM6IFBlcm1pc3Npb24gZGVuaWVkIChvcyBlcnJvciAxMykK"
+        },
+        {
+            "offset": 404085000,
+            "stream": "stdout",
+            "bytes": "Y29kZXgtY2xpIDAuMTcyLjAK"
+        }
+    ],
+    "inputs": [],
+    "resizes": [],
+    "exit_code": 0,
+    "checkpoints": [],
+    "script_parameters": [],
+    "expected_keys": [],
+    "expected_transitions": []
+}
