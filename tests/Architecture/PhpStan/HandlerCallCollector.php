@@ -11,6 +11,7 @@ use App\Bus\Contracts\JournalCommands;
 use App\Bus\EntryDispatcher;
 use App\Bus\EventUnit;
 use App\Bus\Publication;
+use App\Support\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
@@ -169,11 +170,11 @@ final class HandlerCallCollector implements Collector
         $targets = [];
 
         foreach ($classes as $class) {
-            $native = $class->getNativeReflection();
+            $reflected = Reflector::of($class->getName());
 
-            if ($native->hasMethod($method)) {
-                $body = $native->getMethod($method);
-                $targets[] = "{$body->getDeclaringClass()->getName()}::{$body->getName()}";
+            if ($reflected->hasMethod($method)) {
+                $body = $reflected->method($method);
+                $targets[] = "{$body->declaringClass()->name()}::{$body->name()}";
             }
         }
 

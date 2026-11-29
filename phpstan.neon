@@ -55,12 +55,14 @@ rules:
     - Tests\Architecture\PhpStan\UnusedChildReplyRule
     - Tests\Architecture\PhpStan\HandlerRunsCommandRule
 
-# The call edges and class shapes HandlerRunsCommandRule walks from every handler and agent state.
-collectors:
-    - Tests\Architecture\PhpStan\HandlerCallCollector
-    - Tests\Architecture\PhpStan\HandlerClassCollector
-
 services:
+    # The call edges and class shapes HandlerRunsCommandRule walks from every handler and agent state.
+    -
+        class: Tests\Architecture\PhpStan\HandlerCallCollector
+        tags: [phpstan.collector]
+    -
+        class: Tests\Architecture\PhpStan\HandlerClassCollector
+        tags: [phpstan.collector]
     # In a command handler a yield answers the child command's declared result, and null for any other part.
     -
         class: Tests\Architecture\PhpStan\HandlerYieldType

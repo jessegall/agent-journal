@@ -24,9 +24,10 @@ final readonly class HandlerRunsCommandRule implements Rule
         .' for a fact with no row.';
 
     /**
-     * The answer driver, which runs the commands a handler yields; the walk never enters it.
+     * The bus itself, which runs the commands a handler yields and stages the facts its models raise; the walk never
+     * enters it, so only a call a handler's own code makes on the bus is refused.
      */
-    private const string ANSWER_DRIVER = 'App\\Bus\\Answers\\';
+    private const string BUS = 'App\\Bus\\';
 
     /**
      * @param  list<string>  $rootNamespaces  the namespaces whose handlers and states the walk starts from
@@ -50,7 +51,7 @@ final readonly class HandlerRunsCommandRule implements Rule
         $graph = HandlerCallGraph::of(
             $node->get(HandlerCallCollector::class),
             $node->get(HandlerClassCollector::class),
-            self::ANSWER_DRIVER,
+            self::BUS,
         );
         $errors = [];
 

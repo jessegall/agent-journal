@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Data;
 
+use App\Web\Creation\Buildable;
 use Spatie\LaravelData\Data;
 
 /**
@@ -11,8 +12,8 @@ use Spatie\LaravelData\Data;
  */
 final class NotesPageData extends Data
 {
-    /** @use \App\Web\Creation\Buildable<NotesPageDataFields> */
-    use \App\Web\Creation\Buildable;
+    /** @use Buildable<NotesPageDataFields> */
+    use Buildable;
 
     protected const string FIELDS = NotesPageDataFields::class;
 

@@ -6,12 +6,12 @@ namespace Tests\Fixtures\Modules\Handbook\Http\Pages;
 
 use App\Connections\Layout\LayoutBodyData;
 use App\Reads\PageFormRequests;
-use App\Web\Creation\Contracts\PageBuilder;
 use App\Support\Layout\LayoutActionData;
 use App\Support\Layout\LayoutPartData;
 use App\Support\Layout\LayoutRowData;
 use App\Support\Layout\PublicationPage;
 use App\Support\Layout\PublicationTab;
+use App\Web\Creation\Contracts\PageBuilder;
 use Closure;
 use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Http\Request;
