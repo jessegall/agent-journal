@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Problems;
+namespace Tests\Machinery\Problems;
 
 use App\Problems\ProblemAccess;
 use Tests\Support\RefreshHookDatabase;

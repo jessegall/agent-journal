@@ -11,7 +11,9 @@ use App\Problems\ProblemHelp;
 use App\Problems\UnavailableConversation;
 use App\Problems\Values\ProblemPicker;
 use App\Support\ActorReference;
+use Domain\Chat\ChatDomain;
 use Illuminate\Http\Request;
+use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -28,11 +30,19 @@ final class ProblemHelpReadTest extends TestCase
 
     private ActorReference $owner;
 
+    /**
+     * The domains this test uses beside core: Chat answers who can be asked for help.
+     */
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(ChatDomain::class);
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->journal->owner()->idleAgent('Agent 2', 'main-agent')->idleAgent('Agent 3', 'main-agent');
+        $this->journal->installProfiles()->owner()->idleAgent('Agent 2', 'main-agent')->idleAgent('Agent 3', 'main-agent');
         $this->owner = $this->app->make(JournalAdmission::class)->owner();
     }
 
