@@ -316,8 +316,8 @@ final class DocumentsDomain extends Domain implements
     }
 
     /**
-     * The native parts the record layouts mount: a record's comments, a document's line comments, its links and its
-     * share control, and a document's draft editor and the form that recovers a held draft.
+     * The native parts the record layouts mount: a record's comments, a document's line comments and feedback, its links
+     * and its share control, and a document's draft editor and the form that recovers a held draft.
      *
      * @return list<string>
      */
@@ -325,11 +325,11 @@ final class DocumentsDomain extends Domain implements
     {
         return [
             'DocumentComments.vue',
+            'DocumentFeedback.vue',
             'DraftEditor.vue',
             'RecordLinks.vue',
             'RecordShare.vue',
             'RecoverForm.vue',
-            'ReportReceipt.vue',
         ];
     }
 

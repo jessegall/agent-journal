@@ -25,7 +25,7 @@ final class CorePages
 {
     public static function login(): SurfaceDefinition
     {
-        return new SurfaceDefinition(LoginPage::class, LoginPageBuilder::class, LoginPage::COMPONENT.'.vue');
+        return new SurfaceDefinition(LoginPage::class, LoginPageBuilder::class, DomainClient::GUEST_LAYOUT);
     }
 
     public static function loginOwner(): DomainClient

@@ -7,18 +7,18 @@ namespace App\Processes\Data;
 use App\Web\Creation\Buildable;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The outcome-only page of a run: its safe summary while the reader may see it, nothing once that ended.
+ * The outcome of a run as its page reads it: its safe summary while the reader may see it, nothing once that ended.
  */
-#[TypeScript]
-final class RunOutcomePageData extends Data
+final class RunOutcomeData extends Data
 {
-    /** @use Buildable<RunOutcomePageDataFields> */
+    /**
+     * @use Buildable<RunOutcomeDataFields>
+     */
     use Buildable;
 
-    protected const string FIELDS = RunOutcomePageDataFields::class;
+    protected const string FIELDS = RunOutcomeDataFields::class;
 
     public function __construct(
         public readonly string $runId,

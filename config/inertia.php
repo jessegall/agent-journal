@@ -39,7 +39,7 @@ return [
     'pages' => [
 
         'paths' => [
-            resource_path('js/pages/login'),
+            resource_path('js/pages'),
         ],
 
         'extensions' => [

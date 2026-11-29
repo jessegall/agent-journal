@@ -7,6 +7,7 @@ namespace App\Http\Pages;
 use App\Accounts\Contracts\AccountStarts;
 use App\Accounts\Data\StartAccountData;
 use App\Accounts\Exceptions\AccountStartMissing;
+use App\Http\Pages\Accounts\AccountStartsShow;
 use App\Http\Requests\Profiles\StartAccountPageRequest;
 use App\Models\Accounts\Account;
 use App\Reads\PageFormRequests;
@@ -14,7 +15,7 @@ use App\Web\Creation\Contracts\PageBuilder;
 use Illuminate\Http\Request;
 
 /**
- * Reads the account a start ran with through the owner-only account starts, and its label from the saved accounts; a
+ * Shows the account a start ran with, read through the owner-only account starts, and its label from the saved accounts; a
  * removed account is still found, under the label it had when it was removed.
  */
 final readonly class StartAccountPageBuilder implements PageBuilder
@@ -24,12 +25,13 @@ final readonly class StartAccountPageBuilder implements PageBuilder
     public function __construct(
         private PageFormRequests $requests,
         private AccountStarts $uses,
+        private AccountStartsShow $layout,
     ) {}
 
     /**
      * @throws AccountStartMissing
      */
-    public function build(Request $visit): StartAccountData
+    public function build(Request $visit): StartAccountPageData
     {
         $input = $this->requests->forVisit(StartAccountPageRequest::class, $visit);
 
@@ -39,7 +41,9 @@ final readonly class StartAccountPageBuilder implements PageBuilder
 
         foreach ($this->uses->history($identity, self::MOST_USES) as $use) {
             if ($use->sessionId === $sessionId) {
-                return StartAccountData::build()->useOf($use, $account)->finish();
+                $shown = $this->layout->of(StartAccountData::build()->useOf($use, $account)->finish());
+
+                return StartAccountPageData::build()->shown($shown)->finish();
             }
         }
 

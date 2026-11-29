@@ -44,6 +44,11 @@ final readonly class DomainClient
     public const string DECLARED_LAYOUT = 'DeclaredLayout.vue';
 
     /**
+     * The shared renderer of a page drawn outside the app shell, such as signing in.
+     */
+    public const string GUEST_LAYOUT = 'GuestLayout.vue';
+
+    /**
      * The namespace of Core's page owners, which share it and so name their types in a list.
      */
     private const string CORE_NAMESPACE = 'App';
@@ -170,7 +175,7 @@ final readonly class DomainClient
 
     /**
      * The file that draws a page or section: its own component in the domain's script folder, or for a declared
-     * layout the one shared renderer of the project's script folder.
+     * layout its shared renderer in the project's script folder.
      */
     public function presentationFile(string $declaration, string $component, bool $isDeclared): string
     {
@@ -179,7 +184,7 @@ final readonly class DomainClient
         }
 
         return ProjectCode::ofProcess()->realPathOf(
-            FilePath::in(Place::Project, 'resources/js/pages/layout/'.self::DECLARED_LAYOUT),
+            FilePath::in(Place::Project, "resources/js/pages/layout/{$component}"),
         );
     }
 

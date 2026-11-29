@@ -30,7 +30,7 @@ final class LoginGetTest extends GuardedRouteEntryTestCase
         $factory = $this->app->make(PageFactory::class);
         $this->assertSame($declaration->builder, $factory->builderFor($declaration->type));
         $visit = Request::create('/login?email=ignored');
-        $this->assertSame('', $factory->create(LoginPage::class, $visit)->input->email);
+        $this->assertSame('', $this->signInInput($factory->create(LoginPage::class, $visit))['email']);
         $declarations = $this->app->make(ClientDeclarations::class);
 
         foreach ($declarations->pages() as $page) {
@@ -41,13 +41,17 @@ final class LoginGetTest extends GuardedRouteEntryTestCase
         $this->app['config']->set('journal.web.local_sign_in.email', 'sample@example.test');
         $this->app['config']->set('journal.web.local_sign_in.password', 'local-test-password');
 
-        $this->assertSame('sample@example.test', $factory->create(LoginPage::class, $visit)->input->email);
+        $this->assertSame('sample@example.test', $this->signInInput($factory->create(LoginPage::class, $visit))['email']);
     }
 
     public function test_a_guests_page_is_neither_encrypted_nor_cleared(): void
     {
         $this->get(route('login'))->assertInertia(function (AssertableInertia $page): void {
-            $page->component('Login')->where('page.input.email', '');
+            $page->component('layout/GuestLayout')
+                ->where('title', 'Sign in')
+                ->where('page.root.style', 'full')
+                ->where('page.root.children.0.native.component', 'web/SignInForm')
+                ->where('page.root.children.0.native.props.email', '');
             $this->assertArrayNotHasKey('encryptHistory', $page->toArray());
             $this->assertArrayNotHasKey('clearHistory', $page->toArray());
         });
@@ -65,5 +69,15 @@ final class LoginGetTest extends GuardedRouteEntryTestCase
     protected function arrange(TestJournal $journal): RouteCall
     {
         return RouteCall::as(Caller::Guest);
+    }
+
+    /**
+     * The values the sign-in form starts with, as its page hands them to it.
+     *
+     * @return array<string, mixed>
+     */
+    private function signInInput(LoginPage $page): array
+    {
+        return $page->layout()->root->children[0]->toArray()['native']['props'];
     }
 }

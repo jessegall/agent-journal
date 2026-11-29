@@ -6,14 +6,12 @@ namespace App\Connections\Data;
 
 use App\Web\Creation\Buildable;
 use Spatie\LaravelData\Data;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A terminal's request as the owner checks it: the code to compare with the terminal's, the project and its
  * environment, the machine, the journal it signs in to, the scopes it grants, when it expires, where it stands now
  * (pending, approved, issued, expired, revoked) and whether the project's connection was revoked meanwhile.
  */
-#[TypeScript]
 final class DeviceApprovalData extends Data
 {
     /** @use Buildable<DeviceApprovalDataFields> */

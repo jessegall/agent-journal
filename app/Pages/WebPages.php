@@ -75,6 +75,7 @@ use App\Navigation\Data\NavigationItemData;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
+use App\Notifications\Data\ReadReceiptPartData;
 use App\Processes\Data\RecoveryRefusalPartData;
 use App\Processes\Data\RuntimeEntryData;
 use App\Profiles\Data\StartReceiptData;
@@ -107,6 +108,7 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
     public function types(): array
     {
         return [
+            ReadReceiptPartData::class,
             ActivityPaneData::class,
             AskInboxPaneData::class,
             AskPreviewData::class,
@@ -145,18 +147,20 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
             ViewerData::class,
             ViewerType::class,
             WindowStatus::class,
-            LoginPage::class,
         ];
     }
 
     /**
-     * The native parts the runtime status mounts: each runtime's live controls and the refused recovery above them.
+     * The native parts core pages mount: the receipt that marks a shown target's notification read, the sign-in form,
+     * and each runtime's live controls and the refused recovery above them.
      *
      * @return list<string>
      */
     public function nativeParts(): array
     {
         return [
+            'ReadReceipt.vue',
+            'SignInForm.vue',
             'RuntimeCard.vue',
             'RuntimeRefusal.vue',
         ];

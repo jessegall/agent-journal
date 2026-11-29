@@ -46,7 +46,7 @@ final class ClientManifestTest extends TestCase
 
     private const string SHELF_COMPONENT = "'shelf/Index': () => import('";
 
-    private const string LOGIN_COMPONENT = "'Login': () => import('../../../resources/js/pages/login/Login.vue')";
+    private const string GUEST_COMPONENT = "'layout/GuestLayout': () => import(";
 
     /**
      * Every installed domain, since the manifest names each domain's types and pages.
@@ -89,8 +89,6 @@ final class ClientManifestTest extends TestCase
         parent::setUp();
 
         $this->makeTemporaryFolder('ui-manifest');
-        File::ensureDirectoryExists("{$this->root}/resources/js/pages/login");
-        File::put("{$this->root}/resources/js/pages/login/Login.vue", '<template><div /></template>');
     }
 
     public function test_two_domains_index_components_get_distinct_literal_imports_from_outside_app(): void
@@ -101,7 +99,7 @@ final class ClientManifestTest extends TestCase
         $this->assertStringContainsString(self::LIBRARY_COMPONENT, $components);
         $this->assertStringContainsString(self::SHELF_COMPONENT, $components);
         $this->assertStringContainsString(
-            self::LOGIN_COMPONENT,
+            self::GUEST_COMPONENT,
             $components,
         );
         $this->assertStringContainsString(
@@ -122,7 +120,7 @@ final class ClientManifestTest extends TestCase
         $this->assertArrayHasKey('@domain/shelf/*', $config['compilerOptions']['paths']);
         $this->assertContains('resources/js/**/*.vue', $config['include']);
         $this->assertSame(
-            ['Login', 'library/Index', 'shelf/Index'],
+            ['layout/GuestLayout', 'library/Index', 'shelf/Index'],
             array_keys(require "{$this->root}/bootstrap/cache/ui-components.php"),
         );
         $this->assertSame([], glob("{$this->root}/**/*.tmp") ?: []);
@@ -149,8 +147,6 @@ final class ClientManifestTest extends TestCase
         $next = $this->manifest([$this->library()]);
         $nextRoot = $this->root;
         $this->makeTemporaryFolder('ui-manifest-next');
-        File::ensureDirectoryExists("{$this->root}/resources/js/pages/login");
-        File::put("{$this->root}/resources/js/pages/login/Login.vue", '<template><div /></template>');
         $nextDigest = $next->write($this->root);
         File::deleteDirectory($this->root);
         $this->root = $nextRoot;

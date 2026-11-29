@@ -49,7 +49,8 @@ final class DeclaredSurfaceCheck
     {
         $this->assertProduct($owner, $key, $page);
         $this->assertBuilder($key, $page, WindowBuilder::class);
-        $file = $owner->presentationFile($key, $page->component, $page->component === DomainClient::DECLARED_LAYOUT);
+        $isShared = in_array($page->component, [DomainClient::DECLARED_LAYOUT, DomainClient::GUEST_LAYOUT], true);
+        $file = $owner->presentationFile($key, $page->component, $isShared);
 
         if (isset($this->windowFiles[$file])) {
             throw InvalidSurface::sharedComponent($key, $file);

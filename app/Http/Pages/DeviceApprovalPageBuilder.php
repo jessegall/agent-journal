@@ -8,6 +8,7 @@ use App\Connections\Data\DeviceApprovalData;
 use App\Connections\Enums\BindingReadiness;
 use App\Connections\ServerOrigin;
 use App\Exceptions\PrivateRecordMissing;
+use App\Http\Pages\Connections\DevicesShow;
 use App\Http\Requests\Connections\DeviceApprovalPageRequest;
 use App\Models\Projects\DeviceGrant;
 use App\Reads\PageFormRequests;
@@ -22,7 +23,11 @@ use Illuminate\Http\Request;
  */
 final readonly class DeviceApprovalPageBuilder implements PageBuilder
 {
-    public function __construct(private PageFormRequests $requests, private ServerOrigin $origin) {}
+    public function __construct(
+        private PageFormRequests $requests,
+        private ServerOrigin $origin,
+        private DevicesShow $layout,
+    ) {}
 
     /**
      * The approval a terminal asked for, read only: reading it never approves it or issues a code; a code that does not
@@ -30,7 +35,7 @@ final readonly class DeviceApprovalPageBuilder implements PageBuilder
      *
      * @throws PrivateRecordMissing
      */
-    public function build(Request $visit): DeviceApprovalData
+    public function build(Request $visit): DeviceApprovalPageData
     {
         $input = $this->requests->forVisit(DeviceApprovalPageRequest::class, $visit);
 
@@ -40,7 +45,7 @@ final readonly class DeviceApprovalPageBuilder implements PageBuilder
             throw PrivateRecordMissing::forReader($missing);
         }
 
-        return DeviceApprovalData::build()
+        $request = DeviceApprovalData::build()
             ->userCode($grant->user_code)
             ->projectLabel($grant->binding->project_label)
             ->machineLabel($grant->binding->machine_label)
@@ -51,5 +56,7 @@ final readonly class DeviceApprovalPageBuilder implements PageBuilder
             ->state($grant->approvalStateAt(CarbonImmutable::now()))
             ->isBindingRevoked($grant->binding->readiness === BindingReadiness::Revoked)
             ->finish();
+
+        return DeviceApprovalPageData::build()->shown($this->layout->of($request))->finish();
     }
 }

@@ -212,6 +212,11 @@ describe('a declared layout', () => {
             only: ['window_documents_report'],
             preserveState: true,
         });
+
+        // The first send has started: a second press while it runs sends nothing.
+        (options as { onStart?: (visit: unknown) => void }).onStart?.({});
+        await view.find('form').trigger('submit');
+        expect(visit).toHaveBeenCalledTimes(1);
         view.unmount();
         visit.mockRestore();
     });

@@ -7,7 +7,7 @@ namespace App\Processes\Data;
 use App\Web\Creation\Exceptions\MissingFields;
 use Spatie\LaravelData\Optional;
 
-final class RunOutcomePageDataFields
+final class RunOutcomeDataFields
 {
     private string $runId;
 
@@ -15,7 +15,7 @@ final class RunOutcomePageDataFields
 
     public function __construct()
     {
-        $this->summary = new Optional();
+        $this->summary = Optional::create();
     }
 
     public function runId(string $runId): self
@@ -32,15 +32,12 @@ final class RunOutcomePageDataFields
         return $this;
     }
 
-    public function finish(): RunOutcomePageData
+    public function finish(): RunOutcomeData
     {
         if (! isset($this->runId)) {
-            throw MissingFields::forType(RunOutcomePageData::class, 'runId');
+            throw MissingFields::forType(RunOutcomeData::class, 'runId');
         }
 
-        return new RunOutcomePageData(
-            runId: $this->runId,
-            summary: $this->summary,
-        );
+        return RunOutcomeData::from(['runId' => $this->runId, 'summary' => $this->summary]);
     }
 }

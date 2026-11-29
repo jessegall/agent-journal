@@ -6,6 +6,7 @@ namespace Domain\Documents\Http\Pages\Reports;
 
 use App\Connections\Layout\LayoutBodyData;
 use App\Data\Pages\RecordCard;
+use App\Notifications\Data\ReadReceiptPartData;
 use App\Settings\Enums\ActionMethod;
 use App\Support\Layout\DeclaredLayoutData;
 use App\Support\Layout\LayoutActionData;
@@ -21,7 +22,6 @@ use Domain\Comments\Data\RecordCommentsPartData;
 use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Data\RecordLinksPartData;
 use Domain\Documents\Data\RecordSharePartData;
-use Domain\Documents\Data\ReportReceiptPartData;
 use Domain\Documents\Data\ReportView;
 use Domain\Documents\Data\SettlementCard;
 use Domain\Documents\Enums\AttentionStatus;
@@ -62,8 +62,8 @@ final readonly class ReportsShow extends ReportsPage
                         ->key('receipt')
                         ->native(
                             LayoutNativeData::build()
-                                ->component('documents/ReportReceipt')
-                                ->props(new ReportReceiptPartData((string) $number))
+                                ->component('web/ReadReceipt')
+                                ->props(new ReadReceiptPartData('report', (string) $number))
                                 ->finish(),
                         )
                         ->finish(),

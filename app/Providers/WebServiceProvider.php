@@ -127,7 +127,7 @@ final class WebServiceProvider extends ServiceProvider
         $this->app->bind(SlotSections::class, ClientDeclarations::class);
         $this->app->bind(DeclaredPages::class, ClientDeclarations::class);
 
-        // Inertia's page check reads the declared components, and today's pages through its usual finder.
+        // Inertia's page check reads the declared components, and the guest layout through its usual finder.
         $this->app->bind('inertia.view-finder', fn ($app) => new PageComponents(
             $app->make(ClientDeclarations::class),
             new FileViewFinder(

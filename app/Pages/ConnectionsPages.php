@@ -9,7 +9,6 @@ use App\Connections\ConnectionsOwnerCheck;
 use App\Connections\Data\BindingListData;
 use App\Connections\Data\BindingProviderData;
 use App\Connections\Data\ConnectProjectWindowData;
-use App\Connections\Data\DeviceApprovalData;
 use App\Connections\Data\EnvironmentOptionData;
 use App\Connections\Data\FileCommentData;
 use App\Connections\Data\FilePaneData;
@@ -37,6 +36,7 @@ use App\Connections\IntegrationsEnabledCheck;
 use App\Declarations\Page;
 use App\Http\Pages\ConnectProjectPageBuilder;
 use App\Http\Pages\DeviceApprovalPageBuilder;
+use App\Http\Pages\DeviceApprovalPageData;
 use App\Http\Pages\FilePageBuilder;
 use App\Http\Pages\Integrations\IntegrationPageBuilder;
 use App\Http\Pages\Integrations\IntegrationsPageData;
@@ -86,9 +86,9 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
                 ->key('device')
                 ->title('Approve a terminal')
                 ->icon(Icon::Connections)
-                ->pageType(DeviceApprovalData::class)
+                ->pageType(DeviceApprovalPageData::class)
                 ->pageBuilder(DeviceApprovalPageBuilder::class)
-                ->component('DeviceApprovalWindow.vue')
+                ->declaredLayout()
                 ->finish()
                 ->at('devices/{code}')
                 ->visibleWhen(ConnectionsOwnerCheck::class),
@@ -157,7 +157,6 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
             BindingListData::class,
             BindingProviderData::class,
             ConnectProjectWindowData::class,
-            DeviceApprovalData::class,
             EnvironmentOptionData::class,
             FileCommentData::class,
             FileThreadData::class,

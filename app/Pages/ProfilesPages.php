@@ -21,7 +21,6 @@ use App\Accounts\Data\PendingAttemptCleanupData;
 use App\Accounts\Data\SignInAttemptData;
 use App\Accounts\Data\SignInMethodData;
 use App\Accounts\Data\SignInReceiptData;
-use App\Accounts\Data\StartAccountData;
 use App\Accounts\Data\StartAccountsInput;
 use App\Accounts\Enums\AccountCheckResult;
 use App\Accounts\Enums\AccountNoticeReason;
@@ -62,6 +61,7 @@ use App\Http\Pages\ProfilesPageBuilder;
 use App\Http\Pages\ProfilesPageData;
 use App\Http\Pages\Resolvers\AccountNoticesSection;
 use App\Http\Pages\StartAccountPageBuilder;
+use App\Http\Pages\StartAccountPageData;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Contracts\SectionProvider;
@@ -154,9 +154,9 @@ final class ProfilesPages implements NativePartProvider, NavigationProvider, Pag
                 ->key('account-start')
                 ->title('Account of a start')
                 ->icon(Icon::Accounts)
-                ->pageType(StartAccountData::class)
+                ->pageType(StartAccountPageData::class)
                 ->pageBuilder(StartAccountPageBuilder::class)
-                ->component('StartAccountWindow.vue')
+                ->declaredLayout()
                 ->finish()
                 ->at('starts/{session}')
                 ->visibleWhen(AccountOwnerCheck::class),
@@ -208,7 +208,6 @@ final class ProfilesPages implements NativePartProvider, NavigationProvider, Pag
             SignInMethodData::class,
             SignInReceiptData::class,
             SignInReceiptInput::class,
-            StartAccountData::class,
             StartAccountsInput::class,
             ScriptDiagnostic::class,
             AccountCheckResult::class,

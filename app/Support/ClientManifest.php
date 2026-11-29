@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\CorePages;
 use App\Exceptions\ClientManifestInvalid;
 use App\Files\Contracts\Files;
 use App\Support\Types\LoaderTypes;
@@ -45,7 +46,7 @@ final readonly class ClientManifest
     {
         $base = $this->files->filePathOf($projectRoot);
         $root = $this->files->realPath($base);
-        $components = $this->components($base, $root);
+        $components = $this->components($root);
         $folders = $this->domainFolders($root);
 
         $digest = substr(sha1((string) json_encode([$components, $folders])), 0, 12);
@@ -120,18 +121,21 @@ final readonly class ClientManifest
     }
 
     /**
-     * Every component by its unique name, as a path from the project root: the sign-in page under resources/js/pages/login
-     * by its file name, and each declared page and section by its domain and path.
+     * Every component by its unique name, as a path from the project root: the guest layout the sign-in page is drawn
+     * by, and each declared page and section by its domain and path.
      *
      * @return array<string, string>
      */
-    private function components(FilePath $base, string $root): array
+    private function components(string $root): array
     {
-        $components = [];
-
-        foreach ($this->files->matching($base->child('resources/js/pages/login/*.vue')) as $page) {
-            $components[basename($page->name(), '.vue')] = $this->fromRoot($root, $page->stat->realPath);
-        }
+        $login = CorePages::login();
+        $guest = CorePages::loginOwner();
+        $components = [
+            $guest->presentationName($login->component, true) => $this->fromRoot(
+                $root,
+                $guest->presentationFile('login', $login->component, true),
+            ),
+        ];
 
         foreach ($this->declarations->pages() as $page) {
             $components[$page->componentName()] = $this->fromRoot($root, $page->componentFile);

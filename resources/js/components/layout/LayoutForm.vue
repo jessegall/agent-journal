@@ -76,7 +76,8 @@ watch(
 function send(): void {
   const target = props.part.form;
 
-  if (target === undefined) {
+  // A second press or Enter while the form is sending sends nothing.
+  if (target === undefined || form.processing) {
     return;
   }
 

@@ -38,19 +38,19 @@ final class PageComponentsTest extends TestCase
         ]));
     }
 
-    public function test_a_declared_component_and_a_page_of_today_are_both_found(): void
+    public function test_a_declared_component_and_the_guest_layout_are_both_found(): void
     {
         $finder = $this->app->make('inertia.view-finder');
 
         $this->assertStringEndsWith('Library/Resources/js/pages/library/Index.vue', $finder->find('library/Index'));
-        $this->assertStringEndsWith('resources/js/pages/login/Login.vue', $finder->find('Login'));
+        $this->assertStringEndsWith('resources/js/pages/layout/GuestLayout.vue', $finder->find('layout/GuestLayout'));
     }
 
     public function test_the_page_entry_is_the_component_file_from_the_project_root(): void
     {
         $finder = $this->app->make('inertia.view-finder');
 
-        $this->assertSame('resources/js/pages/login/Login.vue', $finder->entry('Login'));
+        $this->assertSame('resources/js/pages/layout/GuestLayout.vue', $finder->entry('layout/GuestLayout'));
         $this->assertStringEndsWith('Library/Resources/js/pages/library/Index.vue', $finder->entry('library/Index'));
         $this->assertStringStartsNotWith('/', $finder->entry('library/Index'));
     }

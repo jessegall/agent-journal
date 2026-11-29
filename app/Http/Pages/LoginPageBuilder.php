@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages;
 
 use App\Accounts\Data\LoginInput;
+use App\Http\Pages\SignIn\SignInShow;
 use App\Pages\LoginPage;
 use App\Web\Creation\Contracts\PageBuilder;
 use Illuminate\Container\Attributes\Config;
@@ -19,6 +20,7 @@ final readonly class LoginPageBuilder implements PageBuilder
         private string $localEmail,
         #[Config('journal.web.local_sign_in.password')]
         private string $localPassword,
+        private SignInShow $layout,
     ) {}
 
     public function build(Request $visit): LoginPage
@@ -27,6 +29,6 @@ final readonly class LoginPageBuilder implements PageBuilder
             ? LoginInput::filledWith($this->localEmail, $this->localPassword)
             : LoginInput::blank();
 
-        return LoginPage::build()->input($input)->finish();
+        return LoginPage::build()->shown($this->layout->of($input))->finish();
     }
 }

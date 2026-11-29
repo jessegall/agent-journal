@@ -12,7 +12,7 @@ const appName = import.meta.env.VITE_APP_NAME || 'Journal';
 /**
  * The pages that sit outside the app shell: signing in.
  */
-const pagesWithoutShell = new Set(['Login']);
+const pagesWithoutShell = new Set(['layout/GuestLayout']);
 
 pressedButtons.watch();
 followProjectChoice();

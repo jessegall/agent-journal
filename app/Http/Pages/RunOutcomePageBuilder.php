@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Pages;
 
+use App\Http\Pages\ProcessRuns\ProcessRunsOutcome;
+use App\Http\Pages\ProcessRuns\RunOutcomePageData;
 use App\Http\Requests\Processes\RunPageRequest;
-use App\Processes\Data\RunOutcomePageData;
+use App\Processes\Data\RunOutcomeData;
 use App\Processes\Data\RunOutcomeSummaryData;
 use App\Processes\Resolvers\Support\RunOutcomeSummaries;
 use App\Reads\PageFormRequests;
@@ -22,6 +24,7 @@ final readonly class RunOutcomePageBuilder implements PageBuilder
     public function __construct(
         private PageFormRequests $requests,
         private RunOutcomeSummaries $summaries,
+        private ProcessRunsOutcome $layout,
     ) {}
 
     public function build(Request $visit): RunOutcomePageData
@@ -30,7 +33,7 @@ final readonly class RunOutcomePageBuilder implements PageBuilder
 
         $runId = $input->runId();
 
-        return RunOutcomePageData::build()
+        $outcome = RunOutcomeData::build()
             ->runId($runId)
             ->summary(
                 $this->summaries->summaryOf($runId)
@@ -38,5 +41,7 @@ final readonly class RunOutcomePageBuilder implements PageBuilder
                     ->getOrElse(Optional::create()),
             )
             ->finish();
+
+        return RunOutcomePageData::build()->shown($this->layout->of($outcome))->finish();
     }
 }

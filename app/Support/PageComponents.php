@@ -10,7 +10,8 @@ use InvalidArgumentException;
 
 /**
  * Inertia's page check, answered from the same declarations the client manifest is built from: a declared page's component
- * by its <domain>/<path> name, and the sign-in page under resources/js/pages/login through Laravel's view finder.
+ * by its <domain>/<path> name, and the guest layout the sign-in page is drawn by, under resources/js/pages, through
+ * Laravel's view finder.
  */
 final readonly class PageComponents
 {

@@ -12,7 +12,7 @@ use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * Every page declares its layout in PHP (rule 131, task 4277): a page names no component of its own, and nothing
+ * Every page declares its layout in PHP: a page names no component of its own, and nothing
  * registers or renders a page past the declarations. The pages not yet moved are listed, and the list only shrinks.
  */
 #[TimeLimit(seconds: 20, reason: 'It parses every PHP file of the app and the domains.')]
@@ -22,13 +22,9 @@ final class DeclaredPagesTest extends TestCase
      * The pages that still name their own component, by file and key; the sign-in surface is listed as surface.
      */
     private const array NOT_YET_DECLARED = [
-        'app/CorePages.php surface',
         'app/Pages/ConnectionsPages.php connect',
-        'app/Pages/ConnectionsPages.php device',
         'app/Pages/ConnectionsPages.php file',
         'app/Pages/ConnectionsPages.php project',
-        'app/Pages/ProcessPages.php run-outcome',
-        'app/Pages/ProfilesPages.php account-start',
         'app/Pages/ScriptsPages.php profile-script',
         'app/Pages/SharingPages.php share-preview',
         'app/Pages/WebPages.php activity',

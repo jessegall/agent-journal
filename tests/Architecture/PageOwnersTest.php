@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\CorePages;
 use App\Support\ClientDeclarations;
 use App\Web\Declarations\RegisteredPage;
 use App\Web\Declarations\RegisteredSection;
@@ -80,7 +81,7 @@ final class PageOwnersTest extends TestCase
     }
 
     /**
-     * Every component file the declarations register, and the sign-in pages, as paths from the project root.
+     * Every component file the declarations register, and the guest layout, as paths from the project root.
      *
      * @return list<string>
      */
@@ -92,7 +93,7 @@ final class PageOwnersTest extends TestCase
             ...array_filter(array_map(fn (RegisteredPage $page) => $page->windowFile, $declarations->pages())),
             ...array_map(fn (RegisteredSection $section) => $section->componentFile, $declarations->sections()),
             ...array_values($declarations->nativeParts()),
-            ...(glob(resource_path('js/pages/login/*.vue')) ?: []),
+            CorePages::loginOwner()->presentationFile('login', CorePages::login()->component, true),
         ];
 
         return array_map(

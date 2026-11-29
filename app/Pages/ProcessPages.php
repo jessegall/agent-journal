@@ -51,6 +51,7 @@ use App\Http\Controllers\RestoreRulePageController;
 use App\Http\Controllers\RetireRulePageController;
 use App\Http\Controllers\StopRunPageController;
 use App\Http\Controllers\VerifyRestoredOutputPageController;
+use App\Http\Pages\ProcessRuns\RunOutcomePageData;
 use App\Http\Pages\RequestListPageBuilder;
 use App\Http\Pages\RequestListPageData;
 use App\Http\Pages\RequestPageBuilder;
@@ -76,7 +77,6 @@ use App\Processes\Data\PartSummaryData;
 use App\Processes\Data\ProblemData;
 use App\Processes\Data\ReaderProofData;
 use App\Processes\Data\RequestRowData;
-use App\Processes\Data\RunOutcomePageData;
 use App\Processes\Data\RunOutcomeSummaryData;
 use App\Processes\Data\RunRowData;
 use App\Processes\Data\RunSnapshotData;
@@ -161,7 +161,6 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
             ReaderProofData::class,
             RequestRowData::class,
             RequestWindowData::class,
-            RunOutcomePageData::class,
             RunOutcomeSummaryData::class,
             RunRowData::class,
             RunSnapshotData::class,
@@ -285,7 +284,7 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
             ->icon(Icon::Rules)
             ->pageType(RunOutcomePageData::class)
             ->pageBuilder(RunOutcomePageBuilder::class)
-            ->component('RunOutcomeView.vue')
+            ->declaredLayout()
             ->finish()->at('runs/{run}/outcome');
     }
 
