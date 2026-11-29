@@ -21,12 +21,18 @@ final readonly class AvailableListener
 
     public function __invoke(mixed ...$eventArguments): mixed
     {
-        $container = Container::getInstance();
-
-        if (! $container->make(DomainAvailability::class)->isEnabled($this->owner)) {
+        if (! $this->isAvailable()) {
             return null;
         }
 
-        return $container->make(Dispatcher::class)->makeListener($this->listener)('', $eventArguments);
+        return Container::getInstance()->make(Dispatcher::class)->makeListener($this->listener)('', $eventArguments);
+    }
+
+    /**
+     * Whether the domain that owns the listener is on, asked at each delivery.
+     */
+    public function isAvailable(): bool
+    {
+        return Container::getInstance()->make(DomainAvailability::class)->isEnabled($this->owner);
     }
 }

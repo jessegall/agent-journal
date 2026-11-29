@@ -155,7 +155,7 @@ final class BaselineTimelinesTest extends TestCase
     /**
      * Task save, run and claim, TaskStarted's stack push and plan membership inside the
      * transaction, commit, then the public TaskStarted and plan progress; the claim sends no AssignmentsChanged. After
-     * the commit, the new frame's instruction marker and the plan frames hearing the progress each commit on their own.
+     * the commit, the plan frames hearing the progress commit on their own.
      */
     public function test_a_task_start_saves_the_task_and_run_pushes_the_stack_then_commits_and_publishes(): void
     {
@@ -174,7 +174,6 @@ final class BaselineTimelinesTest extends TestCase
             'TaskStarted',
             'PlanProgressChanged',
             'saved AgentStackRow',
-            'commit',
             'commit',
         ], $this->timeline);
     }
@@ -199,7 +198,6 @@ final class BaselineTimelinesTest extends TestCase
             'TaskStarted',
             'PlanProgressChanged',
             'saved AgentStackRow',
-            'commit',
             'commit',
         ], $this->timeline);
     }
@@ -241,7 +239,6 @@ final class BaselineTimelinesTest extends TestCase
                 'saved AgentStackRow',
                 'commit',
                 'TaskStarted',
-                'commit',
             ],
             $this->timeline,
         );
