@@ -2313,7 +2313,7 @@ WIRE_EXTRA.push(on=>{
     setTimeout(()=>{if(CONN.state!=='waiting')return;CONN.projects.unshift(['studio mac','~/code/journal-site','Connected','Joined just now']);CONN.state='connected';render()},3200)});
   on('[data-connew]',b=>b.onclick=()=>{CONN.token='jrn_'+Math.random().toString(36).slice(2,6)+'-'+Math.random().toString(36).slice(2,6)+'-'+Math.random().toString(36).slice(2,6);CONN.state='idle';CONN.expires=30;render();focusFk('connew')});
   on('[data-condrop]',b=>b.onclick=()=>{const i=+b.dataset.condrop,before=clone(CONN.projects);CONN.projects.splice(i,1);render();focusFk(CONN.projects.length?'condrop:'+Math.min(i,CONN.projects.length-1):'connew');toast('Disconnected',()=>{CONN.projects=before;render()})})});
-PAL_EXTRA.push(C=>{C('Link a project','plus',()=>{page='settings';SET.remote_projects=true;return false});C('Profiles','users',()=>{page='profiles';return false})});
+PAL_EXTRA.push(C=>{C('Link a project','plus',()=>{page='settings';window.SETP='projects';SET.remote_projects=true;return false});C('Profiles','users',()=>{page='profiles';return false})});
 
 /* =====================================================================================================================
    Profiles: what kinds of helper there are, read from the profile declarations (app/Profiles: base program, model and
@@ -4294,7 +4294,7 @@ function ncWire(host){const on=(s,f)=>$$(s,host).forEach(f),dlg=$('#nc10',host);
   on('[data-ncmore]',b=>b.onclick=()=>{const k=NC,was=k.shown;k.moreBusy=true;ncDraw();
     setTimeout(()=>{if(NC!==k)return;k.moreBusy=false;k.shown+=PRJ_PAGE;ncDraw();const r=$$('[data-ncproj]',$('#nc10h'))[was];if(r)r.focus()},450)});
   on('[data-nclive]',x=>x.onclick=()=>{NC.live=!NC.live;ncDraw();ncFocus('#nclive')});
-  on('[data-ncconn]',b=>b.onclick=()=>{MC.ncDraft=NC;NC=null;page='settings';SET.remote_projects=true;render()});
+  on('[data-ncconn]',b=>b.onclick=()=>{MC.ncDraft=NC;NC=null;page='settings';window.SETP='projects';SET.remote_projects=true;render()});
   on('[data-ncproj]',b=>{b.onclick=()=>ncPick(b.dataset.ncproj,true);
     b.onkeydown=e=>{const dir={ArrowDown:1,ArrowUp:-1}[e.key];if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();ncPick(b.dataset.ncproj,true);return}if(!dir)return;e.preventDefault();e.stopPropagation();
       const g=$$('[data-ncproj]:not([disabled])',host),nx=g[g.indexOf(b)+dir];if(nx)ncPick(nx.dataset.ncproj);else if(dir<0)ncFocus('#ncpq')}});
@@ -4631,7 +4631,7 @@ AFTER_RENDER.push(()=>{if(page!=='settings'||!LF.choosing)return;const m=$('#mai
 STEPS.link=['33 · Link a project','Settings → Connected projects: one card, Link a project, with three ways in one row: Choose a GitHub repo (step 34), Choose a folder and Use the terminal (user 33375). The New project from Git card is gone; the linked machines stay below. A folder: “In a terminal in shop &amp; co (2026), run:”, then Waiting…, Confirm ~/code/shop &amp; co (2026) in the terminal, Connecting…, Linked, with Start a chat on it and Link another. Choose a folder opens the browser\'s own chooser; the page learns only the folder\'s name, never its files or path. Choose a new project or join one already in the journal, then copy the line and run it in a terminal opened in that folder. The line never holds the folder\'s name, which is only a hint: the runner shows the folder it is really in, with its full path (choose notes: it offers the repository root above it), and asks before it links it; then the page waits for its first contact and says Ready. Cancel in the chooser sends nothing and spends no line. Without a folder chooser, the same line and the New or Join choice are offered with terminal instructions.',''];
 Object.defineProperty(STEPS.link,2,{get:()=>`<button class="tbtn" data-lfnopick aria-pressed="${!!LF.noPicker}">This browser has no folder chooser</button>`});
 STEPS.gitnew=['34 · A project from GitHub','Settings → Connected projects, Link a project, with Choose a GitHub repo chosen: a find-as-you-type list of the repositories the connected account can read (Private in quiet text), or paste an address and Link. Without a connected account, Connect GitHub (step 36) and the address field. The row says Waiting…, Cloning…, then Ready, and the project is in New chat\'s list; Start a chat on it opens New chat with it chosen. A folder path, an ssh address or an address with a password is refused before anything starts. Try an address with missing in it (the account cannot read it), private in it after disconnecting GitHub, or huge in it (the volume runs out of space): the row says why and offers Try again. Cloning the same address twice shows the one row.',''];
-LOADERS.push(()=>{LF=freshLf();GI=freshGi(step==='gitnew');if(step==='gitnew')LF.way='git';if(step==='link'||step==='gitnew'){page='settings';SET.remote_projects=true}});
+LOADERS.push(()=>{LF=freshLf();GI=freshGi(step==='gitnew');if(step==='gitnew')LF.way='git';if(step==='link'||step==='gitnew'){page='settings';window.SETP='projects';SET.remote_projects=true}});
 AFTER_RENDER.push(()=>{if(page!=='settings'||!['link','gitnew'].includes(step)||own)return;const sl=$('#sLine');if(!sl)return;
   sl.innerHTML=`<b>${STEPS[step][0]}</b> · ${STEPS[step][1]}${STEPS[step][2]?' '+STEPS[step][2]:''}`;
   const n=$('[data-lfnopick]',sl);if(n)n.onclick=()=>{LF.noPicker=!LF.noPicker;LF.manual=false;LF.state='idle';LF.folder='';render()}});
@@ -4852,8 +4852,11 @@ function igDetail(){const x=igOf(IGSEL);if(!x)return `<div class="empty"><b>Noth
     :f&&f.fail?`<p class="why14" role="alert">${esc(f.fail)}</p>`:'';
   const busy=f&&f.phase,form=IGSELF&&IGSELF.id===x.id&&!x.on?IGSELF:null;
   const again=f&&f.fail?(f.host?'Try that address again':'Try again'):'';
+  /* Round 33 (user 35066): with no tunnel or fixed address there is no way back from the service, so there is no
+     Connect at all: one calm warning in its place, with the way to set the tunnel up. */
+  const noWay=!x.on&&!window.tunnelReady();
   const btn=x.on?`<button class="btn sm" data-igoff data-fk="igoff">Disconnect</button>`
-    :form?'':`<button class="btn sm primary" data-igon data-fk="igon" ${busy?'disabled aria-busy="true"':''}>${again&&!f.host?again:'Connect '+x.t}</button>${x.self?`<button class="btn sm bordered" data-igself data-fk="igself" ${busy?'disabled':''}>${again&&f.host?again:'Connect a self-hosted '+x.t}</button>`:''}`;
+    :noWay?window.tunnelWarning(x):form?'':`<button class="btn sm primary" data-igon data-fk="igon" ${busy?'disabled aria-busy="true"':''}>${again&&!f.host?again:'Connect '+x.t}</button>${x.self?`<button class="btn sm bordered" data-igself data-fk="igself" ${busy?'disabled':''}>${again&&f.host?again:'Connect a self-hosted '+x.t}</button>`:''}`;
   /* The address step: one field, what it is for, and Connect or Cancel; the hosted Connect waits behind it. */
   const ask=form?`<form class="is32" data-igform novalidate><b>Connect a self-hosted ${x.t}</b>
       <label for="igurl">Its web address</label><input class="field${form.bad?' bad':''}" id="igurl" data-igurl type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="${x.self.eg}" value="${esc(form.url)}" aria-describedby="igurl-h"${form.bad?' aria-invalid="true"':''}>
@@ -4861,7 +4864,7 @@ function igDetail(){const x=igOf(IGSEL);if(!x)return `<div class="empty"><b>Noth
       <div class="ia16"><button class="btn sm primary" data-igselfgo data-fk="igselfgo">Connect</button><button type="button" class="btn sm" data-igselfno data-fk="igselfno">Cancel</button></div></form>`:'';
   return `<div class="reader"><div class="ih16">${tile(x,true)}<div><h2>${x.t}</h2><div class="meta">${x.on?`Connected as <b>${esc(x.who)}</b>${x.host?` on ${esc(x.host)}`:''}`:'Not connected'}</div></div></div>
     <h4 class="ix16">It lets the journal</h4><ul class="iw16">${x.what.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
-    ${btn?`<div class="ia16 ia32">${btn}</div>`:''}${ask}${status}</div>`}
+    ${noWay?btn:btn?`<div class="ia16 ia32">${btn}</div>`:''}${noWay?'':ask}${noWay?'':status}</div>`}
 PAGES_EXTRA.push({id:'integrations',t:'Integrations',ic:'plug',line:'the services the journal connects to: each with its mark, whether it is connected and as whom, what it lets the journal do, and Connect or Disconnect.',
   html:()=>shell('Integrations','',String(IG.filter(x=>x.on).length)+' connected','',igList(),igDetail())});
 /* The service's own page, drawn here only so the prototype can play the round trip. */
@@ -5284,6 +5287,110 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 const R31_NOTES=[['One log per turn (round 31)','Everything the agent does for one turn (opening it, starting or waking the agent, reading, running) is one faint line at the top of its reply, right after your message: never separate rows before it, and never a second line for the same turn. While a step runs it says that step with three soft dots; a wait for the next try shows a countdown without dots; when the turn ends it names what happened and how many steps, and opens its lines in place. A new chat keeps its own starting screen; its lines then become the one log of the agent\'s hello.']];
 NOTE_CARDS.push(...R31_NOTES);
 if(dn)dn.insertAdjacentHTML('beforeend',R31_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
+}
+/* =====================================================================================================================
+   Round 33 (user 35066): Settings, page by page. A list on the left like every other page: General, Tunnel and
+   Connected projects, then each domain that the journal has. Each opens its own page on the right; a domain's page
+   carries its own switch and its own settings. The tunnel (how a service finds its way back here) has its own page,
+   and Integrations warns, without Connect buttons, while there is none.
+   ===================================================================================================================== */
+{
+window.SETP='general';
+/* The tunnel: none, a share gateway that opens on demand, or a fixed public address. Up, starting or down. */
+const TUN_BASE=()=>({way:'gateway',gw:'Cloudflare Tunnel',fixed:'',state:'up',addr:'https://studio-journal.trycloudflare.com',checked:'14:31',why:'',bad:'',failNext:false});
+let TUN=TUN_BASE(),SETBACK=null;
+const GATEWAYS=['Cloudflare Tunnel','ngrok'];
+window.tunnelReady=()=>TUN.state==='up';
+window.tunnelWarning=x=>`<div class="nt33" role="status">${I('alert','s14')}<div><b>No tunnel is set up</b>
+  <p>After you authorize ${esc(x.t)}, it sends you back to this journal at a public https address, and this journal has none yet. Set up a tunnel, and Connect comes back here.</p>
+  <button class="btn sm bordered" data-tunset data-fk="tunset">Set up the tunnel</button></div></div>`;
+const tunWord=()=>({up:'Up',starting:'Starting',down:'Down',none:'Not set up'})[TUN.state];
+const tunDot=()=>TUN.state==='up'?'<span class="dot solid"></span>':TUN.state==='starting'?'<span class="spin"></span>':'<span class="dot hollow"></span>';
+const DOM33=[...DOMAINS,['integrations','Integrations','Turned off, the Integrations page is hidden and no service is used. Connected services stay connected.']];
+const navRow=(id,t,sub,st)=>`<button class="lrow two sn33" data-setp="${id}" data-fk="setp:${id}" ${window.SETP===id?'aria-selected="true" aria-current="page"':''}><span class="nm2"><span class="t">${t}</span>${sub?`<small>${sub}</small>`:''}</span>${st||''}</button>`;
+function setNav(){if(SET.integrations==null)SET.integrations=true;const on=k=>SET[k]!==false;
+  return `<div class="ghead">This journal</div>${navRow('general','General',esc(SET.display_name))}${navRow('tunnel','Tunnel',TUN.state==='up'?esc(TUN.addr.replace('https://','')):TUN.state==='none'?'Services cannot connect yet':esc(tunWord()),`<span class="st">${tunDot()}${tunWord()}</span>`)}${navRow('projects','Connected projects',CONN.projects.length+' connected',SET.remote_projects?'':'<span class="st">Off</span>')}
+    <div class="ghead">Domains</div>${DOM33.map(([k,t])=>navRow(k,t,'',on(k)?'<span class="st"><span class="dot solid"></span>On</span>':'<span class="st"><span class="dot hollow"></span>Off</span>')).join('')}`}
+/* Every page reads the same: its name and one plain line, a switch where it can be turned off, then its settings. */
+const head33=(t,line,tog)=>`${SETBACK?`<button class="btn sm" data-setback data-fk="setback" style="margin-bottom:12px">Back to ${SETBACK.t}</button>`:''}<div class="hd33"><h2>${t}</h2>${tog?`<button class="toggle" role="switch" aria-checked="${tog.on}" data-settog="${tog.k}" data-fk="settog:${tog.k}" aria-label="${t} on"></button>`:''}</div><p class="ab">${line}</p>`;
+function generalPage(){const bad=!SET.display_name.trim();
+  return head33('General','How this journal names itself.')+`<div class="sgroup"><div class="srow"><div class="t">Journal name<small>Shown in the topbar and in the browser's tab.</small></div><div><input class="field ${bad?'bad':''}" data-setname data-fk="setname" value="${esc(SET.display_name)}" aria-label="Journal name" ${bad?'aria-invalid="true" aria-describedby="nameerr"':''}>${bad?'<div class="errtext" id="nameerr">A name needs at least one character.</div>':''}</div></div></div>${SET.display_name!=='Journal'?'<button class="btn sm" data-setreset="general" data-fk="setreset:general">Reset to Journal</button>':''}`}
+function projectsPage(){return head33('Connected projects','Projects on other machines that report to this journal, and the folders and repositories it works in.',{k:'remote_projects',on:!!SET.remote_projects})+(SET.remote_projects?`<div class="sgroup">${connectHtml()}</div>`:'<p class="off33">Off: no other machine can connect a project. Projects already linked stay, and come back when you turn it on.</p>')}
+function tunnelPage(){const T=TUN,busy=T.state==='starting',seg=(v,t)=>`<button type="button" role="radio" aria-checked="${T.way===v}" tabindex="${T.way===v?0:-1}" data-tunway="${v}" data-fk="tunway:${v}" ${busy?'disabled':''}>${t}</button>`;
+  const status=T.state==='up'?`<span class="st strong">${tunDot()}Up</span><small>Answering at <code>${esc(T.addr)}</code> · checked at ${T.checked}</small>`
+    :T.state==='starting'?`<span class="st" role="status">${tunDot()}Starting the tunnel…</span><small>${T.way==='gateway'?`Asking ${esc(T.gw)} for an address`:'Checking that the address reaches this journal'}</small>`
+    :T.state==='down'?`<span class="st bad33">${tunDot()}Down</span><small class="bad33" role="alert">${esc(T.why)}</small>`
+    :`<span class="st">${tunDot()}Not set up</span><small>Services cannot send you back here, so Integrations offers no Connect.</small>`;
+  const how=T.way==='gateway'?`<div class="srow"><div class="t">Gateway<small>Opens a tunnel to this journal whenever a service needs the way back.</small></div><select class="field" data-tungw data-fk="tungw" aria-label="Gateway" ${busy?'disabled':''}>${GATEWAYS.map(g=>`<option ${g===T.gw?'selected':''}>${g}</option>`).join('')}</select></div>`
+    :`<div class="srow"><div class="t">Address<small>A public https address that reaches this journal's callback listener on port 54706.</small>${T.bad?`<div class="errtext" id="tunerr">${esc(T.bad)}</div>`:''}</div><input class="field ${T.bad?'bad':''}" id="tunaddr" data-tunaddr data-fk="tunaddr" type="url" inputmode="url" spellcheck="false" placeholder="https://journal.example.com" value="${esc(T.fixed)}" aria-label="Address" ${T.bad?'aria-invalid="true" aria-describedby="tunerr"':''} ${busy?'disabled':''}></div>`;
+  const act=T.state==='up'?`<button class="btn sm" data-tunstop data-fk="tunstop">Stop the tunnel</button><button class="btn sm" data-tuncheck data-fk="tuncheck">Check now</button>`
+    :`<button class="btn sm primary" data-tungo data-fk="tungo" ${busy?'disabled aria-busy="true"':''}>${T.state==='down'?'Try again':'Start the tunnel'}</button>`;
+  return head33('Tunnel','How a service you connect finds its way back to this journal. A service only sends you back to a public https address, and this machine has none of its own.')
+    +`<div class="ts33">${status}</div>
+    <div class="sgroup"><div class="srow"><div class="t">The way back<small>${T.way==='gateway'?'A gateway gives this journal an address of its own, with nothing to open on your network.':'Your own address, such as a server or router that forwards to this machine.'}</small></div><div class="seg14" role="radiogroup" aria-label="The way back">${seg('gateway','A gateway')}${seg('fixed','A fixed address')}</div></div>${how}
+      <div class="srow"><div class="t">Callback listener<small>Where the way back arrives on this machine.</small></div><code class="mono33">localhost:54706</code></div></div>
+    <div class="ia33">${act}</div>`}
+function domainPage(k){const d=DOM33.find(x=>x[0]===k),on=SET[k]!==false;
+  const extra=k==='integrations'?`<div class="sgroup"><button class="srow lk33" data-setp="tunnel" data-fk="setp:tunnel"><div class="t">Tunnel<small>${TUN.state==='up'?'Up · services can connect':'Not set up · services cannot connect yet'}</small></div><span class="st">${tunDot()}${tunWord()}</span>${I('arrow','s14')}</button></div>`:'';
+  return head33(d[1],on?`On. ${d[2]}`:`Off. ${d[2]}`,{k,on})+(on?(extra||`<p class="off33">${d[1]} has no other settings.</p>`):`<p class="off33">Turn ${d[1]} on to change its settings.</p>`)}
+function setPage(){const k=window.SETP;if(SET.integrations==null)SET.integrations=true;return k==='tunnel'?tunnelPage():k==='projects'?projectsPage():k==='general'?generalPage():domainPage(k)}
+settingsHtml=function(){return shell('Settings','','','',setNav(),`<div class="reader set33" data-keepscroll="settings">${setPage()}</div>`).replace('<div class="pglist"','<div class="pglist sl33"')};
+/* Starting the tunnel: a moment, then up at the gateway's address, or down with why when it cannot start. */
+function tunStart(){const T=TUN;if(T.way==='fixed'){const u=T.fixed.trim().replace(/\/+$/,'');
+    if(!/^https:\/\/[^\s/]+\.[^\s/]+/.test(u)){T.bad=u?'Enter the full address, starting with https://':'Enter the address first';render();focusFk('tunaddr');return}T.bad='';T.fixed=u}
+  T.state='starting';render();
+  setTimeout(()=>{if(T!==TUN||T.state!=='starting')return;
+    if(T.failNext){T.failNext=false;T.state='down';T.why=T.way==='gateway'?`${T.gw} did not answer. Check that this machine is online, then try again.`:`Nothing answered at ${T.fixed}. Check that it forwards to port 54706 on this machine.`;render();focusFk('tungo');return}
+    T.state='up';T.addr=T.way==='gateway'?(T.gw==='ngrok'?'https://studio-journal.ngrok.app':'https://studio-journal.trycloudflare.com'):T.fixed;T.checked=new Date().toTimeString().slice(0,5);render();focusFk('tunstop');
+    toast(SETBACK?`The tunnel is up. ${SETBACK.t} can connect again`:'The tunnel is up')},1600)}
+WIRE_EXTRA.push(on=>{
+  on('[data-setp]',b=>b.onclick=()=>{window.SETP=b.dataset.setp;render();focusFk('setp:'+window.SETP)});
+  on('[data-setback]',b=>b.onclick=()=>{const t=SETBACK;SETBACK=null;page=t.page;render();focusFk(t.fk)});
+  on('[data-tunset]',b=>b.onclick=()=>{SETBACK={t:'Integrations',page:'integrations',fk:'igon'};page='settings';window.SETP='tunnel';render();focusFk(TUN.way==='fixed'?'tunaddr':'tungo')});
+  on('[data-tunway]',b=>b.onclick=()=>{TUN.way=b.dataset.tunway;TUN.bad='';if(TUN.state!=='up')TUN.state=TUN.state==='down'?'down':TUN.state;render();focusFk(TUN.way==='fixed'?'tunaddr':'tunway:gateway')});
+  on('[data-tungw]',s=>s.onchange=()=>{TUN.gw=s.value;render();focusFk('tungw')});
+  on('[data-tunaddr]',i=>i.oninput=()=>{TUN.fixed=i.value});
+  on('[data-tunaddr]',i=>i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();tunStart()}});
+  on('[data-tungo]',b=>b.onclick=tunStart);
+  on('[data-tunstop]',b=>b.onclick=()=>{const was={...TUN};TUN.state='none';render();focusFk('tungo');toast('The tunnel is stopped. Services cannot connect',()=>{Object.assign(TUN,was);render()})});
+  on('[data-tuncheck]',b=>b.onclick=()=>{TUN.checked=new Date().toTimeString().slice(0,5);render();focusFk('tuncheck');toast('The tunnel answered')})});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pglist.sl33{width:260px}
+.sl33 .ghead{padding:14px 12px 6px}
+.sn33 .st{margin-left:auto;width:auto;font-size:var(--text-small)}
+.set33{max-width:640px}
+.hd33{display:flex;align-items:center;gap:12px}
+.hd33 h2{flex:1;margin:0}
+.set33 .ab{margin:4px 0 16px;color:var(--text-3);font-size:var(--text-small);line-height:1.5}
+.off33{margin:0;color:var(--text-3);font-size:var(--text-small)}
+.ts33{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius-card);margin-bottom:14px}
+.ts33 small{color:var(--text-3);font-size:var(--text-small)}
+.ts33 code,.mono33{font-family:var(--font-mono);font-size:var(--text-small);color:var(--text-2)}
+.bad33,.ts33 .bad33{color:var(--danger)}
+.ia33{display:flex;gap:8px}
+.set33 .field{width:220px}
+button.srow.lk33{width:100%;border:0;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer}
+button.srow.lk33:hover{background:var(--hover)}
+button.srow.lk33:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.nt33{margin-top:20px;display:flex;gap:10px;align-items:flex-start;max-width:440px;padding:12px 14px;border:1px solid var(--border-2);border-radius:var(--radius-card);background:var(--raised)}
+.nt33>svg{margin-top:2px;color:var(--text-2)}
+.nt33 b{font-weight:500;color:var(--text)}
+.nt33 p{margin:3px 0 10px;color:var(--text-3);font-size:var(--text-small);line-height:1.5}
+</style>`);
+/* The steps: Integrations with no tunnel (its warning and the way to the tunnel page), and Settings page by page. */
+STEPS.tunnel=['41 · No tunnel yet','This journal has no tunnel, so a service could not send you back after you authorize it. Integrations shows no Connect for a service that is not connected: in its place one calm warning, No tunnel is set up, says why in one line and offers Set up the tunnel. It opens Settings → Tunnel, with Back to Integrations above it. Choose the way back: a gateway (Cloudflare Tunnel or ngrok, opened whenever a service needs it) or a fixed address of your own (checked for https://). Start the tunnel: Starting the tunnel… for a moment, then Up, answering at its address, checked at a time, with Stop the tunnel and Check now. Back to Integrations: Connect GitHub is there again. “The tunnel does not start” shows Down with why and Try again. Connected services keep Disconnect throughout.',''];
+STEPS.setnav=['42 · Settings, page by page','Settings is a list and a page, like every other page. This journal: General (the name), Tunnel (its state at a glance: Up and its address, or Not set up) and Connected projects (its own page now, with its own switch, the command and the linked projects). Domains: Tasks, Plans, Documents, Sequences, Memory, Reminders, Helpers and Integrations, each On or Off in the list. Each domain opens its own page: its name, one line on what turning it off does, its switch at the top right, then its settings; a domain off says “Turn it on to change its settings”. Integrations\' page links to the tunnel. Links into Settings (Link a project, Connect one in New chat) open the page they mean.',''];
+Object.defineProperty(STEPS.tunnel,2,{get:()=>`<button class="tbtn" data-tunfail aria-pressed="${!!TUN.failNext}">The tunnel does not start</button>`});
+LOADERS.push(()=>{TUN=TUN_BASE();SETBACK=null;window.SETP='general';
+  if(step==='tunnel'){TUN.state='none';TUN.addr='';page='integrations'}
+  if(step==='setnav'){page='settings';window.SETP='integrations';SET.sequences=false}});
+AFTER_RENDER.push(()=>{const sl=$('#sLine');if(!sl||!['tunnel','setnav'].includes(step))return;
+  sl.innerHTML=`<b>${STEPS[step][0]}</b> · ${STEPS[step][1]}${STEPS[step][2]?' '+STEPS[step][2]:''}`;
+  const f=$('[data-tunfail]',sl);if(f)f.onclick=()=>{TUN.failNext=!TUN.failNext;render()}});
+['tunnel','setnav'].forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=STEPS[k][0];b.onclick=()=>{step=k;page='home';load()};$('#steps').append(b)});
+const R33_NOTES=[['Settings, page by page (round 33)','Settings is a list and a page. This journal: General, Tunnel and Connected projects; then every domain, On or Off at a glance. A domain\'s page has its own switch and its own settings, and says plainly what turning it off does. The tunnel is how a service finds its way back after you authorize it: a gateway that opens on demand, or a fixed https address. Without one Integrations shows no Connect buttons, only a calm warning with Set up the tunnel.']];
+NOTE_CARDS.push(...R33_NOTES);
+if(dn)dn.insertAdjacentHTML('beforeend',R33_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
 }
 load();
 })();
