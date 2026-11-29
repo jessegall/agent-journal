@@ -15,10 +15,8 @@ use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
 
 /**
- * Native PHP reflection outside the wrapper's own files: a native reflector made, called, typed, extended or asked
- * about, and PHP's functions that ask about a type by its name, each with the wrapper call to use. Inside a wrapper
- * file only a public signature that names a native reflector is found. A receiver's type is read from what the code
- * declares: parameter, property and return types, @return tags, and what a variable was given or iterates.
+ * Native reflection used outside its wrappers, with the wrapper call to use at each site.
+ * Inside a wrapper file, the scan reports public signatures that expose a native reflector.
  *
  * @implements FileScan<array{line: int, message: string}>
  */

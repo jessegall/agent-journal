@@ -21,10 +21,8 @@ use ReflectionType;
 use ReflectionUnionType;
 
 /**
- * The types an expression's value is declared to be, read from a parsed tree without type inference: parameter,
- * property and return types, plainly named @return tags, what a variable was given or iterates, and the declared
- * return of a method of a known class. 'string' marks a class name held as text, 'mixed' a value declared mixed or
- * left untyped, and a trailing [] a list of the type.
+ * An expression's types as declared in the parsed tree, including annotations and declarations reached by assignment.
+ * 'string' marks a class name held as text, 'mixed' a value declared mixed or left untyped, and [] a list of the type.
  */
 final readonly class DeclaredTypes
 {

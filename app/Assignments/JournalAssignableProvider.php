@@ -22,8 +22,8 @@ use App\Models\Asks\Ask;
 use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
 use App\Support\RecordIdentity;
-use App\Values\ProjectOwner;
 use App\Values\AskReference;
+use App\Values\ProjectOwner;
 
 final readonly class JournalAssignableProvider implements JournalAssignableProviderContract
 {

@@ -77,7 +77,7 @@ final readonly class AgentProjectService
         }
 
         if ($target instanceof CurrentPlacement) {
-            return $this->withdraw($agent, $waiting);
+            return $this->cancel($agent, $waiting);
         }
 
         $chosen = $agent->chosenWorkspace()->getOrElse(new NoProject());
@@ -85,7 +85,7 @@ final readonly class AgentProjectService
         if ($chosen == $target) {
             throw $waiting === null
                 ? AgentProjectChangeRefused::unchanged($agent->name)
-                : AgentProjectChangeRefused::withdrawInstead($agent->name);
+                : AgentProjectChangeRefused::cancelInstead($agent->name);
         }
 
         $this->assertUsable($target);
@@ -145,18 +145,18 @@ final readonly class AgentProjectService
         }
     }
 
-    private function withdraw(Agent $agent, AgentProjectChange|null $waiting): AgentProjectReceipt
+    private function cancel(Agent $agent, AgentProjectChange|null $waiting): AgentProjectReceipt
     {
         if ($waiting === null) {
             throw AgentProjectChangeRefused::changedSinceSeen($agent->name);
         }
 
-        $waiting->withdraw();
+        $waiting->cancel();
 
         return new AgentProjectReceipt(
             $agent->id,
             $agent->projectOwner(),
-            AgentProjectOutcome::Withdrawn,
+            AgentProjectOutcome::Cancelled,
             false,
             $waiting->targetOwner(),
         );

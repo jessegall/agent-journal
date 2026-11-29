@@ -6,7 +6,7 @@ namespace App\Events\Sessions;
 
 use App\Navigation\Contracts\ClientUpdate;
 
-final readonly class AgentProjectChangeWithdrawn implements ClientUpdate, SessionEvent
+final readonly class AgentProjectChangeCancelled implements ClientUpdate, SessionEvent
 {
     public function __construct(
         public string $changeId,

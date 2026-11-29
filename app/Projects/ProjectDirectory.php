@@ -30,8 +30,8 @@ use App\Projects\Exceptions\ProjectLocationRefused;
 use App\Projects\Values\ProjectWorkspace;
 use App\Values\ProjectOwner;
 use App\Values\ProjectSelection;
-use Closure;
 use Carbon\CarbonImmutable;
+use Closure;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -196,7 +196,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
     /**
      * @template T
      *
-     * @param Closure(): T $read
+     * @param  Closure(): T  $read
      * @return T
      */
     private function asOwnerAcrossProjects(Closure $read): mixed
@@ -212,11 +212,14 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
 
     public function assertUsable(ProjectWorkspace $workspace): void
     {
-        $current = $this->workspaceAt(
-            $workspace->sourceId,
-            $workspace->sourceType,
-            $workspace->mode,
-            static fn (string $projectId): bool => $projectId === $workspace->projectId,
+        $current = $this->projects->within(
+            ProjectSelection::of($workspace->projectId),
+            fn () => $this->workspaceAt(
+                $workspace->sourceId,
+                $workspace->sourceType,
+                $workspace->mode,
+                static fn (string $projectId): bool => $projectId === $workspace->projectId,
+            ),
         );
 
         if ($current != $workspace) {

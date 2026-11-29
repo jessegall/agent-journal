@@ -76,6 +76,7 @@ final class NewChatStartTest extends TestCase
     public static function arrangements(): iterable
     {
         yield 'host' => [ArrangementType::Local];
+
         yield 'container' => [ArrangementType::Contained];
     }
 

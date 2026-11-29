@@ -13,7 +13,7 @@ final readonly class AgentProjectReceipt
         public string $agentId,
         public ProjectOwner $target,
         public AgentProjectOutcome $outcome,
-        public bool $endedSession,
-        public ProjectOwner|null $withdrawnTarget = null,
+        public bool $hasEndedSession,
+        public ProjectOwner|null $cancelledTarget = null,
     ) {}
 }

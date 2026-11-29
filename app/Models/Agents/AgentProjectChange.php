@@ -9,9 +9,9 @@ use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Concerns\BoundedReads;
 use App\Events\Sessions\AgentProjectChangeApplied;
 use App\Events\Sessions\AgentProjectChangeFailed;
-use App\Events\Sessions\AgentProjectChangePending;
+use App\Events\Sessions\AgentProjectChangeRequested;
 use App\Events\Sessions\AgentProjectChangeReplaced;
-use App\Events\Sessions\AgentProjectChangeWithdrawn;
+use App\Events\Sessions\AgentProjectChangeCancelled;
 use App\Models\Support\JournalModel;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
@@ -74,7 +74,7 @@ final class AgentProjectChange extends JournalModel
         }
 
         $change->saveAndAssert();
-        $change->raise(new AgentProjectChangePending($change->id, $agent->id));
+        $change->raise(new AgentProjectChangeRequested($change->id, $agent->id));
 
         return $change;
     }
@@ -99,10 +99,10 @@ final class AgentProjectChange extends JournalModel
         $this->raise(new AgentProjectChangeReplaced($this->id, $this->agent_id));
     }
 
-    public function withdraw(): void
+    public function cancel(): void
     {
-        $this->finish(AgentProjectChangeStage::Withdrawn, null);
-        $this->raise(new AgentProjectChangeWithdrawn($this->id, $this->agent_id));
+        $this->finish(AgentProjectChangeStage::Cancelled, null);
+        $this->raise(new AgentProjectChangeCancelled($this->id, $this->agent_id));
     }
 
     private function finish(AgentProjectChangeStage $stage, string|null $reason): void
@@ -123,7 +123,7 @@ final class AgentProjectChange extends JournalModel
         return $this->stage === AgentProjectChangeStage::Pending;
     }
 
-    public function awaitedSessionHasEnded(): bool
+    public function hasEndedAwaitedSession(): bool
     {
         return $this->session()->where('status', SessionStatus::Ended)->exists();
     }
@@ -166,7 +166,7 @@ final class AgentProjectChange extends JournalModel
     // ----------[ Queries ]----------
 
     /**
-     * @param list<string> $agentIds
+     * @param  list<string>  $agentIds
      * @return array<string, self>
      */
     public static function latestOfAgents(array $agentIds): array

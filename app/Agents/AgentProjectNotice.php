@@ -24,18 +24,18 @@ final class AgentProjectNotice
             : "moves to {$project} once its session has ended";
 
         return match ($receipt->outcome) {
-            AgentProjectOutcome::Applied => $receipt->endedSession
+            AgentProjectOutcome::Applied => $receipt->hasEndedSession
                 ? "{$agent->name} {$change}. Its session ended. The next message starts a new session."
                 : "{$agent->name} {$change} from its next start.",
             AgentProjectOutcome::Pending => "{$agent->name} {$pending}. "
                 ."Until then it stays {$present}.",
-            AgentProjectOutcome::Withdrawn => self::withdrawn($agent->name, $present, $receipt),
+            AgentProjectOutcome::Cancelled => self::cancellation($agent->name, $present, $receipt),
         };
     }
 
-    private static function withdrawn(string $agent, string $present, AgentProjectReceipt $receipt): string
+    private static function cancellation(string $agent, string $present, AgentProjectReceipt $receipt): string
     {
-        $target = $receipt->withdrawnTarget;
+        $target = $receipt->cancelledTarget;
         assert($target !== null);
         $destination = $target->isGlobal() ? 'The request to unassign' : 'The move to '.Project::findForId($target->projectId())->label;
 

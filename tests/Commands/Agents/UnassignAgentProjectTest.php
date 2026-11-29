@@ -26,7 +26,7 @@ final class UnassignAgentProjectTest extends TestCase
         $receipt = $journal->run(new UnassignAgentProjectCommand($agent->id, 0, null));
 
         $this->assertSame(AgentProjectOutcome::Applied, $receipt->outcome);
-        $this->assertTrue($receipt->endedSession);
+        $this->assertTrue($receipt->hasEndedSession);
         $this->assertTrue($session->fresh()?->hasEnded());
         $this->assertTrue($agent->fresh()?->projectOwner()->isGlobal());
     }

@@ -8,5 +8,5 @@ enum AgentProjectOutcome: string
 {
     case Applied = 'applied';
     case Pending = 'pending';
-    case Withdrawn = 'withdrawn';
+    case Cancelled = 'withdrawn';
 }

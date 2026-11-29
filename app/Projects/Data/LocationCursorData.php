@@ -21,14 +21,14 @@ final class LocationCursorData extends Data
         #[MapName('c')]
         public readonly string $cursor,
         #[MapName('a')]
-        public readonly bool $everyProject = false,
+        public readonly bool $isAcrossProjects = false,
     ) {}
 
     /**
      * Whether the cursor was made for this search and viewer.
      */
-    public function isBoundTo(string $search, string $viewer, bool $everyProject): bool
+    public function isBoundTo(string $search, string $viewer, bool $isAcrossProjects): bool
     {
-        return $this->search === $search && $this->viewer === $viewer && $this->everyProject === $everyProject;
+        return $this->search === $search && $this->viewer === $viewer && $this->isAcrossProjects === $isAcrossProjects;
     }
 }

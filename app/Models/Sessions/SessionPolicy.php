@@ -13,7 +13,6 @@ use App\Records\Contracts\ReadableModel;
 use App\Sessions\Exceptions\SessionPolicyFrozen;
 use App\Sessions\Values\ExecutionPolicy;
 use App\Sessions\Values\FrozenWorkspace;
-use PhpOption\Option;
 use App\Sessions\Values\StartPolicy;
 use App\Sessions\Values\StopConditions;
 use App\Values\AccessPolicy;
@@ -22,6 +21,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use PhpOption\Option;
 
 /**
  * @property string $id

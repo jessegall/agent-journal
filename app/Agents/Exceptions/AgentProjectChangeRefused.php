@@ -40,7 +40,7 @@ final class AgentProjectChangeRefused extends RuntimeException implements CodedR
         return new self("{$agent} already has that placement.", RefusalCode::InvalidInput);
     }
 
-    public static function withdrawInstead(string $agent): self
+    public static function cancelInstead(string $agent): self
     {
         return new self("{$agent} already has that placement. To keep it, withdraw the waiting change.");
     }

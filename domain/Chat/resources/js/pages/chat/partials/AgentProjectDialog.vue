@@ -97,7 +97,7 @@ function save(): void {
   }, () => emit("close"), refreshSeen);
 }
 
-function withdraw(): void {
+function cancelChange(): void {
   if (seen.value.changeId !== null) {
     change.send(seen.value, { action: "withdraw" }, () => emit("close"), refreshSeen);
   }
@@ -127,7 +127,7 @@ function withdraw(): void {
       <div v-if="seen.changeId !== null" class="space-y-1">
         <p class="m-0 text-small text-text-2" data-waiting-project>{{ seen.waitingLine }}</p>
         <p class="m-0 text-small text-text-3">It stays here. Its session was already asked to stop and may still end.</p>
-        <Button :disabled="change.pending.value" data-withdraw-agent-project @click="withdraw">Withdraw</Button>
+        <Button :disabled="change.pending.value" data-withdraw-agent-project @click="cancelChange">Withdraw</Button>
       </div>
       <p class="m-0 text-small text-text-3">
         <template v-if="seen.hasSession">Its running session ends. </template>

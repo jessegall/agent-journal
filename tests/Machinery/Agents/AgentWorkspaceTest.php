@@ -74,10 +74,10 @@ final class AgentWorkspaceTest extends TestCase
         $agent = Agent::create('Independent', 'main-agent', new NoProject());
         $workspace = $this->localWorkspace();
         $change = AgentProjectChange::create($agent, TestSelections::requestId(), $workspace, null);
-        $change->withdraw();
+        $change->cancel();
 
         $this->assertSame(0, $agent->project_revision);
-        $this->assertSame(AgentProjectChangeStage::Withdrawn, $change->stage);
+        $this->assertSame(AgentProjectChangeStage::Cancelled, $change->stage);
         $this->journal->assertRefused(AgentProjectChangeRefused::class, $change->markApplied(...));
 
         $applied = AgentProjectChange::create($agent, TestSelections::requestId(), $workspace, null);

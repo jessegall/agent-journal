@@ -43,18 +43,18 @@ final class ApplyAgentProjectChangeTest extends TestCase
         $this->assertTrue($agent->fresh()?->projectOwner()->isGlobal());
     }
 
-    public function test_a_withdrawn_change_does_not_apply_when_the_session_ends(): void
+    public function test_a_cancelled_change_does_not_apply_when_the_session_ends(): void
     {
         $this->journal->owner()->idleAgent('Ava')->startSession('Ava', 'first');
         $agent = $this->journal->agentCalled('Ava');
         $session = $this->journal->sessionCalled('first');
         $change = AgentProjectChange::create($agent, TestSelections::requestId(), new NoProject(), $session);
-        $change->withdraw();
+        $change->cancel();
         $session->endAt(CarbonImmutable::now());
 
         $this->journal->asSystem(new ApplyAgentProjectChangeCommand($agent->id, $change->id));
 
-        $this->assertSame(AgentProjectChangeStage::Withdrawn, $change->fresh()?->stage);
+        $this->assertSame(AgentProjectChangeStage::Cancelled, $change->fresh()?->stage);
         $this->assertSame(0, $agent->fresh()?->project_revision);
     }
 }

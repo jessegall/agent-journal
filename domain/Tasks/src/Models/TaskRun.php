@@ -160,7 +160,6 @@ final class TaskRun extends JournalModel implements Assignable, ReadableModel
         );
     }
 
-
     /**
      * The started runs among exact task and run number pairs, in one bounded query; a pair never started is left out.
      *

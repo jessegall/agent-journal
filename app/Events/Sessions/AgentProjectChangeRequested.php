@@ -6,7 +6,7 @@ namespace App\Events\Sessions;
 
 use App\Navigation\Contracts\ClientUpdate;
 
-final readonly class AgentProjectChangePending implements ClientUpdate, SessionEvent
+final readonly class AgentProjectChangeRequested implements ClientUpdate, SessionEvent
 {
     public function __construct(
         public string $changeId,

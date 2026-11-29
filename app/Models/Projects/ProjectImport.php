@@ -48,10 +48,10 @@ use Illuminate\Support\Str;
  * @property string|null $environment_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- *
  * @property-read Host $host
  * @property-read Project|null $project
  * @property-read Environment|null $environment
+ *
  * @mixin \Eloquent
  */
 final class ProjectImport extends JournalModel implements ReadableModel
@@ -300,6 +300,7 @@ final class ProjectImport extends JournalModel implements ReadableModel
     public static function findImportStart(string $id, ExecutionModeType $placement): StartPlace
     {
         $import = self::findReadyById($id);
+
         if ($import === null) {
             throw StartRefused::importHostUnavailable();
         }

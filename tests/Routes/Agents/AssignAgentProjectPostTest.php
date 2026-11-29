@@ -46,7 +46,7 @@ final class AssignAgentProjectPostTest extends GuardedRouteEntryTestCase
             ->reply(AssignAgentProjectCommand::class, new AgentProjectReceipt(
                 $agent->id,
                 $agent->projectOwner(),
-                AgentProjectOutcome::Withdrawn,
+                AgentProjectOutcome::Cancelled,
                 false,
                 ProjectOwner::global(),
             ))

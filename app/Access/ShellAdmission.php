@@ -158,6 +158,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         foreach ($classification->parts as $part) {
             if ($part->outputRequirement() === OutputRequirement::Full) {
                 $code = AdmissionRefusalCode::RunnerUnavailable;
+
                 if ($this->currentProject->selection()->isForUnassignedAgent()) {
                     return $this->needsProject($code, $tree, $part);
                 }

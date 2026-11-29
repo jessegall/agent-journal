@@ -10,5 +10,5 @@ enum AgentProjectChangeStage: string
     case Applied = 'applied';
     case Failed = 'failed';
     case Replaced = 'replaced';
-    case Withdrawn = 'withdrawn';
+    case Cancelled = 'withdrawn';
 }

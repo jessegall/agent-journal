@@ -38,7 +38,7 @@ final class AssignAgentProjectTest extends TestCase
         $this->assertFalse(AgentSession::query()->runningFor($agent->id)->exists());
     }
 
-    public function test_only_a_tab_that_saw_the_waiting_change_can_withdraw_it(): void
+    public function test_only_a_tab_that_saw_the_waiting_change_can_cancel_it(): void
     {
         $journal = $this->journal->owner()->idleAgent('Ava');
         $agent = $journal->agentCalled('Ava');
@@ -57,9 +57,9 @@ final class AssignAgentProjectTest extends TestCase
 
         $receipt = $journal->run(new AssignAgentProjectCommand($agent->id, new CurrentPlacement(), 0, $waiting->id));
 
-        $this->assertSame(AgentProjectOutcome::Withdrawn, $receipt->outcome);
-        $this->assertTrue($receipt->withdrawnTarget->isGlobal());
-        $this->assertSame(AgentProjectChangeStage::Withdrawn, $waiting->fresh()?->stage);
+        $this->assertSame(AgentProjectOutcome::Cancelled, $receipt->outcome);
+        $this->assertTrue($receipt->cancelledTarget->isGlobal());
+        $this->assertSame(AgentProjectChangeStage::Cancelled, $waiting->fresh()?->stage);
         $this->assertNull($directory->visibleAgent($agent->id)->waitingProjectLine);
         $this->assertSame(0, $agent->fresh()?->project_revision);
     }

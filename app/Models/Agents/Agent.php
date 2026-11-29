@@ -431,11 +431,11 @@ final class Agent extends JournalModel implements
     {
         new ProjectScope(static fn () => $selection, false)->apply($query, $query->getModel());
     }
+
     /** @param Builder<self> $query */
     #[Scope]
     protected function outsideProject(Builder $query, string $projectId): void
     {
         $query->where(fn (Builder $outside) => $outside->where('project_id', '!=', $projectId)->orWhereNull('project_id'));
     }
-
 }
