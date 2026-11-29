@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models\Connections;
 
-use App\Connections\Exceptions\IntegrationAttemptRefused;
 use App\Concerns\BoundedReads;
+use App\Connections\Exceptions\IntegrationAttemptRefused;
 use App\Connections\Integrations\Enums\ApplicationStatus;
 use App\Connections\Integrations\IntegrationPolicy;
 use App\Events\Connections\IntegrationApplicationRegistered;

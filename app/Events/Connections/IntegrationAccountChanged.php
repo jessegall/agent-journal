@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Events\Connections;
 
 use App\Connections\Contracts\IntegrationEvent;
-use App\Contracts\Events\UserScopedFact;
 use App\Connections\Integrations\Enums\IntegrationAccountStatus;
+use App\Contracts\Events\UserScopedFact;
 
 /**
  * A connected provider account was attached, renewed or disconnected, after the change was saved.

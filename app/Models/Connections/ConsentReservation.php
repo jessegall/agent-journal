@@ -11,7 +11,6 @@ use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Builder;
 
 /**
  * A Connect attempt's place in its client's consent: made before the browser goes to the provider, and live while the

@@ -167,8 +167,7 @@ final class IntegrationAccount extends JournalModel implements ReadableModel
         string $secretRef,
         CarbonImmutable $expiresAt,
         CarbonImmutable $now,
-    ): bool
-    {
+    ): bool {
         $published = self::query()
             ->whereKey($this->id)
             ->where('generation', $this->generation)
@@ -246,7 +245,6 @@ final class IntegrationAccount extends JournalModel implements ReadableModel
             ->where('owner_id', $owner->id)
             ->firstOrFail();
     }
-
 
     /**
      * The owner's own account, locked for a change; another owner's account is not found.

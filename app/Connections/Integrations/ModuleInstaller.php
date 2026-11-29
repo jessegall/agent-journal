@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\Connections\Integrations;
 
 use App\Connections\Exceptions\ModuleInstallRefused;
-use App\Connections\Integrations\Values\ModuleDigests;
 use App\Connections\Integrations\Declarations\GithubSource;
+use App\Connections\Integrations\Values\ModuleDigests;
 use App\Connections\Integrations\Values\ModuleOrigin;
-use Closure;
 use App\Files\Contracts\Files;
 use App\Files\Enums\Permissions;
 use App\Files\Enums\Place;
 use App\Values\FilePath;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Support\Str;
 
 /**

@@ -13,10 +13,10 @@ use App\Hosts\Protocol\Payloads\HostContainerManifestPayload;
 use App\Hosts\Protocol\Payloads\HostContainerRunPayload;
 use App\Http\Controllers\Connections\Integrations\GitReadController;
 use App\Models\Projects\ProjectImport;
-use SensitiveParameter;
 use App\Support\HelperMounts;
 use App\Values\FilePath;
 use Illuminate\Container\Attributes\Config;
+use SensitiveParameter;
 
 /**
  * The containers the journal has the host run to their end beside a session's own: making, checking and removing
@@ -211,9 +211,9 @@ final readonly class HelperContainerRunner
     public function importPrivateProject(
         ProjectImport $import,
         string $relay,
-        #[SensitiveParameter] string $leaseToken,
-    ): HostContainerRunPayload
-    {
+        #[SensitiveParameter]
+        string $leaseToken,
+    ): HostContainerRunPayload {
         $scheme = (string) parse_url($relay, PHP_URL_SCHEME);
 
         return $this->run('project-import', [self::IMPORT_TARGET, $relay, (string) $import->attempt], [
@@ -281,8 +281,7 @@ final readonly class HelperContainerRunner
         string $code,
         array $environment,
         int $deadlineMs,
-    ): HostContainerRunPayload
-    {
+    ): HostContainerRunPayload {
         return HostContainerRunPayload::from([
             'manifest' => HostContainerManifestPayload::from([
                 'name' => '',

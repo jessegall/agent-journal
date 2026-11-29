@@ -10,13 +10,13 @@ use App\Connections\Data\IntegrationAttemptData;
 use App\Connections\Data\IntegrationServiceData;
 use App\Connections\Integrations\IntegrationModule;
 use App\Connections\Integrations\IntegrationRecordings;
+use App\Connections\Integrations\IntegrationRegistry;
 use App\Models\Connections\ConnectAttempt;
 use App\Models\Connections\IntegrationAccount;
 use App\Models\Connections\IntegrationApplication;
+use App\Web\Creation\Contracts\PageBuilder;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
-use App\Connections\Integrations\IntegrationRegistry;
-use App\Web\Creation\Contracts\PageBuilder;
 use Illuminate\Http\Request;
 
 /**

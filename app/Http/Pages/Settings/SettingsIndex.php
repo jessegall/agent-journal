@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
-use App\Connections\Values\RepositoryQuery;
 use App\Actors\Contracts\CurrentActor;
 use App\Connections\ConnectedProjects;
 use App\Connections\ConnectionCursors;
 use App\Connections\ConnectionsOwnerCheck;
 use App\Connections\Exceptions\ServerOriginInvalid;
+use App\Connections\Values\RepositoryQuery;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\CoreSettings;
 use App\Settings\Data\SettingData;

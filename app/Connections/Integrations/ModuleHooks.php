@@ -40,6 +40,7 @@ final readonly class ModuleHooks
 
             $parts = [$module->key(), $hook->script, $account->id, $account->generation];
             $key = hash('sha256', implode("\n", $parts));
+
             foreach (IntegrationHookRun::claim($key, $module->key(), $hook->script, $account->id) as $run) {
                 $this->send($run, $account, $application);
             }

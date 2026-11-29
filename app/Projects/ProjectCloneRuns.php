@@ -42,8 +42,7 @@ final readonly class ProjectCloneRuns
         ProjectImport $import,
         ProjectImportBinding $row,
         CarbonImmutable $now,
-    ): HostContainerRunPayload
-    {
+    ): HostContainerRunPayload {
         if ($this->journalAddress === '') {
             throw GitReadRefused::noJournalAddress();
         }
