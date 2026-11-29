@@ -6,8 +6,8 @@ namespace App\CommandMiddleware;
 
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
+use App\Bus\Answers\AnswerFrames;
 use App\Bus\CommandCall;
-use App\Bus\Contracts\CommandFacts;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Contracts\Refusals\StartRefusal;
 use App\Events\Sessions\AgentImageRefused;
@@ -37,7 +37,7 @@ final readonly class KeepStartReceipt implements CommandMiddleware
         private HeldStartRefusals $heldRefusals,
         private DriverCatalogue $drivers,
         private StackTransaction $transaction,
-        private CommandFacts $facts,
+        private AnswerFrames $answers,
     ) {}
 
     public function handle(CommandCall $call, Closure $next): mixed
@@ -83,7 +83,7 @@ final readonly class KeepStartReceipt implements CommandMiddleware
                 // A refused image is said on the bus, so a local development journal can record its own build's image.
                 if ($refusal instanceof ImageUnverified) {
                     $refused = new AgentImageRefused($refusal->imageReference, $request, $requester);
-                    $this->facts->publishAfterCommit($refused);
+                    $this->answers->afterCommit($refused);
                 }
             });
 

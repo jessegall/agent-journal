@@ -57,15 +57,7 @@ final readonly class TransactionListenerDrain
         });
     }
 
-    /**
-     * Runs the fact's transaction listeners at once, for a fact sent where no unit holds a queue.
-     */
-    public function applyNow(Event $event): void
-    {
-        $this->runListenersOf($event, null);
-    }
-
-    private function runListenersOf(Event $event, EventUnit|null $unit): void
+    private function runListenersOf(Event $event, EventUnit $unit): void
     {
         foreach ($this->registry->listenersOf($event::class, ListenerLane::InCommandTransaction) as $listener) {
             if (is_callable($listener)) {
@@ -96,12 +88,8 @@ final readonly class TransactionListenerDrain
         TransactionAnswerListener $owner,
         string $method,
         Event $event,
-        EventUnit|null $unit,
+        EventUnit $unit,
     ): void {
-        if ($unit === null) {
-            throw EventUnitRefused::answerOutsideUnit($owner::class.'::'.$method);
-        }
-
         $frame = $this->container->make(AnswerFrames::class)->forRequiredListener($owner, $method, $unit);
         HandlerAnswer::drive($frame, $owner->{$method}($event));
     }

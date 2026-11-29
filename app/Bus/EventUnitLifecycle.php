@@ -8,10 +8,8 @@ use App\Bus\Answers\AnswerFrames;
 use App\Bus\Answers\AnswerWork;
 use App\Bus\Contracts\CommandFacts;
 use App\Bus\Contracts\StatePushes;
-use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\Contracts\Work\UnitOfWork;
 use App\Bus\Exceptions\EventUnitRefused;
-use App\Contracts\Events\Event;
 use App\Support\ActiveEventUnits;
 use Closure;
 use Illuminate\Contracts\Container\Container;
@@ -31,7 +29,6 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
         private TransactionListenerDrain $drain,
         private Publication $publication,
         private ConnectionInterface $database,
-        private FactStaging $staging,
         private RunningCommand $running,
         private Container $container,
     ) {}
@@ -180,25 +177,6 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
         $this->units->activeFor($this->database)->forAll(
             fn (EventUnit $unit) => $this->drain->runTransactionListeners($unit),
         );
-    }
-
-    /**
-     * Sends a fact through the unit's ordered stream among the facts the models raise, released after the commit;
-     * outside a unit its transaction listeners run and it goes out at once. A plain dispatch is received after the commit
-     * too, but runs no transaction listener.
-     */
-    public function publishAfterCommit(Event $event): void
-    {
-        $active = $this->units->activeFor($this->database);
-
-        if ($active->isEmpty()) {
-            $this->drain->applyNow($event);
-            $this->staging->deliver($event, null);
-
-            return;
-        }
-
-        $active->get()->stage($event);
     }
 
     /**

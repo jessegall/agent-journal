@@ -4,29 +4,33 @@ declare(strict_types=1);
 
 namespace App\Hooks\Pipes\Answer;
 
+use App\Actors\Contracts\CurrentActor;
+use App\Bus\Answers\AnswerFrames;
 use App\Bus\Contracts\Command;
-use App\Bus\Contracts\CommandFacts;
 use App\Bus\Contracts\Pipe;
+use App\Events\Hooks\StateCommandAnswered;
 use App\Hooks\CallStages\SettledCall;
 use App\Hooks\CallStages\WalkedCall;
-use App\Stacks\StateCommandPublisher;
 
 /**
- * Publishes the commands and events the states answered the hook with, in their order, to be received once the hook
- * commits; a command runs under the hook's actor and authority.
+ * Gives the open attempt the commands and facts the states answered the hook with, in their order, for after the hook
+ * commits; a command runs then under the hook's actor and authority.
  */
 final readonly class PublishHookEffects implements Pipe
 {
-    public function __construct(private CommandFacts $facts, private StateCommandPublisher $stateCommands) {}
+    public function __construct(private AnswerFrames $answers, private CurrentActor $actors) {}
 
     public function handle(WalkedCall $walked): SettledCall
     {
         foreach ($walked->answer->effects as $effect) {
-            if ($effect instanceof Command) {
-                $this->stateCommands->publish($walked->call->target, $effect);
-            } else {
-                $this->facts->publishAfterCommit($effect);
-            }
+            $this->answers->afterCommit($effect instanceof Command
+                ? new StateCommandAnswered(
+                    $walked->call->target,
+                    $effect,
+                    $this->actors->actor(),
+                    $this->actors->authority(),
+                )
+                : $effect);
         }
 
         return $walked->settled();
