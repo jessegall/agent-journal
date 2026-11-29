@@ -93,9 +93,17 @@ function dialog() {
   return mount(NewChatDialog, { props: { open: true, agentName: "Agent 4" } });
 }
 
+/** Opens the Project list and chooses the row at the index. */
+async function pickProject(view: ReturnType<typeof dialog>, index: number) {
+  await view.get("[data-project-combobox]").trigger("click");
+  await flushPromises();
+  await view.findAll("[data-project-row]")[index].trigger("click");
+  await flushPromises();
+}
+
 /** Chooses the project row at the index and how the agent works in its files, allowing writes in the project files. */
 async function chooseProject(view: ReturnType<typeof dialog>, index: number, mode: "direct" | "worktree") {
-  await view.findAll("[data-project-row]")[index].trigger("click");
+  await pickProject(view, index);
   await view.get(`[data-files-choice] [data-segment="${mode}"]`).trigger("click");
 
   if (mode === "direct") {
@@ -183,7 +191,7 @@ describe("the New chat dialog", () => {
     const start = () => view.get("[data-new-chat-start]");
 
     expect(start().attributes("title")).toBe("Choose the project the agent works in.");
-    await view.findAll("[data-project-row]")[1].trigger("click");
+    await pickProject(view, 1);
 
     expect(view.get('[data-files-choice] [data-segment="direct"]').attributes("aria-checked")).toBe("true");
     expect(start().attributes("title")).toBe("Allow writes to let the agent work in the project files.");
@@ -198,8 +206,8 @@ describe("the New chat dialog", () => {
     await flushPromises();
     await chooseProject(view, 1, "direct");
 
-    await view.findAll("[data-project-row]")[2].trigger("click");
-    await view.findAll("[data-project-row]")[0].trigger("click");
+    await pickProject(view, 2);
+    await pickProject(view, 0);
 
     expect(view.get('[data-files-choice] [data-segment="worktree"]').attributes("aria-checked")).toBe("true");
     await view.get('[data-files-choice] [data-segment="direct"]').trigger("click");

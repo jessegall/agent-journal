@@ -12,7 +12,7 @@ import { useStartDriverChoice } from "../../../composables/useStartDriverChoice"
 import { keepNewChatChoice, readNewChatChoice } from "../../../newChatChoice";
 import StartChoiceFields from "./StartChoiceFields.vue";
 import FilesChoice from "./FilesChoice.vue";
-import StartLocationFields from "./StartLocationFields.vue";
+import ProjectPicker from "./ProjectPicker.vue";
 import type { ProjectLocationData } from "@kit/CoreTypes";
 
 /**
@@ -173,11 +173,10 @@ function startFromAnywhere(event: KeyboardEvent): void {
         <div class="flex items-start gap-3 py-2.5" data-new-chat-row="project">
           <span class="w-16 flex-none pt-1.5 text-small text-text-3">Project</span>
           <div class="min-w-0 flex-1">
-            <StartLocationFields
+            <ProjectPicker
               v-model:location="location"
               :disabled="isStarting"
               :remembered="rememberedLocation"
-              @submit="start"
               @open-connected-projects="emit('openConnectedProjects')"
             />
           </div>
