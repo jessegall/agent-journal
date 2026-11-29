@@ -7,7 +7,6 @@ namespace App\Agents\Commands\StartProfileMain;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Enums\ConversationModeType;
 use App\Agents\Exceptions\ProfileCannotCoordinate;
-use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Agents\Agent;
 use App\Models\Drivers\DriverConversation;
@@ -18,6 +17,7 @@ use App\Sessions\Enums\StartOriginType;
 use App\Sessions\StartPreviews;
 use App\Sessions\StartReceipt;
 use App\Values\StartRequest;
+use Generator;
 
 /**
  * Resolves the main profile's selection and runs Core's StartAgentCommand with it as a nested command, so the accepted
@@ -27,7 +27,6 @@ final readonly class StartProfileMainHandler implements CommandHandler
 {
     public function __construct(
         private ProfileSelections $profiles,
-        private CommandBus $commands,
         private StartPreflight $preflight,
         private StartPreviews $previews,
     ) {}
@@ -35,7 +34,10 @@ final readonly class StartProfileMainHandler implements CommandHandler
     /**
      * @throws ProfileCannotCoordinate
      */
-    public function handle(StartProfileMainCommand $command): StartReceipt
+    /**
+     * @return Generator<int, StartAgentCommand, StartReceipt, StartReceipt>
+     */
+    public function handle(StartProfileMainCommand $command): Generator
     {
         $profile = $this->profiles->select(
             $command->profile,
@@ -70,7 +72,7 @@ final readonly class StartProfileMainHandler implements CommandHandler
                 null,
             );
 
-        return $this->commands->run(new StartAgentCommand(new StartRequest(
+        return yield new StartAgentCommand(new StartRequest(
             $command->requestId,
             $command->agentId,
             $profile->selection,
@@ -85,6 +87,6 @@ final readonly class StartProfileMainHandler implements CommandHandler
             chosenAccount: $command->chosenAccount,
             savesDriverType: $command->shouldSaveDriverType,
             previewRevision: $command->previewRevision,
-        )));
+        ));
     }
 }

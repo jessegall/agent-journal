@@ -8,8 +8,8 @@ use App\Agents\Commands\CreateAgent\CreateAgentCommand;
 use App\Agents\Commands\StartProfileMain\StartProfileMainCommand;
 use App\Agents\Contracts\MainAgentChats;
 use App\Agents\Values\NewChatStart;
+use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Contracts\CommandFacts;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
 use App\Events\Agents\NewChatOpened;
@@ -19,6 +19,7 @@ use App\Support\ActorReference;
 use App\Values\ModelSelection;
 use App\Values\ProfileBase;
 use App\Values\ProfileKey;
+use Generator;
 use Illuminate\Support\Str;
 
 /**
@@ -32,22 +33,22 @@ final readonly class CreateMainAgentHandler implements CommandHandler
         private CommandBus $commands,
         private MainAgentChats $chats,
         private RequestKey $keys,
-        private CommandFacts $facts,
     ) {}
 
-    public function handle(CreateMainAgentCommand $command): ActorReference
+    /**
+     * @return Generator<int, CreateAgentCommand|AfterCommit, mixed, ActorReference>
+     */
+    public function handle(CreateMainAgentCommand $command): Generator
     {
         $number = Agent::query()->count() + 1;
         $name = "Agent {$number}";
 
-        $actor = $this->commands->run(
-            new CreateAgentCommand($name, ProfileBase::mainAgent()->key, $command->projectId),
-        );
+        $actor = yield new CreateAgentCommand($name, ProfileBase::mainAgent()->key, $command->projectId);
 
         AgentStartChoice::create($actor->id, $command->driver, $command->model, $command->account);
 
         if ($command->chat !== null) {
-            $this->startChat($command, $command->chat, $actor, $name);
+            yield from $this->startChat($command, $command->chat, $actor, $name);
         }
 
         return $actor;
@@ -58,7 +59,7 @@ final readonly class CreateMainAgentHandler implements CommandHandler
         NewChatStart $chat,
         ActorReference $actor,
         string $name,
-    ): void {
+    ): Generator {
         $inboxId = $this->chats->open($actor, $chat->title ?? $name);
 
         $this->keys->forPart('start', fn () => $this->commands->run(new StartProfileMainCommand(
@@ -73,7 +74,7 @@ final readonly class CreateMainAgentHandler implements CommandHandler
 
         // A message numbers itself in a transaction of its own, so the first one goes out once the new chat commits.
         if ($chat->firstMessage !== null) {
-            $this->facts->publishAfterCommit(new NewChatOpened($actor->id, $inboxId, $chat->firstMessage));
+            yield new AfterCommit(new NewChatOpened($actor->id, $inboxId, $chat->firstMessage));
         }
     }
 }
