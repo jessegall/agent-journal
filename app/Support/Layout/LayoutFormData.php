@@ -12,8 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Where a layout form sends: one registered action of the reader's own domain with its method, address and unchanged
- * values, whether each submission carries a new Idempotency-Key, the question it asks first, and once accepted the
- * toast's sentence and, when the domain has one, its Undo form.
+ * values, whether it keys an unanswered submission or holds what the viewer saw, and its confirmation and Undo.
  */
 #[TypeScript]
 final class LayoutFormData extends Data
@@ -34,5 +33,6 @@ final class LayoutFormData extends Data
         public readonly string|Optional $confirmation = new Optional(),
         public readonly string|Optional $confirmed = new Optional(),
         public readonly self|Optional $undo = new Optional(),
+        public readonly bool $holdsSeen = false,
     ) {}
 }

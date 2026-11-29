@@ -19,6 +19,8 @@ final class LayoutFormDataFields
 
     private bool $isKeyed = false;
 
+    private bool $holdsSeen = false;
+
     private string|Optional $confirmation;
 
     private string|Optional $confirmed;
@@ -57,6 +59,13 @@ final class LayoutFormDataFields
     public function isKeyed(bool $isKeyed): self
     {
         $this->isKeyed = $isKeyed;
+
+        return $this;
+    }
+
+    public function holdsSeen(bool $holdsSeen): self
+    {
+        $this->holdsSeen = $holdsSeen;
 
         return $this;
     }
@@ -100,6 +109,7 @@ final class LayoutFormDataFields
             confirmation: $this->confirmation,
             confirmed: $this->confirmed,
             undo: $this->undo,
+            holdsSeen: $this->holdsSeen,
         );
     }
 }

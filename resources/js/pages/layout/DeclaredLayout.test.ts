@@ -163,7 +163,7 @@ describe('a declared layout', () => {
                                         method: 'POST',
                                         href: '/documents/reports/42/settle',
                                         fixed: { revision: 1 },
-                                        isKeyed: false,
+                                        isKeyed: false, holdsSeen: false,
                                     },
                                     children: [
                                         part({
@@ -896,7 +896,7 @@ describe('a declared layout', () => {
                                 tag: 'form',
                                 key: 'form',
                                 style: 'stack',
-                                form: { method: 'POST', href: '/tasks', fixed: {}, isKeyed: true },
+                                form: { method: 'POST', href: '/tasks', fixed: {}, isKeyed: true, holdsSeen: false },
                                 children: [],
                             }),
                         ],
