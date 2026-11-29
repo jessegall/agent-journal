@@ -8,7 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\CommandBus;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Problems\Contracts\ProblemConversation as ProblemConversationContract;
-use App\Problems\Values\ProblemChat;
+use App\Problems\Values\ProblemHandoffConversation;
 use App\Support\ActorReference;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Http\Requests\ConversationRequest;
@@ -40,11 +40,11 @@ final readonly class ProblemConversation implements ProblemConversationContract
         $this->chats->assertMayCreate();
     }
 
-    public function pairWith(ActorReference $recipient): ProblemChat
+    public function pairWith(ActorReference $recipient): ProblemHandoffConversation
     {
         $inboxId = $this->commands->run(new OpenInboxCommand([$this->actors->actor(), $recipient]));
 
-        return new ProblemChat($inboxId, $this->authorizedUrl($inboxId));
+        return new ProblemHandoffConversation($inboxId, $this->authorizedUrl($inboxId));
     }
 
     /**
