@@ -5,11 +5,14 @@ import type { ProjectPaneData } from '@generated/types/connections';
 import SwitchCase from '@library/SwitchCase';
 import { useFileOpener } from '@library/fileOpener';
 import { useWindowReload } from '@library/useWindowQuery';
+import { projects } from '@generated/routes/connections';
+import { useAppContext } from '@library/appContext';
 import { usePendingPoll } from '../../usePendingPoll';
 
 const props = defineProps<ProjectPaneData>();
 const openFile = useFileOpener();
 const reload = useWindowReload();
+const { viewer } = useAppContext();
 const { isAbandoned, retry } = usePendingPoll(
     () => props.items,
     () => props.status === 'pending',
@@ -40,6 +43,14 @@ const { isAbandoned, retry } = usePendingPoll(
                 <Button variant="bare" class="underline" @click="retry">Retry project read</Button>
             </template>
         </SwitchCase>
-        <Link :href="fullUrl" class="mt-2 inline-flex text-xs font-medium underline">Open project</Link>
+        <div class="mt-2 flex flex-wrap gap-3 text-xs font-medium">
+            <Link :href="fullUrl" class="underline">Open project</Link>
+            <Link
+                v-if="viewer.type === 'owner' && projectId !== null"
+                :href="projects.url({ query: { shown: projectId } })"
+                class="underline"
+                data-project-agents
+            >Manage agents</Link>
+        </div>
     </div>
 </template>

@@ -30,5 +30,6 @@ final class ProjectPaneData extends Data
         public readonly string $fullUrl,
         public readonly ProjectWindowStatus $status,
         public readonly string $connectUrl,
+        public readonly string|null $projectId = null,
     ) {}
 }

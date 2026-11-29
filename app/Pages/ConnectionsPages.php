@@ -155,8 +155,9 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
     {
         return [
             NavigationItem::page('connect', 'Link a local project', Icon::Connections, position: 50)->offSidebar(),
+            NavigationItem::page('projects', 'Projects', Icon::Project, position: 55),
             // Home v6 step 36: just above Accounts, and only while integrations are switched on, as its page is.
-            NavigationItem::page('integrations', 'Integrations', Icon::Connections, position: 55),
+            NavigationItem::page('integrations', 'Integrations', Icon::Connections, position: 56),
         ];
     }
 
