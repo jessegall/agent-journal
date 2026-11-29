@@ -9,6 +9,7 @@ use App\Connections\ConnectedProjects;
 use App\Connections\ConnectionCursors;
 use App\Connections\ConnectionsOwnerCheck;
 use App\Connections\Exceptions\ServerOriginInvalid;
+use App\Connections\Integrations\CallbackTunnel;
 use App\Connections\Values\RepositoryQuery;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\CoreSettings;
@@ -66,6 +67,7 @@ final readonly class SettingsIndex extends SettingsPage
         private ConnectionsOwnerCheck $connections,
         private CoreSettings $core,
         private ConnectedProjects $projects,
+        private CallbackTunnel $tunnel,
     ) {}
 
     /**
@@ -109,6 +111,21 @@ final readonly class SettingsIndex extends SettingsPage
             ->finish();
     }
 
+    /**
+     * Where the tunnel stands in the list: the address services return to and the gateway that opens it, or that none
+     * is set up, so services cannot connect.
+     */
+    private function tunnelState(): string
+    {
+        $address = $this->tunnel->origin();
+
+        if ($address === '') {
+            return 'Not set up: services cannot connect';
+        }
+
+        return $this->tunnel->gateway() === '' ? "Fixed address {$address}" : "Through a gateway at {$address}";
+    }
+
     private function backToIntegrations(): LayoutPartData
     {
         return LayoutPartData::build()
@@ -128,7 +145,7 @@ final readonly class SettingsIndex extends SettingsPage
         $row = LayoutRowData::build()
             ->key($group->identity->key)
             ->label($group->label)
-            ->detail($group->description ?? '')
+            ->detail($group->identity->key === $this->core->tunnel->key ? $this->tunnelState() : ($group->description ?? ''))
             ->query(['section' => $group->identity->key])
             ->isCurrent($group->identity->key === $chosenKey);
 
