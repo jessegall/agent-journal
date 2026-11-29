@@ -5020,13 +5020,8 @@ window.bootChat=function(c){const run={};BOOT[c]={phase:0,open:false,log:[],run}
     setTimeout(()=>{const b2=BOOT[c];if(!b2||b2.run!==run||!CONV[c])return;b2.phase=3;STATE[c]='Idle · waits for you';
       CONV[c].msgs.push(['ag','now',`${MEM[agentOf(c)].name} here. What should I work on?`]);render();focusFk('compose:'+c)},2200)};
   setTimeout(()=>next(0,0),1200)};
-/* The block's top is set from the steps alone (its height less any open lines), so opening a step never moves it up. */
-AFTER_RENDER.push(()=>$$('.boot20').forEach(bk=>{const chat=bk.closest('[data-chat]'),s=bk.closest('.scroll');if(!chat||!s)return;
-  let h=bk.offsetHeight;$$('.sl26',bk).forEach(x=>{h-=x.offsetHeight+2});
-  const cs=getComputedStyle(chat),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
-  chat.style.justifyContent='flex-start';bk.style.marginTop=Math.max(0,Math.round((s.clientHeight-pad-h)/2))+'px';bk.style.marginBottom='0'}));
 WIRE_EXTRA.push(on=>on('[data-bstep]',b=>b.onclick=()=>{const [c,i]=b.dataset.bstep.split('|'),k=BOOT[c];if(!k)return;const was=!!(k.steps&&k.steps[i]);k.steps={};if(!was)k.steps[i]=true;render();focusFk(`bstep:${c}:${i}`)}));
-STEPS.boot20=['39 · A new chat starting','Agent 4 was just started from New chat. Until it is ready there is no composer: the chat shows, centred both ways, Starting Agent 4 with its mark breathing, and its three steps, Preparing, Starting the agent and Ready, each ticked as it passes. Each step is its own disclosure, with no separate log toggle: click a passed or active step to unfold its own log lines under it, in the chat\'s log style, and click again to fold them; one step is open at a time, and the active step keeps its working dots and its glimmer. The block never moves: only the steps\' text decides its centring. Every step\'s marker has one fixed slot whatever its state, and the working dots and the caret sit after the label out of the flow. The block\'s top and its horizontal place are set once from the steps and never re-centred: an open step\'s lines, with no box or border, push only what is below them down. Each step writes five to eight lines, one by one, so the start takes about twenty seconds to review. When it is ready the composer appears, focused, and Agent 4 says hello. Every chat started from New chat opens this way.',''];
+STEPS.boot20=['39 · A new chat starting','Agent 4 was just started from New chat. Until it is ready there is no composer: the chat shows, a fixed distance from its top and centred across, Starting Agent 4 with its mark breathing, and its three steps, Preparing, Starting the agent and Ready, each ticked as it passes. Each step is its own disclosure, with no separate log toggle: click a passed or active step to unfold its own log lines under it, in the chat\'s log style, and click again to fold them; one step is open at a time, and the active step keeps its working dots and its glimmer. The block never moves: only the steps\' text decides its centring. Every step\'s marker has one fixed slot whatever its state, and the working dots and the caret sit after the label out of the flow. Nothing is centred vertically: the block sits about 200 px from the chat\'s top (less on a short window) and flows down, so an open step\'s lines, with no box or border, push only what is below them down. Each step writes five to eight lines, one by one, so the start takes about twenty seconds to review. When it is ready the composer appears, focused, and Agent 4 says hello. Every chat started from New chat opens this way.',''];
 Object.defineProperty(STEPS.boot20,2,{get:()=>`<button class="tbtn" data-again20>Play again</button>`});
 LOADERS.push(()=>{Object.keys(BOOT).forEach(k=>delete BOOT[k]);if(step!=='boot20')return;seed();
   const c=newChat7(),a=agentOf(c),n=PK[c].n;delete PK[c];delete NOSESS[c];MEM[a].name='Agent '+n;CONV[c].name='Agent '+n;MAINS.add(a);
@@ -5091,6 +5086,10 @@ document.head.insertAdjacentHTML('beforeend',`<style>
    them down; they take no width, so the block never moves sideways; its top is fixed from the steps alone (script). */
 .bs20 .sl26{position:static;left:auto;top:auto;z-index:auto;background:none;box-shadow:none;border-radius:0;padding:3px 0 6px 24px;width:0;min-width:0;overflow:visible}
 .bs20 .sl26 .dbg{white-space:nowrap;width:auto}
+/* Round 30 (user 33643): no centring at all. The block sits a fixed distance from the chat's top (about 200 px, less on
+   a short window) and flows down; opening a step pushes only what is below it. */
+.chat:has(.boot20){justify-content:flex-start;align-items:center;min-height:0}
+.boot20{margin:0 auto;padding-top:clamp(40px,22vh,200px)}
 .sl26{position:absolute;left:0;top:100%;z-index:3;padding:4px 10px 6px 24px;background:var(--bg);border-radius:var(--radius-field);box-shadow:0 0 0 1px var(--line)}
 .sl26 .dbg{cursor:default}
 .sr20{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
