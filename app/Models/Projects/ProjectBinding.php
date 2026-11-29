@@ -46,6 +46,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 use PhpOption\Option;
 
 /**
@@ -134,8 +135,10 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
         Environment $environment,
         Agent $mainAgent,
         BindingFolder $folder,
+        string|null $id = null,
     ): self {
         $binding = new self();
+        $binding->id = $id ?? self::newId();
         $binding->host_id = $host->id;
         $binding->project_id = $project->id;
         $mainAgent->assertSameProjectAs($binding);
@@ -158,6 +161,14 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
         $binding->raise(new ProjectBindingCreated($binding->id, $project->id, $host->id, CarbonImmutable::now()));
 
         return $binding;
+    }
+
+    /**
+     * A new binding's id, allocated before the binding is made, so its main agent can name it as its workspace.
+     */
+    public static function newId(): string
+    {
+        return strtolower((string) Str::ulid());
     }
 
     // ----------[ Mutations ]----------

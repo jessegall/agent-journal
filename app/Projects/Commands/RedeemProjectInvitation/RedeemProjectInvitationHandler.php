@@ -20,7 +20,10 @@ use App\Models\Projects\Project;
 use App\Models\Projects\ProjectBinding;
 use App\Models\Projects\ProjectInvitation;
 use App\Projects\Enums\ArrangementType;
+use App\Projects\Enums\ProjectSourceType;
+use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\InvitationUnusable;
+use App\Projects\Values\ProjectWorkspace;
 use App\Projects\Values\Redemption;
 use App\Support\ActorReference;
 use Illuminate\Support\Str;
@@ -64,13 +67,22 @@ final readonly class RedeemProjectInvitationHandler implements CommandHandler
             HostProtocol::RELAY,
         );
 
+        // The binding's id is allocated first, so its main agent works in that folder from the start; both rows are
+        // written in this transaction.
+        $bindingId = ProjectBinding::newId();
         $mainAgent = Agent::create(
             "{$project->label} main agent",
             self::MAIN_AGENT_PROFILE,
-            $environment->installationWorkspace(),
+            new ProjectWorkspace(
+                $project->id,
+                $environment->id,
+                ProjectSourceType::Binding,
+                $bindingId,
+                WorkspaceMode::Direct,
+            ),
         );
         $this->desks->provision(ActorReference::of($mainAgent), $mainAgent->name);
-        $binding = ProjectBinding::create($host, $project, $environment, $mainAgent, $folder);
+        $binding = ProjectBinding::create($host, $project, $environment, $mainAgent, $folder, $bindingId);
         $invitation->spendOn($binding);
         $attempt->spendOn($binding);
 

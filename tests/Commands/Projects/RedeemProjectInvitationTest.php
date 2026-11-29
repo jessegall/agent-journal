@@ -12,6 +12,8 @@ use App\Models\Projects\Project;
 use App\Models\Projects\ProjectBinding;
 use App\Models\Projects\ProjectInvitation;
 use App\Projects\Commands\RedeemProjectInvitation\RedeemProjectInvitationCommand;
+use App\Projects\Enums\ProjectSourceType;
+use App\Projects\Enums\WorkspaceMode;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -72,6 +74,20 @@ final class RedeemProjectInvitationTest extends TestCase
         );
         $this->assertSame($binding->id, $invitation->fresh()?->binding_id);
         $this->assertSame('Shop', Project::query()->sole()->label);
+    }
+
+    public function test_the_main_agent_works_in_its_binding_from_the_start(): void
+    {
+        $this->issueLine(self::TICKET);
+
+        $this->redeemLine(self::TICKET, 'nonce-aaaaaaaaaaaaaaaa')->assertCreated();
+
+        $binding = ProjectBinding::query()->sole();
+        $main = Agent::query()->findOrFail($binding->main_agent_id);
+        $this->assertSame(
+            [ProjectSourceType::Binding, $binding->id, WorkspaceMode::Direct, $binding->environment_id],
+            [$main->source_type, $main->source_id, $main->workspace_mode, $main->environment_id],
+        );
     }
 
     public function test_the_binding_keeps_the_filesystem_identity_of_the_root_it_was_connected_from(): void
