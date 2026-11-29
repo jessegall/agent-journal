@@ -4,8 +4,8 @@ import type {
     AccountRowData,
 } from '@generated/types/accounts';
 import { usePage } from '@inertiajs/vue3';
-import { home } from '@/routes';
 import Button from '@kit/Button';
+import { homePage } from '@kit/sessionStarts';
 import EmptyState from '@kit/EmptyState';
 import Icon from '@kit/Icon';
 import MenuGroup from '@kit/MenuGroup';
@@ -38,7 +38,7 @@ const now = useUsageClock(() => data.rows);
 const request = ref<WizardRequest | null>(null);
 // Reached from New chat's Change the defaults, the page offers the way back to it, which reopens New chat.
 const isFromNewChat = new URL(usePage().url, 'http://page').searchParams.get('back') === 'new-chat';
-const newChatAgain = home.url({ query: { newChat: '1' } });
+const newChatAgain = homePage.url({ query: { newChat: '1' } });
 const isStale = useIsStale();
 const { drivers } = useAppContext();
 // The labels of the drivers an account may be added for, as the empty list names them.

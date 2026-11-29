@@ -1,5 +1,5 @@
 // The shared kit a domain's components import as @kit/sessionStarts: Core's routes for an agent's session, to create
-// a chat's agent, start, switch, interrupt, stop or cancel it and read its accounts.
+// a chat's agent, start, switch, interrupt, stop or cancel it and read its accounts, and Home, where New chat opens.
 export { startMain, switchMethod, switchStage } from '@/routes/profiles';
 export { recheck, retry } from '@/routes/agents/switch';
 export { approve as approveDispatch, decline as declineDispatch } from '@/routes/agents/dispatch';
@@ -15,4 +15,5 @@ export {
 export { dismiss as dismissStartOutcome } from '@/routes/agents/start-outcome';
 export { terminal as terminalPage } from '@/routes/web';
 export { accounts as accountsPage } from '@/routes/accounts';
+export { home as homePage } from '@/routes';
 export type { EligibleAccountData, EligibleAccountsData } from '@/generated/types/accounts';
