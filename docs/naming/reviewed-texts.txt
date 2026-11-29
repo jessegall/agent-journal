@@ -1,3 +1,4 @@
+${account.label} · ${account.instance}
 ${diagnostic.code}: ${diagnostic.message}
 ${gathered.length} new outcomes
 ${hit.title}, ${hit.locationLabel}
@@ -13,6 +14,7 @@ ${option.description} ${option.billingNote}
 A GitHub repository the journal keeps, or a project folder on a computer, linked to this journal.
 A new agent for it
 A note for it (optional)
+A private repository needs a connected account:
 A sample run: it shows what the command does and gives no result.
 Access
 Account
@@ -96,6 +98,7 @@ Claude Code
 Cleared
 Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRows }} others.
 Clone
+Clone through
 Close
 Close all
 Close others
@@ -120,6 +123,8 @@ Complex work
 Configure a gateway
 Confirm
 Confirm {{ canConfirm ? highlightedLabel : "" }}
+Connect
+Connect a self-hosted {{ service.label }}
 Connected projects
 Connection recovered
 Connection revoked
@@ -163,7 +168,7 @@ Driver version
 Dropped compared with the rule in use: {{ revision.removedClasses.join(", ") || "none" }}
 Earlier fixes
 Edit
-Effort for new chats
+Effort for new starts
 Email
 End session
 Ended
@@ -182,6 +187,7 @@ Expires
 Expires {{ dateOnly(account.expiresAt) }}
 Failed
 Find
+Find a repository
 Find an agent
 Finish signing in
 Fix
@@ -209,6 +215,7 @@ Held by
 Hide it until it changes
 Hide pop-ups for now
 Home
+Hosted addresses:
 How to link a project
 How to sign in
 Idle
@@ -231,6 +238,7 @@ It has no email, so give it a name you'll recognise.
 It is
 It never arrived
 It waits on the host until it expires. Resume it from the Accounts header, or cancel it now.
+Its web address
 Join ${titleOf(other)}
 Journal
 Journal operation
@@ -264,7 +272,7 @@ Mark read
 Menus and lists
 Mermaid
 Model
-Model for new chats
+Model for new starts
 Module bundles waiting
 More
 More agents
@@ -280,6 +288,7 @@ New compared with the rule in use: {{ revision.addedClasses.join(", ") || "none"
 New notifications
 Next
 Next option
+No account: a public repository
 No connected host runs agents in this place.
 No endpoint is serving this share.
 No file is open
@@ -365,6 +374,7 @@ Presets
 Preview saved; it can be confirmed until {{ data.savedPreview.expiresAt }}.
 Preview shortened.
 Previous option
+Private
 Private input
 Private input is unavailable: this driver and host have not proved they can keep a secret off every screen and recording.
 Private input; it is sent once and kept nowhere
@@ -418,6 +428,7 @@ Removing
 Rename
 Replace
 Reply
+Repositories
 Repository address
 Requesting control…
 Reset
@@ -648,12 +659,14 @@ agent turn
 and run this line.
 approved by {{ signIn.approvedBy }}
 as {{ sample.approvedClasses.join(", ") }}
+at the address an owner enters
 build probe
 cancelled
 characters
 classes
 cleared
-default for new chats
+connect one in Integrations
+default for new starts
 depth
 effort
 errors
@@ -672,9 +685,11 @@ is saved as a {{ driverLabel(driver) }} account.
 label
 model
 ms
+no
 no exit code checked yet: every exit counts as a failure
 no grant
 none
+none: the shared provider runs its manifest
 now {{ setting.observed ?? 'unknown' }}, next {{ setting.staged ?? 'nothing' }}, asked for {{ setting.requested ?? 'nothing' }}
 open
 open its chat
