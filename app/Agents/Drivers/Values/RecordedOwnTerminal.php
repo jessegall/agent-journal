@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Agents\Drivers\Commands\RecordOwnTerminal;
+namespace App\Agents\Drivers\Values;
 
 use App\Values\HostProcessPlan;
 

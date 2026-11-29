@@ -64,13 +64,14 @@ final class AskAboutProblemTest extends TestCase
     {
         $problem = $this->problem();
 
-        $url = $this->journal->run($this->ask($problem, 'It started after I moved the Mac.'), 'ask-1');
+        $note = 'It started after I moved the Mac.';
+        $url = $this->journal->run($this->ask($problem, $note), 'ask-1');
 
         $linked = Problem::query()->findOrFail($problem->id);
         $messages = Message::query()->inInbox((string) $linked->inbox_id)->get();
         $this->assertCount(1, $messages);
-        $this->assertStringContainsString('The host mac-1.home has failed to reach the journal', $messages[0]->body);
-        $this->assertStringContainsString('It started after I moved the Mac.', $messages[0]->body);
+        $this->assertStringContainsString($linked->observation->title, $messages[0]->body);
+        $this->assertStringContainsString($note, $messages[0]->body);
         $this->assertStringNotContainsString('http', $messages[0]->body);
         $this->assertSame([$this->agentId(), $messages[0]->id], [$linked->recipient_id, $linked->message_id]);
         $this->assertStringContainsString((string) $linked->inbox_id, $url);

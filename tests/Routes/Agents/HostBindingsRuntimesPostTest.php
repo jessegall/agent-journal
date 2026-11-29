@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Agents;
 
 use App\Agents\Commands\OpenBindingMainRuntime\OpenBindingMainRuntimeCommand;
-use App\Agents\Drivers\Commands\RecordOwnTerminal\RecordedOwnTerminal;
+use App\Agents\Drivers\Values\RecordedOwnTerminal;
 use App\Agents\Drivers\Commands\RecordOwnTerminal\RecordOwnTerminalCommand;
 use App\Agents\Drivers\Enums\DriverType;
 use App\Hosts\EnrolledHost;

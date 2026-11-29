@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Drivers\Commands\RecordOwnTerminal;
 
+use App\Agents\Drivers\Values\RecordedOwnTerminal;
 use App\Agents\Drivers\Work\OwnTerminalPlans;
 use App\Bus\Contracts\CommandHandler;
 use App\Hosts\Enums\HostProcessPurpose;

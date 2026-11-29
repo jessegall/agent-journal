@@ -12,6 +12,7 @@ use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\NodeFinder;
 use PHPUnit\Framework\Assert;
+use Tests\Architecture\TestCase as ArchitectureTestCase;
 use Tests\Support\ScanCache\FileScan;
 
 /**
@@ -111,12 +112,18 @@ final readonly class LiteralSentenceAssertionScan implements FileScan
     }
 
     /**
-     * Where PHPUnit's assertion of that name takes its failure message; none for a call PHPUnit does not declare.
+     * Where PHPUnit's or the architecture tests' assertion of that name takes its failure message; none for a call
+     * neither declares.
      */
     private static function messagePositionOf(Expr\MethodCall|Expr\StaticCall $call): int|null
     {
-        $assert = Reflector::of(Assert::class);
         $name = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
+        $assert = Reflector::of(Assert::class);
+
+        // The architecture tests' own assertion takes its failure message as PHPUnit's do.
+        if (! $assert->hasMethod($name)) {
+            $assert = Reflector::of(ArchitectureTestCase::class);
+        }
 
         if (! $assert->hasMethod($name)) {
             return null;

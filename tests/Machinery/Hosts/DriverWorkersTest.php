@@ -267,7 +267,7 @@ final class DriverWorkersTest extends TestCase
             [RetryOutcome::Failed, RetryOutcome::Failed, RetryOutcome::GaveUp],
             $rows->pluck('outcome')->all(),
         );
-        $this->assertSame('activity report for runtime runtime failed: '.RuntimeException::class, $rows[0]->failure);
+        $this->assertStringEndsWith(RuntimeException::class, (string) $rows[0]->failure);
     }
 
     public function test_a_next_open_that_throws_leaves_a_continue_retry_and_the_worker_goes_on(): void

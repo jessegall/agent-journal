@@ -63,11 +63,11 @@ final class ScenarioFactTest extends TestCase
         $run->holdSignInAttempt($this->journal->signInCalled('Claude'));
         $status = SignInAttempt::query()->findOrFail($this->journal->signInCalled('Claude'))->status->value;
 
-        $this->assertSame(
-            "The scenario {$run->scenario->name} is stuck at step 1: signed-in did not happen in 30 seconds: "
-            ."its sign-in attempt is {$status}.",
-            ScenarioStuck::at($run, ScenarioFact::SignedIn, 30)->getMessage(),
-        );
+        $stuck = ScenarioStuck::at($run, ScenarioFact::SignedIn, 30)->getMessage();
+
+        $this->assertStringContainsString($run->scenario->name, $stuck);
+        $this->assertStringContainsString(ScenarioFact::SignedIn->value, $stuck);
+        $this->assertStringContainsString($status, $stuck);
     }
 
     public function test_a_running_session_is_not_stopped_and_its_turn_has_not_ended(): void

@@ -51,8 +51,8 @@ final class ProblemHelpReadTest extends TestCase
         $page = $this->help()->page($this->owner, $this->picker([]));
 
         $labels = array_map(fn ($recipient) => $recipient->label, $page->recipients);
-        $this->assertContains('Agent 2', $labels);
-        $this->assertContains('Agent 3', $labels);
+        $this->assertContains($this->journal->agentCalled('Agent 2')->name, $labels);
+        $this->assertContains($this->journal->agentCalled('Agent 3')->name, $labels);
         $this->assertNotSame('', $page->recipients[0]->state);
         $this->assertSame([], $page->startAccounts);
     }

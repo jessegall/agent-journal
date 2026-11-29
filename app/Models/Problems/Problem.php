@@ -25,6 +25,7 @@ use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /**
@@ -313,6 +314,18 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
         return null;
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The owners' ignores of this problem, each made on the fingerprint it had then.
+     *
+     * @return HasMany<ProblemIgnore, $this>
+     */
+    public function ignores(): HasMany
+    {
+        return $this->hasMany(ProblemIgnore::class);
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -345,16 +358,6 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
     {
         $this->observation = $observation;
         $this->fingerprint = $observation->fingerprint();
-    }
-
-    private function ignoresOf(QueryBuilder $ignores, ActorReference $owner): QueryBuilder
-    {
-        return $ignores->selectRaw('1')
-            ->from('problem_ignores')
-            ->whereColumn('problem_ignores.problem_id', 'problems.id')
-            ->whereColumn('problem_ignores.fingerprint', 'problems.fingerprint')
-            ->where('problem_ignores.actor_type', $owner->actorType())
-            ->where('problem_ignores.actor_id', $owner->actorId());
     }
 
     private function forgetQueue(): void
@@ -473,7 +476,7 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
     #[Scope]
     protected function shownTo(Builder $query, ActorReference $owner): void
     {
-        $query->whereNotExists(fn (QueryBuilder $ignores) => $this->ignoresOf($ignores, $owner));
+        $query->whereDoesntHave('ignores', fn (Builder $ignore) => $ignore->madeBy($owner)->onTheProblemsFingerprint());
     }
 
     /**
@@ -484,7 +487,7 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
     #[Scope]
     protected function hiddenFrom(Builder $query, ActorReference $owner): void
     {
-        $query->whereExists(fn (QueryBuilder $ignores) => $this->ignoresOf($ignores, $owner));
+        $query->whereHas('ignores', fn (Builder $ignore) => $ignore->madeBy($owner)->onTheProblemsFingerprint());
     }
 
     /**

@@ -84,6 +84,28 @@ final class ProblemIgnore extends JournalModel implements EventSource, ReadableM
     // ----------[ Scopes ]----------
 
     /**
+     * The ignores the owner made.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function madeBy(Builder $query, ActorReference $owner): void
+    {
+        $query->where('actor_type', $owner->actorType())->where('actor_id', $owner->actorId());
+    }
+
+    /**
+     * The ignores made on the fingerprint their problem has now, inside a query of problems.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onTheProblemsFingerprint(Builder $query): void
+    {
+        $query->whereColumn('problem_ignores.fingerprint', 'problems.fingerprint');
+    }
+
+    /**
      * The ignore of this problem.
      *
      * @param  Builder<self>  $query

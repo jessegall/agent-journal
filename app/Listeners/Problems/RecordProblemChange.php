@@ -7,7 +7,7 @@ namespace App\Listeners\Problems;
 use App\Attributes\Listeners\InCommandTransaction;
 use App\Contracts\Events\Listener;
 use App\Models\Problems\ProblemChange;
-use App\Problems\Contracts\ProblemEvent;
+use App\Problems\Contracts\ProblemTransitionEvent;
 use App\Problems\ProblemChangeLock;
 
 /**
@@ -19,7 +19,7 @@ final readonly class RecordProblemChange implements Listener
 {
     public function __construct(private ProblemChangeLock $lock) {}
 
-    public function handle(ProblemEvent $event): void
+    public function handle(ProblemTransitionEvent $event): void
     {
         $this->lock->acquire();
         ProblemChange::create(ProblemChange::nextSequence(), $event->transition());

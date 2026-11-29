@@ -7,7 +7,7 @@ namespace App\Listeners\Problems;
 use App\Access\Contracts\JournalAdmission;
 use App\Contracts\Events\Listener;
 use App\Events\Web\PageChanged;
-use App\Problems\Contracts\ProblemEvent;
+use App\Problems\Contracts\ProblemTransitionEvent;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -18,7 +18,7 @@ final readonly class NotifyProblemOwner implements Listener
 {
     public function __construct(private JournalAdmission $admission, private Dispatcher $events) {}
 
-    public function handle(ProblemEvent $event): void
+    public function handle(ProblemTransitionEvent $event): void
     {
         $this->events->dispatch(new PageChanged([$this->admission->owner()->actorId()]));
     }

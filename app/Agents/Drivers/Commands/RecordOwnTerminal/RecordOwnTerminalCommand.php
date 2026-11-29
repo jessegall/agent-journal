@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Drivers\Commands\RecordOwnTerminal;
 
 use App\Accounts\Enums\CommandEntry;
+use App\Agents\Drivers\Values\RecordedOwnTerminal;
 use App\Attributes\Commands\Entry;
 use App\Support\Command;
 

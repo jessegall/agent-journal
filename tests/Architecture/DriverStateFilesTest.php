@@ -29,6 +29,10 @@ final class DriverStateFilesTest extends TestCase
         'app/Agents/Drivers/ClaudeCode/ClaudeAccountProtection.php',
         // The evidence script proves a trusted folder's own settings load, so no work folder is ever trusted.
         'programs/accounts/check-codex.php',
+        // Rule 122: the one place that prepares Claude Code's kept sign-in and state files before a start.
+        'app/Agents/Drivers/ClaudeCode/ClaudeCodeKeptSignIn.php',
+        // The recording script lends a held account's sign-in to a recorded terminal for one run.
+        'scripts/record-scenarios.sh',
     ];
 
     public function test_only_the_first_run_step_and_the_folder_settings_name_a_drivers_own_state(): void

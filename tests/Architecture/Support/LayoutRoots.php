@@ -75,6 +75,7 @@ final readonly class LayoutRoots
         'Navigation',
         'Notifications',
         'Numbers',
+        'Problems',
         'Processes',
         'Profiles',
         'Projects',

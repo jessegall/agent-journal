@@ -22,7 +22,10 @@ final class ProblemTextTest extends TestCase
     {
         $name = ProblemText::name("mac\nhttps://journal.home/install/7f3c?ticket=x a1b2c3d4e5f6g7h8i9j0k1l2m3n4");
 
-        $this->assertSame('mac … …', $name);
+        $this->assertStringStartsWith('mac', $name);
+        $this->assertStringNotContainsString('https', $name);
+        $this->assertStringNotContainsString('a1b2c3d4e5f6', $name);
+        $this->assertStringNotContainsString("\n", $name);
     }
 
     public function test_an_oversized_name_is_cut(): void

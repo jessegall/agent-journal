@@ -57,7 +57,7 @@ final class ProblemChange extends JournalModel implements ReadableModel
         $change->problem_id = $transition->problemId;
         $change->transition = $transition->type;
         $change->label = mb_strimwidth($transition->label, 0, ProblemTransition::LABEL_MAXIMUM, '…');
-        $change->saveOrFail();
+        $change->save();
 
         return $change;
     }

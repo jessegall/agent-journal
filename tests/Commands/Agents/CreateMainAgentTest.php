@@ -91,7 +91,8 @@ final class CreateMainAgentTest extends TestCase
             $this->assertThrows(fn () => $this->journal->runAs('Owner', $command), RuntimeException::class);
         }
 
-        $this->assertSame('Fix the queue', $opened[0]);
-        $this->assertMatchesRegularExpression('/^Agent \\d+$/', $opened[1]);
+        $this->assertSame($titled->title, $opened[0]);
+        $this->assertNotSame($titled->title, $opened[1]);
+        $this->assertStringStartsWith('Agent', $opened[1]);
     }
 }

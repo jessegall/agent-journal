@@ -55,6 +55,7 @@ final readonly class OpenJournalStartHandler implements CommandHandler
         // A resume continues the conversation the owner chose; any other start begins one of its own.
         $runtime->chooseConversation($claimed->conversationTarget ?? (string) Str::uuid());
         $probe = new ProbeClaimedStartCommand($start->id);
+
         yield $probe;
 
         return $start->id;
