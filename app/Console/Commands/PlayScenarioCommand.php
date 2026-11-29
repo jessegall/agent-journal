@@ -135,6 +135,11 @@ final class PlayScenarioCommand extends Command
     private function agentsOf(Scenario $scenario, OwnerCommands $commands): array
     {
         $names = $scenario->agentsMadeBeforePlay();
+
+        if ($names === []) {
+            return [];
+        }
+
         $play = CarbonImmutable::now()->format('His');
         $agents = [];
 
