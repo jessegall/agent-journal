@@ -27,7 +27,7 @@ final readonly class RetryProjectImportHandler implements CommandHandler
         }
 
         foreach (ProjectImportBinding::findOfImport($import->id) as $binding) {
-            $this->accounts->recheck($owner, $binding->repositoryBinding);
+            $this->accounts->recheck($owner, $binding->repository_binding);
         }
 
         $import->nextAttempt();

@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property string $issuer
  * @property string $subject_id
  * @property string $instance
- * @property-read RepositoryBinding $repositoryBinding
+ * @property-read RepositoryBinding $repository_binding
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  *

@@ -25,6 +25,6 @@ final readonly class AccountImport implements ImportAccess
     {
         $rows = ProjectImportBinding::findOfImport($import->id);
 
-        return $rows !== [] && $rows[0]->repositoryBinding->isSameAs($this->binding);
+        return $rows !== [] && $rows[0]->repository_binding->isSameAs($this->binding);
     }
 }

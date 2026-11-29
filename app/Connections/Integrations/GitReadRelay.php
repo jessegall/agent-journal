@@ -28,7 +28,7 @@ final readonly class GitReadRelay
         $lease = GitTransferLease::findLive($leaseId, $token, $now);
         $address = $this->access->addressFor($lease, $read->operation);
         $account = IntegrationAccount::query()->findOrFail($lease->integration_account_id);
-        $owner = $account->ownerReference;
+        $owner = $account->owner_reference;
 
         $relay = fn (string $token, IntegrationPolicy $approved) => $this->relay($approved, $address, $read, $token);
 

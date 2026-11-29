@@ -87,7 +87,8 @@ final class AffectedTestsTest extends TestCase
         );
 
         $this->assertMatchesRegularExpression($selection->filter(), 'Tests\\WideTest::test_a_long_descriptive_test_method_name_number_100');
-        $this->assertMatchesRegularExpression($selection->filter(), 'Tests\\WideTest::test_a_long_descriptive_test_method_name_number_7 with data set #0');
+        $dataSet = "Tests\\WideTest::{$methods[6]} with data set #0";
+        $this->assertMatchesRegularExpression($selection->filter(), $dataSet);
         $this->assertMatchesRegularExpression($selection->filter(), 'Tests\\Architecture\\Rule400Test::test_rule_400_holds_in_case_3');
         $this->assertDoesNotMatchRegularExpression($selection->filter(), 'Tests\\WideTest::test_another_method');
     }

@@ -55,7 +55,7 @@ final class PrivateImportTest extends TestCase
 
         $this->assertSame($first->id, $again->id);
         $this->assertSame(self::REPOSITORY, $repository);
-        $binding = ProjectImportBinding::findOfImport($first->id)[0]->repositoryBinding;
+        $binding = ProjectImportBinding::findOfImport($first->id)[0]->repository_binding;
         $this->assertSame(['42', 'https://gitlab.com'], [$binding->subjectId, $binding->instance]);
     }
 

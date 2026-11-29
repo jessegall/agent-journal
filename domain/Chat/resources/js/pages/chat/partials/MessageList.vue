@@ -105,8 +105,6 @@ const rows = computed((): LogRow[] => {
   });
 });
 
-// Each turn's runs as one log at the top of the agent's reply they led to; a turn still waiting for its reply keeps its
-// log after the last message, below the message it answers.
 // A finished run after the last message, when that message is the agent's own, ended the turn of that reply: it joins
 // the reply's log rather than standing alone.
 function lastReplyAfter(run: ChatRun): string {
@@ -119,6 +117,8 @@ function lastReplyAfter(run: ChatRun): string {
   return last.id;
 }
 
+// Each turn's runs as one log at the top of the agent's reply they led to; a turn still waiting for its reply keeps its
+// log after the last message, below the message it answers.
 const runsByRow = computed(() => {
   const runs = new Map<string, ChatRun[]>();
 

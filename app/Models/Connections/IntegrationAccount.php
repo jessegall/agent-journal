@@ -46,7 +46,7 @@ use Illuminate\Support\Str;
  * @property string|null $reason
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- * @property-read ActorReference $ownerReference
+ * @property-read ActorReference $owner_reference
  *
  * @mixin \Eloquent
  */

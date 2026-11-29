@@ -107,6 +107,6 @@ final class GitReadTest extends TestCase
      */
     private function issue(CarbonImmutable $now): array
     {
-        return GitTransferLease::create($this->import, ProjectImportBinding::findOfImport($this->import->id)[0]->repositoryBinding, 1, $now);
+        return GitTransferLease::create($this->import, ProjectImportBinding::findOfImport($this->import->id)[0]->repository_binding, 1, $now);
     }
 }

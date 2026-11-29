@@ -47,7 +47,7 @@ final readonly class ProjectCloneRuns
             throw GitReadRefused::noJournalAddress();
         }
 
-        $binding = $row->repositoryBinding;
+        $binding = $row->repository_binding;
         $this->accounts->recheck(ActorReference::fromStored($import->actor_type, $import->actor_id), $binding);
         $generation = IntegrationAccount::query()->findOrFail($binding->accountId)->generation;
         [$lease, $token] = GitTransferLease::create($import, $binding, $generation, $now);
