@@ -35,7 +35,7 @@ final class StackStatePushes implements StatePushes
     {
         $key = "{$target->agentId}:{$target->sessionId}";
         $working = $this->working[$attempt][$key] ?? $this->open($target);
-        $prepared = $this->statePush->prepare($target, $working->current, $state);
+        $prepared = $this->statePush->prepare($working->current, $state);
         $this->working[$attempt][$key] = $working->with($prepared);
     }
 
@@ -51,7 +51,7 @@ final class StackStatePushes implements StatePushes
 
         $working = $this->working[$attempt][$key];
         unset($this->working[$attempt][$key]);
-        $this->statePush->persist($working->row, $working->saved, $working->current);
+        $this->statePush->settle($working->target, $working->row, $working->saved, $working->current);
 
         return true;
     }
@@ -61,6 +61,6 @@ final class StackStatePushes implements StatePushes
         $row = AgentStackRow::findLockedAuthorizedFor($target);
         $saved = $this->restorer->restore($row->frames, $row->target);
 
-        return new WorkingStack($row, $saved, $saved);
+        return new WorkingStack($target, $row, $saved, $saved);
     }
 }

@@ -32,8 +32,8 @@ final readonly class StatePush
     public function push(StackTarget $target, AgentStackRow $row, AgentState $state): AgentStack
     {
         $before = $this->restorer->restore($row->frames, $row->target);
-        $after = $this->prepare($target, $before, $state);
-        $this->persist($row, $before, $after);
+        $after = $this->prepare($before, $state);
+        $this->settle($target, $row, $before, $after);
 
         return $after;
     }
@@ -52,22 +52,32 @@ final readonly class StatePush
         }
 
         $after = $before->withLiveFrameLifted($state);
-        $this->runMoments($target, $before, $after);
-        $this->persist($row, $before, $after);
+        $this->settle($target, $row, $before, $after);
 
         return $after;
     }
 
     /**
-     * The stack with the state on top and finished frames gone, its moments run once, here: what a state sets on
-     * entering, resuming or leaving is kept with its frame.
+     * The stack with the state on top and finished frames gone; its moments run when it is settled.
      */
-    public function prepare(StackTarget $target, AgentStack $before, AgentState $state): AgentStack
+    public function prepare(AgentStack $before, AgentState $state): AgentStack
     {
-        $after = $before->withoutExposedInactive()->withStateOnTop($state);
+        return $before->withoutExposedInactive()->withStateOnTop($state);
+    }
+
+    /**
+     * Saves the stack, then runs its moments once, so a moment's command finds its frame saved, then saves again what a
+     * state set on entering, resuming or leaving.
+     */
+    public function settle(StackTarget $target, AgentStackRow $row, AgentStack $before, AgentStack $after): void
+    {
+        $this->persist($row, $before, $after);
+        $saved = $after->records();
         $this->runMoments($target, $before, $after);
 
-        return $after;
+        if ($after->records() != $saved) {
+            $row->saveFrames($after->records(), $this->types->ticking());
+        }
     }
 
     /**
