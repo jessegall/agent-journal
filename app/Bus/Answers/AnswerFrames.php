@@ -7,10 +7,12 @@ namespace App\Bus\Answers;
 use App\Bus\Contracts\AnswerOrigin;
 use App\Bus\EventUnit;
 use App\Bus\Exceptions\EventUnitRefused;
+use App\Bus\OutsideCommandAllowance;
 use App\Contracts\Events\Event;
 use App\Support\ActiveEventUnits;
 use App\Support\Reflector;
 use Generator;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\ConnectionInterface;
 
 /**
@@ -24,6 +26,8 @@ final readonly class AnswerFrames
         private ActiveEventUnits $units,
         private ConnectionInterface $database,
         private ChildCommands $children,
+        private OutsideCommandAllowance $outsideCommands,
+        private Dispatcher $events,
     ) {}
 
     public function forHandler(object $handler): AnswerFrame
@@ -88,6 +92,14 @@ final readonly class AnswerFrames
      */
     public function afterCommit(Event $fact): void
     {
+        // Seeding that writes outside a command, as the database seeder and a test's own seeding may, has no attempt
+        // to hold the fact, so it goes out at once, as its rows are kept at once.
+        if ($this->units->activeFor($this->database)->isEmpty() && $this->outsideCommands->isAllowed()) {
+            $this->events->dispatch($fact);
+
+            return;
+        }
+
         $this->driveScoped(static fn (): Generator => yield new AfterCommit($fact));
     }
 }
