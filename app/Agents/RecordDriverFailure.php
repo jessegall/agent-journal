@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Inputs\FailureDetails;
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AnswerFrames;
 use App\Events\Sessions\DriverFailed;
 use App\Models\Drivers\FailureReceipt;
 use App\Models\Sessions\SessionProcess;
@@ -17,7 +17,7 @@ use App\Support\Inputs\Values\HookIdentity;
  */
 final readonly class RecordDriverFailure
 {
-    public function __construct(private CommandFacts $facts) {}
+    public function __construct(private AnswerFrames $answers) {}
 
     public function record(HookIdentity $hook, FailureDetails $details): void
     {
@@ -36,6 +36,6 @@ final readonly class RecordDriverFailure
             $start?->account_generation,
         );
 
-        $this->facts->publishAfterCommit($failed);
+        $this->answers->afterCommit($failed);
     }
 }

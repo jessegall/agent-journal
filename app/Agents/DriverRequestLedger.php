@@ -9,7 +9,7 @@ use App\Agents\Drivers\Enums\DriverOperation;
 use App\Agents\Drivers\Enums\HoldReason;
 use App\Agents\Drivers\Enums\RecoveryAction;
 use App\Agents\Drivers\Enums\RequestProgress;
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AnswerFrames;
 use App\Events\Sessions\DriverRequestRecovered;
 use App\Exceptions\DriverRequestRefused;
 use App\Models\Agents\AgentRuntime;
@@ -25,7 +25,7 @@ use App\Values\StackTarget;
  */
 final readonly class DriverRequestLedger
 {
-    public function __construct(private CurrentActor $actors, private CommandFacts $facts) {}
+    public function __construct(private CurrentActor $actors, private AnswerFrames $answers) {}
 
     public function append(
         StackTarget $target,
@@ -206,7 +206,7 @@ final readonly class DriverRequestLedger
     public function record(DriverRequest $request, RecoveryAction $action, string $reason): int
     {
         $actor = $this->actors->actor();
-        $this->facts->publishAfterCommit(new DriverRequestRecovered($request->id, $action, $actor, $reason));
+        $this->answers->afterCommit(new DriverRequestRecovered($request->id, $action, $actor, $reason));
 
         return $request->row_version;
     }
