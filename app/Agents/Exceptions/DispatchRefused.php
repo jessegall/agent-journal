@@ -18,7 +18,7 @@ final class DispatchRefused extends RuntimeException implements CodedRefusal, Co
 {
     use RendersRefusal;
 
-    public function __construct(string $message, private readonly RefusalCode $code = RefusalCode::Forbidden)
+    public function __construct(string $message, private readonly RefusalCode $refusalCode = RefusalCode::Forbidden)
     {
         parent::__construct($message);
     }
@@ -67,7 +67,7 @@ final class DispatchRefused extends RuntimeException implements CodedRefusal, Co
 
     public function refusalCode(): RefusalCode
     {
-        return $this->code;
+        return $this->refusalCode;
     }
 
     protected function status(): int
