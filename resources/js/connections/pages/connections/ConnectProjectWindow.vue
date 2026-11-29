@@ -15,6 +15,7 @@ import { keyedPost } from '@kit/keyedPost';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import BindingRow from './partials/BindingRow.vue';
 import InstallAttemptList from './partials/InstallAttemptList.vue';
+import ImportRepositoryForm from './partials/ImportRepositoryForm.vue';
 import InstallLinePanel from './partials/InstallLinePanel.vue';
 import LinkProjectWays from './partials/LinkProjectWays.vue';
 import ReleasePlatforms from './partials/ReleasePlatforms.vue';
@@ -282,7 +283,10 @@ function revokeBinding(bindingId: string, deviceName: string): void {
                 <p class="text-small text-muted-foreground">{{ reason }}</p>
             </template>
             <template v-if="data.canIssue">
-                <LinkProjectWays :can-import="false">
+                <LinkProjectWays :can-import="true">
+                    <template #repository>
+                        <ImportRepositoryForm :imports="data.imports.rows" />
+                    </template>
                     <template #line>
                         <InstallLinePanel :projects="data.projects" :attempts="attempts.rows" :fresh="fresh" />
                     </template>
