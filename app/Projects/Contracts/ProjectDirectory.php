@@ -52,4 +52,15 @@ interface ProjectDirectory
      * @throws ProjectLocationRefused
      */
     public function assertUsable(ProjectWorkspace $workspace): void;
+
+    /**
+     * Resolves a start workspace for the owner independently of the browser's project selection.
+     *
+     * @throws ProjectLocationRefused
+     */
+    public function ownerWorkspaceFor(
+        string $sourceId,
+        ProjectSourceType $sourceType,
+        WorkspaceMode $mode,
+    ): ProjectWorkspace;
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Projects;
 
 use App\Access\Contracts\CurrentAuthorizer;
+use App\Access\OwnerAuthorizerProvider;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Agents\Enums\ExecutionModeType;
@@ -17,7 +18,6 @@ use App\Models\Projects\ProjectBinding;
 use App\Models\Projects\ProjectImport;
 use App\Policies\AgentPolicy;
 use App\Projects\Contracts\AgentProjects;
-use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDirectory as ProjectDirectoryContract;
 use App\Projects\Data\ProjectData;
 use App\Projects\Data\ProjectLocationData;
@@ -28,6 +28,8 @@ use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectLocationRefused;
 use App\Projects\Values\ProjectWorkspace;
 use App\Values\ProjectOwner;
+use App\Values\ProjectSelection;
+use Closure;
 use Carbon\CarbonImmutable;
 use PhpOption\None;
 use PhpOption\Option;
@@ -55,6 +57,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
         private CurrentAuthorizer $authorizer,
         private AgentProjects $agentProjects,
         private ArrangementSetting $arrangement,
+        private OwnerAuthorizerProvider $owners,
     ) {}
 
     public function isListed(string $id): bool
@@ -135,6 +138,31 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
         }
 
         return $this->workspaceAt($sourceId, $sourceType, $mode, $this->canUseProject(...));
+    }
+
+    public function ownerWorkspaceFor(
+        string $sourceId,
+        ProjectSourceType $sourceType,
+        WorkspaceMode $mode,
+    ): ProjectWorkspace {
+        return $this->asOwnerAcrossProjects(fn () => $this->workspaceFor($sourceId, $sourceType, $mode));
+    }
+
+    /**
+     * @template T
+     *
+     * @param Closure(): T $read
+     * @return T
+     */
+    private function asOwnerAcrossProjects(Closure $read): mixed
+    {
+        $actor = $this->actors->actor();
+
+        if (! $actor->isUser() || ! $this->owners->isOwner($actor)) {
+            throw ProjectLocationRefused::inaccessible();
+        }
+
+        return $this->projects->within(ProjectSelection::all(), $read);
     }
 
     public function assertUsable(ProjectWorkspace $workspace): void

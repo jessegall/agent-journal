@@ -162,6 +162,14 @@ final class SelectProjectTest extends TestCase
 
             public function assertUsable(ProjectWorkspace $workspace): void {}
 
+            public function ownerWorkspaceFor(
+                string $sourceId,
+                ProjectSourceType $sourceType,
+                WorkspaceMode $mode,
+            ): ProjectWorkspace {
+                return $this->workspaceFor($sourceId, $sourceType, $mode);
+            }
+
             public function workspaceFor(
                 string $sourceId,
                 ProjectSourceType $sourceType,

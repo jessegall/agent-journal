@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Agents\ApproveAgentDispatchController;
+use App\Http\Controllers\Agents\AssignAgentProjectController;
 use App\Http\Controllers\Agents\CancelSessionStartController;
 use App\Http\Controllers\Agents\ChangeAgentEffortController;
 use App\Http\Controllers\Agents\ChangeAgentModelController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Agents\RetireAgentController;
 use App\Http\Controllers\Agents\RetryDriverSwitchController;
 use App\Http\Controllers\Agents\StartAgentController;
 use App\Http\Controllers\Agents\StopAgentController;
+use App\Http\Controllers\Agents\UnassignAgentProjectController;
 use App\Http\Controllers\Api\RecordHeartbeatController;
 use App\Support\ApiRegistrar;
 use Illuminate\Container\Container;
@@ -37,6 +39,15 @@ Route::middleware(['web', 'auth', 'journal.user'])
     ->group(function (): void {
         Route::post('/approve', ApproveAgentDispatchController::class)->name('approve');
         Route::post('/refuse', RefuseAgentDispatchController::class)->name('refuse');
+    });
+
+Route::middleware(['web', 'auth', 'journal.user'])
+    ->prefix('/agents/{agent}/project')
+    ->name('agents.project.')
+    ->whereUlid('agent')
+    ->group(function (): void {
+        Route::post('/', AssignAgentProjectController::class)->name('assign');
+        Route::post('/unassign', UnassignAgentProjectController::class)->name('unassign');
     });
 
 Route::post('/agents/{agent}/model', ChangeAgentModelController::class)
