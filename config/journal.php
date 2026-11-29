@@ -607,6 +607,32 @@ return [
         */
 
         'enabled' => (bool) env('JOURNAL_INTEGRATIONS_ENABLED', false),
+
+        /*
+        |--------------------------------------------------------------------------
+        | Callback Origin
+        |--------------------------------------------------------------------------
+        |
+        | The fixed https origin providers send the browser back to: the public
+        | address of this journal's callback listener, or the address of the
+        | gateway it opens for an attempt. It is never taken from a request.
+        |
+        */
+
+        'callback_origin' => (string) env('JOURNAL_INTEGRATION_CALLBACK_ORIGIN', ''),
+
+        /*
+        |--------------------------------------------------------------------------
+        | Callback Gateway
+        |--------------------------------------------------------------------------
+        |
+        | The share gateway configuration a journal without a public callback
+        | host opens for an attempt, with its own port and folder, apart from
+        | the shares' gateways. Empty on a public deployment, which opens none.
+        |
+        */
+
+        'callback_gateway' => (string) env('JOURNAL_INTEGRATION_CALLBACK_GATEWAY', ''),
     ],
 
     'operations' => [

@@ -25,6 +25,11 @@ if (($_SERVER['JOURNAL_LISTENER'] ?? getenv('JOURNAL_LISTENER')) === 'sharing') 
     return require __DIR__.'/sharing.php';
 }
 
+// The integration callback listener runs this same entry with JOURNAL_LISTENER=integration-callbacks in its own process.
+if (($_SERVER['JOURNAL_LISTENER'] ?? getenv('JOURNAL_LISTENER')) === 'integration-callbacks') {
+    return require __DIR__.'/integration-callbacks.php';
+}
+
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',

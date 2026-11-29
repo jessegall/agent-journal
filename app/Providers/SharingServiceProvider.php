@@ -13,8 +13,10 @@ use App\Policies\ShareRequestPolicy;
 use App\Policies\SharingPolicy;
 use App\Sharing\Contracts\ShareGatewayProvider;
 use App\Sharing\Contracts\ShareStatusResolver;
+use App\Sharing\Support\GatewayDemands;
 use App\Sharing\Support\Gateways\NgrokGateway;
 use App\Sharing\Support\Gateways\TunlerGateway;
+use App\Sharing\Support\LiveShareDemand;
 use App\Sharing\Support\LiveShareStatus;
 use App\Sharing\Support\OwnerSharePolicy;
 use App\Sharing\Support\ShareGatewayRegistry;
@@ -37,6 +39,12 @@ final class SharingServiceProvider extends ServiceProvider
     {
         $this->app->bind(ShareStatusResolver::class, LiveShareStatus::class);
         $this->app->singleton(ShareGatewayRegistry::class);
+        $this->app->singleton(GatewayDemands::class, function (): GatewayDemands {
+            $demands = new GatewayDemands();
+            $demands->register(new LiveShareDemand());
+
+            return $demands;
+        });
         $this->app->bind(SharePolicy::class, OwnerSharePolicy::class);
         $this->app->singleton(ShareRecordRegistry::class);
     }

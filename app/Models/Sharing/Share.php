@@ -281,19 +281,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
     // ----------[ Predicates ]----------
 
     /**
-     * Whether no other live, unexpired share is served by this share's gateway configuration.
-     */
-    public function isLastLiveOfItsConfiguration(): bool
-    {
-        return $this->share_gateway_configuration_id !== null
-            && ! self::query()
-                ->liveNow()
-                ->servedBy($this->share_gateway_configuration_id)
-                ->whereKeyNot($this->id)
-                ->exists();
-    }
-
-    /**
      * Whether a public read may proceed: the share is active and its deadline has not passed, whatever the state
      * column has caught up with.
      */

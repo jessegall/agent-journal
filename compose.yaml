@@ -69,6 +69,8 @@ services:
             dockerfile: .docker/web/Dockerfile
         ports:
             - '127.0.0.1:${APP_PORT:-54700}:8000'
+            # Only the integration callback addresses; a public deployment points its callback host here.
+            - '127.0.0.1:${INTEGRATION_CALLBACK_PORT:-54706}:8001'
         depends_on:
             - app
 

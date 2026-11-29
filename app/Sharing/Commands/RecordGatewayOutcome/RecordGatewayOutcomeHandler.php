@@ -18,6 +18,7 @@ use App\Sharing\Enums\GatewayOutcome;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Exceptions\GatewayLeaseRefused;
+use App\Sharing\Support\GatewayDemands;
 use App\Support\ActorReference;
 
 /**
@@ -28,6 +29,8 @@ use App\Support\ActorReference;
 final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
 {
     use RefusesStaleGatewayRuns;
+
+    public function __construct(private GatewayDemands $demands) {}
 
     public function handle(RecordGatewayOutcomeCommand $command): void
     {
@@ -89,7 +92,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
             ShareAudit::create($share, ShareAuditType::Activated, ActorReference::system(), null);
         }
 
-        if (! Share::hasAnyLiveOn($configuration->id)) {
+        if (! $this->demands->isNeeded($configuration->id)) {
             ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
         }
     }

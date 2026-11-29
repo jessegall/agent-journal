@@ -15,11 +15,13 @@ use App\Support\ActorReference;
 
 /**
  * Ends a locked share once, revoked by the owner or expired by the system: its token can no longer be read back, a
- * close of its gateway endpoint is requested when no other live share uses it, and the end is audited. A share that
+ * close of its gateway endpoint is requested when no demand of any kind needs it any more, and the end is audited. A share that
  * already ended is left as it is; the share raises its own ending fact.
  */
 final readonly class ShareEnding
 {
+    public function __construct(private GatewayDemands $demands) {}
+
     /**
      * Revokes a live share or dismisses a proposal; returns whether anything changed.
      */
@@ -61,7 +63,9 @@ final readonly class ShareEnding
             return false;
         }
 
-        if ($wasLive && $share->isLastLiveOfItsConfiguration()) {
+        $configurationId = $share->share_gateway_configuration_id;
+
+        if ($wasLive && $configurationId !== null && ! $this->demands->isNeeded($configurationId)) {
             $configuration = ShareGatewayConfiguration::query()->findOrFail($share->share_gateway_configuration_id);
             ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
         }
