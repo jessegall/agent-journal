@@ -26,7 +26,8 @@ final readonly class RowCapture implements RowCaptureContract
     {
         $active = $this->units->activeFor($row->getConnection());
 
-        if ($active->isEmpty() && ! $this->outsideCommands->isAllowed()) {
+        // A write outside a command loses nothing unless it raised facts, which would then reach nobody.
+        if ($active->isEmpty() && $row->hasRaisedEvents() && ! $this->outsideCommands->isAllowed()) {
             throw RaisedOutsideUnit::for($row::class);
         }
 

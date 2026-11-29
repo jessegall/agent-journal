@@ -50,6 +50,11 @@ trait RaisesEvents
         return $raised;
     }
 
+    public function hasRaisedEvents(): bool
+    {
+        return $this->raised !== [];
+    }
+
     protected function raise(Event $event): void
     {
         $this->raised[] = $event;
