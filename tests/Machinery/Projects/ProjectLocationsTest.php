@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Reads\Projects;
+namespace Tests\Machinery\Projects;
 
 use App\Agents\Enums\ExecutionModeType;
 use App\Models\Projects\Environment;
@@ -21,7 +21,7 @@ use App\Values\BindingDocker;
 use App\Values\PresenceReport;
 use Carbon\CarbonImmutable;
 use Closure;
-use Tests\Support\Entries\Attributes\TestsRead;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TestProjects;
 use Tests\TestCase;
@@ -31,7 +31,7 @@ use Tests\TestCase;
  * (stories 'Distinguish duplicate labels', 'Find a later project', 'Stale project selection', 'Respect project scope',
  * 'Select the owning machine').
  */
-#[TestsRead(ProjectDirectory::class)]
+#[TestsMachinery(ProjectDirectory::class)]
 final class ProjectLocationsTest extends TestCase
 {
     use RefreshHookDatabase;

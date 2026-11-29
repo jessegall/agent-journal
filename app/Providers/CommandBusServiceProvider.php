@@ -34,7 +34,6 @@ use App\Bus\EventUnitLifecycle;
 use App\Bus\JournalCommands;
 use App\Bus\LaravelCommandBus;
 use App\Bus\MiddlewareRunner;
-use App\Bus\OpenCommandTransaction;
 use App\Bus\OuterTransactionOwner;
 use App\Bus\OutsideCommandAllowance;
 use App\Bus\OwnerCommands;
@@ -42,6 +41,7 @@ use App\Bus\Publication;
 use App\Bus\RefusalMapper;
 use App\Bus\RequestKey;
 use App\Bus\RowCapture;
+use App\Bus\TransactionHolder;
 use App\Bus\TrustedChildren;
 use App\Console\Commands\PruneReceiptsCommand;
 use App\CoreCommands;
@@ -132,9 +132,9 @@ final class CommandBusServiceProvider extends ServiceProvider
 
     private static function refuseExplicitTransactionsOn(Connection $connection): void
     {
-        // Resolved on each call, never captured: under Octane each request has its own OpenCommandTransaction.
+        // Resolved on each call, never captured: under Octane each request has its own TransactionHolder.
         $connection->beforeStartingTransaction(
-            static fn () => Container::getInstance()->make(OpenCommandTransaction::class)->assertNoExplicitTransaction(),
+            static fn () => Container::getInstance()->make(TransactionHolder::class)->assertNoExplicitTransaction(),
         );
     }
 

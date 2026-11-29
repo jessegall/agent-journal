@@ -12,7 +12,7 @@ use App\Bus\Answers\AfterCommit;
 use App\Bus\Answers\AnswerFrames;
 use App\Bus\Contracts\CommandFacts;
 use App\Bus\Contracts\CommandRefusal;
-use App\Bus\OpenCommandTransaction;
+use App\Bus\TransactionHolder;
 use App\Events\Sessions\SessionClosed;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
@@ -63,7 +63,7 @@ final readonly class StartHeartbeats implements StartHeartbeatsContract
         private CommandFacts $facts,
         private DriverRequestLedger $endings,
         private DriverCatalogue $drivers,
-        private OpenCommandTransaction $openTransaction,
+        private TransactionHolder $holder,
         private AnswerFrames $answers,
     ) {}
 
@@ -117,7 +117,7 @@ final readonly class StartHeartbeats implements StartHeartbeatsContract
             }
         } catch (CommandRefusal $refusal) {
             // A failed joined child poisoned the transaction, so its refusal cannot commit as the start's reason.
-            if ($this->openTransaction->hasFailedJoinedCommand()) {
+            if ($this->holder->hasFailedJoinedCommand()) {
                 throw $refusal;
             }
 

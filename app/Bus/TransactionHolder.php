@@ -11,11 +11,11 @@ use Illuminate\Container\Attributes\Scoped;
 use Throwable;
 
 /**
- * The command transaction open in this request: the command that opened it, its isolation, and which command joined
- * to it failed, if one did. Scoped, so a worker serving the next request starts with none.
+ * Which command holds the transaction of this request, in what isolation, and which command joined to it failed, if
+ * one did. Scoped, so a worker serving the next request starts with none.
  */
 #[Scoped]
-final class OpenCommandTransaction
+final class TransactionHolder
 {
     private string|null $command = null;
 
@@ -27,31 +27,24 @@ final class OpenCommandTransaction
     private EventUnitRefused|null $ignoredFailure = null;
 
     /**
-     * Runs the outermost command's steps with this command marked as running, and clears the mark however it ends.
-     *
-     * @template TResult
-     *
-     * @param  Closure(): TResult  $work
-     * @return TResult
+     * Marks the command as the one holding the open transaction, with no joined failure yet.
      */
-    public function running(CommandCall $call, string $isolation, Closure $work): mixed
+    public function hold(CommandCall $call, string $isolation): void
     {
         $this->command = $call->name();
         $this->isolation = $isolation;
         $this->ignoredFailure = null;
+    }
 
-        try {
-            $result = $work();
-            $this->assertNoFailedJoinedCommand();
-
-            return $result;
-        } finally {
-            // A failure belongs to this run alone: a transaction opened after it, such as one keeping a refusal, is
-            // clean.
-            $this->command = null;
-            $this->isolation = null;
-            $this->ignoredFailure = null;
-        }
+    /**
+     * Clears the mark however the run ended: a failure belongs to that run alone, so a transaction opened after it,
+     * such as one keeping a refusal, is clean.
+     */
+    public function release(): void
+    {
+        $this->command = null;
+        $this->isolation = null;
+        $this->ignoredFailure = null;
     }
 
     /**
@@ -73,12 +66,12 @@ final class OpenCommandTransaction
         }
     }
 
-    public function isRunning(): bool
+    public function isHeld(): bool
     {
         return $this->command !== null;
     }
 
-    public function name(): string|null
+    public function holderName(): string|null
     {
         return $this->command;
     }

@@ -16,7 +16,7 @@ final readonly class RecordedProgram
 
     public static function versionOf(Recordings $recordings, string $driver, string $program): string
     {
-        // A person's own terminal is never probed, so the version comes from a headless start, which the journal probes.
+        // The owner's own terminal is never probed, so the version comes from a headless start, which the journal probes.
         return self::from($recordings->scenario($driver, 'headless-turn'), [$program, '--version'])->printedOn('stdout');
     }
 

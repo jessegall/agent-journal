@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Tests\Middleware;
+namespace Tests\Machinery\Problems;
 
 use App\Http\Middleware\Web\CheckProblemOwner;
 use Illuminate\Support\Facades\Route;
-use Tests\Support\Entries\Attributes\TestsMiddleware;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
  * A Problems route lets the owner through and answers anyone else with a bare 403 that names no problem.
  */
-#[TestsMiddleware(CheckProblemOwner::class)]
+#[TestsMachinery(CheckProblemOwner::class)]
 final class CheckProblemOwnerTest extends TestCase
 {
     use RefreshHookDatabase;

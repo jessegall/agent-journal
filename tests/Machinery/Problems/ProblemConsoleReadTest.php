@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Reads\Problems;
+namespace Tests\Machinery\Problems;
 
 use App\Access\Contracts\JournalAdmission;
 use App\Models\Problems\Problem;
@@ -25,14 +25,14 @@ use App\Problems\Values\ProblemView;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
-use Tests\Support\Entries\Attributes\TestsRead;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
  * The owner reads the console by SQL counts and stable pages.
  */
-#[TestsRead(ProblemConsoleRead::class)]
+#[TestsMachinery(ProblemConsoleRead::class)]
 final class ProblemConsoleReadTest extends TestCase
 {
     use RefreshHookDatabase;

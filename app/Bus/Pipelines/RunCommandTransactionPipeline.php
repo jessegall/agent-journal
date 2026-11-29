@@ -8,9 +8,8 @@ use App\Bus\Contracts\PipelineDefinition;
 use App\Bus\Contracts\RetriedConflict;
 use App\Bus\Exceptions\CommandRetryExhausted;
 use App\Bus\Pipes\BeginAttempt;
-use App\Bus\Pipes\FinishCommandUnit;
+use App\Bus\Pipes\HoldTransaction;
 use App\Bus\Pipes\JoinOpenTransaction;
-use App\Bus\Pipes\MarkRunningCommand;
 use App\Bus\Pipes\RunCommand;
 use App\Bus\Values\CommandOutcome;
 use App\Bus\Values\CommandTransactionRun;
@@ -53,8 +52,7 @@ final readonly class RunCommandTransactionPipeline implements PipelineDefinition
                     retry: $this->shouldRetry(...),
                 ),
             ),
-            MarkRunningCommand::class,
-            FinishCommandUnit::class,
+            HoldTransaction::class,
             RunCommand::class,
         ];
     }

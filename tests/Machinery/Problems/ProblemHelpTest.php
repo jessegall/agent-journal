@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Reads\Problems;
+namespace Tests\Machinery\Problems;
 
 use App\Access\Contracts\JournalAdmission;
 use App\Problems\Contracts\ProblemConversation;
@@ -14,7 +14,7 @@ use App\Support\ActorReference;
 use Domain\Chat\ChatDomain;
 use Illuminate\Http\Request;
 use Tests\Support\DomainBoot;
-use Tests\Support\Entries\Attributes\TestsRead;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
@@ -23,8 +23,8 @@ use Tests\TestCase;
  * by name, and reads the new agent's start choices only when asked; without Chat, or for anyone else, it reads
  * nothing (stories 'An owner asks a running agent', 'An owner asks a sleeping agent').
  */
-#[TestsRead(ProblemHelp::class)]
-final class ProblemHelpReadTest extends TestCase
+#[TestsMachinery(ProblemHelp::class)]
+final class ProblemHelpTest extends TestCase
 {
     use RefreshHookDatabase;
 
