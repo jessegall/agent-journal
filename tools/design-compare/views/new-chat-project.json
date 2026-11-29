@@ -1,0 +1,40 @@
+{
+    "name": "new-chat-project",
+    "width": 1280,
+    "height": 900,
+    "theme": "light",
+    "pairing": "order",
+    "design": {
+        "url": "docs/designs/home-v6/index.html",
+        "steps": [
+            {
+                "evaluate": "step='newdlg';load();render()"
+            },
+            {
+                "wait": 400
+            }
+        ],
+        "part": ".cdlg"
+    },
+    "app": {
+        "url": "http://localhost:54700/login",
+        "steps": [
+            {
+                "login": "owner@journal.local"
+            },
+            {
+                "goto": "http://localhost:54700/"
+            },
+            {
+                "wait": 800
+            },
+            {
+                "press": "Alt+N"
+            },
+            {
+                "wait": 800
+            }
+        ],
+        "part": "[data-start-location-fields] [data-project-rows]"
+    }
+}
