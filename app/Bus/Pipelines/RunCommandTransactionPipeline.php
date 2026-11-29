@@ -50,7 +50,7 @@ final readonly class RunCommandTransactionPipeline implements PipelineDefinition
                 else: Step::attempted(
                     BeginAttempt::class,
                     run: fn (CommandTransactionRun $run, int $attempt) => $run->forAttempt($attempt),
-                    retry: $this->mayRetry(...),
+                    retry: $this->shouldRetry(...),
                 ),
             ),
             MarkRunningCommand::class,
@@ -64,7 +64,7 @@ final readonly class RunCommandTransactionPipeline implements PipelineDefinition
      *
      * @throws CommandRetryExhausted once a conflict is left with no attempt or time to retry it
      */
-    private function mayRetry(Throwable $failure, CommandTransactionRun $run): bool
+    private function shouldRetry(Throwable $failure, CommandTransactionRun $run): bool
     {
         $isConflict = $failure instanceof RetriedConflict
             || ($failure instanceof QueryException && in_array($failure->getCode(), self::RETRIED_CODES, true));
