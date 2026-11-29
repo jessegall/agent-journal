@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useLayoutChoosing } from "@/components/layout/layoutChoosing";
 import { Link, usePage } from "@inertiajs/vue3";
 import { onMounted, ref, useTemplateRef, watch } from "vue";
 import ListRow from "@/components/library/ListRow.vue";
@@ -22,6 +23,7 @@ const props = defineProps<{ part: LayoutPartData }>();
 const windowQuery = useWindowQueryChange();
 const choose = useWindowQueryClick();
 const isAppending = useLayoutAppend();
+const choosing = useLayoutChoosing();
 const identity = useLayoutListIdentity();
 const page = usePage();
 const list = useTemplateRef<HTMLElement>("list");
@@ -163,8 +165,14 @@ function selectRow(event: MouseEvent, row: LayoutRowData): void {
   rememberRow(page.url, row.key);
 
   if (row.href === undefined) {
+    choosing.value = row.key;
     choose(event, row.query);
   }
+}
+
+// The row just chosen shows as current before the server answers; until then the rows show the server's choice.
+function isCurrent(row: LayoutRowData): boolean {
+  return choosing.value === null ? row.isCurrent : row.key === choosing.value;
 }
 </script>
 
@@ -188,7 +196,7 @@ function selectRow(event: MouseEvent, row: LayoutRowData): void {
               static
               :opens="destinationOf(row) !== null"
               :variant="rowLayoutOf(row)"
-              :selected="row.isCurrent"
+              :selected="isCurrent(row)"
               class="flex-1"
               @click="openRow"
             >
@@ -204,7 +212,7 @@ function selectRow(event: MouseEvent, row: LayoutRowData): void {
                     :href="destinationOf(row) ?? ''"
                     :data-row-key="row.key"
                     preserve-scroll
-                    :aria-current="row.isCurrent ? 'true' : undefined"
+                    :aria-current="isCurrent(row) ? 'true' : undefined"
                     class="focus-visible:outline-2 focus-visible:outline-focus"
                     @click="selectRow($event, row)"
                     >{{ row.label }}</component

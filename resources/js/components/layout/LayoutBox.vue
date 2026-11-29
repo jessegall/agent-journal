@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, watch } from "vue";
+import { provideLayoutChoosing, useLayoutChoosing } from "@/components/layout/layoutChoosing";
+import RowSkeleton from "@/components/library/RowSkeleton.vue";
 import LayoutBar from "@/components/layout/LayoutBar.vue";
 import LayoutEmptyPage from "@/components/layout/LayoutEmptyPage.vue";
 import LayoutPageHead from "@/components/layout/LayoutPageHead.vue";
@@ -13,10 +15,23 @@ import SettingGroup from "@/components/library/SettingGroup.vue";
 import SwitchCase from "@/components/library/SwitchCase.vue";
 import type { LayoutPartData } from "@/generated/types/core";
 
-// A box of a declared layout, by its style: a divider, a row, a bulleted list under its title, a card, a reader, the settings parts, a page with its
-// head, list, empty state and footer, a bar, or a split of its first child as a list beside the rest as its reader.
+// A box of a declared layout, by its style: a divider, a row, a bulleted list under its title, a card, a reader, the
+// settings parts, a page with its head, list, empty state and footer, a bar, or a split of its first child as a list
+// beside the rest as its reader, whose chosen row shows at once and whose reader shows a skeleton until the server
+// answers.
 // Each larger style is drawn by a component of its own; a card box draws its head, time and actions in the kit Card.
 const props = defineProps<{ part: LayoutPartData }>();
+// Only a split holds the row its list just chose, so a box nested in the list passes it through to the reader; the
+// server's answer replaces the split's part, which ends the wait the chosen row started.
+const isSplit = props.part.style === "split";
+const choosing = isSplit ? provideLayoutChoosing() : useLayoutChoosing();
+
+if (isSplit) {
+  watch(
+    () => props.part,
+    () => (choosing.value = null),
+  );
+}
 const cardTitle = computed(() => {
   const head = props.part.children.find((child) => child.key === "head");
 
@@ -142,8 +157,18 @@ function readerPart(key: string): LayoutPartData | undefined {
           </template>
         </template>
         <template #reader>
-          <template v-for="child in part.children.slice(1)" :key="child.key">
-            <LayoutPart :part="child" />
+          <template v-if="choosing !== null">
+            <div class="p-5.5" data-layout-reader-loading>
+              <RowSkeleton :rows="6" label="Loading" />
+            </div>
+          </template>
+          <template v-else>
+            <template v-for="child in part.children.slice(1)" :key="child.key">
+              <!-- A reader box pads itself in the kit Reader; any other reader part gets the same padding here. -->
+              <div :class="child.style === 'reader' ? undefined : 'px-5.5 pt-4.5 pb-4.5'">
+                <LayoutPart :part="child" />
+              </div>
+            </template>
           </template>
         </template>
       </ListReaderLayout>
