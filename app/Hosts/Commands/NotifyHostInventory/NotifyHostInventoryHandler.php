@@ -65,6 +65,11 @@ final readonly class NotifyHostInventoryHandler implements CommandHandler
 
         $host->recordRelease($inventory->release);
 
+        // A refusal stands for the release that made it: under another one the image is built and checked again.
+        foreach (HostDriverImage::findRefusedBeforeOn($host->id, $inventory->release) as $image) {
+            $image->reconsider();
+        }
+
         $liveProcesses = HostProcess::findLiveOn($host);
 
         foreach ($liveProcesses as $process) {

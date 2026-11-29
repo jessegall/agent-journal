@@ -14,6 +14,7 @@ use App\Events\Connections\DriverImageAllowSetSent;
 use App\Events\Connections\DriverImageBuildFinished;
 use App\Events\Connections\DriverImageBuildSent;
 use App\Events\Connections\DriverImageChecksSent;
+use App\Events\Connections\DriverImageReconsidered;
 use App\Events\Connections\DriverImageRefused;
 use App\Events\Connections\DriverImageReplaced;
 use App\Exceptions\HostDriverImageUnbuilt;
@@ -42,6 +43,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string|null $check_instruction_id
  * @property string|null $image
  * @property string|null $refusal
+ * @property string|null $refused_release
  * @property CarbonImmutable|null $ready_at
  */
 #[Table('host_driver_images')]
@@ -171,6 +173,22 @@ final class HostDriverImage extends JournalModel implements ReadableModel
     }
 
     /**
+     * The host runs another release than the one that refused the image: it is built and checked again from the start.
+     */
+    public function reconsider(): void
+    {
+        $this->status = DriverImageStatus::Pending;
+        $this->refusal = null;
+        $this->refused_release = null;
+        $this->failures = 0;
+        $this->build_instruction_id = null;
+        $this->allow_instruction_id = null;
+        $this->check_instruction_id = null;
+        $this->saveAndAssert();
+        $this->raise(new DriverImageReconsidered($this->id));
+    }
+
+    /**
      * The host restarted: a ready image goes back to be allowed by the runner that now runs.
      */
     public function reallow(): void
@@ -200,12 +218,13 @@ final class HostDriverImage extends JournalModel implements ReadableModel
     }
 
     /**
-     * The image is refused for good, with why.
+     * The image is refused, with why, for as long as its host runs the release it runs now.
      */
     public function refuse(string $why): void
     {
         $this->status = DriverImageStatus::Refused;
         $this->refusal = $why;
+        $this->refused_release = Host::resolveReleaseOf($this->host_id);
         $this->saveAndAssert();
         $this->raise(new DriverImageRefused($this->id));
     }
@@ -399,6 +418,22 @@ final class HostDriverImage extends JournalModel implements ReadableModel
     }
 
     /**
+     * The host's images refused under another release than the one it runs now, locked, to be checked again.
+     *
+     * @return list<self>
+     */
+    public static function findRefusedBeforeOn(string $hostId, string $release): array
+    {
+        return array_values(self::query()
+            ->onHost($hostId)
+            ->inStatuses([DriverImageStatus::Refused])
+            ->refusedUnderAnotherReleaseThan($release)
+            ->lockForUpdate()
+            ->get()
+            ->all());
+    }
+
+    /**
      * The host's images it was allowed, or was being allowed or checked for, locked: a host that restarted holds none
      * of them any more, so each is allowed again.
      *
@@ -445,6 +480,17 @@ final class HostDriverImage extends JournalModel implements ReadableModel
     protected function onHost(Builder $query, string $hostId): void
     {
         $query->where('host_id', $hostId);
+    }
+
+    /**
+     * Refused while the host ran another release, or before the refusing release was kept.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function refusedUnderAnotherReleaseThan(Builder $query, string $release): void
+    {
+        $query->where(fn (Builder $refused) => $refused->whereNull('refused_release')->orWhere('refused_release', '!=', $release));
     }
 
     /**

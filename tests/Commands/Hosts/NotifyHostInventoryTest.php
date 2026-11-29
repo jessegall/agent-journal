@@ -222,4 +222,29 @@ final class NotifyHostInventoryTest extends TestCase
         $image->refresh();
         $this->journal->assertResult([DriverImageStatus::Allowing, null], [$image->status, $image->allow_instruction_id]);
     }
+
+    public function test_an_image_refused_under_one_host_release_is_checked_again_once_the_host_runs_another(): void
+    {
+        $this->journal->enrollContainedHost('Box', [base_path()]);
+        $hostId = $this->journal->hostCalled('Box')->hostId;
+        $inventory = fn (string $release) => new NotifyHostInventoryCommand($hostId, HostInventoryPayload::from([
+            'protocol' => HostProtocolVersion::CURRENT,
+            'release' => $release,
+            'capabilities' => [],
+            'processes' => [],
+        ]));
+        $this->journal->asSystem($inventory('6.0.0'));
+        $this->journal->asSystem(new ReserveHostDriverImagesCommand($hostId));
+        $image = HostDriverImage::query()->where('host_id', $hostId)->firstOrFail();
+        $image->refuse('the image probe found no image');
+
+        $this->journal->asSystem($inventory('6.0.0'));
+        $sameRelease = [$image->refresh()->status, $image->refused_release];
+        $this->journal->asSystem($inventory('6.0.1'));
+
+        $this->journal->assertResult(
+            [[DriverImageStatus::Refused, '6.0.0'], DriverImageStatus::Pending, null, 0],
+            [$sameRelease, $image->refresh()->status, $image->refusal, $image->failures],
+        );
+    }
 }

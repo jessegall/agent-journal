@@ -689,6 +689,14 @@ final class Host extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /**
+     * The release a host runs, as its inventory last named it; none before it reported one.
+     */
+    public static function resolveReleaseOf(string $hostId): string|null
+    {
+        return self::query()->whereKey($hostId)->value('release');
+    }
+
+    /**
      * The secret the host's instructions are signed with, worked out from its credential the way the host works it out, so
      * enrolment hands over nothing more.
      */

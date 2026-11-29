@@ -23,6 +23,8 @@ return new class extends Migration
             $table->ulid('check_instruction_id')->nullable();
             $table->string('image')->nullable();
             $table->text('refusal')->nullable();
+            // The host release that refused it; another release checks the image again.
+            $table->string('refused_release')->nullable();
             $table->timestampTz('ready_at')->nullable();
             $table->timestampsTz();
             $table->unique(['host_id', 'driver_image_recipe_id']);

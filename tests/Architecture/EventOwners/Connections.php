@@ -19,6 +19,7 @@ use App\Events\Connections\DriverImageAllowSetSent;
 use App\Events\Connections\DriverImageBuildFinished;
 use App\Events\Connections\DriverImageBuildSent;
 use App\Events\Connections\DriverImageChecksSent;
+use App\Events\Connections\DriverImageReconsidered;
 use App\Events\Connections\DriverImageRefused;
 use App\Events\Connections\DriverImageReplaced;
 use App\Events\Connections\DriverImageWaitServed;
@@ -126,6 +127,13 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new DriverImageChecksSent('image', 'instruction'),
+    ],
+    DriverImageReconsidered::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'HostDriverImage::reconsider',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new DriverImageReconsidered('image'),
     ],
     DriverImageAllowReset::class => [
         'role' => EventRole::RowFact,
