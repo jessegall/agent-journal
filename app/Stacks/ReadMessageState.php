@@ -75,12 +75,12 @@ final class ReadMessageState extends AgentState implements DurableState, UniqueS
 
     public function isFinished(): bool
     {
-        return $this->hasEntered && $this->unreadIds === [];
+        return $this->hasEntered && ! $this->hasUnreadMessages();
     }
 
     public function isWaitingOnAgent(): bool
     {
-        return $this->unreadIds !== [];
+        return $this->hasUnreadMessages();
     }
 
     /**
@@ -162,6 +162,11 @@ final class ReadMessageState extends AgentState implements DurableState, UniqueS
     }
 
     // ----------[ Internals ]----------
+
+    private function hasUnreadMessages(): bool
+    {
+        return $this->unreadIds !== [];
+    }
 
     private function isOwnAgent(ActorReference $actor): bool
     {
