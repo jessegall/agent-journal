@@ -403,6 +403,29 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
     // ----------[ Scopes ]----------
 
     /**
+     * The occurrences of these subjects' active keys.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $keys
+     */
+    #[Scope]
+    protected function ofActiveKeys(Builder $query, array $keys): void
+    {
+        $query->whereIn('active_key', $keys);
+    }
+
+    /**
+     * The occurrences oldest first, by when each began.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestFirst(Builder $query): void
+    {
+        $query->orderBy('since')->orderBy('id');
+    }
+
+    /**
      * The subject's active occurrence.
      *
      * @param  Builder<self>  $query

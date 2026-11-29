@@ -195,13 +195,13 @@ final readonly class ProblemConsoleRead
     private function rowsOf(Collection $problems): array
     {
         $ids = $problems->pluck('id')->all();
-        $fixable = $ids === [] ? [] : Problem::query()->whereIn('id', $ids)->onIdleHost()->pluck('id')->all();
+        $fixable = $ids === [] ? [] : Problem::query()->whereKey($ids)->onIdleHost()->pluck('id')->all();
         $recipients = array_values($problems->map(fn (Problem $problem) => $problem->recipient())->filter()->all());
         $names = $this->labels->labelsFor($recipients);
         $messages = $problems->pluck('message_id')->filter()->values()->all();
 
         $read = $messages === [] ? [] : MessageReadEntry::query()
-            ->whereIn('message_id', $messages)
+            ->ofMessages($messages)
             ->get(['message_id', 'reader_type', 'reader_id'])
             ->map(fn (MessageReadEntry $entry) => "{$entry->message_id}|{$entry->reader_type}|{$entry->reader_id}")
             ->all();
@@ -260,7 +260,7 @@ final readonly class ProblemConsoleRead
             return null;
         }
 
-        $oldest = Problem::query()->active()->inRepair()->orderBy('since')->orderBy('id')->first();
+        $oldest = Problem::query()->active()->inRepair()->oldestFirst()->first();
         $name = preg_replace('/^Host /', '', (string) $oldest?->observation->source);
         $more = $fixing > 1 ? ' and '.($fixing - 1).' more' : '';
 

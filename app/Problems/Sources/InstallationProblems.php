@@ -36,7 +36,7 @@ final readonly class InstallationProblems implements ProblemSource
 
         $active = $keys === []
             ? []
-            : Problem::query()->active()->whereIn('active_key', $keys)->pluck('active_key')->all();
+            : Problem::query()->active()->ofActiveKeys($keys)->pluck('active_key')->all();
 
         foreach ($subjects as $subject) {
             if (! in_array($subject->key(), $active, true)) {
