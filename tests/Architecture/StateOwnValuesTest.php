@@ -37,14 +37,14 @@ final class StateOwnValuesTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($refused);
+        $this->assertNoResults($refused);
     }
 
     public function test_a_handed_flag_and_a_handed_count_fail_and_kept_values_pass(): void
     {
         $this->assertSame([HandedFlagState::class.'::$isOpen'], self::handedValuesOf(HandedFlagState::class));
         $this->assertSame([HandedCountState::class.'::$toolUses'], self::handedValuesOf(HandedCountState::class));
-        $this->assertNoFindings(self::handedValuesOf(KeptValuesState::class));
+        $this->assertNoResults(self::handedValuesOf(KeptValuesState::class));
     }
 
     public function test_a_state_without_a_start_payload_fails_and_one_with_it_passes(): void

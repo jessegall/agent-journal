@@ -10,10 +10,10 @@ use App\Stacks\States;
 use App\Support\ActorReference;
 use Closure;
 use Domain\Plans\Commands\CancelPlan\CancelPlanCommand;
+use Domain\Plans\Commands\CancelPlanReview\CancelPlanReviewCommand;
 use Domain\Plans\Commands\EditPlan\EditPlanCommand;
 use Domain\Plans\Commands\RequestPlanReview\RequestPlanReviewCommand;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
-use Domain\Plans\Commands\WithdrawPlanReview\WithdrawPlanReviewCommand;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Exceptions\PlanUnderReview;
@@ -36,7 +36,7 @@ use Tests\Support\Seeding\StateHandle;
 
 /**
  * A plan under review holds still. Requesting a review puts the plan in Reviewing and refuses
- * every change to it, its phases and its tasks until the review is withdrawn or decided; no copy of the plan is made.
+ * every change to it, its phases and its tasks until the review is cancelled or decided; no copy of the plan is made.
  */
 #[TestsCommand(RequestPlanReviewCommand::class)]
 final class RequestPlanReviewTest extends TestCase
@@ -94,11 +94,11 @@ final class RequestPlanReviewTest extends TestCase
         $this->assertSame(1, PlanReviewEdition::query()->whereKey($reviewId)->sole()->number);
         $this->assertThrows(fn () => $this->runCommand(new StartPlanCommand($plan->id)));
 
-        $this->runCommand(new WithdrawPlanReviewCommand($plan->id));
+        $this->runCommand(new CancelPlanReviewCommand($plan->id));
 
         $this->assertSame(PlanStatus::Planned, $plan->refresh()->status);
         $review = PlanReviewEdition::query()->whereKey($reviewId)->sole();
-        $this->assertSame(PlanReviewStatus::Withdrawn, $review->status);
+        $this->assertSame(PlanReviewStatus::Cancelled, $review->status);
         $this->assertSame($this->journal->ownerUser()->id, $review->decided_by_id);
 
         $this->runCommand(new EditTaskCommand($task->id, $task->refresh()->revision, brief: self::NEW_BRIEF));

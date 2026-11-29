@@ -10,7 +10,7 @@ use App\Contracts\Domains\DomainBootstrapper;
 use App\Support\DomainEntry;
 
 /**
- * Registers the domain as an owner of assignments, the record types it lets actors hold, the auto-assigners and pools
+ * Registers the domain as an owner of assignments, the record types it lets actors hold, the auto-assigners and candidate sets
  * it declares, and the actor types it adds as holders. The owner is always the domain's own name.
  */
 final readonly class AssignablesBootstrapper implements DomainBootstrapper
@@ -38,8 +38,8 @@ final readonly class AssignablesBootstrapper implements DomainBootstrapper
             $this->assignments->registerAutoAssigner($definition, $domain->name);
         }
 
-        foreach ($domain->assignmentPools() as $definition) {
-            $this->assignments->registerPool($definition, $domain->name);
+        foreach ($domain->assignmentCandidates() as $definition) {
+            $this->assignments->registerCandidates($definition, $domain->name);
         }
 
         foreach ($domain->assignees() as $assignees) {

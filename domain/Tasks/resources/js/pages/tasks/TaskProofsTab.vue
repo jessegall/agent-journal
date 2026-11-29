@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onMounted, reactive, watch } from 'vue';
-import Button from '@kit/Button';
-import SwitchCase from '@kit/SwitchCase';
+import Button from '@library/Button';
+import SwitchCase from '@library/SwitchCase';
 import type { TaskProofData, TaskProofsData } from '@generated/types/tasks';
-import { useWindowReload } from '@kit/useWindowQuery';
+import { useWindowReload } from '@library/useWindowQuery';
 
 /**
  * A task's Proofs tab: each check with what it checked, its outcome or that it waits for its result, its run, who

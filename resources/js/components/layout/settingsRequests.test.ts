@@ -2,14 +2,14 @@
 import { mount } from "@vue/test-utils";
 import { describe, it, vi } from "vitest";
 import type { LayoutFormData, LayoutPartData } from "@generated/types/core";
-import { holdsContract } from "@kit/testing/pageRequests";
-import type { SentRequest } from "@kit/testing/pageRequests";
+import { holdsContract } from "@library/testing/pageRequests";
+import type { SentRequest } from "@library/testing/pageRequests";
 import { reset, save, switchMethod } from "@generated/routes/settings";
 
 const sent: SentRequest[] = vi.hoisted(() => []);
 
 vi.mock("@inertiajs/vue3", async () =>
-  (await import("@kit/testing/pageRequests")).recordingInertia(sent),
+  (await import("@library/testing/pageRequests")).recordingInertia(sent),
 );
 
 const { default: LayoutForm } = await import("./LayoutForm.vue");

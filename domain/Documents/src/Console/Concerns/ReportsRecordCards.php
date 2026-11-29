@@ -22,8 +22,8 @@ trait ReportsRecordCards
         foreach ($cards as $card) {
             $report = $report->line("{$alias} {$card->number}  {$card->title}: {$card->abstract}");
 
-            if (is_string($card->snippet) && is_string($card->foundIn)) {
-                $report = $report->line("  {$card->foundIn}: {$card->snippet}");
+            if (is_string($card->excerpt) && is_string($card->foundIn)) {
+                $report = $report->line("  {$card->foundIn}: {$card->excerpt}");
             }
         }
 

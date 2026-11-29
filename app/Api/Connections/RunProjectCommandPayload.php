@@ -6,7 +6,7 @@ namespace App\Api\Connections;
 
 use App\Attributes\Api\Endpoint;
 use App\Casts\CallKeyCast;
-use App\Connections\Values\CommandFingerprint;
+use App\Connections\Values\CommandDigest;
 use App\Contracts\Domains\ApiPayload;
 use App\Exceptions\VerbNotServed;
 use App\Processes\Enums\ApiEffect;
@@ -66,9 +66,9 @@ final class RunProjectCommandPayload extends Data implements ApiPayload
     /**
      * The digest that binds this request id to this operation, asked by this agent.
      */
-    public function fingerprintFor(string $agentId): string
+    public function digestFor(string $agentId): string
     {
-        return CommandFingerprint::of($this->argv, $this->pipedInput(), $this->bindingId, $agentId);
+        return CommandDigest::of($this->argv, $this->pipedInput(), $this->bindingId, $agentId);
     }
 
     /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Navigation;
 
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Exceptions\NavigationRaiseRefused;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Drivers\DriverRequest;
@@ -66,7 +66,7 @@ final readonly class NavigationRoundReports
 
         $stalled = DriverRequest::findLockedById($navigation->driver_request_id);
         $runtime = AgentRuntime::findLockedById($navigation->agent_runtime_id);
-        $runtime->holdFor(HoldReason::None);
+        $runtime->pauseFor(PauseReason::None);
 
         if ($navigation->completes === NavigationCompletion::Goal) {
             $stalled->recordScriptProgress(

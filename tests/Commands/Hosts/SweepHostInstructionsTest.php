@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Commands\Hosts;
 
 use App\Hosts\Commands\ClaimHostInstructions\ClaimHostInstructionsCommand;
+use App\Hosts\Commands\CleanupHostInstructions\CleanupHostInstructionsCommand;
 use App\Hosts\Commands\SendHostKeys\SendHostKeysCommand;
-use App\Hosts\Commands\SweepHostInstructions\SweepHostInstructionsCommand;
 use App\Hosts\Enums\HostInstructionStatus;
 use App\Hosts\Protocol\HostRefusal;
 use App\Values\HostInstructionSource;
@@ -22,7 +22,7 @@ use Tests\TestCase;
  * An instruction nobody answered in time expires on the journal's clock, a key write forgets its bytes once answered, and
  * answered instructions are deleted after their hour.
  */
-#[TestsCommand(SweepHostInstructionsCommand::class)]
+#[TestsCommand(CleanupHostInstructionsCommand::class)]
 final class SweepHostInstructionsTest extends TestCase
 {
     use RefreshHookDatabase;
@@ -41,11 +41,11 @@ final class SweepHostInstructionsTest extends TestCase
         $erased = $this->journal->payloadOf($typed->refresh());
 
         $this->journal->moveServerClockTo(CarbonImmutable::parse('2026-11-26 10:01:00'));
-        $this->journal->asSystem(new SweepHostInstructionsCommand());
+        $this->journal->asSystem(new CleanupHostInstructionsCommand());
         $open->refresh();
         $afterExpiry = [$open->status, $open->refusal];
         $this->journal->moveServerClockTo(CarbonImmutable::parse('2026-11-26 12:00:00'));
-        $this->journal->asSystem(new SweepHostInstructionsCommand());
+        $this->journal->asSystem(new CleanupHostInstructionsCommand());
 
         $this->journal->assertResult(
             [[], [HostInstructionStatus::Refused, HostRefusal::Expired], []],
@@ -70,7 +70,7 @@ final class SweepHostInstructionsTest extends TestCase
         $this->assertNotNull($timely->refresh()->claimed_at);
         $this->assertNull($unclaimed->refresh()->claimed_at);
         $this->journal->moveServerClockTo($placed->addSeconds(33))
-            ->asSystem(new SweepHostInstructionsCommand());
+            ->asSystem(new CleanupHostInstructionsCommand());
 
         $this->assertSame(HostInstructionStatus::Claimed, $timely->refresh()->status);
         $this->assertSame(HostRefusal::Expired, $unclaimed->refresh()->refusal);

@@ -71,7 +71,7 @@ final class ShareInstallation extends JournalModel implements ReadableModel
      *
      * @throws GatewayRunStale
      */
-    public function holdFor(string $runId): bool
+    public function pauseFor(string $runId): bool
     {
         $this->assertRunNotStale($runId);
 

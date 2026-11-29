@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Records\Contracts;
 
 use App\Assignments\Contracts\Assignee;
-use App\Inboxes\Contracts\LabeledInbox;
+use App\Inboxes\Contracts\LabelledInbox;
 
 /**
  * Where work and messages for a selected recipient go: the assignee that holds its work and the inbox it reads.
@@ -20,5 +20,5 @@ interface Destinations
     /**
      * The inbox messages for this destination go to.
      */
-    public function inbox(): LabeledInbox;
+    public function inbox(): LabelledInbox;
 }

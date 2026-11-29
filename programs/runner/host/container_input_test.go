@@ -46,11 +46,11 @@ func TestAContainerThatTakesInputReadsWhatIsWrittenWithNoTerminal(t *testing.T) 
 	defer printed.Close()
 	read := ""
 	for !strings.Contains(read, turn.PrintedAfter(0)) {
-		piece, err := NextPrinted(printed)
+		excerpt, err := NextPrinted(printed)
 		if err != nil {
 			t.Fatalf("the server printed %q, without its answer to what was written (%v)", read, err)
 		}
-		read += string(piece.Bytes)
+		read += string(excerpt.Bytes)
 	}
 	created, _ := daemon.Container("server")
 	if created.Config.Tty || !created.Config.OpenStdin {

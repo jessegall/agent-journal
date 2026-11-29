@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Web;
 
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -31,7 +31,7 @@ final class HoldReleaseRequest extends FormRequest
             ],
             'hold' => [
                 'required',
-                Rule::enum(HoldReason::class),
+                Rule::enum(PauseReason::class),
             ],
         ];
     }
@@ -46,9 +46,9 @@ final class HoldReleaseRequest extends FormRequest
         return $this->string('agentId')->toString();
     }
 
-    public function hold(): HoldReason
+    public function hold(): PauseReason
     {
-        return $this->enum('hold', HoldReason::class);
+        return $this->enum('hold', PauseReason::class);
     }
 
     public function reason(): string

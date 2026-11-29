@@ -16,9 +16,9 @@ final readonly class EnforceSessionStartLimitsOnTick implements EngineListener
 {
     public function __construct(private CommandBus $commands) {}
 
-    public function maintenanceScope(): string
+    public function cleanupScope(): string
     {
-        return EnforceSessionStartLimitsCommand::MAINTENANCE_SCOPE;
+        return EnforceSessionStartLimitsCommand::CLEANUP_SCOPE;
     }
 
     public function __invoke(EngineTicked $event): void

@@ -24,7 +24,7 @@ final readonly class CreateShareCommand extends Command
 {
     public function __construct(
         public string $previewId,
-        public string $previewChecksum,
+        public string $previewDigest,
         public int $minutesUntilExpiry,
         public string $requestKey,
     ) {}

@@ -104,7 +104,7 @@ final readonly class InstallationProblemSnapshot
     }
 
     /**
-     * Whether the complete configuration still names the service; a name it lost was withdrawn.
+     * Whether the complete configuration still names the service; a name it lost was cancelled.
      */
     public function configures(string $name): bool
     {

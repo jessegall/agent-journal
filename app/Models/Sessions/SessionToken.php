@@ -46,10 +46,10 @@ final class SessionToken extends JournalModel implements ReadableModel
     /**
      * The token is issued for the session given, kept only as its hash.
      */
-    public function issueFor(AgentSession $session, string $hash): void
+    public function issueFor(AgentSession $session, string $digest): void
     {
         $this->agent_session_id = $session->id;
-        $this->token_hash = $hash;
+        $this->token_hash = $digest;
         $this->saveAndAssert();
         $this->raise(new SessionTokenIssued($this->id, $session->id));
     }
@@ -57,9 +57,9 @@ final class SessionToken extends JournalModel implements ReadableModel
     /**
      * Replaces the token: the old one stops working at once, and the session keeps its one credential row.
      */
-    public function rotateTo(string $hash): void
+    public function rotateTo(string $digest): void
     {
-        $this->token_hash = $hash;
+        $this->token_hash = $digest;
         $this->revoked_at = null;
         $this->saveAndAssert();
         $this->raise(new SessionTokenRotated($this->id));

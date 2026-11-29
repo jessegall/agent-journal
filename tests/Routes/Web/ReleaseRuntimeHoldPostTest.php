@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Web;
 
-use App\Agents\Drivers\Enums\HoldReason;
-use App\Sessions\Commands\ReleaseAgentHold\ReleaseAgentHoldCommand;
+use App\Agents\Drivers\Enums\PauseReason;
+use App\Sessions\Commands\ResumeAgent\ResumeAgentCommand;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -31,10 +31,10 @@ final class ReleaseRuntimeHoldPostTest extends GuardedRouteEntryTestCase
                 'agentId' => $start->agent->id,
                 'hold' => 'user_input',
             ])
-            ->expects(ReleaseAgentHoldCommand::class, [
+            ->expects(ResumeAgentCommand::class, [
                 'agentId' => $start->agent->id,
                 'sessionId' => $start->session->id,
-                'expectedHold' => HoldReason::UserInput,
+                'expectedHold' => PauseReason::UserInput,
                 'reason' => 'The input arrived.',
             ]);
     }

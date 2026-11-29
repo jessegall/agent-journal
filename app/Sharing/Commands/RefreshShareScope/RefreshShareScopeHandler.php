@@ -18,7 +18,7 @@ final readonly class RefreshShareScopeHandler extends SharingCommandHandler
     {
 
         return $this->grants
-            ->refresh($command->dispatchedBy(), $command->shareId, $command->previewId, $command->previewChecksum)
+            ->refresh($command->dispatchedBy(), $command->shareId, $command->previewId, $command->previewDigest)
             ->summary;
     }
 }

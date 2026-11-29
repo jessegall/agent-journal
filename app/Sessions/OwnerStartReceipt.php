@@ -21,7 +21,7 @@ final readonly class OwnerStartReceipt
         public bool $isNewSession,
         public ConversationModeType $conversationMode,
         public ExecutionModeType $executionMode,
-        public string|null $configurationHash,
+        public string|null $configurationDigest,
         public string $actualModel,
     ) {}
 
@@ -31,7 +31,7 @@ final readonly class OwnerStartReceipt
     public static function ofStart(
         StartReceipt $receipt,
         ExecutionModeType $executionMode,
-        string|null $configurationHash,
+        string|null $configurationDigest,
     ): self {
         return new self(
             $receipt->requestId,
@@ -39,7 +39,7 @@ final readonly class OwnerStartReceipt
             $receipt->isNewSession,
             $receipt->conversationMode,
             $executionMode,
-            $configurationHash,
+            $configurationDigest,
             $receipt->actualModel,
         );
     }

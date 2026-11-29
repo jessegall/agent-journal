@@ -201,10 +201,10 @@ func split(output Output, limit int) []Output {
 
 // ChunksOf cuts bytes into base64 chunks that each fit one post.
 func ChunksOf(stream string, offset int64, bytes []byte) []Chunk {
-	piece := OutputLimit / 4 * 3
+	excerpt := OutputLimit / 4 * 3
 	chunks := []Chunk{}
-	for start := 0; start < len(bytes); start += piece {
-		end := min(start+piece, len(bytes))
+	for start := 0; start < len(bytes); start += excerpt {
+		end := min(start+excerpt, len(bytes))
 		chunks = append(chunks, Chunk{
 			Stream: stream,
 			Offset: offset + int64(start),

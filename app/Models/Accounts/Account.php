@@ -207,7 +207,7 @@ final class Account extends JournalModel implements ReadableModel
     }
 
     /**
-     * Asks the host to check the account after a rejected sign-in seen in this generation; a failure from an older
+     * Asks the host to check the account after a refused sign-in seen in this generation; a failure from an older
      * generation, such as one from before a new sign-in, asks nothing.
      */
     public function requestCheck(int $generation): bool
@@ -1042,9 +1042,9 @@ final class Account extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withFingerprint(Builder $query, string $fingerprint): void
+    protected function withFingerprint(Builder $query, string $digest): void
     {
-        $query->where('fingerprint', $fingerprint);
+        $query->where('fingerprint', $digest);
     }
 
     /**

@@ -31,6 +31,6 @@ final class PublicContractTest extends TestCase
             ProjectRoots::fromComposer(base_path('composer.json')),
         )->violations();
 
-        $this->assertNoFindings($violations, BoundaryReport::of($violations, base_path()));
+        $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));
     }
 }

@@ -7,7 +7,7 @@ namespace Tests\Commands\Accounts;
 use App\Access\Values\OwnerAuthority;
 use App\Accounts\Commands\ClaimCleanup\ClaimCleanupCommand;
 use App\Accounts\Commands\CleanAccount\CleanAccountCommand;
-use App\Accounts\Commands\ReconcileAccounts\ReconcileAccountsCommand;
+use App\Accounts\Commands\EndOverdueAccounts\EndOverdueAccountsCommand;
 use App\Accounts\Commands\RemoveAccount\RemoveAccountCommand;
 use App\Accounts\Commands\RetryAccountCleanup\RetryAccountCleanupCommand;
 use App\Accounts\Enums\CleanupProblem;
@@ -110,6 +110,6 @@ final class RetryAccountCleanupTest extends TestCase
     private function reconcile(): void
     {
         $this->app->make(JournalCommands::class)
-            ->runAsJournal(CommandEntry::AccountMaintenance, 'account reconciliation', new ReconcileAccountsCommand());
+            ->runAsJournal(CommandEntry::AccountMaintenance, 'account reconciliation', new EndOverdueAccountsCommand());
     }
 }

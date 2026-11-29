@@ -1,6 +1,6 @@
 import { router } from "@inertiajs/vue3";
 import type { AgentOptionData } from "@generated/types/chat";
-import { terminalPage } from "@kit/sessionStarts";
+import { terminalPage } from "@library/sessionStarts";
 import { reactive } from "vue";
 
 /**

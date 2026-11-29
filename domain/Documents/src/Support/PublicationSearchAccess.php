@@ -7,33 +7,33 @@ namespace Domain\Documents\Support;
 use App\Search\Values\OpenAction;
 use App\Search\Values\RecordLocation;
 use App\Support\ReadToolSearchAccess;
-use Domain\Documents\Values\PublicationPassage;
+use Domain\Documents\Values\PublicationLocation;
 
 /**
  * Who may search a published text, a document or a report, through its read tool: a hit opens through that tool,
- * and a passage hit at the line and revision it was found in.
+ * and an excerpt hit at the line and revision it was found in.
  */
 abstract readonly class PublicationSearchAccess extends ReadToolSearchAccess
 {
     public function openAction(string $recordId, RecordLocation|null $location): OpenAction
     {
-        $passage = self::passageAt($location);
+        $excerpt = self::excerptAt($location);
 
-        if ($passage === null) {
+        if ($excerpt === null) {
             return parent::openAction($recordId, $location);
         }
 
-        return new OpenAction($this->readName(), [$this->idArgument() => $recordId, ...$passage->readArguments()]);
+        return new OpenAction($this->readName(), [$this->idArgument() => $recordId, ...$excerpt->readArguments()]);
     }
 
     /**
-     * A passage opens the page at the revision it was found in, when it names one.
+     * An excerpt opens the page at the revision it was found in, when it names one.
      *
      * @return array<string, string>
      */
     public function pageQuery(RecordLocation|null $location): array
     {
-        $revision = self::passageAt($location)?->revision;
+        $revision = self::excerptAt($location)?->revision;
 
         if ($revision === null) {
             return [];
@@ -43,14 +43,14 @@ abstract readonly class PublicationSearchAccess extends ReadToolSearchAccess
     }
 
     /**
-     * The passage the location names; none for no location or one that names no passage.
+     * The excerpt the location names; none for no location or one that names no excerpt.
      */
-    private static function passageAt(RecordLocation|null $location): PublicationPassage|null
+    private static function excerptAt(RecordLocation|null $location): PublicationLocation|null
     {
-        if ($location === null || ! PublicationPassage::isId($location->id)) {
+        if ($location === null || ! PublicationLocation::isId($location->id)) {
             return null;
         }
 
-        return PublicationPassage::fromId($location->id);
+        return PublicationLocation::fromId($location->id);
     }
 }

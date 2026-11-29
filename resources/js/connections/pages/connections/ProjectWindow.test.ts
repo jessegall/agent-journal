@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const reload = vi.fn();
 
-vi.mock('@kit/useWindowQuery', () => ({ useWindowReload: () => reload }));
+vi.mock('@library/useWindowQuery', () => ({ useWindowReload: () => reload }));
 vi.mock('@inertiajs/vue3', () => ({ Link: { template: '<a><slot /></a>' } }));
 
 const { default: ProjectWindow } = await import('./ProjectWindow.vue');

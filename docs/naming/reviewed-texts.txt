@@ -94,7 +94,7 @@ Choose one
 Chosen: {{ describeRange(chosen) }}.
 Claude Code
 Cleared
-Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and {{ audit.prunedDeniedReads }} refused reads, and {{ audit.prunedLifecycleRows }} others.
+Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRows }} others.
 Clone
 Close
 Close all
@@ -404,6 +404,7 @@ Reconnect
 Reconnecting to the sign-in…
 Reconnecting…
 Recorded
+Redacting the screen before private input…
 Refresh
 Refresh visible windows
 Refused
@@ -484,7 +485,6 @@ Severity
 Share
 Share for
 Shell actions
-Redacting the screen before private input…
 Show again
 Show everything
 Show in notifications
@@ -586,6 +586,7 @@ To
 To renew it, choose Sign in again on the account.
 Try again
 Turn open
+Turn request
 Turning off traffic inspection does not hide the content from the provider.
 Type a command, a page, a task, a document or a file
 Type a source's name
@@ -618,7 +619,6 @@ Waiting for sign-in
 Waiting for the host to confirm the start
 Waiting for the host to confirm the stop
 Waiting for you to finish on the {{ label }} sign-in page…
-Wake
 Warnings {{ summary.warnings }}
 What
 What the journal is and how to read and write its records.
@@ -642,6 +642,7 @@ Your last answer did not arrive. Paste it again.
 Your last code did not arrive. Paste it again.
 a file the user names on the command line, wherever it lies
 a sharing gateway's program in the host's tool folders
+abandoned
 agent terminal
 agent turn
 and run this line.
@@ -663,7 +664,6 @@ failed
 fixable
 fixed
 fixing
-gave up
 ignored
 in the folder
 in the list.
@@ -708,7 +708,7 @@ warnings
 {{ counted(memories.length, "memory", "memories") }} · the number is its weight, heaviest first
 {{ data.machineLabel }} is not connected, so {{ data.projectLabel }} cannot be read.
 {{ data.name }} is too large to show whole; this is its start.
-{{ data.request.state }}: waiting because {{ data.request.holdReason }}
+{{ data.request.state }}: waiting because {{ data.request.pauseReason }}
 {{ failure }} Choose fewer lines, or comment on the lines instead of a quote.
 {{ name }} could not be read.
 {{ name }} is a Markdown file.

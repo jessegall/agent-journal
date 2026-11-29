@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\BindTaskCheck;
 
 use App\Bus\Contracts\ResultReceipts;
-use App\Processes\Enums\AssessmentOutcome;
+use App\Processes\Enums\ResultOutcome;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Models\TaskCheck;
 
@@ -17,7 +17,7 @@ final readonly class BindTaskCheckHandler extends TaskCommandHandler
     {
         $result = $this->receipts->find($command->receiptId)->getOrElse(null);
 
-        if ($result === null || $result->outcome === AssessmentOutcome::Unavailable) {
+        if ($result === null || $result->outcome === ResultOutcome::Unavailable) {
             return;
         }
 

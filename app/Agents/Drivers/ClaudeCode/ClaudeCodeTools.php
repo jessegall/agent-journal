@@ -25,7 +25,7 @@ final readonly class ClaudeCodeTools
     ];
 
     /**
-     * The native routes to another agent, denied by name on top of the explicit set.
+     * The native routes to another agent, refused by name on top of the explicit set.
      */
     public const array DELEGATION = [
         'Agent',

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import Icon, { type IconName } from "@/components/kit/Icon.vue";
+import Icon, { type IconName } from "@/components/library/Icon.vue";
 import LayoutPart from "@/components/layout/LayoutPart.vue";
 import type { LayoutPartData } from "@/generated/types/core";
 

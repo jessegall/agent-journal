@@ -1,7 +1,7 @@
 import type { AgentOptionData } from "@generated/types/chat";
-import type { SessionActivityStatus } from "@kit/CoreTypes";
-import type { AgentState } from "@kit/DriverMark";
-import type { StatusState } from "@kit/Status";
+import type { SessionActivityStatus } from "@library/CoreTypes";
+import type { AgentState } from "@library/DriverMark";
+import type { StatusState } from "@library/Status";
 
 /**
  * Each session state as the kit's Status shows it: a spinner only while the agent starts, works or is verified, a hollow

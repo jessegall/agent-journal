@@ -35,7 +35,7 @@ final readonly class SilentMutationScan implements FileScan
         return 'silent-mutations-2';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         $silent = [];
         $sections = ModelSections::of($file->code);

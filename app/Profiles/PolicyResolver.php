@@ -46,7 +46,7 @@ final readonly class PolicyResolver
     public function resolve(
         ProfileProposal $proposal,
         ProposedProfile $profile,
-        string $configurationHash,
+        string $configurationDigest,
     ): ProfileDefinition {
         $project = $proposal->overrideFor($profile->base);
         $this->assertKnownOperations($profile, $project);
@@ -57,7 +57,7 @@ final readonly class PolicyResolver
             $this->stopConditions($profile),
             $this->execution($profile),
             ProfileProvenance::from([
-                'configuration_hash' => $configurationHash,
+                'configuration_hash' => $configurationDigest,
                 'origins' => [
                     ['field' => 'preferredDriver', 'origin' => PolicyOriginType::Profile],
                     ['field' => 'access', 'origin' => self::originOf($project, $profile->override)],
@@ -87,8 +87,8 @@ final readonly class PolicyResolver
             $profile->requiredSkills,
             $start,
             BuiltInAuthorizations::for($profile->base, $this->policies->grantable())
-                ->without($profile->withheldGrants)
-                ->denying($this->applicationCommands($profile->key, $profile->deniedCommands)),
+                ->without($profile->refusedGrants)
+                ->denying($this->applicationCommands($profile->key, $profile->refusedCommands)),
             $profile->supervisor,
             $profile->instances,
             $profile->description,
@@ -265,7 +265,7 @@ final readonly class PolicyResolver
     }
 
     /**
-     * The denied commands, each a registered application command; an unknown or trusted one is refused.
+     * The refused commands, each a registered application command; an unknown or trusted one is refused.
      *
      * @param  list<string>  $commands
      * @return list<class-string<Command<mixed>>>

@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
-import Status from "@kit/Status";
-import type { SessionActivityStatus } from "@kit/CoreTypes";
+import Status from "@library/Status";
+import type { SessionActivityStatus } from "@library/CoreTypes";
 import { chatAgent, chatAgentStatus } from "./testing/chatAgent";
-import type { AgentState } from "@kit/DriverMark";
+import type { AgentState } from "@library/DriverMark";
 import { agentStateOf, agentStates, sessionLooks } from "./sessionLooks";
 
 function shown(state: SessionActivityStatus) {

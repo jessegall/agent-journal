@@ -58,6 +58,6 @@ final readonly class SupervisionApi
         CallKey $requestKey,
         string $id,
     ): AskCard {
-        return $this->sender->send(WithdrawAskPayload::from(['requestKey' => $requestKey, 'id' => $id]));
+        return $this->sender->send(CancelAskPayload::from(['requestKey' => $requestKey, 'id' => $id]));
     }
 }

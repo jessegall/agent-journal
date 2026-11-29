@@ -61,7 +61,7 @@ final readonly class AuthenticateDeviceGrant
         try {
             return $this->resolver->get(ActorReference::forUser($caller->userId));
         } catch (ActorUnavailable $unavailable) {
-            throw DeviceGrantRefused::approverWithdrawn($unavailable);
+            throw DeviceGrantRefused::approverCancelled($unavailable);
         }
     }
 }

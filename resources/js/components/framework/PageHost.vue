@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import TextLink from "@kit/TextLink";
+import TextLink from "@library/TextLink";
 import { router, usePage } from "@inertiajs/vue3";
 import { ref, watch } from "vue";
 import type { Component } from "vue";

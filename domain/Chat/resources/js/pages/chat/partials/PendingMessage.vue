@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { ConversationIntent } from "../../../composables/useConversationIntents";
 import { UNKNOWN_OUTCOME_TEXT } from "../../../composables/useConversationIntents";
-import Button from "@kit/Button";
-import Spinner from "@kit/Spinner";
+import Button from "@library/Button";
+import Spinner from "@library/Spinner";
 
 /**
  * One of the user's own sends still settling: Sending while its request is out, Checking while the conversation is

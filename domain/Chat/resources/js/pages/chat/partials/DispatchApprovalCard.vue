@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import Button from "@kit/Button";
-import { keyedPost } from "@kit/keyedPost";
-import { newRequestId } from "@kit/requestId";
-import { approveDispatch, declineDispatch } from "@kit/sessionStarts";
+import Button from "@library/Button";
+import { keyedPost } from "@library/keyedPost";
+import { newRequestId } from "@library/requestId";
+import { approveDispatch, refuseDispatch } from "@library/sessionStarts";
 import { ref } from "vue";
 
 /**
  * Approval for another project, above the parent's composer: the helper a parent asked for, the project and machine
  * it would work on, how it would work in its files, what it may do and the work. Approve starts exactly that helper,
- * Decline starts nothing; a changed request is refused and the parent asks again.
+ * Refuse starts nothing; a changed request is refused and the parent asks again.
  */
 const props = defineProps<{
   request: {
@@ -32,7 +32,7 @@ function decide(decision: "approved" | "declined"): void {
     return;
   }
 
-  const route = decision === "approved" ? approveDispatch : declineDispatch;
+  const route = decision === "approved" ? approveDispatch : refuseDispatch;
   const key = newRequestId();
   isDeciding.value = true;
   refusal.value = null;

@@ -146,7 +146,7 @@ final readonly class HostInstructionPlacement
         HostInstructionBody $body,
         int $seconds = self::INSTRUCTION_SECONDS,
     ): HostInstruction {
-        if (! $host->carriesOut($body->type)) {
+        if (! $host->canRun($body->type)) {
             throw HostProtocolRefused::lacksCapability($host->id, $body->type);
         }
 

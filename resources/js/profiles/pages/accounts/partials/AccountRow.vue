@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { useAppContext } from '@kit/appContext';
-import { dateOnly } from '@kit/format';
+import { useAppContext } from '@library/appContext';
+import { dateOnly } from '@library/format';
 import type { AccountRowData } from '@generated/types/accounts';
 import { recheck, retryCleanup } from '@generated/routes/accounts';
 import { useForm } from '@inertiajs/vue3';
-import Button from '@kit/Button';
-import IconAction from '@kit/IconAction';
-import DriverIcon from '@kit/DriverIcon';
-import { formSendingHooks } from '@kit/usePageChanges';
+import Button from '@library/Button';
+import IconAction from '@library/IconAction';
+import DriverIcon from '@library/DriverIcon';
+import { formSendingHooks } from '@library/usePageChanges';
 import { computed, ref } from 'vue';
-import { useIsStale } from '@kit/windowFreshness';
+import { useIsStale } from '@library/windowFreshness';
 import AccountSettingsDialog from './AccountSettingsDialog.vue';
 import { usageLine } from '../../../accountUsage';
 import { rowStateLook, cleanupProblemText } from '../../../accountLooks';

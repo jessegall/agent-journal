@@ -7,7 +7,7 @@ namespace App\Stacks;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
 use App\Models\Agents\Agent;
-use App\Policies\AgentMaintenancePolicy;
+use App\Policies\AgentCleanupPolicy;
 use App\Stacks\Contracts\Work\UserStack as UserStackContract;
 use App\Values\StackTarget;
 
@@ -25,7 +25,7 @@ final readonly class UserStack implements UserStackContract
 
     public function push(StackTarget $target, AgentState $state): void
     {
-        $this->authorizer->authorize(AgentMaintenancePolicy::class, Agent::class, AccessType::Edit);
+        $this->authorizer->authorize(AgentCleanupPolicy::class, Agent::class, AccessType::Edit);
         $this->addressed->push($target, $state);
     }
 }

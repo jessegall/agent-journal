@@ -41,7 +41,7 @@ final readonly class OwnerStartReceiptReader
             true,
             $record->conversation_mode,
             $policy->execution->mode,
-            $policy->configurationHash,
+            $policy->configurationDigest,
             StartReceipt::ACTUAL_MODEL_NOT_REPORTED,
         );
     }

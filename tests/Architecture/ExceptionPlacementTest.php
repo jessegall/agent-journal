@@ -24,7 +24,7 @@ final class ExceptionPlacementTest extends TestCase
 
     public function test_every_exception_of_the_domains_the_core_and_test_support_lies_in_an_exceptions_folder(): void
     {
-        $this->assertNoFindings(
+        $this->assertNoResults(
             ExceptionPlacement::misplacedIn([app_path(), ...DomainFiles::domainCode(), base_path('tests/Support')]),
         );
     }

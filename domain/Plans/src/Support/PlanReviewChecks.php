@@ -11,7 +11,7 @@ use Domain\Plans\Models\PlanReviewEdition;
 
 /**
  * The checks every review decision passes, in order: the plan's structure lock first, then the review the decider
- * read still the one asked for (a decided or withdrawn review reports its outcome). The plan could not change while
+ * read still the one asked for (a decided or cancelled review reports its outcome). The plan could not change while
  * it was under review, so the decider read what it decides on.
  */
 final readonly class PlanReviewChecks

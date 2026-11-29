@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import Button from '@kit/Button';
-import { keyedPost } from '@kit/keyedPost';
-import Dialog from '@kit/Dialog';
-import SendNotices from '@kit/SendNotices';
-import UnknownOutcomeActions from '@kit/UnknownOutcomeActions';
-import OptionCards from '@kit/OptionCards';
-import { useWindowReload } from '@kit/useWindowQuery';
+import Button from '@library/Button';
+import { keyedPost } from '@library/keyedPost';
+import Dialog from '@library/Dialog';
+import SendNotices from '@library/SendNotices';
+import UnknownOutcomeActions from '@library/UnknownOutcomeActions';
+import OptionCards from '@library/OptionCards';
+import { useWindowReload } from '@library/useWindowQuery';
 import { assignWork, reassignWork } from '@generated/routes/plans';
 import type { PlanWorkPreviewData } from '@generated/types/plans';
-import { useHostProp } from '@kit/hostProp';
+import { useHostProp } from '@library/hostProp';
 
 /**
  * Assigns or reassigns a plan's work in a dialog: the dispatcher chooses an eligible worker, and the preview names the

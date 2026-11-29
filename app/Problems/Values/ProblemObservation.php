@@ -30,7 +30,7 @@ final class ProblemObservation extends Data
     /**
      * The same problem seen again keeps its fingerprint: the clock, the title and the source label are left out.
      */
-    public function fingerprint(): string
+    public function digest(): string
     {
         return hash('sha256', json_encode([
             $this->subject->key(),

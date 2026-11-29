@@ -15,7 +15,7 @@ use SimpleXMLElement;
 use Tests\Architecture\Support\EntryPoints\CommandEntries;
 use Tests\Architecture\Support\EntryPoints\EntryAttributes;
 use Tests\Architecture\Support\EntryPoints\EntryPoint;
-use Tests\Architecture\Support\EntryPoints\EntryTestFindings;
+use Tests\Architecture\Support\EntryPoints\EntryTestResults;
 use Tests\Architecture\Support\EntryPoints\EntryType;
 use Tests\Architecture\Support\EntryPoints\HookEntries;
 use Tests\Architecture\Support\EntryPoints\LoaderEntries;
@@ -66,7 +66,7 @@ final class EntryPointTestsTest extends TestCase
             fn (NamedEntry $named) => array_filter($entries, $named->isFor(...)) === [],
         );
 
-        $this->assertNoFindings([
+        $this->assertNoResults([
             ...array_map(
                 fn (NamedEntry $named) => "{$named->file} names the {$named->type->value} {$named->name}, which does "
                     .'not exist: delete the test, or name what it tests.',
@@ -87,32 +87,32 @@ final class EntryPointTestsTest extends TestCase
             }
         }
 
-        $this->assertNoFindings(array_keys(array_filter($counts, fn (int $count) => $count > 1)));
+        $this->assertNoResults(array_keys(array_filter($counts, fn (int $count) => $count > 1)));
     }
 
     public function test_no_two_test_classes_name_one_entry(): void
     {
-        $this->assertNoFindings($this->findings()->doubles());
+        $this->assertNoResults($this->findings()->doubles());
     }
 
     public function test_each_test_sits_where_its_kinds_tests_belong(): void
     {
-        $this->assertNoFindings($this->findings()->misplaced());
+        $this->assertNoResults($this->findings()->misplaced());
     }
 
     public function test_every_test_class_is_of_a_kind(): void
     {
-        $this->assertNoFindings($this->attributes()->ofNoKind());
+        $this->assertNoResults($this->attributes()->ofNoKind());
     }
 
     public function test_every_machinery_test_names_the_engine_class_it_proves(): void
     {
-        $this->assertNoFindings(new MachineryTests(base_path())->faults());
+        $this->assertNoResults(new MachineryTests(base_path())->faults());
     }
 
     public function test_every_entry_has_a_test_naming_it(): void
     {
-        $this->assertNoFindings($this->findings()->untested());
+        $this->assertNoResults($this->findings()->untested());
     }
 
     public function test_every_folder_of_entry_tests_is_in_a_test_suite(): void
@@ -137,19 +137,19 @@ final class EntryPointTestsTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($unlisted);
+        $this->assertNoResults($unlisted);
     }
 
     public function test_every_recorded_page_request_is_loaded_by_its_route_test(): void
     {
         $recordings = new PageRecordings(base_path(), $this->app->make(Router::class));
 
-        $this->assertNoFindings($recordings->unloaded($this->named()));
+        $this->assertNoResults($recordings->unloaded($this->named()));
     }
 
     public function test_every_journal_route_is_named(): void
     {
-        $this->assertNoFindings(array_map(
+        $this->assertNoResults(array_map(
             fn (string $route) => "Name the route {$route}.",
             $this->routes()->unnamed(),
         ));
@@ -157,7 +157,7 @@ final class EntryPointTestsTest extends TestCase
 
     public function test_every_native_hook_event_has_its_hook_event(): void
     {
-        $this->assertNoFindings(array_map(
+        $this->assertNoResults(array_map(
             fn (string $event) => "The protocol and event {$event} has no case: add the case to HookEvent.",
             $this->hooks()->unknownEvents(),
         ));
@@ -184,9 +184,9 @@ final class EntryPointTestsTest extends TestCase
         ];
     }
 
-    private function findings(): EntryTestFindings
+    private function findings(): EntryTestResults
     {
-        return new EntryTestFindings($this->entries(), $this->named(), $this->attributes()->files());
+        return new EntryTestResults($this->entries(), $this->named(), $this->attributes()->files());
     }
 
     /**

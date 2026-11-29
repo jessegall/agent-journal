@@ -23,7 +23,7 @@ vi.mock("@/composables/protectedView", () => ({
   },
 }));
 
-vi.mock("@/kit/loaders", () => ({
+vi.mock("@/library/loaders", () => ({
   LoaderFailed: class extends Error {},
   shellSearch: { key: "shell.search", prop: "load_shell_search" },
   shellSearchSources: {

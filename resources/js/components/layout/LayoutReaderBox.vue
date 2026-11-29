@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import Reader from "@/components/kit/Reader.vue";
+import Reader from "@/components/library/Reader.vue";
 import LayoutPart from "@/components/layout/LayoutPart.vue";
 import type { LayoutPartData } from "@/generated/types/core";
 

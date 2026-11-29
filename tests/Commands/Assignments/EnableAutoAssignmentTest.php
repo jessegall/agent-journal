@@ -7,14 +7,14 @@ namespace Tests\Commands\Assignments;
 use App\Assignments\AutoAssignmentChange;
 use App\Assignments\Commands\EnableAutoAssignment\EnableAutoAssignmentCommand;
 use App\Assignments\Contracts\AutoAssignmentResolver;
-use App\Assignments\Exceptions\AutoAssignmentDenied;
+use App\Assignments\Exceptions\AutoAssignmentRefused;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Support\ActorReference;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
-use App\Support\PoolReference;
+use App\Support\CandidatesReference;
 use Domain\Plans\PlansDomain;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskType;
@@ -26,7 +26,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**
- * The owner gives an agent a named pool of tasks to take on its own, kept in the pool's order at its first revision;
+ * The owner gives an agent a named candidates of tasks to take on its own, kept in the candidates's order at its first revision;
  * an agent enabling itself is refused and nothing is stored.
  */
 #[TestsCommand(EnableAutoAssignmentCommand::class)]
@@ -72,16 +72,16 @@ final class EnableAutoAssignmentTest extends TestCase
         return DomainBoot::withRequirements(PlansDomain::class, TasksDomain::class);
     }
 
-    public function test_the_owner_enables_a_named_pool_for_an_agent(): void
+    public function test_the_owner_enables_a_named_candidates_for_an_agent(): void
     {
         [$first, $second, $third] = array_map(fn () => Task::factory()->create()->id, range(1, 3));
-        $pool = new PoolReference('tasks.named', null, [$third, $first, $second]);
+        $candidates = new CandidatesReference('tasks.named', null, [$third, $first, $second]);
 
-        $change = $this->runCommand(new EnableAutoAssignmentCommand(new AutoAssignmentInput($this->key, $pool, 3), 0));
+        $change = $this->runCommand(new EnableAutoAssignmentCommand(new AutoAssignmentInput($this->key, $candidates, 3), 0));
 
         $this->assertEquals(new AutoAssignmentChange(true, 1), $change);
         $fact = $this->fact();
-        $this->assertSame([$third, $first, $second], $fact->pool->recordIds);
+        $this->assertSame([$third, $first, $second], $fact->candidates->recordIds);
         $this->assertSame(3, $fact->size);
         $this->assertSame(1, $fact->revision);
     }
@@ -94,7 +94,7 @@ final class EnableAutoAssignmentTest extends TestCase
             fn () => $this->runCommand(
                 new EnableAutoAssignmentCommand(new AutoAssignmentInput($this->key, self::open(), 1), 0),
             ),
-            AutoAssignmentDenied::class,
+            AutoAssignmentRefused::class,
         );
         $this->assertTrue($this->resolver()->forActor($this->key)->isEmpty());
     }
@@ -152,8 +152,8 @@ final class EnableAutoAssignmentTest extends TestCase
         return $this->resolver()->forActor($this->key)->get();
     }
 
-    private static function open(): PoolReference
+    private static function open(): CandidatesReference
     {
-        return new PoolReference('tasks.open', null, []);
+        return new CandidatesReference('tasks.open', null, []);
     }
 }

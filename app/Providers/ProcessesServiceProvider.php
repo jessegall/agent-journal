@@ -18,12 +18,12 @@ use App\CommandRules\CommandRuleRegistry;
 use App\CommandRules\ProgramClassifiers;
 use App\CommandRules\ProjectRules;
 use App\Concerns\LoadsCoreRoutes;
+use App\Console\Commands\CommandTypeCancelCommand;
 use App\Console\Commands\CommandTypeImportCommand;
 use App\Console\Commands\CommandTypeListCommand;
 use App\Console\Commands\CommandTypeProposeCommand;
 use App\Console\Commands\CommandTypeReviseCommand;
 use App\Console\Commands\CommandTypeShowCommand;
-use App\Console\Commands\CommandTypeWithdrawCommand;
 use App\Console\Commands\ExplainCommandTypeCommand;
 use App\Console\Commands\OutputReadCommand;
 use App\Console\Commands\ProcessExportCommand;
@@ -134,7 +134,7 @@ final class ProcessesServiceProvider extends ServiceProvider
             CommandTypeProposeCommand::class,
             CommandTypeReviseCommand::class,
             CommandTypeShowCommand::class,
-            CommandTypeWithdrawCommand::class,
+            CommandTypeCancelCommand::class,
             RunProcessCommand::class,
             OutputReadCommand::class,
             ProcessShowCommand::class,

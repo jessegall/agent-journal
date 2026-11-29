@@ -7,7 +7,7 @@ namespace App\Agents;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Drivers\Contracts\Driver as DriverContract;
 use App\Agents\Drivers\Contracts\DriverCapabilities;
-use App\Agents\Drivers\Contracts\RuntimeHandling;
+use App\Agents\Drivers\Contracts\RuntimeRunner;
 use App\Agents\Enums\ConversationModeType;
 use App\Agents\Exceptions\DriverRequestMismatch;
 use App\Bus\Contracts\CommandBus;
@@ -30,7 +30,7 @@ final readonly class Driver implements DriverContract
         private DriverRegistration $registration,
         private DriverCapabilities $capabilities,
         private CommandBus $commands,
-        private RuntimeHandling $handling,
+        private RuntimeRunner $runner,
     ) {}
 
     public function descriptor(): DriverRegistration
@@ -79,26 +79,26 @@ final readonly class Driver implements DriverContract
 
     public function openStart(AgentRuntime $runtime): void
     {
-        $this->handling->openStart($runtime);
+        $this->runner->openStart($runtime);
     }
 
     public function continueAgent(AgentRuntime $runtime): void
     {
-        $this->handling->continueAgent($runtime);
+        $this->runner->continueAgent($runtime);
     }
 
     public function endWith(HostProcess $process, HostProcessEndEvent $fact): void
     {
-        $this->handling->endWith($process, $fact);
+        $this->runner->endWith($process, $fact);
     }
 
     public function isTurnRequestSettledByActivity(): bool
     {
-        return $this->handling->isWakeSettledByActivity();
+        return $this->runner->isWakeSettledByActivity();
     }
 
     public function isRuntimeEndedBy(HostProcessEndEvent $fact): bool
     {
-        return $this->handling->isRuntimeEndedBy($fact);
+        return $this->runner->isRuntimeEndedBy($fact);
     }
 }

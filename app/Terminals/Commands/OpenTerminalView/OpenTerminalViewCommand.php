@@ -7,7 +7,7 @@ namespace App\Terminals\Commands\OpenTerminalView;
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Models\Drivers\TerminalView;
-use App\Policies\AgentMaintenancePolicy;
+use App\Policies\AgentCleanupPolicy;
 use App\Support\Command;
 
 /**
@@ -16,7 +16,7 @@ use App\Support\Command;
  *
  * @extends Command<string>
  */
-#[Authorize(AgentMaintenancePolicy::class, AccessType::Create)]
+#[Authorize(AgentCleanupPolicy::class, AccessType::Create)]
 final readonly class OpenTerminalViewCommand extends Command
 {
     public function __construct(

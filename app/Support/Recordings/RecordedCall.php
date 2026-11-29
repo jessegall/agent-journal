@@ -53,7 +53,7 @@ final readonly class RecordedCall implements JsonSerializable
         public string $body,
         public bool $isUpgraded,
         public bool $isCut,
-        public bool $isWithheld,
+        public bool $isRefused,
     ) {}
 
     /**
@@ -82,8 +82,8 @@ final readonly class RecordedCall implements JsonSerializable
     public static function answeredWith(Response $response, Request $request): self
     {
         $route = $request->route();
-        $isWithheld = $route?->getName() === self::PRIVATE_VALUE_ROUTE;
-        $body = $isWithheld ? '' : (string) $response->getContent();
+        $isRefused = $route?->getName() === self::PRIVATE_VALUE_ROUTE;
+        $body = $isRefused ? '' : (string) $response->getContent();
 
         return new self(
             $request->method(),
@@ -94,7 +94,7 @@ final readonly class RecordedCall implements JsonSerializable
             substr($body, 0, self::BODY_BYTE_LIMIT),
             $response->getStatusCode() === Response::HTTP_SWITCHING_PROTOCOLS,
             strlen($body) > self::BODY_BYTE_LIMIT,
-            $isWithheld,
+            $isRefused,
         );
     }
 
@@ -163,7 +163,7 @@ final readonly class RecordedCall implements JsonSerializable
             'body' => base64_encode($this->body),
             'upgraded' => $this->isUpgraded,
             'cut' => $this->isCut,
-            'withheld' => $this->isWithheld,
+            'withheld' => $this->isRefused,
         ];
     }
 

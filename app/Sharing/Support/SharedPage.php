@@ -25,7 +25,7 @@ final readonly class SharedPage
         public string|null $nextCursor,
     ) {}
 
-    public static function denied(): self
+    public static function refused(): self
     {
         return new self(false, '', '', '', [], [], null);
     }

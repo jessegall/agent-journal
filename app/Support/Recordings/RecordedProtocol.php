@@ -109,7 +109,7 @@ final readonly class RecordedProtocol
     {
         $call = $event->call;
 
-        if ($call === null || $call->isWithheld) {
+        if ($call === null || $call->isRefused) {
             return;
         }
 

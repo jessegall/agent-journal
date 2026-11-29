@@ -17,6 +17,6 @@ final class SeenScopes
      */
     public static function of(EngineAccess $access, array $scopes): array
     {
-        return array_values(array_filter($scopes, $access->allowsMaintenance(...)));
+        return array_values(array_filter($scopes, $access->allowsCleanup(...)));
     }
 }

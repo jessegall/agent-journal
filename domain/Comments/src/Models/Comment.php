@@ -65,12 +65,12 @@ final class Comment extends JournalModel implements ReadableModel, Shareable
         ActorReference $author,
         string $body,
         string $key,
-        string $hash,
+        string $digest,
     ): self {
         $comment = new self();
         $comment->body = $body;
         $comment->submission_key = $key;
-        $comment->submission_hash = $hash;
+        $comment->submission_hash = $digest;
         $comment->target_type = $target->getMorphClass();
         $comment->target_id = (string) $target->getKey();
         $comment->author_type = $author->type;

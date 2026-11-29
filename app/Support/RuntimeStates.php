@@ -29,7 +29,7 @@ final readonly class RuntimeStates
             'sessionId' => $runtime->agent_session_id,
             'driver' => $runtime->family,
             'activity' => $runtime->activity,
-            'hold' => $runtime->hold_reason,
+            'hold' => $runtime->pause_reason,
             'model' => RuntimeSetting::ofStates(
                 $runtime->requested_model,
                 $runtime->staged_model,
@@ -64,7 +64,7 @@ final readonly class RuntimeStates
             'outcome' => $request->outcome,
             'expectedTiming' => $request->expected_timing,
             'changedAt' => $request->updated_at?->toIso8601String(),
-            'hold' => $request->hold_reason,
+            'hold' => $request->pause_reason,
             'script' => $request->script_id,
             'scriptStep' => $request->script_step,
             'scriptEvidence' => $request->script_evidence,

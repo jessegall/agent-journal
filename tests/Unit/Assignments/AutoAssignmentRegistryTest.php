@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Unit\Assignments;
 
 use App\Assignments\AutoAssignerDefinition;
+use App\Assignments\CandidatesDefinition;
 use App\Assignments\Contracts\AssignedWorkProvider;
 use App\Assignments\Enums\AssignmentPurpose;
 use App\Assignments\Exceptions\AssignmentProviderInvalid;
-use App\Assignments\PoolDefinition;
 use App\Exceptions\AssignmentTypeUnavailable;
 use App\Exceptions\AutoAssignmentDeclarationRefused;
 use App\Support\AssigneeIdentity;
@@ -21,20 +21,20 @@ use Tests\Fixtures\Domains\Errands\ErrandAssignables;
 use Tests\Fixtures\Domains\Errands\ErrandAssigner;
 use Tests\Fixtures\Domains\Errands\ErrandsDomain;
 use Tests\Fixtures\Domains\Errands\ErrandWork;
-use Tests\Fixtures\Domains\Errands\OpenErrandPools;
+use Tests\Fixtures\Domains\Errands\OpenErrandCandidates;
 use Tests\Fixtures\Domains\Rounds\RoundsDomain;
 use Tests\Support\DomainBoot;
 use Tests\TestCase;
 
 /**
- * Domains declare auto-assigners and pools through AutoAssignmentProvider; the registry keeps them under the
+ * Domains declare auto-assigners and candidate sets through AutoAssignmentProvider; the registry keeps them under the
  * declaring domain's name, builds each through the container on every lookup, and refuses at boot a declaration the
  * application cannot run with.
  */
 final class AutoAssignmentRegistryTest extends TestCase
 {
     /**
-     * Tasks, whose pools the application boots with.
+     * Tasks, whose candidate sets the application boots with.
      */
     protected static function bootedDomains(): array
     {
@@ -50,31 +50,31 @@ final class AutoAssignmentRegistryTest extends TestCase
         $this->registry = new AssignmentRegistry();
     }
 
-    public function test_a_domains_assigner_and_pools_are_reachable_under_its_name(): void
+    public function test_a_domains_assigner_and_candidates_are_reachable_under_its_name(): void
     {
         $this->boot(ErrandsDomain::class, RoundsDomain::class);
-        $this->registry->checkPools();
+        $this->registry->checkCandidates();
 
         $this->assertInstanceOf(ErrandAssigner::class, $this->registry->autoAssigner(ErrandsDomain::ERRAND));
         $this->assertInstanceOf(ErrandWork::class, $this->registry->assignedWork(ErrandsDomain::ERRAND));
-        $this->assertInstanceOf(OpenErrandPools::class, $this->registry->poolFactory('rounds.errands'));
+        $this->assertInstanceOf(OpenErrandCandidates::class, $this->registry->candidatesFactory('rounds.errands'));
         $this->assertSame('Errands', $this->registry->recordOwner(ErrandsDomain::ERRAND));
-        $this->assertSame('Errands', $this->registry->poolOwner('errands.open'));
-        $this->assertSame('Rounds', $this->registry->poolOwner('rounds.errands'));
+        $this->assertSame('Errands', $this->registry->candidatesOwner('errands.open'));
+        $this->assertSame('Rounds', $this->registry->candidatesOwner('rounds.errands'));
         $this->assertSame(
             ['errands.open', 'rounds.errands'],
-            array_map(fn (PoolDefinition $pool) => $pool->key, $this->registry->pools(ErrandsDomain::ERRAND)),
+            array_map(fn (CandidatesDefinition $candidates) => $candidates->key, $this->registry->candidates(ErrandsDomain::ERRAND)),
         );
-        $this->assertSame([], $this->registry->pools('tasks.task'));
+        $this->assertSame([], $this->registry->candidates('tasks.task'));
     }
 
-    public function test_a_pool_can_be_declared_before_its_types_owner_boots(): void
+    public function test_a_candidates_can_be_declared_before_its_types_owner_boots(): void
     {
         $this->boot(RoundsDomain::class, ErrandsDomain::class);
 
-        $this->registry->checkPools();
+        $this->registry->checkCandidates();
 
-        $this->assertSame('Rounds', $this->registry->poolOwner('rounds.errands'));
+        $this->assertSame('Rounds', $this->registry->candidatesOwner('rounds.errands'));
     }
 
     public function test_a_rebound_class_is_the_one_built(): void
@@ -103,13 +103,13 @@ final class AutoAssignmentRegistryTest extends TestCase
         $this->registry->autoAssigner(ErrandsDomain::ERRAND);
     }
 
-    public function test_an_undeclared_type_or_pool_is_unavailable(): void
+    public function test_an_undeclared_type_or_candidates_is_unavailable(): void
     {
         $this->assertThrows(fn () => $this->registry->autoAssigner('tests.none'), AssignmentTypeUnavailable::class);
         $this->assertThrows(fn () => $this->registry->assignedWork('tests.none'), AssignmentTypeUnavailable::class);
-        $this->assertThrows(fn () => $this->registry->poolFactory('tests.none'), AssignmentTypeUnavailable::class);
+        $this->assertThrows(fn () => $this->registry->candidatesFactory('tests.none'), AssignmentTypeUnavailable::class);
         $this->assertThrows(fn () => $this->registry->recordOwner('tests.none'), AssignmentTypeUnavailable::class);
-        $this->assertThrows(fn () => $this->registry->poolOwner('tests.none'), AssignmentTypeUnavailable::class);
+        $this->assertThrows(fn () => $this->registry->candidatesOwner('tests.none'), AssignmentTypeUnavailable::class);
     }
 
     public function test_an_assigner_declared_twice_is_refused(): void
@@ -124,13 +124,13 @@ final class AutoAssignmentRegistryTest extends TestCase
         );
     }
 
-    public function test_a_pool_key_declared_twice_is_refused(): void
+    public function test_a_candidates_key_declared_twice_is_refused(): void
     {
         $this->boot(ErrandsDomain::class);
 
-        $this->expectExceptionObject(AutoAssignmentDeclarationRefused::poolRepeated('errands.open'));
+        $this->expectExceptionObject(AutoAssignmentDeclarationRefused::candidatesRepeated('errands.open'));
 
-        $this->registry->registerPool(self::pool('errands.open'), 'Errands');
+        $this->registry->registerCandidates(self::candidates('errands.open'), 'Errands');
     }
 
     public function test_a_class_that_does_not_implement_its_contract_is_refused(): void
@@ -158,8 +158,8 @@ final class AutoAssignmentRegistryTest extends TestCase
             AssignmentProviderInvalid::class,
         );
         $this->assertThrows(
-            fn () => $this->registry->registerPool(
-                new PoolDefinition('errands.wrong', ErrandsDomain::ERRAND, ErrandWork::class, 'Wrong'),
+            fn () => $this->registry->registerCandidates(
+                new CandidatesDefinition('errands.wrong', ErrandsDomain::ERRAND, ErrandWork::class, 'Wrong'),
                 'Errands',
             ),
             AssignmentProviderInvalid::class,
@@ -195,35 +195,35 @@ final class AutoAssignmentRegistryTest extends TestCase
         );
     }
 
-    public function test_a_pool_whose_owner_neither_owns_nor_requires_its_type_is_refused(): void
+    public function test_a_candidates_whose_owner_neither_owns_nor_requires_its_type_is_refused(): void
     {
         $this->boot(ErrandsDomain::class);
         $this->registry->registerOwner('Strays', []);
-        $this->registry->registerPool(self::pool('strays.errands'), 'Strays');
+        $this->registry->registerCandidates(self::candidates('strays.errands'), 'Strays');
 
         $this->expectExceptionObject(
-            AutoAssignmentDeclarationRefused::poolOfUnrelatedOwner('strays.errands', 'Strays', 'Errands'),
+            AutoAssignmentDeclarationRefused::candidatesOfUnrelatedOwner('strays.errands', 'Strays', 'Errands'),
         );
 
-        $this->registry->checkPools();
+        $this->registry->checkCandidates();
     }
 
-    public function test_a_pool_of_a_type_no_domain_registered_is_refused(): void
+    public function test_a_candidates_of_a_type_no_domain_registered_is_refused(): void
     {
         $this->registry->registerOwner('Strays', []);
-        $this->registry->registerPool(self::pool('strays.errands'), 'Strays');
+        $this->registry->registerCandidates(self::candidates('strays.errands'), 'Strays');
 
         $this->expectExceptionObject(
             AutoAssignmentDeclarationRefused::typeNotAssignable(ErrandsDomain::ERRAND, 'Strays'),
         );
 
-        $this->registry->checkPools();
+        $this->registry->checkCandidates();
     }
 
     public function test_an_unknown_or_repeated_owner_is_refused(): void
     {
         $this->assertThrows(
-            fn () => $this->registry->registerPool(self::pool('strays.errands'), 'Strays'),
+            fn () => $this->registry->registerCandidates(self::candidates('strays.errands'), 'Strays'),
             AutoAssignmentDeclarationRefused::class,
             AutoAssignmentDeclarationRefused::ownerUnknown('Strays')->getMessage(),
         );
@@ -245,9 +245,9 @@ final class AutoAssignmentRegistryTest extends TestCase
         $this->boot(ErrandsDomain::class);
     }
 
-    public function test_the_application_boots_with_its_pools_checked(): void
+    public function test_the_application_boots_with_its_candidates_checked(): void
     {
-        $this->app->make(AssignmentRegistry::class)->checkPools();
+        $this->app->make(AssignmentRegistry::class)->checkCandidates();
 
         $this->assertSame('Tasks', $this->app->make(AssignmentRegistry::class)->recordOwner('tasks.task'));
     }
@@ -262,8 +262,8 @@ final class AutoAssignmentRegistryTest extends TestCase
         }
     }
 
-    private static function pool(string $key): PoolDefinition
+    private static function candidates(string $key): CandidatesDefinition
     {
-        return new PoolDefinition($key, ErrandsDomain::ERRAND, OpenErrandPools::class, 'Errands');
+        return new CandidatesDefinition($key, ErrandsDomain::ERRAND, OpenErrandCandidates::class, 'Errands');
     }
 }

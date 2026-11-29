@@ -10,14 +10,14 @@ use PhpOption\None;
 use PhpOption\Option;
 
 /**
- * An auto-assignment as its reader sees it now: whether it is configured on and where it stands, its pool and size
+ * An auto-assignment as its reader sees it now: whether it is configured on and where it stands, its candidates and size
  * once they can be read, the held count and room only for a reader allowed to see totals, its configuration revision
  * and when it last gave the actor an item, which says nothing about health.
  */
 final readonly class AutoAssignmentView
 {
     /**
-     * @param  Option<PoolDescription>  $pool
+     * @param  Option<CandidatesDescription>  $candidates
      * @param  Option<int>  $size
      * @param  Option<AssignmentTotals>  $totals
      * @param  Option<CarbonImmutable>  $lastAssignedAt
@@ -26,7 +26,7 @@ final readonly class AutoAssignmentView
         public bool $isEnabled,
         public AutoAssignmentStatus $status,
         public int $revision,
-        public Option $pool,
+        public Option $candidates,
         public Option $size,
         public Option $totals,
         public Option $lastAssignedAt,

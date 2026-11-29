@@ -250,7 +250,7 @@ final class AgentStacksTest extends TestCase
         );
     }
 
-    public function test_a_switched_off_conditional_state_is_declined_and_a_switched_on_one_is_pushed(): void
+    public function test_a_switched_off_conditional_state_is_refused_and_a_switched_on_one_is_pushed(): void
     {
         Event::listen(StateTypesRequested::class, function (StateTypesRequested $event): void {
             $event->registry->register(RegisteredStateType::named('test.switchable', SwitchableState::class));
@@ -309,7 +309,7 @@ final class AgentStacksTest extends TestCase
         );
     }
 
-    public function test_a_push_of_a_switched_off_domains_state_is_declined_without_reading_its_subject(): void
+    public function test_a_push_of_a_switched_off_domains_state_is_refused_without_reading_its_subject(): void
     {
         SettingsRecord::create('Core');
         $core = SettingsRecord::findSharedRuntimeForOwner('Core')->get();

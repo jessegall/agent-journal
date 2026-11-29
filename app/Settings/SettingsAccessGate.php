@@ -6,7 +6,7 @@ namespace App\Settings;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Settings\Contracts\SettingsAccessPolicy;
-use App\Settings\Exceptions\SettingsAccessDenied;
+use App\Settings\Exceptions\SettingsAccessRefused;
 
 /**
  * The one check before anyone inspects or changes settings: someone acts, and the access policy allows them.
@@ -18,12 +18,12 @@ final readonly class SettingsAccessGate
     public function __construct(private CurrentActor $actor, private SettingsAccessPolicy $access) {}
 
     /**
-     * @throws SettingsAccessDenied
+     * @throws SettingsAccessRefused
      */
     public function require(): void
     {
         if (! $this->actor->hasActor() || ! $this->access->allows($this->actor->actor())) {
-            throw SettingsAccessDenied::forActor();
+            throw SettingsAccessRefused::forActor();
         }
     }
 }

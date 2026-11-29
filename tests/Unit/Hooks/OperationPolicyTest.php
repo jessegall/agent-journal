@@ -35,7 +35,7 @@ use Tests\TestCase;
  */
 final class OperationPolicyTest extends TestCase
 {
-    public function test_a_reader_read_of_a_protected_path_is_denied(): void
+    public function test_a_reader_read_of_a_protected_path_is_refused(): void
     {
         $read = new Operation(
             ClaudeCodeTool::SURFACE,
@@ -65,7 +65,7 @@ final class OperationPolicyTest extends TestCase
         $this->assertSame(AnswerType::Delegate, $onSearch->answerType());
     }
 
-    public function test_a_writer_patch_with_one_forbidden_change_is_denied_whole(): void
+    public function test_a_writer_patch_with_one_forbidden_change_is_refused_whole(): void
     {
         $writer = ProfileBase::writingSubagent()->defaultAccess();
         $withoutDeletes = new AccessPolicy($writer->paths, [], ProcessGrants::everything(), [], ['file:delete']);

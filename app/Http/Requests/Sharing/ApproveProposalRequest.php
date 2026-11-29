@@ -41,7 +41,7 @@ final class ApproveProposalRequest extends FormRequest
         return new ApproveShareRequestCommand(
             $this->shareId(),
             $this->previewId(),
-            $this->previewChecksum(),
+            $this->previewDigest(),
             $this->minutesUntilExpiry(),
             $this->requestKey(),
         );

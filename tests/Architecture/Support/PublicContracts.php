@@ -87,7 +87,7 @@ final readonly class PublicContracts
                     $export,
                     $owner->name,
                     $owner->name,
-                    ViolationType::DisallowedCategory,
+                    ViolationType::RefusedCategory,
                     "a name that does not exist, under {$exportGroup}",
                 ),
             ];
@@ -95,9 +95,9 @@ final readonly class PublicContracts
 
         $class = Reflector::of($export);
         $file = $class->fileName()->getOrElse('');
-        $disallowedCategory = self::disallowedCategoryOf($class, $owner);
+        $refusedCategory = self::refusedCategoryOf($class, $owner);
 
-        if ($disallowedCategory !== null) {
+        if ($refusedCategory !== null) {
             return [
                 new Violation(
                     $file,
@@ -105,8 +105,8 @@ final readonly class PublicContracts
                     $export,
                     $owner->name,
                     $owner->name,
-                    ViolationType::DisallowedCategory,
-                    "{$disallowedCategory}, under {$exportGroup}",
+                    ViolationType::RefusedCategory,
+                    "{$refusedCategory}, under {$exportGroup}",
                 ),
             ];
         }
@@ -138,7 +138,7 @@ final readonly class PublicContracts
      *
      * @param  Reflector<object>  $class
      */
-    private static function disallowedCategoryOf(Reflector $class, PublicOwner $owner): string|null
+    private static function refusedCategoryOf(Reflector $class, PublicOwner $owner): string|null
     {
         if ($class->isInterface() || $class->isEnum()) {
             return null;

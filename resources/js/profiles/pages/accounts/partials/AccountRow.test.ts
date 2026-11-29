@@ -63,7 +63,7 @@ vi.mock('@generated/routes/accounts', () => ({
         method: 'post',
     }),
 }));
-vi.mock('@kit/usePageChanges', () => ({
+vi.mock('@library/usePageChanges', () => ({
     formSendingHooks: () => ({
         onStart: () => undefined,
         onFinish: () => undefined,
@@ -76,7 +76,7 @@ import type {
     SignInMethodData,
 } from '@generated/types/accounts';
 import AccountRow from './AccountRow.vue';
-import { declaredLooks } from '@kit/testing/driverLooks';
+import { declaredLooks } from '@library/testing/driverLooks';
 
 const subscription: SignInMethodData = {
     method: 'oauth',

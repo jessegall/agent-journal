@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import Button from "@kit/Button";
-import Icon from "@kit/Icon";
-import Kbd from "@kit/Kbd";
+import Button from "@library/Button";
+import Icon from "@library/Icon";
+import Kbd from "@library/Kbd";
 import type { AgentOptionData } from "@generated/types/chat";
 import { openAgentTerminal } from "../../../composables/useTerminalModal";
 

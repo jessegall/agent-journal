@@ -18,7 +18,7 @@ final readonly class NavigationUncertainty
     public function __construct(
         public NavigationReason $reason,
         public int $stalledStep,
-        public string $fingerprint,
+        public string $digest,
         public NavigationScreen $screen,
         public string|null $staleEntryId = null,
         public array $sentSteps = [],

@@ -21,7 +21,7 @@ final readonly class RecordGatewayHealthHandler extends SharingCommandHandler
     {
         $installation = ShareInstallation::create();
         $this->assertCurrentGatewayRun($installation, $command->runId);
-        $installation->holdFor($command->runId);
+        $installation->pauseFor($command->runId);
 
         $endpoint = ShareGatewayEndpoint::findLockedHeldBy(
             $command->configurationId,

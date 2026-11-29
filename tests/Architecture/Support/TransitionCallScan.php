@@ -44,7 +44,7 @@ final readonly class TransitionCallScan implements FileScan
     /**
      * @return list<TransitionCall>
      */
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         $methods = array_unique(
             array_map(fn (string $transition) => explode('::', $transition)[1] ?? '', $this->transitions),

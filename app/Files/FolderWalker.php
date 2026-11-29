@@ -8,7 +8,7 @@ use App\Exceptions\FileUnreadable;
 use App\Files\Enums\EntryType;
 use App\Files\Exceptions\FolderLoop;
 use App\Files\Values\Depth;
-use App\Files\Values\Fingerprint;
+use App\Files\Values\FileStat;
 use App\Files\Values\FolderEntries;
 use App\Files\Values\WalkStep;
 use App\Navigation\Exceptions\FilePathInvalid;
@@ -170,10 +170,10 @@ final readonly class FolderWalker
     {
         $type = EntryType::at($realPath);
 
-        $fingerprint = $type === EntryType::Link
-            ? Fingerprint::ofLink($path, $realPath)
-            : Fingerprint::of($path, $realPath);
+        $digest = $type === EntryType::Link
+            ? FileStat::ofLink($path, $realPath)
+            : FileStat::of($path, $realPath);
 
-        return new FolderEntry($path, $type, $fingerprint);
+        return new FolderEntry($path, $type, $digest);
     }
 }

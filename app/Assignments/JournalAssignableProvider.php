@@ -7,9 +7,9 @@ namespace App\Assignments;
 use App\Actors\Contracts\CurrentActor;
 use App\Asks\AskReader;
 use App\Asks\Commands\AdvanceAsk\AdvanceAskCommand;
+use App\Asks\Commands\CancelAsk\CancelAskCommand;
 use App\Asks\Commands\ReplyToAsk\ReplyToAskCommand;
 use App\Asks\Commands\RouteAsk\RouteAskCommand;
-use App\Asks\Commands\WithdrawAsk\WithdrawAskCommand;
 use App\Asks\Exceptions\AskRefused;
 use App\Asks\SupervisorDefinitions;
 use App\Asks\SupervisorOwner;
@@ -38,7 +38,7 @@ final readonly class JournalAssignableProvider implements JournalAssignableProvi
      */
     private const array ANSWERING_COMMANDS = [
         ReplyToAskCommand::class,
-        WithdrawAskCommand::class,
+        CancelAskCommand::class,
     ];
 
     public function __construct(
@@ -100,7 +100,7 @@ final readonly class JournalAssignableProvider implements JournalAssignableProvi
         }
 
         $ask = $escalates
-            ? Ask::findLockedForMaintenance($record->id)
+            ? Ask::findLockedForCleanup($record->id)
             : $this->asks->read(new AskReference($record->id));
 
         if (! $ask->open) {
@@ -133,7 +133,7 @@ final readonly class JournalAssignableProvider implements JournalAssignableProvi
      */
     private function requireEscalationRecipient(JournalAssignment $assignment): void
     {
-        $ask = Ask::findLockedForMaintenance($assignment->record->id);
+        $ask = Ask::findLockedForCleanup($assignment->record->id);
         $pending = $ask->requirePending($assignment->expectedVersion);
 
         $isRecipient = $this->recipients->resolve($pending)

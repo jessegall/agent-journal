@@ -19,7 +19,7 @@ interface EngineGrant
     /**
      * Whether the grant covers the maintenance capability.
      */
-    public function allowsMaintenance(string $capability): bool;
+    public function allowsCleanup(string $capability): bool;
 
     /**
      * The grant in words, for a refusal.

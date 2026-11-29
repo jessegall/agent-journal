@@ -15,8 +15,8 @@ use App\Support\Inputs\StopRequested;
 use App\Support\RecordIdentity;
 use App\Values\AgentText;
 use Domain\Plans\Events\PlanEvent;
+use Domain\Plans\Events\PlanReviewCancelled;
 use Domain\Plans\Events\PlanReviewDecided;
-use Domain\Plans\Events\PlanReviewWithdrawn;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\States\StartPayloads\PlanReviewStart;
 use PhpOption\Option;
@@ -24,7 +24,7 @@ use PhpOption\Some;
 
 /**
  * An agent asked to review a plan: its instruction is the review, and it may not stop until the review is decided or
- * withdrawn. It only nudges; the plan itself refuses changes while it is under review.
+ * cancelled. It only nudges; the plan itself refuses changes while it is under review.
  */
 #[StateType('plans.review', schemaVersion: 1)]
 final class ReviewPlanState extends AgentState implements DurableState, UniqueSubjectState
@@ -77,7 +77,7 @@ final class ReviewPlanState extends AgentState implements DurableState, UniqueSu
     // ----------[ Hooks ]----------
 
     /**
-     * The review holds every stop until it is decided or withdrawn.
+     * The review holds every stop until it is decided or cancelled.
      */
     public function onStop(StopRequested $input): Decision
     {
@@ -91,7 +91,7 @@ final class ReviewPlanState extends AgentState implements DurableState, UniqueSu
         $this->isReviewing = false;
     }
 
-    public function onPlanReviewWithdrawn(PlanReviewWithdrawn $event): void
+    public function onPlanReviewCancelled(PlanReviewCancelled $event): void
     {
         $this->isReviewing = false;
     }

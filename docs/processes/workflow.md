@@ -19,7 +19,7 @@ A `CommandRequest` moves through `RequestState`:
 | `active` | Nothing: the line is admitted again |
 | `rejected`, `withdrawn` | Nothing: the request is closed |
 
-Why it was held is its `RequestHoldReason`: `unknown_command`, `reader_required`, `reader_stale` (the approved reader
+Why it was held is its `RequestPauseReason`: `unknown_command`, `reader_required`, `reader_stale` (the approved reader
 no longer matches) or `binding_changed` (the executable or its configuration changed).
 
 ## The steps

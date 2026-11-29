@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useAppContext } from '@kit/appContext';
+import { useAppContext } from '@library/appContext';
 import type { SignInMethodData } from '@generated/types/accounts';
-import DriverIcon from '@kit/DriverIcon';
+import DriverIcon from '@library/DriverIcon';
 
 const { driverLabel } = useAppContext();
 

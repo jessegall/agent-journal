@@ -14,7 +14,7 @@ use App\Support\Command;
  *
  * @extends Command<null>
  */
-#[Entry(CommandEntry::EngineMaintenance)]
+#[Entry(CommandEntry::EngineCleanup)]
 final readonly class ReleaseProblemRepairCommand extends Command
 {
     public function __construct(

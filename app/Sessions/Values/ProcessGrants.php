@@ -12,22 +12,22 @@ use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
- * What a profile declares its agents may run: allowed and denied command classes, the ceiling no allow goes past, and
- * allowed and denied exact patterns. A denial always beats an allow.
+ * What a profile declares its agents may run: allowed and refused command classes, the ceiling no allow goes past, and
+ * allowed and refused exact patterns. A denial always beats an allow.
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ProcessGrants extends Data
 {
     public function __construct(
         public readonly CommandClassSet $allowed,
-        public readonly CommandClassSet $denied,
+        public readonly CommandClassSet $refused,
         public readonly CommandClassSet $ceiling,
         public readonly CommandPatternSet $allowedPatterns,
-        public readonly CommandPatternSet $deniedPatterns,
+        public readonly CommandPatternSet $refusedPatterns,
     ) {}
 
     /**
-     * Every known class allowed, nothing denied: what a profile that may run anything declares.
+     * Every known class allowed, nothing refused: what a profile that may run anything declares.
      */
     public static function everything(): self
     {
@@ -70,8 +70,8 @@ final class ProcessGrants extends Data
     {
         return $other->ceiling->isWithin($this->ceiling)
             && $other->allowed->isWithin($this->allowed)
-            && $this->denied->isWithin($other->denied)
+            && $this->refused->isWithin($other->refused)
             && $other->allowedPatterns->isWithin($this->allowedPatterns)
-            && $this->deniedPatterns->isWithin($other->deniedPatterns);
+            && $this->refusedPatterns->isWithin($other->refusedPatterns);
     }
 }

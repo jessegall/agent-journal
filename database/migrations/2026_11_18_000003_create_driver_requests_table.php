@@ -46,7 +46,7 @@ return new class extends Migration
             $table->string('script_evidence', 500)->nullable();
             $table->ulid('navigation_request_id')->nullable();
             $table->json('navigation_round')->nullable();
-            $table->string('hold_reason', 32);
+            $table->string('pause_reason', 32);
             $table->unsignedInteger('row_version')->default(1);
             $table->timestampsTz();
 

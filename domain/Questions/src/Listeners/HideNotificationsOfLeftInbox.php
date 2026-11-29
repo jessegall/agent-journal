@@ -23,7 +23,7 @@ final readonly class HideNotificationsOfLeftInbox implements Listener
     {
         do {
             $hidden = $this->journal->runAsJournal(
-                CommandEntry::EngineMaintenance,
+                CommandEntry::EngineCleanup,
                 self::TRUSTED_ENTRY,
                 new HideLeftInboxNotificationsCommand($event->actor->type, $event->actor->id, $event->inboxId),
             );

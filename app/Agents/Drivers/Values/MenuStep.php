@@ -17,7 +17,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class MenuStep extends Data
 {
     public function __construct(
-        public readonly string $fingerprint,
+        public readonly string $digest,
         public readonly string|null $choose,
         public readonly string|null $key,
         public readonly string|null $proof,

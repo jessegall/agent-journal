@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import PaneRows from '@kit/PaneRows';
+import PaneRows from '@library/PaneRows';
 import type { DocumentsPaneData } from '@generated/types/documents';
 
 defineProps<DocumentsPaneData>();

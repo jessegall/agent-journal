@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\OpenAgentRuntime;
 
 use App\Accounts\Contracts\ActiveAccountReader;
-use App\Accounts\ExclusiveAccountUse;
+use App\Accounts\ExclusiveAccountStart;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\Enums\DriverCapability;
 use App\Agents\Enums\ExecutionModeType;
@@ -44,7 +44,7 @@ final readonly class OpenAgentRuntimeHandler implements CommandHandler
         private ContainerAdmission $containers,
         private DriverCatalogue $drivers,
         private ProfileSelections $profiles,
-        private ExclusiveAccountUse $accountSharing,
+        private ExclusiveAccountStart $accountSharing,
     ) {}
 
     public function handle(OpenAgentRuntimeCommand $command): OpenedRuntime

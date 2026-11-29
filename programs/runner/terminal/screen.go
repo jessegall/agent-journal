@@ -69,8 +69,8 @@ func (screen *Screen) Frame(now int64) hostapi.Frame {
 	}
 }
 
-// RowsHash is the SHA-256 hex of the rows' text from one row to another, joined by newlines.
-func (screen *Screen) RowsHash(from, to int) string {
+// RowsDigest is the SHA-256 hex of the rows' text from one row to another, joined by newlines.
+func (screen *Screen) RowsDigest(from, to int) string {
 	rows := screen.reader.Snapshot().Rows
 	from, to = max(0, from), min(to, len(rows)-1)
 	if from > to {

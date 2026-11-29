@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Button from '@kit/Button';
+import Button from '@library/Button';
 import type {
     BundleListPartData,
     BundleRowData,

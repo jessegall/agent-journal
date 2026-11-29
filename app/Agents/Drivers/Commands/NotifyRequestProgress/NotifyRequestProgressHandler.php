@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Drivers\Commands\NotifyRequestProgress;
 
 use App\Agents\Drivers\Enums\DriverOperation;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Drivers\Enums\RetriedAction;
@@ -84,7 +84,7 @@ final readonly class NotifyRequestProgressHandler implements CommandHandler
             RequestProgress::Accepted,
             RequestProgress::Cancelled => $request->cancel(),
             RequestProgress::Superseded => $request->hold(
-                $request->hold_reason,
+                $request->pause_reason,
             ),
         };
 
@@ -121,7 +121,7 @@ final readonly class NotifyRequestProgressHandler implements CommandHandler
         }
 
         if ($this->needsAttention($command, $request)) {
-            $runtime->holdFor(HoldReason::NeedsAttention);
+            $runtime->pauseFor(PauseReason::NeedsAttention);
         }
 
         // Only the request that starts the session's process, proved never to have made one, settles its start; any
@@ -170,7 +170,7 @@ final readonly class NotifyRequestProgressHandler implements CommandHandler
             return;
         }
 
-        $request->giveBack($this->clock->now()->addMilliseconds(self::OFFER_AGAIN_WAIT_MS));
+        $request->releaseUntil($this->clock->now()->addMilliseconds(self::OFFER_AGAIN_WAIT_MS));
     }
 
     /**

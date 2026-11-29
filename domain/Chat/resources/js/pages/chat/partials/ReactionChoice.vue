@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from "vue";
-import ChipButton from "@kit/ChipButton";
-import Popover from "@kit/Popover";
+import ChipButton from "@library/ChipButton";
+import Popover from "@library/Popover";
 import MessageAction from "./MessageAction.vue";
 
 /**

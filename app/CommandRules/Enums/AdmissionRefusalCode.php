@@ -17,8 +17,8 @@ enum AdmissionRefusalCode: string
     case UnresolvedExecutable = 'unresolved-executable';
     case PendingReview = 'pending-review';
     case ReaderRequired = 'reader-required';
-    case ClassDenied = 'class-denied';
-    case CommandDenied = 'command-denied';
+    case ClassRefused = 'class-denied';
+    case CommandRefused = 'command-denied';
     case OutputHidden = 'output-hidden';
     case PhaseTiming = 'phase-timing';
     case RuleConflict = 'rule-conflict';

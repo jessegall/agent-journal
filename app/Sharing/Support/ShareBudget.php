@@ -151,7 +151,7 @@ final class ShareBudget implements ShareBudgetContract
     }
 
     /**
-     * Charges records reached, a rejected candidate as much as an accepted one.
+     * Charges records reached, a refused candidate as much as an accepted one.
      *
      * @throws ShareBudgetExceeded
      */

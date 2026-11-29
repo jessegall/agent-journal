@@ -35,7 +35,7 @@ final readonly class AccountNotices
     /**
      * Resolves the driver's open notices once its accounts work again, in the order of their ids.
      */
-    public function resolveOpen(string $driver, CarbonImmutable $now): void
+    public function closeOpen(string $driver, CarbonImmutable $now): void
     {
         ActiveAccount::findLockedForJournal($driver);
 

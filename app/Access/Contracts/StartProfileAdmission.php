@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
-use App\Exceptions\CredentialRejected;
+use App\Exceptions\CredentialRefused;
 
 /**
  * The authority of an agent call: the admitted profile revision its start was pinned to, loaded once per request.
@@ -12,7 +12,7 @@ use App\Exceptions\CredentialRejected;
 interface StartProfileAdmission
 {
     /**
-     * @throws CredentialRejected when that profile is no longer admitted or the revision does not exist
+     * @throws CredentialRefused when that profile is no longer admitted or the revision does not exist
      */
     public function admit(string $profileKey, int $profileRevision): AuthoritySource;
 }

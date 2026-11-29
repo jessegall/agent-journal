@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Accounts\Commands\ReleaseSignInAgain;
 
-use App\Accounts\Commands\CancelAccountUses\CancelAccountUsesCommand;
-use App\Accounts\Commands\HoldAccountUses\HoldAccountUsesCommand;
-use App\Accounts\Contracts\AccountUses;
+use App\Accounts\Commands\CancelAccountStarts\CancelAccountStartsCommand;
+use App\Accounts\Commands\PauseAccountStarts\PauseAccountStartsCommand;
+use App\Accounts\Contracts\AccountStarts;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Accounts\Account;
@@ -18,11 +18,11 @@ use Generator;
 final readonly class ReleaseSignInAgainHandler implements CommandHandler
 {
     public function __construct(
-        private AccountUses $uses,
+        private AccountStarts $starts,
     ) {}
 
     /**
-     * @return Generator<int, HoldAccountUsesCommand|CancelAccountUsesCommand, mixed, bool>
+     * @return Generator<int, PauseAccountStartsCommand|CancelAccountStartsCommand, mixed, bool>
      */
     public function handle(ReleaseSignInAgainCommand $command): Generator
     {
@@ -34,11 +34,11 @@ final readonly class ReleaseSignInAgainHandler implements CommandHandler
 
         $account = new RecordIdentity(Account::linkType(), $attempt->account_id);
 
-        yield new HoldAccountUsesCommand($account);
+        yield new PauseAccountStartsCommand($account);
 
-        yield new CancelAccountUsesCommand($account);
+        yield new CancelAccountStartsCommand($account);
 
-        if (! $this->uses->counts([$account])->isEmpty()) {
+        if (! $this->starts->counts([$account])->isEmpty()) {
             return false;
         }
 

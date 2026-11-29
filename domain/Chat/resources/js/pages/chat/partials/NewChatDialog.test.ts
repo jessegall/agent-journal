@@ -42,15 +42,15 @@ vi.mock("@inertiajs/vue3", () => ({
     },
   }),
 }));
-vi.mock("@kit/keyedPost", () => ({
+vi.mock("@library/keyedPost", () => ({
   keyedPost: (url: string, body: Record<string, unknown>, key: string, outcome: Outcome) => posts.push({ url, body, key, outcome }),
 }));
-vi.mock("@kit/sessionStarts", () => ({
+vi.mock("@library/sessionStarts", () => ({
   createMainAgent: { url: () => "/agents/main" },
   accountsPage: { url: () => "/accounts" },
 }));
 // The start locations: the journal's own environment with a Git source, a linked folder without one, and an offline one.
-vi.mock("@kit/useStartLocations", async () => {
+vi.mock("@library/useStartLocations", async () => {
   const { ref } = await import("vue");
   const row = (sourceType: string, sourceId: string, label: string, extra: Record<string, unknown>) => ({
     sourceType,
@@ -84,7 +84,7 @@ vi.mock("@kit/useStartLocations", async () => {
   };
 });
 // The kit dialog draws its slots in place, so the test reads the form directly.
-vi.mock("@kit/Dialog", () => ({
+vi.mock("@library/Dialog", () => ({
   default: defineComponent({
     props: ["open", "title"],
     emits: ["close"],

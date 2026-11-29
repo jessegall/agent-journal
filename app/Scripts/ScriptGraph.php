@@ -72,13 +72,13 @@ final class ScriptGraph
     /**
      * @param  array<string, ScriptHandler>  $handlers  by trigger
      */
-    public function compiled(array $handlers, string $sourceHash): CompiledScript
+    public function compiled(array $handlers, string $sourceDigest): CompiledScript
     {
         ksort($this->definitions);
         $digest = hash('sha256', json_encode($this->definitions, JSON_THROW_ON_ERROR));
 
         return CompiledScript::from([
-            'sourceHash' => $sourceHash,
+            'sourceHash' => $sourceDigest,
             'handlers' => $handlers,
             'instructions' => $this->instructions,
             'definitionDigest' => $digest,

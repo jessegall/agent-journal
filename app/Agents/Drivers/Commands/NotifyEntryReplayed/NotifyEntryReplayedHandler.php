@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Drivers\Commands\NotifyEntryReplayed;
 
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Bus\Contracts\CommandHandler;
 use App\Exceptions\HostReportRefused;
 use App\Exceptions\NavigationRaiseRefused;
@@ -33,8 +33,8 @@ final readonly class NotifyEntryReplayedHandler implements CommandHandler
 
         $entry->recordReplay($command->operationKey, $runtime->driver_build);
 
-        if ($runtime->hold_reason === HoldReason::NavigationNeeded) {
-            $runtime->holdFor(HoldReason::None);
+        if ($runtime->pause_reason === PauseReason::NavigationNeeded) {
+            $runtime->pauseFor(PauseReason::None);
         }
     }
 }

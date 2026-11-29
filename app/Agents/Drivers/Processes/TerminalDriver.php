@@ -10,7 +10,7 @@ use App\Agents\Drivers\Commands\NotifyRuntimeActivity\NotifyRuntimeActivityComma
 use App\Agents\Drivers\Contracts\ProcessDriver;
 use App\Agents\Drivers\Enums\DeliveryStage;
 use App\Agents\Drivers\Enums\DriverOperation;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Drivers\Setup\DriverProfile;
@@ -54,7 +54,7 @@ use App\Terminals\Screens\Enums\KeyMoveType;
 use App\Terminals\Screens\Enums\ScreenType;
 use App\Terminals\Screens\RowRange;
 use App\Terminals\Screens\ScreenClassifier;
-use App\Terminals\Screens\ScreenFingerprint;
+use App\Terminals\Screens\ScreenDigest;
 use App\Terminals\Screens\ScreenHolds;
 use App\Terminals\Screens\ScreenLayout;
 use App\Terminals\Screens\ScreenReading;
@@ -121,7 +121,7 @@ final class TerminalDriver implements ProcessDriver
      */
     private bool $isTaken = false;
 
-    private HoldReason $hold = HoldReason::None;
+    private PauseReason $hold = PauseReason::None;
 
     /**
      * The prompts and changes that wait for an idle, ready composer, in the order they were claimed.
@@ -168,7 +168,7 @@ final class TerminalDriver implements ProcessDriver
     /**
      * @var list<string>
      */
-    private array $declined = [];
+    private array $refused = [];
 
     /**
      * The interrupts claimed while a turn ran, by request id and attempt; each settles when the turn ends.
@@ -201,7 +201,7 @@ final class TerminalDriver implements ProcessDriver
         private readonly ScreenClassifier $classifier,
         private readonly ScreenHolds $holds,
         private readonly KeyScriptRunner $scripts,
-        private readonly ScreenFingerprint $fingerprints,
+        private readonly ScreenDigest $fingerprints,
         private readonly DriverLimits $limits,
     ) {
         $this->runtime = AgentRuntime::query()->findOrFail($process->agent_runtime_id);
@@ -350,7 +350,7 @@ final class TerminalDriver implements ProcessDriver
 
         foreach ($entry->steps as $index => $step) {
             $keys = $step->key === null ? '' : NavigationKey::from($step->key)->bytes();
-            $steps[] = KeyStep::ofEntry($index, $step->fingerprint, $step->choose, $keys);
+            $steps[] = KeyStep::ofEntry($index, $step->digest, $step->choose, $keys);
         }
 
         if ($entry->proof !== '') {
@@ -456,7 +456,7 @@ final class TerminalDriver implements ProcessDriver
 
         return DriverActions::of(
             $this->escape($request->requestId, $request->attempt, $this->frame),
-            $this->activity(RuntimeActivity::Interrupting, HoldReason::Interrupted),
+            $this->activity(RuntimeActivity::Interrupting, PauseReason::Interrupted),
         );
     }
 
@@ -593,7 +593,7 @@ final class TerminalDriver implements ProcessDriver
      */
     private function stuck(): DriverActions
     {
-        $hold = $this->hold === HoldReason::None ? HoldReason::UnknownScreen : $this->hold;
+        $hold = $this->hold === PauseReason::None ? PauseReason::UnknownScreen : $this->hold;
 
         return DriverActions::of(
             $this->activity(RuntimeActivity::Stopping, $hold),
@@ -613,10 +613,10 @@ final class TerminalDriver implements ProcessDriver
     {
         $actions = DriverActions::none();
 
-        if (! $this->hasBeenReady || $this->hold !== HoldReason::None) {
+        if (! $this->hasBeenReady || $this->hold !== PauseReason::None) {
             $this->hasBeenReady = true;
-            $this->hold = HoldReason::None;
-            $actions = DriverActions::of($this->activity(RuntimeActivity::Idle, HoldReason::None));
+            $this->hold = PauseReason::None;
+            $actions = DriverActions::of($this->activity(RuntimeActivity::Idle, PauseReason::None));
         }
 
         if ($this->isTaken) {
@@ -699,7 +699,7 @@ final class TerminalDriver implements ProcessDriver
             return DriverActions::none();
         }
 
-        if ($composer === null || $composer->guardOn($frame)->hash !== $this->stageRows) {
+        if ($composer === null || $composer->guardOn($frame)->digest !== $this->stageRows) {
             return $this->startTurn($request, $frame);
         }
 
@@ -717,7 +717,7 @@ final class TerminalDriver implements ProcessDriver
     private function hasPasteEcho(ClaimedRequest $request, RowRange $composer, HostFramePayload $frame): bool
     {
         if (! $this->awaitsRecoveredEcho) {
-            return $composer->guardOn($frame)->hash !== $this->stageRows;
+            return $composer->guardOn($frame)->digest !== $this->stageRows;
         }
 
         $lines = array_slice($frame->rows, $composer->first, $composer->last - $composer->first);
@@ -753,7 +753,7 @@ final class TerminalDriver implements ProcessDriver
 
         return DriverActions::of(
             $this->progress($request, RequestProgress::Applying),
-            $this->activity(RuntimeActivity::Running, HoldReason::None),
+            $this->activity(RuntimeActivity::Running, PauseReason::None),
         );
     }
 
@@ -897,20 +897,20 @@ final class TerminalDriver implements ProcessDriver
         $this->stalled = $request;
         $reading = $this->classifier->readingOf($this->layout, $frame);
         $menu = $reading->menu?->name;
-        $fingerprint = $this->fingerprints->of($this->layout, $this->profile->family(), $frame, $menu);
+        $digest = $this->fingerprints->of($this->layout, $this->profile->family(), $frame, $menu);
         $entries = $this->layout->optionList()->entriesOf($frame);
 
         $screen = new NavigationScreen(
-            array_map(ScreenFingerprint::redacted(...), $frame->rows),
+            array_map(ScreenDigest::redacted(...), $frame->rows),
             $entries?->highlighted,
             self::generationOf($frame),
         );
 
-        $uncertainty = new NavigationUncertainty($reason, $move->run->step, $fingerprint, $screen, $staleEntryId);
+        $uncertainty = new NavigationUncertainty($reason, $move->run->step, $digest, $screen, $staleEntryId);
         $key = "{$request->requestId}:{$request->attempt}:{$move->run->step}";
 
-        if ($this->declined !== []) {
-            $key .= ':declined:'.implode(',', $this->declined);
+        if ($this->refused !== []) {
+            $key .= ':declined:'.implode(',', $this->refused);
         }
 
         return DriverActions::of(new RaiseNavigationCommand(
@@ -920,14 +920,14 @@ final class TerminalDriver implements ProcessDriver
             $request->requestId,
             $request->attempt,
             $uncertainty,
-            $this->declined,
+            $this->refused,
         ));
     }
 
     /**
      * A replayed library entry ended: proven, the script goes on from its next step or is done; failed after its first
      * step or without its proof, it is marked stale and navigation is raised again without it. Failed at its first
-     * step, it is only declined, as two menus may share a fingerprint.
+     * step, it is only refused, as two menus may share a fingerprint.
      */
     private function replayEnded(
         LibraryEntryAnswer $entry,
@@ -937,7 +937,7 @@ final class TerminalDriver implements ProcessDriver
     ): DriverActions {
         $this->replaying = null;
         $this->script = null;
-        $this->declined[] = $entry->id;
+        $this->refused[] = $entry->id;
 
         if ($move->type === KeyMoveType::Finished) {
             return $this->replayProven($entry, $request);
@@ -956,7 +956,7 @@ final class TerminalDriver implements ProcessDriver
                 $move->reason ?? NavigationReason::NoProof,
                 $move->run->step,
                 $this->profile->build(),
-                array_map(ScreenFingerprint::redacted(...), $frame->rows),
+                array_map(ScreenDigest::redacted(...), $frame->rows),
             ));
         }
 
@@ -976,7 +976,7 @@ final class TerminalDriver implements ProcessDriver
     private function replayProven(LibraryEntryAnswer $entry, ClaimedRequest $request): DriverActions
     {
         $this->stalled = null;
-        $this->declined = [];
+        $this->refused = [];
 
         $replayed = new NotifyEntryReplayedCommand(
             $this->process->host_id,
@@ -1065,7 +1065,7 @@ final class TerminalDriver implements ProcessDriver
         $hasProof = $refusal === null && $request->navigationRound?->proof !== null;
 
         $report = new NavigationRoundReport(
-            array_map(ScreenFingerprint::redacted(...), $frame->rows),
+            array_map(ScreenDigest::redacted(...), $frame->rows),
             $entries?->highlighted,
             self::generationOf($frame),
             $hasProof,
@@ -1125,7 +1125,7 @@ final class TerminalDriver implements ProcessDriver
     private function onStage(DeliveryStage $stage, RowRange $composer, HostFramePayload $frame): void
     {
         $this->stage = $stage;
-        $this->stageRows = $composer->guardOn($frame)->hash;
+        $this->stageRows = $composer->guardOn($frame)->digest;
         $this->stageAt = $frame->captured;
     }
 
@@ -1189,7 +1189,7 @@ final class TerminalDriver implements ProcessDriver
      * What the runtime is doing now, under its process generation as it stands, so a terminal its host restarted after a
      * crash reports under the generation of the process it now draws.
      */
-    private function activity(RuntimeActivity $activity, HoldReason $hold): NotifyRuntimeActivityCommand
+    private function activity(RuntimeActivity $activity, PauseReason $hold): NotifyRuntimeActivityCommand
     {
         $runtime = AgentRuntime::query()->whereKey($this->process->agent_runtime_id);
 

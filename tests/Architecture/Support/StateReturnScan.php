@@ -27,9 +27,9 @@ final readonly class StateReturnScan implements FileScan
         return 'state-returns-6';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
-        $findings = [];
+        $results = [];
 
         foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\Class_::class) as $class) {
             $isState = $class->extends?->toString() === StateEffectScan::STATE;
@@ -37,12 +37,12 @@ final readonly class StateReturnScan implements FileScan
 
             foreach ($class->getMethods() as $method) {
                 if (self::isJudged($method, $isState, $isListener)) {
-                    array_push($findings, ...self::faultsOf($method));
+                    array_push($results, ...self::faultsOf($method));
                 }
             }
         }
 
-        return $findings;
+        return $results;
     }
 
     private static function isJudged(Stmt\ClassMethod $method, bool $isState, bool $isListener): bool

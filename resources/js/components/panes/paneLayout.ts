@@ -1,4 +1,4 @@
-import type { IconName } from "@/components/kit/Icon.vue";
+import type { IconName } from "@/components/library/Icon.vue";
 import type { WindowPlace } from "@/types/generated";
 
 /**

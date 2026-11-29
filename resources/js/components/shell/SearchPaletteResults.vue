@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, useId, useTemplateRef } from "vue";
-import Button from "@/components/kit/Button.vue";
-import ListBox from "@/components/kit/ListBox.vue";
-import MenuItem from "@/components/kit/MenuItem.vue";
+import Button from "@/components/library/Button.vue";
+import ListBox from "@/components/library/ListBox.vue";
+import MenuItem from "@/components/library/MenuItem.vue";
 import type { PaletteHitData } from "@/types/generated";
 import type { useSearchPalette } from "./useSearchPalette";
 
@@ -104,7 +104,7 @@ defineExpose({ press, listId, activeId });
               <span class="truncate text-small text-text-3"
                 ><span>{{ hit.sourceLabel }} · </span
                 ><template
-                  v-for="(part, index) in partsOf(hit.snippet)"
+                  v-for="(part, index) in partsOf(hit.excerpt)"
                   :key="index"
                   ><template v-if="part.matched"
                     ><mark class="bg-transparent font-medium text-text-2">{{

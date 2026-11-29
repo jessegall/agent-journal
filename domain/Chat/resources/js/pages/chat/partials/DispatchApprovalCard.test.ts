@@ -5,12 +5,12 @@ import { describe, expect, it, vi } from "vitest";
 type Outcome = { onAccepted: () => void; onFinish: () => void };
 const posts: Array<{ url: string; body: Record<string, unknown>; outcome: Outcome }> = [];
 
-vi.mock("@kit/keyedPost", () => ({
+vi.mock("@library/keyedPost", () => ({
   keyedPost: (url: string, body: Record<string, unknown>, _key: string, outcome: Outcome) => posts.push({ url, body, outcome }),
 }));
-vi.mock("@kit/sessionStarts", () => ({
+vi.mock("@library/sessionStarts", () => ({
   approveDispatch: { url: (id: string) => `/agents/dispatches/${id}/approve` },
-  declineDispatch: { url: (id: string) => `/agents/dispatches/${id}/decline` },
+  refuseDispatch: { url: (id: string) => `/agents/dispatches/${id}/decline` },
 }));
 
 const { default: DispatchApprovalCard } = await import("./DispatchApprovalCard.vue");

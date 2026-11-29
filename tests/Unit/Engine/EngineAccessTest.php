@@ -27,7 +27,7 @@ final class EngineAccessTest extends TestCase
         $access = $this->access();
 
         $this->assertRefused(fn () => $access->assertTargetGranted(new StackTarget('a', 's')));
-        $this->assertRefused(fn () => $access->assertMaintenanceGranted('starts.silence'));
+        $this->assertRefused(fn () => $access->assertCleanupGranted('starts.silence'));
     }
 
     public function test_a_frame_grant_allows_its_own_target_only(): void
@@ -39,16 +39,16 @@ final class EngineAccessTest extends TestCase
         $this->assertSame('frame-1', $access->frameGrantFor(new SystemActor())->get()->frameId);
         $this->assertTrue($access->frameGrantFor(ActorReference::forAgent(SystemActor::ID))->isEmpty());
         $this->assertRefused(fn () => $access->assertTargetGranted(new StackTarget('a', 'other')));
-        $this->assertRefused(fn () => $access->assertMaintenanceGranted('starts.silence'));
+        $this->assertRefused(fn () => $access->assertCleanupGranted('starts.silence'));
     }
 
     public function test_a_maintenance_grant_allows_its_capability_only(): void
     {
         $access = $this->access();
-        $access->grantMaintenance('starts.silence');
+        $access->grantCleanup('starts.silence');
 
-        $access->assertMaintenanceGranted('starts.silence');
-        $this->assertRefused(fn () => $access->assertMaintenanceGranted('other'));
+        $access->assertCleanupGranted('starts.silence');
+        $this->assertRefused(fn () => $access->assertCleanupGranted('other'));
         $this->assertRefused(fn () => $access->assertTargetGranted(new StackTarget('a', 's')));
     }
 

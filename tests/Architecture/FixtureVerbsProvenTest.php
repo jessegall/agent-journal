@@ -84,7 +84,7 @@ final class FixtureVerbsProvenTest extends TestCase
             $unproven = [...$unproven, ...$this->unprovenOf($fixture, glob(dirname($file).'/*Test.php') ?: [])];
         }
 
-        $this->assertNoFindings($unproven, self::HOW_TO_FIX);
+        $this->assertNoResults($unproven, self::HOW_TO_FIX);
     }
 
     public function test_every_verb_of_a_subject_the_journal_scopes_into_is_called_by_a_test(): void
@@ -107,7 +107,7 @@ final class FixtureVerbsProvenTest extends TestCase
             )];
         }
 
-        $this->assertNoFindings($unproven, self::HOW_TO_FIX);
+        $this->assertNoResults($unproven, self::HOW_TO_FIX);
     }
 
     /**

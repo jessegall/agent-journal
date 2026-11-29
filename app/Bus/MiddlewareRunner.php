@@ -79,7 +79,7 @@ final readonly class MiddlewareRunner
                 return $this->through(
                     $steps,
                     $call,
-                    fn (CommandCall $current) => $this->handOver($current, $next),
+                    fn (CommandCall $current) => $this->authorize($current, $next),
                 );
             });
         } finally {
@@ -90,7 +90,7 @@ final readonly class MiddlewareRunner
         }
     }
 
-    private function handOver(CommandCall $call, Closure $next): mixed
+    private function authorize(CommandCall $call, Closure $next): mixed
     {
         if ($this->registry->entryOf($call->name()) === CommandEntry::Application) {
             $this->admission->assess(

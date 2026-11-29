@@ -19,7 +19,7 @@ final class HeldPartData extends Data
         public readonly int $node,
         public readonly string $code,
         public readonly string $operation,
-        public readonly string $holdReason,
+        public readonly string $pauseReason,
         public readonly string $requestId = '',
         public readonly string $requestState = '',
         public readonly string $next = '',

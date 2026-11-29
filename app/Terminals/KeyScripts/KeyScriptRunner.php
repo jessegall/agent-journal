@@ -14,7 +14,7 @@ use App\Terminals\Screens\Enums\ScreenType;
 use App\Terminals\Screens\MenuEntries;
 use App\Terminals\Screens\RowRange;
 use App\Terminals\Screens\ScreenClassifier;
-use App\Terminals\Screens\ScreenFingerprint;
+use App\Terminals\Screens\ScreenDigest;
 use App\Terminals\Screens\ScreenLayout;
 use App\Terminals\Screens\ScreenReading;
 use App\Values\HostInstructionSource;
@@ -29,7 +29,7 @@ final readonly class KeyScriptRunner
     public function __construct(
         private ScreenClassifier $classifier,
         private HostChannel $host,
-        private ScreenFingerprint $fingerprints,
+        private ScreenDigest $fingerprints,
     ) {}
 
     /**
@@ -56,11 +56,11 @@ final readonly class KeyScriptRunner
         $step = $run->currentStep();
         $reading = $this->classifier->readingOf($layout, $frame);
 
-        $fingerprint = $step->expectation->fingerprint === null
+        $digest = $step->expectation->digest === null
             ? null
             : $this->fingerprints->of($layout, $run->script->driver, $frame, $reading->menu?->name);
 
-        if (! $step->expectation->isMetBy($reading, $frame, $run->values, $fingerprint)) {
+        if (! $step->expectation->isMetBy($reading, $frame, $run->values, $digest)) {
             return $this->passedOver($layout, $run, $reading, $frame) ?? self::unmet($run, $reading, $frame);
         }
 

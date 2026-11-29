@@ -22,7 +22,7 @@ final class ComposePrivateVolumesTest extends TestCase
 
     public function test_each_private_volume_is_mounted_only_by_its_owners(): void
     {
-        $this->assertNoFindings($this->foreignMountsIn(base_path('compose.yaml')));
+        $this->assertNoResults($this->foreignMountsIn(base_path('compose.yaml')));
     }
 
     public function test_a_private_volume_mounted_by_another_service_is_caught(): void

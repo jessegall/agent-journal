@@ -174,7 +174,7 @@ final class Document extends JournalModel implements
     }
 
     /**
-     * The document as a search found it: its card with a snippet of the newest revision the search loaded into the
+     * The document as a search found it: its card with an excerpt of the newest revision the search loaded into the
      * relation it searched.
      */
     public function searchResult(string $words, string $relation): PublicationCard
@@ -183,7 +183,7 @@ final class Document extends JournalModel implements
 
         return PublicationCard::from([
             ...$this->card->all(),
-            'snippet' => $matchingRevision->snippetFor($words),
+            'snippet' => $matchingRevision->excerptFor($words),
             'foundIn' => "revision {$matchingRevision->number}",
         ]);
     }

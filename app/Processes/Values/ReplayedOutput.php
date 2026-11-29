@@ -9,5 +9,5 @@ namespace App\Processes\Values;
  */
 final readonly class ReplayedOutput
 {
-    public function __construct(public ReaderCheckpoint $consumed, public ReaderAssessment $assessment) {}
+    public function __construct(public ReaderCheckpoint $consumed, public ReaderResult $result) {}
 }

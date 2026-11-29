@@ -13,7 +13,7 @@ use App\Records\Contracts\RecordResolver;
 use Illuminate\Http\JsonResponse;
 
 /**
- * Turns an actor's auto-assignment of one type on with a pool and size, against the revision the caller read.
+ * Turns an actor's auto-assignment of one type on with candidates and size, against the revision the caller read.
  */
 final readonly class EnableAutoAssignmentController
 {

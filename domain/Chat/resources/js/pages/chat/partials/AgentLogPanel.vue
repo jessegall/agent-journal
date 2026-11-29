@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import ChipButton from "@kit/ChipButton";
-import Button from "@kit/Button";
-import IconButton from "@kit/IconButton";
-import RowSkeleton from "@kit/RowSkeleton";
+import ChipButton from "@library/ChipButton";
+import Button from "@library/Button";
+import IconButton from "@library/IconButton";
+import RowSkeleton from "@library/RowSkeleton";
 import { nextTick, onMounted, ref } from "vue";
 import type { AgentLogLineData } from "@generated/types/chat";
 import { secondsClockOf } from "../../../agentLogTimes";

@@ -20,7 +20,7 @@ use App\Search\Values\TieredSearchSource;
 use App\Support\BoundedReadBuilder;
 use App\Support\RecordIdentity;
 use Domain\Documents\Models\Report;
-use Domain\Documents\Values\PublicationPassage;
+use Domain\Documents\Values\PublicationLocation;
 
 /**
  * Searches reports through the shared bounded tiered search: a reference such as report 351 first, then the title,
@@ -28,7 +28,7 @@ use Domain\Documents\Values\PublicationPassage;
  */
 final readonly class ReportSearchProvider implements SearchProvider
 {
-    private const int SNIPPET_CONTEXT_CHARACTERS = 60;
+    private const int EXCERPT_CONTEXT_CHARACTERS = 60;
 
     public function __construct(
         private ReportSearchAccess $access,
@@ -54,7 +54,7 @@ final readonly class ReportSearchProvider implements SearchProvider
             admitsOpen: fn (string $reportId) => $this->access->admitsOpen($query->reader, $reportId),
             referenceOf: fn (SearchQuery $asked, TieredSearchSource $reports): SearchResult|null => $this->tiers
                 ->numberedReference($asked, $this->recognizer, $reports),
-            body: new SearchableBody('body', self::bodyHit(...), self::currentPassage(...)),
+            body: new SearchableBody('body', self::bodyHit(...), self::currentLocation(...)),
         ));
     }
 
@@ -80,33 +80,33 @@ final readonly class ReportSearchProvider implements SearchProvider
     {
         return SearchResult::shortened(
             "Report {$report->number} · {$report->title}",
-            $match->snippet(self::SNIPPET_CONTEXT_CHARACTERS),
+            $match->excerpt(self::EXCERPT_CONTEXT_CHARACTERS),
             new RecordIdentity(Report::linkType(), $report->id),
             ScoreTier::BodyContains,
-            new PublicationPassage(null, $match->line)->location(),
+            new PublicationLocation(null, $match->line)->location(),
         );
     }
 
     /**
-     * A held passage as it stands now: the same line that still holds the words, while the title holds no tier.
+     * A held excerpt as it stands now: the same line that still holds the words, while the title holds no tier.
      */
-    private static function currentPassage(
+    private static function currentLocation(
         Report $report,
         string $body,
         HitIdentity $held,
         SearchWords $words,
     ): SearchResult|null {
-        if (! PublicationPassage::isId($held->locationId)) {
+        if (! PublicationLocation::isId($held->locationId)) {
             return null;
         }
 
-        $passage = PublicationPassage::fromId($held->locationId);
-        $excerpt = $passage->excerptOf($body);
+        $location = PublicationLocation::fromId($held->locationId);
+        $excerpt = $location->excerptOf($body);
 
         if ($words->titleTier($report->title) !== null || ! $words->isFoundIn($excerpt)) {
             return null;
         }
 
-        return self::bodyHit($report, new BodyMatch($excerpt, $words->columnIn($excerpt), 0, $passage->line));
+        return self::bodyHit($report, new BodyMatch($excerpt, $words->columnIn($excerpt), 0, $location->line));
     }
 }

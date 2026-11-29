@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ChipButton from "@kit/ChipButton";
+import ChipButton from "@library/ChipButton";
 import type { ReactionCount } from "../../../chatEntries";
 import { sendReaction } from "../../../reactions";
 

@@ -11,7 +11,7 @@ use App\Support\ProjectCode;
 use App\Time\Contracts\VerificationTiming;
 use Domain\Plans\Contracts\PlanResolver as PlanResolverContract;
 use Domain\Plans\Exceptions\PlanMissing;
-use Domain\Plans\Exceptions\StartDenied;
+use Domain\Plans\Exceptions\StartRefused;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Policies\PlanPolicy;
 use Domain\Plans\Resolvers\PlanResolver;
@@ -54,9 +54,9 @@ final class PlansServiceProvider extends ServiceProvider
                 fn (PlanMissing $missingPlan) => new NotFoundHttpException(previous: $missingPlan),
             );
 
-            $exceptions->renderable(fn (StartDenied $denied) => $this->app->make(Redirector::class)
+            $exceptions->renderable(fn (StartRefused $refused) => $this->app->make(Redirector::class)
                 ->back(303)
-                ->withErrors(['start' => $denied->getMessage()]));
+                ->withErrors(['start' => $refused->getMessage()]));
         }
 
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/agent.php');

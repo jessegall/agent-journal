@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import SegmentedControl from "@kit/SegmentedControl";
-import TextLink from "@kit/TextLink";
+import SegmentedControl from "@library/SegmentedControl";
+import TextLink from "@library/TextLink";
 import { ref } from "vue";
 import type { WindowOfferData } from "@/generated/types/core";
 import { keyedPost } from "../../framework/keyedPost";

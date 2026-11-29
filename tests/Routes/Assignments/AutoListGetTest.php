@@ -13,7 +13,7 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * The owner lists the pools an agent takes records from on its own: nothing is sent on.
+ * The owner lists the candidate sets an agent takes records from on its own: nothing is sent on.
  */
 #[TestsRoute('GET', 'assignments.auto.list')]
 final class AutoListGetTest extends GuardedRouteEntryTestCase

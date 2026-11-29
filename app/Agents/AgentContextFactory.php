@@ -6,7 +6,7 @@ namespace App\Agents;
 
 use App\Access\Contracts\StartProfileAdmission;
 use App\Api\SignedCall;
-use App\Exceptions\CredentialRejected;
+use App\Exceptions\CredentialRefused;
 use App\Hosts\Exceptions\ApiSignatureInvalid;
 use App\Profiles\StartProfilePin;
 use App\Support\AgentContext;
@@ -23,9 +23,9 @@ final readonly class AgentContextFactory
 
     /**
      * The call's context once its credential, its signature and its profile pair passed, with the admitted profile
-     * revision its start was pinned to; any failure is the same rejected credential.
+     * revision its start was pinned to; any failure is the same refused credential.
      *
-     * @throws CredentialRejected
+     * @throws CredentialRefused
      * @throws ApiSignatureInvalid
      */
     public function admit(Request $request): AdmittedAgent
@@ -39,7 +39,7 @@ final readonly class AgentContextFactory
 
     private static function tokenOf(Request $request): string
     {
-        return $request->bearerToken() ?? throw CredentialRejected::missing();
+        return $request->bearerToken() ?? throw CredentialRefused::missing();
     }
 
     private function verifiedCall(Request $request, StartProfilePin $pin): SignedCall
@@ -53,7 +53,7 @@ final readonly class AgentContextFactory
         $claimedRevision = $this->header($request, SignedCall::PROFILE_REVISION_HEADER);
 
         if ($claimed !== $pin->key || $claimedRevision !== (string) $pin->revision) {
-            throw CredentialRejected::profileMismatched();
+            throw CredentialRefused::profileMismatched();
         }
 
         $expected = SignedCall::agentSignatureFor(

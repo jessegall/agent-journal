@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useAppContext } from '@kit/appContext';
+import { useAppContext } from '@library/appContext';
 import type {
     AccountRowData,
     DriverMethodsData,
@@ -7,11 +7,11 @@ import type {
     SignInMethod,
     SignInMethodData,
 } from '@generated/types/accounts';
-import Button from '@kit/Button';
-import Dialog from '@kit/Dialog';
-import DialogHeader from '@kit/DialogHeader';
-import Spinner from '@kit/Spinner';
-import StepBars from '@kit/StepBars';
+import Button from '@library/Button';
+import Dialog from '@library/Dialog';
+import DialogHeader from '@library/DialogHeader';
+import Spinner from '@library/Spinner';
+import StepBars from '@library/StepBars';
 import { computed, ref, useId, watch } from 'vue';
 import ChooseSignIn from './ChooseSignIn.vue';
 import ChosenSignIn from './ChosenSignIn.vue';

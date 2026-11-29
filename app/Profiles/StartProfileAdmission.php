@@ -6,7 +6,7 @@ namespace App\Profiles;
 
 use App\Access\Contracts\AuthoritySource;
 use App\Access\Contracts\StartProfileAdmission as StartProfileAdmissionContract;
-use App\Exceptions\CredentialRejected;
+use App\Exceptions\CredentialRefused;
 use App\Exceptions\ProfileMissing;
 use App\Sessions\Contracts\ProfileResolver;
 use App\Sessions\Exceptions\ProfileRetired;
@@ -15,7 +15,7 @@ use App\Values\StartProfileAuthority;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
- * Loads the admitted profile revision an agent's start was pinned to; any reason it cannot is the same rejected
+ * Loads the admitted profile revision an agent's start was pinned to; any reason it cannot is the same refused
  * credential, so a reply never says whether a profile exists.
  */
 final readonly class StartProfileAdmission implements StartProfileAdmissionContract
@@ -29,7 +29,7 @@ final readonly class StartProfileAdmission implements StartProfileAdmissionContr
                 $this->profiles->admittedPin(ProfileKey::from($profileKey), $revision),
             );
         } catch (ProfileRetired|ProfileMissing|ModelNotFoundException $cause) {
-            throw CredentialRejected::profileMismatched(previous: $cause);
+            throw CredentialRefused::profileMismatched(previous: $cause);
         }
     }
 }

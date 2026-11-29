@@ -7,8 +7,8 @@ import {
   JsonRequestFailed,
   postJson,
 } from "@/framework/jsonRequests";
-import { seconds, timeOfDay } from "@kit/format";
-import { newRequestId } from "@/kit/requestId";
+import { seconds, timeOfDay } from "@library/format";
+import { newRequestId } from "@/library/requestId";
 import {
   closeTerminalInterest,
   openTerminalInterest,

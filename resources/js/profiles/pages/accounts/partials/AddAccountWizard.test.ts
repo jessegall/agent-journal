@@ -75,19 +75,19 @@ vi.mock('@generated/routes/accounts', () => ({
 }));
 // The sign-in receipt is a loader read; a test queues the receipts the server answers, in order.
 const receipts: unknown[] = vi.hoisted(() => []);
-vi.mock('@kit/loaders', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@kit/loaders')>()),
+vi.mock('@library/loaders', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@library/loaders')>()),
     load: () => Promise.resolve({ status: 'ok', value: receipts.shift() ?? { status: 'pending' } }),
 }));
-vi.mock('@kit/xsrfToken', () => ({ xsrfToken: () => 'token' }));
-vi.mock('@kit/usePageChanges', () => ({
+vi.mock('@library/xsrfToken', () => ({ xsrfToken: () => 'token' }));
+vi.mock('@library/usePageChanges', () => ({
     formSendingHooks: () => ({
         onStart: () => undefined,
         onFinish: () => undefined,
     }),
 }));
 
-import { declaredLooks } from '@kit/testing/driverLooks';
+import { declaredLooks } from '@library/testing/driverLooks';
 import type {
     AccountRowData,
     DriverMethodsData,

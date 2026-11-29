@@ -27,6 +27,6 @@ final class ModelTimestampCastsTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($faults, 'Remove these timestamp casts.');
+        $this->assertNoResults($faults, 'Remove these timestamp casts.');
     }
 }

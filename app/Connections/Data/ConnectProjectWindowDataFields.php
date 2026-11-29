@@ -15,7 +15,7 @@ final class ConnectProjectWindowDataFields
     private bool $canIssue;
 
     /** @var list<string> */
-    private array $holdReasons;
+    private array $pauseReasons;
 
     private ReleaseOfferData $release;
 
@@ -50,9 +50,9 @@ final class ConnectProjectWindowDataFields
     }
 
     /** @param  list<string>  $reasons */
-    public function holdReasons(array $reasons): self
+    public function pauseReasons(array $reasons): self
     {
-        $this->holdReasons = $reasons;
+        $this->pauseReasons = $reasons;
 
         return $this;
     }
@@ -107,8 +107,8 @@ final class ConnectProjectWindowDataFields
             throw MissingFields::forType(ConnectProjectWindowData::class, 'canIssue');
         }
 
-        if (! isset($this->holdReasons)) {
-            throw MissingFields::forType(ConnectProjectWindowData::class, 'holdReasons');
+        if (! isset($this->pauseReasons)) {
+            throw MissingFields::forType(ConnectProjectWindowData::class, 'pauseReasons');
         }
 
         if (! isset($this->release)) {
@@ -135,7 +135,7 @@ final class ConnectProjectWindowDataFields
             serverName: $this->serverName,
             origin: $this->origin,
             canIssue: $this->canIssue,
-            holdReasons: $this->holdReasons,
+            pauseReasons: $this->pauseReasons,
             release: $this->release,
             projects: $this->projects,
             attempts: $this->attempts,

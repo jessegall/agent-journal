@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
 import { ref } from "vue";
-import Button from "@kit/Button";
-import Card from "@kit/Card";
-import Icon from "@kit/Icon";
-import Textarea from "@kit/Textarea";
+import Button from "@library/Button";
+import Card from "@library/Card";
+import Icon from "@library/Icon";
+import Textarea from "@library/Textarea";
 import type { QuestionEntryData } from "@generated/types/chat";
 import { answer as answerRoute } from "@generated/routes/chat";
 

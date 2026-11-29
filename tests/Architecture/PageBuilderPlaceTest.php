@@ -49,7 +49,7 @@ final class PageBuilderPlaceTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($outside);
+        $this->assertNoResults($outside);
     }
 
     public function test_only_the_declared_surface_and_section_contracts_count(): void

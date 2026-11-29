@@ -94,7 +94,7 @@ final readonly class ProblemPreferences
         return ProblemIgnore::query()
             ->byActor($owner)
             ->forProblem($problem)
-            ->forFingerprint($problem->fingerprint)
+            ->forDigest($problem->fingerprint)
             ->exists();
     }
 

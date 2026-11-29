@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\SettleDocument;
 
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
-use Domain\Documents\Exceptions\SettlementDenied;
+use Domain\Documents\Exceptions\SettlementRefused;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Support\RecordChangeGuard;
@@ -21,7 +21,7 @@ final readonly class SettleDocumentHandler extends DocumentCommandHandler
         $this->assertDocumentRevision($document, $command->expectedRevision);
 
         if (DocumentDraft::query()->ofDocument($document->id)->exists()) {
-            throw SettlementDenied::beingEdited($document->number);
+            throw SettlementRefused::beingEdited($document->number);
         }
 
         $this->changes->requireChangeOf($document);

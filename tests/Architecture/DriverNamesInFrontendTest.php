@@ -25,7 +25,7 @@ final class DriverNamesInFrontendTest extends TestCase
     /**
      * The files that may name a driver: tests, the test kit's faked looks, and the types generated from the server.
      */
-    private const string ALLOWED_FILE = '#\.test\.ts:|/resources/js/kit/testing/|/resources/js/types/generated/#';
+    private const string ALLOWED_FILE = '#\.test\.ts:|/resources/js/library/testing/|/resources/js/types/generated/#';
 
     public function test_no_frontend_file_names_a_driver(): void
     {
@@ -35,7 +35,7 @@ final class DriverNamesInFrontendTest extends TestCase
             fn (string $line): bool => preg_match(self::ALLOWED_FILE, $line) !== 1,
         ));
 
-        $this->assertNoFindings($found, self::HOW_TO_FIX);
+        $this->assertNoResults($found, self::HOW_TO_FIX);
     }
 
     public function test_a_frontend_file_naming_a_family_key_is_found_by_file_and_line(): void

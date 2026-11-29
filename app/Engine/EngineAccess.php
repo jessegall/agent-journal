@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine;
 
+use App\Access\Contracts\CleanupAdmission;
 use App\Access\Contracts\EngineGrant;
 use App\Access\Contracts\EngineTargetAccess;
-use App\Access\Contracts\MaintenanceAdmission;
 use App\Access\Values\FrameGrant;
 use App\Actors\Contracts\Actor;
 use App\Actors\SystemActor;
@@ -23,7 +23,7 @@ use PhpOption\Some;
  * What the engine may address in this operation, one grant at a time: a frame's target or a listener's declared
  * maintenance capability. It starts with no grant, so everything is refused until the engine grants something.
  */
-final class EngineAccess implements EngineTargetAccess, MaintenanceAdmission
+final class EngineAccess implements CleanupAdmission, EngineTargetAccess
 {
     private EngineGrant|FrameGrant $grant;
 
@@ -37,9 +37,9 @@ final class EngineAccess implements EngineTargetAccess, MaintenanceAdmission
         $this->grant = new FrameGrant($target, $frameId);
     }
 
-    public function grantMaintenance(string $capability): void
+    public function grantCleanup(string $capability): void
     {
-        $this->grant = new MaintenanceGrant($capability);
+        $this->grant = new CleanupGrant($capability);
     }
 
     public function frameGrantFor(Actor $actor): Option
@@ -68,9 +68,9 @@ final class EngineAccess implements EngineTargetAccess, MaintenanceAdmission
      * @param  Closure(): TResult  $work
      * @return TResult
      */
-    public function withinMaintenance(string $capability, Closure $work): mixed
+    public function withinCleanup(string $capability, Closure $work): mixed
     {
-        return $this->withinGrant(new MaintenanceGrant($capability), $work);
+        return $this->withinGrant(new CleanupGrant($capability), $work);
     }
 
     public function clear(): void
@@ -113,25 +113,25 @@ final class EngineAccess implements EngineTargetAccess, MaintenanceAdmission
      *
      * @throws EngineAccessRefused
      */
-    public function assertTargetOrMaintenanceGranted(StackTarget $target, string $capability): void
+    public function assertTargetOrCleanupGranted(StackTarget $target, string $capability): void
     {
-        if (! $this->grant->allowsTarget($target) && ! $this->allowsMaintenance($capability)) {
+        if (! $this->grant->allowsTarget($target) && ! $this->allowsCleanup($capability)) {
             throw EngineAccessRefused::forTarget($target, $this->grant->description());
         }
     }
 
-    public function allowsMaintenance(string $capability): bool
+    public function allowsCleanup(string $capability): bool
     {
-        return $this->grant instanceof EngineGrant && $this->grant->allowsMaintenance($capability);
+        return $this->grant instanceof EngineGrant && $this->grant->allowsCleanup($capability);
     }
 
     /**
      * @throws EngineAccessRefused
      */
-    public function assertMaintenanceGranted(string $capability): void
+    public function assertCleanupGranted(string $capability): void
     {
-        if (! $this->allowsMaintenance($capability)) {
-            throw EngineAccessRefused::forMaintenance($capability, $this->grant->description());
+        if (! $this->allowsCleanup($capability)) {
+            throw EngineAccessRefused::forCleanup($capability, $this->grant->description());
         }
     }
 

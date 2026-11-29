@@ -37,7 +37,7 @@ final class ProblemModelsTest extends TestCase
 
     private const string HOST = '01JHOST0000000000000000001';
 
-    public function test_a_new_problem_opens_at_version_one_with_its_fingerprint(): void
+    public function test_a_new_problem_opens_at_version_one_with_its_digest(): void
     {
         $observation = $this->observation();
 
@@ -45,10 +45,10 @@ final class ProblemModelsTest extends TestCase
         $read = Problem::query()->findOrFail($problem->id);
 
         $this->assertSame(
-            [$observation->subject->key(), ProblemStatus::Open, 1, $observation->fingerprint(), '15:13'],
+            [$observation->subject->key(), ProblemStatus::Open, 1, $observation->digest(), '15:13'],
             [$read->active_key, $read->status, $read->version, $read->fingerprint, $read->since->format('H:i')],
         );
-        $this->assertSame($observation->fingerprint(), $read->observation->fingerprint());
+        $this->assertSame($observation->digest(), $read->observation->stat());
     }
 
     public function test_two_opens_for_one_active_key_keep_one_row(): void

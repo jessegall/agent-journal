@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import Input from '@kit/Input';
-import Textarea from '@kit/Textarea';
-import Button from '@kit/Button';
+import Input from '@library/Input';
+import Textarea from '@library/Textarea';
+import Button from '@library/Button';
 import type {
     ProposalData,
     RequestWindowData,
@@ -12,7 +12,7 @@ import { computed, ref } from 'vue';
 
 /**
  * The owner's actions on one request: approve one evidence sample, approve the proposal with its proven reader, or
- * reject it with a reason. Approval is offered only while the request awaits it; each action names the revisions read.
+ * refuse it with a reason. Approval is offered only while the request awaits it; each action names the revisions read.
  */
 const props = defineProps<{
     data: RequestWindowData;
@@ -58,7 +58,7 @@ function approve(): void {
     });
 }
 
-function reject(): void {
+function refuse(): void {
     post(`/processes/proposals/${props.proposal.id}/rejection`, {
         reason: reason.value,
     });
@@ -99,7 +99,7 @@ function reject(): void {
             <Button variant="primary" type="submit" :disabled="!canApprove">
                 Approve revision {{ proposal.currentRevision }}
             </Button>
-            <Button variant="bordered" @click="reject">Reject</Button>
+            <Button variant="bordered" @click="refuse">Reject</Button>
         </div>
         <template v-if="!canApprove">
             <p>

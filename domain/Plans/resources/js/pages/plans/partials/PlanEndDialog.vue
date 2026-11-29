@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import Textarea from '@kit/Textarea';
+import Textarea from '@library/Textarea';
 import { nextTick, ref, useTemplateRef } from 'vue';
-import Button from '@kit/Button';
-import { keyedPost } from '@kit/keyedPost';
-import Dialog from '@kit/Dialog';
-import SendNotices from '@kit/SendNotices';
-import UnknownOutcomeActions from '@kit/UnknownOutcomeActions';
-import { useWindowReload } from '@kit/useWindowQuery';
+import Button from '@library/Button';
+import { keyedPost } from '@library/keyedPost';
+import Dialog from '@library/Dialog';
+import SendNotices from '@library/SendNotices';
+import UnknownOutcomeActions from '@library/UnknownOutcomeActions';
+import { useWindowReload } from '@library/useWindowQuery';
 import { cancelPlan as cancelRoute, finishPlan as finishRoute } from '@generated/routes/plans';
 import type { PlanStatus } from '@generated/types/plans';
-import { useHostProp } from '@kit/hostProp';
+import { useHostProp } from '@library/hostProp';
 
 /**
  * Cancels a plan with a reason or finishes it with a note, in a dialog that names it, posting the revision and state

@@ -1,8 +1,8 @@
 import { rename } from '@generated/routes/accounts';
 import type { AccountListData } from '@generated/types/accounts';
-import type { WindowResult } from '@kit/PageTypes';
+import type { WindowResult } from '@library/PageTypes';
 import { useForm } from '@inertiajs/vue3';
-import { formSendingHooks } from '@kit/usePageChanges';
+import { formSendingHooks } from '@library/usePageChanges';
 import { computed, ref, watch } from 'vue';
 
 /**

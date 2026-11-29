@@ -147,7 +147,7 @@ final class ProfilesServiceProvider extends ServiceProvider
 
         $this->callAfterResolving(
             Schedule::class,
-            fn (Schedule $schedule) => $schedule->command('accounts:reconcile')->everyMinute()->withoutOverlapping(),
+            fn (Schedule $schedule) => $schedule->command('accounts:end-overdue')->everyMinute()->withoutOverlapping(),
         );
 
         $authorizers->register(Agent::class, ProfileAuthorizerProvider::class);

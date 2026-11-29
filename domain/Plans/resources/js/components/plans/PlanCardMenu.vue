@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import Icon from '@kit/Icon';
-import Menu from '@kit/Menu';
-import MenuItem from '@kit/MenuItem';
-import MenuItemLabel from '@kit/MenuItemLabel';
+import Icon from '@library/Icon';
+import Menu from '@library/Menu';
+import MenuItem from '@library/MenuItem';
+import MenuItemLabel from '@library/MenuItemLabel';
 import type { PlanCardData } from '@generated/types/plans';
 import { planName } from '../../planLooks';
 import StartPlanForm from './StartPlanForm.vue';

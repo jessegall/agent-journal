@@ -70,3 +70,23 @@ shielded	metaphor (doc 161): say redacted
 shields	metaphor (doc 161): say redacts
 alarmed	metaphor (doc 161): a recorded warning about a host is a warning
 sunk	metaphor (doc 161): a command the test bus takes in place of its handler is recorded (CommandRecorder)
+withdraw	vague (doc 161): a request taken back is cancelled (CancelAsk, CancelRuleProposal)
+withdrawn	vague (doc 161): say cancelled
+waive	vague (doc 161): a wait passed over is skipped (SkipTaskWait)
+waived	vague (doc 161): say skipped
+pool	filler (doc 161): the records an auto-assignment draws from are its candidates
+pools	filler (doc 161): say candidates
+denied	one word for one thing (doc 161): say refused or refusal; deny stays only for a permission's verdict
+rejected	one word for one thing (doc 161): say refused or refusal
+reject	one word for one thing (doc 161): say refuse
+declined	one word for one thing (doc 161): say refused or refusal
+decline	one word for one thing (doc 161): say refuse
+disallowed	one word for one thing (doc 161): say refused or refusal
+disallow	one word for one thing (doc 161): say refuse
+withheld	one word for one thing (doc 161): say refused or refusal
+checksum	one word for one thing (doc 161): say digest
+snippet	one word for one thing (doc 161): say excerpt
+passage	one word for one thing (doc 161): say excerpt
+canceled	spelling (doc 161): say cancelled
+labeled	spelling (doc 161): say labelled
+normalized	spelling (doc 161): say normalised

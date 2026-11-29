@@ -14,7 +14,7 @@ use App\Support\ActorReference;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
-use App\Support\PoolReference;
+use App\Support\CandidatesReference;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskType;
 use Domain\Tasks\TasksDomain;
@@ -25,7 +25,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 /**
- * The owner switches an agent's pool off at the revision they read.
+ * The owner switches an agent's candidates off at the revision they read.
  */
 #[TestsCommand(DisableAutoAssignmentCommand::class)]
 final class DisableAutoAssignmentTest extends TestCase
@@ -64,10 +64,10 @@ final class DisableAutoAssignmentTest extends TestCase
         return DomainBoot::withRequirements(TasksDomain::class);
     }
 
-    public function test_an_enabled_pool_is_switched_off(): void
+    public function test_an_enabled_candidates_is_switched_off(): void
     {
-        $pool = new PoolReference('tasks.named', null, [Task::factory()->create()->id]);
-        $this->runCommand(new EnableAutoAssignmentCommand(new AutoAssignmentInput($this->key, $pool, 1), 0));
+        $candidates = new CandidatesReference('tasks.named', null, [Task::factory()->create()->id]);
+        $this->runCommand(new EnableAutoAssignmentCommand(new AutoAssignmentInput($this->key, $candidates, 1), 0));
 
         $this->runCommand(new DisableAutoAssignmentCommand($this->key, 1));
 

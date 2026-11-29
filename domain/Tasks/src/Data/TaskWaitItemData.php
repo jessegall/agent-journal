@@ -14,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The other task of one wait as the task reader lists it: a task with its number, title and state; a removed task,
  * kept unresolved; or a task the caller may not see, named only as a prerequisite they cannot see. Whether the wait is
- * met, and who waived it, when and why when it was waived.
+ * met, and who skipped it, when and why when it was skipped.
  */
 #[TypeScript]
 final class TaskWaitItemData extends Data
@@ -25,10 +25,10 @@ final class TaskWaitItemData extends Data
         public readonly string|Optional $number = new Optional(),
         public readonly string|Optional $title = new Optional(),
         public readonly TaskStatus|Optional $status = new Optional(),
-        public readonly string|Optional $waivedAt = new Optional(),
-        public readonly string|Optional $waivedByType = new Optional(),
-        public readonly string|Optional $waivedById = new Optional(),
-        public readonly string|Optional $waiveReason = new Optional(),
+        public readonly string|Optional $skippedAt = new Optional(),
+        public readonly string|Optional $skippedByType = new Optional(),
+        public readonly string|Optional $skippedById = new Optional(),
+        public readonly string|Optional $skipReason = new Optional(),
     ) {}
 
     public static function ofLink(TaskWaitLink $link): self
@@ -39,10 +39,10 @@ final class TaskWaitItemData extends Data
             'number' => $link->number === null ? null : (string) $link->number,
             'title' => $link->title,
             'state' => $link->status,
-            'waivedAt' => $link->waivedAt?->toIso8601String(),
-            'waivedByType' => $link->waivedBy?->type,
-            'waivedById' => $link->waivedBy?->id,
-            'waiveReason' => $link->waiveReason,
+            'waivedAt' => $link->skippedAt?->toIso8601String(),
+            'waivedByType' => $link->skippedBy?->type,
+            'waivedById' => $link->skippedBy?->id,
+            'waiveReason' => $link->skipReason,
         ], fn (mixed $itemValue) => $itemValue !== null));
     }
 }

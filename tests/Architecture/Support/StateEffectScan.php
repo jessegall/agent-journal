@@ -48,9 +48,9 @@ final readonly class StateEffectScan implements FileScan
         return 'state-effects-2';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
-        $findings = [];
+        $results = [];
         $finder = new NodeFinder();
 
         $inStates = str_contains($file->path, '/States/');
@@ -61,12 +61,12 @@ final readonly class StateEffectScan implements FileScan
 
             foreach ($type->getMethods() as $method) {
                 foreach ($finder->find($method->stmts ?? [], fn (Node $node) => self::isEffect($node)) as $call) {
-                    $findings[] = sprintf('%d %s::%s %s', $call->getStartLine(), $name, $method->name, self::callOf($call));
+                    $results[] = sprintf('%d %s::%s %s', $call->getStartLine(), $name, $method->name, self::callOf($call));
                 }
             }
         }
 
-        return $findings;
+        return $results;
     }
 
     /**

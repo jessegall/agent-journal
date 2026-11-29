@@ -7,7 +7,7 @@ namespace App\Agents\Commands\ContinueStart;
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Bus\Contracts\AgentStartCommand;
-use App\Policies\AgentMaintenancePolicy;
+use App\Policies\AgentCleanupPolicy;
 use App\Sessions\StartReceipt;
 use App\Support\Command;
 
@@ -18,7 +18,7 @@ use App\Support\Command;
  *
  * @extends Command<StartReceipt>
  */
-#[Authorize(AgentMaintenancePolicy::class, AccessType::Create)]
+#[Authorize(AgentCleanupPolicy::class, AccessType::Create)]
 final readonly class ContinueStartCommand extends Command implements AgentStartCommand
 {
     public function __construct(

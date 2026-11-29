@@ -26,7 +26,7 @@ final readonly class WaitForOpenNavigation implements Pipe
             $raise->owner,
             $raise->runtime,
             $raise->request->scriptGoal(),
-            $raise->fingerprint(),
+            $raise->digest(),
         )) {
             return NavigationRaiseAnswer::wait($this->retryAfterSeconds);
         }

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Commands;
 
 use App\Agents\Exceptions\StackAlreadyClosed;
+use App\Assignments\CandidatesMembers;
 use App\Assignments\Contracts\AssignmentQuery;
-use App\Assignments\PoolMembers;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\ListenerRegistry;
 use App\Models\Agents\AgentSession;
@@ -18,8 +18,8 @@ use Closure;
 use Domain\Tasks\Commands\AddTaskWait\AddTaskWaitCommand;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\FinishTask\FinishTaskCommand;
+use Domain\Tasks\Commands\SkipTaskWait\SkipTaskWaitCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
-use Domain\Tasks\Commands\WaiveTaskWait\WaiveTaskWaitCommand;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskBlocked;
 use Domain\Tasks\Events\TaskCancelled;
@@ -153,7 +153,7 @@ final class StartTaskTest extends TestCase
         );
     }
 
-    public function test_an_unmet_wait_keeps_the_task_out_of_starts_and_the_pool_until_its_prerequisite_finishes(): void
+    public function test_an_unmet_wait_keeps_the_task_out_of_starts_and_the_candidates_until_its_prerequisite_finishes(): void
     {
         $this->prerequisite = $this->tasks()->createTask('Prepare records');
         $this->dependent = $this->tasks()->createTask('Publish records');
@@ -184,7 +184,7 @@ final class StartTaskTest extends TestCase
         $this->runCommand(new AddTaskWaitCommand($this->dependent->id, $this->prerequisite->id));
 
         $this->runCommand(
-            new WaiveTaskWaitCommand($this->dependent->id, $this->prerequisite->id, 'Done by hand.'),
+            new SkipTaskWaitCommand($this->dependent->id, $this->prerequisite->id, 'Done by hand.'),
         );
 
         $this->assertContains($this->dependent->id, $this->pooled());
@@ -302,7 +302,7 @@ final class StartTaskTest extends TestCase
     private function pooled(): array
     {
         return Task::resolveCandidates(
-            PoolMembers::all(),
+            CandidatesMembers::all(),
             $this->app->make(AssignmentQuery::class)->assignedIds(TaskType::linkType()),
             50,
         )->ids;

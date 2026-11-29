@@ -47,7 +47,7 @@ final class PageHierarchyTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($faults);
+        $this->assertNoResults($faults);
     }
 
     /**

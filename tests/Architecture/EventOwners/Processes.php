@@ -27,6 +27,7 @@ use App\Events\Processes\ProcessRunOutcomeUserRevoked;
 use App\Events\Processes\ProcessRunOutlasted;
 use App\Events\Processes\ProcessRunStopped;
 use App\Events\Processes\ProcessRunUpdateCounted;
+use App\Events\Processes\ProposedRuleRefused;
 use App\Events\Processes\ReaderPositionAdvanced;
 use App\Events\Processes\ReaderPositionFailed;
 use App\Events\Processes\ReaderPositionRewound;
@@ -34,9 +35,8 @@ use App\Events\Processes\ResultReceiptSuperseded;
 use App\Events\Processes\RuleActivated;
 use App\Events\Processes\RuleProposalAdopted;
 use App\Events\Processes\RuleProposalApproved;
-use App\Events\Processes\RuleProposalRejected;
-use App\Events\Processes\RuleProposalWithdrawn;
-use App\Events\Processes\RuleRejected;
+use App\Events\Processes\RuleProposalCancelled;
+use App\Events\Processes\RuleProposalRefusedByOwner;
 use App\Events\Processes\RuleRetired;
 use App\Events\Processes\RunChanged;
 use App\Events\Processes\RunOutcomeRecorded;
@@ -87,11 +87,11 @@ return [
             'app/CommandRules/RuleApprovals.php',
         ],
     ],
-    RuleRejected::class => [
+    ProposedRuleRefused::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [
-            'app/CommandRules/Commands/RejectRuleProposal/RejectRuleProposalHandler.php',
+            'app/CommandRules/Commands/RefuseRuleProposal/RefuseRuleProposalHandler.php',
         ],
     ],
     RuleRetired::class => [
@@ -206,12 +206,12 @@ return [
         'producers' => [],
         'sample' => fn () => new EvidencePermitExpired('permit'),
     ],
-    RuleProposalWithdrawn::class => [
+    RuleProposalCancelled::class => [
         'role' => EventRole::RowFact,
         'owner' => 'RuleProposal::withdraw',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new RuleProposalWithdrawn('proposal'),
+        'sample' => fn () => new RuleProposalCancelled('proposal'),
     ],
     RuleProposalAdopted::class => [
         'role' => EventRole::RowFact,
@@ -311,11 +311,11 @@ return [
         'producers' => [],
         'sample' => fn () => new RuleProposalApproved('proposal'),
     ],
-    RuleProposalRejected::class => [
+    RuleProposalRefusedByOwner::class => [
         'role' => EventRole::RowFact,
         'owner' => 'RuleProposal::reject',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new RuleProposalRejected('proposal'),
+        'sample' => fn () => new RuleProposalRefusedByOwner('proposal'),
     ],
 ];

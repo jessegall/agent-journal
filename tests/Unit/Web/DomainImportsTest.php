@@ -49,7 +49,7 @@ final class DomainImportsTest extends TestCase
         File::put("{$this->root}/plans/js/Index.vue", <<<'VUE'
             <script setup lang="ts">
             import { ref } from 'vue';
-            import Button from '@kit/Button';
+            import Button from '@library/Button';
             import type { PlanListData } from '@generated/types/plans';
             import { list } from '@generated/routes/plans';
             import PlanCard from './PlanCard.vue';

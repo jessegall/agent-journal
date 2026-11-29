@@ -7,7 +7,7 @@ namespace App\Support;
 use App\Agents\Data\DriverRequestStatus;
 use App\Agents\Drivers\Enums\DriverOperation;
 use App\Agents\Drivers\Enums\DriverSwitchStage;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Enums\SessionProcessStatus;
 use App\Agents\Enums\StatusActionType;
@@ -180,15 +180,15 @@ final class AgentStatusDecision
 
         $hold = $runtime->hold;
 
-        if ($hold === HoldReason::None) {
+        if ($hold === PauseReason::None) {
             return null;
         }
 
         $copy = HoldText::of($hold, $evidence->hasTerminal);
 
         $state = match ($hold) {
-            HoldReason::LoginRequired => SessionActivityStatus::WaitingForSignIn,
-            HoldReason::Compacting => SessionActivityStatus::Working,
+            PauseReason::LoginRequired => SessionActivityStatus::WaitingForSignIn,
+            PauseReason::Compacting => SessionActivityStatus::Working,
             default => SessionActivityStatus::Idle,
         };
 

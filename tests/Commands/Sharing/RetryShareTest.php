@@ -136,7 +136,7 @@ final class RetryShareTest extends SharingTestCase
         $summary = $this->runOwner(
             fn (string $key) => new CreateShareCommand(
                 $saved->previewId,
-                $saved->checksum,
+                $saved->digest,
                 ShareDuration::STANDARD_MINUTES,
                 $key,
             ),

@@ -10,7 +10,7 @@ use App\Actors\Contracts\ActorAttention;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Agents\DriverRequestLedger;
 use App\Agents\Drivers\Commands\NotifyRequestProgress\NotifyRequestProgressCommand;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Drivers\Values\MenuStep;
 use App\Assignments\Contracts\AssignmentTransaction;
@@ -158,7 +158,7 @@ final class ProveNavigationTest extends TestCase
         $stalled = DriverRequest::query()->findOrFail($navigation->driver_request_id);
         $this->assertSame(RequestProgress::Applied, $stalled->progress);
         $runtime = AgentRuntime::query()->findOrFail($navigation->agent_runtime_id);
-        $this->assertSame(HoldReason::None, $runtime->hold_reason);
+        $this->assertSame(PauseReason::None, $runtime->pause_reason);
     }
 
     public function test_a_proof_seen_for_a_step_resumes_the_key_script_at_its_next_step(): void

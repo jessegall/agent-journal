@@ -18,7 +18,7 @@ use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Enums\AdmissionRefusalCode;
 use App\CommandRules\Enums\OutputRequirement;
 use App\CommandRules\Enums\ParseOutcome;
-use App\CommandRules\Enums\RequestHoldReason;
+use App\CommandRules\Enums\RequestPauseReason;
 use App\Exceptions\CommandRuleConflict;
 use App\Exceptions\ExecutionPlanRefused;
 use App\Models\CommandRules\CommandRequest;
@@ -137,7 +137,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         }
 
         $refusal = $this->unknownRefusal($tree, $classification, $context)
-            ?? $this->deniedOrMistimed($tree, $classification, $this->actors->actor());
+            ?? $this->refusedOrMistimed($tree, $classification, $this->actors->actor());
 
         if ($refusal !== null) {
             return $refusal;
@@ -179,10 +179,10 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             );
         }
 
-        $denied = $this->deniedOrMistimed($tree, $classification, $actor);
+        $refused = $this->refusedOrMistimed($tree, $classification, $actor);
 
-        if ($denied !== null) {
-            return $denied;
+        if ($refused !== null) {
+            return $refused;
         }
 
         foreach ($classification->parts as $part) {
@@ -191,7 +191,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
                 $code = AdmissionRefusalCode::ReaderRequired;
                 $refusal = $this->partRefusal($code, $tree, $part, $reason, $this->explain());
 
-                return $this->held($refusal, $part, $tree, $context, RequestHoldReason::ReaderRequired);
+                return $this->held($refusal, $part, $tree, $context, RequestPauseReason::ReaderRequired);
             }
         }
 
@@ -228,7 +228,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             if (! $part->isKnown()) {
                 $unknown = $this->unknown($tree, $part);
 
-                return $this->held($unknown, $part, $tree, $context, RequestHoldReason::UnknownCommand);
+                return $this->held($unknown, $part, $tree, $context, RequestPauseReason::UnknownCommand);
             }
         }
 
@@ -239,7 +239,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
      * The refusal of the first part the actor's permissions do not admit, or of a verification outside its phase's
      * time, or none.
      */
-    private function deniedOrMistimed(
+    private function refusedOrMistimed(
         ShellTree $tree,
         Classification $classification,
         ActorReference $actor,
@@ -297,9 +297,9 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             return null;
         }
 
-        $code = $permissions->deniedPatterns->matchesAny($argv)
-            ? AdmissionRefusalCode::CommandDenied
-            : AdmissionRefusalCode::ClassDenied;
+        $code = $permissions->refusedPatterns->matchesAny($argv)
+            ? AdmissionRefusalCode::CommandRefused
+            : AdmissionRefusalCode::ClassRefused;
 
         $classes = implode(', ', $classes->values());
 
@@ -327,7 +327,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         PartClassification $part,
         ShellTree $tree,
         ExecutionContext $context,
-        RequestHoldReason $reason,
+        RequestPauseReason $reason,
     ): AdmissionRefusal {
         $operation = $part->contracts === [] ? $part->program->family ?? 'unknown' : $part->contracts[0]->operation;
         $digest = hash('sha256', $operation);

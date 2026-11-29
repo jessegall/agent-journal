@@ -6,7 +6,7 @@ namespace App\Agents\Commands\InterruptAgent;
 
 use App\Agents\DriverRequestLedger;
 use App\Agents\Drivers\Enums\DriverOperation;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Bus\Contracts\CommandHandler;
 use App\Values\DriverReceipt;
 use App\Values\DriverRequestPayload;
@@ -24,7 +24,7 @@ final readonly class InterruptAgentHandler implements CommandHandler
             DriverRequestPayload::nothing(),
         );
 
-        $this->requests->holdRuntime($command->target(), HoldReason::Interrupted);
+        $this->requests->holdRuntime($command->target(), PauseReason::Interrupted);
 
         return $request->receipt;
     }

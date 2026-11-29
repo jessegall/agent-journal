@@ -108,7 +108,7 @@ final class UpgradeIdleHostTest extends TestCase
         $bus = $this->app->make(CommandBus::class);
         $command = new UpgradeIdleHostCommand($this->hostId(), self::RELEASE);
 
-        $this->app->make(CommandEntrance::class)->through(CommandEntry::EngineMaintenance, fn () => $this->assertThrows(
+        $this->app->make(CommandEntrance::class)->through(CommandEntry::EngineCleanup, fn () => $this->assertThrows(
             fn () => $bus->run($command),
             CommandNotRegistered::class,
         ));

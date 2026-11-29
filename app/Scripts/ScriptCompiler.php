@@ -50,6 +50,6 @@ final readonly class ScriptCompiler
             );
         }
 
-        return $graph->compiled($handlerEntries, $source->hash());
+        return $graph->compiled($handlerEntries, $source->digest());
     }
 }

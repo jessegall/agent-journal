@@ -7,7 +7,7 @@ namespace Tests\Commands\Assignments;
 use App\Accounts\Enums\CommandEntry;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\SystemActor;
-use App\Assignments\Commands\AssignRecordForMaintenance\AssignRecordForMaintenanceCommand;
+use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupCommand;
 use App\Assignments\Commands\ReassignRecord\ReassignRecordCommand;
 use App\Assignments\Commands\UnassignRecord\UnassignRecordCommand;
 use App\Bus\CommandEntrance;
@@ -25,7 +25,7 @@ use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
-#[TestsCommand(AssignRecordForMaintenanceCommand::class)]
+#[TestsCommand(AssignRecordForCleanupCommand::class)]
 final class AssignRecordForMaintenanceTest extends TestCase
 {
     use CommitsHookRows;
@@ -48,20 +48,20 @@ final class AssignRecordForMaintenanceTest extends TestCase
             'writing-helper',
         )->agentCalled('Recipient')->assigneeIdentity();
         $this->actAsEngine();
-        $this->app->make(EngineAccess::class)->grantMaintenance(AssignRecordForMaintenanceCommand::FILL_SCOPE);
+        $this->app->make(EngineAccess::class)->grantCleanup(AssignRecordForCleanupCommand::FILL_SCOPE);
         $this->app->make(RequestKey::class)->set('engine-fill');
         $bus = $this->app->make(CommandBus::class);
         $this->assertThrows(
-            fn () => $bus->run(new AssignRecordForMaintenanceCommand($record, $holder)),
+            fn () => $bus->run(new AssignRecordForCleanupCommand($record, $holder)),
             CommandNotRegistered::class,
         );
 
-        $this->app->make(CommandEntrance::class)->through(CommandEntry::EngineMaintenance, function () use (
+        $this->app->make(CommandEntrance::class)->through(CommandEntry::EngineCleanup, function () use (
             $bus,
             $record,
             $holder,
         ): void {
-            $result = $bus->run(new AssignRecordForMaintenanceCommand($record, $holder));
+            $result = $bus->run(new AssignRecordForCleanupCommand($record, $holder));
             $assignment = $result->outcomes[0]->current;
             $this->assertNotNull($assignment);
             $this->assertTrue($assignment->holder()->isSameAs($holder));
@@ -86,14 +86,14 @@ final class AssignRecordForMaintenanceTest extends TestCase
         $this->actAsEngine();
         $bus = $this->app->make(CommandBus::class);
         $assign = fn () => $this->app->make(CommandEntrance::class)->through(
-            CommandEntry::EngineMaintenance,
-            fn () => $bus->run(new AssignRecordForMaintenanceCommand($record, $holder)),
+            CommandEntry::EngineCleanup,
+            fn () => $bus->run(new AssignRecordForCleanupCommand($record, $holder)),
         );
         $this->app->make(RequestKey::class)->set('missing-scope');
         $this->assertThrows($assign, EngineAccessRefused::class);
-        $this->app->make(EngineAccess::class)->grantMaintenance('another.scope');
+        $this->app->make(EngineAccess::class)->grantCleanup('another.scope');
         $this->app->make(RequestKey::class)->set('different-scope');
-        $this->assertThrows($assign, EngineAccessRefused::class, AssignRecordForMaintenanceCommand::FILL_SCOPE);
+        $this->assertThrows($assign, EngineAccessRefused::class, AssignRecordForCleanupCommand::FILL_SCOPE);
         $this->assertFalse(AssignmentRecord::query()->forRecord($record)->exists());
     }
 

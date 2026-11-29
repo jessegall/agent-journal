@@ -8,10 +8,10 @@ import type { TextCommentLocation } from '@generated/types/comments';
  */
 const props = defineProps<{ location: TextCommentLocation }>();
 
-type LinePiece = { text: string; marked: boolean };
+type LineExcerpt = { text: string; marked: boolean };
 
 /** One source line by its number in the whole text, split into marked and plain pieces. */
-type SourceLine = { number: number; pieces: LinePiece[] };
+type SourceLine = { number: number; pieces: LineExcerpt[] };
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();

@@ -12,7 +12,7 @@ use App\Processes\Enums\ClaimedOutcome;
 enum Outcome: string
 {
     case Passed = 'passed';
-    case Findings = 'findings';
+    case Results = 'findings';
     case ExecutionError = 'execution_error';
 
     /**
@@ -23,7 +23,7 @@ enum Outcome: string
     {
         return match ($this) {
             self::Passed => $claimed === ClaimedOutcome::Passed,
-            self::Findings => $claimed === ClaimedOutcome::Failed,
+            self::Results => $claimed === ClaimedOutcome::Failed,
             self::ExecutionError => $claimed !== ClaimedOutcome::Passed,
         };
     }

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Accounts\Commands\ReleaseAccountRemoval;
 
-use App\Accounts\Commands\CancelAccountUses\CancelAccountUsesCommand;
-use App\Accounts\Commands\HoldAccountUses\HoldAccountUsesCommand;
-use App\Accounts\Contracts\AccountUses;
+use App\Accounts\Commands\CancelAccountStarts\CancelAccountStartsCommand;
+use App\Accounts\Commands\PauseAccountStarts\PauseAccountStartsCommand;
+use App\Accounts\Contracts\AccountStarts;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Accounts\Account;
@@ -16,11 +16,11 @@ use Generator;
 final readonly class ReleaseAccountRemovalHandler implements CommandHandler
 {
     public function __construct(
-        private AccountUses $uses,
+        private AccountStarts $starts,
     ) {}
 
     /**
-     * @return Generator<int, HoldAccountUsesCommand|CancelAccountUsesCommand, mixed, bool>
+     * @return Generator<int, PauseAccountStartsCommand|CancelAccountStartsCommand, mixed, bool>
      */
     public function handle(ReleaseAccountRemovalCommand $command): Generator
     {
@@ -32,11 +32,11 @@ final readonly class ReleaseAccountRemovalHandler implements CommandHandler
 
         $identity = $account->recordIdentity;
 
-        yield new HoldAccountUsesCommand($identity);
+        yield new PauseAccountStartsCommand($identity);
 
-        yield new CancelAccountUsesCommand($identity);
+        yield new CancelAccountStartsCommand($identity);
 
-        if (! $this->uses->counts([$identity])->isEmpty()) {
+        if (! $this->starts->counts([$identity])->isEmpty()) {
             return false;
         }
 

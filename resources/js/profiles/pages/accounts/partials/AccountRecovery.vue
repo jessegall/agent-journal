@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { useAppContext } from '@kit/appContext';
+import { useAppContext } from '@library/appContext';
 import type { PendingAttemptCleanupData } from '@generated/types/accounts';
 import { retrySignInCleanup } from '@generated/routes/accounts';
 import { useForm } from '@inertiajs/vue3';
-import Button from '@kit/Button';
-import { formSendingHooks } from '@kit/usePageChanges';
+import Button from '@library/Button';
+import { formSendingHooks } from '@library/usePageChanges';
 import { cleanupProblemText } from '../../../accountLooks';
 
 const { driverLabel } = useAppContext();

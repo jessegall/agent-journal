@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plans\Commands\CancelPlanReview;
+
+use App\Agents\Enums\AccessType;
+use App\Attributes\Commands\Authorize;
+use App\Support\Command;
+use Domain\Plans\Policies\PlanPolicy;
+
+/**
+ * Withdraws a plan's review before a decision: the edition records the withdrawal and the plan is Planned again.
+ *
+ * @extends Command<null>
+ */
+#[Authorize(PlanPolicy::class, AccessType::Edit)]
+final readonly class CancelPlanReviewCommand extends Command
+{
+    public function __construct(public string $planId) {}
+}

@@ -73,7 +73,7 @@ final class AccountStartSettings
         $this->startFlags[] = $flag;
     }
 
-    public function keepAccountSetting(string $name, string $variableText): void
+    public function saveAccountSetting(string $name, string $variableText): void
     {
         $this->accountSettings[] = new StartSetting($name, $variableText);
     }
@@ -97,7 +97,7 @@ final class AccountStartSettings
         $this->protectionSettings = $settings;
     }
 
-    public function holdFor(string $version, string $binaryDigest, string $arrangement): void
+    public function pauseFor(string $version, string $binaryDigest, string $arrangement): void
     {
         $this->build = $version;
         $this->binaryDigest = $binaryDigest;

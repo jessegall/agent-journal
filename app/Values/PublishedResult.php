@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Values;
 
-use App\Processes\Enums\AssessmentOutcome;
+use App\Processes\Enums\ResultOutcome;
 use Carbon\CarbonImmutable;
 
 /**
@@ -17,7 +17,7 @@ final readonly class PublishedResult
         public string $receiptId,
         public string $runId,
         public string $operation,
-        public AssessmentOutcome $outcome,
+        public ResultOutcome $outcome,
         public CarbonImmutable $publishedAt,
     ) {}
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Processes\Enums\RuntimeActivity;
 use App\Settings\Data\RuntimeSetting;
 use Spatie\LaravelData\Data;
@@ -23,7 +23,7 @@ final class RuntimeStatus extends Data
         public readonly string $sessionId,
         public readonly string $driver,
         public readonly RuntimeActivity $activity,
-        public readonly HoldReason $hold,
+        public readonly PauseReason $hold,
         public readonly RuntimeSetting $model,
         public readonly RuntimeSetting $effort,
         public readonly int|null $observationAgeSeconds,

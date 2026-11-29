@@ -7,10 +7,10 @@ import LayoutPart from "@/components/layout/LayoutPart.vue";
 import LayoutReaderBox from "@/components/layout/LayoutReaderBox.vue";
 import LayoutSettingBox from "@/components/layout/LayoutSettingBox.vue";
 import LayoutSettingsBox from "@/components/layout/LayoutSettingsBox.vue";
-import ListReaderLayout from "@/components/kit/ListReaderLayout.vue";
-import Card from "@/components/kit/Card.vue";
-import SettingGroup from "@/components/kit/SettingGroup.vue";
-import SwitchCase from "@/components/kit/SwitchCase.vue";
+import ListReaderLayout from "@/components/library/ListReaderLayout.vue";
+import Card from "@/components/library/Card.vue";
+import SettingGroup from "@/components/library/SettingGroup.vue";
+import SwitchCase from "@/components/library/SwitchCase.vue";
 import type { LayoutPartData } from "@/generated/types/core";
 
 // A box of a declared layout, by its style: a divider, a row, a card, a reader, the settings parts, a page with its

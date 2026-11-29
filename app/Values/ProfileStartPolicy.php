@@ -46,7 +46,7 @@ final class ProfileStartPolicy extends Data
     /**
      * The global defaults of the type for a preferred driver: every policy field from the defaults.
      */
-    public static function defaultsFor(ProfileBase $type, string|null $preferredDriver, string $configurationHash): self
+    public static function defaultsFor(ProfileBase $type, string|null $preferredDriver, string $configurationDigest): self
     {
         return new self(
             $preferredDriver,
@@ -54,7 +54,7 @@ final class ProfileStartPolicy extends Data
             StopConditions::from(['conditions' => $type->defaultStopConditions()]),
             self::defaultExecution($type),
             ProfileProvenance::from([
-                'configuration_hash' => $configurationHash,
+                'configuration_hash' => $configurationDigest,
                 'origins' => array_map(fn (string $field) => FieldOrigin::from([
                     'field' => $field,
                     'origin' => PolicyOriginType::GlobalDefault,
@@ -78,9 +78,9 @@ final class ProfileStartPolicy extends Data
     /**
      * The hash of the activated configuration this policy came from.
      */
-    public function configurationHash(): string
+    public function configurationDigest(): string
     {
-        return $this->provenance->configurationHash;
+        return $this->provenance->configurationDigest;
     }
 
     public function allowsOperation(Operation $operation): bool
@@ -101,7 +101,7 @@ final class ProfileStartPolicy extends Data
             $this->execution,
             $profileKey,
             $revision,
-            $this->configurationHash(),
+            $this->configurationDigest(),
         );
     }
 }

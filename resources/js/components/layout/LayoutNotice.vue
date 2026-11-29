@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import EmptyState from "@/components/kit/EmptyState.vue";
-import RowSkeleton from "@/components/kit/RowSkeleton.vue";
-import StaleListNotice from "@/components/kit/StaleListNotice.vue";
-import SwitchCase from "@/components/kit/SwitchCase.vue";
+import EmptyState from "@/components/library/EmptyState.vue";
+import RowSkeleton from "@/components/library/RowSkeleton.vue";
+import StaleListNotice from "@/components/library/StaleListNotice.vue";
+import SwitchCase from "@/components/library/SwitchCase.vue";
 import { useHostProp } from "@/framework/hostProp";
 import type { LayoutPartData } from "@/generated/types/core";
 

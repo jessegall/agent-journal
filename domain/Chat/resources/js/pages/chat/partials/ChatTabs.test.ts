@@ -2,15 +2,15 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentOptionData } from "@generated/types/chat";
-import { declaredLooks } from "@kit/testing/driverLooks";
+import { declaredLooks } from "@library/testing/driverLooks";
 
 // The chats chosen, each as the agent its reload named and the props it read.
 const visited: string[] = [];
 const reloaded: string[][] = [];
 let chatIsShown = true;
 
-vi.mock("@kit/useWindowQuery", async (importOriginal) => ({
-  ...await importOriginal<typeof import("@kit/useWindowQuery")>(),
+vi.mock("@library/useWindowQuery", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@library/useWindowQuery")>(),
   isWindowShown: () => chatIsShown,
 }));
 
@@ -31,7 +31,7 @@ vi.mock("@inertiajs/vue3", () => ({
   },
 }));
 // The server makes the new chat's agent and flashes its id back.
-vi.mock("@kit/keyedPost", () => ({
+vi.mock("@library/keyedPost", () => ({
   keyedPost: (
     url: string,
     body: Record<string, unknown>,

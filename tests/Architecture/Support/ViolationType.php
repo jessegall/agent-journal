@@ -12,7 +12,7 @@ enum ViolationType: string
     case UndeclaredDomain = 'undeclared-domain';
     case PrivateType = 'private-type';
     case PrivateTypeInSignature = 'private-type-in-signature';
-    case DisallowedCategory = 'disallowed-category';
+    case RefusedCategory = 'disallowed-category';
     case CompositionMisuse = 'composition-misuse';
     case BindingMisuse = 'binding-misuse';
     case PrivateEventListenedTo = 'private-event-listened-to';
@@ -66,7 +66,7 @@ enum ViolationType: string
                 $violation->detail,
                 $violation->owner,
             ),
-            self::DisallowedCategory => sprintf(
+            self::RefusedCategory => sprintf(
                 'exports %s, which is %s; an owner publishes only interfaces, enums, immutable values and its own exceptions',
                 $violation->subject,
                 $violation->detail,

@@ -10,7 +10,7 @@ use App\Profiles\Data\PolicyOverrideData;
 use App\Profiles\Data\ProfileConfigurationData;
 use App\Profiles\Data\ProposedProfileData;
 use App\Profiles\Data\ProposedStopConditionData;
-use App\Profiles\Data\WithheldGrantData;
+use App\Profiles\Data\RefusedGrantData;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\Exceptions\ProfileProposalRefused;
 use App\Values\ProfileBase;
@@ -138,10 +138,10 @@ final readonly class ProfileProposal
                 $fields->stopConditions,
             ),
             array_map(
-                fn (WithheldGrantData $withheld) => $withheld->toWithheldGrant(),
-                $fields->withheldGrants,
+                fn (RefusedGrantData $refused) => $refused->toRefusedGrant(),
+                $fields->refusedGrants,
             ),
-            $fields->deniedCommands,
+            $fields->refusedCommands,
             self::supervisors($profile),
             $fields->instancePolicy($key),
             $fields->description,

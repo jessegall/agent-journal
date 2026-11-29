@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
-use App\Exceptions\HostCredentialRejected;
+use App\Exceptions\HostCredentialRefused;
 use App\Models\Projects\Host;
 use App\Projects\Commands\EnrollHost\EnrollHostCommand;
 use App\Projects\Commands\RecordHostCallFailure\RecordHostCallFailureCommand;
@@ -56,7 +56,7 @@ final class EnrollHostTest extends TestCase
                 Host::query()->findOrFail($second->hostId)->failing_since,
             ],
         );
-        $this->journal->assertRefused(HostCredentialRejected::class, fn () => Host::findForSecret($first->secret));
+        $this->journal->assertRefused(HostCredentialRefused::class, fn () => Host::findForSecret($first->secret));
     }
 
     public function test_a_name_enrolled_again_under_another_arrangement_is_refused(): void

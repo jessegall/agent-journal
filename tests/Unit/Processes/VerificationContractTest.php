@@ -47,14 +47,14 @@ final class VerificationContractTest extends TestCase
             ),
             ExitPolicy::of(
                 ExitBranch::of(0, Outcome::Passed, self::PASSING_EXIT_EVIDENCE),
-                ExitBranch::of(1, Outcome::Findings, 'summary.failed > 0'),
+                ExitBranch::of(1, Outcome::Results, 'summary.failed > 0'),
                 ExitBranch::of(2, Outcome::ExecutionError, 'diagnostic'),
             ),
             ProgressPolicy::indeterminate(),
             ReaderReference::proven('acme-json:2'),
         );
 
-        $this->assertSame(Outcome::Findings, $contract->exits->outcomeOf(1));
+        $this->assertSame(Outcome::Results, $contract->exits->outcomeOf(1));
         $this->assertSame(Outcome::ExecutionError, $contract->exits->outcomeOf(3));
         $this->assertContains(
             sprintf('exit %s: %s when %s', 0, Outcome::Passed->value, self::PASSING_EXIT_EVIDENCE),
@@ -88,7 +88,7 @@ final class VerificationContractTest extends TestCase
         $this->expectException(VerificationContractInvalid::class);
         $this->expectExceptionMessage('exits');
 
-        ExitPolicy::of(ExitBranch::of(0, Outcome::Passed, 'a'), ExitBranch::of(0, Outcome::Findings, 'b'));
+        ExitPolicy::of(ExitBranch::of(0, Outcome::Passed, 'a'), ExitBranch::of(0, Outcome::Results, 'b'));
     }
 
     public function test_an_empty_success_without_its_summary_and_an_exact_total_without_its_listing_are_named(): void

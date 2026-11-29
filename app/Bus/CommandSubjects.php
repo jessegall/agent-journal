@@ -60,7 +60,7 @@ final class CommandSubjects
      *
      * @throws ActorNotAllowed
      */
-    public function handOver(CommandCall $call, Closure $next): mixed
+    public function authorize(CommandCall $call, Closure $next): mixed
     {
         $authorized = $call->authorizedSubject() === [] ? $this->authorized($call) : $call;
         // A class subject was authorized on the class alone; the handler takes only its command.

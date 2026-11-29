@@ -13,7 +13,7 @@ use App\Support\Command;
  *
  * @extends Command<int>
  */
-#[Entry(CommandEntry::EngineMaintenance)]
+#[Entry(CommandEntry::EngineCleanup)]
 final readonly class HideLeftInboxNotificationsCommand extends Command
 {
     public const int BATCH = 200;

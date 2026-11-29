@@ -141,7 +141,7 @@ final class CertifyPassedStopsTest extends TestCase
             [
                 new StopConditionResultReport(
                     $condition->key,
-                    $condition->definitionHash(),
+                    $condition->definitionDigest(),
                     $status,
                     '2026-11-20T01:00:00Z',
                     '2026-11-20T01:00:01Z',
@@ -161,11 +161,11 @@ final class CertifyPassedStopsTest extends TestCase
     private function certifyPassedStops(string $pass): void
     {
         $this->app->make(CurrentActorSetter::class)->set(new SystemActor(), new TrustedEntryAuthority('engine pass'));
-        $this->app->make(EngineAccess::class)->grantMaintenance(CertifyPassedStopsCommand::MAINTENANCE_SCOPE);
+        $this->app->make(EngineAccess::class)->grantCleanup(CertifyPassedStopsCommand::CLEANUP_SCOPE);
         $this->app->make(RequestKey::class)->set($pass);
         $bus = $this->app->make(CommandBus::class);
         $this->app->make(CommandEntrance::class)->through(
-            CommandEntry::EngineMaintenance,
+            CommandEntry::EngineCleanup,
             fn () => $bus->run(new CertifyPassedStopsCommand()),
         );
     }

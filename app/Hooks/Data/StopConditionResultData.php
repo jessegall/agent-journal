@@ -20,7 +20,7 @@ final class StopConditionResultData extends Data
 {
     public function __construct(
         public readonly string $conditionKey,
-        public readonly string $definitionHash,
+        public readonly string $definitionDigest,
         public readonly StopConditionResultType $status,
         public readonly CarbonImmutable $startedAt,
         public readonly CarbonImmutable|null $endedAt,
@@ -36,7 +36,7 @@ final class StopConditionResultData extends Data
     {
         return new StopConditionResultReport(
             $this->conditionKey,
-            $this->definitionHash,
+            $this->definitionDigest,
             $this->status,
             $this->startedAt->toIso8601ZuluString('microsecond'),
             $this->endedAt?->toIso8601ZuluString('microsecond'),

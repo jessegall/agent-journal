@@ -88,9 +88,9 @@ final readonly class KeyStep
      * A step of a library entry: on the screen with its recorded fingerprint, its label chosen or its named key
      * pressed.
      */
-    public static function ofEntry(int $index, string $fingerprint, string|null $label, string $keys): self
+    public static function ofEntry(int $index, string $digest, string|null $label, string $keys): self
     {
-        $expectation = ScreenExpectation::fingerprinted($fingerprint);
+        $expectation = ScreenExpectation::fingerprinted($digest);
 
         if ($label !== null) {
             return new self("entry step {$index}", $expectation, KeyAction::ChooseEntry, label: $label);

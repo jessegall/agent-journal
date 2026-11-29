@@ -7,9 +7,9 @@ namespace Domain\Plans\Tests\Commands;
 use App\Models\Access\User;
 use App\Support\ActorReference;
 use Domain\Plans\Commands\ApprovePlanReview\ApprovePlanReviewCommand;
+use Domain\Plans\Commands\CancelPlanReview\CancelPlanReviewCommand;
 use Domain\Plans\Commands\RequestPlanReview\RequestPlanReviewCommand;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
-use Domain\Plans\Commands\WithdrawPlanReview\WithdrawPlanReviewCommand;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Exceptions\PlanReviewRefused;
@@ -27,7 +27,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 
 /**
  * A reviewer approves the open review of a plan: one decision is kept that a replay under its key returns, and the
- * plan may start; a decision on a review that was withdrawn is refused with its outcome.
+ * plan may start; a decision on a review that was cancelled is refused with its outcome.
  */
 #[TestsCommand(ApprovePlanReviewCommand::class)]
 final class ApprovePlanReviewTest extends TestCase
@@ -92,7 +92,7 @@ final class ApprovePlanReviewTest extends TestCase
         $this->assertSame(PlanStatus::Started, $this->plan->refresh()->status);
     }
 
-    public function test_a_decision_on_a_withdrawn_review_reports_its_outcome(): void
+    public function test_a_decision_on_a_cancelled_review_reports_its_outcome(): void
     {
         $this->runCommand(
             new RequestPlanReviewCommand(
@@ -101,12 +101,12 @@ final class ApprovePlanReviewTest extends TestCase
             ),
         );
 
-        $this->runCommand(new WithdrawPlanReviewCommand($this->plan->id));
+        $this->runCommand(new CancelPlanReviewCommand($this->plan->id));
 
         $this->assertThrows(
             fn () => $this->runCommand(new ApprovePlanReviewCommand($this->plan->id, 1, (string) Str::uuid())),
             PlanReviewRefused::class,
-            PlanReviewRefused::alreadyDecided($this->plan->number, 1, PlanReviewStatus::Withdrawn->value)->getMessage(),
+            PlanReviewRefused::alreadyDecided($this->plan->number, 1, PlanReviewStatus::Cancelled->value)->getMessage(),
         );
     }
 

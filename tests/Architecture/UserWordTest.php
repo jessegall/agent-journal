@@ -28,6 +28,6 @@ final class UserWordTest extends TestCase
     // code alone never read. Every file the project writes is read now.
     public function test_nothing_in_the_project_calls_the_user_a_human_or_a_person(): void
     {
-        $this->assertNoFindings(WordLines::inProject(WordLines::USER_WORDS));
+        $this->assertNoResults(WordLines::inProject(WordLines::USER_WORDS));
     }
 }

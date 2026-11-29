@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { RowNode } from "@kit/dockCards";
+import type { RowNode } from "@library/dockCards";
 import DockPart from "./DockPart.vue";
 
 /**

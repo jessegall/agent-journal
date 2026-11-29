@@ -1,11 +1,11 @@
 import type { FormDataConvertible } from "@inertiajs/core";
 import { reactive, ref } from "vue";
 import type { ChatEntryData } from "@generated/types/chat";
-import { onChatAccessEnded } from "@kit/chatAccess";
-import { keyedPost } from "@kit/keyedPost";
-import { onPurge } from "@kit/protectedView";
-import { newRequestId } from "@kit/requestId";
-import { appliedReadGeneration, markDirty } from "@kit/usePageChanges";
+import { onChatAccessEnded } from "@library/chatAccess";
+import { keyedPost } from "@library/keyedPost";
+import { onPurge } from "@library/protectedView";
+import { newRequestId } from "@library/requestId";
+import { appliedReadGeneration, markDirty } from "@library/usePageChanges";
 import { send as sendRoute } from "@generated/routes/chat";
 import { useMessageDrafts } from "./useMessageDrafts";
 

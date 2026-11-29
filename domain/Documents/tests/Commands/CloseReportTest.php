@@ -91,7 +91,7 @@ final class CloseReportTest extends TestCase
         $this->bus()->run(new CloseReportCommand('2', 'Not mine.'));
     }
 
-    public function test_a_reviewer_closes_its_linked_and_commented_report_without_changing_the_findings(): void
+    public function test_a_reviewer_closes_its_linked_and_commented_report_without_changing_the_results(): void
     {
         $writer = $this->journal->signedStart('Writer', 'writing-helper');
         $writer->startRequest($this->app);
@@ -106,18 +106,18 @@ final class CloseReportTest extends TestCase
 
         $reviewer = $this->journal->signedStart('Reader', 'read-only-helper');
         $reviewer->startRequest($this->app);
-        $findings = str_pad('', 300 * 1024, 'Finding and evidence. ');
+        $results = str_pad('', 300 * 1024, 'Finding and evidence. ');
 
         $upload = $bus->run(
             new BeginUploadCommand(
                 UploadType::ReportBody,
-                strlen($findings),
-                hash('sha256', $findings),
+                strlen($results),
+                hash('sha256', $results),
                 TestProjects::local()->id,
             ),
         );
 
-        foreach (str_split($findings, TextUpload::CHUNK_BYTES) as $index => $part) {
+        foreach (str_split($results, TextUpload::CHUNK_BYTES) as $index => $part) {
             $bus->run(new AppendUploadCommand($upload, $index, $part, hash('sha256', $part)));
         }
 
@@ -141,7 +141,7 @@ final class CloseReportTest extends TestCase
         $this->journal->runAsStart($reviewer, new CloseReportCommand((string) $filed->number, self::SETTLEMENT_REASON));
 
         $report = Report::query()->findOrFail($id);
-        $this->assertSame($findings, $report->body);
+        $this->assertSame($results, $report->body);
         $this->assertSame(AttentionStatus::Settled, $report->attention);
         $this->assertSame($reviewer->agent->id, $report->creator_id);
         $links = $this->app->make(IdentityLinks::class);

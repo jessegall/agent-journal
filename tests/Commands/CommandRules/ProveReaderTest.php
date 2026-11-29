@@ -50,9 +50,9 @@ final class ProveReaderTest extends TestCase
     public function test_a_reader_that_leaves_an_error_line_unaccounted_fails_naming_its_offsets(): void
     {
         $passed = $this->sample(0, "error: disk full\n".self::PASSED_OUTPUT, isRead: true);
-        $findings = $this->sample(1, self::FINDINGS_OUTPUT, isRead: true);
+        $results = $this->sample(1, self::RESULTS_OUTPUT, isRead: true);
 
-        $refusal = $this->failedProof($this->reader(), [$passed, $findings]);
+        $refusal = $this->failedProof($this->reader(), [$passed, $results]);
 
         $this->assertStringContainsString(self::UNRECOGNIZED_OUTPUT, implode(' ', $refusal->failures));
         $this->assertSame(0, ReaderProof::query()->count());
@@ -61,9 +61,9 @@ final class ProveReaderTest extends TestCase
     public function test_a_sample_its_author_never_read_proves_nothing(): void
     {
         $passed = $this->sample(0, self::PASSED_OUTPUT, isRead: false);
-        $findings = $this->sample(1, self::FINDINGS_OUTPUT, isRead: true);
+        $results = $this->sample(1, self::RESULTS_OUTPUT, isRead: true);
 
-        $refusal = $this->failedProof($this->reader(), [$passed, $findings]);
+        $refusal = $this->failedProof($this->reader(), [$passed, $results]);
 
         $this->assertStringContainsString(self::NOT_READ, implode(' ', $refusal->failures));
     }
@@ -71,12 +71,12 @@ final class ProveReaderTest extends TestCase
     public function test_samples_for_every_branch_prove_the_reader_and_the_request_awaits_approval(): void
     {
         $passed = $this->sample(0, self::PASSED_OUTPUT, isRead: true);
-        $findings = $this->sample(1, self::FINDINGS_OUTPUT, isRead: true);
+        $results = $this->sample(1, self::RESULTS_OUTPUT, isRead: true);
         $reader = $this->reader();
 
         $proofId = $this->journal->runAsStart(
             $this->start,
-            new ProveReaderCommand($this->requestId, $reader, [$passed, $findings]),
+            new ProveReaderCommand($this->requestId, $reader, [$passed, $results]),
         );
 
         $proof = ReaderProof::query()->findOrFail($proofId);
@@ -91,10 +91,10 @@ final class ProveReaderTest extends TestCase
     public function test_a_changed_reader_is_a_new_draft_without_a_proof(): void
     {
         $passed = $this->sample(0, self::PASSED_OUTPUT, isRead: true);
-        $findings = $this->sample(1, self::FINDINGS_OUTPUT, isRead: true);
+        $results = $this->sample(1, self::RESULTS_OUTPUT, isRead: true);
         $this->journal->runAsStart(
             $this->start,
-            new ProveReaderCommand($this->requestId, $this->reader(), [$passed, $findings]),
+            new ProveReaderCommand($this->requestId, $this->reader(), [$passed, $results]),
         );
 
         $changed = ReaderRevision::query()->findOrFail($this->reader());

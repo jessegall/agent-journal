@@ -8,7 +8,7 @@ use App\Agents\Data\DriverRequestStatus;
 use App\Agents\Drivers\Enums\DriverOperation;
 use App\Agents\Drivers\Enums\DriverSwitchStage;
 use App\Agents\Drivers\Enums\ExpectedTiming;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Enums\SessionProcessStatus;
@@ -116,31 +116,31 @@ final class AgentStatusTest extends TestCase
                 ['check-status'],
             ],
             'sign-in hold' => [
-                self::live(self::runtime(RuntimeActivity::Idle, HoldReason::LoginRequired)),
+                self::live(self::runtime(RuntimeActivity::Idle, PauseReason::LoginRequired)),
                 SessionActivityStatus::WaitingForSignIn,
                 'Waiting for sign-in',
                 ['sign-in'],
             ],
             'first-run setup with a terminal' => [
-                self::live(self::runtime(RuntimeActivity::Starting, HoldReason::OnboardingRequired), isTerminal: true),
+                self::live(self::runtime(RuntimeActivity::Starting, PauseReason::OnboardingRequired), isTerminal: true),
                 SessionActivityStatus::Idle,
                 'Finish setup',
                 ['open-terminal'],
             ],
             'first-run setup without a terminal' => [
-                self::live(self::runtime(RuntimeActivity::Starting, HoldReason::OnboardingRequired)),
+                self::live(self::runtime(RuntimeActivity::Starting, PauseReason::OnboardingRequired)),
                 SessionActivityStatus::Idle,
                 'Finish setup',
                 [],
             ],
             'unreadable screen' => [
-                self::live(self::runtime(RuntimeActivity::Idle, HoldReason::ScreenUnreadable)),
+                self::live(self::runtime(RuntimeActivity::Idle, PauseReason::ScreenUnreadable)),
                 SessionActivityStatus::Idle,
                 "The journal can't read the driver screen.",
                 [],
             ],
             'navigation hold' => [
-                self::live(self::runtime(RuntimeActivity::Idle, HoldReason::NavigationNeeded)),
+                self::live(self::runtime(RuntimeActivity::Idle, PauseReason::NavigationNeeded)),
                 SessionActivityStatus::Idle,
                 'Waiting for the main desk',
                 [],
@@ -277,11 +277,11 @@ final class AgentStatusTest extends TestCase
 
     public function test_a_setup_hold_without_a_terminal_asks_the_host_operator(): void
     {
-        $evidence = self::live(self::runtime(RuntimeActivity::Starting, HoldReason::OnboardingRequired));
+        $evidence = self::live(self::runtime(RuntimeActivity::Starting, PauseReason::OnboardingRequired));
 
         $status = AgentStatusDecision::of($evidence, self::operators(false));
 
-        $this->assertSame(HoldText::of(HoldReason::OnboardingRequired, hasTerminal: false)->reason, $status->reason);
+        $this->assertSame(HoldText::of(PauseReason::OnboardingRequired, hasTerminal: false)->reason, $status->reason);
     }
 
     /**
@@ -508,7 +508,7 @@ final class AgentStatusTest extends TestCase
             outcome: RequestOutcome::Refused,
             expectedTiming: ExpectedTiming::Unknown,
             changedAt: null,
-            hold: HoldReason::None,
+            hold: PauseReason::None,
             canRetry: true,
         );
     }
@@ -523,7 +523,7 @@ final class AgentStatusTest extends TestCase
             outcome: null,
             expectedTiming: ExpectedTiming::Unknown,
             changedAt: null,
-            hold: HoldReason::None,
+            hold: PauseReason::None,
         );
     }
 
@@ -534,7 +534,7 @@ final class AgentStatusTest extends TestCase
 
     private static function runtime(
         RuntimeActivity $activity,
-        HoldReason $hold = HoldReason::None,
+        PauseReason $hold = PauseReason::None,
         bool $isStale = false,
     ): RuntimeEvidence {
         return new RuntimeEvidence($activity, $hold, $isStale, $isStale ? 600 : 3, 3);

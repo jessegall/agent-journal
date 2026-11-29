@@ -32,14 +32,14 @@ final readonly class CheckEntry implements CommandMiddleware
     {
         $entry = $this->registry->entryOf($call->name());
 
-        if ($entry === CommandEntry::Application && $this->entrance->current() === CommandEntry::EngineMaintenance) {
+        if ($entry === CommandEntry::Application && $this->entrance->current() === CommandEntry::EngineCleanup) {
             throw CommandNotRegistered::for($call->name());
         }
 
-        $hasDisallowedEntry = ! $this->entrance->admits($entry);
+        $hasRefusedEntry = ! $this->entrance->admits($entry);
         $isNestedApplicationCall = $entry === CommandEntry::Application && $this->nesting->isNested();
 
-        if ($hasDisallowedEntry && ! $isNestedApplicationCall) {
+        if ($hasRefusedEntry && ! $isNestedApplicationCall) {
             throw CommandNotRegistered::for($call->name());
         }
 

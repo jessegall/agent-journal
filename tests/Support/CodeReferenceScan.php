@@ -52,29 +52,29 @@ final readonly class CodeReferenceScan implements FileScan
         return 'code-references-3';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         $finder = new NodeFinder();
-        $findings = [];
+        $results = [];
 
         foreach ($finder->findInstanceOf($file->statements, ClassLike::class) as $class) {
             if ($class->namespacedName !== null) {
-                $findings[] = self::DECLARES.$class->namespacedName->toString();
+                $results[] = self::DECLARES.$class->namespacedName->toString();
             }
 
             if ($class instanceof Class_) {
                 foreach ($class->implements as $interface) {
-                    $findings[] = self::SERVES.$interface->toString();
+                    $results[] = self::SERVES.$interface->toString();
                 }
             }
 
             foreach ($class->getMethods() as $method) {
                 if ($this->isTest($method)) {
-                    $findings[] = self::TEST.$method->name->toString();
+                    $results[] = self::TEST.$method->name->toString();
                 }
 
                 foreach ($this->handledTypesOf($method) as $handled) {
-                    $findings[] = self::SERVES.$handled;
+                    $results[] = self::SERVES.$handled;
                 }
             }
         }
@@ -83,13 +83,13 @@ final readonly class CodeReferenceScan implements FileScan
             $linked = $this->classesNamedTogetherBy($call);
 
             if (count($linked) > 1) {
-                $findings[] = self::LINKS.implode(' ', $linked);
+                $results[] = self::LINKS.implode(' ', $linked);
             }
         }
 
         foreach ($finder->findInstanceOf($file->statements, New_::class) as $creation) {
             if ($creation->class instanceof Name) {
-                $findings[] = self::CREATES.$creation->class->toString();
+                $results[] = self::CREATES.$creation->class->toString();
             }
         }
 
@@ -99,10 +99,10 @@ final readonly class CodeReferenceScan implements FileScan
         );
 
         foreach (array_unique($names) as $name) {
-            $findings[] = self::NAMES.$name;
+            $results[] = self::NAMES.$name;
         }
 
-        return $findings;
+        return $results;
     }
 
     /**

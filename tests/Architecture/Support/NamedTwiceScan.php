@@ -26,7 +26,7 @@ final readonly class NamedTwiceScan implements FileScan
         return 'named-twice-3';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         $found = [];
 

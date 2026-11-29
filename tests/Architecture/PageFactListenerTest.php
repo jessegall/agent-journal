@@ -36,7 +36,7 @@ final class PageFactListenerTest extends TestCase
         ));
 
         $this->assertNotSame([], $events);
-        $this->assertNoFindings($unheard);
+        $this->assertNoResults($unheard);
     }
 
     /**

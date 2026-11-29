@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import Chip from "@/components/kit/Chip.vue";
-import DriverMark from "@/components/kit/DriverMark.vue";
-import Icon from "@/components/kit/Icon.vue";
-import type { IconName } from "@/components/kit/Icon.vue";
-import StateBadge from "@/components/kit/StateBadge.vue";
-import SwitchCase from "@/components/kit/SwitchCase.vue";
+import Chip from "@/components/library/Chip.vue";
+import DriverMark from "@/components/library/DriverMark.vue";
+import Icon from "@/components/library/Icon.vue";
+import type { IconName } from "@/components/library/Icon.vue";
+import StateBadge from "@/components/library/StateBadge.vue";
+import SwitchCase from "@/components/library/SwitchCase.vue";
 import type { LayoutPartData } from "@/generated/types/core";
-import { dateTime } from "@/kit/format";
+import { dateTime } from "@/library/format";
 
 // A line of text of a declared layout, drawn by its style.
 const props = defineProps<{ part: LayoutPartData }>();

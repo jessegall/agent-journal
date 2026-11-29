@@ -24,22 +24,22 @@ abstract class TestCase extends BaseTestCase
      * Fails on any finding; in an affected run only on the findings that name a changed file. A finding is a line of
      * a text, or an entry of a list.
      *
-     * @param  string|array<array-key, mixed>  $findings
+     * @param  string|array<array-key, mixed>  $results
      */
-    protected function assertNoFindings(string|array $findings, string $message = ''): void
+    protected function assertNoResults(string|array $results, string $message = ''): void
     {
         $changed = array_values(array_filter(explode("\n", (string) getenv(self::CHANGED_FILES))));
 
-        if (is_string($findings)) {
-            $lines = array_filter(explode("\n", $findings), fn (string $line) => self::namesAny($line, $changed));
-            $this->assertSame('', $changed === [] ? $findings : implode("\n", $lines), $message);
+        if (is_string($results)) {
+            $lines = array_filter(explode("\n", $results), fn (string $line) => self::namesAny($line, $changed));
+            $this->assertSame('', $changed === [] ? $results : implode("\n", $lines), $message);
 
             return;
         }
 
-        $kept = $changed === [] ? $findings : array_filter(
-            $findings,
-            fn (mixed $finding, int|string $key) => self::namesAny((string) json_encode([$key, $finding]), $changed),
+        $kept = $changed === [] ? $results : array_filter(
+            $results,
+            fn (mixed $result, int|string $key) => self::namesAny((string) json_encode([$key, $result]), $changed),
             ARRAY_FILTER_USE_BOTH,
         );
         $this->assertSame([], $kept, $message);
@@ -48,11 +48,11 @@ abstract class TestCase extends BaseTestCase
     /**
      * @param  list<string>  $paths
      */
-    private static function namesAny(string $finding, array $paths): bool
+    private static function namesAny(string $result, array $paths): bool
     {
-        $finding = str_replace('\\/', '/', $finding);
+        $result = str_replace('\\/', '/', $result);
 
-        return array_any($paths, fn (string $path) => str_contains($finding, $path));
+        return array_any($paths, fn (string $path) => str_contains($result, $path));
     }
 
     protected static function bootedDomains(): array

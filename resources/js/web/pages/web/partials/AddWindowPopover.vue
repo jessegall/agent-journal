@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue';
-import Icon from '@/components/kit/Icon.vue';
-import ListBox from '@/components/kit/ListBox.vue';
-import MenuItem from '@/components/kit/MenuItem.vue';
-import Popover from '@/components/kit/Popover.vue';
-import SearchField from '@/components/kit/SearchField.vue';
+import Icon from '@/components/library/Icon.vue';
+import ListBox from '@/components/library/ListBox.vue';
+import MenuItem from '@/components/library/MenuItem.vue';
+import Popover from '@/components/library/Popover.vue';
+import SearchField from '@/components/library/SearchField.vue';
 import type { PaneWindow } from '@/components/panes/paneLayout';
 
 /**

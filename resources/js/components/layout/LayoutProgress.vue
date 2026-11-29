@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import CountedProgress from "@/components/kit/CountedProgress.vue";
-import Meter from "@/components/kit/Meter.vue";
-import UsageMeter from "@/components/kit/UsageMeter.vue";
-import SwitchCase from "@/components/kit/SwitchCase.vue";
+import CountedProgress from "@/components/library/CountedProgress.vue";
+import Meter from "@/components/library/Meter.vue";
+import UsageMeter from "@/components/library/UsageMeter.vue";
+import SwitchCase from "@/components/library/SwitchCase.vue";
 import type { LayoutPartData } from "@/generated/types/core";
 
 // A measured reading of a declared layout: a counted progress for pieces, otherwise a meter that reads its value aloud

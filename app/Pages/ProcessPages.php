@@ -27,7 +27,7 @@ use App\CommandRules\Enums\ParseOutcome;
 use App\CommandRules\Enums\ProgressType;
 use App\CommandRules\Enums\ProposalStatus;
 use App\CommandRules\Enums\RedirectType;
-use App\CommandRules\Enums\RequestHoldReason;
+use App\CommandRules\Enums\RequestPauseReason;
 use App\CommandRules\Enums\RequestStatus;
 use App\CommandRules\Enums\ScopeType;
 use App\CommandRules\Enums\StepType;
@@ -46,7 +46,7 @@ use App\Http\Controllers\ApproveBundlePageController;
 use App\Http\Controllers\ApproveProposalPageController;
 use App\Http\Controllers\ApproveSamplePageController;
 use App\Http\Controllers\CleanRunPageController;
-use App\Http\Controllers\RejectProposalPageController;
+use App\Http\Controllers\RefuseProposalPageController;
 use App\Http\Controllers\RestoreRulePageController;
 use App\Http\Controllers\RetireRulePageController;
 use App\Http\Controllers\StopRunPageController;
@@ -83,7 +83,6 @@ use App\Processes\Data\RunSnapshotData;
 use App\Processes\Data\RunWindowData;
 use App\Processes\Data\SampleData;
 use App\Processes\Enums\AdmissionStatus;
-use App\Processes\Enums\AssessmentOutcome;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\ClaimedOutcome;
 use App\Processes\Enums\InterpretationStatus;
@@ -94,6 +93,7 @@ use App\Processes\Enums\PartJoin;
 use App\Processes\Enums\PartResultType;
 use App\Processes\Enums\PositionPurpose;
 use App\Processes\Enums\ProblemCode;
+use App\Processes\Enums\ResultOutcome;
 use App\Processes\Enums\ReviewLimit;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Enums\RunLogicalResult;
@@ -170,7 +170,7 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
             AdmissionRefusalCode::class,
             AdmissionStatus::class,
             AnalysisLimit::class,
-            AssessmentOutcome::class,
+            ResultOutcome::class,
             BindingType::class,
             CaptureStatus::class,
             ClaimedOutcome::class,
@@ -202,7 +202,7 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
             ProposalStatus::class,
             RecordRole::class,
             RedirectType::class,
-            RequestHoldReason::class,
+            RequestPauseReason::class,
             RequestStatus::class,
             ReviewLimit::class,
             RunEventType::class,
@@ -261,7 +261,7 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
             ->actions(fn (PageActions $actions) => $actions
                 ->post('requests/{request}/sample-approval', ApproveSamplePageController::class, 'approve-sample')
                 ->post('proposals/{proposal}/approval', ApproveProposalPageController::class, 'approve-proposal')
-                ->post('proposals/{proposal}/rejection', RejectProposalPageController::class, 'reject-proposal')
+                ->post('proposals/{proposal}/rejection', RefuseProposalPageController::class, 'reject-proposal')
                 ->post('rules/{rule}/retirement', RetireRulePageController::class, 'retire-rule')
                 ->post('rules/{rule}/restoration', RestoreRulePageController::class, 'restore-rule'));
     }

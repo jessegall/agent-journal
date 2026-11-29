@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Link, usePage } from "@inertiajs/vue3";
 import { onMounted, ref, useTemplateRef, watch } from "vue";
-import ListRow from "@/components/kit/ListRow.vue";
-import RecordMenu from "@/components/kit/RecordMenu.vue";
-import SwitchCase from "@/components/kit/SwitchCase.vue";
+import ListRow from "@/components/library/ListRow.vue";
+import RecordMenu from "@/components/library/RecordMenu.vue";
+import SwitchCase from "@/components/library/SwitchCase.vue";
 import {
   useWindowQueryChange,
   useWindowQueryClick,

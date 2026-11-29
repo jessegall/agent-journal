@@ -15,16 +15,16 @@ use Tests\TestCase;
 
 /**
  * What an agent may run comes from the profile its session was pinned to: the owner asking for another agent gets that
- * agent's ceiling, never its own, and a denied pattern beats an exact allow.
+ * agent's ceiling, never its own, and a refused pattern beats an exact allow.
  */
 final class ProfilePermissionsTest extends TestCase
 {
-    public function test_a_denied_pattern_beats_an_exact_allow(): void
+    public function test_a_refused_pattern_beats_an_exact_allow(): void
     {
         $grants = ProcessGrants::everything();
         $denying = new ProcessGrants(
             $grants->allowed,
-            $grants->denied,
+            $grants->refused,
             $grants->ceiling,
             CommandPatternSet::of(CommandPattern::exact('git', 'push')),
             CommandPatternSet::of(CommandPattern::exact('git', 'push')),

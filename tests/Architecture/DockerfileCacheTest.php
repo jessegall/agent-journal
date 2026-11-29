@@ -26,7 +26,7 @@ final class DockerfileCacheTest extends TestCase
             array_push($faults, ...$this->faultsIn($dockerfile));
         }
 
-        $this->assertNoFindings($faults);
+        $this->assertNoResults($faults);
     }
 
     public function test_a_cache_breaking_build_is_caught(): void

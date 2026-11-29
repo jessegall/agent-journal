@@ -14,11 +14,11 @@ use App\Support\Command;
  *
  * @extends Command<null>
  */
-#[Entry(CommandEntry::EngineMaintenance)]
+#[Entry(CommandEntry::EngineCleanup)]
 final readonly class CertifyPassedStopsCommand extends Command
 {
     /**
      * The maintenance capability the engine grants for this sweep.
      */
-    public const string MAINTENANCE_SCOPE = 'hooks.certify';
+    public const string CLEANUP_SCOPE = 'hooks.certify';
 }

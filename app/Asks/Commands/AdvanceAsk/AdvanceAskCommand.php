@@ -16,13 +16,13 @@ use App\Support\Command;
  * @extends Command<null>
  */
 #[RepeatableRead]
-#[Entry(CommandEntry::EngineMaintenance)]
+#[Entry(CommandEntry::EngineCleanup)]
 final readonly class AdvanceAskCommand extends Command
 {
     /**
      * The maintenance capability the engine grants for advancing asks.
      */
-    public const string MAINTENANCE_SCOPE = 'supervision.advance';
+    public const string CLEANUP_SCOPE = 'supervision.advance';
 
     public function __construct(public string $askId) {}
 }

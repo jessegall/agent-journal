@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Domains\Errands;
 
-use App\Assignments\Contracts\AssignmentPool;
+use App\Assignments\Contracts\AssignmentCandidates;
 use App\Assignments\Contracts\AutoAssigner;
 use App\Support\ActorReference;
 use App\Support\OrderedRecordIds;
@@ -15,7 +15,7 @@ use App\Support\RecordIdentity;
  */
 final class ErrandAssigner implements AutoAssigner
 {
-    public function pick(ActorReference $assignee, AssignmentPool $pool, int $room): OrderedRecordIds
+    public function pick(ActorReference $assignee, AssignmentCandidates $candidates, int $room): OrderedRecordIds
     {
         return new OrderedRecordIds([]);
     }

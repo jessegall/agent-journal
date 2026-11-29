@@ -11,7 +11,7 @@ use Illuminate\Auth\Access\Response;
 
 /**
  * How one actor's profile answers whether it may have an access on a subject: a Laravel response, allowed or
- * denied. A malformed or unavailable grant is a structural failure and throws instead.
+ * refused. A malformed or unavailable grant is a structural failure and throws instead.
  */
 interface Authorizer
 {

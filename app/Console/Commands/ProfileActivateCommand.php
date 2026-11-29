@@ -52,7 +52,7 @@ final class ProfileActivateCommand extends Command
             return self::SUCCESS;
         }
 
-        $this->line("Configuration {$activation->configurationHash}");
+        $this->line("Configuration {$activation->configurationDigest}");
 
         foreach ($activation->profiles as $profile) {
             $this->line($this->describe($profile));

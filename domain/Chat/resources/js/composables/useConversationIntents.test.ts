@@ -30,19 +30,19 @@ vi.mock("@inertiajs/vue3", () => ({
       posts.push({ url, data, options }),
   },
 }));
-vi.mock("@kit/usePageChanges", () => ({
+vi.mock("@library/usePageChanges", () => ({
   appliedReadGeneration: applied,
   markDirty: () => ++marked,
 }));
-vi.mock("@kit/requestId", () => ({ newRequestId: () => `key-${++keyCount}` }));
-vi.mock("@kit/protectedView", () => ({ onPurge: () => () => undefined }));
+vi.mock("@library/requestId", () => ({ newRequestId: () => `key-${++keyCount}` }));
+vi.mock("@library/protectedView", () => ({ onPurge: () => () => undefined }));
 vi.mock("@generated/routes/chat", () => ({
   send: () => ({ url: "/chat/messages", method: "post" }),
   reply: () => ({ url: "/chat/messages/reply", method: "post" }),
 }));
 
 const { useConversationIntents } = await import("./useConversationIntents");
-const { notifyChatAccessEnded } = await import("@kit/chatAccess");
+const { notifyChatAccessEnded } = await import("@library/chatAccess");
 const { useMessageDrafts } = await import("./useMessageDrafts");
 
 let scope = 0;

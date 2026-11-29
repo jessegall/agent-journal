@@ -112,7 +112,7 @@ final class TestScenario
         $recording = $this->journal->service(Recordings::class)->scenario($driver, $scenario);
 
         foreach ($recording->calls(Wire::Hooks) as $call) {
-            if ($call->status !== null || $call->isCut || $call->isWithheld) {
+            if ($call->status !== null || $call->isCut || $call->isRefused) {
                 continue;
             }
 

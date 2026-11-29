@@ -36,7 +36,7 @@ final class ResourceRequest extends Data
     /**
      * The path with ./ prefixes, repeated and trailing slashes removed; the working folder itself is '.'.
      */
-    public function normalizedPath(): string
+    public function normalisedPath(): string
     {
         $path = preg_replace('#/+#', '/', $this->target) ?? $this->target;
         $path = preg_replace('#^(\./)+#', '', $path) ?? $path;

@@ -69,7 +69,7 @@ final readonly class EventCallScan implements FileScan
         return 'event-calls-6';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         return self::of($file);
     }

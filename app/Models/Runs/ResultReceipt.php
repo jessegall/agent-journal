@@ -9,7 +9,7 @@ use App\Concerns\Linkable;
 use App\Events\Processes\ResultReceiptSuperseded;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectMembership;
-use App\Processes\Enums\AssessmentOutcome;
+use App\Processes\Enums\ResultOutcome;
 use App\Processes\Values\VerifiedOutput;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\ReadableModel;
@@ -30,7 +30,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $exit_policy_digest
  * @property string $manifest_digest
  * @property string $output_assessment_id
- * @property AssessmentOutcome $outcome
+ * @property ResultOutcome $outcome
  * @property string|null $superseded_by_id
  * @property CarbonImmutable $published_at
  *
@@ -53,7 +53,7 @@ final class ResultReceipt extends JournalModel implements ProjectOwned, Readable
     {
         return [
             'attempt' => 'integer',
-            'outcome' => AssessmentOutcome::class,
+            'outcome' => ResultOutcome::class,
             'published_at' => 'datetime',
         ];
     }
@@ -72,11 +72,11 @@ final class ResultReceipt extends JournalModel implements ProjectOwned, Readable
         $resultReceipt->attempt = $verified->part->attempt;
         $resultReceipt->work_fingerprint = $verified->run->tree_digest;
         $resultReceipt->rule_revision_id = $verified->declaration->id;
-        $resultReceipt->reader_revision_id = $verified->assessment->reader_revision_id;
+        $resultReceipt->reader_revision_id = $verified->result->reader_revision_id;
         $resultReceipt->exit_policy_digest = $exitPolicyDigest;
         $resultReceipt->manifest_digest = $verified->manifestDigest;
-        $resultReceipt->output_assessment_id = $verified->assessment->id;
-        $resultReceipt->outcome = $verified->assessment->outcome;
+        $resultReceipt->output_assessment_id = $verified->result->id;
+        $resultReceipt->outcome = $verified->result->outcome;
         $resultReceipt->saveAndAssert();
 
         return $resultReceipt;

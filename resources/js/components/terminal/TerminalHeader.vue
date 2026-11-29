@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import Button from "@/components/kit/Button.vue";
-import Menu from "@/components/kit/Menu.vue";
-import MenuItem from "@/components/kit/MenuItem.vue";
+import Button from "@/components/library/Button.vue";
+import Menu from "@/components/library/Menu.vue";
+import MenuItem from "@/components/library/MenuItem.vue";
 
 /**
  * The header of an agent's terminal window, in order: the agent, its driver, where it runs, who has the input, the

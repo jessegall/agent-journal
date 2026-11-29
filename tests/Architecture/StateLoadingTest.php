@@ -32,7 +32,7 @@ final class StateLoadingTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($unnamed);
+        $this->assertNoResults($unnamed);
     }
 
     public function test_every_property_of_a_registered_state_is_saved_data_or_a_collaborator_class(): void
@@ -47,7 +47,7 @@ final class StateLoadingTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($untyped);
+        $this->assertNoResults($untyped);
     }
 
     public function test_no_state_factory_or_state_loader_class_is_written(): void
@@ -65,7 +65,7 @@ final class StateLoadingTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($makers);
+        $this->assertNoResults($makers);
     }
 
     /**

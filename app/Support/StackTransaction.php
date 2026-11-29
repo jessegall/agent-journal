@@ -29,7 +29,7 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
 {
     private const string LOCK_NOT_AVAILABLE = '55P03';
 
-    private const string QUERY_CANCELED = '57014';
+    private const string QUERY_CANCELLED = '57014';
 
     public function __construct(
         private ConnectionInterface $database,
@@ -134,7 +134,7 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
                 TransactionOptions::limitedBy($deadline),
             );
         } catch (QueryException $failure) {
-            if (in_array($failure->getCode(), [self::LOCK_NOT_AVAILABLE, self::QUERY_CANCELED], true)) {
+            if (in_array($failure->getCode(), [self::LOCK_NOT_AVAILABLE, self::QUERY_CANCELLED], true)) {
                 throw StackLockTimedOut::after($deadline->milliseconds, $failure);
             }
 

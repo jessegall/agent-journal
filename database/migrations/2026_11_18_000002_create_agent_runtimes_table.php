@@ -29,7 +29,7 @@ return new class extends Migration
             $table->string('profile', 64);
             $table->text('canonical_folder');
             $table->string('activity', 32);
-            $table->string('hold_reason', 32);
+            $table->string('pause_reason', 32);
             $table->string('requested_model')->nullable();
             $table->string('staged_model')->nullable();
             $table->string('observed_model')->nullable();

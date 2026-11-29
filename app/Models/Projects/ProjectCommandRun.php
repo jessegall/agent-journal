@@ -71,7 +71,7 @@ final class ProjectCommandRun extends JournalModel implements ReadableModel
         string $agentId,
         ProjectBinding $binding,
         array $argv,
-        string $fingerprint,
+        string $digest,
         string $worker,
     ): self {
         $run = new self();
@@ -79,7 +79,7 @@ final class ProjectCommandRun extends JournalModel implements ReadableModel
         $run->agent_id = $agentId;
         $run->binding_id = $binding->id;
         $run->argv = $argv;
-        $run->fingerprint = $fingerprint;
+        $run->fingerprint = $digest;
         $run->worker = $worker;
         $run->status = CommandRunStatus::Running;
         $run->frames = ProjectCommandFrame::collect([], DataCollection::class);
@@ -164,9 +164,9 @@ final class ProjectCommandRun extends JournalModel implements ReadableModel
     /**
      * Whether the request id was given for this operation: the same arguments, piped input, binding and agent.
      */
-    public function isOfOperation(string $fingerprint): bool
+    public function isOfOperation(string $digest): bool
     {
-        return hash_equals($this->fingerprint, $fingerprint);
+        return hash_equals($this->fingerprint, $digest);
     }
 
     // ----------[ Transformers ]----------

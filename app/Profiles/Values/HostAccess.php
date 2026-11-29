@@ -62,8 +62,8 @@ final class HostAccess extends Data
             return $this->scope === '*' || $this->scope === $resource->target;
         }
 
-        $path = $resource->normalizedPath();
-        $root = ResourceRequest::from(['type' => ResourceType::Path, 'target' => $this->scope])->normalizedPath();
+        $path = $resource->normalisedPath();
+        $root = ResourceRequest::from(['type' => ResourceType::Path, 'target' => $this->scope])->normalisedPath();
 
         return $root === '.' || $path === $root || str_starts_with($path, $root.'/');
     }

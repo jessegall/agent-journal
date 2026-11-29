@@ -21,7 +21,7 @@ final readonly class StartPolicy
         public ExecutionPolicy $execution,
         public string|null $profileKey,
         public int|null $profileRevision,
-        public string|null $configurationHash,
+        public string|null $configurationDigest,
     ) {}
 
     /**
@@ -83,7 +83,7 @@ final readonly class StartPolicy
             $this->execution->inWorkspace($workspace),
             $this->profileKey,
             $this->profileRevision,
-            $this->configurationHash,
+            $this->configurationDigest,
         );
     }
 
@@ -106,7 +106,7 @@ final readonly class StartPolicy
             $this->execution,
             $this->profileKey,
             $this->profileRevision,
-            $this->configurationHash,
+            $this->configurationDigest,
         ], JSON_THROW_ON_ERROR));
     }
 }

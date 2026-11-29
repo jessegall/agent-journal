@@ -74,7 +74,7 @@ final readonly class ClaimHostInstructionsHandler implements CommandHandler
      */
     private function buildDriverImagesOn(Host $host): Generator
     {
-        if (! $host->arrangement->isContained() || ! $host->carriesOut(HostInstructionType::BuildImage)) {
+        if (! $host->arrangement->isContained() || ! $host->canRun(HostInstructionType::BuildImage)) {
             return;
         }
 
@@ -95,7 +95,7 @@ final readonly class ClaimHostInstructionsHandler implements CommandHandler
     private function allowAgentImageOn(Host $host): Generator
     {
         $isStale = $host->arrangement->isContained()
-            && $host->carriesOut(HostInstructionType::AllowImages)
+            && $host->canRun(HostInstructionType::AllowImages)
             && $this->driverImages->needsAllowSet($host);
 
         if ($isStale) {

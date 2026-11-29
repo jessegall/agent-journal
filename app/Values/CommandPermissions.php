@@ -7,8 +7,8 @@ namespace App\Values;
 use App\Sessions\Values\ProcessGrants;
 
 /**
- * What one actor may run: allowed and denied classes, allowed and denied exact
- * patterns, and the declared ceiling that no allow goes past. A denied pattern or class beats every allow; an exact
+ * What one actor may run: allowed and refused classes, allowed and refused exact
+ * patterns, and the declared ceiling that no allow goes past. A refused pattern or class beats every allow; an exact
  * allowed pattern admits a command its classes alone would not, within the ceiling.
  */
 final readonly class CommandPermissions
@@ -16,10 +16,10 @@ final readonly class CommandPermissions
     private function __construct(
         public string $source,
         public CommandClassSet $allowed,
-        public CommandClassSet $denied,
+        public CommandClassSet $refused,
         public CommandClassSet $ceiling,
         public CommandPatternSet $allowedPatterns,
-        public CommandPatternSet $deniedPatterns,
+        public CommandPatternSet $refusedPatterns,
         public int $revision,
     ) {}
 
@@ -31,10 +31,10 @@ final readonly class CommandPermissions
         return new self(
             $source,
             $grants->allowed,
-            $grants->denied,
+            $grants->refused,
             $grants->ceiling,
             $grants->allowedPatterns,
-            $grants->deniedPatterns,
+            $grants->refusedPatterns,
             1,
         );
     }
@@ -45,13 +45,13 @@ final readonly class CommandPermissions
     }
 
     /**
-     * The permissions narrowed by revocations: their classes and patterns are denied from now on.
+     * The permissions narrowed by revocations: their classes and patterns are refused from now on.
      */
     public function revoking(CommandClassSet $classes, CommandPatternSet $patterns): self
     {
         return clone ($this, [
-            'denied' => $this->denied->union($classes),
-            'deniedPatterns' => $this->deniedPatterns->union($patterns),
+            'refused' => $this->refused->union($classes),
+            'refusedPatterns' => $this->refusedPatterns->union($patterns),
             'revision' => $this->revision + 1,
         ]);
     }
@@ -63,7 +63,7 @@ final readonly class CommandPermissions
      */
     public function admits(CommandClassSet $classes, array $argv): bool
     {
-        if ($this->deniedPatterns->matchesAny($argv) || $classes->sharesAnyWith($this->denied)) {
+        if ($this->refusedPatterns->matchesAny($argv) || $classes->sharesAnyWith($this->refused)) {
             return false;
         }
 

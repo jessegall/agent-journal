@@ -10,7 +10,7 @@ namespace App\Accounts\Enums;
  */
 enum SignInRefusal: string
 {
-    case RejectedCredential = 'rejected_credential';
+    case RefusedCredential = 'rejected_credential';
     case NoCredit = 'no_credit';
     case RateLimited = 'rate_limited';
     case Unreachable = 'unreachable';
@@ -22,7 +22,7 @@ enum SignInRefusal: string
     public static function fromProvider(string|null $words): self
     {
         foreach ([
-            self::RejectedCredential,
+            self::RefusedCredential,
             self::NoCredit,
             self::RateLimited,
             self::Unreachable,
@@ -38,7 +38,7 @@ enum SignInRefusal: string
     public function text(): string
     {
         return match ($this) {
-            self::RejectedCredential => 'The provider did not accept the key or login. Check it and try again.',
+            self::RefusedCredential => 'The provider did not accept the key or login. Check it and try again.',
             self::NoCredit => 'The provider refused it because the account has no credit or quota left.',
             self::RateLimited => 'The provider is limiting requests. Try again in a few minutes.',
             self::Unreachable => 'The driver could not reach the provider.',
@@ -49,7 +49,7 @@ enum SignInRefusal: string
     private function pattern(): string
     {
         return match ($this) {
-            self::RejectedCredential => '/invalid.{0,12}(key|token|credential)|unauthori[sz]ed|authentication|\b401\b/i',
+            self::RefusedCredential => '/invalid.{0,12}(key|token|credential)|unauthori[sz]ed|authentication|\b401\b/i',
             self::NoCredit => '/credit|billing|quota|insufficient/i',
             self::RateLimited => '/rate.?limit|too many requests|\b429\b/i',
             self::Unreachable => '/could not reach|network|timed? ?out|unreachable|econn/i',

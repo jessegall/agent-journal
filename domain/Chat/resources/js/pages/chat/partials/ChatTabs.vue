@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import Button from "@kit/Button";
-import DriverMark from "@kit/DriverMark";
-import Tab from "@kit/Tab";
-import Tabs from "@kit/Tabs";
-import Icon from "@kit/Icon";
-import IconButton from "@kit/IconButton";
-import Toast from "@kit/Toast";
-import { useAppContext } from "@kit/appContext";
-import { useHostProp } from "@kit/hostProp";
+import Button from "@library/Button";
+import DriverMark from "@library/DriverMark";
+import Tab from "@library/Tab";
+import Tabs from "@library/Tabs";
+import Icon from "@library/Icon";
+import IconButton from "@library/IconButton";
+import Toast from "@library/Toast";
+import { useAppContext } from "@library/appContext";
+import { useHostProp } from "@library/hostProp";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
 import { agentStateOf } from "../../../sessionLooks";

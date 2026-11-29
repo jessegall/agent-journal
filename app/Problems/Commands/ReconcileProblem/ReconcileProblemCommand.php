@@ -16,7 +16,7 @@ use App\Support\Command;
  *
  * @extends Command<null>
  */
-#[Entry(CommandEntry::EngineMaintenance)]
+#[Entry(CommandEntry::EngineCleanup)]
 final readonly class ReconcileProblemCommand extends Command
 {
     public function __construct(

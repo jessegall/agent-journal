@@ -35,7 +35,7 @@ final class PrivatePlaceOwnerTest extends TestCase
 
     public function test_only_the_owner_of_a_private_place_names_it(): void
     {
-        $this->assertNoFindings(self::strangersIn(base_path()));
+        $this->assertNoResults(self::strangersIn(base_path()));
     }
 
     public function test_a_private_place_named_outside_its_owner_is_found_and_one_inside_passes(): void
@@ -84,12 +84,12 @@ final class PrivatePlaceOwnerTest extends TestCase
         foreach (ScanCache::findingsByFile(new PrivatePlaceScan(), DomainFiles::in($folders)) as $path => $found) {
             $relative = substr($path, strlen($projectRoot) + 1);
 
-            foreach ($found as $finding) {
-                $owned = preg_match(self::OWNERS[$finding['place']], "/{$relative}") === 1
+            foreach ($found as $result) {
+                $owned = preg_match(self::OWNERS[$result['place']], "/{$relative}") === 1
                     || preg_match(self::FILE_PRIMITIVES, $relative) === 1;
 
                 if (! $owned) {
-                    $strangers[] = "{$relative}:{$finding['line']} names Place::{$finding['place']}";
+                    $strangers[] = "{$relative}:{$result['line']} names Place::{$result['place']}";
                 }
             }
         }

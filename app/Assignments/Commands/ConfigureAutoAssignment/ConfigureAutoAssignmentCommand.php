@@ -13,7 +13,7 @@ use App\Support\AutoAssignmentInput;
 use App\Support\Command;
 
 /**
- * Gives an actor's auto-assignment of one type a new pool and size, against the revision the caller read.
+ * Gives an actor's auto-assignment of one type a new candidates and size, against the revision the caller read.
  *
  * @extends Command<AutoAssignmentChange>
  */

@@ -15,7 +15,7 @@ use App\CommandRules\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use App\CommandRules\Commands\SettleSample\SettleSampleCommand;
 use App\CommandRules\Commands\StartSample\StartSampleCommand;
 use App\CommandRules\Enums\EvidenceSource;
-use App\CommandRules\Enums\RequestHoldReason;
+use App\CommandRules\Enums\RequestPauseReason;
 use App\CommandRules\Exceptions\ShippedReaderUnmatched;
 use App\CommandRules\Rules\ShippedReaders;
 use App\CommandRules\Values\OwnerApproval;
@@ -106,7 +106,7 @@ final readonly class ShippedReaderInstaller
             hash('sha256', $reader->invocation),
             $reader->invocation,
             $folder,
-            RequestHoldReason::ReaderRequired,
+            RequestPauseReason::ReaderRequired,
         ));
 
         $proposed = new ProposedRule(

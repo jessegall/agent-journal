@@ -21,7 +21,7 @@ final readonly class NamesUsedAnywhere implements FileScan
         return 'names-used-anywhere-3-'.sha1(serialize($this->roots->namespaces));
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         return [...NameScan::of($file), ...DocblockScan::of($file), ...StringScan::of($file, $this->roots)];
     }

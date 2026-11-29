@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { PlanReaderData } from '@generated/types/plans';
-import ShareButton from '@kit/ShareButton';
+import ShareButton from '@library/ShareButton';
 import PlanReader from './partials/PlanReader.vue';
 
 /**

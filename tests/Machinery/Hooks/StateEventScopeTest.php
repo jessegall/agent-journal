@@ -121,7 +121,7 @@ final class StateEventScopeTest extends TestCase
 
         $access->grantFrame($target, 'frame-id');
         $admission->admitCaller(new StackOperationDeadline(), $dispatch);
-        $access->grantMaintenance('test');
+        $access->grantCleanup('test');
         $admission->admitCaller(new StackOperationDeadline(), $dispatch);
 
         $this->assertCount(2, $seen);
@@ -135,7 +135,7 @@ final class StateEventScopeTest extends TestCase
         $access = $this->app->make(EngineAccess::class);
         $target = TestActors::stack(1, 10);
 
-        $access->withinMaintenance('outer', function () use ($access, $target): void {
+        $access->withinCleanup('outer', function () use ($access, $target): void {
             try {
                 $access->withinFrameGrant(new FrameGrant($target, 'frame'), function () use ($access, $target): void {
                     $access->assertTargetGranted($target);
@@ -143,11 +143,11 @@ final class StateEventScopeTest extends TestCase
                     throw SimulatedFailure::of('The frame operation failed.');
                 });
             } catch (SimulatedFailure) {
-                $this->assertTrue($access->allowsMaintenance('outer'));
+                $this->assertTrue($access->allowsCleanup('outer'));
                 $this->assertTrue($access->frameGrantFor(new SystemActor())->isEmpty());
             }
         });
 
-        $this->assertFalse($access->allowsMaintenance('outer'));
+        $this->assertFalse($access->allowsCleanup('outer'));
     }
 }

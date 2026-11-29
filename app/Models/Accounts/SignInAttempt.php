@@ -168,9 +168,9 @@ final class SignInAttempt extends JournalModel implements ReadableModel
     /**
      * Keeps the keyed fingerprint of the key or token the owner gave, never the value itself.
      */
-    public function keepFingerprint(string $fingerprint): void
+    public function keepDigest(string $digest): void
     {
-        $this->fingerprint = $fingerprint;
+        $this->fingerprint = $digest;
         $this->save();
         $this->raise(new SignInAttemptFingerprinted($this->account_protocol, $this->id));
     }
@@ -693,11 +693,11 @@ final class SignInAttempt extends JournalModel implements ReadableModel
      *
      * @return list<string>
      */
-    public static function resolveWaitingForUsesIds(int $limit): array
+    public static function resolveWaitingForStartsIds(int $limit): array
     {
         $ids = self::query()
             ->withoutGlobalScope(AccountOwnerScope::class)
-            ->waitingForUses()
+            ->waitingForStarts()
             ->live()
             ->oldestFirst()
             ->limit($limit)
@@ -820,7 +820,7 @@ final class SignInAttempt extends JournalModel implements ReadableModel
     }
 
     /**
-     * The attempts whose files may be cleaned up now: tries left, and no kept account uses the folder.
+     * The attempts whose files may be cleaned up now: tries left, and no kept account starts the folder.
      *
      * @param  Builder<self>  $query
      */
@@ -841,7 +841,7 @@ final class SignInAttempt extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function waitingForUses(Builder $query): void
+    protected function waitingForStarts(Builder $query): void
     {
         $query->where('waits_for_uses', true);
     }

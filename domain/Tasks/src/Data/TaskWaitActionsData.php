@@ -11,7 +11,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What the caller may do with a task's waits, as the domain decides it: add or remove a prerequisite (Edit on the
- * task) and waive a wait (Admin on it), the reason when none is offered, and the tasks matching a prerequisite search.
+ * task) and skip a wait (Admin on it), the reason when none is offered, and the tasks matching a prerequisite search.
  */
 #[TypeScript]
 final class TaskWaitActionsData extends Data
@@ -21,7 +21,7 @@ final class TaskWaitActionsData extends Data
      */
     public function __construct(
         public readonly bool $canEdit,
-        public readonly bool $canWaive,
+        public readonly bool $canSkip,
         #[DataCollectionOf(TaskWaitChoiceData::class)]
         public readonly array $choices,
         public readonly string|Optional $reason = new Optional(),

@@ -5,7 +5,7 @@ import {
   load,
   shellSearch,
   shellSearchSources,
-} from "@/kit/loaders";
+} from "@/library/loaders";
 import type {
   PaletteHitData,
   PaletteSearchData,

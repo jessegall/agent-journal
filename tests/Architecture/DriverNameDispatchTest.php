@@ -51,7 +51,7 @@ final class DriverNameDispatchTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($found);
+        $this->assertNoResults($found);
     }
 
     public function test_the_check_catches_code_that_dispatches_on_claude_code(): void

@@ -22,7 +22,7 @@ use Domain\Documents\Events\DocumentOpened;
 use Domain\Documents\Events\DocumentPublished;
 use Domain\Documents\Events\RecordSettled;
 use Domain\Documents\Events\ReportFiled;
-use Domain\Documents\Exceptions\SettlementDenied;
+use Domain\Documents\Exceptions\SettlementRefused;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Tests\TestCase;
@@ -103,8 +103,8 @@ final class SettleDocumentTest extends TestCase
         $this->assertSame(AttentionStatus::Active, Document::query()->sole()->attention);
 
         $this->bus()->run(new OpenDocumentCommand('1'));
-        $this->expectException(SettlementDenied::class);
-        $this->expectExceptionMessage(SettlementDenied::beingEdited(1)->getMessage());
+        $this->expectException(SettlementRefused::class);
+        $this->expectExceptionMessage(SettlementRefused::beingEdited(1)->getMessage());
 
         $this->bus()->run(new SettleDocumentCommand(1, 1, 'Done.'));
     }

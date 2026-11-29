@@ -23,7 +23,7 @@ use Throwable;
 
 final readonly class RequestRetries
 {
-    private const int SWEEP_LIMIT = 100;
+    private const int CLEANUP_LIMIT = 100;
 
     private const string CLAIMED_OPEN_EXPIRED = 'The host claimed the open order before it expired.';
 
@@ -60,7 +60,7 @@ final readonly class RequestRetries
         $retry = $previous->retry ?? 0;
 
         if ($previous !== null && RetrySchedule::isLast($retry)) {
-            $previous->settle(RetryOutcome::GaveUp, $failure);
+            $previous->settle(RetryOutcome::Abandoned, $failure);
 
             return false;
         }
@@ -210,7 +210,7 @@ final readonly class RequestRetries
      * retries cancelled instead, and each row runs apart, so one that throws is reported and the rest go on. With a
      * queue worker a retry runs at its time; without one, within the scheduler's thirty seconds of it.
      */
-    public function sweep(): void
+    public function cleanup(): void
     {
         $now = $this->clock->now();
 
@@ -220,7 +220,7 @@ final readonly class RequestRetries
             RetriedAction::Continue,
         ];
 
-        foreach (RetryAttempt::findFirstDueOfRuntimes($now, $actions, self::SWEEP_LIMIT) as $attempt) {
+        foreach (RetryAttempt::findFirstDueOfRuntimes($now, $actions, self::CLEANUP_LIMIT) as $attempt) {
             try {
                 $this->runSwept($attempt);
             } catch (Throwable $failure) {

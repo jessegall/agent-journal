@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import MenuItem from "@/components/kit/MenuItem.vue";
-import MenuTrigger from "@/components/kit/MenuTrigger.vue";
+import MenuItem from "@/components/library/MenuItem.vue";
+import MenuTrigger from "@/components/library/MenuTrigger.vue";
 import { projectLabel, useProject } from "@/composables/useProject";
 
 /**

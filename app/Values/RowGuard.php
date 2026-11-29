@@ -11,13 +11,13 @@ use App\Hosts\Protocol\Payloads\HostRowGuardPayload;
  */
 final readonly class RowGuard
 {
-    public function __construct(public int $from, public int $to, public string $hash) {}
+    public function __construct(public int $from, public int $to, public string $digest) {}
 
     /**
      * The guard as a write_keys instruction carries it.
      */
     public function payload(): HostRowGuardPayload
     {
-        return HostRowGuardPayload::from(['from' => $this->from, 'to' => $this->to, 'hash' => $this->hash]);
+        return HostRowGuardPayload::from(['from' => $this->from, 'to' => $this->to, 'hash' => $this->digest]);
     }
 }

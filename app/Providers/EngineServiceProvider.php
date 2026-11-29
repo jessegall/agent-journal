@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Access\Contracts\CleanupAdmission;
 use App\Access\Contracts\EngineTargetAccess;
-use App\Access\Contracts\MaintenanceAdmission;
 use App\Console\Commands\TickCommand;
 use App\Engine\AdvisoryEngineLock;
 use App\Engine\EngineAccess;
@@ -58,7 +58,7 @@ final class EngineServiceProvider extends ServiceProvider
         $this->app->scoped(TickOrigins::class);
         $this->app->bind(EngineTargetAccess::class, fn (Application $app) => $app->make(EngineAccess::class));
         // The implementation belongs to a higher area; a Bind attribute here would create a reverse dependency.
-        $this->app->bind(MaintenanceAdmission::class, fn (Application $app) => $app->make(EngineAccess::class));
+        $this->app->bind(CleanupAdmission::class, fn (Application $app) => $app->make(EngineAccess::class));
         $this->app->singleton(MonotonicClockContract::class, MonotonicClock::class);
         $this->app->bind(StopTimesContract::class, StopTimes::class);
         $this->app->singleton(EngineListenerSet::class);

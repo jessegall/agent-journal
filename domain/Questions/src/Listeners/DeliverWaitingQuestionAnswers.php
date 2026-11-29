@@ -23,7 +23,7 @@ final readonly class DeliverWaitingQuestionAnswers implements Listener
     {
         do {
             $delivered = $this->journal->runAsJournal(
-                CommandEntry::EngineMaintenance,
+                CommandEntry::EngineCleanup,
                 self::TRUSTED_ENTRY,
                 new DeliverWaitingQuestionAnswersCommand($event->agentId),
             );

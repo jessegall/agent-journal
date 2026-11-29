@@ -1,5 +1,5 @@
 import { router } from "@inertiajs/vue3";
-import { isWindowShown, windowQueryData } from "@kit/useWindowQuery";
+import { isWindowShown, windowQueryData } from "@library/useWindowQuery";
 
 const HOME_CHAT_PROP = "window_chat_conversation";
 

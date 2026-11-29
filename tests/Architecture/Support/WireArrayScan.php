@@ -28,9 +28,9 @@ final readonly class WireArrayScan implements FileScan
         return 'wire-arrays-2';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
-        $findings = [];
+        $results = [];
 
         foreach (new NodeFinder()->findInstanceOf($file->statements, Expr\MethodCall::class) as $call) {
             if (! $call->name instanceof Node\Identifier || $call->name->toString() !== 'toArray' || $call->args !== []) {
@@ -41,11 +41,11 @@ final readonly class WireArrayScan implements FileScan
             $target = $argument instanceof Node\Arg ? self::targetOf($argument->getAttribute('parent')) : null;
 
             if ($target !== null) {
-                $findings[] = ['line' => $call->getStartLine(), 'target' => $target];
+                $results[] = ['line' => $call->getStartLine(), 'target' => $target];
             }
         }
 
-        return $findings;
+        return $results;
     }
 
     /**

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { DeviceApprovalData } from '@generated/types/connections';
 import { approve } from '@generated/routes/connections/devices';
-import Button from '@kit/Button';
-import PageHeader from '@kit/PageHeader';
-import { dateTimeWithZone } from '@kit/format';
+import Button from '@library/Button';
+import PageHeader from '@library/PageHeader';
+import { dateTimeWithZone } from '@library/format';
 import { router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 

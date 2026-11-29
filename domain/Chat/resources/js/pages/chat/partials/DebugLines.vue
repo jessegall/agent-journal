@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import Button from "@kit/Button";
-import SwitchCase from "@kit/SwitchCase";
+import Button from "@library/Button";
+import SwitchCase from "@library/SwitchCase";
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import type { AgentLogLineData } from "@generated/types/chat";
 import { clockOf } from "../../../agentLogTimes";

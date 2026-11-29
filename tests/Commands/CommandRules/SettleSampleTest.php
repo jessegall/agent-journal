@@ -9,7 +9,7 @@ use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
 use App\CommandRules\Commands\SettleSample\SettleSampleCommand;
 use App\CommandRules\Commands\StartSample\StartSampleCommand;
-use App\CommandRules\Enums\RequestHoldReason;
+use App\CommandRules\Enums\RequestPauseReason;
 use App\CommandRules\Enums\RequestStatus;
 use App\CommandRules\Exceptions\SampleRefused;
 use App\CommandRules\Values\SampleOutcome;
@@ -58,7 +58,7 @@ final class SettleSampleTest extends TestCase
             str_repeat('a', 64),
             'acme verify',
             sys_get_temp_dir(),
-            RequestHoldReason::UnknownCommand,
+            RequestPauseReason::UnknownCommand,
         ));
         $this->journal->runAsStart(
             $this->start,

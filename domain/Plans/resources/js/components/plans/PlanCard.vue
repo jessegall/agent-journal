@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import CountedProgress from '@kit/CountedProgress';
-import Icon from '@kit/Icon';
-import StateBadge from '@kit/StateBadge';
+import CountedProgress from '@library/CountedProgress';
+import Icon from '@library/Icon';
+import StateBadge from '@library/StateBadge';
 import type { PlanCardData } from '@generated/types/plans';
 import {
     currentPhaseRule,

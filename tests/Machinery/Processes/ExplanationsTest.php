@@ -32,7 +32,7 @@ final class ExplanationsTest extends TestCase
         $command = collect($explanation->nodes)->firstWhere('type', 'simple_command');
 
         $this->assertSame(1, $explanation->executableParts);
-        $this->assertSame(self::LINE, $command?->snippet);
+        $this->assertSame(self::LINE, $command?->excerpt);
         $this->assertSame([self::REDIRECT], $command->redirects ?? []);
     }
 

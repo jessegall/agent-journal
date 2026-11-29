@@ -2,15 +2,15 @@
 import { ref, watch } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
 import type { RecordReadsData } from '@generated/types/comments';
-import type { Section } from '@kit/CoreTypes';
+import type { Section } from '@library/CoreTypes';
 import { post } from '@generated/routes/comments';
-import Button from '@kit/Button';
-import SwitchItem from '@kit/SwitchItem';
-import { formSendingHooks } from '@kit/usePageChanges';
-import SourcePane from '@kit/SourcePane';
-import TextComposer from '@kit/TextComposer';
-import { describeRange, subjectFields, type CommentSubject, type TextRangeChoice } from '@kit/textRange';
-import { renderedLineRange } from '@kit/useRenderedSelection';
+import Button from '@library/Button';
+import SwitchItem from '@library/SwitchItem';
+import { formSendingHooks } from '@library/usePageChanges';
+import SourcePane from '@library/SourcePane';
+import TextComposer from '@library/TextComposer';
+import { describeRange, subjectFields, type CommentSubject, type TextRangeChoice } from '@library/textRange';
+import { renderedLineRange } from '@library/useRenderedSelection';
 import { clearCommentThread, type CommentThread } from './commentThreads';
 
 /**

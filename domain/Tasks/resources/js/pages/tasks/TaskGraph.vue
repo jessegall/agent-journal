@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
 import { computed, nextTick, ref, useTemplateRef } from 'vue';
-import Button from '@kit/Button';
-import EmptyState from '@kit/EmptyState';
-import FactItem from '@kit/FactItem';
-import FactList from '@kit/FactList';
-import StateBadge from '@kit/StateBadge';
-import TextLink from '@kit/TextLink';
-import Toggle from '@kit/Toggle';
-import { useHostProp } from '@kit/hostProp';
+import Button from '@library/Button';
+import EmptyState from '@library/EmptyState';
+import FactItem from '@library/FactItem';
+import FactList from '@library/FactList';
+import StateBadge from '@library/StateBadge';
+import TextLink from '@library/TextLink';
+import Toggle from '@library/Toggle';
+import { useHostProp } from '@library/hostProp';
 import type { TaskGraph } from '@generated/types/tasks';
-import Toast from '@kit/Toast';
-import { overlayTarget } from '@kit/overlayLayer';
+import Toast from '@library/Toast';
+import { overlayTarget } from '@library/overlayLayer';
 import TaskGraphCanvas from './partials/TaskGraphCanvas.vue';
 import { bottlenecksOf, chainOf, diffOf, longestChainOf, maxConcurrencyOf } from '../../taskGraph';
 import { taskStateLook } from '../../taskLooks';

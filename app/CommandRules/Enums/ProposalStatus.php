@@ -13,12 +13,12 @@ enum ProposalStatus: string
     case Draft = 'draft';
     case Pending = 'pending';
     case Approved = 'approved';
-    case Rejected = 'rejected';
-    case Withdrawn = 'withdrawn';
+    case Refused = 'rejected';
+    case Cancelled = 'withdrawn';
     case Superseded = 'superseded';
 
     /**
-     * Whether a new revision may still be added: only before the owner decided and before it was withdrawn.
+     * Whether a new revision may still be added: only before the owner decided and before it was cancelled.
      */
     public function canAcceptRevision(): bool
     {

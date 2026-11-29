@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\StartAgent;
 
 use App\Accounts\Contracts\ActiveAccountReader;
-use App\Accounts\ExclusiveAccountUse;
+use App\Accounts\ExclusiveAccountStart;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\Contracts\PinnedBuilds;
 use App\Agents\Enums\ExecutionModeType;
@@ -57,7 +57,7 @@ final readonly class StartAgentHandler implements CommandHandler
         private AgentTurnRequests $turnRequests,
         private PinnedBuilds $builds,
         private DriverCatalogue $drivers,
-        private ExclusiveAccountUse $accountSharing,
+        private ExclusiveAccountStart $accountSharing,
     ) {}
 
     /**

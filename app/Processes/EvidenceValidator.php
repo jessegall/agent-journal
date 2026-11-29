@@ -10,16 +10,16 @@ use App\Models\Runs\OutputAssessment;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
 use App\Processes\Declarations\VerificationContract;
-use App\Processes\Enums\AssessmentOutcome;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\PartEndType;
 use App\Processes\Enums\ProblemCode;
+use App\Processes\Enums\ResultOutcome;
 use App\Processes\Enums\RunMode;
-use App\Processes\Exceptions\EvidenceRejected;
+use App\Processes\Exceptions\EvidenceRefused;
 use App\Processes\Values\OutputProblem;
 use App\Processes\Values\OutputValidation;
-use App\Processes\Values\ReaderAssessment;
 use App\Processes\Values\ReaderCheckpoint;
+use App\Processes\Values\ReaderResult;
 use App\Processes\Values\VerifiedOutput;
 
 /**
@@ -33,7 +33,7 @@ final readonly class EvidenceValidator
 
     public function validate(
         PartRun $part,
-        ReaderAssessment $read,
+        ReaderResult $read,
         ReaderCheckpoint $consumed,
         VerificationContract $contract,
     ): OutputValidation {
@@ -49,7 +49,7 @@ final readonly class EvidenceValidator
         }
 
         if ($part->end_type !== PartEndType::Exited) {
-            return new OutputValidation($problems, AssessmentOutcome::Unavailable);
+            return new OutputValidation($problems, ResultOutcome::Unavailable);
         }
 
         $outcome = $contract->exits->outcomeOf($part->end_code);
@@ -68,30 +68,30 @@ final readonly class EvidenceValidator
         }
 
         if ($problems !== []) {
-            return new OutputValidation($problems, AssessmentOutcome::Unavailable);
+            return new OutputValidation($problems, ResultOutcome::Unavailable);
         }
 
-        return new OutputValidation([], $empty ? AssessmentOutcome::AllowedEmpty : AssessmentOutcome::of($outcome));
+        return new OutputValidation([], $empty ? ResultOutcome::AllowedEmpty : ResultOutcome::of($outcome));
     }
 
     /**
      * The verified output of a stored valid assessment, after reading its part and run again.
      *
-     * @throws EvidenceRejected
+     * @throws EvidenceRefused
      */
-    public function verify(OutputAssessment $assessment): VerifiedOutput
+    public function verify(OutputAssessment $result): VerifiedOutput
     {
-        $part = PartRun::query()->findOrFail($assessment->part_run_id);
+        $part = PartRun::query()->findOrFail($result->part_run_id);
         $run = ProcessRun::findForAnyActor($part->process_run_id);
 
-        if (! $assessment->isValid() || $this->runProblems($run, $part) !== []) {
-            throw EvidenceRejected::notValid($assessment->id);
+        if (! $result->isValid() || $this->runProblems($run, $part) !== []) {
+            throw EvidenceRefused::notValid($result->id);
         }
 
-        $declaration = RuleRevision::query()->findOrFail($assessment->rule_revision_id);
+        $declaration = RuleRevision::query()->findOrFail($result->rule_revision_id);
         $manifest = hash('sha256', json_encode($part->manifestDigests(), JSON_THROW_ON_ERROR));
 
-        return new VerifiedOutput($run, $part, $declaration, $assessment, $manifest);
+        return new VerifiedOutput($run, $part, $declaration, $result, $manifest);
     }
 
     /**

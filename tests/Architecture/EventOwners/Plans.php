@@ -10,13 +10,13 @@ use Domain\Plans\Events\PlanCancelled;
 use Domain\Plans\Events\PlanDescribed;
 use Domain\Plans\Events\PlanFinished;
 use Domain\Plans\Events\PlanProgressChanged;
+use Domain\Plans\Events\PlanReviewCancelled;
 use Domain\Plans\Events\PlanReviewDecided;
 use Domain\Plans\Events\PlanReviewEditionApproved;
+use Domain\Plans\Events\PlanReviewEditionCancelled;
 use Domain\Plans\Events\PlanReviewEditionChangesRequested;
 use Domain\Plans\Events\PlanReviewEditionOutdated;
-use Domain\Plans\Events\PlanReviewEditionWithdrawn;
 use Domain\Plans\Events\PlanReviewRequested;
-use Domain\Plans\Events\PlanReviewWithdrawn;
 use Domain\Plans\Events\PlanStarted;
 use Tests\Architecture\Support\EventRole;
 
@@ -61,12 +61,12 @@ return [
         'producers' => [],
         'sample' => fn () => new PlanReviewRequested('plan', 'edition', [ActorReference::system()], 7),
     ],
-    PlanReviewWithdrawn::class => [
+    PlanReviewCancelled::class => [
         'role' => EventRole::RowFact,
         'owner' => 'Plan::withdrawReview',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new PlanReviewWithdrawn('plan', 'edition'),
+        'sample' => fn () => new PlanReviewCancelled('plan', 'edition'),
     ],
     PlanStarted::class => [
         'role' => EventRole::RowFact,
@@ -96,12 +96,12 @@ return [
         'producers' => [],
         'sample' => fn () => new PhaseProgressRecorded('plan', 'phase'),
     ],
-    PlanReviewEditionWithdrawn::class => [
+    PlanReviewEditionCancelled::class => [
         'role' => EventRole::RowFact,
         'owner' => 'PlanReviewEdition::withdraw',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new PlanReviewEditionWithdrawn('plan', 'edition'),
+        'sample' => fn () => new PlanReviewEditionCancelled('plan', 'edition'),
     ],
     PlanReviewEditionApproved::class => [
         'role' => EventRole::RowFact,

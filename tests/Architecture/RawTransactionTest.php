@@ -42,7 +42,7 @@ final class RawTransactionTest extends TestCase
             glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: [],
         )];
 
-        $this->assertNoFindings($this->rawTransactionsIn($folders), self::HOW_TO_FIX);
+        $this->assertNoResults($this->rawTransactionsIn($folders), self::HOW_TO_FIX);
     }
 
     public function test_a_raw_transaction_and_its_sql_are_found(): void

@@ -12,7 +12,7 @@ use Domain\Plans\Policies\PlanPolicy;
 
 /**
  * Puts a planned plan up for review by its reviewers, one or more: the plan reads Reviewing, and neither it, its phases nor its
- * tasks change until the review is decided or withdrawn; a reviewing plan does not start.
+ * tasks change until the review is decided or cancelled; a reviewing plan does not start.
  *
  * @extends Command<string>
  */

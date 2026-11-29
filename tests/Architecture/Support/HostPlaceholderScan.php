@@ -20,18 +20,18 @@ final readonly class HostPlaceholderScan implements FileScan
         return 'host-placeholders-1';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
-        $findings = [];
+        $results = [];
 
         foreach (new NodeFinder()->findInstanceOf($file->statements, String_::class) as $literal) {
             preg_match_all('/\{host:([A-Z][A-Z0-9_]*)\}/', $literal->value, $matches);
 
             foreach ($matches[1] as $name) {
-                $findings[] = ['line' => $literal->getStartLine(), 'name' => $name];
+                $results[] = ['line' => $literal->getStartLine(), 'name' => $name];
             }
         }
 
-        return $findings;
+        return $results;
     }
 }

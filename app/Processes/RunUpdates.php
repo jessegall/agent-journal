@@ -45,12 +45,12 @@ final readonly class RunUpdates
     {
         $run = ProcessRun::findForAnyActor($part->process_run_id);
         $position = ReaderPosition::query()->ofPartRun($part->id)->newestUpdatedFirst()->first();
-        $assessment = OutputAssessment::findLatestOf($part);
+        $result = OutputAssessment::findLatestOf($part);
 
         $projection = new PartProjection(
             $part->id,
             $position === null ? '' : $position->reader_revision_id,
-            $assessment === null ? '' : $assessment->id,
+            $result === null ? '' : $result->id,
             $position === null ? [] : $position->checkpoint->offsets,
         );
 

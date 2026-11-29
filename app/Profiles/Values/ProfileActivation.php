@@ -15,6 +15,6 @@ final readonly class ProfileActivation
      */
     public function __construct(
         public array $profiles,
-        public string $configurationHash,
+        public string $configurationDigest,
     ) {}
 }

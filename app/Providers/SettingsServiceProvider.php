@@ -20,7 +20,7 @@ use App\Settings\SettingsResolver;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Binds the settings services; access is denied to everyone unless another provider binds its own policy.
+ * Binds the settings services; access is refused to everyone unless another provider binds its own policy.
  */
 final class SettingsServiceProvider extends ServiceProvider
 {

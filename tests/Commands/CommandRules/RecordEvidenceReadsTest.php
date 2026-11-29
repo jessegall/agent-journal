@@ -8,7 +8,7 @@ use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
 use App\CommandRules\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
 use App\CommandRules\Enums\EvidenceSource;
-use App\CommandRules\Enums\RequestHoldReason;
+use App\CommandRules\Enums\RequestPauseReason;
 use App\Models\Agents\Agent;
 use App\Models\CommandRules\CommandRequest;
 use App\Models\Runs\PartRun;
@@ -58,7 +58,7 @@ final class RecordEvidenceReadsTest extends TestCase
             str_repeat('a', 64),
             self::OPERATION,
             '/projects/acme',
-            RequestHoldReason::UnknownCommand,
+            RequestPauseReason::UnknownCommand,
         ));
         $this->journal->actAs('Test agent')->run(
             new ProposeCommandRuleCommand($requestId, 'request-1', AcmeDeclarations::proposedVerify()),

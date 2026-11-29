@@ -49,10 +49,10 @@ final readonly class StaticFactoryScan implements FileScan
         return 'static-factories-5';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         $printer = new Standard();
-        $findings = [];
+        $results = [];
 
         /** @var list<FunctionLike&Node> $functions */
         $functions = new NodeFinder()->findInstanceOf($file->statements, FunctionLike::class);
@@ -70,7 +70,7 @@ final readonly class StaticFactoryScan implements FileScan
                 if ($call->class->toString() === Reflector::class
                     && ! in_array($call->name->toString(), self::NOT_FACTORIES, true)
                     && self::isInjectableInstanceMethod($function)) {
-                    $findings[] = ['line' => $call->getStartLine(), 'call' => $printed, 'reason' => self::INJECTABLE];
+                    $results[] = ['line' => $call->getStartLine(), 'call' => $printed, 'reason' => self::INJECTABLE];
                 }
 
                 if ($call->args === []
@@ -91,7 +91,7 @@ final readonly class StaticFactoryScan implements FileScan
                 $key = $printed.'('.implode(', ', $arguments).')';
 
                 if (isset($seen[$key])) {
-                    $findings[] = ['line' => $call->getStartLine(), 'call' => $key, 'reason' => self::REPEATED];
+                    $results[] = ['line' => $call->getStartLine(), 'call' => $key, 'reason' => self::REPEATED];
 
                     continue;
                 }
@@ -100,7 +100,7 @@ final readonly class StaticFactoryScan implements FileScan
             }
         }
 
-        return $findings;
+        return $results;
     }
 
     /**

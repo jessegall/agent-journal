@@ -7,7 +7,7 @@ namespace Tests\Commands\CommandRules;
 use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
 use App\CommandRules\Commands\ReviseRuleProposal\ReviseRuleProposalCommand;
-use App\CommandRules\Enums\RequestHoldReason;
+use App\CommandRules\Enums\RequestPauseReason;
 use App\CommandRules\Enums\RequestStatus;
 use App\CommandRules\Exceptions\RuleProposalRefused;
 use App\CommandRules\Values\ProposalReceipt;
@@ -38,7 +38,7 @@ final class ReviseRuleProposalTest extends TestCase
 
     public function test_the_author_revises_to_revision_two_and_another_agent_cannot(): void
     {
-        $request = $this->openRequest('agent-1', RequestHoldReason::UnknownCommand);
+        $request = $this->openRequest('agent-1', RequestPauseReason::UnknownCommand);
         $receipt = $this->propose('agent-1', $request, 'request-1', AcmeDeclarations::proposedVerify());
 
         $this->assertThrows(
@@ -64,7 +64,7 @@ final class ReviseRuleProposalTest extends TestCase
         return $this->journal->runAsAgentId($agentId, $command);
     }
 
-    private function openRequest(string $agentId, RequestHoldReason $reason): string
+    private function openRequest(string $agentId, RequestPauseReason $reason): string
     {
         $command = new OpenCommandRequestCommand('acme verify', str_repeat('a', 64), 'acme verify', self::FOLDER, $reason);
 

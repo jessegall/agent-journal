@@ -68,7 +68,7 @@ final readonly class ShippedReaders
                 'failure_field' => 'file_errors',
             ]),
             self::contract(),
-            ExitPolicy::of(self::passed(), self::findings(1)),
+            ExitPolicy::of(self::passed(), self::results(1)),
         );
     }
 
@@ -82,7 +82,7 @@ final readonly class ShippedReaders
             'vendor/bin/pint --test --format=junit',
             ReaderDefinition::from(['rules' => self::junitRules(), 'failure_field' => 'failures']),
             self::contract(),
-            ExitPolicy::of(self::passed(), self::findings(1)),
+            ExitPolicy::of(self::passed(), self::results(1)),
         );
     }
 
@@ -133,7 +133,7 @@ final readonly class ShippedReaders
                 'failure_field' => 'failures',
             ]),
             self::contract(),
-            ExitPolicy::of(self::passed(), self::findings(1)),
+            ExitPolicy::of(self::passed(), self::results(1)),
         );
     }
 
@@ -166,7 +166,7 @@ final readonly class ShippedReaders
                 'failure_field' => 'sins',
             ]),
             self::contract(),
-            ExitPolicy::of(self::passed(), self::findings(1)),
+            ExitPolicy::of(self::passed(), self::results(1)),
         );
     }
 
@@ -187,7 +187,7 @@ final readonly class ShippedReaders
                 ],
             ]),
             self::contract(EmptyRunPolicy::allowedSuccess('no type errors')),
-            ExitPolicy::of(self::passed(), self::findings(2)),
+            ExitPolicy::of(self::passed(), self::results(2)),
         );
     }
 
@@ -208,7 +208,7 @@ final readonly class ShippedReaders
                 ],
             ]),
             self::contract(),
-            ExitPolicy::of(self::passed(), self::findings(1)),
+            ExitPolicy::of(self::passed(), self::results(1)),
         );
     }
 
@@ -281,8 +281,8 @@ final readonly class ShippedReaders
         return ExitBranch::of(0, Outcome::Passed, 'the output claims no failures');
     }
 
-    private static function findings(int $status): ExitBranch
+    private static function results(int $status): ExitBranch
     {
-        return ExitBranch::of($status, Outcome::Findings, 'the output claims failures');
+        return ExitBranch::of($status, Outcome::Results, 'the output claims failures');
     }
 }

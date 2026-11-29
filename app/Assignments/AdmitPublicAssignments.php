@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Assignments;
 
+use App\Access\Contracts\CleanupAdmission;
 use App\Access\Contracts\CurrentAuthorizer;
-use App\Access\Contracts\MaintenanceAdmission;
 use App\Actors\Contracts\CurrentActor;
-use App\Assignments\Commands\AssignRecordForMaintenance\AssignRecordForMaintenanceCommand;
+use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupCommand;
 use App\Assignments\Contracts\AssigneeLocks;
 use App\Assignments\Contracts\AssignmentDestinationResolver;
 use App\Assignments\Contracts\AssignmentProviders;
@@ -29,7 +29,7 @@ final readonly class AdmitPublicAssignments
         private AssignmentProviders $providers,
         private AssigneeLocks $locks,
         private AssignmentDestinationResolver $destinations,
-        private MaintenanceAdmission $maintenance,
+        private CleanupAdmission $cleanup,
         private ProjectEdges $edges,
     ) {}
 
@@ -43,10 +43,10 @@ final readonly class AdmitPublicAssignments
         return $this->resolve($record, $requested);
     }
 
-    public function admitMaintenance(RecordIdentity $record, AssigneeIdentity $requested): AdmittedAssignment
+    public function admitCleanup(RecordIdentity $record, AssigneeIdentity $requested): AdmittedAssignment
     {
         $this->providers->assertPublic($record->type);
-        $this->maintenance->assertMaintenanceGranted(AssignRecordForMaintenanceCommand::FILL_SCOPE);
+        $this->cleanup->assertCleanupGranted(AssignRecordForCleanupCommand::FILL_SCOPE);
 
         return $this->resolve($record, $requested);
     }

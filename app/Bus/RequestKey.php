@@ -24,7 +24,7 @@ final class RequestKey implements RequestKeyContract
      */
     private const int PART_KEY_PREFIX = 100;
 
-    private const int PART_HASH_LENGTH = 16;
+    private const int PART_DIGEST_LENGTH = 16;
 
     private string|null $key = null;
 
@@ -149,9 +149,9 @@ final class RequestKey implements RequestKeyContract
             return null;
         }
 
-        $hash = substr(hash('sha256', $this->key.$part), 0, self::PART_HASH_LENGTH);
+        $digest = substr(hash('sha256', $this->key.$part), 0, self::PART_DIGEST_LENGTH);
 
-        return substr($this->key, 0, self::PART_KEY_PREFIX).'-'.$hash;
+        return substr($this->key, 0, self::PART_KEY_PREFIX).'-'.$digest;
     }
 
     /**

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Sharing\Concerns;
 
 /**
- * The saved preview the owner confirms, by its id and checksum.
+ * The saved preview the owner confirms, by its id and digest.
  */
 trait ReadsConfirmedPreview
 {
@@ -33,7 +33,7 @@ trait ReadsConfirmedPreview
         return $this->string('previewId')->toString();
     }
 
-    public function previewChecksum(): string
+    public function previewDigest(): string
     {
         return $this->string('previewChecksum')->toString();
     }

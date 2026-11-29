@@ -70,7 +70,7 @@ interface DriverAdapter
     /**
      * Whether the driver saves a conversation's large tool outputs in a folder named for it beside its transcript.
      */
-    public function keepsOutputsBesideTranscript(): bool;
+    public function hasOutputsBesideTranscript(): bool;
 
     /**
      * Reads one native hook payload into a call the journal answers or lets through, refusing what it does not map.

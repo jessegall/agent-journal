@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import ActivityWindow from '@/web/pages/web/partials/ActivityWindow.vue';
-import { liveStage, retryLiveConnection } from '@kit/liveConnection';
-import { useWindowReload } from '@kit/useWindowQuery';
+import { liveStage, retryLiveConnection } from '@library/liveConnection';
+import { useWindowReload } from '@library/useWindowQuery';
 import type { ActivityEventData, ActivityWindowData } from '@/types/generated';
 
 /**

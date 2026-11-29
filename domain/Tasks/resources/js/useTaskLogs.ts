@@ -1,7 +1,7 @@
 import { reactive, watch } from 'vue';
 import type { TaskLogsData, TaskStreamEntryData } from '@generated/types/tasks';
-import { onReconnected } from '@kit/retainedPages';
-import { useWindowReload } from '@kit/useWindowQuery';
+import { onReconnected } from '@library/retainedPages';
+import { useWindowReload } from '@library/useWindowQuery';
 
 /**
  * A task's Logs as the reader holds them: the entries oldest first, the older page's cursor and the last read's

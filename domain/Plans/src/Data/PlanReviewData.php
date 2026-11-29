@@ -18,7 +18,7 @@ final class PlanReviewData extends Data
 {
     public function __construct(
         public readonly bool $canRequest,
-        public readonly bool $canWithdraw,
+        public readonly bool $canCancelReview,
         public readonly bool $canDecide,
         public readonly bool $canCancel,
         public readonly bool $canFinish,

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { usePage } from "@inertiajs/vue3";
 import { ref, useId } from "vue";
-import Button from "@/components/kit/Button.vue";
-import Icon from "@/components/kit/Icon.vue";
-import type { IconName } from "@/components/kit/Icon.vue";
+import Button from "@/components/library/Button.vue";
+import Icon from "@/components/library/Icon.vue";
+import type { IconName } from "@/components/library/Icon.vue";
 import { useHostProp } from "@/framework/hostProp";
 import { useWindowReload } from "@/framework/useWindowQuery";
 import type { LayoutPartData } from "@/generated/types/core";

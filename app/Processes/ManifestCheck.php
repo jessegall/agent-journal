@@ -14,7 +14,7 @@ use Illuminate\Support\Collection;
 
 /**
  * Checks a part's stored output against its manifest: each stream's pieces run on from offset 0 with no gap, every
- * stored file still matches its checksum, and each stream ends where the recorder counted. A gap is Incomplete, a
+ * stored file still matches its digest, and each stream ends where the recorder counted. A gap is Incomplete, a
  * changed file Corrupt.
  */
 final readonly class ManifestCheck

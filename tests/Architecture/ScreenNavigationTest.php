@@ -61,11 +61,11 @@ final class ScreenNavigationTest extends TestCase
         $outside = [];
         $files = DomainFiles::in([$root.'app', ...DomainFiles::domainCode()]);
 
-        foreach (ScanCache::findingsByFile(new CodeReferenceScan(), $files) as $path => $findings) {
+        foreach (ScanCache::findingsByFile(new CodeReferenceScan(), $files) as $path => $results) {
             $relative = substr($path, strlen($root));
 
             foreach ($senders as $command => $allowed) {
-                $creates = in_array(CodeReferenceScan::CREATES.$command, $findings, true);
+                $creates = in_array(CodeReferenceScan::CREATES.$command, $results, true);
                 $isAllowed = array_any($allowed, fn (string $place) => str_starts_with($relative, $place));
 
                 if ($creates && ! $isAllowed) {

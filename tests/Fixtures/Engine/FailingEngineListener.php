@@ -21,7 +21,7 @@ final class FailingEngineListener implements EngineListener
 
     public function __construct(private readonly EngineAccess $access) {}
 
-    public function maintenanceScope(): string
+    public function cleanupScope(): string
     {
         return 'fixtures.first';
     }

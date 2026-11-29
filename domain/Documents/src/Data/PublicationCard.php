@@ -23,7 +23,7 @@ final class PublicationCard extends Data
         public readonly AttentionStatus $attention,
         // The project the record belongs to, or the Global key.
         public readonly string $ownerKey,
-        public readonly string|Optional $snippet = new Optional(),
+        public readonly string|Optional $excerpt = new Optional(),
         public readonly string|Optional $foundIn = new Optional(),
     ) {}
 
@@ -32,8 +32,8 @@ final class PublicationCard extends Data
      */
     public function summaryLine(): string
     {
-        if (is_string($this->snippet) && is_string($this->foundIn)) {
-            return "{$this->foundIn}: {$this->snippet}";
+        if (is_string($this->excerpt) && is_string($this->foundIn)) {
+            return "{$this->foundIn}: {$this->excerpt}";
         }
 
         return $this->abstract;

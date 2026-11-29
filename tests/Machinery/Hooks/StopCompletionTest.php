@@ -197,7 +197,7 @@ final class StopCompletionTest extends TestCase
             [
                 new StopConditionResultReport(
                     $condition->key,
-                    $condition->definitionHash(),
+                    $condition->definitionDigest(),
                     $status,
                     '2026-11-20T01:00:00Z',
                     '2026-11-20T01:00:01Z',

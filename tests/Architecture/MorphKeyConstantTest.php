@@ -23,26 +23,26 @@ final class MorphKeyConstantTest extends TestCase
 
     public function test_every_morph_key_constant_names_a_morph_property(): void
     {
-        $findings = [];
+        $results = [];
 
         foreach (DomainFiles::in([app_path(), ...DomainFiles::domainCode()]) as $path) {
-            array_push($findings, ...MorphKeyScan::findingsIn(ParsedFile::fromPath($path)));
+            array_push($results, ...MorphKeyScan::resultsIn(ParsedFile::fromPath($path)));
         }
 
-        $this->assertNoFindings($findings, self::HOW_TO_FIX.implode("\n", $findings));
+        $this->assertNoResults($results, self::HOW_TO_FIX.implode("\n", $results));
     }
 
     public function test_a_constant_that_names_no_morph_property_is_found(): void
     {
-        $findings = MorphKeyScan::findingsIn(ParsedFile::fromPath(base_path(self::FIXTURES.'/StaleMorphKey.php')));
+        $results = MorphKeyScan::resultsIn(ParsedFile::fromPath(base_path(self::FIXTURES.'/StaleMorphKey.php')));
 
-        $this->assertCount(1, $findings);
+        $this->assertCount(1, $results);
     }
 
     public function test_a_constant_that_names_a_promoted_morph_property_passes(): void
     {
-        $findings = MorphKeyScan::findingsIn(ParsedFile::fromPath(base_path(self::FIXTURES.'/PromotedMorphKey.php')));
+        $results = MorphKeyScan::resultsIn(ParsedFile::fromPath(base_path(self::FIXTURES.'/PromotedMorphKey.php')));
 
-        $this->assertNoFindings($findings);
+        $this->assertNoResults($results);
     }
 }

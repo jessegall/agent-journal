@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Events\Asks;
 
 /**
- * An ask closed: answered, settled, withdrawn or closed unanswered. It names the ask and its type only.
+ * An ask closed: answered, settled, cancelled or closed unanswered. It names the ask and its type only.
  */
 final readonly class AskClosed implements AskEvent
 {

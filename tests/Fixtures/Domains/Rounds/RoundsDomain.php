@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\Rounds;
 
 use App\Assignments\Contracts\AutoAssignmentProvider;
-use App\Assignments\PoolDefinition;
+use App\Assignments\CandidatesDefinition;
 use App\Concerns\HasAssignables;
 use App\Support\Domain;
 use App\Support\Exports;
 use Tests\Fixtures\Domains\Errands\ErrandsDomain;
-use Tests\Fixtures\Domains\Errands\OpenErrandPools;
+use Tests\Fixtures\Domains\Errands\OpenErrandCandidates;
 
 /**
- * A fixture domain that requires Errands and declares a pool of its errands, with no record type of its own.
+ * A fixture domain that requires Errands and declares candidates of its errands, with no record type of its own.
  */
 final class RoundsDomain extends Domain implements AutoAssignmentProvider
 {
@@ -40,10 +40,10 @@ final class RoundsDomain extends Domain implements AutoAssignmentProvider
         return [];
     }
 
-    public function assignmentPools(): array
+    public function assignmentCandidates(): array
     {
         return [
-            new PoolDefinition('rounds.errands', ErrandsDomain::ERRAND, OpenErrandPools::class, 'Errands on a round'),
+            new CandidatesDefinition('rounds.errands', ErrandsDomain::ERRAND, OpenErrandCandidates::class, 'Errands on a round'),
         ];
     }
 }

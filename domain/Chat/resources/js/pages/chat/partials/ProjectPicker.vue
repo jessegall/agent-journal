@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import Button from "@kit/Button";
-import Icon from "@kit/Icon";
-import ListBox from "@kit/ListBox";
-import MenuItem from "@kit/MenuItem";
-import Popover from "@kit/Popover";
-import SearchField from "@kit/SearchField";
-import { useStartLocations } from "@kit/useStartLocations";
-import type { ProjectLocationData } from "@kit/CoreTypes";
+import Button from "@library/Button";
+import Icon from "@library/Icon";
+import ListBox from "@library/ListBox";
+import MenuItem from "@library/MenuItem";
+import Popover from "@library/Popover";
+import SearchField from "@library/SearchField";
+import { useStartLocations } from "@library/useStartLocations";
+import type { ProjectLocationData } from "@library/CoreTypes";
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 
 /**

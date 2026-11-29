@@ -15,7 +15,7 @@ use App\Support\Command;
  * @extends Command<AutoAssignmentOutcome>
  */
 #[RepeatableRead]
-#[Entry(CommandEntry::EngineMaintenance)]
+#[Entry(CommandEntry::EngineCleanup)]
 final readonly class ClaimAutoAssignmentCommand extends Command
 {
     public function __construct(public AutoAssignmentKey $key) {}

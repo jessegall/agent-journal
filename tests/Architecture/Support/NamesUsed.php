@@ -18,7 +18,7 @@ final readonly class NamesUsed implements FileScan
         return 'names-used-1';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         return NameScan::of($file);
     }

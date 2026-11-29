@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { timeOfDay } from '@kit/format';
-import Button from '@kit/Button';
-import Input from '@kit/Input';
+import { timeOfDay } from '@library/format';
+import Button from '@library/Button';
+import Input from '@library/Input';
 import { ref, watch } from 'vue';
 
 /**

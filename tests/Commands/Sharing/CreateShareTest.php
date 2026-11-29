@@ -214,7 +214,7 @@ final class CreateShareTest extends SharingTestCase
 
         $this->assertThrows(
             fn () => $this->app->make(CommandBus::class)->run(
-                new CreateShareCommand($saved->previewId, $saved->checksum, 60, self::KEY),
+                new CreateShareCommand($saved->previewId, $saved->digest, 60, self::KEY),
             ),
             RequestKeyMissing::class,
         );
@@ -471,7 +471,7 @@ final class CreateShareTest extends SharingTestCase
         $this->app->make(RequestKey::class)->set($key);
 
         return $this->app->make(CommandBus::class)->run(
-            new CreateShareCommand($saved->previewId, $saved->checksum, $minutes, $key),
+            new CreateShareCommand($saved->previewId, $saved->digest, $minutes, $key),
         );
     }
 
@@ -522,7 +522,7 @@ final class CreateShareTest extends SharingTestCase
         $this->app->make(RequestKey::class)->set($key);
 
         $summary = $this->app->make(CommandBus::class)->run(
-            new CreateShareCommand($saved->previewId, $saved->checksum, ShareDuration::STANDARD_MINUTES, $key),
+            new CreateShareCommand($saved->previewId, $saved->digest, ShareDuration::STANDARD_MINUTES, $key),
         );
 
         return Share::query()->findOrFail($summary->shareId);

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Rules\Enums;
 
 /**
- * Where a rule stands: proposed, active, denied or removed. Only an active rule reaches the agents.
+ * Where a rule stands: proposed, active, refused or removed. Only an active rule reaches the agents.
  */
 enum RuleStatus: string
 {
     case Proposed = 'proposed';
     case Active = 'active';
-    case Denied = 'denied';
+    case Refused = 'denied';
     case Removed = 'removed';
 
     /**
@@ -22,7 +22,7 @@ enum RuleStatus: string
         return match ($this) {
             self::Proposed => 'Proposed',
             self::Active => 'Active',
-            self::Denied => 'Denied',
+            self::Refused => 'Denied',
             self::Removed => 'Removed',
         };
     }
@@ -35,7 +35,7 @@ enum RuleStatus: string
         return match ($this) {
             self::Proposed => 'busy',
             self::Active => 'good',
-            self::Denied, self::Removed => 'quiet',
+            self::Refused, self::Removed => 'quiet',
         };
     }
 }

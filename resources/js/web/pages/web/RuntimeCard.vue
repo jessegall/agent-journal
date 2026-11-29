@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Button from '@kit/Button';
+import Button from '@library/Button';
 import type { DriverRequestStatus, RuntimeStatus } from '@/types/generated';
 import { recover } from '../../runtimeRecovery';
 import RuntimeSettingDetail from './partials/RuntimeSettingDetail.vue';

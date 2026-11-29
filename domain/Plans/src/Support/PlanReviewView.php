@@ -22,7 +22,7 @@ use Spatie\LaravelData\Optional;
 
 /**
  * Builds a plan's review for its reader in a bounded read: the actions its state and the caller's grants allow
- * (Edit to ask for and withdraw a review, Admin to decide), the number of the review asked for, the latest approval
+ * (Edit to ask for and cancel a review, Admin to decide), the number of the review asked for, the latest approval
  * and the latest request for changes. The plan itself is read live: it cannot change while it is under review.
  */
 final readonly class PlanReviewView
@@ -47,7 +47,7 @@ final readonly class PlanReviewView
 
         return PlanReviewData::from([
             'canRequest' => $canEdit && $plan->status === PlanStatus::Planned,
-            'canWithdraw' => $canEdit && $plan->status === PlanStatus::Reviewing,
+            'canCancelReview' => $canEdit && $plan->status === PlanStatus::Reviewing,
             'canDecide' => in_array(AccessType::Admin, $allowed, true) && $plan->status === PlanStatus::Reviewing,
             'canCancel' => $canEdit && ! $plan->status->hasEnded(),
             'canFinish' => $canEdit && $plan->status === PlanStatus::Started && $plan->progress->unfinished() === 0,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Events\Sessions;
 
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Support\ActorReference;
 
 /**
@@ -14,7 +14,7 @@ final readonly class AgentHoldReleased implements SessionEvent
 {
     public function __construct(
         public string $runtimeId,
-        public HoldReason $hold,
+        public PauseReason $hold,
         public ActorReference $actor,
         public string $reason,
     ) {}

@@ -7,7 +7,7 @@ namespace App\Files\Contracts;
 use App\Files\Enums\Permissions;
 use App\Files\Enums\Place;
 use App\Files\Values\Depth;
-use App\Files\Values\Fingerprint;
+use App\Files\Values\FileStat;
 use App\Files\Values\FolderEntries;
 use App\Values\FilePath;
 use Closure;
@@ -98,7 +98,7 @@ interface Files
     /**
      * The size, change time and digest of the file, to say whether it changed.
      */
-    public function fingerprint(FilePath $file): Fingerprint;
+    public function stat(FilePath $file): FileStat;
 
     /**
      * The entries of a folder down to the depth asked, one level unless more is asked, whose names match the

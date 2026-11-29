@@ -9,8 +9,8 @@ use App\Assignments\Contracts\AssignedWorkResolver;
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\AutoAssignmentAccess;
 use App\Assignments\Enums\AutoAssignmentStatus;
-use App\Assignments\Exceptions\AssignmentPoolTooLarge;
-use App\Assignments\Exceptions\AssignmentPoolUnavailable;
+use App\Assignments\Exceptions\AssignmentCandidatesTooLarge;
+use App\Assignments\Exceptions\AssignmentCandidatesUnavailable;
 use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Exceptions\AssignmentTypeUnavailable;
 use App\Models\Records\AutoAssignment;
@@ -23,7 +23,7 @@ use Spatie\LaravelData\Exceptions\CannotCreateData;
 
 /**
  * Works out where a stored auto-assignment stands now, in order: unreadable, its domain off, off, its actor inactive,
- * its pool giving nothing or too large, then over its size, full or ready. Held count and room are shown only to a
+ * its candidates giving nothing or too large, then over its size, full or ready. Held count and room are shown only to a
  * reader allowed to see totals; a count that fails is an error, never 0.
  */
 final readonly class AutoAssignmentStatuses
@@ -44,7 +44,7 @@ final readonly class AutoAssignmentStatuses
 
             $owners = [
                 $this->providers->recordOwner($fact->key->assignableType),
-                $this->providers->poolOwner($fact->pool->type),
+                $this->providers->candidatesOwner($fact->candidates->type),
             ];
         } catch (CannotCreateData|AssignmentTypeUnavailable) {
             return AutoAssignmentView::unreadable($row->enabled, $row->configuration_revision);
@@ -54,32 +54,32 @@ final readonly class AutoAssignmentStatuses
             return $this->status($fact, AutoAssignmentStatus::DomainUnavailable, None::create(), None::create());
         }
 
-        $pool = Some::create($this->describe($fact));
+        $candidates = Some::create($this->describe($fact));
 
         if (! $fact->isEnabled) {
-            return $this->status($fact, AutoAssignmentStatus::Off, $pool, None::create());
+            return $this->status($fact, AutoAssignmentStatus::Off, $candidates, None::create());
         }
 
-        return $this->ofActiveFact($fact, $pool);
+        return $this->ofActiveFact($fact, $candidates);
     }
 
     /**
-     * @param  Option<PoolDescription>  $pool
+     * @param  Option<CandidatesDescription>  $candidates
      */
-    private function ofActiveFact(AutoAssignmentFact $fact, Option $pool): AutoAssignmentView
+    private function ofActiveFact(AutoAssignmentFact $fact, Option $candidates): AutoAssignmentView
     {
         $actor = $fact->key->actor;
 
         if (! $this->providers->activity($actor->type)->canTakeWork($actor)) {
-            return $this->status($fact, AutoAssignmentStatus::Inactive, $pool, None::create());
+            return $this->status($fact, AutoAssignmentStatus::Inactive, $candidates, None::create());
         }
 
         try {
-            $this->providers->poolFactory($fact->pool->type)->open($fact->pool, $actor);
-        } catch (AssignmentPoolUnavailable) {
-            return $this->status($fact, AutoAssignmentStatus::PoolUnavailable, $pool, None::create());
-        } catch (AssignmentPoolTooLarge) {
-            return $this->status($fact, AutoAssignmentStatus::TooLarge, $pool, None::create());
+            $this->providers->candidatesFactory($fact->candidates->type)->open($fact->candidates, $actor);
+        } catch (AssignmentCandidatesUnavailable) {
+            return $this->status($fact, AutoAssignmentStatus::CandidatesUnavailable, $candidates, None::create());
+        } catch (AssignmentCandidatesTooLarge) {
+            return $this->status($fact, AutoAssignmentStatus::TooLarge, $candidates, None::create());
         }
 
         $held = $this->work->count($fact->key->assignableType, AssigneeIdentity::ofActorReference($actor));
@@ -95,29 +95,29 @@ final readonly class AutoAssignmentStatuses
             default => AutoAssignmentStatus::Ready,
         };
 
-        return $this->status($fact, $state, $pool, $totals);
+        return $this->status($fact, $state, $candidates, $totals);
     }
 
-    private function describe(AutoAssignmentFact $fact): PoolDescription
+    private function describe(AutoAssignmentFact $fact): CandidatesDescription
     {
-        return $this->providers->poolFactory($fact->pool->type)->describe($fact->pool, $fact->key->actor);
+        return $this->providers->candidatesFactory($fact->candidates->type)->describe($fact->candidates, $fact->key->actor);
     }
 
     /**
-     * @param  Option<PoolDescription>  $pool
+     * @param  Option<CandidatesDescription>  $candidates
      * @param  Option<AssignmentTotals>  $totals
      */
     private function status(
         AutoAssignmentFact $fact,
         AutoAssignmentStatus $status,
-        Option $pool,
+        Option $candidates,
         Option $totals,
     ): AutoAssignmentView {
         return new AutoAssignmentView(
             $fact->isEnabled,
             $status,
             $fact->revision,
-            $pool,
+            $candidates,
             Some::create($fact->size),
             $totals,
             Option::fromValue($fact->lastServedAt),

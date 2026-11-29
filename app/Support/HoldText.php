@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Enums\StatusActionType;
 
 /**
@@ -23,7 +23,7 @@ final readonly class HoldText
         public array $actions,
     ) {}
 
-    public static function of(HoldReason $hold, bool $hasTerminal): self
+    public static function of(PauseReason $hold, bool $hasTerminal): self
     {
         $open = $hasTerminal ? [StatusAction::of(StatusActionType::OpenTerminal)] : [];
 
@@ -32,19 +32,19 @@ final readonly class HoldText
             : $withoutTerminal;
 
         return match ($hold) {
-            HoldReason::OnboardingRequired => new self(
+            PauseReason::OnboardingRequired => new self(
                 'Finish setup',
                 $hasTerminal
                     ? 'The driver asks for its first-run setup, such as a theme or its terms.'
                     : 'Ask the host operator to finish setup in the running driver.',
                 $open,
             ),
-            HoldReason::LoginRequired => new self(
+            PauseReason::LoginRequired => new self(
                 'Waiting for sign-in',
                 'Sign in to its account in the running driver or on the host, never in a message.',
                 $hasTerminal ? $open : [StatusAction::of(StatusActionType::SignIn)],
             ),
-            HoldReason::TrustRequired => new self(
+            PauseReason::TrustRequired => new self(
                 'Waiting for trust',
                 $inDriver(
                     'The driver asks whether to trust this folder.',
@@ -52,7 +52,7 @@ final readonly class HoldText
                 ),
                 $open,
             ),
-            HoldReason::PermissionRequired => new self(
+            PauseReason::PermissionRequired => new self(
                 'Waiting for permission',
                 $inDriver(
                     'The driver asks for permission.',
@@ -60,32 +60,32 @@ final readonly class HoldText
                 ),
                 $open,
             ),
-            HoldReason::UserInput, HoldReason::DriverInput => new self(
+            PauseReason::UserInput, PauseReason::DriverInput => new self(
                 'Waiting for input',
                 $inDriver('The driver waits for input.', 'Ask the host operator to answer the driver.'),
                 $open,
             ),
-            HoldReason::UpdateRequired => new self(
+            PauseReason::UpdateRequired => new self(
                 'Update required',
                 'Ask the host operator to update the driver.',
                 [],
             ),
-            HoldReason::UnknownScreen => new self('The driver needs attention', null, $open),
-            HoldReason::ScreenUnreadable => new self("The journal can't read the driver screen.", null, $open),
-            HoldReason::NavigationNeeded => new self(
+            PauseReason::UnknownScreen => new self('The driver needs attention', null, $open),
+            PauseReason::ScreenUnreadable => new self("The journal can't read the driver screen.", null, $open),
+            PauseReason::NavigationNeeded => new self(
                 'Waiting for the main desk',
                 'The main desk is choosing the next step in the driver.',
                 [],
             ),
-            HoldReason::Compacting => new self('Compacting', null, []),
-            HoldReason::UsageLimited => new self(
+            PauseReason::Compacting => new self('Compacting', null, []),
+            PauseReason::UsageLimited => new self(
                 'Usage limit reached',
                 'The driver waits until its account may be used again.',
                 [],
             ),
-            HoldReason::NeedsAttention => new self('Needs attention', null, $open),
-            HoldReason::Interrupted => new self('Interrupted', null, []),
-            HoldReason::None => new self('Working', null, []),
+            PauseReason::NeedsAttention => new self('Needs attention', null, $open),
+            PauseReason::Interrupted => new self('Interrupted', null, []),
+            PauseReason::None => new self('Working', null, []),
         };
     }
 }

@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 import { describe, it, vi } from 'vitest';
-import { holdsContract, RECORDED } from '@kit/testing/pageRequests';
-import type { SentRequest } from '@kit/testing/pageRequests';
+import { holdsContract, RECORDED } from '@library/testing/pageRequests';
+import type { SentRequest } from '@library/testing/pageRequests';
 import { ref } from 'vue';
 
 const sent: SentRequest[] = vi.hoisted(() => []);
 
-vi.mock('@inertiajs/vue3', async () => (await import('@kit/testing/pageRequests')).recordingInertia(sent));
+vi.mock('@inertiajs/vue3', async () => (await import('@library/testing/pageRequests')).recordingInertia(sent));
 vi.spyOn(crypto, 'randomUUID').mockReturnValue('00000000-0000-4000-8000-000000000001');
 
 const { useAccountNaming } = await import('./accountNaming');

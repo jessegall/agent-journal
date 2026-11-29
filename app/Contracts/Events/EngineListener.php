@@ -16,7 +16,7 @@ interface EngineListener
     /**
      * The maintenance capability its commands check, such as starts.silence.
      */
-    public function maintenanceScope(): string;
+    public function cleanupScope(): string;
 
     /**
      * Does the listener's periodic work when the engine ticks.

@@ -21,10 +21,10 @@ final class LayoutFactValueData extends Data
     protected const string FIELDS = LayoutFactValueDataFields::class;
 
     /**
-     * @param  list<LayoutFactPieceData>  $pieces
+     * @param  list<LayoutFactPartData>  $pieces
      */
     public function __construct(
-        #[DataCollectionOf(LayoutFactPieceData::class)]
+        #[DataCollectionOf(LayoutFactPartData::class)]
         public readonly array $pieces,
     ) {}
 }

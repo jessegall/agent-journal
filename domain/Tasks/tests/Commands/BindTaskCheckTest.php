@@ -11,7 +11,7 @@ use App\Bus\Contracts\ResultReceipts;
 use App\Exceptions\ProcessRunOfAnotherActor;
 use App\Models\Access\User;
 use App\Processes\Contracts\ProcessRunResolver;
-use App\Processes\Enums\AssessmentOutcome;
+use App\Processes\Enums\ResultOutcome;
 use App\Support\ActorReference;
 use App\Values\PublishedResult;
 use Carbon\CarbonImmutable;
@@ -135,7 +135,7 @@ final class BindTaskCheckTest extends TestCase
             $receiptId,
             $runId,
             'acme verify',
-            AssessmentOutcome::Passed,
+            ResultOutcome::Passed,
             CarbonImmutable::now(),
         );
     }

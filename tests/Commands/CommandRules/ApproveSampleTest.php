@@ -8,7 +8,7 @@ use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\CommandRules\Commands\ApproveSample\ApproveSampleCommand;
 use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
-use App\CommandRules\Enums\RequestHoldReason;
+use App\CommandRules\Enums\RequestPauseReason;
 use App\CommandRules\Exceptions\SampleRefused;
 use App\Models\CommandRules\CommandRequest;
 use App\Models\CommandRules\EvidencePermit;
@@ -48,7 +48,7 @@ final class ApproveSampleTest extends TestCase
             str_repeat('a', 64),
             'acme verify',
             sys_get_temp_dir(),
-            RequestHoldReason::UnknownCommand,
+            RequestPauseReason::UnknownCommand,
         ));
         $this->journal->runAsStart(
             $this->start,
@@ -75,7 +75,7 @@ final class ApproveSampleTest extends TestCase
             str_repeat('c', 64),
             'acme verify --all',
             sys_get_temp_dir(),
-            RequestHoldReason::UnknownCommand,
+            RequestPauseReason::UnknownCommand,
         ));
         $rule = AcmeDeclarations::verify()->toArray();
         $rule['classes'] = ['classes' => []];

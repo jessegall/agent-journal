@@ -49,10 +49,10 @@ final readonly class AssignmentWriteScan implements FileScan
         return 'assignment-writes-2';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         $finder = new NodeFinder();
-        $findings = [];
+        $results = [];
         $isState = $finder->findFirst(
             $file->statements,
             fn (Node $node) => $node instanceof Stmt\Class_ && $node->extends?->toString() === StateEffectScan::STATE,
@@ -61,7 +61,7 @@ final readonly class AssignmentWriteScan implements FileScan
         if ($isState) {
             foreach ($finder->find($file->statements, fn (Node $node) => self::isAssignmentType($node)) as $name) {
                 /** @var Node\Name $name */
-                $findings[] = $name->getStartLine().' state names '.$name->toString();
+                $results[] = $name->getStartLine().' state names '.$name->toString();
             }
         }
 
@@ -71,14 +71,14 @@ final readonly class AssignmentWriteScan implements FileScan
         ) !== null;
 
         if (! $namesModel) {
-            return $findings;
+            return $results;
         }
 
         foreach ($finder->find($file->statements, fn (Node $node) => self::writesField($node)) as $write) {
-            $findings[] = $write->getStartLine().' writes '.self::fieldOf($write);
+            $results[] = $write->getStartLine().' writes '.self::fieldOf($write);
         }
 
-        return $findings;
+        return $results;
     }
 
     private static function isAssignmentType(Node $node): bool

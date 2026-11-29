@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Commands\BeginSignInAgain;
 
-use App\Accounts\Contracts\AccountUses;
+use App\Accounts\Contracts\AccountStarts;
 use App\Accounts\Values\SignInStarted;
 use App\Bus\Contracts\CommandHandler;
 use App\Jobs\SignInDeadline;
@@ -28,7 +28,7 @@ final readonly class BeginSignInAgainHandler implements CommandHandler
         #[Config('journal.accounts.root')]
         private string $accountsRoot,
         private JobDispatcher $jobs,
-        private AccountUses $uses,
+        private AccountStarts $starts,
     ) {}
 
     public function handle(BeginSignInAgainCommand $command): SignInStarted
@@ -57,7 +57,7 @@ final readonly class BeginSignInAgainHandler implements CommandHandler
         $account->writerFor($attempt);
         $attempt->writeInGeneration($account->sign_in_generation);
 
-        if ($this->uses->counts([$account->recordIdentity])->isEmpty()) {
+        if ($this->starts->counts([$account->recordIdentity])->isEmpty()) {
             $attempt->releaseForHost();
         }
 

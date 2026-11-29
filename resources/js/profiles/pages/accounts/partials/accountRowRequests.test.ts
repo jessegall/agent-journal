@@ -2,13 +2,13 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, it, vi } from 'vitest';
 import type { AccountRowData } from '@generated/types/accounts';
-import { holdsContract, RECORDED } from '@kit/testing/pageRequests';
-import type { SentRequest } from '@kit/testing/pageRequests';
+import { holdsContract, RECORDED } from '@library/testing/pageRequests';
+import type { SentRequest } from '@library/testing/pageRequests';
 
 const sent: SentRequest[] = vi.hoisted(() => []);
 
 vi.mock('@inertiajs/vue3', async () => ({
-    ...(await import('@kit/testing/pageRequests')).recordingInertia(sent),
+    ...(await import('@library/testing/pageRequests')).recordingInertia(sent),
     Link: { template: '<a><slot /></a>' },
 }));
 

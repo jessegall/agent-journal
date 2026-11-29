@@ -30,7 +30,7 @@ final class AgentReportsEditPostTest extends GuardedRouteEntryTestCase
     public function test_the_request_is_reached_and_dispatches_what_it_declares(): void
     {
         $call = $this->arrangedCall();
-        $this->journal->sinkCommands();
+        $this->journal->recordCommands();
 
         $this->send($call, $call->caller)->assertConflict()->assertJsonPath(
             'message',

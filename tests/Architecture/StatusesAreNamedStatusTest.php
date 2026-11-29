@@ -38,7 +38,7 @@ final class StatusesAreNamedStatusTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($named, self::HOW_TO_FIX);
+        $this->assertNoResults($named, self::HOW_TO_FIX);
     }
 
     public function test_a_status_named_state_is_caught(): void

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
-import Avatar from "@kit/Avatar";
-import Button from "@kit/Button";
-import Icon from "@kit/Icon";
-import ListBox from "@kit/ListBox";
-import MenuItem from "@kit/MenuItem";
-import Popover from "@kit/Popover";
-import SegmentedControl from "@kit/SegmentedControl";
-import { accountsPage } from "@kit/sessionStarts";
+import Avatar from "@library/Avatar";
+import Button from "@library/Button";
+import Icon from "@library/Icon";
+import ListBox from "@library/ListBox";
+import MenuItem from "@library/MenuItem";
+import Popover from "@library/Popover";
+import SegmentedControl from "@library/SegmentedControl";
+import { accountsPage } from "@library/sessionStarts";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
 import type { StartAccount, StartDriverChoice } from "../../../composables/useStartDriverChoice";
 

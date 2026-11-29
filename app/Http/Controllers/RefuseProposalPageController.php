@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Bus\Attributes\Dispatches;
+use App\CommandRules\Commands\RefuseRuleProposal\RefuseRuleProposalCommand;
+use App\Http\Requests\Processes\ReviewRequest;
+use App\Http\Responses\Processes\ReviewResponses;
+use Illuminate\Http\RedirectResponse;
+
+/**
+ * The owner rejects a proposal of the request shown, with the reason its author is told.
+ */
+final readonly class RefuseProposalPageController
+{
+    #[Dispatches(RefuseRuleProposalCommand::class)]
+    public function __invoke(ReviewRequest $form, string $proposal, ReviewResponses $review): RedirectResponse
+    {
+        return $review->run(new RefuseRuleProposalCommand($proposal, $form->reason()));
+    }
+}

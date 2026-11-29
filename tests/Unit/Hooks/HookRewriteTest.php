@@ -59,7 +59,7 @@ final class HookRewriteTest extends TestCase
         $this->assertSame(2, $rewriter->askedCount);
     }
 
-    public function test_a_replacement_a_lower_frame_refuses_is_denied(): void
+    public function test_a_replacement_a_lower_frame_refuses_is_refused(): void
     {
         $rewriter = new RewriteState(['composer test' => 'journal run tests --write']);
 

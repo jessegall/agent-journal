@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
 import { nextTick, ref, useTemplateRef, watch } from "vue";
-import FormErrors from "@/components/kit/FormErrors.vue";
+import FormErrors from "@/components/library/FormErrors.vue";
 import LayoutConfirmation from "@/components/layout/LayoutConfirmation.vue";
 import LayoutPart from "@/components/layout/LayoutPart.vue";
 import { formSendingHooks } from "@/composables/usePageChanges";

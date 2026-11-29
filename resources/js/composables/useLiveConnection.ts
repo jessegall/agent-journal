@@ -1,5 +1,5 @@
-import { notifyChatAccessEnded } from '@/kit/chatAccess';
-import { notifyRunningCommand } from '@/kit/runningCommands';
+import { notifyChatAccessEnded } from '@/library/chatAccess';
+import { notifyRunningCommand } from '@/library/runningCommands';
 import { useAppContext } from '@/framework/appContext';
 import { onBeforeUnmount, onMounted, readonly, ref, watch } from 'vue';
 import type { LiveHandlers, UserConnection } from '@/echo';

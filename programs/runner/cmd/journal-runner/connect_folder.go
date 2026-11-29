@@ -21,8 +21,8 @@ var terminalPath = "/dev/tty"
 // errFolderNotConfirmed is returned when the user did not confirm the folder; nothing was connected.
 var errFolderNotConfirmed = errors.New("the folder was not confirmed: nothing was connected and the install line was not used")
 
-// errContainersDeclined is the answer of an owner who kept the folder's agents to their own terminal.
-var errContainersDeclined = errors.New("the folder's agents run only in its own terminal")
+// errContainersRefused is the answer of an owner who kept the folder's agents to their own terminal.
+var errContainersRefused = errors.New("the folder's agents run only in its own terminal")
 
 // errNoTerminal is returned when no terminal is open to confirm the folder on; the line was not used.
 var errNoTerminal = errors.New("connecting asks on a terminal before it uses the install line, and none is open")
@@ -117,7 +117,7 @@ func (target targetFolder) confirm(origin string, out io.Writer) error {
 func (target targetFolder) asksForContainers(out io.Writer) bool {
 	fmt.Fprintln(out, "journal: agents of this folder can also run in Docker on this machine, once the journal has checked it.")
 	return target.ask("Let them run in Docker? Type yes to allow it, anything else to keep them to your terminal: ", "yes",
-		errContainersDeclined) == nil
+		errContainersRefused) == nil
 }
 
 // checkIdentity compares the folder's own journal files with this machine's private state before a line is spent. A

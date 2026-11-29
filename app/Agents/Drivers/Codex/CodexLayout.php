@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Drivers\Codex;
 
 use App\Agents\Drivers\Contracts\DriverLayout;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Navigation\Enums\NavigationKey;
 use App\Terminals\Screens\MarkedRow;
 use App\Terminals\Screens\MenuFamily;
@@ -26,7 +26,7 @@ final readonly class CodexLayout implements DriverLayout
     {
         $options = new OptionList('menu', ['› ']);
 
-        $menu = fn (string $name, HoldReason $hold, string ...$keywords) => MenuFamily::of(
+        $menu = fn (string $name, PauseReason $hold, string ...$keywords) => MenuFamily::of(
             $name,
             $hold,
             $options,
@@ -42,14 +42,14 @@ final readonly class CodexLayout implements DriverLayout
                 // The model-choice capture shows its user ran without the daemon, two rows up from Cancel.
                 $menu(
                     'background-server',
-                    HoldReason::DriverInput,
+                    PauseReason::DriverInput,
                     'background server has incompatible feature settings',
                     'run without daemon this time',
                     'restart with these settings',
                 )->answeredWith(str_repeat(NavigationKey::Up->bytes(), 2).NavigationKey::Enter->bytes()),
                 $menu(
                     'folder-trust',
-                    HoldReason::TrustRequired,
+                    PauseReason::TrustRequired,
                     'trust this folder',
                     'open restricted',
                     'trust and continue',
@@ -57,14 +57,14 @@ final readonly class CodexLayout implements DriverLayout
                 ),
                 $menu(
                     'hooks-review',
-                    HoldReason::TrustRequired,
+                    PauseReason::TrustRequired,
                     'hooks need review',
                     'trust all',
                     'continue without trusting',
                 ),
                 $menu(
                     'sign-in',
-                    HoldReason::LoginRequired,
+                    PauseReason::LoginRequired,
                     'sign in with chatgpt',
                     'device code',
                     'provide your own api key',
@@ -72,30 +72,30 @@ final readonly class CodexLayout implements DriverLayout
                 ),
                 $menu(
                     'update',
-                    HoldReason::UpdateRequired,
+                    PauseReason::UpdateRequired,
                     'update now',
                     'skip until next version',
                     'update available',
                 ),
-                $menu('rate-limit', HoldReason::UsageLimited, 'approaching rate limits', 'keep current model'),
-                $menu('question', HoldReason::UserInput, 'question requested', 'none of the above', 'free-form'),
+                $menu('rate-limit', PauseReason::UsageLimited, 'approaching rate limits', 'keep current model'),
+                $menu('question', PauseReason::UserInput, 'question requested', 'none of the above', 'free-form'),
                 $menu(
                     'resume-session',
-                    HoldReason::UserInput,
+                    PauseReason::UserInput,
                     'resume a previous session',
                     'fork a previous session',
                     'current directory',
                 ),
                 $menu(
                     'reasoning-picker',
-                    HoldReason::UserInput,
+                    PauseReason::UserInput,
                     'select reasoning level',
                     'enter default',
                     's session',
                 ),
                 $menu(
                     'model-picker',
-                    HoldReason::UserInput,
+                    PauseReason::UserInput,
                     'select model and effort',
                     '(current)',
                     'enter select',
@@ -103,7 +103,7 @@ final readonly class CodexLayout implements DriverLayout
                 ),
                 $menu(
                     'approval',
-                    HoldReason::PermissionRequired,
+                    PauseReason::PermissionRequired,
                     'would you like to',
                     'yes, proceed',
                     'what to do differently',

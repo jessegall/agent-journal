@@ -7,7 +7,7 @@ namespace App\Resolvers;
 use App\Access\Contracts\AgentAuthority as AgentAuthorityContract;
 use App\Access\Contracts\TargetAuthorizer;
 use App\Agents\Enums\AccessType;
-use App\Exceptions\AssignmentDenied;
+use App\Exceptions\AssignmentRefused;
 use App\Models\Agents\Agent;
 use App\Models\Records\AssignmentRecord;
 use App\Policies\AssignmentRecipientPolicy;
@@ -29,7 +29,7 @@ final readonly class AgentAuthority implements AgentAuthorityContract
         try {
             $this->lifecycle->lockShared($agentId);
         } catch (AgentNotAvailable $retired) {
-            throw AssignmentDenied::forCaller($caller, $retired);
+            throw AssignmentRefused::forCaller($caller, $retired);
         }
 
         $dispatch = [AccessType::Delegate];
@@ -40,7 +40,7 @@ final readonly class AgentAuthority implements AgentAuthorityContract
             AssignmentRecord::class,
             $dispatch,
         ) === []) {
-            throw AssignmentDenied::forCaller($caller);
+            throw AssignmentRefused::forCaller($caller);
         }
     }
 }

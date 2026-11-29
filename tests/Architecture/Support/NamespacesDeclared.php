@@ -20,7 +20,7 @@ final readonly class NamespacesDeclared implements FileScan
         return 'namespaces-declared-1';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         return array_values(array_map(
             fn (Namespace_ $namespace) => [

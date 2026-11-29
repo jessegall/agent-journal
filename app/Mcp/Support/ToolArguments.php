@@ -130,7 +130,7 @@ final readonly class ToolArguments
 
     public function ulid(string $name): string
     {
-        return self::normalizedUlid($name, $this->text($name));
+        return self::normalisedUlid($name, $this->text($name));
     }
 
     public function optionalUlid(string $name): string|null
@@ -190,10 +190,10 @@ final readonly class ToolArguments
             throw ToolArgumentInvalid::for($name, 'at least one ULID');
         }
 
-        return array_map(fn (string $id) => self::normalizedUlid($name, $id), $ids);
+        return array_map(fn (string $id) => self::normalisedUlid($name, $id), $ids);
     }
 
-    private static function normalizedUlid(string $name, string $id): string
+    private static function normalisedUlid(string $name, string $id): string
     {
         if (! Str::isUlid($id)) {
             throw ToolArgumentInvalid::for($name, 'a ULID');

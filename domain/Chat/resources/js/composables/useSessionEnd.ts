@@ -1,10 +1,10 @@
-import { useWindowReload } from "@kit/useWindowQuery";
-import { useHostProp } from "@kit/hostProp";
+import { useWindowReload } from "@library/useWindowQuery";
+import { useHostProp } from "@library/hostProp";
 import { ref } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
-import { keyedPost } from "@kit/keyedPost";
-import { newRequestId } from "@kit/requestId";
-import { stopSession } from "@kit/sessionStarts";
+import { keyedPost } from "@library/keyedPost";
+import { newRequestId } from "@library/requestId";
+import { stopSession } from "@library/sessionStarts";
 
 /**
  * Ends the agent's session at the generation the page shows, once under a new request id, after the user confirmed

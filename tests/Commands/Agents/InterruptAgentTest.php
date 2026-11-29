@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\InterruptAgent\InterruptAgentCommand;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Models\Agents\AgentRuntime;
 use Tests\Support\Agents\OpensLedgerRuntimes;
 use Tests\Support\CommitsHookRows;
@@ -43,6 +43,6 @@ final class InterruptAgentTest extends TestCase
 
         $this->asOwner(new InterruptAgentCommand($this->agentIdOf($opened), $opened->sessionId, 'interrupt-1'));
 
-        $this->assertSame(HoldReason::Interrupted, AgentRuntime::query()->findOrFail($opened->runtimeId)->hold_reason);
+        $this->assertSame(PauseReason::Interrupted, AgentRuntime::query()->findOrFail($opened->runtimeId)->pause_reason);
     }
 }

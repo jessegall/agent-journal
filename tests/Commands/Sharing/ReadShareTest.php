@@ -39,7 +39,7 @@ use Throwable;
 
 /**
  * One public read: an active share reads its record, approved links and a page of comments, and audits it; an expired
- * share, lapsed grant or unapproved step is denied and audited, a nested read is refused, a withdrawn link is denied
+ * share, lapsed grant or unapproved step is refused and audited, a nested read is refused, a cancelled link is refused
  * while its sibling reads, and a read waits for a revoke.
  */
 #[TestsCommand(ReadShareCommand::class)]
@@ -126,22 +126,22 @@ final class ReadShareTest extends SharingTestCase
         $this->assertSame('', $this->read($token, isHead: true)->body);
     }
 
-    public function test_an_expired_share_and_a_lapsed_grant_are_denied_and_audited(): void
+    public function test_an_expired_share_and_a_lapsed_grant_are_refused_and_audited(): void
     {
         $expired = $this->activeShare($this->document->shareIdentity(), CarbonImmutable::now()->subMinute());
         $this->assertFalse($this->read($expired)->isAllowed);
 
         $current = $this->activeShare($this->document->shareIdentity(), CarbonImmutable::now()->addDay());
         $this->app->instance(AccessSettings::class, TestActors::accessSettings(8));
-        $denied = $this->read($current);
+        $refused = $this->read($current);
 
-        $this->assertFalse($denied->isAllowed);
-        $this->assertSame('', $denied->body);
+        $this->assertFalse($refused->isAllowed);
+        $this->assertSame('', $refused->body);
 
-        $this->assertSame([ShareAuditType::ReadDenied, ShareAuditType::ReadDenied], $this->auditTypes());
+        $this->assertSame([ShareAuditType::ReadRefused, ShareAuditType::ReadRefused], $this->auditTypes());
     }
 
-    public function test_a_plan_reads_its_approved_linked_document_and_an_unapproved_step_is_denied(): void
+    public function test_a_plan_reads_its_approved_linked_document_and_an_unapproved_step_is_refused(): void
     {
         $token = $this->activeShare($this->plan->shareIdentity(), CarbonImmutable::now()->addDay());
         $share = Share::query()->sole();
@@ -183,7 +183,7 @@ final class ReadShareTest extends SharingTestCase
         $this->assertSame([], $this->auditTypes());
     }
 
-    public function test_a_linked_record_whose_disclosure_is_withdrawn_is_denied_while_its_sibling_still_reads(): void
+    public function test_a_linked_record_whose_disclosure_is_cancelled_is_refused_while_its_sibling_still_reads(): void
     {
         $this->journal->asOwner(new CreateDocumentCommand('Notes', 'What we learned', <<<'TEXT'
         # Notes
@@ -218,14 +218,14 @@ final class ReadShareTest extends SharingTestCase
 
         DB::table('document_revisions')->where('document_id', $this->document->id)->update(['closed_at' => null]);
 
-        $withdrawn = $this->read($token, "records/documents.document/{$this->document->id}");
-        $this->assertFalse($withdrawn->isAllowed);
-        $this->assertSame('', $withdrawn->body);
+        $cancelled = $this->read($token, "records/documents.document/{$this->document->id}");
+        $this->assertFalse($cancelled->isAllowed);
+        $this->assertSame('', $cancelled->body);
         $this->assertSame([$sibling->id], array_map(fn ($item) => $item->id, $this->read($token)->linked));
         $this->assertTrue($this->read($token, "records/documents.document/{$sibling->id}")->isAllowed);
     }
 
-    public function test_a_read_waits_for_a_revoke_holding_the_share_and_is_denied_once_it_committed(): void
+    public function test_a_read_waits_for_a_revoke_holding_the_share_and_is_refused_once_it_committed(): void
     {
         $token = $this->activeShare($this->document->shareIdentity(), CarbonImmutable::now()->addDay());
         $shareId = Share::query()->sole()->id;

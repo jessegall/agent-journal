@@ -7,7 +7,7 @@ namespace Tests\Commands\CommandRules;
 use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
 use App\CommandRules\Commands\StartSample\StartSampleCommand;
-use App\CommandRules\Enums\RequestHoldReason;
+use App\CommandRules\Enums\RequestPauseReason;
 use App\CommandRules\Exceptions\SampleRefused;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclarations;
@@ -44,7 +44,7 @@ final class StartSampleTest extends TestCase
             str_repeat('a', 64),
             'acme verify',
             sys_get_temp_dir(),
-            RequestHoldReason::UnknownCommand,
+            RequestPauseReason::UnknownCommand,
         ));
         $this->journal->runAsStart(
             $this->start,

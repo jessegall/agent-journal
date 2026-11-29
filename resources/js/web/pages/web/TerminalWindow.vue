@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import AgentTerminal from '@kit/AgentTerminal';
-import Button from '@kit/Button';
-import TerminalControlBar from '@kit/TerminalControlBar';
-import TerminalHeader from '@kit/TerminalHeader';
-import { useTerminalController } from '@kit/terminalController';
+import AgentTerminal from '@library/AgentTerminal';
+import Button from '@library/Button';
+import TerminalControlBar from '@library/TerminalControlBar';
+import TerminalHeader from '@library/TerminalHeader';
+import { useTerminalController } from '@library/terminalController';
 import type { TerminalWindowData } from '@/types/generated';
 import { home } from '@/routes';
 import { ref, toRef } from 'vue';

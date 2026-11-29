@@ -3,18 +3,18 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 import type { ChatData } from '@generated/types/chat';
-import { holdsContract, RECORDED } from '@kit/testing/pageRequests';
-import type { SentRequest } from '@kit/testing/pageRequests';
+import { holdsContract, RECORDED } from '@library/testing/pageRequests';
+import type { SentRequest } from '@library/testing/pageRequests';
 
 const sent: SentRequest[] = vi.hoisted(() => []);
 const revealedProps = ref(new Set<string>());
 
-vi.mock('@inertiajs/vue3', async () => (await import('@kit/testing/pageRequests')).recordingInertia(sent));
-vi.mock('@kit/notifications', () => ({
+vi.mock('@inertiajs/vue3', async () => (await import('@library/testing/pageRequests')).recordingInertia(sent));
+vi.mock('@library/notifications', () => ({
     LEASE_MILLISECONDS: 30_000,
     useNotifications: () => ({}),
 }));
-vi.mock('@kit/protectedView', () => ({
+vi.mock('@library/protectedView', () => ({
     isRevealed: (prop: string) => revealedProps.value.has(prop),
     onPurge: () => () => undefined,
 }));
@@ -46,7 +46,7 @@ vi.mock('../../../composables/useChatTimeline', async () => {
         }),
     };
 });
-vi.mock('@kit/SlotSections', () => ({ default: { template: '<div />' } }));
+vi.mock('@library/SlotSections', () => ({ default: { template: '<div />' } }));
 vi.mock('./MessageList.vue', () => ({ default: { name: 'MessageList', template: '<ol aria-label="Messages" />' } }));
 vi.mock('./DockStack.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('./Composer.vue', () => ({ default: { template: '<form aria-label="Composer" />' } }));

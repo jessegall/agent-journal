@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Pages;
 
-use App\Accounts\Contracts\AccountUses;
+use App\Accounts\Contracts\AccountStarts;
 use App\Accounts\Data\StartAccountData;
-use App\Accounts\Exceptions\AccountUseMissing;
+use App\Accounts\Exceptions\AccountStartMissing;
 use App\Http\Requests\Profiles\StartAccountPageRequest;
 use App\Models\Accounts\Account;
 use App\Reads\PageFormRequests;
@@ -14,7 +14,7 @@ use App\Web\Creation\Contracts\PageBuilder;
 use Illuminate\Http\Request;
 
 /**
- * Reads the account a start ran with through the owner-only account uses, and its label from the saved accounts; a
+ * Reads the account a start ran with through the owner-only account starts, and its label from the saved accounts; a
  * removed account is still found, under the label it had when it was removed.
  */
 final readonly class StartAccountPageBuilder implements PageBuilder
@@ -23,11 +23,11 @@ final readonly class StartAccountPageBuilder implements PageBuilder
 
     public function __construct(
         private PageFormRequests $requests,
-        private AccountUses $uses,
+        private AccountStarts $uses,
     ) {}
 
     /**
-     * @throws AccountUseMissing
+     * @throws AccountStartMissing
      */
     public function build(Request $visit): StartAccountData
     {
@@ -43,6 +43,6 @@ final readonly class StartAccountPageBuilder implements PageBuilder
             }
         }
 
-        throw AccountUseMissing::forSession($sessionId, Account::linkType(), 0);
+        throw AccountStartMissing::forSession($sessionId, Account::linkType(), 0);
     }
 }

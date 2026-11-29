@@ -35,7 +35,7 @@ vi.mock('@generated/routes/accounts', () => ({
     startSignIn: () => ({}),
     submitCode: () => ({}),
 }));
-vi.mock('@kit/usePageChanges', () => ({
+vi.mock('@library/usePageChanges', () => ({
     formSendingHooks: () => ({
         onStart: () => undefined,
         onFinish: () => undefined,

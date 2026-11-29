@@ -31,7 +31,7 @@ use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\Enums\PolicyOriginType;
-use App\Profiles\Exceptions\GrantNotWithheld;
+use App\Profiles\Exceptions\GrantNotRefused;
 use App\Profiles\Exceptions\ProfilePolicyRefused;
 use App\Profiles\Exceptions\ProfileProposalRefused;
 use App\Profiles\ProfileProposal;
@@ -39,7 +39,7 @@ use App\Profiles\ProposedProfile;
 use App\Profiles\Values\ActivatedProfile;
 use App\Profiles\Values\DraftExpectations;
 use App\Profiles\Values\ProfileActivation;
-use App\Profiles\Values\WithheldGrant;
+use App\Profiles\Values\RefusedGrant;
 use App\Projects\Enums\CapabilityStatusType;
 use App\Projects\Enums\HostCapabilityType;
 use App\Projects\Exceptions\AccountContainerUnsupported;
@@ -186,7 +186,7 @@ final class ActivateProfilesTest extends TestCase
         $this->assertFalse($this->app->make(ProfileResolver::class)->has(ProfileKey::from(self::PROFILE)));
     }
 
-    public function test_a_proven_writer_combination_is_admitted_and_withdrawn_evidence_blocks_the_next_start(): void
+    public function test_a_proven_writer_combination_is_admitted_and_cancelled_evidence_blocks_the_next_start(): void
     {
         $this->chooseActiveAccounts();
         $this->journal->actAsUserId(TestIds::of(1));
@@ -312,7 +312,7 @@ final class ActivateProfilesTest extends TestCase
     {
         $this->journal->owner();
 
-        $this->activateWithheld([new WithheldGrant(RulePolicy::class, AccessType::Create)]);
+        $this->activateRefused([new RefusedGrant(RulePolicy::class, AccessType::Create)]);
 
         $this->actUnder(self::EXECUTOR, 1);
         $this->assertThrows(fn () => $this->propose(), ActorNotAllowed::class);
@@ -330,8 +330,8 @@ final class ActivateProfilesTest extends TestCase
         $this->journal->owner();
 
         $this->assertThrows(
-            fn () => $this->activateWithheld([new WithheldGrant(RulePolicy::class, AccessType::Edit)]),
-            GrantNotWithheld::class,
+            fn () => $this->activateRefused([new RefusedGrant(RulePolicy::class, AccessType::Edit)]),
+            GrantNotRefused::class,
         );
     }
 
@@ -339,9 +339,9 @@ final class ActivateProfilesTest extends TestCase
     {
         $this->journal->owner();
 
-        $this->activateWithheld([new WithheldGrant(RulePolicy::class, AccessType::Create)]);
+        $this->activateRefused([new RefusedGrant(RulePolicy::class, AccessType::Create)]);
 
-        $this->activateWithheld([]);
+        $this->activateRefused([]);
 
         $this->actUnder(self::EXECUTOR, 1);
         $this->assertThrows(fn () => $this->propose(), ActorNotAllowed::class);
@@ -360,7 +360,7 @@ final class ActivateProfilesTest extends TestCase
         $this->assertSame(DefaultDrivers::CLAUDE_CODE, $start->preferredDriver);
         $this->assertSame([], $start->stopConditions->conditions);
         $this->assertSame(ExecutionModeType::RequiredContainer, $start->execution->mode);
-        $this->assertSame($activation->configurationHash, $start->provenance->configurationHash);
+        $this->assertSame($activation->configurationDigest, $start->provenance->configurationDigest);
         $this->assertSame(PolicyOriginType::GlobalDefault, $start->provenance->originOf('access'));
     }
 
@@ -650,13 +650,13 @@ final class ActivateProfilesTest extends TestCase
     }
 
     /**
-     * @param  list<WithheldGrant>  $withheld
+     * @param  list<RefusedGrant>  $refused
      */
-    private function activateWithheld(array $withheld): void
+    private function activateRefused(array $refused): void
     {
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
         $this->app->make(CommandBus::class)->run(new ActivateProfilesCommand(TestProposals::of(
-            TestProposals::profile(self::EXECUTOR, ProfileBase::writingSubagent(), withheldGrants: $withheld),
+            TestProposals::profile(self::EXECUTOR, ProfileBase::writingSubagent(), withheldGrants: $refused),
             TestProposals::profile(self::WRITER, ProfileBase::writingSubagent()),
         )));
     }

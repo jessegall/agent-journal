@@ -24,7 +24,7 @@ final readonly class ApproveShareRequestCommand extends Command
     public function __construct(
         public string $shareId,
         public string $previewId,
-        public string $previewChecksum,
+        public string $previewDigest,
         public int $minutesUntilExpiry,
         public string $requestKey,
     ) {}

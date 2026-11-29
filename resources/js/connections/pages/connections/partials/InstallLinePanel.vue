@@ -7,11 +7,11 @@ import {
     issue,
     revoke as cancelLine,
 } from '@generated/routes/connections/invitations';
-import Button from '@kit/Button';
-import Field from '@kit/Field';
-import Select from '@kit/Select';
-import SegmentedControl from '@kit/SegmentedControl';
-import { keyedPost } from '@kit/keyedPost';
+import Button from '@library/Button';
+import Field from '@library/Field';
+import Select from '@library/Select';
+import SegmentedControl from '@library/SegmentedControl';
+import { keyedPost } from '@library/keyedPost';
 import { router } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import InstallLineField from './InstallLineField.vue';

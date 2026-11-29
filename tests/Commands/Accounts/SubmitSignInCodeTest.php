@@ -56,7 +56,7 @@ final class SubmitSignInCodeTest extends TestCase
         );
     }
 
-    public function test_a_long_key_reaches_the_host_once_and_only_its_fingerprint_is_saved(): void
+    public function test_a_long_key_reaches_the_host_once_and_only_its_digest_is_saved(): void
     {
         $key = str_repeat('k', 3000);
         $attempt = $this->signInAttempt(DefaultDrivers::CLAUDE_CODE, SignInMethod::ApiKey, 'request-1');
@@ -71,7 +71,7 @@ final class SubmitSignInCodeTest extends TestCase
         $this->assertSame(64, strlen((string) $attempt->refresh()->fingerprint));
     }
 
-    public function test_the_same_key_and_program_give_the_same_fingerprint_and_others_another(): void
+    public function test_the_same_key_and_program_give_the_same_digest_and_others_another(): void
     {
         $fingerprints = [];
 

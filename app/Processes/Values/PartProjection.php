@@ -16,7 +16,7 @@ final readonly class PartProjection
     public function __construct(
         public string $partRunId,
         public string $readerRevisionId,
-        public string $assessmentId,
+        public string $resultId,
         public array $offsets,
     ) {}
 }

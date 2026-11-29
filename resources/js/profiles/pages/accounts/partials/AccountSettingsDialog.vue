@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { useAppContext } from '@kit/appContext';
+import { useAppContext } from '@library/appContext';
 import type {
     AccountListData,
     AccountRowData,
 } from '@generated/types/accounts';
-import type { WindowResult } from '@kit/PageTypes';
+import type { WindowResult } from '@library/PageTypes';
 import { accountStart, remove, startDefaults } from '@generated/routes/accounts';
 import { Link, useForm } from '@inertiajs/vue3';
-import Button from '@kit/Button';
-import Dialog from '@kit/Dialog';
-import Field from '@kit/Field';
-import Select from '@kit/Select';
-import Toggle from '@kit/Toggle';
-import { formSendingHooks } from '@kit/usePageChanges';
+import Button from '@library/Button';
+import Dialog from '@library/Dialog';
+import Field from '@library/Field';
+import Select from '@library/Select';
+import Toggle from '@library/Toggle';
+import { formSendingHooks } from '@library/usePageChanges';
 import { computed, nextTick, ref, useId, watch } from 'vue';
 import AccountFactList from './AccountFactList.vue';
 import AccountUsageDetails from './AccountUsageDetails.vue';

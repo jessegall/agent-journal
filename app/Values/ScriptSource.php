@@ -55,7 +55,7 @@ final class ScriptSource extends Data
         return $this->text === '' && $this->commands === [];
     }
 
-    public function hash(): string
+    public function digest(): string
     {
         return hash('sha256', $this->text);
     }

@@ -16,7 +16,7 @@ const KINDS: Array<[AgentLogLineData["type"], string, boolean]> = [
   ["turn-opened", "Turn opened", false],
   ["turn-failed", "Turn failed", true],
   ["retrying", "Retrying", false],
-  ["gave-up", "Gave up", true],
+  ["abandoned", "Abandoned", true],
 ];
 
 function lineOf(type: AgentLogLineData["type"], title: string, isFailure: boolean): AgentLogLineData {
@@ -105,9 +105,9 @@ describe("DebugLines", () => {
   });
 
   it("shows a series that gave up in red, and the icon red", async () => {
-    const lines = await unfolded([lineOf("gave-up", "Gave up", true)]);
+    const lines = await unfolded([lineOf("abandoned", "Abandoned", true)]);
 
-    expect(lines.get('[data-debug-line="gave-up"]').classes()).toContain("text-danger");
+    expect(lines.get('[data-debug-line="abandoned"]').classes()).toContain("text-danger");
     expect(lines.get("[data-debug-toggle]").classes()).toContain("text-danger");
   });
 

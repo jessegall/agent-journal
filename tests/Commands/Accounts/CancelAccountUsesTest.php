@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Commands\Accounts;
 
 use App\Access\Values\OwnerAuthority;
-use App\Accounts\Commands\CancelAccountUses\CancelAccountUsesCommand;
-use App\Accounts\Contracts\AccountUses;
+use App\Accounts\Commands\CancelAccountStarts\CancelAccountStartsCommand;
+use App\Accounts\Contracts\AccountStarts;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\Contracts\IdentityLinks;
 use App\Bus\Contracts\CommandBus;
@@ -41,7 +41,7 @@ use Tests\TestCase;
  * process of its other starts to stop, so they end with it, and says the account's use changed only when it cancelled
  * one.
  */
-#[TestsCommand(CancelAccountUsesCommand::class)]
+#[TestsCommand(CancelAccountStartsCommand::class)]
 final class CancelAccountUsesTest extends TestCase
 {
     use CommitsHookRows;
@@ -89,8 +89,8 @@ final class CancelAccountUsesTest extends TestCase
         $this->assertTrue($this->starts[$claimed->id]->claim());
         Event::fake([AccountUseChanged::class]);
 
-        $first = $this->bus()->run(new CancelAccountUsesCommand($account));
-        $second = $this->bus()->run(new CancelAccountUsesCommand($account));
+        $first = $this->bus()->run(new CancelAccountStartsCommand($account));
+        $second = $this->bus()->run(new CancelAccountStartsCommand($account));
 
         $this->assertSame([1, 0], [$first, $second]);
         $this->assertFalse($this->starts[$pending->id]->refresh()->claim());
@@ -108,7 +108,7 @@ final class CancelAccountUsesTest extends TestCase
 
         $this->actAsOwner();
 
-        $this->bus()->run(new CancelAccountUsesCommand($account));
+        $this->bus()->run(new CancelAccountStartsCommand($account));
 
         $this->journal->assertResult(
             [HostInstructionType::OpenProcess, HostInstructionType::Stop],
@@ -158,9 +158,9 @@ final class CancelAccountUsesTest extends TestCase
         );
     }
 
-    private function uses(): AccountUses
+    private function uses(): AccountStarts
     {
-        return $this->app->make(AccountUses::class);
+        return $this->app->make(AccountStarts::class);
     }
 
     private function bus(): CommandBus

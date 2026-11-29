@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core';
 import { computed, ref } from 'vue';
-import Splitter from '@/components/kit/Splitter.vue';
+import Splitter from '@/components/library/Splitter.vue';
 import { usePaneLayout } from '@/components/panes/usePaneLayout';
 import PaneFrame from './PaneFrame.vue';
 import { withRatio } from '@/components/panes/paneLayout';

@@ -6,7 +6,7 @@ namespace App\Terminals\Commands\CloseTerminalView;
 
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
-use App\Policies\AgentMaintenancePolicy;
+use App\Policies\AgentCleanupPolicy;
 use App\Support\Command;
 
 /**
@@ -15,7 +15,7 @@ use App\Support\Command;
  *
  * @extends Command<void>
  */
-#[Authorize(AgentMaintenancePolicy::class, AccessType::Edit)]
+#[Authorize(AgentCleanupPolicy::class, AccessType::Edit)]
 final readonly class CloseTerminalViewCommand extends Command
 {
     public function __construct(

@@ -12,7 +12,7 @@ use App\Events\Sessions\DriverFailed;
 use App\Models\Accounts\Account;
 
 /**
- * A rejected sign-in on a saved account asks the host to check that account in the generation the failure was seen
+ * A refused sign-in on a saved account asks the host to check that account in the generation the failure was seen
  * in; one failure alone never signs the account out, and other failures ask nothing.
  */
 final readonly class CheckFailedAccount implements Listener

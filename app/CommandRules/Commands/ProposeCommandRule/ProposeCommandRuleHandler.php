@@ -39,7 +39,7 @@ final readonly class ProposeCommandRuleHandler implements CommandHandler
             throw RuleProposalRefused::notTheRequester($request->id);
         }
 
-        $this->checks->check($command->proposed->rule, $request->hold_reason->needsReader());
+        $this->checks->check($command->proposed->rule, $request->pause_reason->needsReader());
 
         $proposal = $this->proposals->open(
             $request->project,

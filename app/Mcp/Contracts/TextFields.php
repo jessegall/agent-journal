@@ -15,7 +15,7 @@ interface TextFields
     public function start(Continuation $record, array $text): Continuation;
 
     /**
-     * The position inside one named field, at a line and the character inside it, such as a passage search found.
+     * The position inside one named field, at a line and the character inside it, such as an excerpt search found.
      *
      * @param  array<string, string>  $text
      */

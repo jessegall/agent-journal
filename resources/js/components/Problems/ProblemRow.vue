@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
 import { nextTick, ref, useTemplateRef } from "vue";
-import Button from "@/components/kit/Button.vue";
-import Icon from "@/components/kit/Icon.vue";
-import Spinner from "@/components/kit/Spinner.vue";
+import Button from "@/components/library/Button.vue";
+import Icon from "@/components/library/Icon.vue";
+import Spinner from "@/components/library/Spinner.vue";
 import type {
   ProblemAction,
   ProblemRowData,

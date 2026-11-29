@@ -430,7 +430,7 @@ final readonly class RecordSearch implements RecordSearchContract
             return $hit;
         }
 
-        $bare = $hit->withoutSnippet();
+        $bare = $hit->withoutExcerpt();
 
         if ($used + $bare->byteSize() <= self::RESPONSE_BYTE_LIMIT) {
             return $bare;
@@ -459,7 +459,7 @@ final readonly class RecordSearch implements RecordSearchContract
 
     /**
      * The direct open of the recognized reference: the source's first hit when it is a reference hit the reader may
-     * open; an absent or denied target gives none, so the search answers as an ordinary one.
+     * open; an absent or refused target gives none, so the search answers as an ordinary one.
      *
      * @param  array<string, SearchResult>  $fresh
      */

@@ -54,7 +54,7 @@ final class TaskWaitRefused extends RuntimeException implements CommandRefusal
         return new self("You may not change the waits of task {$number}, so none of these changes was made.");
     }
 
-    public static function alreadyWaived(int $dependent, int $prerequisite): self
+    public static function alreadySkipped(int $dependent, int $prerequisite): self
     {
         return new self("The wait of task {$dependent} on task {$prerequisite} is already waived.");
     }

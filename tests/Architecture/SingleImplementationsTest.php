@@ -23,7 +23,7 @@ final class SingleImplementationsTest extends TestCase
     {
         $output = $this->checkOutput('app', 'domain');
 
-        $this->assertNoFindings(trim($output), self::HOW_TO_FIX.$output);
+        $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_an_only_implementation_of_another_name_is_listed_and_named_shared_or_other_owners_ones_are_not(): void

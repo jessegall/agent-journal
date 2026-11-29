@@ -48,7 +48,7 @@ final class DomainDeclarationTest extends TestCase
             ...$rules->namespacesOutsideDomains(),
         ];
 
-        $this->assertNoFindings($violations, BoundaryReport::of($violations, base_path()));
+        $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));
     }
 
     public function test_a_domain_class_too_deep_or_misnamed_behind_an_abstract_base_fails(): void

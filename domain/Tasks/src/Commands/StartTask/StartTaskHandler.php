@@ -38,7 +38,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
     /**
      * Starts the run for whoever acts, a user or an agent alike, and claims it for them; another actor's standing
      * claim on a started task is not taken. A fresh start, of an open or a blocked task, waits until every task it
-     * waits for is finished or waived; a repeat start of a started task keeps its run.
+     * waits for is finished or skipped; a repeat start of a started task keeps its run.
      *
      * @throws TaskRestartRefused
      * @throws TaskRunTaken

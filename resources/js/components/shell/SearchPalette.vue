@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from "vue";
-import Button from "@/components/kit/Button.vue";
-import Dialog from "@/components/kit/Dialog.vue";
-import ListBox from "@/components/kit/ListBox.vue";
-import MenuGroup from "@/components/kit/MenuGroup.vue";
-import MenuItem from "@/components/kit/MenuItem.vue";
-import SearchField from "@/components/kit/SearchField.vue";
+import Button from "@/components/library/Button.vue";
+import Dialog from "@/components/library/Dialog.vue";
+import ListBox from "@/components/library/ListBox.vue";
+import MenuGroup from "@/components/library/MenuGroup.vue";
+import MenuItem from "@/components/library/MenuItem.vue";
+import SearchField from "@/components/library/SearchField.vue";
 import { useShellOverlays } from "@/composables/useShellOverlays";
 import type { PaletteHitData, PaletteSourceData } from "@/types/generated";
 import SearchPaletteResults from "./SearchPaletteResults.vue";

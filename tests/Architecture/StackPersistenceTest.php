@@ -32,7 +32,7 @@ final class StackPersistenceTest extends TestCase
 
     public function test_only_the_shared_path_persists_a_live_stack(): void
     {
-        $this->assertNoFindings($this->writesIn(['app', 'domain']));
+        $this->assertNoResults($this->writesIn(['app', 'domain']));
     }
 
     public function test_a_new_action_saving_frames_and_a_raw_frames_write_are_named(): void

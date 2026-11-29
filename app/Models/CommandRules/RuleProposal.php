@@ -14,8 +14,8 @@ use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Processes\RuleProposalAdopted;
 use App\Events\Processes\RuleProposalApproved;
-use App\Events\Processes\RuleProposalRejected;
-use App\Events\Processes\RuleProposalWithdrawn;
+use App\Events\Processes\RuleProposalCancelled;
+use App\Events\Processes\RuleProposalRefusedByOwner;
 use App\Models\Projects\Project;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectMembership;
@@ -124,14 +124,14 @@ final class RuleProposal extends JournalModel implements ProjectOwned, ReadableM
      *
      * @throws RuleProposalRefused
      */
-    public function withdraw(ActorReference $author): void
+    public function cancelEdition(ActorReference $author): void
     {
         $this->assertAuthor($author);
         $this->assertAcceptsRevision();
 
-        $this->status = ProposalStatus::Withdrawn;
+        $this->status = ProposalStatus::Cancelled;
         $this->saveAndAssert();
-        $this->raise(new RuleProposalWithdrawn($this->id));
+        $this->raise(new RuleProposalCancelled($this->id));
     }
 
     /**
@@ -161,14 +161,14 @@ final class RuleProposal extends JournalModel implements ProjectOwned, ReadableM
     }
 
     /**
-     * The proposal is rejected and never becomes a rule.
+     * The proposal is refused and never becomes a rule.
      *
      * @throws RuleProposalRefused
      */
-    public function reject(): void
+    public function markRefused(): void
     {
-        $this->end(ProposalStatus::Rejected);
-        $this->raise(new RuleProposalRejected($this->id));
+        $this->end(ProposalStatus::Refused);
+        $this->raise(new RuleProposalRefusedByOwner($this->id));
     }
 
     // ----------[ Predicates ]----------

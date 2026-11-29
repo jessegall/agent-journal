@@ -36,9 +36,9 @@ final readonly class ShareGrants
         private ShareRecordRegistry $shareable,
     ) {}
 
-    public function create(Actor $owner, string $previewId, string $previewChecksum, ShareDuration $duration): Share
+    public function create(Actor $owner, string $previewId, string $previewDigest, ShareDuration $duration): Share
     {
-        $consumed = $this->consume($owner, $previewId, $previewChecksum);
+        $consumed = $this->consume($owner, $previewId, $previewDigest);
         $this->assertLiveSlotFree();
 
         $share = Share::create(
@@ -67,10 +67,10 @@ final readonly class ShareGrants
         Actor $owner,
         string $proposalId,
         string $previewId,
-        string $previewChecksum,
+        string $previewDigest,
         ShareDuration $duration,
     ): Share {
-        $consumed = $this->consume($owner, $previewId, $previewChecksum);
+        $consumed = $this->consume($owner, $previewId, $previewDigest);
         $this->assertLiveSlotFree();
         $proposal = Share::findLockedProposal($proposalId);
 
@@ -98,9 +98,9 @@ final readonly class ShareGrants
      *
      * @throws ShareRefreshRefused when the share is not live or the preview shows another root
      */
-    public function refresh(Actor $owner, string $shareId, string $previewId, string $previewChecksum): Share
+    public function refresh(Actor $owner, string $shareId, string $previewId, string $previewDigest): Share
     {
-        $consumed = $this->consume($owner, $previewId, $previewChecksum);
+        $consumed = $this->consume($owner, $previewId, $previewDigest);
         $share = Share::ownForUpdate($shareId);
 
         if (! $share->status->isLive() || ! $share->expires_at->isFuture()) {
@@ -122,7 +122,7 @@ final readonly class ShareGrants
     /**
      * Takes the locks in order and uses the preview once.
      */
-    private function consume(Actor $owner, string $previewId, string $previewChecksum): ConsumedPreview
+    private function consume(Actor $owner, string $previewId, string $previewDigest): ConsumedPreview
     {
         $this->policy->assertManager($owner);
         $configurationId = SharePreview::findOf($previewId)->share_gateway_configuration_id;
@@ -131,7 +131,7 @@ final readonly class ShareGrants
         $configuration = ShareGatewayConfiguration::findLockedUsable($configurationId);
         $preview = SharePreview::findLockedFor($previewId);
         $candidates = $this->scope->discover($preview->root, ShareBudget::forPreview($this->meter));
-        $selection = $preview->consumeFor($owner->actorId(), $previewChecksum, $candidates);
+        $selection = $preview->consumeFor($owner->actorId(), $previewDigest, $candidates);
 
         return new ConsumedPreview($configuration, $preview->root, $selection, $candidates);
     }

@@ -9,7 +9,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Exceptions\ActorNotAllowed;
 use App\Models\Agents\Agent;
-use App\Policies\AgentMaintenancePolicy;
+use App\Policies\AgentCleanupPolicy;
 use App\Support\ActorReference;
 use App\Terminals\Data\TerminalControlData;
 use App\Terminals\Data\TerminalFrameData;
@@ -58,7 +58,7 @@ final readonly class TerminalFrames
      */
     private function inspectingViewer(): ActorReference
     {
-        $this->authorizer->authorize(AgentMaintenancePolicy::class, Agent::class, AccessType::Read);
+        $this->authorizer->authorize(AgentCleanupPolicy::class, Agent::class, AccessType::Read);
 
         return $this->actor->actor();
     }

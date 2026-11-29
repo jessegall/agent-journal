@@ -20,7 +20,7 @@ final readonly class EnforceSessionStartLimitsHandler implements CommandHandler
 
     public function handle(EnforceSessionStartLimitsCommand $command): void
     {
-        $this->access->assertMaintenanceGranted(EnforceSessionStartLimitsCommand::MAINTENANCE_SCOPE);
+        $this->access->assertCleanupGranted(EnforceSessionStartLimitsCommand::CLEANUP_SCOPE);
 
         $this->limits->stopOverdue();
         $this->limits->enforceFences();

@@ -7,14 +7,14 @@ namespace App\Support;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorInboxResolver;
 use App\Assignments\Contracts\Assignee;
-use App\Inboxes\Contracts\LabeledInbox;
+use App\Inboxes\Contracts\LabelledInbox;
 use App\Records\Contracts\Destinations;
 use Closure;
 
 final readonly class RecipientDestinations implements Destinations
 {
     /**
-     * @param  Closure(): LabeledInbox  $readInbox
+     * @param  Closure(): LabelledInbox  $readInbox
      */
     private function __construct(private Assignee $holder, private Closure $readInbox) {}
 
@@ -23,7 +23,7 @@ final readonly class RecipientDestinations implements Destinations
         return new self($holder, fn () => $inboxes->preferredFor($actor));
     }
 
-    public static function resolved(Assignee $holder, LabeledInbox $inbox): self
+    public static function resolved(Assignee $holder, LabelledInbox $inbox): self
     {
         return new self($holder, fn () => $inbox);
     }
@@ -33,7 +33,7 @@ final readonly class RecipientDestinations implements Destinations
         return $this->holder;
     }
 
-    public function inbox(): LabeledInbox
+    public function inbox(): LabelledInbox
     {
         return ($this->readInbox)();
     }

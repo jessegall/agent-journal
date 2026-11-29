@@ -11,6 +11,6 @@ enum FailureReason: string
 {
     case SourceUnavailable = 'source_unavailable';
     case StorageFailed = 'storage_failed';
-    case PositionRejected = 'position_rejected';
+    case PositionRefused = 'position_rejected';
     case BatchInvalid = 'batch_invalid';
 }

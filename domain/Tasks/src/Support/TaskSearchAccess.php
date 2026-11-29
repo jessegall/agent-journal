@@ -11,13 +11,13 @@ use Domain\Tasks\Support\Mcp\TaskReadResult;
 
 /**
  * Who may search tasks: an agent whose grant holds tasks_read for at least one task, limited to the tasks it holds
- * it for, and every signed-in user of the environment, who reads all its tasks. A brief passage opens through the
- * same read at that passage.
+ * it for, and every signed-in user of the environment, who reads all its tasks. A brief excerpt opens through the
+ * same read at that excerpt.
  */
 final readonly class TaskSearchAccess extends ReadToolSearchAccess
 {
     /**
-     * The task summary through tasks_read, or for a brief passage the same read opened at that passage.
+     * The task summary through tasks_read, or for a brief excerpt the same read opened at that excerpt.
      */
     public function openAction(string $recordId, RecordLocation|null $location): OpenAction
     {
@@ -44,7 +44,7 @@ final readonly class TaskSearchAccess extends ReadToolSearchAccess
     }
 
     /**
-     * A brief passage opens the inspector on its Brief tab at that passage.
+     * A brief excerpt opens the inspector on its Brief tab at that excerpt.
      *
      * @return array<string, string>
      */

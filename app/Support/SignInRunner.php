@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Accounts\Contracts\AccountFolders;
-use App\Accounts\Contracts\AccountFolderUses as AccountFolderUsesContract;
+use App\Accounts\Contracts\AccountFolderStarts as AccountFolderUsesContract;
 use App\Accounts\Contracts\SignInHost;
 use App\Accounts\Contracts\SignInProtocol;
 use App\Accounts\Enums\AccountCheckResult;

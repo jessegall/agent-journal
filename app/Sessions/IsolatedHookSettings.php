@@ -6,7 +6,7 @@ namespace App\Sessions;
 
 /**
  * The settings file a started driver reads from its own isolated settings folder: only the journal's hooks and
- * the journal's tool rules, allowed and denied, never anything from the user's own configuration.
+ * the journal's tool rules, allowed and refused, never anything from the user's own configuration.
  */
 final class IsolatedHookSettings
 {
@@ -18,7 +18,7 @@ final class IsolatedHookSettings
     /**
      * @var list<string>
      */
-    private array $deniedTools = [];
+    private array $refusedTools = [];
 
     /**
      * @var list<string>
@@ -36,7 +36,7 @@ final class IsolatedHookSettings
      */
     public function denyTool(string $toolName): void
     {
-        $this->deniedTools[] = $toolName;
+        $this->refusedTools[] = $toolName;
     }
 
     /**
@@ -53,7 +53,7 @@ final class IsolatedHookSettings
     }
 
     /**
-     * The file's text: each hook event runs one journal command, and the allowed and denied tools are listed.
+     * The file's text: each hook event runs one journal command, and the allowed and refused tools are listed.
      */
     public function content(): string
     {
@@ -66,7 +66,7 @@ final class IsolatedHookSettings
         );
 
         return (string) json_encode(
-            ['hooks' => $hooks, 'permissions' => ['allow' => $this->allowedTools, 'deny' => $this->deniedTools]],
+            ['hooks' => $hooks, 'permissions' => ['allow' => $this->allowedTools, 'deny' => $this->refusedTools]],
             JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES,
         );
     }

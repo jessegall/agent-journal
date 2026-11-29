@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Api\Assignments;
 
-use App\Api\Assignments\Concerns\NamesAssignmentPool;
+use App\Api\Assignments\Concerns\NamesAssignmentCandidates;
 use App\Api\Assignments\Concerns\NamesAutoAssignment;
 use App\Assignments\Data\AutoAssignmentChangeData;
 use App\Attributes\Api\Endpoint;
@@ -26,7 +26,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 
 /**
- * Turns on an actor's auto-assignment of one kind of record from a pool.
+ * Turns on an actor's auto-assignment of one kind of record from candidates.
  *
  * @implements ApiPayload<AutoAssignmentChangeData>
  */
@@ -40,7 +40,7 @@ use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 )]
 final class EnableAutoAssignmentPayload extends Data implements ApiPayload
 {
-    use NamesAssignmentPool;
+    use NamesAssignmentCandidates;
     use NamesAutoAssignment;
 
     /**
@@ -53,7 +53,7 @@ final class EnableAutoAssignmentPayload extends Data implements ApiPayload
         #[Max(100)]
         public readonly string $assignableType,
         #[Max(100)]
-        public readonly string $pool,
+        public readonly string $candidates,
         #[Present, Max(1000)]
         public readonly array $records,
         public readonly int $size,

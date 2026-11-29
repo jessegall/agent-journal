@@ -107,7 +107,7 @@ final class SendPostTest extends GuardedRouteEntryTestCase
         $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Chat builder')
             ->pairChatOf('Owner', 'Chat builder');
 
-        $this->journal->sinkCommands();
+        $this->journal->recordCommands();
 
         $this->journal->route('POST', 'chat.send', payload: [
             'inboxId' => $inbox->id,
@@ -131,7 +131,7 @@ final class SendPostTest extends GuardedRouteEntryTestCase
 
         $requestKey = strtolower((string) Str::ulid());
 
-        $this->journal->sinkCommands()->sinkReplies([
+        $this->journal->recordCommands()->recorderReplies([
             StartProfileMainCommand::class => self::receiptFor($requestKey, $agent->id),
             SendMessageCommand::class => strtolower((string) Str::ulid()),
         ]);
@@ -164,7 +164,7 @@ final class SendPostTest extends GuardedRouteEntryTestCase
         $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Chat builder')
             ->pairChatOf('Owner', 'Chat builder');
 
-        $this->journal->sinkCommands()->sinkReply(SendMessageCommand::class, strtolower((string) Str::ulid()));
+        $this->journal->recordCommands()->recorderReply(SendMessageCommand::class, strtolower((string) Str::ulid()));
 
         $this->journal->route('POST', 'chat.send', payload: [
             'inboxId' => $inbox->id,

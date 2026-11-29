@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import Input from '@kit/Input';
-import Textarea from '@kit/Textarea';
+import Input from '@library/Input';
+import Textarea from '@library/Textarea';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
-import Button from '@kit/Button';
-import { keyedPost } from '@kit/keyedPost';
-import Dialog from '@kit/Dialog';
-import SendNotices from '@kit/SendNotices';
-import OptionCards from '@kit/OptionCards';
-import { useWindowReload } from '@kit/useWindowQuery';
+import Button from '@library/Button';
+import { keyedPost } from '@library/keyedPost';
+import Dialog from '@library/Dialog';
+import SendNotices from '@library/SendNotices';
+import OptionCards from '@library/OptionCards';
+import { useWindowReload } from '@library/useWindowQuery';
 import { addWait, removeWait, waiveWait } from '@generated/routes/tasks';
 import type { TaskWaitChoiceData } from '@generated/types/tasks';
-import { useHostProp } from '@kit/hostProp';
+import { useHostProp } from '@library/hostProp';
 
 /**
  * One change of a task's waits in a dialog that names the task and the effect: adding a prerequisite found by search,

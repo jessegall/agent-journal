@@ -6,7 +6,7 @@ namespace App\Agents\Commands\HoldAgentStack;
 
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
-use App\Policies\AgentMaintenancePolicy;
+use App\Policies\AgentCleanupPolicy;
 use App\Support\Command;
 use App\Values\StackTarget;
 
@@ -16,7 +16,7 @@ use App\Values\StackTarget;
  *
  * @extends Command<void>
  */
-#[Authorize(AgentMaintenancePolicy::class, AccessType::Edit)]
+#[Authorize(AgentCleanupPolicy::class, AccessType::Edit)]
 final readonly class HoldAgentStackCommand extends Command
 {
     public function __construct(public StackTarget $target) {}

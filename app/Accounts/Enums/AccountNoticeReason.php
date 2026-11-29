@@ -10,7 +10,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Why the owner is told to look at a driver's accounts: no account is chosen, the chosen one must sign in again, it
- * is held while it changes, a request was rejected as signed out, or the provider limits the account.
+ * is held while it changes, a request was refused as signed out, or the provider limits the account.
  */
 #[TypeScript]
 enum AccountNoticeReason: string
@@ -18,7 +18,7 @@ enum AccountNoticeReason: string
     case NoAccount = 'no_account';
     case NeedsSignIn = 'needs_sign_in';
     case Maintenance = 'maintenance';
-    case SignInRejected = 'sign_in_rejected';
+    case SignInRefused = 'sign_in_rejected';
     case AccountLimited = 'account_limited';
 
     /**
@@ -40,7 +40,7 @@ enum AccountNoticeReason: string
     public static function forFailure(DriverFailure $failure): self|null
     {
         return match ($failure) {
-            DriverFailure::AuthenticationFailed => self::SignInRejected,
+            DriverFailure::AuthenticationFailed => self::SignInRefused,
             DriverFailure::RateLimit, DriverFailure::AccountOnHold, DriverFailure::BillingError,
             DriverFailure::OrganizationNotAllowed => self::AccountLimited,
             DriverFailure::ServerError, DriverFailure::Unknown => null,

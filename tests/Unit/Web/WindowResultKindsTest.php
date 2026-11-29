@@ -23,18 +23,18 @@ use Tests\Fixtures\ClientDeclarations\Shelf\Http\Pages\ShelfLayoutPageData;
 use Tests\TestCase;
 
 /**
- * A reader's private record answers the same whether it is missing or denied, an authorized empty read is ready, and
+ * A reader's private record answers the same whether it is missing or refused, an authorized empty read is ready, and
  * a broken reader is logged and answers the neutral failure.
  */
 final class WindowResultKindsTest extends TestCase
 {
-    public function test_a_missing_and_a_denied_private_record_answer_byte_for_byte_alike(): void
+    public function test_a_missing_and_a_refused_private_record_answer_byte_for_byte_alike(): void
     {
         $missing = $this->resultOf(fn () => throw PrivateRecordMissing::forReader());
-        $denied = $this->resultOf(fn () => throw PrivateRecordMissing::forReader());
+        $refused = $this->resultOf(fn () => throw PrivateRecordMissing::forReader());
 
         $this->assertSame(['status' => 'denied'], $missing->toArray());
-        $this->assertSame(json_encode($missing->toArray()), json_encode($denied->toArray()));
+        $this->assertSame(json_encode($missing->toArray()), json_encode($refused->toArray()));
     }
 
     public function test_an_authorized_empty_read_is_ready(): void

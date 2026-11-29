@@ -73,7 +73,7 @@ final class SessionPolicy extends JournalModel implements ReadableModel
         $frozen->session_id = $session->id;
         $frozen->profile_key = $policy->profileKey;
         $frozen->profile_revision = $policy->profileRevision;
-        $frozen->configuration_hash = $policy->configurationHash;
+        $frozen->configuration_hash = $policy->configurationDigest;
         $frozen->access_policy = $policy->access;
         $frozen->stop_conditions = $policy->stopConditions;
         $frozen->execution_policy = $policy->execution;

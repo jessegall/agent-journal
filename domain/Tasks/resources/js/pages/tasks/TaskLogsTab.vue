@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue';
-import Button from '@kit/Button';
-import SwitchCase from '@kit/SwitchCase';
+import Button from '@library/Button';
+import SwitchCase from '@library/SwitchCase';
 import type { TaskLogsData, TaskStreamEntryData } from '@generated/types/tasks';
 import TaskLogFoundLine from './partials/TaskLogFoundLine.vue';
 import { taskStateLook } from '../../taskLooks';

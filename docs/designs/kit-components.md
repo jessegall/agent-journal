@@ -1,6 +1,6 @@
 # Kit components
 
-The measures and behaviour of the shared kit components in `resources/js/components/kit`, as the design draws them.
+The measures and behaviour of the shared library components in `resources/js/components/library`, as the design draws them.
 
 ## WindowHeader
 

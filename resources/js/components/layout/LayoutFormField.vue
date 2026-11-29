@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, useId } from "vue";
-import Field from "@/components/kit/Field.vue";
-import FieldError from "@/components/kit/FieldError.vue";
-import Select from "@/components/kit/Select.vue";
-import SwitchCase from "@/components/kit/SwitchCase.vue";
-import Toggle from "@/components/kit/Toggle.vue";
+import Field from "@/components/library/Field.vue";
+import FieldError from "@/components/library/FieldError.vue";
+import Select from "@/components/library/Select.vue";
+import SwitchCase from "@/components/library/SwitchCase.vue";
+import Toggle from "@/components/library/Toggle.vue";
 import type { InertiaForm } from "@inertiajs/vue3";
 import type { LayoutFieldData, LayoutPartData } from "@/generated/types/core";
 import type { LayoutFormValues } from "./layoutForm";

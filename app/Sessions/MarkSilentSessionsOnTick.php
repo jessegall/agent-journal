@@ -16,9 +16,9 @@ final readonly class MarkSilentSessionsOnTick implements EngineListener
 {
     public function __construct(private CommandBus $commands) {}
 
-    public function maintenanceScope(): string
+    public function cleanupScope(): string
     {
-        return MarkSilentSessionsCommand::MAINTENANCE_SCOPE;
+        return MarkSilentSessionsCommand::CLEANUP_SCOPE;
     }
 
     public function __invoke(EngineTicked $event): void

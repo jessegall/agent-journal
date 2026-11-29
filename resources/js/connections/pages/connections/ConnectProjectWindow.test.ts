@@ -41,7 +41,7 @@ vi.mock('@inertiajs/vue3', () => ({
     usePage: () => ({ url: pageUrl.value }),
     Link: { props: ['href'], template: '<a :href="href"><slot /></a>' },
 }));
-vi.mock('@kit/keyedPost', () => ({ keyedPost }));
+vi.mock('@library/keyedPost', () => ({ keyedPost }));
 vi.mock('@generated/routes/connections/invitations', () => ({
     issue: () => ({ url: '/project-connections/invitations' }),
     revoke: ({ invitation }: { invitation: string }) => ({
@@ -73,7 +73,7 @@ function windowData(
         serverName: 'journal.example.com',
         origin: 'https://journal.example.com',
         canIssue,
-        holdReasons: canIssue ? [] : [HOLD],
+        pauseReasons: canIssue ? [] : [HOLD],
         projects: [
             {
                 id: 'project-1',

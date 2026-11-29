@@ -55,7 +55,7 @@ final class CommandFolderTest extends TestCase
 
         $this->assertContains(GrantEnvironmentAccessCommand::class, $this->classesIn('Commands'));
 
-        $this->assertNoFindings(
+        $this->assertNoResults(
             array_values($unlisted),
             self::UNLISTED,
         );
@@ -81,7 +81,7 @@ final class CommandFolderTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($misplaced, self::MISPLACED);
+        $this->assertNoResults($misplaced, self::MISPLACED);
     }
 
     public function test_no_handler_or_command_middleware_keeps_static_state(): void
@@ -96,7 +96,7 @@ final class CommandFolderTest extends TestCase
             }
         }
 
-        $this->assertNoFindings(
+        $this->assertNoResults(
             $static,
             self::STATIC_STATE,
         );
@@ -126,7 +126,7 @@ final class CommandFolderTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($unbuildable);
+        $this->assertNoResults($unbuildable);
     }
 
     /**

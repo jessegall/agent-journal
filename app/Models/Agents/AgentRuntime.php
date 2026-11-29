@@ -6,7 +6,7 @@ namespace App\Models\Agents;
 
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Drivers\Enums\ExecutablePlace;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Values\RuntimeIntent;
 use App\Concerns\BoundedReads;
@@ -65,7 +65,7 @@ use PhpOption\Option;
  * @property string $profile
  * @property string $canonical_folder
  * @property RuntimeActivity $activity
- * @property HoldReason $hold_reason
+ * @property PauseReason $pause_reason
  * @property string|null $requested_model
  * @property string|null $staged_model
  * @property string|null $observed_model
@@ -110,7 +110,7 @@ final class AgentRuntime extends JournalModel implements ReadableModel
             'has_screen' => 'boolean',
             'start_grant' => 'encrypted',
             'activity' => RuntimeActivity::class,
-            'hold_reason' => HoldReason::class,
+            'pause_reason' => PauseReason::class,
             'settings_observed_at' => 'immutable_datetime',
             'last_observed_at' => 'immutable_datetime',
             'start_proven_at' => 'immutable_datetime',
@@ -157,9 +157,9 @@ final class AgentRuntime extends JournalModel implements ReadableModel
     /**
      * Holds the runtime's normal work for the reason given.
      */
-    public function holdFor(HoldReason $reason): void
+    public function pauseFor(PauseReason $reason): void
     {
-        $this->hold_reason = $reason;
+        $this->pause_reason = $reason;
         $this->saveAndAssert();
         $this->raise(new AgentRuntimeHeld($this->id, $reason));
     }
@@ -181,7 +181,7 @@ final class AgentRuntime extends JournalModel implements ReadableModel
     public function begin(): void
     {
         $this->activity = RuntimeActivity::Starting;
-        $this->hold_reason = HoldReason::None;
+        $this->pause_reason = PauseReason::None;
         $this->process_generation = 1;
         $this->generation_started_at = CarbonImmutable::now();
         $this->saveAndAssert();
@@ -205,7 +205,7 @@ final class AgentRuntime extends JournalModel implements ReadableModel
      */
     public function recordObservation(
         RuntimeActivity $activity,
-        HoldReason $hold,
+        PauseReason $hold,
         int $processGeneration,
         CarbonImmutable $at,
     ): bool {
@@ -218,7 +218,7 @@ final class AgentRuntime extends JournalModel implements ReadableModel
         }
 
         $this->activity = $activity;
-        $this->hold_reason = $hold;
+        $this->pause_reason = $hold;
         $this->process_generation = $processGeneration;
         $this->last_observed_at = $at;
         $this->observation_sequence++;
@@ -392,7 +392,7 @@ final class AgentRuntime extends JournalModel implements ReadableModel
         $this->host_id = $hostId;
         $this->process_generation++;
         $this->activity = RuntimeActivity::Starting;
-        $this->hold_reason = HoldReason::None;
+        $this->pause_reason = PauseReason::None;
         $this->start_grant = $sessionToken;
         $this->saveAndAssert();
         $this->raise(new AgentRuntimeHostChanged($this->id, $hostId, $this->process_generation));
@@ -463,15 +463,15 @@ final class AgentRuntime extends JournalModel implements ReadableModel
      */
     public function isHeldFromWork(): bool
     {
-        return in_array($this->hold_reason, [HoldReason::Interrupted, HoldReason::NeedsAttention], true);
+        return in_array($this->pause_reason, [PauseReason::Interrupted, PauseReason::NeedsAttention], true);
     }
 
     /**
      * Whether the runtime is held for the reason given.
      */
-    public function isHeldFor(HoldReason $reason): bool
+    public function isHeldFor(PauseReason $reason): bool
     {
-        return $this->hold_reason === $reason;
+        return $this->pause_reason === $reason;
     }
 
     /**
@@ -479,7 +479,7 @@ final class AgentRuntime extends JournalModel implements ReadableModel
      */
     public function releaseHold(): void
     {
-        $this->holdFor(HoldReason::None);
+        $this->pauseFor(PauseReason::None);
     }
 
     /**
@@ -487,7 +487,7 @@ final class AgentRuntime extends JournalModel implements ReadableModel
      */
     public function canBeReassigned(): bool
     {
-        return $this->hold_reason === HoldReason::NeedsAttention
+        return $this->pause_reason === PauseReason::NeedsAttention
             || $this->activity === RuntimeActivity::HostUnavailable;
     }
 

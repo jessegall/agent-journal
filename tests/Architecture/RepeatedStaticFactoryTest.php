@@ -23,7 +23,7 @@ final class RepeatedStaticFactoryTest extends TestCase
 
     public function test_no_function_calls_one_static_factory_twice_with_the_same_arguments(): void
     {
-        $this->assertNoFindings(
+        $this->assertNoResults(
             $this->findings(StaticFactoryScan::REPEATED),
             self::REPEATED_ADVICE,
         );
@@ -31,7 +31,7 @@ final class RepeatedStaticFactoryTest extends TestCase
 
     public function test_no_class_the_container_builds_calls_the_reflector_statically(): void
     {
-        $this->assertNoFindings(
+        $this->assertNoResults(
             $this->findings(StaticFactoryScan::INJECTABLE),
             self::INJECTABLE_ADVICE,
         );
@@ -45,10 +45,10 @@ final class RepeatedStaticFactoryTest extends TestCase
         $folders = [app_path(), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
         $lines = [];
 
-        foreach (ScanCache::findingsInFolders(new StaticFactoryScan(), $folders) as $path => $findings) {
-            foreach ($findings as $finding) {
-                if ($finding['reason'] === $reason) {
-                    $lines[] = substr($path, strlen(base_path()) + 1).":{$finding['line']} {$finding['call']}";
+        foreach (ScanCache::findingsInFolders(new StaticFactoryScan(), $folders) as $path => $results) {
+            foreach ($results as $result) {
+                if ($result['reason'] === $reason) {
+                    $lines[] = substr($path, strlen(base_path()) + 1).":{$result['line']} {$result['call']}";
                 }
             }
         }

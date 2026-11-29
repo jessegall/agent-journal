@@ -18,14 +18,14 @@ final readonly class BodyMatch
     ) {}
 
     /**
-     * The excerpt a hit shows: the match with the given number of characters before it, cut to a snippet's length.
+     * The excerpt a hit shows: the match with the given number of characters before it, cut to an excerpt's length.
      */
-    public function snippet(int $contextCharacters): string
+    public function excerpt(int $contextCharacters): string
     {
         return mb_substr(
             $this->segment,
             max(0, $this->column - $contextCharacters),
-            SearchResult::SNIPPET_CHARACTER_LIMIT,
+            SearchResult::EXCERPT_CHARACTER_LIMIT,
         );
     }
 }

@@ -12,6 +12,6 @@ enum WindowStatus: string
 {
     case Ready = 'ready';
     case Failed = 'failed';
-    case Denied = 'denied';
+    case Refused = 'denied';
     case Unavailable = 'unavailable';
 }

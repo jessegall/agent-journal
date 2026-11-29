@@ -2,7 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, ref } from "vue";
-import type { ProjectLocationData } from "@kit/CoreTypes";
+import type { ProjectLocationData } from "@library/CoreTypes";
 
 function row(sourceId: string, label: string, extra: Partial<ProjectLocationData> = {}): ProjectLocationData {
   return {
@@ -35,7 +35,7 @@ const reader = await vi.hoisted(async () => {
   };
 });
 
-vi.mock("@kit/useStartLocations", () => ({
+vi.mock("@library/useStartLocations", () => ({
   useStartLocations: () => ({
     locations: reader.locations,
     nextCursor: reader.nextCursor,

@@ -68,17 +68,17 @@ final readonly class MarkdownText
             throw MarkdownInvalid::encoding();
         }
 
-        $normalized = str_replace(["\r\n", "\r"], "\n", $text);
+        $normalised = str_replace(["\r\n", "\r"], "\n", $text);
 
-        if (trim($normalized) === '') {
+        if (trim($normalised) === '') {
             throw ContentMissing::field('body');
         }
 
-        if (strlen($normalized) > self::BODY_BYTES) {
+        if (strlen($normalised) > self::BODY_BYTES) {
             throw ContentTooLarge::field('body', self::BODY_BYTES.' bytes');
         }
 
-        return new self($normalized, self::outlineOf($normalized, $isClosedFence));
+        return new self($normalised, self::outlineOf($normalised, $isClosedFence));
     }
 
     /**

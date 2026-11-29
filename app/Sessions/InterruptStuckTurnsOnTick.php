@@ -16,9 +16,9 @@ final readonly class InterruptStuckTurnsOnTick implements EngineListener
 {
     public function __construct(private CommandBus $commands) {}
 
-    public function maintenanceScope(): string
+    public function cleanupScope(): string
     {
-        return InterruptStuckTurnsCommand::MAINTENANCE_SCOPE;
+        return InterruptStuckTurnsCommand::CLEANUP_SCOPE;
     }
 
     public function __invoke(EngineTicked $event): void

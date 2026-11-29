@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * The long text of a searchable the shared tiered search reads in segments after the title tiers: its column, how
- * a match in a segment becomes a passage hit, and how a held passage hit is checked again against the current
- * record, which answers null when the passage is gone.
+ * a match in a segment becomes an excerpt hit, and how a held excerpt hit is checked again against the current
+ * record, which answers null when the excerpt is gone.
  *
  * @template TModel of Model
  */
@@ -19,14 +19,14 @@ final readonly class SearchableBody
     /**
      * @param  literal-string  $column  the column of the long text, named by its owner's code
      * @param  Closure(TModel, BodyMatch): SearchResult  $hitOf  the row and where the words matched in its text
-     * @param  Closure(TModel, string, HitIdentity, SearchWords): (SearchResult|null)  $passageOf  the row, its whole
+     * @param  Closure(TModel, string, HitIdentity, SearchWords): (SearchResult|null)  $excerptOf  the row, its whole
      *                                                                                             text, the held hit
      *                                                                                             and the words
      */
     public function __construct(
         public string $column,
         public Closure $hitOf,
-        public Closure $passageOf,
+        public Closure $excerptOf,
     ) {}
 
     /**
@@ -40,8 +40,8 @@ final readonly class SearchableBody
     /**
      * @param  TModel  $row
      */
-    public function passage(Model $row, string $text, HitIdentity $held, SearchWords $words): SearchResult|null
+    public function excerpt(Model $row, string $text, HitIdentity $held, SearchWords $words): SearchResult|null
     {
-        return ($this->passageOf)($row, $text, $held, $words);
+        return ($this->excerptOf)($row, $text, $held, $words);
     }
 }

@@ -48,7 +48,7 @@ use Tests\TestCase;
 
 /**
  * Each hook call keeps the agent's running-tool row as the chat line names it: a call let run starts it under the
- * line as written, a finished call finishes it, a new turn clears it, and a denied call, a replay and a failed hook
+ * line as written, a finished call finishes it, a new turn clears it, and a refused call, a replay and a failed hook
  * change nothing and raise nothing.
  */
 #[TestsMachinery(RecordRunningTool::class)]
@@ -70,7 +70,7 @@ final class RunningToolTest extends TestCase
         );
     }
 
-    public function test_a_denied_line_leaves_the_line_as_it_was(): void
+    public function test_a_refused_line_leaves_the_line_as_it_was(): void
     {
         $this->journal->pushState($this->target, ScriptedState::passing());
         $this->answer($this->shellCall('git status', 'call-1'));

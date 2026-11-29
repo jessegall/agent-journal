@@ -6,7 +6,7 @@ namespace App\Agents\Drivers\Commands\InterruptStuckTurns;
 
 use App\Agents\DriverRequestLedger;
 use App\Agents\Drivers\Enums\DriverOperation;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Bus\Contracts\CommandHandler;
 use App\Engine\EngineAccess;
 use App\Models\Drivers\DriverRequest;
@@ -31,7 +31,7 @@ final readonly class InterruptStuckTurnsHandler implements CommandHandler
      */
     public function handle(InterruptStuckTurnsCommand $command): void
     {
-        $this->access->assertMaintenanceGranted(InterruptStuckTurnsCommand::MAINTENANCE_SCOPE);
+        $this->access->assertCleanupGranted(InterruptStuckTurnsCommand::CLEANUP_SCOPE);
 
         $stuck = DriverRequest::query()
             ->withRuntimeSession()
@@ -50,7 +50,7 @@ final readonly class InterruptStuckTurnsHandler implements CommandHandler
                 DriverRequestPayload::nothing(),
             );
 
-            $this->requests->holdRuntime($target, HoldReason::Interrupted);
+            $this->requests->holdRuntime($target, PauseReason::Interrupted);
         }
     }
 }

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Assignments\Contracts;
 
+use App\Assignments\CandidatesDefinition;
 use App\Assignments\Exceptions\AssignmentProviderInvalid;
 use App\Assignments\Exceptions\AssignmentTypeInternal;
-use App\Assignments\PoolDefinition;
 use App\Exceptions\AssignmentTypeUnavailable;
 
 /**
- * The provider, auto-assigner, work provider or pool factory that answers for a record type, an actor type or a pool
+ * The provider, auto-assigner, work provider or candidates factory that answers for a record type, an actor type or candidates
  * key, built for this request, and who owns each. Core-private: the writer, the readers and auto-assignment ask it;
  * only the composition sites register them.
  */
@@ -84,7 +84,7 @@ interface AssignmentProviders
      * @throws AssignmentTypeUnavailable
      * @throws AssignmentProviderInvalid
      */
-    public function poolFactory(string $key): AssignmentPoolFactory;
+    public function candidatesFactory(string $key): AssignmentCandidatesFactory;
 
     /**
      * The name of the domain that registered the record type.
@@ -94,16 +94,16 @@ interface AssignmentProviders
     public function recordOwner(string $type): string;
 
     /**
-     * The name of the domain that declared the pool.
+     * The name of the domain that declared the candidates.
      *
      * @throws AssignmentTypeUnavailable
      */
-    public function poolOwner(string $key): string;
+    public function candidatesOwner(string $key): string;
 
     /**
-     * The pools that hold records of the type, in the order they were declared; none when no pool holds it.
+     * The candidate sets that hold records of the type, in the order they were declared; none when no candidates holds it.
      *
-     * @return list<PoolDefinition>
+     * @return list<CandidatesDefinition>
      */
-    public function pools(string $type): array;
+    public function candidates(string $type): array;
 }

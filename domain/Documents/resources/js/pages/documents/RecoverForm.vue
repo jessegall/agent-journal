@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import Input from '@kit/Input';
+import Input from '@library/Input';
 import { useForm } from '@inertiajs/vue3';
 import type { RecoverDraftPartData } from '@generated/types/documents';
-import Button from '@kit/Button';
-import FormErrors from '@kit/FormErrors';
-import { formSendingHooks } from '@kit/usePageChanges';
+import Button from '@library/Button';
+import FormErrors from '@library/FormErrors';
+import { formSendingHooks } from '@library/usePageChanges';
 
 /**
  * A user recovers someone else's held draft, as a native part of the document's layout: it shows who holds it, when

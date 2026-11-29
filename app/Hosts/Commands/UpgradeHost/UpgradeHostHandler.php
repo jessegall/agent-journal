@@ -40,7 +40,7 @@ final readonly class UpgradeHostHandler implements CommandHandler
         $host = Host::findLocked($command->hostId);
         $published = $this->releases->current()->version;
 
-        if (! $host->carriesOut(HostInstructionType::Upgrade)) {
+        if (! $host->canRun(HostInstructionType::Upgrade)) {
             throw HostUpgradeRefused::forNoUpgrade($host->id);
         }
 

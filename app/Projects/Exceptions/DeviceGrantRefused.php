@@ -65,7 +65,7 @@ final class DeviceGrantRefused extends RuntimeException implements CodedRefusal,
         return $refusal;
     }
 
-    public static function approverWithdrawn(Throwable $unavailable): self
+    public static function approverCancelled(Throwable $unavailable): self
     {
         $refusal = new self(
             'The user who approved this terminal can no longer use the journal. Ask an owner to approve it again.',

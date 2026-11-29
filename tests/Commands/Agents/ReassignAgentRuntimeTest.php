@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\ReassignAgentRuntime\ReassignAgentRuntimeCommand;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Exceptions\DriverRequestRefused;
 use App\Models\Agents\AgentRuntime;
 use Tests\Support\Agents\OpensLedgerRuntimes;
@@ -54,7 +54,7 @@ final class ReassignAgentRuntimeTest extends TestCase
         ));
 
         $this->assertThrows(fn () => $reassign($generation), DriverRequestRefused::class);
-        $runtime->holdFor(HoldReason::NeedsAttention);
+        $runtime->holdFor(PauseReason::NeedsAttention);
         $this->assertThrows(fn () => $reassign($generation + 5), DriverRequestRefused::class);
 
         $this->assertSame($generation + 1, $reassign($generation));

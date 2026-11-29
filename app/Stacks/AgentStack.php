@@ -202,7 +202,7 @@ final readonly class AgentStack implements HookDecider
     /**
      * The stack with a state put on top, or this stack when a unique state already holds unfinished work for the same
      * subject or the state's type is switched off. A finished frame of a unique state gives way to the new one; every
-     * push passes here, so a declined push stores nothing.
+     * push passes here, so a refused push stores nothing.
      */
     public function withStateOnTop(AgentState $state): self
     {

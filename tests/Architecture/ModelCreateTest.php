@@ -21,6 +21,6 @@ final class ModelCreateTest extends TestCase
     {
         $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/model-constructors.php', 'app', 'domain']);
 
-        $this->assertNoFindings(trim($check->output()), self::HOW_TO_FIX.$check->output());
+        $this->assertNoResults(trim($check->output()), self::HOW_TO_FIX.$check->output());
     }
 }

@@ -34,9 +34,9 @@ final readonly class TarArchive
 
         $rest = '0'.str_repeat("\0", 100).'ustar'."\0".'00'.str_repeat("\0", 247);
         $unsummed = $fields.str_repeat(' ', 8).$rest;
-        $checksum = array_sum(array_map(ord(...), str_split($unsummed)));
+        $digest = array_sum(array_map(ord(...), str_split($unsummed)));
 
-        return $fields.sprintf('%06o', $checksum)."\0 ".$rest;
+        return $fields.sprintf('%06o', $digest)."\0 ".$rest;
     }
 
     private static function padded(string $content): string

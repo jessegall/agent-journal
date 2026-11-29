@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import Tabs from "@/components/kit/Tabs.vue";
+import Tabs from "@/components/library/Tabs.vue";
 import { useWindowReload } from "@/framework/useWindowQuery";
 import type { LayoutPartData } from "@/generated/types/core";
 import LayoutPart from "./LayoutPart.vue";

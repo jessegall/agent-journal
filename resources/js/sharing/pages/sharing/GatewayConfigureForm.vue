@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import Input from '@kit/Input';
+import Input from '@library/Input';
 import type { GatewayConfigurePartData } from '@generated/types/sharing';
 import { useForm } from '@inertiajs/vue3';
-import Button from '@kit/Button';
-import FormErrors from '@kit/FormErrors';
-import Select from '@kit/Select';
-import Toggle from '@kit/Toggle';
+import Button from '@library/Button';
+import FormErrors from '@library/FormErrors';
+import Select from '@library/Select';
+import Toggle from '@library/Toggle';
 
 /**
  * The form that configures a share gateway, a native part of the gateway settings: its secrets are typed into

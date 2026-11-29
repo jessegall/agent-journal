@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import Button from "@kit/Button";
-import Popover from "@kit/Popover";
-import SegmentedControl from "@kit/SegmentedControl";
-import SegmentedItem from "@kit/SegmentedItem";
-import { useAppContext } from "@kit/appContext";
+import Button from "@library/Button";
+import Popover from "@library/Popover";
+import SegmentedControl from "@library/SegmentedControl";
+import SegmentedItem from "@library/SegmentedItem";
+import { useAppContext } from "@library/appContext";
 import { computed, ref, useTemplateRef } from "vue";
 import { useOpenChats } from "../../../composables/useOpenChats";
 

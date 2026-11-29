@@ -41,7 +41,7 @@ const log: AgentLogData = {
   ],
 };
 
-vi.mock("@kit/loaders", () => ({
+vi.mock("@library/loaders", () => ({
   chatAgentLog: { key: "agent-log" },
   LoaderCancelled: class extends Error {},
   load: (_loader: unknown, input: { agent: string }) => {

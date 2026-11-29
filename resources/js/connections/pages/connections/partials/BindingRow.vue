@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { dateTimeWithZone, timeAgo } from '@kit/format';
+import { dateTimeWithZone, timeAgo } from '@library/format';
 import type { ProjectBindingRowData } from '@generated/types/connections';
-import Button from '@kit/Button';
-import Dialog from '@kit/Dialog';
-import StateBadge from '@kit/StateBadge';
-import Toggle from '@kit/Toggle';
+import Button from '@library/Button';
+import Dialog from '@library/Dialog';
+import StateBadge from '@library/StateBadge';
+import Toggle from '@library/Toggle';
 import { computed, nextTick, ref } from 'vue';
 import { bindingLooks } from '../../../bindingLooks';
 import TerminalAccess from './TerminalAccess.vue';

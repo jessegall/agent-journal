@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Bus\Answers\AnswerFrames;
-use App\Events\Messages\NotificationsWithdrawn;
+use App\Events\Messages\NotificationsCancelled;
 use App\Models\Notifications\NotificationReceipt;
 use App\Models\Notifications\NotificationScope;
 use App\Notifications\Contracts\Notifications as NotificationsContract;
@@ -42,7 +42,7 @@ final readonly class Notifications implements NotificationsContract
         $this->delivery->deliver($occurrenceKey, $source, $target, $recipients);
     }
 
-    public function withdraw(NotificationTarget $target, ActorReference $recipient): void
+    public function cancel(NotificationTarget $target, ActorReference $recipient): void
     {
         $at = CarbonImmutable::now();
         $hidden = false;
@@ -52,11 +52,11 @@ final readonly class Notifications implements NotificationsContract
         }
 
         if ($hidden) {
-            $this->answers->afterCommit(new NotificationsWithdrawn($recipient));
+            $this->answers->afterCommit(new NotificationsCancelled($recipient));
         }
     }
 
-    public function withdrawTargets(string $targetType, Builder $ids, ActorReference $recipient, int $limit): int
+    public function cancelTargets(string $targetType, Builder $ids, ActorReference $recipient, int $limit): int
     {
         $scope = NotificationScope::findFor($this->scopes->keyFor($recipient), $recipient);
 
@@ -72,7 +72,7 @@ final readonly class Notifications implements NotificationsContract
         }
 
         if ($receipts !== []) {
-            $this->answers->afterCommit(new NotificationsWithdrawn($recipient));
+            $this->answers->afterCommit(new NotificationsCancelled($recipient));
         }
 
         return count($receipts);

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import SegmentedControl from "@kit/SegmentedControl";
-import SegmentedItem from "@kit/SegmentedItem";
-import Toggle from "@kit/Toggle";
-import type { ProjectLocationData } from "@kit/CoreTypes";
+import SegmentedControl from "@library/SegmentedControl";
+import SegmentedItem from "@library/SegmentedItem";
+import Toggle from "@library/Toggle";
+import type { ProjectLocationData } from "@library/CoreTypes";
 import { computed, watch } from "vue";
 
 type FilesMode = "direct" | "worktree";

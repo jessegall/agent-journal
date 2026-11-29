@@ -16,8 +16,8 @@ use App\Processes\Enums\ClaimedOutcome;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\ProblemCode;
 use App\Processes\Values\OutputFrame;
-use App\Processes\Values\ReaderAssessment;
 use App\Processes\Values\ReaderCheckpoint;
+use App\Processes\Values\ReaderResult;
 use App\Records\Enums\RecordRole;
 use App\Values\OutputContract;
 use App\Values\PartEnd;
@@ -32,7 +32,7 @@ final class DeclarativeReaderTest extends TestCase
 {
     public function test_exit_zero_with_unrecognized_bytes_is_output_unrecognized(): void
     {
-        $assessment = $this->assess(
+        $result = $this->assess(
             PartEnd::exited(0),
             $this->stdout(0, <<<'TEXT'
             PASS a
@@ -42,46 +42,46 @@ final class DeclarativeReaderTest extends TestCase
             TEXT),
         );
 
-        $this->assertTrue($assessment->has(ProblemCode::OutputUnrecognized));
-        $this->assertSame(ClaimedOutcome::Passed, $assessment->claimed);
+        $this->assertTrue($result->has(ProblemCode::OutputUnrecognized));
+        $this->assertSame(ClaimedOutcome::Passed, $result->claimed);
     }
 
     public function test_steps_without_a_total_stay_indeterminate(): void
     {
         $steps = implode('', array_map(fn (int $step) => "step {$step}\n", range(1, 7)));
-        $assessment = $this->assess(PartEnd::exited(0), $this->stdout(0, $steps."Tests: 7, Failures: 0\n"));
+        $result = $this->assess(PartEnd::exited(0), $this->stdout(0, $steps."Tests: 7, Failures: 0\n"));
 
-        $this->assertTrue($assessment->progress->isIndeterminate());
-        $this->assertSame(7, $assessment->progress->completed);
+        $this->assertTrue($result->progress->isIndeterminate());
+        $this->assertSame(7, $result->progress->completed);
     }
 
     public function test_five_failures_without_a_summary_keep_their_diagnostics(): void
     {
         $failures = implode('', array_map(fn (int $test) => "FAIL test {$test}\n", range(1, 5)));
-        $assessment = $this->assess(PartEnd::exited(1), $this->stdout(0, $failures));
+        $result = $this->assess(PartEnd::exited(1), $this->stdout(0, $failures));
 
-        $this->assertTrue($assessment->has(ProblemCode::SummaryMissing));
-        $diagnostics = array_filter($assessment->records, fn ($record) => $record->role === RecordRole::Diagnostic);
+        $this->assertTrue($result->has(ProblemCode::SummaryMissing));
+        $diagnostics = array_filter($result->records, fn ($record) => $record->role === RecordRole::Diagnostic);
         $this->assertCount(5, $diagnostics);
-        $this->assertSame(ClaimedOutcome::Unknown, $assessment->claimed);
+        $this->assertSame(ClaimedOutcome::Unknown, $result->claimed);
     }
 
     public function test_a_line_split_across_chunks_is_read_once(): void
     {
-        $assessment = $this->assess(
+        $result = $this->assess(
             PartEnd::exited(0),
             $this->stdout(0, 'PA'),
             $this->stdout(2, "SS a\nTests: 1, "),
             $this->stdout(17, "Failures: 0\n"),
         );
 
-        $this->assertTrue($assessment->isClean());
-        $this->assertCount(2, $assessment->records);
+        $this->assertTrue($result->isClean());
+        $this->assertCount(2, $result->records);
     }
 
     public function test_stdout_and_stderr_lines_are_never_joined(): void
     {
-        $assessment = $this->assess(
+        $result = $this->assess(
             PartEnd::exited(0),
             $this->stdout(0, 'PASS '),
             new OutputFrame(OutputStream::Stderr, 0, "a\n"),
@@ -94,14 +94,14 @@ final class DeclarativeReaderTest extends TestCase
 
         $this->assertSame(
             [ProblemCode::OutputUnrecognized],
-            array_map(fn ($problem) => $problem->code, $assessment->problems),
+            array_map(fn ($problem) => $problem->code, $result->problems),
         );
-        $this->assertSame(OutputStream::Stderr, $assessment->problems[0]->stream);
+        $this->assertSame(OutputStream::Stderr, $result->problems[0]->stream);
     }
 
     public function test_invalid_utf8_names_its_offsets(): void
     {
-        $assessment = $this->assess(
+        $result = $this->assess(
             PartEnd::exited(0),
             $this->stdout(0, <<<TEXT
             PASS a
@@ -111,26 +111,26 @@ final class DeclarativeReaderTest extends TestCase
             TEXT),
         );
 
-        $problem = $assessment->problems[0];
+        $problem = $result->problems[0];
         $this->assertSame(ProblemCode::OutputEncoding, $problem->code);
         $this->assertSame([7, 14], [$problem->start, $problem->end]);
     }
 
     public function test_progress_past_its_total_is_counts_invalid_and_never_clamped(): void
     {
-        $assessment = $this->assess(PartEnd::exited(0), $this->stdout(0, <<<'TEXT'
+        $result = $this->assess(PartEnd::exited(0), $this->stdout(0, <<<'TEXT'
         progress 9/7
         Tests: 7, Failures: 0
 
         TEXT));
 
-        $this->assertTrue($assessment->has(ProblemCode::CountsInvalid));
-        $this->assertSame(9, $assessment->progress->completed);
+        $this->assertTrue($result->has(ProblemCode::CountsInvalid));
+        $this->assertSame(9, $result->progress->completed);
     }
 
     public function test_a_missing_summary_and_an_unaccounted_line_are_both_reported(): void
     {
-        $assessment = $this->assess(
+        $result = $this->assess(
             PartEnd::exited(0),
             $this->stdout(0, <<<'TEXT'
             PASS a
@@ -139,8 +139,8 @@ final class DeclarativeReaderTest extends TestCase
             TEXT),
         );
 
-        $this->assertTrue($assessment->has(ProblemCode::SummaryMissing));
-        $this->assertTrue($assessment->has(ProblemCode::OutputUnrecognized));
+        $this->assertTrue($result->has(ProblemCode::SummaryMissing));
+        $this->assertTrue($result->has(ProblemCode::OutputUnrecognized));
     }
 
     public function test_reading_the_same_frame_again_adds_nothing(): void
@@ -152,7 +152,7 @@ final class DeclarativeReaderTest extends TestCase
         $this->assertCount(1, $checkpoint->records);
     }
 
-    private function assess(PartEnd $end, OutputFrame ...$frames): ReaderAssessment
+    private function assess(PartEnd $end, OutputFrame ...$frames): ReaderResult
     {
         $reader = $this->reader();
         $checkpoint = new ReaderCheckpoint();

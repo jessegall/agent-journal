@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
-use App\Accounts\Contracts\AccountUses;
+use App\Accounts\Contracts\AccountStarts;
 use App\Agents\Commands\StartProfileMain\StartProfileMainCommand;
 use App\Agents\Commands\StartSwitchReplacement\StartSwitchReplacementCommand;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
@@ -130,7 +130,7 @@ final class StartSwitchReplacementTest extends TestCase
     private function recorded(string $requestId, string $sessionId): array
     {
         $record = SessionRequest::query()->where('request_id', $requestId)->sole();
-        $account = $this->app->make(AccountUses::class)->accountOf($sessionId, Account::linkType());
+        $account = $this->app->make(AccountStarts::class)->accountOf($sessionId, Account::linkType());
 
         return [
             $record->family,

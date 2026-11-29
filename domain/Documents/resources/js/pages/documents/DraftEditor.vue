@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import Input from '@kit/Input';
-import Textarea from '@kit/Textarea';
+import Input from '@library/Input';
+import Textarea from '@library/Textarea';
 import { router, useForm } from '@inertiajs/vue3';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { DraftEditorPartData } from '@generated/types/documents';
-import { useHostProp } from '@kit/hostProp';
-import Button from '@kit/Button';
-import FormErrors from '@kit/FormErrors';
-import { formSendingHooks } from '@kit/usePageChanges';
-import { useWindowParam } from '@kit/useWindowQuery';
+import { useHostProp } from '@library/hostProp';
+import Button from '@library/Button';
+import FormErrors from '@library/FormErrors';
+import { formSendingHooks } from '@library/usePageChanges';
+import { useWindowParam } from '@library/useWindowQuery';
 
 /**
  * The editor of the viewer's own draft, mounted across the document's tabs. A refused save keeps the unsent text and

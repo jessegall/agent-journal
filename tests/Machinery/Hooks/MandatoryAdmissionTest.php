@@ -35,7 +35,7 @@ use Tests\TestCase;
 
 /**
  * Core's admission runs on every shell line the frames let through, after the final answer is known and before it is
- * recorded or sent: an admitted line reaches the agent as the supervised runner's line, and a refused one is denied on
+ * recorded or sent: an admitted line reaches the agent as the supervised runner's line, and a refused one is refused on
  * the stack from before the walk.
  */
 #[TimeLimit(seconds: 5, reason: 'Each test runs Core\'s real admission, which classifies the line by stored rules.')]
@@ -82,7 +82,7 @@ final class MandatoryAdmissionTest extends TestCase
         $this->assertSame(['acme publish --everything'], $this->admissions->lines);
     }
 
-    public function test_a_check_without_a_proven_reader_is_denied_with_reader_required_and_its_request(): void
+    public function test_a_check_without_a_proven_reader_is_refused_with_reader_required_and_its_request(): void
     {
         $answer = $this->answerShell('vendor/bin/phpstan analyse');
 

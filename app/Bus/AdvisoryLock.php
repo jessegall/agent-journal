@@ -110,7 +110,7 @@ final readonly class AdvisoryLock
             $connection->select('SELECT pg_advisory_lock(?, hashtext(?))', [self::SPACE, $name]);
         } catch (QueryException $failure) {
             if ($failure->getCode() === self::LOCK_NOT_AVAILABLE) {
-                throw StackLockTimedOut::held($deadline->lockMilliseconds(), $failure);
+                throw StackLockTimedOut::locked($deadline->lockMilliseconds(), $failure);
             }
 
             throw $failure;

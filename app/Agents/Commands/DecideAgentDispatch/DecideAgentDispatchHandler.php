@@ -26,8 +26,8 @@ final readonly class DecideAgentDispatchHandler implements CommandHandler
     {
         $request = AgentDispatchRequest::findLockedById($command->dispatchRequestId);
 
-        if ($command->decision === DispatchDecision::Declined) {
-            $request->decide(DispatchDecision::Declined, $command->digest);
+        if ($command->decision === DispatchDecision::Refused) {
+            $request->decide(DispatchDecision::Refused, $command->digest);
 
             return null;
         }

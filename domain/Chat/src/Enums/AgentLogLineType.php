@@ -21,13 +21,13 @@ enum AgentLogLineType: string
     case TurnOpened = 'turn-opened';
     case TurnFailed = 'turn-failed';
     case Retrying = 'retrying';
-    case GaveUp = 'gave-up';
+    case Abandoned = 'abandoned';
 
     public function isFailure(): bool
     {
         return in_array(
             $this,
-            [self::StartRefused, self::ProcessFailed, self::TurnRequestFailed, self::TurnFailed, self::GaveUp],
+            [self::StartRefused, self::ProcessFailed, self::TurnRequestFailed, self::TurnFailed, self::Abandoned],
             true,
         );
     }
@@ -49,7 +49,7 @@ enum AgentLogLineType: string
             self::TurnOpened => 'Turn opened',
             self::TurnFailed => 'Turn failed',
             self::Retrying => 'Retrying',
-            self::GaveUp => 'Gave up',
+            self::Abandoned => 'Abandoned',
         };
     }
 }

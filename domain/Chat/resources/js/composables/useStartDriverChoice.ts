@@ -1,5 +1,5 @@
-import { useAppContext } from "@kit/appContext";
-import type { EligibleAccountData } from "@kit/sessionStarts";
+import { useAppContext } from "@library/appContext";
+import type { EligibleAccountData } from "@library/sessionStarts";
 import { computed, ref } from "vue";
 import type { NewChatChoice } from "../newChatChoice";
 

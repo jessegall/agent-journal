@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Assignments\Contracts;
 
 use App\Assignments\AutoAssignmentView;
-use App\Assignments\Exceptions\AutoAssignmentDenied;
-use App\Exceptions\AssignmentDenied;
+use App\Assignments\Exceptions\AutoAssignmentRefused;
+use App\Exceptions\AssignmentRefused;
 use App\Support\ActorReference;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentKey;
@@ -30,8 +30,8 @@ interface AutoAssignmentResolver
      * Where the actor's auto-assignment of the type stands now, for a reader allowed to read it; totals only when the
      * reader may see them.
      *
-     * @throws AutoAssignmentDenied
-     * @throws AssignmentDenied
+     * @throws AutoAssignmentRefused
+     * @throws AssignmentRefused
      */
     public function status(AutoAssignmentKey $key): AutoAssignmentView;
 

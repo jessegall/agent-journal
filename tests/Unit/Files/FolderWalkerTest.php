@@ -100,12 +100,12 @@ final class FolderWalkerTest extends TestCase
         $this->walker()->walk($this->path('none'), Depth::one(), '*');
     }
 
-    public function test_each_entry_says_what_it_is_and_carries_its_fingerprint(): void
+    public function test_each_entry_says_what_it_is_and_carries_its_digest(): void
     {
         $entries = iterator_to_array($this->walker()->walk($this->path('sub'), Depth::one(), '*'));
 
         $this->assertSame([EntryType::File, EntryType::Folder], array_map(fn (FolderEntry $entry) => $entry->type, $entries));
-        $this->assertSame(1, $entries[0]->fingerprint->size);
+        $this->assertSame(1, $entries[0]->stat->size);
     }
 
     public function test_a_pattern_matches_one_name_per_star_with_spaces_quotes_and_accents(): void

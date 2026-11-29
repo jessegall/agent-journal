@@ -20,7 +20,7 @@ final readonly class CreateShareHandler extends SharingCommandHandler
         $duration = ShareDuration::of($command->minutesUntilExpiry);
 
         return $this->grants
-            ->create($command->dispatchedBy(), $command->previewId, $command->previewChecksum, $duration)
+            ->create($command->dispatchedBy(), $command->previewId, $command->previewDigest, $duration)
             ->summary;
     }
 }

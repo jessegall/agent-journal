@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Drivers;
 
 use App\Agents\Drivers\DefaultDrivers;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Files\Contracts\Files;
 use App\Hosts\Protocol\Payloads\HostFramePayload;
 use App\Terminals\KeyScripts\KeyScriptCatalogue;
@@ -99,7 +99,7 @@ final class ClaudeCodeScreensTest extends TestCase
         $hold = new ScreenHolds()->holdOf($reading);
 
         $this->journal->assertResult(
-            [ScreenType::Menu, 'folder-trust', true, HoldReason::TrustRequired],
+            [ScreenType::Menu, 'folder-trust', true, PauseReason::TrustRequired],
             [$reading->type, $reading->menu?->name, $reading->isStill, $hold->reason],
         );
     }
@@ -129,7 +129,7 @@ final class ClaudeCodeScreensTest extends TestCase
         $draft = $this->frame(['', $rule, '❯ hello', $rule], 300, cursorRow: 2, cursorColumn: 7);
 
         $this->journal->assertResult(
-            [ScreenType::PromptReady, true, ScreenType::Unknown, HoldReason::UnknownScreen, true],
+            [ScreenType::PromptReady, true, ScreenType::Unknown, PauseReason::UnknownScreen, true],
             [
                 $this->readingOf($empty)->type,
                 $this->readingOf($empty)->isStill,

@@ -49,7 +49,7 @@ enum RetriedAction: string
     /**
      * The words of a series that gave up after its last retry, with the failure it ended on.
      */
-    public function gaveUpAfter(int $retries, string $failure): string
+    public function abandonedAfter(int $retries, string $failure): string
     {
         return match ($this) {
             self::TurnOpen, self::RequestTurn => "{$this->label()} failed after {$retries} retries: {$failure}",

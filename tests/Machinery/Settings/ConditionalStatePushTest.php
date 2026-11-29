@@ -44,7 +44,7 @@ use Tests\Support\TestIds;
 use Tests\TestCase;
 
 /**
- * The Reviews fixture's state follows its review group: pushed while the group is on, declined and later removed
+ * The Reviews fixture's state follows its review group: pushed while the group is on, refused and later removed
  * while it is off, read through the reader of the request running now, and never quietly off on a failed read.
  */
 #[TestsMachinery(AgentStacks::class)]
@@ -106,7 +106,7 @@ final class ConditionalStatePushTest extends TestCase
         );
     }
 
-    public function test_while_the_group_is_off_a_push_is_declined_and_a_stored_frame_is_removed_for_good(): void
+    public function test_while_the_group_is_off_a_push_is_refused_and_a_stored_frame_is_removed_for_good(): void
     {
         $this->pushReview();
         $this->switchReview(isOff: true, expectedRevision: 0);

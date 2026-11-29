@@ -6,7 +6,7 @@ namespace App\Support;
 
 use App\Agents\Data\AgentWorkspaceData;
 use App\Agents\Drivers\Enums\DriverSwitchStage;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Enums\AgentAction;
 use App\Agents\Enums\AgentPresence;
 use App\Agents\ResumableConversation;
@@ -48,7 +48,7 @@ final readonly class HomeAgent
         // The model the session runs on, as the driver names it; none without a session.
         public string|null $sessionModel = null,
         // What holds the current runtime now, with the session and generation above it belongs to.
-        public HoldReason $hold = HoldReason::None,
+        public PauseReason $hold = PauseReason::None,
         // The effort the session runs at; none without a session.
         public string|null $sessionEffort = null,
         // Where its next session starts, from the workspace chosen when it was made.

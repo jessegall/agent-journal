@@ -24,7 +24,7 @@ final readonly class StartProjectCommandRunHandler implements CommandHandler
     public function handle(StartProjectCommandRunCommand $command): CommandRunStart
     {
         foreach (ProjectCommandRun::findLockedByRequest($command->requestKey) as $earlier) {
-            if (! $earlier->isOfOperation($command->fingerprint)) {
+            if (! $earlier->isOfOperation($command->digest)) {
                 throw VerbNotServed::anotherOperation($command->requestKey);
             }
 
@@ -40,7 +40,7 @@ final readonly class StartProjectCommandRunHandler implements CommandHandler
             $command->agentId,
             $binding,
             $command->argv,
-            $command->fingerprint,
+            $command->digest,
             $command->worker,
         );
 

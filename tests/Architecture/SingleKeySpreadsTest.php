@@ -22,7 +22,7 @@ final class SingleKeySpreadsTest extends TestCase
     {
         $output = $this->checkOutput('app', 'domain', 'tools');
 
-        $this->assertNoFindings(trim($output), self::HOW_TO_FIX.$output);
+        $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_a_literal_and_a_filled_one_key_array_are_listed_and_several_keys_are_not(): void

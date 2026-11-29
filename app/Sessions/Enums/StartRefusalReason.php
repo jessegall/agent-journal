@@ -7,12 +7,12 @@ namespace App\Sessions\Enums;
 use App\Sessions\StartRemedy;
 
 /**
- * Why a host declined a start when no start refusal code names it: the protected account folder it could not verify,
+ * Why a host refused a start when no start refusal code names it: the protected account folder it could not verify,
  * or a refusal it gave no reason for.
  */
 enum StartRefusalReason: string
 {
-    case AccountFolderRejected = 'protected-account-folder-rejected';
+    case AccountFolderRefused = 'protected-account-folder-rejected';
     case IdentityMismatch = 'identity-mismatch';
     case PinnedBuildMissing = 'pinned-build-missing';
     case NotSignedIn = 'not-signed-in';
@@ -22,7 +22,7 @@ enum StartRefusalReason: string
     public function explanation(): string
     {
         return match ($this) {
-            self::AccountFolderRejected => 'The host could not verify the protection required for this account.',
+            self::AccountFolderRefused => 'The host could not verify the protection required for this account.',
             self::IdentityMismatch => 'The driver started a different conversation than this session is bound to, so nothing was sent to it.',
             self::PinnedBuildMissing => 'The host no longer has the build of the driver this session was started on, '
                 .'so it started nothing rather than run the session on another build.',
@@ -35,7 +35,7 @@ enum StartRefusalReason: string
     public function remedy(): StartRemedy
     {
         return match ($this) {
-            self::AccountFolderRejected => StartRemedy::forOperators(
+            self::AccountFolderRefused => StartRemedy::forOperators(
                 StartRemedyType::OperatorInstruction,
                 'Check account-folder ownership on the host',
             ),

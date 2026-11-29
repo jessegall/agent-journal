@@ -24,9 +24,9 @@ final readonly class JsonDecodeScan implements FileScan
         return 'json-decodes-2';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
-        $findings = [];
+        $results = [];
 
         foreach (new NodeFinder()->findInstanceOf($file->statements, Expr\FuncCall::class) as $call) {
             if (! $call->name instanceof Node\Name || $call->name->toLowerString() !== 'json_decode') {
@@ -39,7 +39,7 @@ final readonly class JsonDecodeScan implements FileScan
                 && $receivingCall->class instanceof Node\Name
                 && $receivingCall->name instanceof Node\Identifier;
 
-            $findings[] = [
+            $results[] = [
                 'line' => $call->getStartLine(),
                 'class' => $isStatic ? $receivingCall->class->toString() : null,
                 'method' => $isStatic ? $receivingCall->name->toString() : null,
@@ -47,7 +47,7 @@ final readonly class JsonDecodeScan implements FileScan
             ];
         }
 
-        return $findings;
+        return $results;
     }
 
     /**

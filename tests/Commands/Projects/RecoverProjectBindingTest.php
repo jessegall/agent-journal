@@ -69,7 +69,7 @@ final class RecoverProjectBindingTest extends TestCase
         $this->assertGeneric($this->recover($this->relayCredential(self::INSTALLATION_SECRET), 'installation-secret-unknownunknown'));
         $this->assertGeneric($this->recover('a-credential-nobody-holds-'.str_repeat('x', 16), self::INSTALLATION_SECRET));
 
-        Host::query()->where('credential_hash', Host::hashOf($this->relayCredential(self::INSTALLATION_SECRET)))->sole()
+        Host::query()->where('credential_hash', Host::digestOf($this->relayCredential(self::INSTALLATION_SECRET)))->sole()
             ->revokeAt(CarbonImmutable::now());
         $this->assertGeneric($this->recover($this->relayCredential(self::INSTALLATION_SECRET), self::INSTALLATION_SECRET));
     }

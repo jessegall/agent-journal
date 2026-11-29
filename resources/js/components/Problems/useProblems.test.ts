@@ -38,8 +38,8 @@ vi.mock("@/composables/useLiveConnection", () => ({ liveGeneration: ref(0) }));
 vi.mock("@/composables/usePageChanges", () => ({
   appliedReadGeneration: ref(0),
 }));
-vi.mock("@/kit/pageActions", () => ({ sendPageAction: vi.fn() }));
-vi.mock("@/kit/requestId", () => {
+vi.mock("@/library/pageActions", () => ({ sendPageAction: vi.fn() }));
+vi.mock("@/library/requestId", () => {
   let next = 0;
 
   return { newRequestId: () => `read-${++next}` };

@@ -27,7 +27,7 @@ final readonly class RecordingManifest implements JsonSerializable
     private function __construct(
         public int $format,
         public int $protocol,
-        public string $scenarioHash,
+        public string $scenarioDigest,
         public string $driver,
         public string $build,
         public string $protocolDigest,
@@ -41,7 +41,7 @@ final readonly class RecordingManifest implements JsonSerializable
      * @param  list<string>  $exchanges
      */
     public static function of(
-        string $scenarioHash,
+        string $scenarioDigest,
         string $driver,
         string $build,
         string $protocolDigest,
@@ -51,7 +51,7 @@ final readonly class RecordingManifest implements JsonSerializable
         return new self(
             self::FORMAT,
             self::protocolOf($driver),
-            $scenarioHash,
+            $scenarioDigest,
             $driver,
             $build,
             $protocolDigest,
@@ -81,12 +81,12 @@ final readonly class RecordingManifest implements JsonSerializable
      * The first reason the recording no longer stands for the scenario and the host protocol file as they are now;
      * none while it does.
      */
-    public function staleReasonFor(string $scenarioHash, string $protocolDigest): StaleReason|null
+    public function staleReasonFor(string $scenarioDigest, string $protocolDigest): StaleReason|null
     {
         return match (true) {
             $this->format !== self::FORMAT => StaleReason::Format,
             $this->protocol < self::protocolOf($this->driver) => StaleReason::Protocol,
-            $this->scenarioHash !== $scenarioHash => StaleReason::Scenario,
+            $this->scenarioDigest !== $scenarioDigest => StaleReason::Scenario,
             $this->protocolDigest !== $protocolDigest => StaleReason::ProtocolFile,
             default => null,
         };
@@ -109,7 +109,7 @@ final readonly class RecordingManifest implements JsonSerializable
         return [
             'format' => $this->format,
             'protocol' => $this->protocol,
-            'scenario_hash' => $this->scenarioHash,
+            'scenario_hash' => $this->scenarioDigest,
             'driver' => $this->driver,
             'build' => $this->build,
             'protocol_digest' => $this->protocolDigest,

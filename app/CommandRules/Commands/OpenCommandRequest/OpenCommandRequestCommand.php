@@ -6,7 +6,7 @@ namespace App\CommandRules\Commands\OpenCommandRequest;
 
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
-use App\CommandRules\Enums\RequestHoldReason;
+use App\CommandRules\Enums\RequestPauseReason;
 use App\Policies\ProcessPolicy;
 use App\Support\Command;
 
@@ -24,6 +24,6 @@ final readonly class OpenCommandRequestCommand extends Command
         public string $bindingDigest,
         public string $line,
         public string $workingFolder,
-        public RequestHoldReason $reason,
+        public RequestPauseReason $reason,
     ) {}
 }

@@ -1,10 +1,10 @@
-import { useWindowReload } from "@kit/useWindowQuery";
-import { useHostProp } from "@kit/hostProp";
+import { useWindowReload } from "@library/useWindowQuery";
+import { useHostProp } from "@library/hostProp";
 import { ref } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
-import { keyedPost } from "@kit/keyedPost";
-import { newRequestId } from "@kit/requestId";
-import { interruptTurn } from "@kit/sessionStarts";
+import { keyedPost } from "@library/keyedPost";
+import { newRequestId } from "@library/requestId";
+import { interruptTurn } from "@library/sessionStarts";
 
 /**
  * Stops the agent's current turn, once per press under a new request id; the session stays, and the bar shows

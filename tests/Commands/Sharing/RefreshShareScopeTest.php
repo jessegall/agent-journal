@@ -79,7 +79,7 @@ final class RefreshShareScopeTest extends SharingTestCase
         $saved = $this->preview($this->root, [TestIds::of(102)]);
 
         $summary = $this->runOwner(
-            fn (string $key) => new RefreshShareScopeCommand($share->id, $saved->previewId, $saved->checksum, $key),
+            fn (string $key) => new RefreshShareScopeCommand($share->id, $saved->previewId, $saved->digest, $key),
         );
 
         $refreshed = Share::query()->findOrFail($share->id);
@@ -115,7 +115,7 @@ final class RefreshShareScopeTest extends SharingTestCase
 
         $this->assertThrows(
             fn () => $this->runOwner(
-                fn (string $key) => new RefreshShareScopeCommand($share->id, $saved->previewId, $saved->checksum, $key),
+                fn (string $key) => new RefreshShareScopeCommand($share->id, $saved->previewId, $saved->digest, $key),
             ),
             ShareRefreshRefused::class,
             ShareRefreshRefused::otherRoot($share->id)->getMessage(),
@@ -134,7 +134,7 @@ final class RefreshShareScopeTest extends SharingTestCase
         $summary = $this->runOwner(
             fn (string $key) => new CreateShareCommand(
                 $saved->previewId,
-                $saved->checksum,
+                $saved->digest,
                 ShareDuration::STANDARD_MINUTES,
                 $key,
             ),

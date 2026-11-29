@@ -47,7 +47,7 @@ final readonly class RawRowAccess implements FileScan
         return 'raw-row-access-3';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         $finder = new NodeFinder();
         $violations = [];

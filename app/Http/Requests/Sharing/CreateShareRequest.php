@@ -38,7 +38,7 @@ final class CreateShareRequest extends FormRequest
     {
         return new CreateShareCommand(
             $this->previewId(),
-            $this->previewChecksum(),
+            $this->previewDigest(),
             $this->minutesUntilExpiry(),
             $this->requestKey(),
         );

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { SharePreviewData } from '@generated/types/sharing';
 import { useForm } from '@inertiajs/vue3';
-import Button from '@kit/Button';
-import FormErrors from '@kit/FormErrors';
-import PageHeader from '@kit/PageHeader';
-import Select from '@kit/Select';
-import Toggle from '@kit/Toggle';
-import { formSendingHooks } from '@kit/usePageChanges';
+import Button from '@library/Button';
+import FormErrors from '@library/FormErrors';
+import PageHeader from '@library/PageHeader';
+import Select from '@library/Select';
+import Toggle from '@library/Toggle';
+import { formSendingHooks } from '@library/usePageChanges';
 import { ref } from 'vue';
 import UpdateLiveShareButton from './partials/UpdateLiveShareButton.vue';
 
@@ -58,7 +58,7 @@ function confirmTo(url: string): void {
     }
 
     confirm.previewId = saved.id;
-    confirm.previewChecksum = saved.checksum;
+    confirm.previewChecksum = saved.digest;
     confirm.minutes = minutes.value;
     confirm.post(url, {
         headers: { 'Idempotency-Key': crypto.randomUUID() },

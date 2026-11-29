@@ -6,10 +6,10 @@ namespace Domain\Tasks\Http\Requests;
 
 use App\Http\Requests\Web\Concerns\ReadsCommentsPage;
 use App\Http\Requests\Web\Concerns\ReadsRouteNumber;
-use Domain\Tasks\Exceptions\TaskPassageUnavailable;
+use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 use Domain\Tasks\Http\Requests\Concerns\ReadsTaskFilters;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Values\TaskBriefPassage;
+use Domain\Tasks\Values\TaskBriefLocation;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -141,16 +141,16 @@ final class TaskRequest extends FormRequest
     }
 
     /**
-     * The brief passage a search opened the task at; ask isAskingForPassage() first.
+     * The brief excerpt a search opened the task at; ask isAskingForPassage() first.
      *
-     * @throws TaskPassageUnavailable
+     * @throws TaskLocationUnavailable
      */
-    public function passage(): TaskBriefPassage
+    public function excerpt(): TaskBriefLocation
     {
-        return TaskBriefPassage::fromId($this->string('passage')->toString());
+        return TaskBriefLocation::fromId($this->string('passage')->toString());
     }
 
-    public function isAskingForPassage(): bool
+    public function isAskingForExcerpt(): bool
     {
         return $this->filled('passage');
     }

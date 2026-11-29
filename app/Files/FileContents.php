@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Files;
 
-use App\Files\Values\Fingerprint;
+use App\Files\Values\FileStat;
 use App\Files\Values\KeptDigest;
 use App\Files\Values\KeptFile;
 use Carbon\CarbonImmutable;
@@ -50,14 +50,14 @@ final class FileContents
      *
      * @param  Closure(): string  $loader
      */
-    public function kept(Fingerprint $fingerprint, Closure $loader): string
+    public function kept(FileStat $stat, Closure $loader): string
     {
-        if ($this->holds($fingerprint)) {
-            return $this->touched($fingerprint)->bytes;
+        if ($this->holds($stat)) {
+            return $this->touched($stat)->bytes;
         }
 
-        $bytes = $this->fresh($fingerprint, $loader);
-        $this->keep(new KeptFile($fingerprint, $bytes, null));
+        $bytes = $this->fresh($stat, $loader);
+        $this->keep(new KeptFile($stat, $bytes, null));
 
         return $bytes;
     }
@@ -69,16 +69,16 @@ final class FileContents
      * @param  Closure(): string  $loader
      * @return array<array-key, mixed>
      */
-    public function decoded(Fingerprint $fingerprint, Closure $parser, Closure $loader): array
+    public function decoded(FileStat $stat, Closure $parser, Closure $loader): array
     {
-        if (! $this->holds($fingerprint)) {
-            return $this->keptDecoded($fingerprint, $this->fresh($fingerprint, $loader), $parser);
+        if (! $this->holds($stat)) {
+            return $this->keptDecoded($stat, $this->fresh($stat, $loader), $parser);
         }
 
-        $file = $this->touched($fingerprint);
+        $file = $this->touched($stat);
 
         if ($file->decoded === null) {
-            return $this->keptDecoded($fingerprint, $file->bytes, $parser);
+            return $this->keptDecoded($stat, $file->bytes, $parser);
         }
 
         return $file->decoded;
@@ -89,9 +89,9 @@ final class FileContents
      *
      * @param  Closure(): string  $loader
      */
-    public function fresh(Fingerprint $fingerprint, Closure $loader): string
+    public function fresh(FileStat $stat, Closure $loader): string
     {
-        $this->opens[$fingerprint->realPath] = $this->openCount($fingerprint->realPath) + 1;
+        $this->opens[$stat->realPath] = $this->openCount($stat->realPath) + 1;
 
         return $loader();
     }
@@ -102,20 +102,20 @@ final class FileContents
      *
      * @param  Closure(): string  $hasher
      */
-    public function digest(Fingerprint $fingerprint, Closure $hasher): string
+    public function digest(FileStat $stat, Closure $hasher): string
     {
-        $path = $fingerprint->realPath;
+        $path = $stat->realPath;
 
         $kept = $this->digests[$path] ?? null;
 
-        if ($kept !== null && $kept->fingerprint->key() === $fingerprint->key()) {
+        if ($kept !== null && $kept->stat->key() === $stat->key()) {
             return $kept->digest;
         }
 
-        $hashed = $this->fresh($fingerprint, $hasher);
+        $hashed = $this->fresh($stat, $hasher);
 
-        if ($fingerprint->isSettled(CarbonImmutable::now()->getTimestamp())) {
-            $this->digests[$path] = new KeptDigest($fingerprint, $hashed);
+        if ($stat->isSettled(CarbonImmutable::now()->getTimestamp())) {
+            $this->digests[$path] = new KeptDigest($stat, $hashed);
         }
 
         return $hashed;
@@ -146,21 +146,21 @@ final class FileContents
     /**
      * Whether a copy is kept under this very fingerprint.
      */
-    private function holds(Fingerprint $fingerprint): bool
+    private function holds(FileStat $stat): bool
     {
-        $path = $fingerprint->realPath;
+        $path = $stat->realPath;
 
-        return isset($this->kept[$path]) && $this->kept[$path]->fingerprint->key() === $fingerprint->key();
+        return isset($this->kept[$path]) && $this->kept[$path]->stat->key() === $stat->key();
     }
 
     /**
      * The kept file, moved to the most recently read.
      */
-    private function touched(Fingerprint $fingerprint): KeptFile
+    private function touched(FileStat $stat): KeptFile
     {
-        $file = $this->kept[$fingerprint->realPath];
-        unset($this->kept[$fingerprint->realPath]);
-        $this->kept[$fingerprint->realPath] = $file;
+        $file = $this->kept[$stat->realPath];
+        unset($this->kept[$stat->realPath]);
+        $this->kept[$stat->realPath] = $file;
 
         return $file;
     }
@@ -169,10 +169,10 @@ final class FileContents
      * @param  Closure(string): array<array-key, mixed>  $parser
      * @return array<array-key, mixed>
      */
-    private function keptDecoded(Fingerprint $fingerprint, string $bytes, Closure $parser): array
+    private function keptDecoded(FileStat $stat, string $bytes, Closure $parser): array
     {
         $decoded = $parser($bytes);
-        $this->keep(new KeptFile($fingerprint, $bytes, $decoded));
+        $this->keep(new KeptFile($stat, $bytes, $decoded));
 
         return $decoded;
     }
@@ -189,15 +189,15 @@ final class FileContents
 
     private function keep(KeptFile $file): void
     {
-        $this->forget($file->fingerprint->realPath);
+        $this->forget($file->stat->realPath);
 
-        $isSettled = $file->fingerprint->isSettled(CarbonImmutable::now()->getTimestamp());
+        $isSettled = $file->stat->isSettled(CarbonImmutable::now()->getTimestamp());
 
         if ($file->size() > $this->fileByteLimit || ! $isSettled) {
             return;
         }
 
-        $this->kept[$file->fingerprint->realPath] = $file;
+        $this->kept[$file->stat->realPath] = $file;
         $this->keptBytes += $file->size();
 
         while ($this->keptBytes > $this->byteLimit) {

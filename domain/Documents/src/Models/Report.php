@@ -191,13 +191,13 @@ final class Report extends JournalModel implements
     }
 
     /**
-     * The report as a search found it: its card with a snippet around the words.
+     * The report as a search found it: its card with an excerpt around the words.
      */
     public function searchResult(string $words): PublicationCard
     {
         return PublicationCard::from([
             ...$this->card->all(),
-            'snippet' => $this->snippetFor($words),
+            'snippet' => $this->excerptFor($words),
             'foundIn' => 'report',
         ]);
     }

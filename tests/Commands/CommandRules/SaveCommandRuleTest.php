@@ -7,7 +7,7 @@ namespace Tests\Commands\CommandRules;
 use App\Bus\Contracts\CommandClassifier;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\CommandRules\ActiveRules;
-use App\CommandRules\Commands\RejectRuleProposal\RejectRuleProposalCommand;
+use App\CommandRules\Commands\RefuseRuleProposal\RefuseRuleProposalCommand;
 use App\CommandRules\Commands\SaveCommandRule\SaveCommandRuleCommand;
 use App\CommandRules\Enums\CommandClass;
 use App\CommandRules\Enums\ProposalStatus;
@@ -75,14 +75,14 @@ final class SaveCommandRuleTest extends TestCase
         );
         $this->assertThrows(
             fn () => $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(
-                new RejectRuleProposalCommand('no-such-proposal', 'none'),
+                new RefuseRuleProposalCommand('no-such-proposal', 'none'),
             ),
             ModelNotFoundException::class,
         );
         $this->assertThrows(
             fn () => $this->journal->runAsStart(
                 $this->start,
-                new RejectRuleProposalCommand($this->proposalId(), 'agents cannot'),
+                new RefuseRuleProposalCommand($this->proposalId(), 'agents cannot'),
             ),
             CommandAdmissionRefused::class,
         );

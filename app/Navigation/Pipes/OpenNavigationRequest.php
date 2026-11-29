@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Navigation\Pipes;
 
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Bus\Contracts\Pipe;
 use App\Models\Drivers\NavigationRequest;
 use App\Navigation\NavigationRaiseAnswer;
@@ -39,8 +39,8 @@ final readonly class OpenNavigationRequest implements Pipe
             CarbonImmutable::now()->addMinutes($this->expireMinutes),
         );
 
-        $raise->runtime->holdFor(HoldReason::NavigationNeeded);
-        $raise->request->hold(HoldReason::NavigationNeeded);
+        $raise->runtime->pauseFor(PauseReason::NavigationNeeded);
+        $raise->request->hold(PauseReason::NavigationNeeded);
         $raise->dispatch->deliver($navigation, 0);
 
         return NavigationRaiseAnswer::opened($navigation->id);

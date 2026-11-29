@@ -28,20 +28,20 @@ final readonly class HookAnswerScan implements FileScan
         return 'hook-answers-1';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
-        $findings = [];
+        $results = [];
         $finder = new NodeFinder();
 
         foreach ($finder->findInstanceOf($file->statements, Stmt\ClassLike::class) as $class) {
             $name = (string) $class->namespacedName?->toString();
 
             foreach ($finder->find($class->stmts, fn (Node $node) => self::madeAnswer($node) !== null) as $node) {
-                $findings[] = "{$node->getStartLine()} {$name} ".self::madeAnswer($node);
+                $results[] = "{$node->getStartLine()} {$name} ".self::madeAnswer($node);
             }
         }
 
-        return $findings;
+        return $results;
     }
 
     private static function madeAnswer(Node $node): string|null

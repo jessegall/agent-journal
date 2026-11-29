@@ -108,7 +108,7 @@ final class CommandReceipt extends JournalModel implements ReadableModel
         $receipt->contract_major = self::CONTRACT_MAJOR;
         $receipt->request_key = $requestKey;
         $receipt->command = $command::class;
-        $receipt->fingerprint = PlainValue::fingerprintOf($command);
+        $receipt->fingerprint = PlainValue::digestOf($command);
         $receipt->target = $command instanceof TargetedCommand ? $command->receiptTarget() : null;
         $receipt->answers_until = $retention->answersUntil($now);
         $receipt->refuses_until = $retention->refusesUntil($now);
@@ -161,7 +161,7 @@ final class CommandReceipt extends JournalModel implements ReadableModel
 
     public function isFor(object $command): bool
     {
-        return hash_equals($this->fingerprint, PlainValue::fingerprintOf($command));
+        return hash_equals($this->fingerprint, PlainValue::digestOf($command));
     }
 
     /**

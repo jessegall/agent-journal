@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import Button from '@kit/Button';
+import Button from '@library/Button';
 
 /**
  * The ways to link a project, in one row: from a GitHub repository (the import form), by choosing its folder on this

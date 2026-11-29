@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import Avatar from "@kit/Avatar";
+import Avatar from "@library/Avatar";
 
 /**
  * The line that heads another's entry: the author's avatar (an agent's driver mark, or the user's initial), name and

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import Icon from "@kit/Icon";
-import QuoteLine from "@kit/QuoteLine";
+import Icon from "@library/Icon";
+import QuoteLine from "@library/QuoteLine";
 import type { ChatEntryData } from "@generated/types/chat";
 
 /**

@@ -6,7 +6,7 @@ namespace Tests\Commands\Accounts;
 
 use App\Accounts\Commands\BeginSignInAgain\BeginSignInAgainCommand;
 use App\Accounts\Commands\CompleteSignIn\CompleteSignInCommand;
-use App\Accounts\Commands\ReconcileAccounts\ReconcileAccountsCommand;
+use App\Accounts\Commands\EndOverdueAccounts\EndOverdueAccountsCommand;
 use App\Accounts\Enums\AccountProcessRole;
 use App\Accounts\Enums\CommandEntry;
 use App\Accounts\Enums\SignInMethod;
@@ -143,7 +143,7 @@ final class BeginSignInAgainTest extends TestCase
         $this->account->forceFill($keyAccount)->save();
         [$attemptId, $staging] = $this->waitingReconnect();
         $attempt = SignInAttempt::query()->whereKey($attemptId)->sole();
-        $attempt->keepFingerprint('new');
+        $attempt->keepDigest('new');
 
         $this->asHost(new CompleteSignInCommand($attemptId, $attempt->generation, SignInIdentity::unproved()));
 
@@ -161,7 +161,7 @@ final class BeginSignInAgainTest extends TestCase
         $saved = $this->account->directory;
         [$attemptId] = $this->waitingReconnect();
         $attempt = SignInAttempt::query()->whereKey($attemptId)->sole();
-        $attempt->keepFingerprint('shared');
+        $attempt->keepDigest('shared');
 
         $this->asHost(new CompleteSignInCommand($attemptId, $attempt->generation, SignInIdentity::unproved()));
 
@@ -207,7 +207,7 @@ final class BeginSignInAgainTest extends TestCase
     private function reconcile(): void
     {
         $this->app->make(JournalCommands::class)
-            ->runAsJournal(CommandEntry::AccountMaintenance, 'account reconciliation', new ReconcileAccountsCommand());
+            ->runAsJournal(CommandEntry::AccountMaintenance, 'account reconciliation', new EndOverdueAccountsCommand());
     }
 
     private function chosen(): string|null

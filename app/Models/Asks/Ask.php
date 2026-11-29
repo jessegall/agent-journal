@@ -336,7 +336,7 @@ final class Ask extends JournalModel implements Assignable, ReadableModel
             ->all());
     }
 
-    public static function findLockedForMaintenance(string $id): self
+    public static function findLockedForCleanup(string $id): self
     {
         return self::query()->acrossActors()->whereKey($id)->lockForUpdate()->firstOrFail();
     }

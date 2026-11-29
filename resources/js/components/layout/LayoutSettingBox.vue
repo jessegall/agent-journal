@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import SettingRow from "@/components/kit/SettingRow.vue";
+import SettingRow from "@/components/library/SettingRow.vue";
 import LayoutPart from "@/components/layout/LayoutPart.vue";
 import type { LayoutPartData } from "@/generated/types/core";
 

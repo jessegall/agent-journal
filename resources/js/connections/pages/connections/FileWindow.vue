@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { FileWindowData } from '@generated/types/connections';
-import Button from '@kit/Button';
-import CodeView from '@kit/CodeView';
-import EmptyState from '@kit/EmptyState';
-import RowSkeleton from '@kit/RowSkeleton';
-import SwitchCase from '@kit/SwitchCase';
-import { useWindowReload } from '@kit/useWindowQuery';
+import Button from '@library/Button';
+import CodeView from '@library/CodeView';
+import EmptyState from '@library/EmptyState';
+import RowSkeleton from '@library/RowSkeleton';
+import SwitchCase from '@library/SwitchCase';
+import { useWindowReload } from '@library/useWindowQuery';
 import FileLines from './partials/FileLines.vue';
 import { usePendingPoll } from '../../usePendingPoll';
 
@@ -23,7 +23,7 @@ function ask(): void {
     reload({ path: props.data.path }, { onNetworkError: () => true, onHttpException: () => true });
 }
 
-const { gaveUp, retry } = usePendingPoll(
+const { isAbandoned, retry } = usePendingPoll(
     () => props.data,
     () => props.data.status === 'pending',
     ask,
@@ -35,7 +35,7 @@ const { gaveUp, retry } = usePendingPoll(
  * them with Retry).
  */
 const shown = computed(() => {
-    if (props.data.status === 'pending' && !gaveUp.value) {
+    if (props.data.status === 'pending' && !isAbandoned.value) {
         return 'reading';
     }
 
@@ -85,7 +85,7 @@ const shown = computed(() => {
                     :name="data.name"
                     :lines="data.lines"
                     :is-markdown="false"
-                    :state="data.status === 'failed' || gaveUp ? 'failed' : 'ready'"
+                    :state="data.status === 'failed' || isAbandoned ? 'failed' : 'ready'"
                     @retry="retry"
                 >
                     <template

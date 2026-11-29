@@ -41,13 +41,13 @@ final readonly class ProblemRepairQueue
     {
         try {
             $this->commands->runAsJournal(
-                CommandEntry::EngineMaintenance,
+                CommandEntry::EngineCleanup,
                 self::TRUSTED_ENTRY,
                 new FixProblemCommand($problemId, $intentKey),
             );
         } catch (CommandRefusal $refusal) {
             $this->commands->runAsJournal(
-                CommandEntry::EngineMaintenance,
+                CommandEntry::EngineCleanup,
                 self::TRUSTED_ENTRY,
                 new ReleaseProblemRepairCommand($problemId, $intentKey, $refusal->getMessage()),
             );

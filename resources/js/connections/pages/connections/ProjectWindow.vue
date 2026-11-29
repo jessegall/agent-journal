@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { ProjectTreeEntryData, ProjectWindowData } from '@generated/types/connections';
-import Button from '@kit/Button';
-import EmptyState from '@kit/EmptyState';
-import RowSkeleton from '@kit/RowSkeleton';
-import SwitchCase from '@kit/SwitchCase';
-import { useFileOpener } from '@kit/fileOpener';
-import ProjectTree from '@kit/ProjectTree';
-import { useWindowReload } from '@kit/useWindowQuery';
+import Button from '@library/Button';
+import EmptyState from '@library/EmptyState';
+import RowSkeleton from '@library/RowSkeleton';
+import SwitchCase from '@library/SwitchCase';
+import { useFileOpener } from '@library/fileOpener';
+import ProjectTree from '@library/ProjectTree';
+import { useWindowReload } from '@library/useWindowQuery';
 import { computed, ref } from 'vue';
 import { usePendingPoll } from '../../usePendingPoll';
 
@@ -33,7 +33,7 @@ function ask(): void {
     reload({ open: openFolders.value }, { onNetworkError: () => true, onHttpException: () => true });
 }
 
-const { gaveUp, retry, restart } = usePendingPoll(
+const { isAbandoned, retry, restart } = usePendingPoll(
     () => props.data,
     () => props.data.status === 'pending' || isLoadingIn(props.data.entries),
     ask,
@@ -42,9 +42,9 @@ const { gaveUp, retry, restart } = usePendingPoll(
  * What the window shows: the reading placeholder while the host has not answered, or the project's state, whose tree
  * shows for every state without a look of its own.
  */
-const shown = computed(() => (props.data.status === 'pending' && !gaveUp.value ? 'reading' : props.data.status));
+const shown = computed(() => (props.data.status === 'pending' && !isAbandoned.value ? 'reading' : props.data.status));
 
-const treeState = computed(() => (props.data.status === 'failed' || gaveUp.value ? 'failed' : 'ready'));
+const treeState = computed(() => (props.data.status === 'failed' || isAbandoned.value ? 'failed' : 'ready'));
 
 function changeOpen(paths: string[]): void {
     openFolders.value = paths;

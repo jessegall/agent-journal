@@ -9,7 +9,7 @@ vi.mock('@inertiajs/vue3', () => ({
     useForm: () => reactive({ errors: {}, processing: false, submit: vi.fn() }),
     Link: { template: '<a><slot /></a>' },
 }));
-vi.mock('@kit/usePageChanges', () => ({ formSendingHooks: () => ({}) }));
+vi.mock('@library/usePageChanges', () => ({ formSendingHooks: () => ({}) }));
 vi.mock('@generated/routes/plans', () => ({
     start: ({ plan }: { plan: string }) => ({ url: `/plans/${plan}/start`, method: 'post' }),
 }));

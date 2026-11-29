@@ -20,7 +20,7 @@ use Domain\Tasks\Data\TaskProofsPartData;
 use Domain\Tasks\Data\TaskReaderData;
 use Domain\Tasks\Data\TaskWaitItemData;
 use Domain\Tasks\Data\TaskWaitsPartData;
-use Domain\Tasks\Values\TaskBriefPassage;
+use Domain\Tasks\Values\TaskBriefLocation;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -30,9 +30,9 @@ use Spatie\LaravelData\Optional;
  */
 final readonly class TasksShow extends TasksPage
 {
-    public const int PASSAGE_CHARACTERS = 2000;
+    public const int EXCERPT_CHARACTERS = 2000;
 
-    private const string PASSAGE_GONE = 'That passage of the brief is no longer there; search again.';
+    private const string EXCERPT_GONE = 'That passage of the brief is no longer there; search again.';
 
     public function page(TaskReaderData $reader): DetailPage
     {
@@ -44,21 +44,21 @@ final readonly class TasksShow extends TasksPage
     }
 
     /**
-     * The reader opened at a brief passage search found: the Brief tab shows the brief from that passage on, or says
-     * the passage is gone when the brief changed since, with no fallback to the summary.
+     * The reader opened at a brief excerpt search found: the Brief tab shows the brief from that excerpt on, or says
+     * the excerpt is gone when the brief changed since, with no fallback to the summary.
      */
-    public function pageAtPassage(TaskReaderData $reader, TaskBriefPassage $passage): DetailPage
+    public function pageAtExcerpt(TaskReaderData $reader, TaskBriefLocation $excerpt): DetailPage
     {
-        if (! $passage->isOpenIn($reader->brief, $reader->revision)) {
+        if (! $excerpt->isOpenIn($reader->brief, $reader->revision)) {
             return $this->pageWithBrief($reader, LayoutPartData::build()
                 ->asText()
                 ->key('brief')
-                ->value(self::PASSAGE_GONE)
+                ->value(self::EXCERPT_GONE)
                 ->style('muted')
                 ->finish());
         }
 
-        $excerpt = $passage->excerptOf($reader->brief, $reader->revision, self::PASSAGE_CHARACTERS);
+        $excerpt = $excerpt->excerptOf($reader->brief, $reader->revision, self::EXCERPT_CHARACTERS);
 
         return $this->pageWithBrief($reader, LayoutPartData::build()
             ->asText()

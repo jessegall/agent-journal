@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Access\Contracts\MaintenanceAdmission;
+use App\Access\Contracts\CleanupAdmission;
 use App\Assignments\AssignmentRoom;
 use App\Assignments\AutoAssignmentAvailability;
 use App\Assignments\AutoAssignmentBudget;
 use App\Assignments\AutoAssignmentRun;
-use App\Assignments\Commands\AssignRecordForMaintenance\AssignRecordForMaintenanceCommand;
+use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupCommand;
 use App\Assignments\Commands\ClaimAutoAssignment\ClaimAutoAssignmentCommand;
 use App\Assignments\Contracts\AssignedWorkResolver;
 use App\Assignments\Contracts\AssignmentProviders;
@@ -29,7 +29,7 @@ final readonly class AutoAssignmentTrigger implements AutoAssignmentTriggerContr
     private const int CLAIM_LIMIT = 5;
 
     public function __construct(
-        private MaintenanceAdmission $maintenance,
+        private CleanupAdmission $cleanup,
         private AutoAssignmentResolver $assignments,
         private AutoAssignmentAvailability $availability,
         private AssignedWorkResolver $work,
@@ -43,7 +43,7 @@ final readonly class AutoAssignmentTrigger implements AutoAssignmentTriggerContr
 
     public function consider(AutoAssignmentBudget $budget): AutoAssignmentRun
     {
-        $this->maintenance->assertMaintenanceGranted(AssignRecordForMaintenanceCommand::FILL_SCOPE);
+        $this->cleanup->assertCleanupGranted(AssignRecordForCleanupCommand::FILL_SCOPE);
         $stop = $this->stopTimes->at($budget->stopNanoseconds);
 
         if ($stop->remainingMilliseconds() <= 0 || $budget->isEmpty()) {

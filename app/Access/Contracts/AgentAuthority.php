@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
-use App\Exceptions\AssignmentDenied;
+use App\Exceptions\AssignmentRefused;
 
 /**
  * Whether an agent may give out work now, read from its row under its shared lifecycle lock, never from what a
@@ -13,7 +13,7 @@ use App\Exceptions\AssignmentDenied;
 interface AgentAuthority
 {
     /**
-     * @throws AssignmentDenied
+     * @throws AssignmentRefused
      */
     public function requireDispatcher(string $agentId): void;
 }

@@ -12,7 +12,7 @@ use App\Agents\Drivers\Commands\NotifyRuntimeActivity\NotifyRuntimeActivityComma
 use App\Agents\Drivers\Commands\NotifyRuntimeActivity\NotifyRuntimeActivityHandler;
 use App\Agents\Drivers\Commands\OpenHeadlessTurn\OpenHeadlessTurnCommand;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Drivers\Enums\RetriedAction;
@@ -24,8 +24,8 @@ use App\Agents\Drivers\Work\RequestRetries;
 use App\Bus\Contracts\CommandHandler;
 use App\Events\Sessions\DriverRequestAccepted;
 use App\Hosts\Commands\ClaimHostInstructions\ClaimHostInstructionsCommand;
+use App\Hosts\Commands\CleanupHostInstructions\CleanupHostInstructionsCommand;
 use App\Hosts\Commands\NotifyHostInventory\NotifyHostInventoryCommand;
-use App\Hosts\Commands\SweepHostInstructions\SweepHostInstructionsCommand;
 use App\Hosts\Enums\HostProcessPurpose;
 use App\Hosts\Enums\HostProcessStatus;
 use App\Hosts\Protocol\HostProcessReportType;
@@ -267,7 +267,7 @@ final class OpenHeadlessTurnTest extends TestCase
         [$first] = $this->journal->hostInstructionsOf('first');
         $request = DriverRequest::query()->findOrFail($first->driver_request_id);
         $this->journal->moveServerClockTo($first->expires_at->addSecond())
-            ->asSystem(new SweepHostInstructionsCommand());
+            ->asSystem(new CleanupHostInstructionsCommand());
 
         $attempt = RetryAttempt::query()->ofSession($opened->sessionId)->sole();
         $this->assertSame([$request->id, 5, 1], [$attempt->driver_request_id, $attempt->wait_seconds, $attempt->retry]);
@@ -396,7 +396,7 @@ final class OpenHeadlessTurnTest extends TestCase
             $open = HostInstruction::query()->where('idempotency_key', "{$requestId}:open:{$attempt}")->first();
             $this->assertNotNull($open, "attempt {$attempt} has no open order");
             $this->journal->moveServerClockTo($open->expires_at->addSecond())
-                ->asSystem(new SweepHostInstructionsCommand());
+                ->asSystem(new CleanupHostInstructionsCommand());
             $due = RetryAttempt::query()->ofSession($opened->sessionId)->whereNull('outcome')->first();
 
             if ($due !== null) {
@@ -407,7 +407,7 @@ final class OpenHeadlessTurnTest extends TestCase
 
         $series = RetryAttempt::query()->ofSession($opened->sessionId)->orderBy('retry')->limit(4)->get();
         $this->assertSame(
-            [RetryOutcome::Failed, RetryOutcome::Failed, RetryOutcome::GaveUp],
+            [RetryOutcome::Failed, RetryOutcome::Failed, RetryOutcome::Abandoned],
             $series->pluck('outcome')->all(),
         );
         $this->assertTrue($this->journal->startOfSession($opened->sessionId)->refresh()->isRefused());
@@ -455,7 +455,7 @@ final class OpenHeadlessTurnTest extends TestCase
 
         Exceptions::assertReported(WorkerReportFailed::class);
         $last = RetryAttempt::query()->ofSession($opened->sessionId)->orderByDesc('retry')->firstOrFail();
-        $this->assertSame(RetryOutcome::GaveUp, $last->outcome);
+        $this->assertSame(RetryOutcome::Abandoned, $last->outcome);
         $this->assertSame(35_000_000_000, $clock->nanoseconds());
     }
 
@@ -515,7 +515,7 @@ final class OpenHeadlessTurnTest extends TestCase
         $attempt = $this->expiredOpenRetry();
         $request = DriverRequest::query()->findOrFail($attempt->driver_request_id);
         $runtime = AgentRuntime::query()->findOrFail($request->agent_runtime_id);
-        $this->journal->service(StackTransaction::class)->run(fn () => $runtime->holdFor(HoldReason::Interrupted));
+        $this->journal->service(StackTransaction::class)->run(fn () => $runtime->holdFor(PauseReason::Interrupted));
         $this->journal->moveServerClockTo($attempt->retry_at);
 
         $this->journal->service(RequestRetries::class)->sweep();
@@ -598,7 +598,7 @@ final class OpenHeadlessTurnTest extends TestCase
         $series = RetryAttempt::query()->ofSession($opened->sessionId)->orderBy('retry')->limit(4)->get();
         $this->assertSame([5, 10, 20], $series->pluck('wait_seconds')->all());
         $this->assertSame(
-            [RetryOutcome::Failed, RetryOutcome::Failed, RetryOutcome::GaveUp],
+            [RetryOutcome::Failed, RetryOutcome::Failed, RetryOutcome::Abandoned],
             $series->pluck('outcome')->all(),
         );
     }
@@ -684,7 +684,7 @@ final class OpenHeadlessTurnTest extends TestCase
         $opened = $this->runtimeOnItsFirstTurn();
         [$first] = $this->journal->hostInstructionsOf('first');
         $this->journal->moveServerClockTo($first->expires_at->addSecond())
-            ->asSystem(new SweepHostInstructionsCommand());
+            ->asSystem(new CleanupHostInstructionsCommand());
 
         return RetryAttempt::query()->ofSession($opened->sessionId)->sole();
     }

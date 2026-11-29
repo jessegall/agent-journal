@@ -7,7 +7,7 @@ namespace Domain\Plans\Contracts;
 use App\Contracts\Events\Event;
 
 /**
- * A step of a plan review: requested, decided or withdrawn.
+ * A step of a plan review: requested, decided or cancelled.
  */
 interface PlanReviewEvent extends Event
 {

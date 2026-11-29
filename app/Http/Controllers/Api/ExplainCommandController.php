@@ -8,7 +8,7 @@ use App\Api\Processes\ExplainCommandPayload;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
-use App\CommandRules\Enums\RequestHoldReason;
+use App\CommandRules\Enums\RequestPauseReason;
 use App\Models\CommandRules\CommandRequest;
 use App\Processes\Data\ExplanationData;
 use App\Processes\Data\HeldPartData;
@@ -47,7 +47,7 @@ final readonly class ExplainCommandController
             hash('sha256', $part->operation),
             $call->line,
             base_path(),
-            RequestHoldReason::from($part->holdReason),
+            RequestPauseReason::from($part->pauseReason),
         ));
 
         $opened = CommandRequest::query()->findOrFail($requestId);

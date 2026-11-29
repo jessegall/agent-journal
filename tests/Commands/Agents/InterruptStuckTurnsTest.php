@@ -9,7 +9,7 @@ use App\Agents\Drivers\Commands\InterruptStuckTurns\InterruptStuckTurnsCommand;
 use App\Agents\Drivers\Commands\InterruptStuckTurns\InterruptStuckTurnsHandler;
 use App\Agents\Drivers\Commands\NotifyRequestProgress\NotifyRequestProgressCommand;
 use App\Agents\Drivers\Enums\DriverOperation;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Engine\EnginePass;
 use App\Engine\EngineTickedDelivery;
@@ -76,7 +76,7 @@ final class InterruptStuckTurnsTest extends TestCase
         }
 
         $this->assertSame(1, DriverRequest::query()->where('operation', DriverOperation::Interrupt)->count());
-        $this->assertSame(HoldReason::Interrupted, AgentRuntime::query()->findOrFail($opened->runtimeId)->hold_reason);
+        $this->assertSame(PauseReason::Interrupted, AgentRuntime::query()->findOrFail($opened->runtimeId)->pause_reason);
     }
 
     private function deliver(OpenedRuntime $opened, string $key, string $message): DriverReceipt

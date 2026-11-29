@@ -22,7 +22,7 @@ final readonly class SessionInspection
     public function __construct(
         public string|null $profileKey,
         public int|null $profileRevision,
-        public string|null $configurationHash,
+        public string|null $configurationDigest,
         public ExecutionModeType $executionMode,
         public string|null $imageReference,
         public int $wallSeconds,

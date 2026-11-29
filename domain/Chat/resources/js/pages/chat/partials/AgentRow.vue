@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import Button from "@kit/Button";
-import Avatar from "@kit/Avatar";
-import Icon from "@kit/Icon";
-import { useAppContext } from "@kit/appContext";
+import Button from "@library/Button";
+import Avatar from "@library/Avatar";
+import Icon from "@library/Icon";
+import { useAppContext } from "@library/appContext";
 import { computed } from "vue";
 import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
-import type { RunningCommandData } from "@kit/runningCommands";
+import type { RunningCommandData } from "@library/runningCommands";
 import { requestNewChat } from "../../../composables/useChatBarAsks";
 import { useOpenChats } from "../../../composables/useOpenChats";
 import AgentSessionActions from "./AgentSessionActions.vue";

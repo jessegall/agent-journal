@@ -136,14 +136,14 @@ final class DriverWordTest extends TestCase
                 && preg_match(self::EXECUTABLE_LINE, self::text($line)) !== 1,
         ));
 
-        $this->assertNoFindings($found, self::HOW_TO_FIX);
+        $this->assertNoResults($found, self::HOW_TO_FIX);
     }
 
     public function test_the_go_host_calls_a_driver_a_driver(): void
     {
         $found = WordLines::in(WordLines::GO_DRIVER_WORDS, [base_path('programs/runner')]);
 
-        $this->assertNoFindings($found, self::HOW_TO_FIX_IN_GO);
+        $this->assertNoResults($found, self::HOW_TO_FIX_IN_GO);
     }
 
     public function test_the_driver_scan_keeps_flagging_words_beside_terminal_variables(): void

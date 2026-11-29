@@ -25,7 +25,7 @@ final class AssignmentWriteBoundaryTest extends TestCase
 
     public function test_only_the_assignment_models_and_writers_write_holders_and_claims(): void
     {
-        $this->assertNoFindings($this->writesIn(['app', 'domain']));
+        $this->assertNoResults($this->writesIn(['app', 'domain']));
     }
 
     public function test_a_listener_writing_a_holder_and_a_state_reaching_a_writer_are_named(): void

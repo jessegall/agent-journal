@@ -7,7 +7,7 @@ namespace App\Exceptions;
 use LogicException;
 
 /**
- * A domain's declaration of an owner, an auto-assigner or a pool that the application cannot start with.
+ * A domain's declaration of an owner, an auto-assigner or candidates that the application cannot start with.
  */
 final class AutoAssignmentDeclarationRefused extends LogicException
 {
@@ -40,12 +40,12 @@ final class AutoAssignmentDeclarationRefused extends LogicException
         );
     }
 
-    public static function poolRepeated(string $key): self
+    public static function candidatesRepeated(string $key): self
     {
         return new self("The pool {$key} is declared twice; one owner declares each pool key.");
     }
 
-    public static function poolOfUnrelatedOwner(string $key, string $owner, string $recordOwner): self
+    public static function candidatesOfUnrelatedOwner(string $key, string $owner, string $recordOwner): self
     {
         return new self(
             "The owner {$owner} declares the pool {$key} of a type {$recordOwner} owns, and does not require it.",

@@ -26,7 +26,7 @@ final class TypeNameTest extends TestCase
 
     public function test_no_type_of_the_core_or_the_domains_opens_with_a_verb(): void
     {
-        $this->assertNoFindings($this->verbNamedIn([app_path(), ...DomainFiles::domainCode()]));
+        $this->assertNoResults($this->verbNamedIn([app_path(), ...DomainFiles::domainCode()]));
     }
 
     /**

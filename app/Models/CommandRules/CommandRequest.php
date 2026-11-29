@@ -7,7 +7,7 @@ namespace App\Models\CommandRules;
 use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Enums\EvidenceSource;
 use App\CommandRules\Enums\ProposalStatus;
-use App\CommandRules\Enums\RequestHoldReason;
+use App\CommandRules\Enums\RequestPauseReason;
 use App\CommandRules\Enums\RequestStatus;
 use App\CommandRules\Exceptions\RequestTransitionRefused;
 use App\CommandRules\Values\ExitBranch;
@@ -42,7 +42,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property string $source_excerpt
  * @property string $source_line
  * @property string $working_folder
- * @property RequestHoldReason $hold_reason
+ * @property RequestPauseReason $pause_reason
  * @property RequestStatus $status
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -66,7 +66,7 @@ final class CommandRequest extends JournalModel implements ProjectOwned, Readabl
     protected function casts(): array
     {
         return [
-            'hold_reason' => RequestHoldReason::class,
+            'pause_reason' => RequestPauseReason::class,
             'status' => RequestStatus::class,
         ];
     }
@@ -88,7 +88,7 @@ final class CommandRequest extends JournalModel implements ProjectOwned, Readabl
         $commandRequest->source_excerpt = self::resolveExcerptOf($command->line);
         $commandRequest->source_line = $command->line;
         $commandRequest->working_folder = $command->workingFolder;
-        $commandRequest->hold_reason = $command->reason;
+        $commandRequest->pause_reason = $command->reason;
         $commandRequest->status = RequestStatus::CollectingDeclaration;
         $commandRequest->save();
 
@@ -328,17 +328,17 @@ final class CommandRequest extends JournalModel implements ProjectOwned, Readabl
     /**
      * @throws RequestTransitionRefused
      */
-    public function reject(): void
+    public function markRefused(): void
     {
-        $this->moveTo(RequestStatus::Rejected);
+        $this->moveTo(RequestStatus::Refused);
     }
 
     /**
      * @throws RequestTransitionRefused
      */
-    public function withdraw(): void
+    public function cancelEdition(): void
     {
-        $this->moveTo(RequestStatus::Withdrawn);
+        $this->moveTo(RequestStatus::Cancelled);
     }
 
     // ----------[ Scopes ]----------
@@ -360,8 +360,8 @@ final class CommandRequest extends JournalModel implements ProjectOwned, Readabl
     {
         $query->whereNotIn('status', [
             RequestStatus::Active->value,
-            RequestStatus::Rejected->value,
-            RequestStatus::Withdrawn->value,
+            RequestStatus::Refused->value,
+            RequestStatus::Cancelled->value,
         ]);
     }
 }

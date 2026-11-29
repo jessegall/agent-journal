@@ -9,10 +9,10 @@ use Spatie\LaravelData\Optional;
 
 final class LayoutFactValueDataFields
 {
-    /** @var list<LayoutFactPieceData> */
+    /** @var list<LayoutFactPartData> */
     private array $pieces;
 
-    /** @param list<LayoutFactPieceData> $pieces */
+    /** @param list<LayoutFactPartData> $pieces */
     public function pieces(array $pieces): self
     {
         $this->pieces = $pieces;
@@ -24,9 +24,9 @@ final class LayoutFactValueDataFields
     public function linkedPieces(array $pieces): self
     {
         return $this->pieces(array_map(
-            static fn (array $piece): LayoutFactPieceData => LayoutFactPieceData::build()
-                ->label($piece[0])
-                ->href($piece[1] ?? Optional::create())
+            static fn (array $excerpt): LayoutFactPartData => LayoutFactPartData::build()
+                ->label($excerpt[0])
+                ->href($excerpt[1] ?? Optional::create())
                 ->finish(),
             $pieces,
         ));

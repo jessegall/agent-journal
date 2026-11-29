@@ -157,7 +157,7 @@ final class DriversServiceProvider extends ServiceProvider
                 ConditionalPart::for(new AnyContext(), HostHomeAndPath::class),
             )
             ->perStart(ConditionalPart::unless(new AccountStart(), CodexHomeFiles::class))
-            ->refusedWhen(new OwnTerminalStart(), fn () => ProfileRefused::ownTerminalWithheld($driver))
+            ->refusedWhen(new OwnTerminalStart(), fn () => ProfileRefused::ownTerminalRefused($driver))
             // Codex reads its sign-in only from its home, so it has none to check without an account folder.
             ->signInRefusedWhen(
                 new AccountWithoutFolder(),

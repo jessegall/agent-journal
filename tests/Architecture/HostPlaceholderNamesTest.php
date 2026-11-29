@@ -29,6 +29,6 @@ final class HostPlaceholderNamesTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($unknown, "Not a host name of protocol/host.json:\n".implode("\n", $unknown));
+        $this->assertNoResults($unknown, "Not a host name of protocol/host.json:\n".implode("\n", $unknown));
     }
 }

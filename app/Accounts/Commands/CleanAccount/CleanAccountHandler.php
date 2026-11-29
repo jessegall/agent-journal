@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Commands\CleanAccount;
 
-use App\Accounts\AccountUsagePurge;
+use App\Accounts\AccountUsageCleanup;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Accounts\Account;
 use App\Models\Accounts\ActiveAccount;
@@ -16,7 +16,7 @@ use App\Models\Accounts\ActiveAccount;
  */
 final readonly class CleanAccountHandler implements CommandHandler
 {
-    public function __construct(private AccountUsagePurge $usage) {}
+    public function __construct(private AccountUsageCleanup $usage) {}
 
     public function handle(CleanAccountCommand $command): bool
     {

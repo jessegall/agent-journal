@@ -1,4 +1,4 @@
-import { onPurge } from "@kit/protectedView";
+import { onPurge } from "@library/protectedView";
 import { onScopeDispose, reactive, watch } from "vue";
 import type { AgentOptionData, ConversationData } from "@generated/types/chat";
 

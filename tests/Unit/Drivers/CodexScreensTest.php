@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Drivers;
 
 use App\Agents\Drivers\DefaultDrivers;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Files\Contracts\Files;
 use App\Hosts\Protocol\Payloads\HostFramePayload;
 use App\Terminals\Screens\Enums\ScreenType;
@@ -61,7 +61,7 @@ final class CodexScreensTest extends TestCase
         $reading = $this->readingOf($frame);
 
         $this->journal->assertResult(
-            [ScreenType::Menu, 'folder-trust', true, HoldReason::TrustRequired],
+            [ScreenType::Menu, 'folder-trust', true, PauseReason::TrustRequired],
             [$reading->type, $reading->menu?->name, $reading->isStill, new ScreenHolds()->holdOf($reading)->reason],
         );
     }

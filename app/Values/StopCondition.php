@@ -42,7 +42,7 @@ final class StopCondition extends Data
     /**
      * A hash of everything the host runs for this condition, so its results name the definition they ran.
      */
-    public function definitionHash(): string
+    public function definitionDigest(): string
     {
         return hash('sha256', json_encode([
             $this->key,

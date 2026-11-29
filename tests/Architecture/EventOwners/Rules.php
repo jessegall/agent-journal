@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Domain\Rules\Events\RuleApproved;
-use Domain\Rules\Events\RuleDenied;
+use Domain\Rules\Events\RuleRefused;
 use Domain\Rules\Events\RuleRemoved;
 use Tests\Architecture\Support\EventRole;
 
@@ -20,12 +20,12 @@ return [
         'producers' => [],
         'sample' => fn () => new RuleApproved('rule'),
     ],
-    RuleDenied::class => [
+    RuleRefused::class => [
         'role' => EventRole::RowFact,
         'owner' => 'Rule::deny',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new RuleDenied('rule'),
+        'sample' => fn () => new RuleRefused('rule'),
     ],
     RuleRemoved::class => [
         'role' => EventRole::RowFact,

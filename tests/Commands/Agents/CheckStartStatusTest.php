@@ -123,7 +123,7 @@ final class CheckStartStatusTest extends TestCase
         $check = $this->claimed($host)[0];
 
         $this->travel(ReadinessCheckExpiry::ANSWER_SECONDS_LIMIT + 1)->seconds();
-        $this->app->make(ReadinessCheckExpiry::class)->sweep(CarbonImmutable::now());
+        $this->app->make(ReadinessCheckExpiry::class)->cleanup(CarbonImmutable::now());
 
         $this->assertSame(
             RequestProgress::Unavailable,

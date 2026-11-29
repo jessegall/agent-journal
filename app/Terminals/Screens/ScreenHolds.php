@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Terminals\Screens;
 
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Terminals\Screens\Enums\ScreenType;
 
 /**
@@ -20,11 +20,11 @@ final readonly class ScreenHolds
         if ($family === null) {
             $isReady = $reading->type === ScreenType::PromptReady;
 
-            return new ScreenHold($isReady ? HoldReason::None : HoldReason::UnknownScreen);
+            return new ScreenHold($isReady ? PauseReason::None : PauseReason::UnknownScreen);
         }
 
         if ($family->answer !== null) {
-            return new ScreenHold(HoldReason::None, $family->name, $family->answer);
+            return new ScreenHold(PauseReason::None, $family->name, $family->answer);
         }
 
         return new ScreenHold($family->hold, $family->name);

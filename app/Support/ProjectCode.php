@@ -112,7 +112,7 @@ final class ProjectCode
         $classes = [];
 
         foreach ($code->folder($code->projectPathOf("{$folders}/*.php")) as $entry) {
-            $class = $names->classOf($entry->fingerprint->realPath);
+            $class = $names->classOf($entry->stat->realPath);
 
             if (Reflector::factory()->is($class, $type) && Reflector::of($class)->isInstantiable()) {
                 $classes[] = $class;

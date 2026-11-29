@@ -7,8 +7,8 @@ namespace App\Models\Drivers;
 use App\Agents\Data\DriverRequestStatus;
 use App\Agents\Drivers\Enums\DriverOperation;
 use App\Agents\Drivers\Enums\ExpectedTiming;
-use App\Agents\Drivers\Enums\HoldReason;
 use App\Agents\Drivers\Enums\HostTurnRefusal;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Drivers\Enums\RetryOutcome;
@@ -94,7 +94,7 @@ use Spatie\LaravelData\DataCollection;
  * @property string|null $script_evidence
  * @property string|null $navigation_request_id
  * @property NavigationRound|null $navigation_round
- * @property HoldReason $hold_reason
+ * @property PauseReason $pause_reason
  * @property int $row_version
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -135,7 +135,7 @@ final class DriverRequest extends JournalModel implements ReadableModel
             'expected_observed_at' => 'immutable_datetime',
             'staged_at' => 'immutable_datetime',
             'offer_after' => 'immutable_datetime',
-            'hold_reason' => HoldReason::class,
+            'pause_reason' => PauseReason::class,
         ];
     }
 
@@ -171,7 +171,7 @@ final class DriverRequest extends JournalModel implements ReadableModel
     public function accept(): void
     {
         $this->moveTo(RequestProgress::Accepted);
-        $this->hold_reason = HoldReason::None;
+        $this->pause_reason = PauseReason::None;
         $this->saveAndAssert();
         $this->raise(new DriverRequestAccepted($this->id));
     }
@@ -193,7 +193,7 @@ final class DriverRequest extends JournalModel implements ReadableModel
      * Takes back a request its host could not start yet, such as a prompt the screen did not let in, to offer it
      * again from the time given.
      */
-    public function giveBack(CarbonImmutable $offerAfter): void
+    public function releaseUntil(CarbonImmutable $offerAfter): void
     {
         $this->moveTo(RequestProgress::Accepted);
         $this->turn_claimed = null;
@@ -290,9 +290,9 @@ final class DriverRequest extends JournalModel implements ReadableModel
     /**
      * The request waits for the reason given.
      */
-    public function hold(HoldReason $reason): void
+    public function hold(PauseReason $reason): void
     {
-        $this->hold_reason = $reason;
+        $this->pause_reason = $reason;
         $this->row_version++;
         $this->saveAndAssert();
         $this->raise(new DriverRequestHeld($this->id, $reason));

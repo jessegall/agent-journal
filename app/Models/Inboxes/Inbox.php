@@ -13,7 +13,7 @@ use App\Events\Inboxes\InboxMessageNumberTaken;
 use App\Events\Inboxes\InboxNameBound;
 use App\Events\Inboxes\InboxOpened;
 use App\Exceptions\InboxUnavailable;
-use App\Inboxes\Contracts\LabeledInbox;
+use App\Inboxes\Contracts\LabelledInbox;
 use App\Inboxes\Values\InboxMembers;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
@@ -46,7 +46,7 @@ use PhpOption\Some;
  * @mixin \Eloquent
  */
 #[Table('inboxes')]
-final class Inbox extends JournalModel implements Assignee, LabeledInbox, ReadableModel
+final class Inbox extends JournalModel implements Assignee, LabelledInbox, ReadableModel
 {
     use BoundedReads;
     use Linkable;

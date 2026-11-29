@@ -69,7 +69,7 @@ final readonly class ContinuationRetries implements FailedListenerFollowUp
             $retry = $previous->retry ?? 0;
 
             if ($previous !== null && RetrySchedule::isLast($retry)) {
-                $previous->settle(RetryOutcome::GaveUp, $failure);
+                $previous->settle(RetryOutcome::Abandoned, $failure);
 
                 return;
             }

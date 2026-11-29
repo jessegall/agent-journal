@@ -72,7 +72,7 @@ final class StopConditionResult extends JournalModel implements ReadableModel
             $result = new self();
             $result->stop_check_id = $attempt->id;
             $result->condition_key = $report->conditionKey;
-            $result->definition_hash = $report->definitionHash;
+            $result->definition_hash = $report->definitionDigest;
             $result->status = $report->status;
             $result->started_at = CarbonImmutable::parse($report->startedAt);
             $result->ended_at = $report->endedAt === null ? null : CarbonImmutable::parse($report->endedAt);

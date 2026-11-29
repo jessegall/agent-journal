@@ -48,55 +48,55 @@ final readonly class ClientManifest
         $components = $this->components($base, $root);
         $folders = $this->domainFolders($root);
 
-        $hash = substr(sha1((string) json_encode([$components, $folders])), 0, 12);
+        $digest = substr(sha1((string) json_encode([$components, $folders])), 0, 12);
 
         $checks = $this->propChecks($root);
 
         $artifacts = [
             'resources/js/generated/ui-manifest.ts' => $this->render('ui-manifest.ts', [
-                'hash' => $hash,
+                'hash' => $digest,
                 'components' => array_map(fn (string $path) => '../../../'.$path, $components),
                 'declaredPages' => array_map(
                     fn (RegisteredPage $page) => $page->componentName(),
                     $this->declarations->pages(),
                 ),
             ]),
-            'tsconfig.domains.json' => $this->typeScriptConfig($hash, $folders),
+            'tsconfig.domains.json' => $this->typeScriptConfig($digest, $folders),
             'vite.domains.ts' => $this->render('vite.domains.ts', [
-                'hash' => $hash,
+                'hash' => $digest,
                 'aliases' => $this->aliases($folders),
                 'vendorRoots' => array_values(
                     array_filter($folders, fn (string $path) => str_starts_with($path, 'vendor/')),
                 ),
             ]),
             'resources/css/generated/domain-sources.css' => $this->render('domain-sources.css', [
-                'hash' => $hash,
+                'hash' => $digest,
                 'sources' => array_map(
                     fn (string $path) => '../../../'.$path,
                     array_values($folders),
                 ),
             ]),
             'resources/js/generated/types/page-props.ts' => $this->render('page-props.ts', [
-                'hash' => $hash,
+                'hash' => $digest,
                 'imports' => $this->propTypes->imports(),
                 'pages' => $this->propTypes->pageProps(),
                 'windows' => $this->propTypes->windowProps(),
             ]),
             'resources/js/generated/loaders.ts' => $this->render('loaders.ts', [
-                'hash' => $hash,
+                'hash' => $digest,
                 'imports' => $this->loaderTypes->imports(),
                 'loaders' => $this->loaderTypes->descriptors(),
             ]),
             'resources/js/generated/ui-prop-checks.ts' => $this->render(
                 'ui-prop-checks.ts',
                 [
-                    'hash' => $hash,
+                    'hash' => $digest,
                     'checks' => $checks,
                     'dataTypes' => array_values(array_unique(array_column($checks, 'dataType'))),
                 ],
             ),
             'resources/js/generated/domain-roots.json' => json_encode(
-                ['hash' => $hash, 'owners' => $folders],
+                ['hash' => $digest, 'owners' => $folders],
                 JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
             )."\n",
             'bootstrap/cache/ui-components.php' => <<<'TEXT'
@@ -108,15 +108,15 @@ final readonly class ClientManifest
 
         foreach ($artifacts as $path => $content) {
             if (trim($content) === ''
-                || ! str_contains($content, $hash)
+                || ! str_contains($content, $digest)
                 && $path !== 'bootstrap/cache/ui-components.php') {
                 throw ClientManifestInvalid::emptyOrUnmarked($path);
             }
         }
 
-        $this->replaceTogether($base, $artifacts, $hash);
+        $this->replaceTogether($base, $artifacts, $digest);
 
-        return $hash;
+        return $digest;
     }
 
     /**
@@ -130,7 +130,7 @@ final readonly class ClientManifest
         $components = [];
 
         foreach ($this->files->matching($base->child('resources/js/pages/login/*.vue')) as $page) {
-            $components[basename($page->name(), '.vue')] = $this->fromRoot($root, $page->fingerprint->realPath);
+            $components[basename($page->name(), '.vue')] = $this->fromRoot($root, $page->stat->realPath);
         }
 
         foreach ($this->declarations->pages() as $page) {
@@ -219,7 +219,7 @@ final readonly class ClientManifest
     private function aliases(array $folders): array
     {
         $aliases = [
-            '@kit' => 'resources/js/kit',
+            '@library' => 'resources/js/library',
             '@generated/types' => 'resources/js/generated/types',
             '@generated/routes' => 'resources/js/routes',
         ];
@@ -234,11 +234,11 @@ final readonly class ClientManifest
     /**
      * @param  array<string, string>  $folders
      */
-    private function typeScriptConfig(string $hash, array $folders): string
+    private function typeScriptConfig(string $digest, array $folders): string
     {
         $paths = [
             '@/*' => ['./resources/js/*'],
-            '@kit/*' => ['./resources/js/kit/*'],
+            '@library/*' => ['./resources/js/library/*'],
             '@generated/types/*' => ['./resources/js/generated/types/*'],
             '@generated/routes/*' => ['./resources/js/routes/*'],
         ];
@@ -251,7 +251,7 @@ final readonly class ClientManifest
         }
 
         $config = [
-            '//' => "Generated by php artisan journal:client-manifest from the installed domains ({$hash}); do not edit.",
+            '//' => "Generated by php artisan journal:client-manifest from the installed domains ({$digest}); do not edit.",
             'compilerOptions' => ['paths' => $paths],
             'include' => $include,
         ];
@@ -276,39 +276,39 @@ final readonly class ClientManifest
      *
      * @param  array<string, string>  $artifacts
      */
-    private function replaceTogether(FilePath $base, array $artifacts, string $hash): void
+    private function replaceTogether(FilePath $base, array $artifacts, string $digest): void
     {
         $lock = $base->child('bootstrap/cache/client-manifest.lock');
 
-        $this->files->locked($lock, function () use ($base, $artifacts, $hash): void {
+        $this->files->locked($lock, function () use ($base, $artifacts, $digest): void {
             foreach ($artifacts as $path => $content) {
-                $this->files->write($base->child("{$path}.{$hash}.tmp"), $content);
+                $this->files->write($base->child("{$path}.{$digest}.tmp"), $content);
             }
 
             $replaced = [];
 
             try {
                 foreach (array_keys($artifacts) as $path) {
-                    $this->keepPrevious($base, $path, $hash);
+                    $this->keepPrevious($base, $path, $digest);
                     $replaced[] = $path;
-                    $this->files->move($base->child("{$path}.{$hash}.tmp"), $base->child($path));
+                    $this->files->move($base->child("{$path}.{$digest}.tmp"), $base->child($path));
                 }
             } catch (Throwable $failure) {
-                $this->restorePrevious($base, $replaced, array_keys($artifacts), $hash);
+                $this->restorePrevious($base, $replaced, array_keys($artifacts), $digest);
 
                 throw $failure;
             }
 
             foreach ($replaced as $path) {
-                $this->forgetPrevious($base, $path, $hash);
+                $this->forgetPrevious($base, $path, $digest);
             }
         });
     }
 
-    private function keepPrevious(FilePath $base, string $path, string $hash): void
+    private function keepPrevious(FilePath $base, string $path, string $digest): void
     {
         if ($this->files->exists($base->child($path))) {
-            $this->files->move($base->child($path), $base->child("{$path}.{$hash}.previous"));
+            $this->files->move($base->child($path), $base->child("{$path}.{$digest}.previous"));
         }
     }
 
@@ -318,25 +318,25 @@ final readonly class ClientManifest
      * @param  list<string>  $replaced
      * @param  list<string>  $paths
      */
-    private function restorePrevious(FilePath $base, array $replaced, array $paths, string $hash): void
+    private function restorePrevious(FilePath $base, array $replaced, array $paths, string $digest): void
     {
         foreach ($replaced as $path) {
-            if ($this->files->exists($base->child("{$path}.{$hash}.previous"))) {
-                $this->files->move($base->child("{$path}.{$hash}.previous"), $base->child($path));
+            if ($this->files->exists($base->child("{$path}.{$digest}.previous"))) {
+                $this->files->move($base->child("{$path}.{$digest}.previous"), $base->child($path));
             }
         }
 
         foreach ($paths as $path) {
-            if ($this->files->exists($base->child("{$path}.{$hash}.tmp"))) {
-                $this->files->delete($base->child("{$path}.{$hash}.tmp"));
+            if ($this->files->exists($base->child("{$path}.{$digest}.tmp"))) {
+                $this->files->delete($base->child("{$path}.{$digest}.tmp"));
             }
         }
     }
 
-    private function forgetPrevious(FilePath $base, string $path, string $hash): void
+    private function forgetPrevious(FilePath $base, string $path, string $digest): void
     {
-        if ($this->files->exists($base->child("{$path}.{$hash}.previous"))) {
-            $this->files->delete($base->child("{$path}.{$hash}.previous"));
+        if ($this->files->exists($base->child("{$path}.{$digest}.previous"))) {
+            $this->files->delete($base->child("{$path}.{$digest}.previous"));
         }
     }
 

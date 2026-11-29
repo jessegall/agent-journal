@@ -48,10 +48,10 @@ final class HandlerBaseTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($faults);
+        $this->assertNoResults($faults);
     }
 
-    public function test_nothing_names_a_removed_authorization_piece(): void
+    public function test_nothing_names_a_removed_authorization_excerpt(): void
     {
         $removed = '/\b(CommandAuthorization|ClassLevelAbilities|AuthorizedCommand|ResourceAreaType|AbilityGrant'
             .'|WithheldAbility|AbilityRequirement|AbilityNotWithheld|AbilityNotRegistered|ability_type'
@@ -64,6 +64,6 @@ final class HandlerBaseTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($found);
+        $this->assertNoResults($found);
     }
 }

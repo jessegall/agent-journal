@@ -19,5 +19,5 @@ enum NavigationReason: string
     case HighlightWrong = 'highlight-wrong';
     case NoProof = 'no-proof';
     case StaleEntry = 'stale-entry';
-    case NextFingerprint = 'next-fingerprint';
+    case NextDigest = 'next-fingerprint';
 }

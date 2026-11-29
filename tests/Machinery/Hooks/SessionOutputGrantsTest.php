@@ -81,7 +81,7 @@ final class SessionOutputGrantsTest extends TestCase
         $this->assertSame(0, SessionOutputGrant::query()->where('mapping_generation', '<', 3)->count());
     }
 
-    public function test_sibling_fork_parent_and_unverified_paths_stay_denied(): void
+    public function test_sibling_fork_parent_and_unverified_paths_stay_refused(): void
     {
         $sibling = $this->start(
             'helpers.helper-job 1',

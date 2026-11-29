@@ -21,11 +21,11 @@ use App\Search\Values\TieredSearchSource;
 use App\Support\BoundedReadBuilder;
 use App\Support\RecordIdentity;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Values\TaskBriefPassage;
+use Domain\Tasks\Values\TaskBriefLocation;
 
 /**
  * Searches tasks through the shared bounded tiered search: a task reference such as task 2241 first, then the
- * title tiers, then the briefs, whose hits name the passage they were found at. Only tasks of the served environment
+ * title tiers, then the briefs, whose hits name the excerpt they were found at. Only tasks of the served environment
  * the reader's grant admits are read.
  */
 final readonly class TaskSearchProvider implements SearchProvider
@@ -34,7 +34,7 @@ final readonly class TaskSearchProvider implements SearchProvider
 
     public const int SEGMENT_CHARACTER_LIMIT = TieredSearch::SEGMENT_CHARACTER_LIMIT;
 
-    private const int SNIPPET_CONTEXT_CHARACTERS = 60;
+    private const int EXCERPT_CONTEXT_CHARACTERS = 60;
 
     public function __construct(
         private TaskSearchAccess $access,
@@ -61,7 +61,7 @@ final readonly class TaskSearchProvider implements SearchProvider
             admitsOpen: fn (string $taskId) => $this->access->admitsOpen($query->reader, $taskId),
             referenceOf: fn (SearchQuery $asked, TieredSearchSource $tasks): SearchResult|null => $this->tiers
                 ->numberedReference($asked, $this->recognizer, $tasks),
-            body: new SearchableBody('brief', self::briefHit(...), self::currentPassage(...)),
+            body: new SearchableBody('brief', self::briefHit(...), self::currentLocation(...)),
         ));
     }
 
@@ -86,46 +86,46 @@ final readonly class TaskSearchProvider implements SearchProvider
     }
 
     /**
-     * A brief hit titled with the task, its excerpt the matching text with a little before it, at its passage.
+     * A brief hit titled with the task, its excerpt the matching text with a little before it, at its excerpt.
      */
     private static function briefHit(Task $task, BodyMatch $match): SearchResult
     {
         return SearchResult::shortened(
             "Task {$task->number} · {$task->title}",
-            $match->snippet(self::SNIPPET_CONTEXT_CHARACTERS),
+            $match->excerpt(self::EXCERPT_CONTEXT_CHARACTERS),
             new RecordIdentity(Task::linkType(), $task->id),
             ScoreTier::BodyContains,
-            new TaskBriefPassage($task->revision, $match->characterOffset)->location(),
+            new TaskBriefLocation($task->revision, $match->characterOffset)->location(),
         );
     }
 
     /**
-     * A held brief hit as it stands now: the same passage of an unchanged brief that still holds the words, while
-     * the title still holds no tier; null when the passage is gone.
+     * A held brief hit as it stands now: the same excerpt of an unchanged brief that still holds the words, while
+     * the title still holds no tier; null when the excerpt is gone.
      */
-    private static function currentPassage(
+    private static function currentLocation(
         Task $task,
         string $brief,
         HitIdentity $held,
         SearchWords $words,
     ): SearchResult|null {
-        if ($held->locationId === null || ! TaskBriefPassage::isId($held->locationId)) {
+        if ($held->locationId === null || ! TaskBriefLocation::isId($held->locationId)) {
             return null;
         }
 
-        $passage = TaskBriefPassage::fromId($held->locationId);
+        $location = TaskBriefLocation::fromId($held->locationId);
 
-        if (! $passage->isOpenIn($brief, $task->revision) || $words->titleTier($task->title) !== null) {
+        if (! $location->isOpenIn($brief, $task->revision) || $words->titleTier($task->title) !== null) {
             return null;
         }
 
-        $excerpt = $passage->excerptOf($brief, $task->revision, self::SEGMENT_CHARACTER_LIMIT);
+        $excerpt = $location->excerptOf($brief, $task->revision, self::SEGMENT_CHARACTER_LIMIT);
 
         if (! $words->isFoundIn($excerpt)) {
             return null;
         }
 
-        $match = new BodyMatch($excerpt, $words->columnIn($excerpt), $passage->characterOffset, 1);
+        $match = new BodyMatch($excerpt, $words->columnIn($excerpt), $location->characterOffset, 1);
 
         return self::briefHit($task, $match);
     }

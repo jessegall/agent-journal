@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import Button from "@kit/Button";
-import Icon from "@kit/Icon";
-import type { IconName } from "@kit/Icon";
+import Button from "@library/Button";
+import Icon from "@library/Icon";
+import type { IconName } from "@library/Icon";
 
 /**
  * One of a message's hover controls, such as React or Reply: an icon and a word with no border and no fill, as the

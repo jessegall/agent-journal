@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Hosts;
 
 use App\Api\SignedCall;
-use App\Exceptions\HostCredentialRejected;
+use App\Exceptions\HostCredentialRefused;
 use App\Hosts\Contracts\SignedHostCalls as SignedHostCallsContract;
 use App\Hosts\Exceptions\ApiSignatureInvalid;
 use App\Hosts\Exceptions\HostRoleRefused;
@@ -29,12 +29,12 @@ final readonly class SignedHostCalls implements SignedHostCallsContract
     /**
      * The host and envelope of a signed call.
      *
-     * @throws HostCredentialRejected
+     * @throws HostCredentialRefused
      * @throws ApiSignatureInvalid
      */
     public function verify(Request $request): HostContext
     {
-        $secret = $request->bearerToken() ?? throw HostCredentialRejected::missing();
+        $secret = $request->bearerToken() ?? throw HostCredentialRefused::missing();
         $callId = $this->header($request, SignedCall::ID_HEADER);
         $issuedAt = (int) $this->header($request, SignedCall::ISSUED_AT_HEADER);
         $signature = $this->header($request, SignedCall::SIGNATURE_HEADER);
@@ -46,13 +46,13 @@ final readonly class SignedHostCalls implements SignedHostCallsContract
         }
 
         if (abs(CarbonImmutable::now()->getTimestamp() - $issuedAt) > self::WINDOW_SECONDS) {
-            throw HostCredentialRejected::stale($issuedAt);
+            throw HostCredentialRefused::stale($issuedAt);
         }
 
         $host = Host::findForSecret($secret);
 
         if (! $this->cache->add("host-call:{$host->id}:{$callId}", true, self::WINDOW_SECONDS * 2)) {
-            throw HostCredentialRejected::replayed($callId);
+            throw HostCredentialRefused::replayed($callId);
         }
 
         return new HostContext(
@@ -68,7 +68,7 @@ final readonly class SignedHostCalls implements SignedHostCallsContract
     /**
      * The host and envelope of a signed call from the relay of a connected folder.
      *
-     * @throws HostCredentialRejected
+     * @throws HostCredentialRefused
      * @throws ApiSignatureInvalid
      * @throws HostRoleRefused
      */

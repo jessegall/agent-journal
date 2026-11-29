@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import Button from "@kit/Button";
-import Dialog from "@kit/Dialog";
-import Icon from "@kit/Icon";
-import Input from "@kit/Input";
-import { useAppContext } from "@kit/appContext";
-import { keyedPost } from "@kit/keyedPost";
-import { newRequestId } from "@kit/requestId";
-import { accountsPage, createMainAgent } from "@kit/sessionStarts";
+import Button from "@library/Button";
+import Dialog from "@library/Dialog";
+import Icon from "@library/Icon";
+import Input from "@library/Input";
+import { useAppContext } from "@library/appContext";
+import { keyedPost } from "@library/keyedPost";
+import { newRequestId } from "@library/requestId";
+import { accountsPage, createMainAgent } from "@library/sessionStarts";
 import { computed, ref } from "vue";
 import { useStartDriverChoice } from "../../../composables/useStartDriverChoice";
 import { keepNewChatDraft, keepNewChatPlace, readNewChatPlace, takeNewChatDraft } from "../../../newChatChoice";
 import AgentChoiceCard from "./AgentChoiceCard.vue";
 import FilesChoice from "./FilesChoice.vue";
 import ProjectPicker from "./ProjectPicker.vue";
-import type { ProjectLocationData } from "@kit/CoreTypes";
+import type { ProjectLocationData } from "@library/CoreTypes";
 
 /**
  * New chat, made quiet: one fixed height, four labelled rows (Name, Agent, Project, Files) with hairlines between

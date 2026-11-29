@@ -20,7 +20,7 @@ final class CompiledScript extends Data
      * @param  array<string, Instruction>  $instructions  by id
      */
     public function __construct(
-        public readonly string $sourceHash,
+        public readonly string $sourceDigest,
         #[DataCollectionOf(ScriptHandler::class)]
         public readonly array $handlers,
         #[DataCollectionOf(Instruction::class)]

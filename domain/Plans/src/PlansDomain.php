@@ -8,9 +8,9 @@ use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Agents\Enums\AccessType;
+use App\Assignments\CandidatesDefinition;
 use App\Assignments\Contracts\AssignableContributor;
 use App\Assignments\Contracts\AutoAssignmentProvider;
-use App\Assignments\PoolDefinition;
 use App\Concerns\HasAssignables;
 use App\Concerns\HasLinkRecords;
 use App\Concerns\HasStates;
@@ -47,17 +47,18 @@ use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Events\PlanCancelled;
 use Domain\Plans\Events\PlanFinished;
 use Domain\Plans\Events\PlanProgressChanged;
+use Domain\Plans\Events\PlanReviewCancelled;
 use Domain\Plans\Events\PlanReviewDecided;
 use Domain\Plans\Events\PlanReviewRequested;
-use Domain\Plans\Events\PlanReviewWithdrawn;
 use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Exceptions\PlanMissing;
-use Domain\Plans\Exceptions\StartDenied;
+use Domain\Plans\Exceptions\StartRefused;
 use Domain\Plans\Http\Controllers\ApplyPlanGraphPageController;
 use Domain\Plans\Http\Controllers\ApprovePlanReviewPageController;
 use Domain\Plans\Http\Controllers\AssignPlanWorkPageController;
 use Domain\Plans\Http\Controllers\CancelPlanPageController;
+use Domain\Plans\Http\Controllers\CancelPlanReviewPageController;
 use Domain\Plans\Http\Controllers\CreatePlanPageController;
 use Domain\Plans\Http\Controllers\FinishPlanPageController;
 use Domain\Plans\Http\Controllers\ReassignPlanWorkPageController;
@@ -66,7 +67,6 @@ use Domain\Plans\Http\Controllers\RequestPlanReviewPageController;
 use Domain\Plans\Http\Controllers\StartPlanController;
 use Domain\Plans\Http\Controllers\SuggestPlanGraphPageController;
 use Domain\Plans\Http\Controllers\UndoPlanGraphPageController;
-use Domain\Plans\Http\Controllers\WithdrawPlanReviewPageController;
 use Domain\Plans\Http\Pages\PhasePageBuilder;
 use Domain\Plans\Http\Pages\PlanPageBuilder;
 use Domain\Plans\Http\Pages\PlanPageData;
@@ -81,7 +81,7 @@ use Domain\Plans\Mcp\Resources\PlanResource;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Policies\PlanPolicy;
-use Domain\Plans\Support\Assignments\PlanTaskPoolFactory;
+use Domain\Plans\Support\Assignments\PlanTaskCandidatesFactory;
 use Domain\Plans\Support\Mcp\HeldPlansOverview;
 use Domain\Plans\Support\PhaseAssignmentProvider;
 use Domain\Plans\Support\PhaseRecords;
@@ -155,7 +155,7 @@ final class PlansDomain extends Domain implements
                 PlanCancelled::class,
                 PlanProgressChanged::class,
                 PlanReviewRequested::class,
-                PlanReviewWithdrawn::class,
+                PlanReviewCancelled::class,
                 PlanReviewDecided::class,
             )
             ->contracts(
@@ -181,7 +181,7 @@ final class PlansDomain extends Domain implements
                 ReassignPlanWorkCommand::class,
                 UnassignPlanWorkCommand::class,
             )
-            ->exceptions(PlanMissing::class, PhaseMissing::class, StartDenied::class)
+            ->exceptions(PlanMissing::class, PhaseMissing::class, StartRefused::class)
             ->build();
     }
 
@@ -198,13 +198,13 @@ final class PlansDomain extends Domain implements
         return [];
     }
 
-    public function assignmentPools(): array
+    public function assignmentCandidates(): array
     {
         return [
-            new PoolDefinition(
-                PlanTaskPoolFactory::KEY,
+            new CandidatesDefinition(
+                PlanTaskCandidatesFactory::KEY,
                 TaskType::linkType(),
-                PlanTaskPoolFactory::class,
+                PlanTaskCandidatesFactory::class,
                 'Tasks in a started plan',
             ),
         ];
@@ -298,7 +298,7 @@ final class PlansDomain extends Domain implements
                     ->post('{plan}/review', RequestPlanReviewPageController::class, 'request-review')
                     ->post(
                         '{plan}/review/withdraw',
-                        WithdrawPlanReviewPageController::class,
+                        CancelPlanReviewPageController::class,
                         'withdraw-review',
                     )
                     ->post(

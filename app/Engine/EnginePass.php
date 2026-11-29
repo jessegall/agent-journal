@@ -67,7 +67,7 @@ final readonly class EnginePass
             return $this->app->make(CurrentActorSetter::class)->within(
                 ActorReference::of(new SystemActor()),
                 new TrustedEntryAuthority('engine pass'),
-                fn (): mixed => $this->app->make(CommandEntrance::class)->through(CommandEntry::EngineMaintenance, $work(...)),
+                fn (): mixed => $this->app->make(CommandEntrance::class)->through(CommandEntry::EngineCleanup, $work(...)),
             );
         } finally {
             $this->app->make(EngineAccess::class)->clear();

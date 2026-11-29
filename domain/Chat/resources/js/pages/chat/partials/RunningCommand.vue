@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
-import Dot from "@kit/Dot";
-import { agentStateWords } from "@kit/DriverMark";
-import type { RunningCommandData } from "@kit/runningCommands";
+import Dot from "@library/Dot";
+import { agentStateWords } from "@library/DriverMark";
+import type { RunningCommandData } from "@library/runningCommands";
 import { useRunningCommand } from "../../../composables/useRunningCommand";
 import { agentStateOf } from "../../../sessionLooks";
 

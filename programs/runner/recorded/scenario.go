@@ -35,7 +35,7 @@ const (
 type Manifest struct {
 	Format         int      `json:"format"`
 	Protocol       int      `json:"protocol"`
-	ScenarioHash   string   `json:"scenario_hash"`
+	ScenarioDigest   string   `json:"scenario_hash"`
 	Driver         string   `json:"driver"`
 	Build          string   `json:"build"`
 	ProtocolDigest string   `json:"protocol_digest"`
@@ -62,7 +62,7 @@ type Scenario struct {
 func Load(root, driver, name string) (Scenario, error) {
 	scenario := driver + "/" + name
 	definition := filepath.Join(root, "resources/recordings/scenarios", driver, name+".json")
-	definitionHash, err := fileDigest(definition)
+	definitionDigest, err := fileDigest(definition)
 	if err != nil {
 		return Scenario{}, fmt.Errorf("%w: %s has no definition in resources/recordings/scenarios", ErrRecordingMissing, scenario)
 	}
@@ -79,7 +79,7 @@ func Load(root, driver, name string) (Scenario, error) {
 		return Scenario{}, err
 	}
 	// The journal judges whether the protocol parts a recording speaks changed; this reader judges the rest.
-	if reason := manifest.staleReason(protocol, definitionHash); reason != "" {
+	if reason := manifest.staleReason(protocol, definitionDigest); reason != "" {
 		return Scenario{}, fmt.Errorf("%w: %s: %s", ErrRecordingStale, scenario, reason)
 	}
 	exchanges := []Exchange{}
@@ -175,7 +175,7 @@ func (manifest Manifest) staleReason(protocol int, definitionHash string) string
 		return staleFormat
 	case manifest.Protocol < protocol:
 		return staleProtocol
-	case manifest.ScenarioHash != definitionHash:
+	case manifest.ScenarioDigest != definitionHash:
 		return staleScenario
 	}
 	return ""

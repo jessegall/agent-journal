@@ -8,10 +8,10 @@ use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\Assignee;
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\AutoAssignmentAccess;
-use App\Assignments\Exceptions\AutoAssignmentDenied;
-use App\Assignments\Exceptions\AutoAssignmentPoolUnknown;
+use App\Assignments\Exceptions\AutoAssignmentCandidatesUnknown;
+use App\Assignments\Exceptions\AutoAssignmentRefused;
 use App\Exceptions\AssigneeUnavailable;
-use App\Exceptions\AssignmentDenied;
+use App\Exceptions\AssignmentRefused;
 use App\Exceptions\AssignmentTypeUnavailable;
 use App\Exceptions\CrossProjectEdge;
 use App\Projects\Contracts\ProjectEdges;
@@ -22,8 +22,8 @@ use App\Support\AutoAssignmentKey;
 
 /**
  * The checks an auto-assignment change passes before anything is written: the acting actor may change the target's
- * auto-assignment, the target may hold records at all, a pool is one its type's domains offer and accepts the
- * reference, and a pool's target record is of the holder's project.
+ * auto-assignment, the target may hold records at all, candidates is one its type's domains offer and accepts the
+ * reference, and candidates's target record is of the holder's project.
  */
 final readonly class AutoAssignmentAdmission
 {
@@ -36,8 +36,8 @@ final readonly class AutoAssignmentAdmission
     ) {}
 
     /**
-     * @throws AutoAssignmentDenied
-     * @throws AssignmentDenied
+     * @throws AutoAssignmentRefused
+     * @throws AssignmentRefused
      * @throws AssignmentTypeUnavailable
      * @throws AssigneeUnavailable
      */
@@ -47,11 +47,11 @@ final readonly class AutoAssignmentAdmission
     }
 
     /**
-     * @throws AutoAssignmentDenied
-     * @throws AssignmentDenied
+     * @throws AutoAssignmentRefused
+     * @throws AssignmentRefused
      * @throws AssignmentTypeUnavailable
      * @throws AssigneeUnavailable
-     * @throws AutoAssignmentPoolUnknown
+     * @throws AutoAssignmentCandidatesUnknown
      * @throws CrossProjectEdge
      */
     public function admitInput(AutoAssignmentInput $input): void
@@ -59,24 +59,24 @@ final readonly class AutoAssignmentAdmission
         $holder = $this->eligibleHolder($input->key);
 
         $offered = array_map(
-            fn (PoolDefinition $pool) => $pool->key,
-            $this->providers->pools($input->key->assignableType),
+            fn (CandidatesDefinition $candidates) => $candidates->key,
+            $this->providers->candidates($input->key->assignableType),
         );
 
-        if (! in_array($input->pool->type, $offered, true)) {
-            throw AutoAssignmentPoolUnknown::forType($input->key->assignableType);
+        if (! in_array($input->candidates->type, $offered, true)) {
+            throw AutoAssignmentCandidatesUnknown::forType($input->key->assignableType);
         }
 
-        $this->providers->poolFactory($input->pool->type)->validate($input->pool, $input->key->actor);
+        $this->providers->candidatesFactory($input->candidates->type)->validate($input->candidates, $input->key->actor);
 
-        if ($input->pool->target !== null) {
-            $this->edges->assertJoinable($holder, $this->records->requireReadable($input->pool->target));
+        if ($input->candidates->target !== null) {
+            $this->edges->assertJoinable($holder, $this->records->requireReadable($input->candidates->target));
         }
     }
 
     /**
-     * @throws AutoAssignmentDenied
-     * @throws AssignmentDenied
+     * @throws AutoAssignmentRefused
+     * @throws AssignmentRefused
      * @throws AssignmentTypeUnavailable
      * @throws AssigneeUnavailable
      */

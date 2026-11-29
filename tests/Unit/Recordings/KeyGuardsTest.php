@@ -24,17 +24,17 @@ final class KeyGuardsTest extends TestCase
     /**
      * A digest in the shape the recording's fakes have.
      */
-    private const string FAKE_HASH = '0000000000000000000000000000000000000000000000000000000000000099';
+    private const string FAKE_DIGEST = '0000000000000000000000000000000000000000000000000000000000000099';
 
-    public function test_a_faked_guard_hash_becomes_the_hash_of_the_rows_it_guards(): void
+    public function test_a_faked_guard_digest_becomes_the_digest_of_the_rows_it_guards(): void
     {
         $exchange = $this->recordedHostExchange();
-        $guarded = $this->firstGuardHash($exchange);
-        $faked = $exchange->withBodies(fn (string $body) => str_replace($guarded, self::FAKE_HASH, $body));
+        $guarded = $this->firstGuardDigest($exchange);
+        $faked = $exchange->withBodies(fn (string $body) => str_replace($guarded, self::FAKE_DIGEST, $body));
 
         $hashed = KeyGuards::hashedIn($faked);
 
-        $this->assertSame([$guarded, false], [$this->firstGuardHash($hashed), str_contains($hashed->text(), self::FAKE_HASH)]);
+        $this->assertSame([$guarded, false], [$this->firstGuardDigest($hashed), str_contains($hashed->text(), self::FAKE_DIGEST)]);
     }
 
     private function recordedHostExchange(): CutExchange
@@ -44,7 +44,7 @@ final class KeyGuardsTest extends TestCase
         return $recording->exchange($recording->exchangesOn(Wire::Host)[0]);
     }
 
-    private function firstGuardHash(CutExchange $exchange): string
+    private function firstGuardDigest(CutExchange $exchange): string
     {
         foreach ($exchange->events as $event) {
             $call = $event->call;

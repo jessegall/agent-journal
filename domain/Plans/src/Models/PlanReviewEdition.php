@@ -12,9 +12,9 @@ use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Events\PlanReviewEditionApproved;
+use Domain\Plans\Events\PlanReviewEditionCancelled;
 use Domain\Plans\Events\PlanReviewEditionChangesRequested;
 use Domain\Plans\Events\PlanReviewEditionOutdated;
-use Domain\Plans\Events\PlanReviewEditionWithdrawn;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -78,16 +78,16 @@ final class PlanReviewEdition extends JournalModel implements ReadableModel
     // ----------[ Mutations ]----------
 
     /**
-     * The edition is withdrawn by the actor before any decision.
+     * The edition is cancelled by the actor before any decision.
      */
-    public function withdraw(ActorReference $actor): void
+    public function cancelEdition(ActorReference $actor): void
     {
-        $this->status = PlanReviewStatus::Withdrawn;
+        $this->status = PlanReviewStatus::Cancelled;
         $this->decided_by_type = $actor->type;
         $this->decided_by_id = $actor->id;
         $this->decided_at = CarbonImmutable::now();
         $this->saveAndAssert();
-        $this->raise(new PlanReviewEditionWithdrawn($this->plan_id, $this->id));
+        $this->raise(new PlanReviewEditionCancelled($this->plan_id, $this->id));
     }
 
     /**

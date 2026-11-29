@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import CountedProgress from '@kit/CountedProgress';
-import Reader from '@kit/Reader';
+import CountedProgress from '@library/CountedProgress';
+import Reader from '@library/Reader';
 import { plan as planRoute } from '@generated/routes/plans';
 import type { PhaseReaderData } from '@generated/types/plans';
 import PhaseTaskList from './partials/PhaseTaskList.vue';

@@ -120,10 +120,10 @@ final readonly class CommandReach
         $created = [];
         $folders = ["{$projectRoot}/app", ...DomainFiles::domainCode()];
 
-        foreach (ScanCache::findingsByFile(new CodeReferenceScan(), DomainFiles::in($folders)) as $path => $findings) {
-            foreach ($findings as $finding) {
-                if (str_starts_with($finding, CodeReferenceScan::CREATES)) {
-                    $created[$path][] = substr($finding, strlen(CodeReferenceScan::CREATES));
+        foreach (ScanCache::findingsByFile(new CodeReferenceScan(), DomainFiles::in($folders)) as $path => $results) {
+            foreach ($results as $result) {
+                if (str_starts_with($result, CodeReferenceScan::CREATES)) {
+                    $created[$path][] = substr($result, strlen(CodeReferenceScan::CREATES));
                 }
             }
         }

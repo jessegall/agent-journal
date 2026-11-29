@@ -99,7 +99,7 @@ final class HookDatabase
     /**
      * A fingerprint of every migration file the application runs, so a database built from other files is known.
      */
-    public static function migrationFingerprint(Application $app): string
+    public static function migrationDigest(Application $app): string
     {
         $migrator = $app->make('migrator');
         $files = $migrator->getMigrationFiles([database_path('migrations'), ...$migrator->paths()]);

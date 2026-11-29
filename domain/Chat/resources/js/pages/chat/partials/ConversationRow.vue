@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import Avatar from "@kit/Avatar";
-import Chip from "@kit/Chip";
-import Icon from "@kit/Icon";
-import IconButton from "@kit/IconButton";
-import ListRow from "@kit/ListRow";
-import { timeAgo } from "@kit/format";
+import Avatar from "@library/Avatar";
+import Chip from "@library/Chip";
+import Icon from "@library/Icon";
+import IconButton from "@library/IconButton";
+import ListRow from "@library/ListRow";
+import { timeAgo } from "@library/format";
 import { computed } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
 import { matchParts } from "../../../chatList";

@@ -28,9 +28,9 @@ final readonly class PrivatePlaceScan implements FileScan
         return 'private-places-1';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
-        $findings = [];
+        $results = [];
 
         foreach (new NodeFinder()->findInstanceOf($file->statements, Expr\ClassConstFetch::class) as $fetch) {
             if (! $fetch->class instanceof Node\Name || ! $fetch->name instanceof Node\Identifier) {
@@ -40,10 +40,10 @@ final readonly class PrivatePlaceScan implements FileScan
             $case = $fetch->name->toString();
 
             if ($fetch->class->toString() === self::PLACE && in_array($case, self::PRIVATE_PLACES, true)) {
-                $findings[] = ['line' => $fetch->getStartLine(), 'place' => $case];
+                $results[] = ['line' => $fetch->getStartLine(), 'place' => $case];
             }
         }
 
-        return $findings;
+        return $results;
     }
 }

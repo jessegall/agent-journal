@@ -33,10 +33,10 @@ final readonly class ScriptChecks implements ScriptChecksContract
             $tokens = array_map(fn (ScriptLine $line) => $line->source, $lines);
             $compiled = $this->compiler->compile($source, $this->parser->parse($lines));
         } catch (ScriptSyntaxError $failure) {
-            return new ScriptCheck([$failure->diagnostic], $tokens, null, $source->hash(), $catalogue);
+            return new ScriptCheck([$failure->diagnostic], $tokens, null, $source->digest(), $catalogue);
         }
 
-        return new ScriptCheck([], $tokens, $compiled, $source->hash(), $catalogue);
+        return new ScriptCheck([], $tokens, $compiled, $source->digest(), $catalogue);
     }
 
     /**

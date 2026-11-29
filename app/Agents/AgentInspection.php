@@ -7,7 +7,7 @@ namespace App\Agents;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
 use App\Models\Agents\Agent;
-use App\Policies\AgentMaintenancePolicy;
+use App\Policies\AgentCleanupPolicy;
 use App\Support\ActorReference;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -21,7 +21,7 @@ final readonly class AgentInspection
 
     public function seesEveryAgent(): bool
     {
-        return $this->authorizer->filterActions(AgentMaintenancePolicy::class, Agent::class, [AccessType::Read]) !== [];
+        return $this->authorizer->filterActions(AgentCleanupPolicy::class, Agent::class, [AccessType::Read]) !== [];
     }
 
     /**

@@ -12,7 +12,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * A change of a task page's wait: the task by its route number, the other task by its number, the reason when the
- * wait is waived, and the request key the Idempotency-Key header carries.
+ * wait is skipped, and the request key the Idempotency-Key header carries.
  */
 final class TaskWaitRequest extends FormRequest
 {

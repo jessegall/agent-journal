@@ -86,7 +86,7 @@ final class StopConditions extends Data
         $hashes = [];
 
         foreach ($this->conditions as $condition) {
-            $hashes[$condition->key] = $condition->definitionHash();
+            $hashes[$condition->key] = $condition->definitionDigest();
         }
 
         return $hashes;

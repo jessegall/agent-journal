@@ -14,11 +14,11 @@ use App\Support\Command;
  *
  * @extends Command<null>
  */
-#[Entry(CommandEntry::EngineMaintenance)]
+#[Entry(CommandEntry::EngineCleanup)]
 final readonly class EndTerminalViewsCommand extends Command
 {
     /**
      * The maintenance capability the engine grants for this sweep.
      */
-    public const string MAINTENANCE_SCOPE = 'agents.terminal-views';
+    public const string CLEANUP_SCOPE = 'agents.terminal-views';
 }

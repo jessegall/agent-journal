@@ -31,6 +31,6 @@ final class ServiceNamesTest extends TestCase
         $files = [...glob(app_path('Support/*ing.php')) ?: [], ...glob(base_path('domain/*/src/Support/*ing.php')) ?: []];
         $names = array_map(fn (string $file) => basename($file, '.php'), $files);
 
-        $this->assertNoFindings(array_values(array_diff($names, array_keys(self::NOT_SERVICES))));
+        $this->assertNoResults(array_values(array_diff($names, array_keys(self::NOT_SERVICES))));
     }
 }

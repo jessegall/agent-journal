@@ -16,7 +16,7 @@ use App\Settings\Contracts\SettingsResolver;
 use App\Settings\Enums\SettingsOutcome;
 use App\Settings\Enums\SettingTarget;
 use App\Settings\Exceptions\SettingDisabled;
-use App\Settings\Exceptions\SettingsAccessDenied;
+use App\Settings\Exceptions\SettingsAccessRefused;
 use App\Settings\Exceptions\SettingsConflict;
 use App\Settings\Exceptions\SettingUnavailable;
 use App\Settings\Exceptions\SettingValueInvalid;
@@ -202,7 +202,7 @@ final class SetIntegerSettingTest extends TestCase
         $this->assertRefused(ActorNotAllowed::class, $command);
 
         $this->journal->actAsUserId(TestIds::of(8));
-        $this->assertRefused(SettingsAccessDenied::class, $command);
+        $this->assertRefused(SettingsAccessRefused::class, $command);
 
         $this->journal->actAsUserId(($this->ownerId));
 

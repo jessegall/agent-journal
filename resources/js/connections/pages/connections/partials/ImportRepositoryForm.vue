@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { ProjectImportRowData } from '@kit/CoreTypes';
+import type { ProjectImportRowData } from '@library/CoreTypes';
 import { retry, store } from '@generated/routes/connections/imports';
-import Button from '@kit/Button';
-import Field from '@kit/Field';
-import { keyedPost } from '@kit/keyedPost';
+import Button from '@library/Button';
+import Field from '@library/Field';
+import { keyedPost } from '@library/keyedPost';
 import { computed, nextTick, ref } from 'vue';
 
 /**

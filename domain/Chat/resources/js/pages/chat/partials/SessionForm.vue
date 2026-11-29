@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import Avatar from "@kit/Avatar";
-import Button from "@kit/Button";
-import Input from "@kit/Input";
-import Dialog from "@kit/Dialog";
-import { keyedPost } from "@kit/keyedPost";
-import { newRequestId } from "@kit/requestId";
-import { switchMethod } from "@kit/sessionStarts";
+import Avatar from "@library/Avatar";
+import Button from "@library/Button";
+import Input from "@library/Input";
+import Dialog from "@library/Dialog";
+import { keyedPost } from "@library/keyedPost";
+import { newRequestId } from "@library/requestId";
+import { switchMethod } from "@library/sessionStarts";
 import { computed, ref, watch } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
 import { useDriverChoice, type DriverChoice } from "../../../composables/useDriverChoice";

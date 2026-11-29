@@ -66,7 +66,7 @@ final readonly class Exports
 
         foreach ($lists as $exportGroup => $names) {
             foreach ($names as $position => $name) {
-                $key = self::normalized($name);
+                $key = self::normalised($name);
 
                 if ($key === '') {
                     throw MalformedExports::emptyName($exportGroup, $position);
@@ -133,7 +133,7 @@ final readonly class Exports
             return false;
         }
 
-        return str_starts_with(self::normalized($name), self::normalized($this->openNamespace).'\\');
+        return str_starts_with(self::normalised($name), self::normalised($this->openNamespace).'\\');
     }
 
     /**
@@ -141,15 +141,15 @@ final readonly class Exports
      */
     private static function listHolds(array $names, string $name): bool
     {
-        $wanted = self::normalized($name);
+        $wanted = self::normalised($name);
 
-        return array_any($names, fn (string $listed) => self::normalized($listed) === $wanted);
+        return array_any($names, fn (string $listed) => self::normalised($listed) === $wanted);
     }
 
     /**
      * A class name as PHP compares it: without a leading backslash and without case.
      */
-    private static function normalized(string $name): string
+    private static function normalised(string $name): string
     {
         return strtolower(ltrim($name, '\\'));
     }

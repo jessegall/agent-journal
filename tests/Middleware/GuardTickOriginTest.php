@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Middleware;
 
-use App\Agents\Commands\SettleFrameTimes\SettleFrameTimesCommand;
+use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
 use App\Agents\Values\FrameSettlement;
 use App\CommandMiddleware\GuardTickOrigin;
 use App\Engine\EnginePass;
@@ -84,7 +84,7 @@ final class GuardTickOriginTest extends TestCase
         $stack = $this->tickingStack('test.ticking', ['a'], $this->entry);
         $target = new StackTarget($stack->agent_id, $stack->session_id);
         $this->script->scripts['a'] = fn (TickContext $tick) => TickCommands::of(
-            new SettleFrameTimesCommand([FrameSettlement::at($target, $stack->id, 'effect-of-a', $tick->now)]),
+            new SaveFrameTimesCommand([FrameSettlement::at($target, $stack->id, 'effect-of-a', $tick->now)]),
             new MarkSilentSessionsCommand(),
         );
 
@@ -100,7 +100,7 @@ final class GuardTickOriginTest extends TestCase
         $stack = $this->tickingStack('test.ticking', ['a'], $this->entry);
         $target = new StackTarget($stack->agent_id, $stack->session_id);
         $this->script->scripts['a'] = fn (TickContext $tick) => TickCommands::of(
-            new SettleFrameTimesCommand([FrameSettlement::at($target, $stack->id, 'effect-of-a', $tick->now)]),
+            new SaveFrameTimesCommand([FrameSettlement::at($target, $stack->id, 'effect-of-a', $tick->now)]),
         );
         $this->guard->finishedSubjects = ['a'];
 

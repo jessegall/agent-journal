@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useAppContext } from "@kit/appContext";
+import { useAppContext } from "@library/appContext";
 import { router } from "@inertiajs/vue3";
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { arrivalAnnouncement } from "../../../composables/arrivalAnnouncement";
@@ -10,21 +10,21 @@ import { useConversationIntents } from "../../../composables/useConversationInte
 import { useHandOver } from "../../../composables/useHandOver";
 import { draftKey } from "../../../composables/useMessageDrafts";
 import type { AgentOptionData, ChatData } from "@generated/types/chat";
-import type { DockCardEnvelope } from "@kit/dockCards";
+import type { DockCardEnvelope } from "@library/dockCards";
 import type { ReplyTarget } from "../../../composables/useConversationIntents";
-import Button from "@kit/Button";
-import Icon from "@kit/Icon";
-import LayoutEmptyPage from "@kit/LayoutEmptyPage";
-import { isRevealed } from "@kit/protectedView";
-import { liveStage, retryLiveConnection } from "@kit/liveConnection";
-import SlotSections from "@kit/SlotSections";
+import Button from "@library/Button";
+import Icon from "@library/Icon";
+import LayoutEmptyPage from "@library/LayoutEmptyPage";
+import { isRevealed } from "@library/protectedView";
+import { liveStage, retryLiveConnection } from "@library/liveConnection";
+import SlotSections from "@library/SlotSections";
 import {
   read as readRoute,
   retryDelivery as retryDeliveryRoute,
   startPair as startPairRoute,
 } from "@generated/routes/chat";
-import { keyedPost } from "@kit/keyedPost";
-import { newRequestId } from "@kit/requestId";
+import { keyedPost } from "@library/keyedPost";
+import { newRequestId } from "@library/requestId";
 import AgentSessionActions from "./AgentSessionActions.vue";
 import Composer from "./Composer.vue";
 import RunningCommand from "./RunningCommand.vue";

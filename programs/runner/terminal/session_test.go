@@ -130,7 +130,7 @@ func TestAGuardedWriteIsRefusedOnceItsRowsOrTheInputMovedAndTheUsersWriteRaisesT
 	outputs.printed(fixture.Output[0].Bytes)
 	screen := outputs.screen
 	lastRow := int(fixture.StartGeometry().Rows) - 1
-	guard := hostapi.RowGuard{From: 0, To: lastRow, Hash: screen.RowsHash(0, lastRow)}
+	guard := hostapi.RowGuard{From: 0, To: lastRow, Hash: screen.RowsDigest(0, lastRow)}
 	generation := uint64(0)
 	write := hostapi.KeyWrite{Bytes: []byte("hi"), IfRows: &guard, IfInputGeneration: &generation}
 

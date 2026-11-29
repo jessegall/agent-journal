@@ -40,7 +40,7 @@ final class ProfileRefused extends RuntimeException implements CommandRefusal
      * A driver that cannot run on its owner's own terminal yet, as the build pinned gives its hooks no session of
      * their own there.
      */
-    public static function ownTerminalWithheld(string $driver): self
+    public static function ownTerminalRefused(string $driver): self
     {
         return new self("{$driver} does not start on its owner's terminal yet: its pinned build gives a hook call no session of its own");
     }

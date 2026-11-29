@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import Button from "@/components/kit/Button.vue";
-import EmptyState from "@/components/kit/EmptyState.vue";
-import Spinner from "@/components/kit/Spinner.vue";
-import Tree from "@/components/kit/Tree.vue";
-import TreeItem from "@/components/kit/TreeItem.vue";
+import Button from "@/components/library/Button.vue";
+import EmptyState from "@/components/library/EmptyState.vue";
+import Spinner from "@/components/library/Spinner.vue";
+import Tree from "@/components/library/Tree.vue";
+import TreeItem from "@/components/library/TreeItem.vue";
 
 /**
  * A project's files as a tree: folders open by their chevron or Right and Left, the arrows walk the rows and Enter

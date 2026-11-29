@@ -1,7 +1,7 @@
 import { computed, ref, watch } from "vue";
-import { useAppContext } from "@kit/appContext";
-import { accountsStartAccounts, chatStartDrivers, load, LoaderCancelled } from "@kit/loaders";
-import type { EligibleAccountData } from "@kit/sessionStarts";
+import { useAppContext } from "@library/appContext";
+import { accountsStartAccounts, chatStartDrivers, load, LoaderCancelled } from "@library/loaders";
+import type { EligibleAccountData } from "@library/sessionStarts";
 import type { DriverChoiceData } from "@generated/types/chat";
 
 /**

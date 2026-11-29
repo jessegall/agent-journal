@@ -19,7 +19,7 @@ final readonly class InstalledVersion implements InstalledVersionContract
 {
     public const string CACHE_KEY = 'installed-version';
 
-    private const int HASH_LENGTH = 9;
+    private const int DIGEST_LENGTH = 9;
 
     public function __construct(
         private Files $files,
@@ -43,10 +43,10 @@ final readonly class InstalledVersion implements InstalledVersionContract
                 return $tag;
             }
 
-            return substr($commit, 0, self::HASH_LENGTH);
+            return substr($commit, 0, self::DIGEST_LENGTH);
         }
 
-        return substr($this->checkoutCommit(), 0, self::HASH_LENGTH);
+        return substr($this->checkoutCommit(), 0, self::DIGEST_LENGTH);
     }
 
     /**

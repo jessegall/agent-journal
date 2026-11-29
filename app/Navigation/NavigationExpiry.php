@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Navigation;
 
 use App\Agents\DriverRequestLedger;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Models\Drivers\NavigationRequest;
 use App\Navigation\Contracts\NavigationExpiry as NavigationExpiryContract;
@@ -21,7 +21,7 @@ final readonly class NavigationExpiry implements NavigationExpiryContract
     /**
      * The most requests one sweep expires; the rest wait for the next pass.
      */
-    private const int SWEEP_LIMIT = 100;
+    private const int CLEANUP_LIMIT = 100;
 
     public function __construct(private DriverRequestLedger $endings) {}
 
@@ -33,13 +33,13 @@ final readonly class NavigationExpiry implements NavigationExpiryContract
             ->expiredBefore(CarbonImmutable::now())
             ->withDriverRequestAndRuntime()
             ->lockForUpdate()
-            ->limit(self::SWEEP_LIMIT)
+            ->limit(self::CLEANUP_LIMIT)
             ->get();
 
         foreach ($due as $navigation) {
             $this->endings->expire($navigation);
             $navigation->driverRequest->fail(RequestOutcome::EntryUnavailable);
-            $navigation->runtime->holdFor(HoldReason::None);
+            $navigation->runtime->pauseFor(PauseReason::None);
         }
     }
 }

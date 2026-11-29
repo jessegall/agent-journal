@@ -6,7 +6,7 @@ namespace App\Engine;
 
 use App\Access\Values\FrameGrant;
 use App\Accounts\Enums\CommandEntry;
-use App\Agents\Commands\SettleFrameTimes\SettleFrameTimesCommand;
+use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
 use App\Agents\Values\FrameSettlement;
 use App\Bus\CommandEntrance;
 use App\Bus\Contracts\CommandBus;
@@ -209,9 +209,9 @@ final readonly class TickDelivery
         );
 
         try {
-            $this->access->withinMaintenance(
-                SettleFrameTimesCommand::MAINTENANCE_SCOPE,
-                fn () => $this->commands->run(new SettleFrameTimesCommand($frames)),
+            $this->access->withinCleanup(
+                SaveFrameTimesCommand::CLEANUP_SCOPE,
+                fn () => $this->commands->run(new SaveFrameTimesCommand($frames)),
             );
         } catch (Throwable $failure) {
             $this->log->error('Engine could not settle frame times', ['exception' => $failure]);

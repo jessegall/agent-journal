@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import TextLink from "@kit/TextLink";
+import TextLink from "@library/TextLink";
 import { router, usePage } from "@inertiajs/vue3";
 import { computed, nextTick, onBeforeUnmount, ref } from "vue";
-import Button from "@kit/Button";
-import Icon from "@/components/kit/Icon.vue";
+import Button from "@library/Button";
+import Icon from "@/components/library/Icon.vue";
 import { flashedNoticeToast } from "@/composables/flashedNotice";
 import { notificationToasts } from "@/composables/notificationToasts";
 import { holdsPresentation } from "@/composables/presentationLease";

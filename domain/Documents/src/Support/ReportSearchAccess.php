@@ -6,7 +6,7 @@ namespace Domain\Documents\Support;
 
 /**
  * Who may search reports: an agent whose grant holds reports_read for at least one, limited to those, and every
- * signed-in user of the environment; a hit opens through reports_read, a passage hit at its line.
+ * signed-in user of the environment; a hit opens through reports_read, an excerpt hit at its line.
  */
 final readonly class ReportSearchAccess extends PublicationSearchAccess
 {

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import TextLink from "@kit/TextLink";
+import TextLink from "@library/TextLink";
 import { router } from "@inertiajs/vue3";
-import { chatCandidates, load } from "@kit/loaders";
-import { onPurge } from "@kit/protectedView";
+import { chatCandidates, load } from "@library/loaders";
+import { onPurge } from "@library/protectedView";
 import { computed, onBeforeUnmount, ref } from "vue";
-import Button from "@kit/Button";
+import Button from "@library/Button";
 import type { ConversationData, ParticipantData } from "@generated/types/chat";
 import {
   addMember,

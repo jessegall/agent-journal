@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import Button from "@kit/Button";
-import { onPurge } from "@kit/protectedView";
-import Icon from "@kit/Icon";
-import Textarea from "@kit/Textarea";
-import IconButton from "@kit/IconButton";
-import Menu from "@kit/Menu";
-import MenuItem from "@kit/MenuItem";
+import Button from "@library/Button";
+import { onPurge } from "@library/protectedView";
+import Icon from "@library/Icon";
+import Textarea from "@library/Textarea";
+import IconButton from "@library/IconButton";
+import Menu from "@library/Menu";
+import MenuItem from "@library/MenuItem";
 import { useComposerHeight } from "../../../composables/useComposerHeight";
 import {
   useConversationIntents,

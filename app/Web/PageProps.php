@@ -36,7 +36,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * The props of a declared page: its own result, each section of its slots as a deferred prop, the record open in the
  * inspector, and on Home one optional prop per window. Every prop runs its visibility checks before any reader, so a
- * forged partial request for a hidden prop is denied.
+ * forged partial request for a hidden prop is refused.
  */
 final readonly class PageProps
 {

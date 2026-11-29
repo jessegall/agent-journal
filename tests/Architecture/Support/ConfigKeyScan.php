@@ -20,7 +20,7 @@ final readonly class ConfigKeyScan implements FileScan
         return 'config-keys-1';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         preg_match_all(self::NAMED_KEY, $file->code, $found);
 

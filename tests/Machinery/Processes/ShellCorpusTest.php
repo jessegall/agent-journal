@@ -42,9 +42,9 @@ final class ShellCorpusTest extends TestCase
 
         $this->assertSame(1, $manifest->schemaVersion);
 
-        foreach ($manifest->fixtures as $name => $hash) {
+        foreach ($manifest->fixtures as $name => $digest) {
             $this->assertSame(
-                $hash,
+                $digest,
                 hash_file('sha256', self::CORPUS.'/'.$name),
                 $name,
             );

@@ -25,7 +25,7 @@ final readonly class RestoredScopeScan implements FileScan
         return 'restored-scope-1';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         $printer = new Standard();
         $found = [];

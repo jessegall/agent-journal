@@ -16,8 +16,8 @@ use App\Processes\Resolvers\Support\CheckpointBuilder;
 use App\Processes\Resolvers\Support\LineNormalizer;
 use App\Processes\Values\OutputFrame;
 use App\Processes\Values\OutputRecord;
-use App\Processes\Values\ReaderAssessment;
 use App\Processes\Values\ReaderCheckpoint;
+use App\Processes\Values\ReaderResult;
 use App\Processes\Values\ReadProgress;
 use App\Records\Enums\RecordRole;
 use App\Values\OutputContract;
@@ -56,7 +56,7 @@ final readonly class DeclarativeReader
         return $builder->build();
     }
 
-    public function finish(ReaderCheckpoint $at, PartEnd $end): ReaderAssessment
+    public function finish(ReaderCheckpoint $at, PartEnd $end): ReaderResult
     {
         $builder = new CheckpointBuilder($at, $this->revision);
 
@@ -81,7 +81,7 @@ final readonly class DeclarativeReader
 
         $claimed = $this->claimOf($summary, $final->recordsOf(RecordRole::Outcome), $final->records === []);
 
-        return new ReaderAssessment($final->records, $final->problems, $counts, $progress, $claimed);
+        return new ReaderResult($final->records, $final->problems, $counts, $progress, $claimed);
     }
 
     private function readFrame(CheckpointBuilder $builder, OutputFrame $frame): void

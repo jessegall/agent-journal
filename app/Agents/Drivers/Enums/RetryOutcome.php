@@ -12,7 +12,7 @@ enum RetryOutcome: string
 {
     case Succeeded = 'succeeded';
     case Failed = 'failed';
-    case GaveUp = 'gave_up';
+    case Abandoned = 'abandoned';
     case Refused = 'refused';
     case Cancelled = 'cancelled';
 
@@ -24,7 +24,7 @@ enum RetryOutcome: string
         return match ($this) {
             self::Succeeded => 'succeeded',
             self::Failed => 'failed',
-            self::GaveUp => 'gave up',
+            self::Abandoned => 'abandoned',
             self::Refused => 'refused',
             self::Cancelled => 'cancelled',
         };

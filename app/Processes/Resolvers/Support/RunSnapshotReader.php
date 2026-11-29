@@ -67,10 +67,10 @@ final readonly class RunSnapshotReader
             ->withPurpose(PositionPurpose::Live)
             ->first();
 
-        $assessment = OutputAssessment::findLatestOf($part);
+        $result = OutputAssessment::findLatestOf($part);
         $receipt = $this->receipts->forPart($part->id);
         $receipt = $receipt->isDefined() ? $receipt->get()->receiptId : null;
 
-        return PartSnapshotData::of($part, $activity, $position, $assessment, $receipt);
+        return PartSnapshotData::of($part, $activity, $position, $result, $receipt);
     }
 }

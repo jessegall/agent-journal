@@ -9,7 +9,7 @@ use App\Actors\ActorStore;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\CommandEntrance;
 use App\Bus\Contracts\CommandBus;
-use App\Exceptions\HostCredentialRejected;
+use App\Exceptions\HostCredentialRefused;
 use App\Hosts\Contracts\LocalProjectHosts;
 use App\Hosts\Contracts\SignedHostCalls;
 use App\Hosts\Data\FailedHostCallData;
@@ -73,7 +73,7 @@ final readonly class AuthenticateHost
 
         try {
             $context = $this->servingContext($this->calls->verify($request), $routeRole);
-        } catch (HostCredentialRejected|ApiSignatureInvalid $rejection) {
+        } catch (HostCredentialRefused|ApiSignatureInvalid $rejection) {
             return new JsonResponse(['message' => $rejection->getMessage()], Response::HTTP_UNAUTHORIZED);
         } catch (HostRoleRefused $refusal) {
             return new JsonResponse(['message' => $refusal->getMessage()], Response::HTTP_FORBIDDEN);

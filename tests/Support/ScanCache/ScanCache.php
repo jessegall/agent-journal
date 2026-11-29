@@ -129,7 +129,7 @@ final class ScanCache
                     // A generator's output is judged through its source and its generator, never as written code.
                     $findings = str_contains($content, self::GENERATED)
                         ? []
-                        : $scan->findingsIn(ParsedFile::fromCode($path, $content));
+                        : $scan->resultsIn(ParsedFile::fromCode($path, $content));
                     $stored[$path] = ['hash' => $hash, 'findings' => $findings];
                 }
 

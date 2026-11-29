@@ -8,7 +8,7 @@ use App\Access\AccessSettings;
 use App\Access\Values\OwnerAuthority;
 use App\Actors\Contracts\ActorAttention;
 use App\Actors\Contracts\CurrentActorSetter;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Values\MenuStep;
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Assignments\Contracts\AssignmentTransaction;
@@ -187,7 +187,7 @@ final class RaiseNavigationTest extends TestCase
         $navigation = NavigationRequest::query()->acrossActors()->sole();
         $this->assertSame(['Model: GPT-5', '❯ GPT-6'], $navigation->raise_rows);
         $runtime = AgentRuntime::query()->findOrFail($opened->runtimeId);
-        $this->assertSame(HoldReason::NavigationNeeded, $runtime->hold_reason);
+        $this->assertSame(PauseReason::NavigationNeeded, $runtime->pause_reason);
         $this->assertSame(2, $request->fresh()?->script_step);
         $this->assertCount(1, $this->attention->turnRequests);
     }
@@ -385,7 +385,7 @@ final class RaiseNavigationTest extends TestCase
         $this->assertSame('opened', $this->raiseThroughHost($host, $opened, $request)['answer']);
     }
 
-    public function test_an_entry_the_host_declined_is_not_answered_again(): void
+    public function test_an_entry_the_host_refused_is_not_answered_again(): void
     {
         $this->journal->installInboxes();
         $this->app->instance(AccessSettings::class, new AccessSettings('owner'));
@@ -479,14 +479,14 @@ final class RaiseNavigationTest extends TestCase
      */
     private function uncertainty(
         array $rows,
-        string $fingerprint,
+        string $digest,
         string|null $staleEntry,
         array $sentSteps,
     ): NavigationUncertainty {
         return new NavigationUncertainty(
             NavigationReason::LabelMissing,
             2,
-            $fingerprint,
+            $digest,
             new NavigationScreen($rows, 1, 7),
             $staleEntry,
             $sentSteps,
@@ -534,7 +534,7 @@ final class RaiseNavigationTest extends TestCase
      * The host's raise of the request stalled at its step 2 on the model picker, answered as the host reads it.
      *
      * @param  list<string>  $rows
-     * @param  list<string>  $declined
+     * @param  list<string>  $refused
      * @param  list<string>  $sentSteps  the steps the stale entry's replay already sent
      * @return array<string, mixed>
      */
@@ -543,7 +543,7 @@ final class RaiseNavigationTest extends TestCase
         OpenedRuntime $opened,
         DriverRequest $request,
         array $rows = ['Model: GPT-5', '❯ GPT-6'],
-        array $declined = [],
+        array $refused = [],
         string|null $staleEntry = null,
         array $sentSteps = [],
     ): array {
@@ -554,7 +554,7 @@ final class RaiseNavigationTest extends TestCase
             $request->id,
             $request->attempt_version,
             $this->uncertainty($rows, self::FINGERPRINT, $staleEntry, $sentSteps),
-            $declined,
+            $refused,
         ));
 
         return json_decode((string) json_encode($answer), true, flags: JSON_THROW_ON_ERROR);

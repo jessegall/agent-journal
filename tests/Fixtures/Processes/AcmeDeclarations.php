@@ -60,7 +60,7 @@ final class AcmeDeclarations
             ),
             ExitPolicy::of(
                 ExitBranch::of(0, Outcome::Passed, 'summary.failed == 0'),
-                ExitBranch::of(1, Outcome::Findings, 'summary.failed > 0'),
+                ExitBranch::of(1, Outcome::Results, 'summary.failed > 0'),
             ),
             ProgressPolicy::indeterminate(),
             ReaderReference::required(),

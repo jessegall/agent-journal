@@ -7,7 +7,7 @@ namespace App\Http\Controllers;
 use App\Accounts\Enums\CommandEntry;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\JournalCommands;
-use App\Exceptions\HostCredentialRejected;
+use App\Exceptions\HostCredentialRefused;
 use App\Hosts\Contracts\SignedHostCalls;
 use App\Hosts\Exceptions\ApiSignatureInvalid;
 use App\Http\Requests\Connections\RecoverBindingRequest;
@@ -29,7 +29,7 @@ final readonly class RecoverBindingController
     ): JsonResponse {
         try {
             $host = $calls->verifyRelay($request);
-        } catch (HostCredentialRejected|ApiSignatureInvalid $refusal) {
+        } catch (HostCredentialRefused|ApiSignatureInvalid $refusal) {
             throw BindingUnrecoverable::generic($refusal);
         }
 

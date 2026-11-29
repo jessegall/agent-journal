@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import Button from "@/components/kit/Button.vue";
-import CodeLine from "@/components/kit/CodeLine.vue";
-import Menu from "@/components/kit/Menu.vue";
-import MenuItem from "@/components/kit/MenuItem.vue";
+import Button from "@/components/library/Button.vue";
+import CodeLine from "@/components/library/CodeLine.vue";
+import Menu from "@/components/library/Menu.vue";
+import MenuItem from "@/components/library/MenuItem.vue";
 
 /**
  * One file as numbered code lines with a focusable gutter, in a theme chosen in its own window. A Markdown file offers

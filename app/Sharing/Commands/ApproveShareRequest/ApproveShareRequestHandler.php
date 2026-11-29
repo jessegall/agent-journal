@@ -23,7 +23,7 @@ final readonly class ApproveShareRequestHandler extends SharingCommandHandler
             $command->dispatchedBy(),
             $command->shareId,
             $command->previewId,
-            $command->previewChecksum,
+            $command->previewDigest,
             $duration,
         )->summary;
     }

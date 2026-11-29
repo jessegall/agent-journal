@@ -89,7 +89,7 @@ final class AgentLogLoaderTest extends TestCase
 
         $lines = collect($this->read($this->agentIdOf($opened))->starts[0]->lines);
         $retrying = $lines->filter(fn (AgentLogLineData $line) => $line->type === AgentLogLineType::Retrying);
-        $failure = $lines->sole(fn (AgentLogLineData $line) => $line->type === AgentLogLineType::GaveUp);
+        $failure = $lines->sole(fn (AgentLogLineData $line) => $line->type === AgentLogLineType::Abandoned);
 
         $this->assertCount(2, $retrying);
 
@@ -118,7 +118,7 @@ final class AgentLogLoaderTest extends TestCase
         $this->assertSame(
             [1, 0],
             [
-                $lines->filter(fn (AgentLogLineData $line) => $line->type === AgentLogLineType::GaveUp)->count(),
+                $lines->filter(fn (AgentLogLineData $line) => $line->type === AgentLogLineType::Abandoned)->count(),
                 $lines->filter(fn (AgentLogLineData $line) => $line->type === AgentLogLineType::Retrying)->count(),
             ],
         );
@@ -255,7 +255,7 @@ final class AgentLogLoaderTest extends TestCase
             3,
         ] as $retry) {
             $attempt = $this->retryOf($request, $retry, $now);
-            $attempt->settle($retry === 3 ? RetryOutcome::GaveUp : RetryOutcome::Failed, $evidence);
+            $attempt->settle($retry === 3 ? RetryOutcome::Abandoned : RetryOutcome::Failed, $evidence);
             $now = $attempt->retry_at;
         }
     }

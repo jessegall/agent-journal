@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import Textarea from "@kit/Textarea";
-import Button from "@kit/Button";
-import FormErrors from "@/components/kit/FormErrors.vue";
+import Textarea from "@library/Textarea";
+import Button from "@library/Button";
+import FormErrors from "@/components/library/FormErrors.vue";
 
 /**
  * A text box with its send button, pending state and field errors. It knows nothing of what the text is for, so a

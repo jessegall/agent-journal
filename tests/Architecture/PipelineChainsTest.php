@@ -18,7 +18,7 @@ final class PipelineChainsTest extends TestCase
     {
         $validator = $this->app->make(PipelineValidator::class);
 
-        $this->assertNoFindings($validator->faultsOf($validator->pipelines()));
+        $this->assertNoResults($validator->faultsOf($validator->pipelines()));
         $this->mockArtisan('journal:pipelines')->assertSuccessful();
     }
 
@@ -26,7 +26,7 @@ final class PipelineChainsTest extends TestCase
     {
         $validator = $this->app->make(PipelineValidator::class);
 
-        $this->assertNoFindings($validator->faultsOf([CountTextPipeline::class]));
+        $this->assertNoResults($validator->faultsOf([CountTextPipeline::class]));
         $this->assertSame(
             [
                 'Tests\\Fixtures\\Pipelines\\Broken\\CountDroppedCountPipeline: Tests\\Fixtures\\Pipelines\\DropFirstWord '

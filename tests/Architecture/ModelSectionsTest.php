@@ -66,7 +66,7 @@ final class ModelSectionsTest extends TestCase
     {
         $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/model-sections.php', 'app', 'domain']);
 
-        $this->assertNoFindings(trim($check->output()), self::HOW_TO_FIX.$check->output());
+        $this->assertNoResults(trim($check->output()), self::HOW_TO_FIX.$check->output());
     }
 
     public function test_an_accessor_outside_accessors_and_a_plain_method_inside_it_are_flagged(): void
@@ -140,7 +140,7 @@ final class ModelSectionsTest extends TestCase
 
     public function test_an_accessor_in_accessors_is_clean(): void
     {
-        $this->assertNoFindings(trim($this->checkOutput('tests/Fixtures/ModelSections/AccessorInAccessors.php')));
+        $this->assertNoResults(trim($this->checkOutput('tests/Fixtures/ModelSections/AccessorInAccessors.php')));
     }
 
     private function checkOutput(string $path): string

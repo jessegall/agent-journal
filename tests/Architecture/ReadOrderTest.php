@@ -49,6 +49,6 @@ final class ReadOrderTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($faults);
+        $this->assertNoResults($faults);
     }
 }

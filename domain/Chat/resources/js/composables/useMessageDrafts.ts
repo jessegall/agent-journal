@@ -3,7 +3,7 @@ import {
   isStorageAvailable,
   keepStoredJson,
   readStoredJson,
-} from "@kit/browserStorage";
+} from "@library/browserStorage";
 
 /**
  * Unsent message text per user and chat inbox, kept in this tab's session storage, so browsing, a driver switch or a

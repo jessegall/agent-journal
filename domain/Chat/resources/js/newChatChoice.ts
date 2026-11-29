@@ -1,4 +1,4 @@
-import { forgetStored, keepStoredJson, readStoredJson } from "@kit/browserStorage";
+import { forgetStored, keepStoredJson, readStoredJson } from "@library/browserStorage";
 
 /**
  * What a new chat starts on: the driver family, the account with the sign-in revision seen, the model and the effort.

@@ -9,13 +9,13 @@ use App\Assignments\Storage\DatabaseAutoAssignments;
 use App\Exceptions\AutoAssignmentSizeInvalid;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
-use App\Support\PoolReference;
+use App\Support\CandidatesReference;
 use Tests\Support\TestActors;
 use Tests\TestCase;
 
 /**
  * The stored auto-assignment of an actor and a type: enabled first at revision 1, changed only against the current
- * revision and moved on only when something changed, kept with its pool and size when off, and refused when its pool
+ * revision and moved on only when something changed, kept with its candidates and size when off, and refused when its candidates
  * column does not read.
  */
 final class AutoAssignmentStorageTest extends TestCase
@@ -42,13 +42,13 @@ final class AutoAssignmentStorageTest extends TestCase
         $this->app->make(DatabaseAutoAssignments::class)->enable($this->input(self::open(), 1), 0);
     }
 
-    private function input(PoolReference $pool, int $size): AutoAssignmentInput
+    private function input(CandidatesReference $candidates, int $size): AutoAssignmentInput
     {
-        return new AutoAssignmentInput($this->key, $pool, $size);
+        return new AutoAssignmentInput($this->key, $candidates, $size);
     }
 
-    private static function open(): PoolReference
+    private static function open(): CandidatesReference
     {
-        return new PoolReference('tasks.open', null, []);
+        return new CandidatesReference('tasks.open', null, []);
     }
 }

@@ -6,7 +6,7 @@ namespace App\Agents\Drivers\Commands\RetryDriverRequest;
 
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
-use App\Policies\AgentMaintenancePolicy;
+use App\Policies\AgentCleanupPolicy;
 use App\Support\Command;
 
 /**
@@ -15,7 +15,7 @@ use App\Support\Command;
  *
  * @extends Command<int>
  */
-#[Authorize(AgentMaintenancePolicy::class, AccessType::Edit)]
+#[Authorize(AgentCleanupPolicy::class, AccessType::Edit)]
 final readonly class RetryDriverRequestCommand extends Command
 {
     public function __construct(

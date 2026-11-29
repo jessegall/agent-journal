@@ -10,7 +10,7 @@ use App\Profiles\Enums\ModelTier;
 use App\Profiles\PolicyOverride;
 use App\Profiles\ProfileProposal;
 use App\Profiles\ProposedProfile;
-use App\Profiles\Values\WithheldGrant;
+use App\Profiles\Values\RefusedGrant;
 use App\Values\ProfileBase;
 use App\Values\ProfileKey;
 
@@ -23,7 +23,7 @@ final class TestProposals
     /**
      * @param  list<string>|null  $skillAllowlist
      * @param  list<string>  $requiredSkills
-     * @param  list<WithheldGrant>  $withheldGrants
+     * @param  list<RefusedGrant>  $refusedGrants
      */
     public static function profile(
         string $key,
@@ -32,7 +32,7 @@ final class TestProposals
         ModelTier $tier = ModelTier::Inventive,
         array|null $skillAllowlist = null,
         array $requiredSkills = [],
-        array $withheldGrants = [],
+        array $refusedGrants = [],
         InstancePolicy $instances = InstancePolicy::Reusable,
         string $preferredDriver = DefaultDrivers::CLAUDE_CODE,
     ): ProposedProfile {
@@ -48,7 +48,7 @@ final class TestProposals
             null,
             PolicyOverride::none(),
             [],
-            $withheldGrants,
+            $refusedGrants,
             instances: $instances,
         );
     }

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { TerminalSignInRowData } from '@generated/types/connections';
 import { revoke as revokeSignIn } from '@generated/routes/connections/devices';
-import ConfirmAction from '@kit/ConfirmAction';
-import { dateTime } from '@kit/format';
+import ConfirmAction from '@library/ConfirmAction';
+import { dateTime } from '@library/format';
 import { router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 

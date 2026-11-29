@@ -31,7 +31,7 @@ trait SearchesText
      * A short piece of the text around the first place the words appear: the body first, then the abstract, then
      * the title.
      */
-    public function snippetFor(string $words): string
+    public function excerptFor(string $words): string
     {
         foreach ([
             $this->body,

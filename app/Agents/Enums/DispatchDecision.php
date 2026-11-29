@@ -10,5 +10,5 @@ namespace App\Agents\Enums;
 enum DispatchDecision: string
 {
     case Approved = 'approved';
-    case Declined = 'declined';
+    case Refused = 'declined';
 }

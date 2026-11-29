@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { timeOfDay } from "@kit/format";
+import { timeOfDay } from "@library/format";
 import { Link } from "@inertiajs/vue3";
-import type { MessagesExcerptNode } from "@kit/dockCards";
+import type { MessagesExcerptNode } from "@library/dockCards";
 
 /**
  * A few messages as plain text, with who wrote each and when, and the conversation's page when it may be opened.

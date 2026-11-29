@@ -17,9 +17,9 @@ final readonly class EndTerminalViewsOnTick implements EngineListener
 {
     public function __construct(private CommandBus $commands) {}
 
-    public function maintenanceScope(): string
+    public function cleanupScope(): string
     {
-        return EndTerminalViewsCommand::MAINTENANCE_SCOPE;
+        return EndTerminalViewsCommand::CLEANUP_SCOPE;
     }
 
     public function __invoke(EngineTicked $event): void

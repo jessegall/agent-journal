@@ -1,5 +1,5 @@
-import type { IconName } from '@kit/Icon';
-import type { StateTone } from '@kit/StateBadge';
+import type { IconName } from '@library/Icon';
+import type { StateTone } from '@library/StateBadge';
 import type { PlanCardData, PlanType, PlanStatus } from '@generated/types/plans';
 
 /**

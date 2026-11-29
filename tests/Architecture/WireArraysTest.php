@@ -28,7 +28,7 @@ final class WireArraysTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($found, self::HOW_TO_FIX.implode("\n", $found));
+        $this->assertNoResults($found, self::HOW_TO_FIX.implode("\n", $found));
     }
 
     public function test_a_hand_made_array_for_the_wire_is_caught(): void

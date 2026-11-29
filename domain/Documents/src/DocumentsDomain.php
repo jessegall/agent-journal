@@ -86,7 +86,7 @@ use Domain\Documents\Exceptions\DraftConflict;
 use Domain\Documents\Exceptions\DraftHeld;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Exceptions\ReportMissing;
-use Domain\Documents\Exceptions\SettlementDenied;
+use Domain\Documents\Exceptions\SettlementRefused;
 use Domain\Documents\Exceptions\StaleRead;
 use Domain\Documents\Http\Controllers\AskDocumentFeedbackPageController;
 use Domain\Documents\Http\Controllers\CloseDraftPageController;
@@ -225,7 +225,7 @@ final class DocumentsDomain extends Domain implements
                 RecoverDocumentCommand::class,
             )
             ->exceptions(
-                SettlementDenied::class,
+                SettlementRefused::class,
                 StaleRead::class,
                 DraftMissing::class,
                 DraftHeld::class,

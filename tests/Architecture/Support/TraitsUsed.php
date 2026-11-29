@@ -21,7 +21,7 @@ final readonly class TraitsUsed implements FileScan
         return 'traits-used-1';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         $traits = [];
 

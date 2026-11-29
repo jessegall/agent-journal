@@ -11,7 +11,7 @@ use App\Bus\Contracts\CommandClassifier;
 use App\CommandRules\ActiveRules;
 use App\CommandRules\Enums\CommandClass;
 use App\CommandRules\Enums\NodeType;
-use App\CommandRules\Enums\RequestHoldReason;
+use App\CommandRules\Enums\RequestPauseReason;
 use App\Processes\Data\ExplainedNodeData;
 use App\Processes\Data\ExplanationData;
 use App\Processes\Data\HeldPartData;
@@ -34,7 +34,7 @@ use App\Values\UnresolvedFact;
  */
 final readonly class Explanations
 {
-    private const int SNIPPET_BYTES = 200;
+    private const int EXCERPT_BYTES = 200;
 
     public function __construct(
         private TreeParser $syntax,
@@ -83,7 +83,7 @@ final readonly class Explanations
 
             if (! $part->isKnown()) {
                 $code = $part->unresolved === [] ? 'command-unknown' : $part->unresolved[0]->type->value;
-                $held[] = new HeldPartData($part->node, $code, $operation, RequestHoldReason::UnknownCommand->value);
+                $held[] = new HeldPartData($part->node, $code, $operation, RequestPauseReason::UnknownCommand->value);
 
                 continue;
             }
@@ -93,7 +93,7 @@ final readonly class Explanations
                     continue;
                 }
 
-                $reason = RequestHoldReason::ReaderRequired->value;
+                $reason = RequestPauseReason::ReaderRequired->value;
                 $held[] = new HeldPartData($part->node, 'reader_required', $contract->operation, $reason);
             }
         }
@@ -103,7 +103,7 @@ final readonly class Explanations
 
     private function nodeOf(ShellTree $tree, ShellNode $node, Classification $classification): ExplainedNodeData
     {
-        $snippet = $node->type === NodeType::HereDocument
+        $excerpt = $node->type === NodeType::HereDocument
             ? '(here-document body left out)'
             : self::safe($this->sliceWithoutBodies($tree, $node->range));
 
@@ -125,7 +125,7 @@ final readonly class Explanations
             $node->id,
             $node->type->value,
             $node->isRoot ? null : $node->parent,
-            $snippet,
+            $excerpt,
             array_map(fn (Redirect $redirect) => $this->redirectOf($tree, $redirect), $node->redirects),
             $program?->family,
             $program === null ? null : self::safe($program->original),
@@ -181,8 +181,8 @@ final readonly class Explanations
     {
         $escaped = addcslashes($text, "\0..\37\177");
 
-        if (strlen($escaped) > self::SNIPPET_BYTES) {
-            return substr($escaped, 0, self::SNIPPET_BYTES).'...';
+        if (strlen($escaped) > self::EXCERPT_BYTES) {
+            return substr($escaped, 0, self::EXCERPT_BYTES).'...';
         }
 
         return $escaped;

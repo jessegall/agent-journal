@@ -13,7 +13,7 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * An agent lists the pools an agent takes records from on its own: nothing is sent on.
+ * An agent lists the candidate sets an agent takes records from on its own: nothing is sent on.
  */
 #[TestsRoute('POST', 'assignments.agent.auto.list')]
 final class AgentAutoListPostTest extends GuardedRouteEntryTestCase

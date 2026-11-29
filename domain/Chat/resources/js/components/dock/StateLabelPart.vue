@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { StateLabelNode } from "@kit/dockCards";
-import ToneLabel from "@kit/ToneLabel";
+import type { StateLabelNode } from "@library/dockCards";
+import ToneLabel from "@library/ToneLabel";
 
 /**
  * A short state word in its tone: the dock's adapter onto the kit's shared tone label.

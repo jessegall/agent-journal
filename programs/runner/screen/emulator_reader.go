@@ -28,7 +28,7 @@ type EmulatorReader struct {
 	version          uint64
 	feedRefused      bool
 	resizeRefused    bool
-	screenHash       uint64
+	screenDigest       uint64
 	screenGeneration uint64
 }
 
@@ -235,18 +235,18 @@ func (reader *EmulatorReader) countGenerations() {
 	reader.countScreenGeneration(snapshot)
 
 	for _, region := range reader.regions {
-		hash := fnv.New64a()
+		digest := fnv.New64a()
 		if rows, found := region.Rows(snapshot); found {
 			for row := rows.First; row < rows.Last && row < len(snapshot.Rows); row++ {
-				hash.Write([]byte(snapshot.Rows[row]))
-				hash.Write([]byte{'\n'})
+				digest.Write([]byte(snapshot.Rows[row]))
+				digest.Write([]byte{'\n'})
 			}
 		} else {
-			hash.Write([]byte{0})
+			digest.Write([]byte{0})
 		}
 
 		name := region.Name()
-		if sum := hash.Sum64(); sum != reader.hashes[name] {
+		if sum := digest.Sum64(); sum != reader.hashes[name] {
 			reader.hashes[name] = sum
 			reader.generations[name]++
 		}
@@ -255,13 +255,13 @@ func (reader *EmulatorReader) countGenerations() {
 
 // countScreenGeneration raises the whole-screen generation when the text of any row changed since the last count.
 func (reader *EmulatorReader) countScreenGeneration(snapshot contracts.Snapshot) {
-	hash := fnv.New64a()
+	digest := fnv.New64a()
 	for _, text := range snapshot.Rows {
-		hash.Write([]byte(text))
-		hash.Write([]byte{'\n'})
+		digest.Write([]byte(text))
+		digest.Write([]byte{'\n'})
 	}
-	if sum := hash.Sum64(); sum != reader.screenHash {
-		reader.screenHash = sum
+	if sum := digest.Sum64(); sum != reader.screenDigest {
+		reader.screenDigest = sum
 		reader.screenGeneration++
 	}
 }

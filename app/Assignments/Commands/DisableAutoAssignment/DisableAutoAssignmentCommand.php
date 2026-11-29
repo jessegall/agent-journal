@@ -13,7 +13,7 @@ use App\Support\AutoAssignmentKey;
 use App\Support\Command;
 
 /**
- * Turns an actor's auto-assignment of one type off against the revision the caller read, keeping its pool and size.
+ * Turns an actor's auto-assignment of one type off against the revision the caller read, keeping its candidates and size.
  *
  * @extends Command<AutoAssignmentChange>
  */

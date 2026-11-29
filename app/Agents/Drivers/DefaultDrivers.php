@@ -9,13 +9,13 @@ use App\Agents\Drivers\Capabilities\CodexTerminalCapabilities;
 use App\Agents\Drivers\Capabilities\HeadlessCapabilities;
 use App\Agents\Drivers\Capabilities\TerminalCapabilities;
 use App\Agents\Drivers\Contracts\DriverCapabilities;
-use App\Agents\Drivers\Contracts\RuntimeHandling;
+use App\Agents\Drivers\Contracts\RuntimeRunner;
 use App\Agents\Drivers\Enums\DriverCapability;
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Drivers\Enums\MarkTone;
 use App\Agents\Drivers\Enums\SignInCodeDirection;
-use App\Agents\Drivers\Handling\HostHandling;
-use App\Agents\Drivers\Handling\TurnHandling;
+use App\Agents\Drivers\Runners\HostRunner;
+use App\Agents\Drivers\Runners\TurnRunner;
 use App\Agents\Values\ProviderKey;
 use App\Values\DriverFamily;
 use App\Values\DriverKey;
@@ -95,7 +95,7 @@ final readonly class DefaultDrivers
                 DriverType::Terminal,
                 'Claude Code',
                 TerminalCapabilities::class,
-                HostHandling::class,
+                HostRunner::class,
             ),
             self::registration(
                 'claude-code-headless',
@@ -103,7 +103,7 @@ final readonly class DefaultDrivers
                 DriverType::Headless,
                 'Claude Code',
                 HeadlessCapabilities::class,
-                TurnHandling::class,
+                TurnRunner::class,
             ),
             self::registration(
                 'codex',
@@ -111,7 +111,7 @@ final readonly class DefaultDrivers
                 DriverType::Terminal,
                 'Codex',
                 CodexTerminalCapabilities::class,
-                HostHandling::class,
+                HostRunner::class,
             ),
             self::registration(
                 'codex-headless',
@@ -119,14 +119,14 @@ final readonly class DefaultDrivers
                 DriverType::Headless,
                 'Codex',
                 CodexHeadlessCapabilities::class,
-                TurnHandling::class,
+                TurnRunner::class,
             ),
         ];
     }
 
     /**
      * @param  class-string<DriverCapabilities>  $capabilities
-     * @param  class-string<RuntimeHandling>  $handling
+     * @param  class-string<RuntimeRunner>  $runner
      */
     private static function registration(
         string $key,
@@ -134,7 +134,7 @@ final readonly class DefaultDrivers
         DriverType $driverType,
         string $label,
         string $capabilities,
-        string $handling,
+        string $runner,
     ): DriverRegistration {
         return new DriverRegistration(
             DriverKey::from($key),
@@ -147,7 +147,7 @@ final readonly class DefaultDrivers
             $family,
             $capabilities,
             [DriverCapability::Run, DriverCapability::HookMethods],
-            $handling,
+            $runner,
         );
     }
 }

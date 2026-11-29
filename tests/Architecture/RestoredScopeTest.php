@@ -32,7 +32,7 @@ final class RestoredScopeTest extends TestCase
             glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: [],
         )];
 
-        $this->assertNoFindings($this->restoredIn($folders), self::HOW_TO_FIX);
+        $this->assertNoResults($this->restoredIn($folders), self::HOW_TO_FIX);
     }
 
     public function test_a_holder_set_and_restored_by_hand_is_found(): void

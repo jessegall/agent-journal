@@ -113,7 +113,7 @@ final readonly class ProblemRepairs
             return;
         }
 
-        if ($intent->fingerprint !== $problem->fingerprint || ! $this->preferences->allowsClaim($problem, $intent)) {
+        if ($intent->digest !== $problem->fingerprint || ! $this->preferences->allowsClaim($problem, $intent)) {
             $problem->releaseQueue();
 
             return;

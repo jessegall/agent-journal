@@ -25,7 +25,7 @@ final readonly class GatewayRuns
      */
     public function hold(string $runId): void
     {
-        if (! ShareInstallation::create()->holdFor($runId)) {
+        if (! ShareInstallation::create()->pauseFor($runId)) {
             return;
         }
 

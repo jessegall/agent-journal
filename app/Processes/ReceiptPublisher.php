@@ -18,7 +18,7 @@ final readonly class ReceiptPublisher
 
     public function publish(VerifiedOutput $verified): ResultReceipt
     {
-        $stored = OutputAssessment::query()->findOrFail($verified->assessment->id);
+        $stored = OutputAssessment::query()->findOrFail($verified->result->id);
         $checked = $this->validator->verify($stored);
 
         $earlier = ResultReceipt::query()

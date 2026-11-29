@@ -50,7 +50,7 @@ final class PruneShareAuditTest extends SharingTestCase
         $this->travelBack();
         $this->travelTo(CarbonImmutable::now()->subDays(31));
         $this->audit($live, ShareAuditType::ReadAllowed);
-        $this->audit($live, ShareAuditType::ReadDenied);
+        $this->audit($live, ShareAuditType::ReadRefused);
         $this->travelBack();
         $this->audit($live, ShareAuditType::ReadAllowed);
 

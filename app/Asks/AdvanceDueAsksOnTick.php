@@ -29,9 +29,9 @@ final readonly class AdvanceDueAsksOnTick implements EngineListener
         private ServerClock $clock,
     ) {}
 
-    public function maintenanceScope(): string
+    public function cleanupScope(): string
     {
-        return AdvanceAskCommand::MAINTENANCE_SCOPE;
+        return AdvanceAskCommand::CLEANUP_SCOPE;
     }
 
     public function __invoke(EngineTicked $event): void

@@ -18,12 +18,12 @@ final class AgentTextKeyTest extends TestCase
 
     public function test_every_key_asked_for_is_registered(): void
     {
-        $this->assertNoFindings(array_values(array_diff($this->usedKeys(), $this->registeredKeys())));
+        $this->assertNoResults(array_values(array_diff($this->usedKeys(), $this->registeredKeys())));
     }
 
     public function test_every_registered_key_is_asked_for(): void
     {
-        $this->assertNoFindings(array_values(array_diff($this->registeredKeys(), $this->usedKeys())));
+        $this->assertNoResults(array_values(array_diff($this->registeredKeys(), $this->usedKeys())));
     }
 
     public function test_a_key_is_written_out_where_it_is_asked_for(): void
@@ -40,7 +40,7 @@ final class AgentTextKeyTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($built);
+        $this->assertNoResults($built);
     }
 
     /**

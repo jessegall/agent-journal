@@ -20,8 +20,8 @@ use App\Events\Messages\MessageSent;
 use App\Events\Processes\BundleActivated;
 use App\Events\Processes\EvidenceFoundInvalid;
 use App\Events\Processes\OutputChunkCommitted;
+use App\Events\Processes\ProposedRuleRefused;
 use App\Events\Processes\RuleActivated;
-use App\Events\Processes\RuleRejected;
 use App\Events\Processes\RuleRetired;
 use App\Events\Processes\RunChanged;
 use App\Events\Sessions\AccountSettingsRequested;
@@ -59,12 +59,12 @@ use Domain\Documents\Events\ReportFiled;
 use Domain\Plans\Events\PlanCancelled;
 use Domain\Plans\Events\PlanFinished;
 use Domain\Plans\Events\PlanProgressChanged;
+use Domain\Plans\Events\PlanReviewCancelled;
 use Domain\Plans\Events\PlanReviewDecided;
 use Domain\Plans\Events\PlanReviewRequested;
-use Domain\Plans\Events\PlanReviewWithdrawn;
 use Domain\Plans\Events\PlanStarted;
 use Domain\Rules\Events\RuleApproved;
-use Domain\Rules\Events\RuleDenied;
+use Domain\Rules\Events\RuleRefused;
 use Domain\Rules\Events\RuleRemoved;
 use Domain\Sequences\Events\SequenceStarted;
 use Domain\Tasks\Events\TaskBlocked;
@@ -93,7 +93,7 @@ final class EventPayloads
             AgentHoldReleased::class => [
                 'fields' => [
                     'runtimeId' => 'string',
-                    'hold' => 'App\Agents\Drivers\Enums\HoldReason',
+                    'hold' => 'App\Agents\Drivers\Enums\PauseReason',
                     'actor' => 'App\Support\ActorReference',
                     'reason' => 'string',
                 ],
@@ -249,7 +249,7 @@ final class EventPayloads
                     'reason' => 'string',
                 ],
             ],
-            RuleRejected::class => [
+            ProposedRuleRefused::class => [
                 'fields' => [
                     'proposalId' => 'string',
                     'authorType' => 'string',
@@ -415,7 +415,7 @@ final class EventPayloads
                     'planNumber' => 'int',
                 ],
             ],
-            PlanReviewWithdrawn::class => [
+            PlanReviewCancelled::class => [
                 'fields' => [
                     'planId' => 'string',
                     'editionId' => 'string',
@@ -432,7 +432,7 @@ final class EventPayloads
                     'ruleId' => 'string',
                 ],
             ],
-            RuleDenied::class => [
+            RuleRefused::class => [
                 'fields' => [
                     'ruleId' => 'string',
                 ],

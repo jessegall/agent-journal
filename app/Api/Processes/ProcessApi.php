@@ -257,7 +257,7 @@ final readonly class ProcessApi
         string $proposal,
         CallKey $requestKey = new CallKey(),
     ): ProposalStateChanged {
-        return $this->sender->send(WithdrawProposalPayload::from([
+        return $this->sender->send(CancelProposalPayload::from([
             'proposal' => $proposal,
             'requestKey' => $requestKey,
         ]));

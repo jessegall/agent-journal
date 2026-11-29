@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import Textarea from "@kit/Textarea";
+import Textarea from "@library/Textarea";
 import { computed, ref, useId, watch } from "vue";
-import Button from "@kit/Button";
+import Button from "@library/Button";
 import TerminalRow from "./TerminalRow.vue";
 import type { TerminalPresentation } from "./useTerminalController";
 

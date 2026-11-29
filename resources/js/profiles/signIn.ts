@@ -4,9 +4,9 @@ import type {
     SignInReceiptData,
 } from '@generated/types/accounts';
 import { challenge } from '@generated/routes/accounts';
-import type { DriverLook } from '@kit/appContext';
-import { accountsSignInReceipt, load } from '@kit/loaders';
-import { xsrfToken } from '@kit/xsrfToken';
+import type { DriverLook } from '@library/appContext';
+import { accountsSignInReceipt, load } from '@library/loaders';
+import { xsrfToken } from '@library/xsrfToken';
 
 export type SignInChallenge = { address: string | null; code: string | null };
 

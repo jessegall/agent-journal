@@ -100,7 +100,7 @@ final readonly class SignInCompletion
 
         $account->signedInAgain($attempt, $identity, $staging, $now);
         $selection->chooseFirst($account);
-        $this->notices->resolveOpen($driver, $now);
+        $this->notices->closeOpen($driver, $now);
     }
 
     /**

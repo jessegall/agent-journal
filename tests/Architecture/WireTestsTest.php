@@ -48,7 +48,7 @@ final class WireTestsTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($misplaced, self::HOW_TO_PLACE);
+        $this->assertNoResults($misplaced, self::HOW_TO_PLACE);
     }
 
     public function test_no_test_file_calls_a_mock_by_its_old_name(): void
@@ -65,7 +65,7 @@ final class WireTestsTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($named, self::HOW_TO_NAME);
+        $this->assertNoResults($named, self::HOW_TO_NAME);
     }
 
     /**

@@ -32,6 +32,6 @@ final class ConfigKeysTest extends TestCase
 
         sort($missing);
 
-        $this->assertNoFindings($missing);
+        $this->assertNoResults($missing);
     }
 }

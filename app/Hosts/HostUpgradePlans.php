@@ -55,7 +55,7 @@ final readonly class HostUpgradePlans
         $published = $this->releases->hasCompatibleRelease() ? $this->releases->current()->version : '';
 
         return match (true) {
-            ! $host->carriesOut(HostInstructionType::Upgrade) => HostUpgradeRefused::forNoUpgrade($host->id),
+            ! $host->canRun(HostInstructionType::Upgrade) => HostUpgradeRefused::forNoUpgrade($host->id),
             $host->arrangement->isContained() => HostUpgradeRefused::forContained($host->id),
             $host->release === null => HostUpgradeRefused::forUnknownRelease($host->id),
             $host->release === $release => HostUpgradeRefused::forCurrentRelease($host->id, $release),

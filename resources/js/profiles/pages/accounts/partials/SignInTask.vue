@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import SwitchCase from '@kit/SwitchCase';
+import SwitchCase from '@library/SwitchCase';
 import type {
     SignInAttemptData,
     SignInMethodData,
 } from '@generated/types/accounts';
-import Button from '@kit/Button';
-import Spinner from '@kit/Spinner';
-import Field from '@kit/Field';
+import Button from '@library/Button';
+import Spinner from '@library/Spinner';
+import Field from '@library/Field';
 import { computed, ref, useId, watch } from 'vue';
 import ChosenSignIn from './ChosenSignIn.vue';
-import { useAppContext } from '@kit/appContext';
+import { useAppContext } from '@library/appContext';
 import { codeDirection } from '../../../signIn';
 import type { SignInActions } from '../../../signInActions';
 

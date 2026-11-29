@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
-import SegmentedControl from "@kit/SegmentedControl";
-import Select from "@kit/Select";
-import { accountsPage } from "@kit/sessionStarts";
+import SegmentedControl from "@library/SegmentedControl";
+import Select from "@library/Select";
+import { accountsPage } from "@library/sessionStarts";
 import type { DriverChoiceState } from "../../../composables/useDriverChoice";
 
 /**

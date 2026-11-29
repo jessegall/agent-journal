@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Terminals\Screens;
 
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Hosts\Protocol\Payloads\HostFramePayload;
 use App\Terminals\Screens\Contracts\ScreenRegion;
 
@@ -24,7 +24,7 @@ final readonly class MenuFamily
      */
     private function __construct(
         public string $name,
-        public HoldReason $hold,
+        public PauseReason $hold,
         public ScreenRegion $options,
         public array $keywords,
         public int $stillMs,
@@ -32,7 +32,7 @@ final readonly class MenuFamily
         public bool $isSecret,
     ) {}
 
-    public static function of(string $name, HoldReason $hold, ScreenRegion $options, string ...$keywords): self
+    public static function of(string $name, PauseReason $hold, ScreenRegion $options, string ...$keywords): self
     {
         return new self($name, $hold, $options, array_values($keywords), self::STILL_MS, null, false);
     }

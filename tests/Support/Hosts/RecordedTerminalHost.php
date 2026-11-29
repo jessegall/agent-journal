@@ -140,7 +140,7 @@ final class RecordedTerminalHost implements HostChannel
 
     public function guardFor(int $from, int $to): RowGuard
     {
-        return new RowGuard($from, $to, $this->hashOf($from, $to));
+        return new RowGuard($from, $to, $this->digestOf($from, $to));
     }
 
     /**
@@ -170,10 +170,10 @@ final class RecordedTerminalHost implements HostChannel
         int $inputGeneration,
         HostInstructionSource $source,
     ): string {
-        $hash = $this->hashOf($rows->from, $rows->to);
+        $digest = $this->digestOf($rows->from, $rows->to);
 
-        if ($hash !== $rows->hash) {
-            return $this->answer(['status' => 'refused', 'refusal' => 'guard_moved', 'facts' => ['row_hash' => $hash]]);
+        if ($digest !== $rows->digest) {
+            return $this->answer(['status' => 'refused', 'refusal' => 'guard_moved', 'facts' => ['row_hash' => $digest]]);
         }
 
         $this->typed .= $bytes;
@@ -343,7 +343,7 @@ final class RecordedTerminalHost implements HostChannel
         return $this->answer($this->recordedAnswers->to(HostInstructionType::ClosePrivate));
     }
 
-    private function hashOf(int $from, int $to): string
+    private function digestOf(int $from, int $to): string
     {
         return hash('sha256', implode("\n", array_slice($this->rows(), $from, $to - $from + 1)));
     }

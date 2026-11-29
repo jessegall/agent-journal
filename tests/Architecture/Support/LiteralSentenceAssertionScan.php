@@ -29,7 +29,7 @@ final readonly class LiteralSentenceAssertionScan implements FileScan
         return 'literal-sentence-assertions-6';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         $finder = new NodeFinder();
         $calls = [
@@ -37,15 +37,15 @@ final readonly class LiteralSentenceAssertionScan implements FileScan
             ...$finder->findInstanceOf($file->statements, Expr\StaticCall::class),
         ];
         usort($calls, fn (Node $first, Node $second) => $first->getStartFilePos() <=> $second->getStartFilePos());
-        $findings = [];
+        $results = [];
 
         foreach (array_filter($calls, self::isAssertion(...)) as $call) {
             foreach (self::sentencesOf($call) as $sentence) {
-                $findings[] = ['line' => $call->getStartLine(), 'sentence' => $sentence];
+                $results[] = ['line' => $call->getStartLine(), 'sentence' => $sentence];
             }
         }
 
-        return $findings;
+        return $results;
     }
 
     private static function isAssertion(Expr\MethodCall|Expr\StaticCall $node): bool

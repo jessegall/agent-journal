@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Assignments\Contracts;
 
 use App\Assignments\AutoAssignerDefinition;
-use App\Assignments\PoolDefinition;
+use App\Assignments\CandidatesDefinition;
 
 /**
- * A domain that declares auto-assigners for its assignable types and pools to draw records from.
+ * A domain that declares auto-assigners for its assignable types and candidate sets to draw records from.
  */
 interface AutoAssignmentProvider
 {
@@ -18,7 +18,7 @@ interface AutoAssignmentProvider
     public function autoAssigners(): array;
 
     /**
-     * @return list<PoolDefinition>
+     * @return list<CandidatesDefinition>
      */
-    public function assignmentPools(): array;
+    public function assignmentCandidates(): array;
 }

@@ -10,7 +10,7 @@ use App\Agents\Commands\RequestTurn\RequestTurnCommand;
 use App\Agents\Drivers\Commands\NotifyRequestProgress\NotifyRequestProgressCommand;
 use App\Agents\Drivers\Commands\NotifyRuntimeActivity\NotifyRuntimeActivityCommand;
 use App\Agents\Drivers\Enums\DriverOperation;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Drivers\Values\RequestReportBinding;
@@ -69,7 +69,7 @@ final class NotifyRuntimeActivityTest extends TestCase
                 $host->hostId,
                 $opened->runtimeId,
                 RuntimeActivity::Idle,
-                HoldReason::None,
+                PauseReason::None,
                 1,
             ),
         );
@@ -92,7 +92,7 @@ final class NotifyRuntimeActivityTest extends TestCase
                 $host->hostId,
                 $opened->runtimeId,
                 RuntimeActivity::Idle,
-                HoldReason::None,
+                PauseReason::None,
                 1,
             ),
         );
@@ -118,7 +118,7 @@ final class NotifyRuntimeActivityTest extends TestCase
                 $host->hostId,
                 $opened->runtimeId,
                 RuntimeActivity::Idle,
-                HoldReason::None,
+                PauseReason::None,
                 1,
             ),
         );
@@ -146,7 +146,7 @@ final class NotifyRuntimeActivityTest extends TestCase
                 $host->hostId,
                 $opened->runtimeId,
                 RuntimeActivity::Idle,
-                HoldReason::None,
+                PauseReason::None,
                 2,
             ),
         );
@@ -162,7 +162,7 @@ final class NotifyRuntimeActivityTest extends TestCase
                 $host->hostId,
                 $opened->runtimeId,
                 RuntimeActivity::Running,
-                HoldReason::None,
+                PauseReason::None,
                 2,
             ),
         );
@@ -172,7 +172,7 @@ final class NotifyRuntimeActivityTest extends TestCase
                 $host->hostId,
                 $opened->runtimeId,
                 RuntimeActivity::Idle,
-                HoldReason::None,
+                PauseReason::None,
                 1,
             ));
             $this->fail('A stale report was applied.');
@@ -200,7 +200,7 @@ final class NotifyRuntimeActivityTest extends TestCase
             $host->hostId,
             $runtime->id,
             RuntimeActivity::Running,
-            HoldReason::NavigationNeeded,
+            PauseReason::NavigationNeeded,
             $runtime->process_generation,
         ));
         $ends = [
@@ -223,7 +223,7 @@ final class NotifyRuntimeActivityTest extends TestCase
             ));
         }
 
-        $this->assertSame(HoldReason::NavigationNeeded, $runtime->fresh()?->hold_reason);
+        $this->assertSame(PauseReason::NavigationNeeded, $runtime->fresh()?->pause_reason);
         $gone = DriverRequest::query()->findOrFail($unavailable->requestId);
         $this->assertSame(
             [RequestProgress::Unavailable, RequestOutcome::EntryUnavailable],
@@ -244,7 +244,7 @@ final class NotifyRuntimeActivityTest extends TestCase
                 $host->hostId,
                 $opened->runtimeId,
                 RuntimeActivity::Running,
-                HoldReason::None,
+                PauseReason::None,
                 3,
             ),
         );
@@ -266,7 +266,7 @@ final class NotifyRuntimeActivityTest extends TestCase
             $host->hostId,
             $runtime->id,
             RuntimeActivity::Idle,
-            HoldReason::None,
+            PauseReason::None,
             $runtime->process_generation,
             3,
         ));

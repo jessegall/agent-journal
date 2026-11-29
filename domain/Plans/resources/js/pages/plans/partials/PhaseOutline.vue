@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { nextTick, reactive, ref, useId, watch } from 'vue';
-import Button from '@kit/Button';
-import CountedProgress from '@kit/CountedProgress';
-import Disclosure from '@kit/Disclosure';
-import { useWindowReload } from '@kit/useWindowQuery';
+import Button from '@library/Button';
+import CountedProgress from '@library/CountedProgress';
+import Disclosure from '@library/Disclosure';
+import { useWindowReload } from '@library/useWindowQuery';
 import type { PhaseHeadingData, PlanOutlineData } from '@generated/types/plans';
 import PhaseTaskList from './PhaseTaskList.vue';
 import { currentPhaseRule, progressText } from '../../../planLooks';

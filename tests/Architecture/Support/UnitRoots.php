@@ -53,9 +53,9 @@ final readonly class UnitRoots
     {
         $roots = [];
 
-        foreach (ScanCache::findingsByFile(new CodeReferenceScan(), DomainFiles::in($folders)) as $findings) {
-            $declared = self::valuesOf($findings, CodeReferenceScan::DECLARES);
-            $named = self::valuesOf($findings, CodeReferenceScan::NAMES);
+        foreach (ScanCache::findingsByFile(new CodeReferenceScan(), DomainFiles::in($folders)) as $results) {
+            $declared = self::valuesOf($results, CodeReferenceScan::DECLARES);
+            $named = self::valuesOf($results, CodeReferenceScan::NAMES);
             $ownsUnit = array_intersect($named, self::UNIT_OWNERS) !== [];
 
             foreach ($declared as $class) {
@@ -95,9 +95,9 @@ final readonly class UnitRoots
 
         $listeners = [];
 
-        foreach (ScanCache::findingsByFile(new CodeReferenceScan(), DomainFiles::in($folders)) as $findings) {
-            if (array_intersect(self::valuesOf($findings, CodeReferenceScan::SERVES), $heldRequests) !== []) {
-                array_push($listeners, ...self::valuesOf($findings, CodeReferenceScan::DECLARES));
+        foreach (ScanCache::findingsByFile(new CodeReferenceScan(), DomainFiles::in($folders)) as $results) {
+            if (array_intersect(self::valuesOf($results, CodeReferenceScan::SERVES), $heldRequests) !== []) {
+                array_push($listeners, ...self::valuesOf($results, CodeReferenceScan::DECLARES));
             }
         }
 
@@ -105,14 +105,14 @@ final readonly class UnitRoots
     }
 
     /**
-     * @param  list<string>  $findings
+     * @param  list<string>  $results
      * @return list<string>
      */
-    private static function valuesOf(array $findings, string $prefix): array
+    private static function valuesOf(array $results, string $prefix): array
     {
         return array_values(array_map(
-            fn (string $finding) => substr($finding, strlen($prefix)),
-            array_filter($findings, fn (string $finding) => str_starts_with($finding, $prefix)),
+            fn (string $result) => substr($result, strlen($prefix)),
+            array_filter($results, fn (string $result) => str_starts_with($result, $prefix)),
         ));
     }
 

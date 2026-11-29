@@ -79,7 +79,7 @@ final class TaskWait extends JournalModel implements ReadableModel
     /**
      * Waives the wait for the actor with a reason; the dependent no longer waits on it.
      */
-    public function waive(ActorReference $actor, string $reason): void
+    public function skipWait(ActorReference $actor, string $reason): void
     {
         $this->waived_at = CarbonImmutable::now();
         $this->waived_by_type = $actor->type;
@@ -91,7 +91,7 @@ final class TaskWait extends JournalModel implements ReadableModel
             $this->id,
             $this->dependent_task_id,
             $this->prerequisite_task_id,
-            TaskWaitChange::Waived,
+            TaskWaitChange::Skipped,
         ));
     }
 
@@ -112,18 +112,18 @@ final class TaskWait extends JournalModel implements ReadableModel
 
     // ----------[ Predicates ]----------
 
-    public function isWaived(): bool
+    public function isSkipped(): bool
     {
         return $this->waived_at !== null;
     }
 
     /**
-     * The one rule of a wait: met once it is waived or its prerequisite is finished. Open, started, blocked, cancelled
+     * The one rule of a wait: met once it is skipped or its prerequisite is finished. Open, started, blocked, cancelled
      * and a prerequisite that is gone (no state) all leave it outstanding.
      */
     public function isSatisfiedBy(TaskStatus|null $prerequisiteState): bool
     {
-        return $this->isWaived() || $prerequisiteState === TaskStatus::Finished;
+        return $this->isSkipped() || $prerequisiteState === TaskStatus::Finished;
     }
 
     // ----------[ Queries ]----------
@@ -264,7 +264,7 @@ final class TaskWait extends JournalModel implements ReadableModel
     }
 
     /**
-     * The waits not waived whose task waited on is not finished.
+     * The waits not skipped whose task waited on is not finished.
      *
      * @param  Builder<self>  $query
      */
@@ -277,7 +277,7 @@ final class TaskWait extends JournalModel implements ReadableModel
     }
 
     /**
-     * The ids of the tasks with a wait not met: not waived, and its prerequisite gone or not finished, as a subquery
+     * The ids of the tasks with a wait not met: not skipped, and its prerequisite gone or not finished, as a subquery
      * a task query narrows by before its count and limit.
      *
      * @param  Builder<self>  $query

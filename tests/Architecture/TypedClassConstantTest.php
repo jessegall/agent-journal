@@ -21,9 +21,9 @@ final class TypedClassConstantTest extends TestCase
     public function test_every_class_constant_declares_its_type(): void
     {
         $found = $this->untypedConstantsIn(['app', 'domain', 'config', 'database', 'routes', 'tests/Architecture', 'tests/Fixtures']);
-        $outsideFixtures = array_filter($found, fn (string $finding) => ! str_starts_with($finding, self::FIXTURES.'/'));
+        $outsideFixtures = array_filter($found, fn (string $result) => ! str_starts_with($result, self::FIXTURES.'/'));
 
-        $this->assertNoFindings(array_values($outsideFixtures), self::HOW_TO_FIX);
+        $this->assertNoResults(array_values($outsideFixtures), self::HOW_TO_FIX);
     }
 
     public function test_a_constant_without_its_type_is_found(): void

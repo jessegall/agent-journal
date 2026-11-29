@@ -7,10 +7,10 @@ namespace App\Assignments\Contracts;
 use App\Assignments\ActivityDefinition;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\AutoAssignerDefinition;
+use App\Assignments\CandidatesDefinition;
 use App\Assignments\Enums\AssignmentPurpose;
 use App\Assignments\Exceptions\AssigneeTypeRepeated;
 use App\Assignments\Exceptions\AssignmentProviderInvalid;
-use App\Assignments\PoolDefinition;
 
 /**
  * Where the application's composition registers which provider answers for each record type and actor type, and the
@@ -42,9 +42,9 @@ interface AssignmentRegistration
     public function registerAutoAssigner(AutoAssignerDefinition $definition, string $owner): void;
 
     /**
-     * Adds a pool of assignees that the owning domain provides.
+     * Adds candidates of assignees that the owning domain provides.
      */
-    public function registerPool(PoolDefinition $pool, string $owner): void;
+    public function registerCandidates(CandidatesDefinition $candidates, string $owner): void;
 
     /**
      * Adds a type of assignee that records may be assigned to.

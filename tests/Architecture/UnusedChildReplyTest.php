@@ -22,7 +22,7 @@ final class UnusedChildReplyTest extends TestCase
 
     public function test_no_handler_yields_a_child_whose_reply_it_never_uses(): void
     {
-        $this->assertNoFindings($this->unusedRepliesIn(['app', 'domain']), self::HOW_TO_FIX);
+        $this->assertNoResults($this->unusedRepliesIn(['app', 'domain']), self::HOW_TO_FIX);
     }
 
     public function test_only_an_unused_reply_of_an_unmarked_handler_is_found(): void

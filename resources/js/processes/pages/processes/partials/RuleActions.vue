@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import Button from "@kit/Button";
-import Textarea from "@kit/Textarea";
+import Button from "@library/Button";
+import Textarea from "@library/Textarea";
 import type { RequestWindowData } from "@generated/types/processes";
 import type { RequestPayload } from "@inertiajs/core";
 import { router } from "@inertiajs/vue3";

@@ -15,7 +15,7 @@ import (
 // no replace refs and no network.
 type Repository struct {
 	GitDir    string
-	HashWidth int
+	DigestWidth int
 }
 
 // OpenRepository opens the Git folder, refusing an object format the view does not serve.
@@ -27,9 +27,9 @@ func OpenRepository(ctx context.Context, gitDir string) (Repository, error) {
 	}
 	switch format {
 	case "sha1":
-		repository.HashWidth = 40
+		repository.DigestWidth = 40
 	case "sha256":
-		repository.HashWidth = 64
+		repository.DigestWidth = 64
 	default:
 		return Repository{}, Ineligible{Reason: "its object format " + format + " is not served"}
 	}

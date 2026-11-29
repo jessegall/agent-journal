@@ -10,8 +10,8 @@ use App\Models\Runs\OutputAssessment;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ResultReceipt;
 use App\Processes\Commands\AssessPartOutput\AssessPartOutputCommand;
-use App\Processes\Enums\AssessmentOutcome;
 use App\Processes\Enums\ProblemCode;
+use App\Processes\Enums\ResultOutcome;
 use App\Processes\Enums\RunMode;
 use App\Processes\Values\OutputProblem;
 use Illuminate\Support\Facades\Event;
@@ -40,7 +40,7 @@ final class AssessPartOutputTest extends TestCase
         )->runUnkeyed(new AssessPartOutputCommand($part->id));
 
         $receipt = ResultReceipt::query()->findOrFail($receiptId);
-        $this->assertSame(AssessmentOutcome::Passed, $receipt->outcome);
+        $this->assertSame(ResultOutcome::Passed, $receipt->outcome);
         $this->assertSame($part->id, $receipt->part_run_id);
         $this->assertSame($receiptId, $this->app->make(ResultReceipts::class)->forPart($part->id)->get()->receiptId);
     }
@@ -62,7 +62,7 @@ final class AssessPartOutputTest extends TestCase
 
     public function test_an_exit_that_disagrees_with_the_output_is_an_outcome_conflict(): void
     {
-        $part = $this->normalRun(0, self::FINDINGS_OUTPUT);
+        $part = $this->normalRun(0, self::RESULTS_OUTPUT);
 
         $this->journal->actAsAgentIds(
             $this->start->agent->id,
@@ -72,9 +72,9 @@ final class AssessPartOutputTest extends TestCase
         $this->assertContains(ProblemCode::OutcomeConflict, $this->codesOf($part));
     }
 
-    public function test_an_undeclared_exit_status_is_an_execution_error_not_findings(): void
+    public function test_an_undeclared_exit_status_is_an_execution_error_not_results(): void
     {
-        $part = $this->normalRun(3, self::FINDINGS_OUTPUT);
+        $part = $this->normalRun(3, self::RESULTS_OUTPUT);
 
         $this->journal->actAsAgentIds(
             $this->start->agent->id,
@@ -82,8 +82,8 @@ final class AssessPartOutputTest extends TestCase
         )->runUnkeyed(new AssessPartOutputCommand($part->id));
 
         $this->assertContains(ProblemCode::ExecutionError, $this->codesOf($part));
-        $assessment = OutputAssessment::query()->where('part_run_id', $part->id)->sole();
-        $this->assertSame(AssessmentOutcome::Unavailable, $assessment->outcome);
+        $result = OutputAssessment::query()->where('part_run_id', $part->id)->sole();
+        $this->assertSame(ResultOutcome::Unavailable, $result->outcome);
     }
 
     public function test_an_evidence_run_never_gets_a_receipt(): void
@@ -99,7 +99,7 @@ final class AssessPartOutputTest extends TestCase
         $this->assertSame(0, ResultReceipt::query()->count());
     }
 
-    public function test_a_replay_appends_an_assessment_and_supersedes_the_earlier_receipt(): void
+    public function test_a_replay_appends_an_result_and_supersedes_the_earlier_receipt(): void
     {
         $part = $this->normalRun(0, self::PASSED_OUTPUT);
         $first = $this->journal->actAsAgentIds(
@@ -127,8 +127,8 @@ final class AssessPartOutputTest extends TestCase
      */
     private function codesOf(PartRun $part): array
     {
-        $assessment = OutputAssessment::query()->where('part_run_id', $part->id)->latest('created_at')->firstOrFail();
+        $result = OutputAssessment::query()->where('part_run_id', $part->id)->latest('created_at')->firstOrFail();
 
-        return array_map(fn (OutputProblem $problem): ProblemCode => $problem->code, $assessment->problems->items());
+        return array_map(fn (OutputProblem $problem): ProblemCode => $problem->code, $result->problems->items());
     }
 }

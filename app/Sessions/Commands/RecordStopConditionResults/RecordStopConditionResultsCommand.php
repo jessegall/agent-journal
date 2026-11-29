@@ -37,7 +37,7 @@ final readonly class RecordStopConditionResultsCommand extends Command
     public function submissionDigest(): string
     {
         $fingerprints = array_map(
-            fn (StopConditionResultReport $stopReport) => $stopReport->fingerprint(),
+            fn (StopConditionResultReport $stopReport) => $stopReport->digest(),
             $this->stopReports,
         );
 
@@ -59,7 +59,7 @@ final readonly class RecordStopConditionResultsCommand extends Command
         $hashes = [];
 
         foreach ($this->stopReports as $stopReport) {
-            $hashes[$stopReport->conditionKey] = $stopReport->definitionHash;
+            $hashes[$stopReport->conditionKey] = $stopReport->definitionDigest;
         }
 
         return $hashes;

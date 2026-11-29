@@ -37,7 +37,7 @@ final class AssignmentProviderInvalid extends LogicException
         );
     }
 
-    public static function forPoolFactory(string $key, string $class): self
+    public static function forCandidatesFactory(string $key, string $class): self
     {
         return new self("The factory {$class} of pool {$key} does not implement AssignmentPoolFactory.");
     }

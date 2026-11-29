@@ -29,8 +29,8 @@ final class DesignComparisonPagesTest extends TestCase
         $declaredPages = array_map(fn (RegisteredPage $page) => $page->key, $declarations->pages());
         $listed = array_keys($this->pages());
 
-        $this->assertNoFindings(array_values(array_diff($sidebarPages, $listed)));
-        $this->assertNoFindings(array_values(array_diff($listed, $declaredPages)));
+        $this->assertNoResults(array_values(array_diff($sidebarPages, $listed)));
+        $this->assertNoResults(array_values(array_diff($listed, $declaredPages)));
     }
 
     public function test_every_page_names_its_views_or_why_the_design_draws_none(): void
@@ -40,7 +40,7 @@ final class DesignComparisonPagesTest extends TestCase
             fn (array $entry) => ($entry['views'] ?? []) === [] && trim($entry['noDesign'] ?? '') === '',
         ));
 
-        $this->assertNoFindings($empty);
+        $this->assertNoResults($empty);
     }
 
     public function test_every_view_is_listed_by_a_page_and_every_listed_view_exists(): void
@@ -51,8 +51,8 @@ final class DesignComparisonPagesTest extends TestCase
             glob(base_path(self::VIEWS.'/*.json')) ?: [],
         );
 
-        $this->assertNoFindings(array_values(array_diff($files, $listed)));
-        $this->assertNoFindings(array_values(array_diff($listed, $files)));
+        $this->assertNoResults(array_values(array_diff($files, $listed)));
+        $this->assertNoResults(array_values(array_diff($listed, $files)));
     }
 
     /**

@@ -7,7 +7,7 @@ namespace App\Events\Agents;
 use App\Agents\Enums\DispatchDecision;
 
 /**
- * The owner decided a subagent request for another project: approved or declined.
+ * The owner decided a subagent request for another project: approved or refused.
  */
 final readonly class AgentDispatchDecided implements AgentEvent
 {

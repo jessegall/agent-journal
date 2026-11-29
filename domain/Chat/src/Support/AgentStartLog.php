@@ -307,7 +307,7 @@ final readonly class AgentStartLog
     private function isFailureShownBySeries(DriverRequest $request, array $attempts): bool
     {
         return array_any($attempts, fn (RetryAttempt $attempt) => $attempt->driver_request_id === $request->id && (
-            $attempt->outcome === RetryOutcome::GaveUp
+            $attempt->outcome === RetryOutcome::Abandoned
             || ($attempt->outcome === null && $attempt->attempt_version === $request->attempt_version)
         ));
     }
@@ -327,12 +327,12 @@ final readonly class AgentStartLog
             $action = $newest->action;
             $retry = "{$newest->retry} of ".RetrySchedule::RETRY_LIMIT;
 
-            if ($newest->outcome === RetryOutcome::GaveUp) {
+            if ($newest->outcome === RetryOutcome::Abandoned) {
                 $lines[] = $this->failure(
-                    "{$series}-gave-up",
+                    "{$series}-abandoned",
                     $newest->updated_at,
-                    AgentLogLineType::GaveUp,
-                    $action->gaveUpAfter($newest->retry, $newest->failure),
+                    AgentLogLineType::Abandoned,
+                    $action->abandonedAfter($newest->retry, $newest->failure),
                     $newest->evidence ?? $newest->failure,
                 );
 
@@ -386,12 +386,12 @@ final readonly class AgentStartLog
                 $attempt->outcome?->label() ?? 'waiting',
             ]));
 
-            $lines[] = $attempt->outcome === RetryOutcome::GaveUp
+            $lines[] = $attempt->outcome === RetryOutcome::Abandoned
                 ? $this->failure(
                     $attempt->id,
                     $attempt->updated_at,
-                    AgentLogLineType::GaveUp,
-                    $attempt->action->gaveUpAfter($attempt->retry, $attempt->failure),
+                    AgentLogLineType::Abandoned,
+                    $attempt->action->abandonedAfter($attempt->retry, $attempt->failure),
                     $attempt->evidence ?? $attempt->failure,
                 )
                 : $this->line($attempt->id, $attempt->created_at, AgentLogLineType::Retrying, $detail);

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Files\Values;
 
 /**
- * The sha256 of a file, with the fingerprint it was hashed under.
+ * The sha256 of a file, with the stat it was read under.
  */
 final readonly class KeptDigest
 {
-    public function __construct(public Fingerprint $fingerprint, public string $digest) {}
+    public function __construct(public FileStat $stat, public string $digest) {}
 }

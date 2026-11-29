@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App;
 
-use App\Accounts\Commands\CancelAccountUses\CancelAccountUsesHandler;
+use App\Accounts\Commands\CancelAccountStarts\CancelAccountStartsHandler;
 use App\Accounts\Enums\CommandEntry;
 use App\Agents\Commands\CheckDriverBuild\CheckDriverBuildHandler;
 use App\Agents\Commands\ContinueStart\ContinueStartCommand;
@@ -25,7 +25,7 @@ use App\CommandMiddleware\AnnounceUnavailableStart;
 use App\CommandMiddleware\AskRawBytes;
 use App\CommandMiddleware\CommitHeldStartRefusals;
 use App\CommandMiddleware\GuardTickOrigin;
-use App\CommandMiddleware\KeepStartReceipt;
+use App\CommandMiddleware\SaveStartReceipt;
 use App\Hosts\Commands\AllowHostImages\AllowHostImagesCommand;
 use App\Hosts\Commands\BuildHostDriverImage\BuildHostDriverImageCommand;
 use App\Hosts\Commands\ClaimHostInstructions\ClaimHostInstructionsHandler;
@@ -69,7 +69,7 @@ final class CoreCommands
     {
         return [
             MiddlewareDeclaration::around(CommitHeldStartRefusals::class, CommandScope::all()),
-            MiddlewareDeclaration::around(KeepStartReceipt::class, CommandScope::command(StartAgentCommand::class)),
+            MiddlewareDeclaration::around(SaveStartReceipt::class, CommandScope::command(StartAgentCommand::class)),
             MiddlewareDeclaration::around(AskRawBytes::class, CommandScope::command(OpenHostProcessCommand::class)),
             MiddlewareDeclaration::around(AskRawBytes::class, CommandScope::command(RecordOwnTerminalCommand::class)),
             ...self::startRefusalAnnouncements(),
@@ -109,7 +109,7 @@ final class CoreCommands
         return [
             self::edge(CheckDriverBuildHandler::class, OpenHostProcessCommand::class, $headlessStarts),
             self::edge(
-                CancelAccountUsesHandler::class,
+                CancelAccountStartsHandler::class,
                 StopHostProcessCommand::class,
                 new TrustedChild(CommandEntry::DriverWorker, 'account drains'),
             ),

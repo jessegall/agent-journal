@@ -26,7 +26,7 @@ final readonly class ScreenExpectation
         public ScreenType|null $type,
         public string|null $menu,
         public array $words,
-        public string|null $fingerprint = null,
+        public string|null $digest = null,
     ) {}
 
     public static function ready(): self
@@ -50,9 +50,9 @@ final readonly class ScreenExpectation
     /**
      * A still screen with the fingerprint a library entry recorded for it.
      */
-    public static function fingerprinted(string $fingerprint): self
+    public static function fingerprinted(string $digest): self
     {
-        return new self(null, null, [], $fingerprint);
+        return new self(null, null, [], $digest);
     }
 
     public static function shows(string ...$words): self
@@ -64,16 +64,16 @@ final readonly class ScreenExpectation
      * Whether the frame is the expected screen, with the run's values filled into its words.
      *
      * @param  array<string, string>  $values
-     * @param  string|null  $fingerprint  the fingerprint of the frame, read only for an expectation that names one
+     * @param  string|null  $digest  the fingerprint of the frame, read only for an expectation that names one
      */
     public function isMetBy(
         ScreenReading $reading,
         HostFramePayload $frame,
         array $values,
-        string|null $fingerprint,
+        string|null $digest,
     ): bool {
-        if ($this->fingerprint !== null) {
-            return $reading->isStill && $fingerprint === $this->fingerprint;
+        if ($this->digest !== null) {
+            return $reading->isStill && $digest === $this->digest;
         }
 
         if ($this->words !== []) {

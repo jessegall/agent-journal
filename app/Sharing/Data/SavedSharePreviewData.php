@@ -11,7 +11,7 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The owner's last saved preview of a root that is still open: its id and checksum to confirm it with, the records
+ * The owner's last saved preview of a root that is still open: its id and digest to confirm it with, the records
  * it selected and when it expires.
  */
 #[TypeScript]
@@ -24,7 +24,7 @@ final class SavedSharePreviewData extends Data
      */
     public function __construct(
         public readonly string $id,
-        public readonly string $checksum,
+        public readonly string $digest,
         public readonly array $selectedIds,
         public readonly string $expiresAt,
     ) {}

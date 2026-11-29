@@ -8,7 +8,7 @@ use App\Reflection\Contracts\ReflectorFactory;
 use App\Settings\Contracts\Setting;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Enums\SettingType;
-use App\Settings\Exceptions\SettingsAccessDenied;
+use App\Settings\Exceptions\SettingsAccessRefused;
 use App\Settings\Exceptions\SettingUnavailable;
 use App\Settings\Exceptions\SettingValueInvalid;
 use App\Settings\Values\GroupReference;
@@ -36,7 +36,7 @@ final readonly class SettingTargets
      * @param  class-string<TSetting>  $declaration
      * @return TSetting
      *
-     * @throws SettingsAccessDenied
+     * @throws SettingsAccessRefused
      * @throws SettingUnavailable
      * @throws SettingValueInvalid
      */
@@ -54,7 +54,7 @@ final readonly class SettingTargets
     /**
      * The registered setting, whatever its declaration class.
      *
-     * @throws SettingsAccessDenied
+     * @throws SettingsAccessRefused
      * @throws SettingUnavailable
      */
     public function anySetting(SettingReference $reference): Setting
@@ -67,7 +67,7 @@ final readonly class SettingTargets
     /**
      * The registered group that can be switched off; a plain group is refused.
      *
-     * @throws SettingsAccessDenied
+     * @throws SettingsAccessRefused
      * @throws SettingUnavailable
      * @throws SettingValueInvalid
      */

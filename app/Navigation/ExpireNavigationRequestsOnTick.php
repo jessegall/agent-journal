@@ -16,9 +16,9 @@ final readonly class ExpireNavigationRequestsOnTick implements EngineListener
 {
     public function __construct(private CommandBus $commands) {}
 
-    public function maintenanceScope(): string
+    public function cleanupScope(): string
     {
-        return ExpireNavigationRequestsCommand::MAINTENANCE_SCOPE;
+        return ExpireNavigationRequestsCommand::CLEANUP_SCOPE;
     }
 
     public function __invoke(EngineTicked $event): void

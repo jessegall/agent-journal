@@ -40,7 +40,7 @@ final readonly class HookShellAdmission implements HookDecider
         AgentStack $stackBefore,
         DriverCapabilities $capabilities,
     ): HookAnswer {
-        if ($answer->isDenied()) {
+        if ($answer->isRefused()) {
             return $answer;
         }
 
@@ -68,7 +68,7 @@ final readonly class HookShellAdmission implements HookDecider
     }
 
     /**
-     * The same rules judge the line as anywhere: a refused line is denied on the stack from before the walk, and an
+     * The same rules judge the line as anywhere: a refused line is refused on the stack from before the walk, and an
      * allowed one runs in the container as the frames answered, since no supervised runner reaches into it.
      */
     private function judgedInContainer(

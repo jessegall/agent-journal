@@ -7,7 +7,7 @@ namespace Tests\Machinery\Hosts;
 use App\Agents\Drivers\Commands\NotifyRuntimeActivity\NotifyRuntimeActivityCommand;
 use App\Agents\Drivers\Commands\OpenHeadlessTurn\OpenHeadlessTurnCommand;
 use App\Agents\Drivers\Commands\OpenHeadlessTurn\OpenHeadlessTurnHandler;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RetriedAction;
 use App\Agents\Drivers\Enums\RetryOutcome;
 use App\Agents\Drivers\Exceptions\WorkerReportFailed;
@@ -264,7 +264,7 @@ final class DriverWorkersTest extends TestCase
 
         $rows = RetryAttempt::query()->where('host_process_id', $process->id)->orderBy('retry')->limit(4)->get();
         $this->assertSame(
-            [RetryOutcome::Failed, RetryOutcome::Failed, RetryOutcome::GaveUp],
+            [RetryOutcome::Failed, RetryOutcome::Failed, RetryOutcome::Abandoned],
             $rows->pluck('outcome')->all(),
         );
         $this->assertStringEndsWith(RuntimeException::class, (string) $rows[0]->failure);
@@ -329,7 +329,7 @@ final class DriverWorkersTest extends TestCase
 
     private function activityReport(): NotifyRuntimeActivityCommand
     {
-        return new NotifyRuntimeActivityCommand('host', 'runtime', RuntimeActivity::Idle, HoldReason::None, 1);
+        return new NotifyRuntimeActivityCommand('host', 'runtime', RuntimeActivity::Idle, PauseReason::None, 1);
     }
 
     private function instructionsOf(HostInstructionType $type): int

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import Button from "@kit/Button";
-import Icon from "@kit/Icon";
+import Button from "@library/Button";
+import Icon from "@library/Icon";
 import type { RecoveryEntry } from "../../../composables/useMessageDrafts";
 
 /**

@@ -1,7 +1,7 @@
 import { reactive, watch } from 'vue';
 import type { PhaseTaskData, PhaseTaskPageData } from '@generated/types/plans';
-import { onReconnected } from '@kit/retainedPages';
-import { useWindowReload } from '@kit/useWindowQuery';
+import { onReconnected } from '@library/retainedPages';
+import { useWindowReload } from '@library/useWindowQuery';
 
 /**
  * What one phase has shown so far: its rows in order, the cursor of its next page while more follow, the revision

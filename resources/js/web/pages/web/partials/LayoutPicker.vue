@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import Input from '@kit/Input';
+import Input from '@library/Input';
 import { useSidebar } from '@/composables/useSidebar';
 import { router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
-import Button from '@kit/Button';
-import FileChooser from '@kit/FileChooser';
-import Popover from '@kit/Popover';
-import Icon from '@/components/kit/Icon.vue';
+import Button from '@library/Button';
+import FileChooser from '@library/FileChooser';
+import Popover from '@library/Popover';
+import Icon from '@/components/library/Icon.vue';
 import { usePaneLayout } from '@/components/panes/usePaneLayout';
 import layoutRoutes from '@/routes/layouts';
 import type { LayoutData } from '@/types/generated';

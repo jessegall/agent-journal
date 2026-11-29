@@ -8,7 +8,7 @@ use App\Assignments\AutoAssignmentChange;
 use App\Assignments\Commands\ConfigureAutoAssignment\ConfigureAutoAssignmentCommand;
 use App\Assignments\Commands\EnableAutoAssignment\EnableAutoAssignmentCommand;
 use App\Assignments\Contracts\AutoAssignmentResolver;
-use App\Assignments\Exceptions\AutoAssignmentPoolUnknown;
+use App\Assignments\Exceptions\AutoAssignmentCandidatesUnknown;
 use App\Assignments\Exceptions\InvalidRecordIds;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
@@ -16,9 +16,9 @@ use App\Support\ActorReference;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
-use App\Support\PoolReference;
+use App\Support\CandidatesReference;
 use Domain\Tasks\Exceptions\TaskMissing;
-use Domain\Tasks\Support\Assignments\OpenTaskPoolFactory;
+use Domain\Tasks\Support\Assignments\OpenTaskCandidatesFactory;
 use Domain\Tasks\Support\TaskType;
 use Domain\Tasks\TasksDomain;
 use Tests\Fixtures\Agents\TestStart;
@@ -29,7 +29,7 @@ use Tests\Support\TestIds;
 use Tests\TestCase;
 
 /**
- * A pool that is not offered or not valid leaves the agent's pool as it was.
+ * candidates that is not offered or not valid leaves the agent's candidates as it was.
  */
 #[TestsCommand(ConfigureAutoAssignmentCommand::class)]
 final class ConfigureAutoAssignmentTest extends TestCase
@@ -68,36 +68,36 @@ final class ConfigureAutoAssignmentTest extends TestCase
         return DomainBoot::withRequirements(TasksDomain::class);
     }
 
-    public function test_a_pool_that_is_not_offered_or_not_valid_leaves_the_fact_as_it_was(): void
+    public function test_a_candidates_that_is_not_offered_or_not_valid_leaves_the_fact_as_it_was(): void
     {
         $this->runCommand(new EnableAutoAssignmentCommand(new AutoAssignmentInput($this->key, self::open(), 2), 0));
-        $class = new PoolReference(OpenTaskPoolFactory::class, null, []);
+        $class = new CandidatesReference(OpenTaskCandidatesFactory::class, null, []);
 
         $this->assertThrows(
             fn () => $this->runCommand(new ConfigureAutoAssignmentCommand(new AutoAssignmentInput($this->key, $class, 4), 1)),
-            AutoAssignmentPoolUnknown::class,
+            AutoAssignmentCandidatesUnknown::class,
         );
         $this->assertThrows(
             fn () => $this->runCommand(new ConfigureAutoAssignmentCommand(
-                new AutoAssignmentInput($this->key, new PoolReference('plans.unknown', null, []), 4),
+                new AutoAssignmentInput($this->key, new CandidatesReference('plans.unknown', null, []), 4),
                 1,
             )),
-            AutoAssignmentPoolUnknown::class,
+            AutoAssignmentCandidatesUnknown::class,
         );
         $this->assertThrows(
-            fn () => new PoolReference('tasks.named', null, array_map(TestIds::of(...), range(1, 1001))),
+            fn () => new CandidatesReference('tasks.named', null, array_map(TestIds::of(...), range(1, 1001))),
             InvalidRecordIds::class,
         );
         $this->assertThrows(
             fn () => $this->runCommand(new ConfigureAutoAssignmentCommand(
-                new AutoAssignmentInput($this->key, new PoolReference('tasks.named', null, [TestIds::of(99)]), 4),
+                new AutoAssignmentInput($this->key, new CandidatesReference('tasks.named', null, [TestIds::of(99)]), 4),
                 1,
             )),
             TaskMissing::class,
         );
 
         $fact = $this->fact();
-        $this->assertTrue($fact->pool->isSameAs(self::open()));
+        $this->assertTrue($fact->candidates->isSameAs(self::open()));
         $this->assertSame(2, $fact->size);
         $this->assertSame(1, $fact->revision);
     }
@@ -120,8 +120,8 @@ final class ConfigureAutoAssignmentTest extends TestCase
         return $this->resolver()->forActor($this->key)->get();
     }
 
-    private static function open(): PoolReference
+    private static function open(): CandidatesReference
     {
-        return new PoolReference('tasks.open', null, []);
+        return new CandidatesReference('tasks.open', null, []);
     }
 }

@@ -10,7 +10,7 @@ use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
 use App\CommandRules\Enums\CommandClass;
 use App\CommandRules\Enums\CommandType;
 use App\CommandRules\Enums\ProposalStatus;
-use App\CommandRules\Enums\RequestHoldReason;
+use App\CommandRules\Enums\RequestPauseReason;
 use App\CommandRules\Enums\RequestStatus;
 use App\CommandRules\Enums\ToolType;
 use App\CommandRules\Exceptions\RuleProposalRefused;
@@ -51,7 +51,7 @@ final class ProposeCommandRuleTest extends TestCase
 
     public function test_a_complete_proposal_waits_for_review_and_moves_the_request_on_without_activating(): void
     {
-        $request = $this->openRequest('agent-1', RequestHoldReason::UnknownCommand);
+        $request = $this->openRequest('agent-1', RequestPauseReason::UnknownCommand);
 
         $receipt = $this->propose('agent-1', $request, 'request-1', AcmeDeclarations::proposedVerify());
 
@@ -64,7 +64,7 @@ final class ProposeCommandRuleTest extends TestCase
 
     public function test_a_proposal_without_its_exit_policy_stays_a_draft_naming_the_field(): void
     {
-        $request = $this->openRequest('agent-1', RequestHoldReason::UnknownCommand);
+        $request = $this->openRequest('agent-1', RequestPauseReason::UnknownCommand);
         $unproven = CommandRule::forCheck(
             'project.acme.verify',
             new ProgramSpellings('acme'),
@@ -85,14 +85,14 @@ final class ProposeCommandRuleTest extends TestCase
     public function test_a_command_known_as_a_check_cannot_be_relabelled_as_ordinary(): void
     {
         $ordinary = AcmeDeclarations::proposed($this->ordinary());
-        $readerRequest = $this->openRequest('agent-1', RequestHoldReason::ReaderRequired);
+        $readerRequest = $this->openRequest('agent-1', RequestPauseReason::ReaderRequired);
         $this->assertThrows(
             fn () => $this->propose('agent-1', $readerRequest, 'request-1', $ordinary),
             RuleProposalRefused::class,
         );
 
         $this->app->instance(CommandRuleRegistry::class, CommandRuleRegistry::from([AcmeDeclarations::verify()]));
-        $unknownRequest = $this->openRequest('agent-2', RequestHoldReason::UnknownCommand);
+        $unknownRequest = $this->openRequest('agent-2', RequestPauseReason::UnknownCommand);
         $this->assertThrows(
             fn () => $this->propose('agent-2', $unknownRequest, 'request-2', $ordinary),
             RuleProposalRefused::class,
@@ -102,7 +102,7 @@ final class ProposeCommandRuleTest extends TestCase
 
     public function test_the_same_request_id_makes_no_duplicate_and_another_payload_is_refused(): void
     {
-        $request = $this->openRequest('agent-1', RequestHoldReason::UnknownCommand);
+        $request = $this->openRequest('agent-1', RequestPauseReason::UnknownCommand);
 
         $first = $this->propose('agent-1', $request, 'request-1', AcmeDeclarations::proposedVerify());
         $again = $this->propose('agent-1', $request, 'request-1', AcmeDeclarations::proposedVerify());
@@ -127,7 +127,7 @@ final class ProposeCommandRuleTest extends TestCase
         )->ownedBy(RuleScope::project(), 1);
     }
 
-    private function openRequest(string $agentId, RequestHoldReason $reason): string
+    private function openRequest(string $agentId, RequestPauseReason $reason): string
     {
         $command = new OpenCommandRequestCommand('acme verify', str_repeat('a', 64), 'acme verify', self::FOLDER, $reason);
 

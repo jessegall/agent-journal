@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\CommandRules;
 
 use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
-use App\CommandRules\Enums\RequestHoldReason;
+use App\CommandRules\Enums\RequestPauseReason;
 use App\CommandRules\Enums\RequestStatus;
 use App\Models\CommandRules\CommandRequest;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -77,7 +77,7 @@ final class OpenCommandRequestTest extends TestCase
                 str_repeat('a', 64),
                 'acme verify --all',
                 $folder,
-                RequestHoldReason::UnknownCommand,
+                RequestPauseReason::UnknownCommand,
             ),
         );
     }

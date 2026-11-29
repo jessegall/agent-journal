@@ -66,7 +66,7 @@ final readonly class SearchStates
     {
         $searchId = self::randomId();
         $positionId = self::randomId();
-        $stored = StoredSearch::starting(self::ownerHash($owner), $positionId, $state);
+        $stored = StoredSearch::starting(self::ownerDigest($owner), $positionId, $state);
 
         self::assertFits($stored);
 
@@ -224,14 +224,14 @@ final readonly class SearchStates
     {
         $stored = $this->cache->get(self::searchKey($searchId));
 
-        if (! $stored instanceof StoredSearch || ! $stored->isOwnedBy(self::ownerHash($owner))) {
+        if (! $stored instanceof StoredSearch || ! $stored->isOwnedBy(self::ownerDigest($owner))) {
             throw SearchRestartRequired::expired();
         }
 
         return $stored;
     }
 
-    private static function ownerHash(SearchOwner $owner): string
+    private static function ownerDigest(SearchOwner $owner): string
     {
         return hash('sha256', $owner->binding());
     }

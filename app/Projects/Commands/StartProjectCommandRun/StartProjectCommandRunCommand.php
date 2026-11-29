@@ -26,7 +26,7 @@ final readonly class StartProjectCommandRunCommand extends Command
         public string $agentId,
         public string $bindingId,
         public array $argv,
-        public string $fingerprint,
+        public string $digest,
         public string $worker,
     ) {}
 }

@@ -9,8 +9,8 @@ import {
 import { liveGeneration } from "@/composables/useLiveConnection";
 import { appliedReadGeneration } from "@/composables/usePageChanges";
 import { useShellOverlays } from "@/composables/useShellOverlays";
-import { sendPageAction, type PageActionOptions } from "@/kit/pageActions";
-import { newRequestId } from "@/kit/requestId";
+import { sendPageAction, type PageActionOptions } from "@/library/pageActions";
+import { newRequestId } from "@/library/requestId";
 import { change, help, settings } from "@/routes/problems";
 import type {
   ProblemAction,

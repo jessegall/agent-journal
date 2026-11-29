@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Agents\Drivers\Enums\DriverType;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RetryOutcome;
 use App\Agents\Enums\DispatchDecision;
 use App\Events\Agents\AgentDispatchDecided;
@@ -172,25 +172,25 @@ return [
         'migrated' => false,
         'producers' => [
             'app/Sessions/PendingStartRegistration.php',
-            'app/Accounts/Commands/CancelAccountUses/CancelAccountUsesHandler.php',
-            'app/Accounts/Commands/HoldAccountUses/HoldAccountUsesHandler.php',
+            'app/Accounts/Commands/CancelAccountStarts/CancelAccountStartsHandler.php',
+            'app/Accounts/Commands/PauseAccountStarts/PauseAccountStartsHandler.php',
             'app/Agents/Drivers/Commands/NotifyStopped/NotifyStoppedHandler.php',
             'app/Agents/Commands/RetireAgent/RetireAgentHandler.php',
-            'app/Accounts/Commands/SettleAccountUses/SettleAccountUsesHandler.php',
+            'app/Accounts/Commands/ConfirmAccountStartsEnded/ConfirmAccountStartsEndedHandler.php',
         ],
     ],
     AgentImageRefused::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [
-            'app/CommandMiddleware/KeepStartReceipt.php',
+            'app/CommandMiddleware/SaveStartReceipt.php',
         ],
     ],
     AgentHoldReleased::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [
-            'app/Sessions/Commands/ReleaseAgentHold/ReleaseAgentHoldHandler.php',
+            'app/Sessions/Commands/ResumeAgent/ResumeAgentHandler.php',
         ],
     ],
     AgentRuntimeReassigned::class => [
@@ -395,7 +395,7 @@ return [
         'owner' => 'AgentRuntime::holdFor',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new AgentRuntimeHeld('runtime', HoldReason::None),
+        'sample' => fn () => new AgentRuntimeHeld('runtime', PauseReason::None),
     ],
     AgentRuntimeClosed::class => [
         'role' => EventRole::RowFact,
@@ -787,7 +787,7 @@ return [
         'owner' => 'DriverRequest::hold',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new DriverRequestHeld('request', HoldReason::None),
+        'sample' => fn () => new DriverRequestHeld('request', PauseReason::None),
     ],
     DriverRequestTurnClaimed::class => [
         'role' => EventRole::RowFact,

@@ -109,11 +109,11 @@ final class ReplyToAskTest extends TestCase
     {
         $this->app->instance(ServerClock::class, new FixedServerClock($now));
         $this->app->make(CurrentActorSetter::class)->set(new SystemActor(), new TrustedEntryAuthority('engine pass'));
-        $this->app->make(EngineAccess::class)->grantMaintenance(AdvanceAskCommand::MAINTENANCE_SCOPE);
+        $this->app->make(EngineAccess::class)->grantCleanup(AdvanceAskCommand::CLEANUP_SCOPE);
         $this->app->make(RequestKey::class)->set('advance-'.$now->getTimestamp());
         $bus = $this->app->make(CommandBus::class);
         $this->app->make(CommandEntrance::class)->through(
-            CommandEntry::EngineMaintenance,
+            CommandEntry::EngineCleanup,
             fn () => $bus->run(new AdvanceAskCommand($ask->id)),
         );
     }

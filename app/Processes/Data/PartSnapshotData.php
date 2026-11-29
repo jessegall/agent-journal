@@ -34,7 +34,7 @@ final class PartSnapshotData extends Data
         public readonly string|null $latestLine,
         public readonly string|null $readerRevisionId,
         public readonly string $reading,
-        public readonly string|null $assessmentId,
+        public readonly string|null $resultId,
         public readonly string|null $outcome,
         public readonly array $problems,
         public readonly string|null $receiptId,
@@ -48,11 +48,11 @@ final class PartSnapshotData extends Data
         PartRun $part,
         PartActivity $activity,
         ReaderPosition|null $position,
-        OutputAssessment|null $assessment,
+        OutputAssessment|null $result,
         string|null $receiptId,
     ): self {
         $end = $part->end->hasStatus() ? "{$part->end_type->value} {$part->end_code}" : $part->end_type->value;
-        $problems = $assessment === null ? [] : $assessment->problems->items();
+        $problems = $result === null ? [] : $result->problems->items();
 
         return new self(
             $part->id,
@@ -65,8 +65,8 @@ final class PartSnapshotData extends Data
             $activity->latestLine,
             $position?->reader_revision_id,
             $position === null ? 'no reader' : $position->interpretation->value,
-            $assessment?->id,
-            $assessment?->outcome->value,
+            $result?->id,
+            $result?->outcome->value,
             array_map(fn (OutputProblem $problem) => $problem->code->value, $problems),
             $receiptId,
         );

@@ -9,7 +9,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\AgentInspection;
 use App\Agents\AgentWorkspaces;
 use App\Agents\Data\AgentWorkspaceData;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Enums\AccessType;
 use App\Agents\Enums\AgentAction;
 use App\Agents\Enums\AgentPresence;
@@ -293,7 +293,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
             $session?->driver_key,
             $session?->driver_label,
             $session?->model,
-            $runtime === null ? HoldReason::None : $runtime->hold_reason,
+            $runtime === null ? PauseReason::None : $runtime->pause_reason,
             sessionEffort: $session?->effort,
             workspace: $workspace,
         );

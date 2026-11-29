@@ -68,7 +68,7 @@ final class ScanCacheTest extends TestCase
         $this->assertSame($parsedBefore, ScanCache::parsedFiles());
     }
 
-    public function test_a_narrow_scan_reuses_its_folders_findings(): void
+    public function test_a_narrow_scan_reuses_its_folders_results(): void
     {
         $first = "{$this->folder}/first.php";
         $second = "{$this->folder}/second.php";

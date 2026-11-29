@@ -24,7 +24,7 @@ final readonly class RefreshShareScopeCommand extends Command
     public function __construct(
         public string $shareId,
         public string $previewId,
-        public string $previewChecksum,
+        public string $previewDigest,
         public string $requestKey,
     ) {}
 }

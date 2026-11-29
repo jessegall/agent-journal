@@ -18,7 +18,7 @@ enum HookEvent: string
     case SessionEnd = 'SessionEnd';
 
     /**
-     * Whether the event comes before a tool runs, the one event a tool call can be allowed or denied at.
+     * Whether the event comes before a tool runs, the one event a tool call can be allowed or refused at.
      */
     public function isToolCall(): bool
     {

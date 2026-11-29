@@ -9,7 +9,7 @@ use App\Processes\Contracts\RunClaims;
 use Closure;
 use Domain\Tasks\Commands\AddTaskWait\AddTaskWaitCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
-use Domain\Tasks\Commands\WaiveTaskWait\WaiveTaskWaitCommand;
+use Domain\Tasks\Commands\SkipTaskWait\SkipTaskWaitCommand;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
@@ -21,7 +21,7 @@ use Tests\Support\TestProjects;
 
 /**
  * Tasks, their runs and their waits, kept under the names a test gives them: a task is made open, a run is started by
- * the named agent through the Tasks command, and a wait is added or waived as the owner adds or waives one.
+ * the named agent through the Tasks command, and a wait is added or skipped as the owner adds or skips one.
  */
 final class TaskFixtures
 {
@@ -126,10 +126,10 @@ final class TaskFixtures
         return $this;
     }
 
-    public function waiveWait(string $task, string $prerequisite, string $reason): self
+    public function skipWait(string $task, string $prerequisite, string $reason): self
     {
         $dependent = $this->taskCalled($task)->id;
-        $this->journal->asOwner(new WaiveTaskWaitCommand($dependent, $this->taskCalled($prerequisite)->id, $reason));
+        $this->journal->asOwner(new SkipTaskWaitCommand($dependent, $this->taskCalled($prerequisite)->id, $reason));
 
         return $this;
     }

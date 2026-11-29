@@ -26,7 +26,7 @@ final readonly class RouteNameCallsScan implements FileScan
         return 'route-name-calls-1';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         $calls = new NodeFinder()->find(
             $file->statements,
@@ -41,10 +41,10 @@ final readonly class RouteNameCallsScan implements FileScan
                 ),
         );
 
-        return array_values(array_map(fn (Node $call) => self::findingOf($file, $call), $calls));
+        return array_values(array_map(fn (Node $call) => self::resultOf($file, $call), $calls));
     }
 
-    private static function findingOf(ParsedFile $file, Node $call): string
+    private static function resultOf(ParsedFile $file, Node $call): string
     {
         assert($call instanceof FuncCall || $call instanceof MethodCall || $call instanceof StaticCall);
         $name = $call->getArgs()[0]->value;

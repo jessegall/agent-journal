@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { useAppContext } from '@kit/appContext';
-import SwitchCase from '@kit/SwitchCase';
+import { useAppContext } from '@library/appContext';
+import SwitchCase from '@library/SwitchCase';
 import type {
     SignInAttemptData,
     SignInMethodData,
 } from '@generated/types/accounts';
-import Spinner from '@kit/Spinner';
+import Spinner from '@library/Spinner';
 import ChosenSignIn from './ChosenSignIn.vue';
 import { completedTitle, endedMessage } from '../../../signIn';
 

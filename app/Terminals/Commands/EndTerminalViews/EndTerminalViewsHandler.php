@@ -23,7 +23,7 @@ final readonly class EndTerminalViewsHandler implements CommandHandler
 
     public function handle(EndTerminalViewsCommand $command): void
     {
-        $this->access->assertMaintenanceGranted(EndTerminalViewsCommand::MAINTENANCE_SCOPE);
+        $this->access->assertCleanupGranted(EndTerminalViewsCommand::CLEANUP_SCOPE);
         $now = $this->clock->now();
 
         $this->endLapsed($now);

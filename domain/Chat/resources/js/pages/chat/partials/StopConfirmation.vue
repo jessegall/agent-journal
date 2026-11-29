@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import Button from "@kit/Button";
-import Dialog from "@kit/Dialog";
+import Button from "@library/Button";
+import Dialog from "@library/Dialog";
 
 /**
  * Asks before the agent's session ends, naming the agent and what ending does; Close leaves everything as it is.

@@ -68,19 +68,19 @@ trait RefreshHookDatabase
             return;
         }
 
-        $fingerprint = HookDatabase::migrationFingerprint($this->app);
+        $digest = HookDatabase::migrationDigest($this->app);
         $stored = $connection->scalar(
             "select shobj_description(oid, 'pg_database') from pg_database where datname = current_database()",
         );
 
         $isFreshWorker = $stored === null && HookDatabase::isParallelWorker($this->app);
 
-        if ($stored !== $fingerprint && ! $isFreshWorker) {
+        if ($stored !== $digest && ! $isFreshWorker) {
             $this->app->make(Kernel::class)->call('migrate:fresh', ['--force' => true]);
         }
 
-        if ($stored !== $fingerprint) {
-            $connection->statement(sprintf('comment on database "%s" is \'%s\'', $database, $fingerprint));
+        if ($stored !== $digest) {
+            $connection->statement(sprintf('comment on database "%s" is \'%s\'', $database, $digest));
         }
 
         self::$checkedDatabase = $database;

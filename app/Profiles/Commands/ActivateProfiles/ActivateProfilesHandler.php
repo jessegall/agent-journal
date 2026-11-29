@@ -66,7 +66,7 @@ final readonly class ActivateProfilesHandler implements CommandHandler
         ActorReference $actor,
         DraftExpectations $expected = new DraftExpectations(),
     ): ProfileActivation {
-        $hash = hash('sha256', json_encode($proposal, JSON_THROW_ON_ERROR));
+        $digest = hash('sha256', json_encode($proposal, JSON_THROW_ON_ERROR));
         $keys = array_map(fn (ProposedProfile $profile) => $profile->key->key, $proposal->profiles);
 
         foreach (array_diff_assoc($keys, array_unique($keys)) as $index => $repeated) {
@@ -76,7 +76,7 @@ final readonly class ActivateProfilesHandler implements CommandHandler
         $sources = self::draftSources($proposal, $expected, $keys);
 
         $definitions = array_map(
-            fn (ProposedProfile $profile) => $this->resolver->resolve($proposal, $profile, $hash),
+            fn (ProposedProfile $profile) => $this->resolver->resolve($proposal, $profile, $digest),
             $proposal->profiles,
         );
 
@@ -120,7 +120,7 @@ final readonly class ActivateProfilesHandler implements CommandHandler
             $changes,
             $sources,
             $compiled,
-        ), $hash);
+        ), $digest);
     }
 
     /**

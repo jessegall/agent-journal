@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import Button from '@kit/Button';
-import { dateTime } from '@kit/format';
+import Button from '@library/Button';
+import { dateTime } from '@library/format';
 import type { ShareAuditData } from '@generated/types/sharing';
-import { useWindowReload } from '@kit/useWindowQuery';
+import { useWindowReload } from '@library/useWindowQuery';
 
 /**
  * A share's audit as a native part of its page, a page at a time: public reads set apart from the steps of its life,
@@ -71,7 +71,7 @@ function older(): void {
             <p>
                 Cleared old entries on {{ audit.lastPrunedAt }}:
                 {{ audit.prunedAllowedReads }} allowed and
-                {{ audit.prunedDeniedReads }} refused reads, and
+                {{ audit.prunedRefusedReads }} refused reads, and
                 {{ audit.prunedLifecycleRows }} others.
             </p>
         </template>

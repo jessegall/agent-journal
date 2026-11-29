@@ -103,7 +103,7 @@ final class MenuEntry extends JournalModel implements ReadableModel
         $goal = $source->goal;
         $entry = new self();
         $entry->family = $source->family;
-        $entry->entry_fingerprint = $steps[0]->fingerprint;
+        $entry->entry_fingerprint = $steps[0]->digest;
         $entry->goal_script = $goal->script;
         $entry->goal_version = $goal->version;
         $entry->goal_parameters = $goal->sortedParameters();
@@ -248,7 +248,7 @@ final class MenuEntry extends JournalModel implements ReadableModel
     public static function findLockedForPath(NavigationRequest $navigation, array $steps): self|null
     {
         return self::query()->ownedBy($navigation->actor())->current()->forDriver($navigation->family)
-            ->matching($steps[0]->fingerprint, $navigation->goal)
+            ->matching($steps[0]->digest, $navigation->goal)
             ->withSteps($steps)
             ->lockForUpdate()
             ->recentFirst()
@@ -256,17 +256,17 @@ final class MenuEntry extends JournalModel implements ReadableModel
     }
 
     /**
-     * @param  list<string>  $declinedEntries
+     * @param  list<string>  $refusedEntries
      */
     public static function findReplayFor(
         ActorReference $owner,
         AgentRuntime $runtime,
         ScriptGoal $goal,
-        string $fingerprint,
-        array $declinedEntries,
+        string $digest,
+        array $refusedEntries,
     ): self|null {
         $menuQuery = self::query()->ownedBy($owner)->current()->forDriver($runtime->family)
-            ->matching($fingerprint, $goal)->whereKeyNot($declinedEntries)->recentFirst();
+            ->matching($digest, $goal)->whereKeyNot($refusedEntries)->recentFirst();
 
         $build = $runtime->driver_build;
         $current = (clone $menuQuery)->currentOnBuild($build)->first();
@@ -298,9 +298,9 @@ final class MenuEntry extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function matching(Builder $query, string $fingerprint, ScriptGoal $goal): void
+    protected function matching(Builder $query, string $digest, ScriptGoal $goal): void
     {
-        $query->where('entry_fingerprint', $fingerprint)->where('goal_key', $goal->key());
+        $query->where('entry_fingerprint', $digest)->where('goal_key', $goal->key());
     }
 
     /**

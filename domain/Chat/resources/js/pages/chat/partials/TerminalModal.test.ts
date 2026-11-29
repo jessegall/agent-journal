@@ -5,7 +5,7 @@ import type { AgentOptionData } from "@generated/types/chat";
 
 const visit = vi.fn();
 vi.mock("@inertiajs/vue3", () => ({ router: { visit: (url: string) => visit(url) } }));
-vi.mock("@kit/sessionStarts", () => ({ terminalPage: { url: (id: string) => `/web/agents/${id}/terminal` } }));
+vi.mock("@library/sessionStarts", () => ({ terminalPage: { url: (id: string) => `/web/agents/${id}/terminal` } }));
 vi.mock("./SessionTerminal.vue", () => ({
   default: { template: "<div data-session-terminal />", methods: { holdsCloseForDraft: () => false } },
 }));

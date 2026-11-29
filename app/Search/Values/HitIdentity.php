@@ -6,7 +6,7 @@ namespace App\Search\Values;
 
 /**
  * What one hit is, everywhere a search meets it: the source's qualified key, the record's type and id, and the
- * passage's location id when the hit is a passage. Ties, replays and delivered hits are all judged by it.
+ * excerpt's location id when the hit is an excerpt. Ties, replays and delivered hits are all judged by it.
  */
 final readonly class HitIdentity
 {

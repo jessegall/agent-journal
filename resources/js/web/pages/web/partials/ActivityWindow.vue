@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
-import ActivityItem from '@/components/kit/ActivityItem.vue';
-import Button from '@/components/kit/Button.vue';
-import EmptyState from '@/components/kit/EmptyState.vue';
-import type { IconName } from '@/components/kit/Icon.vue';
+import ActivityItem from '@/components/library/ActivityItem.vue';
+import Button from '@/components/library/Button.vue';
+import EmptyState from '@/components/library/EmptyState.vue';
+import type { IconName } from '@/components/library/Icon.vue';
 import type { ActivityEventData } from '@/types/generated';
-import PanelToolbar from '@/components/kit/PanelToolbar.vue';
-import Tabs from '@/components/kit/Tabs.vue';
+import PanelToolbar from '@/components/library/PanelToolbar.vue';
+import Tabs from '@/components/library/Tabs.vue';
 
 /**
  * What the agents do, as it happens: level tabs over a feed shown on the viewer's clock, following the newest only

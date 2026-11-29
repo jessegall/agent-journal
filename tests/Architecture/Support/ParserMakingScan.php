@@ -22,7 +22,7 @@ final readonly class ParserMakingScan implements FileScan
         return 'parser-making-1';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         $makings = new NodeFinder()->find(
             $file->statements,

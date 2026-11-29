@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { ChatData } from "@generated/types/chat";
-import { useAppContext } from "@kit/appContext";
+import { useAppContext } from "@library/appContext";
 import { useOpenChats } from "../../composables/useOpenChats";
 import ChatTabs from "./partials/ChatTabs.vue";
 import { useStatusAnnouncement } from "../../composables/useStatusAnnouncement";

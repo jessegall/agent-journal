@@ -51,7 +51,7 @@ final readonly class AskAdmission implements AskAdmissionContract
         $decision = $this->admissions->admits($command);
 
         if (! $decision->isAllowed) {
-            throw AskRefused::operationDenied($this->texts->render($decision->reason));
+            throw AskRefused::operationRefused($this->texts->render($decision->reason));
         }
 
         return new AdmittedAsk($ask, $actor, $record->workReference, $record->version, $record->head);

@@ -126,14 +126,14 @@ final class ApproveRuleProposalTest extends TestCase
     private function provenReader(): array
     {
         $passed = $this->sample(0, self::PASSED_OUTPUT, isRead: true);
-        $findings = $this->sample(1, self::FINDINGS_OUTPUT, isRead: true);
+        $results = $this->sample(1, self::RESULTS_OUTPUT, isRead: true);
         $reader = $this->reader();
 
         return [
             $reader,
             $this->journal->runAsStart(
                 $this->start,
-                new ProveReaderCommand($this->requestId, $reader, [$passed, $findings]),
+                new ProveReaderCommand($this->requestId, $reader, [$passed, $results]),
             ),
         ];
     }

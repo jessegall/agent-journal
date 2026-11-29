@@ -9,10 +9,10 @@ use App\Http\Controllers\Agents\ChangeAgentModelController;
 use App\Http\Controllers\Agents\CheckStartStatusController;
 use App\Http\Controllers\Agents\ContinueStartController;
 use App\Http\Controllers\Agents\CreateMainAgentController;
-use App\Http\Controllers\Agents\DeclineAgentDispatchController;
 use App\Http\Controllers\Agents\DismissSessionStartOutcomeController;
 use App\Http\Controllers\Agents\InterruptAgentController;
 use App\Http\Controllers\Agents\RecheckDriverSwitchController;
+use App\Http\Controllers\Agents\RefuseAgentDispatchController;
 use App\Http\Controllers\Agents\RetireAgentController;
 use App\Http\Controllers\Agents\RetryDriverSwitchController;
 use App\Http\Controllers\Agents\StartAgentController;
@@ -36,7 +36,7 @@ Route::middleware(['web', 'auth', 'journal.user'])
     ->whereUlid('dispatch')
     ->group(function (): void {
         Route::post('/approve', ApproveAgentDispatchController::class)->name('approve');
-        Route::post('/decline', DeclineAgentDispatchController::class)->name('decline');
+        Route::post('/refuse', RefuseAgentDispatchController::class)->name('refuse');
     });
 
 Route::post('/agents/{agent}/model', ChangeAgentModelController::class)

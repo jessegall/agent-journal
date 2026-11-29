@@ -26,7 +26,7 @@ use Domain\Rules\Contracts\RuleResolver;
 use Domain\Rules\Data\RulesPaneData;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Events\RuleApproved;
-use Domain\Rules\Events\RuleDenied;
+use Domain\Rules\Events\RuleRefused;
 use Domain\Rules\Events\RuleRemoved;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Exceptions\RuleNotProposed;
@@ -78,7 +78,7 @@ final class RulesDomain extends Domain implements
     public function exports(): Exports
     {
         return Exports::make()
-            ->events(RuleApproved::class, RuleDenied::class, RuleRemoved::class)
+            ->events(RuleApproved::class, RuleRefused::class, RuleRemoved::class)
             ->contracts(RuleResolver::class)
             ->values(
                 RuleFilters::class,

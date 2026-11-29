@@ -102,7 +102,7 @@ final class StartRefusalCopyTest extends TestCase
                 'Ask your host operator to connect a host.',
             ],
             'account-folder-rejected' => [
-                StartRefusalReason::AccountFolderRejected,
+                StartRefusalReason::AccountFolderRefused,
                 'The host could not verify the protection required for this account.',
                 StartRemedyType::OperatorInstruction,
                 'Check account-folder ownership on the host',

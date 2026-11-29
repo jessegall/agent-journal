@@ -7,7 +7,7 @@ namespace App\Stacks;
 use App\Models\Agents\AgentStackRow;
 use App\Stacks\Contracts\Work\AgentStacks as AgentStacksContract;
 use App\Stacks\Mutations\StatePush;
-use App\Stacks\References\Exceptions\ActivationDeclined;
+use App\Stacks\References\Exceptions\ActivationRefused;
 use App\Support\ActorReference;
 use App\Support\StackTransaction;
 use App\Values\StackTarget;
@@ -43,7 +43,7 @@ final readonly class AgentStacks implements AgentStacksContract
         $this->access->assertTargetGranted($target);
 
         if (! $this->statePush->push($target, AgentStackRow::findLockedFor($target), $state)->holdsLive($state)) {
-            throw ActivationDeclined::for($state, $target);
+            throw ActivationRefused::for($state, $target);
         }
     }
 

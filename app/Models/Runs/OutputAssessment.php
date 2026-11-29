@@ -10,9 +10,9 @@ use App\Exceptions\RevisionImmutable;
 use App\Models\CommandRules\RuleRevision;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectMembership;
-use App\Processes\Enums\AssessmentOutcome;
 use App\Processes\Enums\InterpretationStatus;
 use App\Processes\Enums\ProblemCode;
+use App\Processes\Enums\ResultOutcome;
 use App\Processes\Values\OutputProblem;
 use App\Processes\Values\OutputValidation;
 use App\Processes\Values\ReplayedOutput;
@@ -30,7 +30,7 @@ use Spatie\LaravelData\DataCollection;
  * @property string $reader_revision_id
  * @property string $rule_revision_id
  * @property InterpretationStatus $interpretation
- * @property AssessmentOutcome $outcome
+ * @property ResultOutcome $outcome
  * @property DataCollection<int, OutputProblem> $problems
  * @property array<string,int> $counts
  * @property array<string,int> $final_offsets
@@ -57,7 +57,7 @@ final class OutputAssessment extends JournalModel implements ProjectOwned, Reada
     {
         return [
             'interpretation' => InterpretationStatus::class,
-            'outcome' => AssessmentOutcome::class,
+            'outcome' => ResultOutcome::class,
             'problems' => DataCollection::class.':'.OutputProblem::class,
             'counts' => 'array',
             'final_offsets' => 'array',
@@ -93,7 +93,7 @@ final class OutputAssessment extends JournalModel implements ProjectOwned, Reada
         $outputAssessment->interpretation = self::interpretationOf($validation->problems);
         $outputAssessment->outcome = $validation->outcome;
         $outputAssessment->problems = OutputProblem::collect($validation->problems, DataCollection::class);
-        $outputAssessment->counts = $replayed->assessment->counts;
+        $outputAssessment->counts = $replayed->result->counts;
         $outputAssessment->final_offsets = $replayed->consumed->offsets;
         $outputAssessment->replaces_assessment_id = $previous?->id;
         $outputAssessment->save();
@@ -117,7 +117,7 @@ final class OutputAssessment extends JournalModel implements ProjectOwned, Reada
      */
     private function assertUnedited(): never
     {
-        throw RevisionImmutable::assessment($this->id);
+        throw RevisionImmutable::result($this->id);
     }
 
     // ----------[ Internals ]----------

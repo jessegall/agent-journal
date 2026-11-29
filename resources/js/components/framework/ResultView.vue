@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
-import Button from "@kit/Button";
-import RowSkeleton from "@kit/RowSkeleton";
-import StaleListNotice from "@kit/StaleListNotice";
+import Button from "@library/Button";
+import RowSkeleton from "@library/RowSkeleton";
+import StaleListNotice from "@library/StaleListNotice";
 import { computed, nextTick, ref, watch } from "vue";
 import type { WindowResult } from "@/generated/types/page-props";
 import { provideIsStale } from "../../framework/windowFreshness";

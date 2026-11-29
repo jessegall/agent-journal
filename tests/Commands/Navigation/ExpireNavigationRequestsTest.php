@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Navigation;
 
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Engine\EngineListenerSet;
@@ -59,7 +59,7 @@ final class ExpireNavigationRequestsTest extends TestCase
         $stalled = $this->stalledScript();
         $navigation = $this->raise($stalled, 'raise-1');
         $runtime = AgentRuntime::query()->findOrFail($stalled->agent_runtime_id);
-        $runtime->holdFor(HoldReason::NavigationNeeded);
+        $runtime->holdFor(PauseReason::NavigationNeeded);
 
         $this->travel(31)->minutes();
         $this->pass(fn () => $this->app->make(EngineTickedDelivery::class)->deliver(
@@ -72,6 +72,6 @@ final class ExpireNavigationRequestsTest extends TestCase
             $request->progress,
             $request->outcome,
         ]);
-        $this->assertSame(HoldReason::None, $runtime->fresh()?->hold_reason);
+        $this->assertSame(PauseReason::None, $runtime->fresh()?->pause_reason);
     }
 }

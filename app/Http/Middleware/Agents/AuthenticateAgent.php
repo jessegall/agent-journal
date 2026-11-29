@@ -9,7 +9,7 @@ use App\Actors\PresenceWindow;
 use App\Agents\AgentContextFactory;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Exceptions\CredentialRejected;
+use App\Exceptions\CredentialRefused;
 use App\Hosts\Exceptions\ApiSignatureInvalid;
 use App\Support\ActorReference;
 use App\Support\AgentContext;
@@ -47,7 +47,7 @@ final readonly class AuthenticateAgent
     {
         try {
             $admitted = $this->contexts->admit($request);
-        } catch (CredentialRejected|ApiSignatureInvalid) {
+        } catch (CredentialRefused|ApiSignatureInvalid) {
             return new JsonResponse(
                 ['code' => 'unauthenticated', 'message' => self::UNAUTHENTICATED],
                 Response::HTTP_UNAUTHORIZED,

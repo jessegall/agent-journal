@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandRefusal;
 use RuntimeException;
 
 /**
- * A task cannot start while a task it waits for is not finished and the wait is not waived; the message names the
+ * A task cannot start while a task it waits for is not finished and the wait is not skipped; the message names the
  * prerequisites the caller may know of.
  */
 final class TaskWaitsUnmet extends RuntimeException implements CommandRefusal

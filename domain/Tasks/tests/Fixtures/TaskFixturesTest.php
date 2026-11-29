@@ -14,7 +14,7 @@ use Tests\Support\RefreshHookDatabase;
 
 /**
  * Tasks arranged by name through the journal: a task is open until a named agent starts it, the run is claimed by that
- * agent, a competing start is refused with no second run, and waits are met, outstanding or waived.
+ * agent, a competing start is refused with no second run, and waits are met, outstanding or skipped.
  */
 final class TaskFixturesTest extends TestCase
 {
@@ -66,7 +66,7 @@ final class TaskFixturesTest extends TestCase
             ->assertRunCount(1))->assertStarted('Write it', by: 'Ada');
     }
 
-    public function test_a_wait_is_outstanding_until_its_prerequisite_finishes_or_it_is_waived(): void
+    public function test_a_wait_is_outstanding_until_its_prerequisite_finishes_or_it_is_skipped(): void
     {
         $this->tasks->task('Design')->task('Build')->task('Ship')->waitFor(
             'Build',
@@ -74,7 +74,7 @@ final class TaskFixturesTest extends TestCase
         )->waitFor('Ship', 'Design');
 
         $this->tasks->withTask('Build', fn (TestTask $task) => $task
-            ->assertWait('Design', isSatisfied: false))->waiveWait('Ship', 'Design', 'Not needed.');
+            ->assertWait('Design', isSatisfied: false))->skipWait('Ship', 'Design', 'Not needed.');
 
         $this->tasks->startRun('Design', 'Ada');
         $this->journal->run(new FinishTaskCommand($this->tasks->taskCalled('Design')->id, 1, 'Done.'));

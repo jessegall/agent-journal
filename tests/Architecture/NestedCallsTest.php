@@ -18,7 +18,7 @@ final class NestedCallsTest extends TestCase
 
     public function test_no_call_nests_a_row_read_or_hangs_on_a_call(): void
     {
-        $this->assertNoFindings($this->faultsIn([base_path('app'), base_path('domain')]));
+        $this->assertNoResults($this->faultsIn([base_path('app'), base_path('domain')]));
     }
 
     public function test_a_nested_read_a_chained_lookup_and_a_call_on_a_row_read_are_listed_and_bound_ones_and_subqueries_are_not(): void
@@ -39,9 +39,9 @@ final class NestedCallsTest extends TestCase
     {
         $faults = [];
 
-        foreach (ScanCache::findingsInFolders(new NestedCallScan(), $folders) as $path => $findings) {
-            foreach ($findings as $finding) {
-                $faults[] = str_replace(base_path().'/', '', $path).":{$finding['line']}\t{$finding['fault']}";
+        foreach (ScanCache::findingsInFolders(new NestedCallScan(), $folders) as $path => $results) {
+            foreach ($results as $result) {
+                $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['fault']}";
             }
         }
 

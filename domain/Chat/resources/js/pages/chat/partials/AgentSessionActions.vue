@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import TextLink from "@kit/TextLink";
+import TextLink from "@library/TextLink";
 import { router } from "@inertiajs/vue3";
 import { computed, onMounted, ref } from "vue";
-import { useWindowReload } from "@kit/useWindowQuery";
-import { newRequestId } from "@kit/requestId";
+import { useWindowReload } from "@library/useWindowQuery";
+import { newRequestId } from "@library/requestId";
 import type { AgentOptionData, StatusActionData } from "@generated/types/chat";
 import {
   accountsPage,
@@ -12,8 +12,8 @@ import {
   dismissStartOutcome,
   recheck,
   retry,
-} from "@kit/sessionStarts";
-import { sendPageAction } from "@kit/pageActions";
+} from "@library/sessionStarts";
+import { sendPageAction } from "@library/pageActions";
 import { useStatusCheck } from "../../../composables/useStatusCheck";
 import { useSwitchOperation } from "../../../composables/useSwitchOperation";
 import { openAgentTerminal } from "../../../composables/useTerminalModal";

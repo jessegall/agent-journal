@@ -9,13 +9,13 @@ use App\Records\Contracts\RecordResolver;
 use App\Support\ActorReference;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
-use App\Support\PoolReference;
+use App\Support\CandidatesReference;
 use App\Support\RecordIdentity;
 use App\Support\RecordReference;
 use Illuminate\Validation\Rule;
 
 /**
- * The inputs of an auto-assignment command: the actor and record type it is for, the pool with the records it lists
+ * The inputs of an auto-assignment command: the actor and record type it is for, the candidates with the records it lists
  * or the record it is about as users name them, such as task 3 or plan 12, the size and the revision the caller
  * read. Who calls comes from the request's actor alone.
  */
@@ -49,7 +49,7 @@ trait ReadsAutoAssignmentInput
     /**
      * @return array<string, list<mixed>>
      */
-    protected function poolRules(): array
+    protected function candidatesRules(): array
     {
         return [
             'pool' => [
@@ -113,7 +113,7 @@ trait ReadsAutoAssignmentInput
 
         return new AutoAssignmentInput(
             $this->key(),
-            new PoolReference($this->string('pool')->toString(), $this->target($records), $ids),
+            new CandidatesReference($this->string('pool')->toString(), $this->target($records), $ids),
             $this->integer('size'),
         );
     }
@@ -124,7 +124,7 @@ trait ReadsAutoAssignmentInput
     }
 
     /**
-     * The record the pool is about, when the call names one.
+     * The record the candidates is about, when the call names one.
      */
     private function target(RecordResolver $records): RecordIdentity|null
     {

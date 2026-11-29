@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import AgentTerminal from "@kit/AgentTerminal";
-import Button from "@kit/Button";
-import TerminalControlBar from "@kit/TerminalControlBar";
-import { useTerminalController } from "@kit/terminalController";
-import { useTerminalResize } from "@kit/terminalResize";
-import { useWindowReload } from "@kit/useWindowQuery";
+import AgentTerminal from "@library/AgentTerminal";
+import Button from "@library/Button";
+import TerminalControlBar from "@library/TerminalControlBar";
+import { useTerminalController } from "@library/terminalController";
+import { useTerminalResize } from "@library/terminalResize";
+import { useWindowReload } from "@library/useWindowQuery";
 import { ref, toRef, watch } from "vue";
 
 /**

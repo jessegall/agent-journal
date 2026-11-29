@@ -146,7 +146,7 @@ export function clearProtectedViews(): void {
 }
 
 /**
- * Access was denied: what protected views show is hidden and forgotten, and every registered purger (drafts,
+ * Access was refused: what protected views show is hidden and forgotten, and every registered purger (drafts,
  * overlays, recovery data) clears its own part.
  */
 export function purge(): void {

@@ -37,7 +37,7 @@ use App\Support\ShareTargetRequest;
 /**
  * Reads one shared page inside the bus transaction: the share row locked for reading, its authority and every step
  * of the path checked in that snapshot, the record and its lists read within the read budget, and the audit row
- * appended before the page is returned. A known link that may not be read is denied and audited, not thrown.
+ * appended before the page is returned. A known link that may not be read is refused and audited, not thrown.
  */
 final readonly class ReadShareHandler extends SharingCommandHandler
 {
@@ -229,8 +229,8 @@ final readonly class ReadShareHandler extends SharingCommandHandler
 
     private function deny(Share $share, string $reason): SharedPage
     {
-        ShareAudit::create($share, ShareAuditType::ReadDenied, ActorReference::system(), $reason);
+        ShareAudit::create($share, ShareAuditType::ReadRefused, ActorReference::system(), $reason);
 
-        return SharedPage::denied();
+        return SharedPage::refused();
     }
 }

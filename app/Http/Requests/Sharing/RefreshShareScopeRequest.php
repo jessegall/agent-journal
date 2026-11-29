@@ -36,7 +36,7 @@ final class RefreshShareScopeRequest extends FormRequest
         return new RefreshShareScopeCommand(
             $this->shareId(),
             $this->previewId(),
-            $this->previewChecksum(),
+            $this->previewDigest(),
             $this->requestKey(),
         );
     }

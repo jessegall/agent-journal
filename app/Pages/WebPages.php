@@ -19,21 +19,21 @@ use App\Asks\Data\AskDetail;
 use App\Asks\Data\AskInbox;
 use App\Asks\Data\AskInboxPaneData;
 use App\Asks\Data\AskPreviewData;
-use App\Data\Pages\DeniedWindow;
 use App\Data\Pages\DraftedRecordData;
 use App\Data\Pages\FailedWindow;
 use App\Data\Pages\HomeData;
 use App\Data\Pages\HomeWindowData;
 use App\Data\Pages\LayoutData;
 use App\Data\Pages\ReadyWindow;
+use App\Data\Pages\RefusedWindow;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Declarations\PageLoaders;
 use App\Declarations\PageSlots;
 use App\Http\Controllers\Runtimes\CancelRuntimeRequestController;
 use App\Http\Controllers\Runtimes\CancelScriptRuntimeRequestController;
-use App\Http\Controllers\Runtimes\ReleaseRuntimeHoldController;
 use App\Http\Controllers\Runtimes\ResolveRuntimeRequestController;
+use App\Http\Controllers\Runtimes\ResumeRuntimeController;
 use App\Http\Controllers\Runtimes\ResumeScriptRuntimeRequestController;
 use App\Http\Controllers\Runtimes\RetryRuntimeRequestController;
 use App\Http\Controllers\Runtimes\SendRuntimeRequestAgainController;
@@ -113,7 +113,7 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
             ActivityEventData::class,
             ActivityWindowData::class,
             AppContextData::class,
-            DeniedWindow::class,
+            RefusedWindow::class,
             DraftAnswersInput::class,
             DraftedRecordData::class,
             DraftQuestionsData::class,
@@ -214,7 +214,7 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
                 ->actions(fn (PageActions $actions) => $actions
                     ->post(
                         'runtimes/{session}/release-hold',
-                        ReleaseRuntimeHoldController::class,
+                        ResumeRuntimeController::class,
                         'release-runtime-hold',
                     )
                     ->post(

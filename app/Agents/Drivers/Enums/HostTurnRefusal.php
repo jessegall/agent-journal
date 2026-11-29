@@ -16,7 +16,7 @@ enum HostTurnRefusal: string
 {
     case ContainerUnavailable = 'container-unavailable';
     case ImageUnverified = 'image-unverified';
-    case ProtectedAccountFolderRejected = 'protected-account-folder-rejected';
+    case ProtectedAccountFolderRefused = 'protected-account-folder-rejected';
     case PinnedBuildMissing = 'pinned-build-missing';
     // The host keeps no ready report for the runtime's start, so Check status has nothing to send again.
     case NoObservation = 'no_observation';
@@ -56,7 +56,7 @@ enum HostTurnRefusal: string
         return match ($this) {
             self::ContainerUnavailable => StartRefusalType::ContainerUnavailable,
             self::ImageUnverified => StartRefusalType::ImageUnverified,
-            self::ProtectedAccountFolderRejected => StartRefusalReason::AccountFolderRejected,
+            self::ProtectedAccountFolderRefused => StartRefusalReason::AccountFolderRefused,
             self::PinnedBuildMissing => StartRefusalReason::PinnedBuildMissing,
             self::NotSignedIn => StartRefusalReason::NotSignedIn,
             self::ConversationUnknown => StartRefusalReason::ConversationUnknown,

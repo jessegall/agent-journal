@@ -135,7 +135,7 @@ final class NavigationRequest extends JournalModel implements Assignable, Readab
         $navigation->operation_key = $operationKey;
         $navigation->family = $request->runtime->family;
         $navigation->build = $request->runtime->driver_build;
-        $navigation->fingerprint = $uncertainty->fingerprint;
+        $navigation->fingerprint = $uncertainty->digest;
         $navigation->goal_script = $goal->script;
         $navigation->goal_version = $goal->version;
         $navigation->goal_parameters = $goal->parameters;
@@ -356,11 +356,11 @@ final class NavigationRequest extends JournalModel implements Assignable, Readab
         ActorReference $owner,
         AgentRuntime $runtime,
         ScriptGoal $goal,
-        string $fingerprint,
+        string $digest,
     ): bool {
         return self::query()->ownedBy($owner)->open()
             ->onOtherRuntimeOfBuild($runtime)
-            ->forMenu($fingerprint, $goal)
+            ->forMenu($digest, $goal)
             ->exists();
     }
 
@@ -423,9 +423,9 @@ final class NavigationRequest extends JournalModel implements Assignable, Readab
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function forMenu(Builder $query, string $fingerprint, ScriptGoal $goal): void
+    protected function forMenu(Builder $query, string $digest, ScriptGoal $goal): void
     {
-        $query->where('fingerprint', $fingerprint)->where('goal_key', $goal->key());
+        $query->where('fingerprint', $digest)->where('goal_key', $goal->key());
     }
 
     /**

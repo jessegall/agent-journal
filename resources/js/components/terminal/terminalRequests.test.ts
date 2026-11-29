@@ -11,8 +11,8 @@ import {
   CONTRACTS,
   holdsContract,
   RECORDED,
-} from "@kit/testing/pageRequests";
-import type { SentRequest } from "@kit/testing/pageRequests";
+} from "@library/testing/pageRequests";
+import type { SentRequest } from "@library/testing/pageRequests";
 import * as webRoutes from "@/routes/web";
 import { TerminalSubscription } from "./terminalSubscription";
 import type { TerminalFailure } from "./terminalSubscription";

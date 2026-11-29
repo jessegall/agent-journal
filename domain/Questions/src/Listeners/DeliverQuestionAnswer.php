@@ -27,7 +27,7 @@ final readonly class DeliverQuestionAnswer implements Listener
 
         if ($sender->isAgent()) {
             $this->journal->runAsJournal(
-                CommandEntry::EngineMaintenance,
+                CommandEntry::EngineCleanup,
                 self::TRUSTED_ENTRY,
                 new DeliverWaitingQuestionAnswersCommand($sender->id),
             );

@@ -22,26 +22,26 @@ func (containers Containers) FollowOutput(ctx context.Context, name string) (io.
 // mostFrameBytes is the most one frame of a log may claim, so a broken header cannot make the host hold gigabytes.
 const mostFrameBytes = 16 << 20
 
-// PrintedPiece is one piece of a container's log: what was printed and whether on the error stream.
-type PrintedPiece struct {
+// PrintedExcerpt is one piece of a container's log: what was printed and whether on the error stream.
+type PrintedExcerpt struct {
 	Bytes   []byte
 	IsError bool
 }
 
 // NextPrinted reads the next piece of a container's log, as Docker frames it: an eight-byte header naming the stream
 // and the size, then the bytes.
-func NextPrinted(log io.Reader) (PrintedPiece, error) {
+func NextPrinted(log io.Reader) (PrintedExcerpt, error) {
 	header := make([]byte, 8)
 	if _, err := io.ReadFull(log, header); err != nil {
-		return PrintedPiece{}, err
+		return PrintedExcerpt{}, err
 	}
 	size := binary.BigEndian.Uint32(header[4:])
 	if size > mostFrameBytes {
-		return PrintedPiece{}, fmt.Errorf("a log frame of %d bytes is larger than the %d a frame may hold", size, mostFrameBytes)
+		return PrintedExcerpt{}, fmt.Errorf("a log frame of %d bytes is larger than the %d a frame may hold", size, mostFrameBytes)
 	}
 	printed := make([]byte, size)
 	if _, err := io.ReadFull(log, printed); err != nil {
-		return PrintedPiece{}, err
+		return PrintedExcerpt{}, err
 	}
-	return PrintedPiece{Bytes: printed, IsError: header[0] == byte(stdcopy.Stderr)}, nil
+	return PrintedExcerpt{Bytes: printed, IsError: header[0] == byte(stdcopy.Stderr)}, nil
 }

@@ -39,7 +39,7 @@ final readonly class CodexAccountSettings implements AccountSettingsFiller
         }
 
         foreach ($compatibility->settings as $name => $setting) {
-            $settings->keepAccountSetting($name, $setting);
+            $settings->saveAccountSetting($name, $setting);
         }
     }
 }

@@ -134,7 +134,7 @@ final readonly class ModelWriteScan implements FileScan
         return 'model-writes-4';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         return self::of($file);
     }

@@ -20,8 +20,8 @@ final readonly class ReplayMenuEntry implements Pipe
             $raise->owner,
             $raise->runtime,
             $raise->request->scriptGoal(),
-            $raise->fingerprint(),
-            $raise->command->declinedEntries,
+            $raise->digest(),
+            $raise->command->refusedEntries,
         );
 
         if ($entry === null) {

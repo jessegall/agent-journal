@@ -6,7 +6,7 @@ namespace Tests\Machinery\Bus;
 
 use App\Access\Values\OwnerAuthority;
 use App\Accounts\Commands\BeginSignInAgain\BeginSignInAgainCommand;
-use App\Accounts\Commands\ReconcileSignIns\ReconcileSignInsCommand;
+use App\Accounts\Commands\EndOverdueSignIns\EndOverdueSignInsCommand;
 use App\Accounts\Enums\CommandEntry;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\CommandBus;
@@ -399,7 +399,7 @@ final class BaselineTimelinesTest extends TestCase
         $this->app->make(JournalCommands::class)->runAsJournal(
             CommandEntry::HostControl,
             'test host',
-            new ReconcileSignInsCommand('host-a', []),
+            new EndOverdueSignInsCommand('host-a', []),
         );
 
         $this->assertSame([

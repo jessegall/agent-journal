@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\CancelAskController;
 use App\Http\Controllers\ListAsksController;
 use App\Http\Controllers\MakeAskController;
 use App\Http\Controllers\ReplyToAskController;
 use App\Http\Controllers\ShowAskController;
-use App\Http\Controllers\WithdrawAskController;
 use App\Support\ApiRegistrar;
 use Illuminate\Container\Container;
 use Illuminate\Support\Facades\Route;
@@ -20,5 +20,5 @@ Route::middleware('journal.agent')
         $calls->register(ListAsksController::class)->name('list');
         $calls->register(ShowAskController::class)->name('show');
         $calls->register(ReplyToAskController::class)->name('reply');
-        $calls->register(WithdrawAskController::class)->name('withdraw');
+        $calls->register(CancelAskController::class)->name('withdraw');
     });

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { DockCardEnvelope } from "@kit/dockCards";
-import Icon from "@kit/Icon";
-import IconButton from "@kit/IconButton";
+import type { DockCardEnvelope } from "@library/dockCards";
+import Icon from "@library/Icon";
+import IconButton from "@library/IconButton";
 import RecordCard from "./RecordCard.vue";
 
 /**

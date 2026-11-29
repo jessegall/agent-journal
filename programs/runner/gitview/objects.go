@@ -37,7 +37,7 @@ type ObjectWriter struct {
 // Publish adds the loose object to the repository under its id; an object already there with the same content is
 // already published.
 func (writer ObjectWriter) Publish(ctx context.Context, id string, compressed []byte) error {
-	if len(id) != writer.Repository.HashWidth || strings.Trim(id, "0123456789abcdef") != "" {
+	if len(id) != writer.Repository.DigestWidth || strings.Trim(id, "0123456789abcdef") != "" {
 		return ErrInvalidObject
 	}
 	objectType, content, err := writer.inflate(compressed)
@@ -90,7 +90,7 @@ func (writer ObjectWriter) inflate(compressed []byte) (string, []byte, error) {
 // digestOf is the object id Git gives the content of the type, in the repository's hash.
 func (writer ObjectWriter) digestOf(objectType string, content []byte) string {
 	var digest hash.Hash = sha1.New()
-	if writer.Repository.HashWidth == 64 {
+	if writer.Repository.DigestWidth == 64 {
 		digest = sha256.New()
 	}
 	fmt.Fprintf(digest, "%s %d\x00", objectType, len(content))

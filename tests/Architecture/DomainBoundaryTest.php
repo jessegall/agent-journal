@@ -31,7 +31,7 @@ final class DomainBoundaryTest extends TestCase
         $roots = ProjectRoots::fromComposer(base_path('composer.json'));
         $violations = $this->checker($registry)->violations(DomainFiles::usesIn($this->scannedFiles($registry), $roots));
 
-        $this->assertNoFindings($violations, BoundaryReport::of($violations, base_path()));
+        $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));
     }
 
     public function test_the_root_seeder_can_call_seeders_only(): void
@@ -113,6 +113,6 @@ final class DomainBoundaryTest extends TestCase
         $violations = new BoundaryChecker($registry->all(), $roots)
             ->compositionViolations(DomainFiles::usesIn(CompositionSite::files(base_path()), $roots), base_path());
 
-        $this->assertNoFindings($violations, BoundaryReport::of($violations, base_path()));
+        $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));
     }
 }

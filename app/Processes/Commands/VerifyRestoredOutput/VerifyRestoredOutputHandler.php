@@ -12,7 +12,7 @@ use App\Processes\Values\RestoredCaptures;
 
 /**
  * Sets each part's capture from its manifest as the disk holds it now: complete only when every chunk is there with
- * its original checksum, otherwise incomplete or corrupt; nothing is made up.
+ * its original digest, otherwise incomplete or corrupt; nothing is made up.
  */
 final readonly class VerifyRestoredOutputHandler implements CommandHandler
 {

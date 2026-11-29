@@ -68,19 +68,19 @@ final class DriverTypeBoundaryTest extends TestCase
 
     public function test_no_code_but_the_driver_registration_decides_by_a_driver_type(): void
     {
-        $this->assertNoFindings($this->filesMatching(self::DECIDES_BY_TYPE, ['*.php'], self::REGISTRATION));
+        $this->assertNoResults($this->filesMatching(self::DECIDES_BY_TYPE, ['*.php'], self::REGISTRATION));
     }
 
     public function test_no_code_outside_the_drivers_decides_by_which_driver_it_has(): void
     {
-        $this->assertNoFindings(
+        $this->assertNoResults(
             $this->filesMatching(self::DECIDES_BY_DRIVER, ['*.php', '*.ts', '*.vue'], self::REGISTRATION),
         );
     }
 
     public function test_no_code_outside_the_drivers_names_the_turn_or_terminal_a_driver_runs(): void
     {
-        $this->assertNoFindings($this->filesMatching(self::NAMES_A_DRIVER_PROCESS, ['*.php'], self::DRIVER_PROCESSES));
+        $this->assertNoResults($this->filesMatching(self::NAMES_A_DRIVER_PROCESS, ['*.php'], self::DRIVER_PROCESSES));
     }
 
     public function test_each_decision_is_caught_and_what_is_carried_through_is_not(): void

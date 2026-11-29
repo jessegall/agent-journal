@@ -9,7 +9,7 @@ use Domain\Tasks\Contracts\TaskWaitEvent;
 use Domain\Tasks\Enums\TaskWaitChange;
 
 /**
- * A wait between two tasks was added, removed or waived, so both tasks' readers and their readiness read again.
+ * A wait between two tasks was added, removed or skipped, so both tasks' readers and their readiness read again.
  * Raised only once the change has committed.
  */
 final readonly class TaskWaitChanged implements ClientUpdate, TaskEvent, TaskWaitEvent

@@ -10,7 +10,7 @@ import {
     submitCode,
 } from '@generated/routes/accounts';
 import { router, useForm } from '@inertiajs/vue3';
-import { formSendingHooks } from '@kit/usePageChanges';
+import { formSendingHooks } from '@library/usePageChanges';
 import type { Ref } from 'vue';
 import { onBeforeUnmount, ref, watch } from 'vue';
 import { readChallenge, readReceipt } from './signIn';
@@ -46,7 +46,7 @@ export function signInActions(followed: Ref<SignInAttemptData | undefined>) {
     const isAnswerLost = ref(false);
 
     /**
-     * How the last challenge read went: still reading, read, failed to reach the journal (Retry), or denied because
+     * How the last challenge read went: still reading, read, failed to reach the journal (Retry), or refused because
      * the reader may no longer see the sign-in, which clears every private field and challenge at once.
      */
     const challengeRead = ref<'reading' | 'read' | 'failed' | 'denied'>(

@@ -9,17 +9,17 @@ use App\Support\OrderedRecordIds;
 use App\Support\RecordIdentity;
 
 /**
- * Picks the records of one assignable type an actor may be given next from a pool, and confirms one still qualifies
+ * Picks the records of one assignable type an actor may be given next from candidates, and confirms one still qualifies
  * inside the claim transaction. Its domain supplies it.
  */
 interface AutoAssigner
 {
     /**
-     * At most room record ids from the pool, unheld and still open, in the pool's order.
+     * At most room record ids from the candidates, unheld and still open, in the candidates's order.
      */
     public function pick(
         ActorReference $assignee,
-        AssignmentPool $pool,
+        AssignmentCandidates $candidates,
         int $room,
     ): OrderedRecordIds;
 

@@ -38,7 +38,7 @@ final class HostCallData extends Data
      */
     public function pathParts(): array
     {
-        $isPart = fn (string $piece, int $index) => $index % 2 === 1;
+        $isPart = fn (string $excerpt, int $index) => $index % 2 === 1;
 
         return array_values(array_filter($this->pathPieces(), $isPart, ARRAY_FILTER_USE_BOTH));
     }

@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { defineComponent, h, ref } from "vue";
-import type { ProjectLocationData } from "@kit/CoreTypes";
+import type { ProjectLocationData } from "@library/CoreTypes";
 import FilesChoice from "./FilesChoice.vue";
 
 function project(sourceId: string, label: string, hasWorktree: boolean): ProjectLocationData {

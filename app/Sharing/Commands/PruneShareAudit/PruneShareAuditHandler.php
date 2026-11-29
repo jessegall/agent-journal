@@ -41,8 +41,8 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
 
         foreach ($rowsOfShare as $shareId => $types) {
             $allowed = count(array_filter($types, fn (ShareAuditType $type) => $type === ShareAuditType::ReadAllowed));
-            $denied = count(array_filter($types, fn (ShareAuditType $type) => $type === ShareAuditType::ReadDenied));
-            Share::ownForUpdate($shareId)->countPruned($allowed, $denied, count($types) - $allowed - $denied, $now);
+            $refused = count(array_filter($types, fn (ShareAuditType $type) => $type === ShareAuditType::ReadRefused));
+            Share::ownForUpdate($shareId)->countPruned($allowed, $refused, count($types) - $allowed - $refused, $now);
         }
 
         $this->removeAll(array_map(fn (ShareAudit $audit) => $audit->id, $batch));

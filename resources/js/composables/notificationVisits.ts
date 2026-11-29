@@ -2,8 +2,8 @@ import type { VisitOptions } from '@inertiajs/core';
 import type { NotificationChangePage, NotificationPage } from '@/types/generated';
 import { read, readAll, readTarget } from '@/routes/communication/notifications';
 import { router } from '@inertiajs/vue3';
-import { LoaderFailed, load, loadAfter, shellNotificationChanges, shellNotifications } from '@kit/loaders';
-import type { LoaderAnswer } from '@kit/loaders';
+import { LoaderFailed, load, loadAfter, shellNotificationChanges, shellNotifications } from '@library/loaders';
+import type { LoaderAnswer } from '@library/loaders';
 import { NotificationRequestFailed } from './notificationStore';
 import type { NotificationClient } from './notificationStore';
 

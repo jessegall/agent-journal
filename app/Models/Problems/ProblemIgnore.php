@@ -97,7 +97,7 @@ final class ProblemIgnore extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function onTheProblemsFingerprint(Builder $query): void
+    protected function onTheProblemsDigest(Builder $query): void
     {
         $query->whereColumn('problem_ignores.fingerprint', 'problems.fingerprint');
     }
@@ -119,8 +119,8 @@ final class ProblemIgnore extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function forFingerprint(Builder $query, string $fingerprint): void
+    protected function forDigest(Builder $query, string $digest): void
     {
-        $query->where('fingerprint', $fingerprint);
+        $query->where('fingerprint', $digest);
     }
 }

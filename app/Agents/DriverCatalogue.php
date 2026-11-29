@@ -7,7 +7,7 @@ namespace App\Agents;
 use App\Agents\Drivers\Contracts\Driver as DriverContract;
 use App\Agents\Drivers\Contracts\DriverCapabilities;
 use App\Agents\Drivers\Contracts\DriverCatalogue as DriverCatalogueContract;
-use App\Agents\Drivers\Contracts\RuntimeHandling;
+use App\Agents\Drivers\Contracts\RuntimeRunner;
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Exceptions\DriverFamilyRegisteredTwice;
 use App\Agents\Exceptions\DriverRegisteredTwice;
@@ -210,9 +210,9 @@ final class DriverCatalogue implements DriverCatalogueContract
         return array_values(array_map(fn (DriverRegistration $registration) => $registration->key->key, $driven));
     }
 
-    private function handlingOf(DriverRegistration $registration): RuntimeHandling
+    private function handlingOf(DriverRegistration $registration): RuntimeRunner
     {
-        return $this->container->make($registration->handling);
+        return $this->container->make($registration->runner);
     }
 
     public function registrationOfFamily(string $family): DriverRegistration

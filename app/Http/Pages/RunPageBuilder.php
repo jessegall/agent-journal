@@ -81,12 +81,12 @@ final readonly class RunPageBuilder implements PageBuilder
      */
     private function problemsOf(PartRun $part): array
     {
-        $assessment = OutputAssessment::findLatestOf($part);
+        $result = OutputAssessment::findLatestOf($part);
 
-        if ($assessment === null) {
+        if ($result === null) {
             return [];
         }
 
-        return array_map(ProblemData::fromProblem(...), $assessment->problems->items());
+        return array_map(ProblemData::fromProblem(...), $result->problems->items());
     }
 }

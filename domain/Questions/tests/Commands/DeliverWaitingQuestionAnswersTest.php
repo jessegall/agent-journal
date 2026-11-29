@@ -58,7 +58,7 @@ final class DeliverWaitingQuestionAnswersTest extends TestCase
     private function deliver(): int
     {
         return $this->journal->runAsJournal(
-            CommandEntry::EngineMaintenance,
+            CommandEntry::EngineCleanup,
             self::TRUSTED_ENTRY,
             new DeliverWaitingQuestionAnswersCommand($this->journal->agentCalled('Planner')->id),
         );

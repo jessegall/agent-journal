@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ReportReceiptPartData } from '@generated/types/documents';
-import { useNotifications } from '@kit/notifications';
+import { useNotifications } from '@library/notifications';
 import { onMounted } from 'vue';
 
 /**

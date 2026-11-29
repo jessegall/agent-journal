@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Terminals\Screens;
 
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 
 /**
  * What a still screen means for its runtime: the reason it holds, the menu family that shows, and the recorded keys
@@ -13,7 +13,7 @@ use App\Agents\Drivers\Enums\HoldReason;
 final readonly class ScreenHold
 {
     public function __construct(
-        public HoldReason $reason,
+        public PauseReason $reason,
         public string|null $menu = null,
         public string|null $answer = null,
     ) {}
@@ -23,6 +23,6 @@ final readonly class ScreenHold
      */
     public static function unreadable(): self
     {
-        return new self(HoldReason::ScreenUnreadable);
+        return new self(PauseReason::ScreenUnreadable);
     }
 }

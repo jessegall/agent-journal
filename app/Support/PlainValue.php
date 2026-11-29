@@ -29,7 +29,7 @@ final class PlainValue
     /**
      * The SHA-256 of the command's class and its plain fields: the same write gives the same fingerprint.
      */
-    public static function fingerprintOf(object $command): string
+    public static function digestOf(object $command): string
     {
         return hash('sha256', $command::class."\n".json_encode(self::of($command), JSON_THROW_ON_ERROR));
     }

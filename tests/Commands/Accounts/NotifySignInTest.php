@@ -8,7 +8,7 @@ use App\Accounts\Commands\BeginSignIn\BeginSignInCommand;
 use App\Accounts\Commands\ClaimSignIn\ClaimSignInCommand;
 use App\Accounts\Commands\NotifySignIn\NotifySignInCommand;
 use App\Accounts\Commands\PublishSignInChallenge\PublishSignInChallengeCommand;
-use App\Accounts\Commands\TakeSignInCode\TakeSignInCodeCommand;
+use App\Accounts\Commands\SendSignInCode\SendSignInCodeCommand;
 use App\Accounts\Data\SignInAttemptData;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInOutcome;
@@ -73,7 +73,7 @@ final class NotifySignInTest extends TestCase
         $attempt = $this->signInAttempt($attemptId);
         $this->assertSame(SignInStatus::Failed, $attempt->status);
         $this->assertSame(
-            SignInRefusal::RejectedCredential->text(),
+            SignInRefusal::RefusedCredential->text(),
             SignInAttemptData::fromAttempt($attempt->load('resultAccount'))->refusal,
         );
     }
@@ -142,7 +142,7 @@ final class NotifySignInTest extends TestCase
 
     private function takeCode(EnrolledHost $host, string $attemptId, int $generation): SignInPoll
     {
-        return $this->journal->asSystem(new TakeSignInCodeCommand($host->hostId, $attemptId, $generation));
+        return $this->journal->asSystem(new SendSignInCodeCommand($host->hostId, $attemptId, $generation));
     }
 
     private function notify(

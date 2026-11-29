@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\CertifyPassedStops;
 
-use App\Access\Contracts\MaintenanceAdmission;
+use App\Access\Contracts\CleanupAdmission;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Sessions\StopCheck;
 
@@ -18,11 +18,11 @@ final readonly class CertifyPassedStopsHandler implements CommandHandler
      */
     private const int PASS_LIMIT = 20;
 
-    public function __construct(private MaintenanceAdmission $access) {}
+    public function __construct(private CleanupAdmission $access) {}
 
     public function handle(CertifyPassedStopsCommand $command): void
     {
-        $this->access->assertMaintenanceGranted(CertifyPassedStopsCommand::MAINTENANCE_SCOPE);
+        $this->access->assertCleanupGranted(CertifyPassedStopsCommand::CLEANUP_SCOPE);
 
         foreach (StopCheck::findPassedUncertified(self::PASS_LIMIT) as $attempt) {
             $attempt->certify();

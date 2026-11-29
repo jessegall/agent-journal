@@ -122,7 +122,7 @@ final class ClaudeCodeTest extends TestCase
         );
     }
 
-    public function test_a_denied_shell_command_carries_its_reason(): void
+    public function test_a_refused_shell_command_carries_its_reason(): void
     {
         $rendered = $this->render('shell command', Decision::deny(TestText::of('Save it first.')));
         $reply = json_decode($rendered->stdout, true);
@@ -148,7 +148,7 @@ final class ClaudeCodeTest extends TestCase
         $this->assertSame(DriverPermission::Allow->value, $reply['hookSpecificOutput']['permissionDecision']);
     }
 
-    public function test_a_denied_prompt_is_blocked_with_its_reason(): void
+    public function test_a_refused_prompt_is_blocked_with_its_reason(): void
     {
         $this->assertSame(
             json_encode(['decision' => 'block', 'reason' => self::PROMPT_REASON]),

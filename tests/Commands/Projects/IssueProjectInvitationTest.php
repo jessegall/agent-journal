@@ -224,7 +224,7 @@ final class IssueProjectInvitationTest extends TestCase
         );
     }
 
-    public function test_a_platform_naming_no_prerequisite_is_withheld_and_issues_no_line_alone(): void
+    public function test_a_platform_naming_no_prerequisite_is_refused_and_issues_no_line_alone(): void
     {
         $folder = sys_get_temp_dir().'/releases-'.bin2hex(random_bytes(4));
         mkdir("{$folder}/".self::VERSION, 0755, true);

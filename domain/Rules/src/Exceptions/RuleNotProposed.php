@@ -8,7 +8,7 @@ use App\Notifications\Contracts\Refusals\FieldRefusal;
 use RuntimeException;
 
 /**
- * Only a proposed rule can be approved or denied; the message is safe to show.
+ * Only a proposed rule can be approved or refused; the message is safe to show.
  */
 final class RuleNotProposed extends RuntimeException implements FieldRefusal
 {

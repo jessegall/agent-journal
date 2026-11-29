@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import Toast from "@/components/kit/Toast.vue";
+import Toast from "@/components/library/Toast.vue";
 import { overlayTarget } from "@/composables/overlayLayer";
 import type { LayoutFormData } from "@/generated/types/core";
 import { inertiaMethods } from "./layoutForm";

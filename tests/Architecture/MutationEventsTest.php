@@ -33,7 +33,7 @@ final class MutationEventsTest extends TestCase
             fn (string $mutation) => ! in_array(strstr($mutation, '::', true), $silentModels, true),
         ));
 
-        $this->assertNoFindings($silent, self::HOW_TO_FIX.implode("\n", $silent));
+        $this->assertNoResults($silent, self::HOW_TO_FIX.implode("\n", $silent));
     }
 
     public function test_a_model_on_the_list_still_has_a_silent_mutation(): void
@@ -44,7 +44,7 @@ final class MutationEventsTest extends TestCase
         );
         $converted = array_values(array_diff($this->silentModels(), $stillSilent));
 
-        $this->assertNoFindings($converted, self::LIST_TO_SHRINK.implode("\n", $converted));
+        $this->assertNoResults($converted, self::LIST_TO_SHRINK.implode("\n", $converted));
     }
 
     public function test_a_mutation_that_raises_nothing_is_found(): void

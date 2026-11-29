@@ -10,20 +10,20 @@ use App\Support\RecordIdentity;
 
 /**
  * One match a source returns: a short plain title, the matching text around the words, the record it belongs to,
- * the tier it reached and, for a passage, where inside the record it lies.
+ * the tier it reached and, for an excerpt, where inside the record it lies.
  */
 final readonly class SearchResult
 {
     public const int TITLE_CHARACTER_LIMIT = 160;
 
-    public const int SNIPPET_CHARACTER_LIMIT = 240;
+    public const int EXCERPT_CHARACTER_LIMIT = 240;
 
     /**
      * @throws SearchValueInvalid
      */
     public function __construct(
         public string $title,
-        public string $snippet,
+        public string $excerpt,
         public RecordIdentity $reference,
         public ScoreTier $score,
         public RecordLocation|null $location = null,
@@ -36,24 +36,24 @@ final readonly class SearchResult
             throw SearchValueInvalid::tooLong('title', self::TITLE_CHARACTER_LIMIT);
         }
 
-        if (mb_strlen($snippet) > self::SNIPPET_CHARACTER_LIMIT) {
-            throw SearchValueInvalid::tooLong('snippet', self::SNIPPET_CHARACTER_LIMIT);
+        if (mb_strlen($excerpt) > self::EXCERPT_CHARACTER_LIMIT) {
+            throw SearchValueInvalid::tooLong('snippet', self::EXCERPT_CHARACTER_LIMIT);
         }
     }
 
     /**
-     * A result whose title and snippet are cut to their limits at whole Unicode characters, ending in … when cut.
+     * A result whose title and excerpt are cut to their limits at whole Unicode characters, ending in … when cut.
      */
     public static function shortened(
         string $title,
-        string $snippet,
+        string $excerpt,
         RecordIdentity $reference,
         ScoreTier $score,
         RecordLocation|null $location = null,
     ): self {
         return new self(
             self::cut($title, self::TITLE_CHARACTER_LIMIT),
-            self::cut($snippet, self::SNIPPET_CHARACTER_LIMIT),
+            self::cut($excerpt, self::EXCERPT_CHARACTER_LIMIT),
             $reference,
             $score,
             $location,
@@ -87,7 +87,7 @@ final readonly class SearchResult
      */
     public function byteSize(): int
     {
-        return strlen($this->title) + strlen($this->snippet) + strlen($this->reference->id)
+        return strlen($this->title) + strlen($this->excerpt) + strlen($this->reference->id)
             + strlen((string) $this->location?->id) + strlen((string) $this->location?->label);
     }
 

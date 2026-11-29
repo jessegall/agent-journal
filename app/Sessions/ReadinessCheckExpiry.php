@@ -22,7 +22,7 @@ final readonly class ReadinessCheckExpiry
 
     public function __construct(private StackTransactionRunner $transaction) {}
 
-    public function sweep(CarbonImmutable $at): void
+    public function cleanup(CarbonImmutable $at): void
     {
         $this->transaction->run(fn () => DriverRequest::query()
             ->withRuntime()

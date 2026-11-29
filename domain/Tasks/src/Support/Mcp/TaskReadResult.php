@@ -17,8 +17,8 @@ use Domain\Tasks\Contracts\TaskResolver;
 use Domain\Tasks\Data\TaskDetails;
 use Domain\Tasks\Data\TaskExecutionData;
 use Domain\Tasks\Data\TaskText;
-use Domain\Tasks\Exceptions\TaskPassageUnavailable;
-use Domain\Tasks\Values\TaskBriefPassage;
+use Domain\Tasks\Exceptions\TaskLocationUnavailable;
+use Domain\Tasks\Values\TaskBriefLocation;
 
 /**
  * Presents the same task details for the tool and resource.
@@ -48,10 +48,10 @@ final readonly class TaskReadResult
 
     public function read(string $taskId, ToolArguments $arguments): ToolResult
     {
-        $passage = $arguments->optionalText('passage');
+        $excerpt = $arguments->optionalText('passage');
 
-        if ($passage !== null) {
-            return $this->readAt($taskId, TaskBriefPassage::fromId($passage));
+        if ($excerpt !== null) {
+            return $this->readAt($taskId, TaskBriefLocation::fromId($excerpt));
         }
 
         $cursor = $arguments->continuation();
@@ -79,24 +79,24 @@ final readonly class TaskReadResult
     }
 
     /**
-     * The task's context opened at the brief passage a search found, so the first read shows it; a brief changed
-     * since, or a passage it no longer has, is unavailable.
+     * The task's context opened at the brief excerpt a search found, so the first read shows it; a brief changed
+     * since, or an excerpt it no longer has, is unavailable.
      *
-     * @throws TaskPassageUnavailable
+     * @throws TaskLocationUnavailable
      */
-    public function readAt(string $taskId, TaskBriefPassage $passage): ToolResult
+    public function readAt(string $taskId, TaskBriefLocation $excerpt): ToolResult
     {
         $task = $this->tasks->details($taskId, ReadView::Context);
         $text = $this->text($task);
 
-        if (! isset($text[TaskBriefPassage::FIELD])) {
-            throw TaskPassageUnavailable::make();
+        if (! isset($text[TaskBriefLocation::FIELD])) {
+            throw TaskLocationUnavailable::make();
         }
 
-        [$line, $character] = $passage->startIn($text[TaskBriefPassage::FIELD], $task->revision);
+        [$line, $character] = $excerpt->startIn($text[TaskBriefLocation::FIELD], $task->revision);
 
         $read = new Continuation(self::TOOL, $taskId, [], 1, revision: $task->revision);
-        $position = $this->fields->startAt($read, $text, TaskBriefPassage::FIELD, $line, $character);
+        $position = $this->fields->startAt($read, $text, TaskBriefLocation::FIELD, $line, $character);
 
         return $this->fields->page($this->summary($task), $text, $position, 'task_id');
     }

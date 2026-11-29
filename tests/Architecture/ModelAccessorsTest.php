@@ -23,7 +23,7 @@ final class ModelAccessorsTest extends TestCase
     {
         $output = $this->checkOutput('app', 'domain');
 
-        $this->assertNoFindings(trim($output), self::HOW_TO_FIX.$output);
+        $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_answers_that_belong_in_an_accessor_and_accessors_with_side_effects_or_laravels_attribute_are_flagged(): void

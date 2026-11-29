@@ -124,7 +124,7 @@ final class HomePageTest extends TestCase
             ->assertJsonStructure(['message', 'fields' => ['body']]);
     }
 
-    public function test_a_denied_target_answers_json_with_403_and_an_expired_sign_in_with_401(): void
+    public function test_a_refused_target_answers_json_with_403_and_an_expired_sign_in_with_401(): void
     {
         $guessed = [...$this->pair(), 'inboxId' => TestIds::of(99999), 'body' => 'Hello'];
 

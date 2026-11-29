@@ -109,8 +109,8 @@ final readonly class AssignmentApi
 
     public function listAssignmentPools(
         string $assignableType,
-    ): PoolList {
-        return $this->sender->send(ListAssignmentPoolsPayload::from(['assignableType' => $assignableType]));
+    ): CandidatesList {
+        return $this->sender->send(ListAssignmentCandidatesPayload::from(['assignableType' => $assignableType]));
     }
 
     public function listAutoAssignments(

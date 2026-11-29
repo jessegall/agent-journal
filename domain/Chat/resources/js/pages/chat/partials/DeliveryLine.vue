@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import Button from "@kit/Button";
-import DeliveryTicks from "@kit/DeliveryTicks";
-import Icon from "@kit/Icon";
+import Button from "@library/Button";
+import DeliveryTicks from "@library/DeliveryTicks";
+import Icon from "@library/Icon";
 import { computed } from "vue";
 import type { MessageEntryData } from "@generated/types/chat";
 

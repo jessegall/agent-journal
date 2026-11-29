@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandRefusal;
 use RuntimeException;
 
 /**
- * A plan under review, its phases and its tasks hold still until the review is decided or withdrawn.
+ * A plan under review, its phases and its tasks hold still until the review is decided or cancelled.
  */
 final class PlanUnderReview extends RuntimeException implements CommandRefusal
 {

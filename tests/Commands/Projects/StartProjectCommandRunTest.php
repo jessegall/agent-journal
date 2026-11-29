@@ -7,7 +7,7 @@ namespace Tests\Commands\Projects;
 use App\Api\Connections\ProjectCommandFrame;
 use App\Connections\Enums\BindingReadiness;
 use App\Connections\Enums\CommandRunStatus;
-use App\Connections\Values\CommandFingerprint;
+use App\Connections\Values\CommandDigest;
 use App\Models\Projects\DeviceGrant;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Host;
@@ -192,7 +192,7 @@ final class StartProjectCommandRunTest extends TestCase
             $start->agent->id,
             $binding,
             $argv,
-            CommandFingerprint::of($argv, '', $binding->id, $start->agent->id),
+            CommandDigest::of($argv, '', $binding->id, $start->agent->id),
             $worker,
         );
     }

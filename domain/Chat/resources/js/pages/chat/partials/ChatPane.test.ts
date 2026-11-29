@@ -3,8 +3,8 @@ import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 import type { ChatData } from "@generated/types/chat";
-import type { LayoutPartData } from "@kit/CoreTypes";
-import { notifyRunningCommand, type RunningCommandData } from "@kit/runningCommands";
+import type { LayoutPartData } from "@library/CoreTypes";
+import { notifyRunningCommand, type RunningCommandData } from "@library/runningCommands";
 import { chatAgent, chatAgentStatus } from "../../../testing/chatAgent";
 
 const revealedProps = ref(new Set<string>());
@@ -19,11 +19,11 @@ vi.mock("@inertiajs/vue3", () => ({
     post: (_url: string, body: Record<string, unknown>) => reads.push(body),
   },
 }));
-vi.mock("@kit/notifications", () => ({
+vi.mock("@library/notifications", () => ({
   LEASE_MILLISECONDS: 30_000,
   useNotifications: () => ({}),
 }));
-vi.mock("@kit/protectedView", () => ({
+vi.mock("@library/protectedView", () => ({
   isRevealed: (prop: string) => revealedProps.value.has(prop),
   onPurge: (purger: () => void) => {
     purgers.push(purger);
@@ -64,7 +64,7 @@ vi.mock("../../../composables/useChatTimeline", async () => {
     }),
   };
 });
-vi.mock("@kit/SlotSections", () => ({ default: { template: "<div />" } }));
+vi.mock("@library/SlotSections", () => ({ default: { template: "<div />" } }));
 vi.mock("./MessageList.vue", () => ({
   default: { name: "MessageList", template: '<ol aria-label="Messages" />' },
 }));

@@ -56,7 +56,7 @@ final class SharingValuesTest extends TestCase
 
         $this->assertCount(12, ShareAuditType::cases());
 
-        $this->assertSame([ShareAuditType::ReadAllowed, ShareAuditType::ReadDenied], $reads);
+        $this->assertSame([ShareAuditType::ReadAllowed, ShareAuditType::ReadRefused], $reads);
     }
 
     public function test_relation_sets_are_built_owned_linked_empty_or_together(): void

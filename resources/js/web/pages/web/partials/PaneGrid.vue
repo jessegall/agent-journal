@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import SegmentedControl from '@/components/kit/SegmentedControl.vue';
+import SegmentedControl from '@/components/library/SegmentedControl.vue';
 import { usePaneLayout } from '@/components/panes/usePaneLayout';
 import DetachedWindowFrame from './DetachedWindowFrame.vue';
-import DragGhost from '@/components/kit/DragGhost.vue';
+import DragGhost from '@/components/library/DragGhost.vue';
 import PaneNode from './PaneNode.vue';
 import { shownWindows } from '@/components/panes/arrangement';
 

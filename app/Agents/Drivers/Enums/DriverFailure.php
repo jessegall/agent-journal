@@ -27,7 +27,7 @@ enum DriverFailure: string
     }
 
     /**
-     * Only a rejected sign-in asks for a private check of the account; one such failure alone never signs it out.
+     * Only a refused sign-in asks for a private check of the account; one such failure alone never signs it out.
      */
     public function isAccountCheckNeeded(): bool
     {

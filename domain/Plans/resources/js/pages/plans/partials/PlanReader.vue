@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import CountedProgress from '@kit/CountedProgress';
-import Icon from '@kit/Icon';
-import Reader from '@kit/Reader';
-import StateBadge from '@kit/StateBadge';
+import CountedProgress from '@library/CountedProgress';
+import Icon from '@library/Icon';
+import Reader from '@library/Reader';
+import StateBadge from '@library/StateBadge';
 import type { PlanReaderData } from '@generated/types/plans';
 import {
     currentPhaseRule,

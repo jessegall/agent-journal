@@ -143,10 +143,10 @@ final class SignInLifeTest extends TestCase
                 ->proveStart(HostProcessPurpose::AgentTerminal, 'terminal'))
             ->hostProcess('terminal', fn (TestHostProcess $terminal) => $terminal->waitFor(HostProcessStatus::Running))
             ->beginSignInAgain('again', Account::query()->where('account_protocol', 'claude-code')->sole());
-        $this->artisan('accounts:reconcile')->assertSuccessful();
+        $this->artisan('accounts:end-overdue')->assertSuccessful();
         $this->journal->hostProcess('terminal', fn (TestHostProcess $terminal) => $terminal
             ->waitFor(HostProcessStatus::Exited, seconds: 15));
-        $this->artisan('accounts:reconcile')->assertSuccessful();
+        $this->artisan('accounts:end-overdue')->assertSuccessful();
 
         $this->journal
             ->testHost(fn (TestHost $mac) => $mac->startSignIns()->scenario(

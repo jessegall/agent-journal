@@ -20,7 +20,7 @@ final readonly class ExpireNavigationRequestsHandler implements CommandHandler
 
     public function handle(ExpireNavigationRequestsCommand $command): void
     {
-        $this->access->assertMaintenanceGranted(ExpireNavigationRequestsCommand::MAINTENANCE_SCOPE);
+        $this->access->assertCleanupGranted(ExpireNavigationRequestsCommand::CLEANUP_SCOPE);
 
         $this->navigation->expireDue();
     }

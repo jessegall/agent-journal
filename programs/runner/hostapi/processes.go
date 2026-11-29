@@ -635,18 +635,18 @@ func readKeptAt(path string) (map[string]keptProcess, error) {
 // spool already counted, so a host that restarted sends nothing twice.
 func (table *ProcessTable) copyLog(processID string, log io.Reader, counted int64) {
 	for {
-		piece, err := host.NextPrinted(log)
+		excerpt, err := host.NextPrinted(log)
 		if err != nil {
 			return
 		}
-		skipped := min(counted, int64(len(piece.Bytes)))
+		skipped := min(counted, int64(len(excerpt.Bytes)))
 		counted -= skipped
-		printed := piece.Bytes[skipped:]
+		printed := excerpt.Bytes[skipped:]
 		if len(printed) == 0 {
 			continue
 		}
 		stream := StandardOutput
-		if piece.IsError {
+		if excerpt.IsError {
 			stream = StandardError
 		}
 		table.outputs.PrintedOn(processID, stream, printed)

@@ -68,13 +68,13 @@ final readonly class OutputSummaries
             return PartResult::receipted($receipt->get()->outcome->value, $receipt->get()->receiptId);
         }
 
-        $assessment = OutputAssessment::findLatestOf($part);
+        $result = OutputAssessment::findLatestOf($part);
 
-        if ($assessment === null) {
+        if ($result === null) {
             return PartResult::unavailable(['no assessment']);
         }
 
-        $codes = array_map(fn (OutputProblem $problem) => $problem->code->value, $assessment->problems->items());
+        $codes = array_map(fn (OutputProblem $problem) => $problem->code->value, $result->problems->items());
 
         return PartResult::unavailable($codes);
     }

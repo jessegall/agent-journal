@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Assignments\Contracts;
 
 use App\Actors\Contracts\Actor;
-use App\Assignments\Exceptions\AutoAssignmentDenied;
-use App\Exceptions\AssignmentDenied;
+use App\Assignments\Exceptions\AutoAssignmentRefused;
+use App\Exceptions\AssignmentRefused;
 use App\Support\ActorReference;
 
 /**
@@ -15,14 +15,14 @@ use App\Support\ActorReference;
 interface AutoAssignmentAccess
 {
     /**
-     * @throws AutoAssignmentDenied
-     * @throws AssignmentDenied
+     * @throws AutoAssignmentRefused
+     * @throws AssignmentRefused
      */
     public function assertCanRead(Actor $actor, ActorReference $target): void;
 
     /**
-     * @throws AutoAssignmentDenied
-     * @throws AssignmentDenied
+     * @throws AutoAssignmentRefused
+     * @throws AssignmentRefused
      */
     public function assertCanWrite(Actor $actor, ActorReference $target): void;
 

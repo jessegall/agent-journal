@@ -21,7 +21,7 @@ final readonly class HideLeftInboxNotificationsHandler extends QuestionCommandHa
         $questions = Question::query()->ofInbox($command->inboxId)->withTargetType($recipient->type)
             ->ofTarget($recipient->id)->keys();
 
-        return $this->notifications->withdrawTargets(
+        return $this->notifications->cancelTargets(
             QuestionNotificationKeys::target(),
             $questions,
             $recipient,

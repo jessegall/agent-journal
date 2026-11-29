@@ -20,7 +20,7 @@ final readonly class UntypedConstantScan implements FileScan
         return 'untyped-constant-1';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         $found = [];
 

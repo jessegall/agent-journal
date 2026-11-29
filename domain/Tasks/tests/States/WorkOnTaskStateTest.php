@@ -204,7 +204,7 @@ final class WorkOnTaskStateTest extends TestCase
         $this->assertSame([$this->work->task->id], $this->focusedTaskIds());
 
         $second = $this->journal->startScenario(new StartNamedTask('Jo', 'Writer', 'Second'));
-        $this->journal->sinkCommands();
+        $this->journal->recordCommands();
 
         $secondWork = $this->app->make(States::class)->make(new TaskWorkStart($second->task));
 

@@ -31,7 +31,7 @@ final class StackLockTimedOut extends RuntimeException implements CodedRefusal, 
         );
     }
 
-    public static function held(int $milliseconds, Throwable $cause): self
+    public static function locked(int $milliseconds, Throwable $cause): self
     {
         return new self(
             "The stack stayed busy with another operation for {$milliseconds} ms; send the call again shortly.",

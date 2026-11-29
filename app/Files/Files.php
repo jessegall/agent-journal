@@ -13,7 +13,7 @@ use App\Files\Contracts\Files as FilesContract;
 use App\Files\Enums\Permissions;
 use App\Files\Enums\Place;
 use App\Files\Values\Depth;
-use App\Files\Values\Fingerprint;
+use App\Files\Values\FileStat;
 use App\Files\Values\FolderEntries;
 use App\Navigation\Exceptions\FileOutsidePlaces;
 use App\Navigation\Exceptions\LinkLeavesPlace;
@@ -60,14 +60,14 @@ final class Files implements FilesContract
     public function read(FilePath $file): string
     {
         return $this->whileReading($file, function () use ($file) {
-            $fingerprint = Fingerprint::of($file, $this->confinement->resolved($file));
-            $loader = fn () => $this->loaded($file, $fingerprint, null);
+            $stat = FileStat::of($file, $this->confinement->resolved($file));
+            $loader = fn () => $this->loaded($file, $stat, null);
 
             if ($file->place->isPrivate()) {
-                return $this->contents->fresh($fingerprint, $loader);
+                return $this->contents->fresh($stat, $loader);
             }
 
-            return $this->contents->kept($fingerprint, $loader);
+            return $this->contents->kept($stat, $loader);
         });
     }
 
@@ -96,9 +96,9 @@ final class Files implements FilesContract
     public function readAtMost(FilePath $file, int $bytes): string
     {
         return $this->whileReading($file, function () use ($file, $bytes) {
-            $fingerprint = Fingerprint::of($file, $this->confinement->resolved($file));
+            $stat = FileStat::of($file, $this->confinement->resolved($file));
 
-            return $this->contents->fresh($fingerprint, fn () => $this->loaded($file, $fingerprint, $bytes));
+            return $this->contents->fresh($stat, fn () => $this->loaded($file, $stat, $bytes));
         });
     }
 
@@ -112,29 +112,29 @@ final class Files implements FilesContract
     public function readJson(FilePath $file): array
     {
         return $this->whileReading($file, function () use ($file) {
-            $fingerprint = Fingerprint::of($file, $this->confinement->resolved($file));
-            $loader = fn () => $this->loaded($file, $fingerprint, null);
+            $stat = FileStat::of($file, $this->confinement->resolved($file));
+            $loader = fn () => $this->loaded($file, $stat, null);
             $parser = fn (string $bytes) => $this->decoded($file, $bytes);
 
             if ($file->place->isPrivate()) {
-                return $parser($this->contents->fresh($fingerprint, $loader));
+                return $parser($this->contents->fresh($stat, $loader));
             }
 
-            return $this->contents->decoded($fingerprint, $parser, $loader);
+            return $this->contents->decoded($stat, $parser, $loader);
         });
     }
 
     public function digest(FilePath $file): string
     {
         return $this->whileReading($file, function () use ($file) {
-            $fingerprint = Fingerprint::of($file, $this->confinement->resolved($file));
-            $hasher = fn () => $this->hashed($file, $fingerprint);
+            $stat = FileStat::of($file, $this->confinement->resolved($file));
+            $hasher = fn () => $this->hashed($file, $stat);
 
             if ($file->place->isPrivate()) {
-                return $this->contents->fresh($fingerprint, $hasher);
+                return $this->contents->fresh($stat, $hasher);
             }
 
-            return $this->contents->digest($fingerprint, $hasher);
+            return $this->contents->digest($stat, $hasher);
         });
     }
 
@@ -175,9 +175,9 @@ final class Files implements FilesContract
         return $real !== null && is_dir($real);
     }
 
-    public function fingerprint(FilePath $file): Fingerprint
+    public function stat(FilePath $file): FileStat
     {
-        return Fingerprint::of($file, $this->confinement->resolved($file));
+        return FileStat::of($file, $this->confinement->resolved($file));
     }
 
     public function list(FilePath $folder, Depth $depth = new Depth(1), string $pattern = '*'): FolderEntries
@@ -385,9 +385,9 @@ final class Files implements FilesContract
     /**
      * The file's bytes, all of them or at most a limit, from a handle checked to be the file fingerprinted.
      */
-    private function loaded(FilePath $file, Fingerprint $fingerprint, int|null $limit): string
+    private function loaded(FilePath $file, FileStat $stat, int|null $limit): string
     {
-        $handle = $this->confinement->opened($file, $fingerprint->realPath, 'rb');
+        $handle = $this->confinement->opened($file, $stat->realPath, 'rb');
 
         try {
             $bytes = stream_get_contents($handle, $limit);
@@ -402,9 +402,9 @@ final class Files implements FilesContract
         return $bytes;
     }
 
-    private function hashed(FilePath $file, Fingerprint $fingerprint): string
+    private function hashed(FilePath $file, FileStat $stat): string
     {
-        $handle = $this->confinement->opened($file, $fingerprint->realPath, 'rb');
+        $handle = $this->confinement->opened($file, $stat->realPath, 'rb');
         $hash = hash_init('sha256');
 
         try {

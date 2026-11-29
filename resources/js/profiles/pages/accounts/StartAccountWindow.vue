@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useAppContext } from '@kit/appContext';
+import { useAppContext } from '@library/appContext';
 import type { StartAccountData } from '@generated/types/accounts';
-import PageHeader from '@kit/PageHeader';
-import StateBadge from '@kit/StateBadge';
+import PageHeader from '@library/PageHeader';
+import StateBadge from '@library/StateBadge';
 import { accountStateLook } from '../../accountLooks';
 
 const { driverLabel } = useAppContext();

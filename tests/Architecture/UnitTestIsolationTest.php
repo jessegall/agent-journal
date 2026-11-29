@@ -31,6 +31,6 @@ final class UnitTestIsolationTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($databased, self::HOW_TO_FIX);
+        $this->assertNoResults($databased, self::HOW_TO_FIX);
     }
 }

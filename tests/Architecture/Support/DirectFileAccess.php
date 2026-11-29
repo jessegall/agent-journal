@@ -30,13 +30,13 @@ final readonly class DirectFileAccess
         'app/Files/FolderWalker.php',
         'app/Files/PathConfinement.php',
         'app/Files/PlaceRoots.php',
-        'app/Files/Values/Fingerprint.php',
+        'app/Files/Values/FileStat.php',
     ];
 
     /**
-     * @param  array<string, list<array{line: int, form: string, instead: string, exemption: string|null}>>  $findings  by path from the root
+     * @param  array<string, list<array{line: int, form: string, instead: string, exemption: string|null}>>  $results  by path from the root
      */
-    private function __construct(private string $projectRoot, private array $findings) {}
+    private function __construct(private string $projectRoot, private array $results) {}
 
     /**
      * The findings in app/ and every domain's src folder.
@@ -44,15 +44,15 @@ final readonly class DirectFileAccess
     public static function across(string $projectRoot): self
     {
         $folders = ["{$projectRoot}/app", ...glob("{$projectRoot}/domain/*/src", GLOB_ONLYDIR) ?: []];
-        $findings = [];
+        $results = [];
 
         foreach (ScanCache::findingsByFile(new FileFunctionScan(), DomainFiles::in($folders)) as $path => $found) {
             if ($found !== []) {
-                $findings[substr($path, strlen($projectRoot) + 1)] = $found;
+                $results[substr($path, strlen($projectRoot) + 1)] = $found;
             }
         }
 
-        return new self($projectRoot, $findings);
+        return new self($projectRoot, $results);
     }
 
     /**
@@ -75,7 +75,7 @@ final readonly class DirectFileAccess
     public function outside(string $folder): self
     {
         return new self($this->projectRoot, array_filter(
-            $this->findings,
+            $this->results,
             fn (string $path) => $path !== $folder && ! str_starts_with($path, rtrim($folder, '/').'/'),
             ARRAY_FILTER_USE_KEY,
         ));
@@ -91,9 +91,9 @@ final readonly class DirectFileAccess
     {
         $sites = [];
 
-        foreach ($this->findings as $path => $found) {
-            foreach ($found as $finding) {
-                $sites[] = self::lineOf($path, $finding);
+        foreach ($this->results as $path => $found) {
+            foreach ($found as $result) {
+                $sites[] = self::lineOf($path, $result);
             }
         }
 
@@ -124,10 +124,10 @@ final readonly class DirectFileAccess
         $listed = $this->listedSites();
         $lines = [];
 
-        foreach ($this->findings as $path => $found) {
-            foreach ($found as $finding) {
-                if (! in_array(self::lineOf($path, $finding), $listed, true)) {
-                    $lines[] = "  new: {$path}:{$finding['line']} {$finding['form']}, use {$finding['instead']}";
+        foreach ($this->results as $path => $found) {
+            foreach ($found as $result) {
+                if (! in_array(self::lineOf($path, $result), $listed, true)) {
+                    $lines[] = "  new: {$path}:{$result['line']} {$result['form']}, use {$result['instead']}";
                 }
             }
         }
@@ -174,12 +174,12 @@ final readonly class DirectFileAccess
     }
 
     /**
-     * @param  array{line: int, form: string, instead: string, exemption: string|null}  $finding
+     * @param  array{line: int, form: string, instead: string, exemption: string|null}  $result
      */
-    private static function lineOf(string $path, array $finding): string
+    private static function lineOf(string $path, array $result): string
     {
-        return $finding['exemption'] === null
-            ? "{$path} {$finding['form']}"
-            : "exempt {$finding['exemption']} {$path} {$finding['form']}";
+        return $result['exemption'] === null
+            ? "{$path} {$result['form']}"
+            : "exempt {$result['exemption']} {$path} {$result['form']}";
     }
 }

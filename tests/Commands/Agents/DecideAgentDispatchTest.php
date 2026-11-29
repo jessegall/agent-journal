@@ -31,16 +31,16 @@ final class DecideAgentDispatchTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_declined_request_starts_nothing_and_is_decided_once(): void
+    public function test_a_refused_request_starts_nothing_and_is_decided_once(): void
     {
         $request = $this->requested();
 
-        $this->decide($request, DispatchDecision::Declined, $request->digest);
+        $this->decide($request, DispatchDecision::Refused, $request->digest);
 
-        $this->assertSame(DispatchDecision::Declined, $request->fresh()?->decision);
+        $this->assertSame(DispatchDecision::Refused, $request->fresh()?->decision);
         $this->assertRefusedWith(
             DispatchRefused::decidedAlready($request->id),
-            fn () => $this->decide($request, DispatchDecision::Declined, $request->digest),
+            fn () => $this->decide($request, DispatchDecision::Refused, $request->digest),
         );
     }
 

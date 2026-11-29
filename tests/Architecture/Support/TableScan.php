@@ -47,7 +47,7 @@ final readonly class TableScan implements FileScan
         return 'table-uses-1';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         return self::of($file);
     }

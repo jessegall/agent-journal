@@ -44,18 +44,18 @@ final readonly class CommentWriter
 
         $body = MarkdownText::comment($text);
         $author = $actor;
-        $hash = self::hashOf($targetIdentity, $subject, $body);
+        $digest = self::digestOf($targetIdentity, $subject, $body);
         $earlier = Comment::query()->submittedAs($author, $submissionKey)->first();
 
         if ($earlier !== null) {
-            if ($earlier->submission_hash === $hash) {
+            if ($earlier->submission_hash === $digest) {
                 return $earlier->id;
             }
 
             throw SubmissionKeyConflict::for($submissionKey);
         }
 
-        $comment = Comment::create($target, $author, $body, $submissionKey, $hash);
+        $comment = Comment::create($target, $author, $body, $submissionKey, $digest);
 
         if ($subject instanceof TextRange) {
             $version = self::textOf($target, $targetIdentity)->textVersion($subject->version);
@@ -78,7 +78,7 @@ final readonly class CommentWriter
      * What the submission key stands for: whether it is about the record or its text, the target, the
      * exact body and every field of the place it points at.
      */
-    private static function hashOf(RecordIdentity $targetIdentity, WholeRecord|TextRange $subject, string $body): string
+    private static function digestOf(RecordIdentity $targetIdentity, WholeRecord|TextRange $subject, string $body): string
     {
         $subjectFields = $subject instanceof WholeRecord
             ? ['record']

@@ -19,7 +19,7 @@ final class EngineAccessRefused extends RuntimeException
         return new self("The engine may not act on {$target->description()}: it holds {$grant}.");
     }
 
-    public static function forMaintenance(string $capability, string $grant): self
+    public static function forCleanup(string $capability, string $grant): self
     {
         return new self("The engine may not use the maintenance capability {$capability}: it holds {$grant}.");
     }

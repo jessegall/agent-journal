@@ -26,10 +26,10 @@ final readonly class PipelineUseScan implements FileScan
         return 'pipeline-uses-1';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         $finder = new NodeFinder();
-        $findings = [];
+        $results = [];
 
         foreach ($finder->findInstanceOf($file->statements, Stmt\ClassLike::class) as $class) {
             $name = (string) $class->namespacedName?->toString();
@@ -43,16 +43,16 @@ final readonly class PipelineUseScan implements FileScan
                 $verb = $isPipeline && $method->name->toString() === 'pipes' ? 'steps' : 'names';
 
                 foreach (self::namedClasses($finder, $method->stmts ?? []) as $named) {
-                    $findings[] = "{$name} {$verb} {$named}";
+                    $results[] = "{$name} {$verb} {$named}";
                 }
             }
 
             if ($isPipeline) {
-                $findings[] = "{$name} is a pipeline";
+                $results[] = "{$name} is a pipeline";
             }
         }
 
-        return array_values(array_unique($findings));
+        return array_values(array_unique($results));
     }
 
     /**

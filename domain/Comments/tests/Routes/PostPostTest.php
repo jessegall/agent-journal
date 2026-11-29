@@ -38,7 +38,7 @@ final class PostPostTest extends GuardedRouteEntryTestCase
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
         );
 
-        $this->journal->sinkCommands();
+        $this->journal->recordCommands();
 
         foreach ([
             [

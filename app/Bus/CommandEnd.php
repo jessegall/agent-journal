@@ -16,6 +16,6 @@ final readonly class CommandEnd implements CommandEndContract
 
     public function finish(CommandCall $call, Closure $handler): mixed
     {
-        return $this->subjects->handOver($call, $handler);
+        return $this->subjects->authorize($call, $handler);
     }
 }

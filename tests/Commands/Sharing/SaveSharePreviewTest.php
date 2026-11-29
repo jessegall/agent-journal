@@ -41,7 +41,7 @@ use Tests\Support\TestIds;
 use Tests\Support\TestProjects;
 
 /**
- * The owner saves a preview of a root with some of its linked candidates and gets a checksum; anyone else is refused,
+ * The owner saves a preview of a root with some of its linked candidates and gets a digest; anyone else is refused,
  * and the preview is consumed once, only while its selection still shows the same links and published versions.
  */
 #[TestsCommand(SaveSharePreviewCommand::class)]
@@ -106,14 +106,14 @@ final class SaveSharePreviewTest extends SharingTestCase
         }
     }
 
-    public function test_the_owner_saves_a_preview_of_two_of_three_candidates_with_its_checksum(): void
+    public function test_the_owner_saves_a_preview_of_two_of_three_candidates_with_its_digest(): void
     {
         $saved = $this->save([TestIds::of(101), TestIds::of(103)]);
 
         $preview = SharePreview::query()->findOrFail($saved->previewId);
 
         $this->assertCount(3, $saved->candidates->linked);
-        $this->assertSame($preview->checksum, $saved->checksum);
+        $this->assertSame($preview->checksum, $saved->digest);
 
         $this->assertSame(
             [TestIds::of(101), TestIds::of(103)],
@@ -150,24 +150,24 @@ final class SaveSharePreviewTest extends SharingTestCase
 
         $this->assertCount(
             1,
-            $preview->consumeFor($this->journal->ownerUser()->id, $saved->checksum, $this->current()),
+            $preview->consumeFor($this->journal->ownerUser()->id, $saved->digest, $this->current()),
         );
 
         $this->assertThrows(
-            fn () => $preview->consumeFor($this->journal->ownerUser()->id, $saved->checksum, $this->current()),
+            fn () => $preview->consumeFor($this->journal->ownerUser()->id, $saved->digest, $this->current()),
             SharePreviewRefused::class,
             SharePreviewRefused::consumed($saved->previewId)->getMessage(),
         );
     }
 
-    public function test_a_changed_publication_version_a_wrong_checksum_and_another_owner_are_refused(): void
+    public function test_a_changed_publication_version_a_wrong_digest_and_another_owner_are_refused(): void
     {
         $saved = $this->save([TestIds::of(101), TestIds::of(102)]);
 
         $preview = SharePreview::query()->findOrFail($saved->previewId);
 
         $this->assertThrows(
-            fn () => $preview->consumeFor(TestIds::of(8), $saved->checksum, $this->current()),
+            fn () => $preview->consumeFor(TestIds::of(8), $saved->digest, $this->current()),
             SharePreviewRefused::class,
             SharePreviewRefused::foreign($saved->previewId)->getMessage(),
         );
@@ -181,7 +181,7 @@ final class SaveSharePreviewTest extends SharingTestCase
         $this->publications->publish(TestIds::of(102), '2');
 
         $this->assertThrows(
-            fn () => $preview->consumeFor($this->journal->ownerUser()->id, $saved->checksum, $this->current()),
+            fn () => $preview->consumeFor($this->journal->ownerUser()->id, $saved->digest, $this->current()),
             SharePreviewRefused::class,
             SharePreviewRefused::changed($saved->previewId)->getMessage(),
         );

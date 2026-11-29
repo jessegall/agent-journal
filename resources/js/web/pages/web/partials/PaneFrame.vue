@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue';
-import Button from '@/components/kit/Button.vue';
-import Icon from '@/components/kit/Icon.vue';
+import Button from '@/components/library/Button.vue';
+import Icon from '@/components/library/Icon.vue';
 import { usePaneLayout } from '@/components/panes/usePaneLayout';
 import { useWindowDrag } from '@/components/panes/useWindowDrag';
 import { detachWindow, dropWindow, showWindow } from '@/components/panes/arrangement';
-import DropZones from '@/components/kit/DropZones.vue';
-import DropPreview from '@/components/kit/DropPreview.vue';
-import type { DropZoneTarget } from '@/components/kit/dropZoneTargets';
+import DropZones from '@/components/library/DropZones.vue';
+import DropPreview from '@/components/library/DropPreview.vue';
+import type { DropZoneTarget } from '@/components/library/dropZoneTargets';
 import AddWindowPopover from './AddWindowPopover.vue';
-import PaneTabs from '@/components/kit/PaneTabs.vue';
+import PaneTabs from '@/components/library/PaneTabs.vue';
 import SplitOffer from './SplitOffer.vue';
-import type { PaneTab } from '@/components/kit/PaneTabs.vue';
+import type { PaneTab } from '@/components/library/PaneTabs.vue';
 import {
     activate,
     closePane,

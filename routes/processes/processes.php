@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\AdmitLineController;
+use App\Http\Controllers\Api\CancelProposalController;
 use App\Http\Controllers\Api\CheckRunStalenessController;
 use App\Http\Controllers\Api\ExplainCommandController;
 use App\Http\Controllers\Api\FetchAdmissionController;
@@ -22,7 +23,6 @@ use App\Http\Controllers\Api\SettleSampleController;
 use App\Http\Controllers\Api\ShowCommandRequestController;
 use App\Http\Controllers\Api\StartEvidenceRunController;
 use App\Http\Controllers\Api\StartSampleController;
-use App\Http\Controllers\Api\WithdrawProposalController;
 use App\Support\ApiRegistrar;
 use Illuminate\Container\Container;
 use Illuminate\Routing\Middleware\SubstituteBindings;
@@ -52,7 +52,7 @@ Route::middleware(['journal.agent', SubstituteBindings::class])
         $calls->register(ListProposalsController::class)->name('proposals.list');
         $calls->register(ImportProposalsController::class)->name('proposals.import');
         $calls->register(ReviseProposalController::class)->name('proposals.revise');
-        $calls->register(WithdrawProposalController::class)->name('proposals.withdraw');
+        $calls->register(CancelProposalController::class)->name('proposals.withdraw');
     });
 
 Route::middleware('journal.agent')

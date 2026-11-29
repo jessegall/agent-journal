@@ -16,9 +16,9 @@ use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
 use App\Support\BoundedReadBuilder;
+use App\Support\CandidatesReference;
 use App\Support\CursorPage;
 use App\Support\IdListPage;
-use App\Support\PoolReference;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -32,7 +32,7 @@ use Spatie\LaravelData\Exceptions\CannotCreateData;
  * @property string $actor_id
  * @property string $assignable_type
  * @property bool $enabled
- * @property PoolReference $pool
+ * @property CandidatesReference $pool
  * @property int $size
  * @property int $configuration_revision
  * @property CarbonImmutable|null $last_served_at
@@ -55,7 +55,7 @@ final class AutoAssignment extends JournalModel implements ReadableModel
     {
         return [
             'enabled' => 'boolean',
-            'pool' => PoolReference::class,
+            'pool' => CandidatesReference::class,
             'size' => 'integer',
             'configuration_revision' => 'integer',
             'last_served_at' => 'immutable_datetime',
@@ -77,7 +77,7 @@ final class AutoAssignment extends JournalModel implements ReadableModel
         $row->actor_id = $key->actor->id;
         $row->assignable_type = $key->assignableType;
         $row->enabled = true;
-        $row->pool = $input->pool;
+        $row->pool = $input->candidates;
         $row->size = $input->size;
         $row->configuration_revision = 1;
 
@@ -90,17 +90,17 @@ final class AutoAssignment extends JournalModel implements ReadableModel
     // ----------[ Mutations ]----------
 
     /**
-     * Sets whether it is on, its pool and its size, and moves to the next revision only when one of them changed;
+     * Sets whether it is on, its candidates and its size, and moves to the next revision only when one of them changed;
      * answers whether anything changed.
      */
-    public function configure(bool $isEnabled, PoolReference $pool, int $size): bool
+    public function configure(bool $isEnabled, CandidatesReference $candidates, int $size): bool
     {
-        if ($this->enabled === $isEnabled && $this->pool->isSameAs($pool) && $this->size === $size) {
+        if ($this->enabled === $isEnabled && $this->pool->isSameAs($candidates) && $this->size === $size) {
             return false;
         }
 
         $this->enabled = $isEnabled;
-        $this->pool = $pool;
+        $this->pool = $candidates;
         $this->size = $size;
         $this->configuration_revision++;
         $this->saveAndAssert();

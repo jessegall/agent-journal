@@ -8,7 +8,7 @@ use App\Assignments\AssignmentGroup;
 use App\Assignments\Exceptions\AssignmentConflict;
 use App\Assignments\Exceptions\AssignmentRootFinished;
 use App\Exceptions\AssigneeUnavailable;
-use App\Exceptions\AssignmentDenied;
+use App\Exceptions\AssignmentRefused;
 use App\Exceptions\RecordUnavailable;
 use App\Support\AssigneeIdentity;
 use App\Support\AssignmentReference;
@@ -21,7 +21,7 @@ use Closure;
  * eligible actor; no other agent may. A change of an existing holding names the reference it read, so a stale view
  * is refused.
  *
- * @throws AssignmentDenied
+ * @throws AssignmentRefused
  * @throws AssigneeUnavailable
  * @throws RecordUnavailable
  * @throws AssignmentConflict

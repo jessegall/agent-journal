@@ -17,7 +17,7 @@ final class StaticFactoryScanTest extends TestCase
 {
     public function test_each_planted_shape_is_found_and_each_look_alike_left_alone(): void
     {
-        $findings = new StaticFactoryScan()->findingsIn(
+        $results = new StaticFactoryScan()->resultsIn(
             ParsedFile::fromPath(dirname(__DIR__).'/Fixtures/StaticFactories/StaticFactoryUses.php'),
         );
 
@@ -27,7 +27,7 @@ final class StaticFactoryScanTest extends TestCase
                 [24, 'App\Support\Reflector::of', StaticFactoryScan::INJECTABLE],
                 [24, 'App\Support\Reflector::of($this->name)', StaticFactoryScan::REPEATED],
             ],
-            array_map(fn (array $finding) => [$finding['line'], $finding['call'], $finding['reason']], $findings),
+            array_map(fn (array $result) => [$result['line'], $result['call'], $result['reason']], $results),
         );
     }
 }

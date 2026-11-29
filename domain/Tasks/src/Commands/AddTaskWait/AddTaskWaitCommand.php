@@ -11,7 +11,7 @@ use App\Support\Command;
 use Domain\Tasks\Policies\TaskPolicy;
 
 /**
- * Makes a task wait on another: it is not ready until the other is finished or the wait is waived.
+ * Makes a task wait on another: it is not ready until the other is finished or the wait is skipped.
  *
  * @extends Command<string>
  */

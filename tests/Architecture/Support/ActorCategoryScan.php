@@ -39,24 +39,24 @@ final class ActorCategoryScan
     /**
      * @return list<string>
      */
-    public static function findingsIn(ParsedFile $file): array
+    public static function resultsIn(ParsedFile $file): array
     {
         $finder = new NodeFinder();
-        $findings = [];
+        $results = [];
 
         foreach ($finder->find($file->statements, self::choosesByActorType(...)) as $node) {
-            $findings[] = self::at($file, $node, 'chooses behaviour by the stored type of an actor class');
+            $results[] = self::at($file, $node, 'chooses behaviour by the stored type of an actor class');
         }
 
         foreach ($finder->find($file->statements, self::callsRemovedHelper(...)) as $node) {
-            $findings[] = self::at($file, $node, 'calls a removed identity-category helper');
+            $results[] = self::at($file, $node, 'calls a removed identity-category helper');
         }
 
         foreach ($finder->find($file->statements, self::namesRemovedType(...)) as $node) {
-            $findings[] = self::at($file, $node, 'names a removed role or actor attribute');
+            $results[] = self::at($file, $node, 'names a removed role or actor attribute');
         }
 
-        return $findings;
+        return $results;
     }
 
     private static function choosesByActorType(Node $node): bool

@@ -25,7 +25,7 @@ final readonly class RuntimeFacts implements Facts
             'host' => $this->runtime->host_id,
             'conversation' => $this->runtime->conversation_id,
             'activity' => fn () => $this->runtime->fresh()?->activity,
-            'holdReason' => fn () => $this->runtime->fresh()?->hold_reason,
+            'pauseReason' => fn () => $this->runtime->fresh()?->pause_reason,
             'interrupts' => fn () => DriverRequest::query()
                 ->where('agent_runtime_id', $this->runtime->id)
                 ->where('operation', DriverOperation::Interrupt)

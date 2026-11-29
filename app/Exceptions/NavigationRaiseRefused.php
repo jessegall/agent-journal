@@ -53,8 +53,8 @@ final class NavigationRaiseRefused extends RuntimeException implements CommandRe
         return new self("Row {$row} of the raised screen is longer than {$most} characters.");
     }
 
-    public static function fingerprintMalformed(string $fingerprint): self
+    public static function digestMalformed(string $digest): self
     {
-        return new self("The fingerprint {$fingerprint} is not fp1: and 64 hexadecimal characters.");
+        return new self("The fingerprint {$digest} is not fp1: and 64 hexadecimal characters.");
     }
 }

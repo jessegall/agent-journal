@@ -55,16 +55,16 @@ final readonly class AffectedTests
      */
     public function for(array $changedFiles): AffectedTestSelection
     {
-        $findings = $this->findingsByFile();
-        $index = $this->indexOf($findings);
+        $results = $this->resultsByFile();
+        $index = $this->indexOf($results);
         $architecture = $this->architectureTestsOf($index['tests']);
         $index['tests'] = array_diff_key($index['tests'], $architecture);
         $reached = array_values(array_filter(
             array_map(fn (string $file) => "{$this->root}/{$file}", $changedFiles),
-            fn (string $path) => isset($findings[$path]),
+            fn (string $path) => isset($results[$path]),
         ));
         $ranked = $this->rankedAmong($reached, 0, [], $index['tests']);
-        $classes = $this->classesOf($changedFiles, $reached, $findings, $index);
+        $classes = $this->classesOf($changedFiles, $reached, $results, $index);
         $step = 0;
 
         while ($step < self::FARTHEST_REACH && $this->methodCountOf($ranked) < self::MOST_TEST_METHODS) {
@@ -75,7 +75,7 @@ final readonly class AffectedTests
             ))), $reached));
             $reached = [...$reached, ...$users];
             $ranked = [...$ranked, ...$this->rankedAmong($users, $step, $classes, $index['tests'])];
-            $classes = $this->classesDeclaredIn($users, $findings, $index['links']);
+            $classes = $this->classesDeclaredIn($users, $results, $index['links']);
         }
 
         return AffectedTestSelection::nearestOf($ranked, self::MOST_TEST_METHODS, $step)
@@ -117,7 +117,7 @@ final readonly class AffectedTests
      *
      * @return array<string, list<string>>
      */
-    private function findingsByFile(): array
+    private function resultsByFile(): array
     {
         return ScanCache::findingsByFile(
             new CodeReferenceScan(),
@@ -129,23 +129,23 @@ final readonly class AffectedTests
      * The files that name each class, the classes a call names with each class, and each test file with its class, its
      * test methods and the classes it names.
      *
-     * @param  array<string, list<string>>  $findings
+     * @param  array<string, list<string>>  $results
      * @return CodeIndex
      */
-    private function indexOf(array $findings): array
+    private function indexOf(array $results): array
     {
         $users = [];
         $links = [];
         $tests = [];
 
-        foreach ($findings as $path => $found) {
-            foreach ($found as $finding) {
-                if (str_starts_with($finding, CodeReferenceScan::NAMES)) {
-                    $users[substr($finding, strlen(CodeReferenceScan::NAMES))][] = $path;
+        foreach ($results as $path => $found) {
+            foreach ($found as $result) {
+                if (str_starts_with($result, CodeReferenceScan::NAMES)) {
+                    $users[substr($result, strlen(CodeReferenceScan::NAMES))][] = $path;
                 }
 
-                if (str_starts_with($finding, CodeReferenceScan::LINKS)) {
-                    $linked = explode(' ', substr($finding, strlen(CodeReferenceScan::LINKS)));
+                if (str_starts_with($result, CodeReferenceScan::LINKS)) {
+                    $linked = explode(' ', substr($result, strlen(CodeReferenceScan::LINKS)));
 
                     foreach ($linked as $class) {
                         $links[$class] = [...$links[$class] ?? [], ...array_diff($linked, [$class])];
@@ -174,11 +174,11 @@ final readonly class AffectedTests
      *
      * @param  list<string>  $changedFiles
      * @param  list<string>  $existing  the changed files that are still there, as full paths
-     * @param  array<string, list<string>>  $findings
+     * @param  array<string, list<string>>  $results
      * @param  CodeIndex  $index
      * @return list<string>
      */
-    private function classesOf(array $changedFiles, array $existing, array $findings, array $index): array
+    private function classesOf(array $changedFiles, array $existing, array $results, array $index): array
     {
         $removedNames = array_map(
             fn (string $file) => '\\'.basename($file, '.php'),
@@ -193,7 +193,7 @@ final readonly class AffectedTests
         );
 
         return array_values(array_unique([
-            ...$this->classesDeclaredIn($existing, $findings, $index['links']),
+            ...$this->classesDeclaredIn($existing, $results, $index['links']),
             ...$removed,
         ]));
     }
@@ -203,23 +203,23 @@ final readonly class AffectedTests
      * of the files reaches.
      *
      * @param  list<string>  $paths
-     * @param  array<string, list<string>>  $findings
+     * @param  array<string, list<string>>  $results
      * @param  array<string, list<string>>  $links
      * @return list<string>
      */
-    private function classesDeclaredIn(array $paths, array $findings, array $links): array
+    private function classesDeclaredIn(array $paths, array $results, array $links): array
     {
         $classes = [];
 
         foreach ($paths as $path) {
-            foreach ($findings[$path] ?? [] as $finding) {
-                if (str_starts_with($finding, CodeReferenceScan::DECLARES)) {
-                    $declared = substr($finding, strlen(CodeReferenceScan::DECLARES));
+            foreach ($results[$path] ?? [] as $result) {
+                if (str_starts_with($result, CodeReferenceScan::DECLARES)) {
+                    $declared = substr($result, strlen(CodeReferenceScan::DECLARES));
                     array_push($classes, $declared, ...($links[$declared] ?? []));
                 }
 
-                if (str_starts_with($finding, CodeReferenceScan::SERVES)) {
-                    $classes[] = substr($finding, strlen(CodeReferenceScan::SERVES));
+                if (str_starts_with($result, CodeReferenceScan::SERVES)) {
+                    $classes[] = substr($result, strlen(CodeReferenceScan::SERVES));
                 }
             }
         }
@@ -237,17 +237,17 @@ final readonly class AffectedTests
     {
         $test = ['class' => '', 'methods' => [], 'names' => []];
 
-        foreach ($found as $finding) {
-            if ($test['class'] === '' && str_starts_with($finding, CodeReferenceScan::DECLARES)) {
-                $test['class'] = substr($finding, strlen(CodeReferenceScan::DECLARES));
+        foreach ($found as $result) {
+            if ($test['class'] === '' && str_starts_with($result, CodeReferenceScan::DECLARES)) {
+                $test['class'] = substr($result, strlen(CodeReferenceScan::DECLARES));
             }
 
-            if (str_starts_with($finding, CodeReferenceScan::TEST)) {
-                $test['methods'][] = substr($finding, strlen(CodeReferenceScan::TEST));
+            if (str_starts_with($result, CodeReferenceScan::TEST)) {
+                $test['methods'][] = substr($result, strlen(CodeReferenceScan::TEST));
             }
 
-            if (str_starts_with($finding, CodeReferenceScan::NAMES)) {
-                $test['names'][] = substr($finding, strlen(CodeReferenceScan::NAMES));
+            if (str_starts_with($result, CodeReferenceScan::NAMES)) {
+                $test['names'][] = substr($result, strlen(CodeReferenceScan::NAMES));
             }
         }
 

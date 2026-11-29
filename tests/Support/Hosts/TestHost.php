@@ -200,13 +200,13 @@ final class TestHost
 
     private static function builtProgram(string $name): string
     {
-        $path = base_path(self::BUILDS.'/'.$name.'-'.self::sourceHash());
+        $path = base_path(self::BUILDS.'/'.$name.'-'.self::sourceDigest());
         Assert::assertFileExists($path, "No {$name} is built for these Go sources: run sh scripts/go-test-host.sh.");
 
         return $path;
     }
 
-    public static function sourceHash(): string
+    public static function sourceDigest(): string
     {
         $root = base_path('programs/runner');
         $paths = [];

@@ -65,7 +65,7 @@ final readonly class WorkerReportRetries
                 throw $refusal;
             } catch (Throwable $failure) {
                 if (RetrySchedule::isLast($retry)) {
-                    $this->settle($attempt, RetryOutcome::GaveUp, $failure::class);
+                    $this->settle($attempt, RetryOutcome::Abandoned, $failure::class);
 
                     throw WorkerReportFailed::forProcess($work->processId, $failure);
                 }

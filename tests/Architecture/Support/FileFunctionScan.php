@@ -90,7 +90,7 @@ final readonly class FileFunctionScan implements FileScan
         return 'file-functions-2';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         return self::of($file);
     }
@@ -101,7 +101,7 @@ final readonly class FileFunctionScan implements FileScan
     public static function of(ParsedFile $file): array
     {
         $finder = new NodeFinder();
-        $findings = [];
+        $results = [];
 
         foreach ($finder->findInstanceOf($file->statements, Expr\FuncCall::class) as $call) {
             if (! $call->name instanceof Node\Name || ! self::isBannedFunction($call, $call->name)) {
@@ -109,7 +109,7 @@ final readonly class FileFunctionScan implements FileScan
             }
 
             $function = $call->name->toLowerString();
-            $findings[] = self::finding($call, "{$function}()", self::FUNCTIONS[$function]);
+            $results[] = self::result($call, "{$function}()", self::FUNCTIONS[$function]);
         }
 
         foreach ($finder->findInstanceOf($file->statements, Expr\New_::class) as $new) {
@@ -118,26 +118,26 @@ final readonly class FileFunctionScan implements FileScan
             }
 
             $class = $new->class->toString();
-            $findings[] = self::finding($new, "new {$class}", self::ITERATORS[$class]);
+            $results[] = self::result($new, "new {$class}", self::ITERATORS[$class]);
         }
 
         foreach ($finder->findInstanceOf($file->statements, Node\Name::class) as $name) {
             $class = $name->toString();
 
             if (isset(self::CLASSES[$class]) && ! $name->getAttribute('parent') instanceof Node\UseItem) {
-                $findings[] = self::finding($name, $class, self::CLASSES[$class]);
+                $results[] = self::result($name, $class, self::CLASSES[$class]);
             }
         }
 
-        usort($findings, fn (array $one, array $other) => $one['line'] <=> $other['line']);
+        usort($results, fn (array $one, array $other) => $one['line'] <=> $other['line']);
 
-        return $findings;
+        return $results;
     }
 
     /**
      * @return array{line: int, form: string, instead: string, exemption: string|null}
      */
-    private static function finding(Node $node, string $form, string $instead): array
+    private static function result(Node $node, string $form, string $instead): array
     {
         return [
             'line' => $node->getStartLine(),

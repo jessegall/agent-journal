@@ -40,7 +40,7 @@ final readonly class VerbNamedTypes implements FileScan
         return 'verb-named-types-2';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         $named = array_filter(
             new NodeFinder()->findInstanceOf($file->statements, ClassLike::class),

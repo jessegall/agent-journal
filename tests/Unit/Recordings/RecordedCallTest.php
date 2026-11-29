@@ -72,6 +72,6 @@ final class RecordedCallTest extends TestCase
 
         $call = RecordedCall::answeredWith(new Response('{"value":"hunter2"}', 200), $request);
 
-        $this->assertSame([200, '', true], [$call->status, $call->body, $call->isWithheld]);
+        $this->assertSame([200, '', true], [$call->status, $call->body, $call->isRefused]);
     }
 }

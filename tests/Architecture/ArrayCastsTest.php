@@ -26,7 +26,7 @@ final class ArrayCastsTest extends TestCase
     {
         $output = $this->checkOutput('app', 'domain');
 
-        $this->assertNoFindings(trim($output), self::HOW_TO_FIX.$output);
+        $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_an_array_of_shapes_is_listed_and_scalar_arrays_are_not(): void

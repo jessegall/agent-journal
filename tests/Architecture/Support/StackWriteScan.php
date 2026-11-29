@@ -37,20 +37,20 @@ final readonly class StackWriteScan implements FileScan
         return 'stack-writes-1';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         $finder = new NodeFinder();
         $namesRow = $finder->findFirst(
             $file->statements,
             fn (Node $node) => $node instanceof Node\Name && $node->toString() === self::ROW,
         ) !== null;
-        $findings = [];
+        $results = [];
 
         foreach ($finder->find($file->statements, fn (Node $node) => self::persists($node, $namesRow)) as $node) {
-            $findings[] = $node->getStartLine().' '.self::describe($node);
+            $results[] = $node->getStartLine().' '.self::describe($node);
         }
 
-        return $findings;
+        return $results;
     }
 
     private static function persists(Node $node, bool $namesRow): bool

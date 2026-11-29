@@ -51,7 +51,7 @@ final readonly class ProblemScan
     {
         try {
             $this->commands->runAsJournal(
-                CommandEntry::EngineMaintenance,
+                CommandEntry::EngineCleanup,
                 'problem scan',
                 new ReconcileProblemCommand($subject, $scan),
             );

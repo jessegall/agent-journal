@@ -9,7 +9,7 @@ use App\Actors\SystemActor;
 use App\Assignments\AutoAssignmentBudget;
 use App\Assignments\AutoAssignmentOutcome;
 use App\Assignments\AutoAssignmentRun;
-use App\Assignments\Commands\AssignRecordForMaintenance\AssignRecordForMaintenanceCommand;
+use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupCommand;
 use App\Assignments\Commands\ClaimAutoAssignment\ClaimAutoAssignmentCommand;
 use App\Assignments\Contracts\AssignedWorkResolver;
 use App\Assignments\Contracts\AssignmentProviders;
@@ -25,9 +25,9 @@ use App\Processes\Contracts\StopTimes;
 use App\Support\ActorReference;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentKey;
+use App\Support\CandidatesReference;
 use App\Support\CursorPage;
 use App\Support\IdListPage;
-use App\Support\PoolReference;
 use App\Values\TrustedEntryAuthority;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Support\Assignments\AutoAssigner;
@@ -53,7 +53,7 @@ final class AutoAssignmentTriggerTest extends TestCase
         parent::setUp();
 
         $this->app->make(CurrentActorSetter::class)->set(new SystemActor(), new TrustedEntryAuthority('engine pass'));
-        $this->app->make(EngineAccess::class)->grantMaintenance(AssignRecordForMaintenanceCommand::FILL_SCOPE);
+        $this->app->make(EngineAccess::class)->grantCleanup(AssignRecordForCleanupCommand::FILL_SCOPE);
         $stop = $this->createStub(StopTime::class);
         $stop->method('remainingMilliseconds')->willReturn(100);
         $this->mock(StopTimes::class)->shouldReceive('at')->andReturn($stop);
@@ -122,7 +122,7 @@ final class AutoAssignmentTriggerTest extends TestCase
             TestIds::of($number),
             new AutoAssignmentKey(TestActors::agentIdentity($number), 'tasks.task'),
             true,
-            new PoolReference('tasks.open', null, []),
+            new CandidatesReference('tasks.open', null, []),
             1,
             1,
             $servedAt,

@@ -59,9 +59,9 @@ final readonly class PartAssessments
         $replayed = $this->replays->replay($pair->reader, $pair->contract, $part);
         $readerPosition = ReaderPosition::findReplayOf($part, $pair->reader, $replayed->consumed);
         $readerPosition->rewindTo($replayed->consumed);
-        $validation = $this->validator->validate($part, $replayed->assessment, $replayed->consumed, $pair->contract);
+        $validation = $this->validator->validate($part, $replayed->result, $replayed->consumed, $pair->contract);
         $run = ProcessRun::findForAnyActor($part->process_run_id);
-        $assessment = OutputAssessment::create($run, $part, $pair->declaration, $pair->reader, $replayed, $validation);
+        $result = OutputAssessment::create($run, $part, $pair->declaration, $pair->reader, $replayed, $validation);
         $this->updates->settled($part);
 
         if (! $validation->isValid()) {
@@ -72,12 +72,12 @@ final readonly class PartAssessments
                 (string) $run->actor_id,
             ];
 
-            $invalid = new EvidenceFoundInvalid($assessment->id, $part->id, $actor[0], $actor[1], $codes);
+            $invalid = new EvidenceFoundInvalid($result->id, $part->id, $actor[0], $actor[1], $codes);
             $this->answers->afterCommit($invalid);
 
             return '';
         }
 
-        return $this->publisher->publish($this->validator->verify($assessment))->id;
+        return $this->publisher->publish($this->validator->verify($result))->id;
     }
 }

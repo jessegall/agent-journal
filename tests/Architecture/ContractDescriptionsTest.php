@@ -29,7 +29,7 @@ final class ContractDescriptionsTest extends TestCase
     {
         $undescribed = $this->undescribedIn(DomainFiles::in([app_path(), ...DomainFiles::domainCode()]));
 
-        $this->assertNoFindings($undescribed, self::HOW_TO_FIX.implode("\n", $undescribed));
+        $this->assertNoResults($undescribed, self::HOW_TO_FIX.implode("\n", $undescribed));
     }
 
     public function test_a_method_without_a_description_is_found(): void

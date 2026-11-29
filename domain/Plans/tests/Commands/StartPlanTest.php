@@ -10,7 +10,7 @@ use App\Support\StackTransaction;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanStarted;
-use Domain\Plans\Exceptions\StartDenied;
+use Domain\Plans\Exceptions\StartRefused;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
 use Domain\Plans\Tests\TestCase;
@@ -83,7 +83,7 @@ final class StartPlanTest extends TestCase
         $this->journal->observeEvents(PlanStarted::class);
 
         $this->journal->assertRefused(
-            StartDenied::class,
+            StartRefused::class,
             fn () => $this->journal->run(new StartPlanCommand($this->plans->planCalled('Later')->id)),
         );
 

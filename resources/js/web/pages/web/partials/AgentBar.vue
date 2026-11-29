@@ -2,8 +2,8 @@
 import { computed, ref } from 'vue';
 import AddWindowPopover from '@/web/pages/web/partials/AddWindowPopover.vue';
 import LayoutPicker from '@/web/pages/web/partials/LayoutPicker.vue';
-import Button from '@/components/kit/Button.vue';
-import Icon from '@/components/kit/Icon.vue';
+import Button from '@/components/library/Button.vue';
+import Icon from '@/components/library/Icon.vue';
 import { floatNewWindow, showWindow } from '@/components/panes/arrangement';
 import type { DeskEdges } from '@/components/panes/arrangement';
 import { usePaneLayout } from '@/components/panes/usePaneLayout';

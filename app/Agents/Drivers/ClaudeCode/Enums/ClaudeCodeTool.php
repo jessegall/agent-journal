@@ -56,7 +56,7 @@ enum ClaudeCodeTool: string
     /**
      * Whether the tool only keeps the driver's own task list, which reaches no file, network or journal resource.
      */
-    public function keepsOwnTaskList(): bool
+    public function hasOwnTaskList(): bool
     {
         return $this === self::TodoWrite;
     }

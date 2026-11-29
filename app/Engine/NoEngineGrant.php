@@ -17,7 +17,7 @@ final readonly class NoEngineGrant implements EngineGrant
         return false;
     }
 
-    public function allowsMaintenance(string $capability): bool
+    public function allowsCleanup(string $capability): bool
     {
         return false;
     }

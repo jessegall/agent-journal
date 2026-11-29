@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { useAppContext } from '@kit/appContext';
+import { useAppContext } from '@library/appContext';
 import type {
     AccountNoticeReason,
     AccountNoticesData,
 } from '@generated/types/accounts';
 import { dismiss as dismissRoute } from '@generated/routes/accounts';
 import { Link, useForm } from '@inertiajs/vue3';
-import Button from '@kit/Button';
-import { formSendingHooks } from '@kit/usePageChanges';
+import Button from '@library/Button';
+import { formSendingHooks } from '@library/usePageChanges';
 
 const { driverLabel } = useAppContext();
 

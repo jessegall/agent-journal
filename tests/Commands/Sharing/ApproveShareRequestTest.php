@@ -120,7 +120,7 @@ final class ApproveShareRequestTest extends SharingTestCase
             new ApproveShareRequestCommand(
                 $proposal->id,
                 $saved->previewId,
-                $saved->checksum,
+                $saved->digest,
                 60,
                 '01JD8X0G9M3QZ6V4K2APPROVE1',
             ),

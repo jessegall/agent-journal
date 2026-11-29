@@ -65,7 +65,7 @@ final class RegisteredModuleTest extends TestCase
             ...new BindingRules($this->publicOwners(), $files)->violations(),
         ];
 
-        $this->assertNoFindings($violations, BoundaryReport::of($violations, base_path()));
+        $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));
     }
 
     public function test_the_module_and_the_domains_are_judged_in_both_directions(): void

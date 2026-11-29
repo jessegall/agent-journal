@@ -14,7 +14,7 @@ final readonly class EvidenceFoundInvalid implements ProcessEvent
      * @param  list<string>  $codes
      */
     public function __construct(
-        public string $assessmentId,
+        public string $resultId,
         public string $partRunId,
         public string $actorType,
         public string $actorId,

@@ -7,11 +7,12 @@ namespace App\Support\Registry;
 use App\Assignments\ActivityDefinition;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\AutoAssignerDefinition;
+use App\Assignments\CandidatesDefinition;
 use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
 use App\Assignments\Contracts\AssignedWorkProvider;
 use App\Assignments\Contracts\AssigneeProvider;
-use App\Assignments\Contracts\AssignmentPoolFactory;
+use App\Assignments\Contracts\AssignmentCandidatesFactory;
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Assignments\Contracts\AutoAssigner;
@@ -21,7 +22,6 @@ use App\Assignments\Enums\AssignmentPurpose;
 use App\Assignments\Exceptions\AssigneeTypeRepeated;
 use App\Assignments\Exceptions\AssignmentProviderInvalid;
 use App\Assignments\Exceptions\AssignmentTypeInternal;
-use App\Assignments\PoolDefinition;
 use App\Exceptions\AssignmentTypeRepeated;
 use App\Exceptions\AssignmentTypeUnavailable;
 use App\Exceptions\AutoAssignmentDeclarationRefused;
@@ -33,7 +33,7 @@ use Illuminate\Container\Container;
 
 /**
  * Which provider answers for each assignable record type and each type of actor that can hold records, and the
- * auto-assigners and pools each owner declares. It keeps class names and declarations only and builds a provider when
+ * auto-assigners and candidate sets each owner declares. It keeps class names and declarations only and builds a provider when
  * one is asked for, so a provider that holds the request's actor is never kept beyond its request.
  */
 final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistration
@@ -66,14 +66,14 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
     private readonly Registry $autoAssigners;
 
     /**
-     * @var Registry<PoolDefinition>
+     * @var Registry<CandidatesDefinition>
      */
-    private readonly Registry $pools;
+    private readonly Registry $candidates;
 
     /**
      * @var Registry<string>
      */
-    private readonly Registry $poolOwners;
+    private readonly Registry $candidatesOwners;
 
     /**
      * @var Registry<class-string<AssigneeProvider>>
@@ -105,12 +105,12 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
             AutoAssignmentDeclarationRefused::assignerRepeated(...),
         );
 
-        $this->pools = Registry::once(
-            AssignmentTypeUnavailable::forPool(...),
-            AutoAssignmentDeclarationRefused::poolRepeated(...),
+        $this->candidates = Registry::once(
+            AssignmentTypeUnavailable::forCandidates(...),
+            AutoAssignmentDeclarationRefused::candidatesRepeated(...),
         );
 
-        $this->poolOwners = Registry::replacing(AssignmentTypeUnavailable::forPool(...));
+        $this->candidatesOwners = Registry::replacing(AssignmentTypeUnavailable::forCandidates(...));
 
         $this->assigneeProviders = Registry::once(
             AssignmentTypeUnavailable::forType(...),
@@ -191,22 +191,22 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
     }
 
     /**
-     * Whether the pool's type is assignable and its owner may use that type is checked by checkPools once every owner
+     * Whether the candidates's type is assignable and its owner may use that type is checked by checkPools once every owner
      * has registered, since owners boot in the order they are listed.
      *
      * @throws AssignmentProviderInvalid
      * @throws AutoAssignmentDeclarationRefused
      */
-    public function registerPool(PoolDefinition $pool, string $owner): void
+    public function registerCandidates(CandidatesDefinition $candidates, string $owner): void
     {
         $this->requireOwner($owner);
 
-        if (! Reflector::factory()->isSubclassOf($pool->factoryClass, AssignmentPoolFactory::class)) {
-            throw AssignmentProviderInvalid::forPoolFactory($pool->key, $pool->factoryClass);
+        if (! Reflector::factory()->isSubclassOf($candidates->factoryClass, AssignmentCandidatesFactory::class)) {
+            throw AssignmentProviderInvalid::forCandidatesFactory($candidates->key, $candidates->factoryClass);
         }
 
-        $this->pools->put($pool->key, $pool);
-        $this->poolOwners->put($pool->key, $owner);
+        $this->candidates->put($candidates->key, $candidates);
+        $this->candidatesOwners->put($candidates->key, $owner);
     }
 
     /**
@@ -324,9 +324,9 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
      * @throws AssignmentTypeUnavailable
      * @throws AssignmentProviderInvalid
      */
-    public function poolFactory(string $key): AssignmentPoolFactory
+    public function candidatesFactory(string $key): AssignmentCandidatesFactory
     {
-        return $this->build($this->pools->get($key)->factoryClass, AssignmentPoolFactory::class);
+        return $this->build($this->candidates->get($key)->factoryClass, AssignmentCandidatesFactory::class);
     }
 
     /**
@@ -340,16 +340,16 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
     /**
      * @throws AssignmentTypeUnavailable
      */
-    public function poolOwner(string $key): string
+    public function candidatesOwner(string $key): string
     {
-        return $this->poolOwners->get($key);
+        return $this->candidatesOwners->get($key);
     }
 
-    public function pools(string $type): array
+    public function candidates(string $type): array
     {
         return array_values(array_filter(
-            $this->pools->all(),
-            fn (PoolDefinition $pool) => $pool->assignableType === $type,
+            $this->candidates->all(),
+            fn (CandidatesDefinition $candidates) => $candidates->assignableType === $type,
         ));
     }
 
@@ -371,21 +371,21 @@ final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistr
     }
 
     /**
-     * Every pool holds an assignable type whose owner is the pool's owner or a domain the pool's owner requires. Run
+     * Every candidates holds an assignable type whose owner is the candidates's owner or a domain the candidates's owner requires. Run
      * once every owner has registered, after the application booted.
      *
      * @throws AutoAssignmentDeclarationRefused
      */
-    public function checkPools(): void
+    public function checkCandidates(): void
     {
-        foreach ($this->pools->all() as $key => $pool) {
-            $owner = $this->poolOwners->get($key);
+        foreach ($this->candidates->all() as $key => $candidates) {
+            $owner = $this->candidatesOwners->get($key);
 
-            $recordOwner = $this->recordOwners->find($pool->assignableType)
-                ->getOrThrow(AutoAssignmentDeclarationRefused::typeNotAssignable($pool->assignableType, $owner));
+            $recordOwner = $this->recordOwners->find($candidates->assignableType)
+                ->getOrThrow(AutoAssignmentDeclarationRefused::typeNotAssignable($candidates->assignableType, $owner));
 
             if ($recordOwner !== $owner && ! in_array($recordOwner, $this->owners->get($owner), true)) {
-                throw AutoAssignmentDeclarationRefused::poolOfUnrelatedOwner($key, $owner, $recordOwner);
+                throw AutoAssignmentDeclarationRefused::candidatesOfUnrelatedOwner($key, $owner, $recordOwner);
             }
         }
     }

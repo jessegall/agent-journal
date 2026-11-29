@@ -29,7 +29,7 @@ final readonly class EngineTickedDelivery
         foreach ($this->listeners->all() as $listenerClass) {
             try {
                 $listener = $this->container->make($listenerClass);
-                $this->access->withinMaintenance($listener->maintenanceScope(), fn () => $listener($event));
+                $this->access->withinCleanup($listener->cleanupScope(), fn () => $listener($event));
             } catch (Throwable $failure) {
                 $this->log->error('Engine listener failed', ['listener' => $listenerClass, 'exception' => $failure]);
             }

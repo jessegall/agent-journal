@@ -13,7 +13,7 @@ final readonly class ProblemRepairIntent
 {
     public function __construct(
         public string $key,
-        public string $fingerprint,
+        public string $digest,
         public ProblemRepairTrigger $trigger,
     ) {}
 }

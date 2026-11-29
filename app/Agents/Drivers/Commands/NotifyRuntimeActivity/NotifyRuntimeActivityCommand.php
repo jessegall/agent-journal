@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Drivers\Commands\NotifyRuntimeActivity;
 
 use App\Accounts\Enums\CommandEntry;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Attributes\Commands\Entry;
 use App\Processes\Enums\RuntimeActivity;
 use App\Support\Command;
@@ -23,7 +23,7 @@ final readonly class NotifyRuntimeActivityCommand extends Command
         public string $hostId,
         public string $runtimeId,
         public RuntimeActivity $activity,
-        public HoldReason $hold,
+        public PauseReason $hold,
         public int $processGeneration,
         /**
          * the report's place in its runtime generation's numbered reports; none from a host that numbers none

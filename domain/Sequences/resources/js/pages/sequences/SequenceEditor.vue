@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
 import { computed, nextTick, ref, useTemplateRef } from 'vue';
-import Button from '@kit/Button';
-import DraftedBanner from '@kit/DraftedBanner';
-import Field from '@kit/Field';
-import FormErrors from '@kit/FormErrors';
-import Icon from '@kit/Icon';
-import IconButton from '@kit/IconButton';
+import Button from '@library/Button';
+import DraftedBanner from '@library/DraftedBanner';
+import Field from '@library/Field';
+import FormErrors from '@library/FormErrors';
+import Icon from '@library/Icon';
+import IconButton from '@library/IconButton';
 import type { SequenceEditorPartData } from '@generated/types/sequences';
 import { canMove, emptyStep, errorsByStep, moveStep, moveTo, oppositeOf, removeStep } from '../../sequenceDraft';
 import type { Direction, FocusAfter } from '../../sequenceDraft';

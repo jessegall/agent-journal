@@ -4,7 +4,7 @@ import type { VueWrapper } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
 import type { AgentOptionData, AgentStatusData } from "@generated/types/chat";
-import { declaredLooks } from "@kit/testing/driverLooks";
+import { declaredLooks } from "@library/testing/driverLooks";
 
 const posted: { url: string; body: Record<string, unknown> }[] = [];
 
@@ -56,8 +56,8 @@ vi.mock("@inertiajs/vue3", () => ({
     post: (url: string, body: Record<string, unknown>) => posted.push({ url, body }),
   },
 }));
-vi.mock("@kit/loaders", async (importOriginal) => {
-  const original = await importOriginal<typeof import("@kit/loaders")>();
+vi.mock("@library/loaders", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@library/loaders")>();
 
   return {
     ...original,
@@ -70,10 +70,10 @@ vi.mock("@kit/loaders", async (importOriginal) => {
     },
   };
 });
-vi.mock("@kit/Dialog", () => ({
+vi.mock("@library/Dialog", () => ({
   default: { template: '<div><slot /><slot name="footer" /></div>' },
 }));
-vi.mock("@kit/sessionStarts", () => ({
+vi.mock("@library/sessionStarts", () => ({
   accountsPage: { url: () => "/accounts" },
   switchMethod: { url: (profile: string) => `/profiles/${profile}/switch` },
 }));

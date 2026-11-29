@@ -111,7 +111,7 @@ final readonly class ReaderProofCheck
      */
     private function replayFailures(ReaderRevision $reader, VerificationContract $contract, PartRun $part): array
     {
-        $assessment = $this->replays->replay($reader, $contract, $part)->assessment;
+        $result = $this->replays->replay($reader, $contract, $part)->result;
 
         $failures = array_map(
             fn (OutputProblem $problem) => sprintf(
@@ -122,17 +122,17 @@ final readonly class ReaderProofCheck
                 $problem->end,
                 $problem->explanation,
             ),
-            $assessment->problems,
+            $result->problems,
         );
 
         $outcome = $contract->exits->outcomeOf($part->end_code);
 
-        if (! $outcome->acceptsClaim($assessment->claimed)) {
-            $claimed = $assessment->claimed->value;
+        if (! $outcome->acceptsClaim($result->claimed)) {
+            $claimed = $result->claimed->value;
             $failures[] = "the reader claims {$claimed} for exit {$part->end_code}, which means {$outcome->value}";
         }
 
-        if ($assessment->records === [] && $contract->output->isEmptyRefused()) {
+        if ($result->records === [] && $contract->output->isEmptyRefused()) {
             $failures[] = 'the reader found no record and the contract does not allow an empty output';
         }
 

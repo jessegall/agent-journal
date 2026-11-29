@@ -21,7 +21,7 @@ final class CoreNamesNoDomainTest extends TestCase
     {
         $output = $this->checkOutput(base_path());
 
-        $this->assertNoFindings(trim($output), self::HOW_TO_FIX.$output);
+        $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_a_domain_named_in_a_string_config_import_or_test_support_is_listed_and_composition_not(): void

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import Icon from '@/components/kit/Icon.vue';
-import ChipButton from '@/components/kit/ChipButton.vue';
+import Icon from '@/components/library/Icon.vue';
+import ChipButton from '@/components/library/ChipButton.vue';
 import { bringToFront, changeDetached } from '@/components/panes/arrangement';
 import { usePaneLayout } from '@/components/panes/usePaneLayout';
 

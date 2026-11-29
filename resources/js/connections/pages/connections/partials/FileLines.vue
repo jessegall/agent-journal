@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { useHostProp } from '@kit/hostProp';
+import { useHostProp } from '@library/hostProp';
 import type { FileThreadData } from '@generated/types/connections';
-import CodeLine from '@kit/CodeLine';
-import CommentBar from '@kit/CommentBar';
-import CommentThread from '@kit/CommentThread';
-import LineCommentable from '@kit/LineCommentable';
-import Toggle from '@kit/Toggle';
-import { keyedPost } from '@kit/keyedPost';
-import { draftFor, sendLineComment } from '@kit/lineComments';
+import CodeLine from '@library/CodeLine';
+import CommentBar from '@library/CommentBar';
+import CommentThread from '@library/CommentThread';
+import LineCommentable from '@library/LineCommentable';
+import Toggle from '@library/Toggle';
+import { keyedPost } from '@library/keyedPost';
+import { draftFor, sendLineComment } from '@library/lineComments';
 import { computed, ref } from 'vue';
 import RetryLine from './RetryLine.vue';
 

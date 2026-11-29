@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Form } from "@inertiajs/vue3";
 import { computed } from "vue";
-import Button from "@/components/kit/Button.vue";
-import Icon from "@/components/kit/Icon.vue";
-import Input from "@/components/kit/Input.vue";
-import Menu from "@/components/kit/Menu.vue";
-import MenuItem from "@/components/kit/MenuItem.vue";
+import Button from "@/components/library/Button.vue";
+import Icon from "@/components/library/Icon.vue";
+import Input from "@/components/library/Input.vue";
+import Menu from "@/components/library/Menu.vue";
+import MenuItem from "@/components/library/MenuItem.vue";
 import type { Appearance } from "@/composables/useAppearance";
 import { useAppearance } from "@/composables/useAppearance";
 import { useShellOverlays } from "@/composables/useShellOverlays";

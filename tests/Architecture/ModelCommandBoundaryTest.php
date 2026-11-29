@@ -28,6 +28,6 @@ final class ModelCommandBoundaryTest extends TestCase
             fn (string $file) => preg_match(self::COMMAND_IMPORT, (string) file_get_contents($file)) === 1,
         ));
 
-        $this->assertNoFindings(array_map(fn (string $file) => str_replace(base_path().'/', '', $file), $offending));
+        $this->assertNoResults(array_map(fn (string $file) => str_replace(base_path().'/', '', $file), $offending));
     }
 }

@@ -12,11 +12,11 @@ export function usePendingPoll(
     answer: () => unknown,
     waits: () => boolean,
     ask: () => void,
-): { gaveUp: ComputedRef<boolean>; retry: () => void; restart: () => void } {
+): { isAbandoned: ComputedRef<boolean>; retry: () => void; restart: () => void } {
     const polls = ref(0);
     let timer: ReturnType<typeof setTimeout> | undefined;
 
-    const gaveUp = computed(() => waits() && polls.value >= POLL_LIMIT);
+    const isAbandoned = computed(() => waits() && polls.value >= POLL_LIMIT);
 
     function restart(): void {
         polls.value = 0;
@@ -32,7 +32,7 @@ export function usePendingPoll(
         () => {
             clearTimeout(timer);
 
-            if (!waits() || gaveUp.value) {
+            if (!waits() || isAbandoned.value) {
                 return;
             }
 
@@ -46,5 +46,5 @@ export function usePendingPoll(
 
     onBeforeUnmount(() => clearTimeout(timer));
 
-    return { gaveUp, retry, restart };
+    return { isAbandoned, retry, restart };
 }

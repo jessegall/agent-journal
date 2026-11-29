@@ -12,7 +12,7 @@ use App\Agents\Drivers\Contracts\ProcessDriver;
 use App\Agents\Drivers\DefaultDrivers;
 use App\Agents\Drivers\Enums\DriverOperation;
 use App\Agents\Drivers\Enums\DriverType;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Drivers\Processes\TerminalDriver;
 use App\Agents\Drivers\Values\EntryGoalAnswer;
@@ -128,7 +128,7 @@ final class TerminalDriverTest extends TestCase
             ], true],
             [
                 $this->hasOrdered(StopHostProcessCommand::class),
-                $this->isHeldFor(HoldReason::TrustRequired),
+                $this->isHeldFor(PauseReason::TrustRequired),
                 $this->pastes,
                 [
                     $this->keyInstructionsOf('deliver-1'),
@@ -680,7 +680,7 @@ final class TerminalDriverTest extends TestCase
         return array_any($this->ordered, fn (object $command) => Reflector::of($type)->isInstance($command));
     }
 
-    private function isHeldFor(HoldReason $hold): bool
+    private function isHeldFor(PauseReason $hold): bool
     {
         return array_any(
             $this->ordered,

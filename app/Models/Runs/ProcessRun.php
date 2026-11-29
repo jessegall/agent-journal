@@ -181,11 +181,11 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
      */
     public function consumeFor(string $requestKey, string $appKey): string|null
     {
-        $keyHash = hash('sha256', $requestKey);
+        $keyDigest = hash('sha256', $requestKey);
         $eventKey = hash_hmac('sha256', $this->id.$requestKey, $appKey);
 
         if ($this->consumed_at !== null) {
-            $sameKey = hash_equals($this->consuming_key_hash, $keyHash);
+            $sameKey = hash_equals($this->consuming_key_hash, $keyDigest);
 
             if ($sameKey && ! $this->hasContactFromItsHost()) {
                 return $eventKey;
@@ -194,7 +194,7 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
             return null;
         }
 
-        $this->consuming_key_hash = $keyHash;
+        $this->consuming_key_hash = $keyDigest;
         $this->event_key_hash = hash('sha256', $eventKey);
         $this->consumed_at = CarbonImmutable::now();
         $this->lifecycle = LifecycleStatus::Running;

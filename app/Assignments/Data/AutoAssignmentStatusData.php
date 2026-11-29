@@ -6,7 +6,7 @@ namespace App\Assignments\Data;
 
 use App\Assignments\AssignmentTotals;
 use App\Assignments\AutoAssignmentView;
-use App\Assignments\PoolDescription;
+use App\Assignments\CandidatesDescription;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
@@ -22,7 +22,7 @@ final class AutoAssignmentStatusData extends Data
         public readonly string $state,
         public readonly string $stateLabel,
         public readonly int $revision,
-        public readonly string|Optional $pool = new Optional(),
+        public readonly string|Optional $candidates = new Optional(),
         public readonly int|Optional $size = new Optional(),
         public readonly int|Optional $held = new Optional(),
         public readonly int|Optional $room = new Optional(),
@@ -36,7 +36,7 @@ final class AutoAssignmentStatusData extends Data
             'state' => $status->status->value,
             'stateLabel' => $status->status->label(),
             'revision' => $status->revision,
-            'pool' => $status->pool->map(fn (PoolDescription $pool) => $pool->label)->getOrElse(Optional::create()),
+            'pool' => $status->candidates->map(fn (CandidatesDescription $candidates) => $candidates->label)->getOrElse(Optional::create()),
             'size' => $status->size->getOrElse(Optional::create()),
             'held' => $status->totals
                 ->map(fn (AssignmentTotals $totals) => $totals->held)

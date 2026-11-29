@@ -17,4 +17,4 @@ require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
-fwrite(STDOUT, HookDatabase::migrationFingerprint($app));
+fwrite(STDOUT, HookDatabase::migrationDigest($app));

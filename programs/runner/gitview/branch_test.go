@@ -95,8 +95,8 @@ func TestALockRefusesWhatIsNoCommitAndASymbolicBranch(t *testing.T) {
 	for name, contents := range map[string]string{
 		"no line break": lock.Tip(),
 		"a tree":        tree + "\n",
-		"all zeros":     strings.Repeat("0", opened.HashWidth) + "\n",
-		"not hex":       strings.Repeat("z", opened.HashWidth) + "\n",
+		"all zeros":     strings.Repeat("0", opened.DigestWidth) + "\n",
+		"not hex":       strings.Repeat("z", opened.DigestWidth) + "\n",
 	} {
 		if err := lock.Publish(ctx, []byte(contents)); !errors.Is(err, ErrInvalidTip) {
 			t.Errorf("%s answered %v", name, err)

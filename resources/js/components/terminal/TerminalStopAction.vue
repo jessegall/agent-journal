@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import Button from "@/components/kit/Button.vue";
+import Button from "@/components/library/Button.vue";
 import { keyedPost } from "@/framework/keyedPost";
-import { newRequestId } from "@/kit/requestId";
+import { newRequestId } from "@/library/requestId";
 import { stop as stopSession } from "@/routes/agents";
 import type { TerminalScreenIdentityData } from "@generated/types/core";
 

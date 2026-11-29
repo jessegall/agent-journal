@@ -22,7 +22,7 @@ final class ProfileProvenance extends Data
      * @param  list<FieldOrigin>  $origins
      */
     public function __construct(
-        public readonly string $configurationHash,
+        public readonly string $configurationDigest,
         #[DataCollectionOf(FieldOrigin::class)]
         public readonly array $origins,
     ) {}

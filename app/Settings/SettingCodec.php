@@ -66,7 +66,7 @@ final readonly class SettingCodec
     public function encodeDecimal(string $owner, DecimalSetting $setting, Decimal $input): EncodedValue
     {
         try {
-            return EncodedValue::of($setting->normalized($input)->text);
+            return EncodedValue::of($setting->normalised($input)->text);
         } catch (DecimalInvalid $cause) {
             throw SettingValueInvalid::for($owner, $setting->key, $setting->type(), previous: $cause);
         }
@@ -141,7 +141,7 @@ final readonly class SettingCodec
         $text = $input->string()->getOrThrow($invalid);
 
         try {
-            $decimal = $setting->normalized(Decimal::parse($text));
+            $decimal = $setting->normalised(Decimal::parse($text));
         } catch (DecimalInvalid) {
             throw $invalid;
         }

@@ -8,8 +8,8 @@ use App\Accounts\Commands\BeginSignIn\BeginSignInCommand;
 use App\Accounts\Commands\ClaimSignIn\ClaimSignInCommand;
 use App\Accounts\Commands\NotifySignIn\NotifySignInCommand;
 use App\Accounts\Commands\PublishSignInChallenge\PublishSignInChallengeCommand;
+use App\Accounts\Commands\SendSignInCode\SendSignInCodeCommand;
 use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
-use App\Accounts\Commands\TakeSignInCode\TakeSignInCodeCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInOutcome;
 use App\Accounts\Exceptions\SignInChallengeRefused;
@@ -130,7 +130,7 @@ final class PublishSignInChallengeTest extends TestCase
 
     private function takeCode(EnrolledHost $host, string $attemptId, int $generation): SignInPoll
     {
-        return $this->journal->asSystem(new TakeSignInCodeCommand($host->hostId, $attemptId, $generation));
+        return $this->journal->asSystem(new SendSignInCodeCommand($host->hostId, $attemptId, $generation));
     }
 
     private function notify(

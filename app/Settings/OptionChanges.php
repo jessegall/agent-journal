@@ -6,7 +6,7 @@ namespace App\Settings;
 
 use App\Settings\Contracts\OptionSetting;
 use App\Settings\Enums\SettingType;
-use App\Settings\Exceptions\SettingsAccessDenied;
+use App\Settings\Exceptions\SettingsAccessRefused;
 use App\Settings\Exceptions\SettingUnavailable;
 use App\Settings\Exceptions\SettingValueInvalid;
 use App\Settings\Values\SettingReference;
@@ -25,7 +25,7 @@ final readonly class OptionChanges
     ) {}
 
     /**
-     * @throws SettingsAccessDenied
+     * @throws SettingsAccessRefused
      * @throws SettingUnavailable
      * @throws SettingValueInvalid
      */

@@ -9,12 +9,12 @@ use App\Access\Values\PolicyDefinition;
 use App\Assignments\ActivityDefinition;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\AutoAssignerDefinition;
+use App\Assignments\CandidatesDefinition;
 use App\Assignments\Contracts\AssignableContributor;
 use App\Assignments\Contracts\AssignableProvider;
 use App\Assignments\Contracts\AssigneeContributor;
 use App\Assignments\Contracts\AutoAssignmentProvider;
 use App\Assignments\Contracts\InternalAssignableContributor;
-use App\Assignments\PoolDefinition;
 use App\Bootstrap\Exceptions\TraitInterfaceMissing;
 use App\Bootstrap\ExportValidator as ExportsCheck;
 use App\Bootstrap\TraitRequirements;
@@ -501,14 +501,14 @@ final readonly class DomainEntry
     }
 
     /**
-     * The pools this domain declares for auto-assignment to draw from; none without AutoAssignmentProvider.
+     * The candidate sets this domain declares for auto-assignment to draw from; none without AutoAssignmentProvider.
      *
-     * @return list<PoolDefinition>
+     * @return list<CandidatesDefinition>
      */
-    public function assignmentPools(): array
+    public function assignmentCandidates(): array
     {
         return $this->provided(AutoAssignmentProvider::class)
-            ->map(fn (AutoAssignmentProvider $domain) => $domain->assignmentPools())
+            ->map(fn (AutoAssignmentProvider $domain) => $domain->assignmentCandidates())
             ->getOrElse([]);
     }
 

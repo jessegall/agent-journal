@@ -10,7 +10,7 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ReadGrant as ReadGrantContract;
 use App\Access\SystemEntryPolicies;
 use App\Access\Values\PolicyDefinition;
-use App\Accounts\Contracts\AccountUses as AccountUsesContract;
+use App\Accounts\Contracts\AccountStarts as AccountUsesContract;
 use App\Accounts\Contracts\ActiveAccountReader;
 use App\Actors\ActiveActorCounterRegistry;
 use App\Actors\ActorAttention;
@@ -78,7 +78,7 @@ use App\Navigation\NavigationReader;
 use App\Navigation\NavigationRequestProvider;
 use App\Navigation\PendingNavigationWork;
 use App\Policies\ActivityPolicy;
-use App\Policies\AgentMaintenancePolicy;
+use App\Policies\AgentCleanupPolicy;
 use App\Policies\AgentPolicy;
 use App\Policies\AgentTerminalControlPolicy;
 use App\Projects\WorkspaceReader;
@@ -278,7 +278,7 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->callAfterResolving(
             Schedule::class,
             fn (Schedule $schedule) => $schedule
-                ->call(fn (ReadinessCheckExpiry $sweep) => $sweep->sweep(CarbonImmutable::now()))
+                ->call(fn (ReadinessCheckExpiry $cleanup) => $cleanup->cleanup(CarbonImmutable::now()))
                 ->everyMinute(),
         );
 
@@ -300,13 +300,13 @@ final class AgentsServiceProvider extends ServiceProvider
         ));
 
         $policies->register('Core', new PolicyDefinition(
-            AgentMaintenancePolicy::class,
+            AgentCleanupPolicy::class,
             [AccessType::Read, AccessType::Create, AccessType::Edit, AccessType::Execute],
         ));
 
         $policies->register('Core', new PolicyDefinition(AgentTerminalControlPolicy::class, [AccessType::Edit]));
 
-        $systemEntries->allow('account reconciliation', AgentMaintenancePolicy::class);
+        $systemEntries->allow('account reconciliation', AgentCleanupPolicy::class);
         $systemEntries->allow('main agent install', AgentPolicy::class);
         $systemEntries->allow('driver switch', AgentPolicy::class);
         $systemEntries->allow(AgentNotices::TRUSTED_ENTRY, AgentPolicy::class);

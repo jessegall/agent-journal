@@ -50,7 +50,7 @@ final class AskRefused extends RuntimeException implements CodedRefusal, Command
         return new self('Only the owner can add a late answer to an unanswered ask.');
     }
 
-    public static function cannotWithdraw(): self
+    public static function cannotCancel(): self
     {
         return new self('Only the requester can withdraw an open ask.');
     }
@@ -80,7 +80,7 @@ final class AskRefused extends RuntimeException implements CodedRefusal, Command
         return new self('The operation does not answer this ask type.');
     }
 
-    public static function operationDenied(string $reason): self
+    public static function operationRefused(string $reason): self
     {
         return new self($reason);
     }

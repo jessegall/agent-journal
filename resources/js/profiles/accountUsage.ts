@@ -11,7 +11,7 @@ import {
     dollars,
     monthInUtc,
     weekday,
-} from '@kit/format';
+} from '@library/format';
 
 /**
  * What an account's usage shows: the one line of its row and the details of its settings, chosen from the readings

@@ -82,7 +82,7 @@ final class SharePreview extends JournalModel implements ReadableModel
         $preview->selection = ShareSelectedTarget::collect($selection, DataCollection::class);
         $preview->share_gateway_configuration_id = $configuration->id;
         $preview->configuration_version = $configuration->configuration_version;
-        $preview->checksum = self::checksumOf($ownerUserId, $root, $selection, $configuration);
+        $preview->checksum = self::digestOf($ownerUserId, $root, $selection, $configuration);
         $preview->expires_at = CarbonImmutable::now()->addMinutes(self::MINUTES_VALID);
         $preview->save();
 
@@ -99,14 +99,14 @@ final class SharePreview extends JournalModel implements ReadableModel
      *
      * @throws SharePreviewRefused
      */
-    public function consumeFor(string $ownerUserId, string $checksum, ShareCandidates $current): array
+    public function consumeFor(string $ownerUserId, string $digest, ShareCandidates $current): array
     {
         $this->assertConsumableBy($ownerUserId);
 
         $records = array_map(fn (ShareSelectedTarget $target) => $target->record->id, $this->selection->items());
         $selection = $current->selection($records);
 
-        $this->assertUnchanged($ownerUserId, $checksum, $selection);
+        $this->assertUnchanged($ownerUserId, $digest, $selection);
 
         $this->consumed_at = CarbonImmutable::now();
         $this->saveAndAssert();
@@ -148,18 +148,18 @@ final class SharePreview extends JournalModel implements ReadableModel
     }
 
     /**
-     * Refuses a preview whose checksum the caller or the records it shows no longer match.
+     * Refuses a preview whose digest the caller or the records it shows no longer match.
      *
      * @param  list<ShareSelectedTarget>  $selection
      *
      * @throws SharePreviewRefused
      */
-    private function assertUnchanged(string $ownerUserId, string $checksum, array $selection): void
+    private function assertUnchanged(string $ownerUserId, string $digest, array $selection): void
     {
         $configuration = ShareGatewayConfiguration::query()->findOrFail($this->share_gateway_configuration_id);
 
-        if ($checksum !== $this->checksum
-            || self::checksumOf($ownerUserId, $this->root, $selection, $configuration) !== $this->checksum) {
+        if ($digest !== $this->checksum
+            || self::digestOf($ownerUserId, $this->root, $selection, $configuration) !== $this->checksum) {
             throw SharePreviewRefused::changed($this->id);
         }
     }
@@ -169,7 +169,7 @@ final class SharePreview extends JournalModel implements ReadableModel
     /**
      * @param  list<ShareSelectedTarget>  $selection
      */
-    private static function checksumOf(
+    private static function digestOf(
         string $ownerUserId,
         RecordIdentity $root,
         array $selection,

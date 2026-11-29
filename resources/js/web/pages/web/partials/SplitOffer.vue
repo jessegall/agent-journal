@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import Button from '@/components/kit/Button.vue';
-import Dialog from '@/components/kit/Dialog.vue';
-import Icon from '@/components/kit/Icon.vue';
+import Button from '@/components/library/Button.vue';
+import Dialog from '@/components/library/Dialog.vue';
+import Icon from '@/components/library/Icon.vue';
 import type { DropZone } from '@/components/panes/paneLayout';
 
 /**

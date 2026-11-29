@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Models\Agents\AgentRuntime;
 use App\Processes\Enums\RuntimeActivity;
 use Carbon\CarbonImmutable;
@@ -17,7 +17,7 @@ final readonly class RuntimeEvidence
 {
     public function __construct(
         public RuntimeActivity $activity,
-        public HoldReason $hold,
+        public PauseReason $hold,
         public bool $isStale,
         public int|null $observationAgeSeconds,
         public int $generation,
@@ -27,7 +27,7 @@ final readonly class RuntimeEvidence
     {
         return new self(
             $runtime->activity,
-            $runtime->hold_reason,
+            $runtime->pause_reason,
             $runtime->isStale($now),
             $runtime->observationAge($now),
             $runtime->process_generation,

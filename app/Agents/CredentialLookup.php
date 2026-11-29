@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Concerns\RefusesUnusableSessions;
-use App\Exceptions\CredentialRejected;
+use App\Exceptions\CredentialRefused;
 use App\Models\Agents\AgentSession;
 use App\Sessions\SessionTokens;
 
@@ -19,11 +19,11 @@ final readonly class CredentialLookup
     public function sessionFor(string $token): AgentSession
     {
         $session = AgentSession::query()->withSessionTokenAndAgent()
-            ->withSessionTokenHash(SessionTokens::hashOf($token))
+            ->withSessionTokenDigest(SessionTokens::digestOf($token))
             ->first();
 
         if ($session === null) {
-            throw CredentialRejected::unknown();
+            throw CredentialRefused::unknown();
         }
 
         $this->assertUsableSession($session);

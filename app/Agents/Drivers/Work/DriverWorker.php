@@ -119,13 +119,13 @@ final readonly class DriverWorker
     public function step(DriverWork $work, int $waitMs): bool
     {
         try {
-            return $this->carryOn($work, $waitMs);
+            return $this->continueWork($work, $waitMs);
         } catch (WorkerReplaced) {
             return false;
         }
     }
 
-    private function carryOn(DriverWork $work, int $waitMs): bool
+    private function continueWork(DriverWork $work, int $waitMs): bool
     {
         if ($this->restart->isAskedSince($work->startedAt)) {
             return false;
@@ -140,7 +140,7 @@ final readonly class DriverWorker
                 return false;
             }
 
-            $this->runWork($work, $this->handOver($work, $entry));
+            $this->runWork($work, $this->give($work, $entry));
         }
 
         $now = $this->monotonic->nanoseconds();
@@ -153,7 +153,7 @@ final readonly class DriverWorker
         return true;
     }
 
-    private function handOver(DriverWork $work, FeedEntry $entry): DriverActions
+    private function give(DriverWork $work, FeedEntry $entry): DriverActions
     {
         if ($entry->answeredInstructionId !== null) {
             $answered = HostInstruction::query()->whereKey($entry->answeredInstructionId)->sole();

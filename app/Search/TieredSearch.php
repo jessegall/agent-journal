@@ -378,7 +378,7 @@ final readonly class TieredSearch implements TieredSearchContract
         if ($candidate->locationId !== null) {
             $text = (string) $row->getAttribute(self::TEXT);
 
-            return $source->body?->passage($row, $text, $candidate, $query->words);
+            return $source->body?->excerpt($row, $text, $candidate, $query->words);
         }
 
         if ($reference !== null && $reference->reference->id === $candidate->recordId) {

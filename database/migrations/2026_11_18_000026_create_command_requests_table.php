@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('source_excerpt', 200);
             $table->text('source_line');
             $table->text('working_folder');
-            $table->string('hold_reason', 32);
+            $table->string('pause_reason', 32);
             $table->string('status', 32);
             $table->timestampsTz();
 

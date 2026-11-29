@@ -8,7 +8,7 @@ use App\Actors\Contracts\Actor;
 use Domain\Documents\Data\SettlementCard;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Events\RecordSettled;
-use Domain\Documents\Exceptions\SettlementDenied;
+use Domain\Documents\Exceptions\SettlementRefused;
 use Domain\Documents\Models\RecordSettlement;
 
 /**
@@ -29,7 +29,7 @@ trait Settles
         }
 
         if ($this->attention === AttentionStatus::Settled) {
-            throw SettlementDenied::settledFor((string) $last?->reason);
+            throw SettlementRefused::settledFor((string) $last?->reason);
         }
 
         $this->attention = AttentionStatus::Settled;

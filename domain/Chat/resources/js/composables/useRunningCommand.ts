@@ -1,4 +1,4 @@
-import { onRunningCommand, type RunningCommandData } from "@kit/runningCommands";
+import { onRunningCommand, type RunningCommandData } from "@library/runningCommands";
 import { computed, onScopeDispose, ref, toValue, watch } from "vue";
 import type { ComputedRef, MaybeRefOrGetter, Ref } from "vue";
 

@@ -21,7 +21,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
 /**
- * A driver failure is recorded on its account, and only a rejected sign-in seen in the current generation asks for a
+ * A driver failure is recorded on its account, and only a refused sign-in seen in the current generation asks for a
  * check.
  */
 #[TimeLimit(seconds: 4, reason: 'It commits account changes through the bus and empties five tables per test.')]
@@ -52,7 +52,7 @@ final class RecordAccountFailureTest extends TestCase
         ActiveAccount::findLockedFor(DefaultDrivers::CODEX)->select($this->account);
     }
 
-    public function test_only_a_rejected_sign_in_of_the_current_generation_asks_for_a_check(): void
+    public function test_only_a_refused_sign_in_of_the_current_generation_asks_for_a_check(): void
     {
         $this->failWith(DriverFailure::RateLimit, 1);
         $this->failWith(DriverFailure::AuthenticationFailed, 0);

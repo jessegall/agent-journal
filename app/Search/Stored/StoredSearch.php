@@ -17,19 +17,19 @@ final readonly class StoredSearch
      * @param  array<string, StoredSearchPosition>  $positions
      */
     public function __construct(
-        public string $ownerHash,
+        public string $ownerDigest,
         public array $order,
         public array $positions,
     ) {}
 
-    public static function starting(string $ownerHash, string $positionId, string $state): self
+    public static function starting(string $ownerDigest, string $positionId, string $state): self
     {
-        return new self($ownerHash, [$positionId], [$positionId => new StoredSearchPosition($state)]);
+        return new self($ownerDigest, [$positionId], [$positionId => new StoredSearchPosition($state)]);
     }
 
-    public function isOwnedBy(string $ownerHash): bool
+    public function isOwnedBy(string $ownerDigest): bool
     {
-        return hash_equals($this->ownerHash, $ownerHash);
+        return hash_equals($this->ownerDigest, $ownerDigest);
     }
 
     /**
@@ -72,6 +72,6 @@ final readonly class StoredSearch
             unset($positions[array_shift($order)]);
         }
 
-        return new self($this->ownerHash, $order, $positions);
+        return new self($this->ownerDigest, $order, $positions);
     }
 }

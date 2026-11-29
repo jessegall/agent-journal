@@ -12,7 +12,7 @@ use App\Http\Requests\Assignments\DisableAutoAssignmentRequest;
 use Illuminate\Http\JsonResponse;
 
 /**
- * Turns an actor's auto-assignment of one type off, keeping its pool and size.
+ * Turns an actor's auto-assignment of one type off, keeping its candidates and size.
  */
 final readonly class DisableAutoAssignmentController
 {

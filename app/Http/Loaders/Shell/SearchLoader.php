@@ -95,7 +95,7 @@ final readonly class SearchLoader
         $fields = [
             'status' => $answer->status->value,
             'hits' => $hits,
-            'directOpenLabel' => $answer->directOpen === null ? null : "Open {$answer->directOpen->snippet}",
+            'directOpenLabel' => $answer->directOpen === null ? null : "Open {$answer->directOpen->excerpt}",
             'hints' => [],
             'alternatives' => $answer->scope === null ? [] : $answer->scope->sources,
             'narrowerScopes' => $answer->narrowerScopes,

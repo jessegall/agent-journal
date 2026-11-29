@@ -18,7 +18,7 @@ final class RequestRowData extends Data
         public readonly string $id,
         public readonly string $operation,
         public readonly string $line,
-        public readonly string $holdReason,
+        public readonly string $pauseReason,
         public readonly string $state,
         public readonly string $next,
     ) {}
@@ -29,7 +29,7 @@ final class RequestRowData extends Data
             $request->id,
             $request->operation,
             $request->source_excerpt,
-            $request->hold_reason->value,
+            $request->pause_reason->value,
             $request->status->value,
             $request->next_step->command,
         );

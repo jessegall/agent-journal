@@ -207,7 +207,7 @@ final class HeadlessDriver implements ProcessDriver
             $this->process->host_id,
             $runtime->id,
             $activity,
-            $runtime->hold_reason,
+            $runtime->pause_reason,
             $runtime->process_generation,
         );
     }

@@ -8,16 +8,16 @@ use App\Agents\Commands\DispatchAgent\Support\DispatchReceipt;
 use App\Agents\Enums\AccessType;
 use App\Agents\Enums\DispatchDecision;
 use App\Attributes\Commands\Authorize;
-use App\Policies\AgentMaintenancePolicy;
+use App\Policies\AgentCleanupPolicy;
 use App\Support\Command;
 
 /**
- * The owner approves or declines a subagent a parent asked for on another project, exactly as shown: Approve starts that
- * subagent once, Decline starts nothing. The answer is the started subagent's receipt, none for a decline.
+ * The owner approves or refuses a subagent a parent asked for on another project, exactly as shown: Approve starts that
+ * subagent once, Refuse starts nothing. The answer is the started subagent's receipt, none for a refuse.
  *
  * @extends Command<DispatchReceipt|null>
  */
-#[Authorize(AgentMaintenancePolicy::class, AccessType::Create)]
+#[Authorize(AgentCleanupPolicy::class, AccessType::Create)]
 final readonly class DecideAgentDispatchCommand extends Command
 {
     public function __construct(

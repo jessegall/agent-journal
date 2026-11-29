@@ -13,8 +13,8 @@ use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Drivers\Commands\NotifyRequestProgress\NotifyRequestProgressCommand;
 use App\Agents\Drivers\DefaultDrivers;
 use App\Agents\Drivers\Enums\DriverType;
-use App\Agents\Drivers\Enums\HoldReason;
 use App\Agents\Drivers\Enums\HostTurnRefusal;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Drivers\Enums\RetryOutcome;
@@ -192,10 +192,10 @@ final class NotifyRequestProgressTest extends TestCase
         ));
 
         $this->assertSame(
-            [HoldReason::NeedsAttention, HoldReason::NeedsAttention],
+            [PauseReason::NeedsAttention, PauseReason::NeedsAttention],
             [
-                AgentRuntime::query()->findOrFail($signedOut->runtimeId)->hold_reason,
-                AgentRuntime::query()->findOrFail($stopped->runtimeId)->hold_reason,
+                AgentRuntime::query()->findOrFail($signedOut->runtimeId)->pause_reason,
+                AgentRuntime::query()->findOrFail($stopped->runtimeId)->pause_reason,
             ],
         );
     }
@@ -413,7 +413,7 @@ final class NotifyRequestProgressTest extends TestCase
         $attempts = RetryAttempt::query()->ofSession($opened->sessionId)->orderBy('retry')->limit(4)->get();
         $this->assertSame([5, 10, 20], $attempts->pluck('wait_seconds')->all());
         $this->assertSame(
-            [RetryOutcome::Failed, RetryOutcome::Failed, RetryOutcome::GaveUp],
+            [RetryOutcome::Failed, RetryOutcome::Failed, RetryOutcome::Abandoned],
             $attempts->pluck('outcome')->all(),
         );
     }

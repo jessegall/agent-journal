@@ -1,8 +1,8 @@
 import type { FormDataConvertible } from "@inertiajs/core";
 import { onBeforeUnmount, ref } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
-import { keyedPost } from "@kit/keyedPost";
-import { followPage } from "@kit/followPage";
+import { keyedPost } from "@library/keyedPost";
+import { followPage } from "@library/followPage";
 
 /**
  * Where a switch this dialog asked for stands: being sent, followed through the page's reads until it is over,

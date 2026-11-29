@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Concerns;
 
-use App\Exceptions\CredentialRejected;
+use App\Exceptions\CredentialRefused;
 use App\Models\Agents\AgentSession;
 
 /**
@@ -14,28 +14,28 @@ use App\Models\Agents\AgentSession;
 trait RefusesUnusableSessions
 {
     /**
-     * @throws CredentialRejected
+     * @throws CredentialRefused
      */
     private function assertUsableSession(AgentSession $session): void
     {
         if ($session->sessionToken === null) {
-            throw CredentialRejected::unknown();
+            throw CredentialRefused::unknown();
         }
 
         if ($session->sessionToken->isRevoked()) {
-            throw CredentialRejected::revoked();
+            throw CredentialRefused::revoked();
         }
 
         if (! $session->isActive()) {
-            throw CredentialRejected::sessionEnded();
+            throw CredentialRefused::sessionEnded();
         }
 
         if (! $session->agent->isCurrentRuntime($session)) {
-            throw CredentialRejected::replaced();
+            throw CredentialRefused::replaced();
         }
 
         if ($session->agent->isRetired()) {
-            throw CredentialRejected::agentRetired();
+            throw CredentialRefused::agentRetired();
         }
     }
 }

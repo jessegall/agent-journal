@@ -9,10 +9,10 @@ use App\Access\Contracts\JournalAdmission;
 use App\Access\Contracts\TargetAuthorizer;
 use App\Actors\Contracts\Actor;
 use App\Assignments\Contracts\AutoAssignmentAccess;
-use App\Assignments\Exceptions\AutoAssignmentDenied;
+use App\Assignments\Exceptions\AutoAssignmentRefused;
 use App\Exceptions\ActorNotAllowed;
 use App\Exceptions\ActorUnavailable;
-use App\Exceptions\AssignmentDenied;
+use App\Exceptions\AssignmentRefused;
 use App\Models\Records\AssignmentRecord;
 use App\Policies\AssignmentPolicy;
 
@@ -29,8 +29,8 @@ final readonly class OwnerAutoAssignmentAccess implements AutoAssignmentAccess
     ) {}
 
     /**
-     * @throws AutoAssignmentDenied
-     * @throws AssignmentDenied
+     * @throws AutoAssignmentRefused
+     * @throws AssignmentRefused
      */
     public function assertCanRead(Actor $actor, ActorReference $target): void
     {
@@ -38,12 +38,12 @@ final readonly class OwnerAutoAssignmentAccess implements AutoAssignmentAccess
             return;
         }
 
-        $this->requireDispatcherOfAnotherAgent($actor, $target, AutoAssignmentDenied::forRead($actor));
+        $this->requireDispatcherOfAnotherAgent($actor, $target, AutoAssignmentRefused::forRead($actor));
     }
 
     /**
-     * @throws AutoAssignmentDenied
-     * @throws AssignmentDenied
+     * @throws AutoAssignmentRefused
+     * @throws AssignmentRefused
      */
     public function assertCanWrite(Actor $actor, ActorReference $target): void
     {
@@ -51,7 +51,7 @@ final readonly class OwnerAutoAssignmentAccess implements AutoAssignmentAccess
             return;
         }
 
-        $this->requireDispatcherOfAnotherAgent($actor, $target, AutoAssignmentDenied::forWrite($actor));
+        $this->requireDispatcherOfAnotherAgent($actor, $target, AutoAssignmentRefused::forWrite($actor));
     }
 
     public function canReadTotals(Actor $actor, ActorReference $target): bool
@@ -60,13 +60,13 @@ final readonly class OwnerAutoAssignmentAccess implements AutoAssignmentAccess
     }
 
     /**
-     * @throws AutoAssignmentDenied
-     * @throws AssignmentDenied
+     * @throws AutoAssignmentRefused
+     * @throws AssignmentRefused
      */
     private function requireDispatcherOfAnotherAgent(
         Actor $actor,
         ActorReference $target,
-        AutoAssignmentDenied $denial,
+        AutoAssignmentRefused $denial,
     ): void {
         if (! $target->isAgent()) {
             throw $denial;
@@ -83,9 +83,9 @@ final readonly class OwnerAutoAssignmentAccess implements AutoAssignmentAccess
     /**
      * Refuses an actor that holds no stored authority another request could evaluate, such as the engine.
      *
-     * @throws AutoAssignmentDenied
+     * @throws AutoAssignmentRefused
      */
-    private function requireStoredAuthority(Actor $actor, AutoAssignmentDenied $denial): void
+    private function requireStoredAuthority(Actor $actor, AutoAssignmentRefused $denial): void
     {
         try {
             $this->authorizer->filterActions(

@@ -89,7 +89,7 @@ final readonly class DatabaseAutoAssignments implements AutoAssignmentResolver, 
 
         $row = $existing->get();
         $this->assertAtRevision($row, $expectedRevision);
-        $changed = $row->configure(true, $input->pool, $input->size);
+        $changed = $row->configure(true, $input->candidates, $input->size);
 
         return new AutoAssignmentChange($changed, $row->configuration_revision);
     }
@@ -99,7 +99,7 @@ final readonly class DatabaseAutoAssignments implements AutoAssignmentResolver, 
         $this->transaction->assertOpen();
         $row = AutoAssignment::findLockedFor($input->key)->getOrThrow(AutoAssignmentMissing::forKey($input->key));
         $this->assertAtRevision($row, $expectedRevision);
-        $changed = $row->configure($row->enabled, $input->pool, $input->size);
+        $changed = $row->configure($row->enabled, $input->candidates, $input->size);
 
         return new AutoAssignmentChange($changed, $row->configuration_revision);
     }

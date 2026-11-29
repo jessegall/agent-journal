@@ -6,7 +6,7 @@ namespace Tests\Wire\Hosts;
 
 use App\Agents\Commands\InterruptAgent\InterruptAgentCommand;
 use App\Agents\Drivers\Enums\DriverType;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Hosts\Commands\StopHostProcess\StopHostProcessCommand;
 use App\Hosts\Enums\HostInstructionStatus;
@@ -211,8 +211,8 @@ final class SessionLifeTest extends TestCase
             ->interruptRunningTurn('Codex', 'codex');
 
         $this->journal->assertJournal(fn (Assert $journal) => $journal
-            ->where('agents.Terminal.runtime.holdReason', HoldReason::Interrupted)
-            ->where('agents.Codex.runtime.holdReason', HoldReason::Interrupted));
+            ->where('agents.Terminal.runtime.pauseReason', PauseReason::Interrupted)
+            ->where('agents.Codex.runtime.pauseReason', PauseReason::Interrupted));
     }
 
     public function test_a_claude_code_and_a_codex_terminal_lost_with_their_hosts_restart_are_both_opened_again(): void

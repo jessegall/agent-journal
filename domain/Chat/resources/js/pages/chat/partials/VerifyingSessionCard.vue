@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Card from "@kit/Card";
+import Card from "@library/Card";
 import { computed } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
 import AgentSessionActions from "./AgentSessionActions.vue";

@@ -3,7 +3,7 @@ import type {
     AccountRowData,
     SignInMethodData,
 } from '@generated/types/accounts';
-import Field from '@kit/Field';
+import Field from '@library/Field';
 import { nextTick, onMounted, ref, useId } from 'vue';
 import ChosenSignIn from './ChosenSignIn.vue';
 import { useAccountNaming } from '../../../accountNaming';

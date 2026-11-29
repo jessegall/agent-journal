@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 type Outcome = { onAccepted: (flash: Record<string, unknown>) => void; onUncertain: () => void; onFinish: () => void };
 const posts: Array<{ url: string; body: Record<string, unknown>; key: string; outcome: Outcome }> = [];
 
-vi.mock('@kit/keyedPost', () => ({
+vi.mock('@library/keyedPost', () => ({
     keyedPost: (url: string, body: Record<string, unknown>, key: string, outcome: Outcome) =>
         posts.push({ url, body, key, outcome }),
 }));

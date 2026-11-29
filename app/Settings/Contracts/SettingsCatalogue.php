@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Settings\Contracts;
 
 use App\Settings\Data\SettingsCatalogueData;
-use App\Settings\Exceptions\SettingsAccessDenied;
+use App\Settings\Exceptions\SettingsAccessRefused;
 use App\Settings\Exceptions\SettingsDocumentInvalid;
 use App\Settings\Exceptions\SettingsOwnerUnknown;
 
@@ -16,7 +16,7 @@ use App\Settings\Exceptions\SettingsOwnerUnknown;
 interface SettingsCatalogue
 {
     /**
-     * @throws SettingsAccessDenied
+     * @throws SettingsAccessRefused
      * @throws SettingsOwnerUnknown
      * @throws SettingsDocumentInvalid
      */
@@ -27,7 +27,7 @@ interface SettingsCatalogue
      *
      * @return list<SettingsCatalogueData>
      *
-     * @throws SettingsAccessDenied
+     * @throws SettingsAccessRefused
      * @throws SettingsDocumentInvalid
      */
     public function everyOwner(): array;

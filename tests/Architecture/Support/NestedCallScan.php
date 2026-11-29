@@ -34,16 +34,16 @@ final readonly class NestedCallScan implements FileScan
         return 'nested-calls-1';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         $found = new NodeFinder()->find($file->statements, fn (Node $node) => self::isCall($node) || $node instanceof New_);
-        $findings = [];
+        $results = [];
 
         foreach ($found as $call) {
-            array_push($findings, ...self::faultsOf($call));
+            array_push($results, ...self::faultsOf($call));
         }
 
-        return $findings;
+        return $results;
     }
 
     /**

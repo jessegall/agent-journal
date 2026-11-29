@@ -53,7 +53,7 @@ final readonly class ProjectCommands
             $agentId,
             $call->bindingId,
             $call->argv,
-            $call->fingerprintFor($agentId),
+            $call->digestFor($agentId),
             $this->evidence->currentWorker(),
         );
 

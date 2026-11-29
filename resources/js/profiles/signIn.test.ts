@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { declaredLooks } from '@kit/testing/driverLooks';
+import { declaredLooks } from '@library/testing/driverLooks';
 
 vi.mock('@generated/routes/accounts', () => ({
     challenge: ({ attempt }: { attempt: string }) => ({
         url: `/accounts/sign-ins/${attempt}/challenge`,
     }),
 }));
-vi.mock('@kit/xsrfToken', () => ({ xsrfToken: () => 'token' }));
+vi.mock('@library/xsrfToken', () => ({ xsrfToken: () => 'token' }));
 
 const { rejoinableAttempt, codeDirection, isLive } = await import('./signIn');
 

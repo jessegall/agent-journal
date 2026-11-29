@@ -23,7 +23,7 @@ final readonly class UndocumentedMutationScan implements FileScan
         return 'undocumented-mutations-1';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         $undocumented = [];
         $sections = ModelSections::of($file->code);

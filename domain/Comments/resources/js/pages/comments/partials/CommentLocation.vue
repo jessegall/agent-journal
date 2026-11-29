@@ -2,8 +2,8 @@
 import { router } from '@inertiajs/vue3';
 import { onMounted, ref, watch } from 'vue';
 import type { RecordCommentLocation, TextCommentLocation } from '@generated/types/comments';
-import Button from '@kit/Button';
-import SwitchItem from '@kit/SwitchItem';
+import Button from '@library/Button';
+import SwitchItem from '@library/SwitchItem';
 import CommentSource from './CommentSource.vue';
 
 /**

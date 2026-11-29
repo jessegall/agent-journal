@@ -20,7 +20,7 @@ final class RouteParametersTest extends TestCase
     {
         $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
 
-        $this->assertNoFindings($this->faultsIn($folders), 'Name each parameter as the route path declares it.');
+        $this->assertNoResults($this->faultsIn($folders), 'Name each parameter as the route path declares it.');
     }
 
     public function test_a_call_naming_a_parameter_by_an_old_name_is_named(): void

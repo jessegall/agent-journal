@@ -9,7 +9,7 @@ use App\Access\Contracts\JournalAdmission;
 use App\Access\Values\OwnerAuthority;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\CurrentActorSetter;
-use App\Exceptions\JournalAccessDenied;
+use App\Exceptions\JournalAccessRefused;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Support\ActorReference;
@@ -39,7 +39,7 @@ final readonly class AuthenticateUser
         $user = $request->user();
 
         if (! $user instanceof Actor) {
-            throw JournalAccessDenied::forUser();
+            throw JournalAccessRefused::forUser();
         }
 
         return $this->actors->within(
@@ -53,7 +53,7 @@ final readonly class AuthenticateUser
      * The owner gets the owner's authority; a user admitted to inboxes gets an inbox member's, on the routes opened to
      * inbox members alone.
      *
-     * @throws JournalAccessDenied
+     * @throws JournalAccessRefused
      */
     private function authorityOf(Actor $user, Request $request): AuthoritySource
     {
@@ -62,7 +62,7 @@ final readonly class AuthenticateUser
         }
 
         if (! $this->inboxes->isAdmitted(ActorReference::of($user)) || ! $this->isMemberRoute($request)) {
-            throw JournalAccessDenied::forUser();
+            throw JournalAccessRefused::forUser();
         }
 
         return new InboxMemberAuthority('the web sign-in');

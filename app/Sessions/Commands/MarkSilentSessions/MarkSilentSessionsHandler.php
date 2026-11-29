@@ -20,7 +20,7 @@ final readonly class MarkSilentSessionsHandler implements CommandHandler
 
     public function handle(MarkSilentSessionsCommand $command): void
     {
-        $this->access->assertMaintenanceGranted(MarkSilentSessionsCommand::MAINTENANCE_SCOPE);
+        $this->access->assertCleanupGranted(MarkSilentSessionsCommand::CLEANUP_SCOPE);
 
         $this->heartbeats->markSilentStarts();
     }

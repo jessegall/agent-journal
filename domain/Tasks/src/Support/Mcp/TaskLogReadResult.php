@@ -8,7 +8,7 @@ use App\CommandRules\Enums\ReadView;
 use App\Mcp\Data\ToolResult;
 use Domain\Tasks\Contracts\TaskActivityResolver;
 use Domain\Tasks\Contracts\TaskResolver;
-use Domain\Tasks\Exceptions\TaskPassageUnavailable;
+use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 use Domain\Tasks\Models\TaskLogEntry;
 use Domain\Tasks\Values\TaskLogLine;
 use Domain\Tasks\Values\TaskLogLocation;
@@ -32,7 +32,7 @@ final readonly class TaskLogReadResult
     ) {}
 
     /**
-     * @throws TaskPassageUnavailable
+     * @throws TaskLocationUnavailable
      */
     public function read(string $taskId, string $entryId): ToolResult
     {
@@ -40,7 +40,7 @@ final readonly class TaskLogReadResult
         $entry = TaskLogEntry::query()->ofTask($taskId)->whereKey($entryId)->first();
 
         if (! $entry instanceof TaskLogEntry) {
-            throw TaskPassageUnavailable::make();
+            throw TaskLocationUnavailable::make();
         }
 
         $line = $entry->line;

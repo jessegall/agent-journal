@@ -14,9 +14,9 @@ use App\Agents\Enums\AccessType;
 use App\Bus\JournalCommands;
 use App\Bus\JournalRoutes;
 use App\Concerns\LoadsCoreRoutes;
+use App\Hosts\Commands\CleanupHostInstructions\CleanupHostInstructionsCommand;
 use App\Hosts\Commands\MarkFailedUpgrades\MarkFailedUpgradesCommand;
 use App\Hosts\Commands\MarkSilentHosts\MarkSilentHostsCommand;
-use App\Hosts\Commands\SweepHostInstructions\SweepHostInstructionsCommand;
 use App\Hosts\Contracts\HostChannel as HostChannelContract;
 use App\Hosts\Contracts\HostDriverImages as HostDriverImagesContract;
 use App\Hosts\Contracts\HostOperatorAccess as HostOperatorAccessContract;
@@ -138,11 +138,11 @@ final class ConnectionsServiceProvider extends ServiceProvider
                 ->call(fn (JournalCommands $commands) => $commands->runAsJournal(
                     CommandEntry::HostControl,
                     'host instruction sweep',
-                    new SweepHostInstructionsCommand(),
+                    new CleanupHostInstructionsCommand(),
                 ))
                 ->everyThirtySeconds();
 
-            $schedule->call(fn (RequestRetries $retries) => $retries->sweep())->everyThirtySeconds();
+            $schedule->call(fn (RequestRetries $retries) => $retries->cleanup())->everyThirtySeconds();
         });
     }
 }

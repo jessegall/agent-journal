@@ -13,8 +13,8 @@ use App\Exceptions\ActorNotAllowed;
 use App\Exceptions\GrantNotRegistered;
 use App\Profiles\Enums\AccessRuleType;
 use App\Profiles\Enums\AuthorizationType;
-use App\Profiles\Exceptions\GrantNotWithheld;
-use App\Profiles\Values\WithheldGrant;
+use App\Profiles\Exceptions\GrantNotRefused;
+use App\Profiles\Values\RefusedGrant;
 use App\Values\AccessDecision;
 use App\Values\AgentText;
 use App\Values\AllowedNames;
@@ -32,62 +32,62 @@ final class ProfileAuthorization extends Data
 {
     /**
      * @param  list<PolicyGrant>  $grants
-     * @param  list<class-string<Command<mixed>>>  $deniedCommands
+     * @param  list<class-string<Command<mixed>>>  $refusedCommands
      * @param  list<ScopedRead>  $reads  the named reads the profile holds, each for one target or every target
      */
     public function __construct(
         public readonly AuthorizationType $type,
         #[DataCollectionOf(PolicyGrant::class)]
         public readonly array $grants,
-        public readonly array $deniedCommands = [],
+        public readonly array $refusedCommands = [],
         #[DataCollectionOf(ScopedRead::class)]
         public readonly array $reads = [],
     ) {}
 
     /**
-     * These grants less every withheld one; withholding a pair this profile does not grant is refused, so a misspelt
+     * These grants less every refused one; withholding a pair this profile does not grant is refused, so a misspelt
      * one never passes as a narrowing. The base stays as it was.
      *
-     * @param  list<WithheldGrant>  $withheld
+     * @param  list<RefusedGrant>  $refused
      *
-     * @throws GrantNotWithheld
+     * @throws GrantNotRefused
      */
-    public function without(array $withheld): self
+    public function without(array $refused): self
     {
-        foreach ($withheld as $grant) {
+        foreach ($refused as $grant) {
             if (! array_any($this->grants, fn (PolicyGrant $held) => $grant->withholds($held))) {
-                throw GrantNotWithheld::for($grant->policy, $grant->access);
+                throw GrantNotRefused::for($grant->policy, $grant->access);
             }
         }
 
         $kept = array_filter(
             $this->grants,
-            fn (PolicyGrant $held) => ! array_any($withheld, fn (WithheldGrant $grant) => $grant->withholds($held)),
+            fn (PolicyGrant $held) => ! array_any($refused, fn (RefusedGrant $grant) => $grant->withholds($held)),
         );
 
-        return new self($this->type, array_values($kept), $this->deniedCommands, $this->reads);
+        return new self($this->type, array_values($kept), $this->refusedCommands, $this->reads);
     }
 
     /**
-     * These grants with more commands denied outright.
+     * These grants with more commands refused outright.
      *
      * @param  list<class-string<Command<mixed>>>  $commands
      */
     public function denying(array $commands): self
     {
-        $denied = array_values(array_unique([...$this->deniedCommands, ...$commands]));
+        $refused = array_values(array_unique([...$this->refusedCommands, ...$commands]));
 
-        return clone ($this, ['deniedCommands' => $denied]);
+        return clone ($this, ['refusedCommands' => $refused]);
     }
 
     /**
-     * Whether an application command may run under this profile: a denied command never does, a held pair does.
+     * Whether an application command may run under this profile: a refused command never does, a held pair does.
      *
      * @param  class-string<Command<mixed>>  $command
      */
     public function admits(string $command, Authorize $authorization): AccessDecision
     {
-        if (in_array($command, $this->deniedCommands, true)) {
+        if (in_array($command, $this->refusedCommands, true)) {
             return AccessDecision::refused(
                 AccessRuleType::ExplicitDenial,
                 AgentText::of('core.access.profile_denies', ['name' => $command]),
@@ -190,8 +190,8 @@ final class ProfileAuthorization extends Data
                     fn (ScopedRead $held) => $held->name === $read->name && $held->target === null,
                 )))
             && array_all(
-                $this->deniedCommands,
-                fn (string $command) => in_array($command, $other->deniedCommands, true),
+                $this->refusedCommands,
+                fn (string $command) => in_array($command, $other->refusedCommands, true),
             );
     }
 }

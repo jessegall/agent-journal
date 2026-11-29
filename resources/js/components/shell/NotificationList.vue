@@ -2,9 +2,9 @@
 import type { NotificationItem } from "@/generated/types/core";
 import type { NotificationPage } from "@/types/generated";
 import { nextTick, onMounted, ref } from "vue";
-import Button from "@/components/kit/Button.vue";
-import EmptyState from "@/components/kit/EmptyState.vue";
-import SwitchCase from "@/components/kit/SwitchCase.vue";
+import Button from "@/components/library/Button.vue";
+import EmptyState from "@/components/library/EmptyState.vue";
+import SwitchCase from "@/components/library/SwitchCase.vue";
 import { MARK_ALL } from "@/composables/notificationStore";
 import type { NotificationLoadState } from "@/composables/notificationStore";
 import NotificationRow from "./NotificationRow.vue";

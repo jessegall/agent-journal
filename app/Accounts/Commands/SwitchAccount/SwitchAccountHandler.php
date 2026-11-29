@@ -29,7 +29,7 @@ final readonly class SwitchAccountHandler implements CommandHandler
 
         $account = Account::findLockedForChange($command->accountId);
 
-        $this->notices->resolveOpen($driver, CarbonImmutable::now());
+        $this->notices->closeOpen($driver, CarbonImmutable::now());
 
         $selection->switchTo($account);
     }

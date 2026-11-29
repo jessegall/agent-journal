@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Button from '@kit/Button';
+import Button from '@library/Button';
 import type { DriverRequestStatus } from '@/types/generated';
 import { router } from '@inertiajs/vue3';
 import { recover } from '../../../runtimeRecovery';

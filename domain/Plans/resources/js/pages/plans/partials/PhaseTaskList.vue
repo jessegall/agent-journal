@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { nextTick, ref, useTemplateRef, watch } from 'vue';
-import Button from '@kit/Button';
-import { onInspectorClosed, useInspectorLink } from '@kit/inspectorLink';
-import StateBadge from '@kit/StateBadge';
+import Button from '@library/Button';
+import { onInspectorClosed, useInspectorLink } from '@library/inspectorLink';
+import StateBadge from '@library/StateBadge';
 import type { PhasePages } from '../../../usePhasePages';
 
 /**

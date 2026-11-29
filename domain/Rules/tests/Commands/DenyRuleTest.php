@@ -7,7 +7,7 @@ namespace Domain\Rules\Tests\Commands;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use Domain\Rules\Commands\DenyRule\DenyRuleCommand;
 use Domain\Rules\Enums\RuleStatus;
-use Domain\Rules\Events\RuleDenied;
+use Domain\Rules\Events\RuleRefused;
 use Domain\Rules\Exceptions\RuleNotProposed;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Tests\Fixtures\RuleFixtures;
@@ -18,7 +18,7 @@ use Tests\Support\RefreshHookDatabase;
 
 /**
  * The user denies a proposed rule, which never holds; an agent may not deny one, and a rule that already holds cannot
- * be denied.
+ * be refused.
  */
 #[TestsCommand(DenyRuleCommand::class)]
 final class DenyRuleTest extends TestCase
@@ -31,7 +31,7 @@ final class DenyRuleTest extends TestCase
     {
         parent::setUp();
 
-        Event::fake([RuleDenied::class]);
+        Event::fake([RuleRefused::class]);
         $this->journal->agent('Planner')->owner();
 
         $this->proposed = $this->journal->fixtures(RuleFixtures::class)
@@ -39,12 +39,12 @@ final class DenyRuleTest extends TestCase
             ->ruleCalled('Proposed');
     }
 
-    public function test_a_denied_rule_never_holds_and_says_so(): void
+    public function test_a_refused_rule_never_holds_and_says_so(): void
     {
         $this->journal->run(new DenyRuleCommand($this->proposed->id));
 
-        $this->assertSame(RuleStatus::Denied, $this->proposed->refresh()->status);
-        Event::assertDispatchedTimes(RuleDenied::class, 1);
+        $this->assertSame(RuleStatus::Refused, $this->proposed->refresh()->status);
+        Event::assertDispatchedTimes(RuleRefused::class, 1);
     }
 
     public function test_an_agent_can_not_deny_and_the_rule_stays_proposed(): void
@@ -59,7 +59,7 @@ final class DenyRuleTest extends TestCase
         $this->assertSame(RuleStatus::Proposed, $this->proposed->refresh()->status);
     }
 
-    public function test_a_rule_that_holds_cannot_be_denied(): void
+    public function test_a_rule_that_holds_cannot_be_refused(): void
     {
         $active = $this->journal->fixtures(RuleFixtures::class)
             ->holdingRule('Held', 'Held rule.', proposer: 'Planner', approver: 'Owner')

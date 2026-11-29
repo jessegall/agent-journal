@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { visitLink } from "../../dockLinks";
-import Button from "@kit/Button";
-import type { ButtonNode } from "@kit/dockCards";
+import Button from "@library/Button";
+import type { ButtonNode } from "@library/dockCards";
 
 /**
  * A button its owner declared: it opens a page, which checks the viewer's access as it opens.

@@ -79,12 +79,12 @@ final class ProjectOwnedModelsTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($unscoped, self::TRAIT_ADVICE);
+        $this->assertNoResults($unscoped, self::TRAIT_ADVICE);
     }
 
     public function test_the_project_scope_is_lifted_only_by_the_traits_named_reads(): void
     {
-        $this->assertNoFindings(
+        $this->assertNoResults(
             $this->filesMatching('/withoutGlobalScope\(\s*ProjectScope::class\s*\)/', self::SCOPE_LIFTERS),
             self::LIFT_ADVICE,
         );
@@ -92,7 +92,7 @@ final class ProjectOwnedModelsTest extends TestCase
 
     public function test_only_the_listed_callers_read_across_projects(): void
     {
-        $this->assertNoFindings(
+        $this->assertNoResults(
             $this->filesMatching('/->acrossProjects\(\)/', array_keys(self::ACROSS_PROJECTS_CALLERS)),
             self::ACROSS_ADVICE,
         );

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import TextLink from "@/components/kit/TextLink.vue";
+import TextLink from "@/components/library/TextLink.vue";
 import type { LayoutRowData } from "@/generated/types/core";
 
 // The facts of a declared layout as term and value pairs; a fact's value draws each piece as its own link when it has

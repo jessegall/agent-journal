@@ -6,7 +6,7 @@ namespace App\Terminals\Commands\CancelKeyScript;
 
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
-use App\Policies\AgentMaintenancePolicy;
+use App\Policies\AgentCleanupPolicy;
 use App\Support\Command;
 
 /**
@@ -14,7 +14,7 @@ use App\Support\Command;
  *
  * @extends Command<int>
  */
-#[Authorize(AgentMaintenancePolicy::class, AccessType::Edit)]
+#[Authorize(AgentCleanupPolicy::class, AccessType::Edit)]
 final readonly class CancelKeyScriptCommand extends Command
 {
     public function __construct(

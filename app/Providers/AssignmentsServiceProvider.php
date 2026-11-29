@@ -26,8 +26,8 @@ use App\Assignments\Contracts\AutoAssignmentAccess;
 use App\Assignments\Contracts\AutoAssignmentResolver;
 use App\Assignments\Contracts\AutoAssignmentTrigger as AutoAssignmentTriggerContract;
 use App\Assignments\Contracts\AutoAssignmentWriter;
+use App\Assignments\Contracts\CleanupAssignmentWriter;
 use App\Assignments\Contracts\JournalAssignmentWriter;
-use App\Assignments\Contracts\MaintenanceAssignmentWriter;
 use App\Assignments\Contracts\ResponsibilityWriter as ResponsibilityWriterContract;
 use App\Assignments\ResponsibilityWriter;
 use App\Assignments\Storage\AssignmentStorage;
@@ -49,8 +49,8 @@ use Illuminate\Support\ServiceProvider;
 
 /**
  * Keeps one registry of assignable record types and actor types for the worker, and checks once the application has
- * booted that every registered type is a link alias of an Assignable model and every pool's owner may use its type,
- * so an owner may register its alias, or the type its pool holds, late.
+ * booted that every registered type is a link alias of an Assignable model and every candidates's owner may use its type,
+ * so an owner may register its alias, or the type its candidates holds, late.
  */
 final class AssignmentsServiceProvider extends ServiceProvider
 {
@@ -66,7 +66,7 @@ final class AssignmentsServiceProvider extends ServiceProvider
         $this->app->bind(AssignmentStorageContract::class, AssignmentStorage::class);
         $this->app->scoped(AssignmentWriter::class, WriteAssignments::class);
         $this->app->scoped(JournalAssignmentWriter::class, WriteAssignments::class);
-        $this->app->scoped(MaintenanceAssignmentWriter::class, WriteAssignments::class);
+        $this->app->scoped(CleanupAssignmentWriter::class, WriteAssignments::class);
         $this->app->scoped(ResponsibilityWriterContract::class, ResponsibilityWriter::class);
         $this->app->scoped(AssigneeLocksContract::class, AssigneeLocks::class);
         $this->app->scoped(AdmitPublicAssignments::class);
@@ -103,7 +103,7 @@ final class AssignmentsServiceProvider extends ServiceProvider
         $this->app->booted(function (): void {
             $registry = $this->app->make(AssignmentRegistry::class);
             $registry->checkRecordModels($this->app->make(LinkTypeRegistry::class));
-            $registry->checkPools();
+            $registry->checkCandidates();
         });
     }
 }

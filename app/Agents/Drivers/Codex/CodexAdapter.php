@@ -109,7 +109,7 @@ final readonly class CodexAdapter implements DriverAdapter
     /**
      * Codex keeps large tool outputs in the transcript.
      */
-    public function keepsOutputsBesideTranscript(): bool
+    public function hasOutputsBesideTranscript(): bool
     {
         return false;
     }

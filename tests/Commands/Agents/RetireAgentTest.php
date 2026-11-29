@@ -12,13 +12,13 @@ use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Agents\CredentialLookup;
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Enums\SessionProcessStatus;
-use App\Agents\Exceptions\AgentRetirementDenied;
+use App\Agents\Exceptions\AgentRetirementRefused;
 use App\Assignments\Contracts\AssignmentResolver;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandTransactionMismatch;
 use App\Exceptions\ActorNotAllowed;
 use App\Exceptions\AssignmentTypeUnavailable;
-use App\Exceptions\CredentialRejected;
+use App\Exceptions\CredentialRefused;
 use App\Exceptions\StartRefused;
 use App\Hosts\EnrolledHost;
 use App\Models\Access\User;
@@ -170,7 +170,7 @@ final class RetireAgentTest extends TestCase
         $this->journal->actAsAgentIds($this->main->id, TestIds::of(1));
         $this->assertThrows(
             fn () => $this->app->make(CommandBus::class)->run(new RetireAgentCommand($this->main->id)),
-            AgentRetirementDenied::class,
+            AgentRetirementRefused::class,
         );
         $this->app->make(CommandBus::class)->run(new RetireAgentCommand($this->helper->id));
 
@@ -229,7 +229,7 @@ final class RetireAgentTest extends TestCase
         );
         $this->assertThrows(
             fn () => $this->app->make(CredentialLookup::class)->sessionFor($started->token),
-            CredentialRejected::class,
+            CredentialRefused::class,
         );
     }
 

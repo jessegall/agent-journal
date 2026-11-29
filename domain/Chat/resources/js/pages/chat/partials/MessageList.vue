@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { timeOfDay } from "@kit/format";
-import TextLink from "@kit/TextLink";
-import QuietLine from "@kit/QuietLine";
+import { timeOfDay } from "@library/format";
+import TextLink from "@library/TextLink";
+import QuietLine from "@library/QuietLine";
 import { computed, useTemplateRef } from "vue";
-import type { DockCardEnvelope } from "@kit/dockCards";
+import type { DockCardEnvelope } from "@library/dockCards";
 import { ACTING_AGENT, groupTurns } from "../../../chatTurns";
 import { entriesByMessage, reactionsByMessage } from "../../../chatEntries";
 import type {

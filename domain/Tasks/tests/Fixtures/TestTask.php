@@ -28,16 +28,16 @@ final readonly class TestTask
     }
 
     /**
-     * The task waits on the named prerequisite, met or not, waived or not.
+     * The task waits on the named prerequisite, met or not, skipped or not.
      */
-    public function assertWait(string $prerequisite, bool $isSatisfied, bool $isWaived = false): self
+    public function assertWait(string $prerequisite, bool $isSatisfied, bool $isSkipped = false): self
     {
         $before = $this->tasks->taskCalled($prerequisite);
 
         $wait = TaskWait::findBetween($this->tasks->taskCalled($this->name)->id, $before->id)
             ?? Assert::fail("{$this->name} does not wait on {$prerequisite}.");
 
-        Assert::assertSame([$isSatisfied, $isWaived], [$wait->isSatisfiedBy($before->status), $wait->isWaived()]);
+        Assert::assertSame([$isSatisfied, $isSkipped], [$wait->isSatisfiedBy($before->status), $wait->isSkipped()]);
 
         return $this;
     }

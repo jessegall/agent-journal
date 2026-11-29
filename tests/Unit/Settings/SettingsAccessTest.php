@@ -7,7 +7,7 @@ namespace Tests\Unit\Settings;
 use App\Actors\Contracts\Actor;
 use App\Providers\SettingsServiceProvider;
 use App\Settings\Contracts\SettingsAccessPolicy;
-use App\Settings\Exceptions\SettingsAccessDenied;
+use App\Settings\Exceptions\SettingsAccessRefused;
 use App\Settings\OwnerSettingsAccess;
 use Illuminate\Foundation\Application;
 use Tests\TestCase;
@@ -45,6 +45,6 @@ final class SettingsAccessTest extends TestCase
 
     public function test_the_refusal_names_no_owner_or_setting(): void
     {
-        $this->assertSame(self::DENIAL, SettingsAccessDenied::forActor()->getMessage());
+        $this->assertSame(self::DENIAL, SettingsAccessRefused::forActor()->getMessage());
     }
 }

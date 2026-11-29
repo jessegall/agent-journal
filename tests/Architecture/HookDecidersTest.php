@@ -22,7 +22,7 @@ final class HookDecidersTest extends TestCase
     {
         $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
 
-        $this->assertNoFindings($this->undeclaredIn($folders));
+        $this->assertNoResults($this->undeclaredIn($folders));
     }
 
     public function test_a_class_that_makes_an_answer_without_being_a_decider_is_named(): void
@@ -45,8 +45,8 @@ final class HookDecidersTest extends TestCase
         $faults = [];
 
         foreach (ScanCache::findingsInFolders(new HookAnswerScan(), $folders) as $path => $found) {
-            foreach ($found as $finding) {
-                [$line, $class, $what] = explode(' ', $finding, 3);
+            foreach ($found as $result) {
+                [$line, $class, $what] = explode(' ', $result, 3);
 
                 if (! Reflector::exists($class) || ! Reflector::of($class)->is(HookDecider::class)) {
                     $faults[] = substr($path, strlen(base_path()) + 1).":{$line} {$class} {$what}";

@@ -22,7 +22,7 @@ final readonly class CallScan implements FileScan
         return 'calls-1';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         return self::of($file);
     }

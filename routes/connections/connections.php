@@ -57,7 +57,7 @@ Route::post('/host/bindings/{binding}/runtimes/{runtime}/stopped', BindingRuntim
     ->whereUlid(['binding', 'runtime'])
     ->name('connections.runtimes.stopped');
 
-Route::get('/install/{ticket}', InstallScriptController::class)->name('connections.install');
+Route::get('/install/{invitationCode}', InstallScriptController::class)->name('connections.install');
 
 Route::post('/api/project-connections/redeem', RedeemProjectInvitationController::class)
     ->middleware('throttle:10,1')

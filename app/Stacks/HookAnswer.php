@@ -56,7 +56,7 @@ final readonly class HookAnswer
      */
     public function shownDecision(): Decision
     {
-        if ($this->isDenied()) {
+        if ($this->isRefused()) {
             return $this->decision;
         }
 
@@ -88,7 +88,7 @@ final readonly class HookAnswer
      */
     public function shownContext(AgentTexts $texts): array
     {
-        $reason = $this->isDenied() ? [$texts->render($this->decision->refusalReason())] : [];
+        $reason = $this->isRefused() ? [$texts->render($this->decision->refusalReason())] : [];
 
         return array_values(array_diff(array_unique($this->context), $reason));
     }
@@ -108,7 +108,7 @@ final readonly class HookAnswer
         return $this->decision->answerType() === AnswerType::Rewrite;
     }
 
-    public function isDenied(): bool
+    public function isRefused(): bool
     {
         return $this->decision->answerType() === AnswerType::Deny;
     }

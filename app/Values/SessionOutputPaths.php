@@ -36,7 +36,7 @@ final readonly class SessionOutputPaths
             return null;
         }
 
-        $outputDirectory = $driver->keepsOutputsBesideTranscript() ? dirname($transcriptPath).'/'.$nativeId : null;
+        $outputDirectory = $driver->hasOutputsBesideTranscript() ? dirname($transcriptPath).'/'.$nativeId : null;
 
         return new self($transcriptPath, $outputDirectory);
     }

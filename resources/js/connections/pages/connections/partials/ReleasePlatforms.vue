@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ReleaseOfferData } from '@generated/types/connections';
-import { size } from '@kit/format';
+import { size } from '@library/format';
 
 /**
  * Beside Copy, what the current release installs: each supported platform with its measured size and what the

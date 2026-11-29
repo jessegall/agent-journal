@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Assignments\Commands\ClaimAutoAssignment;
 
-use App\Access\Contracts\MaintenanceAdmission;
+use App\Access\Contracts\CleanupAdmission;
 use App\Assignments\AssignmentRoom;
 use App\Assignments\AutoAssignmentAvailability;
 use App\Assignments\AutoAssignmentOutcome;
-use App\Assignments\Commands\AssignRecordForMaintenance\AssignRecordForMaintenanceCommand;
+use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupCommand;
 use App\Assignments\Contracts\AssignedWorkResolver;
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\AutoAssignmentWriter;
@@ -22,7 +22,7 @@ use Generator;
 final readonly class ClaimAutoAssignmentHandler implements CommandHandler
 {
     public function __construct(
-        private MaintenanceAdmission $maintenance,
+        private CleanupAdmission $cleanup,
         private AutoAssignmentWriter $writer,
         private AutoAssignmentAvailability $availability,
         private AssignmentProviders $providers,
@@ -31,17 +31,17 @@ final readonly class ClaimAutoAssignmentHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, AssignRecordForMaintenanceCommand, AssignmentResult, AutoAssignmentOutcome>
+     * @return Generator<int, AssignRecordForCleanupCommand, AssignmentResult, AutoAssignmentOutcome>
      */
     public function handle(ClaimAutoAssignmentCommand $command): Generator
     {
-        $this->maintenance->assertMaintenanceGranted(AssignRecordForMaintenanceCommand::FILL_SCOPE);
+        $this->cleanup->assertCleanupGranted(AssignRecordForCleanupCommand::FILL_SCOPE);
 
         return yield from $this->writer->claim($command->key, $this->claim(...));
     }
 
     /**
-     * @return Generator<int, AssignRecordForMaintenanceCommand, AssignmentResult, AutoAssignmentOutcome>
+     * @return Generator<int, AssignRecordForCleanupCommand, AssignmentResult, AutoAssignmentOutcome>
      */
     private function claim(AutoAssignmentFact $fact): Generator
     {
@@ -60,9 +60,9 @@ final readonly class ClaimAutoAssignmentHandler implements CommandHandler
             return AutoAssignmentOutcome::full();
         }
 
-        $pool = $this->providers->poolFactory($fact->pool->type)->open($fact->pool, $actor);
+        $candidates = $this->providers->candidatesFactory($fact->candidates->type)->open($fact->candidates, $actor);
         $assigner = $this->providers->autoAssigner($type);
-        $candidates = $assigner->pick($actor, $pool, $room)->ids;
+        $candidates = $assigner->pick($actor, $candidates, $room)->ids;
 
         if ($candidates === []) {
             return AutoAssignmentOutcome::noCandidate();
@@ -70,7 +70,7 @@ final readonly class ClaimAutoAssignmentHandler implements CommandHandler
 
         $record = new RecordIdentity($type, $candidates[0]);
         $assigner->requireCandidate($record);
-        $assignmentChange = yield new AssignRecordForMaintenanceCommand($record, $holder);
+        $assignmentChange = yield new AssignRecordForCleanupCommand($record, $holder);
 
         if ($assignmentChange->hasChanges()) {
             return AutoAssignmentOutcome::assigned($record);

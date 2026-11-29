@@ -7,7 +7,7 @@ namespace App\Support;
 use Carbon\CarbonImmutable;
 
 /**
- * One stored auto-assignment as read: whether it is on, its pool and size, its configuration revision, and when it
+ * One stored auto-assignment as read: whether it is on, its candidates and size, its configuration revision, and when it
  * last gave the actor an item, if ever.
  */
 final readonly class AutoAssignmentFact
@@ -16,7 +16,7 @@ final readonly class AutoAssignmentFact
         public string $id,
         public AutoAssignmentKey $key,
         public bool $isEnabled,
-        public PoolReference $pool,
+        public CandidatesReference $candidates,
         public int $size,
         public int $revision,
         public CarbonImmutable|null $lastServedAt,

@@ -62,7 +62,7 @@ final class TunlerGatewayTest extends SharingTestCase
         });
     }
 
-    public function test_the_setup_check_names_each_missing_piece_and_passes_when_all_are_there(): void
+    public function test_the_setup_check_names_each_missing_excerpt_and_passes_when_all_are_there(): void
     {
         $this->processes->fake(
             [

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Accounts;
 
-use App\Accounts\Commands\CancelAccountUses\CancelAccountUsesCommand;
-use App\Accounts\Commands\HoldAccountUses\HoldAccountUsesCommand;
+use App\Accounts\Commands\CancelAccountStarts\CancelAccountStartsCommand;
+use App\Accounts\Commands\ConfirmAccountStartsEnded\ConfirmAccountStartsEndedCommand;
 use App\Accounts\Commands\MaintainAccount\MaintainAccountCommand;
-use App\Accounts\Commands\SettleAccountUses\SettleAccountUsesCommand;
+use App\Accounts\Commands\PauseAccountStarts\PauseAccountStartsCommand;
 use App\Accounts\Exceptions\AccountInUse;
 use App\Accounts\Values\MaintenanceProgress;
 use App\Bus\Contracts\CommandBus;
@@ -27,15 +27,15 @@ final readonly class AccountMaintenance
         $this->commands->run(new MaintainAccountCommand($accountId));
         $account = Account::query()->findOrFail($accountId);
         $identity = $account->recordIdentity;
-        $held = $this->commands->run(new HoldAccountUsesCommand($identity));
-        $cancelled = $this->commands->run(new CancelAccountUsesCommand($identity));
+        $held = $this->commands->run(new PauseAccountStartsCommand($identity));
+        $cancelled = $this->commands->run(new CancelAccountStartsCommand($identity));
 
         if ($account->hasLiveWriter()) {
             return new MaintenanceProgress($held->sessionIds, $cancelled, true, false);
         }
 
         try {
-            $this->commands->run(new SettleAccountUsesCommand($identity));
+            $this->commands->run(new ConfirmAccountStartsEndedCommand($identity));
         } catch (AccountInUse) {
             return new MaintenanceProgress($held->sessionIds, $cancelled, false, false);
         }

@@ -45,13 +45,13 @@ func (lock BranchLock) Tip() string {
 
 // MostBytes is the most a lock file may hold: one object id of the repository's hash and a line break.
 func (lock BranchLock) MostBytes() int {
-	return lock.repository.HashWidth + 1
+	return lock.repository.DigestWidth + 1
 }
 
 // Publish moves the branch to the commit the lock holds, only if the branch still points at the sampled tip; it
 // answers only once Git took the transaction. A stale tip is told apart from any other failure.
 func (lock BranchLock) Publish(ctx context.Context, contents []byte) error {
-	width := lock.repository.HashWidth
+	width := lock.repository.DigestWidth
 	if len(contents) != width+1 || contents[width] != '\n' {
 		return ErrInvalidTip
 	}

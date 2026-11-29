@@ -74,12 +74,12 @@ final readonly class DecimalSetting implements Setting
         $setting = new self($key, $label, $default, $precision, $scale, $minimum, $maximum, $description);
 
         try {
-            $normalizedDefault = $setting->normalized($default);
+            $normalisedDefault = $setting->normalised($default);
         } catch (DecimalInvalid $cause) {
             throw SettingDeclarationInvalid::defaultOutOfBounds($key, previous: $cause);
         }
 
-        return new self($key, $label, $normalizedDefault, $precision, $scale, $minimum, $maximum, $description);
+        return new self($key, $label, $normalisedDefault, $precision, $scale, $minimum, $maximum, $description);
     }
 
     public function key(): string
@@ -111,7 +111,7 @@ final readonly class DecimalSetting implements Setting
      *
      * @throws DecimalInvalid
      */
-    public function normalized(Decimal $input): Decimal
+    public function normalised(Decimal $input): Decimal
     {
         $scaled = $input->toScale($this->scale);
 

@@ -11,7 +11,7 @@ defineProps<{ data: RequestWindowData }>();
         </p>
         <p>
             {{ data.request.state }}: waiting because
-            {{ data.request.holdReason }}
+            {{ data.request.pauseReason }}
         </p>
         <template v-if="data.steps.length > 0">
             <p>Still to do: {{ data.steps.join('; ') }}</p>

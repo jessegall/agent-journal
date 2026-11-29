@@ -3,8 +3,8 @@ import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import type { PropType } from "vue";
-import { provideHostProp } from "@kit/hostProp";
-import { provideWindowKey } from "@kit/useWindowQuery";
+import { provideHostProp } from "@library/hostProp";
+import { provideWindowKey } from "@library/useWindowQuery";
 import type { ChatData, ConversationData } from "@generated/types/chat";
 
 type Reload = {

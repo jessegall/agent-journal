@@ -115,7 +115,7 @@ final class Problem extends JournalModel implements ReadableModel
      */
     public function recordObservation(ProblemObservation $observation): void
     {
-        if ($this->fingerprint === $observation->fingerprint()) {
+        if ($this->fingerprint === $observation->digest()) {
             return;
         }
 
@@ -345,7 +345,7 @@ final class Problem extends JournalModel implements ReadableModel
     private function queueRepair(ProblemRepairIntent $intent): void
     {
         $this->queued_key = $intent->key;
-        $this->queued_fingerprint = $intent->fingerprint;
+        $this->queued_fingerprint = $intent->digest;
         $this->queued_trigger = $intent->trigger;
         $this->status = ProblemStatus::Queued;
         $this->saveChange(ProblemTransitionType::Fixing);
@@ -354,7 +354,7 @@ final class Problem extends JournalModel implements ReadableModel
     private function record(ProblemObservation $observation): void
     {
         $this->observation = $observation;
-        $this->fingerprint = $observation->fingerprint();
+        $this->fingerprint = $observation->digest();
     }
 
     private function forgetQueue(): void
@@ -488,7 +488,7 @@ final class Problem extends JournalModel implements ReadableModel
     #[Scope]
     protected function shownTo(Builder $query, ActorReference $owner): void
     {
-        $query->whereDoesntHave('ignores', fn (Builder $ignore) => $ignore->madeBy($owner)->onTheProblemsFingerprint());
+        $query->whereDoesntHave('ignores', fn (Builder $ignore) => $ignore->madeBy($owner)->onTheProblemsDigest());
     }
 
     /**
@@ -499,7 +499,7 @@ final class Problem extends JournalModel implements ReadableModel
     #[Scope]
     protected function hiddenFrom(Builder $query, ActorReference $owner): void
     {
-        $query->whereHas('ignores', fn (Builder $ignore) => $ignore->madeBy($owner)->onTheProblemsFingerprint());
+        $query->whereHas('ignores', fn (Builder $ignore) => $ignore->madeBy($owner)->onTheProblemsDigest());
     }
 
     /**

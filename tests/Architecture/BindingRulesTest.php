@@ -79,7 +79,7 @@ final class BindingRulesTest extends TestCase
             DomainFiles::in([app_path(), ...DomainFiles::domainCode()]),
         )->violations();
 
-        $this->assertNoFindings($violations, BoundaryReport::of($violations, base_path()));
+        $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));
     }
 
     public function test_a_bound_interface_a_wrong_target_a_foreign_contract_and_an_actor_keeping_singleton_fail(): void
@@ -124,7 +124,7 @@ final class BindingRulesTest extends TestCase
         )
             && ! in_array($use->file, $sites, true));
 
-        $this->assertNoFindings(
+        $this->assertNoResults(
             array_values(array_map(fn (NameUse $use) => "{$use->file}:{$use->line} {$use->name}", $outside)),
         );
     }
@@ -142,7 +142,7 @@ final class BindingRulesTest extends TestCase
         )
             && ! in_array($use->file, $sites, true));
 
-        $this->assertNoFindings(
+        $this->assertNoResults(
             array_values(array_map(fn (NameUse $use) => "{$use->file}:{$use->line} {$use->name}", $outside)),
         );
     }

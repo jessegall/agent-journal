@@ -36,7 +36,7 @@ final class CertifyStopCheckTest extends TestCase
         $this->journal->asSystem(new RecordStopConditionResultsCommand('host-1', $attempt->id, $attempt->policy_digest, 0, [
             new StopConditionResultReport(
                 $condition->key,
-                $condition->definitionHash(),
+                $condition->definitionDigest(),
                 StopConditionResultType::Passed,
                 '2026-11-20T01:00:00Z',
                 '2026-11-20T01:00:01Z',

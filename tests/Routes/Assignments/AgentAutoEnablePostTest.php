@@ -9,7 +9,7 @@ use App\Assignments\Commands\EnableAutoAssignment\EnableAutoAssignmentCommand;
 use App\Support\ActorReference;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
-use App\Support\PoolReference;
+use App\Support\CandidatesReference;
 use Domain\Tasks\TasksDomain;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -19,7 +19,7 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * An agent gives an agent the pool of open tasks to take on its own.
+ * An agent gives an agent the candidates of open tasks to take on its own.
  */
 #[TestsRoute('POST', 'assignments.agent.auto.enable')]
 final class AgentAutoEnablePostTest extends GuardedRouteEntryTestCase
@@ -51,7 +51,7 @@ final class AgentAutoEnablePostTest extends GuardedRouteEntryTestCase
             ->expects(EnableAutoAssignmentCommand::class, [
                 'input' => new AutoAssignmentInput(
                     new AutoAssignmentKey(ActorReference::of($builder->agent), 'tasks.task'),
-                    new PoolReference('tasks.open', null, []),
+                    new CandidatesReference('tasks.open', null, []),
                     1,
                 ),
                 'expectedRevision' => 0,

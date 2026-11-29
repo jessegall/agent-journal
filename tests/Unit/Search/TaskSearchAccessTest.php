@@ -22,7 +22,7 @@ use Tests\Support\DomainBoot;
 
 /**
  * An agent holding tasks_read for task A only may search Tasks, sees only A among its admitted ids and may open
- * only A; a signed-in user reads every task; a grant withdrawn after display refuses the open.
+ * only A; a signed-in user reads every task; a grant cancelled after display refuses the open.
  */
 final class TaskSearchAccessTest extends TestCase
 {
@@ -99,7 +99,7 @@ final class TaskSearchAccessTest extends TestCase
         $this->assertTrue($access->admitsOpen($user, self::TASK_B));
     }
 
-    public function test_a_grant_withdrawn_after_display_refuses_the_open(): void
+    public function test_a_grant_cancelled_after_display_refuses_the_open(): void
     {
         $grant = new class implements ReadGrant
         {

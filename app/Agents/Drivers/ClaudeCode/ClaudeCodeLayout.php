@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Drivers\ClaudeCode;
 
 use App\Agents\Drivers\Contracts\DriverLayout;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Navigation\Enums\NavigationKey;
 use App\Terminals\Screens\ChoiceSlider;
 use App\Terminals\Screens\FencedRow;
@@ -56,7 +56,7 @@ final readonly class ClaudeCodeLayout implements DriverLayout
     {
         $options = new OptionList('menu', self::HIGHLIGHTS);
 
-        $menu = fn (string $name, HoldReason $hold, string ...$keywords) => MenuFamily::of(
+        $menu = fn (string $name, PauseReason $hold, string ...$keywords) => MenuFamily::of(
             $name,
             $hold,
             $options,
@@ -71,16 +71,16 @@ final readonly class ClaudeCodeLayout implements DriverLayout
             menus: [
                 $menu(
                     'bypass-warning',
-                    HoldReason::TrustRequired,
+                    PauseReason::TrustRequired,
                     'bypass permissions',
                     'dangerous commands',
                     'accept all responsibility',
                     'sandboxed',
                 ),
-                $menu('folder-trust', HoldReason::TrustRequired, 'trust', 'folder', 'safety', 'workspace', 'security'),
+                $menu('folder-trust', PauseReason::TrustRequired, 'trust', 'folder', 'safety', 'workspace', 'security'),
                 $menu(
                     'login-method',
-                    HoldReason::LoginRequired,
+                    PauseReason::LoginRequired,
                     'select login method',
                     'subscription',
                     'console account',
@@ -88,14 +88,14 @@ final readonly class ClaudeCodeLayout implements DriverLayout
                 ),
                 $menu(
                     'api-key',
-                    HoldReason::LoginRequired,
+                    PauseReason::LoginRequired,
                     'custom api key',
                     'anthropic_api_key',
                     'use this api key',
                 )->secret(),
                 $menu(
                     'theme',
-                    HoldReason::OnboardingRequired,
+                    PauseReason::OnboardingRequired,
                     'text style',
                     'dark mode',
                     'light mode',
@@ -103,7 +103,7 @@ final readonly class ClaudeCodeLayout implements DriverLayout
                 )->answeredWith(NavigationKey::Enter->bytes()),
                 $menu(
                     'terms',
-                    HoldReason::OnboardingRequired,
+                    PauseReason::OnboardingRequired,
                     'consumer terms',
                     'policies',
                     'help improve',
@@ -111,7 +111,7 @@ final readonly class ClaudeCodeLayout implements DriverLayout
                 ),
                 $menu(
                     'usage-limit',
-                    HoldReason::UsageLimited,
+                    PauseReason::UsageLimited,
                     'wait for limit to reset',
                     'spend limit',
                     'hit your',
@@ -119,7 +119,7 @@ final readonly class ClaudeCodeLayout implements DriverLayout
                 ),
                 $menu(
                     'resume-conversation',
-                    HoldReason::UserInput,
+                    PauseReason::UserInput,
                     'resume this conversation',
                     'inactive',
                     'tokens long',
@@ -127,14 +127,14 @@ final readonly class ClaudeCodeLayout implements DriverLayout
                 ),
                 $menu(
                     'question',
-                    HoldReason::UserInput,
+                    PauseReason::UserInput,
                     'type something',
                     'review your answers',
                     'submit answers',
                 ),
                 $menu(
                     'model-picker',
-                    HoldReason::UserInput,
+                    PauseReason::UserInput,
                     'select model',
                     'switch between claude models',
                     'default for new sessions',
@@ -142,7 +142,7 @@ final readonly class ClaudeCodeLayout implements DriverLayout
                 ),
                 MenuFamily::of(
                     'effort-picker',
-                    HoldReason::UserInput,
+                    PauseReason::UserInput,
                     new ChoiceSlider(
                         'slider',
                         '▲'
@@ -154,7 +154,7 @@ final readonly class ClaudeCodeLayout implements DriverLayout
                 ),
                 $menu(
                     'tool-permission',
-                    HoldReason::PermissionRequired,
+                    PauseReason::PermissionRequired,
                     'do you want to',
                     "don't ask again",
                     'what to do differently',

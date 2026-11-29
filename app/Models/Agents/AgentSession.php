@@ -981,9 +981,9 @@ final class AgentSession extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withSessionTokenHash(Builder $query, string $hash): void
+    protected function withSessionTokenDigest(Builder $query, string $digest): void
     {
-        $query->whereHas('sessionToken', fn (Builder $sessionToken) => $sessionToken->where('token_hash', $hash));
+        $query->whereHas('sessionToken', fn (Builder $sessionToken) => $sessionToken->where('token_hash', $digest));
     }
 
     /**

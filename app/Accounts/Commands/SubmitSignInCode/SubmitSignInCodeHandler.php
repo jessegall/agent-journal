@@ -51,7 +51,7 @@ final readonly class SubmitSignInCodeHandler implements CommandHandler
     private function secretOf(SignInAttempt $attempt, string $text): string
     {
         $secret = SignInSecret::from($text);
-        $attempt->keepFingerprint($secret->fingerprintFor($attempt->account_protocol, $attempt->method, $this->appKey));
+        $attempt->keepDigest($secret->digestFor($attempt->account_protocol, $attempt->method, $this->appKey));
 
         return $secret->secret;
     }

@@ -45,7 +45,7 @@ the host before any work starts (`build 2.1.999 of claude is not the pinned buil
 | Deliver | applied, one real turn per delivery batch | applied | not run live: needs `journal-runner attach` in a real terminal |
 | ChangeModel, ChangeEffort | staged, then applied with the next turn | not run live | not run live |
 | Wake | an idle runtime with nothing pending settles as no work | not run live | not run live |
-| Interrupt | the runtime is held as interrupted until released (`agents:hold-release`) | held as interrupted; the interrupt ends with its turn | not run live |
+| Interrupt | the runtime is held as interrupted until released (`agents:resume`) | held as interrupted; the interrupt ends with its turn | not run live |
 | Stop | exit proven, runtime stopped, session ended | refused for a runtime whose host restarted (its one-time grant was used): reassignment covers it | not run live |
 | Hook calls | reach the journal, through `bin/journal-hook claude-code` | through `bin/journal-hook codex` | not run live |
 

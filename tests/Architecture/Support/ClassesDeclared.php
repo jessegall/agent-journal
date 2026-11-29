@@ -21,7 +21,7 @@ final readonly class ClassesDeclared implements FileScan
         return 'classes-declared-1';
     }
 
-    public function findingsIn(ParsedFile $file): array
+    public function resultsIn(ParsedFile $file): array
     {
         return array_values(array_filter(array_map(
             fn (Class_ $class) => $class->namespacedName?->toString() ?? '',

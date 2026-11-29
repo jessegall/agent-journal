@@ -30,6 +30,6 @@ final class SubjectFoldersTest extends TestCase
     {
         $loose = array_map(basename(...), glob(app_path("{$folder}/*.php")) ?: []);
 
-        $this->assertNoFindings($loose);
+        $this->assertNoResults($loose);
     }
 }

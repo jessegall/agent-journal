@@ -6,8 +6,8 @@ namespace Domain\Plans\Models;
 
 use App\Actors\Contracts\Actor;
 use App\Assignments\Contracts\Assignable;
-use App\Assignments\Exceptions\AssignmentPoolTooLarge;
-use App\Assignments\Exceptions\AssignmentPoolUnavailable;
+use App\Assignments\Exceptions\AssignmentCandidatesTooLarge;
+use App\Assignments\Exceptions\AssignmentCandidatesUnavailable;
 use App\Concerns\BoundedReads;
 use App\Concerns\HasNumber;
 use App\Concerns\Linkable;
@@ -37,13 +37,13 @@ use Domain\Plans\Events\PlanCancelled;
 use Domain\Plans\Events\PlanDescribed;
 use Domain\Plans\Events\PlanFinished;
 use Domain\Plans\Events\PlanProgressChanged;
+use Domain\Plans\Events\PlanReviewCancelled;
 use Domain\Plans\Events\PlanReviewDecided;
 use Domain\Plans\Events\PlanReviewRequested;
-use Domain\Plans\Events\PlanReviewWithdrawn;
 use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Exceptions\PlanUnderReview;
-use Domain\Plans\Exceptions\StartDenied;
+use Domain\Plans\Exceptions\StartRefused;
 use Domain\Plans\Values\PhaseDetails;
 use Domain\Plans\Values\PlanCard;
 use Domain\Plans\Values\PlanDetails;
@@ -250,17 +250,17 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     }
 
     /**
-     * Takes the reviewing plan back to Planned after its review was withdrawn; any other state refuses.
+     * Takes the reviewing plan back to Planned after its review was cancelled; any other state refuses.
      *
      * @throws PlanReviewRefused
      */
-    public function withdrawReview(string $editionId): void
+    public function cancelReview(string $editionId): void
     {
         $this->assertReviewing();
 
         $this->status = PlanStatus::Planned;
         $this->saveAndAssert();
-        $this->raise(new PlanReviewWithdrawn($this->id, $editionId));
+        $this->raise(new PlanReviewCancelled($this->id, $editionId));
     }
 
     /**
@@ -327,14 +327,14 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
 
     /**
      * The tasks auto-assignment may give out from this plan, phase by phase, in order: only while it is started, and
-     * never a first part of a plan larger than one pool may list.
+     * never a first part of a plan larger than one candidates may list.
      *
      * @return list<string>
      *
-     * @throws AssignmentPoolUnavailable
-     * @throws AssignmentPoolTooLarge
+     * @throws AssignmentCandidatesUnavailable
+     * @throws AssignmentCandidatesTooLarge
      */
-    public function poolTaskIds(): array
+    public function candidatesTaskIds(): array
     {
         $this->assertStarted();
 
@@ -344,7 +344,7 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
             ->pluck('phase_tasks.task_id')
             ->all();
 
-        $this->assertPoolFits($taskIds);
+        $this->assertCandidatesFits($taskIds);
 
         return array_map(strval(...), array_values($taskIds));
     }
@@ -469,12 +469,12 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     /**
      * Refuses a start from a state that allows none.
      *
-     * @throws StartDenied
+     * @throws StartRefused
      */
     private function assertStartable(): void
     {
         if (! $this->status->canStart()) {
-            throw StartDenied::inState($this->number, $this->status->value);
+            throw StartRefused::inState($this->number, $this->status->value);
         }
     }
 
@@ -503,28 +503,28 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     }
 
     /**
-     * Refuses the assignment pool of a plan that has not started.
+     * Refuses the assignment candidates of a plan that has not started.
      *
-     * @throws AssignmentPoolUnavailable
+     * @throws AssignmentCandidatesUnavailable
      */
     private function assertStarted(): void
     {
         if ($this->status !== PlanStatus::Started) {
-            throw AssignmentPoolUnavailable::inState("Plan {$this->number}", $this->status->value);
+            throw AssignmentCandidatesUnavailable::inState("Plan {$this->number}", $this->status->value);
         }
     }
 
     /**
-     * Refuses a pool larger than an ordered list of ids holds.
+     * Refuses candidates larger than an ordered list of ids holds.
      *
      * @param  array<int, mixed>  $taskIds
      *
-     * @throws AssignmentPoolTooLarge
+     * @throws AssignmentCandidatesTooLarge
      */
-    private function assertPoolFits(array $taskIds): void
+    private function assertCandidatesFits(array $taskIds): void
     {
         if (count($taskIds) > OrderedRecordIds::LARGEST) {
-            throw AssignmentPoolTooLarge::holding("Plan {$this->number}", OrderedRecordIds::LARGEST);
+            throw AssignmentCandidatesTooLarge::holding("Plan {$this->number}", OrderedRecordIds::LARGEST);
         }
     }
 

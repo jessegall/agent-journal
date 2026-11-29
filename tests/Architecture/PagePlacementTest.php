@@ -26,7 +26,7 @@ final class PagePlacementTest extends TestCase
                 && ! str_contains($file, '/app/Support/Layout/'),
         ));
 
-        $this->assertNoFindings(array_map(fn (string $file) => str_replace(base_path().'/', '', $file), $misplaced));
+        $this->assertNoResults(array_map(fn (string $file) => str_replace(base_path().'/', '', $file), $misplaced));
     }
 
     private function buildsAPage(string $file): bool

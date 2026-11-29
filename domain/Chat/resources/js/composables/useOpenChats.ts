@@ -1,5 +1,5 @@
 import { reactive, watch } from "vue";
-import { keepStoredJson, readStoredJson } from "@kit/browserStorage";
+import { keepStoredJson, readStoredJson } from "@library/browserStorage";
 
 /**
  * The chats one user keeps open on Home: the tabs in their order, the same chats the most recently used first, and

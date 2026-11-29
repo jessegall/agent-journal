@@ -184,7 +184,7 @@ func (session *Session) WriteKeys(write hostapi.KeyWrite) (hostapi.KeysWritten, 
 		}
 	}
 	seen := hostapi.KeysWritten{
-		RowHash:         session.screen.RowsHash(write.IfRows.From, write.IfRows.To),
+		RowHash:         session.screen.RowsDigest(write.IfRows.From, write.IfRows.To),
 		InputGeneration: session.screen.InputGeneration(),
 	}
 	if seen.RowHash == "" || seen.RowHash != write.IfRows.Hash || seen.InputGeneration != *write.IfInputGeneration {

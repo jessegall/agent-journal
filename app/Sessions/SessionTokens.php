@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions;
 
-use App\Exceptions\CredentialRejected;
+use App\Exceptions\CredentialRefused;
 use App\Models\Agents\AgentSession;
 use App\Models\Sessions\SessionToken;
 use Carbon\CarbonImmutable;
@@ -21,7 +21,7 @@ final readonly class SessionTokens
     public function issue(AgentSession $session): string
     {
         $token = Str::random(64);
-        new SessionToken()->issueFor($session, self::hashOf($token));
+        new SessionToken()->issueFor($session, self::digestOf($token));
 
         return $token;
     }
@@ -34,19 +34,19 @@ final readonly class SessionTokens
     public function rotate(AgentSession $session): string
     {
         $token = Str::random(64);
-        $credential = $session->loadMissing('sessionToken')->sessionToken ?? throw CredentialRejected::unknown();
-        $credential->rotateTo(self::hashOf($token));
+        $credential = $session->loadMissing('sessionToken')->sessionToken ?? throw CredentialRefused::unknown();
+        $credential->rotateTo(self::digestOf($token));
 
         return $token;
     }
 
     public function revoke(AgentSession $session): void
     {
-        $credential = $session->loadMissing('sessionToken')->sessionToken ?? throw CredentialRejected::unknown();
+        $credential = $session->loadMissing('sessionToken')->sessionToken ?? throw CredentialRefused::unknown();
         $credential->revokeAt(CarbonImmutable::now());
     }
 
-    public static function hashOf(string $token): string
+    public static function digestOf(string $token): string
     {
         return hash('sha256', $token);
     }

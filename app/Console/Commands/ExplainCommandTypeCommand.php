@@ -56,7 +56,7 @@ final class ExplainCommandTypeCommand extends Command
             $node->id,
             $node->type,
             $node->parent ?? '-',
-            $node->snippet,
+            $node->excerpt,
             implode('; ', $node->redirects),
         ], $explanation->nodes));
 

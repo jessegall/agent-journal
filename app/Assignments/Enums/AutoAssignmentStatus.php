@@ -13,7 +13,7 @@ enum AutoAssignmentStatus: string
     case Off = 'off';
     case Inactive = 'inactive';
     case DomainUnavailable = 'domain_unavailable';
-    case PoolUnavailable = 'pool_unavailable';
+    case CandidatesUnavailable = 'pool_unavailable';
     case TooLarge = 'too_large';
     case Full = 'full';
     case OverCapacity = 'over_capacity';
@@ -26,7 +26,7 @@ enum AutoAssignmentStatus: string
             self::Off => 'Off',
             self::Inactive => 'Waiting',
             self::DomainUnavailable => 'Domain off',
-            self::PoolUnavailable => 'Pool empty',
+            self::CandidatesUnavailable => 'Pool empty',
             self::TooLarge => 'Pool too large',
             self::Full => 'Full',
             self::OverCapacity => 'Over capacity',

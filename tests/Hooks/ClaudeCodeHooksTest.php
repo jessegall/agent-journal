@@ -19,7 +19,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Engine\Enums\NoSubject;
 use App\Events\Sessions\DriverFailed;
 use App\Events\Sessions\StartSettingsRequested;
-use App\Exceptions\CredentialRejected;
+use App\Exceptions\CredentialRefused;
 use App\Exceptions\StoredValueInvalid;
 use App\Hooks\Enums\AnswerType;
 use App\Hooks\Enums\HookEvent;
@@ -345,13 +345,13 @@ final class ClaudeCodeHooksTest extends TestCase
         foreach (DefaultDrivers::familyKeys() as $driver) {
             $settings = new IsolatedHookSettings();
             $this->app->make(Dispatcher::class)->dispatch(new StartSettingsRequested($driver, $settings));
-            $denied = json_decode($settings->content(), true, flags: JSON_THROW_ON_ERROR)['permissions']['deny'];
+            $refused = json_decode($settings->content(), true, flags: JSON_THROW_ON_ERROR)['permissions']['deny'];
 
             $childTools = $this->app->make(DriverAdapters::class)->for($driver)->nativeChildTools();
             $this->assertNotSame([], $childTools, $driver);
 
             foreach ($childTools as $toolName) {
-                $this->assertContains($toolName, $denied, "{$driver}/{$toolName}");
+                $this->assertContains($toolName, $refused, "{$driver}/{$toolName}");
             }
         }
     }
@@ -415,7 +415,7 @@ final class ClaudeCodeHooksTest extends TestCase
             $started->session->refresh()->end_evidence,
         );
         $this->assertSame(StackStatus::Closed, $this->stackOf($started)->status);
-        $this->expectException(CredentialRejected::class);
+        $this->expectException(CredentialRefused::class);
         $this->app->make(CredentialLookup::class)->sessionFor($started->token);
     }
 

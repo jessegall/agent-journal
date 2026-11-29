@@ -200,7 +200,7 @@ final class RetryDriverRequestTest extends TestCase
         $request = DriverRequest::query()->findOrFail($receipt->requestId);
         $givenUp = $this->retryRow($request, RetrySchedule::RETRY_LIMIT);
         $this->journal->service(StackTransaction::class)->run(
-            fn () => $givenUp->settle(RetryOutcome::GaveUp, 'The last retry failed.'),
+            fn () => $givenUp->settle(RetryOutcome::Abandoned, 'The last retry failed.'),
         );
 
         $this->asOwner(new RetryDriverRequestCommand($request->id, $request->row_version, 'again'));
@@ -217,7 +217,7 @@ final class RetryDriverRequestTest extends TestCase
         $series = RetryAttempt::query()->where('driver_request_id', $request->id)->orderBy('created_at')->get();
         $this->assertTrue($retried);
         $this->assertSame(
-            [[RetrySchedule::RETRY_LIMIT, RetryOutcome::GaveUp, 'The last retry failed.'], [1, null, null]],
+            [[RetrySchedule::RETRY_LIMIT, RetryOutcome::Abandoned, 'The last retry failed.'], [1, null, null]],
             $series->map(fn (RetryAttempt $row) => [$row->retry, $row->outcome, $row->evidence])->all(),
         );
     }
@@ -229,7 +229,7 @@ final class RetryDriverRequestTest extends TestCase
         $this->journal->claimRequestsOnHost($host->hostId, 10);
         $request = DriverRequest::query()->findOrFail($receipt->requestId);
         $givenUp = $this->retryRow($request, RetrySchedule::RETRY_LIMIT);
-        $this->transaction(fn () => $givenUp->settle(RetryOutcome::GaveUp, 'The last retry failed.'));
+        $this->transaction(fn () => $givenUp->settle(RetryOutcome::Abandoned, 'The last retry failed.'));
 
         foreach ([RequestProgress::Applying, RequestProgress::Applied] as $progress) {
             $this->journal->asSystem(new NotifyRequestProgressCommand(
@@ -243,7 +243,7 @@ final class RetryDriverRequestTest extends TestCase
         }
 
         $this->assertSame(
-            [RetryOutcome::GaveUp, 'The last retry failed.'],
+            [RetryOutcome::Abandoned, 'The last retry failed.'],
             [$givenUp->refresh()->outcome, $givenUp->evidence],
         );
     }

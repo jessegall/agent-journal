@@ -30,7 +30,7 @@ interface Notifications
      * Hides the recipient's receipts that lead to the target, so they leave its list and count, and notifies its open
      * views to drop what they show.
      */
-    public function withdraw(NotificationTarget $target, ActorReference $recipient): void;
+    public function cancel(NotificationTarget $target, ActorReference $recipient): void;
 
     /**
      * Hides up to the limit of the recipient's visible receipts of one target type whose target id the query lists,
@@ -38,7 +38,7 @@ interface Notifications
      *
      * @param  Builder<*>  $ids
      */
-    public function withdrawTargets(string $targetType, Builder $ids, ActorReference $recipient, int $limit): int;
+    public function cancelTargets(string $targetType, Builder $ids, ActorReference $recipient, int $limit): int;
 
     /**
      * Marks the recipient's receipts that lead to the target read, keeping them as history with no outstanding count.

@@ -15,7 +15,7 @@ final readonly class FrontendLayout
 {
     private const string SHELL = 'resources/js';
 
-    private const string KIT = 'resources/js/components/kit/';
+    private const string KIT = 'resources/js/components/library/';
 
     private const string IMPORT = '/(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)([\'"])([^\'"\n]+)\1/';
 
@@ -41,7 +41,7 @@ final readonly class FrontendLayout
             true,
             flags: JSON_THROW_ON_ERROR,
         );
-        $aliases = ['@/' => self::SHELL.'/', '@kit/' => self::SHELL.'/kit/'];
+        $aliases = ['@/' => self::SHELL.'/', '@library/' => self::SHELL.'/library/'];
 
         foreach ($written['owners'] as $key => $folder) {
             $aliases["@domain/{$key}/"] = $folder.'/';

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts;
 
-use App\Accounts\Contracts\AccountUses;
+use App\Accounts\Contracts\AccountStarts;
 use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\AccountListPageData;
 use App\Accounts\Data\AccountRowData;
@@ -28,7 +28,7 @@ final readonly class AccountList
 {
     private const int RECENT_START_LIMIT = 5;
 
-    public function __construct(private AccountUses $uses, private SignInProtocols $protocols) {}
+    public function __construct(private AccountStarts $starts, private SignInProtocols $protocols) {}
 
     public function page(int $page, int $size, string $chosen, int $usagePage, bool $isAdding): AccountListPageData
     {
@@ -47,8 +47,8 @@ final readonly class AccountList
 
         $selections = ActiveAccount::findForListedFamilies($families);
         $identities = array_map(static fn (Account $account): RecordIdentity => $account->record_identity, $visible);
-        $counts = $this->uses->counts($identities);
-        $histories = $this->uses->histories($identities, self::RECENT_START_LIMIT);
+        $counts = $this->starts->counts($identities);
+        $histories = $this->starts->histories($identities, self::RECENT_START_LIMIT);
         $now = CarbonImmutable::now();
         $windows = AccountUsageWindow::findCurrentOf($visible);
         $costs = AccountUsageCost::resolveMonthTotals(array_column($visible, 'id'), $now);

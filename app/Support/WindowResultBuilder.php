@@ -7,9 +7,9 @@ namespace App\Support;
 use App\Access\Contracts\VisibilityCheck;
 use App\Bus\RequestKey;
 use App\Contracts\Refusals\CodedRefusal;
-use App\Data\Pages\DeniedWindow;
 use App\Data\Pages\FailedWindow;
 use App\Data\Pages\ReadyWindow;
+use App\Data\Pages\RefusedWindow;
 use App\Declarations\ResolverDefinition;
 use App\Engine\Enums\RefusalCode;
 use App\Exceptions\PrivateRecordMissing;
@@ -37,7 +37,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
 /**
- * Turns one window, section or inspector into its result: denied without calling the reader when a check refuses or the
+ * Turns one window, section or inspector into its result: refused without calling the reader when a check refuses or the
  * record is private, ready with the reader's Data, or failed with a neutral message while the error is logged. A
  * sign-in, CSRF, validation or redirect response reaches the browser as it is.
  */
@@ -86,7 +86,7 @@ final readonly class WindowResultBuilder implements WindowResultsContract
         Closure $read,
     ): Data {
         if (! $this->visibility->allow($checks)) {
-            return DeniedWindow::make();
+            return RefusedWindow::make();
         }
 
         try {
@@ -117,7 +117,7 @@ final readonly class WindowResultBuilder implements WindowResultsContract
         ) {
             throw $control;
         } catch (PrivateRecordMissing) {
-            return DeniedWindow::make();
+            return RefusedWindow::make();
         } catch (CodedRefusal $refusal) {
             if ($refusal->refusalCode() !== RefusalCode::RecordUnavailable) {
                 return $this->failed($key, $part, $reader, $refusal);

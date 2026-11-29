@@ -14,7 +14,7 @@ enum CommandEntry: string
     case HostControl = 'host_control';
     case ShareGateway = 'share_gateway';
     case SkillRefresh = 'skill_refresh';
-    case EngineMaintenance = 'engine_maintenance';
+    case EngineCleanup = 'engine_maintenance';
     case AccountMaintenance = 'account_maintenance';
     case DriverWorker = 'driver_worker';
 }

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { dateTime } from '@kit/format';
+import { dateTime } from '@library/format';
 import type {
     InstallAttemptListData,
     InstallAttemptRowData,
 } from '@generated/types/connections';
 import { issue } from '@generated/routes/connections/invitations';
-import Button from '@kit/Button';
-import { keyedPost } from '@kit/keyedPost';
+import Button from '@library/Button';
+import { keyedPost } from '@library/keyedPost';
 import { router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import InstallLineField from './InstallLineField.vue';

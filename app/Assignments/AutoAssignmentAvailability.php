@@ -21,7 +21,7 @@ final readonly class AutoAssignmentAvailability
     {
         $owners = array_unique([
             $this->providers->recordOwner($fact->key->assignableType),
-            $this->providers->poolOwner($fact->pool->type),
+            $this->providers->candidatesOwner($fact->candidates->type),
         ]);
 
         return array_all($owners, fn (string $owner) => $this->domains->isEnabled($owner));

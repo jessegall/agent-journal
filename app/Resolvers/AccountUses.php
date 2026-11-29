@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Resolvers;
 
 use App\Access\Contracts\CurrentAuthorizer;
-use App\Accounts\AccountUseCounts;
-use App\Accounts\AccountUseHistories;
-use App\Accounts\Contracts\AccountUses as AccountUsesContract;
-use App\Accounts\Exceptions\AccountUseMissing;
+use App\Accounts\AccountStartCounts;
+use App\Accounts\AccountStartHistories;
+use App\Accounts\Contracts\AccountStarts as AccountUsesContract;
+use App\Accounts\Exceptions\AccountStartMissing;
 use App\Actors\Contracts\IdentityLinks;
 use App\Agents\Enums\AccessType;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Sessions\SessionProcess;
-use App\Policies\AgentMaintenancePolicy;
+use App\Policies\AgentCleanupPolicy;
 use App\Support\RecordIdentity;
 
 /**
@@ -28,18 +28,18 @@ final readonly class AccountUses implements AccountUsesContract
         private CurrentAuthorizer $authorizer,
     ) {}
 
-    public function counts(array $accounts): AccountUseCounts
+    public function counts(array $accounts): AccountStartCounts
     {
         $this->authorizeRead();
 
-        return new AccountUseCounts(SessionProcess::resolveUnresolvedCountsByAccount($accounts));
+        return new AccountStartCounts(SessionProcess::resolveUnresolvedCountsByAccount($accounts));
     }
 
-    public function histories(array $accounts, int $limit): AccountUseHistories
+    public function histories(array $accounts, int $limit): AccountStartHistories
     {
         $this->authorizeRead();
 
-        return new AccountUseHistories(AgentSession::resolveRecentUsesOf($accounts, $limit));
+        return new AccountStartHistories(AgentSession::resolveRecentUsesOf($accounts, $limit));
     }
 
     public function history(RecordIdentity $account, int $limit): array
@@ -61,7 +61,7 @@ final readonly class AccountUses implements AccountUsesContract
         $accounts = $this->links->linkedOfType(AgentSession::findById($sessionId), $accountType);
 
         if (count($accounts) !== 1) {
-            throw AccountUseMissing::forSession($sessionId, $accountType, count($accounts));
+            throw AccountStartMissing::forSession($sessionId, $accountType, count($accounts));
         }
 
         return $accounts[0];
@@ -69,6 +69,6 @@ final readonly class AccountUses implements AccountUsesContract
 
     private function authorizeRead(): void
     {
-        $this->authorizer->authorize(AgentMaintenancePolicy::class, Agent::class, AccessType::Read);
+        $this->authorizer->authorize(AgentCleanupPolicy::class, Agent::class, AccessType::Read);
     }
 }

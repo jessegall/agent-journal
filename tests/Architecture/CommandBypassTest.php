@@ -42,7 +42,7 @@ final class CommandBypassTest extends TestCase
 
     public function test_nothing_reaches_laravels_dispatcher_around_the_command_bus(): void
     {
-        $this->assertNoFindings($this->bypassesIn(self::CHECKED));
+        $this->assertNoResults($this->bypassesIn(self::CHECKED));
     }
 
     public function test_a_direct_dispatch_in_a_checked_folder_is_named(): void

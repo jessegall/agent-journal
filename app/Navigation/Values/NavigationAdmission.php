@@ -23,8 +23,8 @@ final readonly class NavigationAdmission
         public NavigationDispatch $dispatch,
     ) {}
 
-    public function fingerprint(): string
+    public function digest(): string
     {
-        return $this->command->uncertainty->fingerprint;
+        return $this->command->uncertainty->digest;
     }
 }

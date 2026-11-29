@@ -18,7 +18,7 @@ final class CodedRefusalTest extends TestCase
 {
     public function test_every_rendered_refusal_carries_a_code(): void
     {
-        $this->assertNoFindings(self::uncodedAmong(self::declaredClasses()));
+        $this->assertNoResults(self::uncodedAmong(self::declaredClasses()));
     }
 
     public function test_a_refusal_without_a_code_is_found(): void

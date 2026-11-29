@@ -56,12 +56,12 @@ final class RetryAttemptTest extends TestCase
     {
         $attempt = $this->failedContinue();
         $stale = RetryAttempt::query()->findOrFail($attempt->id);
-        $this->transaction(fn () => $attempt->settle(RetryOutcome::GaveUp, 'the last retry failed'));
+        $this->transaction(fn () => $attempt->settle(RetryOutcome::Abandoned, 'the last retry failed'));
 
         $rewritten = $this->transaction(fn () => $stale->settle(RetryOutcome::Succeeded));
 
         $kept = RetryAttempt::query()->findOrFail($attempt->id);
-        $this->assertSame([false, RetryOutcome::GaveUp], [$rewritten, $kept->outcome]);
+        $this->assertSame([false, RetryOutcome::Abandoned], [$rewritten, $kept->outcome]);
     }
 
     public function test_a_due_row_claimed_twice_is_given_once(): void

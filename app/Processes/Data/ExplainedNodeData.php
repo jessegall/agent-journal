@@ -8,7 +8,7 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One node of an explained shell line: its id, type, parent, a safe snippet of its source and its redirects in order.
+ * One node of an explained shell line: its id, type, parent, a safe excerpt of its source and its redirects in order.
  */
 #[TypeScript]
 final class ExplainedNodeData extends Data
@@ -24,7 +24,7 @@ final class ExplainedNodeData extends Data
         public readonly int $id,
         public readonly string $type,
         public readonly int|null $parent,
-        public readonly string $snippet,
+        public readonly string $excerpt,
         public readonly array $redirects,
         public readonly string|null $program = null,
         public readonly string|null $original = null,

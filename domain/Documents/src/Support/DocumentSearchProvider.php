@@ -20,7 +20,7 @@ use App\Search\Values\TieredSearchSource;
 use App\Support\BoundedReadBuilder;
 use App\Support\RecordIdentity;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Values\PublicationPassage;
+use Domain\Documents\Values\PublicationLocation;
 
 /**
  * Searches documents as published through the shared bounded tiered search: a reference such as doc 104 first, then
@@ -29,7 +29,7 @@ use Domain\Documents\Values\PublicationPassage;
  */
 final readonly class DocumentSearchProvider implements SearchProvider
 {
-    private const int SNIPPET_CONTEXT_CHARACTERS = 60;
+    private const int EXCERPT_CONTEXT_CHARACTERS = 60;
 
     public function __construct(
         private DocumentSearchAccess $access,
@@ -55,7 +55,7 @@ final readonly class DocumentSearchProvider implements SearchProvider
             admitsOpen: fn (string $documentId) => $this->access->admitsOpen($query->reader, $documentId),
             referenceOf: fn (SearchQuery $asked, TieredSearchSource $documents): SearchResult|null => $this->tiers
                 ->numberedReference($asked, $this->recognizer, $documents),
-            body: new SearchableBody('published.body', self::bodyHit(...), self::currentPassage(...)),
+            body: new SearchableBody('published.body', self::bodyHit(...), self::currentLocation(...)),
         ));
     }
 
@@ -81,35 +81,35 @@ final readonly class DocumentSearchProvider implements SearchProvider
 
     private static function bodyHit(Document $document, BodyMatch $match): SearchResult
     {
-        $passage = new PublicationPassage((int) $document->getAttribute('revision'), $match->line);
+        $excerpt = new PublicationLocation((int) $document->getAttribute('revision'), $match->line);
         $title = (string) $document->getAttribute('title');
 
         return SearchResult::shortened(
             "Doc {$document->number} · {$title}",
-            $match->snippet(self::SNIPPET_CONTEXT_CHARACTERS),
+            $match->excerpt(self::EXCERPT_CONTEXT_CHARACTERS),
             new RecordIdentity(Document::linkType(), $document->id),
             ScoreTier::BodyContains,
-            $passage->location(),
+            $excerpt->location(),
         );
     }
 
     /**
-     * A held passage as it stands now: the same line of the same published revision that still holds the words,
+     * A held excerpt as it stands now: the same line of the same published revision that still holds the words,
      * while the title holds no tier; null when a newer revision was published or the words left that line.
      */
-    private static function currentPassage(
+    private static function currentLocation(
         Document $document,
         string $body,
         HitIdentity $held,
         SearchWords $words,
     ): SearchResult|null {
-        if (! PublicationPassage::isId($held->locationId)) {
+        if (! PublicationLocation::isId($held->locationId)) {
             return null;
         }
 
-        $passage = PublicationPassage::fromId($held->locationId);
-        $excerpt = $passage->excerptOf($body);
-        $current = $passage->revision === (int) $document->getAttribute('revision');
+        $location = PublicationLocation::fromId($held->locationId);
+        $excerpt = $location->excerptOf($body);
+        $current = $location->revision === (int) $document->getAttribute('revision');
 
         if (! $current || $words->titleTier((string) $document->getAttribute('title')) !== null) {
             return null;
@@ -119,6 +119,6 @@ final readonly class DocumentSearchProvider implements SearchProvider
             return null;
         }
 
-        return self::bodyHit($document, new BodyMatch($excerpt, $words->columnIn($excerpt), 0, $passage->line));
+        return self::bodyHit($document, new BodyMatch($excerpt, $words->columnIn($excerpt), 0, $location->line));
     }
 }

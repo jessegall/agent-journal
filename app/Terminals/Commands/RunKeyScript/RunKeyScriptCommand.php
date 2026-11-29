@@ -7,7 +7,7 @@ namespace App\Terminals\Commands\RunKeyScript;
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Bus\Contracts\AgentStackCommand;
-use App\Policies\AgentMaintenancePolicy;
+use App\Policies\AgentCleanupPolicy;
 use App\Support\Command;
 use App\Values\DriverReceipt;
 use App\Values\ScriptParameter;
@@ -19,7 +19,7 @@ use App\Values\StackTarget;
  *
  * @extends Command<DriverReceipt>
  */
-#[Authorize(AgentMaintenancePolicy::class, AccessType::Execute)]
+#[Authorize(AgentCleanupPolicy::class, AccessType::Execute)]
 final readonly class RunKeyScriptCommand extends Command implements AgentStackCommand
 {
     /**

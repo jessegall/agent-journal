@@ -26,7 +26,7 @@ final class ShareAuditData extends Data
         public readonly array $auditEntries,
         public readonly string|null $nextAfter,
         public readonly int $prunedAllowedReads,
-        public readonly int $prunedDeniedReads,
+        public readonly int $prunedRefusedReads,
         public readonly int $prunedLifecycleRows,
         public readonly string|null $lastPrunedAt,
     ) {}
@@ -37,7 +37,7 @@ final class ShareAuditData extends Data
             array_map(fn (ShareAuditEntry $entry) => ShareAuditEntryData::fromEntry($entry), $page->auditEntries),
             $page->nextAfter,
             $page->prunedAllowedReads,
-            $page->prunedDeniedReads,
+            $page->prunedRefusedReads,
             $page->prunedLifecycleRows,
             $page->lastPrunedAt?->toIso8601String(),
         );

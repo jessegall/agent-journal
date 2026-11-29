@@ -8,8 +8,8 @@ use App\Hooks\Enums\AnswerType;
 use App\Stacks\AgentState;
 use App\Stacks\States;
 use Domain\Plans\Enums\PlanReviewStatus;
+use Domain\Plans\Events\PlanReviewCancelled;
 use Domain\Plans\Events\PlanReviewDecided;
-use Domain\Plans\Events\PlanReviewWithdrawn;
 use Domain\Plans\Support\States\ReviewPlanState;
 use Domain\Plans\Support\States\StartPayloads\PlanReviewStart;
 use Domain\Plans\Tests\TestCase;
@@ -22,7 +22,7 @@ use Tests\Support\TestIds;
 
 /**
  * The plan review state on the real engine: it holds the agent's stop and ends once the review is decided or
- * withdrawn.
+ * cancelled.
  */
 #[TestsState(ReviewPlanState::class)]
 final class ReviewPlanStateTest extends TestCase
@@ -60,15 +60,15 @@ final class ReviewPlanStateTest extends TestCase
         ));
     }
 
-    public function test_the_review_ends_when_it_is_withdrawn_and_not_for_another_plan(): void
+    public function test_the_review_ends_when_it_is_cancelled_and_not_for_another_plan(): void
     {
         $this->journal->stateOn('Writer', $this->reviewing(), fn (StateHandle $reviewing) => $reviewing
             ->event(
-                new PlanReviewWithdrawn(TestIds::of(6), 'edition-1'),
+                new PlanReviewCancelled(TestIds::of(6), 'edition-1'),
                 fn (StateAssert $state) => $state->isLive(),
             )
             ->event(
-                new PlanReviewWithdrawn(TestIds::of(5), 'edition-1'),
+                new PlanReviewCancelled(TestIds::of(5), 'edition-1'),
                 fn (StateAssert $state) => $state->isFinished(),
             ));
     }

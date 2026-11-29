@@ -4,14 +4,14 @@ import {
     revoke,
     revokeChosen as revokeChosenBindings,
 } from '@generated/routes/connections/bindings';
-import Button from '@kit/Button';
-import EmptyState from '@kit/EmptyState';
-import { dateTimeWithZone } from '@kit/format';
-import PageHeader from '@kit/PageHeader';
-import StaleListNotice from '@kit/StaleListNotice';
+import Button from '@library/Button';
+import EmptyState from '@library/EmptyState';
+import { dateTimeWithZone } from '@library/format';
+import PageHeader from '@library/PageHeader';
+import StaleListNotice from '@library/StaleListNotice';
 import { usePage } from '@inertiajs/vue3';
 import { router } from '@inertiajs/vue3';
-import { keyedPost } from '@kit/keyedPost';
+import { keyedPost } from '@library/keyedPost';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import BindingRow from './partials/BindingRow.vue';
 import InstallAttemptList from './partials/InstallAttemptList.vue';
@@ -279,7 +279,7 @@ function revokeBinding(bindingId: string, deviceName: string): void {
                     A GitHub repository the journal keeps, or a project folder on a computer, linked to this journal.
                 </p>
             </div>
-            <template v-for="reason in data.holdReasons" :key="reason">
+            <template v-for="reason in data.pauseReasons" :key="reason">
                 <p class="text-small text-muted-foreground">{{ reason }}</p>
             </template>
             <template v-if="data.canIssue">

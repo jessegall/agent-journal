@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
 import { computed, nextTick, useTemplateRef } from "vue";
-import Button from "@/components/kit/Button.vue";
-import Dialog from "@/components/kit/Dialog.vue";
-import Spinner from "@/components/kit/Spinner.vue";
-import Toggle from "@/components/kit/Toggle.vue";
+import Button from "@/components/library/Button.vue";
+import Dialog from "@/components/library/Dialog.vue";
+import Spinner from "@/components/library/Spinner.vue";
+import Toggle from "@/components/library/Toggle.vue";
 import type { ProblemRowData, ProblemSeverity } from "@/types/generated";
 import ProblemHelpPicker from "./ProblemHelpPicker.vue";
 import ProblemPill from "./ProblemPill.vue";

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Enums;
 
 /**
- * What one audit row of a share records: a step of its life, a public read allowed or denied, or a pruning.
+ * What one audit row of a share records: a step of its life, a public read allowed or refused, or a pruning.
  */
 enum ShareAuditType: string
 {
@@ -18,7 +18,7 @@ enum ShareAuditType: string
     case Revoked = 'revoked';
     case Expired = 'expired';
     case ReadAllowed = 'read_allowed';
-    case ReadDenied = 'read_denied';
+    case ReadRefused = 'read_denied';
     case GatewayChanged = 'gateway_changed';
     case AuditPruned = 'audit_pruned';
 
@@ -28,7 +28,7 @@ enum ShareAuditType: string
     public function isRead(): bool
     {
         return match ($this) {
-            self::ReadAllowed, self::ReadDenied => true,
+            self::ReadAllowed, self::ReadRefused => true,
             self::Created, self::Approved, self::ScopeRefreshed, self::Activated, self::ActivationFailed, self::Retried,
             self::Revoked, self::Expired, self::GatewayChanged, self::AuditPruned => false,
         };

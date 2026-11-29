@@ -145,7 +145,7 @@ final readonly class RequestListPageBuilder implements PageBuilder
                                 ->key($request->id)
                                 ->label($request->operation)
                                 ->value($request->state)
-                                ->detail("{$request->line} · {$request->holdReason} · next: {$request->next}")
+                                ->detail("{$request->line} · {$request->pauseReason} · next: {$request->next}")
                                 ->href("/processes/requests/{$request->id}")
                                 ->finish(),
                             $requests,

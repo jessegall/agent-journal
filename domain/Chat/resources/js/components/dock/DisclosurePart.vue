@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { DisclosureNode } from "@kit/dockCards";
+import type { DisclosureNode } from "@library/dockCards";
 import DockPart from "./DockPart.vue";
 import { useDockFolds } from "../../dock/dockFolds";
 

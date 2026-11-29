@@ -8,7 +8,7 @@ use App\Exceptions\NoRefusalReason;
 use App\Exceptions\NoReplacementLine;
 use App\Hooks\Enums\AnswerType;
 use App\Support\Decisions\Decision;
-use App\Support\Decisions\Denied;
+use App\Support\Decisions\Refused;
 use Tests\Support\TestText;
 use Tests\TestCase;
 
@@ -27,10 +27,10 @@ final class DecisionTest extends TestCase
     public function test_a_denial_carries_its_reason(): void
     {
         $reason = TestText::of(self::REASON);
-        $denied = Decision::deny($reason)->answer;
+        $refused = Decision::deny($reason)->answer;
 
-        $this->assertInstanceOf(Denied::class, $denied);
-        $this->assertSame($reason, $denied->reason()->text);
+        $this->assertInstanceOf(Refused::class, $refused);
+        $this->assertSame($reason, $refused->reason()->text);
     }
 
     public function test_a_registered_text_key_becomes_the_denial_reason(): void

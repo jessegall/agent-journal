@@ -31,6 +31,6 @@ final class AuthoredModelTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($faults, 'Only a model implements AuthoredModel.');
+        $this->assertNoResults($faults, 'Only a model implements AuthoredModel.');
     }
 }

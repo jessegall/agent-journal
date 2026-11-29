@@ -17,7 +17,7 @@ final readonly class StopConditionResultReport
 
     public function __construct(
         public string $conditionKey,
-        public string $definitionHash,
+        public string $definitionDigest,
         public StopConditionResultType $status,
         public string $startedAt,
         public string|null $endedAt,
@@ -33,11 +33,11 @@ final readonly class StopConditionResultReport
      *
      * @return list<string|int|bool|null>
      */
-    public function fingerprint(): array
+    public function digest(): array
     {
         return [
             $this->conditionKey,
-            $this->definitionHash,
+            $this->definitionDigest,
             $this->status->value,
             $this->startedAt,
             $this->endedAt,

@@ -40,7 +40,7 @@ final class FolderLayoutTest extends TestCase
             $misplaced = [...$misplaced, ...self::misplacedUnder($source, LayoutRoots::package(), ["{$name}Domain.php"])];
         }
 
-        $this->assertNoFindings($misplaced, self::MISPLACED_ROOTS);
+        $this->assertNoResults($misplaced, self::MISPLACED_ROOTS);
     }
 
     public function test_a_new_old_area_folder_is_reported_and_its_move_to_a_role_clears_it(): void
@@ -48,7 +48,7 @@ final class FolderLayoutTest extends TestCase
         $roots = LayoutRoots::core();
 
         $this->assertSame(['Gardening'], $roots->misplaced(['Models', 'Gardening'], [], []));
-        $this->assertNoFindings($roots->misplaced(['Models'], [], []));
+        $this->assertNoResults($roots->misplaced(['Models'], [], []));
         $this->assertSame(['Loose.php'], $roots->misplaced([], ['CoreCommands.php', 'Loose.php'], LayoutRoots::coreRootFiles()));
     }
 
@@ -69,7 +69,7 @@ final class FolderLayoutTest extends TestCase
 
     public function test_no_domain_keeps_an_actions_folder_but_access(): void
     {
-        $this->assertNoFindings(
+        $this->assertNoResults(
             self::actionsFoldersIn(base_path('domain')),
             self::ACTIONS_FOLDER,
         );
@@ -120,7 +120,7 @@ final class FolderLayoutTest extends TestCase
             }
         }
 
-        $this->assertNoFindings(
+        $this->assertNoResults(
             $misplaced,
             self::LOOSE_ENUMS,
         );
@@ -169,6 +169,6 @@ final class FolderLayoutTest extends TestCase
             }
         }
 
-        $this->assertNoFindings($misfits, implode("\n", $misfits));
+        $this->assertNoResults($misfits, implode("\n", $misfits));
     }
 }

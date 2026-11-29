@@ -7,7 +7,7 @@ namespace Tests\Architecture;
 use PHPUnit\Framework\TestCase;
 use Tests\Architecture\Support\EntryPoints\EntryAttributes;
 use Tests\Architecture\Support\EntryPoints\EntryPoint;
-use Tests\Architecture\Support\EntryPoints\EntryTestFindings;
+use Tests\Architecture\Support\EntryPoints\EntryTestResults;
 use Tests\Architecture\Support\EntryPoints\EntryType;
 use Tests\Architecture\Support\EntryPoints\LoaderEntries;
 use Tests\Architecture\Support\EntryPoints\NamedEntry;
@@ -32,7 +32,7 @@ final class EntryPointTestsFixtureTest extends TestCase
             EntryType::Read,
             TestedRead::class,
         );
-        $findings = new EntryTestFindings(
+        $results = new EntryTestResults(
             [LoaderEntries::entryOf(UntestedRead::class), LoaderEntries::entryOf(TestedRead::class)],
             [$misplacedTest],
             [],
@@ -41,16 +41,16 @@ final class EntryPointTestsFixtureTest extends TestCase
         $this->assertSame([
             'The read Tests\\Fixtures\\EntryPointTests\\UntestedRead has no test: write one with #[TestsRead] at '
                 .'tests/Reads/UntestedReadTest.php.',
-        ], $findings->untested());
+        ], $results->untested());
         $this->assertSame([
             'tests/Machinery/TestedReadTest.php tests the read Tests\\Fixtures\\EntryPointTests\\TestedRead: move '
                 .'it to tests/Reads.',
-        ], $findings->misplaced());
+        ], $results->misplaced());
     }
 
     public function test_each_entry_no_test_names_is_listed_with_what_to_write(): void
     {
-        $findings = new EntryTestFindings(
+        $results = new EntryTestResults(
             [
                 new EntryPoint(
                     EntryType::Command,
@@ -76,7 +76,7 @@ final class EntryPointTestsFixtureTest extends TestCase
             'The hook moment claude-code Stop has no test: name it with #[TestsHook] in a test under tests/Hooks.',
             'The middleware App\\Http\\Middleware\\Gate has no test: write it at tests/Middleware/GateTest.php with '
                 .'#[TestsMiddleware].',
-        ], $findings->untested());
+        ], $results->untested());
     }
 
     public function test_a_test_outside_every_kind_is_listed_and_a_unit_or_stand_in_test_is_not(): void
@@ -104,7 +104,7 @@ final class EntryPointTestsFixtureTest extends TestCase
 
     public function test_an_entry_two_test_classes_name_is_listed_with_both_files(): void
     {
-        $findings = new EntryTestFindings([], [
+        $results = new EntryTestResults([], [
             new NamedEntry('tests/Routes/Settings/SavePostTest.php', 'SavePostTest', EntryType::Route, self::SAVE),
             new NamedEntry('tests/Routes/Settings/OtherPostTest.php', 'OtherPostTest', EntryType::Route, self::SAVE),
             new NamedEntry('tests/Hooks/StopTest.php', 'StopTest', EntryType::Hook, 'claude-code Stop'),
@@ -114,6 +114,6 @@ final class EntryPointTestsFixtureTest extends TestCase
         $this->assertSame([
             'The route method POST settings.save is named by more than one test class, in '
                 .'tests/Routes/Settings/SavePostTest.php, tests/Routes/Settings/OtherPostTest.php: keep one.',
-        ], $findings->doubles());
+        ], $results->doubles());
     }
 }

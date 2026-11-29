@@ -6,7 +6,7 @@ namespace Tests\Unit\Files;
 
 use App\Files\Enums\Place;
 use App\Files\FileContents;
-use App\Files\Values\Fingerprint;
+use App\Files\Values\FileStat;
 use App\Values\FilePath;
 use Carbon\CarbonImmutable;
 use Illuminate\Filesystem\Filesystem;
@@ -42,7 +42,7 @@ final class FileContentsTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_the_same_fingerprint_gives_the_kept_bytes_without_loading_again(): void
+    public function test_the_same_digest_gives_the_kept_bytes_without_loading_again(): void
     {
         $contents = new FileContents(100, 50);
         $this->write('a.txt', 'first');
@@ -170,10 +170,10 @@ final class FileContentsTest extends TestCase
             return hash('sha256', 'first');
         };
 
-        $contents->digest($this->fingerprint('a.txt'), $hasher);
+        $contents->digest($this->digest('a.txt'), $hasher);
         $this->read($contents, 'a.txt');
         $this->read($contents, 'a.txt');
-        $contents->digest($this->fingerprint('a.txt'), $hasher);
+        $contents->digest($this->digest('a.txt'), $hasher);
 
         $this->assertSame(1, $hashes);
     }
@@ -189,14 +189,14 @@ final class FileContentsTest extends TestCase
         return (string) realpath("{$this->folder}/{$name}");
     }
 
-    private function fingerprint(string $name): Fingerprint
+    private function digest(string $name): FileStat
     {
-        return Fingerprint::of(FilePath::in(Place::Temporary, $name), $this->real($name));
+        return FileStat::of(FilePath::in(Place::Temporary, $name), $this->real($name));
     }
 
     private function read(FileContents $contents, string $name): string
     {
-        return $contents->kept($this->fingerprint($name), function () use ($name) {
+        return $contents->kept($this->digest($name), function () use ($name) {
             $this->loads++;
 
             return (string) file_get_contents($this->real($name));
@@ -209,7 +209,7 @@ final class FileContentsTest extends TestCase
     private function decode(FileContents $contents, string $name): array
     {
         return $contents->decoded(
-            $this->fingerprint($name),
+            $this->digest($name),
             fn (string $bytes) => (array) json_decode($bytes, true, 64, JSON_THROW_ON_ERROR),
             function () use ($name) {
                 $this->loads++;

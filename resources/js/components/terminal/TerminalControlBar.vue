@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
-import Button from "@/components/kit/Button.vue";
-import Input from "@/components/kit/Input.vue";
+import Button from "@/components/library/Button.vue";
+import Input from "@/components/library/Input.vue";
 import type {
   ScreenMenuData,
   TerminalScreenIdentityData,

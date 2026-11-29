@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Tasks\Models;
 
 use App\Actors\Contracts\Actor;
+use App\Assignments\CandidatesMembers;
 use App\Assignments\Contracts\Assignable;
-use App\Assignments\Enums\PoolMembersType;
-use App\Assignments\PoolMembers;
+use App\Assignments\Enums\CandidatesMembersType;
 use App\Concerns\BoundedReads;
 use App\Concerns\HasNumber;
 use App\Concerns\Linkable;
@@ -484,19 +484,19 @@ final class Task extends JournalModel implements
     }
 
     /**
-     * At most limit open tasks of the pool's members that nobody holds: every open task by id, or the listed ones in
+     * At most limit open tasks of the candidates's members that nobody holds: every open task by id, or the listed ones in
      * their listed order. The filtering happens in the query, before its limit.
      *
      * @throws CandidateLimitInvalid
      */
     public static function resolveCandidates(
-        PoolMembers $members,
+        CandidatesMembers $members,
         QueryBuilder $assignedIds,
         int $limit,
     ): OrderedRecordIds {
         self::assertCandidateLimit($limit);
 
-        if ($members->type === PoolMembersType::Ordered && $members->ids->ids === []) {
+        if ($members->type === CandidatesMembersType::Ordered && $members->ids->ids === []) {
             return new OrderedRecordIds([]);
         }
 
@@ -504,8 +504,8 @@ final class Task extends JournalModel implements
             ->outsideSelectedIds(TaskWait::query()->unmetDependentIds());
 
         $ordered = match ($members->type) {
-            PoolMembersType::All => $query->oldestFirst(),
-            PoolMembersType::Ordered => $query->whereKey($members->ids->ids)->inListedOrder($members->ids),
+            CandidatesMembersType::All => $query->oldestFirst(),
+            CandidatesMembersType::Ordered => $query->whereKey($members->ids->ids)->inListedOrder($members->ids),
         };
 
         return new OrderedRecordIds(array_values($ordered->limit($limit)->pluck('id')->all()));

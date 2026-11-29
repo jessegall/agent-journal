@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { RunOutcomePageData } from '@generated/types/processes';
 import { Link } from '@inertiajs/vue3';
-import { useNotifications } from '@kit/notifications';
-import PageHeader from '@kit/PageHeader';
+import { useNotifications } from '@library/notifications';
+import PageHeader from '@library/PageHeader';
 import { onMounted } from 'vue';
 
 /**

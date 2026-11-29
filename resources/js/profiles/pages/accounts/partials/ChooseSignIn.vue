@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { useAppContext } from '@kit/appContext';
+import { useAppContext } from '@library/appContext';
 import type {
     DriverMethodsData,
     SignInMethod,
 } from '@generated/types/accounts';
-import OptionCards from '@kit/OptionCards';
-import DriverIcon from '@kit/DriverIcon';
-import SegmentedControl from '@kit/SegmentedControl';
+import OptionCards from '@library/OptionCards';
+import DriverIcon from '@library/DriverIcon';
+import SegmentedControl from '@library/SegmentedControl';
 import { computed } from 'vue';
 
 const { driverLabel } = useAppContext();

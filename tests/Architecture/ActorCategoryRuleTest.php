@@ -19,7 +19,7 @@ final class ActorCategoryRuleTest extends TestCase
 {
     private const string HOW_TO_FIX = 'Ask whether the actor may do the thing (an ability), never what kind it is.';
 
-    private const string ACTOR_TYPE_FINDING = 'chooses behaviour by the stored type of an actor class';
+    private const string ACTOR_TYPE_RESULT = 'chooses behaviour by the stored type of an actor class';
 
     /**
      * Where a stored type stays allowed, each with why it chooses no behaviour; the list only shrinks.
@@ -32,7 +32,7 @@ final class ActorCategoryRuleTest extends TestCase
     public function test_no_code_chooses_behaviour_by_the_type_of_actor(): void
     {
         $root = dirname(__DIR__, 2);
-        $findings = [];
+        $results = [];
 
         foreach ([...glob("{$root}/domain/*/src") ?: [], "{$root}/app"] as $folder) {
             foreach (DomainFiles::in([$folder]) as $path) {
@@ -42,20 +42,20 @@ final class ActorCategoryRuleTest extends TestCase
                     continue;
                 }
 
-                array_push($findings, ...ActorCategoryScan::findingsIn(ParsedFile::fromPath($path)));
+                array_push($results, ...ActorCategoryScan::resultsIn(ParsedFile::fromPath($path)));
             }
         }
 
-        $this->assertNoFindings($findings, self::HOW_TO_FIX);
+        $this->assertNoResults($results, self::HOW_TO_FIX);
     }
 
     public function test_the_scan_finds_a_choice_on_the_agent_type(): void
     {
         $fixture = dirname(__DIR__).'/Fixtures/Architecture/ActorCategory/AgentOnlyGreeting.php';
 
-        $findings = ActorCategoryScan::findingsIn(ParsedFile::fromPath($fixture));
+        $results = ActorCategoryScan::resultsIn(ParsedFile::fromPath($fixture));
 
-        $this->assertCount(1, $findings);
-        $this->assertStringContainsString(self::ACTOR_TYPE_FINDING, $findings[0]);
+        $this->assertCount(1, $results);
+        $this->assertStringContainsString(self::ACTOR_TYPE_RESULT, $results[0]);
     }
 }

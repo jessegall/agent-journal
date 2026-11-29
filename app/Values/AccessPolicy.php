@@ -153,7 +153,7 @@ final class AccessPolicy extends Data
             return false;
         }
 
-        $path = $resource->normalizedPath();
+        $path = $resource->normalisedPath();
 
         return array_any(
             self::PROTECTED_PATHS,

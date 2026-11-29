@@ -12,7 +12,7 @@ use App\Records\Contracts\RecordResolver;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * An auto-assignment to enable or configure: whose, for which record type, its pool, size and the revision read.
+ * An auto-assignment to enable or configure: whose, for which record type, its candidates, size and the revision read.
  */
 final class ChangeAutoAssignmentRequest extends FormRequest
 {
@@ -25,7 +25,7 @@ final class ChangeAutoAssignmentRequest extends FormRequest
     {
         return [
             ...$this->keyRules($actorTypes),
-            ...$this->poolRules(),
+            ...$this->candidatesRules(),
             ...$this->revisionRules(),
         ];
     }

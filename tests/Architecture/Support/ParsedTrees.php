@@ -45,8 +45,8 @@ final class ParsedTrees
      */
     public static function raw(string $path, string $code): array
     {
-        $hash = sha1($code);
-        $cacheFile = self::folder()."/{$hash}.raw";
+        $digest = sha1($code);
+        $cacheFile = self::folder()."/{$digest}.raw";
 
         if (is_file($cacheFile)) {
             $cached = @unserialize((string) file_get_contents($cacheFile));
@@ -57,11 +57,11 @@ final class ParsedTrees
             }
         }
 
-        if (isset(self::$parsed[$hash])) {
+        if (isset(self::$parsed[$digest])) {
             throw ParsedTwice::for($path);
         }
 
-        self::$parsed[$hash] = true;
+        self::$parsed[$digest] = true;
         self::$parseCount++;
         $statements = self::parse($path, $code);
         self::write($cacheFile, $statements);

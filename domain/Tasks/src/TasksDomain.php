@@ -9,10 +9,10 @@ use App\Access\Values\PolicyDefinition;
 use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AutoAssignerDefinition;
+use App\Assignments\CandidatesDefinition;
 use App\Assignments\Contracts\AssignableContributor;
 use App\Assignments\Contracts\AutoAssignmentProvider;
 use App\Assignments\Contracts\InternalAssignableContributor;
-use App\Assignments\PoolDefinition;
 use App\Concerns\HasAssignables;
 use App\Concerns\HasLinkRecords;
 use App\Concerns\HasStates;
@@ -70,8 +70,8 @@ use Domain\Tasks\Http\Controllers\BlockTaskPageController;
 use Domain\Tasks\Http\Controllers\CancelTaskPageController;
 use Domain\Tasks\Http\Controllers\CreateTaskPageController;
 use Domain\Tasks\Http\Controllers\RemoveTaskWaitPageController;
+use Domain\Tasks\Http\Controllers\SkipTaskWaitPageController;
 use Domain\Tasks\Http\Controllers\StartTaskPageController;
-use Domain\Tasks\Http\Controllers\WaiveTaskWaitPageController;
 use Domain\Tasks\Http\Pages\TaskPageBuilder;
 use Domain\Tasks\Http\Pages\TaskPageData;
 use Domain\Tasks\Http\Pages\TasksPageBuilder;
@@ -87,8 +87,8 @@ use Domain\Tasks\Resolvers\TaskRecords;
 use Domain\Tasks\Resolvers\TaskRunAssignmentProvider;
 use Domain\Tasks\Support\Assignments\AssignedWorkProvider;
 use Domain\Tasks\Support\Assignments\AutoAssigner;
-use Domain\Tasks\Support\Assignments\NamedTaskPoolFactory;
-use Domain\Tasks\Support\Assignments\OpenTaskPoolFactory;
+use Domain\Tasks\Support\Assignments\NamedTaskCandidatesFactory;
+use Domain\Tasks\Support\Assignments\OpenTaskCandidatesFactory;
 use Domain\Tasks\Support\Mcp\HeldTasksOverview;
 use Domain\Tasks\Support\Skills\TasksSkill;
 use Domain\Tasks\Support\States\LogDueState;
@@ -205,7 +205,7 @@ final class TasksDomain extends Domain implements
                     ->post('{task}/cancel', CancelTaskPageController::class, 'cancel')
                     ->post('{task}/waits', AddTaskWaitPageController::class, 'add-wait')
                     ->post('{task}/waits/remove', RemoveTaskWaitPageController::class, 'remove-wait')
-                    ->post('{task}/waits/waive', WaiveTaskWaitPageController::class, 'waive-wait'))
+                    ->post('{task}/waits/waive', SkipTaskWaitPageController::class, 'waive-wait'))
                 ->slots(fn (PageSlots $slots) => $slots->record('inspector', 'task', 'task')),
         ];
     }
@@ -306,19 +306,19 @@ final class TasksDomain extends Domain implements
         return [new AutoAssignerDefinition(TaskType::linkType(), AutoAssigner::class, AssignedWorkProvider::class)];
     }
 
-    public function assignmentPools(): array
+    public function assignmentCandidates(): array
     {
         return [
-            new PoolDefinition(
-                OpenTaskPoolFactory::KEY,
+            new CandidatesDefinition(
+                OpenTaskCandidatesFactory::KEY,
                 TaskType::linkType(),
-                OpenTaskPoolFactory::class,
+                OpenTaskCandidatesFactory::class,
                 'Open tasks',
             ),
-            new PoolDefinition(
-                NamedTaskPoolFactory::KEY,
+            new CandidatesDefinition(
+                NamedTaskCandidatesFactory::KEY,
                 TaskType::linkType(),
-                NamedTaskPoolFactory::class,
+                NamedTaskCandidatesFactory::class,
                 'Named tasks',
             ),
         ];

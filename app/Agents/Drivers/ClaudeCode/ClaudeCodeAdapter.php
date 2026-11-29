@@ -121,7 +121,7 @@ final readonly class ClaudeCodeAdapter implements DriverAdapter
         return $fileName === $nativeId.'.jsonl';
     }
 
-    public function keepsOutputsBesideTranscript(): bool
+    public function hasOutputsBesideTranscript(): bool
     {
         return true;
     }
@@ -323,7 +323,7 @@ final readonly class ClaudeCodeAdapter implements DriverAdapter
             );
         }
 
-        if ($tool->keepsOwnTaskList()) {
+        if ($tool->hasOwnTaskList()) {
             return new UnjudgedCall(DriverReplies::allowTool([], self::ALLOWANCE));
         }
 

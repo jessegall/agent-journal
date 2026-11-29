@@ -27,7 +27,7 @@ final class RevisionImmutable extends LogicException
         return new self("Reader proof {$id} is never updated; prove the new revision instead.");
     }
 
-    public static function assessment(string $id): self
+    public static function result(string $id): self
     {
         return new self("Output assessment {$id} is never updated; a replay appends a new assessment.");
     }

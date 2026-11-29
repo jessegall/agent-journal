@@ -1,4 +1,4 @@
-import { chatAgentLog, load, LoaderCancelled } from "@kit/loaders";
+import { chatAgentLog, load, LoaderCancelled } from "@library/loaders";
 import { computed, ref } from "vue";
 import type { AgentLogData, AgentLogLineData } from "@generated/types/chat";
 

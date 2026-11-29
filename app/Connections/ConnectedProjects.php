@@ -54,7 +54,7 @@ final readonly class ConnectedProjects
             ->serverName($this->origin->name())
             ->origin($this->origin->canonical())
             ->canIssue($this->availability->canIssue())
-            ->holdReasons(
+            ->pauseReasons(
                 array_map(fn (InstallLineHold $hold) => $hold->sentence(), $this->availability->holds()),
             )
             ->release(ReleaseOfferData::ofPublished($this->releases->currentRelease()))

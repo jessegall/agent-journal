@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { SharePreviewData } from '@generated/types/sharing';
-import Button from '@kit/Button';
+import Button from '@library/Button';
 
 /**
  * The button that confirms the saved preview as the new members of the record's live share.

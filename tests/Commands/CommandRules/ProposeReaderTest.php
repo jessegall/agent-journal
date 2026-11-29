@@ -7,7 +7,7 @@ namespace Tests\Commands\CommandRules;
 use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
 use App\CommandRules\Commands\ProposeReader\ProposeReaderCommand;
-use App\CommandRules\Enums\RequestHoldReason;
+use App\CommandRules\Enums\RequestPauseReason;
 use App\CommandRules\Enums\RequestStatus;
 use App\CommandRules\Exceptions\ReaderDefinitionInvalid;
 use App\CommandRules\Exceptions\ReaderProposalRefused;
@@ -52,7 +52,7 @@ final class ProposeReaderTest extends TestCase
             str_repeat('a', 64),
             self::OPERATION,
             '/projects/acme',
-            RequestHoldReason::UnknownCommand,
+            RequestPauseReason::UnknownCommand,
         ));
         $this->journal->actAs('Test agent')->run(
             new ProposeCommandRuleCommand($requestId, 'request-1', AcmeDeclarations::proposedVerify()),

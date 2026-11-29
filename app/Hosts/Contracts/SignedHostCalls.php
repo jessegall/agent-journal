@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Hosts\Contracts;
 
-use App\Exceptions\HostCredentialRejected;
+use App\Exceptions\HostCredentialRefused;
 use App\Hosts\Exceptions\ApiSignatureInvalid;
 use App\Hosts\Exceptions\HostRoleRefused;
 use App\Hosts\Values\HostContext;
@@ -18,7 +18,7 @@ interface SignedHostCalls
     /**
      * The host and envelope of a signed call.
      *
-     * @throws HostCredentialRejected
+     * @throws HostCredentialRefused
      * @throws ApiSignatureInvalid
      */
     public function verify(Request $request): HostContext;
@@ -26,7 +26,7 @@ interface SignedHostCalls
     /**
      * The host and envelope of a signed call from the relay of a connected folder.
      *
-     * @throws HostCredentialRejected
+     * @throws HostCredentialRefused
      * @throws ApiSignatureInvalid
      * @throws HostRoleRefused
      */

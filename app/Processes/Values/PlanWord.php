@@ -27,7 +27,7 @@ final class PlanWord extends Data
      */
     public function literal(): string|null
     {
-        $substituted = array_any($this->pieces, fn (string|int $piece) => is_int($piece));
+        $substituted = array_any($this->pieces, fn (string|int $excerpt) => is_int($excerpt));
 
         if ($substituted) {
             return null;
@@ -44,7 +44,7 @@ final class PlanWord extends Data
     public function textWith(array $substitutionOutputs): string
     {
         return implode('', array_map(
-            fn (string|int $piece) => is_int($piece) ? $substitutionOutputs[$piece] : $piece,
+            fn (string|int $excerpt) => is_int($excerpt) ? $substitutionOutputs[$excerpt] : $excerpt,
             $this->pieces,
         ));
     }

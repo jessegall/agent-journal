@@ -16,9 +16,9 @@ final readonly class PassedStopCertifier implements EngineListener
 {
     public function __construct(private CommandBus $commands) {}
 
-    public function maintenanceScope(): string
+    public function cleanupScope(): string
     {
-        return CertifyPassedStopsCommand::MAINTENANCE_SCOPE;
+        return CertifyPassedStopsCommand::CLEANUP_SCOPE;
     }
 
     public function __invoke(EngineTicked $event): void

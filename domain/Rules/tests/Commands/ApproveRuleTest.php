@@ -94,7 +94,7 @@ final class ApproveRuleTest extends TestCase
             RuleNotProposed::class,
         );
 
-        $this->assertSame(RuleStatus::Denied, $this->proposed->refresh()->status);
+        $this->assertSame(RuleStatus::Refused, $this->proposed->refresh()->status);
     }
 
     public function test_an_approved_rule_notifies_the_owner_once_on_their_private_channel(): void

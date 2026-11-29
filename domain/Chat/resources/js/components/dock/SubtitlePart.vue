@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SubtitleNode } from "@kit/dockCards";
+import type { SubtitleNode } from "@library/dockCards";
 
 /**
  * Secondary text under the heading.

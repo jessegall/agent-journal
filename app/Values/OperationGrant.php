@@ -36,7 +36,7 @@ final class OperationGrant extends Data
             fn (ResourceRequest $resource) => array_any(
                 $this->resources,
                 fn (ResourceRequest $granted) => $granted->type === $resource->type
-                    && $granted->normalizedPath() === $resource->normalizedPath(),
+                    && $granted->normalisedPath() === $resource->normalisedPath(),
             ),
         );
     }

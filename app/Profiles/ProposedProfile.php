@@ -7,7 +7,7 @@ namespace App\Profiles;
 use App\Agents\Enums\ExecutionModeType;
 use App\Profiles\Enums\InstancePolicy;
 use App\Profiles\Enums\ModelTier;
-use App\Profiles\Values\WithheldGrant;
+use App\Profiles\Values\RefusedGrant;
 use App\Values\ProfileBase;
 use App\Values\ProfileKey;
 use App\Values\StopCondition;
@@ -24,8 +24,8 @@ final readonly class ProposedProfile
      * @param  list<string>|null  $skillAllowlist
      * @param  list<string>  $requiredSkills
      * @param  list<StopCondition>  $stopConditions
-     * @param  list<WithheldGrant>  $withheldGrants
-     * @param  list<string>  $deniedCommands  application command classes the profile refuses outright
+     * @param  list<RefusedGrant>  $refusedGrants
+     * @param  list<string>  $refusedCommands  application command classes the profile refuses outright
      */
     public function __construct(
         public ProfileKey $key,
@@ -39,8 +39,8 @@ final readonly class ProposedProfile
         public ExecutionModeType|null $container,
         public PolicyOverride $override,
         public array $stopConditions,
-        public array $withheldGrants = [],
-        public array $deniedCommands = [],
+        public array $refusedGrants = [],
+        public array $refusedCommands = [],
         public SupervisorRoutes $supervisor = new SupervisorRoutes(),
         public InstancePolicy $instances = InstancePolicy::Reusable,
         public string $description = '',

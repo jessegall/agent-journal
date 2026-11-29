@@ -28,8 +28,8 @@ use Domain\Tasks\Data\TaskWaitActionsData;
 use Domain\Tasks\Data\TaskWaitChoiceData;
 use Domain\Tasks\Data\TaskWaitsData;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 use Domain\Tasks\Exceptions\TaskMissing;
-use Domain\Tasks\Exceptions\TaskPassageUnavailable;
 use Domain\Tasks\Http\Pages\Tasks\TasksIndex;
 use Domain\Tasks\Http\Pages\Tasks\TasksShow;
 use Domain\Tasks\Http\Requests\TaskRequest;
@@ -95,23 +95,23 @@ final readonly class TaskPageBuilder implements PageBuilder
                 TaskFiltersData::from([...$input->filters()->toArray(), 'task' => $reader->number]),
                 [$this->readerPage($input, $reader)->part($input->chosenTab())],
             );
-        } catch (TaskMissing|TaskPassageUnavailable $missing) {
+        } catch (TaskMissing|TaskLocationUnavailable $missing) {
             throw new NotFoundHttpException(previous: $missing);
         }
     }
 
     /**
-     * The reader, opened at the brief passage a search found when the window names one.
+     * The reader, opened at the brief excerpt a search found when the window names one.
      *
-     * @throws TaskPassageUnavailable
+     * @throws TaskLocationUnavailable
      */
     private function readerPage(TaskRequest $input, TaskReaderData $reader): DetailPage
     {
-        if (! $input->isAskingForPassage()) {
+        if (! $input->isAskingForExcerpt()) {
             return $this->layout->page($reader);
         }
 
-        return $this->layout->pageAtPassage($reader, $input->passage());
+        return $this->layout->pageAtExcerpt($reader, $input->excerpt());
     }
 
     private function logsOf(TaskRequest $input, string $taskId): TaskLogsData|Optional
@@ -173,7 +173,7 @@ final readonly class TaskPageBuilder implements PageBuilder
 
     /**
      * What the caller may do with the task's waits: the task's own policy decides Edit (add, remove) and Admin
-     * (waive); an ended task offers none, with the reason; a search lists at most ten other tasks.
+     * (skip); an ended task offers none, with the reason; a search lists at most ten other tasks.
      */
     private function waitActionsOf(TaskRequest $input, string $taskId): TaskWaitActionsData
     {

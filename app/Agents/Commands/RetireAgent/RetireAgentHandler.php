@@ -7,7 +7,7 @@ namespace App\Agents\Commands\RetireAgent;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\DriverRequestLedger;
 use App\Agents\Enums\AccessType;
-use App\Agents\Exceptions\AgentRetirementDenied;
+use App\Agents\Exceptions\AgentRetirementRefused;
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Assignments\Enums\AssignmentReason;
 use App\Bus\Answers\AfterCommit;
@@ -87,7 +87,7 @@ final readonly class RetireAgentHandler implements CommandHandler
     private function assertRetirable(ActorReference $caller, Agent $target): void
     {
         if ($caller->isSameAs(ActorReference::of($target))) {
-            throw AgentRetirementDenied::forCaller($caller, $target->id);
+            throw AgentRetirementRefused::forCaller($caller, $target->id);
         }
 
         $this->authorizer->authorize(AgentPolicy::class, Agent::class, AccessType::Delete);

@@ -9,7 +9,7 @@ use App\Agents\Drivers\Commands\AcknowledgeTurnRequest\AcknowledgeTurnRequestCom
 use App\Agents\Drivers\Commands\NotifyRuntimeActivity\NotifyRuntimeActivityCommand;
 use App\Agents\Drivers\Enums\DriverOperation;
 use App\Agents\Drivers\Enums\DriverType;
-use App\Agents\Drivers\Enums\HoldReason;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Models\Drivers\DriverRequest;
 use App\Processes\Enums\RuntimeActivity;
@@ -53,7 +53,7 @@ final class AcknowledgeTurnRequestTest extends TestCase
                 $host->hostId,
                 $opened->runtimeId,
                 RuntimeActivity::Running,
-                HoldReason::None,
+                PauseReason::None,
                 1,
             ),
         );
@@ -85,7 +85,7 @@ final class AcknowledgeTurnRequestTest extends TestCase
                 $host->hostId,
                 $opened->runtimeId,
                 RuntimeActivity::Running,
-                HoldReason::None,
+                PauseReason::None,
                 1,
             ),
         );
@@ -118,7 +118,7 @@ final class AcknowledgeTurnRequestTest extends TestCase
     {
         [$host, $opened] = $this->openRuntime();
         $this->journal->asSystem(
-            new NotifyRuntimeActivityCommand($host->hostId, $opened->runtimeId, RuntimeActivity::Running, HoldReason::None, 1),
+            new NotifyRuntimeActivityCommand($host->hostId, $opened->runtimeId, RuntimeActivity::Running, PauseReason::None, 1),
         );
         $this->asOwner(new RequestTurnCommand($this->agentIdOf($opened), $opened->sessionId, 'turn-request-1'));
         $this->journal->claimRequestsOnHost($host->hostId, 10);

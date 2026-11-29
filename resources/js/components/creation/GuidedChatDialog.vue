@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
-import Button from "@/components/kit/Button.vue";
-import ChipButton from "@/components/kit/ChipButton.vue";
-import Dialog from "@/components/kit/Dialog.vue";
-import Spinner from "@/components/kit/Spinner.vue";
-import Textarea from "@/components/kit/Textarea.vue";
+import Button from "@/components/library/Button.vue";
+import ChipButton from "@/components/library/ChipButton.vue";
+import Dialog from "@/components/library/Dialog.vue";
+import Spinner from "@/components/library/Spinner.vue";
+import Textarea from "@/components/library/Textarea.vue";
 import type { DraftQuestionData } from "@/generated/types/core";
 import type { DraftedRecordData } from "@/types/generated";
 import { draftFrom, readQuestions } from "./draftRequests";

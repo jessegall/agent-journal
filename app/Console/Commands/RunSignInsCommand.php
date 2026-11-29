@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Accounts\AccountFolderUses;
+use App\Accounts\AccountFolderStarts;
 use App\Accounts\Exceptions\SignInRunnerRefused;
 use App\Accounts\FolderInstructionWait;
 use App\Accounts\SignInHost;
@@ -51,7 +51,7 @@ final class RunSignInsCommand extends Command
             $arrangement->arrangement->isContained()
                 ? new HostAccountFolders($host, $wait)
                 : new LocalAccountFolders($files),
-            new AccountFolderUses($host, $wait, $arrangement->arrangement),
+            new AccountFolderStarts($host, $wait, $arrangement->arrangement),
         );
 
         $runner->reconcileAtStart();

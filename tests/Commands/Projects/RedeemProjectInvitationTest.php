@@ -69,7 +69,7 @@ final class RedeemProjectInvitationTest extends TestCase
         $this->assertNull($reply->json('protocol'));
         $this->assertSame('https://journal.example.com', $reply->json('canonicalOrigin'));
         $this->assertSame(
-            Host::hashOf($this->relayCredential('installation-secret-aaaaaaaaaaaaaaaa')),
+            Host::digestOf($this->relayCredential('installation-secret-aaaaaaaaaaaaaaaa')),
             Host::query()->findOrFail($binding->host_id)->credential_hash,
         );
         $this->assertSame($binding->id, $invitation->fresh()?->binding_id);

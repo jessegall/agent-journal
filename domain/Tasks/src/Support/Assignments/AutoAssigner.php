@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support\Assignments;
 
-use App\Assignments\Contracts\AssignmentPool;
+use App\Assignments\Contracts\AssignmentCandidates;
 use App\Assignments\Contracts\AssignmentQuery;
 use App\Assignments\Contracts\AutoAssigner as AutoAssignerContract;
 use App\Support\ActorReference;
@@ -17,7 +17,7 @@ use Domain\Tasks\Support\TaskType;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * Picks the open tasks nobody holds from a pool, in the pool's order, and confirms one is still open when it is
+ * Picks the open tasks nobody holds from candidates, in the candidates's order, and confirms one is still open when it is
  * claimed. Who receives them is no concern of it.
  */
 #[Scoped]
@@ -25,9 +25,9 @@ final readonly class AutoAssigner implements AutoAssignerContract
 {
     public function __construct(private AssignmentQuery $assignments) {}
 
-    public function pick(ActorReference $assignee, AssignmentPool $pool, int $room): OrderedRecordIds
+    public function pick(ActorReference $assignee, AssignmentCandidates $candidates, int $room): OrderedRecordIds
     {
-        return Task::resolveCandidates($pool->members(), $this->assignments->assignedIds(TaskType::linkType()), $room);
+        return Task::resolveCandidates($candidates->members(), $this->assignments->assignedIds(TaskType::linkType()), $room);
     }
 
     /**

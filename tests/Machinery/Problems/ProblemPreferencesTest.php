@@ -67,7 +67,7 @@ final class ProblemPreferencesTest extends TestCase
         $this->assertSame(1, ProblemAutoFix::query()->byActor($this->owner)->count());
     }
 
-    public function test_an_ignore_wins_until_the_fingerprint_changes_and_survives_a_repeat(): void
+    public function test_an_ignore_wins_until_the_digest_changes_and_survives_a_repeat(): void
     {
         $problem = Problem::create($this->observation());
         $this->preferences()->ignore($this->owner, new ProblemVersion($problem->id, $problem->version));

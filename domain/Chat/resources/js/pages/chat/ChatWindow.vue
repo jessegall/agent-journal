@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import Button from "@kit/Button";
-import RowSkeleton from "@kit/RowSkeleton";
-import { useAppContext } from "@kit/appContext";
-import { useHostProp } from "@kit/hostProp";
-import { useIsInWindow, useWindowReload } from "@kit/useWindowQuery";
+import Button from "@library/Button";
+import RowSkeleton from "@library/RowSkeleton";
+import { useAppContext } from "@library/appContext";
+import { useHostProp } from "@library/hostProp";
+import { useIsInWindow, useWindowReload } from "@library/useWindowQuery";
 import type { ChatData } from "@generated/types/chat";
 import { computed, nextTick, reactive, ref, watch } from "vue";
 import { requestChatChoice } from "../../composables/useChatBarAsks";

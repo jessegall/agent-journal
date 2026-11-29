@@ -119,7 +119,7 @@ final readonly class SignInHost implements SignInHostContract
     public function reconcileSignIns(array $runningAttemptIds): void
     {
         $this->send(
-            'profiles.sign-in-host.reconcile',
+            'profiles.sign-in-host.end-overdue',
             [],
             (string) json_encode(['running' => $runningAttemptIds]),
         );

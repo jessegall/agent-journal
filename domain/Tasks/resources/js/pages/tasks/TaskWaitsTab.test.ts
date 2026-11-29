@@ -22,10 +22,10 @@ const waits = {
             number: '25',
             title: 'Check records',
             status: 'open',
-            waivedAt: '2026-11-22T10:00:00+00:00',
-            waivedByType: 'user',
-            waivedById: 'owner',
-            waiveReason: 'Done by hand.',
+            skippedAt: '2026-11-22T10:00:00+00:00',
+            skippedByType: 'user',
+            skippedById: 'owner',
+            skipReason: 'Done by hand.',
         },
     ],
     holdsUp: [{ type: 'task', isSatisfied: false, number: '40', title: 'Publish records', status: 'open' }],
@@ -44,7 +44,7 @@ describe('TaskWaitsTab', () => {
         expect(holdsUp.text()).toContain('Task 40 · Publish records');
     });
 
-    it('shows a hidden prerequisite only as one it cannot see, and a waived wait with its reason', () => {
+    it('shows a hidden prerequisite only as one it cannot see, and a skipped wait with its reason', () => {
         const items = mount(TaskWaitsTab, { props: { waits, actions: undefined, number: '31' } }).findAll('section[aria-label="Waits for"] li');
 
         expect(items[1].text()).toContain('A prerequisite you cannot see');
@@ -69,7 +69,7 @@ describe('TaskWaitsTab changes', () => {
         expect(reader.findAll('button').map((button) => button.text())).not.toContain('Add prerequisite');
 
         const editor = mount(TaskWaitsTab, {
-            props: { waits, actions: { canEdit: true, canWaive: true, choices: [] }, number: '31' },
+            props: { waits, actions: { canEdit: true, canSkip: true, choices: [] }, number: '31' },
         });
         const labels = editor.findAll('button').map((button) => button.text());
         expect(labels).toContain('Add prerequisite');

@@ -14,7 +14,7 @@ use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\Enums\DriverType;
 use App\Projects\Commands\IssueProjectInvitation\IssueProjectInvitationCommand;
-use App\Sessions\Commands\ReleaseAgentHold\ReleaseAgentHoldCommand;
+use App\Sessions\Commands\ResumeAgent\ResumeAgentCommand;
 use App\Support\Recordings\Scenarios\Enums\ScenarioFact;
 use App\Support\Recordings\Scenarios\Exceptions\ScenarioInvalid;
 use App\Support\Recordings\Scenarios\Scenario;
@@ -70,7 +70,7 @@ final class ScenarioStepTest extends TestCase
             [
                 ['claude-code', 'claude-haiku-5-5', 'low', DriverType::Headless, $coder->id],
                 'scenario-claude-code-turn-'.$run->startedAt->format('YmdHisv').'-1',
-                [InterruptAgentCommand::class, ReleaseAgentHoldCommand::class, StopAgentCommand::class],
+                [InterruptAgentCommand::class, ResumeAgentCommand::class, StopAgentCommand::class],
             ],
             [
                 [

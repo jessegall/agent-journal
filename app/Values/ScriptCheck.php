@@ -17,7 +17,7 @@ final readonly class ScriptCheck
         public array $diagnostics,
         public array $tokens,
         public CompiledScript|null $compiled,
-        public string $sourceHash,
+        public string $sourceDigest,
         public string $catalogueDigest,
     ) {}
 }

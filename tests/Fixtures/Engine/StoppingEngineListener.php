@@ -23,7 +23,7 @@ final class StoppingEngineListener implements EngineListener
         private readonly int $stopAfter,
     ) {}
 
-    public function maintenanceScope(): string
+    public function cleanupScope(): string
     {
         return 'fixtures.stop';
     }

@@ -39,7 +39,7 @@ final readonly class Decision implements AnswerPart
 
     public static function deny(AgentText|string $reason): self
     {
-        return new self(new Denied(new Reason(AgentText::ofKeyOrText($reason))));
+        return new self(new Refused(new Reason(AgentText::ofKeyOrText($reason))));
     }
 
     public static function rewrite(string $line): self
@@ -64,7 +64,7 @@ final readonly class Decision implements AnswerPart
      */
     public function refusalReason(): AgentText
     {
-        if (! $this->answer instanceof Denied) {
+        if (! $this->answer instanceof Refused) {
             throw NoRefusalReason::forAnswer($this->answerType()->value);
         }
 

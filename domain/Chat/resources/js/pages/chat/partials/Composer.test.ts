@@ -23,17 +23,17 @@ vi.mock("../../../composables/useConversationIntents", async () => {
     }),
   };
 });
-vi.mock("@kit/protectedView", () => ({
+vi.mock("@library/protectedView", () => ({
   onPurge: (purger: () => void) => {
     purgers.push(purger);
 
     return () => undefined;
   },
 }));
-vi.mock("@kit/Button", () => ({
+vi.mock("@library/Button", () => ({
   default: { template: "<button><slot /></button>" },
 }));
-vi.mock("@kit/Icon", () => ({ default: { template: "<i />" } }));
+vi.mock("@library/Icon", () => ({ default: { template: "<i />" } }));
 vi.mock("../../../composables/useComposerHeight", () => ({
   useComposerHeight: () => undefined,
 }));

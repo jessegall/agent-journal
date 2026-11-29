@@ -22,7 +22,7 @@ final readonly class VerifiedOutput
         public ProcessRun $run,
         public PartRun $part,
         public RuleRevision $declaration,
-        public OutputAssessment $assessment,
+        public OutputAssessment $result,
         public string $manifestDigest,
     ) {}
 }

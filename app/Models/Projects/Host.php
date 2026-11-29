@@ -22,7 +22,7 @@ use App\Events\Connections\HostRevoked;
 use App\Events\Connections\HostUpgradeAwaited;
 use App\Events\Connections\HostUpgradeFailed;
 use App\Events\Connections\HostUpgradeInstructed;
-use App\Exceptions\HostCredentialRejected;
+use App\Exceptions\HostCredentialRefused;
 use App\Exceptions\HostUnavailable;
 use App\Exceptions\StartRefused;
 use App\Hosts\Data\FailedHostCallData;
@@ -136,7 +136,7 @@ final class Host extends JournalModel implements ReadableModel
     ): self {
         $host = new self();
         $host->installation_name = $installationName;
-        $host->credential_hash = self::hashOf($secret);
+        $host->credential_hash = self::digestOf($secret);
         $host->start_roots = $startRoots;
         $host->arrangement = $arrangement;
         $host->protocol = $protocol;
@@ -156,7 +156,7 @@ final class Host extends JournalModel implements ReadableModel
      */
     public function reenroll(string $secret, array $startRoots): void
     {
-        $this->credential_hash = self::hashOf($secret);
+        $this->credential_hash = self::digestOf($secret);
         $this->instruction_secret = self::resolveInstructionSecretOf($secret);
         $this->start_roots = $startRoots;
         $this->failing_since = null;
@@ -387,7 +387,7 @@ final class Host extends JournalModel implements ReadableModel
      */
     public function canCarryOutBrowserInput(): bool
     {
-        return $this->carriesOut(HostInstructionType::WriteKeys);
+        return $this->canRun(HostInstructionType::WriteKeys);
     }
 
     /**
@@ -396,7 +396,7 @@ final class Host extends JournalModel implements ReadableModel
      */
     public function carriesOutBrowserInputOf(TerminalInputType $inputType): bool
     {
-        return $this->carriesOut(match ($inputType) {
+        return $this->canRun(match ($inputType) {
             TerminalInputType::Resize => HostInstructionType::Resize,
             TerminalInputType::Private => HostInstructionType::OpenPrivate,
             default => HostInstructionType::WriteKeys,
@@ -463,7 +463,7 @@ final class Host extends JournalModel implements ReadableModel
     /**
      * Whether the host carries out instructions of the type: a host that sent no inventory yet is taken to carry out all.
      */
-    public function carriesOut(HostInstructionType $type): bool
+    public function canRun(HostInstructionType $type): bool
     {
         return $this->capabilities === [] || in_array($type->value, $this->capabilities, true);
     }
@@ -629,12 +629,12 @@ final class Host extends JournalModel implements ReadableModel
     /**
      * Refuses the secret of a revoked host.
      *
-     * @throws HostCredentialRejected
+     * @throws HostCredentialRefused
      */
     private function assertNotRevoked(): void
     {
         if ($this->isRevoked()) {
-            throw HostCredentialRejected::revoked();
+            throw HostCredentialRefused::revoked();
         }
     }
 
@@ -655,7 +655,7 @@ final class Host extends JournalModel implements ReadableModel
     /**
      * The stored form of a host secret: its hash, so the secret itself is never kept.
      */
-    public static function hashOf(string $secret): string
+    public static function digestOf(string $secret): string
     {
         return hash('sha256', $secret);
     }
@@ -669,14 +669,14 @@ final class Host extends JournalModel implements ReadableModel
      */
     private function noteLinkFailure(string $route, int $status, CarbonImmutable $at): void
     {
-        $normalized = self::routeWithoutIds($route);
+        $normalised = self::routeWithoutIds($route);
         $kept = $this->link_failure;
 
-        if ($kept !== null && $kept->route !== $normalized) {
+        if ($kept !== null && $kept->route !== $normalised) {
             return;
         }
 
-        $this->link_failure = new HostLinkFailure($normalized, $kept->since ?? $at, $status);
+        $this->link_failure = new HostLinkFailure($normalised, $kept->since ?? $at, $status);
     }
 
     private static function routeWithoutIds(string $route): string
@@ -760,11 +760,11 @@ final class Host extends JournalModel implements ReadableModel
     /**
      * The host a secret belongs to, if it is enrolled and not revoked.
      *
-     * @throws HostCredentialRejected
+     * @throws HostCredentialRefused
      */
     public static function findForSecret(string $secret): self
     {
-        $host = self::query()->withSecret($secret)->firstOr(HostCredentialRejected::throwing()->unknown());
+        $host = self::query()->withSecret($secret)->firstOr(HostCredentialRefused::throwing()->unknown());
         $host->assertNotRevoked();
 
         return $host;
@@ -854,7 +854,7 @@ final class Host extends JournalModel implements ReadableModel
     #[Scope]
     protected function withSecret(Builder $query, string $secret): void
     {
-        $query->where('credential_hash', self::hashOf($secret));
+        $query->where('credential_hash', self::digestOf($secret));
     }
 
     /**

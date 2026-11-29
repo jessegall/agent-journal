@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { useHostProp } from '@kit/hostProp';
+import { useHostProp } from '@library/hostProp';
 import { router } from '@inertiajs/vue3';
 import { computed, nextTick, ref, useTemplateRef } from 'vue';
-import Block from '@kit/Block';
-import CommentBar from '@kit/CommentBar';
-import CommentThread from '@kit/CommentThread';
-import LineCommentable from '@kit/LineCommentable';
-import MenuItem from '@kit/MenuItem';
-import MenuTrigger from '@kit/MenuTrigger';
-import Button from '@kit/Button';
+import Block from '@library/Block';
+import CommentBar from '@library/CommentBar';
+import CommentThread from '@library/CommentThread';
+import LineCommentable from '@library/LineCommentable';
+import MenuItem from '@library/MenuItem';
+import MenuTrigger from '@library/MenuTrigger';
+import Button from '@library/Button';
 import type { DocumentCommentsPartData } from '@generated/types/documents';
-import { draftFor, sendLineComment } from '@kit/lineComments';
+import { draftFor, sendLineComment } from '@library/lineComments';
 
 /**
  * A document's text drawn as its Markdown blocks for a reader to comment on: select text or press Comment (C) on a

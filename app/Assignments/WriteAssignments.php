@@ -10,8 +10,8 @@ use App\Agents\Enums\AccessType;
 use App\Assignments\Contracts\AssignmentProviders;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Assignments\Contracts\AssignmentWriter;
+use App\Assignments\Contracts\CleanupAssignmentWriter;
 use App\Assignments\Contracts\JournalAssignmentWriter;
-use App\Assignments\Contracts\MaintenanceAssignmentWriter;
 use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Assignments\Enums\AssignmentReason;
 use App\Assignments\Exceptions\AssignmentConflict;
@@ -35,8 +35,8 @@ use Closure;
  */
 final readonly class WriteAssignments implements
     AssignmentWriter,
-    JournalAssignmentWriter,
-    MaintenanceAssignmentWriter
+    CleanupAssignmentWriter,
+    JournalAssignmentWriter
 {
     public function __construct(
         private CurrentActor $actors,
@@ -57,11 +57,11 @@ final readonly class WriteAssignments implements
         return $this->assignAdmitted($this->admission->admitPublic($record, $recipient));
     }
 
-    public function assignForMaintenance(RecordIdentity $record, AssigneeIdentity $recipient): AssignmentResult
+    public function assignForCleanup(RecordIdentity $record, AssigneeIdentity $recipient): AssignmentResult
     {
         $this->transaction->assertOpen();
 
-        return $this->assignAdmitted($this->admission->admitMaintenance($record, $recipient));
+        return $this->assignAdmitted($this->admission->admitCleanup($record, $recipient));
     }
 
     public function assignForJournal(JournalAssignment $assignment): AssignmentResult

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Dialog from "@kit/Dialog";
+import Dialog from "@library/Dialog";
 import type { AgentOptionData } from "@generated/types/chat";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import {

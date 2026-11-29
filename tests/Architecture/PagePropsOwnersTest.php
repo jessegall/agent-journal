@@ -34,7 +34,7 @@ final class PagePropsOwnersTest extends TestCase
     {
         $this->journal->owner();
 
-        $this->assertNoFindings($this->unownedKeys(HandleInertiaRequests::class), self::HOW_TO_FIX);
+        $this->assertNoResults($this->unownedKeys(HandleInertiaRequests::class), self::HOW_TO_FIX);
     }
 
     public function test_a_shared_prop_without_an_owner_is_named(): void

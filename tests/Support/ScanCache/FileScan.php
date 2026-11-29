@@ -22,5 +22,5 @@ interface FileScan
     /**
      * @return list<TFinding> plain values that survive serialize and unserialize
      */
-    public function findingsIn(ParsedFile $file): array;
+    public function resultsIn(ParsedFile $file): array;
 }

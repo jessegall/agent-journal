@@ -102,13 +102,13 @@ function prepareWorkerDatabases(string $root, array $environment, int $processes
     $template = "{$database}_template";
     $server = holdRunDatabases($root, $database);
     dropDatabasesOfRemovedWorktrees($server, $root, $database);
-    $fingerprint = run(['php', 'tests/bin/migration-fingerprint.php'], $environment, $root, true);
+    $digest = run(['php', 'tests/bin/migration-fingerprint.php'], $environment, $root, true);
     $stored = $server->prepare(
         "select shobj_description(oid, 'pg_database') from pg_database where datname = ?",
     );
     $stored->execute([$template]);
 
-    if ($stored->fetchColumn() !== $fingerprint) {
+    if ($stored->fetchColumn() !== $digest) {
         $server->exec(sprintf('drop database if exists "%s" with (force)', $template));
         $server->exec(sprintf('create database "%s"', $template));
         run(
@@ -117,14 +117,14 @@ function prepareWorkerDatabases(string $root, array $environment, int $processes
             $root,
             true,
         );
-        $server->exec(sprintf('comment on database "%s" is %s', $template, $server->quote($fingerprint)));
+        $server->exec(sprintf('comment on database "%s" is %s', $template, $server->quote($digest)));
     }
 
     foreach (range(1, $processes) as $token) {
         $worker = "{$database}_test_{$token}";
         $server->exec(sprintf('drop database if exists "%s" with (force)', $worker));
         $server->exec(sprintf('create database "%s" template "%s"', $worker, $template));
-        $server->exec(sprintf('comment on database "%s" is %s', $worker, $server->quote($fingerprint)));
+        $server->exec(sprintf('comment on database "%s" is %s', $worker, $server->quote($digest)));
     }
 
     return $server;

@@ -8,11 +8,11 @@ use App\Accounts\Enums\CommandEntry;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\SystemActor;
 use App\Assignments\AutoAssignmentOutcome;
-use App\Assignments\Commands\AssignRecordForMaintenance\AssignRecordForMaintenanceCommand;
+use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupCommand;
 use App\Assignments\Commands\ClaimAutoAssignment\ClaimAutoAssignmentCommand;
 use App\Assignments\Commands\EnableAutoAssignment\EnableAutoAssignmentCommand;
 use App\Assignments\Contracts\AutoAssignmentResolver;
-use App\Assignments\Contracts\MaintenanceAssignmentWriter;
+use App\Assignments\Contracts\CleanupAssignmentWriter;
 use App\Assignments\Enums\AutoAssignmentClaimType;
 use App\Assignments\Exceptions\AssignmentConflict;
 use App\Bootstrap\Contracts\Domains\DomainAvailability;
@@ -25,7 +25,7 @@ use App\Support\ActorReference;
 use App\Support\AutoAssignmentFact;
 use App\Support\AutoAssignmentInput;
 use App\Support\AutoAssignmentKey;
-use App\Support\PoolReference;
+use App\Support\CandidatesReference;
 use App\Values\TrustedEntryAuthority;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskType;
@@ -105,7 +105,7 @@ final class ClaimAutoAssignmentTest extends TestCase
     {
         $record = Task::factory()->create()->assignmentIdentity();
         $this->enable($this->key);
-        $this->mock(MaintenanceAssignmentWriter::class)->shouldReceive('assignForMaintenance')->once()->andThrow(
+        $this->mock(CleanupAssignmentWriter::class)->shouldReceive('assignForMaintenance')->once()->andThrow(
             AssignmentConflict::heldByAnother($record),
         );
 
@@ -119,25 +119,25 @@ final class ClaimAutoAssignmentTest extends TestCase
         $this->assertThrows(
             fn () => $this->claim($this->key, 'different.scope'),
             EngineAccessRefused::class,
-            AssignRecordForMaintenanceCommand::FILL_SCOPE,
+            AssignRecordForCleanupCommand::FILL_SCOPE,
         );
     }
 
     private function enable(AutoAssignmentKey $key): void
     {
-        $input = new AutoAssignmentInput($key, new PoolReference('tasks.open', null, []), 1);
+        $input = new AutoAssignmentInput($key, new CandidatesReference('tasks.open', null, []), 1);
         $this->app->make(CommandBus::class)->run(new EnableAutoAssignmentCommand($input, 0));
     }
 
     private function claim(
         AutoAssignmentKey $key,
-        string $scope = AssignRecordForMaintenanceCommand::FILL_SCOPE,
+        string $scope = AssignRecordForCleanupCommand::FILL_SCOPE,
     ): AutoAssignmentOutcome {
         $this->app->make(CurrentActorSetter::class)->set(new SystemActor(), new TrustedEntryAuthority('engine pass'));
         $access = $this->app->make(EngineAccess::class);
 
-        return $access->withinMaintenance($scope, fn () => $this->app->make(CommandEntrance::class)->through(
-            CommandEntry::EngineMaintenance,
+        return $access->withinCleanup($scope, fn () => $this->app->make(CommandEntrance::class)->through(
+            CommandEntry::EngineCleanup,
             fn () => $this->app->make(CommandBus::class)->run(new ClaimAutoAssignmentCommand($key)),
         ));
     }

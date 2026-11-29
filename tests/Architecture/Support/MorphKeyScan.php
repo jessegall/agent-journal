@@ -29,9 +29,9 @@ final class MorphKeyScan
     /**
      * @return list<string>
      */
-    public static function findingsIn(ParsedFile $file): array
+    public static function resultsIn(ParsedFile $file): array
     {
-        $findings = [];
+        $results = [];
 
         foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
             if (! self::isMorphable($class)) {
@@ -43,11 +43,11 @@ final class MorphKeyScan
 
             if ($key !== null && ! in_array($key, $morphedBy, true)) {
                 $name = $class->namespacedName?->toString() ?? $file->path;
-                $findings[] = "{$name}::".self::KEY_CONSTANT." names {$key}, which is no #[PropertyForMorph] property";
+                $results[] = "{$name}::".self::KEY_CONSTANT." names {$key}, which is no #[PropertyForMorph] property";
             }
         }
 
-        return $findings;
+        return $results;
     }
 
     private static function isMorphable(Class_ $class): bool

@@ -66,7 +66,7 @@ final class CommandBaseTest extends TestCase
         $this->assertNull($grammar->problemWithProperties(BoundItem::class));
         $this->assertSame(['title' => 'Seeds', 'quantity' => 3], get_object_vars($bound));
         $this->assertSame(PlainValue::of($item), PlainValue::of($bound));
-        $this->assertSame(PlainValue::fingerprintOf($item), PlainValue::fingerprintOf($bound));
+        $this->assertSame(PlainValue::digestOf($item), PlainValue::digestOf($bound));
     }
 
     public function test_the_lifecycle_methods_are_final_and_an_unbound_read_names_the_command(): void

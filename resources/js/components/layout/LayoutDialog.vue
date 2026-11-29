@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { router, usePage } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
-import Button from "@/components/kit/Button.vue";
+import Button from "@/components/library/Button.vue";
 import { useGuidedCreation } from "@/components/creation/guidedCreation";
-import Dialog from "@/components/kit/Dialog.vue";
-import DraftedBanner from "@/components/kit/DraftedBanner.vue";
-import Icon from "@/components/kit/Icon.vue";
-import MenuGroup from "@/components/kit/MenuGroup.vue";
-import MenuItem from "@/components/kit/MenuItem.vue";
-import MenuItemLabel from "@/components/kit/MenuItemLabel.vue";
-import MenuItemSub from "@/components/kit/MenuItemSub.vue";
-import SplitButton from "@/components/kit/SplitButton.vue";
+import Dialog from "@/components/library/Dialog.vue";
+import DraftedBanner from "@/components/library/DraftedBanner.vue";
+import Icon from "@/components/library/Icon.vue";
+import MenuGroup from "@/components/library/MenuGroup.vue";
+import MenuItem from "@/components/library/MenuItem.vue";
+import MenuItemLabel from "@/components/library/MenuItemLabel.vue";
+import MenuItemSub from "@/components/library/MenuItemSub.vue";
+import SplitButton from "@/components/library/SplitButton.vue";
 import type { LayoutPartData } from "@/generated/types/core";
 import LayoutConfirmation from "./LayoutConfirmation.vue";
 import LayoutPart from "./LayoutPart.vue";

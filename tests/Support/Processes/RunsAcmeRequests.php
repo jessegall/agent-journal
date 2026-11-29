@@ -12,7 +12,7 @@ use App\CommandRules\Commands\ProposeReader\ProposeReaderCommand;
 use App\CommandRules\Commands\ProveReader\ProveReaderCommand;
 use App\CommandRules\Commands\SettleSample\SettleSampleCommand;
 use App\CommandRules\Commands\StartSample\StartSampleCommand;
-use App\CommandRules\Enums\RequestHoldReason;
+use App\CommandRules\Enums\RequestPauseReason;
 use App\CommandRules\Values\OwnerApproval;
 use App\CommandRules\Values\ReaderApproval;
 use App\CommandRules\Values\RecordRule;
@@ -48,7 +48,7 @@ trait RunsAcmeRequests
 
     TEXT;
 
-    private const string FINDINGS_OUTPUT = <<<'TEXT'
+    private const string RESULTS_OUTPUT = <<<'TEXT'
     {"test":"a","status":"fail"}
     {"passed":0,"failed":1}
 
@@ -70,7 +70,7 @@ trait RunsAcmeRequests
             str_repeat('a', 64),
             'acme verify',
             sys_get_temp_dir(),
-            RequestHoldReason::UnknownCommand,
+            RequestPauseReason::UnknownCommand,
         ));
         $this->journal->runAsStart(
             $this->start,
@@ -148,11 +148,11 @@ trait RunsAcmeRequests
     private function approvePair(): void
     {
         $passed = $this->sample(0, self::PASSED_OUTPUT, isRead: true);
-        $findings = $this->sample(1, self::FINDINGS_OUTPUT, isRead: true);
+        $results = $this->sample(1, self::RESULTS_OUTPUT, isRead: true);
         $reader = $this->reader();
         $proof = $this->journal->runAsStart(
             $this->start,
-            new ProveReaderCommand($this->requestId, $reader, [$passed, $findings]),
+            new ProveReaderCommand($this->requestId, $reader, [$passed, $results]),
         );
         $approval = new OwnerApproval(1, 0, [new ReaderApproval($reader, $proof)], 'proven');
 

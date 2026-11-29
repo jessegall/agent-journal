@@ -55,9 +55,9 @@ final class ShippedReadersTest extends TestCase
     {
         $read = new DeclarativeReader($reader->reader, $reader->contract, "{$reader->tool}-{$reader->version}");
         $frame = new OutputFrame(OutputStream::Stdout, 0, $reader->outputOf($sample));
-        $assessment = $read->finish($read->read(new ReaderCheckpoint(), $frame), $sample->end());
+        $result = $read->finish($read->read(new ReaderCheckpoint(), $frame), $sample->end());
         $outcome = $reader->exits->outcomeOf($sample->exit);
-        $accepted = $assessment->problems === [] && $outcome->acceptsClaim($assessment->claimed)
+        $accepted = $result->problems === [] && $outcome->acceptsClaim($result->claimed)
             && $outcome !== Outcome::ExecutionError;
         $name = "{$reader->tool} {$sample->file}";
 
@@ -67,11 +67,11 @@ final class ShippedReadersTest extends TestCase
             return;
         }
 
-        $this->assertSame([], array_map(fn ($problem) => $problem->explanation, $assessment->problems));
+        $this->assertSame([], array_map(fn ($problem) => $problem->explanation, $result->problems));
         $this->assertSame($sample->proves, $outcome->value);
         $this->assertTrue(
-            $outcome->acceptsClaim($assessment->claimed),
-            $name.'/'.$assessment->claimed->value,
+            $outcome->acceptsClaim($result->claimed),
+            $name.'/'.$result->claimed->value,
         );
     }
 }

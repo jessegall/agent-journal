@@ -1,3 +1,0 @@
-// The shared kit a domain's components import as @kit/protectedView: the generation a protected view clears on,
-// whether a prop is revealed, and what a view clears on a denial.
-export { isAnswerCurrent, isRevealed, onPurge, protectedViewGeneration, purge } from '@/composables/protectedView';

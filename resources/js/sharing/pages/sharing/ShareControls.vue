@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { ShareControlsPartData } from '@generated/types/sharing';
-import { keyedPost } from '@kit/keyedPost';
+import { keyedPost } from '@library/keyedPost';
 import { revealShareLink } from '@generated/routes/sharing';
 import { router, usePage } from '@inertiajs/vue3';
-import FormErrors from '@kit/FormErrors';
-import Button from '@kit/Button';
+import FormErrors from '@library/FormErrors';
+import Button from '@library/Button';
 import { ref, watch } from 'vue';
 
 /**

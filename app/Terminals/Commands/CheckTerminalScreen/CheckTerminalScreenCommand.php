@@ -6,7 +6,7 @@ namespace App\Terminals\Commands\CheckTerminalScreen;
 
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
-use App\Policies\AgentMaintenancePolicy;
+use App\Policies\AgentCleanupPolicy;
 use App\Support\Command;
 
 /**
@@ -14,7 +14,7 @@ use App\Support\Command;
  *
  * @extends Command<string>
  */
-#[Authorize(AgentMaintenancePolicy::class, AccessType::Read)]
+#[Authorize(AgentCleanupPolicy::class, AccessType::Read)]
 final readonly class CheckTerminalScreenCommand extends Command
 {
     public function __construct(

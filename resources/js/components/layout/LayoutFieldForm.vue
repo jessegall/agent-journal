@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, useId } from "vue";
-import Field from "@/components/kit/Field.vue";
-import Input from "@/components/kit/Input.vue";
+import Field from "@/components/library/Field.vue";
+import Input from "@/components/library/Input.vue";
 import { useWindowReload } from "@/framework/useWindowQuery";
 import type { LayoutFieldData, LayoutPartData } from "@/generated/types/core";
 

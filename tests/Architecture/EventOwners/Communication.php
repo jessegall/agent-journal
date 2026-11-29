@@ -20,11 +20,11 @@ use App\Events\Messages\MessageSent;
 use App\Events\Messages\NotificationReceiptHidden;
 use App\Events\Messages\NotificationReceiptRead;
 use App\Events\Messages\NotificationReceiptRevealed;
+use App\Events\Messages\NotificationsCancelled;
 use App\Events\Messages\NotificationsChanged;
 use App\Events\Messages\NotificationsMarkAllAdvanced;
 use App\Events\Messages\NotificationsMarkAllFinished;
 use App\Events\Messages\NotificationsMarkAllStarted;
-use App\Events\Messages\NotificationsWithdrawn;
 use App\Events\Messages\UserPresenceConfirmed;
 use App\Models\Agents\Agent;
 use App\Support\ActorReference;
@@ -86,7 +86,7 @@ return [
         'producers' => [],
         'sample' => fn () => new NotificationsChanged('scope'),
     ],
-    NotificationsWithdrawn::class => [
+    NotificationsCancelled::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [

@@ -9,7 +9,7 @@ use App\Sessions\StartRemedy;
 
 /**
  * Why no account could start a start of a driver, safe to notify the agent that asked.
- * It stays apart from AccountNoticeReason on purpose: an agent may learn only these, never a rejected sign-in
+ * It stays apart from AccountNoticeReason on purpose: an agent may learn only these, never a refused sign-in
  * or a provider limit, which only the owner's account notices carry.
  */
 enum StartUnavailableReason: string

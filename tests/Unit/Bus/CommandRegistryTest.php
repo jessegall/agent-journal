@@ -42,7 +42,7 @@ use Tests\Fixtures\Bus\Shop\Commands\LimitedItem\LimitedItemCommand;
 use Tests\Fixtures\Bus\Shop\Commands\LookupItem\LookupItemCommand;
 use Tests\Fixtures\Bus\Shop\Commands\LooseItem\LooseItemCommand;
 use Tests\Fixtures\Bus\Shop\Commands\MisnamedFieldItem\MisnamedFieldItemCommand;
-use Tests\Fixtures\Bus\Shop\Commands\MutableLabeledItem\MutableLabeledItemCommand;
+use Tests\Fixtures\Bus\Shop\Commands\MutableLabeledItem\MutableLabelledItemCommand;
 use Tests\Fixtures\Bus\Shop\Commands\NoHandlerItem\NoHandlerItemCommand;
 use Tests\Fixtures\Bus\Shop\Commands\OpenItem\OpenItemCommand;
 use Tests\Fixtures\Bus\Shop\Commands\PartsItem\PartsItemCommand;
@@ -257,7 +257,7 @@ final class CommandRegistryTest extends TestCase
     public function test_a_carried_value_with_a_property_that_can_change_is_refused(): void
     {
         $this->refusedWith(CommandDeclarationInvalid::class, 'final readonly', [
-            $this->shop([MutableLabeledItemCommand::class]),
+            $this->shop([MutableLabelledItemCommand::class]),
         ]);
     }
 

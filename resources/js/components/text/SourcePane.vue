@@ -2,8 +2,8 @@
 import { router } from "@inertiajs/vue3";
 import { computed, onMounted, ref, watch } from "vue";
 import type { TextPart } from "@/generated/types/core";
-import Button from "@/components/kit/Button.vue";
-import Input from "@/components/kit/Input.vue";
+import Button from "@/components/library/Button.vue";
+import Input from "@/components/library/Input.vue";
 import { describeRange, quoteIn, type TextRangeChoice } from "./textRange";
 
 /**

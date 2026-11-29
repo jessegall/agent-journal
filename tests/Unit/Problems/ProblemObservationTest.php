@@ -18,7 +18,7 @@ use Tests\TestCase;
  */
 final class ProblemObservationTest extends TestCase
 {
-    public function test_a_diagnostic_repeated_with_a_new_time_keeps_its_fingerprint(): void
+    public function test_a_diagnostic_repeated_with_a_new_time_keeps_its_digest(): void
     {
         $first = $this->observation();
         $again = $this->observation(
@@ -27,32 +27,32 @@ final class ProblemObservationTest extends TestCase
             title: 'mac-1.home still fails',
         );
 
-        $this->assertSame($first->fingerprint(), $again->fingerprint());
+        $this->assertSame($first->digest(), $again->digest());
     }
 
-    public function test_a_changed_reason_gets_a_new_fingerprint(): void
+    public function test_a_changed_reason_gets_a_new_digest(): void
     {
         $first = $this->observation();
         $changed = $this->observation(reasonCode: ProblemReason::CallUnreachable, reason: 'TLS handshake timed out.');
 
-        $this->assertNotSame($first->fingerprint(), $changed->fingerprint());
+        $this->assertNotSame($first->digest(), $changed->digest());
     }
 
-    public function test_severity_advice_command_and_release_each_change_the_fingerprint(): void
+    public function test_severity_advice_command_and_release_each_change_the_digest(): void
     {
-        $first = $this->observation()->fingerprint();
+        $first = $this->observation()->digest();
 
-        $this->assertNotSame($first, $this->observation(severity: ProblemSeverity::Warning)->fingerprint());
-        $this->assertNotSame($first, $this->observation(advice: 'Enroll it again from Hosts.')->fingerprint());
-        $this->assertNotSame($first, $this->observation(command: 'docker compose logs host')->fingerprint());
-        $this->assertNotSame($first, $this->observation(targetRelease: '6.2.0')->fingerprint());
+        $this->assertNotSame($first, $this->observation(severity: ProblemSeverity::Warning)->digest());
+        $this->assertNotSame($first, $this->observation(advice: 'Enroll it again from Hosts.')->digest());
+        $this->assertNotSame($first, $this->observation(command: 'docker compose logs host')->digest());
+        $this->assertNotSame($first, $this->observation(targetRelease: '6.2.0')->digest());
     }
 
-    public function test_another_subject_gets_another_fingerprint(): void
+    public function test_another_subject_gets_another_digest(): void
     {
         $this->assertNotSame(
-            $this->observation()->fingerprint(),
-            $this->observation(subject: new ProblemSubject(ProblemType::HostLink, 'host-2'))->fingerprint(),
+            $this->observation()->digest(),
+            $this->observation(subject: new ProblemSubject(ProblemType::HostLink, 'host-2'))->digest(),
         );
     }
 

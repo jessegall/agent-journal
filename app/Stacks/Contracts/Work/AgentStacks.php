@@ -6,7 +6,7 @@ namespace App\Stacks\Contracts\Work;
 
 use App\Stacks\AgentState;
 use App\Stacks\Exceptions\FrameNotHeld;
-use App\Stacks\References\Exceptions\ActivationDeclined;
+use App\Stacks\References\Exceptions\ActivationRefused;
 use App\Support\ActorReference;
 use App\Values\StackTarget;
 
@@ -25,7 +25,7 @@ interface AgentStacks
      * Pushes a state the caller requires: afterwards the stack holds it as live work for its own agent, the state
      * already there included, or the activation is refused and rolls back.
      *
-     * @throws ActivationDeclined
+     * @throws ActivationRefused
      */
     public function activate(StackTarget $target, AgentState $state): void;
 
@@ -40,7 +40,7 @@ interface AgentStacks
      * Pushes a state the caller requires onto each stack the acting actor works in now, as activate does; an actor
      * that runs no session gets nothing.
      *
-     * @throws ActivationDeclined
+     * @throws ActivationRefused
      */
     public function activateForCaller(AgentState $state): void;
 

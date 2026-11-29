@@ -382,9 +382,9 @@ NavigationItem::page('list', 'Plans', Icon::Plan, group: 'Work', position: 200)
 ## 4. Files and the browser build
 
 - **Domain Vue.** A domain's Vue lives in `<domain folder>/Resources/js`. Its PHP readers, Data and action controllers live in its usual type folders.
-- **Shared kit.** The shell and the shared kit stay in `resources/js`.
+- **Shared kit.** The shell and the shared library stay in `resources/js`.
 - **Imports.** A domain's Vue may import only:
-  - `@kit/*`;
+  - `@library/*`;
   - its own `@domain/<name>/*`;
   - `@generated/types/<name>`;
   - `@generated/routes/<name>`.

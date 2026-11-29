@@ -6,7 +6,7 @@ namespace App\Terminals\Commands\ChooseTerminalDraft;
 
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
-use App\Policies\AgentMaintenancePolicy;
+use App\Policies\AgentCleanupPolicy;
 use App\Support\Command;
 use App\Terminals\Enums\TerminalDraftChoice;
 
@@ -16,7 +16,7 @@ use App\Terminals\Enums\TerminalDraftChoice;
  *
  * @extends Command<string>
  */
-#[Authorize(AgentMaintenancePolicy::class, AccessType::Read)]
+#[Authorize(AgentCleanupPolicy::class, AccessType::Read)]
 final readonly class ChooseTerminalDraftCommand extends Command
 {
     public function __construct(

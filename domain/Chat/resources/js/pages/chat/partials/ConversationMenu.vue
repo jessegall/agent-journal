@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import Button from "@kit/Button";
-import ListBox from "@kit/ListBox";
-import ChipButton from "@kit/ChipButton";
-import Popover from "@kit/Popover";
-import SearchField from "@kit/SearchField";
-import { useHostProp } from "@kit/hostProp";
+import Button from "@library/Button";
+import ListBox from "@library/ListBox";
+import ChipButton from "@library/ChipButton";
+import Popover from "@library/Popover";
+import SearchField from "@library/SearchField";
+import { useHostProp } from "@library/hostProp";
 import { computed, ref, useTemplateRef, watch } from "vue";
 import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
 import { CHAT_LIST_FILTERS, chatListRows, type ChatListFilter } from "../../../chatList";

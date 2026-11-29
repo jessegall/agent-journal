@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import Input from '@kit/Input';
-import { sendPageAction } from '@kit/pageActions';
+import Input from '@library/Input';
+import { sendPageAction } from '@library/pageActions';
 import { useForm } from '@inertiajs/vue3';
-import type { RecordCard } from '@kit/CoreTypes';
-import Button from '@kit/Button';
-import { addLink, removeLink } from '@kit/linkRoutes';
-import FormErrors from '@kit/FormErrors';
-import { formSendingHooks } from '@kit/usePageChanges';
+import type { RecordCard } from '@library/CoreTypes';
+import Button from '@library/Button';
+import { addLink, removeLink } from '@library/linkRoutes';
+import FormErrors from '@library/FormErrors';
+import { formSendingHooks } from '@library/usePageChanges';
 
 /**
  * The records this one is linked to that you may see, each opening its own page, and the picker that links another

@@ -72,7 +72,7 @@ another route or a public folder already uses all stop the start-up.
 A page or window component takes one required prop, `data`, typed with the reader's Data from
 `@generated/types/<domain>`; the page host unwraps the result. A component may import only its own files,
 `@domain/<itself>`, `@kit`, `@generated/types/<itself>` and `@generated/routes/<itself>`, and packages
-(`npm run imports:check`). `@kit/useWindowQuery` builds links that change only the window's own query.
+(`npm run imports:check`). `@library/useWindowQuery` builds links that change only the window's own query.
 
 ## Build and deploy
 

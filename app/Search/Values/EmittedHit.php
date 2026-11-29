@@ -17,7 +17,7 @@ final readonly class EmittedHit
         public string $sourceKey,
         public string $sourceLabel,
         public string $title,
-        public string $snippet,
+        public string $excerpt,
         public RecordIdentity $reference,
         public ScoreTier $score,
         public RecordLocation|null $location,
@@ -30,7 +30,7 @@ final readonly class EmittedHit
             $source->qualifiedKey,
             $source->label(),
             $result->title,
-            $result->snippet,
+            $result->excerpt,
             $result->reference,
             $result->score,
             $result->location,
@@ -41,9 +41,9 @@ final readonly class EmittedHit
     /**
      * The same hit with its optional excerpt left out, for an answer whose bytes are nearly full.
      */
-    public function withoutSnippet(): self
+    public function withoutExcerpt(): self
     {
-        return clone ($this, ['snippet' => '']);
+        return clone ($this, ['excerpt' => '']);
     }
 
     /**
@@ -68,7 +68,7 @@ final readonly class EmittedHit
             'searchable' => $this->sourceKey,
             'label' => $this->sourceLabel,
             'title' => $this->title,
-            'snippet' => $this->snippet,
+            'excerpt' => $this->excerpt,
             'reference' => [
                 'type' => $this->reference->type,
                 'id' => $this->reference->id,

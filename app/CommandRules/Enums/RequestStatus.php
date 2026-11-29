@@ -23,15 +23,15 @@ enum RequestStatus: string
     case AwaitingProof = 'awaiting_proof';
     case AwaitingApproval = 'awaiting_approval';
     case Active = 'active';
-    case Rejected = 'rejected';
-    case Withdrawn = 'withdrawn';
+    case Refused = 'rejected';
+    case Cancelled = 'withdrawn';
 
     /**
      * Whether the request still holds work: every state but the approved and the two closed ones.
      */
     public function isOpen(): bool
     {
-        return ! in_array($this, [self::Active, self::Rejected, self::Withdrawn], true);
+        return ! in_array($this, [self::Active, self::Refused, self::Cancelled], true);
     }
 
     /**
@@ -40,7 +40,7 @@ enum RequestStatus: string
     public function isClosed(): bool
     {
         return match ($this) {
-            self::Rejected, self::Withdrawn => true,
+            self::Refused, self::Cancelled => true,
             self::CollectingDeclaration, self::AwaitingSampleApproval, self::ReadyForSample, self::CapturingSample,
             self::AwaitingProof, self::AwaitingApproval, self::Active => false,
         };
@@ -84,7 +84,7 @@ enum RequestStatus: string
                 self::Active,
                 self::CollectingDeclaration,
             ],
-            self::Active, self::Rejected, self::Withdrawn => [],
+            self::Active, self::Refused, self::Cancelled => [],
         }, true);
     }
 
@@ -108,7 +108,7 @@ enum RequestStatus: string
             self::CapturingSample => ['the evidence sample run to end'],
             self::AwaitingProof => ["the journal's proof of the reader against real runs"],
             self::AwaitingApproval => ["a project owner's approval of the declaration, reader and proof"],
-            self::Active, self::Rejected, self::Withdrawn => [],
+            self::Active, self::Refused, self::Cancelled => [],
         };
     }
 
@@ -139,7 +139,7 @@ enum RequestStatus: string
             ),
             self::AwaitingApproval => "waiting for the owner to approve request {$requestId}'s declaration and proof",
             self::Active => 'none: the command is approved and runs',
-            self::Rejected, self::Withdrawn => 'none: the request is closed; a new attempt opens a new request',
+            self::Refused, self::Cancelled => 'none: the request is closed; a new attempt opens a new request',
         };
     }
 }

@@ -28,7 +28,7 @@ const result = computed(() => {
         return `${props.part.outcome} (receipt ${props.part.receiptId})`;
     }
 
-    return props.part.assessmentId === null
+    return props.part.resultId === null
         ? 'result unavailable: not assessed'
         : 'result unavailable';
 });

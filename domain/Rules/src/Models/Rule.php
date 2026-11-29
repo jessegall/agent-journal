@@ -20,7 +20,7 @@ use App\Values\ProjectOwner;
 use Carbon\CarbonImmutable;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Events\RuleApproved;
-use Domain\Rules\Events\RuleDenied;
+use Domain\Rules\Events\RuleRefused;
 use Domain\Rules\Events\RuleRemoved;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Exceptions\RuleNotProposed;
@@ -134,12 +134,12 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, Readabl
     }
 
     /**
-     * The proposed rule is denied and never holds.
+     * The proposed rule is refused and never holds.
      */
     public function deny(): void
     {
-        $this->closeProposal(RuleStatus::Denied);
-        $this->raise(new RuleDenied($this->id));
+        $this->closeProposal(RuleStatus::Refused);
+        $this->raise(new RuleRefused($this->id));
     }
 
     // ----------[ Predicates ]----------

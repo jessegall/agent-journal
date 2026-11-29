@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import Icon from '@/components/kit/Icon.vue';
-import IconButton from '@/components/kit/IconButton.vue';
-import ResizeGrip from '@/components/kit/ResizeGrip.vue';
-import WindowHeader from '@/components/kit/WindowHeader.vue';
+import Icon from '@/components/library/Icon.vue';
+import IconButton from '@/components/library/IconButton.vue';
+import ResizeGrip from '@/components/library/ResizeGrip.vue';
+import WindowHeader from '@/components/library/WindowHeader.vue';
 import {
     bringToFront,
     changeDetached,
@@ -12,9 +12,9 @@ import {
 } from '@/components/panes/arrangement';
 import type { DetachedWindow } from '@/components/panes/arrangement';
 import { usePaneLayout } from '@/components/panes/usePaneLayout';
-import Menu from '@/components/kit/Menu.vue';
-import MenuItem from '@/components/kit/MenuItem.vue';
-import MenuSeparator from '@/components/kit/MenuSeparator.vue';
+import Menu from '@/components/library/Menu.vue';
+import MenuItem from '@/components/library/MenuItem.vue';
+import MenuSeparator from '@/components/library/MenuSeparator.vue';
 
 /**
  * Version 5's floating window (kit/FloatWindow.vue): a 1 px border, 10 px radius and a deep shadow; a 34 px bar that

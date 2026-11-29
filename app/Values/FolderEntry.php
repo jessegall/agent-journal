@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Values;
 
 use App\Files\Enums\EntryType;
-use App\Files\Values\Fingerprint;
+use App\Files\Values\FileStat;
 
 /**
  * One entry of a listed folder: its path, what it is, and its fingerprint, so a caller need not stat it again. A
@@ -13,7 +13,7 @@ use App\Files\Values\Fingerprint;
  */
 final readonly class FolderEntry
 {
-    public function __construct(public FilePath $path, public EntryType $type, public Fingerprint $fingerprint) {}
+    public function __construct(public FilePath $path, public EntryType $type, public FileStat $stat) {}
 
     public function name(): string
     {

@@ -218,7 +218,7 @@ final class DeviceGrant extends JournalModel implements ReadableModel
 
     /**
      * Answers what a poll of a grant past its approval gets: the bearer went out once, so a repeated poll learns its
-     * reference to withdraw it, and a revoked grant says so.
+     * reference to cancel it, and a revoked grant says so.
      *
      * @throws DeviceGrantRefused
      */

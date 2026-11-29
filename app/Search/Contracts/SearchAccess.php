@@ -39,7 +39,7 @@ interface SearchAccess
     public function admitsOpen(SearchReader $reader, string $recordId): bool;
 
     /**
-     * The read that opens this record, or the passage at this location, such as tasks_read with its task_id.
+     * The read that opens this record, or the excerpt at this location, such as tasks_read with its task_id.
      */
     public function openAction(string $recordId, RecordLocation|null $location): OpenAction;
 

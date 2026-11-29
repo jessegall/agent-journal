@@ -21,7 +21,7 @@ use App\Values\NavigationUncertainty;
 final readonly class RaiseNavigationCommand extends Command
 {
     /**
-     * @param  list<string>  $declinedEntries
+     * @param  list<string>  $refusedEntries
      */
     public function __construct(
         public string $hostId,
@@ -30,6 +30,6 @@ final readonly class RaiseNavigationCommand extends Command
         public string $requestId,
         public int $attempt,
         public NavigationUncertainty $uncertainty,
-        public array $declinedEntries = [],
+        public array $refusedEntries = [],
     ) {}
 }

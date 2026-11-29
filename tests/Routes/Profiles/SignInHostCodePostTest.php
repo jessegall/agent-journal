@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Profiles;
 
-use App\Accounts\Commands\TakeSignInCode\TakeSignInCodeCommand;
+use App\Accounts\Commands\SendSignInCode\SendSignInCodeCommand;
 use App\Accounts\Values\SignInPoll;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -31,8 +31,8 @@ final class SignInHostCodePostTest extends GuardedRouteEntryTestCase
             ->payload([
                 'generation' => 1,
             ])
-            ->reply(TakeSignInCodeCommand::class, new SignInPoll(true, null))
-            ->expects(TakeSignInCodeCommand::class, [
+            ->reply(SendSignInCodeCommand::class, new SignInPoll(true, null))
+            ->expects(SendSignInCodeCommand::class, [
                 'hostId' => $host->hostId,
                 'attemptId' => $attemptId,
                 'generation' => 1,

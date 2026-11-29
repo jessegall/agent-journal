@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Projects;
 
 use App\Connections\Enums\CommandRunStatus;
-use App\Connections\Values\CommandFingerprint;
+use App\Connections\Values\CommandDigest;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Host;
 use App\Models\Projects\ProjectBinding;
@@ -112,7 +112,7 @@ final class CancelProjectCommandRunTest extends TestCase
             $start->agent->id,
             $binding,
             $argv,
-            CommandFingerprint::of($argv, '', $binding->id, $start->agent->id),
+            CommandDigest::of($argv, '', $binding->id, $start->agent->id),
             $worker,
         );
     }

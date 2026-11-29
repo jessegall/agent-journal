@@ -5,8 +5,8 @@
             "@/*": [
                 "./resources/js/*"
             ],
-            "@kit/*": [
-                "./resources/js/kit/*"
+            "@library/*": [
+                "./resources/js/library/*"
             ],
             "@generated/types/*": [
                 "./resources/js/generated/types/*"

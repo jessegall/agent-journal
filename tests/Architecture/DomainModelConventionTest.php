@@ -82,7 +82,7 @@ final class DomainModelConventionTest extends TestCase
             ...ModelConventions::readPolicyViolations($files),
         ];
 
-        $this->assertNoFindings($violations, BoundaryReport::of($violations, base_path()));
+        $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));
     }
 
     /**

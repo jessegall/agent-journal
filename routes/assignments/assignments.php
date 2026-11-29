@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Api\ListAssignmentPoolsController;
+use App\Http\Controllers\Api\ListAssignmentCandidatesController;
 use App\Http\Controllers\Assignments\AssignRecordController;
-use App\Http\Controllers\Assignments\AutoAssignmentPoolsController;
+use App\Http\Controllers\Assignments\AutoAssignmentCandidatesController;
 use App\Http\Controllers\Assignments\ConfigureAutoAssignmentController;
 use App\Http\Controllers\Assignments\DisableAutoAssignmentController;
 use App\Http\Controllers\Assignments\EnableAutoAssignmentController;
@@ -32,7 +32,7 @@ Route::middleware(['journal.agent', SubstituteBindings::class])
         $calls->register(App\Http\Controllers\Api\DisableAutoAssignmentController::class)->name('auto.disable');
         $calls->register(App\Http\Controllers\Api\ShowAutoAssignmentController::class)->name('auto.show');
         $calls->register(App\Http\Controllers\Api\ListAutoAssignmentsController::class)->name('auto.list');
-        $calls->register(ListAssignmentPoolsController::class)->name('auto.pools');
+        $calls->register(ListAssignmentCandidatesController::class)->name('auto.pools');
     });
 
 Route::middleware(['web', 'auth', 'journal.user'])
@@ -48,5 +48,5 @@ Route::middleware(['web', 'auth', 'journal.user'])
         Route::post('auto/disable', DisableAutoAssignmentController::class)->name('auto.disable');
         Route::get('auto/show', ShowAutoAssignmentController::class)->name('auto.show');
         Route::get('auto/list', ListAutoAssignmentsController::class)->name('auto.list');
-        Route::get('auto/pools', AutoAssignmentPoolsController::class)->name('auto.pools');
+        Route::get('auto/pools', AutoAssignmentCandidatesController::class)->name('auto.pools');
     });

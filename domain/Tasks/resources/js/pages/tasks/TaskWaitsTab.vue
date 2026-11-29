@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { nextTick, onMounted, ref, useTemplateRef, watch } from 'vue';
-import Button from '@kit/Button';
-import SwitchCase from '@kit/SwitchCase';
-import { useWindowReload } from '@kit/useWindowQuery';
+import Button from '@library/Button';
+import SwitchCase from '@library/SwitchCase';
+import { useWindowReload } from '@library/useWindowQuery';
 import { task as taskRoute } from '@generated/routes/tasks';
 import type { TaskWaitActionsData, TaskWaitItemData, TaskWaitsData } from '@generated/types/tasks';
 import TaskWaitDialog from './partials/TaskWaitDialog.vue';
@@ -12,7 +12,7 @@ import { taskStateLook } from '../../taskLooks';
 
 /**
  * A task's waits both ways: Waits for and Holds up, each line naming the other task, its state and whether the wait is
- * met, with a link. Removed and hidden tasks and waived waits say so; Add prerequisite, Remove and Waive appear only
+ * met, with a link. Removed and hidden tasks and skipped waits say so; Add prerequisite, Remove and Skip appear only
  * when the domain allows them, each in a dialog.
  */
 const props = defineProps<{
@@ -77,10 +77,10 @@ function stateText(item: TaskWaitItemData): string {
 }
 
 function metText(item: TaskWaitItemData): string {
-    if (item.waivedAt !== undefined) {
-        const when = new Date(item.waivedAt).toLocaleString();
+    if (item.skippedAt !== undefined) {
+        const when = new Date(item.skippedAt).toLocaleString();
 
-        return `Waived by ${item.waivedByType} ${item.waivedById} on ${when}: ${item.waiveReason}`;
+        return `Waived by ${item.skippedByType} ${item.skippedById} on ${when}: ${item.skipReason}`;
     }
 
     return item.isSatisfied ? 'Met' : 'Outstanding';
@@ -178,7 +178,7 @@ function spoken(direction: 'waitsFor' | 'holdsUp', item: TaskWaitItemData): stri
                                         >
                                     </template>
                                     <template
-                                        v-if="actions?.canWaive && !item.isSatisfied"
+                                        v-if="actions?.canSkip && !item.isSatisfied"
                                     >
                                         <Button
                                             size="small"

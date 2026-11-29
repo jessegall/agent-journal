@@ -95,7 +95,7 @@ final class ClientManifestTest extends TestCase
 
     public function test_two_domains_index_components_get_distinct_literal_imports_from_outside_app(): void
     {
-        $hash = $this->manifest([$this->library(), $this->shelf()])->write($this->root);
+        $digest = $this->manifest([$this->library(), $this->shelf()])->write($this->root);
         $components = File::get("{$this->root}/resources/js/generated/ui-manifest.ts");
 
         $this->assertStringContainsString(self::LIBRARY_COMPONENT, $components);
@@ -115,7 +115,7 @@ final class ClientManifestTest extends TestCase
             'vite.domains.ts',
             'resources/css/generated/domain-sources.css',
         ] as $file) {
-            $this->assertStringContainsString($hash, File::get("{$this->root}/{$file}"), $file);
+            $this->assertStringContainsString($digest, File::get("{$this->root}/{$file}"), $file);
         }
 
         $config = json_decode(File::get("{$this->root}/tsconfig.domains.json"), true);
@@ -151,11 +151,11 @@ final class ClientManifestTest extends TestCase
         $this->makeTemporaryFolder('ui-manifest-next');
         File::ensureDirectoryExists("{$this->root}/resources/js/pages/login");
         File::put("{$this->root}/resources/js/pages/login/Login.vue", '<template><div /></template>');
-        $nextHash = $next->write($this->root);
+        $nextDigest = $next->write($this->root);
         File::deleteDirectory($this->root);
         $this->root = $nextRoot;
         // The last file cannot be moved aside, so the generation fails after the others were already replaced.
-        File::ensureDirectoryExists("{$this->root}/bootstrap/cache/ui-components.php.{$nextHash}.previous/blocked");
+        File::ensureDirectoryExists("{$this->root}/bootstrap/cache/ui-components.php.{$nextDigest}.previous/blocked");
 
         try {
             $next->write($this->root);
