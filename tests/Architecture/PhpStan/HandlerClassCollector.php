@@ -6,12 +6,12 @@ namespace Tests\Architecture\PhpStan;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Stacks\AgentState;
+use App\Support\ReflectedMethod;
+use App\Support\Reflector;
 use PhpParser\Node;
 use PHPStan\Analyser\Scope;
 use PHPStan\Collectors\Collector;
 use PHPStan\Node\InClassNode;
-use ReflectionClass;
-use ReflectionMethod;
 
 /**
  * One class of the code: its ancestors, the class that declares the body of each of its methods, and the methods a
@@ -34,42 +34,42 @@ final class HandlerClassCollector implements Collector
     public function processNode(Node $node, Scope $scope): array
     {
         $class = $node->getClassReflection();
-        $native = $class->getNativeReflection();
+        $reflected = Reflector::of($class->getName());
         $bodies = [];
 
-        foreach ($native->getMethods() as $method) {
-            $bodies[$method->getName()] = $method->getDeclaringClass()->getName();
+        foreach ($reflected->methods() as $method) {
+            $bodies[$method->name()] = $method->declaringClass()->name();
         }
 
         return [
             $class->getName(),
             [...$class->getParentClassesNames(), ...array_keys($class->getInterfaces())],
             $bodies,
-            $native->isAbstract() || $native->isInterface() ? [] : $this->roots($class->getName(), $native),
+            $reflected->isAbstract() || $reflected->isInterface() ? [] : $this->roots($class->getName(), $reflected),
         ];
     }
 
     /**
-     * @param  ReflectionClass<object>  $native
+     * @param  Reflector<object>  $reflected
      * @return list<string>
      */
-    private function roots(string $class, ReflectionClass $native): array
+    private function roots(string $class, Reflector $reflected): array
     {
-        if ($native->implementsInterface(CommandHandler::class) && $native->hasMethod(self::HANDLE)) {
-            $handle = $native->getMethod(self::HANDLE);
+        if ($reflected->implements(CommandHandler::class) && $reflected->hasMethod(self::HANDLE)) {
+            $handle = $reflected->method(self::HANDLE);
 
-            return ["{$handle->getDeclaringClass()->getName()}::{$handle->getName()}"];
+            return ["{$handle->declaringClass()->name()}::{$handle->name()}"];
         }
 
-        if (! $native->isSubclassOf(AgentState::class)) {
+        if (! $reflected->isSubclassOf(AgentState::class)) {
             return [];
         }
 
         $own = array_filter(
-            $native->getMethods(ReflectionMethod::IS_PUBLIC),
-            fn (ReflectionMethod $method) => $method->getDeclaringClass()->getName() === $class,
+            $reflected->methods(),
+            fn (ReflectedMethod $method) => $method->isPublic() && $method->declaringClass()->name() === $class,
         );
 
-        return array_values(array_map(fn (ReflectionMethod $method) => "{$class}::{$method->getName()}", $own));
+        return array_values(array_map(fn (ReflectedMethod $method) => "{$class}::{$method->name()}", $own));
     }
 }

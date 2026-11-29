@@ -7,6 +7,7 @@ namespace Tests\Architecture\PhpStan;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandHandler;
+use App\Support\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\Stmt\Expression;
@@ -54,7 +55,7 @@ final class UnusedChildReplyRule implements Rule
             return [];
         }
 
-        if ($class->getNativeReflection()->getAttributes(AtomicChildren::class) !== []) {
+        if (Reflector::of($class->getName())->hasAttribute(AtomicChildren::class)) {
             return [];
         }
 

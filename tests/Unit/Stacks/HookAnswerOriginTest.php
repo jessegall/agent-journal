@@ -55,10 +55,12 @@ final class HookAnswerOriginTest extends TestCase
 
         $plain = $this->answer((function () use ($fact, $command): Generator {
             yield $fact;
+
             yield $command;
         })());
         $wrapped = $this->answer((function () use ($fact, $command): Generator {
             yield new AfterCommit($fact);
+
             yield $command;
         })());
 
@@ -73,7 +75,9 @@ final class HookAnswerOriginTest extends TestCase
 
         $answer = $this->answer((function () use ($state, $line): Generator {
             yield Decision::deny('no');
+
             yield $state;
+
             yield $line;
         })());
 
@@ -87,6 +91,7 @@ final class HookAnswerOriginTest extends TestCase
     {
         $this->assertThrows(fn () => $this->answer((function (): Generator {
             yield Decision::delegate();
+
             yield Decision::deny('no');
         })()), HookAnswerRefused::class);
         $this->assertThrows(fn () => $this->answer(Decision::allow()), HookAnswerRefused::class);

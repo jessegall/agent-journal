@@ -78,6 +78,7 @@ final class AnswerFrameTest extends TestCase
 
         $reply = $this->drive((function () use ($wrapped, $plain): Generator {
             $sent = yield new AfterCommit($wrapped);
+
             yield $plain;
 
             return $sent;

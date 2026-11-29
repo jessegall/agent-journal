@@ -19,8 +19,10 @@ final class DealCardsHandler implements CommandHandler
     public function handle(DealCardsCommand $command): Generator
     {
         $first = yield new DrawCardCommand($command->deck);
+
         yield new AfterCommit(new CardDeal($first));
         $second = yield new DrawCardCommand($command->deck);
+
         yield new AfterCommit(new CardDeal($second));
 
         if ($command->fails) {
