@@ -39,7 +39,7 @@ final class CreateMainAgentTest extends TestCase
         $actor = $this->journal->runAs('Owner', $command);
 
         $agent = Agent::query()->findOrFail($actor->id);
-        $this->assertEquals($this->localWorkspace(), $agent->workspace);
+        $this->assertEquals($this->localWorkspace(), $agent->chosenWorkspace()->get());
         $choice = AgentStartChoice::findFor($agent->id);
         $this->assertNotNull($choice);
         $this->assertSame(ProfileBase::mainAgent()->key, $agent->profile_key);

@@ -10,6 +10,7 @@ use App\Attributes\Commands\Authorize;
 use App\Attributes\Commands\RetainedActorRequestKey;
 use App\Policies\AgentPolicy;
 use App\Projects\Contracts\ProjectCommand;
+use App\Projects\Values\NoProject;
 use App\Projects\Values\ProjectWorkspace;
 use App\Support\ActorReference;
 use App\Support\Command;
@@ -28,7 +29,7 @@ use App\Values\ProjectOwner;
 final readonly class CreateMainAgentCommand extends Command implements ProjectCommand
 {
     public function __construct(
-        public ProjectWorkspace $workspace,
+        public ProjectWorkspace|NoProject $workspace,
         public string $driver,
         public string $model,
         public ChosenAccount|null $account,
@@ -37,6 +38,8 @@ final readonly class CreateMainAgentCommand extends Command implements ProjectCo
 
     public function owner(): ProjectOwner
     {
-        return ProjectOwner::ofProject($this->workspace->projectId);
+        return $this->workspace instanceof NoProject
+            ? ProjectOwner::global()
+            : ProjectOwner::ofProject($this->workspace->projectId);
     }
 }

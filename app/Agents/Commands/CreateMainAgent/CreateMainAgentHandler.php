@@ -41,12 +41,7 @@ final readonly class CreateMainAgentHandler implements CommandHandler
         $number = Agent::query()->count() + 1;
         $name = "Agent {$number}";
 
-        $actor = yield new CreateAgentCommand(
-            $name,
-            ProfileBase::mainAgent()->key,
-            $command->workspace->projectId,
-            $command->workspace,
-        );
+        $actor = yield new CreateAgentCommand($name, ProfileBase::mainAgent()->key, $command->workspace);
 
         AgentStartChoice::create($actor->id, $command->driver, $command->model, $command->account);
 

@@ -22,13 +22,13 @@ use App\Exceptions\ModelMissing;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Models\Inboxes\InboxMember;
-use App\Models\Support\Accessor;
 use App\Models\Support\HasProjectColumn;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectScope;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Values\NoProject;
 use App\Projects\Values\ProjectWorkspace;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
@@ -39,7 +39,6 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Override;
 use PhpOption\None;
@@ -49,13 +48,12 @@ use PhpOption\Some;
 /**
  * @property string $id
  * @property string $name
- * @property string $project_id
+ * @property string|null $project_id
  * @property string $profile_key
- * @property string $environment_id
- * @property ProjectSourceType $source_type
- * @property string $source_id
- * @property WorkspaceMode $workspace_mode
- * @property-read ProjectWorkspace $workspace
+ * @property string|null $environment_id
+ * @property ProjectSourceType|null $source_type
+ * @property string|null $source_id
+ * @property WorkspaceMode|null $workspace_mode
  * @property CarbonImmutable|null $retired_at
  * @property string|null $current_session_id
  * @property int $runtime_generation
@@ -100,19 +98,22 @@ final class Agent extends JournalModel implements
     // ----------[ Constructors ]----------
 
     /**
-     * A new agent working in the workspace, which starts with the profile of this key unless a start names another; its
-     * project and workspace never change.
+     * A new agent with the chosen workspace or no project, and the profile it uses by default.
      */
-    public static function create(string $name, string $profileKey, ProjectWorkspace $workspace): self
+    public static function create(string $name, string $profileKey, ProjectWorkspace|NoProject $workspace): self
     {
         $agent = new self();
         $agent->name = $name;
-        $agent->project_id = $workspace->projectId;
-        $agent->environment_id = $workspace->environmentId;
-        $agent->source_type = $workspace->sourceType;
-        $agent->source_id = $workspace->sourceId;
-        $agent->workspace_mode = $workspace->mode;
         $agent->profile_key = $profileKey;
+
+        if ($workspace instanceof ProjectWorkspace) {
+            $agent->project_id = $workspace->projectId;
+            $agent->environment_id = $workspace->environmentId;
+            $agent->source_type = $workspace->sourceType;
+            $agent->source_id = $workspace->sourceId;
+            $agent->workspace_mode = $workspace->mode;
+        }
+
         $agent->saveAndAssert();
 
         return $agent;
@@ -199,16 +200,23 @@ final class Agent extends JournalModel implements
         return $this->id;
     }
 
-    // ----------[ Accessors ]----------
-
     /**
-     * The workspace the agent was made to work in, as it was chosen then.
+     * The workspace the agent uses on its next start, if it has a project.
      *
-     * @return Attribute<ProjectWorkspace, never>
+     * @return Option<ProjectWorkspace>
      */
-    protected function workspace(): Attribute
+    public function chosenWorkspace(): Option
     {
-        return Accessor::get(fn (): ProjectWorkspace => new ProjectWorkspace(
+        if ($this->project_id === null) {
+            return None::create();
+        }
+
+        assert($this->environment_id !== null);
+        assert($this->source_type !== null);
+        assert($this->source_id !== null);
+        assert($this->workspace_mode !== null);
+
+        return Some::create(new ProjectWorkspace(
             $this->project_id,
             $this->environment_id,
             $this->source_type,

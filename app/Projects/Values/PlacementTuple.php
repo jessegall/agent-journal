@@ -37,7 +37,7 @@ final readonly class PlacementTuple
      */
     public static function current(ProjectBinding $binding, Agent $agent): self
     {
-        $workspace = $binding->workspace($agent->workspace->mode);
+        $workspace = $binding->workspace($agent->chosenWorkspace()->get()->mode);
 
         return new self(
             $workspace->projectId,

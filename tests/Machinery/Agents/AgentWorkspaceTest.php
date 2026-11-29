@@ -46,7 +46,7 @@ final class AgentWorkspaceTest extends TestCase
         $agent = Agent::create('Builder', 'writing-helper', $workspace);
         $agent->preferDriverType(DriverType::Headless);
 
-        $this->assertEquals($workspace, Agent::query()->findOrFail($agent->id)->workspace);
+        $this->assertEquals($workspace, Agent::query()->findOrFail($agent->id)->chosenWorkspace()->get());
     }
 
     public function test_an_environment_of_another_project_is_refused(): void

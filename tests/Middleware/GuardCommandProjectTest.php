@@ -13,6 +13,7 @@ use App\CommandRules\Enums\ReceiptStatus;
 use App\Exceptions\RecordUnavailable;
 use App\Models\Agents\Agent;
 use App\Projects\CurrentProject;
+use App\Projects\Values\ProjectWorkspace;
 use App\Values\ProjectOwner;
 use App\Values\ProjectSelection;
 use Tests\Fixtures\Projects\OwnedWrite;
@@ -35,8 +36,9 @@ final class GuardCommandProjectTest extends TestCase
 
     public function test_an_agent_naming_another_project_is_refused_with_a_receipt_and_no_row(): void
     {
-        $this->journal->owner()->project('Shop')->agent('Ada')->actAs('Ada');
-        $command = new CreateAgentCommand('Stranger', 'main-agent', $this->journal->projectCalled('Shop')->id);
+        $this->journal->owner()->project('Shop')->environment('Shop floor', 'Shop')->agent('Ada')->actAs('Ada');
+        $workspace = $this->journal->environmentCalled('Shop floor')->installation_workspace;
+        $command = new CreateAgentCommand('Stranger', 'main-agent', $workspace);
 
         $this->journal->assertRefused(CrossProjectWrite::class, fn () => $this->journal->run($command, 'key-1'));
 
@@ -76,7 +78,15 @@ final class GuardCommandProjectTest extends TestCase
     public function test_a_project_that_does_not_exist_is_refused_as_unavailable(): void
     {
         $this->journal->owner()->inAllProjects();
-        $command = new CreateAgentCommand('Stranger', 'main-agent', self::MISSING_PROJECT);
+        $local = $this->localWorkspace();
+        $workspace = new ProjectWorkspace(
+            self::MISSING_PROJECT,
+            $local->environmentId,
+            $local->sourceType,
+            $local->sourceId,
+            $local->mode,
+        );
+        $command = new CreateAgentCommand('Stranger', 'main-agent', $workspace);
 
         $this->journal->assertRefused(RecordUnavailable::class, fn () => $this->journal->run($command));
     }

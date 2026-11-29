@@ -53,7 +53,7 @@ final readonly class DispatchAgentHandler implements CommandHandler
         }
 
         // An omitted source is the parent's registered source, never the worktree the parent may run in.
-        $parentWorkspace = $parent->workspace;
+        $parentWorkspace = $parent->chosenWorkspace()->get();
         $sourceType = $command->sourceType ?? $parentWorkspace->sourceType;
         $sourceId = $command->sourceId ?? $parentWorkspace->sourceId;
 

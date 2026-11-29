@@ -149,7 +149,7 @@ final class PlayScenarioCommand extends Command
 
         foreach ($names as $name) {
             $made = $commands->run(
-                new CreateAgentCommand("{$name} {$play}", self::AGENT_PROFILE, $project, $workspace),
+                new CreateAgentCommand("{$name} {$play}", self::AGENT_PROFILE, $workspace),
             );
 
             $agents[$name] = $made->id;

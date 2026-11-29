@@ -8,6 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Policies\AgentPolicy;
 use App\Projects\Contracts\ProjectCommand;
+use App\Projects\Values\NoProject;
 use App\Projects\Values\ProjectWorkspace;
 use App\Support\ActorReference;
 use App\Support\Command;
@@ -15,8 +16,7 @@ use App\Values\ProjectOwner;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
- * Creates an agent of a project with a name and the profile it starts with, and answers its actor; its owner, such as
- * Subagents, decides who it serves.
+ * Creates a named agent with its starting profile and chosen workspace, and answers its actor.
  *
  * @extends Command<ActorReference>
  */
@@ -27,13 +27,13 @@ final readonly class CreateAgentCommand extends Command implements ProjectComman
         #[Required]
         public string $name,
         public string $profileKey,
-        public string $projectId,
-        // The workspace a delegated subagent was dispatched to; without one the project's default environment is used.
-        public ProjectWorkspace|null $workspace = null,
+        public ProjectWorkspace|NoProject $workspace,
     ) {}
 
     public function owner(): ProjectOwner
     {
-        return ProjectOwner::ofProject($this->projectId);
+        return $this->workspace instanceof NoProject
+            ? ProjectOwner::global()
+            : ProjectOwner::ofProject($this->workspace->projectId);
     }
 }
