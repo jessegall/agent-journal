@@ -9,6 +9,7 @@ use App\Agents\Values\SupervisorChangeReceipt;
 use App\Asks\Contracts\AskType;
 use App\Asks\Exceptions\SupervisorRouteRefused;
 use App\Asks\Values\SupervisorRoute;
+use App\Bus\AdvisoryLock;
 use App\Exceptions\SupervisorRouteInvalid;
 use App\Models\Agents\Agent;
 use App\Models\Asks\Ask;
@@ -19,14 +20,20 @@ use App\Sessions\Contracts\ProfileResolver;
 use App\Support\ActorReference;
 use App\Values\AskTypeKey;
 use App\Values\ProfileKey;
+use App\Values\SupervisorCoverage;
 use App\Values\SupervisorProfile;
 use App\Values\SupervisorRoutes;
 use App\Values\SupervisorTarget;
 
 final readonly class SupervisorDefinitions implements SupervisorDefinitionsContract
 {
+    /**
+     * The one lock on the supervisor graph: a route is read or changed by one transaction at a time.
+     */
+    public const string GRAPH_LOCK = 'journal.supervisor-routes';
+
     public function __construct(
-        private SupervisorGraphLock $lock,
+        private AdvisoryLock $lock,
         private ProfileResolver $profiles,
         private SupervisorCoverageReader $coverage,
         private AskTypeRegistry $types,
@@ -34,7 +41,22 @@ final readonly class SupervisorDefinitions implements SupervisorDefinitionsContr
 
     public function validate(array $proposed): array
     {
-        $this->lock->acquire();
+        return $this->lock->lock(self::GRAPH_LOCK, fn () => $this->coverageOf($proposed));
+    }
+
+    public function change(ChangeSupervisorCommand $command): SupervisorChangeReceipt
+    {
+        return $this->lock->lock(self::GRAPH_LOCK, fn () => $this->applyChange($command));
+    }
+
+    /**
+     * The coverage of each proposed profile, once its routes are known and the graph stays acyclic.
+     *
+     * @param  list<SupervisorProfile>  $proposed
+     * @return array<string, list<SupervisorCoverage>>
+     */
+    private function coverageOf(array $proposed): array
+    {
         $profiles = $this->profileRoutes($proposed);
         $coverage = [];
 
@@ -48,10 +70,9 @@ final readonly class SupervisorDefinitions implements SupervisorDefinitionsContr
         return $coverage;
     }
 
-    public function change(ChangeSupervisorCommand $command): SupervisorChangeReceipt
+    private function applyChange(ChangeSupervisorCommand $command): SupervisorChangeReceipt
     {
         $author = $command->dispatchedBy();
-        $this->lock->acquire();
         $actor = $this->workingActor($command->actor);
         $profile = $this->profiles->snapshotFor(ProfileKey::from($actor->profile_key));
         $link = SupervisorLink::create($command->actor, $profile->supervisor);

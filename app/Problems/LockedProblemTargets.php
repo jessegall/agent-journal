@@ -27,7 +27,7 @@ final readonly class LockedProblemTargets
         }
 
         $host = Host::query()->whereKey($subject->id)->lockForUpdate()->first() ?? throw ProblemRefused::unavailable();
-        $problem = Problem::lock($problemId);
+        $problem = Problem::findLockedById($problemId);
 
         if ($problem->observation->subject->key() !== $subject->key()) {
             throw ProblemRefused::changed();

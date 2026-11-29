@@ -8,6 +8,7 @@ use App\Access\Exceptions\StackLockTimedOut;
 use App\Bus\CommandStops;
 use App\Bus\Contracts\Pipe;
 use App\Bus\EventUnitLifecycle;
+use App\Bus\TransactionSettings;
 use App\Bus\Values\CommandOutcome;
 use App\Bus\Values\CommandTransactionRun;
 use App\Reads\ReadMeter;
@@ -33,6 +34,7 @@ final readonly class StartTransaction implements Pipe
         private StackOperationDeadline $deadline,
         private CommandStops $stops,
         private EventUnitLifecycle $lifecycle,
+        private TransactionSettings $settings,
     ) {}
 
     /**
@@ -65,9 +67,8 @@ final readonly class StartTransaction implements Pipe
                 $this->database,
                 $run->name(),
                 function () use ($run, $next, $deadline): CommandOutcome {
-                    $this->database->statement('SET TRANSACTION ISOLATION LEVEL '.strtoupper($run->isolation->value));
-                    $this->database->statement("SET LOCAL lock_timeout = '{$deadline->lockMilliseconds()}ms'");
-                    $this->database->statement("SET LOCAL statement_timeout = '{$deadline->milliseconds}ms'");
+                    $this->settings->isolate($run->isolation);
+                    $this->settings->limit($deadline);
 
                     return $next($run);
                 },

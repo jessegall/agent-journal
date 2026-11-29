@@ -24,7 +24,7 @@ final readonly class ReconcileProblemHandler implements CommandHandler
     {
         $locked = $this->sources->lockSubject($command->subject, $command->scan);
         $check = $locked->check;
-        $problem = Problem::lockActive($command->subject);
+        $problem = Problem::findLockedActive($command->subject);
 
         if ($problem !== null) {
             $this->repairs->settleIfDue($problem, $locked->instruction);

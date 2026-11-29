@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions;
 
+use App\Bus\AdvisoryLock;
 use App\Exceptions\AgentBusy;
 use App\Exceptions\StartRefused;
 use App\Models\Agents\Agent;
@@ -13,7 +14,7 @@ use App\Sessions\Exceptions\AgentNotAvailable;
 use App\Support\Lifecycle\AgentLocks;
 use App\Values\SelectedDriver;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\DatabaseManager;
+use Closure;
 
 /**
  * Starts and ends the journal sessions of agents; a child session names its parent. A session starts under the agent's
@@ -22,22 +23,25 @@ use Illuminate\Database\DatabaseManager;
  */
 final readonly class AgentSessions
 {
-    private const int START_RESERVATION_LOCKS = 7_304_211;
-
     public function __construct(
         private AgentLocks $lifecycle,
         private BuiltInStartProfiles $builtInProfiles,
-        private DatabaseManager $databases,
+        private AdvisoryLock $lock,
     ) {}
 
     /**
      * Takes the agent's shared lifecycle lock for a start, the first lock every start takes, so a retirement waits
      * for it and a retired agent is refused; then the agent's exclusive start reservation until the commit, so a
-     * competing start waits and sees this one's session.
+     * competing start waits and sees this one's session. Both stay held past the work, until the transaction ends.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
      *
      * @throws StartRefused
      */
-    public function lockForStart(Agent $agent): void
+    public function lockForStart(Agent $agent, Closure $work): mixed
     {
         try {
             $this->lifecycle->lockShared($agent->id);
@@ -45,10 +49,7 @@ final readonly class AgentSessions
             throw StartRefused::forRetiredAgent($agent->id, $retired);
         }
 
-        $this->databases->connection()->statement(
-            'select pg_advisory_xact_lock(?, hashtext(?))',
-            [self::START_RESERVATION_LOCKS, $agent->id],
-        );
+        return $this->lock->lock("agent-start:{$agent->id}", $work);
     }
 
     /**
@@ -59,9 +60,9 @@ final readonly class AgentSessions
      */
     public function reserveStart(Agent $agent): void
     {
-        $this->lockForStart($agent);
+        $isRunning = $this->lockForStart($agent, fn () => AgentSession::query()->runningFor($agent->id)->exists());
 
-        if (AgentSession::query()->runningFor($agent->id)->exists()) {
+        if ($isRunning) {
             throw AgentBusy::forAgent($agent->id);
         }
     }
@@ -75,13 +76,13 @@ final readonly class AgentSessions
         string $requestId,
         AgentSession|null $parent = null,
     ): AgentSession {
-        $this->lockForStart($agent);
+        return $this->lockForStart($agent, function () use ($agent, $parent, $selection, $requestId): AgentSession {
+            $session = new AgentSession();
+            $session->startFor($agent, $parent, $this->pinned($agent, $selection), $requestId);
+            $agent->adoptRuntime($session);
 
-        $session = new AgentSession();
-        $session->startFor($agent, $parent, $this->pinned($agent, $selection), $requestId);
-        $agent->adoptRuntime($session);
-
-        return $session;
+            return $session;
+        });
     }
 
     /**

@@ -8,7 +8,7 @@ use App\Access\Contracts\EngineTargetAccess;
 use App\Access\Contracts\StackAdmission as StackAdmissionContract;
 use App\Access\StateEvents\StateEventScope;
 use App\Actors\Contracts\CurrentActor;
-use App\Bus\SessionAdvisoryLocks;
+use App\Bus\AdvisoryLock;
 use App\Contracts\Work\ActorStackSessions;
 use App\Support\StackOperationDeadline;
 use App\Values\StackTarget;
@@ -23,18 +23,13 @@ use Illuminate\Database\DatabaseManager;
 final class StackAdmission implements StackAdmissionContract
 {
     /**
-     * The first key of every stack lock, so no other advisory lock of the database meets it.
-     */
-    public const int FIRST_LOCK_KEY = 410_016;
-
-    /**
      * @var array<string, true>
      */
     private array $admitted = [];
 
     public function __construct(
         private readonly DatabaseManager $databases,
-        private readonly SessionAdvisoryLocks $locks,
+        private readonly AdvisoryLock $lock,
         private readonly ActorStackSessions $stackSessions,
         private readonly CurrentActor $actors,
         private readonly EngineTargetAccess $engine,
@@ -49,15 +44,23 @@ final class StackAdmission implements StackAdmissionContract
             return $work();
         }
 
-        $this->locks->lock(self::FIRST_LOCK_KEY, $sessionId, $deadline);
-        $this->admitted[$sessionId] = true;
+        return $this->lock->lockWithin(self::lockName($sessionId), $deadline, function () use ($sessionId, $work): mixed {
+            $this->admitted[$sessionId] = true;
 
-        try {
-            return $work();
-        } finally {
-            unset($this->admitted[$sessionId]);
-            $this->locks->unlock(self::FIRST_LOCK_KEY, $sessionId);
-        }
+            try {
+                return $work();
+            } finally {
+                unset($this->admitted[$sessionId]);
+            }
+        });
+    }
+
+    /**
+     * The name of the advisory lock that admits one operation at a time to a session's stack.
+     */
+    public static function lockName(string $sessionId): string
+    {
+        return "stack:{$sessionId}";
     }
 
     /**

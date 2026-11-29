@@ -10,12 +10,14 @@ use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
 use App\Events\Agents\AgentDispatchDecided;
+use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectMembership;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 /**
  * A subagent a parent asked for on another project, waiting for the owner: the parent and its session, where the
@@ -38,6 +40,7 @@ use Carbon\CarbonImmutable;
  * @property CarbonImmutable|null $decided_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read string $current_digest
  *
  * @mixin \Eloquent
  */
@@ -70,28 +73,23 @@ final class AgentDispatchRequest extends JournalModel implements ReadableModel
      */
     public function decide(DispatchDecision $decision, string $seenDigest): void
     {
-        if ($this->decision !== null) {
-            throw DispatchRefused::decidedAlready($this->id);
-        }
-
-        if (! hash_equals($this->digest, $seenDigest) || ! hash_equals($this->digest, $this->digestNow())) {
-            throw DispatchRefused::changedSinceSeen($this->id);
-        }
-
+        $this->assertDecidable($seenDigest);
         $this->decision = $decision;
         $this->decided_at = CarbonImmutable::now();
         $this->saveAndAssert();
         $this->raise(new AgentDispatchDecided($this->id, $decision));
     }
 
-    // ----------[ Answers ]----------
+    // ----------[ Accessors ]----------
 
     /**
-     * The digest over every part the owner approves.
+     * The digest over every part the owner approves, as the row holds them now.
+     *
+     * @return Attribute<lowercase-string&non-falsy-string, never>
      */
-    public function digestNow(): string
+    protected function currentDigest(): Attribute
     {
-        return hash('sha256', json_encode([
+        return Accessor::get(fn () => hash('sha256', json_encode([
             $this->parent_agent_id,
             $this->parent_session_id,
             $this->project_id,
@@ -102,7 +100,23 @@ final class AgentDispatchRequest extends JournalModel implements ReadableModel
             $this->name,
             $this->work,
             $this->start_request_id,
-        ], JSON_THROW_ON_ERROR));
+        ], JSON_THROW_ON_ERROR)));
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * @throws DispatchRefused when it was decided already or the owner saw another request
+     */
+    private function assertDecidable(string $seenDigest): void
+    {
+        if ($this->decision !== null) {
+            throw DispatchRefused::decidedAlready($this->id);
+        }
+
+        if (! hash_equals($this->digest, $seenDigest) || ! hash_equals($this->digest, $this->current_digest)) {
+            throw DispatchRefused::changedSinceSeen($this->id);
+        }
     }
 
     // ----------[ Queries ]----------
@@ -139,7 +153,7 @@ final class AgentDispatchRequest extends JournalModel implements ReadableModel
         $request->name = $name;
         $request->work = $work;
         $request->start_request_id = $startRequestId;
-        $request->digest = $request->digestNow();
+        $request->digest = $request->current_digest;
         $request->saveAndAssert();
 
         return $request;

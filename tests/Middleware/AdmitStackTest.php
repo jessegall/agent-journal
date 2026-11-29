@@ -6,6 +6,7 @@ namespace Tests\Middleware;
 
 use App\Access\Exceptions\StackLockTimedOut;
 use App\Access\StackAdmission;
+use App\Bus\AdvisoryLock;
 use App\Bus\CommandMiddleware\AdmitStack;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandRefused;
@@ -81,7 +82,7 @@ final class AdmitStackTest extends TestCase
         $this->hold(2);
         $this->holder->select(
             'SELECT pg_advisory_unlock(?, hashtext(?))',
-            [StackAdmission::FIRST_LOCK_KEY, TestIds::of(2)],
+            [AdvisoryLock::SPACE, StackAdmission::lockName(TestIds::of(2))],
         );
         $this->journal->actAsAgentIds(TestIds::of(1), TestIds::of(2));
 
@@ -137,7 +138,7 @@ final class AdmitStackTest extends TestCase
         $sessionId = TestIds::of($sessionIdNumber);
         $this->holder->select(
             'SELECT pg_advisory_lock(?, hashtext(?))',
-            [StackAdmission::FIRST_LOCK_KEY, $sessionId],
+            [AdvisoryLock::SPACE, StackAdmission::lockName($sessionId)],
         );
     }
 
@@ -146,7 +147,7 @@ final class AdmitStackTest extends TestCase
         $sessionId = TestIds::of($sessionIdNumber);
         $taken = $this->holder->selectOne(
             'SELECT pg_try_advisory_lock(?, hashtext(?)) AS taken',
-            [StackAdmission::FIRST_LOCK_KEY, $sessionId],
+            [AdvisoryLock::SPACE, StackAdmission::lockName($sessionId)],
         )->taken;
         $this->holder->select('SELECT pg_advisory_unlock_all()');
 

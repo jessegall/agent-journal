@@ -6,6 +6,7 @@ namespace App\CommandMiddleware;
 
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
+use App\Bus\AdvisoryLock;
 use App\Bus\Answers\AnswerFrames;
 use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
@@ -15,7 +16,6 @@ use App\Exceptions\DriverCapabilityUnsupported;
 use App\Exceptions\ImageUnverified;
 use App\Models\Sessions\SessionRequest;
 use App\Sessions\HeldStartRefusals;
-use App\Sessions\StartRequestLock;
 use App\Support\ActorReference;
 use App\Support\StackTransaction;
 use App\Values\PinnedDriver;
@@ -33,7 +33,7 @@ final readonly class KeepStartReceipt implements CommandMiddleware
 {
     public function __construct(
         private DatabaseManager $databases,
-        private StartRequestLock $locks,
+        private AdvisoryLock $lock,
         private HeldStartRefusals $heldRefusals,
         private DriverCatalogue $drivers,
         private StackTransaction $transaction,
@@ -52,8 +52,8 @@ final readonly class KeepStartReceipt implements CommandMiddleware
         $requester = $command->dispatchedBy();
         $start = fn () => $next($call);
 
-        return $this->locks->hold(
-            $request->requestId,
+        return $this->lock->lock(
+            "start-request:{$request->requestId}",
             fn () => $this->databases->connection()->transactionLevel() === 0
                 ? $this->startInOwnTransaction($request, $requester, $start)
                 : $this->startInOpenTransaction($request, $requester, $start),

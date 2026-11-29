@@ -97,7 +97,7 @@ final class RetryAttempt extends JournalModel implements ReadableModel
      */
     public function settle(RetryOutcome $outcome, string|null $evidence = null): bool
     {
-        if ($this->outcome !== null || ! self::query()->whereKey($this->id)->pending()->lockForUpdate()->exists()) {
+        if ($this->outcome !== null || ! self::isPendingLocked($this->id)) {
             $this->refresh();
 
             return false;
@@ -117,7 +117,7 @@ final class RetryAttempt extends JournalModel implements ReadableModel
      */
     public function claimDue(CarbonImmutable $now): bool
     {
-        if (! self::query()->whereKey($this->id)->due($now)->lockForUpdate()->exists()) {
+        if (! self::isDueLocked($this->id, $now)) {
             $this->refresh();
 
             return false;
@@ -143,6 +143,22 @@ final class RetryAttempt extends JournalModel implements ReadableModel
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * Whether the attempt is still pending, locking its row when it is.
+     */
+    public static function isPendingLocked(string $id): bool
+    {
+        return self::query()->whereKey($id)->pending()->lockForUpdate()->exists();
+    }
+
+    /**
+     * Whether the attempt is due at that time and nobody ran it yet, locking its row when it is.
+     */
+    public static function isDueLocked(string $id, CarbonImmutable $now): bool
+    {
+        return self::query()->whereKey($id)->due($now)->lockForUpdate()->exists();
+    }
 
     /**
      * The pending wake or turn-open attempt of the request's current version; none when that version has none or it is

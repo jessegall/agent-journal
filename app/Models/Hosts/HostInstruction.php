@@ -307,7 +307,7 @@ final class HostInstruction extends JournalModel implements ReadableModel
     /**
      * The host the instruction was made for, read without a lock, so the host can be locked before the instruction.
      */
-    public static function hostIdOf(string $id): string
+    public static function findHostIdOf(string $id): string
     {
         return (string) self::query()->whereKey($id)->valueOrFail('host_id');
     }

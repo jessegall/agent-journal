@@ -24,7 +24,7 @@ final readonly class SettleProblemUpgrade implements Listener
             return;
         }
 
-        $problem = Problem::lockByInstruction($event->matchedInstructionId);
+        $problem = Problem::findLockedByInstruction($event->matchedInstructionId);
 
         if ($problem !== null && $problem->matchesRepair($event->hostId, $event->release)) {
             $reason = "The host reported release {$event->release}.";

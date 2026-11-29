@@ -7,6 +7,8 @@ namespace App\Assignments\Storage;
 use App\Assignments\Contracts\AssignmentTransaction as AssignmentTransactionContract;
 use App\Assignments\Exceptions\AssignmentRetryExhausted;
 use App\Assignments\Exceptions\AssignmentTransactionRequired;
+use App\Bus\Enums\TransactionIsolation;
+use App\Bus\TransactionSettings;
 use Closure;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\QueryException;
@@ -23,7 +25,7 @@ final readonly class AssignmentTransaction implements AssignmentTransactionContr
         '40P01',
     ];
 
-    public function __construct(private ConnectionInterface $database) {}
+    public function __construct(private ConnectionInterface $database, private TransactionSettings $settings) {}
 
     public function assertOpen(): void
     {
@@ -31,9 +33,9 @@ final readonly class AssignmentTransaction implements AssignmentTransactionContr
             throw AssignmentTransactionRequired::forIsolation('none');
         }
 
-        $isolation = (string) $this->database->scalar('SHOW transaction_isolation');
+        $isolation = $this->settings->isolation();
 
-        if ($isolation !== 'repeatable read') {
+        if ($isolation !== TransactionIsolation::RepeatableRead->value) {
             throw AssignmentTransactionRequired::forIsolation($isolation);
         }
     }
@@ -49,7 +51,7 @@ final readonly class AssignmentTransaction implements AssignmentTransactionContr
         for ($attempt = 1; ; $attempt++) {
             try {
                 return $this->database->transaction(function () use ($work): mixed {
-                    $this->database->statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+                    $this->settings->isolate(TransactionIsolation::RepeatableRead);
 
                     return $work();
                 });

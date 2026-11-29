@@ -68,7 +68,7 @@ final readonly class ProblemConsoleRead
             'ignored' => Problem::query()->active()->hiddenFrom($owner)->count(),
             'autoFix' => $snapshot->boolean($this->core->fixKnownProblems),
             'settingsRevision' => $snapshot->revision,
-            'transitionSequence' => ProblemChange::latestSequence(),
+            'transitionSequence' => ProblemChange::findLatestSequence(),
             'ruleCount' => ProblemAutoFix::query()->byActor($owner)->count(),
         ];
 

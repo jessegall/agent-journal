@@ -10,6 +10,7 @@ use App\Bus\Enums\TransactionIsolation;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\Exceptions\CommandTransactionMismatch;
 use App\Bus\OuterTransactionOwner;
+use App\Bus\TransactionSettings;
 use App\Bus\Values\CommandOutcome;
 use App\Bus\Values\CommandTransactionRun;
 use App\Support\ActiveEventUnits;
@@ -29,6 +30,7 @@ final readonly class JoinOpenTransaction implements Pipe
         private EventUnitLifecycle $lifecycle,
         private ActiveEventUnits $units,
         private OuterTransactionOwner $outerOwner,
+        private TransactionSettings $settings,
     ) {}
 
     /**
@@ -57,9 +59,9 @@ final readonly class JoinOpenTransaction implements Pipe
      */
     private function joinableIsolation(CommandTransactionRun $run): TransactionIsolation
     {
-        $open = $this->currentTransaction->isolation() ?? (string) $this->database->scalar('SHOW transaction_isolation');
+        $open = $this->currentTransaction->isolation() ?? $this->settings->isolation();
 
-        if (! $this->currentTransaction->isActive() && $this->openTransactionHasNoLimits()) {
+        if (! $this->currentTransaction->isActive() && ! $this->settings->hasLimits()) {
             throw CommandTransactionMismatch::for(
                 $run->name(),
                 'the open transaction has no lock and statement limits; open it through the bus or the stack transaction',
@@ -92,10 +94,5 @@ final readonly class JoinOpenTransaction implements Pipe
     private function isUnownedOuterTransaction(): bool
     {
         return $this->outerOwner->isRegistered() && $this->units->activeFor($this->database)->isEmpty();
-    }
-
-    private function openTransactionHasNoLimits(): bool
-    {
-        return $this->database->scalar("SELECT current_setting('lock_timeout')") === '0';
     }
 }

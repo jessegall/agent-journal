@@ -8,6 +8,7 @@ use App\Bus\Contracts\CommandRefusal;
 use App\Concerns\RendersRefusal;
 use App\Contracts\Refusals\CodedRefusal;
 use App\Engine\Enums\RefusalCode;
+use App\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 
 /**
@@ -16,6 +17,11 @@ use RuntimeException;
 final class FirstMessageRetryRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {
     use RendersRefusal;
+
+    /**
+     * @use ThrowsLater<FirstMessageRetryRefused>
+     */
+    use ThrowsLater;
 
     public static function nothingFailed(string $agentId): self
     {

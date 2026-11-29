@@ -12,6 +12,8 @@ use App\Events\Agents\FirstMessageRetryTaken;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
 /**
@@ -52,33 +54,15 @@ final class FirstMessageDelivery extends JournalModel implements ReadableModel
         ];
     }
 
-    // ----------[ Mutations ]----------
-
-    /**
-     * Takes the one retry the delivery allows.
-     *
-     * @throws FirstMessageRetryRefused when it was retried already
-     */
-    public function takeRetry(): void
-    {
-        if ($this->retried_at !== null) {
-            throw FirstMessageRetryRefused::alreadyRetried($this->agent_id);
-        }
-
-        $this->retried_at = CarbonImmutable::now();
-        $this->saveAndAssert();
-        $this->raise(new FirstMessageRetryTaken($this->agent_id));
-    }
-
-    // ----------[ Queries ]----------
+    // ----------[ Constructors ]----------
 
     /**
      * Keeps the failed first message of the agent's new conversation; a second failure, of its one retry, keeps the
      * newest reason.
      */
-    public static function recordFailure(string $agentId, string $inboxId, string $body, string $failure): self
+    public static function create(string $agentId, string $inboxId, string $body, string $failure): self
     {
-        $delivery = self::query()->where('agent_id', $agentId)->lockForUpdate()->first() ?? new self();
+        $delivery = self::query()->ofAgent($agentId)->lockForUpdate()->firstOr(fn () => new self());
         $delivery->agent_id = $agentId;
         $delivery->inbox_id = $inboxId;
         $delivery->body = $body;
@@ -89,6 +73,35 @@ final class FirstMessageDelivery extends JournalModel implements ReadableModel
         return $delivery;
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * Takes the one retry the delivery allows.
+     *
+     * @throws FirstMessageRetryRefused when it was retried already
+     */
+    public function takeRetry(): void
+    {
+        $this->assertNotRetried();
+        $this->retried_at = CarbonImmutable::now();
+        $this->saveAndAssert();
+        $this->raise(new FirstMessageRetryTaken($this->agent_id));
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * @throws FirstMessageRetryRefused when it was retried already
+     */
+    private function assertNotRetried(): void
+    {
+        if ($this->retried_at !== null) {
+            throw FirstMessageRetryRefused::alreadyRetried($this->agent_id);
+        }
+    }
+
+    // ----------[ Queries ]----------
+
     /**
      * The failed first message of the agent, locked.
      *
@@ -96,7 +109,20 @@ final class FirstMessageDelivery extends JournalModel implements ReadableModel
      */
     public static function findLockedForAgent(string $agentId): self
     {
-        return self::query()->where('agent_id', $agentId)->lockForUpdate()->first()
-            ?? throw FirstMessageRetryRefused::nothingFailed($agentId);
+        return self::query()->ofAgent($agentId)->lockForUpdate()
+            ->firstOr(FirstMessageRetryRefused::throwing()->nothingFailed($agentId));
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * The delivery of one agent's first message.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofAgent(Builder $query, string $agentId): void
+    {
+        $query->where('agent_id', $agentId);
     }
 }

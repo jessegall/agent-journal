@@ -14,6 +14,6 @@ final readonly class LinkProblemHandoffMessageHandler implements CommandHandler
 {
     public function handle(LinkProblemHandoffMessageCommand $command): void
     {
-        Problem::lock($command->problemId)->linkHandoffMessage($command->messageId);
+        Problem::findLockedById($command->problemId)->linkHandoffMessage($command->messageId);
     }
 }

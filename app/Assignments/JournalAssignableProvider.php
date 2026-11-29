@@ -12,11 +12,11 @@ use App\Asks\Commands\RouteAsk\RouteAskCommand;
 use App\Asks\Commands\WithdrawAsk\WithdrawAskCommand;
 use App\Asks\Exceptions\AskRefused;
 use App\Asks\SupervisorDefinitions;
-use App\Asks\SupervisorGraphLock;
 use App\Asks\SupervisorOwner;
 use App\Asks\SupervisorRecipients;
 use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\JournalAssignableProvider as JournalAssignableProviderContract;
+use App\Bus\AdvisoryLock;
 use App\Bus\CommandNesting;
 use App\Models\Asks\Ask;
 use App\Support\ActorReference;
@@ -45,7 +45,7 @@ final readonly class JournalAssignableProvider implements JournalAssignableProvi
         private AskRecords $asks,
         private CurrentActor $actors,
         private CommandNesting $nesting,
-        private SupervisorGraphLock $graph,
+        private AdvisoryLock $lock,
         private SupervisorDefinitions $routes,
         private SupervisorRecipients $recipients,
         private SupervisorOwner $owner,
@@ -63,8 +63,10 @@ final readonly class JournalAssignableProvider implements JournalAssignableProvi
             throw AskRefused::routeChanged();
         }
 
-        $this->graph->acquire();
-        $ask = $this->asks->lock(new AskReference($assignment->record->id));
+        $ask = $this->lock->lock(
+            SupervisorDefinitions::GRAPH_LOCK,
+            fn () => $this->asks->lock(new AskReference($assignment->record->id)),
+        );
         $this->requireRouteEditor($ask);
 
         $pending = $ask->requirePending($assignment->expectedVersion);

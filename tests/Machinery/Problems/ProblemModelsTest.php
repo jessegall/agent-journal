@@ -106,7 +106,7 @@ final class ProblemModelsTest extends TestCase
 
         $problem->beginRepair('key-1', $instruction, '6.2.0', ProblemRepairTrigger::Owner, CarbonImmutable::now());
 
-        $found = DB::transaction(fn () => Problem::lockByInstruction($instruction));
+        $found = DB::transaction(fn () => Problem::findLockedByInstruction($instruction));
         $this->assertSame($problem->id, $found?->id);
         $this->assertTrue($found->matchesRepair(self::HOST, '6.2.0'));
         $this->assertFalse($found->matchesRepair(self::HOST, '6.3.0'));
@@ -122,9 +122,9 @@ final class ProblemModelsTest extends TestCase
         $subject = new ProblemSubject(ProblemType::HostLink, self::HOST);
 
         [$byId, $active, $none] = DB::transaction(fn () => [
-            Problem::lock($problem->id),
-            Problem::lockActive($subject),
-            Problem::lockActive(new ProblemSubject(ProblemType::HostLink, '01JHOST0000000000000000002')),
+            Problem::findLockedById($problem->id),
+            Problem::findLockedActive($subject),
+            Problem::findLockedActive(new ProblemSubject(ProblemType::HostLink, '01JHOST0000000000000000002')),
         ]);
 
         $this->assertSame([$problem->id, $problem->id, null], [$byId->id, $active?->id, $none]);

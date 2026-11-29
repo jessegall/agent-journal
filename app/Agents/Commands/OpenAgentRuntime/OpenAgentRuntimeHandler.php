@@ -91,8 +91,7 @@ final readonly class OpenAgentRuntimeHandler implements CommandHandler
         $pinned = $this->drivers->pinned($command->driver, $command->driverType);
         $this->arrangement->assertContainable($pinned->support->supportOf(DriverCapability::RunContained));
 
-        $this->sessions->lockForStart($agent);
-        $requestId = (string) Str::ulid();
+        $requestId = $this->sessions->lockForStart($agent, fn () => (string) Str::ulid());
         // A connected folder's relay runs its agents on the user's own machine, never in this journal's containers.
         $mode = $policy->execution->mode;
 

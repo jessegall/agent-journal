@@ -142,7 +142,7 @@ final readonly class ProblemPreferences
      */
     private function current(ProblemVersion $shown): Problem
     {
-        $problem = Problem::lock($shown->id);
+        $problem = Problem::findLockedById($shown->id);
         $problem->assertCurrent($shown->version);
 
         return $problem;

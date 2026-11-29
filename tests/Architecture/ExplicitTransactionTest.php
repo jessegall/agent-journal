@@ -63,6 +63,7 @@ final class ExplicitTransactionTest extends TestCase
         'app/Support/MessageBatchService.php' => 'owns a unit: each settled batch of the sweep',
         'app/Support/ReceiptDeliveryService.php' => 'owns a unit: each delivery a pass tries',
         'app/Search/StatementDeadlines.php' => 'joins the open unit: scopes a statement time limit with SET LOCAL',
+        'app/Bus/TransactionSettings.php' => 'no unit: sets the isolation and limits of the transaction its caller opened',
     ];
 
     public function test_every_transaction_opener_of_the_application_is_named(): void

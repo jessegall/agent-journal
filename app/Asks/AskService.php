@@ -6,6 +6,7 @@ namespace App\Asks;
 
 use App\Asks\Contracts\AskType;
 use App\Asks\Enums\AskOriginType;
+use App\Bus\AdvisoryLock;
 use App\Models\Asks\Ask;
 use App\Support\ActorReference;
 use App\Support\RecordIdentity;
@@ -19,7 +20,7 @@ final readonly class AskService
 {
     public function __construct(
         private SupervisorDefinitions $routes,
-        private SupervisorGraphLock $graph,
+        private AdvisoryLock $lock,
     ) {}
 
     public function open(
@@ -32,8 +33,10 @@ final readonly class AskService
     ): Ask {
         $reference = Ask::resolveNewReference();
         $subject = $type->resolver()->resolve($type->subject(), $reference, $work);
-        $this->graph->acquire();
-        $route = $this->routes->routeFor($requester, $type->key());
+        $route = $this->lock->lock(
+            SupervisorDefinitions::GRAPH_LOCK,
+            fn () => $this->routes->routeFor($requester, $type->key()),
+        );
 
         return Ask::create(
             $reference,
@@ -62,8 +65,10 @@ final readonly class AskService
     ): Ask {
         $reference = Ask::resolveNewReference();
         $subject = $type->resolver()->resolve($type->subject(), $reference, $work);
-        $this->graph->acquire();
-        $route = $this->routes->routeForProfile($routeProfile, $type->key());
+        $route = $this->lock->lock(
+            SupervisorDefinitions::GRAPH_LOCK,
+            fn () => $this->routes->routeForProfile($routeProfile, $type->key()),
+        );
 
         return Ask::create(
             $reference,

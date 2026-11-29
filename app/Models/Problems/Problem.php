@@ -374,17 +374,9 @@ final class Problem extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /**
-     * The occurrence, locked for update until the transaction ends; a missing one fails the read.
-     */
-    public static function lock(string $id): self
-    {
-        return self::findLockedById($id);
-    }
-
-    /**
      * The subject's active occurrence, locked for update; none when the subject has no open problem.
      */
-    public static function lockActive(ProblemSubject $subject): self|null
+    public static function findLockedActive(ProblemSubject $subject): self|null
     {
         return self::query()->activeFor($subject)->lockForUpdate()->first();
     }
@@ -392,7 +384,7 @@ final class Problem extends JournalModel implements ReadableModel
     /**
      * The occurrence a signed host instruction repairs, locked for update; none when no repair placed it.
      */
-    public static function lockByInstruction(string $instructionId): self|null
+    public static function findLockedByInstruction(string $instructionId): self|null
     {
         return self::query()->forRepairInstruction($instructionId)->lockForUpdate()->first();
     }

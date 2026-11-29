@@ -11,6 +11,6 @@ final readonly class RecordFirstMessageFailureHandler implements CommandHandler
 {
     public function handle(RecordFirstMessageFailureCommand $command): void
     {
-        FirstMessageDelivery::recordFailure($command->agentId, $command->inboxId, $command->body, $command->failure);
+        FirstMessageDelivery::create($command->agentId, $command->inboxId, $command->body, $command->failure);
     }
 }

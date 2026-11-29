@@ -63,7 +63,7 @@ final class RecordProblemChangeTest extends TestCase
                 ->map(fn (ProblemChange $change) => [$change->sequence, $change->label, $change->problem_id])
                 ->all(),
         );
-        $this->assertSame(3, ProblemChange::latestSequence());
+        $this->assertSame(3, ProblemChange::findLatestSequence());
     }
 
     public function test_the_prune_removes_only_changes_older_than_a_day(): void

@@ -18,7 +18,7 @@ final readonly class FailProblemUpgrade implements Listener
 {
     public function handle(HostUpgradeFailed $event): void
     {
-        $problem = Problem::lockByInstruction($event->instructionId);
+        $problem = Problem::findLockedByInstruction($event->instructionId);
 
         if ($problem !== null && $problem->matchesRepair($event->hostId, $event->release)) {
             $problem->failRepair("The upgrade to release {$event->release} did not finish: the host refused it, or it "

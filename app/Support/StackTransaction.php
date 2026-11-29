@@ -10,6 +10,7 @@ use App\Access\StateEvents\StateEventScope;
 use App\Bus\Contracts\Work\UnitOfWork;
 use App\Bus\Exceptions\CommandTransactionMismatch;
 use App\Bus\OuterTransactionOwner;
+use App\Bus\TransactionSettings;
 use App\Contracts\Work\StackTransaction as StackTransactionContract;
 use App\Contracts\Work\StackTransactionRunner;
 use App\Exceptions\StackTransactionRequired;
@@ -37,6 +38,7 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
         private UnitOfWork $lifecycle,
         private ActiveEventUnits $units,
         private OuterTransactionOwner $outerOwner,
+        private TransactionSettings $settings,
     ) {}
 
     /**
@@ -130,8 +132,7 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
                 $this->database,
                 'the stack transaction',
                 function () use ($deadline, $work): mixed {
-                    $this->database->statement("SET LOCAL lock_timeout = '{$deadline->lockMilliseconds()}ms'");
-                    $this->database->statement("SET LOCAL statement_timeout = '{$deadline->milliseconds}ms'");
+                    $this->settings->limit($deadline);
 
                     return $work();
                 },
@@ -159,7 +160,7 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
 
     private function assertLimitsAreSet(): void
     {
-        if ($this->database->scalar("SELECT current_setting('lock_timeout')") === '0') {
+        if (! $this->settings->hasLimits()) {
             throw StackTransactionRequired::withoutLimits();
         }
     }

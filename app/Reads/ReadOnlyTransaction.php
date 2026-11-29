@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Reads;
 
+use App\Bus\TransactionSettings;
 use Closure;
 use Illuminate\Database\ConnectionInterface;
 use Throwable;
@@ -14,7 +15,7 @@ use Throwable;
  */
 final readonly class ReadOnlyTransaction
 {
-    public function __construct(private ConnectionInterface $database) {}
+    public function __construct(private ConnectionInterface $database, private TransactionSettings $settings) {}
 
     /**
      * The read in one read-only snapshot, every query seeing the same committed rows. Inside a caller's transaction the
@@ -34,7 +35,7 @@ final readonly class ReadOnlyTransaction
         $this->database->beginTransaction();
 
         try {
-            $this->database->statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
+            $this->settings->isolateForReading();
             $answer = $read();
             $this->database->commit();
 

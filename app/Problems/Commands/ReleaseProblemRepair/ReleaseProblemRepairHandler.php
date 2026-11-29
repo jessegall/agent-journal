@@ -14,7 +14,7 @@ final readonly class ReleaseProblemRepairHandler implements CommandHandler
 {
     public function handle(ReleaseProblemRepairCommand $command): void
     {
-        $problem = Problem::lock($command->problemId);
+        $problem = Problem::findLockedById($command->problemId);
 
         if ($problem->queuedIntent()?->key === $command->intentKey) {
             $problem->releaseQueueWithReason($command->reason);

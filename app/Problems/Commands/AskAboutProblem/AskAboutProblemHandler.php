@@ -35,7 +35,7 @@ final readonly class AskAboutProblemHandler implements CommandHandler
     {
         $this->conversation->assertAvailable();
         $key = $this->keys->requireFor(AskAboutProblemCommand::class);
-        $problem = Problem::lock($command->problem->id);
+        $problem = Problem::findLockedById($command->problem->id);
         $handedTo = $problem->handoffInboxFor($key, $command->problem->version);
 
         if ($handedTo !== null) {
