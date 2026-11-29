@@ -11,6 +11,7 @@ use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Assignments\Exceptions\AssignmentConflict;
 use App\Assignments\Exceptions\AssignmentTransactionRequired;
 use App\Bus\Answers\AnswerFrames;
+use App\Bus\Transaction;
 use App\Events\Assignments\AssignmentsEnded;
 use App\Models\Records\AssignmentRecord;
 use App\Support\AssigneeIdentity;
@@ -18,7 +19,6 @@ use App\Support\Assignment;
 use App\Support\AssignmentReference;
 use App\Support\AssignmentResult;
 use App\Support\RecordIdentity;
-use Illuminate\Database\ConnectionInterface;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -29,7 +29,7 @@ use PhpOption\Some;
  */
 final readonly class AssignmentStorage implements AssignmentStorageContract
 {
-    public function __construct(private ConnectionInterface $database, private AnswerFrames $answers) {}
+    public function __construct(private AnswerFrames $answers, private Transaction $transaction) {}
 
     /**
      * The record's current assignment, its row locked for update.
@@ -139,7 +139,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
      */
     private function assertInTransaction(): void
     {
-        if ($this->database->transactionLevel() === 0) {
+        if (! $this->transaction->isOpen()) {
             throw AssignmentTransactionRequired::forStore();
         }
     }

@@ -42,18 +42,18 @@ final readonly class InboxAddresses
         $existing = $this->lookup->oldestWithExactly($members);
 
         if ($existing !== null) {
-            InboxMemberSet::record($key, $existing);
+            InboxMemberSet::create($key, $existing);
 
             return $existing;
         }
 
-        $inbox = Inbox::open($title ?? $this->labelOf($members));
+        $inbox = Inbox::create($title ?? $this->labelOf($members));
 
         foreach ($members->actors as $actor) {
             InboxMember::create($inbox->id, $actor, $this->clock->now());
         }
 
-        InboxMemberSet::record($key, $inbox);
+        InboxMemberSet::create($key, $inbox);
 
         return $inbox;
     }
@@ -80,7 +80,7 @@ final readonly class InboxAddresses
         $key = new InboxMembers($actors)->key();
 
         if (! InboxMemberSet::isHeld($key)) {
-            InboxMemberSet::record($key, $inbox);
+            InboxMemberSet::create($key, $inbox);
         }
     }
 

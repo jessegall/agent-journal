@@ -34,7 +34,7 @@ final readonly class BuiltInInboxes
     private static function installNamed(string $name, string $label): Inbox
     {
         return Inbox::findNamed($name)->getOrCall(static function () use ($name, $label): Inbox {
-            $inbox = Inbox::open($label);
+            $inbox = Inbox::create($label);
             $inbox->bindName($name);
 
             return $inbox;

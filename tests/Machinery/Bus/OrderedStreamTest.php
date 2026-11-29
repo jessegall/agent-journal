@@ -6,8 +6,10 @@ namespace Tests\Machinery\Bus;
 
 use App\Bus\Answers\AfterCommit;
 use App\Bus\Answers\AnswerFrames;
+use App\Bus\Enums\TransactionIsolation;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\ListenerRegistry;
+use App\Bus\Values\TransactionOptions;
 use Generator;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Schema\Blueprint;
@@ -154,13 +156,11 @@ final class OrderedStreamTest extends TestCase
     private function commit(callable $work): void
     {
         $database = $this->app->make(ConnectionInterface::class);
-        $database->beginTransaction();
         $this->app->make(EventUnitLifecycle::class)->run(
             $database,
             'the test',
             $work(...),
-            fn () => $database->commit(),
-            fn () => $database->rollBack(),
+            TransactionOptions::isolated(TransactionIsolation::ReadCommitted),
         );
     }
 }

@@ -32,17 +32,7 @@ final class InboxMemberSet extends JournalModel implements ReadableModel
 
     protected $primaryKey = 'member_key';
 
-    // ----------[ Mutations ]----------
-
-    /**
-     * Takes away the address the inbox holds, if it holds one; its members and messages stay.
-     */
-    public static function detach(Inbox $inbox): void
-    {
-        self::query()->ofInbox($inbox->id)->first()?->deleteAndAssert();
-    }
-
-    // ----------[ Queries ]----------
+    // ----------[ Constructors ]----------
 
     /**
      * Records the inbox as the address of the member set with this key; a concurrent open that recorded it first makes
@@ -50,15 +40,46 @@ final class InboxMemberSet extends JournalModel implements ReadableModel
      *
      * @throws InboxAddressTaken
      */
-    public static function record(string $memberKey, Inbox $inbox): void
+    public static function create(string $memberKey, Inbox $inbox): self
     {
         $address = new self();
         $address->member_key = $memberKey;
         $address->inbox_id = $inbox->id;
+        $address->assertInserted($address->insertIfAbsent());
 
-        if (! $address->insertIfAbsent()) {
-            throw InboxAddressTaken::forKey($memberKey);
+        return $address;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Takes away the address the inbox holds, if it holds one; its members and messages stay.
+     */
+    public static function detach(Inbox $inbox): void
+    {
+        self::findForInbox($inbox->id)?->deleteAndAssert();
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * @throws InboxAddressTaken when another open recorded the address first
+     */
+    private function assertInserted(bool $isInserted): void
+    {
+        if (! $isInserted) {
+            throw InboxAddressTaken::forKey($this->member_key);
         }
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * The address the inbox holds; none when it holds none.
+     */
+    public static function findForInbox(string $inboxId): self|null
+    {
+        return self::query()->ofInbox($inboxId)->first();
     }
 
     /**

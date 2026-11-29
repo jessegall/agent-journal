@@ -9,6 +9,7 @@ use App\Bus\CommandMiddleware\RunInTransaction;
 use App\Bus\CommandNesting;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommittedListenerFailures;
+use App\Bus\Enums\TransactionIsolation;
 use App\Bus\EventUnit;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\Exceptions\CausalDepthExceeded;
@@ -21,6 +22,7 @@ use App\Bus\ListenerRegistry;
 use App\Bus\OutsideCommandAllowance;
 use App\Bus\Publication;
 use App\Bus\TransactionListenerDrain;
+use App\Bus\Values\TransactionOptions;
 use App\Support\ActiveEventUnits;
 use App\Support\StackTransaction;
 use Domain\Rules\RulesDomain;
@@ -404,13 +406,11 @@ final class RunInTransactionTest extends TestCase
     private function commit(callable $work): void
     {
         $database = $this->app->make(ConnectionInterface::class);
-        $database->beginTransaction();
         $this->app->make(EventUnitLifecycle::class)->run(
             $database,
             'the test',
             $work(...),
-            fn () => $database->commit(),
-            fn () => $database->rollBack(),
+            TransactionOptions::isolated(TransactionIsolation::ReadCommitted),
         );
     }
 
@@ -519,7 +519,6 @@ final class RunInTransactionTest extends TestCase
     private function owned(callable $work): EventUnit
     {
         $unit = null;
-        $this->database()->beginTransaction();
         $this->lifecycle()->run(
             $this->database(),
             'the test',
@@ -527,8 +526,7 @@ final class RunInTransactionTest extends TestCase
                 $unit = $this->activeUnit();
                 $work();
             },
-            fn () => $this->database()->commit(),
-            fn () => $this->database()->rollBack(),
+            TransactionOptions::isolated(TransactionIsolation::ReadCommitted),
         );
 
         return $unit ?? throw new RuntimeException('No unit was open.');
@@ -755,7 +753,6 @@ final class RunInTransactionTest extends TestCase
     {
         $database = $this->app->make(ConnectionInterface::class);
         $unit = null;
-        $database->beginTransaction();
         $this->app->make(EventUnitLifecycle::class)->run(
             $database,
             'the test',
@@ -763,8 +760,7 @@ final class RunInTransactionTest extends TestCase
                 $unit = $this->activeUnitEventUnitLifecycle();
                 $work();
             },
-            fn () => $database->commit(),
-            fn () => $database->rollBack(),
+            TransactionOptions::isolated(TransactionIsolation::ReadCommitted),
         );
 
         return $unit ?? throw new RuntimeException('No unit was open.');

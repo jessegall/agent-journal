@@ -7,6 +7,7 @@ namespace App\Sharing\Support;
 use App\Accounts\Enums\CommandEntry;
 use App\Bus\Contracts\Command;
 use App\Bus\JournalCommands;
+use App\Bus\Transaction;
 use App\Exceptions\SupervisorInsideTransaction;
 use App\Models\Sharing\ShareGatewayEndpoint;
 use App\Sharing\Commands\ClaimGatewayOperation\ClaimGatewayOperationCommand;
@@ -23,7 +24,6 @@ use App\Sharing\Exceptions\GatewayOpenFailed;
 use App\Sharing\Exceptions\GatewayRunStale;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayOperation;
-use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Str;
 use Psr\Log\LoggerInterface;
 
@@ -39,8 +39,8 @@ final class SharingSupervisor
     public function __construct(
         private readonly JournalCommands $dispatchers,
         private readonly ShareGatewayRegistry $gateways,
-        private readonly ConnectionInterface $database,
         private readonly LoggerInterface $log,
+        private readonly Transaction $transaction,
     ) {
         $this->runId = Str::ulid()->toBase32();
     }
@@ -167,8 +167,8 @@ final class SharingSupervisor
      */
     private function assertNoTransaction(): void
     {
-        if ($this->database->transactionLevel() > 0) {
-            throw SupervisorInsideTransaction::atLevel($this->database->transactionLevel());
+        if ($this->transaction->isOpen()) {
+            throw SupervisorInsideTransaction::atLevel($this->transaction->depth());
         }
     }
 

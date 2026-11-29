@@ -72,6 +72,22 @@ final class Inbox extends JournalModel implements Assignee, LabeledInbox, Readab
         ];
     }
 
+    // ----------[ Constructors ]----------
+
+    /**
+     * Opens a new inbox with this label and no members; a label only changes what it is shown as.
+     */
+    public static function create(string $label): self
+    {
+        $inbox = new self();
+        $inbox->label = $label;
+        $inbox->saveAndAssert();
+
+        $inbox->raise(new InboxOpened($inbox->id));
+
+        return $inbox;
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -128,23 +144,9 @@ final class Inbox extends JournalModel implements Assignee, LabeledInbox, Readab
     // ----------[ Queries ]----------
 
     /**
-     * Opens a new inbox with this label and no members; a label only changes what it is shown as.
-     */
-    public static function open(string $label): self
-    {
-        $inbox = new self();
-        $inbox->label = $label;
-        $inbox->saveAndAssert();
-
-        $inbox->raise(new InboxOpened($inbox->id));
-
-        return $inbox;
-    }
-
-    /**
      * The operational name that binds an actor's own inbox to that actor.
      */
-    public static function personalName(ActorReference $actor): string
+    public static function resolvePersonalName(ActorReference $actor): string
     {
         return self::PERSONAL_NAME_PREFIX.$actor->text();
     }
@@ -174,7 +176,7 @@ final class Inbox extends JournalModel implements Assignee, LabeledInbox, Readab
      */
     public static function findPersonalOf(ActorReference $actor): self
     {
-        return self::query()->withName(self::personalName($actor))->firstOr(
+        return self::query()->withName(self::resolvePersonalName($actor))->firstOr(
             InboxUnavailable::throwing()->forActor($actor->id),
         );
     }
@@ -184,7 +186,7 @@ final class Inbox extends JournalModel implements Assignee, LabeledInbox, Readab
      */
     public static function findAddressedTo(InboxMembers $members): self|null
     {
-        return self::query()->whereIn('id', InboxMemberSet::query()->inboxIdOf($members->key()))->first();
+        return self::query()->addressedTo($members)->first();
     }
 
     /**
@@ -193,7 +195,7 @@ final class Inbox extends JournalModel implements Assignee, LabeledInbox, Readab
     public static function findOldestLockedWithExactly(InboxMembers $members): self|null
     {
         return self::query()
-            ->whereIn('id', InboxMember::query()->inboxIdsWithExactly($members))
+            ->withExactly($members)
             ->oldestFirst()
             ->lockForUpdate()
             ->first();
@@ -228,6 +230,28 @@ final class Inbox extends JournalModel implements Assignee, LabeledInbox, Readab
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The inbox the member set's address names.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function addressedTo(Builder $query, InboxMembers $members): void
+    {
+        $query->whereIn('id', InboxMemberSet::query()->inboxIdOf($members->key()));
+    }
+
+    /**
+     * The inboxes whose current members are exactly these.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withExactly(Builder $query, InboxMembers $members): void
+    {
+        $query->whereIn('id', InboxMember::query()->inboxIdsWithExactly($members));
+    }
 
     /**
      * @param  Builder<self>  $query

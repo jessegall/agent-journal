@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Machinery\Bus;
+
+use App\Bus\Enums\TransactionIsolation;
+use App\Bus\Transaction;
+use App\Bus\Values\TransactionOptions;
+use App\Support\StackOperationDeadline;
+use Illuminate\Support\Facades\DB;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\TestCase;
+
+/**
+ * A transaction runs with the options it is opened with, and they end with it.
+ */
+#[TestsMachinery(Transaction::class)]
+final class TransactionTest extends TestCase
+{
+    use CommitsHookRows;
+
+    private const array TABLES = [];
+
+    public function test_a_transaction_runs_in_its_isolation_and_limits_and_they_end_with_it(): void
+    {
+        $transaction = $this->app->make(Transaction::class);
+        $options = TransactionOptions::within(new StackOperationDeadline(2000), TransactionIsolation::RepeatableRead);
+
+        $inside = $transaction->run(fn (): array => [
+            $transaction->isolation(),
+            $transaction->hasLimits(),
+            DB::scalar("SELECT current_setting('lock_timeout')"),
+            DB::scalar("SELECT current_setting('statement_timeout')"),
+        ], $options);
+
+        $this->assertSame([TransactionIsolation::RepeatableRead->value, true, '1600ms', '2s'], $inside);
+        $this->assertFalse($transaction->hasLimits());
+    }
+
+    public function test_a_transaction_for_reading_is_read_only(): void
+    {
+        $readOnly = $this->app->make(Transaction::class)->run(
+            fn (): string => (string) DB::scalar("SELECT current_setting('transaction_read_only')"),
+            TransactionOptions::forReading(),
+        );
+
+        $this->assertSame('on', $readOnly);
+    }
+}

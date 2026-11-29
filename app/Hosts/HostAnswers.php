@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Hosts;
 
+use App\Bus\Transaction;
 use App\Hosts\Exceptions\HostAnswerAwaitedInTransaction;
 use App\Models\Hosts\HostInstruction;
 use App\Time\Contracts\ServerClock;
-use Illuminate\Database\DatabaseManager;
 
 /**
  * Waits for the host's answer to an instruction, outside every transaction, for the console or controller that submitted
@@ -23,8 +23,8 @@ final readonly class HostAnswers
 
     public function __construct(
         private ProcessFeed $feed,
-        private DatabaseManager $databases,
         private ServerClock $clock,
+        private Transaction $transaction,
     ) {}
 
     /**
@@ -34,7 +34,7 @@ final readonly class HostAnswers
      */
     public function await(string $instructionId, int $waitMs): HostInstruction
     {
-        $level = $this->databases->connection()->transactionLevel();
+        $level = $this->transaction->depth();
 
         if ($level > 0) {
             throw HostAnswerAwaitedInTransaction::atLevel($instructionId, $level);

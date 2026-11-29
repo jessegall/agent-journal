@@ -10,7 +10,8 @@ use App\Access\StateEvents\StateEventScope;
 use App\Bus\Contracts\Work\UnitOfWork;
 use App\Bus\Exceptions\CommandTransactionMismatch;
 use App\Bus\OuterTransactionOwner;
-use App\Bus\TransactionSettings;
+use App\Bus\Transaction;
+use App\Bus\Values\TransactionOptions;
 use App\Contracts\Work\StackTransaction as StackTransactionContract;
 use App\Contracts\Work\StackTransactionRunner;
 use App\Exceptions\StackTransactionRequired;
@@ -38,7 +39,7 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
         private UnitOfWork $lifecycle,
         private ActiveEventUnits $units,
         private OuterTransactionOwner $outerOwner,
-        private TransactionSettings $settings,
+        private Transaction $transaction,
     ) {}
 
     /**
@@ -115,29 +116,22 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
     {
         // Inside a unit already open the work joins it; a transaction with no unit gets one of its own only when its
         // owner is the registered outer owner, such as a test's own, so every stack write belongs to a unit.
-        if ($this->database->transactionLevel() > 0 && $this->units->activeFor($this->database)->isDefined()) {
+        if ($this->transaction->isOpen() && $this->units->activeFor($this->database)->isDefined()) {
             $this->assertLimitsAreSet();
 
             return $work();
         }
 
-        if ($this->database->transactionLevel() > 0 && ! $this->outerOwner->isRegistered()) {
+        if ($this->transaction->isOpen() && ! $this->outerOwner->isRegistered()) {
             throw CommandTransactionMismatch::notEnlisted('the stack transaction');
         }
 
         try {
-            $this->database->beginTransaction();
-
             return $this->lifecycle->run(
                 $this->database,
                 'the stack transaction',
-                function () use ($deadline, $work): mixed {
-                    $this->settings->limit($deadline);
-
-                    return $work();
-                },
-                fn () => $this->database->commit(),
-                fn () => $this->database->rollBack(),
+                $work,
+                TransactionOptions::limitedBy($deadline),
             );
         } catch (QueryException $failure) {
             if (in_array($failure->getCode(), [self::LOCK_NOT_AVAILABLE, self::QUERY_CANCELED], true)) {
@@ -153,14 +147,14 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
      */
     public function assertOpen(StackTarget $target): void
     {
-        if ($this->database->transactionLevel() === 0) {
+        if (! $this->transaction->isOpen()) {
             throw StackTransactionRequired::forTarget($target->description());
         }
     }
 
     private function assertLimitsAreSet(): void
     {
-        if (! $this->settings->hasLimits()) {
+        if (! $this->transaction->hasLimits()) {
             throw StackTransactionRequired::withoutLimits();
         }
     }

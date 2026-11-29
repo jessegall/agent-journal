@@ -267,12 +267,10 @@ final class TestJournal
         $stop = new StopIdentity($session->agent_id, $sessionId, $stopId);
 
         // Opened in its own unit, as the stop hook opens it, so its opening is received.
-        return $this->app->make(EventUnitLifecycle::class)->run(
+        return $this->app->make(EventUnitLifecycle::class)->runInOpen(
             DB::connection(),
             'a stop attempt of the test',
             fn () => StopCheck::createForPolicy($stop, $policy),
-            fn () => null,
-            fn () => null,
         );
     }
 

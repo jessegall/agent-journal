@@ -17,6 +17,7 @@ use Domain\Tasks\Exceptions\TaskRunTaken;
 use Domain\Tasks\Exceptions\TaskWaitsUnmet;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
+use Domain\Tasks\Support\TaskGraphLock;
 use Domain\Tasks\Values\TaskWaitLink;
 use Generator;
 
@@ -31,6 +32,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         private CommandFacts $facts,
         private RunClaims $claims,
         private TaskWaitResolver $waits,
+        private TaskGraphLock $graphLock,
     ) {}
 
     /**
@@ -42,8 +44,9 @@ final readonly class StartTaskHandler extends TaskCommandHandler
      * @throws TaskRunTaken
      * @throws TaskWaitsUnmet
      */
-    public function handle(StartTaskCommand $command, Task $task): int
+    public function handle(StartTaskCommand $command, Task $subject): int
     {
+        $task = $this->graphLock->lockForStart($subject);
         $actor = $command->dispatchedBy();
         $this->requireRunNotTaken($task, $actor);
 

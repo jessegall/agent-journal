@@ -8,13 +8,13 @@ use App\Accounts\Enums\CommandEntry;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Actors\SystemActor;
 use App\Bus\CommandEntrance;
+use App\Bus\Transaction;
 use App\Reads\Contracts\ReadLog;
 use App\Reads\ReadMeter;
 use App\Support\StackOperationDeadline;
 use App\Time\Contracts\MonotonicClock;
 use App\Values\TrustedEntryAuthority;
 use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Database\DatabaseManager;
 
 /**
  * Runs one engine pass as a fresh operation: new scoped instances, a deadline that counts down the pass budget, its
@@ -27,10 +27,10 @@ final readonly class EnginePass
 
     public function __construct(
         private Application $app,
-        private DatabaseManager $databases,
         private MonotonicClock $clock,
         private EngineSettings $settings,
         private ReadLog $reads,
+        private Transaction $transaction,
     ) {}
 
     /**
@@ -55,7 +55,7 @@ final readonly class EnginePass
         } finally {
             $this->app->make(CurrentActorSetter::class)->clear();
             $this->app->make(EngineAccess::class)->clear();
-            $this->rollBackOpenTransactions();
+            $this->transaction->rollBackLeftOpen();
             $this->reads->record('engine pass', $meter->end());
             $this->restoreDeadline($previousDeadline);
             $this->app->forgetScopedInstances();
@@ -84,14 +84,5 @@ final readonly class EnginePass
         }
 
         $this->app->bind(StackOperationDeadline::class, $previous['concrete'], $previous['shared']);
-    }
-
-    private function rollBackOpenTransactions(): void
-    {
-        foreach ($this->databases->getConnections() as $connection) {
-            if ($connection->transactionLevel() > 0) {
-                $connection->rollBack(0);
-            }
-        }
     }
 }

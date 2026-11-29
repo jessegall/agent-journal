@@ -24,7 +24,7 @@ final readonly class AdvisoryLock
 
     private const string LOCK_NOT_AVAILABLE = '55P03';
 
-    public function __construct(private DatabaseManager $databases, private StackOperationDeadline $deadline) {}
+    public function __construct(private DatabaseManager $databases, private StackOperationDeadline $deadline, private Transaction $transaction) {}
 
     /**
      * Runs the work under the lock, waiting for it no longer than the operation's deadline allows.
@@ -42,6 +42,31 @@ final readonly class AdvisoryLock
     }
 
     /**
+     * Runs the work under the lock of every name, taken in sorted order so two holders of the same names never wait on
+     * each other.
+     *
+     * @template TResult
+     *
+     * @param  list<string>  $names
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     *
+     * @throws StackLockTimedOut
+     */
+    public function lockAll(array $names, Closure $work): mixed
+    {
+        $ordered = array_values(array_unique($names));
+        rsort($ordered);
+
+        foreach ($ordered as $name) {
+            $inner = $work;
+            $work = fn () => $this->lock($name, $inner);
+        }
+
+        return $work();
+    }
+
+    /**
      * Runs the work under the lock, waiting for it no longer than the deadline allows.
      *
      * @template TResult
@@ -55,7 +80,7 @@ final readonly class AdvisoryLock
     {
         $connection = $this->databases->connection();
 
-        if ($connection->transactionLevel() > 0) {
+        if ($this->transaction->isOpen()) {
             $connection->select('SELECT pg_advisory_xact_lock(?, hashtext(?))', [self::SPACE, $name]);
 
             return $work();

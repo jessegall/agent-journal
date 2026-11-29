@@ -8,9 +8,9 @@ use App\Access\Exceptions\StackLockTimedOut;
 use App\Bus\CommandStops;
 use App\Bus\Contracts\Pipe;
 use App\Bus\EventUnitLifecycle;
-use App\Bus\TransactionSettings;
 use App\Bus\Values\CommandOutcome;
 use App\Bus\Values\CommandTransactionRun;
+use App\Bus\Values\TransactionOptions;
 use App\Reads\ReadMeter;
 use App\Support\StackOperationDeadline;
 use Closure;
@@ -34,7 +34,6 @@ final readonly class StartTransaction implements Pipe
         private StackOperationDeadline $deadline,
         private CommandStops $stops,
         private EventUnitLifecycle $lifecycle,
-        private TransactionSettings $settings,
     ) {}
 
     /**
@@ -61,19 +60,11 @@ final readonly class StartTransaction implements Pipe
     private function attempt(CommandTransactionRun $run, Closure $next, StackOperationDeadline $deadline): CommandOutcome
     {
         try {
-            $this->database->beginTransaction();
-
             return $this->lifecycle->run(
                 $this->database,
                 $run->name(),
-                function () use ($run, $next, $deadline): CommandOutcome {
-                    $this->settings->isolate($run->isolation);
-                    $this->settings->limit($deadline);
-
-                    return $next($run);
-                },
-                $this->database->commit(...),
-                $this->database->rollBack(...),
+                fn (): CommandOutcome => $next($run),
+                TransactionOptions::within($deadline, $run->isolation),
             );
         } catch (QueryException $failure) {
             if (in_array($failure->getCode(), self::TIMED_OUT_CODES, true)) {

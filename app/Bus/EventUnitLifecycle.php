@@ -10,6 +10,7 @@ use App\Bus\Contracts\CommandFacts;
 use App\Bus\Contracts\StatePushes;
 use App\Bus\Contracts\Work\UnitOfWork;
 use App\Bus\Exceptions\EventUnitRefused;
+use App\Bus\Values\TransactionOptions;
 use App\Support\ActiveEventUnits;
 use Closure;
 use Illuminate\Contracts\Container\Container;
@@ -30,53 +31,38 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
         private ConnectionInterface $database,
         private CurrentTransaction $currentTransaction,
         private Container $container,
+        private Transaction $transaction,
     ) {}
 
     /**
-     * Runs one physical transaction's work in a fresh unit; $commit runs the physical commit after the checks.
+     * Runs work in a transaction of its own with a fresh unit: the transaction commits once the unit is sealed, and the
+     * unit's facts are published after the commit.
      *
      * @template TResult
      *
      * @param  Closure(): TResult  $work
-     * @param  Closure(): void  $commit
-     * @param  Closure(): void  $rollBack
      * @return TResult
      */
     public function run(
         ConnectionInterface $connection,
         string $owner,
         Closure $work,
-        Closure $commit,
-        Closure $rollBack,
+        TransactionOptions $options,
     ): mixed {
-        $unit = $this->units->open($connection);
-        $answers = $this->units->workFor($connection)->get();
+        return $this->runUnit($connection, $owner, $work, fn (Closure $sealed) => $this->transaction->run($sealed, $options));
+    }
 
-        try {
-            $result = $work();
-            $this->finish($unit, $answers);
-
-            if ($unit->hasFailed()) {
-                throw EventUnitRefused::failedBeforeCommit($owner);
-            }
-
-            $unit->seal();
-            $commit();
-            $unit->markReady();
-            $this->units->close($connection);
-            $this->publication->takeCommitted($unit);
-
-            return $result;
-        } catch (Throwable $failure) {
-            if (! $unit->isReady()) {
-                $rollBack();
-                $unit->erase();
-            }
-
-            throw $failure;
-        } finally {
-            $this->units->close($connection);
-        }
+    /**
+     * Runs work with a fresh unit in the transaction its outer owner opened and will commit.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    public function runInOpen(ConnectionInterface $connection, string $owner, Closure $work): mixed
+    {
+        return $this->runUnit($connection, $owner, $work, fn (Closure $sealed) => $sealed());
     }
 
     /**
@@ -214,5 +200,47 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
     private function pushes(): StatePushes
     {
         return $this->container->make(StatePushes::class);
+    }
+
+    /**
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @param  Closure(Closure(): TResult): TResult  $transaction  runs the sealed work and commits it
+     * @return TResult
+     */
+    private function runUnit(ConnectionInterface $connection, string $owner, Closure $work, Closure $transaction): mixed
+    {
+        $unit = $this->units->open($connection);
+        $answers = $this->units->workFor($connection)->get();
+
+        try {
+            $result = $transaction(function () use ($work, $unit, $answers, $owner): mixed {
+                $result = $work();
+                $this->finish($unit, $answers);
+
+                if ($unit->hasFailed()) {
+                    throw EventUnitRefused::failedBeforeCommit($owner);
+                }
+
+                $unit->seal();
+
+                return $result;
+            });
+
+            $unit->markReady();
+            $this->units->close($connection);
+            $this->publication->takeCommitted($unit);
+
+            return $result;
+        } catch (Throwable $failure) {
+            if (! $unit->isReady()) {
+                $unit->erase();
+            }
+
+            throw $failure;
+        } finally {
+            $this->units->close($connection);
+        }
     }
 }

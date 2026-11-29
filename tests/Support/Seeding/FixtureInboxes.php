@@ -30,7 +30,7 @@ final readonly class FixtureInboxes
      */
     public function personal(ActorReference $actor): Inbox
     {
-        return Inbox::findNamed(Inbox::personalName($actor))->getOrCall(function () use ($actor): Inbox {
+        return Inbox::findNamed(Inbox::resolvePersonalName($actor))->getOrCall(function () use ($actor): Inbox {
             $this->app->make(ActorProvisioning::class)->provision($actor, 'Own');
 
             return Inbox::findPersonalOf($actor);

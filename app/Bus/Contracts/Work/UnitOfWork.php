@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts\Work;
 
+use App\Bus\Values\TransactionOptions;
 use Closure;
 use Illuminate\Database\ConnectionInterface;
 
 /**
- * One transaction together with the events its rows raise: run() gives work a unit of its own, opened with the
- * transaction and published after its commit, and within() runs work inside the unit already open.
+ * One transaction together with the events its rows raise: run() gives work a unit and a transaction of its own,
+ * the unit's facts published after the commit, and within() runs work inside the unit already open.
  */
 interface UnitOfWork
 {
@@ -17,17 +18,9 @@ interface UnitOfWork
      * @template TResult
      *
      * @param  Closure(): TResult  $work
-     * @param  Closure(): void  $commit
-     * @param  Closure(): void  $rollBack
      * @return TResult
      */
-    public function run(
-        ConnectionInterface $connection,
-        string $owner,
-        Closure $work,
-        Closure $commit,
-        Closure $rollBack,
-    ): mixed;
+    public function run(ConnectionInterface $connection, string $owner, Closure $work, TransactionOptions $options): mixed;
 
     /**
      * @template TResult

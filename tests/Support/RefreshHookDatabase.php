@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Bus\TransactionSettings;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -50,7 +49,9 @@ trait RefreshHookDatabase
         $this->beginLaravelDatabaseTransaction();
 
         // The wrapper stands in for a bus transaction, so a command a request runs (such as a heartbeat) may join it.
-        $this->app->make(TransactionSettings::class)->limitTo(5000, 30000);
+        $connection = $this->app->make(DatabaseManager::class)->connection();
+        $connection->statement("SET LOCAL lock_timeout = '5000ms'");
+        $connection->statement("SET LOCAL statement_timeout = '30000ms'");
     }
 
     /**

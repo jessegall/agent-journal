@@ -15,11 +15,15 @@ use Illuminate\Database\ConnectionInterface;
  */
 final readonly class CommandTransaction implements CommandTransactionContract
 {
-    public function __construct(private CurrentTransaction $currentTransaction, private ConnectionInterface $database) {}
+    public function __construct(
+        private CurrentTransaction $currentTransaction,
+        private ConnectionInterface $database,
+        private Transaction $transaction,
+    ) {}
 
     public function assertRunning(Connection $connection): void
     {
-        if (! $this->currentTransaction->isActive() || $connection !== $this->database || $connection->transactionLevel() === 0) {
+        if (! $this->currentTransaction->isActive() || $connection !== $this->database || ! $this->transaction->isOpen()) {
             throw CommandTransactionMissing::for((string) $connection->getName());
         }
     }

@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Reads;
 
-use App\Bus\TransactionSettings;
+use App\Bus\Transaction;
+use App\Bus\Values\TransactionOptions;
 use Closure;
-use Illuminate\Database\ConnectionInterface;
-use Throwable;
 
 /**
  * Runs a read inside a database transaction that refuses every write, so an insert, update or delete fails at the
@@ -15,7 +14,7 @@ use Throwable;
  */
 final readonly class ReadOnlyTransaction
 {
-    public function __construct(private ConnectionInterface $database, private TransactionSettings $settings) {}
+    public function __construct(private Transaction $transaction) {}
 
     /**
      * The read in one read-only snapshot, every query seeing the same committed rows. Inside a caller's transaction the
@@ -28,22 +27,10 @@ final readonly class ReadOnlyTransaction
      */
     public function run(Closure $read): mixed
     {
-        if ($this->database->transactionLevel() > 0) {
+        if ($this->transaction->isOpen()) {
             return $read();
         }
 
-        $this->database->beginTransaction();
-
-        try {
-            $this->settings->isolateForReading();
-            $answer = $read();
-            $this->database->commit();
-
-            return $answer;
-        } catch (Throwable $failure) {
-            $this->database->rollBack();
-
-            throw $failure;
-        }
+        return $this->transaction->run($read, TransactionOptions::forReading());
     }
 }

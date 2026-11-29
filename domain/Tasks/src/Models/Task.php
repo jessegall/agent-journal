@@ -242,24 +242,6 @@ final class Task extends JournalModel implements
         $this->raise(new TaskCancelled($this->id, $previousState, (string) Str::ulid()));
     }
 
-    /**
-     * Holds the lock of the graph of waits of each environment, in order, to the end of the transaction; every change
-     * of a wait and every fresh start takes it before any task row.
-     *
-     * @param  list<string>  $environments  '' for the tasks made here
-     */
-    public static function lockWaitGraphs(array $environments): void
-    {
-        $ordered = array_values(array_unique($environments));
-        sort($ordered);
-
-        foreach ($ordered as $environment) {
-            self::query()->getConnection()->select('select pg_advisory_xact_lock(hashtext(?))', [
-                "task-waits:{$environment}",
-            ]);
-        }
-    }
-
     // ----------[ Predicates ]----------
 
     public function isOpenForAssignment(): bool
@@ -455,19 +437,6 @@ final class Task extends JournalModel implements
         }
 
         return new Some($task->summary);
-    }
-
-    /**
-     * The task locked for a start: the graph of waits of its environment first, then its own row, so a start and a
-     * change of its waits never check against each other's stale state.
-     *
-     * @throws TaskMissing
-     */
-    public static function findLockedForStart(string $id): self
-    {
-        self::lockWaitGraphs([(string) self::query()->whereKey($id)->value('environment_id')]);
-
-        return self::findLockedById($id);
     }
 
     /**

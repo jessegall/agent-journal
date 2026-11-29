@@ -9,6 +9,7 @@ use App\Access\Contracts\StackAdmission as StackAdmissionContract;
 use App\Access\StateEvents\StateEventScope;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\AdvisoryLock;
+use App\Bus\Transaction;
 use App\Contracts\Work\ActorStackSessions;
 use App\Support\StackOperationDeadline;
 use App\Values\StackTarget;
@@ -34,13 +35,14 @@ final class StackAdmission implements StackAdmissionContract
         private readonly CurrentActor $actors,
         private readonly EngineTargetAccess $engine,
         private readonly StateEventScope $eventScope,
+        private readonly Transaction $transaction,
     ) {}
 
     public function admit(string $sessionId, StackOperationDeadline $deadline, Closure $work): mixed
     {
         $connection = $this->databases->connection();
 
-        if (isset($this->admitted[$sessionId]) || $connection->transactionLevel() > 0) {
+        if (isset($this->admitted[$sessionId]) || $this->transaction->isOpen()) {
             return $work();
         }
 

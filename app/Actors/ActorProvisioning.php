@@ -22,6 +22,6 @@ final readonly class ActorProvisioning implements ActorProvisioningContract
     {
         $inbox = $this->addresses->open(new InboxMembers([$actor]), $label);
 
-        $inbox->bindName(Inbox::personalName($actor));
+        $inbox->bindName(Inbox::resolvePersonalName($actor));
     }
 }

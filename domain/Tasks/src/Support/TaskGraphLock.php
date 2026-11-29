@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
+use App\Bus\AdvisoryLock;
 use Domain\Tasks\Models\Task;
 
 /**
@@ -13,6 +14,8 @@ use Domain\Tasks\Models\Task;
  */
 final readonly class TaskGraphLock
 {
+    public function __construct(private AdvisoryLock $advisoryLock) {}
+
     /**
      * @return array{0: Task, 1: Task|null} the dependent and the prerequisite, both locked; no prerequisite when that
      *                                      task is gone and only its wait remains
@@ -25,6 +28,15 @@ final readonly class TaskGraphLock
             $locked[$dependentId] ?? Task::findLockedById($dependentId),
             $locked[$prerequisiteId] ?? null,
         ];
+    }
+
+    /**
+     * The task locked for a start: the graph of waits of its environment first, then its own row, so a start and a
+     * change of its waits never check against each other's stale state.
+     */
+    public function lockForStart(Task $task): Task
+    {
+        return $this->lockAll([$task->id])[$task->id];
     }
 
     /**
@@ -41,16 +53,18 @@ final readonly class TaskGraphLock
         $environmentOf = Task::query()->whereKey($unique)
             ->pluck('environment_id', 'id')->all();
 
-        Task::lockWaitGraphs(array_values(array_map(strval(...), $environmentOf)));
+        $graphs = array_values(array_map(fn (mixed $environment) => "task-waits:{$environment}", $environmentOf));
 
-        $sorted = array_map(strval(...), array_keys($environmentOf));
-        sort($sorted);
-        $locked = [];
+        return $this->advisoryLock->lockAll($graphs, function () use ($environmentOf): array {
+            $sorted = array_map(strval(...), array_keys($environmentOf));
+            sort($sorted);
+            $locked = [];
 
-        foreach ($sorted as $id) {
-            $locked[$id] = Task::findLockedById($id);
-        }
+            foreach ($sorted as $id) {
+                $locked[$id] = Task::findLockedById($id);
+            }
 
-        return $locked;
+            return $locked;
+        });
     }
 }

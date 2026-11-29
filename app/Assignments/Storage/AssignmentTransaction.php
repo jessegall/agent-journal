@@ -8,9 +8,9 @@ use App\Assignments\Contracts\AssignmentTransaction as AssignmentTransactionCont
 use App\Assignments\Exceptions\AssignmentRetryExhausted;
 use App\Assignments\Exceptions\AssignmentTransactionRequired;
 use App\Bus\Enums\TransactionIsolation;
-use App\Bus\TransactionSettings;
+use App\Bus\Transaction;
+use App\Bus\Values\TransactionOptions;
 use Closure;
-use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\QueryException;
 
 /**
@@ -25,15 +25,15 @@ final readonly class AssignmentTransaction implements AssignmentTransactionContr
         '40P01',
     ];
 
-    public function __construct(private ConnectionInterface $database, private TransactionSettings $settings) {}
+    public function __construct(private Transaction $transaction) {}
 
     public function assertOpen(): void
     {
-        if ($this->database->transactionLevel() === 0) {
+        if (! $this->transaction->isOpen()) {
             throw AssignmentTransactionRequired::forIsolation('none');
         }
 
-        $isolation = $this->settings->isolation();
+        $isolation = $this->transaction->isolation();
 
         if ($isolation !== TransactionIsolation::RepeatableRead->value) {
             throw AssignmentTransactionRequired::forIsolation($isolation);
@@ -42,7 +42,7 @@ final readonly class AssignmentTransaction implements AssignmentTransactionContr
 
     public function run(Closure $work): mixed
     {
-        if ($this->database->transactionLevel() > 0) {
+        if ($this->transaction->isOpen()) {
             $this->assertOpen();
 
             return $work();
@@ -50,11 +50,7 @@ final readonly class AssignmentTransaction implements AssignmentTransactionContr
 
         for ($attempt = 1; ; $attempt++) {
             try {
-                return $this->database->transaction(function () use ($work): mixed {
-                    $this->settings->isolate(TransactionIsolation::RepeatableRead);
-
-                    return $work();
-                });
+                return $this->transaction->run($work, TransactionOptions::isolated(TransactionIsolation::RepeatableRead));
             } catch (QueryException $failure) {
                 if (! in_array($failure->getCode(), self::RETRYABLE_STATES, true)) {
                     throw $failure;

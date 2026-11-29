@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Search;
 
-use App\Bus\TransactionSettings;
+use App\Bus\Transaction;
+use App\Bus\Values\TransactionOptions;
 use App\Exceptions\StatementTimedOut;
 use App\Processes\Contracts\StatementDeadlines as StatementDeadlinesContract;
 use Closure;
@@ -19,7 +20,7 @@ final readonly class StatementDeadlines implements StatementDeadlinesContract
 {
     private const string CANCELLED = '57014';
 
-    public function __construct(private DatabaseManager $connections, private TransactionSettings $settings) {}
+    public function __construct(private DatabaseManager $connections, private Transaction $transaction) {}
 
     /**
      * @template TResult
@@ -38,11 +39,7 @@ final readonly class StatementDeadlines implements StatementDeadlinesContract
         }
 
         try {
-            return $connection->transaction(function () use ($milliseconds, $statements): mixed {
-                $this->settings->limitStatements(max(1, $milliseconds));
-
-                return $statements();
-            });
+            return $this->transaction->run($statements, TransactionOptions::statementsWithin($milliseconds));
         } catch (QueryException $failure) {
             if ($failure->getCode() !== self::CANCELLED) {
                 throw $failure;

@@ -10,6 +10,7 @@ use App\Bus\AdvisoryLock;
 use App\Bus\Answers\AnswerFrames;
 use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
+use App\Bus\Transaction;
 use App\Contracts\Refusals\StartRefusal;
 use App\Events\Sessions\AgentImageRefused;
 use App\Exceptions\DriverCapabilityUnsupported;
@@ -21,7 +22,6 @@ use App\Support\StackTransaction;
 use App\Values\PinnedDriver;
 use App\Values\StartRequest;
 use Closure;
-use Illuminate\Database\DatabaseManager;
 use Throwable;
 
 /**
@@ -32,11 +32,11 @@ use Throwable;
 final readonly class KeepStartReceipt implements CommandMiddleware
 {
     public function __construct(
-        private DatabaseManager $databases,
         private AdvisoryLock $lock,
         private HeldStartRefusals $heldRefusals,
         private DriverCatalogue $drivers,
-        private StackTransaction $transaction,
+        private StackTransaction $stackTransaction,
+        private Transaction $transaction,
         private AnswerFrames $answers,
     ) {}
 
@@ -54,7 +54,7 @@ final readonly class KeepStartReceipt implements CommandMiddleware
 
         return $this->lock->lock(
             "start-request:{$request->requestId}",
-            fn () => $this->databases->connection()->transactionLevel() === 0
+            fn () => ! $this->transaction->isOpen()
                 ? $this->startInOwnTransaction($request, $requester, $start)
                 : $this->startInOpenTransaction($request, $requester, $start),
         );
@@ -72,12 +72,12 @@ final readonly class KeepStartReceipt implements CommandMiddleware
         Closure $start,
     ): mixed {
         $pin = $this->pinOf($request);
-        $intent = $this->transaction->run(fn () => SessionRequest::create($request, $pin, $requester));
+        $intent = $this->stackTransaction->run(fn () => SessionRequest::create($request, $pin, $requester));
 
         try {
             return $start();
         } catch (StartRefusal $refusal) {
-            $this->transaction->run(function () use ($intent, $refusal, $request, $requester): void {
+            $this->stackTransaction->run(function () use ($intent, $refusal, $request, $requester): void {
                 $intent->refuse($refusal);
 
                 // A refused image is published on the bus, so a local development journal can record its own build's image.
@@ -89,7 +89,7 @@ final readonly class KeepStartReceipt implements CommandMiddleware
 
             throw $refusal;
         } catch (Throwable $failure) {
-            $this->transaction->run(fn () => $intent->forgetIntent());
+            $this->stackTransaction->run(fn () => $intent->forgetIntent());
 
             throw $failure;
         }

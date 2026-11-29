@@ -7,9 +7,9 @@ namespace App\CommandMiddleware;
 use App\Bus\CommandCall;
 use App\Bus\CommandNesting;
 use App\Bus\Contracts\CommandMiddleware;
+use App\Bus\Transaction;
 use App\Sessions\HeldStartRefusals;
 use Closure;
-use Illuminate\Database\DatabaseManager;
 use Throwable;
 
 /**
@@ -19,9 +19,9 @@ use Throwable;
 final readonly class CommitHeldStartRefusals implements CommandMiddleware
 {
     public function __construct(
-        private DatabaseManager $databases,
         private CommandNesting $nesting,
         private HeldStartRefusals $heldRefusals,
+        private Transaction $transaction,
     ) {}
 
     public function handle(CommandCall $call, Closure $next): mixed
@@ -33,7 +33,7 @@ final readonly class CommitHeldStartRefusals implements CommandMiddleware
         try {
             return $next($call);
         } catch (Throwable $failure) {
-            if ($this->databases->connection()->transactionLevel() === 0) {
+            if (! $this->transaction->isOpen()) {
                 $this->heldRefusals->keep();
             }
 

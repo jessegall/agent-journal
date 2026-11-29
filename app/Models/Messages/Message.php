@@ -165,7 +165,7 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
      */
     public static function lockInIdOrder(Collection $messages): void
     {
-        self::query()->whereKey($messages->modelKeys())->inIdOrder()->lockForUpdate()->pluck('id');
+        self::findLockedInIdOrder($messages);
     }
 
     // ----------[ Accessors ]----------
@@ -220,6 +220,19 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     public function reads(): HasMany
     {
         return $this->hasMany(MessageReadEntry::class);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * These messages by their ids alone, each row locked for update in ascending id order.
+     *
+     * @param  Collection<int, self>  $messages
+     * @return Collection<int, self>
+     */
+    public static function findLockedInIdOrder(Collection $messages): Collection
+    {
+        return self::query()->whereKey($messages->modelKeys())->inIdOrder()->lockForUpdate()->get(['id']);
     }
 
     // ----------[ Scopes ]----------
