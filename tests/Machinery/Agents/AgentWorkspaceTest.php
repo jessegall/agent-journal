@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Tests\Machinery\Agents;
 
 use App\Agents\Drivers\Enums\DriverType;
+use App\Agents\Enums\AgentProjectChangeStage;
+use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentProjectChange;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
 use App\Models\Sessions\SessionPolicy;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Values\NoProject;
 use App\Projects\Values\ProjectWorkspace;
 use App\Sessions\AgentSessions;
 use App\Sessions\Values\FrozenWorkspace;
@@ -63,6 +67,29 @@ final class AgentWorkspaceTest extends TestCase
             $elsewhere->id,
             WorkspaceMode::Direct,
         ));
+    }
+
+    public function test_an_applied_workspace_advances_the_revision_and_withdrawal_leaves_it_unchanged(): void
+    {
+        $agent = Agent::create('Independent', 'main-agent', new NoProject());
+        $workspace = $this->localWorkspace();
+        $change = AgentProjectChange::create($agent, TestSelections::requestId(), $workspace, null);
+        $change->withdraw();
+
+        $this->assertSame(0, $agent->project_revision);
+        $this->assertSame(AgentProjectChangeStage::Withdrawn, $change->stage);
+        $this->journal->assertRefused(AgentProjectChangeRefused::class, $change->markApplied(...));
+
+        $applied = AgentProjectChange::create($agent, TestSelections::requestId(), $workspace, null);
+        $agent->assignWorkspace($workspace);
+        $applied->markApplied();
+        $this->assertSame(1, $agent->project_revision);
+        $this->assertEquals($workspace, $agent->chosenWorkspace()->get());
+
+        $agent->unassignProject();
+
+        $this->assertSame(2, $agent->project_revision);
+        $this->assertTrue($agent->chosenWorkspace()->isEmpty());
     }
 
     public function test_a_start_is_frozen_in_its_agents_workspace(): void

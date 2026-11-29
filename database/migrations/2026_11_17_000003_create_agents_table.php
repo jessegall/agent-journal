@@ -22,6 +22,7 @@ return new class extends Migration
             $table->ulid('source_id')->nullable();
             $table->string('workspace_mode', 16)->nullable();
             $table->ulid('scratch_host_id')->nullable();
+            $table->unsignedInteger('project_revision')->default(0);
             $table->timestampTz('retired_at')->nullable();
             $table->ulid('current_session_id')->nullable();
             $table->unsignedInteger('runtime_generation')->default(0);

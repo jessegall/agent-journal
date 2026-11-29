@@ -6,6 +6,7 @@ namespace App\Models\Agents;
 
 use App\Actors\Contracts\RecipientActor;
 use App\Agents\Drivers\Enums\DriverType;
+use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Values\RunningRuntime;
 use App\Asks\Contracts\QuestionRecipient;
 use App\Assignments\Contracts\Assignee;
@@ -16,6 +17,8 @@ use App\Concerns\OrdersById;
 use App\Concerns\TakesPartInMessages;
 use App\Contracts\Events\EventSource;
 use App\Events\Sessions\AgentDriverTypePreferred;
+use App\Events\Sessions\AgentProjectAssigned;
+use App\Events\Sessions\AgentProjectUnassigned;
 use App\Events\Sessions\AgentRetired;
 use App\Events\Sessions\AgentRuntimeAdopted;
 use App\Events\Sessions\AgentScratchHostKept;
@@ -57,6 +60,7 @@ use PhpOption\Some;
  * @property string|null $source_id
  * @property WorkspaceMode|null $workspace_mode
  * @property string|null $scratch_host_id
+ * @property int $project_revision
  * @property CarbonImmutable|null $retired_at
  * @property string|null $current_session_id
  * @property int $runtime_generation
@@ -92,6 +96,7 @@ final class Agent extends JournalModel implements
     {
         return [
             'retired_at' => 'datetime',
+            'project_revision' => 'integer',
             'driver_type_preference' => DriverType::class,
             'source_type' => ProjectSourceType::class,
             'workspace_mode' => WorkspaceMode::class,
@@ -108,21 +113,43 @@ final class Agent extends JournalModel implements
         $agent = new self();
         $agent->name = $name;
         $agent->profile_key = $profileKey;
+        $agent->project_revision = 0;
 
-        if ($workspace instanceof ProjectWorkspace) {
-            $agent->project_id = $workspace->projectId;
-            $agent->environment_id = $workspace->environmentId;
-            $agent->source_type = $workspace->sourceType;
-            $agent->source_id = $workspace->sourceId;
-            $agent->workspace_mode = $workspace->mode;
-        }
-
+        $agent->writeWorkspace($workspace);
         $agent->saveAndAssert();
 
         return $agent;
     }
 
     // ----------[ Mutations ]----------
+
+    public function assignWorkspace(ProjectWorkspace $workspace): void
+    {
+        $earlier = $this->projectOwner();
+        $this->writeWorkspace($workspace);
+        $this->project_revision++;
+        $this->saveAndAssert();
+        $this->raise(new AgentProjectAssigned($this->id, $workspace->projectId, $earlier->key()));
+    }
+
+    public function unassignProject(): void
+    {
+        $earlier = $this->projectOwner()->projectId();
+        $this->writeWorkspace(new NoProject());
+        $this->project_revision++;
+        $this->saveAndAssert();
+        $this->raise(new AgentProjectUnassigned($this->id, $earlier));
+    }
+
+    private function writeWorkspace(ProjectWorkspace|NoProject $workspace): void
+    {
+        $chosen = $workspace instanceof ProjectWorkspace ? $workspace : null;
+        $this->project_id = $chosen?->projectId;
+        $this->environment_id = $chosen?->environmentId;
+        $this->source_type = $chosen?->sourceType;
+        $this->source_id = $chosen?->sourceId;
+        $this->workspace_mode = $chosen?->mode;
+    }
 
     public function keepScratchHost(string $hostId): void
     {
@@ -237,6 +264,18 @@ final class Agent extends JournalModel implements
             $this->source_id,
             $this->workspace_mode,
         ));
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * @throws AgentProjectChangeRefused
+     */
+    public function assertRevisionSeen(int $revision): void
+    {
+        if ($this->project_revision !== $revision) {
+            throw AgentProjectChangeRefused::changedSinceSeen($this->name);
+        }
     }
 
     // ----------[ Queries ]----------

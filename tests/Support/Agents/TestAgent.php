@@ -15,6 +15,7 @@ use App\Files\Enums\Permissions;
 use App\Files\Enums\Place;
 use App\Hosts\Enums\HostProcessPurpose;
 use App\Hosts\Protocol\HostProcessReportType;
+use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
 use App\Models\Hosts\HostInstruction;
 use App\Models\Hosts\HostProcess;
@@ -269,7 +270,10 @@ final class TestAgent
 
         $session = $this->newestSession();
 
-        return $session->runtime()->sole()->id;
+        $runtime = AgentRuntime::findForSession($session->id)
+            ?? throw FixtureRefused::missingAlias('runtime', $this->name, 'The journal');
+
+        return $runtime->id;
     }
 
     private function newestSession(): AgentSession
