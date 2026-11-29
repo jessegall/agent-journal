@@ -40,6 +40,16 @@ final class BindingRuntimeRefused extends RuntimeException implements CodedRefus
         );
     }
 
+    public static function agentUnassigned(string $agentId): self
+    {
+        return new self("Agent {$agentId} has no project and cannot start in a linked folder.");
+    }
+
+    public static function agentMoved(string $agentId, string $bindingId): self
+    {
+        return new self("Agent {$agentId} no longer works in the folder of binding {$bindingId}.");
+    }
+
     public static function notReconciled(string $bindingId): self
     {
         return new self(

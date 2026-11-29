@@ -33,11 +33,17 @@ final readonly class PlacementTuple
     /**
      * The placement the binding and the agent stand at now.
      *
-     * @throws BindingRuntimeRefused when the binding works in no environment yet
+     * @throws BindingRuntimeRefused when the agent works elsewhere or the binding has no environment
      */
     public static function current(ProjectBinding $binding, Agent $agent): self
     {
-        $workspace = $binding->workspace($agent->chosenWorkspace()->get()->mode);
+        $chosen = $agent->chosenWorkspace()->getOrThrow(BindingRuntimeRefused::agentUnassigned($agent->id));
+
+        if ($chosen->sourceType !== ProjectSourceType::Binding || $chosen->sourceId !== $binding->id) {
+            throw BindingRuntimeRefused::agentMoved($agent->id, $binding->id);
+        }
+
+        $workspace = $binding->workspace($chosen->mode);
 
         return new self(
             $workspace->projectId,

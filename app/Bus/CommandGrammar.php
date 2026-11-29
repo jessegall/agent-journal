@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Bus\Answers\HandlerAnswer;
+use App\Engine\Enums\TypeShape;
 use App\Reflection\ReflectedProperty;
 use App\Support\DeclaredType;
 use App\Support\ProjectCode;
@@ -19,7 +20,7 @@ use Spatie\LaravelData\Contracts\PropertyMorphableData;
 /**
  * What a command may carry and a handler may return: whole numbers, text, yes or no and
  * decimals, backed enums, their nullable forms, allowed values (final readonly classes the owner may name whose own
- * properties follow the same grammar), and lists of whole numbers, text, one enum or one allowed value.
+ * properties follow the same grammar), unions of allowed value classes, and lists of whole numbers, text, one enum or one allowed value.
  */
 final readonly class CommandGrammar
 {
@@ -96,11 +97,21 @@ final readonly class CommandGrammar
      */
     private function problemWithType(Option $type, ReflectedProperty|null $property, array $seen): string|null
     {
-        if (! $type->isDefined() || ! $type->get()->isNamed()) {
+        if ($type->isEmpty()) {
+            return 'has no declared type';
+        }
+
+        $declared = $type->get();
+
+        if ($property !== null && $declared->shape === TypeShape::Union) {
+            return $this->problemWithValueUnion($declared, $seen);
+        }
+
+        if (! $declared->isNamed()) {
             return 'has no single declared type';
         }
 
-        $name = $type->get()->name();
+        $name = $declared->name();
 
         if (in_array($name, self::SCALARS, true)) {
             return null;
@@ -125,6 +136,26 @@ final readonly class CommandGrammar
         }
 
         return $this->problemWithValue($name, $seen);
+    }
+
+    /**
+     * @param  list<string>  $seen
+     */
+    private function problemWithValueUnion(DeclaredType $type, array $seen): string|null
+    {
+        foreach ($type->members as $member) {
+            if (! $member->namesClass()) {
+                return 'must name only allowed value classes in its union';
+            }
+
+            $problem = $this->problemWithValue($member->name(), $seen);
+
+            if ($problem !== null) {
+                return $problem;
+            }
+        }
+
+        return null;
     }
 
     /**
