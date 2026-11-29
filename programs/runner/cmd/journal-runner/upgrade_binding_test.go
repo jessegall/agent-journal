@@ -18,7 +18,7 @@ func TestAnUpgradeIsRefusedWhileAProcessLives(t *testing.T) {
 	_, err := executor(context.Background(), hostapi.Instruction{ID: "upgrade", Type: "upgrade", Payload: payload})
 
 	var refusal hostapi.RefusalError
-	if !errors.As(err, &refusal) || refusal.Refusal != hostapi.Fenced || stopped {
+	if !errors.As(err, &refusal) || refusal.Refusal != hostapi.NotAdmitted || stopped {
 		t.Fatalf("an upgrade with a live process answered %v, stopped %v", err, stopped)
 	}
 }

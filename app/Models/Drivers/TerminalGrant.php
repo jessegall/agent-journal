@@ -148,7 +148,7 @@ final class TerminalGrant extends JournalModel implements ReadableModel
     }
 
     /**
-     * The writer gave the input back, or cancelled the take; the host fences it before it counts as released.
+     * The writer gave the input back, or cancelled the take; the host revokes it before it counts as released.
      */
     public function release(DriverRequest $request): void
     {
@@ -159,7 +159,7 @@ final class TerminalGrant extends JournalModel implements ReadableModel
     }
 
     /**
-     * The host fenced the grant: nothing more is written through it.
+     * The host revoked the grant: nothing more is written through it.
      */
     public function markReleased(): void
     {

@@ -44,15 +44,15 @@ final class ProfileRevisionHold extends JournalModel implements ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * Keeps the fence of the revision once; fencing the same revision again changes nothing.
+     * Keeps the hold of the revision once; holding the same revision again changes nothing.
      */
     public static function create(string $key, int $revision): self
     {
-        $fence = new self();
-        $fence->profile_key = $key;
-        $fence->profile_revision = $revision;
-        $fence->setAttribute($fence->getKeyName(), $fence->newUniqueId());
-        $fence->insertIfAbsent();
+        $hold = new self();
+        $hold->profile_key = $key;
+        $hold->profile_revision = $revision;
+        $hold->setAttribute($hold->getKeyName(), $hold->newUniqueId());
+        $hold->insertIfAbsent();
 
         return self::findOfRevision($key, $revision);
     }
@@ -72,7 +72,7 @@ final class ProfileRevisionHold extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /**
-     * The fences whose sessions may still run, oldest first.
+     * The holds whose sessions may still run, oldest first.
      *
      * @return list<self>
      */
@@ -94,7 +94,7 @@ final class ProfileRevisionHold extends JournalModel implements ReadableModel
     // ----------[ Scopes ]----------
 
     /**
-     * The fence of the profile's revision.
+     * The hold of the profile's revision.
      *
      * @param  Builder<self>  $query
      */
@@ -105,7 +105,7 @@ final class ProfileRevisionHold extends JournalModel implements ReadableModel
     }
 
     /**
-     * The fences not reconciled yet.
+     * The holds not reconciled yet.
      *
      * @param  Builder<self>  $query
      */
@@ -116,7 +116,7 @@ final class ProfileRevisionHold extends JournalModel implements ReadableModel
     }
 
     /**
-     * The fences oldest first.
+     * The holds oldest first.
      *
      * @param  Builder<self>  $query
      */

@@ -31,7 +31,7 @@ var localVerbs = []string{
 	"command",
 }
 
-// relayStopWait is how long a disconnect waits for the fenced relay to stop.
+// relayStopWait is how long a disconnect waits for the stopping relay to stop.
 const relayStopWait = 15 * time.Second
 
 // errVerbLater refuses a local verb this connected machine does not run yet.
@@ -84,7 +84,7 @@ type dispatcher struct {
 	disableService func(bindingID string) error
 	// commandPath is the absolute path of this installed journal command, which journal disconnect --resume runs.
 	commandPath string
-	// relayStopWait is how long a disconnect waits for the fenced relay to stop before it keeps everything.
+	// relayStopWait is how long a disconnect waits for the stopping relay to stop before it keeps everything.
 	relayStopWait time.Duration
 }
 

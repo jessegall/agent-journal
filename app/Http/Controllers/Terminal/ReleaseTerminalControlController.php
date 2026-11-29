@@ -12,7 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
 /**
- * A view gives the terminal's input back; the answer says releasing until the host fenced the grant.
+ * A view gives the terminal's input back; the answer says releasing until the host revoked the grant.
  */
 final readonly class ReleaseTerminalControlController
 {

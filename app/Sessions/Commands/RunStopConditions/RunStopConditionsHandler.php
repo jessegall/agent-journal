@@ -14,7 +14,7 @@ use App\Values\StopCondition;
 use Generator;
 
 /**
- * Instructs the host to run the attempt's conditions under the session's fence on its runtime's host, the agent itself
+ * Instructs the host to run the attempt's conditions under the session's gate on its runtime's host, the agent itself
  * waiting at its stop; the attempt of a session with no runtime stays pending, as no host can run its conditions.
  */
 final readonly class RunStopConditionsHandler implements CommandHandler
@@ -62,7 +62,7 @@ final readonly class RunStopConditionsHandler implements CommandHandler
             $conditions->conditions,
         );
 
-        $fenced = new RunLimitedCommand(
+        $limitedRun = new RunLimitedCommand(
             $runtime->host_id,
             $attempt->session_id,
             $runtime->liveAgentProcessIds(),
@@ -70,6 +70,6 @@ final readonly class RunStopConditionsHandler implements CommandHandler
             $conditions->attemptSeconds * 1000,
         );
 
-        $attempt->runUnder(yield $fenced);
+        $attempt->runUnder(yield $limitedRun);
     }
 }

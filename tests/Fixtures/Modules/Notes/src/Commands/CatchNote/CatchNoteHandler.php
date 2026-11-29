@@ -11,7 +11,7 @@ use Illuminate\Database\ConnectionInterface;
 use Tests\Fixtures\Modules\Notes\Commands\AuditNote\AuditNoteCommand;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;
 
-#[AtomicChildren('The failing note joins the root\'s attempt on purpose, so its failure fences the root.')]
+#[AtomicChildren('The failing note joins the root\'s attempt on purpose, so its failure fails the root.')]
 final class CatchNoteHandler implements CommandHandler
 {
     public function __construct(private readonly ConnectionInterface $database) {}

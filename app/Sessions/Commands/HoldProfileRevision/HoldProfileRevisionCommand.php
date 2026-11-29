@@ -10,7 +10,7 @@ use App\Policies\AgentPolicy;
 use App\Support\Command;
 
 /**
- * Retains the intent to fence every session started from a revoked profile revision, in the transaction that revokes
+ * Retains the intent to stop every session started from a revoked profile revision, in the transaction that revokes
  * it, so a lost event cannot lose the revocation.
  *
  * @extends Command<string>

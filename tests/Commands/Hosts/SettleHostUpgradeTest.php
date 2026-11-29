@@ -40,10 +40,10 @@ final class SettleHostUpgradeTest extends TestCase
     public function test_a_refused_instruction_fails_the_upgrade_with_the_hosts_reason(): void
     {
         $this->journal->hostInstruction($this->journal->hostInstructionsOn('Mac')[0], fn (TestHostInstruction $instruction) => $instruction
-            ->refuse(HostRefusal::Fenced));
+            ->refuse(HostRefusal::NotAdmitted));
 
         $this->journal->assertResult(
-            [null, 'The host refused the upgrade: fenced.'],
+            [null, 'The host refused the upgrade: not_admitted.'],
             [$this->host()->upgrade_release, $this->host()->upgrade_failure],
         );
     }
@@ -86,7 +86,7 @@ final class SettleHostUpgradeTest extends TestCase
         $instruction = $this->journal->hostInstructionsOn('Mac')[0];
 
         $this->journal->hostInstruction($instruction, fn (TestHostInstruction $refused) => $refused
-            ->refuse(HostRefusal::Fenced));
+            ->refuse(HostRefusal::NotAdmitted));
 
         $this->assertSame([[$instruction->id, self::RELEASE]], $failed);
     }
@@ -98,7 +98,7 @@ final class SettleHostUpgradeTest extends TestCase
         $current = $this->host()->upgrade_instruction_id;
 
         $this->journal->hostInstruction($old, fn (TestHostInstruction $refused) => $refused
-            ->refuse(HostRefusal::Fenced));
+            ->refuse(HostRefusal::NotAdmitted));
 
         $this->assertNotSame($old->id, $current);
         $this->journal->assertResult(

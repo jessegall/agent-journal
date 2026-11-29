@@ -10,13 +10,13 @@ import (
 var errBeingDisconnected = errors.New("this folder is being disconnected")
 
 // ResolveConnected finds the connected folder at or above the folder, its binding on this machine and its private state, and
-// wakes the binding's relay when none runs; a folder a disconnect fenced runs nothing more.
+// wakes the binding's relay when none runs; a folder a disconnect stopped runs nothing more.
 func ResolveConnected(folder, stateFolder string, wake func(device.ConnectionState, string) error) (Folder, device.Binding, device.ConnectionState, error) {
 	found, binding, state, err := Connected(folder, stateFolder)
 	if err != nil {
 		return Folder{}, device.Binding{}, device.ConnectionState{}, err
 	}
-	if state.IsFenced() {
+	if state.IsDisconnecting() {
 		return Folder{}, device.Binding{}, device.ConnectionState{}, fmt.Errorf(
 			"%w: finish it with journal disconnect --resume %s", errBeingDisconnected, binding.BindingID)
 	}

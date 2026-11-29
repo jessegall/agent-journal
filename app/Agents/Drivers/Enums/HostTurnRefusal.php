@@ -35,7 +35,7 @@ enum HostTurnRefusal: string
         return match ($refusal) {
             HostRefusal::ImageFault => self::ImageUnverified,
             HostRefusal::Expired, HostRefusal::NotRunning, HostRefusal::HostRestarted => self::ContainerUnavailable,
-            HostRefusal::GuardMoved, HostRefusal::Unsafe, HostRefusal::Fenced, HostRefusal::UnknownInstruction => self::Unknown,
+            HostRefusal::GuardMoved, HostRefusal::Unsafe, HostRefusal::NotAdmitted, HostRefusal::UnknownInstruction => self::Unknown,
         };
     }
 

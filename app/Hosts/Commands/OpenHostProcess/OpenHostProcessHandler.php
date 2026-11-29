@@ -26,10 +26,10 @@ final readonly class OpenHostProcessHandler implements CommandHandler
         $start = null;
         $plan = $command->plan;
 
-        // Every process of a start runs under its session's fence, which the session's stop conditions close.
+        // Every process of a start runs under its session's gate, which the session's stop conditions close.
         if ($command->sessionProcessId !== null) {
             $start = SessionProcess::findLockedById($command->sessionProcessId);
-            $plan = $plan->withFence($start->session_id);
+            $plan = $plan->withGate($start->session_id);
         }
 
         $process = HostProcess::create($host, $runtime, $plan, $start);

@@ -11,7 +11,7 @@ use App\Projects\Exceptions\HostCapabilityUnsupported;
 
 /**
  * What a start needs the host and the driver to do: reach the provider without a credential, keep hook callbacks
- * apart from MCP and tools, keep relay material from the model, track every descendant, fence completion, and keep the
+ * apart from MCP and tools, keep relay material from the model, track every descendant, gate completion, and keep the
  * Stop hook's deadline and continuation behaviour.
  */
 enum HostCapabilityType: string
@@ -20,7 +20,7 @@ enum HostCapabilityType: string
     case CallbackSeparation = 'callback-separation';
     case RelayProtection = 'relay-protection';
     case ProcessTracking = 'process-tracking';
-    case CompletionFence = 'completion-fence';
+    case CompletionGate = 'completion-gate';
     case StopDeadline = 'stop-deadline';
     case ContainerRuntime = 'container-runtime';
 

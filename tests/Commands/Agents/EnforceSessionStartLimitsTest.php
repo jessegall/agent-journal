@@ -30,7 +30,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
 /**
- * The engine enforces a start's limits: a start past its wall budget is stopped while a younger one runs on, and a fence
+ * The engine enforces a start's limits: a start past its wall budget is stopped while a younger one runs on, and a revision hold
  * stops the sessions of its revision and is reconciled once none runs.
  */
 #[TimeLimit(seconds: 4, reason: 'It starts test agent sessions and opens their runtimes.')]
@@ -54,21 +54,21 @@ final class EnforceSessionStartLimitsTest extends TestCase
         $this->assertTrue(AgentRuntime::isRunningForSession($young->session->id));
     }
 
-    public function test_a_fence_stops_the_sessions_of_its_revision_and_is_reconciled_once_none_runs(): void
+    public function test_a_hold_stops_the_sessions_of_its_revision_and_is_reconciled_once_none_runs(): void
     {
         $start = $this->runningStart();
-        $fence = ProfileRevisionHold::create($start->session->profile_key, $start->session->profile_revision);
+        $hold = ProfileRevisionHold::create($start->session->profile_key, $start->session->profile_revision);
         $limits = $this->app->make(SessionStartLimits::class);
 
-        $limits->enforceFences();
+        $limits->enforceRevisionHolds();
 
         $this->assertFalse(AgentRuntime::isRunningForSession($start->session->id));
-        $this->assertTrue(ProfileRevisionHold::query()->whereKey($fence->id)->whereNull('reconciled_at')->exists());
+        $this->assertTrue(ProfileRevisionHold::query()->whereKey($hold->id)->whereNull('reconciled_at')->exists());
 
         $this->app->make(StartHeartbeats::class)->markExited($start->session, 'exit 0');
-        $limits->enforceFences();
+        $limits->enforceRevisionHolds();
 
-        $this->assertFalse(ProfileRevisionHold::query()->whereKey($fence->id)->whereNull('reconciled_at')->exists());
+        $this->assertFalse(ProfileRevisionHold::query()->whereKey($hold->id)->whereNull('reconciled_at')->exists());
     }
 
     /**

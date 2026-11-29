@@ -12,14 +12,14 @@ import (
 // state, so a disconnect cut short is finished from the record alone.
 const disconnectsFolderName = "disconnects"
 
-// fenceName marks, in the connection's private folder, that a disconnect began: no new work is admitted for it.
-const fenceName = "disconnecting"
+// disconnectingName marks, in the connection's private folder, that a disconnect began: no new work is admitted for it.
+const disconnectingName = "disconnecting"
 
 // DisconnectStep is one step of a disconnect; the steps run in the order of DisconnectSteps.
 type DisconnectStep string
 
 const (
-	StepFence   DisconnectStep = "fence new work"
+	StepStopAdmitting   DisconnectStep = "stop new work"
 	StepService DisconnectStep = "disable the relay service"
 	StepRelay   DisconnectStep = "stop the relay and its children"
 	StepSignIns DisconnectStep = "remove this folder's sign-ins"
@@ -28,7 +28,7 @@ const (
 
 // DisconnectSteps are every step of a disconnect, in order.
 var DisconnectSteps = []DisconnectStep{
-	StepFence, StepService, StepRelay, StepSignIns, StepState,
+	StepStopAdmitting, StepService, StepRelay, StepSignIns, StepState,
 }
 
 // ErrNoDisconnect is returned for a binding with no disconnect left to finish.
@@ -94,18 +94,18 @@ func disconnectPath(stateFolder string, bindingID string) string {
 	return filepath.Join(stateFolder, disconnectsFolderName, bindingID+".json")
 }
 
-// Fence marks the connection as being disconnected: its relay stops admitting work and nothing wakes it again.
-func (state ConnectionState) Fence() error {
+// StopAdmitting marks the connection as being disconnected: its relay stops admitting work and nothing wakes it again.
+func (state ConnectionState) StopAdmitting() error {
 	if err := os.MkdirAll(state.folder(), stateFolderMode); err != nil {
 		return err
 	}
 
-	return WritePrivateFile(filepath.Join(state.folder(), fenceName), []byte("disconnecting\n"))
+	return WritePrivateFile(filepath.Join(state.folder(), disconnectingName), []byte("disconnecting\n"))
 }
 
-// IsFenced is whether a disconnect of the connection began.
-func (state ConnectionState) IsFenced() bool {
-	_, err := os.Stat(filepath.Join(state.folder(), fenceName))
+// IsDisconnecting is whether a disconnect of the connection began.
+func (state ConnectionState) IsDisconnecting() bool {
+	_, err := os.Stat(filepath.Join(state.folder(), disconnectingName))
 
 	return err == nil
 }

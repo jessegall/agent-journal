@@ -38,8 +38,8 @@ type ProcessTable struct {
 	mutex               sync.Mutex
 	processes           map[string]*heldProcess
 	terminalGenerations map[string]int
-	// fences are the fences a run_limited instruction closed, each until its deadline, so one left closed opens again.
-	fences map[string]time.Time
+	// gates are the gates a run_limited instruction closed, each until its deadline, so one left closed opens again.
+	gates map[string]time.Time
 }
 
 // keptProcess is what the host keeps on disk of one process it holds that can outlive it: a container, or a native
@@ -85,7 +85,7 @@ func OpenProcessTable(stateFolder string, containers host.Containers, reports *R
 		stateFolder:         stateFolder,
 		processes:           map[string]*heldProcess{},
 		terminalGenerations: map[string]int{},
-		fences:              map[string]time.Time{},
+		gates:              map[string]time.Time{},
 	}
 }
 

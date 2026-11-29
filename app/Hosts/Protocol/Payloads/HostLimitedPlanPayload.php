@@ -25,7 +25,7 @@ final class HostLimitedPlanPayload extends Data
      */
     public function __construct(
         #[Present]
-        public readonly string $fence,
+        public readonly string $gate,
         #[Present]
         public readonly array $waiting,
         #[MapName('budget_ms')]

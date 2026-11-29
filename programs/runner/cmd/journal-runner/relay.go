@@ -43,7 +43,7 @@ func relay(arguments []string) error {
 	if err != nil {
 		return err
 	}
-	if state.IsFenced() {
+	if state.IsDisconnecting() {
 		log.Printf("binding %s is being disconnected, so its relay does not start", binding.BindingID)
 		return nil
 	}
@@ -82,7 +82,7 @@ type bindingRelay struct {
 }
 
 // run holds the binding's relay lock for the whole run, carries out the instructions the journal sends this binding's host
-// and reports presence beside it, until the idle window passes with no live process, a disconnect fences the folder,
+// and reports presence beside it, until the idle window passes with no live process, a disconnect stops the folder admitting work,
 // the folder's binding state is gone or ctx ends. The lock is let go only once serving ended.
 func (binder bindingRelay) run(parent context.Context) error {
 	unlock, err := binder.state.LockRelay()
@@ -90,9 +90,9 @@ func (binder bindingRelay) run(parent context.Context) error {
 		return err
 	}
 	defer unlock()
-	ctx, stopAtFence := context.WithCancel(parent)
-	defer stopAtFence()
-	go binder.watchFence(ctx, stopAtFence)
+	ctx, stopAtDisconnect := context.WithCancel(parent)
+	defer stopAtDisconnect()
+	go binder.watchDisconnect(ctx, stopAtDisconnect)
 
 	bootID, err := newBootID()
 	if err != nil {
@@ -106,7 +106,7 @@ func (binder bindingRelay) run(parent context.Context) error {
 		return err
 	}
 	docker := binder.docker(ctx, device.RelayFolder(binder.state.Folder, binder.binding.BindingID))
-	table, err := binder.serveInstructions(serving, journal, stopAtFence, docker.containers)
+	table, err := binder.serveInstructions(serving, journal, stopAtDisconnect, docker.containers)
 	if err != nil {
 		return err
 	}
@@ -179,13 +179,13 @@ func (binder bindingRelay) serveInstructions(
 	return started, nil
 }
 
-// fenceCheck is how often a running relay looks whether a disconnect fenced its folder.
-const fenceCheck = 250 * time.Millisecond
+// disconnectCheck is how often a running relay looks whether a disconnect stopped its folder admitting work.
+const disconnectCheck = 250 * time.Millisecond
 
-// watchFence ends the relay's run once a disconnect fenced the folder or its binding state is gone, so it admits no
+// watchDisconnect ends the relay's run once a disconnect stopped the folder admitting work or its binding state is gone, so it admits no
 // new work and lets go of its lock for the disconnect waiting on it.
-func (binder bindingRelay) watchFence(ctx context.Context, stop context.CancelFunc) {
-	ticker := time.NewTicker(fenceCheck)
+func (binder bindingRelay) watchDisconnect(ctx context.Context, stop context.CancelFunc) {
+	ticker := time.NewTicker(disconnectCheck)
 	defer ticker.Stop()
 	for {
 		select {
@@ -193,7 +193,7 @@ func (binder bindingRelay) watchFence(ctx context.Context, stop context.CancelFu
 			return
 		case <-ticker.C:
 		}
-		if _, err := binder.state.Binding(); binder.state.IsFenced() || err != nil {
+		if _, err := binder.state.Binding(); binder.state.IsDisconnecting() || err != nil {
 			stop()
 			return
 		}

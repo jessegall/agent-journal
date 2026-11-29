@@ -104,7 +104,7 @@ function pane() {
 }
 
 describe('the Inertia posts of the chat pane, as the page sends them', () => {
-    it('marks the rows it shows as read, and declines a question asked of the viewer', async () => {
+    it('marks the rows it shows as read, and refuses a question asked of the viewer', async () => {
         const shown = pane();
         revealedProps.value = new Set([PROP]);
         await flushPromises();
@@ -112,7 +112,7 @@ describe('the Inertia posts of the chat pane, as the page sends them', () => {
 
         shown.findComponent({ name: 'MessageList' }).vm.$emit('decline', { id: RECORDED.question });
         await flushPromises();
-        holdsContract('chat-decline', sent.at(-1));
+        holdsContract('chat-refuse', sent.at(-1));
         shown.unmount();
     });
 

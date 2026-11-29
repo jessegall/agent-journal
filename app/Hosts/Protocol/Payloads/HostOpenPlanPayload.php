@@ -71,7 +71,7 @@ final class HostOpenPlanPayload extends Data
         #[OptionalField]
         public readonly array $redactRules = [],
         #[OptionalField]
-        public readonly string|null $fence = null,
+        public readonly string|null $gate = null,
         #[MapName('kept_files')]
         #[OptionalField]
         public readonly array $keptFiles = [],

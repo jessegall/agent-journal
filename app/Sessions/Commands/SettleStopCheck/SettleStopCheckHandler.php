@@ -25,7 +25,7 @@ use Generator;
 #[AtomicChildren('The results of each attempt are recorded in the transaction that settles its instruction.')]
 final readonly class SettleStopCheckHandler implements CommandHandler
 {
-    private const string REFUSED_SUBMISSION = 'fence-refused';
+    private const string REFUSED_SUBMISSION = 'gate-refused';
 
     public function __construct(private SessionPolicyReader $policies) {}
 

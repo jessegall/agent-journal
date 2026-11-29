@@ -493,7 +493,7 @@ return [
         'owner' => 'ProfileRevisionHold::markReconciledAt',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new ProfileRevisionHoldReconciled('fence'),
+        'sample' => fn () => new ProfileRevisionHoldReconciled('hold'),
     ],
     DriverBuildsApproved::class => [
         'role' => EventRole::RowFact,

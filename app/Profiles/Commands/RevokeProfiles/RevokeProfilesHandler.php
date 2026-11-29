@@ -15,7 +15,7 @@ use App\Values\ProfileKey;
 use Generator;
 
 /**
- * Retires each profile, retains the fence of the sessions started from its current revision in the same transaction,
+ * Retires each profile, retains the hold of the sessions started from its current revision in the same transaction,
  * and notifies other subscribers once the revocation committed.
  */
 #[AtomicChildren('Each revision is held in the transaction that retires its profile.')]

@@ -45,23 +45,23 @@ final readonly class SessionStartLimits
     }
 
     /**
-     * Stops what each pending fence still runs and marks the fence reconciled once nothing of its revision runs.
+     * Stops what each pending hold still runs and marks the hold reconciled once nothing of its revision runs.
      */
-    public function enforceFences(): void
+    public function enforceRevisionHolds(): void
     {
-        foreach (ProfileRevisionHold::findPending(self::PASS_LIMIT) as $fence) {
+        foreach (ProfileRevisionHold::findPending(self::PASS_LIMIT) as $hold) {
             $sessions = AgentSession::findRunningFromRevision(
-                $fence->profile_key,
-                $fence->profile_revision,
+                $hold->profile_key,
+                $hold->profile_revision,
                 self::PASS_LIMIT,
             );
 
             foreach ($sessions as $session) {
-                $this->stop($session, "fence:{$fence->id}:{$session->id}");
+                $this->stop($session, "hold:{$hold->id}:{$session->id}");
             }
 
             if ($sessions === []) {
-                $fence->markReconciledAt($this->clock->now());
+                $hold->markReconciledAt($this->clock->now());
             }
         }
     }

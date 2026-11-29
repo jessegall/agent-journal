@@ -9,9 +9,9 @@ use App\Terminals\Screens\Contracts\ScreenRegion;
 
 /**
  * The lowest row that starts with its marker and sits directly between two rule rows, as Claude Code draws its
- * composer: a rule above, the prompt row, a rule below. Text that merely looks like the prompt is not fenced.
+ * composer: a rule above, the prompt row, a rule below. Text that merely looks like the prompt has no rules around it.
  */
-final readonly class FencedRow implements ScreenRegion
+final readonly class BorderedRow implements ScreenRegion
 {
     public function __construct(private string $label, private string $marker) {}
 

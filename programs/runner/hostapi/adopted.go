@@ -136,13 +136,13 @@ func (table *ProcessTable) holdTerminal(adopt LocalLinkAdopt, link *TerminalLink
 	id := adopt.ProcessID
 	previous := table.terminalGenerations[id]
 	if adopt.Generation < previous {
-		return nil, RefusalError{Refusal: Fenced, Reason: "the terminal's generation is older than the relay's"}
+		return nil, RefusalError{Refusal: NotAdmitted, Reason: "the terminal's generation is older than the relay's"}
 	}
 	if current := table.processes[id]; current != nil {
 		select {
 		case <-current.exited:
 		default:
-			return nil, RefusalError{Refusal: Fenced, Reason: "the relay already holds this process"}
+			return nil, RefusalError{Refusal: NotAdmitted, Reason: "the relay already holds this process"}
 		}
 	}
 	if err := table.outputs.openAdopted(id); err != nil {

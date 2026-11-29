@@ -91,7 +91,7 @@ final class RecordGatewayOutcomeTest extends SharingTestCase
         $this->assertSame(ShareStatus::Pending, $this->share->fresh()?->status);
     }
 
-    public function test_a_second_run_takes_over_the_operation_and_fences_the_first_runs_outcome_and_health(): void
+    public function test_a_second_run_takes_over_the_operation_and_refuses_the_first_runs_outcome_and_health(): void
     {
         $claim = $this->claim(self::FIRST_RUN);
         $taken = $this->claim(self::SECOND_RUN);

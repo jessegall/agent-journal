@@ -7,8 +7,8 @@ namespace App\Agents\Drivers\ClaudeCode;
 use App\Agents\Drivers\Contracts\DriverLayout;
 use App\Agents\Drivers\Enums\PauseReason;
 use App\Navigation\Enums\NavigationKey;
+use App\Terminals\Screens\BorderedRow;
 use App\Terminals\Screens\ChoiceSlider;
-use App\Terminals\Screens\FencedRow;
 use App\Terminals\Screens\MarkedRow;
 use App\Terminals\Screens\MenuFamily;
 use App\Terminals\Screens\OptionList;
@@ -65,7 +65,7 @@ final readonly class ClaudeCodeLayout implements DriverLayout
 
         return new ScreenLayout(
             buffer: 'normal',
-            composer: new FencedRow('composer', '❯ '),
+            composer: new BorderedRow('composer', '❯ '),
             emptyCursorColumn: 2,
             composerStillMs: self::STILL_MS,
             menus: [

@@ -27,11 +27,11 @@ final class ReadPostTest extends GuardedRouteEntryTestCase
         return DomainBoot::withRequirements(ChatDomain::class);
     }
 
-    public function test_declining_a_message_reads_it_as_the_chat_does(): void
+    public function test_refusing_a_message_reads_it_as_the_chat_does(): void
     {
         $messageId = $this->questionOfAda($this->journal);
 
-        $this->assertReachedAndDispatchesItsCommands($this->readOf(RouteCall::recorded('chat-decline', [
+        $this->assertReachedAndDispatchesItsCommands($this->readOf(RouteCall::recorded('chat-refuse', [
             '01JPAGEREQUESTINBOX0000000' => Message::query()->findOrFail($messageId)->inbox_id,
             '01JPAGEREQUESTMESSAGE00000' => $messageId,
         ]), $messageId));

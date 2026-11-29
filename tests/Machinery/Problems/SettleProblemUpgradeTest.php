@@ -72,7 +72,7 @@ final class SettleProblemUpgradeTest extends TestCase
         $problem = $this->fixing();
 
         $this->journal->hostInstruction($this->instruction(), fn (TestHostInstruction $instruction) => $instruction
-            ->refuse(HostRefusal::Fenced));
+            ->refuse(HostRefusal::NotAdmitted));
 
         $failed = Problem::query()->findOrFail($problem->id);
         $this->assertSame(ProblemStatus::Open, $failed->status);

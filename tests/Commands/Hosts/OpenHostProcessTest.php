@@ -24,7 +24,7 @@ use Tests\TestCase;
 
 /**
  * Opening a process makes its row, ordered and not yet running, and the open instruction the host claims; a process of a
- * start runs under its session's fence.
+ * start runs under its session's gate.
  */
 #[TestsCommand(OpenHostProcessCommand::class)]
 final class OpenHostProcessTest extends TestCase
@@ -58,19 +58,19 @@ final class OpenHostProcessTest extends TestCase
         );
     }
 
-    public function test_a_process_of_a_start_runs_under_its_sessions_fence(): void
+    public function test_a_process_of_a_start_runs_under_its_sessions_gate(): void
     {
-        $this->journal->owner()->showDriverArrangements()->chooseActiveAccounts()->idleAgent('Fenced')
+        $this->journal->owner()->showDriverArrangements()->chooseActiveAccounts()->idleAgent('Gated')
             ->enrollHost('Mac', [base_path()]);
-        $this->journal->withAgent('Fenced', fn (TestAgent $fenced) => $fenced
+        $this->journal->withAgent('Gated', fn (TestAgent $gated) => $gated
             ->openRuntime('Mac', base_path(), driverType: DriverType::Terminal));
-        $opened = $this->journal->openedRuntimeOf('Fenced');
+        $opened = $this->journal->openedRuntimeOf('Gated');
 
         $this->journal->host('Mac', fn (TestEnrolledHost $mac) => $mac
             ->openProcessForStart('terminal', $opened->sessionId));
 
         $instruction = $this->journal->hostInstructionsOf('terminal')[0];
-        $this->journal->assertResult($opened->sessionId, $this->journal->payloadOf($instruction)['fence']);
+        $this->journal->assertResult($opened->sessionId, $this->journal->payloadOf($instruction)['gate']);
     }
 
     public function test_a_contained_plan_carrying_part_of_its_start_grant_is_refused_naming_what_it_misses(): void

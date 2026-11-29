@@ -67,7 +67,7 @@ final class SettleStopCheckTest extends TestCase
     {
         $instruction = $this->journal->hostInstructionsOn('Mac')[0];
 
-        $this->journal->hostInstruction($instruction, fn (TestHostInstruction $instruction) => $instruction->refuse(HostRefusal::Fenced));
+        $this->journal->hostInstruction($instruction, fn (TestHostInstruction $instruction) => $instruction->refuse(HostRefusal::NotAdmitted));
 
         $this->journal->assertResult(StopCheckStatus::Unresolved, $this->attempt->refresh()->status);
     }

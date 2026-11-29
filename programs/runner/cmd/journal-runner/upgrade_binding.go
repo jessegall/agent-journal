@@ -43,7 +43,7 @@ type bindingUpgrade struct {
 // Upgrade installs the release the plan names and hands the binding to it once the answer went out.
 func (upgrade bindingUpgrade) Upgrade(ctx context.Context, _ hostapi.Instruction, plan hostapi.UpgradePlan) (hostapi.UpgradeStarted, error) {
 	if running := upgrade.live(); len(running) > 0 {
-		return hostapi.UpgradeStarted{}, hostapi.RefusalError{Refusal: hostapi.Fenced, Reason: "a process still runs on this host"}
+		return hostapi.UpgradeStarted{}, hostapi.RefusalError{Refusal: hostapi.NotAdmitted, Reason: "a process still runs on this host"}
 	}
 	if plan.Version == "" {
 		return hostapi.UpgradeStarted{}, hostapi.RefusalError{Refusal: hostapi.Unsafe, Reason: "the upgrade instruction names no release"}

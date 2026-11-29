@@ -11,7 +11,7 @@ final readonly class PublicationClaim
 {
     public function __construct(
         public string $publicationId,
-        public int $fence,
+        public int $claimVersion,
         public int $files,
     ) {}
 }

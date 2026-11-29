@@ -159,7 +159,7 @@ final class JournalHostProcessesTest extends TestCase
         ];
 
         $this->journal->hostInstruction($answered, fn (TestHostInstruction $instruction) => $instruction->answerWith(['results' => [$passed]]))
-            ->hostInstruction($refused, fn (TestHostInstruction $instruction) => $instruction->refuse(HostRefusal::Fenced));
+            ->hostInstruction($refused, fn (TestHostInstruction $instruction) => $instruction->refuse(HostRefusal::NotAdmitted));
 
         $this->journal->assertResult(
             [

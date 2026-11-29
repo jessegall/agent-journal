@@ -28,7 +28,6 @@ use PhpOption\Option;
  * @property int $next_sequence
  * @property int $mutation_version
  * @property int $unread_count
- * @property CarbonImmutable|null $fenced_at
  * @property int|null $mark_all_through
  * @property int $mark_all_after
  * @property CarbonImmutable|null $created_at
@@ -53,7 +52,6 @@ final class NotificationScope extends JournalModel implements ReadableModel
             'unread_count' => 'integer',
             'mark_all_through' => 'integer',
             'mark_all_after' => 'integer',
-            'fenced_at' => 'immutable_datetime',
         ];
     }
 

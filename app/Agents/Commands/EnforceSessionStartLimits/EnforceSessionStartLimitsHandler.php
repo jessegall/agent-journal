@@ -23,6 +23,6 @@ final readonly class EnforceSessionStartLimitsHandler implements CommandHandler
         $this->access->assertCleanupGranted(EnforceSessionStartLimitsCommand::CLEANUP_SCOPE);
 
         $this->limits->stopOverdue();
-        $this->limits->enforceFences();
+        $this->limits->enforceRevisionHolds();
     }
 }

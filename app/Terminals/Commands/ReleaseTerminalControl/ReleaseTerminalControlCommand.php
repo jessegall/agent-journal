@@ -10,7 +10,7 @@ use App\Policies\AgentCleanupPolicy;
 use App\Support\Command;
 
 /**
- * A writer gives the input of an agent's terminal back; the host fences the grant.
+ * A writer gives the input of an agent's terminal back; the host revokes the grant.
  *
  * @extends Command<string>
  */

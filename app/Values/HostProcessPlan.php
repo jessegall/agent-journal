@@ -76,10 +76,10 @@ final readonly class HostProcessPlan
         public array $restartArgv = [],
         public HostRestartFilePayload|null $restartWhenFile = null,
         /**
-         * The fence of the session the process runs for, which a run_limited instruction of that session closes; none for a
+         * The gate of the session the process runs for, which a run_limited instruction of that session closes; none for a
          * process of no session.
          */
-        public string|null $fence = null,
+        public string|null $gate = null,
         /**
          * The files a device keeps for its binding between two sessions, such as the driver's sign-in, each named
          * as the process sees it.
@@ -104,11 +104,11 @@ final readonly class HostProcessPlan
     }
 
     /**
-     * The same plan under the fence of the session it runs for.
+     * The same plan under the gate of the session it runs for.
      */
-    public function withFence(string $sessionId): self
+    public function withGate(string $sessionId): self
     {
-        return new self(...[...get_object_vars($this), 'fence' => $sessionId]);
+        return new self(...[...get_object_vars($this), 'gate' => $sessionId]);
     }
 
     /**
@@ -179,7 +179,7 @@ final readonly class HostProcessPlan
             'side_sockets' => $this->sideSockets,
             'read_files' => $this->readFiles,
             'redact_rules' => array_map(fn (RedactRule $rule) => $rule->protocolData(), $this->redactRules),
-            'fence' => $this->fence,
+            'gate' => $this->gate,
             'kept_files' => $this->keptFiles,
             'state_files' => array_map(fn (PlanStateFile $file) => $file->protocolData(), $this->stateFiles),
             'raw_bytes' => $this->isRawBytes,

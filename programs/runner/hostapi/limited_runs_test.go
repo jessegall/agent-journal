@@ -19,9 +19,9 @@ func limitedInstruction(t *testing.T, plan LimitedPlan) Instruction {
 	return Instruction{ID: "limited", Type: "run_limited", Payload: string(payload)}
 }
 
-func openFencedProcess(t *testing.T, table *ProcessTable, processID, fence string) error {
+func openGatedProcess(t *testing.T, table *ProcessTable, processID, gate string) error {
 	t.Helper()
-	plan, err := json.Marshal(OpenPlan{SpoolBytes: 1 << 20, DrainMs: 5000, ExitLogLines: 20, ExitLogBytes: 4096, Type: "pipe", Restart: "never", Argv: []string{"sleep", "30"}, Folder: t.TempDir(), Fence: fence})
+	plan, err := json.Marshal(OpenPlan{SpoolBytes: 1 << 20, DrainMs: 5000, ExitLogLines: 20, ExitLogBytes: 4096, Type: "pipe", Restart: "never", Argv: []string{"sleep", "30"}, Folder: t.TempDir(), Gate: gate})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -53,7 +53,7 @@ func TestEachLimitedRunEndsWithItsStatusAndOutputInOrder(t *testing.T) {
 		{Argv: []string{"/bin/sh", "-c", "printf 0123456789"}, Folder: folder, DeadlineMs: 5000, OutputLimit: 4},
 	}
 
-	facts, err := carry(testInstructions{ProcessTable: table}, "run_limited")(context.Background(), limitedInstruction(t, LimitedPlan{Fence: "s1", BudgetMs: 30000, Runs: runs}))
+	facts, err := carry(testInstructions{ProcessTable: table}, "run_limited")(context.Background(), limitedInstruction(t, LimitedPlan{Gate: "s1", BudgetMs: 30000, Runs: runs}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,7 +85,7 @@ func TestARunPastTheBudgetIsNotRun(t *testing.T) {
 		{Argv: []string{"/bin/sh", "-c", "true"}, Folder: folder, DeadlineMs: 5000, OutputLimit: 1024},
 	}
 
-	facts, err := carry(testInstructions{ProcessTable: table}, "run_limited")(context.Background(), limitedInstruction(t, LimitedPlan{Fence: "s1", BudgetMs: 200, Runs: runs}))
+	facts, err := carry(testInstructions{ProcessTable: table}, "run_limited")(context.Background(), limitedInstruction(t, LimitedPlan{Gate: "s1", BudgetMs: 200, Runs: runs}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -96,12 +96,12 @@ func TestARunPastTheBudgetIsNotRun(t *testing.T) {
 	}
 }
 
-func TestALiveProcessOfTheFenceRefusesTheRunButOneWaitingOnItDoesNot(t *testing.T) {
+func TestALiveProcessOfTheGateRefusesTheRunButOneWaitingOnItDoesNot(t *testing.T) {
 	table, _ := mockTable(t, dockermock.Start(t, mockImage))
-	if err := openFencedProcess(t, table, "agent", "s1"); err != nil {
+	if err := openGatedProcess(t, table, "agent", "s1"); err != nil {
 		t.Fatal(err)
 	}
-	if err := openFencedProcess(t, table, "other-session", "s2"); err != nil {
+	if err := openGatedProcess(t, table, "other-session", "s2"); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
@@ -112,26 +112,26 @@ func TestALiveProcessOfTheFenceRefusesTheRunButOneWaitingOnItDoesNot(t *testing.
 	})
 	run := []LimitedRun{{Argv: []string{"/bin/sh", "-c", "true"}, Folder: t.TempDir(), DeadlineMs: 5000, OutputLimit: 64}}
 
-	_, refused := carry(testInstructions{ProcessTable: table}, "run_limited")(context.Background(), limitedInstruction(t, LimitedPlan{Fence: "s1", BudgetMs: 5000, Runs: run}))
-	_, waited := carry(testInstructions{ProcessTable: table}, "run_limited")(context.Background(), limitedInstruction(t, LimitedPlan{Fence: "s1", Waiting: []string{"agent"}, BudgetMs: 5000, Runs: run}))
+	_, refused := carry(testInstructions{ProcessTable: table}, "run_limited")(context.Background(), limitedInstruction(t, LimitedPlan{Gate: "s1", BudgetMs: 5000, Runs: run}))
+	_, waited := carry(testInstructions{ProcessTable: table}, "run_limited")(context.Background(), limitedInstruction(t, LimitedPlan{Gate: "s1", Waiting: []string{"agent"}, BudgetMs: 5000, Runs: run}))
 
 	var refusal RefusalError
-	if !errors.As(refused, &refusal) || refusal.Refusal != Fenced {
-		t.Fatalf("a live process of the fence did not refuse the run: %v", refused)
+	if !errors.As(refused, &refusal) || refusal.Refusal != NotAdmitted {
+		t.Fatalf("a live process of the gate did not refuse the run: %v", refused)
 	}
 	if waited != nil {
 		t.Fatalf("the process waiting on the run refused it: %v", waited)
 	}
 }
 
-func TestAProcessOfAClosedFenceIsRefusedUntilItsDeadlinePasses(t *testing.T) {
+func TestAProcessOfAClosedGateIsRefusedUntilItsDeadlinePasses(t *testing.T) {
 	table, _ := mockTable(t, dockermock.Start(t, mockImage))
-	table.closeFence("s1", time.Now().Add(time.Hour))
+	table.closeGate("s1", time.Now().Add(time.Hour))
 
-	refused := openFencedProcess(t, table, "during", "s1")
-	other := openFencedProcess(t, table, "elsewhere", "s2")
-	table.closeFence("s1", time.Now().Add(-time.Second))
-	afterDeadline := openFencedProcess(t, table, "after", "s1")
+	refused := openGatedProcess(t, table, "during", "s1")
+	other := openGatedProcess(t, table, "elsewhere", "s2")
+	table.closeGate("s1", time.Now().Add(-time.Second))
+	afterDeadline := openGatedProcess(t, table, "after", "s1")
 	for _, id := range []string{"elsewhere", "after"} {
 		t.Cleanup(func() {
 			_, _ = carry(testInstructions{ProcessTable: table}, "stop")(context.Background(), stopInstruction(t, id))
@@ -139,24 +139,24 @@ func TestAProcessOfAClosedFenceIsRefusedUntilItsDeadlinePasses(t *testing.T) {
 	}
 
 	var refusal RefusalError
-	if !errors.As(refused, &refusal) || refusal.Refusal != Fenced {
-		t.Fatalf("a process of the closed fence was admitted: %v", refused)
+	if !errors.As(refused, &refusal) || refusal.Refusal != NotAdmitted {
+		t.Fatalf("a process of the closed gate was admitted: %v", refused)
 	}
 	if other != nil || afterDeadline != nil {
-		t.Fatalf("a process of another fence or past the deadline was refused: %v, %v", other, afterDeadline)
+		t.Fatalf("a process of another gate or past the deadline was refused: %v, %v", other, afterDeadline)
 	}
 }
 
-func TestTheFenceOpensAgainOnceTheRunsEnd(t *testing.T) {
+func TestTheGateOpensAgainOnceTheRunsEnd(t *testing.T) {
 	table, _ := mockTable(t, dockermock.Start(t, mockImage))
 	run := []LimitedRun{{Argv: []string{"/bin/sh", "-c", "true"}, Folder: t.TempDir(), DeadlineMs: 5000, OutputLimit: 64}}
 
-	if _, err := carry(testInstructions{ProcessTable: table}, "run_limited")(context.Background(), limitedInstruction(t, LimitedPlan{Fence: "s1", BudgetMs: 5000, Runs: run})); err != nil {
+	if _, err := carry(testInstructions{ProcessTable: table}, "run_limited")(context.Background(), limitedInstruction(t, LimitedPlan{Gate: "s1", BudgetMs: 5000, Runs: run})); err != nil {
 		t.Fatal(err)
 	}
 
-	if err := openFencedProcess(t, table, "next", "s1"); err != nil {
-		t.Fatalf("the fence stayed closed after its runs: %v", err)
+	if err := openGatedProcess(t, table, "next", "s1"); err != nil {
+		t.Fatalf("the gate stayed closed after its runs: %v", err)
 	}
 	t.Cleanup(func() {
 		_, _ = carry(testInstructions{ProcessTable: table}, "stop")(context.Background(), stopInstruction(t, "next"))

@@ -7,7 +7,7 @@ import { stop as stopSession } from "@/routes/agents";
 import type { TerminalScreenIdentityData } from "@generated/types/core";
 
 /**
- * Stops the agent whose terminal is shown, after a confirmation, whoever holds its input: the host fences the input
+ * Stops the agent whose terminal is shown, after a confirmation, whoever holds its input: the host revokes the input
  * first and never sends the unfinished line. A refused or lost stop says Stop failed and offers Retry stop.
  */
 const props = defineProps<{

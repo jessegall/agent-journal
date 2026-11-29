@@ -18,7 +18,7 @@ import (
 // errNotQuiet stops a disconnect whose relay or one of its children may still write.
 var errNotQuiet = errors.New("this folder's work has not stopped, so nothing of it was removed")
 
-// relayStopCheck is how often a disconnect looks whether the fenced relay let go of its lock.
+// relayStopCheck is how often a disconnect looks whether the stopping relay let go of its lock.
 const relayStopCheck = 250 * time.Millisecond
 
 // disconnectRequest is what journal disconnect was asked: confirmed with --yes and the binding of a disconnect to
@@ -148,8 +148,8 @@ func (commands dispatcher) disconnectStep(
 ) error {
 	state := record.Connection(commands.stateFolder)
 	switch step {
-	case device.StepFence:
-		return state.Fence()
+	case device.StepStopAdmitting:
+		return state.StopAdmitting()
 	case device.StepService:
 		return commands.disableOwnedService(record)
 	case device.StepRelay:
@@ -198,7 +198,7 @@ func (commands dispatcher) disableOwnedService(record device.DisconnectRecord) e
 	return fmt.Errorf("the service %s could not be disabled, so it and the sign-in stay for a retry: %w", record.Service, err)
 }
 
-// awaitQuiet waits for the fenced relay to let go of its lock, which it does only once serving ended, and then proves
+// awaitQuiet waits for the stopping relay to let go of its lock, which it does only once serving ended, and then proves
 // that no child it started still runs; a relay or child that does not stop keeps everything as it is.
 func (commands dispatcher) awaitQuiet(record device.DisconnectRecord) error {
 	state := record.Connection(commands.stateFolder)

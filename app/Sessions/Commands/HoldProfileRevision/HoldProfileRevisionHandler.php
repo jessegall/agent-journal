@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Models\Profiles\ProfileRevisionHold;
 
 /**
- * Keeps the fence for host reconciliation and answers the id of the fence.
+ * Keeps the hold for host reconciliation and answers the id of the hold.
  */
 final readonly class HoldProfileRevisionHandler implements CommandHandler
 {

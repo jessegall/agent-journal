@@ -111,7 +111,7 @@ func TestAdoptedTerminalForwardsInstructionsAndReportsOutputAndExit(t *testing.T
 	}
 }
 
-func TestTerminalInventorySurvivesRelayRestartAndFencesOlderGenerations(t *testing.T) {
+func TestTerminalInventorySurvivesRelayRestartAndRefusesOlderGenerations(t *testing.T) {
 	state, listener := terminalListener(t)
 	post := func(string, Output) error { return nil }
 	first := terminalTable(t, state, post)
@@ -133,7 +133,7 @@ func TestTerminalInventorySurvivesRelayRestartAndFencesOlderGenerations(t *testi
 	err := restarted.connectTerminal(ctx, TerminalSocket(state, "session"), "session")
 	_ = (<-peer).Close()
 	var refusal RefusalError
-	if !errors.As(err, &refusal) || refusal.Refusal != Fenced {
+	if !errors.As(err, &refusal) || refusal.Refusal != NotAdmitted {
 		t.Fatalf("older terminal generation returned %v", err)
 	}
 

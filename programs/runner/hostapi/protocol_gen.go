@@ -37,14 +37,14 @@ const (
 	Expired            Refusal = "expired"
 	Unsafe             Refusal = "unsafe"
 	HostRestarted      Refusal = "host_restarted"
-	Fenced             Refusal = "fenced"
+	NotAdmitted        Refusal = "not_admitted"
 	UnknownInstruction Refusal = "unknown_instruction"
 	ImageFault         Refusal = "image_fault"
 )
 
 // IsKnown answers whether the value is one of the protocol's.
 func (value Refusal) IsKnown() bool {
-	return slices.Contains([]Refusal{GuardMoved, NotRunning, Expired, Unsafe, HostRestarted, Fenced, UnknownInstruction, ImageFault}, value)
+	return slices.Contains([]Refusal{GuardMoved, NotRunning, Expired, Unsafe, HostRestarted, NotAdmitted, UnknownInstruction, ImageFault}, value)
 }
 
 // InstructionTraits are what the protocol says of an instruction type: whether it is about the host as a whole, and
@@ -252,7 +252,7 @@ type OpenPlan struct {
 	SideSockets     []string                `json:"side_sockets"`
 	ReadFiles       []string                `json:"read_files,omitempty"`
 	RedactRules     []RedactRule            `json:"redact_rules,omitempty"`
-	Fence           string                  `json:"fence,omitempty"`
+	Gate            string                  `json:"gate,omitempty"`
 	KeptFiles       []string                `json:"kept_files,omitempty"`
 	StateFiles      []StateFile             `json:"state_files,omitempty"`
 	RawBytes        bool                    `json:"raw_bytes,omitempty"`
@@ -391,7 +391,7 @@ type RemovePlan struct {
 
 // LimitedPlan is the limited_plan of host protocol 1.
 type LimitedPlan struct {
-	Fence    string       `json:"fence"`
+	Gate     string       `json:"gate"`
 	Waiting  []string     `json:"waiting"`
 	BudgetMs int          `json:"budget_ms"`
 	Runs     []LimitedRun `json:"runs"`

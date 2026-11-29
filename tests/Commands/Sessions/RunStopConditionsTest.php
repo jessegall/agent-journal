@@ -20,7 +20,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A stop's attempt has its conditions run on its runtime's host under the session's fence, the agent's own terminal
+ * A stop's attempt has its conditions run on its runtime's host under the session's gate, the agent's own terminal
  * waiting on them; an attempt of a session with no runtime stays pending, and a settled one is not run again.
  */
 #[TestsCommand(RunStopConditionsCommand::class)]
@@ -28,7 +28,7 @@ final class RunStopConditionsTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_an_opened_attempt_instructs_its_conditions_under_the_sessions_fence(): void
+    public function test_an_opened_attempt_instructs_its_conditions_under_the_sessions_gate(): void
     {
         $this->journal->owner()->showDriverArrangements()->chooseActiveAccounts()->idleAgent('Writer', 'writing-helper')
             ->enrollHost('Mac', [base_path()]);
@@ -60,7 +60,7 @@ final class RunStopConditionsTest extends TestCase
             ],
             [
                 $instruction->type,
-                $payload['fence'],
+                $payload['gate'],
                 $payload['waiting'],
                 $payload['runs'][0]['argv'],
                 $payload['runs'][0]['folder'],
@@ -78,7 +78,7 @@ final class RunStopConditionsTest extends TestCase
         $opened = $this->journal->openedRuntimeOf('Writer');
         $attempt = $this->journal->openStopAttempt($opened->sessionId);
         $this->journal->hostInstruction($this->journal->hostInstructionsOn('Mac')[0], fn (TestHostInstruction $instruction) => $instruction
-            ->refuse(HostRefusal::Fenced));
+            ->refuse(HostRefusal::NotAdmitted));
 
         $this->journal->asSystem(new RunStopConditionsCommand($attempt->id));
 

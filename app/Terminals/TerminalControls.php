@@ -32,7 +32,7 @@ use Illuminate\Support\Str;
 /**
  * A browser writer's control of an agent's terminal: takes, renewals, releases and every input, each one a host
  * request the host carries out through its input gate. Control is the owner's alone and is checked again on every
- * renewal and input; a grant whose access, session or lifetime ended is retired and fenced at the host.
+ * renewal and input; a grant whose access, session or lifetime ended is retired and revoked at the host.
  */
 final readonly class TerminalControls
 {
@@ -136,7 +136,7 @@ final readonly class TerminalControls
     }
 
     /**
-     * Gives the input back; the answer stays releasing until the host fenced the grant.
+     * Gives the input back; the answer stays releasing until the host revoked the grant.
      *
      * @throws TerminalControlRefused
      * @throws TerminalViewRefused
@@ -353,7 +353,7 @@ final readonly class TerminalControls
 
     /**
      * Retires every grant and pending take of the runtime, whoever holds it, before the runtime is stopped; each is
-     * fenced at the host ahead of the stop.
+     * revoked at the host ahead of the stop.
      */
     public function revokeRuntime(AgentRuntime $runtime, CarbonImmutable $now): void
     {
@@ -365,7 +365,7 @@ final readonly class TerminalControls
     }
 
     /**
-     * Retires every grant the viewer holds on the agent, as when they may no longer inspect it, and fences each at
+     * Retires every grant the viewer holds on the agent, as when they may no longer inspect it, and revokes each at
      * its host.
      */
     public function revokeAllFor(string $agentId, ActorReference $viewer, CarbonImmutable $now): void

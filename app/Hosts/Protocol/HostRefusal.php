@@ -19,7 +19,7 @@ enum HostRefusal: string
     case Expired = 'expired';
     case Unsafe = 'unsafe';
     case HostRestarted = 'host_restarted';
-    case Fenced = 'fenced';
+    case NotAdmitted = 'not_admitted';
     case UnknownInstruction = 'unknown_instruction';
     case ImageFault = 'image_fault';
 

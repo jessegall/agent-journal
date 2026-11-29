@@ -39,18 +39,18 @@ var limitedStages = host.StopStages{Grace: 2 * time.Second, Force: 2 * time.Seco
 // limitedEnvironment carries no variable of the host's own: no credential, token or account folder reaches a run.
 var limitedEnvironment = []string{"PATH=/usr/local/bin:/usr/bin:/bin", "LANG=C.UTF-8", "TZ=UTC"}
 
-// RunLimited closes admission for the fence's processes, refuses while one of them other than those waiting still runs,
-// then runs each program in turn within its deadline and the budget; the fence opens again when the runs end, or at
+// RunLimited closes admission for the gate's processes, refuses while one of them other than those waiting still runs,
+// then runs each program in turn within its deadline and the budget; the gate opens again when the runs end, or at
 // the budget's end if the host never got there.
 func (table *ProcessTable) RunLimited(ctx context.Context, instruction Instruction, plan LimitedPlan) (LimitedResults, error) {
-	if plan.Fence == "" {
-		return LimitedResults{}, RefusalError{Refusal: Unsafe, Reason: "run_limited names no fence"}
+	if plan.Gate == "" {
+		return LimitedResults{}, RefusalError{Refusal: Unsafe, Reason: "run_limited names no gate"}
 	}
 	budget := time.Duration(plan.BudgetMs) * time.Millisecond
-	table.closeFence(plan.Fence, time.Now().Add(budget+limitedStages.Grace+limitedStages.Force))
-	defer table.openFence(plan.Fence)
-	if running := table.liveOfFence(plan.Fence, plan.Waiting); len(running) > 0 {
-		return LimitedResults{}, RefusalError{Refusal: Fenced, Reason: "a process of the fence still runs: " + strings.Join(running, ", ")}
+	table.closeGate(plan.Gate, time.Now().Add(budget+limitedStages.Grace+limitedStages.Force))
+	defer table.openGate(plan.Gate)
+	if running := table.liveOfGate(plan.Gate, plan.Waiting); len(running) > 0 {
+		return LimitedResults{}, RefusalError{Refusal: NotAdmitted, Reason: "a process of the gate still runs: " + strings.Join(running, ", ")}
 	}
 	budgetEnds := time.Now().Add(budget)
 	results := make([]LimitedResult, 0, len(plan.Runs))
@@ -66,39 +66,39 @@ func (table *ProcessTable) RunLimited(ctx context.Context, instruction Instructi
 	return LimitedResults{Results: results}, nil
 }
 
-// admit refuses a process whose fence a run_limited instruction holds closed.
+// admit refuses a process whose gate a run_limited instruction holds closed.
 func (table *ProcessTable) admit(plan OpenPlan) error {
-	if plan.Fence == "" {
+	if plan.Gate == "" {
 		return nil
 	}
 	table.mutex.Lock()
 	defer table.mutex.Unlock()
-	if closedUntil, closed := table.fences[plan.Fence]; closed && time.Now().Before(closedUntil) {
-		return RefusalError{Refusal: Fenced, Reason: "the fence of the process is closed while its conditions run"}
+	if closedUntil, closed := table.gates[plan.Gate]; closed && time.Now().Before(closedUntil) {
+		return RefusalError{Refusal: NotAdmitted, Reason: "the gate of the process is closed while its conditions run"}
 	}
 
 	return nil
 }
 
-func (table *ProcessTable) closeFence(fence string, until time.Time) {
+func (table *ProcessTable) closeGate(gate string, until time.Time) {
 	table.mutex.Lock()
 	defer table.mutex.Unlock()
-	table.fences[fence] = until
+	table.gates[gate] = until
 }
 
-func (table *ProcessTable) openFence(fence string) {
+func (table *ProcessTable) openGate(gate string) {
 	table.mutex.Lock()
 	defer table.mutex.Unlock()
-	delete(table.fences, fence)
+	delete(table.gates, gate)
 }
 
-// liveOfFence are the live processes of the fence, apart from those that wait on the run.
-func (table *ProcessTable) liveOfFence(fence string, waiting []string) []string {
+// liveOfGate are the live processes of the gate, apart from those that wait on the run.
+func (table *ProcessTable) liveOfGate(gate string, waiting []string) []string {
 	table.mutex.Lock()
 	defer table.mutex.Unlock()
 	live := []string{}
 	for id, held := range table.processes {
-		if held.plan.Fence != fence || slices.Contains(waiting, id) {
+		if held.plan.Gate != gate || slices.Contains(waiting, id) {
 			continue
 		}
 		select {

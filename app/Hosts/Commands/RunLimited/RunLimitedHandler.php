@@ -20,7 +20,7 @@ final readonly class RunLimitedHandler implements CommandHandler
     public function handle(RunLimitedCommand $command): string
     {
         $plan = HostLimitedPlanPayload::from([
-            'fence' => $command->fence,
+            'gate' => $command->gate,
             'waiting' => $command->waiting,
             'budget_ms' => $command->budgetMs,
             'runs' => array_map(fn (LimitedRun $run) => $run->plan(), $command->runs),

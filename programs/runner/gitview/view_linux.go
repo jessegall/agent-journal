@@ -287,7 +287,7 @@ func (folder *objectFolder) Unlink(ctx context.Context, name string) syscall.Err
 // publish checks the staged bytes are the loose object the name says and hands it to trusted Git.
 func (folder *objectFolder) publish(ctx context.Context, stagedPath, name string) syscall.Errno {
 	view := folder.served.view
-	if !isFanOutName(folder.relative) || len(name) != view.Repository.HashWidth-2 {
+	if !isFanOutName(folder.relative) || len(name) != view.Repository.DigestWidth-2 {
 		return syscall.EPERM
 	}
 	compressed, err := os.ReadFile(stagedPath)
@@ -338,7 +338,7 @@ func (folder *refFolder) Lookup(ctx context.Context, name string, out *fuse.Entr
 		return nil, syscall.EIO
 	}
 	if _, isRef := refs[full]; isRef {
-		fillAttributes(&out.Attr, int64(folder.served.view.Repository.HashWidth+1), 0o444)
+		fillAttributes(&out.Attr, int64(folder.served.view.Repository.DigestWidth+1), 0o444)
 		return folder.NewInode(ctx, &refFile{served: folder.served, ref: full}, fs.StableAttr{Mode: fuse.S_IFREG}), 0
 	}
 	for ref := range refs {

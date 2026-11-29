@@ -12,13 +12,13 @@ use Illuminate\Console\Command;
 
 /**
  * The local owner revokes profiles: new starts can no longer choose them, and the sessions started from their
- * current revisions are fenced.
+ * current revisions are stopped.
  */
 final class ProfileRevokeCommand extends Command
 {
     protected $signature = 'profile:revoke {keys* : The stable keys of the profiles}';
 
-    protected $description = 'Revoke profiles and fence the sessions started from them';
+    protected $description = 'Revoke profiles and stop the sessions started from them';
 
     public function handle(ConsoleOwner $owner, CommandBus $commands): int
     {

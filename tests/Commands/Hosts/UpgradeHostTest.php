@@ -104,7 +104,7 @@ final class UpgradeHostTest extends TestCase
     {
         $this->journal->asSystem(new UpgradeHostCommand($this->hostId(), self::RELEASE));
         $this->journal->hostInstruction($this->journal->hostInstructionsOn('Mac')[0], fn (TestHostInstruction $instruction) => $instruction
-            ->refuse(HostRefusal::Fenced));
+            ->refuse(HostRefusal::NotAdmitted));
 
         $this->journal->asSystem(new UpgradeHostCommand($this->hostId(), self::RELEASE));
 
