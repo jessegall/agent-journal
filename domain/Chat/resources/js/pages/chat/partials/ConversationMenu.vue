@@ -8,6 +8,7 @@ import { useHostProp } from "@kit/hostProp";
 import { computed, ref, useTemplateRef, watch } from "vue";
 import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
 import { CHAT_LIST_FILTERS, chatListRows, type ChatListFilter } from "../../../chatList";
+import AgentRunSettings from "./AgentRunSettings.vue";
 import ConversationActions from "./ConversationActions.vue";
 import ConversationRow from "./ConversationRow.vue";
 import StopConfirmation from "./StopConfirmation.vue";
@@ -267,6 +268,7 @@ function askEnd(): void {
       <slot name="trigger" />
     </Button>
     <Popover v-model:open="isOpen" label="Chats" :anchor="anchor" :width="384" :placement="placement" :align="placement === 'above' ? 'right' : 'left'">
+      <AgentRunSettings v-if="chosenAgent && placement === 'above'" :agent="chosenAgent" />
       <div @keydown.capture="openActiveBeside">
         <SearchField
           v-model="search"

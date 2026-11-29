@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Agents\CancelSessionStartController;
+use App\Http\Controllers\Agents\ChangeAgentEffortController;
+use App\Http\Controllers\Agents\ChangeAgentModelController;
 use App\Http\Controllers\Agents\CheckStartStatusController;
 use App\Http\Controllers\Agents\ContinueStartController;
 use App\Http\Controllers\Agents\CreateMainAgentController;
@@ -26,6 +28,16 @@ Route::post('/agents/retire', RetireAgentController::class)
 Route::post('/agents/main', CreateMainAgentController::class)
     ->middleware(['web', 'auth', 'journal.user'])
     ->name('agents.create-main');
+
+Route::post('/agents/{agent}/model', ChangeAgentModelController::class)
+    ->middleware(['web', 'auth', 'journal.user'])
+    ->whereUlid('agent')
+    ->name('agents.model');
+
+Route::post('/agents/{agent}/effort', ChangeAgentEffortController::class)
+    ->middleware(['web', 'auth', 'journal.user'])
+    ->whereUlid('agent')
+    ->name('agents.effort');
 
 Route::post('/agents/{agent}/first-message/retry', RetryFirstMessageController::class)
     ->middleware(['web', 'auth', 'journal.user'])

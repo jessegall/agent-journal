@@ -6,6 +6,8 @@ export {
     cancelStart,
     checkStart,
     createMain as createMainAgent,
+    effort as changeAgentEffort,
+    model as changeAgentModel,
     interrupt as interruptTurn,
     stop as stopSession,
 } from '@/routes/agents';
