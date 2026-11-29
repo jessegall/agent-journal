@@ -193,11 +193,11 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
             ->selectRaw('row_number() over (partition by agent_runtime_id order by retry_at, id) as runtime_rank')
             ->due($now)
             ->ofActions($actions)
-            ->whereNotNull('agent_runtime_id');
+            ->withRuntime();
 
         return array_values(self::query()->fromSub($ranked, 'retry_attempts')
-            ->where('runtime_rank', 1)
-            ->orderBy('retry_at')
+            ->firstOfItsRuntime()
+            ->oldestDueFirst()
             ->limit($limit)
             ->get()
             ->all());
@@ -211,7 +211,7 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
     public static function findPendingOfRuntime(string $runtimeId): array
     {
         return array_values(self::query()
-            ->where('agent_runtime_id', $runtimeId)
+            ->ofRuntime($runtimeId)
             ->pending()
             ->limit(self::PENDING_OF_RUNTIME_LIMIT)
             ->lockForUpdate()
@@ -224,7 +224,7 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
      */
     public static function hasWaitingContinueOf(string $runtimeId): bool
     {
-        return self::query()->continueOf($runtimeId)->whereNull('ran_at')->lockForUpdate()->exists();
+        return self::query()->continueOf($runtimeId)->notRunYet()->lockForUpdate()->exists();
     }
 
     /**
@@ -232,11 +232,57 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
      */
     public static function findRunContinueOf(string $runtimeId): self|null
     {
-        return self::query()->continueOf($runtimeId)->whereNotNull('ran_at')->newestRecordedFirst()->lockForUpdate()
+        return self::query()->continueOf($runtimeId)->hasRun()->newestRecordedFirst()->lockForUpdate()
             ->first();
     }
 
     // ----------[ Scopes ]----------
+
+    /** @param  Builder<self>  $query */
+    #[Scope]
+    protected function withRuntime(Builder $query): void
+    {
+        $query->whereNotNull('agent_runtime_id');
+    }
+
+    /** @param  Builder<self>  $query */
+    #[Scope]
+    protected function ofRuntime(Builder $query, string $runtimeId): void
+    {
+        $query->where('agent_runtime_id', $runtimeId);
+    }
+
+    /**
+     * The rows ranked first of their runtime by a runtime_rank column the query ranked them by.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function firstOfItsRuntime(Builder $query): void
+    {
+        $query->where('runtime_rank', 1);
+    }
+
+    /** @param  Builder<self>  $query */
+    #[Scope]
+    protected function oldestDueFirst(Builder $query): void
+    {
+        $query->orderBy('retry_at');
+    }
+
+    /** @param  Builder<self>  $query */
+    #[Scope]
+    protected function notRunYet(Builder $query): void
+    {
+        $query->whereNull('ran_at');
+    }
+
+    /** @param  Builder<self>  $query */
+    #[Scope]
+    protected function hasRun(Builder $query): void
+    {
+        $query->whereNotNull('ran_at');
+    }
 
     /** @param Builder<self> $query */
     #[Scope]

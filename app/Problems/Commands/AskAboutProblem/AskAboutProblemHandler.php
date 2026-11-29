@@ -14,9 +14,9 @@ use App\Problems\Contracts\ProblemConversation;
 use App\Problems\ProblemHelp;
 
 /**
- * Opens the owner's pair chat with the chosen agent, readies the agent and links the problem to that chat in one
+ * Opens the owner's pair conversation with the chosen agent, readies the agent and links the problem to that conversation in one
  * transaction, so a refusal anywhere leaves no agent; the one problem message goes out once it commits. A retry of the
- * handoff, or a second tab acting on the same version, gets the chat it already went to.
+ * handoff, or a second tab acting on the same version, gets the conversation it already went to.
  */
 final readonly class AskAboutProblemHandler implements CommandHandler
 {
@@ -41,14 +41,14 @@ final readonly class AskAboutProblemHandler implements CommandHandler
 
         $problem->assertCurrent($command->problem->version);
         $recipient = $this->help->recipient($command->recipient);
-        $chat = $this->conversation->pairWith($recipient->actor);
+        $conversation = $this->conversation->pairWith($recipient->actor);
         $this->start->prepare($recipient->actor->id, $recipient->expectedSessionId);
 
-        $problem->handOff($recipient->actor, $chat->inboxId, $key);
+        $problem->handOff($recipient->actor, $conversation->inboxId, $key);
         // A message numbers itself in a transaction of its own, so it goes out once this handoff commits.
         $text = $this->help->text($problem, $command->note);
-        $this->facts->publishAfterCommit(new ProblemHandoffAccepted($problem->id, $chat->inboxId, $text));
+        $this->facts->publishAfterCommit(new ProblemHandoffAccepted($problem->id, $conversation->inboxId, $text));
 
-        return $chat->url;
+        return $conversation->url;
     }
 }

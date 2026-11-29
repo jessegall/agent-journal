@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts;
 
-use App\Contracts\Events\Event;
 use App\Bus\Exceptions\HandlerAnswerRefused;
+use App\Contracts\Events\Event;
 use App\Stacks\AgentState;
 use App\Stacks\Decisions\ContextLine;
 use App\Stacks\Decisions\MessageLine;

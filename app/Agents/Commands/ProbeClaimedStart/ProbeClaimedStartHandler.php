@@ -68,6 +68,7 @@ final readonly class ProbeClaimedStartHandler implements CommandHandler
         }
 
         $source = HostInstructionSource::fromJournal();
+
         yield new OpenHostProcessCommand($runtime->host_id, $runtime->id, $probe, $source, $start->id);
     }
 

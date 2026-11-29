@@ -23,9 +23,9 @@ final class ProblemRefused extends RuntimeException implements CommandRefusal
         return new self('That agent can no longer take the problem. Choose another; your note stays.');
     }
 
-    public static function withoutChat(): self
+    public static function withoutConversation(): self
     {
-        return new self('Ask for help needs Chat, which this journal does not run.');
+        return new self('Ask for help needs the conversation domain, which this journal does not run.');
     }
 
     public static function unavailable(): self

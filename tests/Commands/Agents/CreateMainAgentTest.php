@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\CreateMainAgent\CreateMainAgentCommand;
-use App\Agents\Contracts\MainAgentChats;
+use App\Agents\Contracts\MainAgentConversations;
 use App\Agents\Drivers\DefaultDrivers;
-use App\Agents\UnavailableMainAgentChats;
-use App\Agents\Values\NewChatStart;
-use App\Exceptions\AgentChatUnavailable;
+use App\Agents\UnavailableMainAgentConversations;
+use App\Agents\Values\NewConversationStart;
+use App\Exceptions\AgentConversationUnavailable;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentStartChoice;
 use App\Support\ActorReference;
@@ -52,17 +52,17 @@ final class CreateMainAgentTest extends TestCase
     public function test_a_new_chat_that_cannot_open_leaves_no_agent(): void
     {
         $this->journal->owner();
-        $this->app->instance(MainAgentChats::class, new UnavailableMainAgentChats());
+        $this->app->instance(MainAgentConversations::class, new UnavailableMainAgentConversations());
         $agents = Agent::query()->count();
         $command = new CreateMainAgentCommand(
             $this->localProject()->id,
             DefaultDrivers::CODEX,
             'gpt-5.5',
             null,
-            new NewChatStart('medium', 'Fix the queue', 'Look at the queue worker.'),
+            new NewConversationStart('medium', 'Fix the queue', 'Look at the queue worker.'),
         );
 
-        $this->assertThrows(fn () => $this->journal->runAs('Owner', $command), AgentChatUnavailable::class);
+        $this->assertThrows(fn () => $this->journal->runAs('Owner', $command), AgentConversationUnavailable::class);
         $this->assertSame($agents, Agent::query()->count());
     }
 
@@ -70,7 +70,7 @@ final class CreateMainAgentTest extends TestCase
     {
         $this->journal->owner();
         $opened = new ArrayObject();
-        $this->app->instance(MainAgentChats::class, new class($opened) implements MainAgentChats
+        $this->app->instance(MainAgentConversations::class, new class($opened) implements MainAgentConversations
         {
             /** @param  ArrayObject<int, string>  $opened */
             public function __construct(private ArrayObject $opened) {}
@@ -82,8 +82,8 @@ final class CreateMainAgentTest extends TestCase
                 throw new RuntimeException('stop after the chat is named');
             }
         });
-        $titled = new NewChatStart('medium', 'Fix the queue', null);
-        $untitled = new NewChatStart('medium', null, null);
+        $titled = new NewConversationStart('medium', 'Fix the queue', null);
+        $untitled = new NewConversationStart('medium', null, null);
         $project = $this->localProject()->id;
 
         foreach ([$titled, $untitled] as $chat) {

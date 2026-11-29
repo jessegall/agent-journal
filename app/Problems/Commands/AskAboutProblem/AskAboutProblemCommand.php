@@ -14,7 +14,7 @@ use App\Support\Command;
 
 /**
  * The owner hands the problem they saw to an agent, an existing one or a new one, with an optional note; answers the
- * route of the pair chat the message went to, the same route for a retry of the same request.
+ * route of the pair conversation the message went to, the same route for a retry of the same request.
  *
  * @extends Command<string>
  */

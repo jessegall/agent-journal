@@ -136,7 +136,7 @@ function autoFix(): void {
             >{{ problem.command }}</pre>
         </div>
         <p
-          v-if="problem.chatUrl && problem.recipient"
+          v-if="problem.conversationUrl && problem.recipient"
           class="m-0 text-meta text-text"
           role="status"
         >
@@ -145,7 +145,7 @@ function autoFix(): void {
               ? `${problem.recipient} is looking at it`
               : `Sent to ${problem.recipient}`
           }}
-          · <Link :href="problem.chatUrl">open its chat</Link>
+          · <Link :href="problem.conversationUrl">open its chat</Link>
         </p>
         <p
           v-if="problem.status === 'fixing' || problem.status === 'queued'"
@@ -211,7 +211,7 @@ function autoFix(): void {
             v-if="problem.helpAvailable"
             size="sm"
             variant="bordered"
-            :disabled="busy || !!problem.chatUrl"
+            :disabled="busy || !!problem.conversationUrl"
             aria-haspopup="dialog"
             data-ask-help
             @click="emit('help')"

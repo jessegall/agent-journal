@@ -28,6 +28,7 @@ final readonly class AnswerFrames
     public function forHandler(object $handler): AnswerFrame
     {
         $declaring = new ReflectionMethod($handler, 'handle')->getDeclaringClass()->getName();
+
         return $this->forOrigin(ProducerAnswerOrigin::forHandler("{$declaring}::handle", $this->children));
     }
 

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Routes\Problems;
 
 use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
+use App\Settings\Enums\SettingsOutcome;
+use App\Settings\Values\SettingsChange;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -25,6 +27,7 @@ final class ProblemsSettingsPutTest extends GuardedRouteEntryTestCase
         return RouteCall::as(Caller::User)
             ->payload(['enabled' => false, 'revision' => 0])
             ->expects(SetBooleanSettingCommand::class, ['isEnabled' => false, 'expectedRevision' => 0])
+            ->reply(SetBooleanSettingCommand::class, new SettingsChange('Core', 1, SettingsOutcome::Changed))
             ->hiddenFrom('Member');
     }
 }

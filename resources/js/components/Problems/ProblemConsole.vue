@@ -31,7 +31,7 @@ const {
   ping,
   error,
   busy,
-  chatUrl,
+  conversationUrl,
 } = problems;
 const rows = useTemplateRef<HTMLElement>("rows");
 const heading = useTemplateRef<HTMLElement>("heading");
@@ -169,7 +169,7 @@ function ask(choice: ProblemHelpChoice, note: string): void {
         >
           {{ error }}
         </p>
-        <Link v-if="chatUrl" :href="chatUrl" class="text-small"
+        <Link v-if="conversationUrl" :href="conversationUrl" class="text-small"
           >Open the chat</Link
         >
         <p

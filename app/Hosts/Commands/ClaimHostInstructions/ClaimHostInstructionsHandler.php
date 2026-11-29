@@ -42,7 +42,9 @@ final readonly class ClaimHostInstructionsHandler implements CommandHandler
     public function handle(ClaimHostInstructionsCommand $command): Generator
     {
         $host = $this->placement->orderingHost($command->hostId);
+
         yield from $this->buildDriverImagesOn($host);
+
         yield from $this->allowAgentImageOn($host);
 
         $now = $this->clock->now();

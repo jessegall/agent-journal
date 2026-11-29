@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Contracts\MainAgentChats as MainAgentChatsContract;
+use App\Agents\Contracts\MainAgentConversations as MainAgentChatsContract;
 use App\Bus\Contracts\CommandBus;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Support\ActorReference;
