@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Machinery;
 
 use App\Bus\Contracts\RequestKey;
 use App\Problems\Contracts\ProblemConversation as ProblemConversationContract;
-use App\Problems\Values\ProblemChat;
+use App\Problems\Values\ProblemHandoffConversation;
 use App\Support\ActorReference;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Support\ChatDirectory;
@@ -58,7 +58,7 @@ final class ProblemConversationTest extends TestCase
         $this->app->make(ProblemConversationContract::class)->authorizedUrl((string) Str::ulid());
     }
 
-    private function pair(ActorReference $agent): ProblemChat
+    private function pair(ActorReference $agent): ProblemHandoffConversation
     {
         return $this->app->make(RequestKey::class)->independently(
             (string) Str::ulid(),
