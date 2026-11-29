@@ -2676,7 +2676,7 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Support\\Layout\\LayoutFactPieceData",
+        "class": "App\\Support\\Layout\\LayoutFactPartData",
         "owner": "core",
         "symbol": "LayoutFactPieceData",
         "module": "generated/types/core/index.ts"

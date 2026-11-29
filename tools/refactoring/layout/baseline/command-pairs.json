@@ -476,8 +476,8 @@
     [
         "Agents",
         "WakeAgent",
-        "App\\Agents\\Commands\\WakeAgent\\WakeAgentCommand",
-        "App\\Agents\\Commands\\WakeAgent\\WakeAgentHandler"
+        "App\\Agents\\Commands\\RequestTurn\\RequestTurnCommand",
+        "App\\Agents\\Commands\\RequestTurn\\RequestTurnHandler"
     ],
     [
         "Assignments",
@@ -488,8 +488,8 @@
     [
         "Assignments",
         "AssignRecordForMaintenance",
-        "App\\Assignments\\Commands\\AssignRecordForMaintenance\\AssignRecordForMaintenanceCommand",
-        "App\\Assignments\\Commands\\AssignRecordForMaintenance\\AssignRecordForMaintenanceHandler"
+        "App\\Assignments\\Commands\\AssignRecordForCleanup\\AssignRecordForCleanupCommand",
+        "App\\Assignments\\Commands\\AssignRecordForCleanup\\AssignRecordForCleanupHandler"
     ],
     [
         "Assignments",
@@ -1364,8 +1364,8 @@
     [
         "Processes",
         "ReplayAssessment",
-        "App\\Processes\\Commands\\ReplayAssessment\\ReplayAssessmentCommand",
-        "App\\Processes\\Commands\\ReplayAssessment\\ReplayAssessmentHandler"
+        "App\\Processes\\Commands\\ReplayResult\\ReplayResultCommand",
+        "App\\Processes\\Commands\\ReplayResult\\ReplayResultHandler"
     ],
     [
         "Processes",

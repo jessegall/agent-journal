@@ -537,7 +537,7 @@ function happeningsOf(array $names): array
 }
 
 /**
- * Whether a word is a verb's past participle: a known verb with -ed (withdrawn and the like are listed), never a word
+ * Whether a word is a verb's past participle: a known verb with -ed (cancelled and the like are listed), never a word
  * that only ends that way (speed, need).
  *
  * @param  array<string, true>  $verbs

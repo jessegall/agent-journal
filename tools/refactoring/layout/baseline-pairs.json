@@ -557,8 +557,8 @@
     {
       "owner": "Agents",
       "stem": "WakeAgent",
-      "command": "App\\Agents\\Commands\\WakeAgent\\WakeAgentCommand",
-      "handler": "App\\Agents\\Commands\\WakeAgent\\WakeAgentHandler",
+      "command": "App\\Agents\\Commands\\RequestTurn\\RequestTurnCommand",
+      "handler": "App\\Agents\\Commands\\RequestTurn\\RequestTurnHandler",
       "class": "paired Core area"
     },
     {
@@ -571,8 +571,8 @@
     {
       "owner": "Assignments",
       "stem": "AssignRecordForMaintenance",
-      "command": "App\\Assignments\\Commands\\AssignRecordForMaintenance\\AssignRecordForMaintenanceCommand",
-      "handler": "App\\Assignments\\Commands\\AssignRecordForMaintenance\\AssignRecordForMaintenanceHandler",
+      "command": "App\\Assignments\\Commands\\AssignRecordForCleanup\\AssignRecordForCleanupCommand",
+      "handler": "App\\Assignments\\Commands\\AssignRecordForCleanup\\AssignRecordForCleanupHandler",
       "class": "paired Core area"
     },
     {
@@ -1530,8 +1530,8 @@
     {
       "owner": "Processes",
       "stem": "ReplayAssessment",
-      "command": "App\\Processes\\Commands\\ReplayAssessment\\ReplayAssessmentCommand",
-      "handler": "App\\Processes\\Commands\\ReplayAssessment\\ReplayAssessmentHandler",
+      "command": "App\\Processes\\Commands\\ReplayResult\\ReplayResultCommand",
+      "handler": "App\\Processes\\Commands\\ReplayResult\\ReplayResultHandler",
       "class": "paired Core area"
     },
     {

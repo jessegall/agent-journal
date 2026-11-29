@@ -160,7 +160,7 @@
         ],
         "uri": "host/sign-ins/reconcile",
         "name": "profiles.sign-in-host.reconcile",
-        "action": "App\\Http\\Controllers\\Profiles\\ReconcileSignInsController",
+        "action": "App\\Http\\Controllers\\Profiles\\EndOverdueSignInsController",
         "middleware": [
             "journal.host"
         ]
@@ -193,7 +193,7 @@
         ],
         "uri": "host/sign-ins/{attempt}/code",
         "name": "profiles.sign-in-host.code",
-        "action": "App\\Http\\Controllers\\Profiles\\TakeSignInCodeController",
+        "action": "App\\Http\\Controllers\\Profiles\\SendSignInCodeController",
         "middleware": [
             "journal.host"
         ]
@@ -425,7 +425,7 @@
         ],
         "uri": "agent/asks/withdraw",
         "name": "asks.agent.withdraw",
-        "action": "App\\Http\\Controllers\\WithdrawAskController",
+        "action": "App\\Http\\Controllers\\CancelAskController",
         "middleware": [
             "journal.agent"
         ]
@@ -1220,7 +1220,7 @@
         ],
         "uri": "assignments/auto/pools",
         "name": "assignments.auto.pools",
-        "action": "App\\Http\\Controllers\\Assignments\\AutoAssignmentPoolsController",
+        "action": "App\\Http\\Controllers\\Assignments\\AutoAssignmentCandidatesController",
         "middleware": [
             "web",
             "auth",
@@ -3887,7 +3887,7 @@
         ],
         "uri": "web/runtimes/{session}/release-hold",
         "name": "web.release-runtime-hold",
-        "action": "App\\Http\\Controllers\\Runtimes\\ReleaseRuntimeHoldController",
+        "action": "App\\Http\\Controllers\\Runtimes\\ResumeRuntimeController",
         "middleware": [
             "web",
             "auth",
@@ -4379,7 +4379,7 @@
         ],
         "uri": "processes/proposals/{proposal}/rejection",
         "name": "processes.reject-proposal",
-        "action": "App\\Http\\Controllers\\RejectProposalPageController",
+        "action": "App\\Http\\Controllers\\RefuseProposalPageController",
         "middleware": [
             "web",
             "auth",
