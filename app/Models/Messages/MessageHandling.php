@@ -55,6 +55,31 @@ final class MessageHandling extends JournalModel implements EventSource, Readabl
         ];
     }
 
+    // ----------[ Constructors ]----------
+
+    /**
+     * Grants the reader the message's work and raises one fact for it: MessageClaimed for an exclusive grant,
+     * MessageHandlingGranted otherwise.
+     */
+    public static function create(
+        Message $message,
+        ActorReference $reader,
+        bool $isExclusive,
+        CarbonImmutable $at,
+    ): void {
+        $grant = new self();
+        $grant->message_id = $message->id;
+        $grant->reader_type = $reader->type;
+        $grant->reader_id = $reader->id;
+        $grant->exclusive = $isExclusive;
+        $grant->granted_at = $at;
+        $grant->saveAndAssert();
+
+        $grant->raise($isExclusive
+            ? new MessageClaimed($message->id, $message->inbox_id, $reader)
+            : new MessageHandlingGranted($message->id, $message->inbox_id, $reader));
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -67,25 +92,6 @@ final class MessageHandling extends JournalModel implements EventSource, Readabl
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * Grants the reader the message's work and raises one fact for it: MessageClaimed for an exclusive grant,
-     * MessageHandlingGranted otherwise.
-     */
-    public static function grant(Message $message, ActorReference $reader, bool $exclusive, CarbonImmutable $at): void
-    {
-        $grant = new self();
-        $grant->message_id = $message->id;
-        $grant->reader_type = $reader->type;
-        $grant->reader_id = $reader->id;
-        $grant->exclusive = $exclusive;
-        $grant->granted_at = $at;
-        $grant->saveAndAssert();
-
-        $grant->raise($exclusive
-            ? new MessageClaimed($message->id, $message->inbox_id, $reader)
-            : new MessageHandlingGranted($message->id, $message->inbox_id, $reader));
-    }
 
     /**
      * The reader's grant of the message; none before one was made.

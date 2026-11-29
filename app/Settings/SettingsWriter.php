@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings;
 
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AnswerFrames;
 use App\Bus\Contracts\CommandTransaction;
 use App\Events\Settings\SettingsChanged;
 use App\Exceptions\CommandTransactionMissing;
@@ -35,7 +35,7 @@ final readonly class SettingsWriter
         private SettingRegistry $registry,
         private SettingCodec $codec,
         private SettingsResolver $resolver,
-        private CommandFacts $facts,
+        private AnswerFrames $answers,
     ) {}
 
     /**
@@ -202,7 +202,7 @@ final readonly class SettingsWriter
     ): SettingsChange {
         $record->revise($document);
         $this->resolver->forget($record->owner);
-        $this->facts->publishAfterCommit(new SettingsChanged($record->owner, $target, $key, $record->revision));
+        $this->answers->afterCommit(new SettingsChanged($record->owner, $target, $key, $record->revision));
 
         return new SettingsChange($record->owner, $record->revision, SettingsOutcome::Changed);
     }

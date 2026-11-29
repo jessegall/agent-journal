@@ -9,18 +9,19 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandRefusal;
 use App\Bus\Contracts\RequestKey;
 use App\Contracts\Events\Listener;
-use App\Events\Agents\NewChatOpened;
+use App\Events\Agents\NewConversationOpened;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 
 /**
- * Once a new chat commits, sends the first message the user wrote in the New chat dialog, as their own, once; a
- * delivery that is refused is kept with why, and its one retry goes out under the same key, so it is never sent twice.
+ * Once a new conversation commits, sends the first message the user wrote in the dialog that starts a new agent, as
+ * their own, once; a delivery that is refused is kept with why, and its one retry goes out under the same key, so it
+ * is never sent twice.
  */
-final readonly class SendNewChatFirstMessage implements Listener
+final readonly class SendNewConversationFirstMessage implements Listener
 {
     public function __construct(private CommandBus $commands, private RequestKey $keys) {}
 
-    public function handle(NewChatOpened $event): void
+    public function handle(NewConversationOpened $event): void
     {
         $this->deliver($event->agentId, $event->inboxId, $event->firstMessage);
     }
@@ -43,10 +44,10 @@ final readonly class SendNewChatFirstMessage implements Listener
     }
 
     /**
-     * The one request key part a new chat's first message is sent under, its retry included.
+     * The one request key part a new conversation's first message is sent under, its retry included.
      */
     public static function keyPartOf(string $agentId): string
     {
-        return "new-chat-first-message-{$agentId}";
+        return "new-conversation-first-message-{$agentId}";
     }
 }

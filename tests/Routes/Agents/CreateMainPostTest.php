@@ -67,6 +67,37 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
         $this->assertSame([1, $first], [count($first), $agents()]);
     }
 
+    public function test_a_place_the_owner_may_not_start_in_makes_no_agent_and_names_nothing_of_it(): void
+    {
+        $this->journal->owner()->idleAgent('Main', 'main-agent');
+        $agents = Agent::query()->count();
+
+        $this->journal->route('POST', 'agents.create-main', payload: [
+            'requestId' => strtolower((string) Str::ulid()),
+            'driver' => DefaultDrivers::CLAUDE_CODE,
+            'model' => 'claude-opus-5-5',
+            'sourceType' => 'binding',
+            'sourceId' => strtolower((string) Str::ulid()),
+            'workspaceMode' => 'direct',
+        ]);
+
+        $this->assertSame($agents, Agent::query()->count());
+    }
+
+    public function test_an_unknown_source_type_does_not_validate(): void
+    {
+        $this->journal->owner();
+
+        $this->journal->route('POST', 'agents.create-main', payload: [
+            'requestId' => strtolower((string) Str::ulid()),
+            'driver' => DefaultDrivers::CLAUDE_CODE,
+            'model' => 'default',
+            'sourceType' => 'laptop',
+            'sourceId' => strtolower((string) Str::ulid()),
+            'workspaceMode' => 'direct',
+        ])->assertSessionHasErrors('sourceType');
+    }
+
     public function test_a_title_or_first_message_without_an_effort_does_not_validate(): void
     {
         $this->journal->owner();
@@ -105,7 +136,7 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
             ])
             ->reply(CreateMainAgentCommand::class, $created)
             ->expects(CreateMainAgentCommand::class, [
-                'projectId' => TestProjects::local()->id,
+                'workspace' => TestProjects::localWorkspace(),
                 'driver' => DefaultDrivers::CLAUDE_CODE,
                 'model' => 'default',
                 'account' => null,

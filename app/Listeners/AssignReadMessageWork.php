@@ -29,7 +29,8 @@ final readonly class AssignReadMessageWork implements TransactionAnswerListener
      */
     public function handle(MessageRead $read): Generator
     {
-        $action = $this->policy->actionFor($read->reader, Message::query()->findOrFail($read->messageId));
+        $message = Message::query()->findOrFail($read->messageId);
+        $action = $this->policy->actionFor($read->reader, $message);
 
         if ($action === ReaderAction::Observe) {
             return;

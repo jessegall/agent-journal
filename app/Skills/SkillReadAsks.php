@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AnswerFrames;
 use App\Contracts\Work\StackTransactionRunner;
 use App\Events\Skills\SkillReadAsked;
 use App\Stacks\Contracts\Work\AgentStacks;
@@ -21,7 +21,7 @@ final readonly class SkillReadAsks
 {
     public function __construct(
         private AgentStacks $stacks,
-        private CommandFacts $facts,
+        private AnswerFrames $answers,
         private StackTransactionRunner $transactions,
         private States $states,
     ) {}
@@ -37,7 +37,7 @@ final readonly class SkillReadAsks
 
         $this->transactions->run(function () use ($target, $keys): void {
             $this->stacks->push($target, $this->states->makeAs(ReadSkillState::class, new SessionStart($target)));
-            $this->facts->publishAfterCommit(new SkillReadAsked($target->sessionId, $keys));
+            $this->answers->afterCommit(new SkillReadAsked($target->sessionId, $keys));
         });
     }
 }

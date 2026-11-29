@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Problems;
 
 use App\Access\Contracts\JournalAdmission;
-use App\Exceptions\ActorNotAllowed;
+use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Hosts\Commands\NotifyHostInventory\NotifyHostInventoryCommand;
 use App\Hosts\Protocol\Payloads\HostInventoryPayload;
 use App\Models\Problems\Problem;
@@ -31,15 +31,10 @@ use Carbon\CarbonImmutable;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Hosts\TestEnrolledHost;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestIds;
 use Tests\TestCase;
 
 /**
- * The owner's actions on the problems they saw: Fix places one upgrade, the same request again changes nothing, a
- * stale version is refused, Ignore and Show hide and show, Auto-fix writes the rule and retries the confirmed problem
- * once, and Fix all queues only the unhidden problems the journal can fix now (stories 'An owner fixes all across
- * several sources', 'An owner turns on an auto-fix rule', 'Two tabs act on different versions', 'An attacker replays
- * an owner action for another occurrence').
+ * The owner's actions on the problems they saw.
  */
 #[TestsCommand(ChangeProblemCommand::class)]
 final class ChangeProblemTest extends TestCase
@@ -151,13 +146,13 @@ final class ChangeProblemTest extends TestCase
         $this->assertFalse($this->preferences()->isIgnored($box, $this->owner()));
     }
 
-    public function test_another_user_is_refused_by_the_owner_only_policy(): void
+    public function test_an_agent_is_refused_since_the_owner_only_policy_grants_it_nothing(): void
     {
         $problem = $this->open('Mac');
         $ignore = $this->row(ProblemRowActionType::Ignore, $problem);
-        $this->journal->actAsUserId(TestIds::of(8));
+        $this->journal->agent('Planner')->actAs('Planner');
 
-        $this->expectException(ActorNotAllowed::class);
+        $this->expectException(CommandAdmissionRefused::class);
 
         $this->journal->run($ignore);
     }

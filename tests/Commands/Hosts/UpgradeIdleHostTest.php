@@ -20,10 +20,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * An idle connected host on an older release gets one signed upgrade and the instruction's id; a host with a live
- * process, one already awaiting an upgrade, or a release the journal does not publish is refused with nothing
- * written, and no process opens while the upgrade is awaited (stories 'An owner clicks Fix twice', 'An owner
- * encounters a host with active work', 'An attacker forges a remedy or supplies shell text').
+ * An idle connected host on an older release gets one signed upgrade and the instruction's id.
  */
 #[TestsCommand(UpgradeIdleHostCommand::class)]
 final class UpgradeIdleHostTest extends TestCase

@@ -59,6 +59,11 @@ final class HandlerAnswerParts
             return null;
         }
 
+        // A return or yield inside a closure answers that closure, not the handler.
+        if ($scope->isInAnonymousFunction()) {
+            return null;
+        }
+
         if (! $class->implementsInterface(CommandHandler::class)) {
             return null;
         }

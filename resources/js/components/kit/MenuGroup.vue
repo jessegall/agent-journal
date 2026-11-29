@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useId } from 'vue';
-import GroupLabel from './GroupLabel.vue';
+import { useId } from "vue";
+import GroupLabel from "./GroupLabel.vue";
 
 /**
  * A titled run of MenuItems inside a Menu: a GroupLabel in its menu place above the items in the default slot.
@@ -12,8 +12,8 @@ const labelId = `menu-group-${useId()}`;
 </script>
 
 <template>
-    <div role="group" :aria-labelledby="labelId">
-        <GroupLabel :id="labelId" place="menu">{{ label }}</GroupLabel>
-        <slot />
-    </div>
+  <div role="group" :aria-labelledby="labelId">
+    <GroupLabel :id="labelId" place="menu">{{ label }}</GroupLabel>
+    <slot />
+  </div>
 </template>

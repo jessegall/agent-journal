@@ -7,10 +7,11 @@ namespace App\Bus\Answers;
 use App\Bus\Contracts\AnswerOrigin;
 use App\Bus\EventUnit;
 use App\Bus\Exceptions\EventUnitRefused;
+use App\Contracts\Events\Event;
 use App\Support\ActiveEventUnits;
+use App\Support\Reflector;
 use Generator;
 use Illuminate\Database\ConnectionInterface;
-use ReflectionMethod;
 
 /**
  * Makes the answer frames of producers: a resolved command handler named by the method that declares handle, a
@@ -27,7 +28,7 @@ final readonly class AnswerFrames
 
     public function forHandler(object $handler): AnswerFrame
     {
-        $declaring = new ReflectionMethod($handler, 'handle')->getDeclaringClass()->getName();
+        $declaring = Reflector::of($handler)->method('handle')->declaringClass()->name();
         return $this->forOrigin(ProducerAnswerOrigin::forHandler("{$declaring}::handle", $this->children));
     }
 
@@ -49,7 +50,7 @@ final readonly class AnswerFrames
      */
     public function forRequiredListener(object $listener, string $method, EventUnit $unit): AnswerFrame
     {
-        $declaring = new ReflectionMethod($listener, $method)->getDeclaringClass()->getName();
+        $declaring = Reflector::of($listener)->method($method)->declaringClass()->name();
         $origin = ProducerAnswerOrigin::forListener("{$declaring}::{$method}", $this->children);
 
         return new AnswerFrame($origin, $this->units->workOf($unit)->getOrThrow(
@@ -78,5 +79,14 @@ final readonly class AnswerFrames
             $this->forOrigin(ProducerAnswerOrigin::forListener('held work', $this->children)),
             $returned,
         );
+    }
+
+    /**
+     * Gives the open attempt one fact for after its commit, as an AfterCommit part, for a helper whose callers are no
+     * producers: it takes its place in the unit's ordered stream at once.
+     */
+    public function afterCommit(Event $fact): void
+    {
+        $this->driveScoped(static fn (): Generator => yield new AfterCommit($fact));
     }
 }

@@ -10,7 +10,7 @@ use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Drivers\Enums\RetriedAction;
 use App\Agents\Drivers\Work\RequestRetries;
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use App\Events\Sessions\SessionStateChanged;
 use App\Exceptions\HostReportRefused;
@@ -26,6 +26,7 @@ use App\Sessions\StartIdentity;
 use App\Terminals\TerminalGrantReports;
 use App\Time\Contracts\ServerClock;
 use Carbon\CarbonImmutable;
+use Generator;
 
 final readonly class NotifyRequestProgressHandler implements CommandHandler
 {
@@ -42,12 +43,14 @@ final readonly class NotifyRequestProgressHandler implements CommandHandler
         private InitialWakeSettlement $initialWakes,
         private TerminalGrantReports $terminalGrants,
         private StartIdentity $startIdentity,
-        private CommandFacts $facts,
         private RequestRetries $retries,
         private ServerClock $clock,
     ) {}
 
-    public function handle(NotifyRequestProgressCommand $command): void
+    /**
+     * @return Generator<int, AfterCommit, null, void>
+     */
+    public function handle(NotifyRequestProgressCommand $command): Generator
     {
         $request = DriverRequest::findLockedById($command->requestId);
         $runtime = $this->runtimes->lockedFor($command->hostId, $request->agent_runtime_id);
@@ -108,7 +111,7 @@ final readonly class NotifyRequestProgressHandler implements CommandHandler
             && $command->refusal?->needsAttention() === false;
 
         if ($safeWake && $this->retries->retryIfSafe($request, RetriedAction::Wake, $failure)) {
-            $this->facts->publishAfterCommit(new SessionStateChanged($runtime->agent_session_id));
+            yield new AfterCommit(new SessionStateChanged($runtime->agent_session_id));
 
             return;
         }
@@ -139,7 +142,7 @@ final readonly class NotifyRequestProgressHandler implements CommandHandler
             $this->startIdentity->settle($runtime, $command);
         }
 
-        $this->facts->publishAfterCommit(new SessionStateChanged($runtime->agent_session_id));
+        yield new AfterCommit(new SessionStateChanged($runtime->agent_session_id));
     }
 
     /**

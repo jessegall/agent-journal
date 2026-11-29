@@ -13,7 +13,7 @@ use App\Settings\SettingRegistry;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * Once the Fix known problems myself setting changes, from Settings or the console in any tab, tells the owner's
+ * Once the Fix known problems myself setting changes, from Settings or the console in any tab, notifies the owner's
  * pages to read the Problems summary again; every other setting is left to its own page.
  */
 final readonly class NotifyProblemSetting implements Listener

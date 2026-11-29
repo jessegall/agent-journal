@@ -24,10 +24,7 @@ use Throwable;
 /**
  * Retries a driver worker's progress or activity report that failed: a throw out of the command bus means its
  * transaction rolled back, since nothing after the commit throws to the caller, so sending it again is safe and the
- * handlers' replay checks take a repeat once. A fence or a refusal stops the retries; recording a retry never hides
- * the report's own failure. A report that gave up for a live process is sent again by the next worker, since the
- * driver rebuilds its reports from the process's state; one that gave up after the process ended is not recovered,
- * and the gave_up row and the reported exception are its evidence.
+ * handlers' replay checks take a repeat once. A fence or a refusal stops the retries.
  */
 final readonly class WorkerReportRetries
 {

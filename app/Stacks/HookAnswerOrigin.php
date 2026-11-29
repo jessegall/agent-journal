@@ -20,10 +20,11 @@ use App\Support\Decisions\Decision;
 use App\Values\StackTarget;
 use Closure;
 use Generator;
+use PhpOption\Option;
 use Traversable;
 
 /**
- * One state's hook method as an answer origin and its answer: it keeps its one decision, delegate unless it gave one,
+ * One state's hook method as an answer origin and its answer: it keeps its one decision, if it gave one,
  * its lines, the commands and facts it answered with and the states it pushes, in their order, for the walk to answer
  * with. A second decision, an allow and any plain value are refused.
  */
@@ -155,11 +156,13 @@ final class HookAnswerOrigin implements AnswerOrigin
     }
 
     /**
-     * The hook's one decision, delegate unless it gave one.
+     * The hook's one decision; none when it gave none, which the walk reads as delegating.
+     *
+     * @return Option<Decision>
      */
-    public function decision(): Decision
+    public function decision(): Option
     {
-        return $this->decision ?? Decision::delegate();
+        return Option::fromValue($this->decision);
     }
 
     /**

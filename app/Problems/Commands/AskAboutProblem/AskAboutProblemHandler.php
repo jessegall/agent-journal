@@ -5,30 +5,33 @@ declare(strict_types=1);
 namespace App\Problems\Commands\AskAboutProblem;
 
 use App\Agents\AgentStartOnMessage;
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
 use App\Events\Problems\ProblemHandoffAccepted;
 use App\Models\Problems\Problem;
 use App\Problems\Contracts\ProblemConversation;
 use App\Problems\ProblemHelp;
+use Generator;
 
 /**
- * Opens the owner's pair chat with the chosen agent, readies the agent and links the problem to that chat in one
+ * Opens the owner's pair conversation with the chosen agent, readies the agent and links the problem to it in one
  * transaction, so a refusal anywhere leaves no agent; the one problem message goes out once it commits. A retry of the
- * handoff, or a second tab acting on the same version, gets the chat it already went to.
+ * handoff, or a second tab acting on the same version, gets the conversation it already went to.
  */
 final readonly class AskAboutProblemHandler implements CommandHandler
 {
     public function __construct(
-        private CommandFacts $facts,
         private ProblemHelp $help,
         private ProblemConversation $conversation,
         private AgentStartOnMessage $start,
         private RequestKey $keys,
     ) {}
 
-    public function handle(AskAboutProblemCommand $command): string
+    /**
+     * @return Generator<int, AfterCommit, null, string>
+     */
+    public function handle(AskAboutProblemCommand $command): Generator
     {
         $this->conversation->assertAvailable();
         $key = $this->keys->requireFor(AskAboutProblemCommand::class);
@@ -41,14 +44,14 @@ final readonly class AskAboutProblemHandler implements CommandHandler
 
         $problem->assertCurrent($command->problem->version);
         $recipient = $this->help->recipient($command->recipient);
-        $chat = $this->conversation->pairWith($recipient->actor);
+        $pair = $this->conversation->pairWith($recipient->actor);
         $this->start->prepare($recipient->actor->id, $recipient->expectedSessionId);
 
-        $problem->handOff($recipient->actor, $chat->inboxId, $key);
+        $problem->handOff($recipient->actor, $pair->inboxId, $key);
         // A message numbers itself in a transaction of its own, so it goes out once this handoff commits.
         $text = $this->help->text($problem, $command->note);
-        $this->facts->publishAfterCommit(new ProblemHandoffAccepted($problem->id, $chat->inboxId, $text));
+        yield new AfterCommit(new ProblemHandoffAccepted($problem->id, $pair->inboxId, $text));
 
-        return $chat->url;
+        return $pair->url;
     }
 }

@@ -10,9 +10,9 @@ use App\Support\Command;
 use Tests\Fixtures\Modules\Cards\Policies\DeckPolicy;
 
 /**
- * Deals two cards, a dealt fact after each draw, and fails after the second when asked to.
+ * Deals two cards, a deal fact after each draw, and fails after the second when asked to; it returns the cards.
  *
- * @extends Command<string>
+ * @extends Command<list<string>>
  */
 #[Authorize(DeckPolicy::class, AccessType::Edit)]
 final readonly class DealCardsCommand extends Command

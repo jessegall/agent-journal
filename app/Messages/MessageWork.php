@@ -44,7 +44,7 @@ final readonly class MessageWork
         }
 
         $message->advanceHandlingRevision();
-        MessageHandling::grant($message, $reader, $exclusive, $this->clock->now());
+        MessageHandling::create($message, $reader, $exclusive, $this->clock->now());
 
         return true;
     }

@@ -28,10 +28,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A queued repair is claimed once: it places one signed upgrade on the idle host and the problem shows Fixing; the
- * same key again, an ignore made since, or a busy host places none and leaves the problem as it should be, and one
- * refused claim does not stop the next (stories 'An owner fixes an eligible out-of-date host', 'An owner clicks Fix
- * twice', 'A problem changes between Fix all and claim', 'An owner opens Problems after a worker restart').
+ * A queued repair is claimed once: it places one signed upgrade on the idle host and the problem shows Fixing.
  */
 #[TestsCommand(FixProblemCommand::class)]
 final class FixProblemTest extends TestCase

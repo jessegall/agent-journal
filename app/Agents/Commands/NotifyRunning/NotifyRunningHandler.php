@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\NotifyRunning;
 
 use App\Agents\Drivers\Enums\DriverType;
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use App\Events\Sessions\SessionStateChanged;
 use App\Models\Agents\AgentRuntime;
@@ -13,12 +13,14 @@ use App\Models\Agents\AgentSession;
 use App\Models\Drivers\DriverSwitch;
 use App\Models\Sessions\SessionProcess;
 use App\Models\Sessions\SessionRequest;
+use Generator;
 
 final readonly class NotifyRunningHandler implements CommandHandler
 {
-    public function __construct(private CommandFacts $facts) {}
-
-    public function handle(NotifyRunningCommand $command): void
+    /**
+     * @return Generator<int, AfterCommit, null, void>
+     */
+    public function handle(NotifyRunningCommand $command): Generator
     {
         $start = SessionProcess::findClaimedBy($command->hostId, $command->startKey);
 
@@ -28,7 +30,7 @@ final readonly class NotifyRunningHandler implements CommandHandler
             return;
         }
 
-        $this->facts->publishAfterCommit(new SessionStateChanged($start->session_id));
+        yield new AfterCommit(new SessionStateChanged($start->session_id));
         $startingSwitch = DriverSwitch::findStartingOf($start->session_id);
 
         if ($startingSwitch !== null) {

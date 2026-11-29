@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\CommandRules;
 
 use App\Actors\Contracts\AgentTexts;
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AnswerFrames;
 use App\CommandRules\Exceptions\ApprovalRefused;
 use App\CommandRules\Exceptions\ClassificationRuleRefused;
 use App\CommandRules\Exceptions\RequestTransitionRefused;
@@ -35,7 +35,7 @@ final readonly class RuleApprovals
     public function __construct(
         private CommandRuleRegistry $rules,
         private ProjectRules $projectRules,
-        private CommandFacts $facts,
+        private AnswerFrames $answers,
         private AgentTexts $texts,
     ) {}
 
@@ -67,7 +67,7 @@ final readonly class RuleApprovals
             $request->approveOrdinary();
         }
 
-        $this->facts->publishAfterCommit(RuleActivated::forRevision($approved, $approval->reason));
+        $this->answers->afterCommit(RuleActivated::forRevision($approved, $approval->reason));
 
         return ApprovalReceipt::of($approved);
     }

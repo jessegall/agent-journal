@@ -7,10 +7,12 @@ defineProps<{ refusal: string; isUnknown: boolean; unknown: string }>();
 </script>
 
 <template>
-    <template v-if="refusal !== ''">
-        <p role="alert" class="text-small text-danger">{{ refusal }}</p>
-    </template>
-    <template v-if="isUnknown">
-        <p role="status" class="text-small text-text-2">Outcome unknown: {{ unknown }}</p>
-    </template>
+  <template v-if="refusal !== ''">
+    <p role="alert" class="text-small text-danger">{{ refusal }}</p>
+  </template>
+  <template v-if="isUnknown">
+    <p role="status" class="text-small text-text-2">
+      Outcome unknown: {{ unknown }}
+    </p>
+  </template>
 </template>

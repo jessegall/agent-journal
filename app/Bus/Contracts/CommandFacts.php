@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts;
 
-use App\Contracts\Events\Event;
 use Closure;
 
 /**
- * What a command's own code asks of the facts its transaction collects: run the required work now, hold an
- * operation's facts until it returns, and send a fact with no row to raise on through the ordered stream.
+ * What a command's own code asks of the facts its transaction collects: run the required work now, and hold an
+ * operation's facts until it returns.
  */
 interface CommandFacts
 {
@@ -25,9 +24,4 @@ interface CommandFacts
      * @return TResult
      */
     public function holdUntilReturn(Closure $work): mixed;
-
-    /**
-     * Sends the fact to its listeners once the running command's transaction commits, and never when it rolls back.
-     */
-    public function publishAfterCommit(Event $event): void;
 }

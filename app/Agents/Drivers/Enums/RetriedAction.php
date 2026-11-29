@@ -25,7 +25,7 @@ enum RetriedAction: string
     }
 
     /**
-     * Whether a series of this action shows in the chat while it waits and when it succeeds; the others show there
+     * Whether a series of this action shows in the conversation while it waits and when it succeeds; the others show there
      * only when they give up, and their waits stay in the technical details.
      */
     public function isShownWhileWaiting(): bool

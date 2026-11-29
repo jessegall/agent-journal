@@ -35,7 +35,7 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [
-            'app/Stacks/StateCommandPublisher.php',
+            'app/Hooks/Pipes/Answer/PublishHookEffects.php',
         ],
     ],
     StateTypesRequested::class => [

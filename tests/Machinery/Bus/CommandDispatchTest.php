@@ -18,7 +18,7 @@ use Tests\Fixtures\Modules\Cards\Commands\QueueCard\QueueCardCommand;
 use Tests\Fixtures\Modules\Cards\Commands\ReturnCard\ReturnCardCommand;
 use Tests\Fixtures\Modules\Cards\Commands\TerminalCard\TerminalCardCommand;
 use Tests\Fixtures\Modules\Cards\Commands\YieldCard\YieldCardCommand;
-use Tests\Fixtures\Modules\Cards\Events\CardDealt;
+use Tests\Fixtures\Modules\Cards\Events\CardDeal;
 use Tests\Fixtures\Modules\Cards\Exceptions\DealFailed;
 use Tests\Fixtures\Modules\Notes\Commands\ClearNotes\ClearNotesCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
@@ -26,10 +26,9 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\TestIds;
 
 /**
- * Dispatching on the command bus: every registered command reaches its handler and its result comes
- * back unchanged, an unregistered command is refused before anything runs, and nesting stops at eight levels. A
- * returned, a yielded and a terminal child give the same reply; then() work runs at the attempt's end; a yielded
- * AfterCommit publishes after the commit in its place, and nothing on a rollback.
+ * The command bus: a registered command's result comes back unchanged, an unregistered one is refused, nesting stops
+ * at eight levels; a returned, yielded or terminal child gives the same reply, then() work runs at the attempt's end,
+ * and a yielded AfterCommit publishes after the commit, and nothing on a rollback.
  */
 #[TestsMachinery(LaravelCommandBus::class)]
 final class CommandDispatchTest extends CommandBusTestCase
@@ -73,11 +72,11 @@ final class CommandDispatchTest extends CommandBusTestCase
     {
         $bus = $this->cardBus();
         $dealt = [];
-        Event::listen(CardDealt::class, function (CardDealt $fact) use (&$dealt): void {
+        Event::listen(CardDeal::class, function (CardDeal $fact) use (&$dealt): void {
             $dealt[] = $fact->card;
         });
 
-        $this->assertSame(self::DRAWN_CARD.', '.self::DRAWN_CARD, $bus->run(new DealCardsCommand('red')));
+        $this->assertSame([self::DRAWN_CARD, self::DRAWN_CARD], $bus->run(new DealCardsCommand('red')));
 
         $this->assertSame([self::DRAWN_CARD, self::DRAWN_CARD], $dealt);
     }
@@ -85,11 +84,11 @@ final class CommandDispatchTest extends CommandBusTestCase
     public function test_a_rollback_after_a_yielded_fact_publishes_nothing(): void
     {
         $bus = $this->cardBus();
-        Event::fake([CardDealt::class]);
+        Event::fake([CardDeal::class]);
 
         $this->assertThrows(fn () => $bus->run(new DealCardsCommand('red', fails: true)), DealFailed::class);
 
-        Event::assertNotDispatched(CardDealt::class);
+        Event::assertNotDispatched(CardDeal::class);
     }
 
     public function test_an_unregistered_command_is_refused_before_anything_runs(): void

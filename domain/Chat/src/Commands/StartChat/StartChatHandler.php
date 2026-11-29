@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\StartChat;
 
-use App\Bus\Contracts\CommandBus;
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AfterCommit;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Events\ChatStarted;
+use Generator;
 
 /**
  * Opens the members' inbox through Core; a first message goes out after the open commits, through ChatStarted, since
@@ -16,14 +16,15 @@ use Domain\Chat\Events\ChatStarted;
  */
 final readonly class StartChatHandler extends ChatCommandHandler
 {
-    public function __construct(private CommandBus $commands, private CommandFacts $facts) {}
-
-    public function handle(StartChatCommand $command): string
+    /**
+     * @return Generator<int, OpenInboxCommand|AfterCommit, string, string>
+     */
+    public function handle(StartChatCommand $command): Generator
     {
-        $inboxId = $this->commands->run(new OpenInboxCommand($command->members, $command->title));
+        $inboxId = yield new OpenInboxCommand($command->members, $command->title);
 
         if ($command->firstMessage !== null) {
-            $this->facts->publishAfterCommit(new ChatStarted($inboxId, $command->firstMessage));
+            yield new AfterCommit(new ChatStarted($inboxId, $command->firstMessage));
         }
 
         return $inboxId;

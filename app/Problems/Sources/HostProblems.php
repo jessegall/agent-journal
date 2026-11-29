@@ -141,7 +141,7 @@ final readonly class HostProblems implements ProblemSource
 
     /**
      * A connected host on another release than the published one; with no published release, or a host that has not
-     * named its release yet, nothing can be said.
+     * named its release yet, no problem is reported.
      */
     private function release(ProblemSubject $subject, Host $host, ProblemScanContext $scan): ProblemCheck
     {

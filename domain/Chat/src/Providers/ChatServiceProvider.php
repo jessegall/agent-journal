@@ -6,7 +6,7 @@ namespace Domain\Chat\Providers;
 
 use App\Access\Contracts\ReadEntitlements;
 use App\Access\Values\ReadEntitlement;
-use App\Agents\Contracts\MainAgentChats as MainAgentChatsContract;
+use App\Agents\Contracts\MainAgentConversations as MainAgentChatsContract;
 use App\Inboxes\Contracts\InboxMemberPolicies;
 use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Inboxes\Contracts\InboxParticipationEnding;

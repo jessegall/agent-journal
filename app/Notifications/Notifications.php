@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AnswerFrames;
 use App\Events\Messages\NotificationsWithdrawn;
 use App\Models\Notifications\NotificationReceipt;
 use App\Models\Notifications\NotificationScope;
@@ -30,7 +30,7 @@ final readonly class Notifications implements NotificationsContract
         private NotificationDelivery $delivery,
         private NotificationReceipts $receipts,
         private NotificationScopes $scopes,
-        private CommandFacts $facts,
+        private AnswerFrames $answers,
     ) {}
 
     public function deliver(
@@ -52,7 +52,7 @@ final readonly class Notifications implements NotificationsContract
         }
 
         if ($hidden) {
-            $this->facts->publishAfterCommit(new NotificationsWithdrawn($recipient));
+            $this->answers->afterCommit(new NotificationsWithdrawn($recipient));
         }
     }
 
@@ -72,7 +72,7 @@ final readonly class Notifications implements NotificationsContract
         }
 
         if ($receipts !== []) {
-            $this->facts->publishAfterCommit(new NotificationsWithdrawn($recipient));
+            $this->answers->afterCommit(new NotificationsWithdrawn($recipient));
         }
 
         return count($receipts);

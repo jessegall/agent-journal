@@ -50,7 +50,7 @@ final class HostProcessesReportPostTest extends GuardedRouteEntryTestCase
 
     /**
      * A listener that fails on the end the report committed is the journal's failure, reported apart: the report stands
-     * and is answered as heard, so the host sends its later reports instead of this one again.
+     * and is answered as received, so the host sends its later reports instead of this one again.
      */
     public function test_a_listener_failing_on_the_committed_end_leaves_the_report_heard_and_is_reported(): void
     {

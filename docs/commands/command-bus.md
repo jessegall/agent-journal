@@ -222,7 +222,7 @@ handler that catches a failed inner command and goes on fails the whole command 
 ## Facts: raised, required, held and released
 
 A model raises the fact of its change after its own save, and the command's code stages a fact with no row through
-`CommandFacts::publishAfterCommit`; both join the event unit of the command's transaction in save order. Before the
+a yielded `AfterCommit` part; both join the event unit of the command's transaction in save order. Before the
 transaction commits, the unit runs each fact's transaction listeners (those marked `#[InCommandTransaction]`) in order,
 and a fact one of them raises joins the end of the queue. `CommandFacts::runTransactionListeners` runs them earlier, where the
 command reads what they wrote, and `CommandFacts::holdUntilReturn` keeps an operation's facts back until it returns, so

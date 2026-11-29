@@ -166,7 +166,7 @@ final class Message extends JournalModel implements AuthoredModel, EventSource, 
      */
     public static function lockInIdOrder(Collection $messages): void
     {
-        self::query()->whereKey($messages->modelKeys())->orderBy('id')->lockForUpdate()->pluck('id');
+        self::query()->whereKey($messages->modelKeys())->inIdOrder()->lockForUpdate()->pluck('id');
     }
 
     // ----------[ Accessors ]----------
@@ -240,6 +240,13 @@ final class Message extends JournalModel implements AuthoredModel, EventSource, 
             ->pluck('unread_count', 'inbox_id')
             ->map(fn (mixed $count): int => intval($count))
             ->all();
+    }
+
+    /** @param  Builder<self>  $query */
+    #[Scope]
+    protected function inIdOrder(Builder $query): void
+    {
+        $query->orderBy('id');
     }
 
     /**

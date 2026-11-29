@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\StartTask;
 
+use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandFacts;
 use App\Processes\Contracts\RunClaims;
 use App\Support\ActorReference;
@@ -17,6 +18,7 @@ use Domain\Tasks\Exceptions\TaskWaitsUnmet;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Values\TaskWaitLink;
+use Generator;
 
 /**
  * Resolves the session after every middleware, then starts the task for it under the task's row lock and answers the
@@ -49,14 +51,12 @@ final readonly class StartTaskHandler extends TaskCommandHandler
             $this->assertWaitsMet($task);
         }
 
-        $this->facts->holdUntilReturn(function () use ($task, $actor): void {
+        $this->facts->holdUntilReturn(function () use ($task, $actor): Generator {
             $task->start($actor);
             $run = TaskRun::create($task, $actor);
             $claim = $this->claims->take($run->assignmentIdentity(), $task->assignmentIdentity(), $actor);
 
-            $this->facts->publishAfterCommit(
-                new TaskRunClaimed($task->id, $run->run_number, $actor, $claim->assignmentIds()),
-            );
+            yield new AfterCommit(new TaskRunClaimed($task->id, $run->run_number, $actor, $claim->assignmentIds()));
         });
 
         $this->facts->runTransactionListeners();
