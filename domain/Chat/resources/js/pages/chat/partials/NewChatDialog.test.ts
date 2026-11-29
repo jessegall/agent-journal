@@ -96,7 +96,7 @@ function dialog() {
 /** Chooses the project row at the index and how the agent works in its files, saying yes to direct writes. */
 async function chooseProject(view: ReturnType<typeof dialog>, index: number, mode: "direct" | "worktree") {
   await view.findAll("[data-project-row]")[index].trigger("click");
-  await view.get(`input[value="${mode}"]`).setValue(true);
+  await view.get(`[data-mode-${mode}]`).setValue(true);
 
   if (mode === "direct") {
     await view.get("[data-writes-directly] input").setValue(true);
@@ -184,12 +184,12 @@ describe("the New chat dialog", () => {
     expect(start().attributes("title")).toBe("Choose the project the agent works in.");
     await view.findAll("[data-project-row]")[1].trigger("click");
     expect(start().attributes("disabled")).toBeDefined();
-    await view.get('input[value="direct"]').setValue(true);
+    await view.get('[data-mode-direct]').setValue(true);
     expect(start().attributes("title")).toBe("Confirm the agent may write in these files directly.");
     await view.get("[data-writes-directly] input").setValue(true);
 
     expect(start().attributes("disabled")).toBeUndefined();
-    expect(view.get('input[value="worktree"]').attributes("disabled")).toBeDefined();
+    expect(view.get('[data-mode-worktree]').attributes("disabled")).toBeDefined();
   });
 
   it("clears the yes to direct writes when the project changes and says why, and skips an offline project", async () => {

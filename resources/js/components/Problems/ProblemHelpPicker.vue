@@ -2,6 +2,9 @@
 import { computed, ref, watch } from "vue";
 import Button from "@/components/kit/Button.vue";
 import Dialog from "@/components/kit/Dialog.vue";
+import Input from "@/components/kit/Input.vue";
+import Select from "@/components/kit/Select.vue";
+import Textarea from "@/components/kit/Textarea.vue";
 import type { ProblemHelpData, ProblemRowData } from "@/types/generated";
 import type { ProblemHelpChoice, ProblemPicker } from "./problemTypes";
 
@@ -38,6 +41,12 @@ const accounts = computed(
     driverEntry.value?.accounts.filter(
       (account) => !account.unavailableReason,
     ) ?? [],
+);
+const driverOptions = computed(() =>
+  (props.page?.startAccounts ?? []).map((entry) => ({ value: entry.driver, label: entry.driver })),
+);
+const accountOptions = computed(() =>
+  accounts.value.map((entry) => ({ value: entry.id, label: entry.label })),
 );
 const account = computed(() =>
   accounts.value.find((candidate) => candidate.id === accountId.value),
@@ -121,12 +130,11 @@ function send(): void {
         chat.
       </p>
       <div class="flex gap-2">
-        <label class="sr-only" for="problem-help-search">Find an agent</label>
-        <input
-          id="problem-help-search"
+        <Input
           v-model="query"
+          aria-label="Find an agent"
           data-agent-search
-          class="h-8 min-w-0 flex-1 rounded-field border border-border-3 bg-bg px-2 text-small"
+          class="min-w-0 flex-1"
           maxlength="100"
           placeholder="Find an agent"
           @keydown.enter.prevent="find"
@@ -141,22 +149,23 @@ function send(): void {
           class="flex items-center gap-2 text-small"
           data-problem-recipient
         >
-          <input
-            v-model="picked"
-            type="radio"
+          <Input
+            choice="radio"
             name="recipient"
             :value="recipient.id"
+            :checked="picked === recipient.id"
+            @change="picked = recipient.id"
           />
           <span class="flex-1">{{ recipient.label }}</span>
           <span class="text-meta text-text-3">{{ recipient.state }}</span>
         </label>
         <label class="flex items-center gap-2 text-small">
-          <input
-            v-model="picked"
-            type="radio"
+          <Input
+            choice="radio"
             name="recipient"
             :value="NEW_AGENT"
-            @change="chooseNewAgent"
+            :checked="picked === NEW_AGENT"
+            @change="picked = NEW_AGENT; chooseNewAgent()"
           />
           A new agent for it
         </label>
@@ -187,41 +196,33 @@ function send(): void {
         <legend class="px-1 text-meta text-text-3">Start choices</legend>
         <label class="grid grid-cols-[5rem_1fr] items-center gap-2 text-small">
           Driver
-          <select v-model="driver" data-start-driver>
-            <option
-              v-for="entry in page?.startAccounts"
-              :key="entry.driver"
-              :value="entry.driver"
-            >
-              {{ entry.driver }}
-            </option>
-          </select>
+          <Select
+            :model-value="driver"
+            :options="driverOptions"
+            aria-label="Driver"
+            data-start-driver
+            @update:model-value="(chosen: string | null) => (driver = chosen ?? '')"
+          />
         </label>
         <label class="grid grid-cols-[5rem_1fr] items-center gap-2 text-small">
           Model
-          <input v-model="model" maxlength="100" data-start-model />
+          <Input v-model="model" size="sm" maxlength="100" data-start-model />
         </label>
         <label class="grid grid-cols-[5rem_1fr] items-center gap-2 text-small">
           Account
-          <select
-            v-model="accountId"
+          <Select
+            :model-value="accountId"
+            :options="accountOptions"
+            :invalid="!!error"
+            aria-label="Account"
             data-start-account
-            :aria-invalid="!!error || undefined"
-          >
-            <option v-for="entry in accounts" :key="entry.id" :value="entry.id">
-              {{ entry.label }}
-            </option>
-          </select>
+            @update:model-value="(chosen: string | null) => (accountId = chosen ?? '')"
+          />
         </label>
       </fieldset>
       <label class="block text-meta text-text-3">
         A note for it (optional)
-        <textarea
-          v-model="note"
-          data-problem-note
-          maxlength="4000"
-          class="mt-1 block min-h-14 w-full rounded-field border border-border-2 bg-bg p-2 text-small text-text"
-        />
+        <Textarea v-model="note" data-problem-note maxlength="4000" class="mt-1 w-full" />
       </label>
       <p v-if="error" role="alert" class="m-0 text-small text-danger">
         {{ error }}

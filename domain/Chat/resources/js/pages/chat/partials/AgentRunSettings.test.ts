@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
+import { type VueWrapper, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { chatAgent, chatAgentStatus } from "../../../testing/chatAgent";
 
@@ -38,13 +38,31 @@ function settingsOf(working: boolean) {
   });
 }
 
+// The options of one setting's list: the list its button controls.
+function optionsOf(settings: VueWrapper, setting: "model" | "effort") {
+  const list = settings.get(`button[data-agent-${setting}]`).attributes("aria-controls");
+
+  return settings.findAll(`#${list} [role="option"]`);
+}
+
+async function choose(settings: VueWrapper, setting: "model" | "effort", label: string): Promise<void> {
+  await settings.get(`button[data-agent-${setting}]`).trigger("click");
+  await optionsOf(settings, setting).find((option) => option.text() === label)!.trigger("click");
+}
+
+async function offered(settings: VueWrapper, setting: "model" | "effort"): Promise<string[]> {
+  await settings.get(`button[data-agent-${setting}]`).trigger("click");
+
+  return optionsOf(settings, setting).map((option) => option.text());
+}
+
 describe("the agent's Model and Effort", () => {
   it("offers only the driver's models and efforts and says a change applies from the next session", async () => {
     posts.length = 0;
     const settings = settingsOf(false);
 
-    expect(settings.findAll("[data-agent-model] option").map((option) => option.text())).toEqual(["opus", "sonnet"]);
-    await settings.get("[data-agent-model]").setValue("sonnet");
+    expect(await offered(settings, "model")).toEqual(["opus", "sonnet"]);
+    await choose(settings, "model", "sonnet");
     posts[0].outcome.onAccepted();
     await settings.vm.$nextTick();
 
@@ -57,7 +75,7 @@ describe("the agent's Model and Effort", () => {
     posts.length = 0;
     const settings = settingsOf(true);
 
-    await settings.get("[data-agent-effort]").setValue("high");
+    await choose(settings, "effort", "high");
     posts[0].outcome.onAccepted();
     await settings.vm.$nextTick();
 

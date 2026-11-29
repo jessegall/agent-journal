@@ -2,6 +2,8 @@
 import Button from "@kit/Button";
 import Icon from "@kit/Icon";
 import Input from "@kit/Input";
+import ListBox from "@kit/ListBox";
+import MenuItem from "@kit/MenuItem";
 import { useStartLocations } from "@kit/useStartLocations";
 import type { ProjectLocationData } from "@kit/CoreTypes";
 import { computed, onMounted, ref, watch } from "vue";
@@ -38,6 +40,12 @@ const worktreeName = computed(() => {
 function keyOf(row: ProjectLocationData): string {
   return `${row.sourceType}:${row.sourceId}`;
 }
+
+function rowId(row: ProjectLocationData): string {
+  return `start-location-${row.sourceType}-${row.sourceId}`;
+}
+
+const chosenRowId = computed(() => (location.value === null ? null : rowId(location.value)));
 
 function isChosen(row: ProjectLocationData): boolean {
   return location.value !== null && keyOf(location.value) === keyOf(row);
@@ -133,30 +141,30 @@ onMounted(() => reader.find(""));
         <span class="flex-1"></span>
         <Button data-open-connected-projects @click="emit('openConnectedProjects')">Open Connected projects</Button>
       </div>
-      <ul v-else class="m-0 list-none space-y-1 p-0" role="listbox" aria-label="Project" data-project-rows>
-        <li
-          v-for="row in reader.locations.value"
-          :key="keyOf(row)"
-          role="option"
-          :aria-selected="isChosen(row)"
-          :aria-disabled="row.refusal !== null"
-          :title="row.refusal ?? undefined"
-          class="flex cursor-pointer items-center gap-2 rounded px-2 py-1"
-          :class="{ 'bg-surface-2': isChosen(row), 'opacity-50': row.refusal !== null }"
-          data-project-row
-          @click="choose(row)"
-        >
-          <span class="font-medium text-text">{{ row.label }}</span>
-          <span class="text-small text-text-3">
-            {{ row.machine }} · {{ row.environment }} · {{ row.hasWorktree ? "Git" : row.worktreeRefusal }}
-          </span>
-          <span class="flex-1"></span>
-          <span v-if="row.sourceType === 'installation'" class="text-small text-text-3" data-tag-journal>On the journal</span>
-          <span v-if="row.refusal !== null" class="text-small text-danger" data-tag-unavailable>{{
-            row.isReady ? "Unlinked" : "Offline"
-          }}</span>
-        </li>
-      </ul>
+      <ListBox v-else label="Project" size="bare" :active-id="chosenRowId" data-project-rows>
+        <template v-for="row in reader.locations.value" :key="keyOf(row)">
+          <MenuItem
+            :id="rowId(row)"
+            option
+            :checked="isChosen(row)"
+            :disabled="row.refusal !== null"
+            :title="row.refusal ?? undefined"
+            data-project-row
+            @click="choose(row)"
+          >
+            <span class="font-medium text-text">{{ row.label }}</span>
+            <span class="text-small text-text-3">
+              {{ row.machine }} · {{ row.environment }} · {{ row.hasWorktree ? "Git" : row.worktreeRefusal }}
+            </span>
+            <template #trailing>
+              <span v-if="row.sourceType === 'installation'" class="text-small text-text-3" data-tag-journal>On the journal</span>
+              <span v-if="row.refusal !== null" class="text-small text-danger" data-tag-unavailable>{{
+                row.isReady ? "Unlinked" : "Offline"
+              }}</span>
+            </template>
+          </MenuItem>
+        </template>
+      </ListBox>
       <Button
         v-if="reader.nextCursor.value !== null"
         :pending="reader.isLoading.value"
@@ -170,14 +178,18 @@ onMounted(() => reader.find(""));
       <legend class="mb-1 text-small text-text-3">Files</legend>
       <div class="rounded border border-border p-2" data-files-direct>
         <label class="block">
-          <input v-model="mode" type="radio" value="direct" />
+          <Input choice="radio" name="files" :checked="mode === 'direct'" data-mode-direct @change="mode = 'direct'" />
           Use the project files directly
           <span class="block text-small text-text-3">
             {{ agentName }} edits the files you edit, at the same time; nothing keeps its changes apart from yours.
           </span>
         </label>
         <label v-if="mode === 'direct'" class="mt-1 flex items-center gap-1.5 text-small" data-writes-directly>
-          <input v-model="writesDirectly" type="checkbox" />
+          <Input
+            choice="checkbox"
+            :checked="writesDirectly"
+            @change="writesDirectly = ($event.target as HTMLInputElement).checked"
+          />
           Let {{ agentName }} write in these files directly
         </label>
       </div>
@@ -187,7 +199,14 @@ onMounted(() => reader.find(""));
         :title="location.hasWorktree ? undefined : location.worktreeRefusal ?? undefined"
         data-files-worktree
       >
-        <input v-model="mode" type="radio" value="worktree" :disabled="!location.hasWorktree" />
+        <Input
+          choice="radio"
+          name="files"
+          :checked="mode === 'worktree'"
+          :disabled="!location.hasWorktree"
+          data-mode-worktree
+          @change="mode = 'worktree'"
+        />
         Use a Git worktree
         <span class="block text-small text-text-3">
           <template v-if="location.hasWorktree">
