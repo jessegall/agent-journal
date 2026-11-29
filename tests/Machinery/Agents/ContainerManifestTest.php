@@ -139,9 +139,34 @@ final class ContainerManifestTest extends TestCase
             ],
             $manifest->mounts,
         );
-        $this->assertSame(
+        // An installation folder keeps no .journal folder, so no mask needs a place in it.
+        $this->assertNotContains('/workspace/.journal', array_map(fn ($folder) => $folder->target, $manifest->tmpfs));
+    }
+
+    public function test_a_linked_folder_worked_directly_has_its_journal_folder_masked(): void
+    {
+        $setting = ArrangementSetting::fromConfig('contained', 'acme', self::GIT_SOURCE);
+        $account = new SelectedAccount(
+            new RecordIdentity(Account::linkType(), '01m7y41pesrb3jvbxmhd5ssfer'),
+            'claude-code',
+            '/accounts/01b2',
+            1,
+        );
+        $manifest = ContainerManifest::compile(
+            'helper-1',
+            self::IMAGE,
+            '/ignored',
+            TestWorkspaces::linkedFolder(false),
+            $this->policy(),
+            'acme-helper-1',
+            $setting->mountRules($account, TestWorkspaces::installation(), self::claudeMounts()),
+            null,
+            SecurityOptions::none(),
+        );
+
+        $this->assertContains(
             ['target' => '/workspace/.journal', 'options' => 'ro,size=4k,mode=0555'],
-            $manifest->protocolData()->toArray()['tmpfs'][3],
+            array_map(fn ($folder) => $folder->toArray(), $manifest->tmpfs),
         );
     }
 
@@ -425,7 +450,7 @@ final class ContainerManifestTest extends TestCase
                 '/Users/me/.journal/accounts/A1',
                 1,
             ),
-            'main',
+            TestWorkspaces::installation(),
             self::claudeMounts(),
         ));
     }

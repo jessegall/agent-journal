@@ -127,14 +127,15 @@ final readonly class HelperMounts
     }
 
     /**
-     * The empty read-only folders laid over the workspace's private .journal folder when a contained session mounts
-     * its source itself, so it neither reads nor writes the journal's own state there; a worktree holds none.
+     * The empty read-only folder laid over a linked folder's private .journal folder when a contained session mounts
+     * it itself, so it neither reads nor writes the journal's own state there; other sources and worktrees hold none,
+     * and a mask needs the folder it covers to exist.
      *
      * @return list<HostContainerTmpfsPayload>
      */
     public function workspaceMasks(SessionWorkspace $workspace): array
     {
-        if ($this->workspaceSource === null || $workspace->isWorktree()) {
+        if ($this->workspaceSource === null || $workspace->isWorktree() || ! $workspace->isLinkedFolder()) {
             return [];
         }
 

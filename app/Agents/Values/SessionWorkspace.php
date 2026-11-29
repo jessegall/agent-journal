@@ -6,6 +6,7 @@ namespace App\Agents\Values;
 
 use App\Files\Values\RelativeWorkspacePath;
 use App\Models\Agents\Agent;
+use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 
 /**
@@ -19,6 +20,7 @@ final readonly class SessionWorkspace
         public string $environmentId,
         public string $agentId,
         public bool $isWritable,
+        public ProjectSourceType $sourceType = ProjectSourceType::Installation,
     ) {}
 
     /**
@@ -28,7 +30,15 @@ final readonly class SessionWorkspace
     {
         $workspace = $agent->workspace();
 
-        return new self($workspace->mode, $workspace->environmentId, $agent->id, $isWritable);
+        return new self($workspace->mode, $workspace->environmentId, $agent->id, $isWritable, $workspace->sourceType);
+    }
+
+    /**
+     * Whether the source is a linked folder, which keeps the journal's own .journal folder.
+     */
+    public function isLinkedFolder(): bool
+    {
+        return $this->sourceType === ProjectSourceType::Binding;
     }
 
     public function isWorktree(): bool

@@ -24,6 +24,20 @@ final class TestWorkspaces
         return new SessionWorkspace(WorkspaceMode::Direct, self::ENVIRONMENT, self::AGENT, $isWritable);
     }
 
+    /**
+     * A linked folder worked directly, which keeps the journal's own .journal folder.
+     */
+    public static function linkedFolder(bool $isWritable = true): SessionWorkspace
+    {
+        return new SessionWorkspace(
+            WorkspaceMode::Direct,
+            self::ENVIRONMENT,
+            self::AGENT,
+            $isWritable,
+            ProjectSourceType::Binding,
+        );
+    }
+
     public static function worktree(bool $isWritable = true): SessionWorkspace
     {
         return new SessionWorkspace(WorkspaceMode::Worktree, self::ENVIRONMENT, self::AGENT, $isWritable);
