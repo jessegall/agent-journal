@@ -224,7 +224,7 @@ final readonly class StateEventDelivery
         ]);
 
         // A failure after the commit is the bridge's own listener failure: reported, never thrown to the producer.
-        // One heard at once, with no transaction around it, belongs to whoever dispatched the fact.
+        // One received at once, with no transaction around it, belongs to whoever dispatched the fact.
         if (! $dispatch->isAfterCommit) {
             throw $failure;
         }

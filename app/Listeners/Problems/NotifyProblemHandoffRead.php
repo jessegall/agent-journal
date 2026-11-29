@@ -12,7 +12,7 @@ use App\Models\Problems\Problem;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * Once the agent a problem was handed to reads that message, tells the owner's pages, so the row moves from Sent to
+ * Once the agent a problem was handed to reads that message, notifies the owner's pages, so the row moves from Sent to
  * looking at it; anyone else's read of it changes nothing.
  */
 final readonly class NotifyProblemHandoffRead implements Listener

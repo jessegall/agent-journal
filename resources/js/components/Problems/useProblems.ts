@@ -46,10 +46,9 @@ const PULSE_MS = 4000;
 const PING_MS = 900;
 
 /**
- * The owner's Problems console: the summary the shell shares, and the console, history, picker and changes read only
- * while they are shown, through the shell's live reads, with no poll of their own. A read for an older request, an
- * older protected generation or another viewer is dropped; a sign-out or a denial forgets everything; new problems
- * are announced once, in the order the changes were made.
+ * The owner's Problems console: the shared summary, and the console, history, picker and changes read only while
+ * shown, through the shell's live reads. A stale or foreign read is dropped, a sign-out forgets everything, and new
+ * problems are announced once, in order.
  */
 export function useProblems() {
   const page = usePage<

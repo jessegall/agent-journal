@@ -25,10 +25,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A repair is settled by the facts of its own instruction, in their own transaction: the inventory naming its release
- * fixes it, a refusal or a confirmation that never came opens it again with a safe cause, and another release settles
- * nothing (stories 'A host refuses an upgrade', 'An upgrade is acknowledged before inventory changes', 'A host
- * confirms A after B becomes the published release').
+ * A repair is settled by the facts of its own instruction, in their own transaction.
  */
 #[TestsMachinery(SettleProblemUpgrade::class)]
 final class SettleProblemUpgradeTest extends TestCase

@@ -37,7 +37,9 @@ if (props.pageKey !== undefined) {
 </script>
 
 <template>
-  <div :class="pageKey === undefined ? 'contents' : 'h-full min-h-0 overflow-auto'">
+  <div
+    :class="pageKey === undefined ? 'contents' : 'h-full min-h-0 overflow-auto'"
+  >
     <ResultView
       :result="result"
       :kept-data="keptData"
@@ -52,7 +54,11 @@ if (props.pageKey !== undefined) {
     >
       <template #content="{ data }">
         <component v-if="pageKey === undefined" :is="component" :data="data" />
-        <component v-else :is="component" v-bind="data as Record<string, unknown>" />
+        <component
+          v-else
+          :is="component"
+          v-bind="data as Record<string, unknown>"
+        />
       </template>
     </ResultView>
   </div>

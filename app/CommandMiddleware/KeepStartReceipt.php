@@ -80,7 +80,7 @@ final readonly class KeepStartReceipt implements CommandMiddleware
             $this->transaction->run(function () use ($intent, $refusal, $request, $requester): void {
                 $intent->refuse($refusal);
 
-                // A refused image is said on the bus, so a local development journal can record its own build's image.
+                // A refused image is published on the bus, so a local development journal can record its own build's image.
                 if ($refusal instanceof ImageUnverified) {
                     $refused = new AgentImageRefused($refusal->imageReference, $request, $requester);
                     $this->facts->publishAfterCommit($refused);

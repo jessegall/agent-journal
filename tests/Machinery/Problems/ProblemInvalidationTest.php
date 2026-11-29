@@ -29,10 +29,8 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A committed problem change, preference change, fix setting change and the recipient's read of a handoff each tell
- * only the owner's pages to read again, with nothing of the problem in the signal; another setting or another reader
- * tells no one (stories 'An owner changes Settings in another tab', 'A recipient reads the handoff', 'No live
- * invalidation includes problem content').
+ * A committed problem change, preference change, fix setting change and the recipient's read of a handoff each
+ * notify only the owner's pages to read again, with nothing of the problem in the signal.
  */
 #[TestsMachinery(NotifyProblemOwner::class)]
 final class ProblemInvalidationTest extends TestCase

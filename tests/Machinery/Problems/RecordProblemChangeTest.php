@@ -19,10 +19,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * Each problem change is numbered in the transaction that made it: a committed change leaves one row with the next
- * number, a rolled-back one none, later writers get later numbers, only announced changes carry a label, and the
- * prune removes only what is older than a day (stories 'An owner misses a live update during a disconnect' and
- * 'Several problems change between two broadcasts', the server half).
+ * Each problem change is numbered in the transaction that made it.
  */
 #[TestsMachinery(RecordProblemChange::class)]
 final class RecordProblemChangeTest extends TestCase

@@ -1,9 +1,9 @@
-import type { InjectionKey, Ref } from 'vue';
+import type { InjectionKey, Ref } from "vue";
 
 /** What a SegmentedControl shares with its items: the chosen value and the way to choose one. */
 export interface SegmentedGroup {
-    chosen: Ref<string>;
-    choose: (value: string) => void;
+  chosen: Ref<string>;
+  choose: (value: string) => void;
 }
 
-export const segmentedKey: InjectionKey<SegmentedGroup> = Symbol('segmented');
+export const segmentedKey: InjectionKey<SegmentedGroup> = Symbol("segmented");

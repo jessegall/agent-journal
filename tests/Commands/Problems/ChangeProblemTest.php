@@ -35,11 +35,7 @@ use Tests\Support\TestIds;
 use Tests\TestCase;
 
 /**
- * The owner's actions on the problems they saw: Fix places one upgrade, the same request again changes nothing, a
- * stale version is refused, Ignore and Show hide and show, Auto-fix writes the rule and retries the confirmed problem
- * once, and Fix all queues only the unhidden problems the journal can fix now (stories 'An owner fixes all across
- * several sources', 'An owner turns on an auto-fix rule', 'Two tabs act on different versions', 'An attacker replays
- * an owner action for another occurrence').
+ * The owner's actions on the problems they saw.
  */
 #[TestsCommand(ChangeProblemCommand::class)]
 final class ChangeProblemTest extends TestCase

@@ -13,7 +13,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A host whose heartbeat has been silent for 90 seconds fails for host control, one that beat lately does not, and the
+ * A host whose heartbeat has been silent for 90 seconds fails for host control, one that sent a heartbeat lately does not, and the
  * sweep never writes link evidence, so a sleeping host is no console problem.
  */
 #[TestsCommand(MarkSilentHostsCommand::class)]

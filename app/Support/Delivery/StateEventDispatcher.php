@@ -57,9 +57,9 @@ final class StateEventDispatcher extends Dispatcher
     }
 
     /**
-     * A journal fact dispatched inside a transaction, such as a command's, is heard once it commits and never when it
+     * A journal fact dispatched inside a transaction, such as a command's, is received once it commits and never when it
      * rolls back, wherever it was dispatched from, as if it were marked ShouldDispatchAfterCommit; a question its
-     * listeners answer at once, and anything that is no journal fact, is heard at once.
+     * listeners answer at once, and anything that is no journal fact, reaches its listeners at once.
      */
     public function dispatch($event, $arguments = [], $halt = false)
     {
@@ -172,7 +172,7 @@ final class StateEventDispatcher extends Dispatcher
      */
     private function isolated(string $eventName, mixed $listener): mixed
     {
-        // The state bridge reports its own after-commit failures and leaves a failure heard at once to its caller.
+        // The state bridge reports its own after-commit failures and leaves a failure received at once to its caller.
         if ($listener === StateEventDelivery::LISTENER || ! IsolatedListener::isolates($eventName)) {
             return $listener;
         }

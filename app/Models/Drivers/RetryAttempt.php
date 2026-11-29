@@ -64,7 +64,7 @@ final class RetryAttempt extends JournalModel implements EventSource, ReadableMo
 
     // ----------[ Constructors ]----------
 
-    /** Keeps the attempt and the point at which it can be tried, and tells its listeners it waits. */
+    /** Keeps the attempt and the point at which it can be tried, and notifies its listeners that it waits. */
     public static function create(
         string|null $runtimeId,
         RetriedAction $action,

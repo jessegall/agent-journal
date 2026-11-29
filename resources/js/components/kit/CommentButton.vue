@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
-import Button from './Button.vue';
+import { onBeforeUnmount, onMounted, useTemplateRef } from "vue";
+import Button from "./Button.vue";
 
 /**
  * The floating primary sm button that opens a comment on the selected lines. It is placed at the end of the selection
@@ -11,19 +11,28 @@ defineProps<{ top: number; left: number }>();
 
 const emit = defineEmits<{ comment: []; dismiss: [] }>();
 
-const root = useTemplateRef<HTMLElement>('root');
-const dismiss = () => emit('dismiss');
+const root = useTemplateRef<HTMLElement>("root");
+const dismiss = () => emit("dismiss");
 
-onMounted(() => window.addEventListener('scroll', dismiss, true));
-onBeforeUnmount(() => window.removeEventListener('scroll', dismiss, true));
+onMounted(() => window.addEventListener("scroll", dismiss, true));
+onBeforeUnmount(() => window.removeEventListener("scroll", dismiss, true));
 
-defineExpose({ focus: () => root.value?.querySelector('button')?.focus() });
+defineExpose({ focus: () => root.value?.querySelector("button")?.focus() });
 </script>
 
 <template>
-    <div ref="root" class="absolute z-10" :style="{ top: `${top}px`, left: `${left}px` }">
-        <Button variant="primary" size="sm" aria-label="Comment on the selected lines" @click="emit('comment')">
-            Comment
-        </Button>
-    </div>
+  <div
+    ref="root"
+    class="absolute z-10"
+    :style="{ top: `${top}px`, left: `${left}px` }"
+  >
+    <Button
+      variant="primary"
+      size="sm"
+      aria-label="Comment on the selected lines"
+      @click="emit('comment')"
+    >
+      Comment
+    </Button>
+  </div>
 </template>

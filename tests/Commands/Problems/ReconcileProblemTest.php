@@ -18,10 +18,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * One subject's occurrence follows its source: a given-up service opens one, the same evidence again changes
- * nothing, a changed reason changes its fingerprint and version but keeps its first time, a healthy service clears it,
- * a recurrence opens a new one, and an unavailable snapshot keeps what was recorded (stories 'Refresh preserves its
- * identity and since time', 'An owner sees a recovered problem return', 'An updater retry budget resets').
+ * One subject's occurrence follows its source.
  */
 #[TestsCommand(ReconcileProblemCommand::class)]
 final class ReconcileProblemTest extends TestCase
