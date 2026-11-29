@@ -4,7 +4,7 @@ import type { ControlFailure, TerminalControlClient } from '@/components/termina
 import { TerminalControl } from '@/components/terminal/terminalControl';
 
 function answer(changes: Partial<TerminalControlData>): TerminalControlData {
-    return { takeId: 'take', grantId: null, state: 'taking', expiresInSeconds: 30, nextSequence: 1, ...changes } as TerminalControlData;
+    return { takeId: 'take', grantId: null, status: 'taking', expiresInSeconds: 30, nextSequence: 1, ...changes } as TerminalControlData;
 }
 
 function controlled(client: Partial<TerminalControlClient>) {
@@ -27,7 +27,7 @@ function controlled(client: Partial<TerminalControlClient>) {
         cancelPrivate: async () => answer({ status: 'granted', grantId: 'grant' }),
         receipt: async (_take, sequence) =>
             answer({
-                state: 'granted',
+                status: 'granted',
                 grantId: 'grant',
                 receipt: sequence === 0 ? undefined : { sequence, outcome: 'applied' },
             } as Partial<TerminalControlData>),
@@ -75,7 +75,7 @@ describe('TerminalControl', () => {
         const { control, sent } = controlled({
             receipt: async (_take, sequence) =>
                 answer({
-                    state: 'granted',
+                    status: 'granted',
                     grantId: 'grant',
                     receipt: sequence === 0 ? undefined : { sequence, outcome: 'uncertain' },
                 } as Partial<TerminalControlData>),

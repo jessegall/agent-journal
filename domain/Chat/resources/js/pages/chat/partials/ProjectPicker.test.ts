@@ -119,6 +119,8 @@ describe("the Project picker", () => {
     await openList(view);
     const search = view.get('[role="dialog"] input');
 
+    // No project comes first, so two steps down reach the second project.
+    await search.trigger("keydown", { key: "ArrowDown" });
     await search.trigger("keydown", { key: "ArrowDown" });
     await search.trigger("keydown", { key: "Enter" });
     await flushPromises();
@@ -163,14 +165,15 @@ describe("the Project picker", () => {
     expect(closedDialog).not.toHaveBeenCalled();
   });
 
-  it("says it loads and cannot open while the first page is read", async () => {
+  it("keeps No project chosen while the first page is read, and says in its list that it loads", async () => {
     reader.locations.value = [];
     reader.isLoading.value = true;
     const { view } = picker();
     await flushPromises();
 
-    expect(view.get("[data-project-combobox]").text()).toContain("Loading projects…");
-    expect(view.get("[data-project-combobox]").attributes("disabled")).toBeDefined();
+    expect(view.get("[data-project-combobox]").text()).toContain("No project");
+    await openList(view);
+    expect(view.get('[role="dialog"] [role="status"]').text()).toBe("Loading projects…");
   });
 
   it("says in one red line why a chosen project cannot run", async () => {

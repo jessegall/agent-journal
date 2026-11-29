@@ -135,11 +135,14 @@ describe("the Agent card", () => {
     expect(view.find('[role="dialog"]').exists()).toBe(false);
   });
 
-  it("offers only Add an account while a driver is not signed in, with no line about it", () => {
+  it("offers Add an account in the account list while a driver is not signed in, with no line about it", async () => {
     const { view } = card();
+    await openList(view);
 
-    expect(view.get("[data-not-signed-in]").text()).toBe("Add an account");
-    expect(view.get("[data-not-signed-in] a").attributes("href")).toBe("/accounts");
+    const add = view.get("[data-add-account]");
+    expect(add.text()).toBe("Add an account");
+    expect(add.attributes("href") ?? add.get("a").attributes("href")).toBe("/accounts");
+    expect(view.find("[data-not-signed-in]").exists()).toBe(false);
   });
 
   it("asks to change the defaults", async () => {
