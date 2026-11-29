@@ -8,7 +8,6 @@ use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\Contracts\PinnedBuilds;
 use App\Files\Contracts\Files;
 use App\Files\Enums\Place;
-use App\Hosts\HostProtocolSources;
 use App\Support\Recordings\Enums\StaleReason;
 use App\Support\Recordings\Exceptions\RecordingMissing;
 use App\Support\Recordings\Exceptions\RecordingStale;
@@ -31,6 +30,7 @@ final readonly class Recordings
         private Files $files,
         private PinnedBuilds $builds,
         private DriverCatalogue $drivers,
+        private RecordedProtocolParts $protocolParts,
     ) {}
 
     /**
@@ -58,27 +58,23 @@ final readonly class Recordings
         }
 
         $manifest = RecordingManifest::fromFile($fields);
-        $reason = $manifest->staleReasonFor($this->files->digest($definition), $this->protocolDigest());
-
-        if ($reason !== null) {
-            throw RecordingStale::of($scenario, $reason);
-        }
-
         $exchanges = [];
 
         foreach ($manifest->exchanges as $exchange) {
             $exchanges[$exchange] = $this->files->readJson($folder->child("exchanges/{$exchange}/exchange.json"));
         }
 
-        return ScenarioRecording::of($manifest, $exchanges);
-    }
+        $recording = ScenarioRecording::of($manifest, $exchanges);
+        $reason = $manifest->staleReasonFor(
+            $this->files->digest($definition),
+            $this->protocolParts->digestOf($recording->exchanges()),
+        );
 
-    /**
-     * The digest of the host protocol file, which a recording speaks: a recording of another digest is stale.
-     */
-    public function protocolDigest(): string
-    {
-        return $this->files->digest(FilePath::in(Place::Project, HostProtocolSources::PROTOCOL_FILE));
+        if ($reason !== null) {
+            throw RecordingStale::of($scenario, $reason);
+        }
+
+        return $recording;
     }
 
     /**

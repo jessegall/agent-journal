@@ -26,10 +26,9 @@ var ErrRecordingStale = errors.New("the recording is stale")
 
 // The reasons a recording is stale, in the words of the PHP StaleReason.
 const (
-	staleFormat       = "the recording format changed"
-	staleProtocol     = "the host protocol is newer than the recording"
-	staleScenario     = "the scenario changed"
-	staleProtocolFile = "the host protocol file changed"
+	staleFormat   = "the recording format changed"
+	staleProtocol = "the host protocol is newer than the recording"
+	staleScenario = "the scenario changed"
 )
 
 // Manifest is a recording's scenario.json, as the PHP RecordingManifest writes it.
@@ -79,11 +78,8 @@ func Load(root, driver, name string) (Scenario, error) {
 	if err != nil {
 		return Scenario{}, err
 	}
-	protocolDigest, err := fileDigest(filepath.Join(root, rootMark))
-	if err != nil {
-		return Scenario{}, fmt.Errorf("reading the digest of %s: %w", rootMark, err)
-	}
-	if reason := manifest.staleReason(protocol, definitionHash, protocolDigest); reason != "" {
+	// The journal judges whether the protocol parts a recording speaks changed; this reader judges the rest.
+	if reason := manifest.staleReason(protocol, definitionHash); reason != "" {
 		return Scenario{}, fmt.Errorf("%w: %s: %s", ErrRecordingStale, scenario, reason)
 	}
 	exchanges := []Exchange{}
@@ -173,7 +169,7 @@ func (scenario Scenario) calls(wire recording.Wire, includeUnanswered bool) ([]C
 	return calls, nil
 }
 
-func (manifest Manifest) staleReason(protocol int, definitionHash, protocolDigest string) string {
+func (manifest Manifest) staleReason(protocol int, definitionHash string) string {
 	switch {
 	case manifest.Format != Format:
 		return staleFormat
@@ -181,8 +177,6 @@ func (manifest Manifest) staleReason(protocol int, definitionHash, protocolDiges
 		return staleProtocol
 	case manifest.ScenarioHash != definitionHash:
 		return staleScenario
-	case manifest.ProtocolDigest != protocolDigest:
-		return staleProtocolFile
 	}
 	return ""
 }

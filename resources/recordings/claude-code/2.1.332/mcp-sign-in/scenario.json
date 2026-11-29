@@ -4,7 +4,7 @@
     "scenario_hash": "e896c7f1a30f4f3ba67a8e501ad578beb1b3bb34822e0db6b36ad926282f43f1",
     "driver": "claude-code",
     "build": "2.1.332",
-    "protocol_digest": "2cb07b297346447c00e2abbd664175373cc3a986ff6d5f0a289746d7b8d7801d",
+    "protocol_digest": "f5322e780815c2d1d94938e1b1745e636583fafdadcfe17b07025a4acf7961ad",
     "recorded_at": "2026-11-28T23:06:18+00:00",
     "exchanges": [
         "01-host-caller-200e78ce244ef7a9",

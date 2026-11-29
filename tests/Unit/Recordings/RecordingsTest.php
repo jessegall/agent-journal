@@ -13,9 +13,11 @@ use App\Support\Recordings\Exceptions\RecordingMissing;
 use App\Support\Recordings\Exceptions\RecordingStale;
 use App\Support\Recordings\RecordedCall;
 use App\Support\Recordings\RecordedEvent;
+use App\Support\Recordings\RecordedProtocolParts;
 use App\Support\Recordings\RecordingManifest;
 use App\Support\Recordings\RecordingOpening;
 use App\Support\Recordings\Recordings;
+use App\Support\Recordings\ScenarioRecording;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Tests\Support\Files\UsesTemporaryPlaces;
@@ -29,7 +31,13 @@ final class RecordingsTest extends TestCase
 {
     use UsesTemporaryPlaces;
 
-    private const string PROTOCOL = '{"version":1}';
+    /**
+     * A host protocol of two calls: the heartbeat the recording makes and an inventory it never makes.
+     */
+    private const string PROTOCOL = '{"version":1,"calls":{"notify_heartbeat":{"path":"/host/heartbeat",'
+        .'"body":"host_heartbeat"},"notify_inventory":{"path":"/host/inventory","body":"inventory"}},'
+        .'"instructions":{},"types":{"host_heartbeat":{"live_processes":"list<string>"},'
+        .'"inventory":{"processes":"list<string>"}},"enums":{}}';
 
     private string $project;
 
@@ -40,12 +48,12 @@ final class RecordingsTest extends TestCase
         $this->project = $this->placeInTemporaryFolder(Place::Project);
         $this->writeDefinition('{"steps":[]}');
         File::ensureDirectoryExists(dirname("{$this->project}/".HostProtocolSources::PROTOCOL_FILE));
-        File::put("{$this->project}/".HostProtocolSources::PROTOCOL_FILE, self::PROTOCOL);
+        $this->writeProtocol(self::PROTOCOL);
     }
 
     public function test_a_recorded_scenario_is_read_with_its_exchanges_and_calls(): void
     {
-        $this->writeRecording($this->digestOf('{"steps":[]}'), $this->digestOf(self::PROTOCOL));
+        $this->writeRecording($this->digestOf('{"steps":[]}'), self::PROTOCOL);
 
         $recording = $this->app->make(Recordings::class)->scenario('claude-code', 'terminal-turn');
 
@@ -68,20 +76,31 @@ final class RecordingsTest extends TestCase
 
     public function test_a_scenario_changed_since_its_recording_fails_as_stale_naming_why(): void
     {
-        $this->writeRecording($this->digestOf('{"steps":["an earlier step"]}'), $this->digestOf(self::PROTOCOL));
+        $this->writeRecording($this->digestOf('{"steps":["an earlier step"]}'), self::PROTOCOL);
 
         $this->expectExceptionObject(RecordingStale::of('claude-code/terminal-turn', StaleReason::Scenario));
 
         $this->app->make(Recordings::class)->scenario('claude-code', 'terminal-turn');
     }
 
-    public function test_a_host_protocol_file_changed_since_its_recording_fails_as_stale_naming_why(): void
+    public function test_a_change_to_a_protocol_part_the_recording_speaks_fails_it_as_stale_naming_why(): void
     {
-        $this->writeRecording($this->digestOf('{"steps":[]}'), $this->digestOf('{"version":0}'));
+        $this->writeRecording($this->digestOf('{"steps":[]}'), self::PROTOCOL);
+        $this->writeProtocol(str_replace('"live_processes":"list<string>"', '"live_processes":"list<int>"', self::PROTOCOL));
 
         $this->expectExceptionObject(RecordingStale::of('claude-code/terminal-turn', StaleReason::ProtocolFile));
 
         $this->app->make(Recordings::class)->scenario('claude-code', 'terminal-turn');
+    }
+
+    public function test_a_change_to_a_protocol_part_the_recording_never_speaks_leaves_it_fresh(): void
+    {
+        $this->writeRecording($this->digestOf('{"steps":[]}'), self::PROTOCOL);
+        $this->writeProtocol(str_replace('"processes":"list<string>"', '"processes":"list<int>"', self::PROTOCOL));
+
+        $recording = $this->app->make(Recordings::class)->scenario('claude-code', 'terminal-turn');
+
+        $this->assertSame(['01-host'], $recording->exchangesOn(Wire::Host));
     }
 
     public function test_a_recording_in_an_older_format_is_refused_before_its_fields_are_read(): void
@@ -112,18 +131,18 @@ final class RecordingsTest extends TestCase
      * The scenario's recording for the pinned build, made from a definition and a host protocol file of the digests:
      * one host exchange of one heartbeat.
      */
-    private function writeRecording(string $definitionDigest, string $protocolDigest): void
+    private function writeProtocol(string $protocol): void
+    {
+        File::put("{$this->project}/".HostProtocolSources::PROTOCOL_FILE, $protocol);
+    }
+
+    /**
+     * Writes the recording, stamped with the protocol parts it speaks in the protocol given.
+     */
+    private function writeRecording(string $definitionDigest, string $protocol): void
     {
         $build = $this->app->make(PinnedBuilds::class)->versionOf('claude-code');
         $folder = "{$this->project}/".Recordings::FOLDER."/claude-code/{$build}/terminal-turn";
-        $manifest = RecordingManifest::of(
-            $definitionDigest,
-            'claude-code',
-            $build,
-            $protocolDigest,
-            '2026-11-27T08:00:00Z',
-            ['01-host'],
-        );
         $request = Request::create('/host/heartbeat', 'POST', content: '{"live_processes":[]}');
         $heartbeat = RecordedCall::askedBy($request);
         $fixture = [
@@ -132,8 +151,27 @@ final class RecordingsTest extends TestCase
             'exit_code' => null,
         ];
 
+        $spoken = RecordedProtocolParts::digestAgainst(
+            (array) json_decode($protocol, true),
+            ScenarioRecording::of(
+                RecordingManifest::fromFile(self::unstamped()),
+                ['01-host' => (array) json_decode((string) json_encode($fixture), true)],
+            )->exchanges(),
+        );
+        $manifest = RecordingManifest::of($definitionDigest, 'claude-code', $build, $spoken, '2026-11-27T08:00:00Z', ['01-host']);
+
         File::ensureDirectoryExists("{$folder}/exchanges/01-host");
         File::put("{$folder}/scenario.json", (string) json_encode($manifest));
         File::put("{$folder}/exchanges/01-host/exchange.json", (string) json_encode($fixture));
+    }
+
+    /**
+     * The fields of a manifest whose stamp is not made yet, to read the exchanges it will be stamped with.
+     *
+     * @return array<string, mixed>
+     */
+    private static function unstamped(): array
+    {
+        return RecordingManifest::of('', 'claude-code', '0', '', '2026-11-27T08:00:00Z', ['01-host'])->jsonSerialize();
     }
 }

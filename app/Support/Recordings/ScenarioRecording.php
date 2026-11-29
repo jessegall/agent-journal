@@ -46,6 +46,14 @@ final readonly class ScenarioRecording
         return $this->manifest;
     }
 
+    /**
+     * @return list<CutExchange>
+     */
+    public function exchanges(): array
+    {
+        return array_values($this->exchanges);
+    }
+
     public function exchange(string $name): CutExchange
     {
         return $this->exchanges[$name];

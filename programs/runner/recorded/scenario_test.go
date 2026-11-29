@@ -47,17 +47,6 @@ func TestARecordingOfAChangedScenarioIsStale(t *testing.T) {
 	}
 }
 
-func TestARecordingOfAChangedProtocolFileIsStale(t *testing.T) {
-	copied := copiedFolders(t)
-	appendLine(t, filepath.Join(copied, rootMark))
-
-	_, err := Load(copied, "host", "folders")
-
-	if !errors.Is(err, ErrRecordingStale) || !strings.Contains(err.Error(), staleProtocolFile) {
-		t.Fatalf("loading a recording after the protocol file changed gave %v", err)
-	}
-}
-
 // copiedFolders is a root holding the host's folders recording, its definition and the protocol file, copied.
 func copiedFolders(t *testing.T) string {
 	t.Helper()

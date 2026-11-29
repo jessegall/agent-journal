@@ -12,5 +12,5 @@ enum StaleReason: string
     case Format = 'the recording format changed';
     case Protocol = 'the host protocol is newer than the recording';
     case Scenario = 'the scenario changed';
-    case ProtocolFile = 'the host protocol file changed';
+    case ProtocolFile = 'a part of the host protocol it speaks changed';
 }
