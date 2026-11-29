@@ -38,7 +38,7 @@ use PhpOption\Some;
 final readonly class ProjectDirectory implements ProjectDirectoryContract
 {
     /**
-     * The most start locations one page holds, as the New chat dialog shows them.
+     * The most start locations one page holds, as the new conversation dialog shows them.
      */
     public const int LOCATION_PAGE_MAXIMUM = 6;
 

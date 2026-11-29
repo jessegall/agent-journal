@@ -114,7 +114,7 @@ final readonly class AppContext
                     LiveListeners::pageChanges($signedIn->id),
                 ))
                 ->getOrElse(Optional::create()),
-            // The places a new agent may start in, read only when the New chat dialog reloads them.
+            // The places a new agent may start in, read only when the new conversation dialog reloads them.
             'startLocations' => $user
                 ->filter(fn () => $type === ViewerType::Owner)
                 ->map(fn () => ContextLazy::optional(
@@ -189,9 +189,14 @@ final readonly class AppContext
     {
         return match (true) {
             $user->isEmpty() => ViewerType::Guest,
-            $this->actors->hasActor() && $this->actors->authority() instanceof InboxMemberAuthority => ViewerType::InboxMember,
+            $this->isInboxMember() => ViewerType::InboxMember,
             default => ViewerType::Owner,
         };
+    }
+
+    private function isInboxMember(): bool
+    {
+        return $this->actors->hasActor() && $this->actors->authority() instanceof InboxMemberAuthority;
     }
 
     /**

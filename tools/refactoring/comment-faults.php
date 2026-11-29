@@ -77,7 +77,8 @@ function commentRules(string $commentWords, string $forbiddenWords): array
     foreach (ruleLines($forbiddenWords) as $line) {
         [$word, $why] = explode("\t", $line);
 
-        if (! str_starts_with($word, 'verb:')) {
+        // A verb: or name: word is refused in names only; prose keeps it.
+        if (! str_starts_with($word, 'verb:') && ! str_starts_with($word, 'name:')) {
             $rules[] = [
                 'poetry',
                 '/(?<![\w-])'.preg_quote($word, '/').'(?![\w-])/i',

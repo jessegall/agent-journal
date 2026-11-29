@@ -10,7 +10,8 @@ use App\Policies\AgentPolicy;
 use App\Support\Command;
 
 /**
- * Has a new chat's failed first message sent again, once, to the same chat as the same message, once this commits.
+ * Has a new conversation's failed first message sent again, once, to the same conversation as the same message, once
+ * this commits.
  *
  * @extends Command<null>
  */

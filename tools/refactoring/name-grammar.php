@@ -664,8 +664,8 @@ function firstWordOf(string $name): string
 }
 
 /**
- * The forbidden words, one to a line before a tab and the reason; a line starting with # is a comment, and one starting
- * with verb: names a better word for an action's verb.
+ * The forbidden words, one to a line before a tab and the reason; a line starting with # is a comment, one starting
+ * with verb: names a better word for an action's verb, and one starting with name: holds a word names may not hold.
  *
  * @return array<string, string> word => the word with why it is forbidden
  */
@@ -675,7 +675,7 @@ function forbiddenWords(string $file): array
 
     foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
         if (! str_starts_with($line, '#') && ! str_starts_with($line, 'verb:')) {
-            [$word, $why] = explode("\t", $line, 2) + [1 => ''];
+            [$word, $why] = explode("\t", preg_replace('/^name:/', '', $line), 2) + [1 => ''];
             $words[strtolower(trim($word))] = trim($word).($why === '' ? '' : " ({$why})");
         }
     }

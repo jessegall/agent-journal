@@ -11,7 +11,7 @@ use App\Http\Responses\PageActionAnswers;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * Has a new chat's failed first message sent again, once, and returns to the page.
+ * Has a new conversation's failed first message sent again, once, and returns to the page.
  */
 final readonly class RetryFirstMessageController
 {

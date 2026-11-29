@@ -9,8 +9,8 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Where an agent's next session starts, as its chat names it: the project, environment and machine of its chosen
- * workspace, whether it works in the files directly or in its own worktree, and that worktree's branch.
+ * Where an agent's next session starts, as its conversation names it: the project, environment and machine of its
+ * chosen workspace, whether it works in the files directly or in its own worktree, and that worktree's branch.
  */
 #[TypeScript]
 final class AgentWorkspaceData extends Data

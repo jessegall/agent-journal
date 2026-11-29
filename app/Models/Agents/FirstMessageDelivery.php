@@ -14,8 +14,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 
 /**
- * The first message of a new chat whose delivery failed, with why: its owner may have it sent again once, to the
- * same chat, as the same message; no chat, agent or message is made again.
+ * The first message of a new conversation whose delivery failed, with why: its owner may have it sent again once, to
+ * the same conversation, as the same message; no conversation, agent or message is made again.
  *
  * @property string $id
  * @property string $agent_id
@@ -71,8 +71,8 @@ final class FirstMessageDelivery extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /**
-     * Keeps the failed first message of the agent's new chat; a second failure, of its one retry, keeps the newest
-     * reason.
+     * Keeps the failed first message of the agent's new conversation; a second failure, of its one retry, keeps the
+     * newest reason.
      */
     public static function recordFailure(string $agentId, string $inboxId, string $body, string $failure): self
     {

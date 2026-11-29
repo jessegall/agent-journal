@@ -9,7 +9,7 @@ use App\Projects\Enums\WorkspaceMode;
 
 /**
  * The subagent a parent dispatched: the agent and its session, and where it works and what it may do there, as the
- * parent's chat names the start.
+ * parent's conversation names the start.
  */
 final readonly class DispatchReceipt implements DispatchAnswer
 {

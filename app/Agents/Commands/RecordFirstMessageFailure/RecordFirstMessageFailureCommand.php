@@ -10,7 +10,7 @@ use App\Policies\AgentPolicy;
 use App\Support\Command;
 
 /**
- * Keeps a new chat's first message whose delivery failed, with why, so its owner can have it sent again once.
+ * Keeps a new conversation's first message whose delivery failed, with why, so its owner can have it sent again once.
  *
  * @extends Command<null>
  */
