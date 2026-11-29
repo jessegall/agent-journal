@@ -17,9 +17,20 @@ final class SetStartDefaultsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'isDefault' => ['required', 'boolean'],
-            'model' => ['nullable', 'string', 'max:120'],
-            'effort' => ['nullable', 'string', 'max:32'],
+            'isDefault' => [
+                'required',
+                'boolean',
+            ],
+            'model' => [
+                'nullable',
+                'string',
+                'max:120',
+            ],
+            'effort' => [
+                'nullable',
+                'string',
+                'max:32',
+            ],
         ];
     }
 
@@ -38,7 +49,11 @@ final class SetStartDefaultsRequest extends FormRequest
      */
     public function model(): string|null
     {
-        return $this->filled('model') ? $this->string('model')->value() : null;
+        if ($this->filled('model')) {
+            return $this->string('model')->value();
+        }
+
+        return null;
     }
 
     /**
@@ -46,6 +61,10 @@ final class SetStartDefaultsRequest extends FormRequest
      */
     public function effort(): string|null
     {
-        return $this->filled('effort') ? $this->string('effort')->value() : null;
+        if ($this->filled('effort')) {
+            return $this->string('effort')->value();
+        }
+
+        return null;
     }
 }

@@ -316,6 +316,7 @@ final class DockSourceTest extends TestCase
         $this->agent->startRequest($this->app);
 
         $inbox = Inbox::query()->findOrFail($this->chatInboxId);
+
         $listed = $this->app->make(DockPageReader::class)
             ->of($inbox, DockPageReader::LARGEST_CARD_LIMIT)
             ->toArray();

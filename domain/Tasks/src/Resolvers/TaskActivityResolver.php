@@ -90,7 +90,10 @@ final readonly class TaskActivityResolver implements TaskActivityResolverContrac
         $size = self::sizeOf($limit);
         $read = TaskLogEntry::findPageBefore($taskId, $sequence, $size + 1);
 
-        return [$read->take($size)->reverse()->values(), $read->count() > $size];
+        return [
+            $read->take($size)->reverse()->values(),
+            $read->count() > $size,
+        ];
     }
 
     /**

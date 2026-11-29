@@ -68,6 +68,7 @@ final class StartSequenceTest extends TestCase
         $stack = AgentStackRow::query()->withoutGlobalScopes()
             ->forTarget($this->journal->sessionOf('Writer')->target)
             ->sole();
+
         $stack->closeAt(CarbonImmutable::now());
 
         $this->journal->assertRefused(StackAlreadyClosed::class, fn () => $this->runs->startRun(self::RUN, 'Writer'));

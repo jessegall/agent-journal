@@ -18,6 +18,7 @@ final readonly class TestTask
     public function assertRunCount(int $count): self
     {
         $taskRun = TaskRun::query()->where('task_id', $this->tasks->taskCalled($this->name)->id)->count();
+
         Assert::assertSame(
             $count,
             $taskRun,

@@ -234,7 +234,10 @@ final readonly class AccountsIndex extends AccountsPage
         $rows = [$this->nameRow($row)];
 
         if ($row->status === AccountStatus::Authenticated) {
-            $rows = [...$rows, ...$this->startDefaultRows($row)];
+            $rows = [
+                ...$rows,
+                ...$this->startDefaultRows($row),
+            ];
         }
 
         $rows[] = SettingsRow::build()
@@ -298,6 +301,7 @@ final readonly class AccountsIndex extends AccountsPage
     private function startDefaultRows(AccountRowData $row): array
     {
         $family = $this->drivers->family($row->driver);
+
         $standing = [
             'isDefault' => $row->isStartDefault ? '1' : '0',
             'model' => $row->startModel ?? '',

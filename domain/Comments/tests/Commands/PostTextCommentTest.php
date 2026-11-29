@@ -161,6 +161,7 @@ final class PostTextCommentTest extends TestCase
         $environment = Environment::createForDefault($project);
 
         $host = Host::query()->findOrFail($this->host->hostId);
+
         $this->binding = ProjectBinding::create(
             $host,
             $project,
@@ -195,6 +196,7 @@ final class PostTextCommentTest extends TestCase
         $environment = Environment::createForDefault($project);
 
         $host = Host::query()->findOrFail($this->host->hostId);
+
         $this->binding = ProjectBinding::create(
             $host,
             $project,

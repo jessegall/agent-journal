@@ -249,6 +249,7 @@ final class CloseDocumentTest extends TestCase
         $this->assertSame(['2', '1'], [$this->documents()->show(1)->revision, $this->documents()->show(2)->revision]);
 
         $documentClose = DocumentClose::query()->orderBy('closed_at')->get();
+
         $this->assertSame(
             [CloseCause::Lifecycle, CloseCause::Lifecycle],
             $documentClose->pluck('cause')->all(),

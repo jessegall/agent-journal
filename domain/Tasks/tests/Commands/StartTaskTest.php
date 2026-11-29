@@ -250,6 +250,7 @@ final class StartTaskTest extends TestCase
         $task = $this->tasks->taskCalled('Owned work');
 
         $agentStackRow = AgentStackRow::query()->withoutGlobalScopes()->forTarget($this->journal->sessionOf('First')->target)->sole();
+
         $agentStackRow
             ->closeAt(CarbonImmutable::now());
 

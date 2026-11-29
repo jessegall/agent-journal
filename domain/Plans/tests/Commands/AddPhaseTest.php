@@ -47,6 +47,7 @@ final class AddPhaseTest extends TestCase
         }
 
         $phase = Phase::query()->where('plan_id', $this->plan->id)->orderBy('number')->pluck('title');
+
         $this->assertSame(
             ['Read', 'Build', 'Check'],
             $phase->all(),

@@ -113,6 +113,7 @@ final class AssignPlanWorkTest extends TestCase
         $this->assertCount(4, $result->changes);
 
         $assignmentRecord = AssignmentRecord::query()->get();
+
         $this->assertEqualsCanonicalizing([
             [Plan::linkType(), $this->plan->id],
             [Phase::linkType(), $this->working->id],
@@ -158,6 +159,7 @@ final class AssignPlanWorkTest extends TestCase
         $this->assertSame(4, $assignmentRecord2);
 
         $assignmentRecord = AssignmentRecord::query()->where('record_type', 'tasks.task')->where('record_id', $late->id)->exists();
+
         $this->assertFalse(
             $assignmentRecord,
         );

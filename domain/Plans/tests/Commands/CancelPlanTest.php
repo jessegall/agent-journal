@@ -88,6 +88,7 @@ final class CancelPlanTest extends TestCase
         );
 
         $task = Task::query()->whereKey($plan->taskIds())->orderBy('number')->pluck('status');
+
         $this->assertSame(
             [TaskStatus::Open, TaskStatus::Started],
             $task->all(),
