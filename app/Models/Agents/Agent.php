@@ -244,12 +244,12 @@ final class Agent extends JournalModel implements
     /**
      * The project of each of these agents, by agent id, in one query; an agent with no row is left out.
      *
-     * @param  list<string>  $agentIds
+     * @param  list<string>  $ids
      * @return array<string, string>
      */
-    public static function resolveProjectIdsOf(array $agentIds): array
+    public static function resolveProjectIdsOf(array $ids): array
     {
-        return self::query()->whereKey($agentIds)->limit(count($agentIds))->pluck('project_id', 'id')->all();
+        return self::query()->whereKey($ids)->limit(count($ids))->pluck('project_id', 'id')->all();
     }
 
     /**

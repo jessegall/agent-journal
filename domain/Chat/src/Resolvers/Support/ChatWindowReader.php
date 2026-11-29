@@ -202,16 +202,16 @@ final readonly class ChatWindowReader
      * The row's source as its card shows it: a message or a reaction by its message, a question by its question; an
      * event carries its card apart.
      *
-     * @param  list<string>  $readIds
-     * @param  list<string>  $readByOthers
+     * @param  list<string>  $ids
+     * @param  list<string>  $byOthers
      * @param  array<string, ShownQuestion>  $questions
      * @return array<string, MessageEntryData|QuestionEntryData>
      */
     private function sourceFieldsOf(
         ChatMessage $row,
         ActorReference $viewer,
-        array $readIds,
-        array $readByOthers,
+        array $ids,
+        array $byOthers,
         array $questions,
     ): array {
         if ($row->type === ChatMessageType::Question) {
@@ -230,8 +230,8 @@ final readonly class ChatWindowReader
             'body' => $message->body,
             'targetMessageId' => $message->target_message_id,
             'targetNumber' => $message->target?->number,
-            'isReadByViewer' => in_array($message->id, $readIds, true),
-            'delivery' => DeliveryStatus::of($message, in_array($message->id, $readByOthers, true)),
+            'isReadByViewer' => in_array($message->id, $ids, true),
+            'delivery' => DeliveryStatus::of($message, in_array($message->id, $byOthers, true)),
             'deliveryFailure' => $message->delivery_failure,
         ])];
     }

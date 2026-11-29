@@ -52,28 +52,28 @@ final readonly class States
      *
      * @template TState of AgentState
      *
-     * @param  class-string<TState>  $stateClass
+     * @param  class-string<TState>  $class
      * @return TState
      *
      * @throws StartPayloadRefused when the class does not start from the payload
      */
-    public function makeAs(string $stateClass, StartPayload $payload): AgentState
+    public function makeAs(string $class, StartPayload $payload): AgentState
     {
-        if (! self::takes($stateClass, $payload)) {
-            throw StartPayloadRefused::of($stateClass, $payload);
+        if (! self::takes($class, $payload)) {
+            throw StartPayloadRefused::of($class, $payload);
         }
 
-        return $this->build($stateClass, $payload);
+        return $this->build($class, $payload);
     }
 
     /**
      * Whether the state class starts from the payload: the first parameter of its constructor takes it.
      *
-     * @param  class-string<AgentState>  $stateClass
+     * @param  class-string<AgentState>  $class
      */
-    public static function takes(string $stateClass, StartPayload $payload): bool
+    public static function takes(string $class, StartPayload $payload): bool
     {
-        return self::startParameterOf($stateClass)
+        return self::startParameterOf($class)
             ->flatMap(fn (ReflectedParameter $start) => $start->type())
             ->map(fn ($type) => $type->accepts($payload))
             ->getOrElse(false);
@@ -94,12 +94,12 @@ final readonly class States
      * The classes the first parameter of the state's constructor names: the payloads it starts from, or none when it
      * has no constructor or that parameter names no class.
      *
-     * @param  class-string<AgentState>  $stateClass
+     * @param  class-string<AgentState>  $class
      * @return list<string>
      */
-    public static function payloadClassesOf(string $stateClass): array
+    public static function payloadClassesOf(string $class): array
     {
-        return self::startParameterOf($stateClass)
+        return self::startParameterOf($class)
             ->flatMap(fn (ReflectedParameter $start) => $start->type())
             ->map(fn ($type) => $type->classNames())
             ->getOrElse([]);
@@ -108,12 +108,12 @@ final readonly class States
     /**
      * The parameter a state's constructor takes its start payload in: its first.
      *
-     * @param  class-string<AgentState>  $stateClass
+     * @param  class-string<AgentState>  $class
      * @return Option<ReflectedParameter>
      */
-    private static function startParameterOf(string $stateClass): Option
+    private static function startParameterOf(string $class): Option
     {
-        return Reflector::of($stateClass)->constructor()->flatMap(
+        return Reflector::of($class)->constructor()->flatMap(
             fn ($constructor) => Option::fromValue($constructor->parameters()[0] ?? null),
         );
     }
@@ -121,13 +121,13 @@ final readonly class States
     /**
      * @template TState of AgentState
      *
-     * @param  class-string<TState>  $stateClass
+     * @param  class-string<TState>  $class
      * @return TState
      */
-    private function build(string $stateClass, StartPayload $payload): AgentState
+    private function build(string $class, StartPayload $payload): AgentState
     {
-        $start = self::startParameterOf($stateClass)->get();
+        $start = self::startParameterOf($class)->get();
 
-        return Container::getInstance()->make($stateClass, [$start->name() => $payload]);
+        return Container::getInstance()->make($class, [$start->name() => $payload]);
     }
 }

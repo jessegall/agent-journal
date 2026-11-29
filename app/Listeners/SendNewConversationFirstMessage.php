@@ -29,16 +29,16 @@ final readonly class SendNewConversationFirstMessage implements Listener
     /**
      * Sends the first message under the agent's one key part; a refusal is kept with why for the one retry.
      */
-    public function deliver(string $agentId, string $inboxId, string $firstMessage): void
+    public function deliver(string $agentId, string $inboxId, string $message): void
     {
         try {
             $this->keys->forPart(
                 self::keyPartOf($agentId),
-                fn () => $this->commands->run(new SendMessageCommand($inboxId, $firstMessage)),
+                fn () => $this->commands->run(new SendMessageCommand($inboxId, $message)),
             );
         } catch (CommandRefusal $refusal) {
             $this->commands->run(
-                new RecordFirstMessageFailureCommand($agentId, $inboxId, $firstMessage, $refusal->getMessage()),
+                new RecordFirstMessageFailureCommand($agentId, $inboxId, $message, $refusal->getMessage()),
             );
         }
     }

@@ -108,18 +108,18 @@ final class BindingRuntimeLease extends JournalModel implements ReadableModel
     public static function renew(
         ProjectBinding $binding,
         string $runtimeId,
-        int $runtimeGeneration,
+        int $generation,
         PlacementGrant $grant,
         CarbonImmutable $expiresAt,
     ): self {
         $lease = self::query()
-            ->ofRuntime($runtimeId, $runtimeGeneration)
+            ->ofRuntime($runtimeId, $generation)
             ->lockForUpdate()
             ->first() ?? new self();
 
         $lease->binding_id = $binding->id;
         $lease->runtime_id = $runtimeId;
-        $lease->runtime_generation = $runtimeGeneration;
+        $lease->runtime_generation = $generation;
         $lease->grant_id = $grant->id;
         $lease->expires_at = $expiresAt;
         $lease->saveAndAssert();
@@ -165,8 +165,8 @@ final class BindingRuntimeLease extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofRuntime(Builder $query, string $runtimeId, int $runtimeGeneration): void
+    protected function ofRuntime(Builder $query, string $runtimeId, int $generation): void
     {
-        $query->where('runtime_id', $runtimeId)->where('runtime_generation', $runtimeGeneration);
+        $query->where('runtime_id', $runtimeId)->where('runtime_generation', $generation);
     }
 }

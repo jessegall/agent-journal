@@ -208,9 +208,9 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
         return Agent::resolveProjectIdOf($agentId);
     }
 
-    public function projectIdsOf(array $agentIds): array
+    public function projectIdsOf(array $ids): array
     {
-        return Agent::resolveProjectIdsOf($agentIds);
+        return Agent::resolveProjectIdsOf($ids);
     }
 
     /**

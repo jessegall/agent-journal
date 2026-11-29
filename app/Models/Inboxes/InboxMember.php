@@ -136,16 +136,16 @@ final class InboxMember extends JournalModel implements ReadableModel
     /**
      * Which of these inboxes the actor is attached to now.
      *
-     * @param  list<string>  $inboxIds
+     * @param  list<string>  $ids
      * @return list<string>
      */
-    public static function resolveAttachedInboxIdsAmong(ActorReference $actor, array $inboxIds): array
+    public static function resolveAttachedInboxIdsAmong(ActorReference $actor, array $ids): array
     {
-        if ($inboxIds === []) {
+        if ($ids === []) {
             return [];
         }
 
-        return array_values(self::query()->active()->ofActor($actor)->ofInboxes($inboxIds)->pluck('inbox_id')->all());
+        return array_values(self::query()->active()->ofActor($actor)->ofInboxes($ids)->pluck('inbox_id')->all());
     }
 
     /**

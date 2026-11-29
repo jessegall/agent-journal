@@ -18,9 +18,9 @@ final class ImageUnverified extends RuntimeException implements StartRefusal
         parent::__construct("The agent image {$imageReference} is not the verified one. Nothing was started.");
     }
 
-    public static function because(string $imageReference): self
+    public static function because(string $reference): self
     {
-        return new self($imageReference);
+        return new self($reference);
     }
 
     public function reason(): StartRefusalType

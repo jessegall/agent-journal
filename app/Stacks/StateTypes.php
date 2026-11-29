@@ -61,11 +61,11 @@ final class StateTypes implements StateTypesContract
     /**
      * The key the state class declares on its #[StateType]: the one place a state's key is read off its class.
      *
-     * @param  class-string<AgentState>  $stateClass
+     * @param  class-string<AgentState>  $class
      */
-    public static function keyOf(string $stateClass): string
+    public static function keyOf(string $class): string
     {
-        return Reflector::of($stateClass)->attribute(StateType::class)->key;
+        return Reflector::of($class)->attribute(StateType::class)->key;
     }
 
     /**

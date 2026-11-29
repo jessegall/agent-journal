@@ -9,8 +9,8 @@ use App\Bus\EventUnit;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\OutsideCommandAllowance;
 use App\Contracts\Events\Event;
+use App\Reflection\Contracts\ReflectorFactory;
 use App\Support\ActiveEventUnits;
-use App\Support\Reflector;
 use Generator;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\ConnectionInterface;
@@ -28,11 +28,12 @@ final readonly class AnswerFrames
         private ChildCommands $children,
         private OutsideCommandAllowance $outsideCommands,
         private Dispatcher $events,
+        private ReflectorFactory $reflectors,
     ) {}
 
     public function forHandler(object $handler): AnswerFrame
     {
-        $declaring = Reflector::of($handler)->method('handle')->declaringClass()->name();
+        $declaring = $this->reflectors->make($handler)->method('handle')->declaringClass()->name();
 
         return $this->forOrigin(ProducerAnswerOrigin::forHandler("{$declaring}::handle", $this->children));
     }
@@ -55,7 +56,7 @@ final readonly class AnswerFrames
      */
     public function forRequiredListener(object $listener, string $method, EventUnit $unit): AnswerFrame
     {
-        $declaring = Reflector::of($listener)->method($method)->declaringClass()->name();
+        $declaring = $this->reflectors->make($listener)->method($method)->declaringClass()->name();
         $origin = ProducerAnswerOrigin::forListener("{$declaring}::{$method}", $this->children);
 
         return new AnswerFrame($origin, $this->units->workOf($unit)->getOrThrow(

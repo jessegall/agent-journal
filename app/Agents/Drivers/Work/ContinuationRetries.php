@@ -10,7 +10,7 @@ use App\Agents\Drivers\Enums\RetryOutcome;
 use App\Bus\Contracts\FailedListenerFollowUp;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
 use App\Models\Drivers\RetryAttempt;
-use App\Support\Reflector;
+use App\Reflection\Contracts\ReflectorFactory;
 use App\Support\StackTransaction;
 use App\Time\Contracts\ServerClock;
 use App\Values\RetrySchedule;
@@ -27,6 +27,7 @@ final readonly class ContinuationRetries implements FailedListenerFollowUp
         private StackTransaction $transaction,
         private ServerClock $clock,
         private Container $container,
+        private ReflectorFactory $reflectors,
     ) {}
 
     public function follow(CommittedFactListenerFailed $failure): void
@@ -34,7 +35,7 @@ final readonly class ContinuationRetries implements FailedListenerFollowUp
         $run = $failure->run;
 
         // Only a listener class can continue a runtime; a closure is named by its place and has no class.
-        if ($run === null || Reflector::find($run->listenerClass())->isEmpty()) {
+        if ($run === null || $this->reflectors->find($run->listenerClass())->isEmpty()) {
             return;
         }
 

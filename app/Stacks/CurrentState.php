@@ -27,7 +27,7 @@ final readonly class CurrentState implements CurrentStateContract
         return $this->highestLive($target, fn (Frame $frame) => $frame->typeKey() === $typeKey);
     }
 
-    public function ofCaller(string $stateClass): Option
+    public function ofCaller(string $class): Option
     {
         $target = $this->targets->ofCaller()[0] ?? null;
 
@@ -35,7 +35,7 @@ final readonly class CurrentState implements CurrentStateContract
             return None::create();
         }
 
-        return $this->of($target, StateTypes::keyOf($stateClass));
+        return $this->of($target, StateTypes::keyOf($class));
     }
 
     public function top(StackTarget $target): Option
