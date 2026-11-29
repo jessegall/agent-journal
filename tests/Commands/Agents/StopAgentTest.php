@@ -94,7 +94,7 @@ final class StopAgentTest extends TestCase
 
     public function test_two_stops_of_the_same_generation_converge_on_one_request(): void
     {
-        [, $opened] = $this->openRuntime();
+        [, $opened] = $this->openRuntime(driverType: DriverType::Headless);
         $agentId = $this->agentIdOf($opened);
         $generation = AgentRuntime::query()->findOrFail($opened->runtimeId)->process_generation;
 
@@ -111,8 +111,8 @@ final class StopAgentTest extends TestCase
 
     public function test_a_stop_waiting_for_its_helpers_says_so(): void
     {
-        [, $main] = $this->openRuntime();
-        [, $helper] = $this->openRuntime();
+        [, $main] = $this->openRuntime(driverType: DriverType::Headless);
+        [, $helper] = $this->openRuntime(driverType: DriverType::Headless);
         AgentSession::query()->whereKey($helper->sessionId)->update(['parent_session_id' => $main->sessionId]);
         $agentId = $this->agentIdOf($main);
 
@@ -123,8 +123,8 @@ final class StopAgentTest extends TestCase
 
     public function test_ending_the_main_stops_its_helpers_first_and_hands_its_own_stop_over_once_they_are_proven(): void
     {
-        [$mainHost, $main] = $this->openRuntime();
-        [$helperHost, $helper] = $this->openRuntime();
+        [$mainHost, $main] = $this->openRuntime(driverType: DriverType::Headless);
+        [$helperHost, $helper] = $this->openRuntime(driverType: DriverType::Headless);
         AgentSession::query()->whereKey($helper->sessionId)->update(['parent_session_id' => $main->sessionId]);
         $stopOf = fn (OpenedRuntime $opened) => DriverRequest::query()->where('agent_runtime_id', $opened->runtimeId)
             ->where('operation', DriverOperation::Stop)->sole();
