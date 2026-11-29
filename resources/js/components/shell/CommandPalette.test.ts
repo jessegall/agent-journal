@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 import { router } from "@inertiajs/vue3";
-import { mount } from "@vue/test-utils";
+import { mount, type VueWrapper } from "@vue/test-utils";
 import { reactive } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { loaderTokenOf } from "@/framework/loaderTesting";
 
 const page = reactive({
   url: "/",
@@ -46,32 +47,50 @@ const page = reactive({
 
 vi.mock("@inertiajs/vue3", () => ({
   usePage: () => page,
-  router: { visit: vi.fn(), reload: vi.fn() },
+  router: { visit: vi.fn(), reload: vi.fn(), on: vi.fn(() => () => undefined), replaceProp: vi.fn() },
   Link: { props: ["href"], template: '<a :href="href"><slot /></a>' },
 }));
 
 const { default: CommandPalette } = await import("./CommandPalette.vue");
 const { useShellOverlays } = await import("@/composables/useShellOverlays");
 
+const views: VueWrapper[] = [];
+
+// Unmounts every palette a test opened, also when it failed before the end, so no dialog stays for the next test.
+function closeAll(): void {
+  views.splice(0).forEach((view) => view.unmount());
+  useShellOverlays().isPaletteOpen.value = false;
+}
+
 function open(props: { canOpenProblems?: boolean } = {}) {
   const { isPaletteOpen } = useShellOverlays();
   isPaletteOpen.value = true;
 
-  return mount(CommandPalette, { attachTo: document.body, props });
+  const view = mount(CommandPalette, { attachTo: document.body, props });
+  views.push(view);
+
+  return view;
 }
 
 describe("the command palette", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.mocked(router.reload).mockReset();
+    closeAll();
   });
 
   it("lists the records the search finds for the words under the commands and pages, each opening its page", async () => {
     vi.useFakeTimers();
     vi.mocked(router.reload).mockImplementation((options) => {
+      if (options?.headers?.["X-Journal-Loader"] !== "shell.search") {
+        return;
+      }
       options?.onSuccess?.({
         props: {
-          search: {
+          load_shell_search: {
+            token: loaderTokenOf(options),
+            status: "ok",
+            value: {
             hits: [
               {
                 sourceKey: "tasks",
@@ -88,6 +107,7 @@ describe("the command palette", () => {
             status: "complete",
             continuation: null,
             directOpen: null,
+            },
           },
         },
       } as never);
@@ -109,7 +129,6 @@ describe("the command palette", () => {
       document.body.querySelectorAll('[role="option"]')[1] as HTMLElement
     ).click();
     expect(router.visit).toHaveBeenCalledWith("/tasks/1");
-    view.unmount();
   });
 
   it("lists the shell commands and the pages in groups and filters them as the user types", async () => {
@@ -130,7 +149,6 @@ describe("the command palette", () => {
     expect(input.getAttribute("aria-activedescendant")).toBe(
       document.body.querySelector('[role="option"]')?.id,
     );
-    view.unmount();
   });
 
   it("finds a page kept off the sidebar among the commands", async () => {
@@ -147,7 +165,6 @@ describe("the command palette", () => {
     );
 
     expect(router.visit).toHaveBeenCalledWith("/rules");
-    view.unmount();
   });
 
   it("goes to the chosen page on Enter", async () => {
@@ -163,7 +180,6 @@ describe("the command palette", () => {
     );
 
     expect(router.visit).toHaveBeenCalledWith("/plans");
-    view.unmount();
   });
 
   it("says no command matches and leaves the arrows and Enter doing nothing", async () => {
@@ -183,7 +199,6 @@ describe("the command palette", () => {
 
     expect(document.body.querySelectorAll('[role="option"]')).toHaveLength(0);
     expect(document.body.querySelector('[role="status"]')).not.toBeNull();
-    view.unmount();
   });
   it("offers Show problems to the owner only and asks the layout to open them", async () => {
     const owner = open({ canOpenProblems: true });
@@ -197,8 +212,8 @@ describe("the command palette", () => {
 
     expect(entry).toBeDefined();
     expect(owner.emitted("showProblems")).toHaveLength(1);
-    owner.unmount();
 
+    closeAll();
     const other = open();
     await other.vm.$nextTick();
 

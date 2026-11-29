@@ -1,5 +1,6 @@
 import type { VisitOptions } from '@inertiajs/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { loaderTokenOf } from './loaderTesting';
 
 const visits: VisitOptions[] = [];
 const replaced: string[] = [];
@@ -16,14 +17,6 @@ vi.mock('@inertiajs/vue3', () => ({
 const { load, loadAfter, LoaderCancelled, LoaderFailed } = await import('./loaders');
 
 const rows = { key: 'chat.rows', prop: 'load_chat_rows' } as const;
-
-function tokenOf(options: VisitOptions): string {
-    const header = (options.headers as Record<string, string>)['X-Journal-Loader-Input'];
-    const binary = atob(header.replace(/-/g, '+').replace(/_/g, '/'));
-    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
-
-    return (JSON.parse(new TextDecoder().decode(bytes)) as { token: string }).token;
-}
 
 function answer(options: VisitOptions, props: Record<string, unknown>): void {
     options.onSuccess?.({ props } as never);
@@ -47,15 +40,15 @@ describe('a loader call', () => {
             preserveErrors: true,
         });
         expect((visits[0].headers as Record<string, string>)['X-Journal-Loader']).toBe('chat.rows');
-        expect(tokenOf(visits[0])).toMatch(/^[A-Za-z0-9_-]{1,64}$/);
+        expect(loaderTokenOf(visits[0])).toMatch(/^[A-Za-z0-9_-]{1,64}$/);
     });
 
     it('settles each call with its own answer when answers come out of order, and drops both keys', async () => {
         const first = load(rows, { inboxId: 'i-1' });
         const second = load(rows, { inboxId: 'i-2' });
 
-        answer(visits[1], { load_chat_rows: { token: tokenOf(visits[1]), status: 'ok', value: 'second' } });
-        answer(visits[0], { load_chat_rows: { token: tokenOf(visits[0]), status: 'ok', value: 'first' } });
+        answer(visits[1], { load_chat_rows: { token: loaderTokenOf(visits[1]), status: 'ok', value: 'second' } });
+        answer(visits[0], { load_chat_rows: { token: loaderTokenOf(visits[0]), status: 'ok', value: 'first' } });
 
         expect(await first).toEqual({ status: 'ok', value: 'first' });
         expect(await second).toEqual({ status: 'ok', value: 'second' });
@@ -67,9 +60,9 @@ describe('a loader call', () => {
         const unavailable = load(rows, { inboxId: 'gone' });
 
         answer(visits[0], {
-            loaderFailure: { token: tokenOf(visits[0]), status: 'invalid', errors: { inboxId: 'Required.' } },
+            loaderFailure: { token: loaderTokenOf(visits[0]), status: 'invalid', errors: { inboxId: 'Required.' } },
         });
-        answer(visits[1], { loaderFailure: { token: tokenOf(visits[1]), status: 'unavailable' } });
+        answer(visits[1], { loaderFailure: { token: loaderTokenOf(visits[1]), status: 'unavailable' } });
 
         expect(await invalid).toEqual({ status: 'invalid', errors: { inboxId: 'Required.' } });
         expect(await unavailable).toEqual({ status: 'unavailable' });
@@ -79,7 +72,7 @@ describe('a loader call', () => {
         const call = load(rows, { inboxId: 'i-1' });
         shown.props = {
             errors: { body: 'Too long.' },
-            load_chat_rows: { token: tokenOf(visits[0]), status: 'ok', value: 1 },
+            load_chat_rows: { token: loaderTokenOf(visits[0]), status: 'ok', value: 1 },
         };
 
         visits[0].onError?.({ body: 'Too long.' });
@@ -105,7 +98,7 @@ describe('a loader call', () => {
         const posted: VisitOptions[] = [];
         const call = loadAfter(rows, { inboxId: 'i-1' }, (options) => posted.push(options));
 
-        answer(posted[0], { load_chat_rows: { token: tokenOf(posted[0]), status: 'ok', value: 'head' } });
+        answer(posted[0], { load_chat_rows: { token: loaderTokenOf(posted[0]), status: 'ok', value: 'head' } });
 
         expect(await call).toEqual({ status: 'ok', value: 'head' });
         expect(visits).toEqual([]);
