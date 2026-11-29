@@ -6,6 +6,7 @@ namespace App\Projects\Commands\AssertBindingRuntime;
 
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Bus\Contracts\CommandHandler;
+use App\Models\Projects\PlacementGrant;
 use App\Models\Projects\ProjectBinding;
 use App\Projects\Enums\ArrangementType;
 use App\Projects\Exceptions\BindingRuntimeRefused;
@@ -43,6 +44,10 @@ final readonly class AssertBindingRuntimeHandler implements CommandHandler
 
         if ($command->agentId !== $binding->main_agent_id) {
             throw BindingRuntimeRefused::notTheMainAgent($binding->id);
+        }
+
+        if (PlacementGrant::findForAgent($command->agentId)?->revoked_at !== null) {
+            throw BindingRuntimeRefused::grantRevoked($binding->id);
         }
 
         $reason = $binding->eligibilityOf($this->drivers->family($command->driver))->unavailableReason;

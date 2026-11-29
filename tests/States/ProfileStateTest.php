@@ -52,7 +52,7 @@ final class ProfileStateTest extends TestCase
 
     public function test_a_stop_under_a_policy_with_no_conditions_passes_its_attempt_at_once(): void
     {
-        SessionPolicy::create($this->journal->sessionOf('Writer'), StartPolicy::mainOnHost('/workspace'));
+        SessionPolicy::create($this->journal->sessionOf('Writer'), StartPolicy::mainOnHost());
 
         $this->journal->stateOn('Writer', $this->profile(), fn (StateHandle $profile) => $profile
             ->stop(fn (StateAssert $state) => $state

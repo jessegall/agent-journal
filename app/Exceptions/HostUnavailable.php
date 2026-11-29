@@ -32,6 +32,11 @@ final class HostUnavailable extends RuntimeException implements CommandRefusal
         );
     }
 
+    public static function forImports(): self
+    {
+        return new self('This journal has no host that keeps projects loaded from Git: enroll its agent host first.');
+    }
+
     public static function withoutStartFolder(string $hostId): self
     {
         return new self("The host {$hostId} has no folder it may start agents in.");

@@ -8,7 +8,6 @@ use App\Accounts\Enums\AccountProcessRole;
 use App\Actors\PresenceWindow;
 use App\Agents\Drivers\Enums\DriverSourceType;
 use App\Agents\Drivers\Setup\DriverProfile;
-use App\Agents\Enums\WorkspaceUse;
 use App\Agents\Exceptions\SessionSelectionFixed;
 use App\Agents\Values\SelectionSource;
 use App\Concerns\BoundedReads;
@@ -41,7 +40,6 @@ use App\Sessions\Enums\ModelSelectionType;
 use App\Sessions\Enums\SessionStatus;
 use App\Skills\Values\StartProfile;
 use App\Support\RecordIdentity;
-use App\Values\AccessPolicy;
 use App\Values\AccountUse;
 use App\Values\ModelSelection;
 use App\Values\SelectedDriver;
@@ -292,24 +290,6 @@ final class AgentSession extends JournalModel implements EventSource, ReadableMo
             CarbonImmutable::instance($this->created_at),
             $this->ended_at,
         );
-    }
-
-    /**
-     * How the session's container has the workspace, from its start's access declaration and whether it helps
-     * another session, never from the profile's name: read-only without a grant to change files, the main's own
-     * workspace for a session that helps none, and its own clone for a helper that writes.
-     */
-    public function workspaceUse(AccessPolicy $access): WorkspaceUse
-    {
-        if (! $access->changesFiles()) {
-            return WorkspaceUse::ReadOnly;
-        }
-
-        if ($this->parent_session_id === null) {
-            return WorkspaceUse::Shared;
-        }
-
-        return WorkspaceUse::OwnCheckout;
     }
 
     /**

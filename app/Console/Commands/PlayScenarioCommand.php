@@ -12,6 +12,7 @@ use App\Bus\Contracts\OwnerCommands;
 use App\Files\Contracts\Files;
 use App\Files\Enums\Place;
 use App\Models\Access\User;
+use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
 use App\Support\Recordings\Exceptions\HostProtocolDrifted;
 use App\Support\Recordings\Exceptions\RecordedEnvironmentRefused;
@@ -138,9 +139,13 @@ final class PlayScenarioCommand extends Command
         $agents = [];
 
         // Each play makes its own agents, so nothing an earlier play left running can hold this one up.
+        $project = Project::findLocal()->id;
+        $workspace = Environment::findDefaultOf($project)->installationWorkspace();
+
         foreach ($names as $name) {
-            $project = Project::findLocal()->id;
-            $made = $commands->run(new CreateAgentCommand("{$name} {$play}", self::AGENT_PROFILE, $project));
+            $made = $commands->run(
+                new CreateAgentCommand("{$name} {$play}", self::AGENT_PROFILE, $project, $workspace),
+            );
             $agents[$name] = $made->id;
         }
 

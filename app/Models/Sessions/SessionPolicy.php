@@ -12,6 +12,7 @@ use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use App\Sessions\Exceptions\SessionPolicyFrozen;
 use App\Sessions\Values\ExecutionPolicy;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Sessions\Values\StartPolicy;
 use App\Sessions\Values\StopConditions;
 use App\Values\AccessPolicy;
@@ -63,10 +64,11 @@ final class SessionPolicy extends JournalModel implements ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * Freezes the start's policy with the session it started.
+     * Freezes the start's policy with the session it started, in the workspace of the session's agent.
      */
     public static function create(AgentSession $session, StartPolicy $policy): self
     {
+        $policy = $policy->inWorkspace(FrozenWorkspace::of($session->agent));
         $frozen = new self();
         $frozen->session_id = $session->id;
         $frozen->profile_key = $policy->profileKey;

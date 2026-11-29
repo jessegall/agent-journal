@@ -5,9 +5,14 @@ declare(strict_types=1);
 namespace App\Projects\Contracts;
 
 use App\Projects\Data\ProjectData;
+use App\Projects\Data\ProjectLocationPageData;
+use App\Projects\Enums\ProjectSourceType;
+use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Exceptions\ProjectLocationRefused;
+use App\Projects\Values\ProjectWorkspace;
 
 /**
- * The projects of this journal that a browser may choose.
+ * The projects of this journal that a browser may choose, and the places in them an agent may be started in.
  */
 interface ProjectDirectory
 {
@@ -22,4 +27,22 @@ interface ProjectDirectory
      * @return list<ProjectData>
      */
     public function listed(): array;
+
+    /**
+     * One page of the start locations the acting actor may use, whose project, environment or machine holds the
+     * search, in a stable order; the page's cursor reads the next one.
+     */
+    public function locations(string $search, string|null $cursor): ProjectLocationPageData;
+
+    /**
+     * The workspace of the start location the starter named, its authorization checked again now; a location it may
+     * not use is refused without a word about it.
+     *
+     * @throws ProjectLocationRefused
+     */
+    public function workspaceFor(
+        string $sourceId,
+        ProjectSourceType $sourceType,
+        WorkspaceMode $mode,
+    ): ProjectWorkspace;
 }

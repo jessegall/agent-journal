@@ -58,6 +58,12 @@ final class RedeemProjectInvitationRequest extends FormRequest
                 'max:4096',
                 'starts_with:/',
             ],
+            'rootIdentity' => [
+                'nullable',
+                'string',
+                'max:64',
+                'regex:/^[0-9]+:[0-9]+:[0-9]+$/',
+            ],
             'projectLabel' => [
                 'required',
                 'string',
@@ -82,6 +88,7 @@ final class RedeemProjectInvitationRequest extends FormRequest
                 $this->string('canonicalRoot')->toString(),
                 $this->string('machineLabel')->toString(),
                 $this->string('installationNonce')->toString(),
+                $this->filled('rootIdentity') ? $this->string('rootIdentity')->toString() : null,
             ),
         );
     }

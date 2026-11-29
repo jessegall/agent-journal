@@ -51,6 +51,7 @@ export function chatAgent(
     unreadCount: 0,
     lastActiveAt: null,
     waitsOnYou: false,
+    workspace: null,
     status: retired ? chatAgentStatus("retired", "Retired") : chatAgentStatus("idle", "Idle"),
     ...fields,
   };

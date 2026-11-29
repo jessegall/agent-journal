@@ -67,6 +67,8 @@ use App\Events\Connections\ProjectCommandFinished;
 use App\Events\Connections\ProjectCommandProcessRecorded;
 use App\Events\Connections\ProjectCommandReconciled;
 use App\Events\Connections\ProjectCreated;
+use App\Events\Connections\ProjectImportFinished;
+use App\Events\Connections\ProjectImportRequested;
 use App\Events\Connections\ProjectInvitationIssued;
 use App\Events\Connections\ProjectInvitationRevoked;
 use App\Events\Connections\ProjectInvitationSpent;
@@ -77,6 +79,7 @@ use App\Events\Connections\WorkspaceReadAnswered;
 use App\Hosts\Protocol\HostInstructionType;
 use App\Hosts\Protocol\HostProjectReadFailure;
 use App\Hosts\Protocol\HostRefusal;
+use App\Projects\Enums\ProjectImportStatus;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -252,6 +255,20 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProjectBindingRevoked('binding', 2, new DateTimeImmutable('2026-01-01')),
+    ],
+    ProjectImportRequested::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ProjectImport::requestClone',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProjectImportRequested('import', 1),
+    ],
+    ProjectImportFinished::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ProjectImport::announceFinish',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProjectImportFinished('import', ProjectImportStatus::Ready),
     ],
     ProjectBindingLeased::class => [
         'role' => EventRole::RowFact,

@@ -12,6 +12,11 @@ use App\Http\Middleware\Web\SelectProject;
 use App\Projects\Contracts\AgentProjects;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\CurrentProject;
+use App\Projects\Data\ProjectLocationPageData;
+use App\Projects\Enums\ProjectSourceType;
+use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Exceptions\ProjectLocationRefused;
+use App\Projects\Values\ProjectWorkspace;
 use App\Support\ActorReference;
 use App\Values\InboxMemberAuthority;
 use App\Values\ProjectSelection;
@@ -148,6 +153,19 @@ final class SelectProjectTest extends TestCase
             public function listed(): array
             {
                 return [];
+            }
+
+            public function locations(string $search, string|null $cursor): ProjectLocationPageData
+            {
+                return new ProjectLocationPageData([], null);
+            }
+
+            public function workspaceFor(
+                string $sourceId,
+                ProjectSourceType $sourceType,
+                WorkspaceMode $mode,
+            ): ProjectWorkspace {
+                throw ProjectLocationRefused::inaccessible();
             }
         };
     }

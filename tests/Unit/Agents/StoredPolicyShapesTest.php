@@ -7,7 +7,10 @@ namespace Tests\Unit\Agents;
 use App\Agents\Enums\AccessType;
 use App\Agents\Enums\ExecutionModeType;
 use App\Profiles\Values\HostAccess;
+use App\Projects\Enums\ProjectSourceType;
+use App\Projects\Enums\WorkspaceMode;
 use App\Sessions\Values\ExecutionPolicy;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Sessions\Values\ProcessGrants;
 use App\Sessions\Values\StopConditions;
 use App\Values\AccessPolicy;
@@ -56,7 +59,6 @@ final class StoredPolicyShapesTest extends TestCase
         $execution = new ExecutionPolicy(
             ExecutionModeType::ProtectedHost,
             null,
-            '/workspace',
             ExecutionBudgets::defaults(),
             ['egress'],
         );
@@ -67,5 +69,30 @@ final class StoredPolicyShapesTest extends TestCase
         $this->assertSame('protected_host', $stored['mode']);
         $this->assertSame(2, $stored['budgets']['cpu_cores']);
         $this->assertSame($stored, $read->toArray());
+    }
+
+    public function test_a_frozen_workspace_reads_back_as_it_was_stored(): void
+    {
+        $execution = new ExecutionPolicy(
+            ExecutionModeType::RequiredContainer,
+            'registry.example/agent@sha256:abc',
+            ExecutionBudgets::defaults(),
+            [],
+        )->inWorkspace(new FrozenWorkspace(
+            '01JPROJECT',
+            '01JENV',
+            ProjectSourceType::Binding,
+            '01JBINDING',
+            WorkspaceMode::Worktree,
+            '.journal/worktrees/01JENV/01JAGENT',
+        ));
+
+        $stored = $execution->toArray();
+
+        $this->assertSame(
+            ['binding', 'worktree', '.journal/worktrees/01JENV/01JAGENT'],
+            [$stored['workspace']['source_type'], $stored['workspace']['mode'], $stored['workspace']['worktree']],
+        );
+        $this->assertEquals($execution, ExecutionPolicy::from($stored));
     }
 }

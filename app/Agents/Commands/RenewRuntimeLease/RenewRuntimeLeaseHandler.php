@@ -7,15 +7,18 @@ namespace App\Agents\Commands\RenewRuntimeLease;
 use App\Agents\Exceptions\LeaseRefused;
 use App\Agents\Values\RuntimeLease;
 use App\Bus\Contracts\CommandHandler;
+use App\Models\Agents\Agent;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
+use App\Models\Projects\PlacementGrant;
 use App\Models\Projects\ProjectBinding;
+use App\Projects\Values\PlacementTuple;
 use Carbon\CarbonImmutable;
 
 /**
- * Checks the binding, its authority generation, the runtime and its start grant, and that its session still runs
- * for the binding's main agent or a child of it, on every renewal, and answers the lease by server time; a presence
- * report never renews it.
+ * Checks the binding, its authority generation, the runtime and its start grant, that its session still runs for the
+ * binding's main agent or a child of it, and that the agent's placement grant still matches whole, on every renewal,
+ * and answers the runtime's own lease by server time; a presence report never renews it.
  */
 final readonly class RenewRuntimeLeaseHandler implements CommandHandler
 {
@@ -42,12 +45,23 @@ final readonly class RenewRuntimeLeaseHandler implements CommandHandler
 
         // The start claims the runtime's grant once it opens, so a live runtime is one whose session still runs.
         if (! AgentSession::isRunningFor($runtime->agent_session_id, $binding->main_agent_id)) {
-            throw LeaseRefused::for($command->runtimeId, 'the runtime\'s session of the binding\'s agent no longer runs');
+            throw LeaseRefused::for(
+                $command->runtimeId,
+                'the runtime\'s session of the binding\'s agent no longer runs',
+            );
+        }
+
+        $agent = Agent::query()->findOrFail($binding->main_agent_id);
+        $grant = PlacementGrant::findForAgent($agent->id)
+            ?? throw LeaseRefused::for($command->runtimeId, 'the binding\'s agent holds no placement grant');
+
+        if (! $grant->places(PlacementTuple::current($binding, $agent))) {
+            throw LeaseRefused::for($command->runtimeId, 'the placement changed since it was granted, or was revoked');
         }
 
         $now = CarbonImmutable::now();
         $expiresAt = $now->addSeconds(RuntimeLease::SECONDS);
-        $binding->holdLease($runtime->id, $expiresAt);
+        $binding->holdLease($runtime->id, $runtime->process_generation, $grant, $expiresAt);
 
         return new RuntimeLease(
             $runtime->id,

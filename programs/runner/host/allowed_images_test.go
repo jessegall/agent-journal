@@ -50,3 +50,14 @@ func TestAContainedHostAllowsAProbeThatMountsNothingButNotOneTargetTwice(t *test
 		t.Fatal("a probe with no mount was refused, or one target mounted twice was allowed")
 	}
 }
+
+// A linked folder's containers bind only the folder and the relay's own state.
+func TestALocalHostWithBindRootsBindsOnlyInsideThem(t *testing.T) {
+	rules := ContainerRules{Arrangement: Local, BindRoots: []string{"/home/owner/shop", "/var/journal/relay"}}
+	inside := []ContainerMount{{Type: MountBind, Source: "/home/owner/shop/.journal/worktrees/e/a", Target: "/workspace"}}
+	outside := []ContainerMount{{Type: MountBind, Source: "/home/owner/shopping", Target: "/workspace"}}
+
+	if !rules.permit(inside, nil) || rules.permit(outside, nil) {
+		t.Fatal("a bind inside the roots was refused, or one outside them allowed")
+	}
+}

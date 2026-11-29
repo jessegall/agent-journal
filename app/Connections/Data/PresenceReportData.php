@@ -13,7 +13,8 @@ use Spatie\LaravelData\Data;
 /**
  * A relay's presence report as journal-runner sends it (client.PresenceReport): its boot, sequence, release, the
  * combinations it can run, how setting up the folder ended, whether it takes over a live boot, the setup
- * generation of the folder it reports for, and whether this boot reported what became of its earlier sessions.
+ * generation of the folder it reports for, whether this boot reported what became of its earlier sessions, and the
+ * Docker daemon it probed, when the owner let the folder's agents run in Docker.
  */
 final class PresenceReportData extends Data
 {
@@ -30,6 +31,7 @@ final class PresenceReportData extends Data
         #[Min(0)]
         public readonly int $setupGeneration = 0,
         public readonly bool $isReconciled = false,
+        public readonly BindingDockerData|null $docker = null,
     ) {}
 
     public function report(): PresenceReport
@@ -42,6 +44,7 @@ final class PresenceReportData extends Data
             $this->isTakeover,
             $this->setupGeneration,
             $this->isReconciled,
+            $this->docker?->docker(),
         );
     }
 }

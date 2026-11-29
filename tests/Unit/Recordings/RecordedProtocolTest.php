@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Unit\Recordings;
 
 use App\Agents\ContainerManifest;
-use App\Agents\Enums\WorkspaceUse;
 use App\Agents\SecurityOptions;
 use App\Hosts\Enums\HostProcessPurpose;
 use App\Hosts\Enums\RestartPolicy;
@@ -24,6 +23,7 @@ use App\Values\ExecutionBudgets;
 use App\Values\HostProcessPlan;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Tests\Support\Agents\TestWorkspaces;
 use Tests\Support\Hosts\TestHost;
 use Tests\TestCase;
 
@@ -160,7 +160,7 @@ final class RecordedProtocolTest extends TestCase
         $manifest = ContainerManifest::make(
             TestHost::IMAGE,
             'journal-net-test',
-            [HelperMounts::local()->workspaceMount(base_path('storage/framework'), WorkspaceUse::Shared, 'test')],
+            [HelperMounts::local()->workspaceMount(base_path('storage/framework'), TestWorkspaces::direct())],
             ExecutionBudgets::defaults(),
             HelperMounts::local(),
             SecurityOptions::none(),

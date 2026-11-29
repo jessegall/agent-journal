@@ -94,7 +94,7 @@ final class StartSwitchReplacementTest extends TestCase
      */
     private function stoppedSwitch(ChosenAccount $account): DriverSwitch
     {
-        $this->main = Agent::create('Switched main '.Str::random(4), 'journal-main', $this->localProject());
+        $this->main = Agent::create('Switched main '.Str::random(4), 'journal-main', $this->localWorkspace());
         $session = AgentSession::query()->findOrFail($this->start('default', null)->sessionId);
         $this->endSession($session);
         $switch = DriverSwitch::create(

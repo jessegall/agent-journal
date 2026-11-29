@@ -171,7 +171,11 @@ final class RevokeProjectBindingTest extends TestCase
         );
         $project = Project::query()->sole();
         $profile = Agent::query()->findOrFail($binding->main_agent_id)->profile_key;
-        $stranger = Agent::create('stranger', $profile, Project::create('other', 'Other'));
+        $stranger = Agent::create(
+            'stranger',
+            $profile,
+            Environment::createForDefault(Project::create('other', 'Other'))->installationWorkspace(),
+        );
 
         $this->expectException(CrossProjectEdge::class);
 

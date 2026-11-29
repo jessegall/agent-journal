@@ -82,6 +82,7 @@ trait ConnectsProjects
             'hostCredential' => $this->relayCredential($nonce),
             'rootId' => 'root-'.bin2hex(random_bytes(4)),
             'canonicalRoot' => '/Users/owner/shop',
+            'rootIdentity' => '64768:1234:42',
             'projectLabel' => 'Shop',
             'machineLabel' => 'Owner laptop',
         ];

@@ -12,7 +12,10 @@ use App\Events\Connections\EnvironmentOpened;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
+use App\Projects\Enums\ProjectSourceType;
+use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\InvitationUnusable;
+use App\Projects\Values\ProjectWorkspace;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -71,7 +74,31 @@ final class Environment extends JournalModel implements EventSource, ProjectOwne
         return $environment;
     }
 
+    // ----------[ Transformers ]----------
+
+    /**
+     * Working directly in the installation's configured source for this environment, the source named by its id.
+     */
+    public function installationWorkspace(): ProjectWorkspace
+    {
+        return new ProjectWorkspace(
+            $this->project_id,
+            $this->id,
+            ProjectSourceType::Installation,
+            $this->id,
+            WorkspaceMode::Direct,
+        );
+    }
+
     // ----------[ Queries ]----------
+
+    /**
+     * The environment the project started with.
+     */
+    public static function findDefaultOf(string $projectId): self
+    {
+        return self::query()->inProject($projectId)->labelled(self::DEFAULT_LABEL)->firstOrFail();
+    }
 
     /**
      * The environment of this id in this project, locked until the transaction ends; one that is gone, or of another
@@ -129,6 +156,15 @@ final class Environment extends JournalModel implements EventSource, ProjectOwne
     protected function ofProjects(Builder $query, array $ids): void
     {
         $query->whereIn('project_id', $ids);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function labelled(Builder $query, string $label): void
+    {
+        $query->where('label', $label);
     }
 
     /**

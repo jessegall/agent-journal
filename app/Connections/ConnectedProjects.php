@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Connections;
 
 use App\Actors\Contracts\ActorLabels;
+use App\Actors\Contracts\CurrentActor;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Connections\Data\BindingListData;
 use App\Connections\Data\ConnectProjectWindowData;
 use App\Connections\Data\InstallAttemptListData;
 use App\Connections\Data\JoinTargetData;
 use App\Connections\Data\ProjectBindingRowData;
+use App\Connections\Data\ProjectImportListData;
 use App\Connections\Data\ReleaseOfferData;
 use App\Connections\Data\SupportRecordRowData;
 use App\Connections\Data\TerminalSignInRowData;
@@ -20,6 +22,7 @@ use App\Models\Projects\DeviceGrant;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
 use App\Models\Projects\ProjectBinding;
+use App\Models\Projects\ProjectImport;
 use App\Projects\Enums\InstallLineHold;
 use App\Support\ActorNames;
 use App\Support\ActorReference;
@@ -38,6 +41,7 @@ final readonly class ConnectedProjects
         private InstallAttemptList $attempts,
         private ActorLabels $labels,
         private DriverCatalogue $drivers,
+        private CurrentActor $actors,
     ) {}
 
     public function read(ConnectionCursors $cursors): ConnectProjectWindowData
@@ -62,6 +66,7 @@ final readonly class ConnectedProjects
                 ),
             )
             ->bindings($this->bindingList($now, $cursors->bindings))
+            ->imports(ProjectImportListData::fromPage(ProjectImport::findPageOf($this->actors->actor(), null)))
             ->finish();
     }
 

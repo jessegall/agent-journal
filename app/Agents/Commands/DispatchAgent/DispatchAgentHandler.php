@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Agents\Commands\DispatchAgent;
+
+use App\Actors\Contracts\CurrentActor;
+use App\Agents\Exceptions\DispatchRefused;
+use App\Agents\HelperStarts;
+use App\Bus\Contracts\CommandHandler;
+use App\Models\Agents\Agent;
+use App\Models\Agents\AgentDispatchRequest;
+use App\Models\Projects\Environment;
+use App\Models\Projects\ProjectBinding;
+use App\Projects\Contracts\ProjectDirectory;
+use App\Projects\Enums\ProjectSourceType;
+use App\Projects\Enums\WorkspaceMode;
+use App\Resolvers\ProfileSelections;
+use App\Values\ModelSelection;
+
+/**
+ * Makes the helper in its workspace and starts it under its parent's session, both in this command, so a refused start
+ * makes no helper and no checkout. A helper in another project is kept as a request for its owner, and nothing else is
+ * made until the owner approves it.
+ */
+final readonly class DispatchAgentHandler implements CommandHandler
+{
+    public function __construct(
+        private CurrentActor $actors,
+        private ProfileSelections $profiles,
+        private ProjectDirectory $directory,
+        private HelperStarts $helpers,
+    ) {}
+
+    public function handle(DispatchAgentCommand $command): DispatchReceipt|DispatchPending
+    {
+        $actor = $this->actors->actor();
+        $parent = $actor->isAgent() ? Agent::query()->findOrFail($actor->id) : null;
+
+        if ($parent === null || $parent->current_session_id === null) {
+            throw DispatchRefused::noParentAgent();
+        }
+
+        $profile = $this->profiles->select($command->profile, ModelSelection::fromInput(null), null, null);
+        $writes = $profile->base->mayChangeWorkspaceFiles();
+        $mode = $command->workspaceMode ?? ($writes ? WorkspaceMode::Worktree : WorkspaceMode::Direct);
+        $mustFinishClean = $profile->startPolicy()->stopConditions->requiresCleanWorktree();
+
+        if ($mode === WorkspaceMode::Direct && $writes && $mustFinishClean) {
+            throw DispatchRefused::cleanWorktreeNeedsIsolation($command->profile->key);
+        }
+
+        // An omitted source is the parent's registered source, never the worktree the parent may run in.
+        $parentWorkspace = $parent->workspace();
+        $sourceType = $command->sourceType ?? $parentWorkspace->sourceType;
+        $sourceId = $command->sourceId ?? $parentWorkspace->sourceId;
+
+        $targetProject = self::projectOfSource($sourceType, $sourceId);
+
+        if ($targetProject === null) {
+            throw DispatchRefused::approvalNeeded();
+        }
+
+        // A helper of another project waits for its owner, who approves exactly this request; the parent cannot.
+        if ($targetProject !== $parent->project_id) {
+            $request = AgentDispatchRequest::ask(
+                $parent,
+                $parent->current_session_id,
+                $targetProject,
+                $sourceType,
+                $sourceId,
+                $mode,
+                $command->profile->key,
+                $command->name,
+                $command->work,
+                $command->requestId,
+            );
+
+            return new DispatchPending($request->id, $request->digest);
+        }
+
+        return $this->helpers->start(
+            $parent->current_session_id,
+            $command->profile,
+            $this->directory->workspaceFor($sourceId, $sourceType, $mode),
+            $command->name,
+            $command->work,
+            $command->requestId,
+        );
+    }
+
+    /**
+     * The project the source belongs to, read across projects, so a helper of another project is told apart before
+     * anything is made.
+     */
+    private static function projectOfSource(ProjectSourceType $sourceType, string $sourceId): string|null
+    {
+        return match ($sourceType) {
+            ProjectSourceType::Installation => Environment::query()->acrossProjects()->find($sourceId)?->project_id,
+            ProjectSourceType::Binding => ProjectBinding::findServingInstall($sourceId)?->project_id,
+            ProjectSourceType::Import => null,
+        };
+    }
+}

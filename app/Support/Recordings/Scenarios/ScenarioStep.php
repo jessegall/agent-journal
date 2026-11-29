@@ -23,6 +23,7 @@ use App\Hosts\Commands\InstructHostUpgrade\InstructHostUpgradeCommand;
 use App\Hosts\Commands\MakeHostFolder\MakeHostFolderCommand;
 use App\Hosts\Commands\ReadFolderUse\ReadFolderUseCommand;
 use App\Hosts\Commands\RemoveHostFolder\RemoveHostFolderCommand;
+use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
 use App\Projects\Commands\RequestProjectRead\RequestProjectReadCommand;
 use App\Projects\Enums\ProjectReadType;
@@ -111,7 +112,7 @@ final class ScenarioStep extends Data
         // The creation step makes the agent the later steps name, so it names no agent the run holds yet.
         if ($this->stepType === ScenarioStepType::CreateMainAgent) {
             return new CreateMainAgentCommand(
-                Project::findLocal()->id,
+                Environment::findDefaultOf(Project::findLocal()->id)->installationWorkspace(),
                 $run->scenario->driver(),
                 $this->startModel($run),
                 null,

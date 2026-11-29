@@ -8,6 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Policies\AgentPolicy;
 use App\Projects\Contracts\ProjectCommand;
+use App\Projects\Values\ProjectWorkspace;
 use App\Support\ActorReference;
 use App\Support\Command;
 use App\Values\ProjectOwner;
@@ -27,6 +28,8 @@ final readonly class CreateAgentCommand extends Command implements ProjectComman
         public string $name,
         public string $profileKey,
         public string $projectId,
+        // The workspace a delegated helper was dispatched to; without one the project's default environment is used.
+        public ProjectWorkspace|null $workspace = null,
     ) {}
 
     public function owner(): ProjectOwner

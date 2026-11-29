@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Machinery\Agents;
+
+use App\Agents\Drivers\Enums\DriverType;
+use App\Models\Agents\Agent;
+use App\Models\Projects\Environment;
+use App\Models\Projects\Project;
+use App\Models\Sessions\SessionPolicy;
+use App\Projects\Enums\ProjectSourceType;
+use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Values\ProjectWorkspace;
+use App\Sessions\AgentSessions;
+use App\Sessions\Values\FrozenWorkspace;
+use App\Sessions\Values\StartPolicy;
+use Illuminate\Database\QueryException;
+use Tests\Fixtures\Agents\TestSelections;
+use Tests\Fixtures\Agents\TestStart;
+use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * An agent keeps the workspace it was made with: its project, environment, source and mode are stored with it and
+ * read back unchanged, whatever its start preferences become later (story 'Retain frozen choice').
+ */
+#[TestsMachinery(Agent::class)]
+final class AgentWorkspaceTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_an_agent_stores_its_workspace_and_reads_it_back_after_its_preference_changes(): void
+    {
+        $project = Project::create('shop', 'Shop');
+        $environment = Environment::createForDefault($project);
+        $workspace = new ProjectWorkspace(
+            $project->id,
+            $environment->id,
+            ProjectSourceType::Binding,
+            '01JBINDING0000000000000001',
+            WorkspaceMode::Worktree,
+        );
+
+        $agent = Agent::create('Builder', 'writing-helper', $workspace);
+        $agent->preferDriverType(DriverType::Headless);
+
+        $this->assertEquals($workspace, Agent::query()->findOrFail($agent->id)->workspace());
+    }
+
+    public function test_an_environment_of_another_project_is_refused(): void
+    {
+        $project = Project::create('shop', 'Shop');
+        $elsewhere = Environment::createForDefault(Project::create('other', 'Other'));
+
+        $this->expectException(QueryException::class);
+
+        Agent::create('Builder', 'writing-helper', new ProjectWorkspace(
+            $project->id,
+            $elsewhere->id,
+            ProjectSourceType::Installation,
+            $elsewhere->id,
+            WorkspaceMode::Direct,
+        ));
+    }
+
+    public function test_a_start_is_frozen_in_its_agents_workspace(): void
+    {
+        $start = TestStart::start();
+
+        $frozen = SessionPolicy::create($start->session, StartPolicy::mainOnHost());
+
+        $this->assertEquals(
+            FrozenWorkspace::of($start->agent),
+            $frozen->execution_policy->workspace,
+        );
+        $this->assertSame(WorkspaceMode::Direct, $frozen->execution_policy->workspace?->mode);
+    }
+
+    public function test_a_wake_of_the_agent_starts_in_the_same_workspace_as_its_first_start(): void
+    {
+        $first = TestStart::start();
+        $wake = $this->app->make(AgentSessions::class)->start(
+            $first->agent,
+            TestSelections::of(),
+            TestSelections::requestId(),
+        );
+
+        $this->assertEquals(
+            SessionPolicy::create($first->session, StartPolicy::mainOnHost())->execution_policy->workspace,
+            SessionPolicy::create($wake, StartPolicy::mainOnHost())->execution_policy->workspace,
+        );
+    }
+}

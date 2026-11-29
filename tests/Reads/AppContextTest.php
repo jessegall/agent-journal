@@ -27,6 +27,7 @@ use Mockery;
 use Spatie\LaravelData\Data;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\Support\RefreshHookDatabase;
+use Tests\Support\TestProjects;
 use Tests\TestCase;
 
 /**
@@ -158,6 +159,40 @@ final class AppContextTest extends TestCase
         $this->assertSame([[], [], []], [$member, $guest, $other]);
     }
 
+    public function test_the_owner_gets_the_start_locations_only_when_a_reload_asks_scoped_to_its_search(): void
+    {
+        TestProjects::local();
+        $this->journal->owner()->inAllProjects();
+
+        $prop = $this->props()['startLocations'];
+        $request = $this->request(['locationQuery' => 'journal', 'locationCursor' => 'a cursor of another search']);
+        $page = $this->app->make(AppContext::class)->data($request)->toArray()['startLocations']();
+        $missed = $this->app->make(AppContext::class)->data($this->request(['locationQuery' => 'no such place']))
+            ->toArray()['startLocations']();
+
+        $this->assertInstanceOf(OptionalProp::class, $prop);
+        $this->assertSame(
+            [['Journal'], null, []],
+            [
+                array_map(fn ($location) => $location->label, $page->locations),
+                $page->nextCursor,
+                $missed->locations,
+            ],
+        );
+    }
+
+    public function test_an_inbox_member_and_a_guest_get_no_start_locations(): void
+    {
+        $this->journal->owner()->user('Sam')->admitInboxMember('Sam');
+
+        $this->journal->actAsInboxMember('Sam');
+        $member = array_key_exists('startLocations', $this->props());
+        $this->journal->asGuest();
+        $guest = array_key_exists('startLocations', $this->props());
+
+        $this->assertSame([false, false], [$member, $guest]);
+    }
+
     public function test_the_owner_sees_how_every_registered_driver_family_is_shown(): void
     {
         $this->journal->owner();
@@ -257,9 +292,12 @@ final class AppContextTest extends TestCase
         return $this->app->make(AppContext::class)->data($this->request())->toArray();
     }
 
-    private function request(): Request
+    /**
+     * @param  array<string, string>  $query
+     */
+    private function request(array $query = []): Request
     {
-        $request = Request::create('/');
+        $request = Request::create('/', 'GET', $query);
         $request->setLaravelSession($this->sessionStore());
 
         return $request;

@@ -149,7 +149,6 @@ final class DismissSessionStartOutcomeTest extends TestCase
             StartPolicy::withoutProfile(new ExecutionPolicy(
                 ExecutionModeType::RequiredContainer,
                 self::IMAGE,
-                'helper-7',
                 ExecutionBudgets::defaults(),
                 [],
             )),

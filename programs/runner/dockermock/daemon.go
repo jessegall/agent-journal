@@ -43,6 +43,9 @@ type Daemon struct {
 	Programs func(container *Container) Program
 	// Folders are the folders the daemon's machine holds, a bind's source must lie in one; nil holds every folder.
 	Folders []string
+	// APIVersion is the newest API version the daemon says it takes when asked for its version; empty is the one it
+	// advertises on a ping.
+	APIVersion string
 
 	server     *httptest.Server
 	mutex      sync.Mutex

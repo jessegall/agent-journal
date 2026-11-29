@@ -469,13 +469,21 @@ type WorkspaceReadReport struct {
 
 // BindingPresence is the binding_presence of host protocol 1.
 type BindingPresence struct {
-	BootID          string `json:"bootId"`
-	Sequence        int    `json:"sequence"`
-	Release         string `json:"release"`
-	Provisioning    string `json:"provisioning"`
-	IsTakeover      bool   `json:"isTakeover,omitempty"`
-	SetupGeneration int    `json:"setupGeneration,omitempty"`
-	IsReconciled    bool   `json:"isReconciled,omitempty"`
+	BootID          string        `json:"bootId"`
+	Sequence        int           `json:"sequence"`
+	Release         string        `json:"release"`
+	Provisioning    string        `json:"provisioning"`
+	IsTakeover      bool          `json:"isTakeover,omitempty"`
+	SetupGeneration int           `json:"setupGeneration,omitempty"`
+	IsReconciled    bool          `json:"isReconciled,omitempty"`
+	Docker          BindingDocker `json:"docker,omitempty"`
+}
+
+// BindingDocker is the binding_docker of host protocol 1.
+type BindingDocker struct {
+	DaemonID       string   `json:"daemonId"`
+	BootGeneration int      `json:"bootGeneration"`
+	Capabilities   []string `json:"capabilities"`
 }
 
 // BindingPresenceReceipt is the binding_presence_receipt of host protocol 1.

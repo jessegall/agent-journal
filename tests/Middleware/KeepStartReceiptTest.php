@@ -167,7 +167,7 @@ final class KeepStartReceiptTest extends TestCase
             [StartDisposition::Refused, StartRefusalType::ImageUnverified->value, null],
             [$receipt->disposition, $receipt->refusalReason, $receipt->sessionId],
         );
-        $reader = Agent::create('Reader', 'writing-helper', $this->localProject());
+        $reader = Agent::create('Reader', 'writing-helper', $this->localWorkspace());
         $this->journal->actAsAgentIds($reader->id, TestSelections::requestId());
         $this->assertThrows(
             fn () => $this->app->make(SessionRequestResolver::class)->receipt($request->requestId),

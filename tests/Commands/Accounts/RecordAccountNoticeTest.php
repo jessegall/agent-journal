@@ -91,7 +91,7 @@ final class RecordAccountNoticeTest extends TestCase
 
     public function test_a_start_refused_for_want_of_an_account_leaves_one_counted_notice(): void
     {
-        $agent = Agent::create('Waiting agent', 'read-only-helper', $this->localProject());
+        $agent = Agent::create('Waiting agent', 'read-only-helper', $this->localWorkspace());
         // A host that runs the driver is connected, so the start is refused only for want of an account.
         $this->serveEveryCombination();
 

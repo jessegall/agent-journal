@@ -12,8 +12,9 @@ use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
- * Where and with what one start runs: host or required container, the verified image a container uses, its
- * worktree, its budgets and the network capabilities it was admitted with. It holds no provider or journal secret.
+ * Where and with what one start runs: host or required container, the verified image a container uses, the workspace
+ * it was frozen in, its budgets and the network capabilities it was admitted with. A profile's policy names no
+ * workspace: each start's frozen policy carries its agent's. It holds no provider or journal secret.
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ExecutionPolicy extends Data
@@ -28,10 +29,10 @@ final class ExecutionPolicy extends Data
     public function __construct(
         public readonly ExecutionModeType $mode,
         public readonly string|null $imageReference,
-        public readonly string $worktree,
         public readonly ExecutionBudgets $budgets,
         public readonly array $networkCapabilities,
         public readonly bool $isAttachable = false,
+        public readonly FrozenWorkspace|null $workspace = null,
     ) {
         if ($mode === ExecutionModeType::RequiredContainer && $imageReference === null) {
             throw ExecutionPolicyInvalid::imageMissing();
@@ -53,5 +54,13 @@ final class ExecutionPolicy extends Data
     public function forDriverScreen(bool $hasScreen): self
     {
         return clone ($this, ['isAttachable' => $this->isAttachable && $hasScreen]);
+    }
+
+    /**
+     * The same policy frozen in the agent's workspace, as one start runs it.
+     */
+    public function inWorkspace(FrozenWorkspace $workspace): self
+    {
+        return clone ($this, ['workspace' => $workspace]);
     }
 }

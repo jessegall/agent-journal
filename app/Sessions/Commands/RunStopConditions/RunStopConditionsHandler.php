@@ -38,14 +38,25 @@ final readonly class RunStopConditionsHandler implements CommandHandler
             return;
         }
 
-        $conditions = $this->policies->policyFor($attempt->session_id)->stopConditions;
+        $policy = $this->policies->policyFor($attempt->session_id);
+        $conditions = $policy->stopConditions;
 
         if ($conditions->isEmpty()) {
             return;
         }
 
+        // A worktree agent is judged in its own checkout and on its own branch, never in the shared root; a contained
+        // one has its checkout mounted at its workspace already.
+        $workspace = $policy->execution->workspace;
+        $worktree = $workspace?->worktree;
+        $isOnHost = ! $policy->execution->isOwnContainer();
+        $checkout = $worktree !== null && $isOnHost
+            ? "{$runtime->canonical_folder}/{$worktree}"
+            : $runtime->canonical_folder;
+        $branch = $worktree === null ? null : "journal/{$workspace->environmentId}/".basename($worktree);
+
         $runs = array_map(
-            fn (StopCondition $condition) => $condition->runIn($runtime->canonical_folder),
+            fn (StopCondition $condition) => $condition->runInCheckout($checkout, $branch),
             $conditions->conditions,
         );
 

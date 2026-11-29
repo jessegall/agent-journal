@@ -10,7 +10,7 @@ type Outcome = {
   onFinish: () => void;
 };
 
-const posts: Array<{ url: string; body: Record<string, unknown>; outcome: Outcome }> = [];
+const posts: Array<{ url: string; body: Record<string, unknown>; key: string; outcome: Outcome }> = [];
 let signedIn = true;
 
 vi.mock("@inertiajs/vue3", () => ({
@@ -38,12 +38,46 @@ vi.mock("@inertiajs/vue3", () => ({
   }),
 }));
 vi.mock("@kit/keyedPost", () => ({
-  keyedPost: (url: string, body: Record<string, unknown>, _key: string, outcome: Outcome) => posts.push({ url, body, outcome }),
+  keyedPost: (url: string, body: Record<string, unknown>, key: string, outcome: Outcome) => posts.push({ url, body, key, outcome }),
 }));
 vi.mock("@kit/sessionStarts", () => ({
   createMainAgent: { url: () => "/agents/main" },
   accountsPage: { url: () => "/accounts" },
 }));
+// The start locations: the journal's own environment with a Git source, a linked folder without one, and an offline one.
+vi.mock("@kit/useStartLocations", async () => {
+  const { ref } = await import("vue");
+  const row = (sourceType: string, sourceId: string, label: string, extra: Record<string, unknown>) => ({
+    sourceType,
+    sourceId,
+    label,
+    environment: "Main",
+    machine: "This journal",
+    isReady: true,
+    hasWorktree: false,
+    modes: ["direct"],
+    refusal: null,
+    worktreeRefusal: "Not a Git folder.",
+    containerRefusal: null,
+    ...extra,
+  });
+  const locations = ref([
+    row("installation", "env-1", "Journal", { hasWorktree: true, modes: ["direct", "worktree"], worktreeRefusal: null }),
+    row("binding", "binding-1", "Shop", { machine: "Owner laptop" }),
+    row("binding", "binding-2", "Shop", { machine: "Work laptop", isReady: false, refusal: "Its machine is offline." }),
+  ]);
+
+  return {
+    useStartLocations: () => ({
+      locations,
+      nextCursor: ref(null),
+      isLoading: ref(false),
+      search: ref(""),
+      find: () => undefined,
+      showMore: () => undefined,
+    }),
+  };
+});
 // The kit dialog draws its slots in place, so the test reads the form directly.
 vi.mock("@kit/Dialog", () => ({
   default: defineComponent({
@@ -57,6 +91,16 @@ const { default: NewChatDialog } = await import("./NewChatDialog.vue");
 
 function dialog() {
   return mount(NewChatDialog, { props: { open: true, agentName: "Agent 4" } });
+}
+
+/** Chooses the project row at the index and how the agent works in its files, saying yes to direct writes. */
+async function chooseProject(view: ReturnType<typeof dialog>, index: number, mode: "direct" | "worktree") {
+  await view.findAll("[data-project-row]")[index].trigger("click");
+  await view.get(`input[value="${mode}"]`).setValue(true);
+
+  if (mode === "direct") {
+    await view.get("[data-writes-directly] input").setValue(true);
+  }
 }
 
 describe("the New chat dialog", () => {
@@ -80,6 +124,7 @@ describe("the New chat dialog", () => {
   it("starts the chat in one request with its title and first message, then reports the new agent", async () => {
     const view = dialog();
     await flushPromises();
+    await chooseProject(view, 0, "worktree");
     await view.get("[data-new-chat-title] input, input[data-new-chat-title]").setValue("Fix the queue");
     await view.get("[data-new-chat-message] textarea, textarea[data-new-chat-message]").setValue("Look at the worker.");
     expect(view.get("[data-new-chat-start]").text()).toBe("Start and send");
@@ -96,6 +141,9 @@ describe("the New chat dialog", () => {
       accountRevision: 3,
       title: "Fix the queue",
       firstMessage: "Look at the worker.",
+      sourceType: "installation",
+      sourceId: "env-1",
+      workspaceMode: "worktree",
     });
     expect(view.emitted("started")?.[0]).toEqual(["agent-4"]);
   });
@@ -103,6 +151,7 @@ describe("the New chat dialog", () => {
   it("keeps every choice after a refusal, says nothing was made and offers Start again", async () => {
     const view = dialog();
     await flushPromises();
+    await chooseProject(view, 1, "direct");
     await view.get("[data-new-chat-start]").trigger("click");
 
     posts[0].outcome.onRefused("The account reached its usage limit");
@@ -112,6 +161,50 @@ describe("the New chat dialog", () => {
     expect(view.get("[data-new-chat-refusal]").text()).toContain("Nothing was made.");
     expect(view.get("[data-new-chat-start]").text()).toBe("Start again");
     expect(view.emitted("started")).toBeUndefined();
+  });
+
+  it("waits for a project, a files choice and an explicit yes to direct writes before it starts", async () => {
+    const view = dialog();
+    await flushPromises();
+    const start = () => view.get("[data-new-chat-start]");
+
+    expect(start().attributes("title")).toBe("Choose the project the agent works in.");
+    await view.findAll("[data-project-row]")[1].trigger("click");
+    expect(start().attributes("disabled")).toBeDefined();
+    await view.get('input[value="direct"]').setValue(true);
+    expect(start().attributes("title")).toBe("Confirm the agent may write in these files directly.");
+    await view.get("[data-writes-directly] input").setValue(true);
+
+    expect(start().attributes("disabled")).toBeUndefined();
+    expect(view.get('input[value="worktree"]').attributes("disabled")).toBeDefined();
+  });
+
+  it("clears the yes to direct writes when the project changes and says why, and skips an offline project", async () => {
+    const view = dialog();
+    await flushPromises();
+    await chooseProject(view, 1, "direct");
+
+    await view.findAll("[data-project-row]")[2].trigger("click");
+    expect(view.find("[data-location-notice]").exists()).toBe(false);
+    await view.findAll("[data-project-row]")[0].trigger("click");
+
+    expect(view.get("[data-location-notice]").text()).toContain("confirm writing directly again");
+    expect(view.get("[data-new-chat-start]").attributes("disabled")).toBeDefined();
+  });
+
+  it("keeps the same request key and body after a lost answer, so starting again finds the start", async () => {
+    const view = dialog();
+    await flushPromises();
+    await chooseProject(view, 0, "worktree");
+    await view.get("[data-new-chat-start]").trigger("click");
+    posts[0].outcome.onUncertain();
+    posts[0].outcome.onFinish();
+    await flushPromises();
+
+    await view.get("[data-new-chat-start]").trigger("click");
+
+    expect(posts[1].key).toBe(posts[0].key);
+    expect(posts[1].body).toEqual(posts[0].body);
   });
 
   it("closes on Cancel and makes nothing", async () => {

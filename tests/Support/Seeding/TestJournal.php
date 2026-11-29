@@ -25,6 +25,7 @@ use App\Models\Projects\Project;
 use App\Models\Sessions\StopCheck;
 use App\Projects\Contracts\AgentProjects;
 use App\Projects\CurrentProject;
+use App\Projects\Values\ProjectWorkspace;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\StartedAgent;
 use App\Sessions\StartSessions;
@@ -322,8 +323,7 @@ final class TestJournal
     {
         $name = trim($name);
         $this->assertNameFree($name);
-        $home = $project === null ? TestProjects::local() : $this->projectCalled($project);
-        $agent = Agent::create($name, $profile, $home);
+        $agent = Agent::create($name, $profile, $this->workspaceIn($project));
         $this->inboxes->personal(ActorReference::of($agent));
         $this->agents[$name] = $agent;
         $this->startNames[$name] = [];
@@ -835,5 +835,22 @@ final class TestJournal
         if (array_key_exists($name, $this->agents)) {
             throw FixtureRefused::occupiedAlias($name, 'agent');
         }
+    }
+
+    /**
+     * The workspace an agent of the named project, or of the local one, works in: its first environment, or a default
+     * one made for a project that has none yet.
+     */
+    private function workspaceIn(string|null $project): ProjectWorkspace
+    {
+        if ($project === null) {
+            return TestProjects::localWorkspace();
+        }
+
+        $home = $this->projectCalled($project);
+        $environment = Environment::query()->inProject($home->id)->oldest('id')->first()
+            ?? Environment::createForDefault($home);
+
+        return $environment->installationWorkspace();
     }
 }

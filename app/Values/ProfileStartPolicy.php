@@ -18,13 +18,11 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * How a profile's agent is started: its driver and whether a start may choose another, the models it allows (none
  * listed allows any), what it may do, the conditions it must pass before it stops, where it runs, and where each of
- * those came from. The worktree of its execution policy is the type's placeholder, which the host resolves per start.
+ * those came from. Its execution policy names no workspace: each start's frozen policy carries its agent's.
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ProfileStartPolicy extends Data
 {
-    public const string WORKSPACE = 'workspace';
-
     public const string HELPER_IMAGE = 'journal-helper';
 
     public const array FIELDS = [
@@ -74,7 +72,7 @@ final class ProfileStartPolicy extends Data
         $mode = $type->defaultExecutionMode();
         $image = $mode === ExecutionModeType::RequiredContainer ? self::HELPER_IMAGE : null;
 
-        return new ExecutionPolicy($mode, $image, self::WORKSPACE, ExecutionBudgets::defaults(), []);
+        return new ExecutionPolicy($mode, $image, ExecutionBudgets::defaults(), []);
     }
 
     /**

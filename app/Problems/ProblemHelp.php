@@ -10,6 +10,7 @@ use App\Agents\Commands\CreateMainAgent\CreateMainAgentCommand;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Bus\Contracts\CommandBus;
 use App\Models\Problems\Problem;
+use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
 use App\Problems\Contracts\ProblemConversation;
 use App\Problems\Contracts\ProblemHelpChoice;
@@ -111,7 +112,7 @@ final readonly class ProblemHelp
     public function newRecipient(ProblemHelpStart $choice): ProblemRecipient
     {
         $actor = $this->commands->run(new CreateMainAgentCommand(
-            Project::findLocal()->id,
+            Environment::findDefaultOf(Project::findLocal()->id)->installationWorkspace(),
             $choice->driver,
             $choice->model,
             $choice->account,

@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Agents\Data;
+
+use App\Projects\Enums\WorkspaceMode;
+use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * Where an agent's next session starts, as its chat names it: the project, environment and machine of its chosen
+ * workspace, whether it works in the files directly or in its own worktree, and that worktree's branch.
+ */
+#[TypeScript]
+final class AgentWorkspaceData extends Data
+{
+    public function __construct(
+        public readonly string $project,
+        public readonly string $environment,
+        public readonly string $machine,
+        public readonly WorkspaceMode $mode,
+        public readonly string|null $branch,
+    ) {}
+}

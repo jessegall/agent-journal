@@ -324,7 +324,7 @@ final class StartAgentTest extends TestCase
             ),
         );
         $commands = $this->app->make(CommandBus::class);
-        $actor = Agent::create('Builder', 'writing-helper', $this->localProject());
+        $actor = Agent::create('Builder', 'writing-helper', $this->localWorkspace());
 
         $refusals = [];
 

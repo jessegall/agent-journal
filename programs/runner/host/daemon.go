@@ -17,6 +17,7 @@ import (
 	"github.com/moby/moby/api/types/container"
 	"github.com/moby/moby/api/types/mount"
 	"github.com/moby/moby/client"
+	"github.com/moby/moby/client/pkg/versions"
 
 	"journal-runner/recording"
 )
@@ -304,6 +305,29 @@ func bindMount(source, target string, writable bool) mount.Mount {
 // scratchMount is a writable folder in the container's memory at the target, gone with the container.
 func scratchMount(target string) mount.Mount {
 	return mount.Mount{Type: mount.TypeTmpfs, Target: target, TmpfsOptions: &mount.TmpfsOptions{Mode: os.ModeSticky | 0o777}}
+}
+
+// VolumeSubpathCapability is the capability a host reports when its daemon mounts one folder of a volume, so the
+// journal offers a start in a folder of a hosted volume only there.
+const VolumeSubpathCapability = "volume-subpath"
+
+// volumeSubpathAPIVersion is the first Docker API version that mounts a folder of a volume by VolumeOptions.Subpath.
+const volumeSubpathAPIVersion = "1.45"
+
+// SupportsVolumeSubpaths is whether the daemon mounts one folder of a volume: its API is 1.45 or newer. A daemon that
+// cannot be asked does not.
+func (containers Containers) SupportsVolumeSubpaths(ctx context.Context) bool {
+	version, err := containers.Daemon.ServerVersion(ctx, client.ServerVersionOptions{})
+	return err == nil && versions.GreaterThanOrEqualTo(version.APIVersion, volumeSubpathAPIVersion)
+}
+
+// DaemonID is the id the Docker daemon gives itself.
+func (containers Containers) DaemonID(ctx context.Context) (string, error) {
+	answered, err := containers.Daemon.Info(ctx, client.InfoOptions{})
+	if err != nil {
+		return "", unreachable(err)
+	}
+	return answered.Info.ID, nil
 }
 
 // volumeMount is a named volume of the daemon at the target, read-only unless writable.

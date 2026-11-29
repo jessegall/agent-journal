@@ -4546,7 +4546,7 @@ function gitPanel(){const G=GI,on=window.igGitOn&&window.igGitOn(),q=(G.rq||'').
 function giRows(){const G=GI,ic={pending:'<span class="spin"></span>',cloning:'<span class="spin"></span>',ready:I('tick','s14'),failed:I('alert','s14')};
   const txt=r=>r.state==='pending'?'Waiting…':r.state==='cloning'?'Cloning…':r.state==='ready'?'Ready':r.why;
   return G.rows.map(r=>`<div class="gi11 ${r.state==='failed'?'bad':''}" data-girow="${r.id}" tabindex="-1"><span class="mk">${ic[r.state]}</span><span class="t"><b>${esc(repoName(r.url))}</b><small ${r.state==='failed'?'role="alert"':''}>${esc(txt(r))}</small></span>
-      ${r.state==='ready'?`<button class="btn sm" data-gistart="${r.id}">Start a chat on it</button>`:r.state==='failed'?`<button class="btn sm" data-giretry="${r.id}" data-fk="giretry:${r.id}">Try again</button><button class="btn sm" data-gidrop="${r.id}">Remove</button>`:''}</div>`).join('')}
+      ${r.state==='ready'?`<button class="btn sm" data-gistart="${r.id}">Start a chat on it</button>`:r.state==='failed'?`<button class="btn sm" data-giretry="${r.id}" data-fk="giretry:${r.id}">Try again</button>`:''}</div>`).join('')}
 function lfHtml(){const L=LF;let b='';
   const way=(w,ic,t,dis)=>`<button type="button" class="wy18" data-lfway="${w}" data-fk="lfway:${w}" aria-pressed="${L.way===w}" ${dis?`disabled title="${esc(dis)}"`:''}>${ic}<span>${t}</span></button>`;
   const ways=`<div class="wys18" role="group" aria-label="How to link it">${way('git',`<span class="gm18">${window.igMark?window.igMark('github'):''}</span>`,'Choose a GitHub repo')}${way('folder',I('folder','s14'),'Choose a folder',L.noPicker?'This browser cannot choose a folder':'')}${way('terminal',I('term','s14'),'Use the terminal')}</div>`;
@@ -4565,7 +4565,7 @@ function giHtml(){const G=GI,ic={pending:'<span class="spin"></span>',cloning:'<
     <form class="row11" data-giform novalidate><input class="field ${G.err?'bad':''}" id="giurl" data-giurl data-fk="giurl" placeholder="https://github.com/owner/repository" value="${esc(G.url)}" aria-label="Repository address" ${G.err?'aria-invalid="true" aria-describedby="gierr"':''} autocomplete="off"><button class="btn sm bordered" type="submit" data-fk="gigo">Clone</button></form>
     ${G.err?`<div class="errtext" id="gierr">${esc(G.err)}</div>`:''}
     ${G.rows.map(r=>`<div class="gi11 ${r.state==='failed'?'bad':''}" data-girow="${r.id}" tabindex="-1"><span class="mk">${ic[r.state]}</span><span class="t"><b>${esc(repoName(r.url))}</b><small ${r.state==='failed'?'role="alert"':''}>${esc(r.url)} · ${esc(txt(r))}</small></span>
-      ${r.state==='ready'?`<button class="btn sm" data-gistart="${r.id}">Start a chat on it</button>`:r.state==='failed'?`<button class="btn sm" data-giretry="${r.id}" data-fk="giretry:${r.id}">Try again</button><button class="btn sm" data-gidrop="${r.id}">Remove</button>`:''}</div>`).join('')}</div>`}
+      ${r.state==='ready'?`<button class="btn sm" data-gistart="${r.id}">Start a chat on it</button>`:r.state==='failed'?`<button class="btn sm" data-giretry="${r.id}" data-fk="giretry:${r.id}">Try again</button>`:''}</div>`).join('')}</div>`}
 function giRun(r){r.state='pending';delete r.why;render();
   setTimeout(()=>{r.state='cloning';render();setTimeout(()=>{
     if(/missing/i.test(r.url)){r.state='failed';r.why='Your Git account cannot read it, or it does not exist.'}

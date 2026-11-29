@@ -156,12 +156,13 @@ final class NotifyProjectReadTest extends TestCase
     private function bindingOn(EnrolledHost $host): ProjectBinding
     {
         $project = Project::create('shop', 'Shop');
+        $environment = Environment::createForDefault($project);
 
         return ProjectBinding::create(
             Host::query()->findOrFail($host->hostId),
             $project,
-            Environment::createForDefault($project),
-            Agent::create('Shop main agent', 'main-agent', $project),
+            $environment,
+            Agent::create('Shop main agent', 'main-agent', $environment->installationWorkspace()),
             new BindingFolder('root-'.Str::random(6), '/Users/owner/shop', 'Owner laptop', Str::random(16)),
         );
     }

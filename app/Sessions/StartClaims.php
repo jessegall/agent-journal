@@ -10,8 +10,12 @@ use App\Agents\Drivers\Contracts\UnstartableDriver;
 use App\Events\Sessions\AccountSettingsRequested;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
+use App\Models\Projects\PlacementGrant;
+use App\Models\Projects\ProjectBinding;
 use App\Models\Sessions\SessionProcess;
 use App\Models\Sessions\SessionRequest;
+use App\Projects\Exceptions\BindingRuntimeRefused;
+use App\Projects\Values\PlacementTuple;
 use App\Sessions\Exceptions\StartClaimRefused;
 
 /**
@@ -25,6 +29,7 @@ final readonly class StartClaims
 
     /**
      * @throws StartClaimRefused
+     * @throws BindingRuntimeRefused when the agent's placement on its linked folder changed since it was granted
      */
     public function claim(string $hostId, string $sessionId): ClaimedStart|null
     {
@@ -34,6 +39,8 @@ final readonly class StartClaims
         if (! $runtime->isAssignedTo($hostId)) {
             throw StartClaimRefused::onAnotherHost($sessionId, $hostId);
         }
+
+        $this->assertPlacementHolds($runtime);
 
         $start = $this->claimFor($hostId, $sessionId);
 
@@ -64,6 +71,22 @@ final readonly class StartClaims
             SessionRequest::resolveConversationTargetOf($start->session_id),
             SessionRequest::isConversationRequired($start->session_id),
         );
+    }
+
+    /**
+     * Refuses the claim of a start whose agent was placed on a linked folder when that placement no longer matches its
+     * grant whole: another root, generation, host or agent, or a revoked grant, even on the same host.
+     *
+     * @throws BindingRuntimeRefused
+     */
+    private function assertPlacementHolds(AgentRuntime $runtime): void
+    {
+        $agent = AgentSession::query()->findOrFail($runtime->agent_session_id)->agent()->firstOrFail();
+        $grant = PlacementGrant::findForAgent($agent->id);
+
+        if ($grant !== null) {
+            $grant->assertPlaces(PlacementTuple::current(ProjectBinding::findLockedById($grant->source_id), $agent));
+        }
     }
 
     /**

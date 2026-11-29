@@ -29,16 +29,17 @@ final class CreateMainAgentTest extends TestCase
      * A refused new chat must roll its agent back for real, so the test commits its rows instead of wrapping them in
      * a transaction it would join.
      */
-    private const array TABLES = ['agents', 'agent_start_choices'];
+    private const array TABLES = ['agents', 'agent_start_choices', 'project_environments'];
 
     public function test_an_owner_creates_a_main_agent_with_its_first_start_choice(): void
     {
         $this->journal->owner();
-        $command = new CreateMainAgentCommand($this->localProject()->id, DefaultDrivers::CODEX, 'gpt-5.5', null);
+        $command = new CreateMainAgentCommand($this->localWorkspace(), DefaultDrivers::CODEX, 'gpt-5.5', null);
 
         $actor = $this->journal->runAs('Owner', $command);
 
         $agent = Agent::query()->findOrFail($actor->id);
+        $this->assertEquals($this->localWorkspace(), $agent->workspace());
         $choice = AgentStartChoice::findFor($agent->id);
         $this->assertNotNull($choice);
         $this->assertSame(ProfileBase::mainAgent()->key, $agent->profile_key);
@@ -55,7 +56,7 @@ final class CreateMainAgentTest extends TestCase
         $this->app->instance(MainAgentConversations::class, new UnavailableMainAgentConversations());
         $agents = Agent::query()->count();
         $command = new CreateMainAgentCommand(
-            $this->localProject()->id,
+            $this->localWorkspace(),
             DefaultDrivers::CODEX,
             'gpt-5.5',
             null,
@@ -84,7 +85,7 @@ final class CreateMainAgentTest extends TestCase
         });
         $titled = new NewConversationStart('medium', 'Fix the queue', null);
         $untitled = new NewConversationStart('medium', null, null);
-        $project = $this->localProject()->id;
+        $project = $this->localWorkspace();
 
         foreach ([$titled, $untitled] as $chat) {
             $command = new CreateMainAgentCommand($project, DefaultDrivers::CODEX, 'gpt-5.5', null, $chat);

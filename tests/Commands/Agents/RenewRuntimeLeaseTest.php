@@ -9,7 +9,9 @@ use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Values\RuntimeIntent;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentRuntime;
+use App\Models\Projects\PlacementGrant;
 use App\Models\Projects\ProjectBinding;
+use App\Projects\Values\PlacementTuple;
 use App\Sessions\AgentRuntimes;
 use App\Sessions\StartSessions;
 use Carbon\CarbonImmutable;
@@ -69,6 +71,15 @@ final class RenewRuntimeLeaseTest extends TestCase
         $this->renew($binding, $runtime)->assertOk();
     }
 
+    public function test_a_runtime_whose_root_was_replaced_since_its_grant_is_refused_its_lease(): void
+    {
+        $binding = $this->connected();
+        $runtime = $this->runtimeOf(Agent::query()->findOrFail($binding->main_agent_id), $binding);
+        $binding->forceFill(['root_identity' => '1:2:3'])->save();
+
+        $this->renew($binding, $runtime)->assertForbidden();
+    }
+
     public function test_an_ended_session_is_refused_its_lease(): void
     {
         $binding = $this->connected();
@@ -82,7 +93,7 @@ final class RenewRuntimeLeaseTest extends TestCase
     {
         $binding = $this->connected();
         $runtime = $this->runtimeOf(
-            Agent::create('Stranger '.Str::random(6), 'main-agent', $this->localProject()),
+            Agent::create('Stranger '.Str::random(6), 'main-agent', $this->localWorkspace()),
             $binding,
         );
 
@@ -134,6 +145,11 @@ final class RenewRuntimeLeaseTest extends TestCase
         );
         [$runtime] = $this->app->make(AgentRuntimes::class)->open($started->session, $intent, 'start-token');
         $runtime->load('session');
+        // Opening the binding's main runtime grants its placement, as OpenBindingMainRuntime does.
+        PlacementGrant::grantFor(PlacementTuple::current(
+            ProjectBinding::query()->findOrFail($binding->id),
+            Agent::query()->findOrFail($agent->id),
+        ));
 
         return $runtime;
     }

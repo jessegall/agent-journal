@@ -162,7 +162,7 @@ final class SendMessageTest extends TestCase
 
     public function test_a_sent_message_keeps_its_indentation(): void
     {
-        $agent = Agent::create('Chat builder', 'main-agent', $this->localProject());
+        $agent = Agent::create('Chat builder', 'main-agent', $this->localWorkspace());
         $this->session = $this->app->make(StartSessions::class)->start(
             $agent,
             TestSelections::of('claude-code'),

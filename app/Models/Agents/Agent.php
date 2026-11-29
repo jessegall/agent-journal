@@ -23,11 +23,13 @@ use App\Exceptions\ModelMissing;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Models\Inboxes\InboxMember;
-use App\Models\Projects\Project;
 use App\Models\Support\HasProjectColumn;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectScope;
 use App\Projects\Contracts\ProjectOwned;
+use App\Projects\Enums\ProjectSourceType;
+use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Values\ProjectWorkspace;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
@@ -48,6 +50,10 @@ use PhpOption\Some;
  * @property string $name
  * @property string $project_id
  * @property string $profile_key
+ * @property string $environment_id
+ * @property ProjectSourceType $source_type
+ * @property string $source_id
+ * @property WorkspaceMode $workspace_mode
  * @property CarbonImmutable|null $retired_at
  * @property string|null $current_session_id
  * @property int $runtime_generation
@@ -85,20 +91,26 @@ final class Agent extends JournalModel implements
         return [
             'retired_at' => 'datetime',
             'driver_type_preference' => DriverType::class,
+            'source_type' => ProjectSourceType::class,
+            'workspace_mode' => WorkspaceMode::class,
         ];
     }
 
     // ----------[ Constructors ]----------
 
     /**
-     * A new agent of the project that starts with the profile of this key unless a start names another; its project
-     * never changes.
+     * A new agent working in the workspace, which starts with the profile of this key unless a start names another; its
+     * project and workspace never change.
      */
-    public static function create(string $name, string $profileKey, Project $project): self
+    public static function create(string $name, string $profileKey, ProjectWorkspace $workspace): self
     {
         $agent = new self();
         $agent->name = $name;
-        $agent->project_id = $project->id;
+        $agent->project_id = $workspace->projectId;
+        $agent->environment_id = $workspace->environmentId;
+        $agent->source_type = $workspace->sourceType;
+        $agent->source_id = $workspace->sourceId;
+        $agent->workspace_mode = $workspace->mode;
         $agent->profile_key = $profileKey;
         $agent->saveAndAssert();
 
@@ -156,6 +168,20 @@ final class Agent extends JournalModel implements
     public function assigneeIdentity(): AssigneeIdentity
     {
         return AssigneeIdentity::of($this);
+    }
+
+    /**
+     * The workspace the agent was made to work in, as it was chosen then.
+     */
+    public function workspace(): ProjectWorkspace
+    {
+        return new ProjectWorkspace(
+            $this->project_id,
+            $this->environment_id,
+            $this->source_type,
+            $this->source_id,
+            $this->workspace_mode,
+        );
     }
 
     /**

@@ -6,10 +6,12 @@ namespace App\Hosts;
 
 use App\Agents\ContainerManifest;
 use App\Files\Contracts\Files;
+use App\Files\Contracts\WorkspaceSource;
 use App\Files\Enums\Place;
 use App\Files\ManifestMount;
 use App\Hosts\Protocol\Payloads\HostContainerManifestPayload;
 use App\Hosts\Protocol\Payloads\HostContainerRunPayload;
+use App\Models\Projects\ProjectImport;
 use App\Support\HelperMounts;
 use App\Values\FilePath;
 use Illuminate\Container\Attributes\Config;
@@ -43,15 +45,18 @@ final readonly class HelperRuns
     private const string WORKSPACE_BRANCH = 'version-6';
 
     /**
-     * Where a helper finds the accounts root, the source of a writer's checkout, and the one folder it writes to.
+     * Where a helper finds the accounts root, an account folder, and the sessions folder it writes plan files to.
      */
     private const string ACCOUNTS_TARGET = '/accounts';
 
     private const string ACCOUNT_TARGET = '/account';
 
-    private const string SOURCE_TARGET = '/source';
-
     private const string SESSIONS_TARGET = '/sessions';
+
+    /**
+     * Where an import's volume is mounted for its clone.
+     */
+    private const string IMPORT_TARGET = '/volume';
 
     /**
      * The memory folder a clone keeps its key in, the driver user's alone, where nothing can be run.
@@ -138,7 +143,10 @@ final readonly class HelperRuns
         ];
     }
 
-    public function workspaceFolderCheck(string $folder): HostContainerRunPayload
+    /**
+     * The check before a workspace folder is mounted directly: it is there and the driver's user may work in it.
+     */
+    public function directMountPreparation(string $folder): HostContainerRunPayload
     {
         return $this->run('workspace-folder-check', [$folder, ContainerManifest::DRIVER_USER], [
             'mounts' => [ManifestMount::daemonBind($folder, $folder, false)],
@@ -146,9 +154,14 @@ final readonly class HelperRuns
     }
 
     /**
-     * The clone that fills a Git workspace's volume the first time, with the deploy key of the host's secret.
+     * The import that fills a Git workspace's volume the first time, a clone with the deploy key of the host's secret.
      */
-    public function workspaceClone(string $volume, string $repository, string $revision, string $deployKeySecret): HostContainerRunPayload
+    public function importPreparation(
+        string $volume,
+        string $repository,
+        string $revision,
+        string $deployKeySecret,
+    ): HostContainerRunPayload
     {
         $arguments = [
             $repository,
@@ -165,32 +178,32 @@ final readonly class HelperRuns
     }
 
     /**
-     * The runs that give a writer its own clone of the main workspace, then check the clone.
-     *
-     * @return list<HostContainerRunPayload>
+     * The run that clones a public repository into its import's volume under the import's current attempt and
+     * publishes it as the volume's project folder; reaching only https, with no sign-in, hook or submodule.
      */
-    public function writerCheckout(ManifestMount $source, string $volume): array
+    public function importProject(ProjectImport $import): HostContainerRunPayload
     {
-        $checkout = ManifestMount::volume($volume, ContainerManifest::WORKDIR, true);
+        return $this->run('project-import', [self::IMPORT_TARGET, $import->repository, (string) $import->attempt], [
+            'network' => 'bridge',
+            'tmpfs' => [['target' => '/tmp', 'options' => self::CLONE_TMPFS]],
+            'mounts' => [ManifestMount::volume($import->volume, self::IMPORT_TARGET, true)],
+        ], [...self::CLONE_ENVIRONMENT, 'GIT_ALLOW_PROTOCOL=https']);
+    }
 
-        $arguments = [
-            self::SOURCE_TARGET,
-            'HEAD',
-            self::WORKSPACE_BRANCH,
-            ContainerManifest::WORKDIR,
-        ];
-
-        $sourceMount = $source->readOnlyAt(self::SOURCE_TARGET);
-
-        return [
-            $this->run('workspace-checkout', $arguments, [
-                'tmpfs' => [['target' => '/tmp', 'options' => self::CLONE_TMPFS]],
-                'mounts' => [$sourceMount, $checkout],
-            ], self::CLONE_ENVIRONMENT),
-            $this->run('workspace-folder-check', [ContainerManifest::WORKDIR, ContainerManifest::DRIVER_USER], [
-                'mounts' => [$checkout->readOnlyAt(ContainerManifest::WORKDIR)],
-            ]),
-        ];
+    /**
+     * The run that gives one agent its own Git worktree of the project root the source mounts, on its reserved branch
+     * from the root's committed HEAD resolved once, or reopens the one it was given before; a mismatch stops it with
+     * every file kept.
+     */
+    public function worktreePreparation(
+        WorkspaceSource $source,
+        string $environmentId,
+        string $agentId,
+    ): HostContainerRunPayload {
+        return $this->run('workspace-worktree', [ContainerManifest::WORKDIR, $environmentId, $agentId], [
+            'tmpfs' => [['target' => '/tmp', 'options' => self::CLONE_TMPFS]],
+            'mounts' => [$source->mount(true)],
+        ], self::CLONE_ENVIRONMENT);
     }
 
     /**

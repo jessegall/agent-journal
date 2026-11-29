@@ -218,6 +218,7 @@ type startedContainer struct {
 	Env        []string          `json:"env"`
 	Network    string            `json:"network"`
 	Mounts     []startedMount    `json:"mounts"`
+	Tmpfs      map[string]string `json:"tmpfs"`
 }
 
 type startedMount struct {
@@ -225,16 +226,21 @@ type startedMount struct {
 	Source   string `json:"source"`
 	Target   string `json:"target"`
 	ReadOnly bool   `json:"readOnly"`
+	Subpath  string `json:"subpath,omitempty"`
 }
 
 func noteContainer(file string, container *dockermock.Container) error {
 	shape := startedContainer{
 		Name: container.Name, Image: container.Config.Image, User: container.Config.User, Labels: container.Config.Labels,
 		Entrypoint: container.Config.Entrypoint, Cmd: container.Config.Cmd, Env: container.Config.Env,
-		Network: string(container.HostConfig.NetworkMode),
+		Network: string(container.HostConfig.NetworkMode), Tmpfs: container.HostConfig.Tmpfs,
 	}
 	for _, mount := range container.HostConfig.Mounts {
-		shape.Mounts = append(shape.Mounts, startedMount{string(mount.Type), mount.Source, mount.Target, mount.ReadOnly})
+		started := startedMount{Type: string(mount.Type), Source: mount.Source, Target: mount.Target, ReadOnly: mount.ReadOnly}
+		if mount.VolumeOptions != nil {
+			started.Subpath = mount.VolumeOptions.Subpath
+		}
+		shape.Mounts = append(shape.Mounts, started)
 	}
 	line, err := json.Marshal(shape)
 	if err != nil {

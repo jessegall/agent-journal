@@ -12,6 +12,9 @@ import (
 	"github.com/moby/moby/api/types/container"
 )
 
+// mockDaemonID is the id the mock daemon gives itself.
+const mockDaemonID = "mock-daemon-1"
+
 // versionPrefix is the API version a client puts in front of every path but the ping's.
 var versionPrefix = regexp.MustCompile(`^/v[0-9]+\.[0-9]+`)
 
@@ -42,8 +45,10 @@ func (daemon *Daemon) serve(writer http.ResponseWriter, request *http.Request) {
 	switch {
 	case path == "/_ping":
 		daemon.ping(writer)
+	case path == "/version":
+		daemon.version(writer)
 	case path == "/info":
-		answer(writer, http.StatusOK, map[string]any{"CgroupDriver": daemon.CgroupDriver})
+		answer(writer, http.StatusOK, map[string]any{"ID": mockDaemonID, "CgroupDriver": daemon.CgroupDriver})
 	case path == "/build":
 		daemon.buildImage(writer, request)
 	case parts[0] == "images" && strings.HasSuffix(path, "/history"):
@@ -95,6 +100,15 @@ func (daemon *Daemon) ping(writer http.ResponseWriter) {
 	writer.Header().Set("Docker-Experimental", "false")
 	writer.WriteHeader(http.StatusOK)
 	_, _ = writer.Write([]byte("OK"))
+}
+
+// version answers the daemon's version: the API version the test set, or the one it advertises.
+func (daemon *Daemon) version(writer http.ResponseWriter) {
+	apiVersion := daemon.APIVersion
+	if apiVersion == "" {
+		apiVersion = advertisedVersion
+	}
+	answer(writer, http.StatusOK, map[string]any{"ApiVersion": apiVersion, "MinAPIVersion": "1.24", "Os": "linux"})
 }
 
 func (daemon *Daemon) inspectImage(writer http.ResponseWriter, reference string) {

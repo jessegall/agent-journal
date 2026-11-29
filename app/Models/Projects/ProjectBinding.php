@@ -24,13 +24,18 @@ use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Enums\ArrangementType;
+use App\Projects\Enums\ProjectSourceType;
+use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\BindingRuntimeRefused;
 use App\Projects\Exceptions\BindingUnrecoverable;
 use App\Projects\Exceptions\PresenceRefused;
 use App\Projects\Values\BindingFolder;
 use App\Projects\Values\PresenceReceipt;
+use App\Projects\Values\ProjectWorkspace;
 use App\Projects\Values\ProviderEligibility;
 use App\Records\Contracts\ReadableModel;
+use App\Support\TextSearch;
+use App\Values\BindingDocker;
 use App\Values\DriverFamily;
 use App\Values\PresenceReport;
 use Carbon\CarbonImmutable;
@@ -38,7 +43,10 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 use PhpOption\Option;
 
 /**
@@ -48,6 +56,7 @@ use PhpOption\Option;
  * @property string $main_agent_id
  * @property string $root_id
  * @property string $canonical_root
+ * @property string|null $root_identity
  * @property string $project_label
  * @property string $machine_label
  * @property string $installation_nonce
@@ -63,11 +72,13 @@ use PhpOption\Option;
  * @property string|null $environment_id
  * @property int $setup_generation
  * @property string|null $reconciled_boot_id
- * @property string|null $leased_runtime_id
- * @property CarbonImmutable|null $lease_expires_at
  * @property CarbonImmutable|null $revoked_at
+ * @property string|null $docker_daemon_id
+ * @property int $docker_generation
+ * @property list<string> $docker_capabilities
  * @property-read Environment|null $environment
  * @property-read Host $host
+ * @property-read Collection<int, BindingRuntimeLease> $leases
  * @property-read Agent $mainAgent
  * @property-read mixed $presence_receipt
  * @property-read Project $project
@@ -106,8 +117,9 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
             'report_sequence' => 'integer',
             'boot_generation' => 'integer',
             'setup_generation' => 'integer',
-            'lease_expires_at' => 'immutable_datetime',
             'revoked_at' => 'immutable_datetime',
+            'docker_generation' => 'integer',
+            'docker_capabilities' => 'array',
         ];
     }
 
@@ -123,8 +135,10 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
         Environment $environment,
         Agent $mainAgent,
         BindingFolder $folder,
+        string|null $id = null,
     ): self {
         $binding = new self();
+        $binding->id = $id ?? self::newId();
         $binding->host_id = $host->id;
         $binding->project_id = $project->id;
         $mainAgent->assertSameProjectAs($binding);
@@ -132,6 +146,7 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
         $binding->main_agent_id = $mainAgent->id;
         $binding->root_id = $folder->rootId;
         $binding->canonical_root = $folder->canonicalRoot;
+        $binding->root_identity = $folder->rootIdentity;
         $binding->project_label = $project->label;
         $binding->machine_label = $folder->machineLabel;
         $binding->installation_nonce = $folder->installationNonce;
@@ -140,10 +155,20 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
         $binding->report_sequence = 0;
         $binding->boot_generation = 0;
         $binding->setup_generation = 0;
+        $binding->docker_generation = 0;
+        $binding->docker_capabilities = [];
         $binding->saveAndAssert();
         $binding->raise(new ProjectBindingCreated($binding->id, $project->id, $host->id, CarbonImmutable::now()));
 
         return $binding;
+    }
+
+    /**
+     * A new binding's id, allocated before the binding is made, so its main agent can name it as its workspace.
+     */
+    public static function newId(): string
+    {
+        return strtolower((string) Str::ulid());
     }
 
     // ----------[ Mutations ]----------
@@ -184,6 +209,9 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
 
         $this->report_sequence = $report->sequence;
         $this->setup_generation = $report->setupGeneration;
+        $this->docker_daemon_id = $report->docker?->daemonId;
+        $this->docker_generation = $report->docker === null ? 0 : $report->docker->bootGeneration;
+        $this->docker_capabilities = $report->docker === null ? [] : $report->docker->capabilities;
         $this->readiness = $readiness;
         $this->last_contact_at = $now;
         $this->presence_expires_at = $now->addSeconds(self::PRESENCE_SECONDS);
@@ -197,30 +225,37 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
     }
 
     /**
-     * Keeps which runtime holds the binding's lease and when it ends, so a lease that ends with no stop confirmed is
-     * shown.
+     * Renews one runtime's own lease on the folder under its agent's grant, in its generation; every runtime of the
+     * folder holds its own, so two workers never share one.
      */
-    public function holdLease(string $runtimeId, CarbonImmutable $expiresAt): void
-    {
-        $this->leased_runtime_id = $runtimeId;
-        $this->lease_expires_at = $expiresAt;
-        $this->saveAndAssert();
+    public function holdLease(
+        string $runtimeId,
+        int $runtimeGeneration,
+        PlacementGrant $grant,
+        CarbonImmutable $expiresAt,
+    ): void {
+        BindingRuntimeLease::renew($this, $runtimeId, $runtimeGeneration, $grant, $expiresAt);
         $this->raise(new ProjectBindingLeased($this->id, $runtimeId));
     }
 
     /**
-     * Takes the device's receipt that the runtime's session stopped; a receipt for another runtime, or one taken
-     * already, changes nothing.
+     * Takes the device's receipt that the runtime's session stopped, ending its leases; a receipt for a runtime that
+     * holds none, or one taken already, changes nothing.
      */
     public function confirmStop(string $runtimeId): void
     {
-        if ($this->leased_runtime_id !== $runtimeId) {
+        $leases = BindingRuntimeLease::findUnstoppedOn($this->id, $runtimeId);
+
+        if ($leases === []) {
             return;
         }
 
-        $this->leased_runtime_id = null;
-        $this->lease_expires_at = null;
-        $this->saveAndAssert();
+        $now = CarbonImmutable::now();
+
+        foreach ($leases as $lease) {
+            $lease->confirmStop($now);
+        }
+
         $this->raise(new ProjectBindingLeaseEnded($this->id, $runtimeId));
     }
 
@@ -238,6 +273,8 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
         $this->readiness = BindingReadiness::Revoked;
         $this->revoked_at = $now;
         $this->saveAndAssert();
+        BindingRuntimeLease::revokeAllOn($this->id, $now);
+        PlacementGrant::revokeAllOn($this->id, $now);
         $this->raise(new ProjectBindingRevoked($this->id, $this->authority_generation, $now));
     }
 
@@ -276,9 +313,7 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
      */
     public function isStopUnconfirmedAt(CarbonImmutable $serverTime): bool
     {
-        return $this->leased_runtime_id !== null
-            && $this->lease_expires_at !== null
-            && ! $serverTime->lessThan($this->lease_expires_at);
+        return $this->leases->contains(fn (BindingRuntimeLease $lease) => $lease->isStopUnconfirmedAt($serverTime));
     }
 
     /**
@@ -309,6 +344,42 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * Working in this folder, in the mode given, for an agent made to work here.
+     *
+     * @throws BindingRuntimeRefused when the binding works in no environment yet
+     */
+    public function workspace(WorkspaceMode $mode): ProjectWorkspace
+    {
+        $environment = $this->environment ?? throw BindingRuntimeRefused::environmentUnassigned($this->id);
+
+        return new ProjectWorkspace($this->project_id, $environment->id, ProjectSourceType::Binding, $this->id, $mode);
+    }
+
+    /**
+     * Whether the binding's machine runs contained starts now: the binding is ready, and its relay's last report named
+     * a Docker daemon whose probe passed. A folder whose owner kept its agents to the terminal runs none.
+     */
+    public function runsContainersAt(CarbonImmutable $serverTime): bool
+    {
+        return $this->readinessAt($serverTime) === BindingReadiness::Ready
+            && $this->docker_daemon_id !== null
+            && in_array(BindingDocker::CONTAINER_RUNTIME, $this->docker_capabilities, true);
+    }
+
+    /**
+     * Whether the binding serves a start of the placement now: its host runs it, or a contained start runs on the
+     * Docker its relay probed.
+     */
+    public function servesPlacementAt(ExecutionModeType $placement, CarbonImmutable $serverTime): bool
+    {
+        if ($placement === ExecutionModeType::RequiredContainer && $this->runsContainersAt($serverTime)) {
+            return true;
+        }
+
+        return $this->host->runsPlacement($placement);
+    }
 
     /**
      * Where the binding stands at this server time: a ready binding whose presence expired is offline.
@@ -397,6 +468,16 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
     }
 
     /**
+     * Each runtime's lease on the folder, in each of its generations.
+     *
+     * @return HasMany<BindingRuntimeLease, $this>
+     */
+    public function leases(): HasMany
+    {
+        return $this->hasMany(BindingRuntimeLease::class, 'binding_id')->limit(BindingRuntimeLease::LISTED_MAXIMUM);
+    }
+
+    /**
      * @return BelongsTo<Agent, $this>
      */
     public function mainAgent(): BelongsTo
@@ -469,9 +550,44 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
 
         return $bindings->first(
             fn (self $binding) => $binding->readinessAt($now) === BindingReadiness::Ready
-                && $binding->host->runsPlacement($placement),
+                && $binding->servesPlacementAt($placement, $now),
             StartRefused::throwing()->projectNotServed($project->label),
         );
+    }
+
+    /**
+     * One page of the unrevoked bindings of the projects shown, of the one project when one is named, whose project,
+     * machine or environment label holds the search; by project label, machine and id, so a cursor reads the next
+     * slice in the same order. The host and environment come with each.
+     *
+     * @return CursorPaginator<int, self>
+     */
+    public static function findStartLocationsAfter(
+        string $search,
+        string|null $projectId,
+        int $limit,
+        string|null $cursor,
+    ): CursorPaginator {
+        return self::query()
+            ->unrevoked()
+            ->when($projectId !== null, fn (Builder $query) => $query->where('project_id', $projectId))
+            ->labelsHolding($search)
+            ->with(['host', 'environment'])
+            ->orderBy('project_label')
+            ->orderBy('machine_label')
+            ->orderBy('id')
+            ->cursorPaginate($limit, cursor: $cursor);
+    }
+
+    /**
+     * The unrevoked binding of this id among the projects shown, with its host and environment, for a start that named
+     * it; none when it is revoked or not shown.
+     *
+     * @return Option<self>
+     */
+    public static function findStartLocation(string $id): Option
+    {
+        return Option::fromValue(self::query()->unrevoked()->with(['host', 'environment'])->find($id));
     }
 
     /**
@@ -521,7 +637,7 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
      */
     public static function findPageAfter(string|null $cursor): CursorPaginator
     {
-        return self::query()->with(['project', 'environment', 'host'])->oldestFirst()
+        return self::query()->with(['project', 'environment', 'host', 'leases'])->oldestFirst()
             ->cursorPaginate(self::PAGE_LIMIT, cursor: $cursor);
     }
 
@@ -633,6 +749,28 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
     protected function unrevoked(Builder $query): void
     {
         $query->where('readiness', '!=', BindingReadiness::Revoked);
+    }
+
+    /**
+     * The bindings whose project, machine or environment label holds the search; every binding for an empty one.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function labelsHolding(Builder $query, string $search): void
+    {
+        if (trim($search) === '') {
+            return;
+        }
+
+        $pattern = '%'.TextSearch::literal($search).'%';
+        $query->where(fn (Builder $labels) => $labels
+            ->whereLike('project_label', $pattern, caseSensitive: false)
+            ->orWhereLike('machine_label', $pattern, caseSensitive: false)
+            ->orWhereHas(
+                'environment',
+                fn (Builder $environment) => $environment->whereLike('label', $pattern, caseSensitive: false),
+            ));
     }
 
     /**

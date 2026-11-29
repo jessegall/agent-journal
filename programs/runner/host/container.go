@@ -26,6 +26,9 @@ type ContainerRules struct {
 	DataFolder string
 	// SecretsFolder is where the host finds the secrets a container run may take as its input, such as deploy keys.
 	SecretsFolder string
+	// BindRoots are the folders a local host's bind mounts must lie in, such as a linked folder and its relay's
+	// state; none lets a bind come from any clean folder of this machine.
+	BindRoots []string
 }
 
 // addableCapabilities are the only capabilities a container may get back after every one is dropped.
@@ -73,7 +76,8 @@ func (rules ContainerRules) permitsImage(image string) bool {
 func (rules ContainerRules) permit(mounts []ContainerMount, folders []ContainerTmpfs) bool {
 	seen := map[string]bool{}
 	for _, mounted := range mounts {
-		if seen[mounted.Target] || !isCleanTarget(mounted.Target) || !rules.permitsSource(mounted) {
+		if seen[mounted.Target] || !isCleanTarget(mounted.Target) || !rules.permitsSource(mounted) ||
+			!mounted.hasCleanSubpath() {
 			return false
 		}
 		seen[mounted.Target] = true
@@ -93,7 +97,7 @@ func (rules ContainerRules) permit(mounts []ContainerMount, folders []ContainerT
 // clean folder under the host's data folder, or memory; on a local host a folder of this machine.
 func (rules ContainerRules) permitsSource(mounted ContainerMount) bool {
 	if !rules.Arrangement.IsContained() {
-		return mounted.Type == MountBind && isCleanTarget(mounted.Source)
+		return mounted.Type == MountBind && isCleanTarget(mounted.Source) && rules.isInsideBindRoots(mounted.Source)
 	}
 
 	switch mounted.Type {
@@ -108,6 +112,28 @@ func (rules ContainerRules) permitsSource(mounted ContainerMount) bool {
 	}
 
 	return false
+}
+
+// hasCleanSubpath is whether the mount names no subpath, or a volume's subpath that stays inside it: relative,
+// clean, no step up and one value for the daemon. A bind, a daemon bind or memory never takes one.
+func (mounted ContainerMount) hasCleanSubpath() bool {
+	if mounted.Subpath == nil {
+		return true
+	}
+	subpath := *mounted.Subpath
+	return mounted.Type == MountVolume && subpath != "" && !path.IsAbs(subpath) && path.Clean(subpath) == subpath &&
+		subpath != ".." && !strings.HasPrefix(subpath, "../") && !strings.ContainsAny(subpath, ",\n")
+}
+
+// isInsideBindRoots is whether the folder lies in one of the bind roots, or there are none.
+func (rules ContainerRules) isInsideBindRoots(folder string) bool {
+	if len(rules.BindRoots) == 0 {
+		return true
+	}
+	return slices.ContainsFunc(rules.BindRoots, func(root string) bool {
+		root = path.Clean(root)
+		return folder == root || strings.HasPrefix(folder, root+"/")
+	})
 }
 
 // permitsVolumes is whether every volume the manifest has made is one of this installation's.
@@ -218,11 +244,16 @@ func tmpfsOf(folders []ContainerTmpfs) map[string]string {
 	return named
 }
 
-// daemonMount is the mount as the daemon takes it, read-only unless it is writable.
+// daemonMount is the mount as the daemon takes it, read-only unless it is writable; a volume's subpath is the folder
+// of it the container sees.
 func (mounted ContainerMount) daemonMount() mount.Mount {
 	switch mounted.Type {
 	case MountVolume:
-		return volumeMount(mounted.Source, mounted.Target, mounted.IsWritable)
+		volume := volumeMount(mounted.Source, mounted.Target, mounted.IsWritable)
+		if mounted.Subpath != nil {
+			volume.VolumeOptions = &mount.VolumeOptions{Subpath: *mounted.Subpath}
+		}
+		return volume
 	case MountScratch:
 		return scratchMount(mounted.Target)
 	}
@@ -286,6 +317,8 @@ func seccompProfile(profile string) (string, error) {
 type Containers struct {
 	Daemon *client.Client
 	Rules  ContainerRules
+	// Stage pins every bind mount's source before the daemon reads it; none leaves the sources as they are.
+	Stage MountStage
 }
 
 // ErrContainerNotCreated is returned when the Docker daemon refuses to create a container; the error carries the
@@ -352,8 +385,13 @@ func (containers Containers) create(ctx context.Context, manifest ContainerManif
 		return "", err
 	}
 
+	if err := stageBinds(containers.Stage, manifest.Name, options.HostConfig.Mounts); err != nil {
+		return "", err
+	}
+
 	created, err := containers.Daemon.ContainerCreate(ctx, options)
 	if err != nil {
+		containers.releaseStage(manifest.Name)
 		return "", createFailure(manifest.Image, err)
 	}
 

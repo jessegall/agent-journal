@@ -9,6 +9,7 @@ use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Agents\CreateMainAgentRequest;
 use App\Http\Responses\PageActionAnswers;
+use App\Projects\Contracts\ProjectDirectory;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -27,8 +28,9 @@ final readonly class CreateMainAgentController
         CreateMainAgentRequest $request,
         CommandBus $commands,
         PageActionAnswers $answers,
+        ProjectDirectory $projects,
     ): RedirectResponse {
-        $actor = $commands->run($request->command());
+        $actor = $commands->run($request->command($projects));
 
         return $answers->backWith(self::CREATED_AGENT, $actor->id);
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Drivers\Enums\HoldReason;
 use App\Agents\Drivers\Enums\RetryOutcome;
+use App\Events\Agents\FirstMessageRetried;
 use App\Events\Agents\NewConversationOpened;
 use App\Events\Sessions\AccountSettingsRequested;
 use App\Events\Sessions\AccountUseChanged;
@@ -175,6 +176,13 @@ return [
             'app/Agents/Drivers/Commands/NotifyStopped/NotifyStoppedHandler.php',
             'app/Agents/Commands/RetireAgent/RetireAgentHandler.php',
             'app/Accounts/Commands/SettleAccountUses/SettleAccountUsesHandler.php',
+        ],
+    ],
+    FirstMessageRetried::class => [
+        'role' => EventRole::CommandFact,
+        'migrated' => false,
+        'producers' => [
+            'app/Agents/Commands/RetryFirstMessage/RetryFirstMessageHandler.php',
         ],
     ],
     NewConversationOpened::class => [

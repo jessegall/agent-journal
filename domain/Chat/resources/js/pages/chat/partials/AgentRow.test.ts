@@ -25,6 +25,7 @@ function agentWith(facts: Partial<AgentOptionData> = {}): AgentOptionData {
     sessionEffort: "high",
     hasTerminal: false,
     waitsOnYou: false,
+    workspace: null,
     unreadCount: 0,
     lastActiveAt: null,
     status: { sessionState: "working", label: "Working", actions: [] },
@@ -45,6 +46,21 @@ describe("AgentRow", () => {
     expect(chip.text()).toContain("Agent 1 · main");
     expect(chip.text()).toContain("Working");
     expect(row.get("[data-agent-settings]").text()).toBe("opus · high");
+  });
+
+  it("names the project, machine and worktree the next session starts in, and nothing without a workspace", () => {
+    const worktree = rowOf(
+      agentWith({
+        workspace: { project: "agent-journal", environment: "Main", machine: "MacBook Pro", mode: "worktree", branch: "journal/env/agent-1" },
+      }),
+    );
+    const direct = rowOf(
+      agentWith({ workspace: { project: "Shop", environment: "Main", machine: "Owner laptop", mode: "direct", branch: null } }),
+    );
+
+    expect(worktree.get("[data-agent-workspace]").text()).toBe("agent-journal on MacBook Pro · Git worktree journal/env/agent-1");
+    expect(direct.get("[data-agent-workspace]").text()).toBe("Shop on Owner laptop · the files directly");
+    expect(rowOf(agentWith()).find("[data-agent-workspace]").exists()).toBe(false);
   });
 
   it("names a helper by its name alone and shows no settings for an agent with no session", () => {

@@ -187,7 +187,6 @@ final class PolicyValuesTest extends TestCase
             new ExecutionPolicy(
                 ExecutionModeType::RequiredContainer,
                 'registry/helper@sha256:abc',
-                'worktree-1',
                 $budgets,
                 [],
             )->mode,
@@ -196,7 +195,7 @@ final class PolicyValuesTest extends TestCase
         $this->assertTrue(ProfileBase::writingHelper()->isContainerRequired());
         $this->assertRefused(
             ExecutionPolicyInvalid::class,
-            fn () => new ExecutionPolicy(ExecutionModeType::RequiredContainer, null, 'worktree-1', $budgets, []),
+            fn () => new ExecutionPolicy(ExecutionModeType::RequiredContainer, null, $budgets, []),
         );
         $this->assertRefused(
             ExecutionBudgetInvalid::class,

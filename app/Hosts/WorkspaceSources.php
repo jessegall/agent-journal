@@ -58,6 +58,14 @@ final readonly class WorkspaceSources
     }
 
     /**
+     * Whether the environment has a workspace source.
+     */
+    public function has(string $environment): bool
+    {
+        return array_key_exists($environment, $this->sources);
+    }
+
+    /**
      * One environment's entry: a folder, or a Git source whose volume is the environment's own.
      *
      * @throws WorkspaceSourcesInvalid

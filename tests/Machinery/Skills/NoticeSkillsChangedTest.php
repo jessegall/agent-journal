@@ -130,7 +130,7 @@ final class NoticeSkillsChangedTest extends TestCase
      */
     private function handedSession(array $columns): AgentSession
     {
-        $agent = Agent::create('Writer', 'main-agent', $this->localProject());
+        $agent = Agent::create('Writer', 'main-agent', $this->localWorkspace());
         $session = new AgentSession()->forceFill([...TestSelections::sessionColumns(), ...$columns]);
         $session->agent_id = $agent->id;
         $session->status = SessionStatus::Active;

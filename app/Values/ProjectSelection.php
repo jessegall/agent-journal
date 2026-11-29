@@ -56,6 +56,18 @@ final readonly class ProjectSelection
     }
 
     /**
+     * Whether a record of the project shows under this selection: every project's under All, its own under one.
+     */
+    public function includes(string $projectId): bool
+    {
+        return match ($this->type) {
+            ProjectSelectionType::All => true,
+            ProjectSelectionType::Project => $this->project->get() === $projectId,
+            ProjectSelectionType::None => false,
+        };
+    }
+
+    /**
      * @throws ProjectNotChosen
      */
     public function projectId(): string

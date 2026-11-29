@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Hosts;
 
+use App\Files\Contracts\WorkspaceSource;
 use App\Files\ManifestMount;
 use App\Hosts\Exceptions\AccountFolderInvalid;
 use App\Hosts\Exceptions\ArrangementUnknown;
@@ -14,11 +15,19 @@ use App\Hosts\Exceptions\WorkspaceSourceMissing;
 use App\Hosts\Exceptions\WorkspaceSourcesInvalid;
 use App\Hosts\Protocol\Payloads\HostContainerLabelPayload;
 use App\Models\Projects\Host;
+use App\Models\Projects\ProjectBinding;
+use App\Models\Projects\ProjectImport;
 use App\Projects\Enums\ArrangementType;
+use App\Projects\Enums\LocationRefusal;
+use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Exceptions\HostArrangementRefused;
+use App\Projects\Values\ProjectWorkspace;
 use App\Support\HelperMounts;
 use App\Values\OperationSupport;
 use App\Values\SelectedAccount;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The arrangement this journal runs its agents in, read once from AGENTS_ARRANGEMENT; the one place that answers it,
@@ -55,18 +64,20 @@ final readonly class ArrangementSetting
     }
 
     /**
-     * The mounts a helper container may have here; contained, its workspace is its environment's declared source and
-     * the one account folder it may mount is the session's own, when it has an account. A contained start for an
-     * environment without a source is refused before any container exists.
-     *
+     * The mounts a helper container may have here; contained, its workspace is the source of the agent's chosen
+     * workspace and the one account folder it may mount is the session's own, when it has an account. A contained
+     * start whose workspace has no source is refused before any container exists.
      *
      * @param  list<ManifestMount>  $driverMounts  the mounts the session's driver adds
      *
      * @throws WorkspaceSourceMissing
      * @throws AccountFolderInvalid
      */
-    public function mountRules(SelectedAccount|null $account, string $environment, array $driverMounts): HelperMounts
-    {
+    public function mountRules(
+        SelectedAccount|null $account,
+        ProjectWorkspace $workspace,
+        array $driverMounts,
+    ): HelperMounts {
         if (! $this->arrangement->isContained()) {
             return HelperMounts::local();
         }
@@ -74,9 +85,65 @@ final readonly class ArrangementSetting
         return HelperMounts::contained(
             $this->installationName,
             $account === null ? null : HelperMounts::accountFolder($account->folder()),
-            $this->workspaceSources->for($environment),
+            $this->sourceOf($workspace),
             $driverMounts,
         );
+    }
+
+    /**
+     * The source an agent's chosen workspace comes from: the installation's configured source for its own
+     * environment, the folder a binding registered on its own host, or the volume of a published import.
+     *
+     * @throws WorkspaceSourceMissing
+     */
+    public function sourceOf(ProjectWorkspace $workspace): WorkspaceSource
+    {
+        return match ($workspace->sourceType) {
+            ProjectSourceType::Installation => $this->installationSource(),
+            ProjectSourceType::Binding => LinkedFolderWorkspace::of(
+                ProjectBinding::findServingInstall($workspace->sourceId)
+                    ?? throw WorkspaceSourceMissing::forLinkedFolder($workspace->sourceId),
+            ),
+            ProjectSourceType::Import => ImportVolumeWorkspace::of(
+                ProjectImport::findReadyById($workspace->sourceId) ?? throw WorkspaceSourceMissing::forImport(),
+            ),
+        };
+    }
+
+    /**
+     * The workspace source of the installation's own environment.
+     *
+     * @throws WorkspaceSourceMissing
+     */
+    public function installationSource(): WorkspaceSource
+    {
+        return $this->workspaceSources->for(self::ENVIRONMENT);
+    }
+
+    /**
+     * Why an agent cannot be started in the installation's own environment now: a contained journal without a
+     * workspace source for it.
+     *
+     * @return Option<LocationRefusal>
+     */
+    public function installationRefusal(): Option
+    {
+        if ($this->arrangement->isContained() && ! $this->workspaceSources->has(self::ENVIRONMENT)) {
+            return new Some(LocationRefusal::SourceMissing);
+        }
+
+        return None::create();
+    }
+
+    /**
+     * Whether an agent of the installation's own environment may work in a Git worktree of its own: a contained
+     * journal whose source for it is a Git repository with a commit.
+     */
+    public function offersInstallationWorktree(): bool
+    {
+        return $this->arrangement->isContained()
+            && $this->workspaceSources->has(self::ENVIRONMENT)
+            && $this->workspaceSources->for(self::ENVIRONMENT)->offersWorktree();
     }
 
     /**

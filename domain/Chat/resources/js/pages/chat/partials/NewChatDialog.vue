@@ -12,14 +12,17 @@ import { computed, ref } from "vue";
 import { useStartDriverChoice } from "../../../composables/useStartDriverChoice";
 import { keepNewChatChoice, readNewChatChoice } from "../../../newChatChoice";
 import StartChoiceFields from "./StartChoiceFields.vue";
+import StartLocationFields from "./StartLocationFields.vue";
+import type { ProjectLocationData } from "@generated/types/core";
 
 /**
  * New chat: a new main agent, chosen before anything is made, on a signed-in driver, its account when there are
- * several, the model and the effort (the last new chat's choice preselected), with an optional title and first message.
- * Start makes the chat and starts its agent in one request, so a refused start makes nothing and keeps every choice.
+ * several, the model and the effort (the last new chat's choice preselected), the project it works in and how it
+ * works in its files, with an optional title and first message. Start makes the chat and starts its agent in one
+ * request, so a refused start makes nothing and keeps every choice.
  */
 const props = defineProps<{ open: boolean; agentName: string }>();
-const emit = defineEmits<{ close: []; started: [agentId: string] }>();
+const emit = defineEmits<{ close: []; started: [agentId: string]; openConnectedProjects: [] }>();
 
 const TITLE_MAXIMUM = 120;
 
@@ -28,6 +31,14 @@ const viewerId = viewer.value.id ?? "guest";
 const choice = useStartDriverChoice(() => readNewChatChoice(viewerId));
 const title = ref("");
 const firstMessage = ref("");
+const location = ref<ProjectLocationData | null>(null);
+const workspaceMode = ref<"direct" | "worktree" | null>(null);
+const writesDirectly = ref(false);
+const remembered = readNewChatChoice(viewerId);
+const rememberedLocation =
+  remembered?.sourceType && remembered.sourceId
+    ? { sourceType: remembered.sourceType, sourceId: remembered.sourceId, workspaceMode: remembered.workspaceMode ?? null }
+    : null;
 const isStarting = ref(false);
 const refusal = ref<string | null>(null);
 let requestId = newRequestId();
@@ -37,10 +48,26 @@ const summary = computed(() =>
     choice.chosen.value?.label,
     choice.model.value,
     choice.effort.value && `${choice.effort.value} effort`,
+    location.value && `${location.value.label} on ${location.value.machine}`,
+    workspaceMode.value === "worktree" ? "its own worktree" : workspaceMode.value === "direct" ? "the files directly" : null,
+    location.value && "reads and writes",
   ]
     .filter(Boolean)
     .join(" · "),
 );
+
+/**
+ * Why Start cannot run yet, the one guard Start, every shortcut and its tooltip read; none when it can.
+ */
+const notReady = computed<string | null>(() => {
+  if (choice.choice() === null) return "Choose a signed-in account, a model and an effort.";
+  if (location.value === null) return "Choose the project the agent works in.";
+  if (location.value.refusal !== null) return location.value.refusal;
+  if (workspaceMode.value === null) return "Choose how the agent works in the project's files.";
+  if (workspaceMode.value === "direct" && !writesDirectly.value) return "Confirm the agent may write in these files directly.";
+
+  return null;
+});
 const startLabel = computed(() => {
   if (isStarting.value) return "Starting…";
   if (refusal.value) return "Start again";
@@ -61,8 +88,10 @@ function refuse(reason: string): void {
 
 function start(): void {
   const chosen = choice.choice();
+  const place = location.value;
+  const files = workspaceMode.value;
 
-  if (chosen === null || isStarting.value) {
+  if (chosen === null || place === null || files === null || notReady.value !== null || isStarting.value) {
     return;
   }
 
@@ -80,22 +109,27 @@ function start(): void {
       accountRevision: chosen.accountRevision,
       title: title.value.trim() || null,
       firstMessage: firstMessage.value.trim() || null,
+      sourceType: place.sourceType,
+      sourceId: place.sourceId,
+      workspaceMode: files,
     },
     key,
     {
       onAccepted: (flash) => {
-        keepNewChatChoice(viewerId, chosen);
+        keepNewChatChoice(viewerId, {
+          ...chosen,
+          sourceType: place.sourceType,
+          sourceId: place.sourceId,
+          workspaceMode: files,
+        });
 
         if (typeof flash.createdAgentId === "string") {
           emit("started", flash.createdAgentId);
         }
       },
-      onRefused: (reason) =>
-        refuse(
-          `${reason ?? "The chat could not be started"}. Nothing was made.`,
-        ),
-      onUncertain: () =>
-        refuse("We could not confirm the chat started; look in the chat list."),
+      onRefused: (reason) => refuse(`${reason ?? "The chat could not be started"}. Nothing was made.`),
+      // The same key and body are kept, so starting again looks the start up by its key before anything new is made.
+      onUncertain: () => (refusal.value = "We could not confirm the chat started; Start again finds it if it did."),
       onFinish: () => (isStarting.value = false),
     },
   );
@@ -140,6 +174,16 @@ function startFromAnywhere(event: KeyboardEvent): void {
           @submit="start"
         />
       </template>
+      <StartLocationFields
+        v-model:location="location"
+        v-model:mode="workspaceMode"
+        v-model:writes-directly="writesDirectly"
+        :agent-name="agentName"
+        :disabled="isStarting"
+        :remembered="rememberedLocation"
+        @submit="start"
+        @open-connected-projects="emit('openConnectedProjects')"
+      />
       <label class="block text-small text-text-3">
         Title (optional)
         <Input
@@ -184,7 +228,8 @@ function startFromAnywhere(event: KeyboardEvent): void {
       <Button
         variant="primary"
         :pending="isStarting"
-        :disabled="choice.choice() === null"
+        :disabled="notReady !== null"
+        :title="notReady ?? undefined"
         data-new-chat-start
         @click="start"
         >{{ startLabel }}</Button

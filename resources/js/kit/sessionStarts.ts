@@ -2,10 +2,13 @@
 // a chat's agent, start, switch, interrupt, stop or cancel it and read its accounts.
 export { startMain, switchMethod, switchStage } from '@/routes/profiles';
 export { recheck, retry } from '@/routes/agents/switch';
+export { approve as approveDispatch, decline as declineDispatch } from '@/routes/agents/dispatch';
 export {
     cancelStart,
     checkStart,
     createMain as createMainAgent,
+    effort as changeAgentEffort,
+    model as changeAgentModel,
     interrupt as interruptTurn,
     stop as stopSession,
 } from '@/routes/agents';

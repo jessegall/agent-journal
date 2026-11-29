@@ -157,12 +157,13 @@ final class PostTextCommentTest extends TestCase
     {
         $this->host = $this->journal->enrolledHost();
         $project = Project::create('shop', 'Shop');
+        $environment = Environment::createForDefault($project);
 
         $this->binding = ProjectBinding::create(
             Host::query()->findOrFail($this->host->hostId),
             $project,
-            Environment::createForDefault($project),
-            Agent::create('Shop main agent', 'main-agent', $project),
+            $environment,
+            Agent::create('Shop main agent', 'main-agent', $environment->installationWorkspace()),
             new BindingFolder('root-'.Str::random(6), '/Users/owner/shop', 'Owner laptop', Str::random(16)),
         );
 
@@ -188,12 +189,13 @@ final class PostTextCommentTest extends TestCase
     {
         $this->host = $this->journal->enrolledHost();
         $project = Project::create('shop', 'Shop');
+        $environment = Environment::createForDefault($project);
 
         $this->binding = ProjectBinding::create(
             Host::query()->findOrFail($this->host->hostId),
             $project,
-            Environment::createForDefault($project),
-            Agent::create('Shop main agent', 'main-agent', $project),
+            $environment,
+            Agent::create('Shop main agent', 'main-agent', $environment->installationWorkspace()),
             new BindingFolder('root-'.Str::random(6), '/Users/owner/shop', 'Owner laptop', Str::random(16)),
         );
 

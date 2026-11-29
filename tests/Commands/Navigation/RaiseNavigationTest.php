@@ -175,7 +175,7 @@ final class RaiseNavigationTest extends TestCase
         $this->attention = new RecordedAttention();
         $this->app->bind(ActorAttention::class, fn () => $this->attention);
 
-        $this->seat(Agent::create('Main', 'main-agent', $this->localProject()));
+        $this->seat(Agent::create('Main', 'main-agent', $this->localWorkspace()));
         [$host, $opened, $request] = $this->stalledScriptOnHost();
 
         $first = $this->raiseThroughHost($host, $opened, $request);
@@ -199,7 +199,7 @@ final class RaiseNavigationTest extends TestCase
         $this->attention = new RecordedAttention();
         $this->app->bind(ActorAttention::class, fn () => $this->attention);
 
-        $this->seat(Agent::create('Main', 'main-agent', $this->localProject()));
+        $this->seat(Agent::create('Main', 'main-agent', $this->localWorkspace()));
         [$host, $opened, $request] = $this->stalledScriptOnHost();
         [$otherHost, $other, $otherRequest] = $this->stalledScriptOnHost();
         $this->raiseThroughHost($host, $opened, $request);
@@ -218,7 +218,7 @@ final class RaiseNavigationTest extends TestCase
         $this->attention = new RecordedAttention();
         $this->app->bind(ActorAttention::class, fn () => $this->attention);
 
-        $this->seat(Agent::create('Main', 'main-agent', $this->localProject()));
+        $this->seat(Agent::create('Main', 'main-agent', $this->localWorkspace()));
         [, , $matching] = $this->stalledScriptOnHost();
         $this->navigationFor($matching);
         $this->travel(1)->seconds();
@@ -259,7 +259,7 @@ final class RaiseNavigationTest extends TestCase
         $this->attention = new RecordedAttention();
         $this->app->bind(ActorAttention::class, fn () => $this->attention);
 
-        $this->seat(Agent::create('Main', 'main-agent', $this->localProject()));
+        $this->seat(Agent::create('Main', 'main-agent', $this->localWorkspace()));
         [$host, $opened, $request] = $this->stalledScriptOnHost();
         [$otherHost] = $this->stalledScriptOnHost();
 
@@ -274,7 +274,7 @@ final class RaiseNavigationTest extends TestCase
         $this->attention = new RecordedAttention();
         $this->app->bind(ActorAttention::class, fn () => $this->attention);
 
-        $this->seat(Agent::create('Main', 'main-agent', $this->localProject()));
+        $this->seat(Agent::create('Main', 'main-agent', $this->localWorkspace()));
         $entry = $this->libraryEntry('2.1.332');
         [$host, $opened, $request] = $this->stalledScriptOnHost();
         $before = NavigationRequest::query()->acrossActors()->count();
@@ -299,7 +299,7 @@ final class RaiseNavigationTest extends TestCase
         $this->attention = new RecordedAttention();
         $this->app->bind(ActorAttention::class, fn () => $this->attention);
 
-        $this->seat(Agent::create('Main', 'main-agent', $this->localProject()));
+        $this->seat(Agent::create('Main', 'main-agent', $this->localWorkspace()));
         $entry = $this->libraryEntry('2.1.300');
         [$host, $opened, $request] = $this->stalledScriptOnHost();
 
@@ -319,7 +319,7 @@ final class RaiseNavigationTest extends TestCase
         $this->attention = new RecordedAttention();
         $this->app->bind(ActorAttention::class, fn () => $this->attention);
 
-        $this->seat(Agent::create('Main', 'main-agent', $this->localProject()));
+        $this->seat(Agent::create('Main', 'main-agent', $this->localWorkspace()));
         $entry = $this->libraryEntry('2.1.332');
         $this->travel(1)->seconds();
         $this->addPaths($this->librarySource('2.1.300'));
@@ -338,7 +338,7 @@ final class RaiseNavigationTest extends TestCase
         $this->attention = new RecordedAttention();
         $this->app->bind(ActorAttention::class, fn () => $this->attention);
 
-        $this->seat(Agent::create('Main', 'main-agent', $this->localProject()));
+        $this->seat(Agent::create('Main', 'main-agent', $this->localWorkspace()));
         $entry = $this->libraryEntry('2.1.300');
         $this->travel(1)->seconds();
         $this->addPaths($this->librarySource('2.1.332'), ['2.1.332']);
@@ -378,7 +378,7 @@ final class RaiseNavigationTest extends TestCase
         $this->attention = new RecordedAttention();
         $this->app->bind(ActorAttention::class, fn () => $this->attention);
 
-        $this->seat(Agent::create('Main', 'main-agent', $this->localProject()));
+        $this->seat(Agent::create('Main', 'main-agent', $this->localWorkspace()));
         $this->libraryEntry('2.1.332')->markStaleOn('2.1.332', 'label-missing', []);
         [$host, $opened, $request] = $this->stalledScriptOnHost();
 
@@ -392,7 +392,7 @@ final class RaiseNavigationTest extends TestCase
         $this->attention = new RecordedAttention();
         $this->app->bind(ActorAttention::class, fn () => $this->attention);
 
-        $this->seat(Agent::create('Main', 'main-agent', $this->localProject()));
+        $this->seat(Agent::create('Main', 'main-agent', $this->localWorkspace()));
         $entry = $this->libraryEntry('2.1.332');
         [$host, $opened, $request] = $this->stalledScriptOnHost();
 
@@ -408,7 +408,7 @@ final class RaiseNavigationTest extends TestCase
         $this->attention = new RecordedAttention();
         $this->app->bind(ActorAttention::class, fn () => $this->attention);
 
-        $this->seat(Agent::create('Main', 'main-agent', $this->localProject()));
+        $this->seat(Agent::create('Main', 'main-agent', $this->localWorkspace()));
         $stale = $this->libraryEntry('2.1.332');
         $stale->markStaleOn('2.1.332', 'label-missing at step 1', []);
         [$host, $opened, $request] = $this->stalledScriptOnHost();
@@ -519,7 +519,7 @@ final class RaiseNavigationTest extends TestCase
 
     private function seatMain(): Agent
     {
-        $main = Agent::create('Main', 'main-agent', $this->localProject());
+        $main = Agent::create('Main', 'main-agent', $this->localWorkspace());
         $this->seat($main);
 
         return $main;

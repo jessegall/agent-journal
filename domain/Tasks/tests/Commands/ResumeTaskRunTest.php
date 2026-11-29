@@ -132,7 +132,7 @@ final class ResumeTaskRunTest extends TestCase
     {
         return $this->app->make(StartSessions::class)
             ->start(
-                Agent::create($name, 'main-agent', $this->localProject()),
+                Agent::create($name, 'main-agent', $this->localWorkspace()),
                 TestSelections::of('claude-code'),
                 TestSelections::requestId(),
             )

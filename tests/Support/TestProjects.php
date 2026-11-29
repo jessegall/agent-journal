@@ -5,19 +5,35 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Actors\Contracts\Actor;
+use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
 use App\Projects\Contracts\ProjectOwned;
+use App\Projects\Values\ProjectWorkspace;
 use App\Values\ProjectOwner;
 
 /**
- * The installation's own project as projects:local-provision makes it, made on first use, for the agents and records
- * a test makes.
+ * The installation's own project with its default environment, as projects:local-provision makes them, made on first
+ * use, for the agents and records a test makes.
  */
 final class TestProjects
 {
     public static function local(): Project
     {
-        return Project::createForLocal('Journal');
+        $project = Project::createForLocal('Journal');
+
+        if (Environment::query()->inProject($project->id)->doesntExist()) {
+            Environment::createForDefault($project);
+        }
+
+        return $project;
+    }
+
+    /**
+     * The local project's default environment worked directly, as an agent a test makes works in.
+     */
+    public static function localWorkspace(): ProjectWorkspace
+    {
+        return Environment::findDefaultOf(self::local()->id)->installationWorkspace();
     }
 
     /**

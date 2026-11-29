@@ -33,5 +33,7 @@ final class HostBindingPresencePayload extends Data
         public readonly int $setupGeneration = 0,
         #[OptionalField]
         public readonly bool $isReconciled = false,
+        #[OptionalField]
+        public readonly HostBindingDockerPayload|null $docker = null,
     ) {}
 }

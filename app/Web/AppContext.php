@@ -26,6 +26,7 @@ use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Data\ProjectData;
 use App\Projects\Enums\ProjectSelectionType;
+use App\Projects\Values\LocationQuery;
 use App\Settings\Contracts\SettingsResolver;
 use App\Settings\CoreSettings;
 use App\Support\ActorReference;
@@ -111,6 +112,13 @@ final readonly class AppContext
                     fn () => $this->navigation->counts(),
                     self::COUNTS_GROUP,
                     LiveListeners::pageChanges($signedIn->id),
+                ))
+                ->getOrElse(Optional::create()),
+            // The places a new agent may start in, read only when the New chat dialog reloads them.
+            'startLocations' => $user
+                ->filter(fn () => $type === ViewerType::Owner)
+                ->map(fn () => ContextLazy::optional(
+                    fn () => LocationQuery::fromRequest($request, $this->actors->actor())->pageIn($this->projects),
                 ))
                 ->getOrElse(Optional::create()),
             ...$this->projectChoice($type),

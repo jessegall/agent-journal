@@ -4,15 +4,57 @@ declare(strict_types=1);
 
 namespace App\Projects;
 
+use App\Access\Contracts\CurrentAuthorizer;
+use App\Actors\Contracts\CurrentActor;
+use App\Agents\Enums\AccessType;
+use App\Connections\Enums\BindingReadiness;
+use App\Hosts\ArrangementSetting;
+use App\Models\Agents\Agent;
+use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
+use App\Models\Projects\ProjectBinding;
+use App\Models\Projects\ProjectImport;
+use App\Policies\AgentPolicy;
+use App\Projects\Contracts\AgentProjects;
+use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDirectory as ProjectDirectoryContract;
 use App\Projects\Data\ProjectData;
+use App\Projects\Data\ProjectLocationData;
+use App\Projects\Data\ProjectLocationPageData;
+use App\Projects\Enums\LocationRefusal;
+use App\Projects\Enums\ProjectSourceType;
+use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Exceptions\ProjectLocationRefused;
+use App\Projects\Values\ProjectWorkspace;
+use Carbon\CarbonImmutable;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
- * The journal's projects as a browser may choose them, read from the project rows.
+ * The journal's projects as a browser may choose them, read from the project rows, and the places an agent may be
+ * started in: the installation's own environment and the folders connected machines linked.
  */
 final readonly class ProjectDirectory implements ProjectDirectoryContract
 {
+    /**
+     * The most start locations one page holds, as the New chat dialog shows them.
+     */
+    public const int LOCATION_PAGE_MAXIMUM = 6;
+
+    /**
+     * The machine the installation's own environment is told apart by.
+     */
+    public const string INSTALLATION_MACHINE = 'This journal';
+
+    public function __construct(
+        private CurrentProject $projects,
+        private CurrentActor $actors,
+        private CurrentAuthorizer $authorizer,
+        private AgentProjects $agentProjects,
+        private ArrangementSetting $arrangement,
+    ) {}
+
     public function isListed(string $id): bool
     {
         foreach ($this->listed() as $project) {
@@ -34,5 +76,235 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             ]),
             Project::findListed(),
         );
+    }
+
+    public function locations(string $search, string|null $cursor): ProjectLocationPageData
+    {
+        if (! $this->mayStartAgents()) {
+            return new ProjectLocationPageData([], null);
+        }
+
+        $installation = $cursor === null ? $this->installationLocation()->filter(
+            fn (ProjectLocationData $location) => self::holds($location, $search),
+        )->toArray() : [];
+        $bindings = ProjectBinding::findStartLocationsAfter(
+            $search,
+            $this->agentProjectId(),
+            self::LOCATION_PAGE_MAXIMUM - count($installation),
+            $cursor,
+        );
+
+        return new ProjectLocationPageData(
+            [...$installation, ...array_map($this->bindingLocation(...), array_values($bindings->items()))],
+            $bindings->nextCursor()?->encode(),
+        );
+    }
+
+    public function workspaceFor(
+        string $sourceId,
+        ProjectSourceType $sourceType,
+        WorkspaceMode $mode,
+    ): ProjectWorkspace {
+        if (! $this->mayStartAgents()) {
+            throw ProjectLocationRefused::inaccessible();
+        }
+
+        return match ($sourceType) {
+            ProjectSourceType::Installation => $this->installationWorkspace($sourceId, $mode),
+            ProjectSourceType::Binding => $this->bindingWorkspace($sourceId, $mode),
+            ProjectSourceType::Import => $this->importWorkspace($sourceId, $mode),
+        };
+    }
+
+    /**
+     * @throws ProjectLocationRefused
+     */
+    private function installationWorkspace(string $sourceId, WorkspaceMode $mode): ProjectWorkspace
+    {
+        $environment = $this->installationEnvironment()->getOrThrow(ProjectLocationRefused::inaccessible());
+
+        if ($environment->id !== $sourceId) {
+            throw ProjectLocationRefused::inaccessible();
+        }
+
+        $this->arrangement->installationRefusal()->forAll(
+            fn (LocationRefusal $refusal) => throw ProjectLocationRefused::because($refusal),
+        );
+
+        if ($mode === WorkspaceMode::Worktree && ! $this->arrangement->offersInstallationWorktree()) {
+            throw ProjectLocationRefused::because(LocationRefusal::GitUnproved);
+        }
+
+        return $environment->installationWorkspace()->withMode($mode);
+    }
+
+    /**
+     * The ready import the starter named, on the journal host whose volume holds it; one not yet published reads as
+     * unavailable.
+     *
+     * @throws ProjectLocationRefused
+     */
+    private function importWorkspace(string $sourceId, WorkspaceMode $mode): ProjectWorkspace
+    {
+        $import = ProjectImport::query()->whereKey($sourceId)->first();
+
+        if ($import === null || $import->project_id === null || ! $this->mayUseProject($import->project_id)) {
+            throw ProjectLocationRefused::inaccessible();
+        }
+
+        if (! $import->isReady() || $import->environment_id === null) {
+            throw ProjectLocationRefused::because(LocationRefusal::ImportsUnavailable);
+        }
+
+        return new ProjectWorkspace(
+            $import->project_id,
+            $import->environment_id,
+            ProjectSourceType::Import,
+            $import->id,
+            $mode,
+        );
+    }
+
+    /**
+     * The exact binding the starter named, never another folder of its project.
+     *
+     * @throws ProjectLocationRefused
+     */
+    private function bindingWorkspace(string $sourceId, WorkspaceMode $mode): ProjectWorkspace
+    {
+        $binding = ProjectBinding::findStartLocation($sourceId)->getOrThrow(ProjectLocationRefused::inaccessible());
+
+        if (! $this->mayUseProject($binding->project_id)) {
+            throw ProjectLocationRefused::inaccessible();
+        }
+
+        self::bindingRefusal($binding)->forAll(
+            fn (LocationRefusal $refusal) => throw ProjectLocationRefused::because($refusal),
+        );
+
+        if ($mode === WorkspaceMode::Worktree) {
+            throw ProjectLocationRefused::because(LocationRefusal::GitUnproved);
+        }
+
+        return $binding->workspace($mode);
+    }
+
+    /**
+     * The installation's own environment as a start location, when the viewer may use the journal's own project.
+     *
+     * @return Option<ProjectLocationData>
+     */
+    private function installationLocation(): Option
+    {
+        return $this->installationEnvironment()->map(function (Environment $environment) {
+            $refusal = $this->arrangement->installationRefusal();
+            $hasWorktree = $this->arrangement->offersInstallationWorktree();
+
+            return new ProjectLocationData(
+                ProjectSourceType::Installation,
+                $environment->id,
+                Project::findForId($environment->project_id)->label,
+                $environment->label,
+                self::INSTALLATION_MACHINE,
+                $refusal->isEmpty(),
+                $hasWorktree,
+                $hasWorktree ? WorkspaceMode::cases() : [WorkspaceMode::Direct],
+                $refusal->map(fn (LocationRefusal $reason) => $reason->text())->getOrElse(null),
+                $hasWorktree ? null : LocationRefusal::GitUnproved->text(),
+                $this->arrangement->arrangement->isContained() ? null : LocationRefusal::HostOnly->text(),
+            );
+        });
+    }
+
+    /**
+     * The default environment of the journal's own project, when the viewer may use that project.
+     *
+     * @return Option<Environment>
+     */
+    private function installationEnvironment(): Option
+    {
+        return Project::findLocalWhenMade()
+            ->filter(fn (Project $project) => $this->mayUseProject($project->id))
+            ->map(fn (Project $project) => Environment::findDefaultOf($project->id));
+    }
+
+    private function bindingLocation(ProjectBinding $binding): ProjectLocationData
+    {
+        $refusal = self::bindingRefusal($binding);
+
+        return new ProjectLocationData(
+            ProjectSourceType::Binding,
+            $binding->id,
+            $binding->project_label,
+            (string) $binding->environment?->label,
+            $binding->machine_label,
+            $refusal->isEmpty(),
+            false,
+            [WorkspaceMode::Direct],
+            $refusal->map(fn (LocationRefusal $reason) => $reason->text())->getOrElse(null),
+            LocationRefusal::GitUnproved->text(),
+            $binding->runsContainersAt(CarbonImmutable::now()) ? null : LocationRefusal::TerminalOnly->text(),
+        );
+    }
+
+    /**
+     * Why an agent cannot be started in the binding's folder now: its machine is offline, or the folder is not set up
+     * or works in no environment yet.
+     *
+     * @return Option<LocationRefusal>
+     */
+    private static function bindingRefusal(ProjectBinding $binding): Option
+    {
+        if ($binding->isEnvironmentUnassigned()) {
+            return new Some(LocationRefusal::FolderPending);
+        }
+
+        return match ($binding->readinessAt(CarbonImmutable::now())) {
+            BindingReadiness::Ready => None::create(),
+            BindingReadiness::Pending => new Some(LocationRefusal::FolderPending),
+            BindingReadiness::Offline, BindingReadiness::Revoked => new Some(LocationRefusal::MachineOffline),
+        };
+    }
+
+    /**
+     * Whether the acting actor may make agents at all, as the commands that make one require.
+     */
+    private function mayStartAgents(): bool
+    {
+        return $this->authorizer->filterActions(AgentPolicy::class, Agent::class, [AccessType::Create]) !== [];
+    }
+
+    /**
+     * Whether the viewer may use the project: the selection shows it, and an agent stays in its own project.
+     */
+    private function mayUseProject(string $projectId): bool
+    {
+        $agentProjectId = $this->agentProjectId();
+
+        return $this->projects->selection()->includes($projectId)
+            && ($agentProjectId === null || $agentProjectId === $projectId);
+    }
+
+    /**
+     * The project of the acting agent, which it may not start outside of; none for a user.
+     */
+    private function agentProjectId(): string|null
+    {
+        $actor = $this->actors->actor();
+
+        return $actor->isAgent() ? $this->agentProjects->projectIdOf($actor->id) : null;
+    }
+
+    /**
+     * Whether the location's project, environment or machine holds the search, without regard to case.
+     */
+    private static function holds(ProjectLocationData $location, string $search): bool
+    {
+        $words = trim($search);
+
+        return $words === ''
+            || mb_stripos($location->label, $words) !== false
+            || mb_stripos($location->environment, $words) !== false
+            || mb_stripos($location->machine, $words) !== false;
     }
 }

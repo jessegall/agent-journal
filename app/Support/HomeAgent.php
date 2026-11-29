@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Agents\Data\AgentWorkspaceData;
 use App\Agents\Drivers\Enums\DriverSwitchStage;
 use App\Agents\Drivers\Enums\HoldReason;
 use App\Agents\Enums\AgentAction;
@@ -50,6 +51,8 @@ final readonly class HomeAgent
         public HoldReason $hold = HoldReason::None,
         // The effort the session runs at; none without a session.
         public string|null $sessionEffort = null,
+        // Where its next session starts, from the workspace chosen when it was made.
+        public AgentWorkspaceData|null $workspace = null,
     ) {}
 
     /**

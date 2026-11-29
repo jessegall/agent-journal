@@ -70,7 +70,6 @@ final class TestSelections
         return new ExecutionPolicy(
             ExecutionModeType::ProtectedHost,
             null,
-            '/workspaces/test',
             ExecutionBudgets::defaults(),
             [],
         );
