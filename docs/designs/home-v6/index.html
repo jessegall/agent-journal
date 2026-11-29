@@ -4992,13 +4992,17 @@ function bootHtml(c){const b=BOOT[c],nm=esc(MEM[agentOf(c)].name),P=PROG[progOf(
     <span class="mk15 bk20" data-st="working">${P.mk('s14')}</span>
     <h3>Starting ${nm}</h3>
     <ol class="bl20">${BOOT_STEPS.map(row).join('')}</ol>
-    <button type="button" class="lk td20 live" data-boottech="${c}" data-fk="boottech:${c}" aria-expanded="${b.open}" aria-controls="bt20-${c}"><span class="lb22">${BOOT_STEPS[Math.min(b.phase,2)]}</span><span class="dots22" aria-hidden="true"><i></i><i></i><i></i></span>${I('caret','s13')}</button>
-    ${b.open?`<div class="tl20" id="bt20-${c}">${b.log.map(([t,x,y])=>`<div class="dbg"><span class="tm">${t.slice(0,5)}</span><span class="mk8"><span class="dt"></span></span><span class="tx">${esc(x)} <i>· ${esc(y)}</i></span></div>`).join('')||'<div class="dbg"><span class="tx"><i>Nothing yet</i></span></div>'}</div>`:''}
   </div>`}
+/* Round 25 (user 33605): the log toggle sits where the composer will appear, under a short faint line, and opens upward;
+   the centred block holds only the steps, so nothing in it moves. */
+function bootBar(c){const b=BOOT[c];
+  return `<div class="bb25"><span class="hl25" aria-hidden="true"></span>
+    ${b.open?`<div class="tl20" id="bt20-${c}">${b.log.map(([t,x,y])=>`<div class="dbg"><span class="tm">${t.slice(0,5)}</span><span class="mk8"><span class="dt"></span></span><span class="tx">${esc(x)} <i>· ${esc(y)}</i></span></div>`).join('')||'<div class="dbg"><span class="tx"><i>Nothing yet</i></span></div>'}</div>`:''}
+    <button type="button" class="tx21 live td25" data-boottech="${c}" data-fk="boottech:${c}" aria-expanded="${b.open}" aria-controls="bt20-${c}"><span class="lb22">${BOOT_STEPS[Math.min(b.phase,2)]}</span><span class="dots22" aria-hidden="true"><i></i><i></i><i></i></span>${I('caret','s13')}</button></div>`}
 const r19Chat=chatHtml;
 chatHtml=function(c){if(BOOT[c]&&BOOT[c].phase<3)return bootHtml(c);return r19Chat(c)};
 const r19Composer=composer;
-composer=function(c){if(BOOT[c]&&BOOT[c].phase<3)return '';return r19Composer(c)};
+composer=function(c){if(BOOT[c]&&BOOT[c].phase<3)return bootBar(c);return r19Composer(c)};
 const clock=()=>{const d=new Date();return [d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':')};
 /* Plays the start: each step a moment, its log line under Log, then the composer. */
 window.bootChat=function(c){const run={};BOOT[c]={phase:0,open:false,log:[],run};STATE[c]='Starting';render();
@@ -5007,7 +5011,7 @@ window.bootChat=function(c){const run={};BOOT[c]={phase:0,open:false,log:[],run}
     b.phase=3;STATE[c]='Idle · waits for you';CONV[c].msgs.push(['ag','now',`${MEM[agentOf(c)].name} here. What should I work on?`]);render();focusFk('compose:'+c)};
   setTimeout(()=>next(0),1600)};
 WIRE_EXTRA.push(on=>on('[data-boottech]',b=>b.onclick=()=>{const k=BOOT[b.dataset.boottech];if(!k)return;k.open=!k.open;render();focusFk('boottech:'+b.dataset.boottech)}));
-STEPS.boot20=['39 · A new chat starting','Agent 4 was just started from New chat. Until it is ready there is no composer: the chat shows, centred both ways, Starting Agent 4 with its mark breathing, and its three steps, Preparing, Starting the agent and Ready, each ticked as it passes. Under them a Log disclosure, closed by default and offered only here: open it for one quiet line per step with its time. When it is ready the composer appears, focused, and Agent 4 says hello. Every chat started from New chat opens this way.',''];
+STEPS.boot20=['39 · A new chat starting','Agent 4 was just started from New chat. Until it is ready there is no composer: the chat shows, centred both ways, Starting Agent 4 with its mark breathing, and its three steps, Preparing, Starting the agent and Ready, each ticked as it passes; the block holds only that, so nothing in it moves. At the bottom, where the composer will appear, under a short faint line, the current step as a tiny faint entry with its working dots, like the one in the chat; it opens upward, one quiet line per step with its time, and closes again. When it is ready the composer appears, focused, and Agent 4 says hello. Every chat started from New chat opens this way.',''];
 Object.defineProperty(STEPS.boot20,2,{get:()=>`<button class="tbtn" data-again20>Play again</button>`});
 LOADERS.push(()=>{Object.keys(BOOT).forEach(k=>delete BOOT[k]);if(step!=='boot20')return;seed();
   const c=newChat7(),a=agentOf(c),n=PK[c].n;delete PK[c];delete NOSESS[c];MEM[a].name='Agent '+n;CONV[c].name='Agent '+n;MAINS.add(a);
@@ -5037,8 +5041,14 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .boot20 .td20:hover{color:var(--text-3)}
 .boot20 .td20 .i{width:11px;height:11px;color:inherit}
 .td20[aria-expanded=true] .i{transform:rotate(180deg)}
-.tl20{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:360px;max-width:calc(100vw - 48px);margin-top:6px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.tl20{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);width:360px;max-width:calc(100vw - 48px);text-align:left;display:flex;flex-direction:column;gap:2px;padding:8px 0;background:var(--bg)}
 .tl20 .dbg{cursor:default}
+/* Round 25: the bottom bar of a starting chat, the composer's place; its height stays, so the block never moves. */
+.bb25{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;height:64px;padding-top:12px;box-sizing:border-box}
+.bb25 .hl25{width:40px;height:1px;background:var(--line)}
+.bb25 .tl20{bottom:calc(100% - 6px)}
+.td25[aria-expanded=false] .i:last-child{transform:rotate(180deg)}
+.td25[aria-expanded=true] .i:last-child{transform:none}
 .sr20{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>`);
 const R20_NOTES=[['A new chat starting (round 20)','Until the agent is ready the chat has no composer. Centred both ways: the driver mark breathing, Starting Agent n, and three steps (Preparing, Starting the agent, Ready), each ticked as it passes, the current one with the working dot. Under them Log, closed by default and only offered in this state, with one line per step and its time. When ready, the composer appears, focused, and the agent says hello.']];
