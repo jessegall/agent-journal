@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Drivers\Commands\OpenJournalStart\OpenJournalStartCommand;
-use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Enums\SessionProcessStatus;
 use App\Hosts\Enums\HostProcessPurpose;
 use App\Models\Agents\AgentRuntime;
@@ -56,25 +55,5 @@ final class OpenJournalStartTest extends TestCase
             [$start->status, $start->host_id, $runtime->conversation_id !== null, $probe->purpose],
         );
         $this->journal->assertResult(null, $this->journal->asSystem(new OpenJournalStartCommand($opened->sessionId)));
-    }
-
-    public function test_a_claude_terminal_start_is_claimed_and_probed_by_the_journal_too(): void
-    {
-        $this->journal
-            ->owner()
-            ->chooseActiveAccounts()
-            ->showDriverArrangements()
-            ->idleAgent('Driven')
-            ->enrollHost('Mac', [base_path()]);
-
-        $this->journal->withAgent('Driven', fn (TestAgent $driven) => $driven
-            ->openRuntime('Mac', base_path(), driverType: DriverType::Terminal));
-        $opened = $this->journal->openedRuntimeOf('Driven');
-
-        $start = $this->journal->startOfSession($opened->sessionId);
-        $this->journal->assertResult(
-            [SessionProcessStatus::Starting, HostProcessPurpose::BuildProbe],
-            [$start->status, HostProcess::query()->where('session_process_id', $start->id)->sole()->purpose],
-        );
     }
 }

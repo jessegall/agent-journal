@@ -26,7 +26,7 @@ final class SignInReadersTest extends TestCase
         $reader = new ClaudeCodeSignInReader();
         $recordings = $this->journal->service(Recordings::class);
         $status = RecordedProgram::from(
-            $recordings->scenario(DefaultDrivers::CLAUDE_CODE, 'first-start'),
+            $recordings->scenario(DefaultDrivers::CLAUDE_CODE, 'headless-turn'),
             ['claude', 'auth', 'status', '--json'],
         );
         $printed = $status->printedOn('stdout');
@@ -61,7 +61,7 @@ final class SignInReadersTest extends TestCase
     {
         $recordings = $this->journal->service(Recordings::class);
         $status = RecordedProgram::from(
-            $recordings->scenario(DefaultDrivers::CLAUDE_CODE, 'first-start'),
+            $recordings->scenario(DefaultDrivers::CLAUDE_CODE, 'headless-turn'),
             ['claude', 'auth', 'status', '--json'],
         );
 
