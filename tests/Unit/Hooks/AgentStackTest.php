@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Hooks;
 
 use App\Access\Contracts\OperationPolicy;
+use App\Bus\Exceptions\HandlerAnswerRefused;
 use App\Hooks\Enums\AnswerType;
 use App\Links\Commands\UnlinkRecords\UnlinkRecordsCommand;
 use App\Profiles\Enums\AccessRuleType;
@@ -58,6 +59,7 @@ use Tests\Support\DomainBoot;
 use Tests\Support\TestActors;
 use Tests\Support\TestText;
 use Tests\TestCase;
+use Throwable;
 
 final class AgentStackTest extends TestCase
 {
@@ -282,33 +284,41 @@ final class AgentStackTest extends TestCase
     }
 
     /**
-     * Each answer is made when its test runs, once the texts it holds can be rendered.
+     * Each answer is made when its test runs, once the texts it holds can be rendered, with the refusal it meets: the
+     * hook refuses a passing allow and a second decision, and the answer frame refuses what is no answer at all.
      *
-     * @return array<string, array{Closure(): mixed}>
+     * @return array<string, array{Closure(): mixed, class-string<Throwable>}>
      */
     public static function refusedAnswers(): array
     {
         return [
-            'an allow' => [fn () => Decision::allow()],
-            'a yield after the decision' => [
+            'an allow' => [fn () => Decision::allow(), HookAnswerRefused::class],
+            'a second decision' => [
                 function () {
                     yield Decision::deny(TestText::of('Held.'));
 
-                    yield new ContextLine(TestText::of('Too late.'));
+                    yield Decision::deny(TestText::of('Held again.'));
                 },
+                HookAnswerRefused::class,
             ],
-            'a yielded thing that is no answer' => [function () {
-                yield 3;
-            }],
+            'a yielded thing that is no answer' => [
+                function () {
+                    yield 3;
+                },
+                HandlerAnswerRefused::class,
+            ],
         ];
     }
 
+    /**
+     * @param  class-string<Throwable>  $refusal
+     */
     #[DataProvider('refusedAnswers')]
-    public function test_an_answer_a_state_may_not_give_is_refused(Closure $answer): void
+    public function test_an_answer_a_state_may_not_give_is_refused(Closure $answer, string $refusal): void
     {
         $stack = $this->stack($this->ready(), $this->frame('top', new StopAnswerState($answer())));
 
-        $this->expectException(HookAnswerRefused::class);
+        $this->expectException($refusal);
 
         $stack->answer($this->stop(), TestText::renderer());
     }
@@ -322,7 +332,7 @@ final class AgentStackTest extends TestCase
         })();
         $stack = $this->stack($this->ready(), $this->frame('top', new StopAnswerState($steps)));
 
-        $this->expectException(HookAnswerRefused::class);
+        $this->expectException(HandlerAnswerRefused::class);
 
         $stack->answer($this->stop(), TestText::renderer());
     }
