@@ -12,7 +12,7 @@ use App\Contracts\Events\Event;
 use App\Exceptions\AmbiguousDomainRoot;
 use App\Support\DomainRegistry;
 use App\Support\Exports as DeclaredExports;
-use Domain\Tasks\Contracts\TaskVisibility as TaskResolverContract;
+use Domain\Tasks\Contracts\TaskVisibility as TaskVisibilityContract;
 use Domain\Tasks\Events\TaskFinished;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Resolvers\TaskVisibility;
@@ -39,10 +39,10 @@ final class ExportsTest extends TestCase
         $checked = ExportValidator::check(
             'Tasks',
             'Domain\\Tasks',
-            DeclaredExports::make()->contracts('\\'.TaskResolverContract::class)->build(),
+            DeclaredExports::make()->contracts('\\'.TaskVisibilityContract::class)->build(),
         );
 
-        $this->assertSame([TaskResolverContract::class], $checked->contracts);
+        $this->assertSame([TaskVisibilityContract::class], $checked->contracts);
     }
 
     public function test_a_name_that_does_not_exist_is_refused_with_its_list(): void
@@ -58,9 +58,9 @@ final class ExportsTest extends TestCase
 
     public function test_a_name_of_a_neighbouring_namespace_with_the_same_start_is_refused(): void
     {
-        $this->expectExceptionObject(InvalidExports::outsideOwner('Task', TaskResolverContract::class, 'Domain\\Task'));
+        $this->expectExceptionObject(InvalidExports::outsideOwner('Task', TaskVisibilityContract::class, 'Domain\\Task'));
 
-        ExportValidator::check('Task', 'Domain\\Task', DeclaredExports::make()->contracts(TaskResolverContract::class)->build());
+        ExportValidator::check('Task', 'Domain\\Task', DeclaredExports::make()->contracts(TaskVisibilityContract::class)->build());
     }
 
     public function test_a_domain_exporting_another_owners_class_cannot_be_registered(): void

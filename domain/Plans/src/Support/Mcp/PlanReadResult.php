@@ -10,9 +10,9 @@ use App\Mcp\Contracts\TextFields;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Continuation;
 use App\Mcp\Support\ToolArguments;
-use Domain\Plans\Contracts\PlanDetailsResolver;
+use Domain\Plans\Contracts\PlanResolver;
+use Domain\Plans\Values\PhaseDetails;
 use Domain\Plans\Values\PlanDetails;
-use Domain\Plans\Values\PlanPhaseTasks;
 
 /**
  * Presents the same plan details for the tool and resource.
@@ -28,7 +28,7 @@ final readonly class PlanReadResult
     private const int INLINE_TEXT_BYTES = 600;
 
     public function __construct(
-        private PlanDetailsResolver $plans,
+        private PlanResolver $plans,
         private Continuations $continuations,
         private TextFields $fields,
     ) {}
@@ -67,7 +67,7 @@ final readonly class PlanReadResult
     {
         $phases = $position->offset === 0 ? $plan->phases : array_values(array_filter(
             $plan->phases,
-            fn (PlanPhaseTasks $phase) => $phase->taskIds !== [],
+            fn (PhaseDetails $phase) => $phase->taskIds !== [],
         ));
 
         $phaseOffset = (int) $position->filters['phase_offset'];
@@ -152,7 +152,7 @@ final readonly class PlanReadResult
     /**
      * @return array<string, mixed>
      */
-    private function phase(PlanPhaseTasks $phase): array
+    private function phase(PhaseDetails $phase): array
     {
         return [
             'phase_id' => $phase->id,

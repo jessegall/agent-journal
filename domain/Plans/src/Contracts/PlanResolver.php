@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Contracts;
 
+use App\CommandRules\Enums\ReadView;
 use App\Exceptions\AgentActorRequired;
 use App\Support\Layout\LayoutRowData;
+use Domain\Plans\Exceptions\PhaseMissing;
+use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Values\AssignedPlanFilters;
 use Domain\Plans\Values\AssignedPlanList;
+use Domain\Plans\Values\PhaseDetails;
+use Domain\Plans\Values\PlanDetails;
 use Domain\Plans\Values\PlanFilters;
 use Domain\Plans\Values\PlanList;
 
@@ -17,6 +22,8 @@ use Domain\Plans\Values\PlanList;
  */
 interface PlanResolver
 {
+    public const int TASKS_PER_READ = 50;
+
     /**
      * The plans that match the filters.
      */
@@ -36,4 +43,16 @@ interface PlanResolver
      * @throws AgentActorRequired
      */
     public function assignedToCaller(AssignedPlanFilters $filters): AssignedPlanList;
+
+    /**
+     * The plan with the task references of its phases from the offset, at most 50.
+     *
+     * @throws PlanMissing
+     */
+    public function plan(string $planId, ReadView $view, int $taskOffset = 0): PlanDetails;
+
+    /**
+     * @throws PhaseMissing
+     */
+    public function phase(string $phaseId): PhaseDetails;
 }

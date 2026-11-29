@@ -23,7 +23,6 @@ use Domain\Plans\Events\PhaseRevisionAdvanced;
 use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Exceptions\PhaseRevisionChanged;
 use Domain\Plans\Values\PhaseDetails;
-use Domain\Plans\Values\PlanPhaseTasks;
 use Domain\Plans\Values\PlanProgress;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -168,9 +167,9 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
      *
      * @param  list<string>  $ids
      */
-    public function withTasks(array $ids): PlanPhaseTasks
+    public function withTasks(array $ids): PhaseDetails
     {
-        return new PlanPhaseTasks($this->id, $this->number, $this->title, $this->revision, $ids);
+        return new PhaseDetails($this->id, $this->plan_id, $this->number, $this->title, $this->revision, $ids);
     }
 
     /**

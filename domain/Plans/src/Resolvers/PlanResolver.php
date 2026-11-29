@@ -8,6 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\AssigneeResolver;
 use App\Assignments\Contracts\AssignmentResolver;
 use App\Assignments\Contracts\AssignmentTransaction;
+use App\CommandRules\Enums\ReadView;
 use App\Stacks\Contracts\Work\CurrentState;
 use App\Stacks\Frames\Frame;
 use App\Stacks\References\SubjectReference;
@@ -15,12 +16,17 @@ use App\Support\AssigneeIdentity;
 use App\Support\Layout\LayoutRowData;
 use App\Support\NumberedPage;
 use Domain\Plans\Contracts\PlanResolver as PlanResolverContract;
+use Domain\Plans\Exceptions\PhaseMissing;
+use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Models\Phase;
+use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\States\WorkOnPlanState;
 use Domain\Plans\Values\AssignedPlanFilters;
 use Domain\Plans\Values\AssignedPlanList;
+use Domain\Plans\Values\PhaseDetails;
 use Domain\Plans\Values\PlanCard;
+use Domain\Plans\Values\PlanDetails;
 use Domain\Plans\Values\PlanFilters;
 use Domain\Plans\Values\PlanList;
 use Domain\Plans\Values\PlanSelection;
@@ -84,19 +90,6 @@ final readonly class PlanResolver implements PlanResolverContract
             ->finish())->all());
     }
 
-    /**
-     * The plans a list counts and shows: by its search, and by its states when it names any.
-     *
-     * @return Builder<Plan>
-     */
-    private function listed(PlanFilters $filters): Builder
-    {
-        return Plan::query()->matching($filters->search)->when(
-            $filters->states !== [],
-            fn (Builder $query) => $query->inStates($filters->states),
-        );
-    }
-
     public function assignedToCaller(AssignedPlanFilters $filters): AssignedPlanList
     {
         $holder = AssigneeIdentity::of($this->actors->actor());
@@ -110,6 +103,56 @@ final readonly class PlanResolver implements PlanResolverContract
 
             return new AssignedPlanList($this->cardsOf($plans, $focused), $filters->page, $total);
         });
+    }
+
+    /**
+     * One plan's card, with the same progress and current phase every list of plans shows.
+     */
+    public function cardOf(Plan $plan): PlanCard
+    {
+        return $this->cardsOf($plan->newCollection([$plan]), $this->focusedPlanId())[0];
+    }
+
+    /**
+     * The cards of these plans, with the same progress and current phase every list of plans shows.
+     *
+     * @param  EloquentCollection<int, Plan>  $plans
+     * @return list<PlanCard>
+     */
+    public function cardsOfPlans(EloquentCollection $plans): array
+    {
+        return $this->cardsOf($plans, $this->focusedPlanId());
+    }
+
+    public function plan(string $planId, ReadView $view, int $taskOffset = 0): PlanDetails
+    {
+        $this->actors->actor();
+        $plan = Plan::query()->findOr($planId, PlanMissing::throwing()->withId($planId));
+        $card = $this->cardOf($plan);
+        [$phases, $nextTaskOffset] = $this->phaseWindow($plan, $taskOffset);
+
+        return $plan->details($card, $phases, $nextTaskOffset, $view->includesText());
+    }
+
+    public function phase(string $phaseId): PhaseDetails
+    {
+        $this->actors->actor();
+        $phase = Phase::query()->findOr($phaseId, PhaseMissing::throwing()->withId($phaseId));
+
+        return $phase->details();
+    }
+
+    /**
+     * The plans a list counts and shows: by its search, and by its states when it names any.
+     *
+     * @return Builder<Plan>
+     */
+    private function listed(PlanFilters $filters): Builder
+    {
+        return Plan::query()->matching($filters->search)->when(
+            $filters->states !== [],
+            fn (Builder $query) => $query->inStates($filters->states),
+        );
     }
 
     /**
@@ -158,25 +201,6 @@ final readonly class PlanResolver implements PlanResolverContract
     }
 
     /**
-     * One plan's card, with the same progress and current phase every list of plans shows.
-     */
-    public function cardOf(Plan $plan): PlanCard
-    {
-        return $this->cardsOf($plan->newCollection([$plan]), $this->focusedPlanId())[0];
-    }
-
-    /**
-     * The cards of these plans, with the same progress and current phase every list of plans shows.
-     *
-     * @param  EloquentCollection<int, Plan>  $plans
-     * @return list<PlanCard>
-     */
-    public function cardsOfPlans(EloquentCollection $plans): array
-    {
-        return $this->cardsOf($plans, $this->focusedPlanId());
-    }
-
-    /**
      * Builds the cards with a fixed number of queries, none of them over tasks or over every phase: each plan's
      * current phase from the phase tallies in one grouped query, and the plans' assignments with their holders' names
      * through Core.
@@ -198,5 +222,36 @@ final readonly class PlanResolver implements PlanResolverContract
             $holders->forRecord($plan->assignmentIdentity()),
             $focused->getOrElse(null) === $plan->id,
         ))->all());
+    }
+
+    /**
+     * The plan's phases with the task references from the offset, at most 50 in all, and the offset after them while
+     * more remain.
+     *
+     * @return array{0: list<PhaseDetails>, 1: int|null}
+     */
+    private function phaseWindow(Plan $plan, int $taskOffset): array
+    {
+        $phases = [];
+        $position = 0;
+        $end = $taskOffset + self::TASKS_PER_READ;
+
+        $planPhases = $plan->phases()->get();
+
+        $taskIdsByPhase = PhaseTask::resolveTaskIdsByPhase(
+            array_values(array_map(strval(...), $planPhases->modelKeys())),
+        );
+
+        foreach ($planPhases as $phase) {
+            $taskIds = $taskIdsByPhase[$phase->id];
+            $sliceStart = max($position, $taskOffset);
+            $phases[] = $phase->withTasks(array_slice($taskIds, $sliceStart - $position, max(0, $end - $sliceStart)));
+            $position += count($taskIds);
+        }
+
+        return [
+            $phases,
+            $position > $end ? $end : null,
+        ];
     }
 }

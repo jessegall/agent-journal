@@ -19,7 +19,7 @@ use App\Support\Layout\LayoutPartData;
 use App\Support\Layout\LayoutRowData;
 use App\Support\Layout\ListPage;
 use App\Support\Layout\ListPaging;
-use Domain\Tasks\Contracts\TaskListResolver;
+use Domain\Tasks\Contracts\TaskResolver;
 use Domain\Tasks\Data\TaskFiltersData;
 use Domain\Tasks\Enums\TaskHolderFilter;
 use Domain\Tasks\Enums\TaskStateGroup;
@@ -34,7 +34,7 @@ use Spatie\LaravelData\Optional;
 final readonly class TasksIndex extends TasksPage
 {
     public function __construct(
-        private TaskListResolver $tasks,
+        private TaskResolver $tasks,
         private DraftProducers $producers,
         private ProjectField $projectField,
         private ProjectRowLabel $projectLabel,

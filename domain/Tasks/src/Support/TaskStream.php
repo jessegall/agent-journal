@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
-use Domain\Tasks\Contracts\TaskHistoryResolver;
-use Domain\Tasks\Contracts\TaskLogResolver;
+use Domain\Tasks\Contracts\TaskActivityResolver;
 use Domain\Tasks\Data\TaskStreamEntryData;
 use Domain\Tasks\Data\TaskStreamPageData;
 use Domain\Tasks\Values\TaskLogLine;
@@ -22,8 +21,7 @@ final readonly class TaskStream
     public const int PAGE = 30;
 
     public function __construct(
-        private TaskHistoryResolver $history,
-        private TaskLogResolver $log,
+        private TaskActivityResolver $activity,
     ) {}
 
     public function page(string $taskId, string $before): TaskStreamPageData
@@ -91,7 +89,7 @@ final readonly class TaskStream
             ];
         }
 
-        $page = $this->history->historyOf($taskId, $before, self::PAGE);
+        $page = $this->activity->historyOf($taskId, $before, self::PAGE);
 
         return [
             'entries' => $page->entries,
@@ -112,8 +110,8 @@ final readonly class TaskStream
         }
 
         $page = $before === null
-            ? $this->log->newest($taskId, self::PAGE)
-            : $this->log->before($taskId, $before, self::PAGE);
+            ? $this->activity->newestLog($taskId, self::PAGE)
+            : $this->activity->logBefore($taskId, $before, self::PAGE);
 
         return [
             'entries' => $page->lines,

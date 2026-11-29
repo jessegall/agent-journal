@@ -18,7 +18,7 @@ use Carbon\CarbonImmutable;
 use Domain\Tasks\Commands\BindTaskCheck\BindTaskCheckCommand;
 use Domain\Tasks\Commands\RunTaskCheck\RunTaskCheckCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
-use Domain\Tasks\Contracts\TaskProofResolver;
+use Domain\Tasks\Contracts\TaskActivityResolver;
 use Domain\Tasks\Events\TaskCheckRecorded;
 use Domain\Tasks\Exceptions\TaskCheckRefused;
 use Domain\Tasks\Models\Task;
@@ -117,7 +117,7 @@ final class BindTaskCheckTest extends TestCase
 
         Event::assertDispatchedTimes(TaskCheckRecorded::class, 1);
 
-        $proofs = $this->app->make(TaskProofResolver::class)->proofsOf($task->id, null, 10)->proofs;
+        $proofs = $this->app->make(TaskActivityResolver::class)->proofsOf($task->id, null, 10)->proofs;
 
         $this->assertSame(
             [['acme verify', 'passed', 1]],

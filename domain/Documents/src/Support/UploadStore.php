@@ -9,6 +9,7 @@ use App\Sessions\Contracts\SessionProvenance;
 use App\Values\ProjectOwner;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Enums\UploadType;
+use Domain\Documents\Exceptions\DocumentBodyMissing;
 use Domain\Documents\Exceptions\UploadLimitReached;
 use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Models\TextUploadChunk;
@@ -79,5 +80,23 @@ final readonly class UploadStore
         $textUpload = TextUpload::findLocked($uploadId);
 
         return $textUpload->consume($type);
+    }
+
+    /**
+     * The text of a document, report or edit: the body given inline, or the sealed upload it names, consumed.
+     *
+     * @throws DocumentBodyMissing
+     */
+    public function bodyOf(string|null $body, string|null $uploadId, UploadType $type): string
+    {
+        if ($body !== null && $uploadId === null) {
+            return $body;
+        }
+
+        if ($body === null && $uploadId !== null) {
+            return $this->consume($uploadId, $type);
+        }
+
+        throw DocumentBodyMissing::forInput();
     }
 }

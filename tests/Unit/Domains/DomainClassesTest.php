@@ -23,6 +23,8 @@ final class DomainClassesTest extends TestCase
 {
     /**
      * The domains this test uses beside core.
+     *
+     * @return list<class-string<Domain>>
      */
     protected static function bootedDomains(): array
     {
@@ -60,7 +62,6 @@ final class DomainClassesTest extends TestCase
             'TaskMissing',
             'TaskAssignmentResolver',
             'TaskAssignmentCompletion',
-            'AssignedTaskResolver',
             'TaskCard',
             'TaskFilters',
             'TaskGraph',
@@ -71,23 +72,20 @@ final class DomainClassesTest extends TestCase
             'TaskGraphSuggestion',
             'TaskList',
             'TaskStatus',
-            'TaskListResolver',
-            'TaskDetailsResolver',
+            'TaskResolver',
             'TaskExecution',
             'TaskDetails',
             'TaskText',
             'TaskType',
             'TaskHolderFilter',
             'TaskStartCommitted',
-            'TaskHistoryResolver',
             'TaskHistoryPage',
             'TaskTransition',
             'TaskLogged',
-            'TaskLogResolver',
+            'TaskActivityResolver',
             'TaskLogPage',
             'TaskLogLine',
             'TaskCheckRecorded',
-            'TaskProofResolver',
             'TaskProofPage',
             'TaskProof',
             'TaskWaitChanged',
@@ -126,9 +124,7 @@ final class DomainClassesTest extends TestCase
             'PlanStatus',
             'PlanFinished',
             'PlanCancelled',
-            'PlanDetailsResolver',
             'PlanDetails',
-            'PlanPhaseTasks',
             'PhaseDetails',
             'PhaseMissing',
         ]];
@@ -155,7 +151,6 @@ final class DomainClassesTest extends TestCase
             'RuleStatus',
             'RuleMissing',
             'RuleNotProposed',
-            'RuleDetailsResolver',
             'RuleDetails',
         ]];
 

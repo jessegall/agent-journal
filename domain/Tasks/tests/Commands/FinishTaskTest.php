@@ -12,7 +12,7 @@ use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\CancelTask\CancelTaskCommand;
 use Domain\Tasks\Commands\FinishTask\FinishTaskCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
-use Domain\Tasks\Contracts\AssignedTaskResolver;
+use Domain\Tasks\Contracts\TaskResolver;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskBlocked;
 use Domain\Tasks\Events\TaskCancelled;
@@ -76,7 +76,7 @@ final class FinishTaskTest extends TestCase
             [$this->task->refresh()->status, $this->task->result_note],
         );
 
-        $this->assertTrue($this->app->make(AssignedTaskResolver::class)->currentForCaller()->isEmpty());
+        $this->assertTrue($this->app->make(TaskResolver::class)->currentForCaller()->isEmpty());
     }
 
     public function test_another_agent_and_a_note_past_its_limit_are_refused_and_the_task_still_runs(): void

@@ -15,7 +15,7 @@ use Domain\Plans\Enums\PlanType;
 final readonly class PlanDetails
 {
     /**
-     * @param  list<PlanPhaseTasks>  $phases
+     * @param  list<PhaseDetails>  $phases
      */
     public function __construct(
         public string $id,

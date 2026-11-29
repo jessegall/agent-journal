@@ -11,7 +11,7 @@ use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
-use Domain\Documents\Support\DocumentBody;
+use Domain\Documents\Support\UploadStore;
 use Domain\Documents\Values\CreatedRecord;
 
 final readonly class CreateDocumentHandler extends DocumentCommandHandler
@@ -19,13 +19,13 @@ final readonly class CreateDocumentHandler extends DocumentCommandHandler
     public function __construct(
         private RecordLinker $links,
         private SessionProvenance $provenance,
-        private DocumentBody $bodies,
+        private UploadStore $uploads,
     ) {}
 
     public function handle(CreateDocumentCommand $command): CreatedRecord
     {
         $actor = $command->dispatchedBy();
-        $body = $this->bodies->read($command->body, $command->uploadId, UploadType::DocumentBody);
+        $body = $this->uploads->bodyOf($command->body, $command->uploadId, UploadType::DocumentBody);
         $document = Document::create($actor, $command->owner());
 
         $document->startWith(DocumentRevision::create(

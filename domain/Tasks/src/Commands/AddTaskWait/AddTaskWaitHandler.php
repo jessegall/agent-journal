@@ -14,7 +14,6 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
 use Domain\Tasks\Models\TaskWaitHistory;
 use Domain\Tasks\Support\TaskGraphLock;
-use Domain\Tasks\Support\TaskWaitGraph;
 use Domain\Tasks\Support\TaskWaitGuard;
 
 final readonly class AddTaskWaitHandler extends TaskCommandHandler
@@ -22,7 +21,6 @@ final readonly class AddTaskWaitHandler extends TaskCommandHandler
     public function __construct(
         private TaskVisibility $tasks,
         private TaskGraphLock $lock,
-        private TaskWaitGraph $graph,
         private TaskWaitGuard $rules,
     ) {}
 
@@ -45,7 +43,7 @@ final readonly class AddTaskWaitHandler extends TaskCommandHandler
         $prerequisite = $this->rules->assertCanAdd($dependent, $locked, $command->prerequisiteTaskId);
         $prerequisite->assertSameProjectAs($dependent);
 
-        $this->graph->assertNoCycle($dependent, $prerequisite);
+        $this->rules->assertNoCycle($dependent, $prerequisite);
         $actor = $command->dispatchedBy();
         $wait = TaskWait::create($dependent, $prerequisite, $actor);
         TaskWaitHistory::create($wait, TaskWaitChange::Added, $actor, null, null);

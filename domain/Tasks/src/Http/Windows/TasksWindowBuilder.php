@@ -7,7 +7,7 @@ namespace Domain\Tasks\Http\Windows;
 use App\Reads\PageFormRequests;
 use App\Web\Creation\Contracts\WindowBuilder;
 use App\Web\Creation\SurfaceAttributeMap;
-use Domain\Tasks\Contracts\TaskListResolver;
+use Domain\Tasks\Contracts\TaskResolver;
 use Domain\Tasks\Data\TasksPaneData;
 use Domain\Tasks\Enums\TaskHolderFilter;
 use Domain\Tasks\Http\Requests\TasksRequest;
@@ -18,7 +18,7 @@ final readonly class TasksWindowBuilder implements WindowBuilder
     public function __construct(
         private PageFormRequests $requests,
         private SurfaceAttributeMap $policies,
-        private TaskListResolver $tasks,
+        private TaskResolver $tasks,
     ) {}
 
     public function build(Request $visit): TasksPaneData

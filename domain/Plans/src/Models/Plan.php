@@ -44,9 +44,9 @@ use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Exceptions\StartDenied;
+use Domain\Plans\Values\PhaseDetails;
 use Domain\Plans\Values\PlanCard;
 use Domain\Plans\Values\PlanDetails;
-use Domain\Plans\Values\PlanPhaseTasks;
 use Domain\Plans\Values\PlanProgress;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -388,7 +388,7 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
      * The plan as a read shows it: its card's progress, a window of its phases' tasks and, when the read asks, its
      * long texts.
      *
-     * @param  list<PlanPhaseTasks>  $phases
+     * @param  list<PhaseDetails>  $phases
      */
     public function details(PlanCard $card, array $phases, int|null $nextTaskOffset, bool $hasText): PlanDetails
     {

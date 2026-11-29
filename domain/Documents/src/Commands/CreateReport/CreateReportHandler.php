@@ -10,7 +10,7 @@ use App\Support\MarkdownText;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Models\Report;
-use Domain\Documents\Support\DocumentBody;
+use Domain\Documents\Support\UploadStore;
 use Domain\Documents\Values\CreatedRecord;
 
 final readonly class CreateReportHandler extends DocumentCommandHandler
@@ -18,13 +18,13 @@ final readonly class CreateReportHandler extends DocumentCommandHandler
     public function __construct(
         private RecordLinker $links,
         private SessionProvenance $provenance,
-        private DocumentBody $bodies,
+        private UploadStore $uploads,
     ) {}
 
     public function handle(CreateReportCommand $command): CreatedRecord
     {
         $actor = $command->dispatchedBy();
-        $body = $this->bodies->read($command->body, $command->uploadId, UploadType::ReportBody);
+        $body = $this->uploads->bodyOf($command->body, $command->uploadId, UploadType::ReportBody);
 
         $report = Report::create(
             $command->title,

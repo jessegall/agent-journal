@@ -7,7 +7,7 @@ namespace Domain\Tasks\Tests\Commands;
 use App\Bus\Contracts\CommandBus;
 use Domain\Tasks\Commands\LogTaskRun\LogTaskRunCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
-use Domain\Tasks\Contracts\TaskLogResolver;
+use Domain\Tasks\Contracts\TaskActivityResolver;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
@@ -59,10 +59,10 @@ final class LogTaskRunTest extends TestCase
             $this->runCommand(new LogTaskRunCommand($task->id, 1, "Line {$line}."));
         }
 
-        $log = $this->app->make(TaskLogResolver::class);
-        $newest = $log->newest($task->id, 2);
-        $older = $log->before($task->id, (int) $newest->olderBefore, 2);
-        $newer = $log->after($task->id, 3, 10);
+        $log = $this->app->make(TaskActivityResolver::class);
+        $newest = $log->newestLog($task->id, 2);
+        $older = $log->logBefore($task->id, (int) $newest->olderBefore, 2);
+        $newer = $log->logAfter($task->id, 3, 10);
 
         $this->assertSame(['Line 4.', 'Line 5.'], self::texts($newest->lines));
 

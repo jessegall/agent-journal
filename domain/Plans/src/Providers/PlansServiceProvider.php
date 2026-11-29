@@ -9,13 +9,11 @@ use App\Access\Values\ReadEntitlement;
 use App\Records\Contracts\RecordSummaries;
 use App\Support\ProjectCode;
 use App\Time\Contracts\VerificationTiming;
-use Domain\Plans\Contracts\PlanDetailsResolver as PlanDetailsResolverContract;
 use Domain\Plans\Contracts\PlanResolver as PlanResolverContract;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Exceptions\StartDenied;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Policies\PlanPolicy;
-use Domain\Plans\Resolvers\PlanDetailsResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\PhaseTiming;
 use Domain\Plans\Support\PlanSummaries;
@@ -33,7 +31,6 @@ final class PlansServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(PlanResolverContract::class, PlanResolver::class);
-        $this->app->scoped(PlanDetailsResolverContract::class, PlanDetailsResolver::class);
         $this->app->scoped(VerificationTiming::class, PhaseTiming::class);
     }
 

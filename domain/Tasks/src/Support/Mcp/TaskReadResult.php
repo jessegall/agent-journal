@@ -13,7 +13,7 @@ use App\Mcp\Support\ToolArguments;
 use App\Support\AssignmentData;
 use App\Support\AssignmentHolder;
 use App\Values\ReadRequest;
-use Domain\Tasks\Contracts\TaskDetailsResolver;
+use Domain\Tasks\Contracts\TaskResolver;
 use Domain\Tasks\Data\TaskDetails;
 use Domain\Tasks\Data\TaskExecutionData;
 use Domain\Tasks\Data\TaskText;
@@ -32,7 +32,7 @@ final readonly class TaskReadResult
     private const int INLINE_TEXT_BYTES = 3000;
 
     public function __construct(
-        private TaskDetailsResolver $tasks,
+        private TaskResolver $tasks,
         private Continuations $continuations,
         private TextFields $fields,
     ) {}

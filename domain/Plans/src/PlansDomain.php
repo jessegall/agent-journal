@@ -38,7 +38,6 @@ use Domain\Plans\Commands\AssignPlanWork\AssignPlanWorkCommand;
 use Domain\Plans\Commands\ReassignPlanWork\ReassignPlanWorkCommand;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Commands\UnassignPlanWork\UnassignPlanWorkCommand;
-use Domain\Plans\Contracts\PlanDetailsResolver;
 use Domain\Plans\Contracts\PlanResolver;
 use Domain\Plans\Data\PhaseReaderData;
 use Domain\Plans\Data\PlansPaneData;
@@ -103,7 +102,6 @@ use Domain\Plans\Values\PlanCard;
 use Domain\Plans\Values\PlanDetails;
 use Domain\Plans\Values\PlanFilters;
 use Domain\Plans\Values\PlanList;
-use Domain\Plans\Values\PlanPhaseTasks;
 use Domain\Plans\Values\PlanProgress;
 use Domain\Plans\Values\PlanSelection;
 use Domain\Tasks\Support\TaskType;
@@ -161,8 +159,7 @@ final class PlansDomain extends Domain implements
                 PlanReviewDecided::class,
             )
             ->contracts(
-                PlanResolver::class,
-                PlanDetailsResolver::class
+                PlanResolver::class
             )
             ->values(
                 PlanFilters::class,
@@ -176,7 +173,6 @@ final class PlansDomain extends Domain implements
                 PlanType::class,
                 PlanStatus::class,
                 PlanDetails::class,
-                PlanPhaseTasks::class,
                 PhaseDetails::class,
             )
             ->commands(

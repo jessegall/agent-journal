@@ -6,8 +6,8 @@ namespace Domain\Tasks\Support\Mcp;
 
 use App\CommandRules\Enums\ReadView;
 use App\Mcp\Data\ToolResult;
-use Domain\Tasks\Contracts\TaskDetailsResolver;
-use Domain\Tasks\Contracts\TaskLogResolver;
+use Domain\Tasks\Contracts\TaskActivityResolver;
+use Domain\Tasks\Contracts\TaskResolver;
 use Domain\Tasks\Exceptions\TaskPassageUnavailable;
 use Domain\Tasks\Models\TaskLogEntry;
 use Domain\Tasks\Values\TaskLogLine;
@@ -27,8 +27,8 @@ final readonly class TaskLogReadResult
     private const int CONTEXT_LINES = 3;
 
     public function __construct(
-        private TaskDetailsResolver $tasks,
-        private TaskLogResolver $log,
+        private TaskResolver $tasks,
+        private TaskActivityResolver $log,
     ) {}
 
     /**
@@ -50,8 +50,8 @@ final readonly class TaskLogReadResult
             'number' => $task->number,
             'location' => TaskLogLocation::of($line)->label(),
             'entry' => self::lineOf($line),
-            'before' => self::linesOf($this->log->before($taskId, $line->sequence, self::CONTEXT_LINES)->lines),
-            'after' => self::linesOf($this->log->after($taskId, $line->sequence, self::CONTEXT_LINES)->lines),
+            'before' => self::linesOf($this->log->logBefore($taskId, $line->sequence, self::CONTEXT_LINES)->lines),
+            'after' => self::linesOf($this->log->logAfter($taskId, $line->sequence, self::CONTEXT_LINES)->lines),
         ]);
     }
 

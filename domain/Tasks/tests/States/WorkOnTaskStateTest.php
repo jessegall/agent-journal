@@ -23,7 +23,7 @@ use Domain\Tasks\Commands\FinishTask\FinishTaskCommand;
 use Domain\Tasks\Commands\FocusTask\FocusTaskCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Commands\UnfocusTask\UnfocusTaskCommand;
-use Domain\Tasks\Contracts\AssignedTaskResolver;
+use Domain\Tasks\Contracts\TaskResolver;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskBlocked;
 use Domain\Tasks\Events\TaskCancelled;
@@ -276,7 +276,7 @@ final class WorkOnTaskStateTest extends TestCase
         $second = $tasks->createTask('Fix the hook');
         $this->journal->run(new StartTaskCommand($first->id));
         $this->journal->run(new StartTaskCommand($second->id));
-        $current = $this->app->make(AssignedTaskResolver::class);
+        $current = $this->app->make(TaskResolver::class);
 
         $this->assertSame($second->number, $current->currentForCaller()->get()->number);
 
@@ -301,7 +301,7 @@ final class WorkOnTaskStateTest extends TestCase
 
         $this->assertSame(["tasks.work {$blocked->id} 1", "tasks.work {$cancelled->id} 1"], $this->taskFrames());
 
-        $this->assertTrue($this->app->make(AssignedTaskResolver::class)->currentForCaller()->isEmpty());
+        $this->assertTrue($this->app->make(TaskResolver::class)->currentForCaller()->isEmpty());
     }
 
     #[TimeLimit(seconds: 3, reason: 'It runs three task commands through the bus, each with its stack transaction.')]
@@ -323,7 +323,7 @@ final class WorkOnTaskStateTest extends TestCase
 
         $this->assertSame(
             $first->number,
-            $this->app->make(AssignedTaskResolver::class)->currentForCaller()->get()->number,
+            $this->app->make(TaskResolver::class)->currentForCaller()->get()->number,
         );
     }
 

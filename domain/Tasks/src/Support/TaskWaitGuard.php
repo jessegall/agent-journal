@@ -14,10 +14,13 @@ use Domain\Tasks\Models\TaskWait;
 use Domain\Tasks\Policies\TaskPolicy;
 
 /**
- * The rules every change of a wait follows, whether one wait changes or several at once.
+ * The rules every change of a wait follows, whether one wait changes or several at once, and the walk that refuses a
+ * wait that would close a cycle; run under the graph lock, so no other change moves the graph meanwhile.
  */
 final readonly class TaskWaitGuard
 {
+    public const int MOST_TASKS_WALKED = 5000;
+
     public function __construct(private CurrentAuthorizer $authorizer) {}
 
     /**
@@ -79,5 +82,35 @@ final readonly class TaskWaitGuard
         }
 
         return $wait;
+    }
+
+    /**
+     * @throws TaskWaitRefused
+     */
+    public function assertNoCycle(Task $dependent, Task $prerequisite): void
+    {
+        $seen = [$prerequisite->id => true];
+        $lastShown = [$prerequisite->id];
+
+        while ($lastShown !== []) {
+            $next = array_values(array_filter(
+                TaskWait::resolvePrerequisiteIdsOf($lastShown, self::MOST_TASKS_WALKED),
+                fn (string $id) => ! isset($seen[$id]),
+            ));
+
+            if (in_array($dependent->id, $next, true)) {
+                throw TaskWaitRefused::wouldCycle($dependent->number, $prerequisite->number);
+            }
+
+            foreach ($next as $id) {
+                $seen[$id] = true;
+            }
+
+            if (count($seen) > self::MOST_TASKS_WALKED) {
+                throw TaskWaitRefused::tooDeep($dependent->number);
+            }
+
+            $lastShown = $next;
+        }
     }
 }

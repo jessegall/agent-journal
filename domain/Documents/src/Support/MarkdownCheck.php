@@ -8,8 +8,15 @@ use App\Skills\Exceptions\MarkdownInvalid;
 use App\Support\MarkdownText;
 use Domain\Documents\Exceptions\DraftMarkdownInvalid;
 
+/**
+ * Checks a draft's Markdown before it is published: a fence left open, a table row with the wrong number of cells or a
+ * table without its line of dashes refuses the draft with the lines to fix.
+ */
 final class MarkdownCheck
 {
+    /**
+     * @throws DraftMarkdownInvalid
+     */
     public static function publication(string $text): MarkdownText
     {
         try {

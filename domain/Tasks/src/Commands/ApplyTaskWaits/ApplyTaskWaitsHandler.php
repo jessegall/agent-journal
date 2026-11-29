@@ -14,7 +14,6 @@ use Domain\Tasks\Models\TaskWait;
 use Domain\Tasks\Models\TaskWaitHistory;
 use Domain\Tasks\Support\TaskGraphLock;
 use Domain\Tasks\Support\TaskGraphVersion;
-use Domain\Tasks\Support\TaskWaitGraph;
 use Domain\Tasks\Support\TaskWaitGuard;
 use Domain\Tasks\Values\TaskWaitPair;
 
@@ -24,7 +23,6 @@ final readonly class ApplyTaskWaitsHandler extends TaskCommandHandler
         private TaskGraphLock $lock,
         private TaskGraphVersion $version,
         private TaskWaitGuard $rules,
-        private TaskWaitGraph $graph,
     ) {}
 
     /**
@@ -81,7 +79,7 @@ final readonly class ApplyTaskWaitsHandler extends TaskCommandHandler
                 $pair->prerequisiteTaskId,
             );
 
-            $this->graph->assertNoCycle($dependent, $prerequisite);
+            $this->rules->assertNoCycle($dependent, $prerequisite);
             $wait = TaskWait::create($dependent, $prerequisite, $actor);
             TaskWaitHistory::create($wait, TaskWaitChange::Added, $actor, null, $batchId);
         }

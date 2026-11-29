@@ -22,7 +22,6 @@ use App\Support\Exports;
 use App\Support\SearchSource;
 use Domain\Rules\Commands\ApproveRule\ApproveRuleCommand;
 use Domain\Rules\Commands\DenyRule\DenyRuleCommand;
-use Domain\Rules\Contracts\RuleDetailsResolver;
 use Domain\Rules\Contracts\RuleResolver;
 use Domain\Rules\Data\RulesPaneData;
 use Domain\Rules\Enums\RuleStatus;
@@ -80,7 +79,7 @@ final class RulesDomain extends Domain implements
     {
         return Exports::make()
             ->events(RuleApproved::class, RuleDenied::class, RuleRemoved::class)
-            ->contracts(RuleResolver::class, RuleDetailsResolver::class)
+            ->contracts(RuleResolver::class)
             ->values(
                 RuleFilters::class,
                 RuleDetails::class,

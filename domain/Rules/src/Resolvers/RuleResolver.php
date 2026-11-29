@@ -9,7 +9,9 @@ use App\Support\Layout\LayoutRowData;
 use App\Support\NumberedPage;
 use App\Web\Values\PaneExcerpt;
 use Domain\Rules\Contracts\RuleResolver as RuleResolverContract;
+use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Models\Rule;
+use Domain\Rules\Values\RuleDetails;
 use Domain\Rules\Values\RuleFilters;
 use Domain\Rules\Values\RuleList;
 use Domain\Rules\Values\RuleView;
@@ -25,7 +27,9 @@ use PhpOption\Option;
 #[Scoped]
 final readonly class RuleResolver implements RuleResolverContract
 {
-    public function __construct(private CurrentActor $actors) {}
+    public function __construct(
+        private CurrentActor $actors,
+    ) {}
 
     /**
      * @return list<Rule>
@@ -67,6 +71,22 @@ final readonly class RuleResolver implements RuleResolverContract
             ->label(PaneExcerpt::of($rule->text))
             ->value("Rule {$rule->number}")
             ->finish())->all());
+    }
+
+    public function rule(string $ruleId): RuleDetails
+    {
+        $this->actors->actor();
+        $rule = Rule::query()->findOr($ruleId, RuleMissing::throwing()->withId($ruleId));
+        $replaced = $rule->replaces_rule_id === null ? null : Rule::query()->find($rule->replaces_rule_id);
+
+        return $rule->details($replaced?->number);
+    }
+
+    public function activeCount(): int
+    {
+        $this->actors->actor();
+
+        return Rule::query()->active()->count();
     }
 
     /** @return Builder<Rule> */

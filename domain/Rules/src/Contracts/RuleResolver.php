@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Rules\Contracts;
 
 use App\Support\Layout\LayoutRowData;
+use Domain\Rules\Exceptions\RuleMissing;
+use Domain\Rules\Values\RuleDetails;
 use Domain\Rules\Values\RuleFilters;
 use Domain\Rules\Values\RuleList;
 
@@ -26,4 +28,14 @@ interface RuleResolver
      * @return list<LayoutRowData>
      */
     public function preview(RuleFilters $filters, int $limit): array;
+
+    /**
+     * @throws RuleMissing
+     */
+    public function rule(string $ruleId): RuleDetails;
+
+    /**
+     * How many rules hold now.
+     */
+    public function activeCount(): int;
 }

@@ -33,15 +33,11 @@ use App\Support\Exports;
 use App\Support\SearchSource;
 use Domain\Comments\CommentsDomain;
 use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
-use Domain\Tasks\Contracts\AssignedTaskResolver;
+use Domain\Tasks\Contracts\TaskActivityResolver;
 use Domain\Tasks\Contracts\TaskAssignmentResolver;
-use Domain\Tasks\Contracts\TaskDetailsResolver;
 use Domain\Tasks\Contracts\TaskGraphResolver;
-use Domain\Tasks\Contracts\TaskHistoryResolver;
-use Domain\Tasks\Contracts\TaskListResolver;
-use Domain\Tasks\Contracts\TaskLogResolver;
 use Domain\Tasks\Contracts\TaskProgressCounter;
-use Domain\Tasks\Contracts\TaskProofResolver;
+use Domain\Tasks\Contracts\TaskResolver;
 use Domain\Tasks\Contracts\TaskRunEndEvent;
 use Domain\Tasks\Contracts\TaskStateEvent;
 use Domain\Tasks\Contracts\TaskVisibility;
@@ -232,16 +228,12 @@ final class TasksDomain extends Domain implements
                 TaskStateEvent::class,
                 TaskRunEndEvent::class,
                 TaskProgressCounter::class,
-                TaskHistoryResolver::class,
-                TaskLogResolver::class,
-                TaskProofResolver::class,
+                TaskActivityResolver::class,
                 TaskWaitResolver::class,
                 TaskGraphResolver::class,
                 TaskVisibility::class,
                 TaskAssignmentResolver::class,
-                AssignedTaskResolver::class,
-                TaskListResolver::class,
-                TaskDetailsResolver::class,
+                TaskResolver::class,
             )
             ->values(
                 TaskProgress::class,

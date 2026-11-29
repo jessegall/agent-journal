@@ -15,9 +15,8 @@ use App\Support\NumberedPage;
 use App\Support\RecordIdentity;
 use App\Web\Creation\Contracts\PageBuilder;
 use Domain\Comments\Contracts\CommentResolver;
-use Domain\Tasks\Contracts\TaskDetailsResolver;
-use Domain\Tasks\Contracts\TaskListResolver;
-use Domain\Tasks\Contracts\TaskProofResolver;
+use Domain\Tasks\Contracts\TaskActivityResolver;
+use Domain\Tasks\Contracts\TaskResolver;
 use Domain\Tasks\Contracts\TaskWaitResolver;
 use Domain\Tasks\Data\TaskActionsData;
 use Domain\Tasks\Data\TaskFiltersData;
@@ -58,14 +57,13 @@ final readonly class TaskPageBuilder implements PageBuilder
 
     public function __construct(
         private PageFormRequests $requests,
-        private TaskDetailsResolver $details,
+        private TaskResolver $tasks,
         private SlotSections $slots,
         private TaskStream $stream,
-        private TaskProofResolver $proofs,
+        private TaskActivityResolver $proofs,
         private CommentResolver $comments,
         private TaskWaitResolver $waits,
         private CurrentAuthorizer $authorizer,
-        private TaskListResolver $list,
         private TasksIndex $index,
         private TasksShow $layout,
     ) {}
@@ -83,7 +81,7 @@ final readonly class TaskPageBuilder implements PageBuilder
             $taskId = $input->taskId();
 
             $reader = TaskReaderData::fromDetails(
-                $this->details->details($taskId, ReadView::Context),
+                $this->tasks->details($taskId, ReadView::Context),
                 $this->actionsOf($taskId),
                 $this->comments->list(new RecordIdentity(Task::linkType(), $taskId), $input->commentsPage()),
                 $this->slots->sectionsIn('tasks.task', 'inspector'),
@@ -186,7 +184,7 @@ final readonly class TaskPageBuilder implements PageBuilder
         $hasEnded = $task->status->hasEnded();
         $search = $input->prerequisiteSearch();
 
-        $choices = $search === '' || $hasEnded ? [] : $this->list->list(
+        $choices = $search === '' || $hasEnded ? [] : $this->tasks->list(
             new TaskFilters(search: $search, page: new NumberedPage(1, self::CHOICES)),
         )->cards;
 
