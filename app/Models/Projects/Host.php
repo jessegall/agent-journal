@@ -25,12 +25,14 @@ use App\Events\Connections\HostUpgradeInstructed;
 use App\Exceptions\HostCredentialRefused;
 use App\Exceptions\HostUnavailable;
 use App\Exceptions\StartRefused;
+use App\Files\Values\RelativeWorkspacePath;
 use App\Hosts\Data\FailedHostCallData;
 use App\Hosts\Exceptions\HostUpgradeRefused;
 use App\Hosts\InstructionSignature;
 use App\Hosts\Protocol\HostInstructionType;
 use App\Hosts\Protocol\HostProtocol;
 use App\Hosts\Values\HostLinkFailure;
+use App\Models\Agents\Agent;
 use App\Models\Hosts\HostInstruction;
 use App\Models\Hosts\HostProcess;
 use App\Models\Support\JournalModel;
@@ -835,7 +837,67 @@ final class Host extends JournalModel implements ReadableModel
         return new StartPlace($host->id, $host->startFolder());
     }
 
+    public static function resolveScratchStart(
+        Agent $agent,
+        string $driver,
+        ExecutionModeType $placement,
+        DriverType $driverType,
+    ): StartPlace {
+        $host = $agent->scratch_host_id === null
+            ? self::findScratchHost($placement)
+            : self::findKeptScratchHost($agent->scratch_host_id, $placement);
+
+        if ($host === null) {
+            throw HostUnavailable::forStart($driver, $driverType);
+        }
+
+        return new StartPlace($host->id, $host->scratchFolderFor($agent));
+    }
+
+    public function scratchFolderFor(Agent $agent): string
+    {
+        return RelativeWorkspacePath::agentScratch($agent->id)->under(rtrim($this->startFolder(), '/'));
+    }
+
+    public static function findScratchHost(ExecutionModeType $placement): self|null
+    {
+        return self::query()->availableForScratch($placement)->orderBy('id')->first();
+    }
+
+    private static function findKeptScratchHost(string $id, ExecutionModeType $placement): self|null
+    {
+        $host = self::query()->find($id);
+
+        if ($host !== null && $host->isRevoked()) {
+            return self::findScratchHost($placement);
+        }
+
+        return self::query()->availableForScratch($placement)->find($id);
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function availableForScratch(Builder $query, ExecutionModeType $placement): void
+    {
+        $arrangement = $placement === ExecutionModeType::RequiredContainer
+            ? ArrangementType::Contained
+            : ArrangementType::Local;
+
+        $query->unrevoked()->enrolled()->reachable()->where('arrangement', $arrangement);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function reachable(Builder $query): void
+    {
+        $query->whereNull('failing_since')->whereNull('link_failure');
+    }
 
     /**
      * Hosts enrolled to run this journal's own agents: no project binding names them, so none is a folder's relay.

@@ -103,7 +103,7 @@ final readonly class StartAgentHandler implements CommandHandler
         $this->sessions->reserveStart(Agent::query()->findOrFail($request->agentId));
         $agent = Agent::query()->findOrFail($request->agentId);
         $workspace = FrozenWorkspace::ofAgent($agent);
-        $runtime = $this->hostRuntimeOf($request, $workspace);
+        $runtime = $this->hostRuntimeOf($request, $agent, $workspace);
 
         if (DriverSwitch::findOpenOf($agent->id)?->stage->blocksWriter() === true) {
             throw AgentBusy::forAgent($agent->id);
@@ -160,7 +160,7 @@ final readonly class StartAgentHandler implements CommandHandler
      * @throws HostUnavailable
      * @throws StartRefused
      */
-    private function hostRuntimeOf(StartRequest $request, Option $workspace): RuntimeIntent|null
+    private function hostRuntimeOf(StartRequest $request, Agent $agent, Option $workspace): RuntimeIntent|null
     {
         if ($request->origin !== StartOriginType::MainStart) {
             return null;
@@ -169,12 +169,14 @@ final readonly class StartAgentHandler implements CommandHandler
         $driver = $request->selection->driver;
         $build = $this->builds->versionOf($driver);
 
-        $place = Host::resolveRunningStart(
-            $workspace->get(),
-            $driver,
-            $request->execution()->mode,
-            $request->driverType,
-        );
+        $placement = $request->execution()->mode;
+
+        if ($workspace->isDefined()) {
+            $place = Host::resolveRunningStart($workspace->get(), $driver, $placement, $request->driverType);
+        } else {
+            $place = Host::resolveScratchStart($agent, $driver, $placement, $request->driverType);
+            $agent->keepScratchHost($place->hostId);
+        }
 
         return new RuntimeIntent(
             $place->hostId,

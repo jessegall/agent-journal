@@ -18,6 +18,7 @@ use App\Contracts\Events\EventSource;
 use App\Events\Sessions\AgentDriverTypePreferred;
 use App\Events\Sessions\AgentRetired;
 use App\Events\Sessions\AgentRuntimeAdopted;
+use App\Events\Sessions\AgentScratchHostKept;
 use App\Exceptions\ModelMissing;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
@@ -55,6 +56,7 @@ use PhpOption\Some;
  * @property ProjectSourceType|null $source_type
  * @property string|null $source_id
  * @property WorkspaceMode|null $workspace_mode
+ * @property string|null $scratch_host_id
  * @property CarbonImmutable|null $retired_at
  * @property string|null $current_session_id
  * @property int $runtime_generation
@@ -121,6 +123,17 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Mutations ]----------
+
+    public function keepScratchHost(string $hostId): void
+    {
+        if ($this->scratch_host_id === $hostId) {
+            return;
+        }
+
+        $this->scratch_host_id = $hostId;
+        $this->saveAndAssert();
+        $this->raise(new AgentScratchHostKept($this->id, $hostId));
+    }
 
     /**
      * The driver type this agent's starts use from now on when they name none, kept once a start that asked to save it

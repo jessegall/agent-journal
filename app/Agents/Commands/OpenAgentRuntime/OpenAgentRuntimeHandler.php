@@ -85,6 +85,10 @@ final readonly class OpenAgentRuntimeHandler implements CommandHandler
         $agent = Agent::query()->findOrFail($command->agentId);
         $workspace = FrozenWorkspace::ofAgent($agent);
 
+        if ($workspace->isEmpty()) {
+            throw StartRootRefused::unassignedAgent();
+        }
+
         // The built-in profiles are installed by the first read of one, so the agent's profile exists from here on.
         $policy = $this->builtInProfiles->policyFor($agent->profile_key);
 
