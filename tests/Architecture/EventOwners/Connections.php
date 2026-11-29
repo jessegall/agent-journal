@@ -85,6 +85,8 @@ use App\Events\Connections\ProjectCreated;
 use App\Events\Connections\ProjectImportCloneStarted;
 use App\Events\Connections\ProjectImportFinished;
 use App\Events\Connections\GitTransferLeaseChanged;
+use App\Events\Connections\IntegrationHookRunRecorded;
+use App\Connections\Integrations\Enums\HookRunState;
 use App\Events\Connections\ProjectImportBound;
 use App\Events\Connections\ProjectImportRequested;
 use App\Events\Connections\ProjectInvitationIssued;
@@ -280,6 +282,13 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProjectBindingRevoked('binding', 2, new DateTimeImmutable('2026-01-01')),
+    ],
+    IntegrationHookRunRecorded::class => [
+        'role' => EventRole::RowFact,
+        'owner' => ['IntegrationHookRun::claim', 'IntegrationHookRun::markSent', 'IntegrationHookRun::refuse'],
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new IntegrationHookRunRecorded('run', 'account', HookRunState::Sent),
     ],
     GitTransferLeaseChanged::class => [
         'role' => EventRole::RowFact,

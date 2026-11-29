@@ -608,6 +608,9 @@ return [
 
         'enabled' => (bool) env('JOURNAL_INTEGRATIONS_ENABLED', false),
 
+        // The image a module's approved script runs in, apart from everything else; empty means no script runs.
+        'script_runner_image' => (string) env('JOURNAL_INTEGRATIONS_SCRIPT_IMAGE', ''),
+
         /*
         |--------------------------------------------------------------------------
         | Callback Origin

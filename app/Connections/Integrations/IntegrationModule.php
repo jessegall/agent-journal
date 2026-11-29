@@ -6,6 +6,7 @@ namespace App\Connections\Integrations;
 
 use App\Connections\Exceptions\IntegrationRefused;
 use App\Connections\Integrations\Declarations\ActionDeclaration;
+use App\Connections\Integrations\Declarations\ScriptDeclaration;
 use App\Connections\Integrations\Enums\RevokeProfile;
 
 /**
@@ -47,6 +48,20 @@ final readonly class IntegrationModule
             ?? throw IntegrationRefused::field($this->key(), '/git', 'it declares no Git access');
 
         return $git->username;
+    }
+
+    /**
+     * The script the module declares under the key; a script it does not declare is refused.
+     */
+    public function script(string $key): ScriptDeclaration
+    {
+        foreach ($this->definition->scripts as $script) {
+            if ($script->key === $key) {
+                return $script;
+            }
+        }
+
+        throw IntegrationRefused::field($this->key(), '/scripts', "it declares no script {$key}");
     }
 
     public function revokeProfile(): RevokeProfile

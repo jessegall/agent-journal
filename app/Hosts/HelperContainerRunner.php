@@ -80,6 +80,19 @@ final readonly class HelperContainerRunner
 
     private const int CLONE_DEADLINE_MS = 600_000;
 
+    // A module script's own user, shared with nothing else the journal runs.
+    private const string MODULE_SCRIPT_USER = '64901:64901';
+
+    private const string MODULE_SCRIPT_TMPFS = 'rw,noexec,nosuid,nodev,size=16m';
+
+    private const array MODULE_SCRIPT_BUDGETS = [
+        'cpuCores' => 1,
+        'memoryBytes' => 268_435_456,
+        'memorySwapBytes' => 268_435_456,
+        'processes' => 32,
+        'openFiles' => 128,
+    ];
+
     public function __construct(
         private Files $files,
         #[Config('journal.agents.agent_image')]
@@ -252,6 +265,53 @@ final readonly class HelperContainerRunner
             'user' => self::ROOT_USER.':'.self::ROOT_USER,
             'capabilities' => self::FOLDER_CAPABILITIES,
             'mounts' => [ManifestMount::daemonBind(HelperMounts::SESSIONS_ROOT, self::SESSIONS_TARGET, true)],
+        ]);
+    }
+
+    /**
+     * One approved module script run to its end in the given runner image, apart from everything else: its own
+     * unprivileged user, a read-only root, no capabilities and no new privileges, no network, no journal mount and
+     * no engine socket, only a small scratch folder, fixed processor, memory, process and file limits, and its
+     * deadline. The script's code arrives as its standard input, so no folder of the journal is shared with it.
+     *
+     * @param  list<string>  $environment
+     */
+    public function moduleScript(
+        string $image,
+        string $code,
+        array $environment,
+        int $deadlineMs,
+    ): HostContainerRunPayload
+    {
+        return HostContainerRunPayload::from([
+            'manifest' => HostContainerManifestPayload::from([
+                'name' => '',
+                'image' => $image,
+                'user' => self::MODULE_SCRIPT_USER,
+                'workdir' => '/tmp',
+                'entrypoint' => [],
+                'isReadOnlyRoot' => true,
+                'capabilities' => [],
+                'blocksNewPrivileges' => true,
+                'network' => 'none',
+                'networkLabels' => [],
+                'mounts' => [],
+                'tmpfs' => [['target' => '/tmp', 'options' => self::MODULE_SCRIPT_TMPFS]],
+                'volumes' => [],
+                'labels' => [],
+                'budgets' => self::MODULE_SCRIPT_BUDGETS,
+                'securityOptions' => ['seccomp' => '', 'apparmor' => ''],
+                'isAttachable' => false,
+                'takesInput' => true,
+                'restart' => 'no',
+                'preparations' => [],
+            ]),
+            'command' => ['php', '/dev/stdin'],
+            'environment' => $environment,
+            'input' => base64_encode($code),
+            'inputSecret' => null,
+            'outputLimit' => self::OUTPUT_LIMIT,
+            'deadlineMs' => $deadlineMs,
         ]);
     }
 
