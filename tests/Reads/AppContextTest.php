@@ -321,14 +321,16 @@ final class AppContextTest extends TestCase
     }
 
     /**
-     * The value Inertia sends for a prop: an always prop, a once prop or a closure is called, and a Data becomes its
+     * The value Inertia sends for a prop: an always, once or live prop or a closure is called, and a Data becomes its
      * array.
      *
      * @return array<string, mixed>
      */
     private function resolved(mixed $prop): array
     {
-        $value = $prop instanceof AlwaysProp || $prop instanceof OnceProp || $prop instanceof Closure ? $prop() : $prop;
+        $isCalled = $prop instanceof AlwaysProp || $prop instanceof OnceProp || $prop instanceof LiveProp
+            || $prop instanceof Closure;
+        $value = $isCalled ? $prop() : $prop;
 
         return $value->toArray();
     }
