@@ -150,7 +150,7 @@ final class TextUpload extends JournalModel implements ProjectOwned, ReadableMod
         return $body;
     }
 
-    // ----------[ Calculations ]----------
+    // ----------[ Answers ]----------
 
     public function attachmentText(): string
     {
