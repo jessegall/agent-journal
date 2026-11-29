@@ -8,14 +8,14 @@ use App\Bus\Contracts\Pipe;
 use RuntimeException;
 
 /**
- * A fixture pipe that refuses every attempt but the third, which it lets through as the words it was handed.
+ * A fixture pipe that refuses words of fewer than three, and lets three or more through as it was handed them.
  */
 final readonly class RefuseEarlyAttempt implements Pipe
 {
     public function handle(Words $words): Words
     {
-        if ($words->text !== 'attempt 3') {
-            throw new RuntimeException("{$words->text} refused");
+        if (str_word_count($words->text) < 3) {
+            throw new RuntimeException('too few words');
         }
 
         return $words;

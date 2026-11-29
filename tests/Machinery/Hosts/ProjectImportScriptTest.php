@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Hosts;
 
 use App\Hosts\HelperRuns;
+use App\Projects\Enums\ProjectCloneResult;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -47,7 +48,7 @@ final class ProjectImportScriptTest extends TestCase
 
     public function test_a_clone_is_published_with_its_receipt_and_its_private_journal_folder_ignored(): void
     {
-        $this->assertSame('ok 1', $this->import('1'));
+        $this->assertSame([ProjectCloneResult::Published, 1], $this->import('1'));
         $this->assertSame(
             [true, true, '', 'attempt=1'],
             [
@@ -61,33 +62,38 @@ final class ProjectImportScriptTest extends TestCase
 
     public function test_a_lost_connection_publishes_nothing_and_a_retry_clones_again(): void
     {
-        $this->assertSame('network', $this->import('1', 'file:///nowhere/shop.git'));
+        $this->assertSame([ProjectCloneResult::Network, 0], $this->import('1', 'file:///nowhere/shop.git'));
         $this->assertFalse(is_dir("{$this->volume}/project"));
 
         mkdir("{$this->volume}/staging/2/half", 0o700, true);
-        $this->assertSame('ok 2', $this->import('2'));
+        $this->assertSame([ProjectCloneResult::Published, 2], $this->import('2'));
         $this->assertFalse(is_dir("{$this->volume}/staging/2"));
     }
 
     public function test_a_stale_attempt_writes_nothing_and_a_published_project_completes_without_cloning(): void
     {
-        $this->assertSame('ok 3', $this->import('3'));
+        $this->assertSame([ProjectCloneResult::Published, 3], $this->import('3'));
         file_put_contents("{$this->volume}/project/mine.txt", 'kept');
 
-        $this->assertSame('stale 2', $this->import('2'));
-        $this->assertSame('ok 3', $this->import('4'));
+        $this->assertSame([ProjectCloneResult::Stale, 2], $this->import('2'));
+        $this->assertSame([ProjectCloneResult::Published, 3], $this->import('4'));
         $this->assertSame('kept', file_get_contents("{$this->volume}/project/mine.txt"));
     }
 
     public function test_an_address_that_reads_as_an_option_or_an_attempt_that_is_no_number_is_refused(): void
     {
         $this->assertSame(
-            ['refused-url', 'refused-url'],
+            [[ProjectCloneResult::RefusedUrl, 0], [ProjectCloneResult::RefusedUrl, 0]],
             [$this->import('1', '--upload-pack=x'), $this->import('one')],
         );
     }
 
-    private function import(string $attempt, string|null $repository = null): string
+    /**
+     * Runs the import script and reads what it printed: the result and the generation it published or found.
+     *
+     * @return array{ProjectCloneResult, int}
+     */
+    private function import(string $attempt, string|null $repository = null): array
     {
         $script = base_path('resources/host-scripts/project-import.sh');
         $run = new Process(
@@ -95,8 +101,9 @@ final class ProjectImportScriptTest extends TestCase
             env: ['GIT_ALLOW_PROTOCOL' => 'file', 'PATH' => (string) getenv('PATH')],
         );
         $run->run();
+        $printed = trim($run->getOutput());
 
-        return trim($run->getOutput());
+        return [ProjectCloneResult::fromPrinted($printed), (int) (explode(' ', $printed)[1] ?? 0)];
     }
 
     private function git(string $folder, string ...$arguments): string

@@ -115,20 +115,21 @@ final class PipelineRunnerTest extends TestCase
         $attempted = fn (Closure $retry) => [
             Step::attempted(
                 RefuseEarlyAttempt::class,
-                run: fn (Words $words, int $attempt) => new Words("attempt {$attempt}"),
+                run: fn (Words $words, int $attempt) => new Words(str_repeat('word ', $attempt)),
                 retry: $retry,
             ),
+            CountWords::class,
         ];
 
-        $passed = $pipelines->runSteps(
+        $counted = $pipelines->runSteps(
             $attempted(fn (Throwable $failure) => $failure instanceof RuntimeException),
             new Words('start'),
-            Words::class,
+            Counted::class,
         );
 
-        $this->assertSame('attempt 3', $passed->text);
-        $this->expectExceptionMessage('attempt 1 refused');
-        $pipelines->runSteps($attempted(fn () => false), new Words('start'), Words::class);
+        $this->assertSame(3, $counted->count);
+        $this->expectException(RuntimeException::class);
+        $pipelines->runSteps($attempted(fn () => false), new Words('start'), Counted::class);
     }
 
     public function test_a_pipe_handed_a_stage_it_does_not_take_is_named(): void
