@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Agents\ApproveAgentDispatchController;
 use App\Http\Controllers\Agents\CancelSessionStartController;
 use App\Http\Controllers\Agents\ChangeAgentEffortController;
 use App\Http\Controllers\Agents\ChangeAgentModelController;
 use App\Http\Controllers\Agents\CheckStartStatusController;
 use App\Http\Controllers\Agents\ContinueStartController;
 use App\Http\Controllers\Agents\CreateMainAgentController;
+use App\Http\Controllers\Agents\DeclineAgentDispatchController;
 use App\Http\Controllers\Agents\DismissSessionStartOutcomeController;
 use App\Http\Controllers\Agents\InterruptAgentController;
 use App\Http\Controllers\Agents\RecheckDriverSwitchController;
@@ -28,6 +30,15 @@ Route::post('/agents/retire', RetireAgentController::class)
 Route::post('/agents/main', CreateMainAgentController::class)
     ->middleware(['web', 'auth', 'journal.user'])
     ->name('agents.create-main');
+
+Route::middleware(['web', 'auth', 'journal.user'])
+    ->prefix('/agents/dispatches/{dispatch}')
+    ->name('agents.dispatch.')
+    ->whereUlid('dispatch')
+    ->group(function (): void {
+        Route::post('/approve', ApproveAgentDispatchController::class)->name('approve');
+        Route::post('/decline', DeclineAgentDispatchController::class)->name('decline');
+    });
 
 Route::post('/agents/{agent}/model', ChangeAgentModelController::class)
     ->middleware(['web', 'auth', 'journal.user'])

@@ -1,0 +1,150 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models\Agents;
+
+use App\Agents\Enums\DispatchDecision;
+use App\Agents\Exceptions\DispatchRefused;
+use App\Concerns\BoundedReads;
+use App\Concerns\Linkable;
+use App\Concerns\OrdersById;
+use App\Models\Support\JournalModel;
+use App\Projects\Enums\ProjectSourceType;
+use App\Projects\Enums\WorkspaceMode;
+use App\Records\Contracts\ReadableModel;
+use Carbon\CarbonImmutable;
+
+/**
+ * A helper a parent asked for on another project, waiting for the owner: the parent and its session, where the
+ * helper would work and how, its profile, name and work, and a digest over all of it, so the owner approves exactly
+ * that request, once, and a changed choice needs a new one.
+ *
+ * @property string $id
+ * @property string $parent_agent_id
+ * @property string $parent_session_id
+ * @property string $project_id
+ * @property ProjectSourceType $source_type
+ * @property string $source_id
+ * @property WorkspaceMode $workspace_mode
+ * @property string $profile_key
+ * @property string $name
+ * @property string $work
+ * @property string $start_request_id
+ * @property string $digest
+ * @property DispatchDecision|null $decision
+ * @property CarbonImmutable|null $decided_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ *
+ * @mixin \Eloquent
+ */
+final class AgentDispatchRequest extends JournalModel implements ReadableModel
+{
+    use BoundedReads;
+    use Linkable;
+    use OrdersById;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'source_type' => ProjectSourceType::class,
+            'workspace_mode' => WorkspaceMode::class,
+            'decision' => DispatchDecision::class,
+            'decided_at' => 'immutable_datetime',
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * The parent's request, waiting for the owner; asked again under the same start id, it is the one made first.
+     */
+    public static function ask(
+        Agent $parent,
+        string $parentSessionId,
+        string $projectId,
+        ProjectSourceType $sourceType,
+        string $sourceId,
+        WorkspaceMode $mode,
+        string $profileKey,
+        string $name,
+        string $work,
+        string $startRequestId,
+    ): self {
+        $existing = self::query()->where('start_request_id', $startRequestId)->first();
+
+        if ($existing !== null) {
+            return $existing;
+        }
+
+        $request = new self();
+        $request->parent_agent_id = $parent->id;
+        $request->parent_session_id = $parentSessionId;
+        $request->project_id = $projectId;
+        $request->source_type = $sourceType;
+        $request->source_id = $sourceId;
+        $request->workspace_mode = $mode;
+        $request->profile_key = $profileKey;
+        $request->name = $name;
+        $request->work = $work;
+        $request->start_request_id = $startRequestId;
+        $request->digest = $request->digestNow();
+        $request->saveAndAssert();
+
+        return $request;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Takes the owner's decision, once, on exactly the request the owner saw.
+     *
+     * @throws DispatchRefused when it was decided already or the owner saw another request
+     */
+    public function decide(DispatchDecision $decision, string $seenDigest): void
+    {
+        if ($this->decision !== null) {
+            throw DispatchRefused::decidedAlready($this->id);
+        }
+
+        if (! hash_equals($this->digest, $seenDigest) || ! hash_equals($this->digest, $this->digestNow())) {
+            throw DispatchRefused::changedSinceSeen($this->id);
+        }
+
+        $this->decision = $decision;
+        $this->decided_at = CarbonImmutable::now();
+        $this->saveAndAssert();
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * The digest over every part the owner approves.
+     */
+    public function digestNow(): string
+    {
+        return hash('sha256', json_encode([
+            $this->parent_agent_id,
+            $this->parent_session_id,
+            $this->project_id,
+            $this->source_type->value,
+            $this->source_id,
+            $this->workspace_mode->value,
+            $this->profile_key,
+            $this->name,
+            $this->work,
+            $this->start_request_id,
+        ], JSON_THROW_ON_ERROR));
+    }
+
+    // ----------[ Queries ]----------
+
+    public static function findLockedById(string $id): self
+    {
+        return self::query()->whereKey($id)->lockForUpdate()->firstOrFail();
+    }
+}

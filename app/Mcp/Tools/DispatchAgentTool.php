@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Agents\Commands\DispatchAgent\DispatchAgentCommand;
+use App\Agents\Commands\DispatchAgent\DispatchPending;
 use App\Agents\Commands\DispatchAgent\DispatchReceipt;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\Command;
@@ -53,11 +54,19 @@ final class DispatchAgentTool extends JournalWriteTool
     }
 
     /**
-     * @param  DispatchReceipt  $commandReply
+     * @param  DispatchReceipt|DispatchPending  $commandReply
      */
     protected function present(mixed $commandReply): ToolResult
     {
+        if ($commandReply instanceof DispatchPending) {
+            return ToolResult::succeeded([
+                'status' => 'waiting_for_owner_approval',
+                'dispatch_request_id' => $commandReply->requestId,
+            ]);
+        }
+
         return ToolResult::succeeded([
+            'status' => 'started',
             'agent_id' => $commandReply->agentId,
             'session_id' => $commandReply->sessionId,
             'project_id' => $commandReply->projectId,

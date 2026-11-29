@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\DispatchAgent\DispatchAgentCommand;
+use App\Agents\Commands\DispatchAgent\DispatchPending;
 use App\Agents\Exceptions\DispatchRefused;
 use App\Bus\Contracts\CommandBus;
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentDispatchRequest;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
 use App\Projects\Enums\ProjectSourceType;
@@ -28,25 +30,28 @@ final class DispatchAgentTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_helper_on_another_project_needs_its_owners_approval_and_makes_nothing(): void
+    public function test_a_helper_on_another_project_waits_for_its_owner_and_makes_no_agent(): void
     {
         $parent = $this->journal->owner()->installProfiles()->signedStart('Main');
         $other = Environment::createForDefault(Project::create('other', 'Other'));
         $this->journal->actAsAgentIds($parent->agent->id, $parent->session->id);
         $agents = Agent::query()->count();
 
-        $this->assertRefusedWith(
-            DispatchRefused::approvalNeeded(),
-            new DispatchAgentCommand(
-                strtolower((string) Str::ulid()),
-                ProfileKey::from('read-only-helper'),
-                'Reviewer',
-                'Read the queue.',
-                ProjectSourceType::Installation,
-                $other->id,
-            ),
+        $pending = $this->app->make(CommandBus::class)->run(new DispatchAgentCommand(
+            strtolower((string) Str::ulid()),
+            ProfileKey::from('read-only-helper'),
+            'Reviewer',
+            'Read the queue.',
+            ProjectSourceType::Installation,
+            $other->id,
+        ));
+
+        $request = AgentDispatchRequest::query()->sole();
+        $this->assertInstanceOf(DispatchPending::class, $pending);
+        $this->assertSame(
+            [$request->id, $other->project_id, WorkspaceMode::Direct, $agents],
+            [$pending->requestId, $request->project_id, $request->workspace_mode, Agent::query()->count()],
         );
-        $this->assertSame($agents, Agent::query()->count());
     }
 
     public function test_a_writer_that_must_finish_clean_is_refused_the_files_directly(): void

@@ -5,26 +5,23 @@ declare(strict_types=1);
 namespace App\Agents\Commands\DispatchAgent;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Commands\CreateAgent\CreateAgentCommand;
-use App\Agents\Commands\StartAgent\StartAgentCommand;
-use App\Agents\Enums\ConversationModeType;
 use App\Agents\Exceptions\DispatchRefused;
-use App\Bus\Contracts\CommandBus;
+use App\Agents\HelperStarts;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentDispatchRequest;
 use App\Models\Projects\Environment;
 use App\Models\Projects\ProjectBinding;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Resolvers\ProfileSelections;
-use App\Sessions\Enums\StartOriginType;
 use App\Values\ModelSelection;
-use App\Values\StartRequest;
 
 /**
  * Makes the helper in its workspace and starts it under its parent's session, both in this command, so a refused start
- * makes no helper and no checkout. A helper in another project waits for its owner's approval and makes nothing here.
+ * makes no helper and no checkout. A helper in another project is kept as a request for its owner, and nothing else is
+ * made until the owner approves it.
  */
 final readonly class DispatchAgentHandler implements CommandHandler
 {
@@ -32,10 +29,10 @@ final readonly class DispatchAgentHandler implements CommandHandler
         private CurrentActor $actors,
         private ProfileSelections $profiles,
         private ProjectDirectory $directory,
-        private CommandBus $commands,
+        private HelperStarts $helpers,
     ) {}
 
-    public function handle(DispatchAgentCommand $command): DispatchReceipt
+    public function handle(DispatchAgentCommand $command): DispatchReceipt|DispatchPending
     {
         $actor = $this->actors->actor();
         $parent = $actor->isAgent() ? Agent::query()->findOrFail($actor->id) : null;
@@ -47,9 +44,9 @@ final readonly class DispatchAgentHandler implements CommandHandler
         $profile = $this->profiles->select($command->profile, ModelSelection::fromInput(null), null, null);
         $writes = $profile->base->mayChangeWorkspaceFiles();
         $mode = $command->workspaceMode ?? ($writes ? WorkspaceMode::Worktree : WorkspaceMode::Direct);
-        $policy = $profile->startPolicy();
+        $mustFinishClean = $profile->startPolicy()->stopConditions->requiresCleanWorktree();
 
-        if ($mode === WorkspaceMode::Direct && $writes && $policy->stopConditions->requiresCleanWorktree()) {
+        if ($mode === WorkspaceMode::Direct && $writes && $mustFinishClean) {
             throw DispatchRefused::cleanWorktreeNeedsIsolation($command->profile->key);
         }
 
@@ -58,35 +55,37 @@ final readonly class DispatchAgentHandler implements CommandHandler
         $sourceType = $command->sourceType ?? $parentWorkspace->sourceType;
         $sourceId = $command->sourceId ?? $parentWorkspace->sourceId;
 
-        if (self::projectOfSource($sourceType, $sourceId) !== $parent->project_id) {
+        $targetProject = self::projectOfSource($sourceType, $sourceId);
+
+        if ($targetProject === null) {
             throw DispatchRefused::approvalNeeded();
         }
 
-        $workspace = $this->directory->workspaceFor($sourceId, $sourceType, $mode);
-        $helper = $this->commands->run(
-            new CreateAgentCommand($command->name, $command->profile->key, $workspace->projectId, $workspace),
-        );
+        // A helper of another project waits for its owner, who approves exactly this request; the parent cannot.
+        if ($targetProject !== $parent->project_id) {
+            $request = AgentDispatchRequest::ask(
+                $parent,
+                $parent->current_session_id,
+                $targetProject,
+                $sourceType,
+                $sourceId,
+                $mode,
+                $command->profile->key,
+                $command->name,
+                $command->work,
+                $command->requestId,
+            );
 
-        $receipt = $this->commands->run(new StartAgentCommand(new StartRequest(
-            $command->requestId,
-            $helper->id,
-            $profile->selection,
-            StartOriginType::OwnerRequest,
-            null,
-            $command->work,
-            ConversationModeType::New,
+            return new DispatchPending($request->id, $request->digest);
+        }
+
+        return $this->helpers->start(
             $parent->current_session_id,
-            $policy,
-            $profile->defaults->defaultDriverType,
-        )));
-
-        return new DispatchReceipt(
-            $helper->id,
-            $receipt->sessionId,
-            $workspace->projectId,
-            $workspace->environmentId,
-            $mode,
-            $writes,
+            $command->profile,
+            $this->directory->workspaceFor($sourceId, $sourceType, $mode),
+            $command->name,
+            $command->work,
+            $command->requestId,
         );
     }
 

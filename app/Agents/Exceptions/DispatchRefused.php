@@ -44,6 +44,27 @@ final class DispatchRefused extends RuntimeException implements CodedRefusal, Co
         );
     }
 
+    public static function decidedAlready(string $requestId): self
+    {
+        return new self("The helper request {$requestId} was decided already.", RefusalCode::Conflict);
+    }
+
+    public static function changedSinceSeen(string $requestId): self
+    {
+        return new self(
+            "The helper request {$requestId} is not the one shown: ask the parent again.",
+            RefusalCode::Conflict,
+        );
+    }
+
+    public static function parentGone(string $requestId): self
+    {
+        return new self(
+            "The agent that asked for helper request {$requestId} no longer runs that session.",
+            RefusalCode::StateBlocked,
+        );
+    }
+
     public function refusalCode(): RefusalCode
     {
         return $this->code;
