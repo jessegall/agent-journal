@@ -73,6 +73,12 @@ vi.mock('@generated/routes/accounts', () => ({
         url: `/accounts/sign-ins/receipt?key=${query.key}&driver=${query.driver}`,
     }),
 }));
+// The sign-in receipt is a loader read; a test queues the receipts the server answers, in order.
+const receipts: unknown[] = vi.hoisted(() => []);
+vi.mock('@kit/loaders', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@kit/loaders')>()),
+    load: () => Promise.resolve({ status: 'ok', value: receipts.shift() ?? { status: 'pending' } }),
+}));
 vi.mock('@kit/xsrfToken', () => ({ xsrfToken: () => 'token' }));
 vi.mock('@kit/usePageChanges', () => ({
     formSendingHooks: () => ({
@@ -320,19 +326,8 @@ describe('AddAccountWizard', () => {
     });
 
     it('reconnects a start whose reply was lost to the attempt its key started', async () => {
-        const replies = [
-            { status: 'pending' },
-            { status: 'started', attemptId: 'attempt-1' },
-        ];
+        receipts.push({ status: 'pending' }, { status: 'started', attemptId: 'attempt-1' });
         vi.useFakeTimers();
-        // The receipt is a page read: a partial reload of its prop alone, answered here as the server would.
-        vi.mocked(router.reload).mockImplementation((options) => {
-            const [prop] = options?.only ?? [];
-
-            options?.onSuccess?.({
-                props: { [prop]: prop.includes('receipt') ? replies.shift() : { address: null, code: null } },
-            } as never);
-        });
         const view = openWizard();
         await flushPromises();
         const [start] = forms;

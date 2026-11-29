@@ -17,7 +17,7 @@ function attempt(fields: Record<string, unknown>) {
         type: 'new_account',
         label: 'Work',
         accountId: null,
-        state: 'waiting',
+        status: 'waiting',
         expiresAt: '2026-11-19T16:00:00+00:00',
         ...fields,
     } as never;
@@ -46,6 +46,6 @@ describe('rejoinableAttempt', () => {
             'other-account',
         );
         expect(rejoinableAttempt(attempts, 'codex', null)).toBeUndefined();
-        expect(isLive(attempt({ state: 'complete' }))).toBe(false);
+        expect(isLive(attempt({ status: 'complete' }))).toBe(false);
     });
 });
