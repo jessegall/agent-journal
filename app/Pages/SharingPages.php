@@ -24,6 +24,7 @@ use App\Http\Pages\Sharing\ShareDetailPageData;
 use App\Http\Pages\Sharing\ShareListPageBuilder;
 use App\Http\Pages\Sharing\ShareListPageData;
 use App\Http\Pages\Sharing\SharePreviewPageBuilder;
+use App\Http\Pages\Sharing\SharePreviewPageData;
 use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Enums\Icon;
@@ -91,8 +92,8 @@ final class SharingPages implements NativePartProvider, PageProvider, TypeProvid
     }
 
     /**
-     * The native parts the share layouts mount: a share's direct controls, its gateway's runtime and its audit, and the
-     * form that configures a gateway.
+     * The native parts the share layouts mount: a share's direct controls, its gateway's runtime and its audit, the
+     * form that configures a gateway, and the share preview's choices and confirmations.
      *
      * @return list<string>
      */
@@ -103,6 +104,7 @@ final class SharingPages implements NativePartProvider, PageProvider, TypeProvid
             'GatewayConfigureForm.vue',
             'RuntimeSection.vue',
             'ShareControls.vue',
+            'SharePreviewPart.vue',
         ];
     }
 
@@ -158,9 +160,9 @@ final class SharingPages implements NativePartProvider, PageProvider, TypeProvid
                 ->key('share-preview')
                 ->title('Share')
                 ->icon(Icon::Docs)
-                ->pageType(SharePreviewData::class)
+                ->pageType(SharePreviewPageData::class)
                 ->pageBuilder(SharePreviewPageBuilder::class)
-                ->component('SharePreview.vue')
+                ->declaredLayout()
                 ->finish()
                 ->at('{reference}')
                 ->visibleWhen(SharingOwnerCheck::class)

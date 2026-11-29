@@ -6,7 +6,7 @@ namespace App\Profiles\Data;
 
 use App\Web\Creation\Exceptions\MissingFields;
 
-final class ProfileScriptPageDataFields
+final class ProfileScriptDataFields
 {
     private ProfileDraftData $draft;
 
@@ -26,17 +26,17 @@ final class ProfileScriptPageDataFields
         return $this;
     }
 
-    public function finish(): ProfileScriptPageData
+    public function finish(): ProfileScriptData
     {
         if (! isset($this->draft)) {
-            throw MissingFields::forType(ProfileScriptPageData::class, 'draft');
+            throw MissingFields::forType(ProfileScriptData::class, 'draft');
         }
 
         if (! isset($this->language)) {
-            throw MissingFields::forType(ProfileScriptPageData::class, 'language');
+            throw MissingFields::forType(ProfileScriptData::class, 'language');
         }
 
-        return new ProfileScriptPageData(
+        return new ProfileScriptData(
             draft: $this->draft,
             language: $this->language,
         );

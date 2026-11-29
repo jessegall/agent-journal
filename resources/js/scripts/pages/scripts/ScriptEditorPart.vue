@@ -2,9 +2,8 @@
 import { autocompletion } from '@codemirror/autocomplete';
 import { linter } from '@codemirror/lint';
 import { EditorView, basicSetup } from 'codemirror';
-import type { ProfileDraftData, ProfileScriptPageData } from '@generated/types/scripts';
+import type { ProfileDraftData, ProfileScriptData } from '@generated/types/scripts';
 import Button from '@library/Button';
-import PageHeader from '@library/PageHeader';
 import { keyedPost } from '@library/keyedPost';
 import { useIsStale } from '@library/windowFreshness';
 import { checkDraft, saveDraft } from '@generated/routes/scripts';
@@ -17,12 +16,14 @@ import ScriptFlowchart from './partials/ScriptFlowchart.vue';
  * journal reports, diagnostics from its check of the text as it is now, and saving goes in at the revision read. A
  * check answered for older text is dropped, and a changed catalogue asks for the page to be read again. The text typed
  * stays through a refresh, also a failed one, while Save waits for a read that succeeds; 'No problems found' shows only
- * once a check of the text answered.
+ * once a check of the text answered. The head bar of its page names the profile.
  */
-const props = defineProps<{ data: ProfileScriptPageData }>();
+const props = defineProps<ProfileScriptData>();
+// A new object per answer, as the window's data prop was.
+const data = computed(() => ({ ...props }));
 
-const draft = ref<ProfileDraftData>(props.data.draft);
-const revision = ref<number>(props.data.draft.revision);
+const draft = ref<ProfileDraftData>(data.value.draft);
+const revision = ref<number>(data.value.draft.revision);
 const notice = ref<string>('');
 // Whether a check answered for the text as it is now; before that the editor claims nothing about problems.
 const isChecked = ref(false);
@@ -31,9 +32,9 @@ const host = ref<HTMLElement | null>(null);
 const editor = shallowRef<EditorView | null>(null);
 
 const vocabulary = computed<ScriptVocabulary>(() => ({
-    keywords: props.data.language.keywords.filter((keyword) => keyword.isAvailable).map((keyword) => keyword.token),
+    keywords: data.value.language.keywords.filter((keyword) => keyword.isAvailable).map((keyword) => keyword.token),
     members: Object.fromEntries(
-        props.data.language.objects
+        data.value.language.objects
             .filter((object) => object.isAvailable)
             .map((object) => [object.key, Object.keys(object.members)]),
     ),
@@ -64,7 +65,7 @@ function check(): Promise<void> {
                         return;
                     }
 
-                    if (checked.catalogueDigest !== props.data.language.catalogueDigest) {
+                    if (checked.catalogueDigest !== data.value.language.catalogueDigest) {
                         notice.value = 'The script language changed; reload the page to edit with it. Your text stays.';
                     }
 
@@ -154,8 +155,7 @@ onBeforeUnmount(() => editor.value?.destroy());
 </script>
 
 <template>
-    <div class="flex flex-col gap-4 p-4">
-        <PageHeader :title="`Script of ${draft.profile}`" />
+    <div class="flex flex-col gap-4">
         <template v-if="notice !== ''">
             <p class="text-sm text-muted-foreground">{{ notice }}</p>
         </template>

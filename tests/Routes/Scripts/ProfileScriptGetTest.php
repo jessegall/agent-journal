@@ -24,8 +24,12 @@ final class ProfileScriptGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($owner)
             ->get(route('scripts.profile-script', ['profile' => 'draft-test']).'?profile=ignored')
             ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('layout/DeclaredLayout')
                 ->where('page.status', 'ready')
-                ->where('page.data.draft.profile', 'draft-test'));
+                ->where('page.data.root.children.0.style', 'page-head')
+                ->where('page.data.root.children.1.children.0.native.component', 'scripts/ScriptEditorPart')
+                ->where('page.data.root.children.1.children.0.native.props.draft.profile', 'draft-test')
+                ->missing('page.data.shown'));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

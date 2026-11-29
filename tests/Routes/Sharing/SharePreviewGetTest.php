@@ -6,6 +6,7 @@ namespace Tests\Routes\Sharing;
 
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -20,6 +21,26 @@ use Tests\Support\TestProjects;
 #[TestsRoute('GET', 'sharing.share-preview')]
 final class SharePreviewGetTest extends GuardedRouteEntryTestCase
 {
+    public function test_the_preview_is_headed_with_before_you_share_above_its_choices(): void
+    {
+        $call = $this->arrangedCall();
+        $this->journal->installProfiles();
+
+        $visit = $this->actingAs($this->journal->ownerUser())->get(route($this->entry()->name, $call->parameters));
+
+        $visit->assertOk()->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->component('layout/DeclaredLayout')
+                ->where('page.status', 'ready')
+                ->where('page.data.root.children.0.style', 'page-head')
+                ->where('page.data.root.children.1.children.0.key', 'before-you-share')
+                ->where('page.data.root.children.1.children.0.style', 'card')
+                ->where('page.data.root.children.1.children.0.children.0.key', 'head')
+                ->where('page.data.root.children.1.children.1.native.component', 'sharing/SharePreviewPart')
+                ->missing('page.data.shown'),
+        );
+    }
+
     protected static function bootedDomains(): array
     {
         return DomainBoot::withRequirements(DocumentsDomain::class);

@@ -15,8 +15,6 @@ use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Agents\Drivers\Data\DriverLookData;
 use App\Agents\Drivers\Enums\MarkTone;
 use App\Agents\Drivers\Enums\SignInCodeDirection;
-use App\Asks\Data\AskDetail;
-use App\Asks\Data\AskInbox;
 use App\Asks\Data\AskInboxPaneData;
 use App\Asks\Data\AskPreviewData;
 use App\Data\Pages\DraftedRecordData;
@@ -58,6 +56,8 @@ use App\Http\Loaders\Drafts\DraftRecordLoader;
 use App\Http\Loaders\Profiles\StartReceiptLoader;
 use App\Http\Pages\ActivityPageBuilder;
 use App\Http\Pages\AskDetailPageBuilder;
+use App\Http\Pages\AskInbox\AskInboxPageData;
+use App\Http\Pages\AskInbox\AskPageData;
 use App\Http\Pages\AskInboxPageBuilder;
 use App\Http\Pages\HomePageBuilder;
 use App\Http\Pages\RuntimeStatusPageBuilder;
@@ -192,18 +192,18 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
                 ->key('asks')
                 ->title('Asks')
                 ->icon(Icon::Speech)
-                ->pageType(AskInbox::class)
+                ->pageType(AskInboxPageData::class)
                 ->pageBuilder(AskInboxPageBuilder::class)
-                ->component('Asks.vue')
+                ->declaredLayout()
                 ->withWindow(AskInboxPaneData::class, AskInboxWindowBuilder::class, 'AskInboxPane.vue')
                 ->finish()->at('asks')->onHome(26),
             Page::build()
                 ->key('ask')
                 ->title('Ask')
                 ->icon(Icon::Speech)
-                ->pageType(AskDetail::class)
+                ->pageType(AskPageData::class)
                 ->pageBuilder(AskDetailPageBuilder::class)
-                ->component('AskDetail.vue')
+                ->declaredLayout()
                 ->finish()->at('asks/{ask}'),
             Page::build()
                 ->key('runtimes')

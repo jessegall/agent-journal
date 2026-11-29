@@ -25,15 +25,10 @@ final class DeclaredPagesTest extends TestCase
         'app/Pages/ConnectionsPages.php connect',
         'app/Pages/ConnectionsPages.php file',
         'app/Pages/ConnectionsPages.php project',
-        'app/Pages/ScriptsPages.php profile-script',
-        'app/Pages/SharingPages.php share-preview',
         'app/Pages/WebPages.php activity',
-        'app/Pages/WebPages.php ask',
-        'app/Pages/WebPages.php asks',
         'app/Pages/WebPages.php home',
         'app/Pages/WebPages.php terminal',
         'domain/Chat/src/ChatDomain.php conversation',
-        'domain/Plans/src/PlansDomain.php phase',
     ];
 
     /**

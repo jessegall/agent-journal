@@ -30,7 +30,7 @@ use App\Support\Layout\SettingsRow;
  * reader of the chosen one with what it lets the journal do, each of the owner's accounts there with the actions the
  * server allows, and Connect, the one part with no declared form (Home v6 steps 36 and 37).
  */
-final readonly class IntegrationsIndex
+final readonly class IntegrationsIndex extends IntegrationsPage
 {
     private const array STATUS_WORDS = [
         'active' => 'Connected',

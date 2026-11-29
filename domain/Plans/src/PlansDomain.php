@@ -39,7 +39,6 @@ use Domain\Plans\Commands\ReassignPlanWork\ReassignPlanWorkCommand;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Commands\UnassignPlanWork\UnassignPlanWorkCommand;
 use Domain\Plans\Contracts\PlanResolver;
-use Domain\Plans\Data\PhaseReaderData;
 use Domain\Plans\Data\PlansPaneData;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Enums\PlanStatus;
@@ -68,6 +67,7 @@ use Domain\Plans\Http\Controllers\StartPlanController;
 use Domain\Plans\Http\Controllers\SuggestPlanGraphPageController;
 use Domain\Plans\Http\Controllers\UndoPlanGraphPageController;
 use Domain\Plans\Http\Pages\PhasePageBuilder;
+use Domain\Plans\Http\Pages\PhasePageData;
 use Domain\Plans\Http\Pages\PlanPageBuilder;
 use Domain\Plans\Http\Pages\PlanPageData;
 use Domain\Plans\Http\Pages\PlansPageBuilder;
@@ -242,13 +242,14 @@ final class PlansDomain extends Domain implements
     }
 
     /**
-     * The native part the plan layout mounts: the plan's reader with its outline, start and review.
+     * The native parts the plan layouts mount: the plan's reader with its outline, start and review, and a phase's
+     * tasks a page at a time.
      *
      * @return list<string>
      */
     public function nativeParts(): array
     {
-        return ['PlanWindow.vue'];
+        return ['PhaseTasksPart.vue', 'PlanWindow.vue'];
     }
 
     public function pages(): array
@@ -315,9 +316,9 @@ final class PlansDomain extends Domain implements
                 ->key('phase')
                 ->title('Phase')
                 ->icon(Icon::Plan)
-                ->pageType(PhaseReaderData::class)
+                ->pageType(PhasePageData::class)
                 ->pageBuilder(PhasePageBuilder::class)
-                ->component('PhaseWindow.vue')
+                ->declaredLayout()
                 ->finish()
                 ->at('{plan}/phases/{phase}'),
         ];

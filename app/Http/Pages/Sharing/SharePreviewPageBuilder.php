@@ -34,9 +34,10 @@ final readonly class SharePreviewPageBuilder implements PageBuilder
         private ReadMeter $meter,
         private CurrentActor $actors,
         private RecordResolver $records,
+        private SharePreviewsShow $layout,
     ) {}
 
-    public function build(Request $visit): SharePreviewData
+    public function build(Request $visit): SharePreviewPageData
     {
         $input = $this->requests->forVisit(SharePreviewPageRequest::class, $visit);
 
@@ -51,7 +52,7 @@ final readonly class SharePreviewPageBuilder implements PageBuilder
 
         $saved = SharePreview::findOpenFor($this->actors->actor()->actorId(), $root);
 
-        return SharePreviewData::build()
+        $preview = SharePreviewData::build()
             ->rootReference($input->rootReference())
             ->rootTitle($candidates->root->title)
             ->candidates(
@@ -64,5 +65,7 @@ final readonly class SharePreviewPageBuilder implements PageBuilder
             ->liveShare(RootShareData::optionalOrMissing($live->getOrElse(null)))
             ->openProposals(array_map(RootShareData::fromShare(...), Share::findOpenProposalsFor($root)))
             ->finish();
+
+        return SharePreviewPageData::build()->shown($this->layout->of($preview))->finish();
     }
 }

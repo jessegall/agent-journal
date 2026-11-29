@@ -28,7 +28,7 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'web.asks')]
 final class AsksGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_compact_inbox_exposes_only_previews_and_its_address(): void
+    public function test_the_compact_inbox_exposes_only_previews_and_the_page_lists_every_ask(): void
     {
         $journal = $this->journal->owner()->installProfiles();
         $owner = ActorReference::of($journal->ownerUser());
@@ -58,10 +58,17 @@ final class AsksGetTest extends GuardedRouteEntryTestCase
         $this->assertSame(route('web.asks', absolute: false), $pane->inboxUrl);
         $this->actingAs($journal->ownerUser())->get(route('web.asks'))->assertInertia(
             fn (AssertableInertia $page) => $page
+                ->component('layout/DeclaredLayout')
                 ->where('page.status', 'ready')
-                ->has('page.data.cards', 6)
-                ->has('page.data.cards.0.body')
-                ->missing('page.data.items'),
+                ->where('page.data.root.children.0.children.1.text', '6')
+                ->has('page.data.root.children.1.children.0.children.0.children.0.rows', 6)
+                ->where(
+                    'page.data.root.children.1.children.0.children.0.children.0.rows.0.label',
+                    PaneExcerpt::of("Can you check this?\nQuestion 6"),
+                )
+                ->where('page.data.root.children.1.children.0.children.0.children.0.rows.0.detail', 'question')
+                ->where('page.data.root.children.1.children.0.children.0.children.0.rows.0.trailing.0.key', 'state')
+                ->missing('page.data.shown'),
         );
     }
 

@@ -9,6 +9,8 @@ use App\Time\Contracts\VerificationTiming;
 use App\Web\Creation\Contracts\PageBuilder;
 use Domain\Plans\Data\PhaseCheckData;
 use Domain\Plans\Data\PhaseReaderData;
+use Domain\Plans\Data\PlanFiltersData;
+use Domain\Plans\Http\Pages\Plans\PlansPhasesShow;
 use Domain\Plans\Http\Requests\PhaseRequest;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseCheck;
@@ -17,7 +19,7 @@ use Illuminate\Http\Request;
 use Spatie\LaravelData\Optional;
 
 /**
- * One phase's record page: the phase within its plan, its counts from the phase's tallies, whether it is the plan's
+ * One phase's record page, read beside the plans column: the phase within its plan, its counts from the phase's tallies, whether it is the plan's
  * current phase, whether the caller may run checks now, its latest check receipt, and the page of its tasks the reader
  * asked for, the same first page the plan's outline shows.
  */
@@ -27,9 +29,10 @@ final readonly class PhasePageBuilder implements PageBuilder
         private PageFormRequests $requests,
         private PlanOutline $outline,
         private VerificationTiming $timing,
+        private PlansPhasesShow $layout,
     ) {}
 
-    public function build(Request $visit): PhaseReaderData
+    public function build(Request $visit): PhasePageData
     {
         $input = $this->requests->forVisit(PhaseRequest::class, $visit);
 
@@ -37,7 +40,7 @@ final readonly class PhasePageBuilder implements PageBuilder
         $ask = $input->outlinePageAsk();
         $progress = $phase->progress;
 
-        return PhaseReaderData::build()
+        $reader = PhaseReaderData::build()
             ->planNumber((string) $phase->plan->number)
             ->planTitle($phase->plan->title)
             ->number((string) $phase->number)
@@ -54,6 +57,9 @@ final readonly class PhasePageBuilder implements PageBuilder
             ->tasks($this->outline->tasksOf($phase, $ask->tasksAfter, $ask->revision))
             ->checkReceipt(self::checkReceiptOf($phase))
             ->finish();
+        $filters = PlanFiltersData::from([...$input->filters()->toArray(), 'plan' => (string) $phase->plan->number]);
+
+        return PhasePageData::build()->shown($this->layout->of($filters, $reader))->finish();
     }
 
     /**

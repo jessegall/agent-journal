@@ -16,9 +16,7 @@ A new agent for it
 A note for it (optional)
 A private repository needs a connected account:
 A sample run: it shows what the command does and gives no result.
-Access
 Account
-Account of a start
 Accounts
 Activate this bundle
 Activity
@@ -45,15 +43,10 @@ An agent asks a few questions, then drafts it.
 An agent asks three short questions and drafts it.
 Answered
 Anywhere
-Approve
-Approve a terminal
-Approve only when the terminal shows this same code.
 Approve proposal {{ proposal.number }}
 Approve revision {{ proposal.currentRevision }}
 Ask
 Ask for help
-Asks
-Attempt
 Audit
 Auto-fix
 Auto-fix from now on
@@ -117,7 +110,6 @@ Comment
 Comment on the selected lines
 Comment on this
 Comment on {{ range }} · “{{ quote }}”
-Compare code
 Complex coding that needs invention.
 Complex work
 Configure a gateway
@@ -171,7 +163,6 @@ Edit
 Effort for new starts
 Email
 End session
-Ended
 Enter adds it to this pane · drag a row to place it
 Enter opens it floating · drag a row onto Home to dock it
 Enter this code there when it asks.
@@ -183,7 +174,6 @@ Everything
 Examples
 Exceptional work
 Exit codes not seen in a sample yet: {{ data.unsampledStatuses.join(", ") }}
-Expires
 Expires {{ dateOnly(account.expiresAt) }}
 Failed
 Find
@@ -240,7 +230,6 @@ It never arrived
 It waits on the host until it expires. Resume it from the Accounts header, or cancel it now.
 Its web address
 Join ${titleOf(other)}
-Journal
 Journal operation
 Keep me signed in
 Keep the sign-in waiting?
@@ -265,6 +254,7 @@ Linked
 Linked records
 Listener port
 Load older
+Loading
 Loading notifications…
 Make it the default once it is ready
 Mark all read
@@ -304,7 +294,6 @@ No project is connected yet, so there is nothing to join.
 No project is connected.
 No project is linked
 No projects linked yet
-No questions waiting.
 No samples
 No saved accounts yet
 No sign-in service has picked this up yet. The journal's sign-in service is not running or cannot reach the journal; start it again and this sign-in continues.
@@ -342,7 +331,6 @@ Open a terminal in the project's folder and run this line.
 Open a window
 Open commands
 Open full file
-Open full run
 Open in the document reader
 Open keyboard help
 Open project
@@ -354,7 +342,6 @@ Open windows
 Open ↗
 Ordinary
 Other ways to write it: {{ revision.spellings.join(", ") || "none" }}
-Outcome
 Outcome unknown: {{ unknown }}
 Outcomes
 Output removed
@@ -413,7 +400,6 @@ Recheck
 Reconnect
 Reconnecting to the sign-in…
 Reconnecting…
-Recorded
 Redacting the screen before private input…
 Refresh
 Refresh visible windows
@@ -446,7 +432,6 @@ Retry file read
 Retry project read
 Retry revoke
 Retry stop
-Return to Settings
 Reveal address
 Review this proposal
 Revision {{ revision.revision }}: {{ revision.operation }} ({{ revision.owner }})
@@ -457,8 +442,6 @@ Revoke terminal access
 Revoked
 Revoked on the server
 Rule in use: {{ data.activeRevision === 0 ? 'none yet' : `revision ${data.activeRevision}` }}
-Run outcome
-Run permitted commands as you in {{ data.projectLabel }} for up to 12 hours
 Run {{ sample.runId }}: {{ sample.parts.join("; ") }}
 Samples
 Save
@@ -527,7 +510,6 @@ Start
 Start again
 Start choices
 Start refused
-Started
 Starting
 Starting the new session
 Status

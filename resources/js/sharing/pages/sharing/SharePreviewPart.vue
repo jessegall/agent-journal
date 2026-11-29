@@ -3,24 +3,25 @@ import type { SharePreviewData } from '@generated/types/sharing';
 import { useForm } from '@inertiajs/vue3';
 import Button from '@library/Button';
 import FormErrors from '@library/FormErrors';
-import PageHeader from '@library/PageHeader';
 import Select from '@library/Select';
 import Toggle from '@library/Toggle';
 import { formSendingHooks } from '@library/usePageChanges';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import UpdateLiveShareButton from './partials/UpdateLiveShareButton.vue';
 
 /**
- * The owner's preview of sharing one record: select which linked records go with it, read what the gateway provider
- * can see, and save the preview; a saved preview is then confirmed into a new share, approves an agent's proposal of
- * this record, or replaces the members of its live share. Each confirmation carries a new Idempotency-Key.
+ * The share preview's choices: which linked records go with the shared one, Save preview, and the confirmations of a
+ * saved preview into a new share, an approved proposal or an updated live share. A confirmation sent again for the same
+ * saved preview, address and duration carries the same Idempotency-Key, and nothing is sent while one is on its way.
  */
-const props = defineProps<{ data: SharePreviewData }>();
+const props = defineProps<SharePreviewData>();
+// A new object per answer, as the window's data prop was.
+const data = computed(() => ({ ...props }));
 
 const form = useForm({
     selected:
-        props.data.savedPreview?.selectedIds ??
-        props.data.candidates
+        data.value.savedPreview?.selectedIds ??
+        data.value.candidates
             .filter((candidate) => candidate.isShared)
             .map((candidate) => candidate.id),
 });
@@ -34,7 +35,7 @@ function choose(id: string, isChosen: boolean): void {
 
 function save(): void {
     form.post(
-        `/sharing/${encodeURIComponent(props.data.rootReference)}/previews`,
+        `/sharing/${encodeURIComponent(data.value.rootReference)}/previews`,
         { preserveScroll: true, ...formSendingHooks() },
     );
 }
@@ -49,11 +50,23 @@ const durations = [
 const minutes = ref<number>(10080);
 
 const confirm = useForm({ previewId: '', previewDigest: '', minutes: 10080 });
+const confirmationKeys = new Map<string, string>();
+
+/**
+ * One key for one confirmation: the same saved preview sent to the same address for the same duration.
+ */
+function keyOf(previewId: string, url: string, duration: number): string {
+    const confirmation = `${previewId} ${url} ${duration}`;
+    const known = confirmationKeys.get(confirmation) ?? crypto.randomUUID();
+    confirmationKeys.set(confirmation, known);
+
+    return known;
+}
 
 function confirmTo(url: string): void {
-    const saved = props.data.savedPreview;
+    const saved = data.value.savedPreview;
 
-    if (saved === undefined) {
+    if (saved === undefined || confirm.processing) {
         return;
     }
 
@@ -61,7 +74,7 @@ function confirmTo(url: string): void {
     confirm.previewDigest = saved.digest;
     confirm.minutes = minutes.value;
     confirm.post(url, {
-        headers: { 'Idempotency-Key': crypto.randomUUID() },
+        headers: { 'Idempotency-Key': keyOf(saved.id, url, minutes.value) },
         preserveScroll: true,
     });
 }
@@ -69,7 +82,6 @@ function confirmTo(url: string): void {
 
 <template>
     <div class="flex flex-col gap-4">
-        <PageHeader :title="`Share ${data.rootTitle}`" />
         <section class="flex flex-col gap-2" aria-label="Linked records">
             <template v-if="data.candidates.length === 0">
                 <p>No linked record can be shared with it.</p>
@@ -89,26 +101,6 @@ function confirmTo(url: string): void {
                 </label>
             </template>
         </section>
-        <section class="flex flex-col gap-1" aria-label="Before you share">
-            <p>
-                The gateway provider can see the public address and everything
-                this share shows.
-            </p>
-            <p>
-                Turning off traffic inspection does not hide the content from
-                the provider.
-            </p>
-            <p>
-                This machine and the share service must keep running for the
-                link to work.
-            </p>
-        </section>
-        <template v-if="data.savedPreview">
-            <p>
-                Preview saved; it can be confirmed until
-                {{ data.savedPreview.expiresAt }}.
-            </p>
-        </template>
         <template v-if="data.savedPreview">
             <section class="flex flex-col gap-2" aria-label="Confirm">
                 <template v-if="data.liveShare === undefined">
