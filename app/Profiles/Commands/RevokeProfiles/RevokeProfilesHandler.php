@@ -31,6 +31,7 @@ final readonly class RevokeProfilesHandler implements CommandHandler
         foreach ($profiles as $profile) {
             $revision = ProfileRevision::findCurrentOf($profile);
             $profile->retire();
+
             yield new HoldProfileRevisionCommand($profile->key, $revision->revision);
 
             yield new AfterCommit(new ProfileRevisionRevoked(

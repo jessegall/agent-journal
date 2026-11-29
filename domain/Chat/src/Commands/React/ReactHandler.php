@@ -14,9 +14,9 @@ use Generator;
 final readonly class ReactHandler extends ChatCommandHandler
 {
     /**
-     * @throws ReactionRefused
-     *
      * @return Generator<int, SendMessageCommand, string, string>
+     *
+     * @throws ReactionRefused
      */
     public function handle(ReactCommand $command): Generator
     {

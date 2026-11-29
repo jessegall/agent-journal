@@ -50,6 +50,7 @@ final readonly class AskAboutProblemHandler implements CommandHandler
         $problem->handOff($recipient->actor, $pair->inboxId, $key);
         // A message numbers itself in a transaction of its own, so it goes out once this handoff commits.
         $text = $this->help->text($problem, $command->note);
+
         yield new AfterCommit(new ProblemHandoffAccepted($problem->id, $pair->inboxId, $text));
 
         return $pair->url;
