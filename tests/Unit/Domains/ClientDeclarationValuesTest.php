@@ -144,10 +144,10 @@ final class ClientDeclarationValuesTest extends TestCase
             ->pageBuilder(RecentNotesPageBuilder::class)
             ->component('PlansView.vue')
             ->finish();
-        $moved = $page->at('');
+        $moved = $page->at('lists/{list}');
 
-        $this->assertSame('list', $page->path);
-        $this->assertSame('', $moved->path);
+        $this->assertSame('', $page->path);
+        $this->assertSame('lists/{list}', $moved->path);
         $this->assertNull($page->homePosition);
         $this->assertSame([], $page->slots);
         $this->assertSame(PageDestination::Page, $page->opensIn);

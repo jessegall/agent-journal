@@ -46,7 +46,11 @@ const badgeTone = computed(() => (props.part.tone ?? "quiet") as BadgeTone);
       <ServiceMark :provider="part.text ?? ''" :label="part.text ?? ''" :size="36" />
     </template>
     <template #bullet>
-      <li class="text-body text-text">{{ part.text }}</li>
+      <li
+        class="relative pl-4 leading-normal text-text-2 before:absolute before:top-[0.62em] before:left-[3px] before:size-1 before:rounded-full before:bg-text-4 before:content-['']"
+      >
+        {{ part.text }}
+      </li>
     </template>
     <template #chip>
       <Chip>{{ part.text }}</Chip>

@@ -117,7 +117,6 @@ final class SharingPages implements NativePartProvider, PageProvider, TypeProvid
                 ->pageBuilder(ShareListPageBuilder::class)
                 ->declaredLayout()
                 ->finish()
-                ->at('')
                 ->visibleWhen(SharingOwnerCheck::class),
             Page::build()
                 ->key('share')

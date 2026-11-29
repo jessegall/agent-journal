@@ -48,7 +48,7 @@ function readerPart(key: string): LayoutPartData | undefined {
     <template #bullets>
       <div data-layout-box="bullets" class="flex flex-col gap-1">
         <LayoutPart :part="part.children[0]" />
-        <ul class="m-0 flex list-disc flex-col gap-1 pl-5">
+        <ul class="m-0 flex list-none flex-col gap-1.5 p-0">
           <template v-for="child in part.children.slice(1)" :key="child.key">
             <LayoutPart :part="child" />
           </template>

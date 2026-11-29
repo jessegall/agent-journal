@@ -64,7 +64,6 @@ final class SettingsPages implements NavigationProvider, PageProvider, TypeProvi
                 ->pageBuilder(SettingsPageBuilder::class)
                 ->declaredLayout()
                 ->finish()
-                ->at('')
                 ->visibleWhen(SettingsOwnerCheck::class)
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('save', SaveSettingsPageController::class, 'save')

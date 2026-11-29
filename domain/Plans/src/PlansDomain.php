@@ -263,7 +263,6 @@ final class PlansDomain extends Domain implements
                 ->declaredLayout()
                 ->withWindow(PlansPaneData::class, PlansWindowBuilder::class, 'PlansPane.vue')
                 ->finish()
-                ->at('')
                 ->onHome(20)
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('{plan}/start', StartPlanController::class, 'start')

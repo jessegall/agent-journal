@@ -113,7 +113,6 @@ final class SequencesDomain extends Domain implements
                 ->pageBuilder(SequenceIndexPageBuilder::class)
                 ->declaredLayout()
                 ->finish()
-                ->at('')
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('create', DefineSequenceController::class, 'define-sequence')),
             Page::build()

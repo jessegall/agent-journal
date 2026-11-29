@@ -185,7 +185,6 @@ final class TasksDomain extends Domain implements
                 ->declaredLayout()
                 ->withWindow(TasksPaneData::class, TasksWindowBuilder::class, 'TasksPane.vue')
                 ->finish()
-                ->at('')
                 ->onHome(25)
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('create', CreateTaskPageController::class, 'create-task')),

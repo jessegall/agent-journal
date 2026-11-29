@@ -242,7 +242,6 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
             ->pageBuilder(RequestListPageBuilder::class)
             ->declaredLayout()
             ->finish()
-            ->at('')
             ->actions(fn (PageActions $actions) => $actions
                 ->post('bundles/approval', ApproveBundlePageController::class, 'approve-rule-bundle'));
     }

@@ -178,7 +178,6 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
                 ->pageBuilder(HomePageBuilder::class)
                 ->component('Home.vue')
                 ->finish()
-                ->at('')
                 ->slots(fn (PageSlots $slots) => $slots->add('bar', SlotContextType::Nothing))
                 ->loaders(fn (PageLoaders $loaders) => $loaders
                     ->add('draft-questions', DraftQuestionsLoader::class)

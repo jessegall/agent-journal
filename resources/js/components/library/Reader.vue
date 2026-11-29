@@ -16,17 +16,24 @@ defineProps<{ title: string; abstract?: string }>();
           <slot name="meta" />
         </div>
       </template>
-      <div class="flex items-start gap-3">
-        <h2 class="flex-1 text-title font-semibold text-text">
-          {{ title }}
-        </h2>
-        <div class="flex items-center gap-2">
-          <slot name="actions" />
+      <div class="flex items-center gap-3.5">
+        <template v-if="$slots.leading">
+          <slot name="leading" />
+        </template>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-start gap-3">
+            <h2 class="flex-1 text-title font-semibold text-text">
+              {{ title }}
+            </h2>
+            <div class="flex items-center gap-2">
+              <slot name="actions" />
+            </div>
+          </div>
+          <template v-if="abstract">
+            <p class="mt-1 text-body text-text-2">{{ abstract }}</p>
+          </template>
         </div>
       </div>
-      <template v-if="abstract">
-        <p class="mt-1 text-body text-text-2">{{ abstract }}</p>
-      </template>
     </header>
     <div class="px-5.5 pb-4.5"><slot /></div>
   </article>

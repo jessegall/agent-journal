@@ -58,7 +58,7 @@ final class Page
     ) {}
 
     /**
-     * The path relative to the domain's prefix, with {name} route parameters; an empty path is the prefix itself.
+     * The path relative to the domain's prefix, with {name} route parameters; a page that names none is the prefix itself.
      */
     public function at(string $path): self
     {

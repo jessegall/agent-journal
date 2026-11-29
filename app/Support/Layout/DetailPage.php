@@ -33,6 +33,7 @@ final readonly class DetailPage
         public array $facts = [],
         public array $standing = [],
         public array $tabs = [],
+        public LayoutPartData|null $mark = null,
     ) {}
 
     /**
@@ -41,6 +42,14 @@ final readonly class DetailPage
     public function above(LayoutPartData ...$metadata): self
     {
         return clone ($this, ['metadata' => array_values($metadata)]);
+    }
+
+    /**
+     * The record's own mark beside its title and summary, such as a service's logo.
+     */
+    public function markedBy(LayoutPartData $mark): self
+    {
+        return clone ($this, ['mark' => $mark]);
     }
 
     public function summarising(string $abstract): self
@@ -139,6 +148,10 @@ final readonly class DetailPage
             ->value($this->title)
             ->style('heading')
             ->finish()];
+
+        if ($this->mark instanceof LayoutPartData) {
+            $parts[] = LayoutPartData::build()->asBox()->key('mark')->style('row')->children($this->mark)->finish();
+        }
 
         if ($this->metadata !== []) {
             $parts[] = LayoutPartData::build()

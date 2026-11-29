@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * A service's own mark, simplified to stay crisp at 20 px, in its own colours; GitHub follows the text colour and
- * Sentry lightens in the dark scheme, so both read in either (Home v6 step 36). A service with no mark shows its
- * first two letters.
+ * A service's own mark, bare at 20 px in a list and 36 px in a reader, in its own colours; GitHub follows the text
+ * colour and Sentry lightens in the dark scheme (Home v6 step 36). A service with no mark shows its first two letters
+ * on a chip tile.
  */
 const props = withDefaults(defineProps<{ provider: string; label: string; size?: 20 | 36 }>(), { size: 20 });
 
@@ -17,19 +17,22 @@ const marks: Record<string, string> = {
 </script>
 
 <template>
-  <span
-    class="service-mark inline-flex shrink-0 items-center justify-center rounded-md border border-line bg-surface"
-    :style="{ width: `${props.size}px`, height: `${props.size}px` }"
-    aria-hidden="true"
-  >
-    <template v-if="marks[provider]">
-        <!-- eslint-disable-next-line vue/no-v-html -- the marks are the fixed SVGs above, never input -->
-        <span class="block h-[70%] w-[70%]" v-html="marks[provider]" />
-    </template>
-    <template v-else>
-        <span class="text-small font-medium text-text-2">{{ label.slice(0, 2) }}</span>
-    </template>
-  </span>
+  <template v-if="marks[provider]">
+    <!-- eslint-disable-next-line vue/no-v-html -- the marks are the fixed SVGs above, never input -->
+    <span
+      class="service-mark inline-flex shrink-0 text-text"
+      :style="{ width: `${props.size}px`, height: `${props.size}px` }"
+      aria-hidden="true"
+      v-html="marks[provider]"
+    />
+  </template>
+  <template v-else>
+    <span
+      class="inline-flex shrink-0 items-center justify-center border border-line bg-chip font-semibold text-text"
+      :class="props.size === 36 ? 'size-10 rounded-[10px] text-[14px]' : 'size-6 rounded-[6px] text-[10.5px]'"
+      aria-hidden="true"
+    >{{ label.slice(0, 2) }}</span>
+  </template>
 </template>
 
 <style scoped>
@@ -44,7 +47,9 @@ const marks: Record<string, string> = {
 }
 
 .service-mark :deep(svg) {
+  display: block;
   width: 100%;
   height: 100%;
+  shape-rendering: geometricPrecision;
 }
 </style>

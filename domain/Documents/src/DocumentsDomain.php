@@ -345,7 +345,6 @@ final class DocumentsDomain extends Domain implements
                 ->declaredLayout()
                 ->withWindow(DocumentsPaneData::class, DocumentsWindowBuilder::class, 'DocumentsPane.vue')
                 ->finish()
-                ->at('')
                 ->onHome(27)
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('docs', CreateDocumentPageController::class, 'create-document')

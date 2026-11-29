@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
 import EmptyState from "@/components/library/EmptyState.vue";
+import Icon from "@/components/library/Icon.vue";
+import LayoutPart from "@/components/layout/LayoutPart.vue";
 import RowSkeleton from "@/components/library/RowSkeleton.vue";
 import StaleListNotice from "@/components/library/StaleListNotice.vue";
 import SwitchCase from "@/components/library/SwitchCase.vue";
@@ -8,7 +10,8 @@ import { useHostProp } from "@/framework/hostProp";
 import type { LayoutPartData } from "@/generated/types/core";
 
 // A notice of a declared layout: an empty state, placeholder rows while a read is pending, a stale notice whose Retry
-// reads only this window's prop, an error naming what could not be read, or a titled message that alerts on a refusal.
+// reads only this window's prop, an error naming what could not be read, a callout card with its actions, or a titled
+// message that alerts on a refusal.
 defineProps<{ part: LayoutPartData }>();
 const hostProp = useHostProp();
 
@@ -39,6 +42,26 @@ function retry(): void {
           :title="part.text ?? ''"
           :text="part.detail ?? undefined"
         />
+      </div>
+    </template>
+    <template #callout>
+      <div
+        role="status"
+        data-layout-notice="callout"
+        class="flex max-w-110 items-start gap-2.5 rounded-card border border-border-2 bg-raised px-3.5 py-3"
+      >
+        <Icon name="alert" :size="14" class="mt-0.5 text-text-2" />
+        <div class="flex min-w-0 flex-col">
+          <b class="font-medium text-text">{{ part.text }}</b>
+          <template v-if="part.detail !== null">
+            <p class="mt-0.75 mb-2.5 text-small leading-normal text-text-3">{{ part.detail }}</p>
+          </template>
+          <div class="flex gap-2">
+            <template v-for="child in part.children" :key="child.key">
+              <LayoutPart :part="child" />
+            </template>
+          </div>
+        </div>
       </div>
     </template>
     <template #default>

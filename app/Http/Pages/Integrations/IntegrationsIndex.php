@@ -132,7 +132,7 @@ final readonly class IntegrationsIndex
         }
 
         return [DetailPage::build()->title($service->label)->finish()
-            ->above($this->markOf($service, 'service-large'))
+            ->markedBy($this->markOf($service, 'service-large'))
             ->summarising($connected === null ? 'Not connected' : "Connected as {$connected->label} on {$connected->instance}")
             ->withStanding(...$standing)
             ->part()];
@@ -264,23 +264,19 @@ final readonly class IntegrationsIndex
         $settings = route('settings.settings', ['section' => 'tunnel', 'back' => 'integrations'], false);
 
         return LayoutPartData::build()
-            ->asBox()
+            ->asNotice()
             ->key('no-tunnel')
-            ->style('stack')
+            ->style('callout')
+            ->title('No tunnel is set up')
+            ->detail("After you authorize {$service->label}, it sends you back to this journal at a public https "
+                .'address, and this journal has none yet. Set up a tunnel, and Connect comes back here.')
             ->children(
-                LayoutPartData::build()
-                    ->asNotice()
-                    ->key('no-tunnel-notice')
-                    ->style('warning')
-                    ->title('No tunnel is set up')
-                    ->detail("After you authorize {$service->label}, it sends you back to this journal at a public https "
-                        .'address, and this journal has none yet. Set up a tunnel, and Connect comes back here.')
-                    ->finish(),
                 LayoutPartData::build()
                     ->asAction()
                     ->key('set-up-tunnel')
                     ->label('Set up the tunnel')
                     ->action(LayoutActionData::build()->href($settings)->finish())
+                    ->style('bordered')
                     ->finish(),
             )
             ->finish();

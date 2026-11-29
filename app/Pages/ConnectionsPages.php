@@ -81,7 +81,6 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
                 ->pageBuilder(ConnectProjectPageBuilder::class)
                 ->component('ConnectProjectWindow.vue')
                 ->finish()
-                ->at('')
                 ->visibleWhen(ConnectionsOwnerCheck::class),
             Page::build()
                 ->key('device')

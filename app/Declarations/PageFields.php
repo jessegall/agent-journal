@@ -118,7 +118,7 @@ final class PageFields
             key: $this->key,
             title: $this->title,
             icon: $this->icon,
-            path: $this->key,
+            path: '',
             surface: new SurfaceDefinition($this->pageType, $this->pageBuilder, $this->component),
             floatSize: FloatSize::standard(),
             window: $this->window,

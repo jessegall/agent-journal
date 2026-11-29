@@ -110,7 +110,6 @@ final class ProfilesPages implements NativePartProvider, NavigationProvider, Pag
                 ->pageBuilder(AccountsPageBuilder::class)
                 ->declaredLayout()
                 ->finish()
-                ->at('')
                 ->loaders(fn (PageLoaders $loaders) => $loaders
                     ->add('sign-in-receipt', SignInReceiptLoader::class)
                     ->add('start-accounts', StartAccountsLoader::class))

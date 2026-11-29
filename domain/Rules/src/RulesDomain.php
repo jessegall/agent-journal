@@ -114,7 +114,6 @@ final class RulesDomain extends Domain implements
                 ->declaredLayout()
                 ->withWindow(RulesPaneData::class, RulesWindowBuilder::class, 'RulesPane.vue')
                 ->finish()
-                ->at('')
                 ->onHome(30)
                 ->actions(fn (PageActions $actions) => $actions
                     ->patch('{rule}/approve', ApproveRuleController::class, 'approve')

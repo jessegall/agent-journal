@@ -112,6 +112,7 @@ enum LayoutTag: string
                 'refusal',
                 'skeleton',
                 'stale',
+                'callout',
             ],
             self::Action => [
                 'bordered',
@@ -148,14 +149,15 @@ enum LayoutTag: string
     }
 
     /**
-     * Whether a part of this tag and style holds child parts: a form, a tab set (its shown tab) and a box do, but a
-     * divider box does not.
+     * Whether a part of this tag and style holds child parts: a form, a tab set (its shown tab), a box and a callout
+     * notice with its actions do, but a divider box does not.
      */
     public function holdsChildren(string $style): bool
     {
         return $this === self::Form
             || $this === self::Tabs
             || $this === self::Dialog
-            || $this === self::Box && $style !== 'divider';
+            || $this === self::Box && $style !== 'divider'
+            || $this === self::Notice && $style === 'callout';
     }
 }
