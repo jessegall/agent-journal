@@ -14,7 +14,12 @@ import termios
 import time
 
 
-CONFIRMATION = b"Connect this folder? Type yes to go on: "
+# Each question the installer asks, with the answer a recording gives: connect the folder, and keep its agents to the
+# recorded terminal rather than Docker, as the scenarios record them.
+ANSWERS = [
+    (b"Connect this folder? Type yes to go on: ", b"yes\n"),
+    (b"Let them run in Docker? Type yes to allow it, anything else to keep them to your terminal: ", b"no\n"),
+]
 CONNECT_SECONDS = 120
 STOP_SECONDS = 10
 
@@ -22,7 +27,7 @@ STOP_SECONDS = 10
 def answer_on_terminal(terminal):
     deadline = time.monotonic() + CONNECT_SECONDS
     preceding = b""
-    answered = False
+    waiting = list(ANSWERS)
     while True:
         remaining = deadline - time.monotonic()
         if remaining <= 0 or not select.select([terminal], [], [], remaining)[0]:
@@ -37,13 +42,15 @@ def answer_on_terminal(terminal):
             return
         sys.stdout.buffer.write(received)
         sys.stdout.buffer.flush()
-        if answered:
+        if not waiting:
             continue
         observed = preceding + received
-        if CONFIRMATION in observed:
-            os.write(terminal, b"yes\n")
-            answered = True
-        preceding = observed[-len(CONFIRMATION):]
+        question, answer = waiting[0]
+        if question in observed:
+            os.write(terminal, answer)
+            waiting.pop(0)
+            observed = b""
+        preceding = observed[-max(len(asked) for asked, _ in ANSWERS):]
 
 
 def connect(folder, command):
