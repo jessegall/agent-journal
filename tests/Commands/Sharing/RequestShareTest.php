@@ -18,9 +18,9 @@ use App\Sharing\Commands\RequestShare\RequestShareCommand;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Exceptions\ShareQuotaReached;
-use App\Sharing\Support\ProposalStatusResolver;
 use App\Sharing\Support\ShareDuration;
 use App\Sharing\Support\ShareProposal;
+use App\Sharing\Support\ShareProposalReader;
 use App\Sharing\Support\ShareProposalStatus;
 use App\Support\ActorReference;
 use App\Support\RecordIdentity;
@@ -162,7 +162,7 @@ final class RequestShareTest extends SharingTestCase
 
         $this->journal->actAsAgentIds($other->agent->id, $other->session->id);
 
-        $this->assertSame([], $this->app->make(ProposalStatusResolver::class)->ownProposals());
+        $this->assertSame([], $this->app->make(ShareProposalReader::class)->ownProposals());
     }
 
     public function test_the_hundred_and_first_proposal_is_refused_and_an_expired_one_frees_a_slot(): void

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Access\CommandAdmissions;
-use App\Access\Contracts\AuthorizerProviderRegistration;
+use App\Access\Contracts\AuthorizerProviderRegistry;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Access\Contracts\OperationNames as OperationNamesContract;
 use App\Access\Contracts\OperationPolicy as OperationPolicyContract;
@@ -23,7 +23,7 @@ use App\Accounts\Contracts\StartAccounts as StartAccountsContract;
 use App\Accounts\SignInProtocols;
 use App\Accounts\StartAccounts;
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Drivers\Processes\AgentImageProbes;
+use App\Agents\Drivers\Processes\AgentImageProbe;
 use App\Agents\Enums\AccessType;
 use App\Agents\SignInEgress;
 use App\Bus\Contracts\CommandAdmission as CommandAdmissionContract;
@@ -94,7 +94,7 @@ final class ProfilesServiceProvider extends ServiceProvider
             $this->app->make('config')->string('journal.agents.agent_image'),
         ));
 
-        $this->app->bind(AgentImageProbes::class, fn () => new AgentImageProbes(
+        $this->app->bind(AgentImageProbe::class, fn () => new AgentImageProbe(
             $this->app->make('config')->string('journal.agents.security_profiles'),
         ));
 
@@ -109,7 +109,7 @@ final class ProfilesServiceProvider extends ServiceProvider
     }
 
     public function boot(
-        AuthorizerProviderRegistration $authorizers,
+        AuthorizerProviderRegistry $authorizers,
         PolicyCatalogue $policies,
         Dispatcher $events,
         ReadEntitlements $reads,

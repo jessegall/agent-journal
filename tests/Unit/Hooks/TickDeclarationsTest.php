@@ -9,7 +9,7 @@ use App\Engine\Ticks\TickContext;
 use App\Exceptions\TooManyTickCommands;
 use App\Links\Commands\UnlinkRecords\UnlinkRecordsCommand;
 use App\Reflection\ReflectedProperty;
-use App\Stacks\StateCatalog\StateRegistration;
+use App\Stacks\StateCatalog\StateTypeRegistry;
 use App\Stacks\StateLoading\RegisteredStateType;
 use App\Support\Reflector;
 use App\Support\Ticks\TickCommands;
@@ -30,7 +30,7 @@ final class TickDeclarationsTest extends TestCase
 {
     public function test_only_states_marked_as_ticking_tick(): void
     {
-        $registry = new StateRegistration();
+        $registry = new StateTypeRegistry();
         $registry->register(RegisteredStateType::named('test.ticking', TickState::class));
         $registry->register(RegisteredStateType::named('test.scripted', ScriptedTickState::class));
         $registry->register(RegisteredStateType::named('test.plain', UnreadState::class));

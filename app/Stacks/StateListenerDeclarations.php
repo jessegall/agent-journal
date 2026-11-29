@@ -10,7 +10,7 @@ use App\Stacks\Declarations\StateEventDeclaration;
 use App\Stacks\Declarations\StateEvents;
 use App\Stacks\Declarations\StateMethod;
 use App\Stacks\Declarations\StateMethods;
-use App\Stacks\StateCatalog\StateRegistration;
+use App\Stacks\StateCatalog\StateTypeRegistry;
 
 /**
  * Collects state listeners from the registered state types and checks the owners of their methods and source files.
@@ -19,7 +19,7 @@ final readonly class StateListenerDeclarations
 {
     public function __construct(private ListenerOwnership $ownership, private ReflectorFactory $reflectors) {}
 
-    public function declarations(StateRegistration $types, StateMethods $methods): StateEvents
+    public function declarations(StateTypeRegistry $types, StateMethods $methods): StateEvents
     {
         $declarations = [];
 

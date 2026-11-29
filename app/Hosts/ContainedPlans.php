@@ -25,7 +25,7 @@ final readonly class ContainedPlans
      */
     private const string FILES_PLACEHOLDER = '{folder:files}';
 
-    public function __construct(private HelperRuns $runs) {}
+    public function __construct(private HelperContainerRunner $runs) {}
 
     /**
      * @throws ManifestRefused
@@ -53,7 +53,7 @@ final readonly class ContainedPlans
             ));
 
             $container = $container
-                ->withPlanFilesIn(HelperRuns::planFilesFolder($session, $process->id))
+                ->withPlanFilesIn(HelperContainerRunner::planFilesFolder($session, $process->id))
                 ->preparedBy([$this->runs->planFiles($session, $process->id, $archive)]);
         }
 

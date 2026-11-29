@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Drivers\Work;
 
-use App\Agents\Drivers\Processes\ProcessDrivers;
+use App\Agents\Drivers\Processes\ProcessDriverFactory;
 use App\Models\Hosts\HostProcess;
 use App\Time\Contracts\ServerClock;
 use Illuminate\Contracts\Process\InvokedProcess;
@@ -27,7 +27,7 @@ final class DriverSupervisor
     private array $workers = [];
 
     public function __construct(
-        private readonly ProcessDrivers $drivers,
+        private readonly ProcessDriverFactory $drivers,
         private readonly Factory $processes,
         private readonly ServerClock $clock,
     ) {}

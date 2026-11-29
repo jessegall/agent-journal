@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
-use App\Stacks\Contracts\Work\AgentFocuses;
+use App\Stacks\Contracts\Work\AgentFocusStore;
 use Domain\Tasks\Commands\FocusTask\FocusTaskCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Commands\UnfocusTask\UnfocusTaskCommand;
@@ -36,7 +36,7 @@ final class UnfocusTaskTest extends TestCase
         $this->journal->actAs('First')->run(new StartTaskCommand($first->id));
         $this->journal->run(new StartTaskCommand($second->id));
         $this->journal->run(new FocusTaskCommand($first->id));
-        $focuses = $this->app->make(AgentFocuses::class);
+        $focuses = $this->app->make(AgentFocusStore::class);
 
         $this->journal->run(new UnfocusTaskCommand($second->id));
         $this->assertSame($first->id, $focuses->focusOf($this->journal->actorCalled('First'))->get()->id);

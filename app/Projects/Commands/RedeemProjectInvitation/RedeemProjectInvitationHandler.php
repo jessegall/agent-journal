@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Commands\RedeemProjectInvitation;
 
 use App\Access\Contracts\JournalAdmission;
-use App\Actors\Contracts\ActorProvisioning;
+use App\Actors\Contracts\PersonalInboxProvisioner;
 use App\Bus\Contracts\CommandHandler;
 use App\Connections\Enums\ConnectionAuditActor;
 use App\Connections\Enums\ConnectionAuditType;
@@ -40,7 +40,7 @@ final readonly class RedeemProjectInvitationHandler implements CommandHandler
     public function __construct(
         private InstallLineAvailability $availability,
         private JournalAdmission $admission,
-        private ActorProvisioning $desks,
+        private PersonalInboxProvisioner $desks,
     ) {}
 
     public function handle(RedeemProjectInvitationCommand $command): Redemption

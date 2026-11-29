@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Actors\ActorProvisioning;
 use App\Actors\Contracts\AgentTexts;
 use App\Actors\Contracts\CurrentActorSetter;
+use App\Actors\PersonalInboxProvisioner;
 use App\Agents\Drivers\Capabilities\DriverCapabilities;
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Drivers\Enums\RewriteSupport;
@@ -104,7 +104,7 @@ trait CommittedHookStack
         $actor = ActorReference::of($agent);
 
         if (Inbox::findNamed(Inbox::resolvePersonalName($actor))->isEmpty()) {
-            $this->app->make(ActorProvisioning::class)->provision($actor, $agent->name);
+            $this->app->make(PersonalInboxProvisioner::class)->provision($actor, $agent->name);
         }
 
         $session = AgentSession::query()->find(TestIds::of(10))

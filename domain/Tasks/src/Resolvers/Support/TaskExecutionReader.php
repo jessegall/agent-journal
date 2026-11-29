@@ -6,7 +6,7 @@ namespace Domain\Tasks\Resolvers\Support;
 
 use App\Actors\Contracts\ActorLabels;
 use App\Processes\Contracts\RunClaims;
-use App\Stacks\Contracts\Work\AgentFocuses;
+use App\Stacks\Contracts\Work\AgentFocusStore;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Values\TaskExecution;
@@ -21,7 +21,7 @@ final readonly class TaskExecutionReader
     public function __construct(
         private ActorLabels $labels,
         private RunClaims $claims,
-        private AgentFocuses $focuses,
+        private AgentFocusStore $focuses,
     ) {}
 
     /**

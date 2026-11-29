@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Drivers\Commands\RecordOwnTerminal;
 
 use App\Agents\Drivers\Values\RecordedOwnTerminal;
-use App\Agents\Drivers\Work\OwnTerminalPlans;
+use App\Agents\Drivers\Work\OwnTerminalPlan;
 use App\Bus\Contracts\CommandHandler;
 use App\Hosts\Enums\HostProcessPurpose;
 use App\Models\Agents\AgentRuntime;
@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
 
 final readonly class RecordOwnTerminalHandler implements CommandHandler
 {
-    public function __construct(private OwnTerminalPlans $plans) {}
+    public function __construct(private OwnTerminalPlan $plans) {}
 
     public function handle(RecordOwnTerminalCommand $command): RecordedOwnTerminal
     {

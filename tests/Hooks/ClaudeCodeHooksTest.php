@@ -24,8 +24,8 @@ use App\Exceptions\StoredValueInvalid;
 use App\Hooks\Enums\AnswerType;
 use App\Hooks\Enums\HookEvent;
 use App\Hooks\Exceptions\RetentionTooShort;
+use App\Hooks\HookHistoryRetention;
 use App\Hooks\HookRetryWindow;
-use App\Hooks\PruneHookHistory;
 use App\Hooks\RetentionPeriods;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentStackRow;
@@ -659,7 +659,7 @@ final class ClaudeCodeHooksTest extends TestCase
         $this->recordCall(1, 'recent');
         $this->moveDays(3);
 
-        $pruned = $this->app->make(PruneHookHistory::class)->prune();
+        $pruned = $this->app->make(HookHistoryRetention::class)->prune();
 
         $this->assertSame(1, $pruned->hookCalls);
         $this->assertSame(
@@ -677,7 +677,7 @@ final class ClaudeCodeHooksTest extends TestCase
         $this->retainedStack(3)->closeAt(CarbonImmutable::now());
         $this->moveDays(6);
 
-        $pruned = $this->app->make(PruneHookHistory::class)->prune();
+        $pruned = $this->app->make(HookHistoryRetention::class)->prune();
 
         $this->assertSame(1, $pruned->closedStacks);
         $this->assertFalse(AgentStackRow::query()->authorizedFor(self::retainedTarget(1))->exists());
@@ -692,7 +692,7 @@ final class ClaudeCodeHooksTest extends TestCase
         Link::createForModels($stack, $this->recordCall(1, 'old'));
         $this->moveDays(8);
 
-        $this->app->make(PruneHookHistory::class)->prune();
+        $this->app->make(HookHistoryRetention::class)->prune();
 
         $this->assertSame(0, Link::query()->count());
     }

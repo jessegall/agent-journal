@@ -8,7 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Http\Requests\Sharing\ShareRequest;
 use App\Http\Responses\PageActionAnswers;
 use App\Sharing\Exceptions\ShareLinkRefused;
-use App\Sharing\Support\ShareLinkResolver;
+use App\Sharing\Support\ShareLinkReader;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -25,7 +25,7 @@ final readonly class RevealShareLinkController
     public function __invoke(
         ShareRequest $request,
         CurrentActor $actors,
-        ShareLinkResolver $links,
+        ShareLinkReader $links,
         PageActionAnswers $answers,
     ): RedirectResponse {
         $url = $links->linkFor($actors->actor(), $request->shareId())->getOrThrow(ShareLinkRefused::unknown());

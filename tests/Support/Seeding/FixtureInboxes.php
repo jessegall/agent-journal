@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Accounts\Enums\CommandEntry;
-use App\Actors\ActorProvisioning;
+use App\Actors\PersonalInboxProvisioner;
 use App\Bus\Contracts\JournalCommands;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\InboxReceiver;
@@ -31,7 +31,7 @@ final readonly class FixtureInboxes
     public function personal(ActorReference $actor): Inbox
     {
         return Inbox::findNamed(Inbox::resolvePersonalName($actor))->getOrCall(function () use ($actor): Inbox {
-            $this->app->make(ActorProvisioning::class)->provision($actor, 'Own');
+            $this->app->make(PersonalInboxProvisioner::class)->provision($actor, 'Own');
 
             return Inbox::findPersonalOf($actor);
         });

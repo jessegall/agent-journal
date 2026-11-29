@@ -7,7 +7,7 @@ namespace App\Agents\Drivers\Hooks;
 use App\Agents\Drivers\Contracts\DriverAdapter;
 use App\Agents\Drivers\Contracts\DriverAdapters as DriverAdaptersContract;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
-use App\Agents\Drivers\Setup\DriverProfiles;
+use App\Agents\Drivers\Setup\DriverProfileRegistry;
 use App\Agents\Exceptions\HookProtocolUnknown;
 
 /**
@@ -20,7 +20,7 @@ final readonly class DriverAdapters implements DriverAdaptersContract
      */
     private array $adapters;
 
-    public function __construct(DriverProfiles $profiles, private DriverCatalogue $drivers)
+    public function __construct(DriverProfileRegistry $profiles, private DriverCatalogue $drivers)
     {
         $adapters = [];
 

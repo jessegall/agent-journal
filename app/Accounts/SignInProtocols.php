@@ -7,7 +7,7 @@ namespace App\Accounts;
 use App\Accounts\Contracts\SignInProtocol;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Exceptions\SignInMethodMissing;
-use App\Agents\Drivers\Setup\DriverProfiles;
+use App\Agents\Drivers\Setup\DriverProfileRegistry;
 use App\Agents\Drivers\Setup\SignInDriver;
 use Illuminate\Contracts\Container\Container;
 
@@ -16,7 +16,7 @@ use Illuminate\Contracts\Container\Container;
  */
 final readonly class SignInProtocols
 {
-    public function __construct(private Container $container, private DriverProfiles $profiles) {}
+    public function __construct(private Container $container, private DriverProfileRegistry $profiles) {}
 
     /**
      * The methods the driver declares, in the order the sign-in form lists them, OAuth first.

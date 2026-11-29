@@ -36,7 +36,7 @@ final readonly class RequestRetries
         private StackTransaction $transaction,
         private ExceptionHandler $exceptions,
         private DriverCatalogue $drivers,
-        private RuntimeWorkers $workers,
+        private RuntimeWorkerNotifier $workers,
         private InitialWakeSettlement $initialWakes,
         private ContinuationRetries $continuations,
     ) {}

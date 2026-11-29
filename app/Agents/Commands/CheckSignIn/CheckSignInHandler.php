@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\CheckSignIn;
 
-use App\Agents\Drivers\Setup\DriverProfiles;
+use App\Agents\Drivers\Setup\DriverProfileRegistry;
 use App\Agents\Drivers\Work\RuntimeStarts;
 use App\Agents\Exceptions\ProbeFailed;
 use App\Bus\Contracts\CommandHandler;
@@ -17,7 +17,7 @@ use Generator;
 final readonly class CheckSignInHandler implements CommandHandler
 {
     public function __construct(
-        private DriverProfiles $profiles,
+        private DriverProfileRegistry $profiles,
         private StartHeartbeats $heartbeats,
         private ServerClock $clock,
         private RuntimeStarts $headless,

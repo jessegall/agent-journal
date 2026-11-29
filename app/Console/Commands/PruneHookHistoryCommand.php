@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Hooks\PruneHookHistory;
+use App\Hooks\HookHistoryRetention;
 use Illuminate\Console\Command;
 
 final class PruneHookHistoryCommand extends Command
@@ -13,7 +13,7 @@ final class PruneHookHistoryCommand extends Command
 
     protected $description = 'Remove hook calls and closed stacks past their retention';
 
-    public function handle(PruneHookHistory $pruning): int
+    public function handle(HookHistoryRetention $pruning): int
     {
         $pruned = $pruning->prune();
 

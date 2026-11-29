@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Hosts;
 
-use App\Hosts\HelperRuns;
+use App\Hosts\HelperContainerRunner;
 use App\Projects\Enums\ProjectCloneResult;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
@@ -16,7 +16,7 @@ use Tests\TestCase;
  * connection or a stale attempt publishes nothing, and a published project finishes without cloning again (stories
  * 'Clone a repository', 'Retry network failure', 'Recover publication').
  */
-#[TestsMachinery(HelperRuns::class)]
+#[TestsMachinery(HelperContainerRunner::class)]
 final class ProjectImportScriptTest extends TestCase
 {
     private string $folder;

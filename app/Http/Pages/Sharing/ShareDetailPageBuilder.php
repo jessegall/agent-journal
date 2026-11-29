@@ -13,8 +13,8 @@ use App\Sharing\Data\ShareAuditData;
 use App\Sharing\Data\ShareControlsPartData;
 use App\Sharing\Data\ShareMemberData;
 use App\Sharing\Exceptions\ShareUnavailable;
-use App\Sharing\Support\ShareAuditResolver;
-use App\Sharing\Support\ShareLinkResolver;
+use App\Sharing\Support\ShareAuditReader;
+use App\Sharing\Support\ShareLinkReader;
 use App\Support\Layout\DeclaredLayoutData;
 use App\Web\Creation\Contracts\PageBuilder;
 use Illuminate\Http\Request;
@@ -28,8 +28,8 @@ final readonly class ShareDetailPageBuilder implements PageBuilder
     public function __construct(
         private PageFormRequests $requests,
         private CurrentActor $actors,
-        private ShareLinkResolver $links,
-        private ShareAuditResolver $audits,
+        private ShareLinkReader $links,
+        private ShareAuditReader $audits,
         private SharesShow $page,
     ) {}
 

@@ -41,7 +41,7 @@ final readonly class RecordingFinisher
         private DriverExchanges $driverExchanges,
         private RecordedProtocol $protocol,
         private Recordings $recordings,
-        private RecordedProtocolParts $protocolParts,
+        private RecordedProtocolDigest $protocolParts,
         private ServerClock $clock,
         private ProcessFactory $processes,
         #[Config('journal.agents.agent_image')]

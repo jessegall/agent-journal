@@ -13,7 +13,7 @@ use App\Hooks\Exceptions\HookDeadlineExpired;
 use App\Hooks\Pipelines\AnswerHookPipeline;
 use App\Hooks\StateEvents\StateEventActivity;
 use App\Stacks\HookAnswer;
-use App\Stacks\IncomingWorkRegistration;
+use App\Stacks\IncomingWorkRegistry;
 use App\Stacks\StackAccess;
 use App\Support\Inputs\Contracts\HookInput;
 use App\Support\StackOperationDeadline;
@@ -29,7 +29,7 @@ final readonly class AgentStateMachine
     public function __construct(
         private StackTransaction $transaction,
         private StackAccess $access,
-        private IncomingWorkRegistration $incomingWork,
+        private IncomingWorkRegistry $incomingWork,
         private PipelineRunner $pipelines,
         private StateEventActivity $eventActivity,
     ) {}

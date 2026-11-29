@@ -6,7 +6,7 @@ namespace App\Hosts\Commands\RemoveSessionContainer;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Hosts\Commands\RemoveSessionNetwork\RemoveSessionNetworkCommand;
-use App\Hosts\HelperRuns;
+use App\Hosts\HelperContainerRunner;
 use App\Hosts\Protocol\HostInstructions;
 use App\Hosts\Protocol\Payloads\HostContainerRunsPayload;
 use App\Values\HostInstructionSource;
@@ -16,7 +16,7 @@ final readonly class RemoveSessionContainerHandler implements CommandHandler
 {
     public function __construct(
         private HostInstructions $instructions,
-        private HelperRuns $runs,
+        private HelperContainerRunner $runs,
     ) {}
 
     /**

@@ -18,7 +18,7 @@ use App\Sharing\Data\ShareCandidateData;
 use App\Sharing\Data\SharePreviewData;
 use App\Sharing\Support\ShareBudget;
 use App\Sharing\Support\ShareLinkedCandidate;
-use App\Sharing\Support\ShareScope;
+use App\Sharing\Support\ShareScopeFinder;
 use App\Web\Creation\Contracts\PageBuilder;
 use Illuminate\Http\Request;
 
@@ -30,7 +30,7 @@ final readonly class SharePreviewPageBuilder implements PageBuilder
 {
     public function __construct(
         private PageFormRequests $requests,
-        private ShareScope $scope,
+        private ShareScopeFinder $scope,
         private ReadMeter $meter,
         private CurrentActor $actors,
         private RecordResolver $records,

@@ -33,7 +33,7 @@ final class FolderWorkspace extends Data implements WorkspaceSource
         return ManifestMount::daemonBind($folder->under($this->root()), ContainerManifest::WORKDIR, $isWritable);
     }
 
-    public function preparations(HelperRuns $runs): array
+    public function preparations(HelperContainerRunner $runs): array
     {
         return [$runs->directMountPreparation($this->root())];
     }

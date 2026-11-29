@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Hosts;
 
-use App\Agents\Drivers\Setup\DriverImageRecipes;
+use App\Agents\Drivers\Setup\DriverImageRecipeReader;
 use App\Agents\Drivers\Setup\DriverProfile;
-use App\Agents\Drivers\Setup\DriverProfiles;
+use App\Agents\Drivers\Setup\DriverProfileRegistry;
 use App\Hosts\Contracts\HostDriverImages as HostDriverImagesContract;
 use App\Models\Projects\DriverImageRecipeRecord;
 use App\Models\Projects\Host;
@@ -22,8 +22,8 @@ use App\Support\AgentImage;
 final readonly class HostDriverImages implements HostDriverImagesContract
 {
     public function __construct(
-        private DriverProfiles $profiles,
-        private DriverImageRecipes $recipes,
+        private DriverProfileRegistry $profiles,
+        private DriverImageRecipeReader $recipes,
         private AgentImage $base,
     ) {}
 

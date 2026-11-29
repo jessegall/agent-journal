@@ -9,7 +9,7 @@ use App\Connections\ServerOrigin;
 use App\Console\Commands\PlayScenarioCommand;
 use App\Files\Enums\Place;
 use App\Hosts\HostProtocolCheck;
-use App\Hosts\HostProtocolSources;
+use App\Hosts\HostProtocolRenderer;
 use App\Models\Projects\ProjectInvitation;
 use App\Settings\CoreSettings;
 use App\Support\Recordings\RecordingDrafts;
@@ -45,7 +45,7 @@ final class PlayScenarioCommandTest extends TestCase
         $sources = array_keys($this->app->make(HostProtocolCheck::class)->sources());
         $this->project = $this->placeInTemporaryFolder(Place::Project);
 
-        foreach ([HostProtocolSources::PROTOCOL_FILE, ...$sources] as $relative) {
+        foreach ([HostProtocolRenderer::PROTOCOL_FILE, ...$sources] as $relative) {
             File::ensureDirectoryExists(dirname("{$this->project}/{$relative}"));
             File::copy(base_path($relative), "{$this->project}/{$relative}");
         }

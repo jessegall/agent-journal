@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Asks\Commands\WithdrawAsk;
 
-use App\Asks\AskRecords;
+use App\Asks\AskReader;
 use App\Asks\Exceptions\AskRefused;
 use App\Assignments\Contracts\JournalAssignmentWriter;
 use App\Bus\Contracts\CommandHandler;
@@ -13,7 +13,7 @@ use App\Values\AskReference;
 final readonly class WithdrawAskHandler implements CommandHandler
 {
     public function __construct(
-        private AskRecords $asks,
+        private AskReader $asks,
         private JournalAssignmentWriter $assignments,
     ) {}
 

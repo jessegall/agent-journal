@@ -11,7 +11,7 @@ use App\Console\Commands\TextReadCommand;
 use App\Console\Commands\TextSectionsCommand;
 use App\Console\Commands\TextVersionCommand;
 use App\Reads\Contracts\TextResolver as TextResolverContract;
-use App\Resolvers\TextResolver;
+use App\Resolvers\RecordTextReader;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -23,7 +23,7 @@ final class TextServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->bind(TextResolverContract::class, TextResolver::class);
+        $this->app->bind(TextResolverContract::class, RecordTextReader::class);
         $this->app->bind(AgentTextsContract::class, AgentTexts::class);
     }
 

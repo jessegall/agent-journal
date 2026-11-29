@@ -13,14 +13,14 @@ use App\Policies\SkillPolicy;
 use App\Reads\Contracts\MarkdownParts as MarkdownPartsContract;
 use App\Reads\ReadOnlyStretch;
 use App\Resolvers\CatalogueOnFirstRead;
-use App\Resolvers\Support\SkillStatusResolver;
+use App\Resolvers\Support\SessionSkillStatusReader;
 use App\Skills\CanonicalRenderer;
 use App\Skills\ConditionTree;
 use App\Skills\Contracts\SkillResolver;
 use App\Skills\FileAccessPolicy;
 use App\Skills\MarkdownParts;
 use App\Skills\Resolvers\SkillCatalogue;
-use App\Skills\Resolvers\Support\SkillContextResolver;
+use App\Skills\Resolvers\Support\SkillContextReader;
 use App\Skills\SkillRegistry;
 use App\Skills\SkillTables;
 use App\Skills\StoredSkillSource;
@@ -39,12 +39,12 @@ final class SkillsServiceProvider extends ServiceProvider
     {
         $this->app->bind(MarkdownPartsContract::class, MarkdownParts::class);
         $this->app->scoped(ReadOnlyStretch::class);
-        $this->app->scoped(SkillContextResolver::class);
-        $this->app->scoped(SkillStatusResolver::class);
+        $this->app->scoped(SkillContextReader::class);
+        $this->app->scoped(SessionSkillStatusReader::class);
 
         $this->app->scoped(
             SkillContext::class,
-            fn (Application $app) => $app->make(SkillContextResolver::class)->current(),
+            fn (Application $app) => $app->make(SkillContextReader::class)->current(),
         );
 
         $this->app->scoped(FileAccessPolicyContract::class, FileAccessPolicy::class);

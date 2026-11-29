@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Listeners;
 
-use App\Asks\AskService;
+use App\Asks\AskOpener;
 use App\Asks\AskTypeRegistry;
 use App\Asks\Commands\RouteAsk\RouteAskCommand;
 use App\Asks\Enums\AskOriginType;
@@ -23,7 +23,7 @@ final readonly class OpenStuckAsk implements Listener
 
     public function __construct(
         private AskTypeRegistry $types,
-        private AskService $opening,
+        private AskOpener $opening,
         private CommandBus $commands,
     ) {}
 

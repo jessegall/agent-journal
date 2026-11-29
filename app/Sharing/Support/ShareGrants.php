@@ -31,7 +31,7 @@ final readonly class ShareGrants
 {
     public function __construct(
         private SharePolicy $policy,
-        private ShareScope $scope,
+        private ShareScopeFinder $scope,
         private ReadMeter $meter,
         private ShareRecordRegistry $shareable,
     ) {}

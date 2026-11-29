@@ -7,7 +7,7 @@ namespace Tests\Machinery\Recordings;
 use App\Agents\Drivers\Contracts\PinnedBuilds;
 use App\Files\Enums\Place;
 use App\Hosts\HostProtocolCheck;
-use App\Hosts\HostProtocolSources;
+use App\Hosts\HostProtocolRenderer;
 use App\Support\Recordings\CutExchange;
 use App\Support\Recordings\Enums\Wire;
 use App\Support\Recordings\Exceptions\HostProtocolDrifted;
@@ -57,7 +57,7 @@ final class RecordingFinisherTest extends TestCase
         $this->project = $this->placeInTemporaryFolder(Place::Project);
         config(['journal.agents.agent_image' => 'journal-runner@sha256:1']);
 
-        foreach ([HostProtocolSources::PROTOCOL_FILE, ...$sources] as $relative) {
+        foreach ([HostProtocolRenderer::PROTOCOL_FILE, ...$sources] as $relative) {
             File::ensureDirectoryExists(dirname("{$this->project}/{$relative}"));
             File::copy(base_path($relative), "{$this->project}/{$relative}");
         }

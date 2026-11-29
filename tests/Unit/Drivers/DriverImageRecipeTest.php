@@ -6,7 +6,7 @@ namespace Tests\Unit\Drivers;
 
 use App\Agents\Drivers\Setup\DriverImage;
 use App\Agents\Drivers\Setup\DriverImageRecipe;
-use App\Agents\Drivers\Setup\DriverImageRecipes;
+use App\Agents\Drivers\Setup\DriverImageRecipeReader;
 use App\Exceptions\DriverImageRecipeInvalid;
 use Tests\TestCase;
 
@@ -57,7 +57,7 @@ final class DriverImageRecipeTest extends TestCase
 
     public function test_each_driver_folder_of_the_deploy_reads_into_a_recipe_at_its_pinned_version(): void
     {
-        $recipes = $this->journal->service(DriverImageRecipes::class);
+        $recipes = $this->journal->service(DriverImageRecipeReader::class);
 
         $codex = $recipes->of(DriverImage::at('.docker/drivers/codex'), self::BASE);
         $again = $recipes->of(DriverImage::at('.docker/drivers/codex'), self::BASE);

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\FocusTask;
 
-use App\Stacks\Contracts\Work\AgentFocuses;
+use App\Stacks\Contracts\Work\AgentFocusStore;
 use App\Stacks\Contracts\Work\AgentStacks;
 use App\Stacks\Exceptions\FrameNotHeld;
 use App\Stacks\States;
@@ -17,7 +17,7 @@ final readonly class FocusTaskHandler extends TaskCommandHandler
 {
     public function __construct(
         private AgentStacks $stacks,
-        private AgentFocuses $focuses,
+        private AgentFocusStore $focuses,
         private States $states,
     ) {}
 

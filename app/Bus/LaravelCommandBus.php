@@ -53,7 +53,7 @@ final readonly class LaravelCommandBus implements CommandBus, GuardedCommandBus
 
         return $this->dispatcher->dispatchSync(
             $command,
-            new DeferredCommandHandler($this->container, $this->registry->handlerOf($command::class)),
+            new LazyCommandHandler($this->container, $this->registry->handlerOf($command::class)),
         );
     }
 

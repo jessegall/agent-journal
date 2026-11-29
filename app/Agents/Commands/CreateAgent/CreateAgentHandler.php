@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\CreateAgent;
 
-use App\Actors\Contracts\ActorProvisioning;
+use App\Actors\Contracts\PersonalInboxProvisioner;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Agents\Agent;
 use App\Models\Projects\Environment;
@@ -15,7 +15,7 @@ use App\Support\ActorReference;
  */
 final readonly class CreateAgentHandler implements CommandHandler
 {
-    public function __construct(private ActorProvisioning $desks) {}
+    public function __construct(private PersonalInboxProvisioner $desks) {}
 
     public function handle(CreateAgentCommand $command): ActorReference
     {

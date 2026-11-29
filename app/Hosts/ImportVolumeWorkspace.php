@@ -52,7 +52,7 @@ final readonly class ImportVolumeWorkspace implements WorkspaceSource
         );
     }
 
-    public function preparations(HelperRuns $runs): array
+    public function preparations(HelperContainerRunner $runs): array
     {
         return [];
     }

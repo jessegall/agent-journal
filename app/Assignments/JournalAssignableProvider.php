@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Assignments;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Asks\AskRecords;
+use App\Asks\AskReader;
 use App\Asks\Commands\AdvanceAsk\AdvanceAskCommand;
 use App\Asks\Commands\ReplyToAsk\ReplyToAskCommand;
 use App\Asks\Commands\RouteAsk\RouteAskCommand;
@@ -42,7 +42,7 @@ final readonly class JournalAssignableProvider implements JournalAssignableProvi
     ];
 
     public function __construct(
-        private AskRecords $asks,
+        private AskReader $asks,
         private CurrentActor $actors,
         private CommandNesting $nesting,
         private AdvisoryLock $lock,

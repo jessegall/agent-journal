@@ -11,14 +11,14 @@ use App\Reads\Contracts\ReadMeter;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Support\SavedSharePreview;
 use App\Sharing\Support\ShareBudget;
-use App\Sharing\Support\ShareScope;
+use App\Sharing\Support\ShareScopeFinder;
 use App\Support\RecordIdentity;
 
 final readonly class SaveSharePreviewHandler extends SharingCommandHandler
 {
     public function __construct(
         private SharePolicy $policy,
-        private ShareScope $scope,
+        private ShareScopeFinder $scope,
         private ReadMeter $meter,
     ) {}
 

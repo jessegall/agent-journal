@@ -12,7 +12,7 @@ use App\Models\Runs\ProcessRun;
 use App\Processes\Data\PartOutputData;
 use App\Processes\Data\ProblemData;
 use App\Processes\Data\RunWindowData;
-use App\Processes\Resolvers\Support\RunSnapshotResolver;
+use App\Processes\Resolvers\Support\RunSnapshotReader;
 use App\Processes\StoredOutput;
 use App\Reads\PageFormRequests;
 use App\Support\Layout\DeclaredLayoutData;
@@ -29,7 +29,7 @@ final readonly class RunPageBuilder implements PageBuilder
 
     public function __construct(
         private PageFormRequests $requests,
-        private RunSnapshotResolver $snapshots,
+        private RunSnapshotReader $snapshots,
         private StoredOutput $output,
         private ProcessRunsShow $layout,
     ) {}

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Agents\Commands\ProbeClaimedStart;
 
 use App\Agents\Drivers\Enums\ExecutablePlace;
-use App\Agents\Drivers\Processes\AgentImageProbes;
+use App\Agents\Drivers\Processes\AgentImageProbe;
 use App\Agents\Drivers\Setup\DriverProfile;
-use App\Agents\Drivers\Setup\DriverProfiles;
+use App\Agents\Drivers\Setup\DriverProfileRegistry;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Hosts\Commands\OpenHostProcess\OpenHostProcessCommand;
@@ -29,9 +29,9 @@ use Generator;
 final readonly class ProbeClaimedStartHandler implements CommandHandler
 {
     public function __construct(
-        private DriverProfiles $profiles,
+        private DriverProfileRegistry $profiles,
         private HostDriverImages $images,
-        private AgentImageProbes $probes,
+        private AgentImageProbe $probes,
         private StartHeartbeats $heartbeats,
     ) {}
 

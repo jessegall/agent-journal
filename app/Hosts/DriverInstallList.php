@@ -6,7 +6,7 @@ namespace App\Hosts;
 
 use App\Agents\Drivers\DefaultDrivers;
 use App\Agents\Drivers\Enums\ExecutablePlace;
-use App\Agents\Drivers\Setup\DriverProfiles;
+use App\Agents\Drivers\Setup\DriverProfileRegistry;
 use App\Connections\Data\DriverInstallListData;
 use App\Connections\Data\InstallDriverData;
 use App\Values\DriverFamily;
@@ -22,7 +22,7 @@ final readonly class DriverInstallList
      */
     private const string PROBE_FOLDER = '/work';
 
-    public function __construct(private DriverProfiles $profiles) {}
+    public function __construct(private DriverProfileRegistry $profiles) {}
 
     public function drivers(): DriverInstallListData
     {

@@ -38,8 +38,8 @@ use App\Concerns\LoadsCoreRoutes;
 use App\Links\LinkTypeRegistry;
 use App\Policies\AssignmentPolicy;
 use App\Policies\AssignmentRecipientPolicy;
+use App\Resolvers\ActorNameReader;
 use App\Resolvers\AssignedWorkResolver;
-use App\Resolvers\AssigneeResolver;
 use App\Resolvers\AssignmentResolver;
 use App\Support\AutoAssignmentTrigger;
 use App\Support\DenyAllAutoAssignmentAccess;
@@ -71,7 +71,7 @@ final class AssignmentsServiceProvider extends ServiceProvider
         $this->app->scoped(AssigneeLocksContract::class, AssigneeLocks::class);
         $this->app->scoped(AdmitPublicAssignments::class);
         $this->app->scoped(AssignmentResolverContract::class, AssignmentResolver::class);
-        $this->app->scoped(AssigneeResolverContract::class, AssigneeResolver::class);
+        $this->app->scoped(AssigneeResolverContract::class, ActorNameReader::class);
         $this->app->scoped(AssignmentQueryContract::class, AssignmentQuery::class);
         $this->app->scoped(AssignedWorkResolverContract::class, AssignedWorkResolver::class);
         $this->app->scoped(AutoAssignmentResolver::class, DatabaseAutoAssignments::class);

@@ -23,7 +23,7 @@ final readonly class ScriptParser
 
     private const int TEXT_LIMIT = 4096;
 
-    public function __construct(private ScriptKeywordRegistration $keywords) {}
+    public function __construct(private ScriptKeywordRegistry $keywords) {}
 
     /**
      * @param  list<ScriptLine>  $lines

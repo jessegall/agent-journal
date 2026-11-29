@@ -7,8 +7,8 @@ namespace Tests\Unit\Profiles;
 use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Files\Contracts\WorkspaceReader;
 use App\Scripts\Exceptions\ScriptDefinitionRefused;
-use App\Scripts\ScriptKeywordRegistration;
-use App\Scripts\ScriptObjectRegistration;
+use App\Scripts\ScriptKeywordRegistry;
+use App\Scripts\ScriptObjectRegistry;
 use App\Scripts\Values\ProfileRevisionReference;
 use App\Scripts\Values\ScriptContext;
 use App\Support\ActorReference;
@@ -27,7 +27,7 @@ final class ScriptDefinitionsTest extends TestCase
 {
     public function test_workspace_members_are_reflected_without_resolving_the_workspace_reader(): void
     {
-        $objects = $this->app->make(ScriptObjectRegistration::class);
+        $objects = $this->app->make(ScriptObjectRegistry::class);
         $workspace = $objects->get('workspace');
         $names = array_keys($workspace->members);
         sort($names);
@@ -45,8 +45,8 @@ final class ScriptDefinitionsTest extends TestCase
         $this->assertContains(ScriptDefinitionsBootstrapper::class, $domain->domain->bootSteps());
         $this->app->make(ScriptDefinitionsBootstrapper::class)($domain);
         $this->mock(DomainAvailability::class)->shouldReceive('isEnabled')->with($domain->name)->andReturn(false);
-        $objects = $this->app->make(ScriptObjectRegistration::class);
-        $keywords = $this->app->make(ScriptKeywordRegistration::class);
+        $objects = $this->app->make(ScriptObjectRegistry::class);
+        $keywords = $this->app->make(ScriptKeywordRegistry::class);
 
         $this->assertSame($domain->name, $objects->get('example')->owner);
         $this->assertFalse($objects->isAvailable($objects->get('example')));
@@ -63,7 +63,7 @@ final class ScriptDefinitionsTest extends TestCase
 
     public function test_each_evaluation_constructs_a_fresh_object_with_its_context(): void
     {
-        $objects = $this->app->make(ScriptObjectRegistration::class);
+        $objects = $this->app->make(ScriptObjectRegistry::class);
         $objects->register(ExampleScriptObject::class);
         $first = $objects->make('example', $this->context('selected'));
         $second = $objects->make('example', $this->context('opened'));

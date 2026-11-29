@@ -7,8 +7,8 @@ namespace Tests\Machinery\Hooks;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeAdapter;
 use App\Agents\Drivers\Codex\CodexAdapter;
 use App\Agents\Drivers\Contracts\DriverCall;
+use App\Agents\Drivers\Hooks\BackgroundCommandGuard;
 use App\Agents\Drivers\Hooks\HookPayload;
-use App\Agents\Drivers\Hooks\NativeBackgrounding;
 use App\Stacks\AgentStack;
 use App\Stacks\HookAnswer;
 use App\Support\Decisions\Decision;
@@ -28,7 +28,7 @@ use Tests\TestCase;
  * with a trailing &, nohup, setsid or disown, Claude Code's run_in_background and Codex's background terminal are
  * refused, each refusal naming the journal's own background run; a plain line goes on.
  */
-#[TestsMachinery(NativeBackgrounding::class)]
+#[TestsMachinery(BackgroundCommandGuard::class)]
 final class NativeBackgroundingTest extends TestCase
 {
     use RefreshHookDatabase;

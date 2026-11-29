@@ -42,21 +42,21 @@ use App\Sessions\Contracts\StartTransaction;
 use App\Sessions\States\ReadyState;
 use App\Sessions\States\Support\SessionStateLifecycle;
 use App\Stacks\ActorStackSessionProvider;
-use App\Stacks\AgentFocuses;
+use App\Stacks\AgentFocusStore;
 use App\Stacks\AgentStacks;
 use App\Stacks\AgentState;
 use App\Stacks\Contracts\FrameFactory as FrameFactoryContract;
-use App\Stacks\Contracts\Work\AgentFocuses as AgentFocusesContract;
+use App\Stacks\Contracts\Work\AgentFocusStore as AgentFocusStoreContract;
 use App\Stacks\Contracts\Work\AgentStacks as AgentStacksContract;
 use App\Stacks\Contracts\Work\CurrentState as CurrentStateContract;
-use App\Stacks\Contracts\Work\IncomingWorkRegistration as IncomingWorkRegistrationContract;
+use App\Stacks\Contracts\Work\IncomingWorkRegistry as IncomingWorkRegistryContract;
 use App\Stacks\Contracts\Work\UserStack as UserStackContract;
 use App\Stacks\CurrentState;
 use App\Stacks\Declarations\StateMethods;
 use App\Stacks\Exceptions\InvalidBaseState;
 use App\Stacks\FrameFactory;
-use App\Stacks\IncomingWorkRegistration;
-use App\Stacks\PendingAgentMessages;
+use App\Stacks\IncomingWorkRegistry;
+use App\Stacks\PendingAgentMessageCounter;
 use App\Stacks\PendingWorkSources;
 use App\Stacks\StackStatePushes;
 use App\Stacks\StartPayloads\SessionStart;
@@ -103,15 +103,15 @@ final class HooksServiceProvider extends ServiceProvider
 
         $this->app->bind(AgentStacksContract::class, AgentStacks::class);
         $this->app->scoped(StatePushes::class, StackStatePushes::class);
-        $this->app->bind(AgentFocusesContract::class, AgentFocuses::class);
+        $this->app->bind(AgentFocusStoreContract::class, AgentFocusStore::class);
         $this->app->bind(CurrentStateContract::class, CurrentState::class);
         $this->app->bind(StackTransactionRunner::class, StackTransaction::class);
         $this->app->bind(UserStackContract::class, UserStack::class);
         $this->app->bind(StackInspectionQueryContract::class, StackInspectionQuery::class);
         $this->app->bind(StackTransactionContract::class, StackTransaction::class);
         $this->app->bind(StateTypesContract::class, StateTypes::class);
-        $this->app->singleton(IncomingWorkRegistration::class);
-        $this->app->singleton(IncomingWorkRegistrationContract::class, IncomingWorkRegistration::class);
+        $this->app->singleton(IncomingWorkRegistry::class);
+        $this->app->singleton(IncomingWorkRegistryContract::class, IncomingWorkRegistry::class);
 
         $this->app->singleton(StateTypes::class);
         $this->app->singleton(StateMethods::class);
@@ -166,7 +166,7 @@ final class HooksServiceProvider extends ServiceProvider
         ActorProviderRegistration $actors,
         PendingWorkSources $pendingWork,
     ): void {
-        $pendingWork->register(PendingAgentMessages::class);
+        $pendingWork->register(PendingAgentMessageCounter::class);
         $actors->registerStackSessions(Agent::class, ActorStackSessionProvider::class);
         $this->loadCoreRoutes('hooks/hooks.php');
 

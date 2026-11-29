@@ -6,14 +6,14 @@ namespace App\Sessions;
 
 use App\Agents\ContainerManifest;
 use App\Agents\Drivers\Enums\StartProfileType;
-use App\Agents\Drivers\Setup\DriverProfiles;
+use App\Agents\Drivers\Setup\DriverProfileRegistry;
 use App\Agents\Exceptions\ManifestRefused;
 use App\Agents\SecurityOptions;
 use App\Agents\Values\SessionWorkspace;
 use App\Hosts\ArrangementSetting;
 use App\Hosts\Exceptions\AccountFolderInvalid;
 use App\Hosts\Exceptions\WorkspaceSourceMissing;
-use App\Hosts\HelperRuns;
+use App\Hosts\HelperContainerRunner;
 use App\Hosts\Protocol\Payloads\HostContainerRunPayload;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Sessions\SessionProcess;
@@ -33,8 +33,8 @@ final readonly class SessionContainers
     public function __construct(
         private SessionPolicyReader $policies,
         private ArrangementSetting $arrangement,
-        private DriverProfiles $drivers,
-        private HelperRuns $runs,
+        private DriverProfileRegistry $drivers,
+        private HelperContainerRunner $runs,
         #[Config('journal.agents.development_binaries')]
         private string $developmentBinaries,
         #[Config('journal.agents.security_profiles')]

@@ -6,7 +6,7 @@ namespace Tests\Commands\Asks;
 
 use App\Agents\Commands\ChangeSupervisor\ChangeSupervisorCommand;
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
-use App\Asks\AskRecords;
+use App\Asks\AskReader;
 use App\Asks\AskTypeRegistry;
 use App\Asks\Commands\RouteAsk\RouteAskCommand;
 use App\Asks\Enums\AskRouteStatus;
@@ -92,9 +92,9 @@ final class RouteAskTest extends TestCase
         $this->assertFalse(AssignmentRecord::query()->forRecord($ask->assignmentIdentity())->exists());
 
         $this->journal->actAsAgentIds($outsider->id, TestIds::of(91));
-        $this->assertThrows(fn () => $this->app->make(AskRecords::class)->read($reference), RecordUnavailable::class);
+        $this->assertThrows(fn () => $this->app->make(AskReader::class)->read($reference), RecordUnavailable::class);
         $this->journal->actAsAgentIds($holder->id, TestIds::of(92));
-        $this->assertSame($ask->id, $this->app->make(AskRecords::class)->read($reference)->id);
+        $this->assertSame($ask->id, $this->app->make(AskReader::class)->read($reference)->id);
     }
 
     public function test_a_symbolic_profile_without_helpers_is_unavailable_and_the_submission_key_replays(): void

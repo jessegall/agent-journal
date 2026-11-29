@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Access\Contracts\AgentAuthority as AgentAuthorityContract;
-use App\Access\Contracts\AuthorizerProviderRegistration;
+use App\Access\Contracts\AuthorizerProviderRegistry;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ReadGrant as ReadGrantContract;
 use App\Access\SystemEntryPolicies;
 use App\Access\Values\PolicyDefinition;
 use App\Accounts\Contracts\AccountUses as AccountUsesContract;
 use App\Accounts\Contracts\ActiveAccountReader;
-use App\Actors\ActiveActorRegistration;
+use App\Actors\ActiveActorCounterRegistry;
 use App\Actors\ActorAttention;
 use App\Actors\Contracts\ActorAttention as ActorAttentionContract;
 use App\Actors\Contracts\ActorProviderRegistration;
@@ -21,7 +21,7 @@ use App\Actors\Contracts\CurrentAgentRuntimes as CurrentAgentRuntimesContract;
 use App\Actors\Resolvers\CurrentAgentRuntimes;
 use App\Agents\Activity\Contracts\ActivityLog as ActivityLogContract;
 use App\Agents\ActivityLog;
-use App\Agents\ActivityRetentionService;
+use App\Agents\ActivityRetention;
 use App\Agents\AgentActivity;
 use App\Agents\AgentActors;
 use App\Agents\AgentAssignees;
@@ -88,9 +88,9 @@ use App\Resolvers\AccountUses;
 use App\Resolvers\AgentAuthority;
 use App\Resolvers\AgentDirectory;
 use App\Resolvers\AgentLabels;
+use App\Resolvers\AgentRuntimeReader;
 use App\Resolvers\DriverConversationResolver;
 use App\Resolvers\HostCapabilities;
-use App\Resolvers\RuntimeResolver;
 use App\Resolvers\SessionRequestResolver;
 use App\Resolvers\SessionResolver;
 use App\Resolvers\UnconfiguredAccounts;
@@ -110,7 +110,7 @@ use App\Sessions\Contracts\StartPreflight as StartPreflightContract;
 use App\Sessions\Contracts\StartTransaction;
 use App\Sessions\DatabaseStartTransaction;
 use App\Sessions\Exceptions\AgentContextMissing;
-use App\Sessions\ReadinessCheckSweep;
+use App\Sessions\ReadinessCheckExpiry;
 use App\Sessions\SessionOutputAccess;
 use App\Sessions\SessionPolicyReader;
 use App\Sessions\SessionProvenance;
@@ -180,7 +180,7 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->app->bind(NavigationReaderContract::class, NavigationReader::class);
         $this->app->bind(TerminalViewCloserContract::class, TerminalViewCloser::class);
 
-        $this->app->bind(RuntimeResolverContract::class, RuntimeResolver::class);
+        $this->app->bind(RuntimeResolverContract::class, AgentRuntimeReader::class);
         $this->app->bind(SessionResolverContract::class, SessionResolver::class);
         $this->app->bind(AgentDirectoryContract::class, AgentDirectory::class);
         $this->app->bind(StartHeartbeatsContract::class, StartHeartbeats::class);
@@ -267,8 +267,8 @@ final class AgentsServiceProvider extends ServiceProvider
         SystemEntryPolicies $systemEntries,
         AssignmentRegistration $assignments,
         ActorProviderRegistration $actors,
-        ActiveActorRegistration $presentActors,
-        AuthorizerProviderRegistration $authorizers,
+        ActiveActorCounterRegistry $presentActors,
+        AuthorizerProviderRegistry $authorizers,
         PolicyCatalogue $policies,
         PendingWorkSources $pendingWork,
         Dispatcher $events,
@@ -278,14 +278,14 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->callAfterResolving(
             Schedule::class,
             fn (Schedule $schedule) => $schedule
-                ->call(fn (ReadinessCheckSweep $sweep) => $sweep->sweep(CarbonImmutable::now()))
+                ->call(fn (ReadinessCheckExpiry $sweep) => $sweep->sweep(CarbonImmutable::now()))
                 ->everyMinute(),
         );
 
         $this->callAfterResolving(
             Schedule::class,
             fn (Schedule $schedule) => $schedule
-                ->call(fn (ActivityRetentionService $pruning) => $pruning->prune())
+                ->call(fn (ActivityRetention $pruning) => $pruning->prune())
                 ->hourly(),
         );
 

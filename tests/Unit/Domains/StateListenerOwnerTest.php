@@ -8,7 +8,7 @@ use App\Bus\Exceptions\InvalidListener;
 use App\Bus\ListenerOwnership;
 use App\Reflection\CatalogueReflectorFactory;
 use App\Stacks\Declarations\StateMethods;
-use App\Stacks\StateCatalog\StateRegistration;
+use App\Stacks\StateCatalog\StateTypeRegistry;
 use App\Stacks\StateListenerDeclarations;
 use App\Stacks\StateLoading\RegisteredStateType;
 use App\Support\DomainRegistry;
@@ -30,7 +30,7 @@ final class StateListenerOwnerTest extends TestCase
 
     public function test_a_state_listener_outside_every_domain_is_refused_naming_it(): void
     {
-        $types = new StateRegistration();
+        $types = new StateTypeRegistry();
         $types->register(RegisteredStateType::named('fixture.ownerless', OwnerlessState::class));
         $ownership = new ListenerOwnership($this->app->make(DomainRegistry::class), [], new CatalogueReflectorFactory(), app_path());
 

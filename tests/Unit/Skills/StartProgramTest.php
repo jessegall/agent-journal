@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Skills;
 
 use App\Agents\Drivers\Contracts\DriverCatalogue;
-use App\Agents\StartDriver;
+use App\Agents\SessionDriver;
 use Tests\TestCase;
 
 /**
@@ -15,8 +15,8 @@ final class StartProgramTest extends TestCase
 {
     public function test_codex_and_claude_code_resolve_their_provider(): void
     {
-        $codex = StartDriver::of('codex', $this->app->make(DriverCatalogue::class));
-        $claude = StartDriver::of('claude-code', $this->app->make(DriverCatalogue::class));
+        $codex = SessionDriver::of('codex', $this->app->make(DriverCatalogue::class));
+        $claude = SessionDriver::of('claude-code', $this->app->make(DriverCatalogue::class));
 
         $this->assertSame('codex', $codex->driver?->key);
         $this->assertSame('openai', $codex->provider?->key);
@@ -26,10 +26,10 @@ final class StartProgramTest extends TestCase
 
     public function test_an_unknown_program_resolves_no_provider(): void
     {
-        $unknown = StartDriver::of('gemini-cli', $this->app->make(DriverCatalogue::class));
+        $unknown = SessionDriver::of('gemini-cli', $this->app->make(DriverCatalogue::class));
 
         $this->assertSame('gemini-cli', $unknown->driver?->key);
         $this->assertNull($unknown->provider);
-        $this->assertNull(StartDriver::of(null, $this->app->make(DriverCatalogue::class))->driver);
+        $this->assertNull(SessionDriver::of(null, $this->app->make(DriverCatalogue::class))->driver);
     }
 }

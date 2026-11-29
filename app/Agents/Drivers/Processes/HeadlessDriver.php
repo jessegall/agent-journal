@@ -15,7 +15,7 @@ use App\Agents\Drivers\Contracts\ProcessDriver;
 use App\Agents\Drivers\Contracts\TurnResult;
 use App\Agents\Drivers\Enums\DriverOperation;
 use App\Agents\Drivers\Enums\RequestProgress;
-use App\Agents\Drivers\Setup\DriverProfiles;
+use App\Agents\Drivers\Setup\DriverProfileRegistry;
 use App\Hosts\Commands\CloseHostInput\CloseHostInputCommand;
 use App\Hosts\Commands\SignalHostProcess\SignalHostProcessCommand;
 use App\Hosts\Commands\StopHostProcess\StopHostProcessCommand;
@@ -68,7 +68,7 @@ final class HeadlessDriver implements ProcessDriver
         private readonly HostProcess $process,
         private readonly int $generation,
         private readonly ServerClock $clock,
-        DriverProfiles $profiles,
+        DriverProfileRegistry $profiles,
     ) {
         $runtime = AgentRuntime::query()->findOrFail($process->agent_runtime_id);
         $this->result = $profiles->of($runtime)->turnResult($process->id);

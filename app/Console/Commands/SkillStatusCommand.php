@@ -6,7 +6,7 @@ namespace App\Console\Commands;
 
 use App\Exceptions\ConsoleOwnerMissing;
 use App\Exceptions\SkillSessionHidden;
-use App\Resolvers\Support\SkillStatusResolver;
+use App\Resolvers\Support\SessionSkillStatusReader;
 use App\Skills\SkillAuthoringService;
 use App\Skills\Values\GenerationReport;
 use App\Skills\Values\HandedSkillsReport;
@@ -26,7 +26,7 @@ final class SkillStatusCommand extends Command
 
     protected $description = 'Show the skill generation and the skills each session was handed';
 
-    public function handle(SkillAuthoringService $authoring, SkillStatusResolver $statuses): int
+    public function handle(SkillAuthoringService $authoring, SessionSkillStatusReader $statuses): int
     {
         try {
             return $authoring->within(fn (): int => $this->printStatusOf($statuses));
@@ -37,7 +37,7 @@ final class SkillStatusCommand extends Command
         }
     }
 
-    private function printStatusOf(SkillStatusResolver $statuses): int
+    private function printStatusOf(SessionSkillStatusReader $statuses): int
     {
         $resolver = $statuses;
         $session = $this->option('session');

@@ -12,7 +12,7 @@ use App\Exceptions\StartRefused;
 use App\Models\Agents\AgentSession;
 use App\Models\Skills\SkillGeneration;
 use App\Skills\Contracts\SkillResolver;
-use App\Skills\Resolvers\Support\SkillContextResolver;
+use App\Skills\Resolvers\Support\SkillContextReader;
 use App\Skills\SkillSelection;
 
 /**
@@ -24,7 +24,7 @@ use App\Skills\SkillSelection;
 final readonly class AdmitStartSkills implements Listener
 {
     public function __construct(
-        private SkillContextResolver $contexts,
+        private SkillContextReader $contexts,
         private SkillSelection $selection,
         private DriverSkillAdapters $adapters,
         private SkillResolver $skills,

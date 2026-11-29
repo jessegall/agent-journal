@@ -6,7 +6,7 @@ namespace App\Asks\Commands\ReplyToAsk;
 
 use App\Access\Contracts\AskAdmission;
 use App\Asks\AskAttention;
-use App\Asks\AskRecords;
+use App\Asks\AskReader;
 use App\Asks\Enums\CoreAskType;
 use App\Asks\Exceptions\AskRefused;
 use App\Asks\SupervisorOwner;
@@ -20,7 +20,7 @@ use App\Values\AskReference;
 final readonly class ReplyToAskHandler implements CommandHandler
 {
     public function __construct(
-        private AskRecords $asks,
+        private AskReader $asks,
         private AskAdmission $admission,
         private JournalAssignmentWriter $assignments,
         private AskAttention $attention,

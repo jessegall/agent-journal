@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\OpenAgentRuntime;
 
-use App\Accounts\AccountSharingService;
 use App\Accounts\Contracts\ActiveAccountReader;
+use App\Accounts\ExclusiveAccountUse;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\Enums\DriverCapability;
 use App\Agents\Enums\ExecutionModeType;
@@ -24,7 +24,7 @@ use App\Sessions\AgentSessions;
 use App\Sessions\Contracts\BuiltInStartProfiles;
 use App\Sessions\Contracts\ProfileSelections;
 use App\Sessions\OpenedRuntime;
-use App\Sessions\RegisterPendingStart;
+use App\Sessions\PendingStartRegistration;
 use App\Sessions\StartSessions;
 use App\Support\ContainerAdmission;
 use App\Values\ModelSelection;
@@ -38,13 +38,13 @@ final readonly class OpenAgentRuntimeHandler implements CommandHandler
         private StartSessions $starts,
         private AgentSessions $sessions,
         private ActiveAccountReader $accounts,
-        private RegisterPendingStart $pendingStarts,
+        private PendingStartRegistration $pendingStarts,
         private ArrangementSetting $arrangement,
         private BuiltInStartProfiles $builtInProfiles,
         private ContainerAdmission $containers,
         private DriverCatalogue $drivers,
         private ProfileSelections $profiles,
-        private AccountSharingService $accountSharing,
+        private ExclusiveAccountUse $accountSharing,
     ) {}
 
     public function handle(OpenAgentRuntimeCommand $command): OpenedRuntime

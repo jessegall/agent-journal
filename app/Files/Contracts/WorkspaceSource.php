@@ -6,7 +6,7 @@ namespace App\Files\Contracts;
 
 use App\Files\ManifestMount;
 use App\Files\Values\RelativeWorkspacePath;
-use App\Hosts\HelperRuns;
+use App\Hosts\HelperContainerRunner;
 use App\Hosts\Protocol\Payloads\HostContainerRunPayload;
 
 /**
@@ -30,7 +30,7 @@ interface WorkspaceSource
      *
      * @return list<HostContainerRunPayload>
      */
-    public function preparations(HelperRuns $runs): array;
+    public function preparations(HelperContainerRunner $runs): array;
 
     /**
      * Whether an agent may work in a Git worktree of its own here: the source is known to be a Git repository with a

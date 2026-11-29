@@ -10,12 +10,12 @@ use App\Processes\Contracts\StopPreparer;
 use App\Processes\Readers\ProfileLanguage;
 use App\Scripts\Contracts\ScriptChecks as ScriptChecksContract;
 use App\Scripts\Contracts\ScriptCompilation as ScriptCompilationContract;
-use App\Scripts\Contracts\ScriptKeywordRegistration as ScriptKeywordRegistrationContract;
-use App\Scripts\Contracts\ScriptObjectRegistration as ScriptObjectRegistrationContract;
+use App\Scripts\Contracts\ScriptKeywordRegistry as ScriptKeywordRegistryContract;
+use App\Scripts\Contracts\ScriptObjectRegistry as ScriptObjectRegistryContract;
 use App\Scripts\ScriptChecks;
 use App\Scripts\ScriptCompilation;
-use App\Scripts\ScriptKeywordRegistration;
-use App\Scripts\ScriptObjectRegistration;
+use App\Scripts\ScriptKeywordRegistry;
+use App\Scripts\ScriptObjectRegistry;
 use App\Scripts\ScriptStopPreparation;
 use App\Sessions\Contracts\ProfileLanguage as ProfileLanguageContract;
 use App\Support\Keywords\CheckKeyword;
@@ -33,10 +33,10 @@ final class ScriptsServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->singleton(ScriptObjectRegistration::class);
-        $this->app->singleton(ScriptKeywordRegistration::class);
-        $this->app->alias(ScriptObjectRegistration::class, ScriptObjectRegistrationContract::class);
-        $this->app->alias(ScriptKeywordRegistration::class, ScriptKeywordRegistrationContract::class);
+        $this->app->singleton(ScriptObjectRegistry::class);
+        $this->app->singleton(ScriptKeywordRegistry::class);
+        $this->app->alias(ScriptObjectRegistry::class, ScriptObjectRegistryContract::class);
+        $this->app->alias(ScriptKeywordRegistry::class, ScriptKeywordRegistryContract::class);
         // The implementation belongs to a higher area; a Bind attribute here would create a reverse dependency.
         $this->app->bind(ScriptCompilationContract::class, ScriptCompilation::class);
         $this->app->bind(ScriptChecksContract::class, ScriptChecks::class);
@@ -44,7 +44,7 @@ final class ScriptsServiceProvider extends ServiceProvider
         $this->app->bind(ProfileLanguageContract::class, ProfileLanguage::class);
     }
 
-    public function boot(ScriptObjectRegistration $objects, ScriptKeywordRegistration $keywords): void
+    public function boot(ScriptObjectRegistry $objects, ScriptKeywordRegistry $keywords): void
     {
         $this->loadCoreRoutes('scripts/agent.php');
         $this->loadCoreRoutes('scripts/web.php');

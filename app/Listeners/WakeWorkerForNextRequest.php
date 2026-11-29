@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Listeners;
 
 use App\Agents\Drivers\Contracts\AgentRuntimeContinuer;
-use App\Agents\Drivers\Work\RuntimeWorkers;
+use App\Agents\Drivers\Work\RuntimeWorkerNotifier;
 use App\Contracts\Events\Listener;
 use App\Events\Sessions\DriverRequestApplied;
 use App\Models\Drivers\DriverRequest;
@@ -16,7 +16,7 @@ use App\Models\Drivers\DriverRequest;
  */
 final readonly class WakeWorkerForNextRequest implements AgentRuntimeContinuer, Listener
 {
-    public function __construct(private RuntimeWorkers $workers) {}
+    public function __construct(private RuntimeWorkerNotifier $workers) {}
 
     public function handle(DriverRequestApplied $fact): void
     {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
-use App\Stacks\Contracts\Work\AgentFocuses;
+use App\Stacks\Contracts\Work\AgentFocusStore;
 use Domain\Tasks\Commands\FocusTask\FocusTaskCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
@@ -37,7 +37,7 @@ final class FocusTaskTest extends TestCase
         $this->journal->run(new FocusTaskCommand($first->id));
         $this->journal->run(new FocusTaskCommand($first->id));
 
-        $focus = $this->app->make(AgentFocuses::class)->focusOf($this->journal->actorCalled('First'))->get();
+        $focus = $this->app->make(AgentFocusStore::class)->focusOf($this->journal->actorCalled('First'))->get();
         $this->assertSame($first->id, $focus->id);
     }
 

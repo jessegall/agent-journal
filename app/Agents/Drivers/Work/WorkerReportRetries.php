@@ -159,7 +159,7 @@ final readonly class WorkerReportRetries
         try {
             while ($remainingMs > 0) {
                 $renew();
-                $intervalMs = min($remainingMs, DriverWorkers::RENEW_MS);
+                $intervalMs = min($remainingMs, DriverWorker::RENEW_MS);
                 $this->sleeper->sleep($intervalMs * 1_000_000);
                 $remainingMs -= $intervalMs;
             }

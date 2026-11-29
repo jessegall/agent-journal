@@ -6,7 +6,7 @@ namespace Tests\Unit\Profiles;
 
 use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Scripts\Contracts\ScriptChecks;
-use App\Scripts\ScriptKeywordRegistration;
+use App\Scripts\ScriptKeywordRegistry;
 use App\Values\ScriptSource;
 use App\Values\TextOperand;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -73,7 +73,7 @@ SCRIPT, ['tests' => [
 
     public function test_an_external_text_statement_uses_the_same_parser(): void
     {
-        $this->app->make(ScriptKeywordRegistration::class)->registerOwned('Review', ExampleScriptKeyword::definition());
+        $this->app->make(ScriptKeywordRegistry::class)->registerOwned('Review', ExampleScriptKeyword::definition());
         $this->mock(DomainAvailability::class)->shouldReceive('isEnabled')->with('Review')->andReturn(true);
         $this->app->make(DomainAvailability::class)->shouldReceive('isEnabled')->with('Core')->andReturn(true);
         $source = new ScriptSource("ON STOP\nNOTE \"Retain \\\"évidence\\\".\"\nEND");

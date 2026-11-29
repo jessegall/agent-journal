@@ -9,21 +9,21 @@ use App\Agents\Drivers\ClaudeCode\ClaudeAccountSettings;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeAccountHome;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeAdapter;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeArguments;
-use App\Agents\Drivers\ClaudeCode\ClaudeCodeChangeEffort;
-use App\Agents\Drivers\ClaudeCode\ClaudeCodeChangeModel;
+use App\Agents\Drivers\ClaudeCode\ClaudeCodeEffortScript;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeFirstRunState;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeJournalServer;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeKeptSignIn;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeLayout;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeMcpTimeouts;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeModelAnswer;
+use App\Agents\Drivers\ClaudeCode\ClaudeCodeModelScript;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeOwnTerminalHome;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodePlatform;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeSettingsFile;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeSignInEnvironment;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeSignInReader;
 use App\Agents\Drivers\ClaudeCode\ClaudeCodeSkills;
-use App\Agents\Drivers\ClaudeCode\ClaudeCodeTranscriptRestart;
+use App\Agents\Drivers\ClaudeCode\ClaudeCodeTranscript;
 use App\Agents\Drivers\ClaudeCode\ClaudeFirstRun;
 use App\Agents\Drivers\ClaudeCode\ClaudeKeySignIn;
 use App\Agents\Drivers\ClaudeCode\ClaudeSignIn;
@@ -33,13 +33,13 @@ use App\Agents\Drivers\Codex\CodexAccountSettings;
 use App\Agents\Drivers\Codex\CodexAdapter;
 use App\Agents\Drivers\Codex\CodexArguments;
 use App\Agents\Drivers\Codex\CodexChangeEffort;
-use App\Agents\Drivers\Codex\CodexChangeModel;
 use App\Agents\Drivers\Codex\CodexFileCredentialStore;
 use App\Agents\Drivers\Codex\CodexHome;
 use App\Agents\Drivers\Codex\CodexHomeFiles;
 use App\Agents\Drivers\Codex\CodexKeySignIn;
 use App\Agents\Drivers\Codex\CodexLayout;
 use App\Agents\Drivers\Codex\CodexModelAnswer;
+use App\Agents\Drivers\Codex\CodexModelScript;
 use App\Agents\Drivers\Codex\CodexSignIn;
 use App\Agents\Drivers\Codex\CodexSignInEnvironment;
 use App\Agents\Drivers\Codex\CodexSignInReader;
@@ -54,7 +54,7 @@ use App\Agents\Drivers\Parts\StatusLineSocket;
 use App\Agents\Drivers\Setup\ConditionalPart;
 use App\Agents\Drivers\Setup\DefaultDriverSetup;
 use App\Agents\Drivers\Setup\DriverImage;
-use App\Agents\Drivers\Setup\DriverProfiles;
+use App\Agents\Drivers\Setup\DriverProfileRegistry;
 use App\Agents\Drivers\Setup\DriverSetup;
 use App\Agents\Drivers\Setup\HeadlessTurns;
 use App\Agents\Drivers\Setup\ModelCheck;
@@ -108,7 +108,7 @@ final class DriversServiceProvider extends ServiceProvider
 
         $this->app->alias(DriverCatalogue::class, DriverCatalogueContract::class);
 
-        $this->app->scoped(DriverProfiles::class, fn (Application $app) => new DriverProfiles(
+        $this->app->scoped(DriverProfileRegistry::class, fn (Application $app) => new DriverProfileRegistry(
             $app,
             $app->make(DriverCatalogueContract::class),
             $app->make(PinnedBuilds::class),
@@ -134,7 +134,7 @@ final class DriversServiceProvider extends ServiceProvider
             ))
             ->signInProbe([$driver, 'login', 'status'], CodexSignInReader::class)
             ->layout(CodexLayout::class)
-            ->keyScripts([CodexChangeModel::class, CodexChangeEffort::class])
+            ->keyScripts([CodexModelScript::class, CodexChangeEffort::class])
             ->headlessTurns(HeadlessTurns::eachInAProcess(CodexTurnResults::class))
             ->signIn(new SignInSetup(
                 executable: $signInExecutable,
@@ -201,7 +201,7 @@ final class DriversServiceProvider extends ServiceProvider
             ))
             ->signInProbe([$installed, 'auth', 'status', '--json'], ClaudeCodeSignInReader::class)
             ->layout(ClaudeCodeLayout::class)
-            ->keyScripts([ClaudeCodeChangeModel::class, ClaudeCodeChangeEffort::class])
+            ->keyScripts([ClaudeCodeModelScript::class, ClaudeCodeEffortScript::class])
             ->headlessTurns(HeadlessTurns::eachInAProcess(TurnResults::class))
             ->signIn(self::claudeSignIn($signInExecutable))
             ->accountSettings(ClaudeAccountSettings::class)
@@ -218,7 +218,7 @@ final class DriversServiceProvider extends ServiceProvider
                 ConditionalPart::for(new HostAccountTerminal(), StatusLineSocket::class),
                 ConditionalPart::for(new OwnTerminalStart(), ClaudeCodeKeptSignIn::class),
                 ConditionalPart::for(new AccountFolderOnHost(), ClaudeCodeFirstRunState::class),
-                ConditionalPart::forAccount(new AccountTerminal(), ClaudeCodeTranscriptRestart::class),
+                ConditionalPart::forAccount(new AccountTerminal(), ClaudeCodeTranscript::class),
             )
             ->build($reflectors);
     }

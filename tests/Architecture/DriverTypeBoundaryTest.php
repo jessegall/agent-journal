@@ -49,7 +49,7 @@ final class DriverTypeBoundaryTest extends TestCase
      */
     private const array DRIVER_PROCESSES = [
         'app/Hosts/Enums/HostProcessPurpose.php',
-        'app/Terminals/HostFrameScreens.php',
+        'app/Terminals/HostFrameScreenPublisher.php',
     ];
 
     private const string DRIVERS = 'app/Agents/Drivers/';

@@ -7,7 +7,7 @@ namespace App\Providers;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Values\PolicyDefinition;
 use App\Accounts\Enums\CommandEntry;
-use App\Agents\Drivers\Processes\ProcessDrivers;
+use App\Agents\Drivers\Processes\ProcessDriverFactory;
 use App\Agents\Drivers\Work\RequestRetries;
 use App\Agents\Drivers\Work\WorkerLease;
 use App\Agents\Enums\AccessType;
@@ -49,7 +49,7 @@ use App\Projects\ProjectDirectory;
 use App\Projects\ProjectEdges;
 use App\Projects\ProjectFiles;
 use App\Projects\ProjectImportReconciler;
-use App\Projects\ProjectReadRetentionService;
+use App\Projects\ProjectReadRetention;
 use App\Records\Contracts\RecordProviderRegistration;
 use App\Resolvers\AgentDirectory;
 use Carbon\CarbonImmutable;
@@ -72,7 +72,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
         $this->app->bind(HostDriverImagesContract::class, HostDriverImages::class);
 
         // Each purpose of process the journal drives has its process driver; a test adds its mock drivers.
-        $this->app->singleton(ProcessDrivers::class, fn ($app) => ProcessDrivers::journalDrivers($app));
+        $this->app->singleton(ProcessDriverFactory::class, fn ($app) => ProcessDriverFactory::journalDrivers($app));
 
         $this->app->singleton(WorkerLease::class);
         $this->app->bind(HostOperatorAccessContract::class, HostOperatorAccess::class);
@@ -115,7 +115,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
                 ->everyFiveMinutes();
 
             $schedule
-                ->call(fn (ProjectReadRetentionService $pruning) => $pruning->prune(CarbonImmutable::now()))
+                ->call(fn (ProjectReadRetention $pruning) => $pruning->prune(CarbonImmutable::now()))
                 ->everyMinute();
 
             $schedule

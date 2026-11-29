@@ -12,7 +12,7 @@ use App\Sessions\States\ProfileState;
 use App\Sessions\States\ReadyState;
 use App\Stacks\Attributes\StateType;
 use App\Stacks\Contracts\Work\WorkOccurrenceGuard;
-use App\Stacks\StateCatalog\StateRegistration;
+use App\Stacks\StateCatalog\StateTypeRegistry;
 use App\Stacks\StateLoading\RegisteredStateType;
 use App\Support\Reflector;
 use App\Support\StateCatalog\Contracts\StateTypes as StateTypesContract;
@@ -41,19 +41,19 @@ final class StateTypes implements StateTypesContract
         ChangeModelState::class,
     ];
 
-    private StateRegistration|null $registry = null;
+    private StateTypeRegistry|null $registry = null;
 
     public function __construct(
         private readonly Dispatcher $events,
         private readonly Container $container,
     ) {}
 
-    public function registrationSnapshot(): StateRegistration
+    public function registrationSnapshot(): StateTypeRegistry
     {
         return $this->registry ?? $this->build();
     }
 
-    public function registry(): StateRegistration
+    public function registry(): StateTypeRegistry
     {
         return $this->registry ??= $this->build();
     }
@@ -89,9 +89,9 @@ final class StateTypes implements StateTypesContract
         return new TickingTypes($this->registry()->tickingTypeKeys());
     }
 
-    private function build(): StateRegistration
+    private function build(): StateTypeRegistry
     {
-        $registry = new StateRegistration();
+        $registry = new StateTypeRegistry();
 
         foreach (self::CORE_STATES as $stateClass) {
             $registry->register(RegisteredStateType::of($stateClass));

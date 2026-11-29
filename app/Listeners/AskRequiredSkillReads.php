@@ -8,7 +8,7 @@ use App\Contracts\Events\Listener;
 use App\Events\Hooks\ContextStarted;
 use App\Hooks\Enums\ContextStartType;
 use App\Models\Agents\AgentSession;
-use App\Skills\Resolvers\Support\SkillContextResolver;
+use App\Skills\Resolvers\Support\SkillContextReader;
 use App\Skills\SkillReadAsks;
 
 /**
@@ -19,7 +19,7 @@ use App\Skills\SkillReadAsks;
 final readonly class AskRequiredSkillReads implements Listener
 {
     public function __construct(
-        private SkillContextResolver $contexts,
+        private SkillContextReader $contexts,
         private SkillReadAsks $asks,
     ) {}
 

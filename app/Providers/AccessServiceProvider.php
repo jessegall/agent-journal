@@ -8,7 +8,7 @@ use App\Access\AccessSettings;
 use App\Access\Actions\CreateNewUser;
 use App\Access\Actions\ResetUserPassword;
 use App\Access\AdmittedRecipients;
-use App\Access\Contracts\AuthorizerProviderRegistration;
+use App\Access\Contracts\AuthorizerProviderRegistry;
 use App\Access\Contracts\JournalAdmission as JournalAdmissionContract;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\InboxEligibility;
@@ -22,7 +22,7 @@ use App\Access\UserAssignees;
 use App\Access\UserLabels;
 use App\Access\UserVisibility;
 use App\Access\Values\PolicyDefinition;
-use App\Actors\Contracts\ActiveActorRegistration;
+use App\Actors\Contracts\ActiveActorCounterRegistry;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Contracts\CurrentUserResolver as CurrentUserResolverContract;
 use App\Agents\Enums\AccessType;
@@ -79,8 +79,8 @@ class AccessServiceProvider extends ServiceProvider
      */
     public function boot(
         ActorProviderRegistration $actors,
-        ActiveActorRegistration $presentActors,
-        AuthorizerProviderRegistration $authorizers,
+        ActiveActorCounterRegistry $presentActors,
+        AuthorizerProviderRegistry $authorizers,
         AssignmentRegistration $assignments,
         PolicyCatalogue $policies,
     ): void {

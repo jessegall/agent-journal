@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Recordings;
 
 use App\Files\Enums\Place;
-use App\Support\Recordings\CallRecorders;
+use App\Support\Recordings\CallRecorderRegistry;
 use App\Support\Recordings\Enums\Wire;
 use App\Support\Recordings\RecordedCall;
 use App\Support\Recordings\RecordedEvent;
@@ -83,7 +83,7 @@ final class CallRecorderTest extends TestCase
      */
     private function recordCall(string $caller, int $at): void
     {
-        $recorder = $this->app->make(CallRecorders::class)->of(Wire::Host);
+        $recorder = $this->app->make(CallRecorderRegistry::class)->of(Wire::Host);
         $request = Request::create('/host/heartbeat', 'POST', server: ['HTTP_AUTHORIZATION' => "Bearer {$caller}"]);
         $exchange = $recorder->exchangeOf($request);
 

@@ -21,7 +21,7 @@ use App\Sharing\Support\ShareBudget;
 use App\Sharing\Support\ShareCandidates;
 use App\Sharing\Support\ShareLinkedCandidate;
 use App\Sharing\Support\ShareRecordRegistry;
-use App\Sharing\Support\ShareScope;
+use App\Sharing\Support\ShareScopeFinder;
 use App\Sharing\Support\ShareSelectedTarget;
 use App\Support\RecordIdentity;
 use App\Support\ShareContentRequest;
@@ -204,7 +204,7 @@ final class SaveSharePreviewTest extends SharingTestCase
         $this->planStructure()->addPhase($plan, self::SECRET_PHASE);
         Link::createForModels($plan, $document);
 
-        $candidates = $this->app->make(ShareScope::class)->discover($plan->shareIdentity(), $this->budget());
+        $candidates = $this->app->make(ShareScopeFinder::class)->discover($plan->shareIdentity(), $this->budget());
 
         $content = $this->app->make(ShareRecordRegistry::class)->provider(Plan::linkType())->content(
             new ShareContentRequest($plan->shareIdentity()),
@@ -238,7 +238,7 @@ final class SaveSharePreviewTest extends SharingTestCase
 
     private function current(): ShareCandidates
     {
-        return $this->app->make(ShareScope::class)->discover(
+        return $this->app->make(ShareScopeFinder::class)->discover(
             $this->root,
             ShareBudget::forPreview($this->app->make(ReadMeter::class)),
         );

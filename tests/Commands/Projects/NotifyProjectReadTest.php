@@ -18,7 +18,7 @@ use App\Projects\Commands\NotifyProjectRead\NotifyProjectReadCommand;
 use App\Projects\Enums\ProjectReadStatus;
 use App\Projects\Enums\ProjectReadType;
 use App\Projects\Exceptions\ProjectReadRefused;
-use App\Projects\ProjectReadRetentionService;
+use App\Projects\ProjectReadRetention;
 use App\Projects\Values\BindingFolder;
 use App\Projects\Values\ProjectFileText;
 use App\Support\ActorReference;
@@ -109,14 +109,14 @@ final class NotifyProjectReadTest extends TestCase
     public function test_a_late_answer_to_an_expired_read_changes_nothing_and_pruning_removes_it_later(): void
     {
         $read = $this->read(ProjectReadType::File, 'src/main.go');
-        $this->app->make(ProjectReadRetentionService::class)->prune(
+        $this->app->make(ProjectReadRetention::class)->prune(
             CarbonImmutable::now()->addSeconds(ProjectRead::PENDING_SECONDS_LIMIT + 1),
         );
 
         $this->notify($read, $this->text());
         $this->assertSame(ProjectReadStatus::Expired, ProjectRead::query()->findOrFail($read->id)->status);
 
-        $this->app->make(ProjectReadRetentionService::class)->prune(
+        $this->app->make(ProjectReadRetention::class)->prune(
             CarbonImmutable::now()->addMinutes(ProjectRead::KEEP_MINUTES_LIMIT + 1),
         );
         $this->assertFalse(ProjectRead::query()->whereKey($read->id)->exists());

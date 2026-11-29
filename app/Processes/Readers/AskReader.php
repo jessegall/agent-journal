@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Readers;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Asks\AskRecords as VisibleAsks;
+use App\Asks\AskReader as VisibleAsks;
 use App\Asks\Contracts\AskReader as AskReaderContract;
 use App\Asks\Data\AskCard;
 use App\Asks\Data\AskDetail;

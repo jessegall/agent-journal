@@ -26,8 +26,8 @@ final readonly class ScriptCompilation implements ScriptCompilationContract
 {
     public function __construct(
         private ScriptChecks $checks,
-        private ScriptKeywordRegistration $keywords,
-        private ScriptObjectRegistration $objects,
+        private ScriptKeywordRegistry $keywords,
+        private ScriptObjectRegistry $objects,
         private ReadEntitlements $reads,
         private AgentTexts $texts,
     ) {}

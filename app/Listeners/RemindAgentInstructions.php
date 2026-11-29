@@ -10,7 +10,7 @@ use App\Mcp\Support\McpCatalogue;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Models\Agents\AgentSession;
-use App\Skills\Resolvers\Support\SkillContextResolver;
+use App\Skills\Resolvers\Support\SkillContextReader;
 use App\Values\AgentText;
 
 /**
@@ -21,7 +21,7 @@ use App\Values\AgentText;
 final readonly class RemindAgentInstructions implements Listener
 {
     public function __construct(
-        private SkillContextResolver $contexts,
+        private SkillContextReader $contexts,
         private McpCatalogue $tools,
     ) {}
 

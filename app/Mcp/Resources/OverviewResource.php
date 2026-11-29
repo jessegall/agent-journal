@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Resources;
 
 use App\Access\Contracts\ReadGrant;
-use App\Mcp\Support\OverviewResolver;
+use App\Mcp\Support\McpOverviewReader;
 use App\Values\ReadRequest;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -23,7 +23,7 @@ use Laravel\Mcp\Server\Attributes\Uri;
 #[Description('Your agent and session, the state your stack answers from, and counts of the work you hold.')]
 final class OverviewResource extends JournalResource
 {
-    public function __construct(private readonly OverviewResolver $overview, private readonly ReadGrant $reads) {}
+    public function __construct(private readonly McpOverviewReader $overview, private readonly ReadGrant $reads) {}
 
     protected function read(Request $request): Response
     {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\CheckDriverBuild;
 
-use App\Agents\Drivers\Setup\DriverProfiles;
+use App\Agents\Drivers\Setup\DriverProfileRegistry;
 use App\Agents\Drivers\Work\RuntimeStarts;
 use App\Agents\Exceptions\ProbeFailed;
 use App\Bus\Attributes\AtomicChildren;
@@ -19,7 +19,7 @@ use Generator;
 final readonly class CheckDriverBuildHandler implements CommandHandler
 {
     public function __construct(
-        private DriverProfiles $profiles,
+        private DriverProfileRegistry $profiles,
         private StartHeartbeats $heartbeats,
         private RuntimeStarts $headless,
     ) {}

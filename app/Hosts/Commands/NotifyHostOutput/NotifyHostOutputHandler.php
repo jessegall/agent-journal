@@ -9,7 +9,7 @@ use App\Exceptions\HostProtocolRefused;
 use App\Hosts\HostChunks;
 use App\Hosts\ProcessFeed;
 use App\Models\Hosts\HostProcess;
-use App\Terminals\HostFrameScreens;
+use App\Terminals\HostFrameScreenPublisher;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiter;
 use Psr\Log\LoggerInterface;
@@ -22,7 +22,7 @@ final readonly class NotifyHostOutputHandler implements CommandHandler
 {
     public function __construct(
         private ProcessFeed $feed,
-        private HostFrameScreens $screens,
+        private HostFrameScreenPublisher $screens,
         private RateLimiter $limiter,
         private LoggerInterface $log,
     ) {}

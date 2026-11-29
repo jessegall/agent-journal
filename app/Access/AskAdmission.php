@@ -8,7 +8,7 @@ use App\Access\Contracts\AskAdmission as AskAdmissionContract;
 use App\Access\Values\AdmittedAsk;
 use App\Actors\Contracts\AgentTexts;
 use App\Actors\Contracts\CurrentActor;
-use App\Asks\AskRecords;
+use App\Asks\AskReader;
 use App\Asks\AskTypeRegistry;
 use App\Asks\Exceptions\AskRefused;
 use App\Assignments\Contracts\AssignmentStorage;
@@ -20,7 +20,7 @@ final readonly class AskAdmission implements AskAdmissionContract
 {
     public function __construct(
         private CurrentActor $actors,
-        private AskRecords $asks,
+        private AskReader $asks,
         private AssignmentStorage $assignments,
         private AskTypeRegistry $types,
         private CommandAdmissions $admissions,

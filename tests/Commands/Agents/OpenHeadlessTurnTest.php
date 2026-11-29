@@ -18,8 +18,8 @@ use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Drivers\Enums\RetriedAction;
 use App\Agents\Drivers\Enums\RetryOutcome;
 use App\Agents\Drivers\Exceptions\WorkerReportFailed;
-use App\Agents\Drivers\Processes\ProcessDrivers;
-use App\Agents\Drivers\Work\DriverWorkers;
+use App\Agents\Drivers\Processes\ProcessDriverFactory;
+use App\Agents\Drivers\Work\DriverWorker;
 use App\Agents\Drivers\Work\RequestRetries;
 use App\Bus\Contracts\CommandHandler;
 use App\Events\Sessions\DriverRequestAccepted;
@@ -418,7 +418,7 @@ final class OpenHeadlessTurnTest extends TestCase
         $attempt = $this->expiredOpenRetry();
         $process = $this->journal->hostProcessCalled('first')->refresh();
         $runtime = AgentRuntime::query()->findOrFail($process->agent_runtime_id);
-        $driver = $this->journal->service(ProcessDrivers::class)->for($process, $runtime->process_generation);
+        $driver = $this->journal->service(ProcessDriverFactory::class)->for($process, $runtime->process_generation);
 
         $actions = $driver->resume([], []);
 
@@ -436,7 +436,7 @@ final class OpenHeadlessTurnTest extends TestCase
         $opened = $this->runtimeOnItsFirstTurn();
         $this->journal->hostProcess('first', fn (TestHostProcess $turn) => $turn->report(HostProcessReportType::Running));
         $clock = $this->failActivityReports(2);
-        $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('first')->id);
+        $this->journal->service(DriverWorker::class)->begin($this->journal->hostProcessCalled('first')->id);
 
         $history = RetryAttempt::query()->ofSession($opened->sessionId)->orderBy('retry')->limit(4)->get();
         $this->assertSame([5, 10], $history->pluck('wait_seconds')->all());

@@ -46,7 +46,7 @@ final readonly class ScriptStopPreparation implements StopPreparer
     public function __construct(
         private ProfileScripts $profiles,
         private ScriptChecks $checks,
-        private ScriptKeywordRegistration $keywords,
+        private ScriptKeywordRegistry $keywords,
         private ObjectReader $reader,
         private AgentTexts $texts,
     ) {}

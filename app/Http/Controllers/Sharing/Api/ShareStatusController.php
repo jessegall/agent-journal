@@ -7,14 +7,14 @@ namespace App\Http\Controllers\Sharing\Api;
 use App\Api\Sharing\ShareProposals;
 use App\Api\Sharing\ShareStatusPayload;
 use App\Sharing\Data\ShareProposalStatusData;
-use App\Sharing\Support\ProposalStatusResolver;
+use App\Sharing\Support\ShareProposalReader;
 
 /**
  * Answers the current actor's share proposals.
  */
 final readonly class ShareStatusController
 {
-    public function __invoke(ShareStatusPayload $call, ProposalStatusResolver $proposals): ShareProposals
+    public function __invoke(ShareStatusPayload $call, ShareProposalReader $proposals): ShareProposals
     {
         $statuses = array_map(ShareProposalStatusData::fromStatus(...), $proposals->ownProposals());
 

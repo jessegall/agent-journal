@@ -9,7 +9,7 @@ use App\Models\Skills\Skill;
 use App\Skills\Contracts\SkillResolver;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillKeyTaken;
-use App\Skills\Resolvers\Support\SkillContextResolver;
+use App\Skills\Resolvers\Support\SkillContextReader;
 use App\Skills\StoredSkillWrites;
 use App\Skills\Values\SkillRevisionResult;
 use App\Values\SkillKey;
@@ -43,7 +43,7 @@ final readonly class CopySkillHandler implements CommandHandler
             $author = $this->writes->author();
 
             return $this->writes->appendRevision(
-                Skill::create($key, $author, SkillContextResolver::ENVIRONMENT),
+                Skill::create($key, $author, SkillContextReader::ENVIRONMENT),
                 $draft,
                 $this->writes->checkedCondition($key->key, $draft),
                 $author,

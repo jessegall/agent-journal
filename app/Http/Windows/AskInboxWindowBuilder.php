@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Windows;
 
-use App\Asks\AskRecords;
+use App\Asks\AskReader;
 use App\Asks\Data\AskInboxPaneData;
 use App\Asks\Data\AskPreviewData;
 use App\Models\Asks\Ask;
@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 
 final readonly class AskInboxWindowBuilder implements WindowBuilder
 {
-    public function __construct(private AskRecords $asks, private SurfaceAttributeMap $policies) {}
+    public function __construct(private AskReader $asks, private SurfaceAttributeMap $policies) {}
 
     public function build(Request $visit): AskInboxPaneData
     {

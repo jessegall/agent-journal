@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Agents\Drivers\Skills;
 
 use App\Agents\Drivers\Contracts\DriverCatalogue;
-use App\Agents\Drivers\Setup\DriverProfiles;
+use App\Agents\Drivers\Setup\DriverProfileRegistry;
 use App\Agents\Exceptions\DriverSkillsUnsupported;
-use App\Agents\StartDriver;
+use App\Agents\SessionDriver;
 use App\Models\Agents\AgentSession;
 use App\Skills\Contracts\DriverSkills;
 use App\Values\DriverKey;
@@ -22,7 +22,7 @@ final readonly class DriverSkillAdapters
      */
     private array $adapters;
 
-    public function __construct(DriverProfiles $profiles, private DriverCatalogue $drivers)
+    public function __construct(DriverProfileRegistry $profiles, private DriverCatalogue $drivers)
     {
         $adapters = [];
 
@@ -72,7 +72,7 @@ final readonly class DriverSkillAdapters
 
     private function protocolOf(AgentSession $session): DriverKey|null
     {
-        $family = StartDriver::of($session->driver_key, $this->drivers)->driver;
+        $family = SessionDriver::of($session->driver_key, $this->drivers)->driver;
 
         if ($family === null || ! $this->drivers->hasFamily($family->key)) {
             return null;

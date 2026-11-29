@@ -19,7 +19,7 @@ use App\Models\Projects\ProjectFileVersion;
 use App\Models\Projects\ProjectRead;
 use App\Projects\Commands\NotifyProjectRead\NotifyProjectReadCommand;
 use App\Projects\Enums\ProjectReadType;
-use App\Projects\ProjectReadRetentionService;
+use App\Projects\ProjectReadRetention;
 use App\Projects\Values\BindingFolder;
 use App\Projects\Values\ProjectFileText;
 use App\Reads\Contracts\TextResolver;
@@ -223,7 +223,7 @@ final class PostTextCommentTest extends TestCase
             $this->notifyWhole($text);
         }
 
-        $this->app->make(ProjectReadRetentionService::class)->prune(CarbonImmutable::now());
+        $this->app->make(ProjectReadRetention::class)->prune(CarbonImmutable::now());
 
         $kept = ProjectFileVersion::query()->pluck('text')->all();
         sort($kept);

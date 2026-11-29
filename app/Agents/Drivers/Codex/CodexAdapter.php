@@ -14,6 +14,7 @@ use App\Agents\Drivers\DefaultDrivers;
 use App\Agents\Drivers\Enums\CodexTool;
 use App\Agents\Drivers\Enums\RewriteSupport;
 use App\Agents\Drivers\Enums\ToolAllowance;
+use App\Agents\Drivers\Hooks\BackgroundCommandGuard;
 use App\Agents\Drivers\Hooks\DriverReplies;
 use App\Agents\Drivers\Hooks\DriverReply;
 use App\Agents\Drivers\Hooks\GuardedFiles;
@@ -21,7 +22,6 @@ use App\Agents\Drivers\Hooks\HookPayload;
 use App\Agents\Drivers\Hooks\JournalToolCall;
 use App\Agents\Drivers\Hooks\JournalTools;
 use App\Agents\Drivers\Hooks\JudgedCall;
-use App\Agents\Drivers\Hooks\NativeBackgrounding;
 use App\Agents\Drivers\Hooks\UnjudgedCall;
 use App\Agents\Inputs\Values\FileChanges;
 use App\Agents\Inputs\Values\PromptDetails;
@@ -80,7 +80,7 @@ final readonly class CodexAdapter implements DriverAdapter
         private GuardedFiles $files,
         private CheckProtectedResources $protection,
         private AgentTexts $texts,
-        private NativeBackgrounding $backgrounding,
+        private BackgroundCommandGuard $backgrounding,
     ) {}
 
     public static function hookProtocol(): string

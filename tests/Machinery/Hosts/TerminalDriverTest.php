@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Hosts;
 
-use App\Agents\Drivers\ClaudeCode\ClaudeCodeChangeModel;
+use App\Agents\Drivers\ClaudeCode\ClaudeCodeModelScript;
 use App\Agents\Drivers\Commands\NotifyEntryReplayed\NotifyEntryReplayedCommand;
 use App\Agents\Drivers\Commands\NotifyRequestProgress\NotifyRequestProgressCommand;
 use App\Agents\Drivers\Commands\NotifyRuntimeActivity\NotifyRuntimeActivityCommand;
@@ -488,7 +488,7 @@ final class TerminalDriverTest extends TestCase
 
     private function drivenModelPicker(): ProcessDriver
     {
-        $this->journal->withDriverPart(ClaudeCodeChangeModel::class, ClaudeCodeModelPicker::class);
+        $this->journal->withDriverPart(ClaudeCodeModelScript::class, ClaudeCodeModelPicker::class);
 
         return $this->drivenTerminal(self::MODEL_CHOICE);
     }

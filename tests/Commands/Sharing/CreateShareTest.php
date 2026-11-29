@@ -32,9 +32,9 @@ use App\Sharing\Support\ShareBudget;
 use App\Sharing\Support\ShareDuration;
 use App\Sharing\Support\ShareGrant;
 use App\Sharing\Support\ShareLinkedCandidate;
-use App\Sharing\Support\ShareLinkResolver;
+use App\Sharing\Support\ShareLinkReader;
 use App\Sharing\Support\ShareRecordRegistry;
-use App\Sharing\Support\ShareScope;
+use App\Sharing\Support\ShareScopeFinder;
 use App\Sharing\Support\ShareSummary;
 use App\Sharing\Support\ShareToken;
 use App\Skills\Exceptions\RequestKeyConflict;
@@ -160,7 +160,7 @@ final class CreateShareTest extends SharingTestCase
             5,
         );
 
-        $links = $this->app->make(ShareLinkResolver::class);
+        $links = $this->app->make(ShareLinkReader::class);
 
         $this->assertTrue(
             $links->linkFor(ActorReference::of($this->journal->ownerUser()), $share->id)->isEmpty(),
@@ -339,7 +339,7 @@ final class CreateShareTest extends SharingTestCase
             );
         }
 
-        $candidates = $this->app->make(ShareScope::class)->discover(
+        $candidates = $this->app->make(ShareScopeFinder::class)->discover(
             $this->root,
             ShareBudget::forPreview($this->app->make(ReadMeter::class)),
         );

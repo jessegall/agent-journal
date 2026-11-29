@@ -21,8 +21,8 @@ final readonly class CompileContext
      * @param  array<string, NamedCommand>  $commands
      */
     private function __construct(
-        private ScriptKeywordRegistration $keywords,
-        private ScriptObjectRegistration $objects,
+        private ScriptKeywordRegistry $keywords,
+        private ScriptObjectRegistry $objects,
         private ScriptGraph $graph,
         private array $commands,
         public TriggerPolicy $policy,
@@ -33,8 +33,8 @@ final readonly class CompileContext
      * @param  array<string, NamedCommand>  $commands
      */
     public static function forHandler(
-        ScriptKeywordRegistration $keywords,
-        ScriptObjectRegistration $objects,
+        ScriptKeywordRegistry $keywords,
+        ScriptObjectRegistry $objects,
         ScriptGraph $graph,
         array $commands,
         TriggerPolicy $policy,

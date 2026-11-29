@@ -8,7 +8,7 @@ use App\Agents\Commands\HoldAgentStack\HoldAgentStackCommand;
 use App\Agents\Drivers\Storage\RecordedSteps;
 use App\Engine\Enums\NoSubject;
 use App\Hooks\Enums\AnswerType;
-use App\Hooks\PruneHookHistory;
+use App\Hooks\HookHistoryRetention;
 use App\Models\Agents\AgentStackRow;
 use App\Models\Drivers\HookCall;
 use App\Support\Inputs\Values\HookIdentity;
@@ -48,7 +48,7 @@ final class HoldAgentStackTest extends TestCase
             ->assertSuccessful();
         $this->moveDays(40);
 
-        $pruned = $this->app->make(PruneHookHistory::class)->prune();
+        $pruned = $this->app->make(HookHistoryRetention::class)->prune();
 
         $this->assertSame([0, 0], [$pruned->hookCalls, $pruned->closedStacks]);
         $this->assertTrue(AgentStackRow::query()->authorizedFor(self::target(1))->exists());

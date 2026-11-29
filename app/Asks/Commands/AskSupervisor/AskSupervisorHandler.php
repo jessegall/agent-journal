@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Asks\Commands\AskSupervisor;
 
-use App\Asks\AskService;
+use App\Asks\AskOpener;
 use App\Asks\AskTypeRegistry;
 use App\Asks\Commands\RouteAsk\RouteAskCommand;
 use App\Asks\Enums\AskOriginType;
@@ -13,7 +13,7 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Asks\Ask;
 use App\Models\Asks\AskRequester;
-use App\Stacks\Contracts\Work\AgentFocuses;
+use App\Stacks\Contracts\Work\AgentFocusStore;
 use App\Values\AskReference;
 use Generator;
 
@@ -23,9 +23,9 @@ final readonly class AskSupervisorHandler implements CommandHandler
     private const int OPEN_LIMIT = 5;
 
     public function __construct(
-        private AgentFocuses $focuses,
+        private AgentFocusStore $focuses,
         private AskTypeRegistry $types,
-        private AskService $opening,
+        private AskOpener $opening,
     ) {}
 
     /**

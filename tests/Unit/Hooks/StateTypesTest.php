@@ -11,7 +11,7 @@ use App\Stacks\Exceptions\StateTypeRepeated;
 use App\Stacks\Exceptions\StateTypesFrozen;
 use App\Stacks\Exceptions\StateTypeUnknown;
 use App\Stacks\FrameFactory;
-use App\Stacks\StateCatalog\StateRegistration;
+use App\Stacks\StateCatalog\StateTypeRegistry;
 use App\Stacks\StateLoading\RegisteredStateType;
 use App\Stacks\StateTypes;
 use App\Support\StateLoading\StateBuilder;
@@ -45,7 +45,7 @@ final class StateTypesTest extends TestCase
     public function test_a_registered_type_is_found_by_its_key(): void
     {
         $type = RegisteredStateType::named('tasks.work', InMemoryTaskState::class);
-        $registry = new StateRegistration();
+        $registry = new StateTypeRegistry();
         $registry->register($type);
 
         $this->assertTrue($registry->has('tasks.work'));
@@ -57,12 +57,12 @@ final class StateTypesTest extends TestCase
     {
         $this->expectException(StateTypeUnknown::class);
 
-        new StateRegistration()->get('core.messages.answer');
+        new StateTypeRegistry()->get('core.messages.answer');
     }
 
     public function test_a_key_registered_twice_is_an_error(): void
     {
-        $registry = new StateRegistration();
+        $registry = new StateTypeRegistry();
         $registry->register(RegisteredStateType::named('tasks.work', InMemoryTaskState::class));
 
         $this->expectException(StateTypeRepeated::class);
@@ -72,7 +72,7 @@ final class StateTypesTest extends TestCase
 
     public function test_nothing_is_registered_after_the_registry_is_frozen(): void
     {
-        $registry = new StateRegistration();
+        $registry = new StateTypeRegistry();
         $registry->freeze();
 
         $this->expectException(StateTypesFrozen::class);

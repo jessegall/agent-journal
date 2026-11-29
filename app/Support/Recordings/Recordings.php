@@ -30,7 +30,7 @@ final readonly class Recordings
         private Files $files,
         private PinnedBuilds $builds,
         private DriverCatalogue $drivers,
-        private RecordedProtocolParts $protocolParts,
+        private RecordedProtocolDigest $protocolParts,
     ) {}
 
     /**

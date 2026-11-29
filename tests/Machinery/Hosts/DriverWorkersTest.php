@@ -13,7 +13,7 @@ use App\Agents\Drivers\Enums\RetryOutcome;
 use App\Agents\Drivers\Exceptions\WorkerReportFailed;
 use App\Agents\Drivers\Work\DriverRestartSignal;
 use App\Agents\Drivers\Work\DriverWork;
-use App\Agents\Drivers\Work\DriverWorkers;
+use App\Agents\Drivers\Work\DriverWorker;
 use App\Agents\Drivers\Work\WorkerReportRetries;
 use App\Bus\Contracts\CommandHandler;
 use App\Exceptions\DriverRequestRefused;
@@ -45,7 +45,7 @@ use Throwable;
  * A worker drives its process from what arrives on its feed: output, an answer to one of its instructions and its runtime's
  * requests, each without polling; a replaced worker is fenced and ends, and a restart ends a worker between steps.
  */
-#[TestsMachinery(DriverWorkers::class)]
+#[TestsMachinery(DriverWorker::class)]
 final class DriverWorkersTest extends TestCase
 {
     use OpensLedgerRuntimes;
@@ -65,14 +65,14 @@ final class DriverWorkersTest extends TestCase
 
     public function test_a_replaced_worker_is_fenced_and_the_one_after_it_pastes_no_second_time(): void
     {
-        $first = $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('shell')->id);
+        $first = $this->journal->service(DriverWorker::class)->begin($this->journal->hostProcessCalled('shell')->id);
         $this->journal->hostProcess('shell', fn (TestHostProcess $shell) => $shell->print('> '));
-        $firstGoesOn = $this->journal->service(DriverWorkers::class)->step($first, self::WAIT_MS);
+        $firstGoesOn = $this->journal->service(DriverWorker::class)->step($first, self::WAIT_MS);
 
-        $second = $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('shell')->id);
+        $second = $this->journal->service(DriverWorker::class)->begin($this->journal->hostProcessCalled('shell')->id);
         $this->journal->hostProcess('shell', fn (TestHostProcess $shell) => $shell->print('> '));
-        $replacedGoesOn = $this->journal->service(DriverWorkers::class)->step($first, self::WAIT_MS);
-        $secondGoesOn = $this->journal->service(DriverWorkers::class)->step($second, self::WAIT_MS);
+        $replacedGoesOn = $this->journal->service(DriverWorker::class)->step($first, self::WAIT_MS);
+        $secondGoesOn = $this->journal->service(DriverWorker::class)->step($second, self::WAIT_MS);
 
         $this->journal->assertResult(
             [true, false, true, 1],
@@ -82,22 +82,22 @@ final class DriverWorkersTest extends TestCase
 
     public function test_a_later_worker_of_a_probe_reads_what_it_printed_before_that_worker_began(): void
     {
-        $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('shell')->id);
+        $this->journal->service(DriverWorker::class)->begin($this->journal->hostProcessCalled('shell')->id);
         $this->journal->hostProcess('shell', fn (TestHostProcess $shell) => $shell->print('> '));
 
-        $second = $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('shell')->id);
-        $this->journal->service(DriverWorkers::class)->step($second, self::WAIT_MS);
+        $second = $this->journal->service(DriverWorker::class)->begin($this->journal->hostProcessCalled('shell')->id);
+        $this->journal->service(DriverWorker::class)->step($second, self::WAIT_MS);
 
         $this->journal->assertResult(1, $this->instructionsOf(HostInstructionType::WriteKeys));
     }
 
     public function test_an_answer_to_its_instruction_wakes_the_worker(): void
     {
-        $work = $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('shell')->id);
+        $work = $this->journal->service(DriverWorker::class)->begin($this->journal->hostProcessCalled('shell')->id);
         [, $snapshot, $stream] = $this->journal->hostInstructionsOf('shell');
 
         $this->journal->hostInstruction($snapshot, fn (TestHostInstruction $instruction) => $instruction->answer());
-        $this->journal->service(DriverWorkers::class)->step($work, self::WAIT_MS);
+        $this->journal->service(DriverWorker::class)->step($work, self::WAIT_MS);
 
         $this->journal->assertResult(
             [[
@@ -110,17 +110,17 @@ final class DriverWorkersTest extends TestCase
 
     public function test_a_restart_ends_the_worker_between_steps(): void
     {
-        $work = $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('shell')->id);
+        $work = $this->journal->service(DriverWorker::class)->begin($this->journal->hostProcessCalled('shell')->id);
 
         $this->journal->service(DriverRestartSignal::class)->ask($this->journal->service(ServerClock::class)->now());
 
-        $this->journal->assertResult(false, $this->journal->service(DriverWorkers::class)->step($work, self::WAIT_MS));
+        $this->journal->assertResult(false, $this->journal->service(DriverWorker::class)->step($work, self::WAIT_MS));
     }
 
     public function test_a_report_that_fails_twice_goes_on_after_five_then_ten_seconds_renewing_its_lease(): void
     {
         $clock = $this->fakeSleep();
-        $work = $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('shell')->id);
+        $work = $this->journal->service(DriverWorker::class)->begin($this->journal->hostProcessCalled('shell')->id);
         $sends = 0;
         $renewals = 0;
 
@@ -148,7 +148,7 @@ final class DriverWorkersTest extends TestCase
     public function test_a_report_that_fails_four_times_gives_up(): void
     {
         $this->fakeSleep();
-        $work = $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('shell')->id);
+        $work = $this->journal->service(DriverWorker::class)->begin($this->journal->hostProcessCalled('shell')->id);
         $sends = 0;
 
         $this->assertThrows(function () use ($work, &$sends): void {
@@ -169,7 +169,7 @@ final class DriverWorkersTest extends TestCase
     public function test_a_lease_lost_during_the_wait_stops_the_retries(): void
     {
         $this->fakeSleep();
-        $work = $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('shell')->id);
+        $work = $this->journal->service(DriverWorker::class)->begin($this->journal->hostProcessCalled('shell')->id);
         $sends = 0;
 
         $this->assertThrows(function () use ($work, &$sends): void {
@@ -193,7 +193,7 @@ final class DriverWorkersTest extends TestCase
     {
         $this->fakeSleep();
         Exceptions::fake();
-        $work = $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('shell')->id);
+        $work = $this->journal->service(DriverWorker::class)->begin($this->journal->hostProcessCalled('shell')->id);
         $unrecorded = new DriverWork(
             'missing-process',
             $work->generation,
@@ -226,7 +226,7 @@ final class DriverWorkersTest extends TestCase
     {
         $this->fakeSleep();
         $process = $this->journal->hostProcessCalled('shell');
-        $work = $this->journal->service(DriverWorkers::class)->begin($process->id);
+        $work = $this->journal->service(DriverWorker::class)->begin($process->id);
         $sends = 0;
 
         $this->journal->service(WorkerReportRetries::class)->run(
@@ -253,7 +253,7 @@ final class DriverWorkersTest extends TestCase
     {
         $this->fakeSleep();
         $process = $this->journal->hostProcessCalled('shell');
-        $work = $this->journal->service(DriverWorkers::class)->begin($process->id);
+        $work = $this->journal->service(DriverWorker::class)->begin($process->id);
 
         $this->assertThrows(fn () => $this->journal->service(WorkerReportRetries::class)->run(
             $work,
@@ -276,11 +276,11 @@ final class DriverWorkersTest extends TestCase
         [, $opened] = $this->openRuntime();
         $this->failNextOpens(new RuntimeException('The turn open did not commit.'));
         $this->journal->driveProcessesWith(HostProcessPurpose::Probe, TurnOpeningProcessDriver::class);
-        $work = $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('shell')->id);
+        $work = $this->journal->service(DriverWorker::class)->begin($this->journal->hostProcessCalled('shell')->id);
         $signals = $this->instructionsOf(HostInstructionType::Signal);
 
         $this->journal->hostProcess('shell', fn (TestHostProcess $shell) => $shell->print('> '));
-        $this->journal->service(DriverWorkers::class)->step($work, self::WAIT_MS);
+        $this->journal->service(DriverWorker::class)->step($work, self::WAIT_MS);
 
         $retry = RetryAttempt::query()->where('agent_runtime_id', $opened->runtimeId)->sole();
         $this->assertSame([RetriedAction::Continue, 1, null], [$retry->action, $retry->retry, $retry->outcome]);
@@ -293,11 +293,11 @@ final class DriverWorkersTest extends TestCase
         [, $opened] = $this->openRuntime();
         $this->failNextOpens(DriverRequestRefused::notRetriable('request', 'applied'));
         $this->journal->driveProcessesWith(HostProcessPurpose::Probe, TurnOpeningProcessDriver::class);
-        $work = $this->journal->service(DriverWorkers::class)->begin($this->journal->hostProcessCalled('shell')->id);
+        $work = $this->journal->service(DriverWorker::class)->begin($this->journal->hostProcessCalled('shell')->id);
         $this->journal->hostProcess('shell', fn (TestHostProcess $shell) => $shell->print('> '));
 
         $this->assertThrows(
-            fn () => $this->journal->service(DriverWorkers::class)->step($work, self::WAIT_MS),
+            fn () => $this->journal->service(DriverWorker::class)->step($work, self::WAIT_MS),
             DriverRequestRefused::class,
         );
         $this->assertFalse(RetryAttempt::query()->where('agent_runtime_id', $opened->runtimeId)->exists());

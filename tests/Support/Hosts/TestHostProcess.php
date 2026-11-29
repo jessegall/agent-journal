@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Hosts;
 
 use App\Agents\Drivers\Work\DriverWork;
-use App\Agents\Drivers\Work\DriverWorkers;
+use App\Agents\Drivers\Work\DriverWorker;
 use App\Hosts\Commands\NotifyHostOutput\NotifyHostOutputCommand;
 use App\Hosts\Commands\NotifyHostProcess\NotifyHostProcessCommand;
 use App\Hosts\Commands\SendHostKeys\SendHostKeysCommand;
@@ -151,7 +151,7 @@ final class TestHostProcess
      */
     public function beginWorker(): self
     {
-        $this->work = $this->journal->service(DriverWorkers::class)->begin(
+        $this->work = $this->journal->service(DriverWorker::class)->begin(
             $this->journal->hostProcessCalled($this->name)->id,
         );
 
@@ -236,7 +236,7 @@ final class TestHostProcess
             $this->beginWorker();
         }
 
-        $goesOn = $this->journal->service(DriverWorkers::class)->step($this->work, $waitMs);
+        $goesOn = $this->journal->service(DriverWorker::class)->step($this->work, $waitMs);
 
         if (! $goesOn) {
             $this->work = null;

@@ -6,14 +6,14 @@ namespace Tests\Unit\Recordings;
 
 use App\Agents\Drivers\Contracts\PinnedBuilds;
 use App\Files\Enums\Place;
-use App\Hosts\HostProtocolSources;
+use App\Hosts\HostProtocolRenderer;
 use App\Support\Recordings\Enums\StaleReason;
 use App\Support\Recordings\Enums\Wire;
 use App\Support\Recordings\Exceptions\RecordingMissing;
 use App\Support\Recordings\Exceptions\RecordingStale;
 use App\Support\Recordings\RecordedCall;
 use App\Support\Recordings\RecordedEvent;
-use App\Support\Recordings\RecordedProtocolParts;
+use App\Support\Recordings\RecordedProtocolDigest;
 use App\Support\Recordings\RecordingManifest;
 use App\Support\Recordings\RecordingOpening;
 use App\Support\Recordings\Recordings;
@@ -47,7 +47,7 @@ final class RecordingsTest extends TestCase
 
         $this->project = $this->placeInTemporaryFolder(Place::Project);
         $this->writeDefinition('{"steps":[]}');
-        File::ensureDirectoryExists(dirname("{$this->project}/".HostProtocolSources::PROTOCOL_FILE));
+        File::ensureDirectoryExists(dirname("{$this->project}/".HostProtocolRenderer::PROTOCOL_FILE));
         $this->writeProtocol(self::PROTOCOL);
     }
 
@@ -133,7 +133,7 @@ final class RecordingsTest extends TestCase
      */
     private function writeProtocol(string $protocol): void
     {
-        File::put("{$this->project}/".HostProtocolSources::PROTOCOL_FILE, $protocol);
+        File::put("{$this->project}/".HostProtocolRenderer::PROTOCOL_FILE, $protocol);
     }
 
     /**
@@ -151,7 +151,7 @@ final class RecordingsTest extends TestCase
             'exit_code' => null,
         ];
 
-        $spoken = RecordedProtocolParts::digestAgainst(
+        $spoken = RecordedProtocolDigest::digestAgainst(
             (array) json_decode($protocol, true),
             ScenarioRecording::of(
                 RecordingManifest::fromFile(self::unstamped()),

@@ -45,7 +45,7 @@ final class DriverWork
      */
     public function isLeaseDue(int $nanoseconds): bool
     {
-        return $nanoseconds - $this->renewedAtNanoseconds >= DriverWorkers::RENEW_MS * self::NANOSECONDS_PER_MS;
+        return $nanoseconds - $this->renewedAtNanoseconds >= DriverWorker::RENEW_MS * self::NANOSECONDS_PER_MS;
     }
 
     public function renew(int $nanoseconds): void

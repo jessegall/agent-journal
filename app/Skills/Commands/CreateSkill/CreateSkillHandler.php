@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Models\Skills\Skill;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillKeyTaken;
-use App\Skills\Resolvers\Support\SkillContextResolver;
+use App\Skills\Resolvers\Support\SkillContextReader;
 use App\Skills\StoredSkillWrites;
 use App\Skills\Values\SkillRevisionResult;
 use App\Values\SkillKey;
@@ -39,7 +39,7 @@ final readonly class CreateSkillHandler implements CommandHandler
             $author = $this->writes->author();
 
             return $this->writes->appendRevision(
-                Skill::create($key, $author, SkillContextResolver::ENVIRONMENT),
+                Skill::create($key, $author, SkillContextReader::ENVIRONMENT),
                 $draft,
                 $condition,
                 $author,

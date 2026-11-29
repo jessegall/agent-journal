@@ -8,7 +8,7 @@ use App\Hosts\Commands\NotifyHostInstruction\NotifyHostInstructionCommand;
 use App\Hosts\Commands\StopHostProcess\StopHostProcessCommand;
 use App\Hosts\Enums\HostInstructionStatus;
 use App\Hosts\Exceptions\HostAnswerAwaitedInTransaction;
-use App\Hosts\HostAnswers;
+use App\Hosts\HostAnswerWait;
 use App\Hosts\Protocol\HostProcessType;
 use App\Values\HostInstructionSource;
 use Illuminate\Database\DatabaseManager;
@@ -21,7 +21,7 @@ use Tests\TestCase;
  * The answer to an instruction is read once the host gave it, after the command that made the instruction committed; an instruction
  * left unanswered is handed back open once the wait ends, and a wait inside a transaction is refused.
  */
-#[TestsMachinery(HostAnswers::class)]
+#[TestsMachinery(HostAnswerWait::class)]
 final class HostAnswersTest extends TestCase
 {
     use CommitsHookRows;
@@ -42,7 +42,7 @@ final class HostAnswersTest extends TestCase
 
     public function test_an_answered_stop_is_read_and_an_unanswered_one_comes_back_open(): void
     {
-        $answers = $this->journal->service(HostAnswers::class);
+        $answers = $this->journal->service(HostAnswerWait::class);
         $answered = $this->stop();
         $hostId = $this->journal->hostCalled('Mac')->hostId;
         $this->journal->asSystem(new NotifyHostInstructionCommand(
@@ -75,7 +75,7 @@ final class HostAnswersTest extends TestCase
         $this->journal->assertRefused(
             HostAnswerAwaitedInTransaction::class,
             fn () => $this->journal->service(DatabaseManager::class)->connection()->transaction(
-                fn () => $this->journal->service(HostAnswers::class)->await($instruction, 50),
+                fn () => $this->journal->service(HostAnswerWait::class)->await($instruction, 50),
             ),
         );
     }

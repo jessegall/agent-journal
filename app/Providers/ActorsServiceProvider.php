@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Access\AuthorizerProviderRegistration;
-use App\Access\Contracts\AuthorizerProviderRegistration as AuthorizerProviderRegistrationContract;
+use App\Access\AuthorizerProviderRegistry;
+use App\Access\Contracts\AuthorizerProviderRegistry as AuthorizerProviderRegistryContract;
 use App\Access\Contracts\CurrentAuthorizer as CurrentAuthorizerContract;
 use App\Access\Contracts\PolicyCatalogue as PolicyCatalogueContract;
 use App\Access\Contracts\ReadEntitlements as ReadEntitlementsContract;
@@ -16,10 +16,10 @@ use App\Access\PolicyCatalogue;
 use App\Access\SystemAuthorizerProvider;
 use App\Access\SystemEntryPolicies;
 use App\Access\TargetAuthorizer;
-use App\Actors\ActiveActorRegistration;
+use App\Actors\ActiveActorCounterRegistry;
 use App\Actors\ActorProviderRegistry;
 use App\Actors\ActorStore;
-use App\Actors\Contracts\ActiveActorRegistration as ActiveActorRegistrationContract;
+use App\Actors\Contracts\ActiveActorCounterRegistry as ActiveActorCounterRegistryContract;
 use App\Actors\Contracts\ActorLabels;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Contracts\ActorResolver;
@@ -74,8 +74,8 @@ final class ActorsServiceProvider extends ServiceProvider
         ));
 
         $this->app->bind(ServerClockContract::class, ServerClock::class);
-        $this->app->singleton(ActiveActorRegistration::class);
-        $this->app->bind(ActiveActorRegistrationContract::class, ActiveActorRegistration::class);
+        $this->app->singleton(ActiveActorCounterRegistry::class);
+        $this->app->bind(ActiveActorCounterRegistryContract::class, ActiveActorCounterRegistry::class);
         $this->app->bind(UserPresencesContract::class, UserPresences::class);
         $this->app->singleton(ActorProviderRegistry::class);
         $this->app->alias(ActorProviderRegistry::class, ActorResolver::class);
@@ -84,15 +84,15 @@ final class ActorsServiceProvider extends ServiceProvider
         $this->app->alias(ActorProviderRegistry::class, ActorVisibility::class);
         $this->app->alias(ActorProviderRegistry::class, ActorStackSessions::class);
         $this->app->alias(ActorProviderRegistry::class, ActorTypes::class);
-        $this->app->singleton(AuthorizerProviderRegistration::class);
-        $this->app->alias(AuthorizerProviderRegistration::class, AuthorizerProviderRegistrationContract::class);
+        $this->app->singleton(AuthorizerProviderRegistry::class);
+        $this->app->alias(AuthorizerProviderRegistry::class, AuthorizerProviderRegistryContract::class);
         $this->app->scoped(CurrentAuthorizerContract::class, CurrentAuthorizer::class);
         $this->app->scoped(TargetAuthorizerContract::class, TargetAuthorizer::class);
     }
 
     public function boot(
         ActorProviderRegistration $actors,
-        AuthorizerProviderRegistration $authorizers,
+        AuthorizerProviderRegistry $authorizers,
         ActorTypes $types,
     ): void {
         $actors->register(SystemActor::class, SystemActors::class);

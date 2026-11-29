@@ -16,7 +16,7 @@ use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\GatewayOutcome;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
-use App\Sharing\Support\ShareEndings;
+use App\Sharing\Support\ShareEnding;
 
 /**
  * Locks the installation, the configuration and its unended shares by id; revokes every one of them, then cancels the
@@ -27,7 +27,7 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
 {
     public function __construct(
         private SharePolicy $policy,
-        private ShareEndings $endings,
+        private ShareEnding $endings,
     ) {}
 
     public function handle(DisableShareGatewayCommand $command): GatewayConfiguration

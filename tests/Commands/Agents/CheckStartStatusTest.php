@@ -20,7 +20,7 @@ use App\Sessions\AgentWakes;
 use App\Sessions\Enums\StartOriginType;
 use App\Sessions\Enums\StartReadiness;
 use App\Sessions\InitialWakeSettlement;
-use App\Sessions\ReadinessCheckSweep;
+use App\Sessions\ReadinessCheckExpiry;
 use App\Sessions\Values\StartPolicy;
 use App\Support\ActorReference;
 use App\Values\ClaimedRequest;
@@ -122,8 +122,8 @@ final class CheckStartStatusTest extends TestCase
         $this->checkStatus($record);
         $check = $this->claimed($host)[0];
 
-        $this->travel(ReadinessCheckSweep::ANSWER_SECONDS_LIMIT + 1)->seconds();
-        $this->app->make(ReadinessCheckSweep::class)->sweep(CarbonImmutable::now());
+        $this->travel(ReadinessCheckExpiry::ANSWER_SECONDS_LIMIT + 1)->seconds();
+        $this->app->make(ReadinessCheckExpiry::class)->sweep(CarbonImmutable::now());
 
         $this->assertSame(
             RequestProgress::Unavailable,

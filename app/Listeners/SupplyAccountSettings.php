@@ -6,7 +6,7 @@ namespace App\Listeners;
 
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\Contracts\DriverCompatibilities;
-use App\Agents\Drivers\Setup\DriverProfiles;
+use App\Agents\Drivers\Setup\DriverProfileRegistry;
 use App\Contracts\Events\Listener;
 use App\Events\Sessions\AccountSettingsRequested;
 use Illuminate\Container\Attributes\Config;
@@ -21,7 +21,7 @@ final class SupplyAccountSettings implements Listener
         private DriverCompatibilities $compatibilities,
         #[Config('journal.accounts.root')]
         private string $accountsRoot,
-        private DriverProfiles $profiles,
+        private DriverProfileRegistry $profiles,
         private DriverCatalogue $drivers,
     ) {}
 

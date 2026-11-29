@@ -6,7 +6,7 @@ namespace App\Skills;
 
 use App\Models\Skills\Skill;
 use App\Models\Skills\SkillRevision;
-use App\Skills\Resolvers\Support\SkillContextResolver;
+use App\Skills\Resolvers\Support\SkillContextReader;
 
 /**
  * The current revision of every unretired stored skill visible in this environment, read in two queries.
@@ -24,7 +24,7 @@ final readonly class StoredSkillSource
      */
     public function skills(): array
     {
-        $skills = Skill::findActiveIn(SkillContextResolver::ENVIRONMENT, self::MOST_SKILLS);
+        $skills = Skill::findActiveIn(SkillContextReader::ENVIRONMENT, self::MOST_SKILLS);
         $revisions = SkillRevision::findCurrentOfEach($skills);
 
         return array_values(array_map(

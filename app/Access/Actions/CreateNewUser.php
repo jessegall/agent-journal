@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Access\Actions;
 
 use App\Access\Concerns\PasswordValidationRules;
-use App\Actors\Contracts\ActorProvisioning;
+use App\Actors\Contracts\PersonalInboxProvisioner;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Models\Access\User;
 use App\Support\ActorReference;
@@ -20,7 +20,7 @@ final class CreateNewUser implements CreatesNewUsers
     public function __construct(
         private readonly ValidationFactory $validation,
         private readonly AssignmentTransaction $assignments,
-        private readonly ActorProvisioning $desks,
+        private readonly PersonalInboxProvisioner $desks,
     ) {}
 
     /**

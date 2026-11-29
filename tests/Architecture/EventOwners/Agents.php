@@ -174,7 +174,7 @@ return [
         'role' => EventRole::Projection,
         'migrated' => false,
         'producers' => [
-            'app/Sessions/RegisterPendingStart.php',
+            'app/Sessions/PendingStartRegistration.php',
             'app/Accounts/Commands/CancelAccountUses/CancelAccountUsesHandler.php',
             'app/Accounts/Commands/HoldAccountUses/HoldAccountUsesHandler.php',
             'app/Agents/Drivers/Commands/NotifyStopped/NotifyStoppedHandler.php',

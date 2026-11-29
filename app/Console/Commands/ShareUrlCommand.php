@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Bus\ConsoleOwner;
-use App\Sharing\Support\ShareLinkResolver;
+use App\Sharing\Support\ShareLinkReader;
 use App\Support\ActorReference;
 use Illuminate\Console\Command;
 
@@ -19,7 +19,7 @@ final class ShareUrlCommand extends Command
 
     protected $description = 'Print the public address of an active share';
 
-    public function handle(ConsoleOwner $owner, ShareLinkResolver $links): int
+    public function handle(ConsoleOwner $owner, ShareLinkReader $links): int
     {
         return $owner->within(function (ActorReference $actor) use ($links): int {
             $url = $links->linkFor($actor, (string) $this->argument('share'));

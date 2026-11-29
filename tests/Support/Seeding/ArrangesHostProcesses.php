@@ -9,9 +9,9 @@ use App\Agents\Drivers\Contracts\DriverCatalogue as DriverCatalogueContract;
 use App\Agents\Drivers\Contracts\DriverCompatibilities;
 use App\Agents\Drivers\Contracts\ProcessDriver;
 use App\Agents\Drivers\Hooks\HookReplies;
-use App\Agents\Drivers\Processes\ProcessDrivers;
+use App\Agents\Drivers\Processes\ProcessDriverFactory;
 use App\Agents\Drivers\Setup\DriverProfile;
-use App\Agents\Drivers\Setup\DriverProfiles;
+use App\Agents\Drivers\Setup\DriverProfileRegistry;
 use App\Agents\Drivers\Setup\DriverSetup;
 use App\Agents\Enums\SessionProcessStatus;
 use App\Agents\SignInEgress;
@@ -390,7 +390,7 @@ trait ArrangesHostProcesses
      */
     public function driveProcessesWith(HostProcessPurpose $purpose, string $driver): self
     {
-        $this->app->instance(ProcessDrivers::class, $this->app->make(ProcessDrivers::class)->with($purpose, $driver));
+        $this->app->instance(ProcessDriverFactory::class, $this->app->make(ProcessDriverFactory::class)->with($purpose, $driver));
 
         return $this;
     }
@@ -401,7 +401,7 @@ trait ArrangesHostProcesses
      */
     public function processDriverOf(string $name, int $generation = 1): ProcessDriver
     {
-        return $this->app->make(ProcessDrivers::class)->for($this->hostProcessCalled($name), $generation);
+        return $this->app->make(ProcessDriverFactory::class)->for($this->hostProcessCalled($name), $generation);
     }
 
     /**
@@ -409,7 +409,7 @@ trait ArrangesHostProcesses
      */
     public function driverProfile(string $family): DriverProfile
     {
-        return $this->service(DriverProfiles::class)->ofFamily($family);
+        return $this->service(DriverProfileRegistry::class)->ofFamily($family);
     }
 
     /**
@@ -488,7 +488,7 @@ trait ArrangesHostProcesses
             $this->service(ReflectorFactory::class),
         );
         $like = array_values(array_filter($setups, fn (DriverSetup $setup) => $setup->family === $runsLike))[0];
-        $this->app->scoped(DriverProfiles::class, fn () => new DriverProfiles(
+        $this->app->scoped(DriverProfileRegistry::class, fn () => new DriverProfileRegistry(
             $this->app,
             $this->service(DriverCatalogueContract::class),
             $this->service(PinnedBuilds::class),
@@ -497,7 +497,7 @@ trait ArrangesHostProcesses
             $this->service(SignInEgress::class),
             [...$setups, $like->forFamily($family->key)],
         ));
-        $this->app->forgetInstance(DriverProfiles::class);
+        $this->app->forgetInstance(DriverProfileRegistry::class);
 
         return $this;
     }

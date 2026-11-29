@@ -19,8 +19,8 @@ final readonly class ScriptChecks implements ScriptChecksContract
     public function __construct(
         private ScriptParser $parser,
         private ScriptCompiler $compiler,
-        private ScriptKeywordRegistration $keywords,
-        private ScriptObjectRegistration $objects,
+        private ScriptKeywordRegistry $keywords,
+        private ScriptObjectRegistry $objects,
     ) {}
 
     public function check(ScriptSource $source): ScriptCheck

@@ -7,12 +7,12 @@ namespace App\Agents\Drivers\ClaudeCode;
 use App\Agents\Drivers\Contracts\DriverLayout;
 use App\Agents\Drivers\Enums\HoldReason;
 use App\Navigation\Enums\NavigationKey;
+use App\Terminals\Screens\ChoiceSlider;
 use App\Terminals\Screens\FencedRow;
 use App\Terminals\Screens\MarkedRow;
 use App\Terminals\Screens\MenuFamily;
 use App\Terminals\Screens\OptionList;
 use App\Terminals\Screens\ScreenLayout;
-use App\Terminals\Screens\Slider;
 
 /**
  * How the pinned build draws its terminal, from resources/recordings/claude-code: the composer is the ❯ row between two
@@ -143,7 +143,7 @@ final readonly class ClaudeCodeLayout implements DriverLayout
                 MenuFamily::of(
                     'effort-picker',
                     HoldReason::UserInput,
-                    new Slider(
+                    new ChoiceSlider(
                         'slider',
                         '▲'
                     ),

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\StateCatalog\Contracts;
 
 use App\Stacks\Contracts\Work\WorkOccurrenceGuard;
-use App\Stacks\StateCatalog\StateRegistration;
+use App\Stacks\StateCatalog\StateTypeRegistry;
 use App\Support\Ticks\TickingTypes;
 
 /**
@@ -26,7 +26,7 @@ interface StateTypes
     /**
      * Every registered state type, by its key.
      */
-    public function registry(): StateRegistration;
+    public function registry(): StateTypeRegistry;
 
     /**
      * The state types that hear the engine's tick.

@@ -15,7 +15,7 @@ use App\Records\Contracts\ReadableModel;
 use App\Skills\Exceptions\SkillOwnerRequired;
 use App\Skills\Exceptions\SkillRetired;
 use App\Skills\Exceptions\SkillRevisionConflict;
-use App\Skills\Resolvers\Support\SkillContextResolver;
+use App\Skills\Resolvers\Support\SkillContextReader;
 use App\Support\ActorReference;
 use App\Values\SkillKey;
 use Carbon\CarbonImmutable;
@@ -157,7 +157,7 @@ final class Skill extends JournalModel implements Numbered, ReadableModel
     public static function findLockedVisible(string $skillId): self
     {
         return self::query()
-            ->visibleIn(SkillContextResolver::ENVIRONMENT)
+            ->visibleIn(SkillContextReader::ENVIRONMENT)
             ->whereKey($skillId)
             ->lockForUpdate()
             ->firstOrFail();

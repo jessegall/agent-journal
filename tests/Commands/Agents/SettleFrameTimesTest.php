@@ -9,7 +9,7 @@ use App\Agents\Values\FrameSettlement;
 use App\Bus\Contracts\CommandBus;
 use App\Engine\EngineAccess;
 use App\Engine\Exceptions\EngineAccessRefused;
-use App\Hooks\PruneHookHistory;
+use App\Hooks\HookHistoryRetention;
 use App\Models\Agents\AgentStackRow;
 use App\Models\Agents\EngineFrameTime;
 use App\Sessions\StartSessions;
@@ -106,7 +106,7 @@ final class SettleFrameTimesTest extends TestCase
         $this->settleUnderTiming(CarbonImmutable::parse('2026-11-18 12:00:00'));
         $this->stack->closeAt(CarbonImmutable::now()->subYears(5));
 
-        $this->app->make(PruneHookHistory::class)->prune();
+        $this->app->make(HookHistoryRetention::class)->prune();
 
         $this->assertSame([], EngineFrameTime::resolveSettledAtFor(['frame-1', 'frame-2', 'frame-3']));
     }

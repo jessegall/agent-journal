@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Hosts;
 
 use App\Agents\ContainerManifest;
-use App\Agents\Drivers\Setup\DriverProfiles;
+use App\Agents\Drivers\Setup\DriverProfileRegistry;
 use App\Files\ManifestMount;
 use App\Hosts\Protocol\Payloads\HostContainerRunPayload;
 use App\Hosts\Protocol\Payloads\HostContainerRunResultPayload;
@@ -42,7 +42,7 @@ final readonly class DriverImageChecks
     ];
 
     public function __construct(
-        private DriverProfiles $profiles,
+        private DriverProfileRegistry $profiles,
         #[Config('journal.agents.development_binaries')]
         private string $developmentBinaries,
     ) {}

@@ -20,8 +20,8 @@ use App\Sharing\Commands\SaveSharePreview\SaveSharePreviewCommand;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
-use App\Sharing\Support\ProposalStatusResolver;
 use App\Sharing\Support\SavedSharePreview;
+use App\Sharing\Support\ShareProposalReader;
 use App\Sharing\Support\ShareProposalStatus;
 use App\Support\RecordIdentity;
 use Carbon\CarbonImmutable;
@@ -160,7 +160,7 @@ final class ApproveShareRequestTest extends SharingTestCase
 
         $this->assertEquals(
             [new ShareProposalStatus($granted->number, ShareStatus::Pending)],
-            $this->app->make(ProposalStatusResolver::class)->ownProposals(),
+            $this->app->make(ShareProposalReader::class)->ownProposals(),
         );
     }
 

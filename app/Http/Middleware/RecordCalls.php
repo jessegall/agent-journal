@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Http\Middleware\Agents\AuthenticateHost;
-use App\Support\Recordings\CallRecorders;
+use App\Support\Recordings\CallRecorderRegistry;
 use App\Support\Recordings\Enums\Wire;
 use App\Support\Recordings\RecordedCall;
 use App\Support\Recordings\RecordedEvent;
@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final readonly class RecordCalls
 {
-    public function __construct(private RecordingDrafts $drafts, private CallRecorders $recorders) {}
+    public function __construct(private RecordingDrafts $drafts, private CallRecorderRegistry $recorders) {}
 
     public function handle(Request $request, Closure $next, string $wire): Response
     {

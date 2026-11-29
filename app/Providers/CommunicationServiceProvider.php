@@ -9,10 +9,10 @@ use App\Access\Contracts\ReadEntitlements;
 use App\Access\Contracts\SystemEntryPolicies;
 use App\Access\Values\PolicyDefinition;
 use App\Access\Values\ReadEntitlement;
-use App\Actors\ActorProvisioning;
 use App\Actors\Contracts\ActorInboxResolver as ActorInboxResolverContract;
-use App\Actors\Contracts\ActorProvisioning as ActorProvisioningContract;
 use App\Actors\Contracts\ActorTypes;
+use App\Actors\Contracts\PersonalInboxProvisioner as PersonalInboxProvisionerContract;
+use App\Actors\PersonalInboxProvisioner;
 use App\Agents\AgentNotices;
 use App\Agents\Contracts\AgentNotices as AgentNoticesContract;
 use App\Agents\Enums\AccessType;
@@ -45,7 +45,7 @@ use App\Models\Messages\Message;
 use App\Notifications\Contracts\NotificationDelivery as NotificationDeliveryContract;
 use App\Notifications\Contracts\Notifications as NotificationsContract;
 use App\Notifications\Contracts\NotificationTargets as NotificationTargetsContract;
-use App\Notifications\NotificationChangeRetentionService;
+use App\Notifications\NotificationChangeRetention;
 use App\Notifications\NotificationDelivery;
 use App\Notifications\Notifications;
 use App\Notifications\NotificationTargets;
@@ -72,7 +72,7 @@ final class CommunicationServiceProvider extends ServiceProvider
     {
         $this->app->bind(NotificationDeliveryContract::class, NotificationDelivery::class);
         $this->app->bind(MessageParticipantsContract::class, MessageParticipants::class);
-        $this->app->scoped(ActorProvisioningContract::class, ActorProvisioning::class);
+        $this->app->scoped(PersonalInboxProvisionerContract::class, PersonalInboxProvisioner::class);
         $this->app->scoped(ActorInboxResolverContract::class, ActorInboxResolver::class);
         $this->app->scoped(RunClaimsContract::class, RunClaims::class);
         $this->app->scoped(MainInboxContract::class, MainInbox::class);
@@ -143,7 +143,7 @@ final class CommunicationServiceProvider extends ServiceProvider
         $this->callAfterResolving(
             Schedule::class,
             fn (Schedule $schedule) => $schedule
-                ->call(fn (NotificationChangeRetentionService $pruning) => $pruning->prune(CarbonImmutable::now()))
+                ->call(fn (NotificationChangeRetention $pruning) => $pruning->prune(CarbonImmutable::now()))
                 ->hourly(),
         );
 

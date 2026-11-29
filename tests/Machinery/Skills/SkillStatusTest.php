@@ -7,7 +7,7 @@ namespace Tests\Machinery\Skills;
 use App\Exceptions\SkillSessionHidden;
 use App\Models\Agents\AgentSession;
 use App\Models\Skills\SkillReadEntry;
-use App\Resolvers\Support\SkillStatusResolver;
+use App\Resolvers\Support\SessionSkillStatusReader;
 use App\Skills\Commands\AskSkillRead\AskSkillReadCommand;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Values\SectionDraft;
@@ -23,7 +23,7 @@ use Tests\TestCase;
  * skill:status shows each session's generation and handed keys, and for one session every skill with its selection and
  * whether it changed since the start; an agent sees only its own session.
  */
-#[TestsMachinery(SkillStatusResolver::class)]
+#[TestsMachinery(SessionSkillStatusReader::class)]
 final class SkillStatusTest extends TestCase
 {
     use CommitsHookRows;
@@ -137,7 +137,7 @@ final class SkillStatusTest extends TestCase
         $other = AgentSession::findById($this->journal->sessionOf('Reader')->id);
 
         $this->journal->actAs('Writer');
-        $resolver = $this->app->make(SkillStatusResolver::class);
+        $resolver = $this->app->make(SessionSkillStatusReader::class);
 
         $this->assertNotSame([], $resolver->skillsOfSession($own->id));
         $this->expectException(SkillSessionHidden::class);
@@ -163,6 +163,6 @@ final class SkillStatusTest extends TestCase
      */
     private function skillsOf(AgentSession $session): array
     {
-        return $this->app->make(SkillStatusResolver::class)->skillsOfSession($session->id);
+        return $this->app->make(SessionSkillStatusReader::class)->skillsOfSession($session->id);
     }
 }

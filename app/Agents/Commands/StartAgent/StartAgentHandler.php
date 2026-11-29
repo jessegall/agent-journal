@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartAgent;
 
-use App\Accounts\AccountSharingService;
 use App\Accounts\Contracts\ActiveAccountReader;
+use App\Accounts\ExclusiveAccountUse;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\Contracts\PinnedBuilds;
 use App\Agents\Enums\ExecutionModeType;
@@ -31,7 +31,7 @@ use App\Sessions\AgentSessions;
 use App\Sessions\AgentWakes;
 use App\Sessions\Enums\StartOriginType;
 use App\Sessions\InitialWakeSettlement;
-use App\Sessions\RegisterPendingStart;
+use App\Sessions\PendingStartRegistration;
 use App\Sessions\StartedAgent;
 use App\Sessions\StartReceipt;
 use App\Sessions\StartSessions;
@@ -51,13 +51,13 @@ final readonly class StartAgentHandler implements CommandHandler
         private StartSessions $starts,
         private AgentSessions $sessions,
         private ActiveAccountReader $accounts,
-        private RegisterPendingStart $pendingStarts,
+        private PendingStartRegistration $pendingStarts,
         private PendingStartSecrets $pendingSecrets,
         private ContainerAdmission $containers,
         private AgentWakes $wakes,
         private PinnedBuilds $builds,
         private DriverCatalogue $drivers,
-        private AccountSharingService $accountSharing,
+        private ExclusiveAccountUse $accountSharing,
     ) {}
 
     /**

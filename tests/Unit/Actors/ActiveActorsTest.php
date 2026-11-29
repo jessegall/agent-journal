@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Actors;
 
-use App\Actors\ActiveActorRegistration;
+use App\Actors\ActiveActorCounterRegistry;
 use App\Actors\Exceptions\ActiveActorCounterRepeated;
 use Tests\Fixtures\Actors\FailingAgentCounter;
 use Tests\Fixtures\Actors\FakeAgentCounter;
@@ -16,14 +16,14 @@ use Tests\TestCase;
  */
 final class ActiveActorsTest extends TestCase
 {
-    private ActiveActorRegistration $counters;
+    private ActiveActorCounterRegistry $counters;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->counters = new ActiveActorRegistration();
-        $this->app->instance(ActiveActorRegistration::class, $this->counters);
+        $this->counters = new ActiveActorCounterRegistry();
+        $this->app->instance(ActiveActorCounterRegistry::class, $this->counters);
     }
 
     public function test_a_second_counter_for_one_actor_type_is_refused(): void

@@ -6,14 +6,14 @@ namespace App\Sharing\Commands\ExpireShares;
 
 use App\Models\Sharing\Share;
 use App\Sharing\Commands\Support\SharingCommandHandler;
-use App\Sharing\Support\ShareEndings;
+use App\Sharing\Support\ShareEnding;
 use App\Sharing\Support\ShareExpiry;
 
 final readonly class ExpireSharesHandler extends SharingCommandHandler
 {
     private const int MOST_PER_RUN = 100;
 
-    public function __construct(private ShareEndings $endings) {}
+    public function __construct(private ShareEnding $endings) {}
 
     public function handle(ExpireSharesCommand $command): ShareExpiry
     {

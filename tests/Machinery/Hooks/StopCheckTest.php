@@ -6,7 +6,7 @@ namespace Tests\Machinery\Hooks;
 
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandNotRegistered;
-use App\Hooks\PruneHookHistory;
+use App\Hooks\HookHistoryRetention;
 use App\Models\Sessions\StopCheck;
 use App\Models\Sessions\StopConditionResult;
 use App\Processes\Contracts\StopEvidence;
@@ -30,7 +30,7 @@ use Tests\TestCase;
  */
 #[TimeLimit(seconds: 3, reason: 'It starts a test agent session and empties the hook tables.')]
 #[TestsMachinery(StopEvidence::class)]
-#[TestsMachinery(PruneHookHistory::class)]
+#[TestsMachinery(HookHistoryRetention::class)]
 final class StopCheckTest extends TestCase
 {
     use RefreshHookDatabase;
@@ -128,7 +128,7 @@ final class StopCheckTest extends TestCase
         $this->journal->asSystem($this->results($attempt, [StopConditionResultType::Passed]));
         $this->travelBack();
 
-        $pruned = $this->app->make(PruneHookHistory::class)->prune();
+        $pruned = $this->app->make(HookHistoryRetention::class)->prune();
 
         $result = StopConditionResult::query()->sole();
         $this->assertSame(1, $pruned->stopOutputs);

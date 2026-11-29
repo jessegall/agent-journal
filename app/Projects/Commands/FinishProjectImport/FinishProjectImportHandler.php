@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\FinishProjectImport;
 
-use App\Actors\Contracts\ActorProvisioning;
+use App\Actors\Contracts\PersonalInboxProvisioner;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Agents\Agent;
 use App\Models\Projects\Environment;
@@ -24,7 +24,7 @@ final readonly class FinishProjectImportHandler implements CommandHandler
 {
     private const string MAIN_AGENT_PROFILE = 'main-agent';
 
-    public function __construct(private ActorProvisioning $desks) {}
+    public function __construct(private PersonalInboxProvisioner $desks) {}
 
     public function handle(FinishProjectImportCommand $command): string|null
     {

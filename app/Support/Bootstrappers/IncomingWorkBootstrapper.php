@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Bootstrappers;
 
 use App\Contracts\Domains\DomainBootstrapper;
-use App\Stacks\Contracts\Work\IncomingWorkRegistration;
+use App\Stacks\Contracts\Work\IncomingWorkRegistry;
 use App\Support\DomainEntry;
 
 /**
@@ -13,7 +13,7 @@ use App\Support\DomainEntry;
  */
 final readonly class IncomingWorkBootstrapper implements DomainBootstrapper
 {
-    public function __construct(private IncomingWorkRegistration $incoming) {}
+    public function __construct(private IncomingWorkRegistry $incoming) {}
 
     public function __invoke(DomainEntry $domain): void
     {

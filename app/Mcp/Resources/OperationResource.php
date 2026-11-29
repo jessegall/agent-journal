@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Resources;
 
 use App\Access\Contracts\ReadGrant;
-use App\Mcp\Support\OperationsResolver;
+use App\Mcp\Support\McpOperationReader;
 use App\Values\ReadRequest;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -26,7 +26,7 @@ final class OperationResource extends JournalResource implements HasUriTemplate
 {
     private const string TEMPLATE = 'journal://v1/operations/{request_key}';
 
-    public function __construct(private readonly OperationsResolver $operations, private readonly ReadGrant $reads) {}
+    public function __construct(private readonly McpOperationReader $operations, private readonly ReadGrant $reads) {}
 
     public function uriTemplate(): UriTemplate
     {

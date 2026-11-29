@@ -11,7 +11,7 @@ use App\Processes\Data\RunOutcomeSummaryData;
 use PhpOption\Option;
 
 /**
- * Reads a run's outcome for the reader beside RunSnapshotResolver, but only its safe summary: the run must belong to
+ * Reads a run's outcome for the reader beside RunSnapshotReader, but only its safe summary: the run must belong to
  * the selected project, and the reader must be its responsible actor, the user its request entitled, or someone the
  * actor-and-project policy lets read the whole run. Who may open the full run is asked again of that policy.
  */

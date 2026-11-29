@@ -13,7 +13,7 @@ use App\Skills\Contracts\DriverSkills;
 use App\Skills\Contracts\SkillResolver;
 use App\Skills\Enums\SkillReload;
 use App\Skills\Exceptions\SkillSelectionConflict;
-use App\Skills\Resolvers\Support\SkillContextResolver;
+use App\Skills\Resolvers\Support\SkillContextReader;
 use App\Skills\SkillSelection;
 use App\Skills\Values\SelectedSkills;
 use App\Skills\Values\SkillEntry;
@@ -27,7 +27,7 @@ use App\Values\AgentText;
 final readonly class NoticeSkillsChanged implements Listener
 {
     public function __construct(
-        private SkillContextResolver $contexts,
+        private SkillContextReader $contexts,
         private SkillSelection $selection,
         private DriverSkillAdapters $adapters,
         private SkillResolver $skills,

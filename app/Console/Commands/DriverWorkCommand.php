@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Agents\Drivers\Exceptions\WorkerReportFailed;
-use App\Agents\Drivers\Work\DriverWorkers;
+use App\Agents\Drivers\Work\DriverWorker;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 
@@ -23,7 +23,7 @@ final class DriverWorkCommand extends Command
 
     protected $description = 'Drive one host process with its process driver';
 
-    public function handle(DriverWorkers $workers, ExceptionHandler $exceptions): int
+    public function handle(DriverWorker $workers, ExceptionHandler $exceptions): int
     {
         try {
             return $this->drive($workers);
@@ -35,7 +35,7 @@ final class DriverWorkCommand extends Command
         }
     }
 
-    private function drive(DriverWorkers $workers): int
+    private function drive(DriverWorker $workers): int
     {
         $work = $workers->begin((string) $this->argument('process'));
 

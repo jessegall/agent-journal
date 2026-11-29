@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Drivers\Commands\OpenHeadlessTurn;
 
 use App\Agents\Drivers\Enums\DriverOperation;
-use App\Agents\Drivers\Setup\DriverProfiles;
+use App\Agents\Drivers\Setup\DriverProfileRegistry;
 use App\Agents\Drivers\Work\DriverRequestClaims;
 use App\Agents\Drivers\Work\RuntimeStarts;
 use App\Bus\Contracts\CommandHandler;
@@ -26,7 +26,7 @@ final readonly class OpenHeadlessTurnHandler implements CommandHandler
     public function __construct(
         private DriverRequestClaims $claims,
         private RuntimeStarts $headless,
-        private DriverProfiles $profiles,
+        private DriverProfileRegistry $profiles,
     ) {}
 
     /**

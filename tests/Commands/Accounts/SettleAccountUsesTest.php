@@ -18,7 +18,7 @@ use App\Events\Sessions\AccountUseChanged;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Sessions\SessionProcess;
-use App\Sessions\RegisterPendingStart;
+use App\Sessions\PendingStartRegistration;
 use App\Sessions\StartSessions;
 use App\Support\ActorReference;
 use App\Support\RecordIdentity;
@@ -122,7 +122,7 @@ final class SettleAccountUsesTest extends TestCase
         $session = $this->start();
         $this->passCommandTransaction();
         $selected = new SelectedAccount($account, 'claude-code', '/journal/accounts/test', 1);
-        $this->starts[$session->id] = $this->app->make(RegisterPendingStart::class)->register($session, $selected);
+        $this->starts[$session->id] = $this->app->make(PendingStartRegistration::class)->register($session, $selected);
 
         return $session;
     }

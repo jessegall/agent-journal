@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Hosts;
 
-use App\Hosts\HelperRuns;
+use App\Hosts\HelperContainerRunner;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -15,7 +15,7 @@ use Tests\TestCase;
  * branch, reopened on the next start, an interrupted preparation finished on its own receipt, and a mismatch refused
  * with every file kept.
  */
-#[TestsMachinery(HelperRuns::class)]
+#[TestsMachinery(HelperContainerRunner::class)]
 final class WorkspaceWorktreeTest extends TestCase
 {
     private const string ENVIRONMENT = '01JENV';

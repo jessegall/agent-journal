@@ -39,7 +39,7 @@ final class GitWorkspace extends Data implements WorkspaceSource
         return ManifestMount::volumeFolder($this->volume, $folder, ContainerManifest::WORKDIR, $isWritable);
     }
 
-    public function preparations(HelperRuns $runs): array
+    public function preparations(HelperContainerRunner $runs): array
     {
         return [$runs->importPreparation($this->volume, $this->repository, $this->revision, $this->deployKeySecret)];
     }

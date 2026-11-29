@@ -8,9 +8,9 @@ use App\Agents\Drivers\Codex\CodexAccountSettings;
 use App\Agents\Drivers\Codex\CodexAdapter;
 use App\Agents\Drivers\Codex\CodexArguments;
 use App\Agents\Drivers\Codex\CodexChangeEffort;
-use App\Agents\Drivers\Codex\CodexChangeModel;
 use App\Agents\Drivers\Codex\CodexLayout;
 use App\Agents\Drivers\Codex\CodexModelAnswer;
+use App\Agents\Drivers\Codex\CodexModelScript;
 use App\Agents\Drivers\Codex\CodexSignInEnvironment;
 use App\Agents\Drivers\Codex\CodexSignInReader;
 use App\Agents\Drivers\Codex\CodexSkills;
@@ -21,7 +21,7 @@ use App\Agents\Drivers\DefaultDrivers;
 use App\Agents\Drivers\Hooks\HookReplies;
 use App\Agents\Drivers\Setup\DefaultDriverSetup;
 use App\Agents\Drivers\Setup\DriverImage;
-use App\Agents\Drivers\Setup\DriverProfiles;
+use App\Agents\Drivers\Setup\DriverProfileRegistry;
 use App\Agents\Drivers\Setup\DriverSetup;
 use App\Agents\Drivers\Setup\HeadlessTurns;
 use App\Agents\Drivers\Setup\ModelCheck;
@@ -136,7 +136,7 @@ final class DriverSetupTest extends TestCase
             ->version(new VersionProbe(['codex', '--version'], [], VersionLine::exactly('codex-cli {build}')))
             ->signInProbe(['codex', 'login', 'status'], CodexSignInReader::class)
             ->layout(CodexLayout::class)
-            ->keyScripts([CodexChangeModel::class, CodexChangeEffort::class])
+            ->keyScripts([CodexModelScript::class, CodexChangeEffort::class])
             ->headlessTurns(HeadlessTurns::eachInAProcess(CodexTurnResults::class))
             ->signIn(new SignInSetup(
                 executable: 'codex',
@@ -150,9 +150,9 @@ final class DriverSetupTest extends TestCase
             ->hookAdapter(CodexAdapter::class);
     }
 
-    private function profiles(array $setups): DriverProfiles
+    private function profiles(array $setups): DriverProfileRegistry
     {
-        return new DriverProfiles(
+        return new DriverProfileRegistry(
             $this->app,
             $this->journal->service(DriverCatalogue::class),
             $this->journal->service(PinnedBuilds::class),

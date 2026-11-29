@@ -14,7 +14,7 @@ use App\Agents\Drivers\Enums\HoldReason;
 use App\Agents\Drivers\Enums\RequestOutcome;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Agents\Drivers\Setup\DriverProfile;
-use App\Agents\Drivers\Setup\DriverProfiles;
+use App\Agents\Drivers\Setup\DriverProfileRegistry;
 use App\Agents\Values\DriverLimits;
 use App\Hosts\Commands\CloseHostPrivateEntry\CloseHostPrivateEntryCommand;
 use App\Hosts\Commands\ForwardUserKeys\ForwardUserKeysCommand;
@@ -197,7 +197,7 @@ final class TerminalDriver implements ProcessDriver
     public function __construct(
         private readonly HostProcess $process,
         private readonly int $generation,
-        DriverProfiles $profiles,
+        DriverProfileRegistry $profiles,
         private readonly ScreenClassifier $classifier,
         private readonly ScreenHolds $holds,
         private readonly KeyScriptRunner $scripts,
