@@ -12,7 +12,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * The memory a write made or changed.
  */
 #[MapName(SnakeCaseMapper::class)]
-final class MemoryNamed extends Data
+final class MemoryReference extends Data
 {
     public function __construct(
         public readonly string $memoryId,

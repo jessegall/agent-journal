@@ -11,7 +11,7 @@ use App\Support\Layout\DeclaredLayoutData;
 use App\Web\Creation\Contracts\PageBuilder;
 use Domain\Sequences\Http\Pages\SequenceRuns\SequenceRunsIndex;
 use Domain\Sequences\Http\Requests\SequenceRunsRequest;
-use Domain\Sequences\Resolvers\Support\SequenceRecords;
+use Domain\Sequences\Resolvers\Support\SequenceRunReader;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -23,7 +23,7 @@ final readonly class SequenceRunsPageBuilder implements PageBuilder
 {
     public function __construct(
         private PageFormRequests $requests,
-        private SequenceRecords $runs,
+        private SequenceRunReader $runs,
         private SequenceRunsIndex $page,
     ) {}
 

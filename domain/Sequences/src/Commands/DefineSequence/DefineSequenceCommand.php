@@ -9,7 +9,7 @@ use App\Attributes\Commands\Authorize;
 use App\Projects\Contracts\ProjectCommand;
 use App\Support\Command;
 use App\Values\ProjectOwner;
-use Domain\Sequences\Policies\StoredSequencePolicy;
+use Domain\Sequences\Policies\SequencePolicy;
 use Domain\Sequences\Values\SequenceStep;
 
 /**
@@ -17,7 +17,7 @@ use Domain\Sequences\Values\SequenceStep;
  *
  * @extends Command<string>
  */
-#[Authorize(StoredSequencePolicy::class, AccessType::Create)]
+#[Authorize(SequencePolicy::class, AccessType::Create)]
 final readonly class DefineSequenceCommand extends Command implements ProjectCommand
 {
     /**

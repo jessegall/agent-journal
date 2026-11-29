@@ -15,7 +15,7 @@ use Domain\Rules\Models\Rule;
 use Domain\Rules\Policies\RulePolicy;
 use Domain\Rules\Resolvers\RuleDetailsResolver;
 use Domain\Rules\Resolvers\RuleResolver;
-use Domain\Rules\Support\ProfileRuleRecords;
+use Domain\Rules\Support\ProfileRuleProvider;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Routing\Redirector;
@@ -31,7 +31,7 @@ final class RulesServiceProvider extends ServiceProvider
     {
         $this->app->bind(RuleDetailsResolverContract::class, RuleDetailsResolver::class);
         $this->app->bind(RuleResolverContract::class, RuleResolver::class);
-        $this->app->bind(ProfileRules::class, ProfileRuleRecords::class);
+        $this->app->bind(ProfileRules::class, ProfileRuleProvider::class);
     }
 
     public function boot(ExceptionHandler $exceptions, ReadEntitlements $reads): void

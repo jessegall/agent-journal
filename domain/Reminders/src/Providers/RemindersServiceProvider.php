@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Reminders\Providers;
 
 use Domain\Reminders\Models\Reminder;
-use Domain\Reminders\Resolvers\Support\OwnReminders;
+use Domain\Reminders\Resolvers\Support\ReminderReader;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -15,7 +15,7 @@ final class RemindersServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->scoped(OwnReminders::class);
+        $this->app->scoped(ReminderReader::class);
     }
 
     public function boot(): void {}

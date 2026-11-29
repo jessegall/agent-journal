@@ -6,7 +6,7 @@ namespace Domain\Memory\Listeners;
 
 use App\Contracts\Events\Listener;
 use App\Events\Hooks\ContextStarted;
-use Domain\Memory\Support\AgentMemories;
+use Domain\Memory\Support\MemoryReminderReader;
 
 /**
  * Gives an agent its memories, heaviest first, whenever its context starts again: a start, clear, resume or
@@ -14,7 +14,7 @@ use Domain\Memory\Support\AgentMemories;
  */
 final readonly class SupplyMemories implements Listener
 {
-    public function __construct(private AgentMemories $memories) {}
+    public function __construct(private MemoryReminderReader $memories) {}
 
     public function handle(ContextStarted $event): void
     {

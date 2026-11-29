@@ -36,7 +36,7 @@ use Domain\Sequences\Http\Pages\SequenceRunPageData;
 use Domain\Sequences\Http\Pages\SequenceRunsPageBuilder;
 use Domain\Sequences\Http\Pages\SequenceRunsPageData;
 use Domain\Sequences\Policies\SequencePolicy;
-use Domain\Sequences\Policies\StoredSequencePolicy;
+use Domain\Sequences\Policies\SequenceRunPolicy;
 use Domain\Sequences\Support\SequenceDraftProducer;
 use Domain\Sequences\Support\Skills\SequencesSkill;
 use Domain\Sequences\Support\States\FollowSequenceState;
@@ -66,11 +66,11 @@ final class SequencesDomain extends Domain implements
     {
         return [
             new PolicyDefinition(
-                SequencePolicy::class,
+                SequenceRunPolicy::class,
                 [AccessType::Create, AccessType::Edit],
             ),
             new PolicyDefinition(
-                StoredSequencePolicy::class,
+                SequencePolicy::class,
                 [AccessType::Read, AccessType::Create, AccessType::Edit],
             ),
         ];

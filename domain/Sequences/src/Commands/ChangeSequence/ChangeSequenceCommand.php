@@ -7,7 +7,7 @@ namespace Domain\Sequences\Commands\ChangeSequence;
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Support\Command;
-use Domain\Sequences\Policies\StoredSequencePolicy;
+use Domain\Sequences\Policies\SequencePolicy;
 use Domain\Sequences\Values\SequenceStep;
 
 /**
@@ -15,7 +15,7 @@ use Domain\Sequences\Values\SequenceStep;
  *
  * @extends Command<null>
  */
-#[Authorize(StoredSequencePolicy::class, AccessType::Edit)]
+#[Authorize(SequencePolicy::class, AccessType::Edit)]
 final readonly class ChangeSequenceCommand extends Command
 {
     /**

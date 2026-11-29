@@ -6,7 +6,7 @@ namespace Domain\Memory\Http\Controllers\Api;
 
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use Domain\Memory\Api\MemoryNamed;
+use Domain\Memory\Api\MemoryReference;
 use Domain\Memory\Api\RemoveMemoryPayload;
 use Domain\Memory\Commands\RemoveMemory\RemoveMemoryCommand;
 
@@ -16,8 +16,8 @@ use Domain\Memory\Commands\RemoveMemory\RemoveMemoryCommand;
 final readonly class RemoveMemoryController
 {
     #[Dispatches(RemoveMemoryCommand::class)]
-    public function __invoke(RemoveMemoryPayload $call, CommandBus $commands): MemoryNamed
+    public function __invoke(RemoveMemoryPayload $call, CommandBus $commands): MemoryReference
     {
-        return MemoryNamed::from(['memoryId' => $commands->run(new RemoveMemoryCommand($call->memoryId))]);
+        return MemoryReference::from(['memoryId' => $commands->run(new RemoveMemoryCommand($call->memoryId))]);
     }
 }

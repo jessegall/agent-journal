@@ -25,10 +25,10 @@ use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 /**
  * Changes a memory's text or weight, as the revision its caller read.
  *
- * @implements ApiPayload<MemoryNamed>
+ * @implements ApiPayload<MemoryReference>
  */
 #[MapName(SnakeCaseMapper::class)]
-#[Endpoint('memory/edit', 'POST', MemoryNamed::class, ApiEffect::KeyedWrite, ReceiptOwner::CommandBus)]
+#[Endpoint('memory/edit', 'POST', MemoryReference::class, ApiEffect::KeyedWrite, ReceiptOwner::CommandBus)]
 final class EditMemoryPayload extends Data implements ApiPayload
 {
     public function __construct(

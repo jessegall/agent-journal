@@ -12,7 +12,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 /**
  * A project file version a comment names is kept: the comment quotes its lines.
  */
-final readonly class CommentedFileVersions implements HeldFileVersions
+final readonly class CommentFileVersionHolder implements HeldFileVersions
 {
     public function leaveOutHeld(Builder $versions): void
     {

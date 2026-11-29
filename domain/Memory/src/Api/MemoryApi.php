@@ -22,7 +22,7 @@ final readonly class MemoryApi
         string|null $text,
         int|null $weight,
         CallKey $requestKey = new CallKey(),
-    ): MemoryNamed {
+    ): MemoryReference {
         return $this->sender->send(EditMemoryPayload::from([
             'memoryId' => $memoryId,
             'revision' => $revision,
@@ -41,7 +41,7 @@ final readonly class MemoryApi
     public function removeMemory(
         string $memoryId,
         CallKey $requestKey = new CallKey(),
-    ): MemoryNamed {
+    ): MemoryReference {
         return $this->sender->send(RemoveMemoryPayload::from(['memoryId' => $memoryId, 'requestKey' => $requestKey]));
     }
 
@@ -49,7 +49,7 @@ final readonly class MemoryApi
         string $text,
         int $weight,
         CallKey $requestKey = new CallKey(),
-    ): MemoryNamed {
+    ): MemoryReference {
         return $this->sender->send(SaveMemoryPayload::from([
             'text' => $text,
             'weight' => $weight,

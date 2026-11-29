@@ -14,7 +14,7 @@ use Domain\Questions\Models\QuestionAnswerNotice;
  * Hands a notice of an answer to its agent's running session as the journal hands any notice to an agent, and marks it
  * delivered once a session took it; a retry is sent under the same key.
  */
-final readonly class QuestionAnswerNotices
+final readonly class AnswerNoticeSender
 {
     public function __construct(
         private AgentNotices $agents,

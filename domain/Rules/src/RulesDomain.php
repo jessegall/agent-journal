@@ -43,7 +43,7 @@ use Domain\Rules\Mcp\Tools\RulesListTool;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Policies\RulePolicy;
 use Domain\Rules\Support\Mcp\ActiveRulesOverview;
-use Domain\Rules\Support\RuleLinkRecords;
+use Domain\Rules\Support\RuleRecordProvider;
 use Domain\Rules\Support\RuleReferenceRecognizer;
 use Domain\Rules\Support\RuleSearchAccess;
 use Domain\Rules\Support\RuleSearchProvider;
@@ -152,7 +152,7 @@ final class RulesDomain extends Domain implements
 
     public function linkRecords(): array
     {
-        return [Rule::linkType() => RuleLinkRecords::class];
+        return [Rule::linkType() => RuleRecordProvider::class];
     }
 
     public function searchables(): array

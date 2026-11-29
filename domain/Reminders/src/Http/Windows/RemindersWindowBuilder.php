@@ -10,7 +10,7 @@ use App\Web\Creation\Contracts\WindowBuilder;
 use App\Web\Creation\SurfaceAttributeMap;
 use Domain\Reminders\Data\RemindersPaneData;
 use Domain\Reminders\Http\Requests\RemindersRequest;
-use Domain\Reminders\Resolvers\Support\OwnReminders;
+use Domain\Reminders\Resolvers\Support\ReminderReader;
 use Domain\Reminders\Values\ReminderCard;
 use Illuminate\Http\Request;
 
@@ -19,7 +19,7 @@ final readonly class RemindersWindowBuilder implements WindowBuilder
     public function __construct(
         private PageFormRequests $requests,
         private SurfaceAttributeMap $policies,
-        private OwnReminders $reminders,
+        private ReminderReader $reminders,
     ) {}
 
     public function build(Request $visit): RemindersPaneData

@@ -13,7 +13,7 @@ use App\Support\Layout\LayoutRowData;
 use App\Support\Layout\ListPaging;
 use App\Web\Creation\Contracts\PageBuilder;
 use Domain\Reminders\Http\Requests\RemindersRequest;
-use Domain\Reminders\Resolvers\Support\OwnReminders;
+use Domain\Reminders\Resolvers\Support\ReminderReader;
 use Domain\Reminders\Values\ReminderCard;
 use Illuminate\Http\Request;
 
@@ -27,7 +27,7 @@ final readonly class RemindersPageBuilder implements PageBuilder
 
     public const string EMPTY_DETAIL = 'A reminder brings something back to you or an agent at the time you choose.';
 
-    public function __construct(private OwnReminders $reminders, private PageFormRequests $requests) {}
+    public function __construct(private ReminderReader $reminders, private PageFormRequests $requests) {}
 
     public function build(Request $visit): RemindersPageData
     {

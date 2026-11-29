@@ -15,11 +15,11 @@ use Domain\Rules\Models\Rule;
  * The rules a profile works under: every rule that holds applies to every agent, so each profile has the one group of
  * them, empty while no rule holds.
  */
-final readonly class ProfileRuleRecords implements ProfileRules
+final readonly class ProfileRuleProvider implements ProfileRules
 {
     public const string GROUP_LABEL = 'Rules every agent works under';
 
-    public function __construct(private ActiveRules $rules) {}
+    public function __construct(private ActiveRuleReader $rules) {}
 
     public function of(ProfileKey $profile): ProfileRuleGroups
     {

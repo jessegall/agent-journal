@@ -10,7 +10,7 @@ use Domain\Rules\Models\Rule;
 /**
  * The named read of the rules that hold now.
  */
-final readonly class ActiveRules
+final readonly class ActiveRuleReader
 {
     /**
      * @return list<AgentText>

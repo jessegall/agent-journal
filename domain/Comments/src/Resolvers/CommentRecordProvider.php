@@ -19,7 +19,7 @@ use Illuminate\Support\Str;
  * hidden one look the same.
  */
 #[Scoped]
-final readonly class CommentLinkRecords implements RecordProvider
+final readonly class CommentRecordProvider implements RecordProvider
 {
     private const int EXCERPT_CHARACTERS = 120;
 

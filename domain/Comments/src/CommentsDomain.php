@@ -33,7 +33,7 @@ use Domain\Comments\Enums\WholeRecord;
 use Domain\Comments\Events\CommentPosted;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Policies\CommentPolicy;
-use Domain\Comments\Resolvers\CommentLinkRecords;
+use Domain\Comments\Resolvers\CommentRecordProvider;
 use Domain\Comments\Support\CommentShareProvider;
 use Domain\Comments\Support\PublicComment;
 use Domain\Comments\Support\PublicCommentPage;
@@ -98,7 +98,7 @@ final class CommentsDomain extends Domain implements
 
     public function linkRecords(): array
     {
-        return [Comment::linkType() => CommentLinkRecords::class];
+        return [Comment::linkType() => CommentRecordProvider::class];
     }
 
     public function policies(): array

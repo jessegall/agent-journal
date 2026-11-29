@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Builder;
  * Reads one page of the calling actor's own reminders, 25 to a page, open ones first by due time, once the actor may
  * read reminders at all; nobody reads another actor's.
  */
-final readonly class OwnReminders
+final readonly class ReminderReader
 {
     public const int PER_PAGE = 25;
 

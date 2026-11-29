@@ -6,7 +6,7 @@ namespace Domain\Sequences\Providers;
 
 use App\Records\Contracts\RecordSummaries;
 use Domain\Sequences\Models\SequenceRun;
-use Domain\Sequences\Support\SequenceRunSummaries;
+use Domain\Sequences\Support\SequenceRunSummaryProvider;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -16,6 +16,6 @@ final class SequencesServiceProvider extends ServiceProvider
 {
     public function boot(RecordSummaries $summaries): void
     {
-        $summaries->register(SequenceRun::linkType(), SequenceRunSummaries::class);
+        $summaries->register(SequenceRun::linkType(), SequenceRunSummaryProvider::class);
     }
 }

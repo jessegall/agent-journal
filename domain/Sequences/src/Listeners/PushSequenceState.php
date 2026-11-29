@@ -9,7 +9,7 @@ use App\Contracts\Events\Listener;
 use App\Stacks\Contracts\Work\AgentStacks;
 use App\Stacks\States;
 use Domain\Sequences\Events\SequenceStarted;
-use Domain\Sequences\Resolvers\Support\SequenceRecords;
+use Domain\Sequences\Resolvers\Support\SequenceRunReader;
 use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
 
 /**
@@ -19,7 +19,7 @@ use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
 final readonly class PushSequenceState implements Listener
 {
     public function __construct(
-        private SequenceRecords $runs,
+        private SequenceRunReader $runs,
         private AgentStacks $stacks,
         private States $states,
     ) {}

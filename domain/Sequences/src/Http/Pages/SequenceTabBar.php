@@ -10,7 +10,7 @@ use App\Support\Layout\LayoutRowData;
 /**
  * The two views beside the Sequences header: the sequences, and the runs for a caller who may read every owner's runs.
  */
-final readonly class SequencePageViews
+final readonly class SequenceTabBar
 {
     public function __construct(private ActorVisibility $visibility) {}
 

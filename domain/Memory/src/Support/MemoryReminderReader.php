@@ -11,7 +11,7 @@ use Domain\Memory\Models\Memory;
 /**
  * The named reads of an agent's memories: the reminders they give, heaviest first.
  */
-final readonly class AgentMemories
+final readonly class MemoryReminderReader
 {
     /**
      * @return list<AgentText>

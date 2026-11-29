@@ -8,11 +8,11 @@ use App\Models\Agents\Agent;
 use App\Support\ActorReference;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Models\QuestionAnswerNotice;
-use Domain\Questions\Support\QuestionAnswerNotices;
+use Domain\Questions\Support\AnswerNoticeSender;
 
 final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionCommandHandler
 {
-    public function __construct(private QuestionAnswerNotices $notices) {}
+    public function __construct(private AnswerNoticeSender $notices) {}
 
     public function handle(DeliverWaitingQuestionAnswersCommand $command): int
     {

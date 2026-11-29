@@ -6,14 +6,14 @@ namespace Domain\Rules\Listeners;
 
 use App\Contracts\Events\Listener;
 use App\Events\Hooks\ContextStarted;
-use Domain\Rules\Support\ActiveRules;
+use Domain\Rules\Support\ActiveRuleReader;
 
 /**
  * Reminds an agent of every rule that is active now whenever its context starts again; rules are always given.
  */
-final readonly class SupplyHookContext implements Listener
+final readonly class RemindAgentOfRules implements Listener
 {
-    public function __construct(private ActiveRules $rules) {}
+    public function __construct(private ActiveRuleReader $rules) {}
 
     public function handle(ContextStarted $event): void
     {

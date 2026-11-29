@@ -24,10 +24,10 @@ use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 /**
  * Saves a memory for the caller, weighed by how long it must last.
  *
- * @implements ApiPayload<MemoryNamed>
+ * @implements ApiPayload<MemoryReference>
  */
 #[MapName(SnakeCaseMapper::class)]
-#[Endpoint('memory/save', 'POST', MemoryNamed::class, ApiEffect::KeyedWrite, ReceiptOwner::CommandBus)]
+#[Endpoint('memory/save', 'POST', MemoryReference::class, ApiEffect::KeyedWrite, ReceiptOwner::CommandBus)]
 final class SaveMemoryPayload extends Data implements ApiPayload
 {
     public function __construct(

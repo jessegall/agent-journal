@@ -22,10 +22,10 @@ use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 /**
  * Removes a memory of the caller.
  *
- * @implements ApiPayload<MemoryNamed>
+ * @implements ApiPayload<MemoryReference>
  */
 #[MapName(SnakeCaseMapper::class)]
-#[Endpoint('memory/remove', 'POST', MemoryNamed::class, ApiEffect::KeyedWrite, ReceiptOwner::CommandBus)]
+#[Endpoint('memory/remove', 'POST', MemoryReference::class, ApiEffect::KeyedWrite, ReceiptOwner::CommandBus)]
 final class RemoveMemoryPayload extends Data implements ApiPayload
 {
     public function __construct(

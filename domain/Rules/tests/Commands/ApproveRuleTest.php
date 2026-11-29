@@ -17,7 +17,7 @@ use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Events\RuleApproved;
 use Domain\Rules\Exceptions\RuleNotProposed;
 use Domain\Rules\Models\Rule;
-use Domain\Rules\Support\ActiveRules;
+use Domain\Rules\Support\ActiveRuleReader;
 use Domain\Rules\Tests\Fixtures\RuleFixtures;
 use Domain\Rules\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
@@ -63,7 +63,7 @@ final class ApproveRuleTest extends TestCase
 
         $this->assertSame(
             ["Rule {$this->proposed->number}: No phase waits on the user."],
-            array_map(TestText::words(...), $this->app->make(ActiveRules::class)->reminders()),
+            array_map(TestText::words(...), $this->app->make(ActiveRuleReader::class)->reminders()),
         );
 
         Event::assertDispatched(

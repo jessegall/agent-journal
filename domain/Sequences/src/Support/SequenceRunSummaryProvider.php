@@ -20,7 +20,7 @@ use Domain\Sequences\Models\SequenceRun;
  * Sequence runs as the chat lines show them: the name, how long the run has run, frozen at its end, and each step
  * with whether it is done, runs now or waits. One run is read by its id, a batch in one query.
  */
-final readonly class SequenceRunSummaries implements SummaryProvider
+final readonly class SequenceRunSummaryProvider implements SummaryProvider
 {
     public function requireReadable(string $id): RecordSummary
     {

@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  * Rules as linkable records: every signed-in actor reads every rule, and only a user's review changes one.
  */
 #[Scoped]
-final readonly class RuleLinkRecords implements RecordProvider
+final readonly class RuleRecordProvider implements RecordProvider
 {
     /**
      * @use ProvidesModelRecords<Rule>

@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Domain\Sequences\Policies;
 
 use App\Access\Contracts\Policy;
-use Domain\Sequences\Models\SequenceRun;
+use Domain\Sequences\Models\Sequence;
 
 /**
- * Who may work with sequences: every granted actor, so the grants decide.
+ * Who may read, create and edit the stored sequences, as the access grants for them say.
  */
 final readonly class SequencePolicy implements Policy
 {
     public static function model(): string
     {
-        return SequenceRun::class;
+        return Sequence::class;
     }
 }

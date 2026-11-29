@@ -14,7 +14,7 @@ use App\Support\Layout\LayoutRowData;
 use App\Support\Layout\ListPage;
 use App\Support\Layout\ListPaging;
 use Domain\Sequences\Enums\SequenceRunStatus;
-use Domain\Sequences\Http\Pages\SequencePageViews;
+use Domain\Sequences\Http\Pages\SequenceTabBar;
 use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Values\SequenceRunPage;
 
@@ -26,7 +26,7 @@ final readonly class SequenceRunsIndex extends SequenceRunsPage
 {
     private const string EMPTY_TEXT = 'No sequence runs for this actor.';
 
-    public function __construct(private ActorLabels $labels, private SequencePageViews $views) {}
+    public function __construct(private ActorLabels $labels, private SequenceTabBar $views) {}
 
     /**
      * @param  list<ActorReference>  $followers
