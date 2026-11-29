@@ -19,6 +19,11 @@ interface JournalAdmission
     public function admits(Actor $actor): bool;
 
     /**
+     * Whether the actor is the configured owner; a journal with no owner yet has none.
+     */
+    public function isOwner(ActorReference $actor): bool;
+
+    /**
      * The configured owner, for work such as a console command that no signed-in user starts.
      *
      * @throws ConsoleOwnerMissing

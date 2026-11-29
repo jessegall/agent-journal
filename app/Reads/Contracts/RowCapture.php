@@ -16,4 +16,9 @@ interface RowCapture
      * Takes note of a row that was just saved, so its facts are raised.
      */
     public function persisted(Model&EventSource $row): void;
+
+    /**
+     * Takes note of a fact the row is about to raise, refused when no unit would carry it to the bus.
+     */
+    public function raising(Model&EventSource $row): void;
 }

@@ -20,6 +20,6 @@ final readonly class ProblemAccess
     {
         return $this->actors->hasActor()
             && ! ($this->actors->authority() instanceof InboxMemberAuthority)
-            && $this->actors->actor()->isSameAs($this->admission->owner());
+            && $this->admission->isOwner($this->actors->actor());
     }
 }

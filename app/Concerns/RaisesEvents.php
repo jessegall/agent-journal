@@ -50,13 +50,9 @@ trait RaisesEvents
         return $raised;
     }
 
-    public function hasRaisedEvents(): bool
-    {
-        return $this->raised !== [];
-    }
-
     protected function raise(Event $event): void
     {
+        Container::getInstance()->make(RowCapture::class)->raising($this);
         $this->raised[] = $event;
     }
 

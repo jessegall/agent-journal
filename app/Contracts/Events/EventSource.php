@@ -15,9 +15,4 @@ interface EventSource
      * @return list<Event>
      */
     public function takeRaisedEvents(): array;
-
-    /**
-     * Whether the row raised facts that wait to be taken.
-     */
-    public function hasRaisedEvents(): bool;
 }

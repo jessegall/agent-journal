@@ -19,11 +19,12 @@ final readonly class JournalAdmission implements JournalAdmissionContract
 
     public function admits(Actor $actor): bool
     {
-        if ($this->settings->ownerId === null) {
-            return false;
-        }
+        return $this->isOwner(ActorReference::of($actor));
+    }
 
-        return ActorReference::of($actor)->isSameAs($this->owner());
+    public function isOwner(ActorReference $actor): bool
+    {
+        return $this->settings->ownerId !== null && $actor->isSameAs($this->owner());
     }
 
     public function owner(): ActorReference

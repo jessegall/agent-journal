@@ -11,26 +11,28 @@ use App\Support\ActiveEventUnits;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Opens a slot in the active unit of a saved or deleted event source's connection; with no unit it refuses, unless the
- * seeder or a test's own seeding allows writes outside commands. It never dispatches and never drains, so no lifecycle
- * observer may run a business mutation between a save and its raise.
+ * Opens a slot in the active unit of a saved or deleted event source's connection, and refuses a fact raised with no
+ * unit unless the seeder or a test's own seeding allows writes outside commands. It never dispatches and never drains,
+ * so no lifecycle observer may run a business mutation between a save and its raise.
  */
 final readonly class RowCapture implements RowCaptureContract
 {
     public function __construct(private ActiveEventUnits $units, private OutsideCommandAllowance $outsideCommands) {}
 
-    /**
-     * @throws RaisedOutsideUnit
-     */
     public function persisted(Model&EventSource $row): void
     {
-        $active = $this->units->activeFor($row->getConnection());
+        $this->units->activeFor($row->getConnection())->forAll(fn (EventUnit $unit) => $unit->openSlot($row));
+    }
 
-        // A write outside a command loses nothing unless it raised facts, which would then reach nobody.
-        if ($active->isEmpty() && $row->hasRaisedEvents() && ! $this->outsideCommands->isAllowed()) {
+    /**
+     * A write outside a command loses nothing, but a fact raised there would reach nobody.
+     *
+     * @throws RaisedOutsideUnit
+     */
+    public function raising(Model&EventSource $row): void
+    {
+        if ($this->units->activeFor($row->getConnection())->isEmpty() && ! $this->outsideCommands->isAllowed()) {
             throw RaisedOutsideUnit::for($row::class);
         }
-
-        $active->forAll(fn (EventUnit $unit) => $unit->openSlot($row));
     }
 }
