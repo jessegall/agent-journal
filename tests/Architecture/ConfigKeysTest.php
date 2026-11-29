@@ -32,6 +32,6 @@ final class ConfigKeysTest extends TestCase
 
         sort($missing);
 
-        $this->assertSame([], $missing);
+        $this->assertNoFindings($missing);
     }
 }

@@ -76,8 +76,7 @@ final class ExplicitTransactionTest extends TestCase
             fn (string $found) => ! array_key_exists(explode(':', explode(' ', $found)[0])[0], self::OPENERS),
         );
 
-        $this->assertSame(
-            [],
+        $this->assertNoFindings(
             array_values($unnamed),
             self::HOW_TO_FIX,
         );
@@ -85,7 +84,7 @@ final class ExplicitTransactionTest extends TestCase
 
     public function test_no_checked_owner_opens_a_transaction_itself(): void
     {
-        $this->assertSame([], $this->transactionsIn(self::CHECKED));
+        $this->assertNoFindings($this->transactionsIn(self::CHECKED));
     }
 
     public function test_an_explicit_transaction_in_a_checked_folder_is_named(): void

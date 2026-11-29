@@ -76,7 +76,7 @@ final class McpToolRulesTest extends TestCase
 
     public function test_mcp_classes_name_no_model_query_transaction_event_or_stack(): void
     {
-        $this->assertSame([], $this->forbiddenUsesIn($this->mcpFiles()));
+        $this->assertNoFindings($this->forbiddenUsesIn($this->mcpFiles()));
     }
 
     public function test_every_tool_extends_a_journal_base_has_a_snake_case_name_and_asks_no_caller_identity(): void
@@ -84,7 +84,7 @@ final class McpToolRulesTest extends TestCase
         // A tool is built the way an agent's call builds it, so its schema reads what that call binds.
         $this->journal->actAsAgentIds('agent', 'session');
 
-        $this->assertSame([], $this->classViolationsIn($this->mcpFiles()));
+        $this->assertNoFindings($this->classViolationsIn($this->mcpFiles()));
     }
 
     public function test_a_tool_that_queries_a_model_is_named_with_its_class_and_line(): void
@@ -111,7 +111,7 @@ final class McpToolRulesTest extends TestCase
             }
         }
 
-        $this->assertSame([], $violations);
+        $this->assertNoFindings($violations);
     }
 
     public function test_read_tools_declare_no_dispatches(): void
@@ -127,7 +127,7 @@ final class McpToolRulesTest extends TestCase
             }
         }
 
-        $this->assertSame([], $declaring, 'A read tool sends no command, so it declares no Dispatches:');
+        $this->assertNoFindings($declaring, 'A read tool sends no command, so it declares no Dispatches:');
     }
 
     public function test_the_command_rule_detects_two_commands_and_an_unrelated_call(): void

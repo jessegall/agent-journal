@@ -66,7 +66,7 @@ final class EntryPointTestsTest extends TestCase
             fn (NamedEntry $named) => array_filter($entries, $named->isFor(...)) === [],
         );
 
-        $this->assertSame([], [
+        $this->assertNoFindings([
             ...array_map(
                 fn (NamedEntry $named) => "{$named->file} names the {$named->type->value} {$named->name}, which does "
                     .'not exist: delete the test, or name what it tests.',
@@ -87,32 +87,32 @@ final class EntryPointTestsTest extends TestCase
             }
         }
 
-        $this->assertSame([], array_keys(array_filter($counts, fn (int $count) => $count > 1)));
+        $this->assertNoFindings(array_keys(array_filter($counts, fn (int $count) => $count > 1)));
     }
 
     public function test_no_two_test_classes_name_one_entry(): void
     {
-        $this->assertSame([], $this->findings()->doubles());
+        $this->assertNoFindings($this->findings()->doubles());
     }
 
     public function test_each_test_sits_where_its_kinds_tests_belong(): void
     {
-        $this->assertSame([], $this->findings()->misplaced());
+        $this->assertNoFindings($this->findings()->misplaced());
     }
 
     public function test_every_test_class_is_of_a_kind(): void
     {
-        $this->assertSame([], $this->attributes()->ofNoKind());
+        $this->assertNoFindings($this->attributes()->ofNoKind());
     }
 
     public function test_every_machinery_test_names_the_engine_class_it_proves(): void
     {
-        $this->assertSame([], new MachineryTests(base_path())->faults());
+        $this->assertNoFindings(new MachineryTests(base_path())->faults());
     }
 
     public function test_every_entry_has_a_test_naming_it(): void
     {
-        $this->assertSame([], $this->findings()->untested());
+        $this->assertNoFindings($this->findings()->untested());
     }
 
     public function test_every_folder_of_entry_tests_is_in_a_test_suite(): void
@@ -137,19 +137,19 @@ final class EntryPointTestsTest extends TestCase
             }
         }
 
-        $this->assertSame([], $unlisted);
+        $this->assertNoFindings($unlisted);
     }
 
     public function test_every_recorded_page_request_is_loaded_by_its_route_test(): void
     {
         $recordings = new PageRecordings(base_path(), $this->app->make(Router::class));
 
-        $this->assertSame([], $recordings->unloaded($this->named()));
+        $this->assertNoFindings($recordings->unloaded($this->named()));
     }
 
     public function test_every_journal_route_is_named(): void
     {
-        $this->assertSame([], array_map(
+        $this->assertNoFindings(array_map(
             fn (string $route) => "Name the route {$route}.",
             $this->routes()->unnamed(),
         ));
@@ -157,7 +157,7 @@ final class EntryPointTestsTest extends TestCase
 
     public function test_every_native_hook_event_has_its_hook_event(): void
     {
-        $this->assertSame([], array_map(
+        $this->assertNoFindings(array_map(
             fn (string $event) => "The protocol and event {$event} has no case: add the case to HookEvent.",
             $this->hooks()->unknownEvents(),
         ));

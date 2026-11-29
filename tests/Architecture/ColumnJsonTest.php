@@ -23,7 +23,7 @@ final class ColumnJsonTest extends TestCase
     {
         $output = $this->checkOutput('app', 'domain');
 
-        $this->assertSame('', trim($output), self::HOW_TO_FIX.$output);
+        $this->assertNoFindings(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_hand_json_is_listed_and_digests_and_plain_classes_are_not(): void

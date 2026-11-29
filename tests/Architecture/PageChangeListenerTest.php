@@ -37,7 +37,7 @@ final class PageChangeListenerTest extends TestCase
             fn (string $line): bool => preg_match(self::ALLOWED_FILE, $line) !== 1,
         ));
 
-        $this->assertSame([], $found, self::HOW_TO_FIX);
+        $this->assertNoFindings($found, self::HOW_TO_FIX);
     }
 
     public function test_a_page_change_listener_is_found_by_file_and_line_with_or_without_its_dot(): void

@@ -53,7 +53,7 @@ final class CustomCodeRulesTest extends TestCase
             $config['disable']['detectors'] ?? [],
         );
 
-        $this->assertSame([], array_values(array_diff(
+        $this->assertNoFindings(array_values(array_diff(
             array_intersect($off, $this->ruleNames()),
             array_keys(self::RULES_OFF),
         )));

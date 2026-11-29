@@ -35,7 +35,7 @@ final class DriverNamesInFrontendTest extends TestCase
             fn (string $line): bool => preg_match(self::ALLOWED_FILE, $line) !== 1,
         ));
 
-        $this->assertSame([], $found, self::HOW_TO_FIX);
+        $this->assertNoFindings($found, self::HOW_TO_FIX);
     }
 
     public function test_a_frontend_file_naming_a_family_key_is_found_by_file_and_line(): void

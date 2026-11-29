@@ -21,6 +21,6 @@ final class TestOnlyModelMethodsTest extends TestCase
     {
         $check = ToolCheck::run([PHP_BINARY, 'tools/refactoring/test-only-methods.php']);
 
-        $this->assertSame('', trim($check->output()), self::HOW_TO_FIX.$check->output());
+        $this->assertNoFindings(trim($check->output()), self::HOW_TO_FIX.$check->output());
     }
 }

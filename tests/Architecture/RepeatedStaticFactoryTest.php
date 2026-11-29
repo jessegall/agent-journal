@@ -23,8 +23,7 @@ final class RepeatedStaticFactoryTest extends TestCase
 
     public function test_no_function_calls_one_static_factory_twice_with_the_same_arguments(): void
     {
-        $this->assertSame(
-            [],
+        $this->assertNoFindings(
             $this->findings(StaticFactoryScan::REPEATED),
             self::REPEATED_ADVICE,
         );
@@ -32,8 +31,7 @@ final class RepeatedStaticFactoryTest extends TestCase
 
     public function test_no_class_the_container_builds_calls_the_reflector_statically(): void
     {
-        $this->assertSame(
-            [],
+        $this->assertNoFindings(
             $this->findings(StaticFactoryScan::INJECTABLE),
             self::INJECTABLE_ADVICE,
         );

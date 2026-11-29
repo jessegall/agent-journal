@@ -28,7 +28,7 @@ final class LiteralSentenceAssertionTest extends TestCase
             }
         }
 
-        $this->assertSame([], $found, self::HOW_TO_FIX);
+        $this->assertNoFindings($found, self::HOW_TO_FIX);
     }
 
     /**

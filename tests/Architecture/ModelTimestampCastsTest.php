@@ -27,6 +27,6 @@ final class ModelTimestampCastsTest extends TestCase
             }
         }
 
-        $this->assertSame([], $faults, 'Remove these timestamp casts.');
+        $this->assertNoFindings($faults, 'Remove these timestamp casts.');
     }
 }

@@ -48,7 +48,7 @@ final class PipelineRulesTest extends TestCase
                     || ! Reflector::of($class)->isSubclassOf(PipelineDefinition::class)),
         ));
 
-        $this->assertSame([], $wronglyNamed);
+        $this->assertNoFindings($wronglyNamed);
     }
 
     /**
@@ -68,7 +68,7 @@ final class PipelineRulesTest extends TestCase
             }
         }
 
-        $this->assertSame([], $vague);
+        $this->assertNoFindings($vague);
     }
 
     public function test_no_pipe_runs_a_pipeline(): void
@@ -85,7 +85,7 @@ final class PipelineRulesTest extends TestCase
             }
         }
 
-        $this->assertSame([], $running);
+        $this->assertNoFindings($running);
     }
 
     /**
@@ -103,7 +103,7 @@ final class PipelineRulesTest extends TestCase
             }
         }
 
-        $this->assertSame([], $keeping);
+        $this->assertNoFindings($keeping);
     }
 
     /**

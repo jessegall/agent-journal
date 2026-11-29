@@ -32,6 +32,6 @@ final class NoChatInCoreTest extends TestCase
             }
         }
 
-        $this->assertSame([], $faults, 'Move these into domain/Chat or name what they are.');
+        $this->assertNoFindings($faults, 'Move these into domain/Chat or name what they are.');
     }
 }

@@ -35,7 +35,7 @@ final class TableModelTest extends TestCase
     {
         $missing = array_values(array_diff($this->migratedTables(), array_keys($this->modelOfTable())));
 
-        $this->assertSame([], $missing, self::MODEL_ADVICE);
+        $this->assertNoFindings($missing, self::MODEL_ADVICE);
     }
 
     public function test_every_pivot_table_has_a_pivot_model(): void
@@ -48,8 +48,7 @@ final class TableModelTest extends TestCase
             }
         }
 
-        $this->assertSame(
-            [],
+        $this->assertNoFindings(
             $notPivots,
             self::PIVOT_ADVICE,
         );

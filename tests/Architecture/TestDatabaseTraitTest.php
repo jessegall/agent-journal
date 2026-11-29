@@ -31,8 +31,7 @@ final class TestDatabaseTraitTest extends TestCase
             [base_path('tests/Fixtures'), base_path('tests/Support/RefreshHookDatabase.php')],
         );
 
-        $this->assertSame(
-            [],
+        $this->assertNoFindings(
             $offenders,
             self::HOW_TO_FIX,
         );

@@ -25,7 +25,7 @@ final class FluentChainsTest extends TestCase
             base_path('tests/Support') => 'Tests\\Support\\',
         ]);
 
-        $this->assertSame([], $chains->faults(), self::HOW_TO_FIX);
+        $this->assertNoFindings($chains->faults(), self::HOW_TO_FIX);
     }
 
     public function test_a_flattened_verb_and_a_switching_call_are_found_by_name(): void

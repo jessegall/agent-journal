@@ -22,7 +22,7 @@ final class ModelThrowsTest extends TestCase
     {
         $output = $this->checkOutput('app', 'domain');
 
-        $this->assertSame('', trim($output), self::HOW_TO_FIX.$output);
+        $this->assertNoFindings(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_a_throw_outside_an_assert_method_is_listed(): void

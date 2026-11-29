@@ -31,7 +31,7 @@ final class ImageInstructionsTest extends TestCase
 
     public function test_no_image_build_copies_an_agents_instructions_or_skills(): void
     {
-        $this->assertSame([], $this->linesMatching(self::INSTRUCTION_COPY));
+        $this->assertNoFindings($this->linesMatching(self::INSTRUCTION_COPY));
     }
 
     public function test_no_image_build_but_a_drivers_own_copies_a_configuration_file(): void
@@ -41,7 +41,7 @@ final class ImageInstructionsTest extends TestCase
             fn (string $found) => ! $this->isDriverFolderCopy($found),
         ));
 
-        $this->assertSame([], $outsideDriverFolders);
+        $this->assertNoFindings($outsideDriverFolders);
     }
 
     public function test_a_driver_folder_may_copy_its_own_configuration_but_none_from_outside_it(): void

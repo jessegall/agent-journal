@@ -21,6 +21,6 @@ final class SharedPrefixNamesTest extends TestCase
     {
         $check = ToolCheck::run([PHP_BINARY, '-d', 'memory_limit=2G', 'tools/refactoring/shared-prefix-names.php', 'app', 'domain']);
 
-        $this->assertSame('', trim($check->output()), self::HOW_TO_FIX.$check->output());
+        $this->assertNoFindings(trim($check->output()), self::HOW_TO_FIX.$check->output());
     }
 }

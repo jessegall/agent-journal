@@ -23,7 +23,7 @@ final class NestedCallsTest extends TestCase
     {
         $output = $this->checkOutput('app', 'domain');
 
-        $this->assertSame('', trim($output), self::HOW_TO_FIX.$output);
+        $this->assertNoFindings(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_a_nested_read_and_a_chained_lookup_are_listed_and_bound_ones_and_subqueries_are_not(): void

@@ -22,7 +22,7 @@ final class ModelClausesTest extends TestCase
     {
         $output = $this->checkOutput('app', 'domain');
 
-        $this->assertSame('', trim($output), self::HOW_TO_FIX.$output);
+        $this->assertNoFindings(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_a_clause_outside_a_scope_is_listed_and_the_scope_is_not(): void

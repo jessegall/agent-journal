@@ -24,7 +24,7 @@ final class StatePublicMethodsTest extends TestCase
             array_push($faults, ...self::faultsOf($type->stateClass));
         }
 
-        $this->assertSame([], array_values(array_unique($faults)));
+        $this->assertNoFindings(array_values(array_unique($faults)));
     }
 
     public function test_a_public_getter_and_a_static_method_are_named(): void

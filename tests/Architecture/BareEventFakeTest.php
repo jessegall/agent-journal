@@ -35,6 +35,6 @@ final class BareEventFakeTest extends TestCase
             }
         }
 
-        $this->assertSame([], array_values(array_unique($bare)), self::HOW_TO_FIX);
+        $this->assertNoFindings(array_values(array_unique($bare)), self::HOW_TO_FIX);
     }
 }

@@ -21,7 +21,7 @@ final class PipelineMergeTest extends TestCase
 
     public function test_no_small_pipeline_is_the_step_of_only_one_other(): void
     {
-        $this->assertSame([], $this->mergeableIn([base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []]));
+        $this->assertNoFindings($this->mergeableIn([base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []]));
     }
 
     public function test_a_small_pipeline_one_other_runs_is_named_with_the_pipeline_to_merge_it_into(): void

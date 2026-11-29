@@ -39,7 +39,7 @@ final class DriverStateFilesTest extends TestCase
             array_push($found, ...DriverStateNames::in($path, (string) file_get_contents(base_path($path))));
         }
 
-        $this->assertSame([], $found);
+        $this->assertNoFindings($found);
     }
 
     public function test_a_class_that_writes_a_drivers_onboarding_is_caught(): void

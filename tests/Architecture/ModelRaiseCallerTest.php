@@ -53,8 +53,7 @@ final class ModelRaiseCallerTest extends TestCase
         );
         $violations = $callers->violationsIn($folders);
 
-        $this->assertSame(
-            [],
+        $this->assertNoFindings(
             $violations,
             sprintf(self::HOW_TO_FIX, self::GUIDELINE).implode("\n", $violations),
         );

@@ -19,7 +19,7 @@ final class ComposeEnvironmentTest extends TestCase
 
     public function test_every_service_on_the_application_image_shares_the_journals_environment(): void
     {
-        $this->assertSame([], $this->servicesWithoutTheEnvironment(base_path('compose.yaml')));
+        $this->assertNoFindings($this->servicesWithoutTheEnvironment(base_path('compose.yaml')));
     }
 
     public function test_a_service_without_the_shared_environment_is_caught(): void

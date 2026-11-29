@@ -26,7 +26,7 @@ final class WorkStateContractTest extends TestCase
             $this->app->make(StateTypes::class)->registry()->types(),
         );
 
-        $this->assertSame([], array_values(array_filter(array_values($classes), self::isSilent(...))));
+        $this->assertNoFindings(array_values(array_filter(array_values($classes), self::isSilent(...))));
     }
 
     public function test_a_work_state_without_an_instruction_fails_and_a_passive_gate_passes(): void

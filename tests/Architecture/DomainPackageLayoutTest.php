@@ -18,7 +18,7 @@ final class DomainPackageLayoutTest extends TestCase
 
     public function test_no_domain_keeps_its_database_folder_inside_src(): void
     {
-        $this->assertSame([], array_map(
+        $this->assertNoFindings(array_map(
             fn (string $folder) => substr($folder, strlen(base_path()) + 1),
             glob(base_path('domain/*/src/Database'), GLOB_ONLYDIR) ?: [],
         ), self::HOW_TO_FIX);
@@ -31,6 +31,6 @@ final class DomainPackageLayoutTest extends TestCase
             fn (string $package) => ! is_dir("{$package}/src"),
         );
 
-        $this->assertSame([], array_values(array_map(basename(...), $withoutSource)));
+        $this->assertNoFindings(array_values(array_map(basename(...), $withoutSource)));
     }
 }

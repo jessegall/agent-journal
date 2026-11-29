@@ -12,7 +12,7 @@ final class DataFoldersTest extends TestCase
 {
     public function test_no_data_class_lies_loose_in_app_data(): void
     {
-        $this->assertSame([], self::looseIn(app_path('Data')));
+        $this->assertNoFindings(self::looseIn(app_path('Data')));
     }
 
     public function test_a_loose_data_class_is_pointed_out(): void

@@ -45,12 +45,12 @@ final class EventGroupTest extends TestCase
         ));
         $groups = new EventGroups($ownership->eventClasses(), $domainFolders, self::groupsIn([app_path(), ...DomainFiles::domainCode()]));
 
-        $this->assertSame([], $groups->baseFaults());
-        $this->assertSame([], $groups->domainBaseFaults());
-        $this->assertSame([], $groups->emptyGroupFaults());
-        $this->assertSame([], $groups->stemFaults());
-        $this->assertSame([], $groups->sharedPropertyFaults());
-        $this->assertSame([], EventGroups::wiringFaults(self::wiring()));
+        $this->assertNoFindings($groups->baseFaults());
+        $this->assertNoFindings($groups->domainBaseFaults());
+        $this->assertNoFindings($groups->emptyGroupFaults());
+        $this->assertNoFindings($groups->stemFaults());
+        $this->assertNoFindings($groups->sharedPropertyFaults());
+        $this->assertNoFindings(EventGroups::wiringFaults(self::wiring()));
     }
 
     public function test_each_fault_of_a_group_is_pointed_out(): void

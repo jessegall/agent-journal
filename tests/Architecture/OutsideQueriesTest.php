@@ -22,7 +22,7 @@ final class OutsideQueriesTest extends TestCase
     {
         $output = $this->checkOutput('app', 'domain');
 
-        $this->assertSame('', trim($output), self::HOW_TO_FIX.$output);
+        $this->assertNoFindings(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_a_raw_filter_or_order_from_outside_is_listed_and_scopes_key_reads_and_the_models_own_are_not(): void

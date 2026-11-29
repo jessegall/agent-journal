@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 /**
- * The test methods an affected run takes, nearest to the change first, how many reached methods it left out, and
- * how many steps out from the changed classes the reach went.
+ * The test methods an affected run takes, nearest to the change first, how many reached methods it left out, how
+ * many steps out from the changed classes the reach went, and the architecture tests it takes whole beside them.
  *
  * @phpstan-type RankedTest array{file: string, class: string, methods: list<string>, step: int, connections: int}
  */
@@ -16,12 +16,25 @@ final readonly class AffectedTestSelection
      * The taken test files, relative to the project root and in rank order, each with its class and taken methods.
      *
      * @param  array<string, array{class: string, methods: list<string>}>  $testsByFile
+     * @param  array<string, array{class: string, methods: list<string>}>  $architectureByFile  the architecture tests,
+     *                                                                                          taken whole
      */
     public function __construct(
         public array $testsByFile,
         public int $leftOut,
         public int $reach,
+        public array $architectureByFile = [],
     ) {}
+
+    /**
+     * The same selection with the architecture tests taken whole, outside the count of the nearest methods.
+     *
+     * @param  array<string, array{class: string, methods: list<string>}>  $architectureByFile
+     */
+    public function withArchitecture(array $architectureByFile): self
+    {
+        return new self($this->testsByFile, $this->leftOut, $this->reach, $architectureByFile);
+    }
 
     /**
      * The first test methods of the ranked tests, up to the most given; a file only part of which fits gives its
@@ -68,7 +81,7 @@ final readonly class AffectedTestSelection
      */
     public function runFiles(): array
     {
-        return $this->testFiles();
+        return [...$this->testFiles(), ...array_keys($this->architectureByFile)];
     }
 
     /**
@@ -78,7 +91,7 @@ final readonly class AffectedTestSelection
     {
         $names = [];
 
-        foreach ($this->testsByFile as $test) {
+        foreach ([...$this->testsByFile, ...$this->architectureByFile] as $test) {
             foreach ($test['methods'] as $method) {
                 $names[] = preg_quote("{$test['class']}::{$method}", '/');
             }

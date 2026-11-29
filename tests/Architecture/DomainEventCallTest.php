@@ -87,7 +87,7 @@ final class DomainEventCallTest extends TestCase
 
         $violations = $this->checker($registry)->eventCallViolations($calls);
 
-        $this->assertSame([], $violations, BoundaryReport::of($violations, base_path()));
+        $this->assertNoFindings($violations, BoundaryReport::of($violations, base_path()));
     }
 
     /**

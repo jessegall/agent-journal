@@ -49,7 +49,7 @@ final class AgentTextToolNamesTest extends TestCase
             }
         }
 
-        $this->assertSame([], $found);
+        $this->assertNoFindings($found);
     }
 
     public function test_the_tools_the_texts_name_are_in_the_catalogue(): void

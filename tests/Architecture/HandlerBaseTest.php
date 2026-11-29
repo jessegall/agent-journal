@@ -48,7 +48,7 @@ final class HandlerBaseTest extends TestCase
             }
         }
 
-        $this->assertSame([], $faults);
+        $this->assertNoFindings($faults);
     }
 
     public function test_nothing_names_a_removed_authorization_piece(): void
@@ -64,6 +64,6 @@ final class HandlerBaseTest extends TestCase
             }
         }
 
-        $this->assertSame([], $found);
+        $this->assertNoFindings($found);
     }
 }

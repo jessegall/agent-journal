@@ -40,7 +40,7 @@ final class PipesDoTheirOwnWorkTest extends TestCase
             }
         }
 
-        $this->assertSame([], $forwarding, self::HOW_TO_FIX);
+        $this->assertNoFindings($forwarding, self::HOW_TO_FIX);
     }
 
     public function test_a_pipe_that_only_forwards_is_caught(): void

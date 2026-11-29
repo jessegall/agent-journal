@@ -18,7 +18,7 @@ final class AgentDaemonFoldersTest extends TestCase
 
     public function test_the_agent_daemon_is_given_every_folder_the_journal_binds_from_it(): void
     {
-        $this->assertSame([], $this->foldersMissingFrom(base_path('compose.yaml')));
+        $this->assertNoFindings($this->foldersMissingFrom(base_path('compose.yaml')));
     }
 
     public function test_a_bound_folder_the_daemon_is_not_given_is_caught(): void

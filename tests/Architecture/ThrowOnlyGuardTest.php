@@ -28,7 +28,7 @@ final class ThrowOnlyGuardTest extends TestCase
     {
         $folders = [app_path(), ...DomainFiles::domainCode(), base_path('tests/Support')];
 
-        $this->assertSame([], $this->guardsIn($folders));
+        $this->assertNoFindings($this->guardsIn($folders));
     }
 
     /**

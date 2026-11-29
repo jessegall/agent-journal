@@ -50,20 +50,21 @@ final class AffectedTestsTest extends TestCase
         $this->assertDoesNotMatchRegularExpression($selection->filter(), 'Fixture\Tests\CrowdedTest::test_101');
     }
 
-    public function test_a_change_no_class_names_reaches_no_test(): void
+    public function test_a_change_no_class_names_reaches_no_test_but_the_architecture_tests(): void
     {
-        $this->assertSame([], $this->affectedBy('config/journal.php')->testsByFile);
-    }
-
-    public function test_an_affected_run_never_takes_an_architecture_test(): void
-    {
-        $crowded = $this->affectedBy('app/Crowded.php');
         $unreached = $this->affectedBy('config/journal.php');
 
+        $this->assertSame([], $unreached->testsByFile);
+        $this->assertSame(['tests/Architecture/LayersTest.php'], $unreached->runFiles());
+    }
+
+    public function test_an_affected_run_takes_the_architecture_tests_whole_outside_its_count(): void
+    {
+        $crowded = $this->affectedBy('app/Crowded.php');
+
         $this->assertSame(100, $crowded->methodCount());
-        $this->assertSame(['tests/CrowdedTest.php'], $crowded->runFiles());
-        $this->assertDoesNotMatchRegularExpression($crowded->filter(), 'Fixture\Tests\Architecture\LayersTest::test_names');
-        $this->assertSame([], $unreached->runFiles());
+        $this->assertSame(['tests/CrowdedTest.php', 'tests/Architecture/LayersTest.php'], $crowded->runFiles());
+        $this->assertMatchesRegularExpression($crowded->filter(), 'Fixture\Tests\Architecture\LayersTest::test_names');
     }
 
     private function affectedBy(string $file): AffectedTestSelection

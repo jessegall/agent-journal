@@ -69,7 +69,7 @@ final class DomainActorColumnsTest extends TestCase
             }
         }
 
-        $this->assertSame([], $columns, self::CORE_TABLE_ADVICE);
+        $this->assertNoFindings($columns, self::CORE_TABLE_ADVICE);
     }
 
     public function test_no_domain_model_takes_or_returns_a_stack_target_or_agent_context(): void

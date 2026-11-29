@@ -16,7 +16,7 @@ final class UnitTestsTest extends TestCase
 {
     public function test_no_unit_test_uses_a_database_trait(): void
     {
-        $this->assertSame([], new UnitTestDatabaseTraits(base_path())->users());
+        $this->assertNoFindings(new UnitTestDatabaseTraits(base_path())->users());
     }
 
     public function test_a_unit_test_with_a_database_trait_is_listed(): void

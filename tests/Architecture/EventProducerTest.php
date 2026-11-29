@@ -44,8 +44,7 @@ final class EventProducerTest extends TestCase
         $violations = EventProducers::across(base_path(), $expected, $reach->handlersByFile)
             ->violations($expected, self::BUS_PUBLISHER);
 
-        $this->assertSame(
-            [],
+        $this->assertNoFindings(
             $violations,
             sprintf(self::HOW_TO_FIX, self::GUIDELINE).implode("\n", $violations),
         );

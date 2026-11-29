@@ -34,7 +34,7 @@ final class SignedPayloadRulesTest extends TestCase
 
     public function test_every_agent_route_is_a_declared_call(): void
     {
-        $this->assertSame([], self::routesOutsideApi(Routes::getRoutes()->getRoutes()));
+        $this->assertNoFindings(self::routesOutsideApi(Routes::getRoutes()->getRoutes()));
     }
 
     public function test_a_route_registered_by_hand_is_found(): void
@@ -46,14 +46,14 @@ final class SignedPayloadRulesTest extends TestCase
 
     public function test_every_signed_controller_takes_its_call_and_answers_what_it_declares(): void
     {
-        $this->assertSame([], SignedPayloadRules::controllersNotTakingTheirCall(self::signedControllers()));
+        $this->assertNoFindings(SignedPayloadRules::controllersNotTakingTheirCall(self::signedControllers()));
         $this->assertNotSame([], SignedPayloadRules::controllersNotTakingTheirCall([PlantedController::class]));
     }
 
     public function test_every_call_implements_the_answer_its_endpoint_declares(): void
     {
         $this->assertContains(RecordHeartbeatPayload::class, self::calls());
-        $this->assertSame([], SignedPayloadRules::callsAnsweringOtherThanTheyImplement(self::calls()));
+        $this->assertNoFindings(SignedPayloadRules::callsAnsweringOtherThanTheyImplement(self::calls()));
         $this->assertSame(
             [PlantedRetirePayload::class],
             SignedPayloadRules::callsAnsweringOtherThanTheyImplement([PlantedRetirePayload::class]),
@@ -70,14 +70,14 @@ final class SignedPayloadRulesTest extends TestCase
             ),
         ));
 
-        $this->assertSame([], SignedPayloadRules::actorIdProperties($outside));
+        $this->assertNoFindings(SignedPayloadRules::actorIdProperties($outside));
         $this->assertNotSame([], SignedPayloadRules::actorIdProperties([PlantedRetirePayload::class]));
     }
 
     public function test_a_command_that_only_reads_makes_no_write(): void
     {
         $this->assertNotSame([], self::readCommands());
-        $this->assertSame([], SignedPayloadRules::writesOfReadCommands(self::readCommands(), self::calls()));
+        $this->assertNoFindings(SignedPayloadRules::writesOfReadCommands(self::readCommands(), self::calls()));
         $this->assertNotSame([], SignedPayloadRules::writesOfReadCommands(
             ['PlantedCommand' => '$processes->admitLine($line);'],
             self::calls(),
@@ -97,7 +97,7 @@ final class SignedPayloadRulesTest extends TestCase
             }
         }
 
-        $this->assertSame([], $found);
+        $this->assertNoFindings($found);
     }
 
     /**

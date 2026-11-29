@@ -35,7 +35,7 @@ final class PrivatePlaceOwnerTest extends TestCase
 
     public function test_only_the_owner_of_a_private_place_names_it(): void
     {
-        $this->assertSame([], self::strangersIn(base_path()));
+        $this->assertNoFindings(self::strangersIn(base_path()));
     }
 
     public function test_a_private_place_named_outside_its_owner_is_found_and_one_inside_passes(): void

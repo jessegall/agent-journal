@@ -26,7 +26,7 @@ final class JournalReferenceTest extends TestCase
             array_push($found, ...JournalReferences::in($path, (string) file_get_contents(base_path($path))));
         }
 
-        $this->assertSame([], $found);
+        $this->assertNoFindings($found);
     }
 
     public function test_a_comment_naming_a_rule_is_pointed_out_and_an_example_record_is_not(): void

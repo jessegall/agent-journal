@@ -23,7 +23,7 @@ final class AccessorReadsTest extends TestCase
     {
         $output = $this->checkOutput('app', 'domain');
 
-        $this->assertSame('', trim($output), self::HOW_TO_FIX.$output);
+        $this->assertNoFindings(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_camel_case_reads_are_listed_and_snake_case_reads_are_not(): void

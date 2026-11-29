@@ -43,7 +43,7 @@ final class OldCodeWordsTest extends TestCase
             }
         }
 
-        $this->assertSame([], $found);
+        $this->assertNoFindings($found);
     }
 
     public function test_an_old_name_and_an_old_comment_are_found(): void

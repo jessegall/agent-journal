@@ -78,11 +78,29 @@ final readonly class AffectedTests
             $classes = $this->classesDeclaredIn($users, $findings, $index['links']);
         }
 
-        return AffectedTestSelection::nearestOf($ranked, self::MOST_TEST_METHODS, $step);
+        return AffectedTestSelection::nearestOf($ranked, self::MOST_TEST_METHODS, $step)
+            ->withArchitecture($this->relativeTo($architecture));
     }
 
     /**
-     * The architecture tests among the test files: an affected run never takes them; they run when named or in the full suite.
+     * The tests by their path relative to the project root.
+     *
+     * @param  array<string, array{class: string, methods: list<string>}>  $tests
+     * @return array<string, array{class: string, methods: list<string>}>
+     */
+    private function relativeTo(array $tests): array
+    {
+        $relative = [];
+
+        foreach ($tests as $path => $test) {
+            $relative[substr($path, strlen($this->root) + 1)] = $test;
+        }
+
+        return $relative;
+    }
+
+    /**
+     * The architecture tests among the test files, which an affected run takes whole; each judges only the changed files.
      *
      * @param  array<string, array{class: string, methods: list<string>}>  $tests
      * @return array<string, array{class: string, methods: list<string>}>

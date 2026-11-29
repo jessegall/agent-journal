@@ -38,7 +38,7 @@ final class DomainTableBoundaryTest extends TestCase
 
         $violations = [...$checker->violations($uses), ...$checker->migrationViolations()];
 
-        $this->assertSame([], $violations, BoundaryReport::of($violations, base_path()));
+        $this->assertNoFindings($violations, BoundaryReport::of($violations, base_path()));
     }
 
     public function test_no_code_reaches_rows_past_their_model(): void
@@ -49,7 +49,7 @@ final class DomainTableBoundaryTest extends TestCase
         ];
         $violations = ScanCache::findings(new RawRowAccess(), DomainFiles::in($folders));
 
-        $this->assertSame([], $violations, BoundaryReport::of($violations, base_path()));
+        $this->assertNoFindings($violations, BoundaryReport::of($violations, base_path()));
     }
 
     public function test_a_planted_raw_query_is_found(): void

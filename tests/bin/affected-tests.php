@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Tests\Architecture\TestCase;
 use Tests\Support\AffectedTests;
 
 /*
@@ -58,9 +59,12 @@ if ($files === []) {
         return $lines;
     };
 
-    $files = $since === null
+    // A worker's worktree judges everything it changed against its base branch, the branch the main checkout holds.
+    $isWorktree = $git('rev-parse --git-dir') !== $git('rev-parse --git-common-dir');
+    $base = $since ?? ($isWorktree ? ($git('merge-base HEAD '.escapeshellarg(baseBranchOf($git)))[0] ?? null) : null);
+    $files = $base === null
         ? [...$git('diff --name-only HEAD'), ...$git('ls-files --others --exclude-standard')]
-        : $git('diff --name-only '.escapeshellarg($since));
+        : [...$git('diff --name-only '.escapeshellarg($base)), ...$git('ls-files --others --exclude-standard')];
 }
 
 $files = array_values(array_unique(array_filter($files)));
@@ -79,13 +83,14 @@ if ($selection->runFiles() === []) {
 
 fwrite(STDOUT, sprintf(
     'Running the %d test methods nearest the change, in %d files, reached %d steps out; %d reached methods left out.'
-    ." The architecture tests run only when named or in the full suite.\n",
+    .' The architecture tests run whole beside them, judging only the changed files.'."\n",
     $selection->methodCount(),
     count($selection->testsByFile),
     $selection->reach,
     $selection->leftOut,
 ));
 
+$environment[TestCase::CHANGED_FILES] = implode("\n", $files);
 $configuration = configurationFor($root, $selection->runFiles());
 $processes = processesFor($root, [], $selection->runFiles());
 $heldDatabases = prepareWorkerDatabases($root, $environment, $processes);
@@ -105,3 +110,16 @@ $exitCode = (int) run(
 );
 @unlink($configuration);
 exit($exitCode);
+
+/**
+ * The branch the main checkout holds, which a worker's worktree was cut from.
+ *
+ * @param  Closure(string): list<string>  $git
+ */
+function baseBranchOf(Closure $git): string
+{
+    $common = $git('rev-parse --path-format=absolute --git-common-dir')[0] ?? '';
+    exec('git -C '.escapeshellarg(dirname($common)).' rev-parse --abbrev-ref HEAD 2>/dev/null', $branch);
+
+    return $branch[0] ?? 'HEAD';
+}

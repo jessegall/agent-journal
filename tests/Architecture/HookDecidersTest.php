@@ -22,7 +22,7 @@ final class HookDecidersTest extends TestCase
     {
         $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
 
-        $this->assertSame([], $this->undeclaredIn($folders));
+        $this->assertNoFindings($this->undeclaredIn($folders));
     }
 
     public function test_a_class_that_makes_an_answer_without_being_a_decider_is_named(): void

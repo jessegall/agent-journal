@@ -25,7 +25,7 @@ final class StateEffectsTest extends TestCase
 
     public function test_no_production_state_changes_anything_itself(): void
     {
-        $this->assertSame([], $this->effectsIn(array_map(base_path(...), self::STATE_FOLDERS)));
+        $this->assertNoFindings($this->effectsIn(array_map(base_path(...), self::STATE_FOLDERS)));
     }
 
     public function test_a_state_running_the_bus_or_writing_a_row_is_named_and_one_returning_a_command_passes(): void

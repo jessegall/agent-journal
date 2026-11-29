@@ -46,7 +46,7 @@ final class ActorCategoryRuleTest extends TestCase
             }
         }
 
-        $this->assertSame([], $findings, self::HOW_TO_FIX);
+        $this->assertNoFindings($findings, self::HOW_TO_FIX);
     }
 
     public function test_the_scan_finds_a_choice_on_the_agent_type(): void

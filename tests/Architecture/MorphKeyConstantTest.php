@@ -29,7 +29,7 @@ final class MorphKeyConstantTest extends TestCase
             array_push($findings, ...MorphKeyScan::findingsIn(ParsedFile::fromPath($path)));
         }
 
-        $this->assertSame([], $findings, self::HOW_TO_FIX.implode("\n", $findings));
+        $this->assertNoFindings($findings, self::HOW_TO_FIX.implode("\n", $findings));
     }
 
     public function test_a_constant_that_names_no_morph_property_is_found(): void
@@ -43,6 +43,6 @@ final class MorphKeyConstantTest extends TestCase
     {
         $findings = MorphKeyScan::findingsIn(ParsedFile::fromPath(base_path(self::FIXTURES.'/PromotedMorphKey.php')));
 
-        $this->assertSame([], $findings);
+        $this->assertNoFindings($findings);
     }
 }

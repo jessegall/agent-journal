@@ -37,7 +37,7 @@ final class SubjectLayoutTest extends TestCase
             fn (string $subject) => is_dir(app_path("{$subject}/{$kind}")),
         ));
 
-        $this->assertSame([], $split, "Move these into app/<Subject>/{$kind}, where the rest of their subject sits.");
+        $this->assertNoFindings($split, "Move these into app/<Subject>/{$kind}, where the rest of their subject sits.");
     }
 
     public function test_commands_live_only_in_their_subjects_commands_folder(): void

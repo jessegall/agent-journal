@@ -21,7 +21,7 @@ final class ArrayWritesTest extends TestCase
     {
         $output = $this->checkOutput('app', 'domain');
 
-        $this->assertSame('', trim($output), self::HOW_TO_FIX.$output);
+        $this->assertNoFindings(trim($output), self::HOW_TO_FIX.$output);
     }
 
     public function test_array_writes_are_listed_and_property_writes_mass_updates_and_values_are_not(): void

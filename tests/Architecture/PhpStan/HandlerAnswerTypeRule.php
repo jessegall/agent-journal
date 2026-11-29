@@ -29,7 +29,7 @@ final class HandlerAnswerTypeRule implements Rule
 {
     public const string MESSAGE = "%s's result %s does not match its command's declared result %s.";
 
-    public const string PROTOCOL_MESSAGE = "%s returns the protocol part %s as its business result.";
+    public const string PROTOCOL_MESSAGE = '%s returns the protocol part %s as its business result.';
 
     public function getNodeType(): string
     {

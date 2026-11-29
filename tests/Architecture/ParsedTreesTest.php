@@ -44,6 +44,6 @@ final class ParsedTreesTest extends TestCase
                 && ! str_contains($making, self::PACKAGE_TEST),
         ));
 
-        $this->assertSame([], $outside, 'Read a tree through ParsedFile::fromPath instead of parsing it again.');
+        $this->assertNoFindings($outside, 'Read a tree through ParsedFile::fromPath instead of parsing it again.');
     }
 }

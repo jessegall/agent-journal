@@ -69,8 +69,7 @@ final class JsonIntoDataTest extends TestCase
             }
         }
 
-        $this->assertSame(
-            [],
+        $this->assertNoFindings(
             $loose,
             self::HOW_TO_FIX.implode("\n", $loose),
         );
