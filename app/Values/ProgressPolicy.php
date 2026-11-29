@@ -23,22 +23,22 @@ final class ProgressPolicy extends Data
     public function __construct(
         public readonly ProgressType $type,
         public readonly array $listing,
-        public readonly string $selectionDigest,
+        public readonly string $selectionFingerprint,
     ) {}
 
     /**
      * @throws VerificationContractInvalid
      */
-    public static function exactTotal(string $listingOperation, string $selectionDigest): self
+    public static function exactTotal(string $listingOperation, string $selectionFingerprint): self
     {
-        if (trim($listingOperation) === '' || trim($selectionDigest) === '') {
+        if (trim($listingOperation) === '' || trim($selectionFingerprint) === '') {
             throw VerificationContractInvalid::field(
                 'progress',
                 'an exact total names its listing operation and the selection it must match',
             );
         }
 
-        return new self(ProgressType::ExactTotal, [$listingOperation], $selectionDigest);
+        return new self(ProgressType::ExactTotal, [$listingOperation], $selectionFingerprint);
     }
 
     /**
@@ -46,9 +46,9 @@ final class ProgressPolicy extends Data
      *
      * @param  list<string>  $listing
      */
-    public static function stored(ProgressType $type, array $listing, string $selectionDigest): self
+    public static function stored(ProgressType $type, array $listing, string $selectionFingerprint): self
     {
-        return new self($type, $listing, $selectionDigest);
+        return new self($type, $listing, $selectionFingerprint);
     }
 
     public static function toolPercent(): self

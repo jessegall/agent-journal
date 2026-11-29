@@ -119,11 +119,11 @@ final class EnableAutoAssignmentTest extends TestCase
         ])->expectsOutputToContain('"revision":1')->assertExitCode(0);
 
         $this->artisan('assignment:auto-show', ['actor' => $worker, 'type' => 'tasks.task', '--json' => true])
-            ->expectsOutputToContain('"state":"ready","stateLabel":"Ready","revision":1,"pool":"Named tasks","size":3')
+            ->expectsOutputToContain('"state":"ready","stateLabel":"Ready","revision":1,"candidates":"Named tasks","size":3')
             ->assertExitCode(0);
 
         $this->artisan('assignment:auto-list', ['actor' => $worker, '--json' => true])
-            ->expectsOutputToContain('"pool":"tasks.named"')
+            ->expectsOutputToContain('"candidates":"tasks.named"')
             ->assertExitCode(0);
 
         $this->artisan('assignment:auto-enable', [

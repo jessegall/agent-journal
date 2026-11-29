@@ -44,7 +44,7 @@ final readonly class AssignmentApi
         string $actorType,
         string $actorId,
         string $assignableType,
-        string $pool,
+        string $candidates,
         array $records,
         int $size,
         int $expectedRevision,
@@ -55,7 +55,7 @@ final readonly class AssignmentApi
             'actorType' => $actorType,
             'actorId' => $actorId,
             'assignableType' => $assignableType,
-            'pool' => $pool,
+            'candidates' => $candidates,
             'records' => $records,
             'size' => $size,
             'expectedRevision' => $expectedRevision,
@@ -87,7 +87,7 @@ final readonly class AssignmentApi
         string $actorType,
         string $actorId,
         string $assignableType,
-        string $pool,
+        string $candidates,
         array $records,
         int $size,
         int $expectedRevision,
@@ -98,7 +98,7 @@ final readonly class AssignmentApi
             'actorType' => $actorType,
             'actorId' => $actorId,
             'assignableType' => $assignableType,
-            'pool' => $pool,
+            'candidates' => $candidates,
             'records' => $records,
             'size' => $size,
             'expectedRevision' => $expectedRevision,
@@ -107,7 +107,7 @@ final readonly class AssignmentApi
         ]));
     }
 
-    public function listAssignmentPools(
+    public function listAssignmentCandidates(
         string $assignableType,
     ): CandidatesList {
         return $this->sender->send(ListAssignmentCandidatesPayload::from(['assignableType' => $assignableType]));

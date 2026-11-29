@@ -208,7 +208,7 @@ return [
     ],
     RuleProposalCancelled::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'RuleProposal::withdraw',
+        'owner' => 'RuleProposal::cancelEdition',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new RuleProposalCancelled('proposal'),
@@ -313,7 +313,7 @@ return [
     ],
     RuleProposalRefusedByOwner::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'RuleProposal::reject',
+        'owner' => 'RuleProposal::markRefused',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new RuleProposalRefusedByOwner('proposal'),

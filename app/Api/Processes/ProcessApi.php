@@ -35,6 +35,13 @@ final readonly class ProcessApi
         ]));
     }
 
+    public function cancelProposal(
+        string $proposal,
+        CallKey $requestKey = new CallKey(),
+    ): ProposalStateChanged {
+        return $this->sender->send(CancelProposalPayload::from(['proposal' => $proposal, 'requestKey' => $requestKey]));
+    }
+
     public function checkRunStaleness(
         string $processRun,
         string $eventKey,
@@ -251,12 +258,5 @@ final readonly class ProcessApi
             'permit' => $permit,
             'requestKey' => $requestKey,
         ]));
-    }
-
-    public function withdrawProposal(
-        string $proposal,
-        CallKey $requestKey = new CallKey(),
-    ): ProposalStateChanged {
-        return $this->sender->send(CancelProposalPayload::from(['proposal' => $proposal, 'requestKey' => $requestKey]));
     }
 }

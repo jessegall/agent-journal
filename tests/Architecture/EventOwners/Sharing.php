@@ -140,7 +140,7 @@ return [
     ],
     ShareInstallationHeld::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'ShareInstallation::holdFor',
+        'owner' => 'ShareInstallation::pauseFor',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ShareInstallationHeld('installation', 'run'),

@@ -59,7 +59,7 @@ final class ExpireNavigationRequestsTest extends TestCase
         $stalled = $this->stalledScript();
         $navigation = $this->raise($stalled, 'raise-1');
         $runtime = AgentRuntime::query()->findOrFail($stalled->agent_runtime_id);
-        $runtime->holdFor(PauseReason::NavigationNeeded);
+        $runtime->pauseFor(PauseReason::NavigationNeeded);
 
         $this->travel(31)->minutes();
         $this->pass(fn () => $this->app->make(EngineTickedDelivery::class)->deliver(

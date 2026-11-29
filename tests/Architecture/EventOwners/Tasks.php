@@ -76,7 +76,7 @@ return [
     ],
     TaskWaitChanged::class => [
         'role' => EventRole::RowFact,
-        'owner' => ['TaskWait::create', 'TaskWait::waive', 'TaskWait::remove'],
+        'owner' => ['TaskWait::create', 'TaskWait::skipWait', 'TaskWait::remove'],
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new TaskWaitChanged('wait', 'dependent', 'prerequisite', TaskWaitChange::Added),

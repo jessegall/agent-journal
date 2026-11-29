@@ -35,7 +35,7 @@ final class AutoAssignmentFactData extends Data
             'actorId' => $actor->id,
             'assignableType' => $fact->key->assignableType,
             'isEnabled' => $fact->isEnabled,
-            'pool' => $fact->candidates->type,
+            'candidates' => $fact->candidates->type,
             'size' => $fact->size,
             'revision' => $fact->revision,
             'lastServedAt' => $fact->lastServedAt?->toIso8601String(),

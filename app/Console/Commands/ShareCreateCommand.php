@@ -27,7 +27,7 @@ final class ShareCreateCommand extends Command
 
             $preview = SharePreview::findOf((string) $this->argument('preview'));
             $minutes = $this->option('minutes') === null ? ShareDuration::STANDARD_MINUTES : (int) $this->option('minutes');
-            $summary = $commands->run(new CreateShareCommand($preview->id, $preview->checksum, $minutes, $key));
+            $summary = $commands->run(new CreateShareCommand($preview->id, $preview->digest, $minutes, $key));
 
             $this->line("Share {$summary->number} ({$summary->shareId}) is {$summary->status->value}.");
 

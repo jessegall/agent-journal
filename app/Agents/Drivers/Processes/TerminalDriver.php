@@ -910,7 +910,7 @@ final class TerminalDriver implements ProcessDriver
         $key = "{$request->requestId}:{$request->attempt}:{$move->run->step}";
 
         if ($this->refused !== []) {
-            $key .= ':declined:'.implode(',', $this->refused);
+            $key .= ':refused:'.implode(',', $this->refused);
         }
 
         return DriverActions::of(new RaiseNavigationCommand(

@@ -105,7 +105,7 @@ final class ClaimAutoAssignmentTest extends TestCase
     {
         $record = Task::factory()->create()->assignmentIdentity();
         $this->enable($this->key);
-        $this->mock(CleanupAssignmentWriter::class)->shouldReceive('assignForMaintenance')->once()->andThrow(
+        $this->mock(CleanupAssignmentWriter::class)->shouldReceive('assignForCleanup')->once()->andThrow(
             AssignmentConflict::heldByAnother($record),
         );
 

@@ -248,7 +248,7 @@ return [
     ],
     SignInAttemptFingerprinted::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'SignInAttempt::keepFingerprint',
+        'owner' => 'SignInAttempt::keepDigest',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new SignInAttemptFingerprinted('claude-code', 'attempt'),

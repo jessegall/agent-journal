@@ -44,12 +44,12 @@ final class RefreshShareScopePostTest extends GuardedRouteEntryTestCase
         return RouteCall::as(Caller::User)
             ->parameters(['share' => $share->id])
             ->headers(['Idempotency-Key' => 'share-1'])
-            ->payload(['previewId' => $preview->previewId, 'previewDigest' => $preview->checksum])
+            ->payload(['previewId' => $preview->previewId, 'previewDigest' => $preview->digest])
             ->reply(RefreshShareScopeCommand::class, new ShareSummary($share->id, $share->number, ShareStatus::Active))
             ->expects(RefreshShareScopeCommand::class, [
                 'shareId' => $share->id,
                 'previewId' => $preview->previewId,
-                'previewDigest' => $preview->checksum,
+                'previewDigest' => $preview->digest,
                 'requestKey' => 'share-1',
             ]);
     }

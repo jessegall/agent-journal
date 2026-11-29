@@ -50,7 +50,7 @@ trait ReadsAutoAssignmentChange
 
         return [
             ...$this->keyFields(),
-            'pool' => (string) $this->option('pool'),
+            'candidates' => (string) $this->option('pool'),
             'records' => array_map(fn (mixed $number) => "task {$number}", (array) $this->option('task')),
             'target' => $plan === '' ? null : "plan {$plan}",
             'size' => $size,

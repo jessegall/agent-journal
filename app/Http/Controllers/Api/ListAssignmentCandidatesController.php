@@ -18,6 +18,6 @@ final readonly class ListAssignmentCandidatesController
     {
         $candidates = array_map(CandidatesDefinitionData::of(...), $providers->candidates($call->assignableType));
 
-        return CandidatesList::from(['pools' => $candidates]);
+        return CandidatesList::from(['candidates' => $candidates]);
     }
 }

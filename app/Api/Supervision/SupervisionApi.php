@@ -18,6 +18,13 @@ final readonly class SupervisionApi
 {
     public function __construct(private ApiSender $sender) {}
 
+    public function cancelAsk(
+        CallKey $requestKey,
+        string $id,
+    ): AskCard {
+        return $this->sender->send(CancelAskPayload::from(['requestKey' => $requestKey, 'id' => $id]));
+    }
+
     public function listAsks(
         string|null $before = null,
     ): AskInbox {
@@ -52,12 +59,5 @@ final readonly class SupervisionApi
         string $id,
     ): AskCard {
         return $this->sender->send(ShowAskPayload::from(['id' => $id]));
-    }
-
-    public function withdrawAsk(
-        CallKey $requestKey,
-        string $id,
-    ): AskCard {
-        return $this->sender->send(CancelAskPayload::from(['requestKey' => $requestKey, 'id' => $id]));
     }
 }

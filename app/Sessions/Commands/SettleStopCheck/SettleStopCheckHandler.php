@@ -84,7 +84,7 @@ final readonly class SettleStopCheckHandler implements CommandHandler
         return [
             ...$result->toArray(),
             'condition_key' => $condition->key,
-            'definition_hash' => $condition->definitionDigest(),
+            'definition_digest' => $condition->definitionDigest(),
         ];
     }
 }

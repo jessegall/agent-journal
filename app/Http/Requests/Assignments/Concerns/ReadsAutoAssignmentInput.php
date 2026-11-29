@@ -52,7 +52,7 @@ trait ReadsAutoAssignmentInput
     protected function candidatesRules(): array
     {
         return [
-            'pool' => [
+            'candidates' => [
                 'required',
                 'string',
                 'max:100',
@@ -113,7 +113,7 @@ trait ReadsAutoAssignmentInput
 
         return new AutoAssignmentInput(
             $this->key(),
-            new CandidatesReference($this->string('pool')->toString(), $this->target($records), $ids),
+            new CandidatesReference($this->string('candidates')->toString(), $this->target($records), $ids),
             $this->integer('size'),
         );
     }

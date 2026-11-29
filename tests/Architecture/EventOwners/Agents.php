@@ -392,7 +392,7 @@ return [
     ],
     AgentRuntimeHeld::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'AgentRuntime::holdFor',
+        'owner' => 'AgentRuntime::pauseFor',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new AgentRuntimeHeld('runtime', PauseReason::None),
@@ -742,7 +742,7 @@ return [
     ],
     DriverRequestGivenBack::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'DriverRequest::giveBack',
+        'owner' => 'DriverRequest::releaseUntil',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new DriverRequestGivenBack('request'),

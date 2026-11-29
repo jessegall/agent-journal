@@ -36,7 +36,7 @@ final class AutoAssignmentStatusData extends Data
             'state' => $status->status->value,
             'stateLabel' => $status->status->label(),
             'revision' => $status->revision,
-            'pool' => $status->candidates->map(fn (CandidatesDescription $candidates) => $candidates->label)->getOrElse(Optional::create()),
+            'candidates' => $status->candidates->map(fn (CandidatesDescription $candidates) => $candidates->label)->getOrElse(Optional::create()),
             'size' => $status->size->getOrElse(Optional::create()),
             'held' => $status->totals
                 ->map(fn (AssignmentTotals $totals) => $totals->held)

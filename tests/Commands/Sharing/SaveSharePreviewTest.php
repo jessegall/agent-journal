@@ -113,7 +113,7 @@ final class SaveSharePreviewTest extends SharingTestCase
         $preview = SharePreview::query()->findOrFail($saved->previewId);
 
         $this->assertCount(3, $saved->candidates->linked);
-        $this->assertSame($preview->checksum, $saved->digest);
+        $this->assertSame($preview->digest, $saved->digest);
 
         $this->assertSame(
             [TestIds::of(101), TestIds::of(103)],

@@ -396,7 +396,7 @@ final class RaiseNavigationTest extends TestCase
         $entry = $this->libraryEntry('2.1.332');
         [$host, $opened, $request] = $this->stalledScriptOnHost();
 
-        $answer = $this->raiseThroughHost($host, $opened, $request, declined: [$entry->id]);
+        $answer = $this->raiseThroughHost($host, $opened, $request, refused: [$entry->id]);
 
         $this->assertSame('opened', data_get($answer, 'answer'));
     }

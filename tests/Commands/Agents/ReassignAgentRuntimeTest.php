@@ -54,7 +54,7 @@ final class ReassignAgentRuntimeTest extends TestCase
         ));
 
         $this->assertThrows(fn () => $reassign($generation), DriverRequestRefused::class);
-        $runtime->holdFor(PauseReason::NeedsAttention);
+        $runtime->pauseFor(PauseReason::NeedsAttention);
         $this->assertThrows(fn () => $reassign($generation + 5), DriverRequestRefused::class);
 
         $this->assertSame($generation + 1, $reassign($generation));

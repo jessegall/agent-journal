@@ -48,7 +48,7 @@ final class ProblemModelsTest extends TestCase
             [$observation->subject->key(), ProblemStatus::Open, 1, $observation->digest(), '15:13'],
             [$read->active_key, $read->status, $read->version, $read->fingerprint, $read->since->format('H:i')],
         );
-        $this->assertSame($observation->digest(), $read->observation->stat());
+        $this->assertSame($observation->digest(), $read->observation->digest());
     }
 
     public function test_two_opens_for_one_active_key_keep_one_row(): void

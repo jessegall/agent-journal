@@ -283,10 +283,10 @@ final class OpenHeadlessTurnTest extends TestCase
         if ($isJobUsed) {
             $job->handle($retries);
         } else {
-            $retries->sweep();
+            $retries->cleanup();
         }
 
-        $retries->sweep();
+        $retries->cleanup();
         $job->handle($retries);
         $this->assertSame(2, $this->turnCount($opened->runtimeId));
         $this->assertSame(RequestProgress::Staged, $request->refresh()->progress);
@@ -489,7 +489,7 @@ final class OpenHeadlessTurnTest extends TestCase
         $this->journal->moveServerClockTo($attempt->retry_at);
 
         $retries->runDue($attempt->id);
-        $retries->sweep();
+        $retries->cleanup();
 
         $this->assertSame(2, $this->turnCount($request->agent_runtime_id));
     }
@@ -504,7 +504,7 @@ final class OpenHeadlessTurnTest extends TestCase
         $request = DriverRequest::query()->findOrFail($attempt->driver_request_id);
         $this->journal->moveServerClockTo($attempt->retry_at);
 
-        $this->journal->service(RequestRetries::class)->sweep();
+        $this->journal->service(RequestRetries::class)->cleanup();
 
         $this->assertSame(2, $this->turnCount($request->agent_runtime_id));
         $this->assertNotNull($attempt->refresh()->ran_at);
@@ -515,10 +515,10 @@ final class OpenHeadlessTurnTest extends TestCase
         $attempt = $this->expiredOpenRetry();
         $request = DriverRequest::query()->findOrFail($attempt->driver_request_id);
         $runtime = AgentRuntime::query()->findOrFail($request->agent_runtime_id);
-        $this->journal->service(StackTransaction::class)->run(fn () => $runtime->holdFor(PauseReason::Interrupted));
+        $this->journal->service(StackTransaction::class)->run(fn () => $runtime->pauseFor(PauseReason::Interrupted));
         $this->journal->moveServerClockTo($attempt->retry_at);
 
-        $this->journal->service(RequestRetries::class)->sweep();
+        $this->journal->service(RequestRetries::class)->cleanup();
 
         $this->assertSame(1, $this->turnCount($runtime->id));
         $this->assertSame([RetryOutcome::Cancelled, null], [$attempt->refresh()->outcome, $attempt->ran_at]);
@@ -539,7 +539,7 @@ final class OpenHeadlessTurnTest extends TestCase
         RetryAttempt::query()->whereKey($lost->id)->update(['agent_runtime_id' => TestIds::of(404)]);
         $this->journal->moveServerClockTo($attempt->retry_at);
 
-        $this->journal->service(RequestRetries::class)->sweep();
+        $this->journal->service(RequestRetries::class)->cleanup();
 
         $this->assertSame(2, $this->turnCount($request->agent_runtime_id));
     }

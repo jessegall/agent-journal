@@ -63,7 +63,7 @@ return [
     ],
     PlanReviewCancelled::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'Plan::withdrawReview',
+        'owner' => 'Plan::cancelReview',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new PlanReviewCancelled('plan', 'edition'),
@@ -98,7 +98,7 @@ return [
     ],
     PlanReviewEditionCancelled::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'PlanReviewEdition::withdraw',
+        'owner' => 'PlanReviewEdition::cancelEdition',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new PlanReviewEditionCancelled('plan', 'edition'),

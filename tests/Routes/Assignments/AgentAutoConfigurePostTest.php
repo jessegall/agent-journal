@@ -40,7 +40,7 @@ final class AgentAutoConfigurePostTest extends GuardedRouteEntryTestCase
                 'actor_type' => 'agent',
                 'actor_id' => $builder->agent->id,
                 'assignable_type' => 'tasks.task',
-                'pool' => 'tasks.open',
+                'candidates' => 'tasks.open',
                 'records' => [],
                 'size' => 1,
                 'expected_revision' => 0,
