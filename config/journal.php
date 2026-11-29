@@ -467,6 +467,30 @@ return [
             */
 
             'releases' => env('JOURNAL_RELEASES_FOLDER', storage_path('app/releases')),
+            /*
+            |--------------------------------------------------------------------------
+            | Integrations
+            |--------------------------------------------------------------------------
+            |
+            | The integration modules an owner installed, one immutable snapshot
+            | each, kept across deploys in their own volume; the modules the
+            | journal ships stay read-only in integration/ of the code.
+            |
+            */
+
+            'integrations' => env('JOURNAL_INTEGRATIONS_FOLDER', storage_path('app/integrations')),
+            /*
+            |--------------------------------------------------------------------------
+            | Integration Secrets
+            |--------------------------------------------------------------------------
+            |
+            | The sealed credential bundles of connected services: a private
+            | volume only the app, which exchanges and borrows credentials,
+            | mounts. Their key lives outside it and its backups.
+            |
+            */
+
+            'integration-secrets' => env('JOURNAL_INTEGRATION_SECRETS_FOLDER', storage_path('integration-secrets')),
         ],
 
         /*

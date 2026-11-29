@@ -20,7 +20,8 @@ final readonly class FileWriter
 {
     /**
      * Replaces the whole file: the bytes go to a temporary file beside it, which is then renamed over it, so a reader
-     * sees the old file or the new, never half of one. A failure leaves the old file and no temporary file.
+     * sees the old file or the new, never half of one, also after a crash. A failure leaves the old file and no
+     * temporary file.
      */
     public function replace(#[SensitiveParameter] string $real, string $bytes, int $mode, string $label): void
     {
@@ -32,6 +33,8 @@ final readonly class FileWriter
             if (! @rename($temporary, $real)) {
                 throw FileUnwritable::at($label);
             }
+
+            $this->syncFolder(dirname($real), $label);
         } finally {
             if (file_exists($temporary)) {
                 @unlink($temporary);
@@ -49,6 +52,7 @@ final readonly class FileWriter
         }
 
         $this->writeNew($real, $bytes, $mode, $label);
+        $this->syncFolder(dirname($real), $label);
     }
 
     /**
@@ -198,6 +202,27 @@ final readonly class FileWriter
 
         try {
             if (fwrite($handle, $bytes) !== strlen($bytes) || ! fflush($handle) || ! fsync($handle)) {
+                throw FileUnwritable::at($label);
+            }
+        } finally {
+            fclose($handle);
+        }
+    }
+
+    /**
+     * Waits until the disk holds the folder's entries, so a file created or renamed into it is still there after a
+     * crash.
+     */
+    private function syncFolder(#[SensitiveParameter] string $folder, string $label): void
+    {
+        $handle = @fopen($folder, 'rb');
+
+        if ($handle === false) {
+            throw FileUnwritable::at($label);
+        }
+
+        try {
+            if (! fsync($handle)) {
                 throw FileUnwritable::at($label);
             }
         } finally {

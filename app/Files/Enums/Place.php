@@ -17,6 +17,8 @@ enum Place: string
     case ProcessOutput = 'process-output';
     case HookRuntime = 'hook-runtime';
     case Releases = 'releases';
+    case Integrations = 'integrations';
+    case IntegrationSecrets = 'integration-secrets';
 
     /**
      * The places a path given from outside, such as a command's --file, may lie in.
@@ -31,8 +33,8 @@ enum Place: string
     public function isPrivate(): bool
     {
         return match ($this) {
-            self::Accounts, self::SharingSecrets, self::SharingTunnels, self::HookRuntime => true,
-            self::Project, self::Temporary, self::ProcessOutput, self::Releases => false,
+            self::Accounts, self::SharingSecrets, self::SharingTunnels, self::HookRuntime, self::IntegrationSecrets => true,
+            self::Project, self::Temporary, self::ProcessOutput, self::Releases, self::Integrations => false,
         };
     }
 
@@ -58,7 +60,7 @@ enum Place: string
                 'storage/app/private',
             ],
             self::Accounts, self::SharingSecrets, self::SharingTunnels, self::Temporary,
-            self::ProcessOutput, self::HookRuntime, self::Releases => [],
+            self::ProcessOutput, self::HookRuntime, self::Releases, self::Integrations, self::IntegrationSecrets => [],
         };
     }
 
@@ -72,7 +74,8 @@ enum Place: string
             self::SharingSecrets => 'journal.sharing.secrets_dir',
             self::SharingTunnels => 'journal.sharing.tunnels_dir',
             self::ProcessOutput => 'filesystems.disks.process-output.root',
-            self::Project, self::Temporary, self::HookRuntime, self::Releases => "journal.files.places.{$this->value}",
+            self::Project, self::Temporary, self::HookRuntime, self::Releases, self::Integrations,
+            self::IntegrationSecrets => "journal.files.places.{$this->value}",
         };
     }
 }

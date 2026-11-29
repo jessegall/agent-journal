@@ -131,6 +131,10 @@ FROM console AS app
 COPY --from=frontend /app/public/build ./public/build
 COPY --from=frontend /app/public/build-sharing ./public/build-sharing
 
+# A named volume mounted on an empty folder takes its mode on first use: installed integration modules are readable,
+# the sealed integration credentials owner-only.
+RUN mkdir -p storage/app/integrations storage/integration-secrets && chmod 0700 storage/integration-secrets
+
 EXPOSE 8000
 
 CMD ["php", "artisan", "octane:frankenphp", "--host=0.0.0.0", "--port=8000", "--caddyfile=.docker/app/Caddyfile"]
