@@ -9,7 +9,7 @@ use App\Access\Exceptions\OperationUnavailable;
 use App\Bus\CommandMiddleware\RecordRefusalReceipt;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandRefused;
-use App\Bus\Exceptions\NestedCommandFailureIgnored;
+use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\RequestKey;
 use App\CommandRules\Enums\ReceiptStatus;
 use App\CommandRules\Exceptions\RefusalReplayed;
@@ -74,7 +74,7 @@ final class RecordRefusalReceiptTest extends TestCase
 
         $this->assertThrows(
             fn () => $bus->run(new IgnoreFailedNoteCommand('rolled back')),
-            NestedCommandFailureIgnored::class,
+            EventUnitRefused::class,
         );
 
         $this->assertThrows(

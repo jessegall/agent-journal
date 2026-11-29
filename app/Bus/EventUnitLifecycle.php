@@ -94,7 +94,8 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
 
         try {
             do {
-                $work->assertHealthy($unit, $this->running->failedJoinedCommand());
+                $this->running->assertNoFailedJoinedCommand();
+                $work->assertHealthy($unit);
 
                 if ($work->runNextCommand()) {
                     continue;
@@ -120,7 +121,8 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
                 break;
             } while (true);
 
-            $work->assertHealthy($unit, $this->running->failedJoinedCommand());
+            $this->running->assertNoFailedJoinedCommand();
+            $work->assertHealthy($unit);
         } finally {
             $work->endFinish();
         }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
+use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\Exceptions\ExplicitTransactionInCommand;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
@@ -20,7 +21,10 @@ final class RunningCommand
 
     private string|null $isolation = null;
 
-    private string|null $failedJoinedCommand = null;
+    /**
+     * The refusal a joined command's failure left, naming it and the command it ran inside.
+     */
+    private EventUnitRefused|null $ignoredFailure = null;
 
     /**
      * Runs the outermost command's steps with this command marked as running, and clears the mark however it ends.
@@ -34,7 +38,7 @@ final class RunningCommand
     {
         $this->command = $call->name();
         $this->isolation = $isolation;
-        $this->failedJoinedCommand = null;
+        $this->ignoredFailure = null;
 
         try {
             return $work();
@@ -57,7 +61,7 @@ final class RunningCommand
         try {
             return $work();
         } catch (Throwable $failure) {
-            $this->failedJoinedCommand ??= $call->name();
+            $this->ignoredFailure ??= EventUnitRefused::ignoredFailure((string) $this->command, $call->name());
 
             throw $failure;
         }
@@ -78,9 +82,21 @@ final class RunningCommand
         return $this->isolation;
     }
 
-    public function failedJoinedCommand(): string|null
+    public function hasFailedJoinedCommand(): bool
     {
-        return $this->failedJoinedCommand;
+        return $this->ignoredFailure !== null;
+    }
+
+    /**
+     * Refuses to go on once a command joined to this one failed and its caller went on: half of it would commit.
+     *
+     * @throws EventUnitRefused
+     */
+    public function assertNoFailedJoinedCommand(): void
+    {
+        if ($this->ignoredFailure !== null) {
+            throw $this->ignoredFailure;
+        }
     }
 
     /**

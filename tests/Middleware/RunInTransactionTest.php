@@ -16,7 +16,6 @@ use App\Bus\Exceptions\CommandRefused;
 use App\Bus\Exceptions\CommandTransactionMismatch;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\Exceptions\ExplicitTransactionInCommand;
-use App\Bus\Exceptions\NestedCommandFailureIgnored;
 use App\Bus\Exceptions\RaisedOutsideUnit;
 use App\Bus\ListenerRegistry;
 use App\Bus\OutsideCommandAllowance;
@@ -148,7 +147,7 @@ final class RunInTransactionTest extends TestCase
         try {
             $this->app->make(CommandBus::class)->run(new IgnoreFailedNoteCommand('half'));
             $this->fail('The ignored failure was let through.');
-        } catch (NestedCommandFailureIgnored) {
+        } catch (EventUnitRefused) {
             $this->assertSame(0, $this->rowCount());
         }
     }

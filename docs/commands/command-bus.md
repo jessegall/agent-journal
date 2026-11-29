@@ -216,7 +216,7 @@ whole command, three attempts at most, then `App\Bus\Exceptions\CommandRetryExha
 and is refused with `App\Bus\Exceptions\CommandTransactionMismatch` otherwise, as it is for a transaction the bus did not
 open. A handler that opens a transaction itself is refused with `App\Bus\Exceptions\ExplicitTransactionInCommand`, and a
 handler that catches a failed inner command and goes on fails the whole command with
-`App\Bus\Exceptions\NestedCommandFailureIgnored`. An exception a caller may be shown implements
+`App\Bus\Exceptions\EventUnitRefused` (ignoredFailure). An exception a caller may be shown implements
 `App\Bus\Contracts\CommandRefusal`.
 
 ## Facts: raised, required, held and released

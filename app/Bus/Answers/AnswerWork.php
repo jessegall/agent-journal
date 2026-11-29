@@ -102,14 +102,14 @@ final class AnswerWork
     }
 
     /**
-     * Refuses to go on when the attempt spent its limit, a joined command failed or the unit failed.
+     * Refuses to go on when the attempt spent its limit or the unit failed.
      *
      * @throws EventUnitRefused
      */
-    public function assertHealthy(EventUnit $unit, string|null $failedJoinedCommand): void
+    public function assertHealthy(EventUnit $unit): void
     {
-        if ($this->parts > self::MOST_PARTS_PER_ATTEMPT || $failedJoinedCommand !== null || $unit->hasFailed()) {
-            throw EventUnitRefused::failedBeforeCommit($failedJoinedCommand ?? 'the attempt');
+        if ($this->parts > self::MOST_PARTS_PER_ATTEMPT || $unit->hasFailed()) {
+            throw EventUnitRefused::failedBeforeCommit('the attempt');
         }
     }
 

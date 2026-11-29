@@ -17,6 +17,17 @@ final class EventUnitRefused extends RuntimeException
         return new self("{$command} cannot commit: a command or transaction listener of its transaction failed.");
     }
 
+    /**
+     * A command joined to the outer one failed and the outer handler caught it and went on: half of it would commit.
+     */
+    public static function ignoredFailure(string $outer, string $inner): self
+    {
+        return new self(
+            "The command {$inner}, dispatched inside {$outer}, failed and {$outer} caught it and went on; without a "
+                ."savepoint half of {$inner} would commit, so let the failure end the whole command.",
+        );
+    }
+
     public static function nothingPending(): self
     {
         return new self('The event unit was asked for a pending fact while none waits.');

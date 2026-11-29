@@ -12,7 +12,6 @@ use App\Bus\Contracts\RetriedConflict;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\Exceptions\CommandRetryExhausted;
 use App\Bus\Exceptions\CommandTransactionMismatch;
-use App\Bus\Exceptions\NestedCommandFailureIgnored;
 use App\Bus\OuterTransactionOwner;
 use App\Bus\RunningCommand;
 use App\Reads\ReadMeter;
@@ -153,11 +152,7 @@ final readonly class RunInTransaction implements CommandMiddleware
                 $this->database->statement("SET LOCAL lock_timeout = '{$deadline->lockMilliseconds()}ms'");
                 $this->database->statement("SET LOCAL statement_timeout = '{$deadline->milliseconds}ms'");
                 $commandReply = $this->running->running($call, $isolation, fn () => $this->finishing($call, $next));
-                $failed = $this->running->failedJoinedCommand();
-
-                if ($failed !== null) {
-                    throw NestedCommandFailureIgnored::for($call->name(), $failed);
-                }
+                $this->running->assertNoFailedJoinedCommand();
 
                 return $commandReply;
             },

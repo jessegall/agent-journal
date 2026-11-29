@@ -120,7 +120,7 @@ final class StopCompletionTest extends TestCase
 
     public function test_a_cancel_stops_the_runtime(): void
     {
-        [, $opened] = $this->openRuntime();
+        [, $opened] = $this->openRuntime(driverType: DriverType::Headless);
         $session = AgentSession::query()->findOrFail($opened->sessionId);
 
         $this->asOwner(new CancelSessionStartCommand($session->agent_id, $session->id, 'cancel-1'));

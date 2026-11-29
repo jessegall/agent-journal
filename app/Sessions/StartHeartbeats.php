@@ -117,7 +117,7 @@ final readonly class StartHeartbeats implements StartHeartbeatsContract
             }
         } catch (CommandRefusal $refusal) {
             // A failed joined child poisoned the transaction, so its refusal cannot commit as the start's reason.
-            if ($this->running->failedJoinedCommand() !== null) {
+            if ($this->running->hasFailedJoinedCommand()) {
                 throw $refusal;
             }
 
