@@ -3568,7 +3568,7 @@ NOTE_CARDS.push(...R7_NOTES);
 if(dn)dn.insertAdjacentHTML('beforeend',R7_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
 
 /* =====================================================================================================================
-   Round 8: a chat's technical details (user 32033). Quiet debug lines in the chat's own flow, and a Technical details
+   Round 8: a chat's technical details (user 32033). Quiet debug lines in the chat's own flow, and a Log
    panel with the full log of the agent's starts, processes, wakes, retries and failures, newest first.
    ===================================================================================================================== */
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -3638,10 +3638,10 @@ function techCount(c){return (TECH[c]||[]).reduce((n,s)=>n+s.ev.filter(e=>e.bad&
 
 /* ---- The lines in the chat ---------------------------------------------------------------------------------------- */
 EXTRA_KIND.dbg=(c,m)=>{const s=(TECH[c]||[]).find(x=>x.n===m[1]),e=s&&s.ev.find(x=>x.id===m[2]);if(!e)return '';
-  if(e.end)return `<div class="dbgend" role="status">${I('alert','s14')}<span>${esc(e.x)}: ${esc(e.why)}</span><button class="lk8" data-techopen="${c}:${e.id}" data-fk="techend:${e.id}">Technical details</button><button class="lk8" data-techacct>Sign in again</button></div>`;
+  if(e.end)return `<div class="dbgend" role="status">${I('alert','s14')}<span>${esc(e.x)}: ${esc(e.why)}</span><button class="lk8" data-techopen="${c}:${e.id}" data-fk="techend:${e.id}">Log</button><button class="lk8" data-techacct>Sign in again</button></div>`;
   const mk=e.live?'<span class="spin" aria-hidden="true"></span>':'<span class="dt"></span>';
   const wait=e.wait!=null?` · <span class="cd">next in ${e.wait} s</span>`:'';
-  return `<button class="dbg${e.bad?' bad':''}" data-techopen="${c}:${e.id}" data-fk="dbg:${e.id}" title="Open the technical details"${e.live||e.wait!=null?' role="status"':''}><span class="tm">${e.t.slice(0,5)}</span><span class="mk8">${mk}</span><span class="tx">${esc(e.live?e.pend:e.x)}${e.d&&!e.live?` <i>· ${esc(e.d)}</i>`:''}${wait}</span></button>`};
+  return `<button class="dbg${e.bad?' bad':''}" data-techopen="${c}:${e.id}" data-fk="dbg:${e.id}" title="Open the log"${e.live||e.wait!=null?' role="status"':''}><span class="tm">${e.t.slice(0,5)}</span><span class="mk8">${mk}</span><span class="tx">${esc(e.live?e.pend:e.x)}${e.d&&!e.live?` <i>· ${esc(e.d)}</i>`:''}${wait}</span></button>`};
 const r8Turn=turnKey;turnKey=function(c,m){return m[0]==='dbg'?'ag':r8Turn(c,m)};
 
 /* ---- The panel ---------------------------------------------------------------------------------------------------- */
@@ -3654,15 +3654,15 @@ ABOVE_COMPOSER.push(c=>{if(!CPANEL||CPANEL.kind!=='tech'||CPANEL.conv!==c)return
     return `<div class="tg8"><b>Start ${s.n}</b><span>${s.day} ${s.at}</span>${st}</div>`+ev.map(e=>{const can=!!e.why,open=can&&TOPEN[e.id];
       return `<button class="trow${e.bad?' bad':''}${can?' can':''}" data-trow="${e.id}" data-fk="trow:${e.id}" ${can?`aria-expanded="${!!open}"`:'tabindex="-1"'} ${TSEL===e.id?'data-hot':''}><span class="tm">${e.t}</span><span class="mk8">${e.live?'<span class="spin" aria-hidden="true"></span>':'<span class="dt"></span>'}</span><span>${esc(e.live?e.pend:e.x)}${e.d&&!e.live?`<small>${esc(e.d)}</small>`:''}${e.wait!=null?`<small>The next try in ${e.wait} s</small>`:''}</span></button>`
         +(open?`<div class="ex8"><div class="lab">Reason</div>${esc(e.why)}<div class="lab">Evidence</div><pre>${e.proof.map(esc).join('\n')}</pre><div class="acts8"><button class="btn sm bordered" data-tcopy="${e.id}">${I('copy','s14')}Copy the evidence</button></div></div>`:'')}).join('')}).join('');
-  return `<aside class="cpanel" role="dialog" aria-label="${esc(nm)}'s technical details" data-cpanel data-tech><div class="cphead">${I('pulse','s14')}<b>Technical details</b><small style="color:var(--text-3);font-size:var(--text-meta)">${esc(nm)} · newest first</small><span style="flex:1"></span><button class="ib" data-cpclose data-fk="cpclose" aria-label="Close the technical details" title="Close · Esc">${I('close','s14')}</button></div>
+  return `<aside class="cpanel" role="dialog" aria-label="${esc(nm)}'s log" data-cpanel data-tech><div class="cphead">${I('pulse','s14')}<b>Log</b><small style="color:var(--text-3);font-size:var(--text-meta)">${esc(nm)} · newest first</small><span style="flex:1"></span><button class="ib" data-cpclose data-fk="cpclose" aria-label="Close the log" title="Close · Esc">${I('close','s14')}</button></div>
     <div class="tf8" role="group" aria-label="Show"><button data-tfilt="all" data-fk="tfilt:all" aria-pressed="${TFILT==='all'}">Everything</button><button data-tfilt="bad" data-fk="tfilt:bad" aria-pressed="${TFILT==='bad'}">Failures${bad?' '+bad:''}</button></div>
     <div class="cpbody" data-keepscroll="cpbody">${rows||`<div class="empty"><b>No failures</b>Every start, process and wake of ${esc(nm)} went through.</div>`}</div>
     <div class="tfoot8">Starts, processes, wakes and retries of the last 30 days<span style="flex:1"></span><button class="btn sm" data-tcopyall>${I('copy','s14')}Copy all</button></div></aside>`});
 
 /* The agent row gets a quiet button for it, red while the latest start failed; the chat list's foot names it too. */
 const r8Row=row7;row7=function(c){const h=r8Row(c);if(isGroup(c)||!TECH[c])return h;const s=curStart(c),bad=s&&s.fail,on=CPANEL&&CPANEL.kind==='tech'&&CPANEL.conv===c;
-  return h.replace('<button class="chip7"',`<button class="ib tech8${bad?' bad':''}" data-techopen="${c}:" data-fk="techbtn:${c}" aria-expanded="${!!on}" aria-label="Technical details of ${esc(mainName(c))}${bad?': the last start failed':''}" title="Technical details · starts, processes, wakes and retries">${I('pulse','s14')}</button><button class="chip7"`)};
-const r8Pick=pickHtml;pickHtml=function(){return r8Pick().replace('<button class="btn sm" data-pswitch','<button class="btn sm" data-ptech>'+I('pulse','s14')+'Technical details</button><button class="btn sm" data-pswitch')};
+  return h.replace('<button class="chip7"',`<button class="ib tech8${bad?' bad':''}" data-techopen="${c}:" data-fk="techbtn:${c}" aria-expanded="${!!on}" aria-label="Log of ${esc(mainName(c))}${bad?': the last start failed':''}" title="Log · starts, processes, wakes and retries">${I('pulse','s14')}</button><button class="chip7"`)};
+const r8Pick=pickHtml;pickHtml=function(){return r8Pick().replace('<button class="btn sm" data-pswitch','<button class="btn sm" data-ptech>'+I('pulse','s14')+'Log</button><button class="btn sm" data-pswitch')};
 const r8Draw=drawPick;drawPick=function(){r8Draw();const g=$('#cpick'),b=g&&$('[data-ptech]',g);if(b)b.onclick=()=>{const c=A.mainConv;closePick();openTech(c)}};
 
 WIRE_EXTRA.push(on=>{
@@ -3710,9 +3710,9 @@ const TECH_PLANS={
     {end:true,x:'Agent 1 did not start after 3 tries',why:'Claude Code refused the sign-in of Work (Max)'}]}};
 
 Object.assign(STEPS,{
-  tech1:['22 · A healthy start','Agent 1 is asleep; you send a message. Small lines in the chat\'s own quiet style say what the journal does around it, each with its time: container started, image pulled, sign-in checked, process started, turn opened. Then Agent 1 answers. Click a line, the pulse button beside the agent\'s name, or Technical details in its chat list: a panel shows the full log, newest first, with this start above the earlier ones.'],
-  tech2:['23 · A start that retries','The wake fails once: the line turns red, says why and counts down to the next try (attempt 1 of 3 · next in 10 s; the waits run four times faster here). The second try wakes it, the turn opens and Agent 1 answers. In Technical details the failed wake opens to its reason and evidence.'],
-  tech3:['24 · A start that fails','Claude Code exits at once on each of three tries, the waits growing (10 s, then 20 s). After the third the chat says so in one red line with the reason, Technical details and Sign in again; your message reads Not delivered, the agent\'s state Start failed with Try again, and the pulse button turns red. Failures in the panel shows only the three. Try again here goes through.']});
+  tech1:['22 · A healthy start','Agent 1 is asleep; you send a message. Small lines in the chat\'s own quiet style say what the journal does around it, each with its time: container started, image pulled, sign-in checked, process started, turn opened. Then Agent 1 answers. Click a line, the pulse button beside the agent\'s name, or Log in its chat list: a panel shows the full log, newest first, with this start above the earlier ones.'],
+  tech2:['23 · A start that retries','The wake fails once: the line turns red, says why and counts down to the next try (attempt 1 of 3 · next in 10 s; the waits run four times faster here). The second try wakes it, the turn opens and Agent 1 answers. In Log the failed wake opens to its reason and evidence.'],
+  tech3:['24 · A start that fails','Claude Code exits at once on each of three tries, the waits growing (10 s, then 20 s). After the third the chat says so in one red line with the reason, Log and Sign in again; your message reads Not delivered, the agent\'s state Start failed with Try again, and the pulse button turns red. Failures in the panel shows only the three. Try again here goes through.']});
 ['tech1','tech2','tech3'].forEach(k=>{Object.defineProperty(STEPS[k],2,{get:()=>`<button class="tbtn" data-techplay>▶ Play again</button>`});
   const b=document.createElement('button');b.dataset.k=k;b.textContent=STEPS[k][0];b.onclick=()=>{step=k;page='home';load()};$('#steps').append(b)});
 const TECH_BASE=()=>[['day','Today'],['me','Plan the notifications bell.'],['ag','11:18','Plan 56 is filed: four tasks, the bell first. I\'ll wait for you.']];
@@ -3727,8 +3727,8 @@ WIRE_EXTRA.push(on=>{if(step!=='tech3')return;
     techPlay('main',{from:150,reply:'I\'m running now. Looking at the toast at 360 px.',steps:[UP,CACHED,{...SIGN,d:'Work (Max) · signed in again at 14:33'},PROC(48302),OPEN]})};
   on('[data-st7retry]',b=>b.onclick=again);on('[data-dlretry]',b=>b.onclick=again)});
 
-const R8_NOTES=[['Debug lines in the chat (round 8)','What the journal does around an agent sits in its chat as small lines in the activity style: the time in mono, a dot, then the event in plain words (Container started · journal-agent-1 · 0.9 s). A line in progress has a spinner; a failure is red and counts down to the next try (attempt 1 of 3 · next in 10 s). A start that gives up ends in one red line with its reason, Technical details and Sign in again. Every line opens the panel at its own entry.'],
-  ['Technical details','A panel inside the chat, like Memories: opened from the pulse button beside the agent\'s name (red while the last start failed), from Technical details at the chat list\'s foot, or from any debug line. Everything or Failures; the log grouped by start, newest first, each start with its outcome (Started, Started on attempt 2 of 3, Failed after 3 tries). A failure opens to its reason and its evidence (command, stderr, exit status, container, account), with Copy the evidence; Copy all copies the log. ↑ ↓ move between failures, Esc closes.']];
+const R8_NOTES=[['Debug lines in the chat (round 8)','What the journal does around an agent sits in its chat as small lines in the activity style: the time in mono, a dot, then the event in plain words (Container started · journal-agent-1 · 0.9 s). A line in progress has a spinner; a failure is red and counts down to the next try (attempt 1 of 3 · next in 10 s). A start that gives up ends in one red line with its reason, Log and Sign in again. Every line opens the panel at its own entry.'],
+  ['Log','A panel inside the chat, like Memories: opened from the pulse button beside the agent\'s name (red while the last start failed), from Log at the chat list\'s foot, or from any debug line. Everything or Failures; the log grouped by start, newest first, each start with its outcome (Started, Started on attempt 2 of 3, Failed after 3 tries). A failure opens to its reason and its evidence (command, stderr, exit status, container, account), with Copy the evidence; Copy all copies the log. ↑ ↓ move between failures, Esc closes.']];
 NOTE_CARDS.push(...R8_NOTES);
 if(dn)dn.insertAdjacentHTML('beforeend',R8_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
 
@@ -4653,7 +4653,7 @@ if(dn)dn.insertAdjacentHTML('beforeend',R10_NOTES.map(([t,x])=>`<div><b>${t}</b>
 
 /* =====================================================================================================================
    Round 12 (users 33139, 33141). The agent's menu holds only that agent: its model, its effort, Switch driver,
-   Memories and End session; no search, no chat list, no Technical details, no working state. One status dot shows an
+   Memories and End session; no search, no chat list, no Log, no working state. One status dot shows an
    agent's state everywhere a spinner did: blue working, gray idle, red failed, orange waiting on you or blocked.
    Finding a chat or an agent moves to a Find button in the chat bar (⌥F).
    ===================================================================================================================== */
@@ -4799,14 +4799,14 @@ pickHtml=function(){return r11Pick().replace(/<div class="pacts"[\s\S]*?<\/div>/
 
 /* ---- The steps ---------------------------------------------------------------------------------------------------- */
 STEPS.many[1]=STEPS.many[1].replace('Click the agent\'s name above the composer, or the caret on the chosen tab (or ⌥F),','Click Find, the search button in the chat bar (or ⌥F),');
-STEPS.amenu=['35 · The agent\'s menu and its state','Tabs and chat list rows carry no dot: the agent\'s driver mark, 12 px, is its state. Agent 1 is idle: its mark in gray, faint. Agent 2 works: its mark in its own colour, breathing very slowly (still when the system asks for less motion). Agent 3 failed: a gray mark with a tiny red badge on its corner. Designer 262 waits on you: a tiny amber triangle there. The dot stays only on the line above the composer, beside its words, in a quieter blue. Agent 1\'s menu is open, from its name above the composer: its driver, then Model and Effort, each on its own line, then Switch driver and Memories, each with a line under it, and below a divider End session in red, which asks in a dialog before it ends anything. It shows no working state and no search: Find, the search button in the chat bar (⌥F), finds a chat or an agent. Technical details stays the pulse button beside the agent\'s name.',''];
+STEPS.amenu=['35 · The agent\'s menu and its state','Tabs and chat list rows carry no dot: the agent\'s driver mark, 12 px, is its state. Agent 1 is idle: its mark in gray, faint. Agent 2 works: its mark in its own colour, breathing very slowly (still when the system asks for less motion). Agent 3 failed: a gray mark with a tiny red badge on its corner. Designer 262 waits on you: a tiny amber triangle there. The dot stays only on the line above the composer, beside its words, in a quieter blue. Agent 1\'s menu is open, from its name above the composer: its driver, then Model and Effort, each on its own line, then Switch driver and Memories, each with a line under it, and below a divider End session in red, which asks in a dialog before it ends anything. It shows no working state and no search: Find, the search button in the chat bar (⌥F), finds a chat or an agent. Log stays the pulse button beside the agent\'s name.',''];
 LOADERS.push(()=>{AM=null;ED=null;if(step!=='amenu')return;seed();STATE.m2='Working on task 1702';STATE.m3='Start failed · Codex team key reached its usage limit';
   MC.open=['main','m2','m3','h262'];MC.seen=['main','m2','m3','h262'];A.mainConv='main';setTimeout(()=>{if(step==='amenu'&&!AM)chipOpen('main')},80)});
 Object.defineProperty(STEPS.amenu,2,{get:()=>`<button class="tbtn" data-ammode>${mode==='dark'?'Show it light':'Show it dark'}</button> <button class="tbtn" data-amclose>${AM?'Close the menu':'Open the menu'}</button>`});
 AFTER_RENDER.push(()=>{const sl=$('#sLine');if(!sl)return;const md=$('[data-ammode]',sl);if(md)md.onclick=()=>setMode(mode==='dark'?'light':'dark');
   const cl=$('[data-amclose]',sl);if(cl)cl.onclick=()=>{if(AM)amShut(false);else chipOpen(A.mainConv)}});
 {const b=document.createElement('button');b.dataset.k='amenu';b.textContent=STEPS.amenu[0];b.onclick=()=>{step='amenu';page='home';load()};$('#steps').append(b)}
-const R12_NOTES=[['The agent\'s menu (round 12)','Opened from the agent\'s name above the composer, it holds only that agent: its name and driver, Model and Effort on lines of their own (a change holds from the next turn, or the next session), Switch driver and Memories with a line each, then below a divider End session in red text with a red icon. End session opens a dialog, “End Agent 1\'s session?”, saying what stays (the chat, its memories, its files) and that the next message starts a new session; Cancel is focused first, End session is the red button and shows Ending… while it works. No search, no chat list, no Technical details (the pulse button beside the name), no working state (the line left of the composer has it). ↑ ↓ move, Esc returns to the name.'],
+const R12_NOTES=[['The agent\'s menu (round 12)','Opened from the agent\'s name above the composer, it holds only that agent: its name and driver, Model and Effort on lines of their own (a change holds from the next turn, or the next session), Switch driver and Memories with a line each, then below a divider End session in red text with a red icon. End session opens a dialog, “End Agent 1\'s session?”, saying what stays (the chat, its memories, its files) and that the next message starts a new session; Cancel is focused first, End session is the red button and shows Ending… while it works. No search, no chat list, no Log (the pulse button beside the name), no working state (the line left of the composer has it). ↑ ↓ move, Esc returns to the name.'],
   ['One status dot','Blue working (also starting), gray idle (also asleep or ended), red failed, orange waiting on you or blocked (a question, a terminal prompt). The same dot in the tabs, the chat list rows, the helpers list and the line left of the composer; its word is its label and its title. Tokens --status-working, --status-idle, --status-failed (the danger token) and --status-waiting, set for light and dark.'],
   ['Find a chat or an agent','A search button on the right of the chat bar, before the layout buttons (⌥F), opens the chat list: search, filters, the chats, New chat at its foot. The chosen tab has no caret any more, and the agent\'s menu no longer holds the list.']];
 NOTE_CARDS.push(...R12_NOTES);
@@ -4949,8 +4949,8 @@ sendMessage=function(c,t,extra){const n=CONV[c]?CONV[c].msgs.length:0,out=r18Sen
 /* The step: a short chat that starts at the top, a send, and a reply that streams in. */
 const REPLY19=['Starts now retry on their own when the cause can pass. The journal waits ten seconds, then twenty, then forty, and the line under the agent\'s name counts down to the next try, so you can see it is waiting rather than stuck.',
   'A cause that cannot pass is not retried: a signed-out account, a missing image or a project that was unlinked fail at once and say why, so nothing waits for a fix that will not come by itself.',
-  'Three tries is the most. After the third the chat says so in one red line, with the reason and Technical details beside it, and the agent stays idle until you send again or change its driver.',
-  'Each try is its own line in Technical details, newest first, with when it started, how long it ran and what ended it. A retry that worked leaves its earlier failures there too, quietly, in case they matter later.',
+  'Three tries is the most. After the third the chat says so in one red line, with the reason and Log beside it, and the agent stays idle until you send again or change its driver.',
+  'Each try is its own line in Log, newest first, with when it started, how long it ran and what ended it. A retry that worked leaves its earlier failures there too, quietly, in case they matter later.',
   'While a start waits, messages you send are kept and delivered once the agent runs; nothing you type is lost, and the ticks under them say when it has them.',
   'If you would rather it did not retry for a while, Stop the turn ends the wait, and the next message you send starts fresh.'];
 let RUN19=0;
@@ -4979,7 +4979,7 @@ if(dn)dn.insertAdjacentHTML('beforeend',R19_NOTES.map(([t,x])=>`<div><b>${t}</b>
 
 /* =====================================================================================================================
    Round 20: a new chat starting (user 33431). No composer yet: the chat shows, centred both ways, that it is starting,
-   with each step it is on, and a Technical details disclosure only this state offers. The composer comes when ready.
+   with each step it is on, and a Log disclosure only this state offers. The composer comes when ready.
    ===================================================================================================================== */
 {
 const BOOT={};
@@ -4992,22 +4992,22 @@ function bootHtml(c){const b=BOOT[c],nm=esc(MEM[agentOf(c)].name),P=PROG[progOf(
     <span class="mk15 bk20" data-st="working">${P.mk('s14')}</span>
     <h3>Starting ${nm}</h3>
     <ol class="bl20">${BOOT_STEPS.map(row).join('')}</ol>
-    <button type="button" class="lk td20" data-boottech="${c}" data-fk="boottech:${c}" aria-expanded="${b.open}" aria-controls="bt20-${c}">Technical details${I('caret','s13')}</button>
-    ${b.open?`<div class="tl20" id="bt20-${c}">${b.log.map(([t,x,y])=>`<div><span class="tm">${t}</span><span>${esc(x)}</span><span class="m14">${esc(y)}</span></div>`).join('')||'<div><span class="m14">Nothing yet</span></div>'}</div>`:''}
+    <button type="button" class="lk td20" data-boottech="${c}" data-fk="boottech:${c}" aria-expanded="${b.open}" aria-controls="bt20-${c}">Log${I('caret','s13')}</button>
+    ${b.open?`<div class="tl20" id="bt20-${c}">${b.log.map(([t,x,y])=>`<div class="dbg"><span class="tm">${t.slice(0,5)}</span><span class="mk8"><span class="dt"></span></span><span class="tx">${esc(x)} <i>· ${esc(y)}</i></span></div>`).join('')||'<div class="dbg"><span class="tx"><i>Nothing yet</i></span></div>'}</div>`:''}
   </div>`}
 const r19Chat=chatHtml;
 chatHtml=function(c){if(BOOT[c]&&BOOT[c].phase<3)return bootHtml(c);return r19Chat(c)};
 const r19Composer=composer;
 composer=function(c){if(BOOT[c]&&BOOT[c].phase<3)return '';return r19Composer(c)};
 const clock=()=>{const d=new Date();return [d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':')};
-/* Plays the start: each step a moment, its log line under Technical details, then the composer. */
+/* Plays the start: each step a moment, its log line under Log, then the composer. */
 window.bootChat=function(c){const run={};BOOT[c]={phase:0,open:false,log:[],run};STATE[c]='Starting';render();
   const next=i=>{const b=BOOT[c];if(!b||b.run!==run||!CONV[c])return;b.log.push([clock(),...BOOT_LOG[i]]);
     if(i<2){b.phase=i+1;STATE[c]=i===0?'Starting the agent':'Starting · verifying';render();setTimeout(()=>next(i+1),i===0?1800:900);return}
     b.phase=3;STATE[c]='Idle · waits for you';CONV[c].msgs.push(['ag','now',`${MEM[agentOf(c)].name} here. What should I work on?`]);render();focusFk('compose:'+c)};
   setTimeout(()=>next(0),1600)};
 WIRE_EXTRA.push(on=>on('[data-boottech]',b=>b.onclick=()=>{const k=BOOT[b.dataset.boottech];if(!k)return;k.open=!k.open;render();focusFk('boottech:'+b.dataset.boottech)}));
-STEPS.boot20=['39 · A new chat starting','Agent 4 was just started from New chat. Until it is ready there is no composer: the chat shows, centred both ways, Starting Agent 4 with its mark breathing, and its three steps, Preparing, Starting the agent and Ready, each ticked as it passes. Under them a Technical details disclosure, closed by default and offered only here: open it for one quiet line per step with its time. When it is ready the composer appears, focused, and Agent 4 says hello. Every chat started from New chat opens this way.',''];
+STEPS.boot20=['39 · A new chat starting','Agent 4 was just started from New chat. Until it is ready there is no composer: the chat shows, centred both ways, Starting Agent 4 with its mark breathing, and its three steps, Preparing, Starting the agent and Ready, each ticked as it passes. Under them a Log disclosure, closed by default and offered only here: open it for one quiet line per step with its time. When it is ready the composer appears, focused, and Agent 4 says hello. Every chat started from New chat opens this way.',''];
 Object.defineProperty(STEPS.boot20,2,{get:()=>`<button class="tbtn" data-again20>Play again</button>`});
 LOADERS.push(()=>{Object.keys(BOOT).forEach(k=>delete BOOT[k]);if(step!=='boot20')return;seed();
   const c=newChat7(),a=agentOf(c),n=PK[c].n;delete PK[c];delete NOSESS[c];MEM[a].name='Agent '+n;CONV[c].name='Agent '+n;MAINS.add(a);
@@ -5016,6 +5016,9 @@ AFTER_RENDER.push(()=>{const sl=$('#sLine');if(!sl)return;const g=$('[data-again
 {const b=document.createElement('button');b.dataset.k='boot20';b.textContent=STEPS.boot20[0];b.onclick=()=>{step='boot20';page='home';load()};$('#steps').append(b)}
 document.head.insertAdjacentHTML('beforeend',`<style>
 .chat:has(.boot20){min-height:100%;justify-content:center;align-items:center}
+/* The chat scrolls without a visible scrollbar (user 33539). */
+.chatcol .scroll{scrollbar-width:none;-ms-overflow-style:none}
+.chatcol .scroll::-webkit-scrollbar{display:none;width:0;height:0}
 .boot20{display:flex;flex-direction:column;align-items:center;gap:10px;margin:auto;padding:24px 0;text-align:center;max-width:360px}
 .boot20 h3{margin:4px 0 2px;font-size:var(--text-title);font-weight:500;color:var(--text)}
 .bk20{width:28px;height:28px}.bk20 svg{width:28px;height:28px}
@@ -5027,20 +5030,24 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .bs20.now .sd12{animation:br15 3.6s ease-in-out infinite}
 .ring20{width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--text-4)}
 @media (prefers-reduced-motion:reduce){.bs20.now .sd12{animation:none}}
-.td20{display:inline-flex;align-items:center;gap:4px;margin-top:12px;font-size:var(--text-small);color:var(--text-3)}
+/* Round 22 (user 33539): the block stays centred; the log opens below it without moving it, drawn as the chat's log
+   lines; its toggle is small and faint. */
+.boot20{position:relative}
+.boot20 .td20{display:inline-flex;align-items:center;gap:3px;margin-top:10px;padding:0;font-size:var(--text-meta);color:var(--text-4);text-decoration:none}
+.boot20 .td20:hover{color:var(--text-3)}
+.boot20 .td20 .i{width:11px;height:11px;color:inherit}
 .td20[aria-expanded=true] .i{transform:rotate(180deg)}
-.tl20{width:100%;min-width:320px;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius-field);text-align:left;display:flex;flex-direction:column;gap:4px;font-size:var(--text-meta);color:var(--text-2)}
-.tl20 div{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.tl20 .tm{font-family:var(--font-mono);color:var(--text-4)}
+.tl20{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:360px;max-width:calc(100vw - 48px);margin-top:6px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.tl20 .dbg{cursor:default}
 .sr20{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>`);
-const R20_NOTES=[['A new chat starting (round 20)','Until the agent is ready the chat has no composer. Centred both ways: the driver mark breathing, Starting Agent n, and three steps (Preparing, Starting the agent, Ready), each ticked as it passes, the current one with the working dot. Under them Technical details, closed by default and only offered in this state, with one line per step and its time. When ready, the composer appears, focused, and the agent says hello.']];
+const R20_NOTES=[['A new chat starting (round 20)','Until the agent is ready the chat has no composer. Centred both ways: the driver mark breathing, Starting Agent n, and three steps (Preparing, Starting the agent, Ready), each ticked as it passes, the current one with the working dot. Under them Log, closed by default and only offered in this state, with one line per step and its time. When ready, the composer appears, focused, and the agent says hello.']];
 NOTE_CARDS.push(...R20_NOTES);
 if(dn)dn.insertAdjacentHTML('beforeend',R20_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
 }
 
 /* =====================================================================================================================
-   Round 21: Technical details in the chat's flow (user 33439). No button above the composer: each run of technical
+   Round 21: Log in the chat's flow (user 33439). No button above the composer: each run of technical
    lines becomes one full-width entry in the chat, a quiet line with its icon and count, that opens and closes in place.
    ===================================================================================================================== */
 {
@@ -5051,13 +5058,13 @@ const r20Dbg=EXTRA_KIND.dbg;
 EXTRA_KIND.dbg=(c,m)=>{const ms=CONV[c].msgs,i=ms.indexOf(m);if(i<0||!isTech(c,m))return r20Dbg(c,m);
   let f=i;while(f>0&&isTech(c,ms[f-1]))f--;const key=c+':'+f,open=!!TX21[key];let head='';
   if(f===i){let n=0,bad=false,live=false;for(let j=f;j<ms.length&&isTech(c,ms[j]);j++){n++;const e=evOf(c,ms[j]);if(e.bad)bad=true;if(e.live||e.wait!=null)live=true}
-    head=`<button type="button" class="tx21${bad?' bad':''}" data-tx21="${key}" data-fk="tx21:${key}" aria-expanded="${open}" aria-label="Technical details, ${n} ${n===1?'line':'lines'}${bad?', one failed':''}">${I('pulse','s14')}<span>Technical details</span><span class="n21">${n}</span>${live?'<span class="sd12 working" aria-hidden="true"></span>':''}<span class="ln21" aria-hidden="true"></span>${I('caret','s13')}</button>`}
+    head=`<button type="button" class="tx21${bad?' bad':''}" data-tx21="${key}" data-fk="tx21:${key}" aria-expanded="${open}" aria-label="Log, ${n} ${n===1?'line':'lines'}${bad?', one failed':''}">${I('pulse','s14')}<span>Log</span><span class="n21">${n}</span>${live?'<span class="sd12 working" aria-hidden="true"></span>':''}<span class="ln21" aria-hidden="true"></span>${I('caret','s13')}</button>`}
   return head+(open?`<div class="xl21">${r20Dbg(c,m)}</div>`:'')};
 WIRE_EXTRA.push(on=>on('[data-tx21]',b=>b.onclick=()=>{const k=b.dataset.tx21;TX21[k]=!TX21[k];render();focusFk('tx21:'+k)}));
 /* The button above the composer goes: the entry in the chat is the one way in. */
 const r20Composer=composer;
 composer=function(c){return r20Composer(c).replace(/<button class="ib tech8[\s\S]*?<\/button>/,'')};
-STEPS.tx21=['40 · Technical details in the chat','Agent 1 wakes and its start retries once. What the journal does around it is not a button above the composer any more: each run of technical lines is one entry in the chat\'s flow, full width, a quiet line with the pulse icon, Technical details and its count, and the working dot while it is still going (red when a line failed). Click it to open the lines in place, each with its time; click again to close. A start that finally failed still shows its one red line. Steps 22 to 24 show the same.',''];
+STEPS.tx21=['40 · Log in the chat','Agent 1 wakes and its start retries once. What the journal does around it is not a button above the composer any more: each run of technical lines is one entry in the chat\'s flow, full width, a quiet line with the pulse icon, Log and its count, and the working dot while it is still going (red when a line failed). Click it to open the lines in place, each with its time; click again to close. A start that finally failed still shows its one red line. Steps 22 to 24 show the same.',''];
 Object.defineProperty(STEPS.tx21,2,{get:()=>`<button class="tbtn" data-again21>Play again</button>`});
 const play21=()=>{TRUN++;CONV.main.msgs=TECH_BASE();techSeed();NOSESS.main='asleep';STATE.main='Idle';if(CPANEL&&CPANEL.kind==='tech')CPANEL=null;render();techPlay('main',TECH_PLANS.retry)};
 LOADERS.push(()=>{Object.keys(TX21).forEach(k=>delete TX21[k]);if(step!=='tx21')return;MC.open=['main'];MC.seen=['main'];A.mainConv='main';CONV.main.msgs=TECH_BASE();
@@ -5076,7 +5083,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .xl21{padding-left:22px}
 .xl21+.xl21{margin-top:-2px}
 </style>`);
-const R21_NOTES=[['Technical details in the chat (round 21)','No Technical details button above the composer. Each run of technical lines (a wake, a start and its retries) is one full-width entry in the chat\'s flow, like a memory mark: the pulse icon, Technical details, the count of lines, the working dot while it runs, red when a line failed, and a hairline to the edge. It opens the lines in place and closes again. A start that failed keeps its red line in the chat.']];
+const R21_NOTES=[['Log in the chat (round 21)','No Log button above the composer. Each run of technical lines (a wake, a start and its retries) is one full-width entry in the chat\'s flow, like a memory mark: the pulse icon, Log, the count of lines, the working dot while it runs, red when a line failed, and a hairline to the edge. It opens the lines in place and closes again. A start that failed keeps its red line in the chat.']];
 NOTE_CARDS.push(...R21_NOTES);
 if(dn)dn.insertAdjacentHTML('beforeend',R21_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
 }
