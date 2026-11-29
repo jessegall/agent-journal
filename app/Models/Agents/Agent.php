@@ -33,6 +33,7 @@ use App\Projects\Values\ProjectWorkspace;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
+use App\Values\ProjectOwner;
 use App\Values\ProjectSelection;
 use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
@@ -244,27 +245,32 @@ final class Agent extends JournalModel implements
     }
 
     /**
-     * The id of the project the agent belongs to.
+     * The owner of the agent's records, Global if it has no project.
      *
      * @throws ModelMissing when there is no such agent
      */
-    public static function resolveProjectIdOf(string $agentId): string
+    public static function resolveProjectOwnerOf(string $agentId): ProjectOwner
     {
         return self::query()
             ->whereKey($agentId)
             ->firstOr(ModelMissing::throwing()->for(self::class, $agentId))
-            ->project_id;
+            ->projectOwner();
     }
 
     /**
-     * The project of each of these agents, by agent id, in one query; an agent with no row is left out.
+     * The project owner of each of these agents, by agent id, in one query; an agent with no row is left out.
      *
      * @param  list<string>  $ids
-     * @return array<string, string>
+     * @return array<string, ProjectOwner>
      */
-    public static function resolveProjectIdsOf(array $ids): array
+    public static function resolveProjectOwnersOf(array $ids): array
     {
-        return self::query()->whereKey($ids)->limit(count($ids))->pluck('project_id', 'id')->all();
+        return self::query()
+            ->whereKey($ids)
+            ->limit(count($ids))
+            ->get()
+            ->mapWithKeys(fn (self $agent) => [$agent->id => $agent->projectOwner()])
+            ->all();
     }
 
     /**

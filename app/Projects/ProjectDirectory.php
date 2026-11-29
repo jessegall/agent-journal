@@ -26,6 +26,7 @@ use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectLocationRefused;
 use App\Projects\Values\ProjectWorkspace;
+use App\Values\ProjectOwner;
 use Carbon\CarbonImmutable;
 use PhpOption\None;
 use PhpOption\Option;
@@ -84,6 +85,13 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             return new ProjectLocationPageData([], null);
         }
 
+        $actor = $this->actors->actor();
+        $owner = $actor->isAgent() ? $this->agentProjects->projectOf($actor->id) : ProjectOwner::global();
+
+        if ($actor->isAgent() && $owner->isGlobal()) {
+            return new ProjectLocationPageData([], null);
+        }
+
         $installation = $cursor === null ? $this->installationLocation()
             ->filter(fn (ProjectLocationData $location) => self::holds($location, $search))
             ->map(fn (ProjectLocationData $location) => [$location])
@@ -91,7 +99,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
 
         $bindings = ProjectBinding::findStartLocationsAfter(
             $search,
-            $this->agentProjectId(),
+            $owner->isGlobal() ? null : $owner->projectId(),
             self::LOCATION_PAGE_MAXIMUM - count($installation),
             $cursor,
         );
@@ -283,24 +291,10 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
      */
     private function canUseProject(string $projectId): bool
     {
-        $agentProjectId = $this->agentProjectId();
-
-        return $this->projects->selection()->includes($projectId)
-            && ($agentProjectId === null || $agentProjectId === $projectId);
-    }
-
-    /**
-     * The project of the acting agent, which it may not start outside of; none for a user.
-     */
-    private function agentProjectId(): string|null
-    {
         $actor = $this->actors->actor();
 
-        if ($actor->isAgent()) {
-            return $this->agentProjects->projectIdOf($actor->id);
-        }
-
-        return null;
+        return $this->projects->selection()->includes($projectId)
+            && (! $actor->isAgent() || $this->agentProjects->projectOf($actor->id)->key() === $projectId);
     }
 
     /**

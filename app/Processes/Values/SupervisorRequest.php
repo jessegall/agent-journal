@@ -8,7 +8,7 @@ use App\Support\ActorReference;
 
 /**
  * An ask that needs a supervisor profile's subagent started: the profile, the ask that causes it, what it asks, the
- * actor that asked, who stays the cause of the start, and that actor's project, where the subagent works.
+ * actor that asked, who stays the cause of the start.
  */
 final readonly class SupervisorRequest
 {
@@ -17,6 +17,5 @@ final readonly class SupervisorRequest
         public string $askId,
         public string $body,
         public ActorReference $cause,
-        public string $projectId,
     ) {}
 }

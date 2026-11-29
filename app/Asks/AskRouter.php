@@ -12,9 +12,6 @@ use App\Models\Asks\Ask;
 use App\Models\Asks\AskLevel;
 use App\Processes\Contracts\SupervisorDispatch;
 use App\Processes\Values\SupervisorRequest;
-use App\Projects\Contracts\AgentProjects;
-use App\Projects\SelectedProject;
-use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
 use App\Support\AssignmentReference;
 use App\Values\SupervisorTarget;
@@ -31,8 +28,6 @@ final readonly class AskRouter
         private JournalAssignmentWriter $writer,
         private AskAttention $attention,
         private SupervisorDispatch $dispatch,
-        private AgentProjects $agentProjects,
-        private SelectedProject $selectedProject,
     ) {}
 
     /**
@@ -63,7 +58,6 @@ final readonly class AskRouter
                 $ask->id,
                 $ask->body,
                 $ask->actor(),
-                $this->projectIdOf($ask->actor()),
             );
 
             if ($this->dispatch->startFor($request) === SupervisorDispatchOutcome::Unavailable) {
@@ -100,17 +94,5 @@ final readonly class AskRouter
         $this->attention->retainLevel(AskLevel::create($ask, $recipient, $route->version));
 
         return AskRouteStatus::Assigned;
-    }
-
-    /**
-     * The asker's project: an agent's own, else the one selected, or the journal's own under every project.
-     */
-    private function projectIdOf(ActorReference $asker): string
-    {
-        if ($asker->isAgent()) {
-            return $this->agentProjects->projectIdOf($asker->id);
-        }
-
-        return $this->selectedProject->find()->id;
     }
 }

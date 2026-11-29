@@ -35,6 +35,7 @@ use App\Support\AgentFacts;
 use App\Support\AgentStatusDecision;
 use App\Support\HomeAgent;
 use App\Time\Contracts\ServerClock;
+use App\Values\ProjectOwner;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -203,14 +204,14 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
         return MainAgentDesignation::resolveDesignatedAgentId();
     }
 
-    public function projectIdOf(string $agentId): string
+    public function projectOf(string $agentId): ProjectOwner
     {
-        return Agent::resolveProjectIdOf($agentId);
+        return Agent::resolveProjectOwnerOf($agentId);
     }
 
-    public function projectIdsOf(array $ids): array
+    public function projectsOf(array $ids): array
     {
-        return Agent::resolveProjectIdsOf($ids);
+        return Agent::resolveProjectOwnersOf($ids);
     }
 
     /**

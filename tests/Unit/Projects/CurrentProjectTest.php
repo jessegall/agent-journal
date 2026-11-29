@@ -11,6 +11,7 @@ use App\Projects\Contracts\AgentProjects;
 use App\Projects\CurrentProject;
 use App\Support\ActorReference;
 use App\Values\InboxMemberAuthority;
+use App\Values\ProjectOwner;
 use App\Values\ProjectSelection;
 use App\Values\StackTarget;
 use App\Values\TrustedEntryAuthority;
@@ -32,6 +33,8 @@ final class CurrentProjectTest extends TestCase
     public const string PROJECT_A = '01jd8x0g9m3qz6v4k2t7r5w1cc';
 
     public const string PROJECT_B = '01jd8x0g9m3qz6v4k2t7r5w1cd';
+
+    public const string AGENT_WITHOUT_PROJECT = '01jd8x0g9m3qz6v4k2t7r5w1cf';
 
     private const string USER = '01jd8x0g9m3qz6v4k2t7r5w1ce';
 
@@ -61,6 +64,21 @@ final class CurrentProjectTest extends TestCase
         $this->assertEquals(ProjectSelection::of(self::PROJECT_A), $store->selection());
     }
 
+    public function test_an_agent_without_a_project_selects_none_even_when_pinned(): void
+    {
+        $store = $this->store();
+        $actor = ActorReference::forAgent(self::AGENT_WITHOUT_PROJECT);
+        $this->actors->set($actor, new TrustedEntryAuthority('agent'));
+
+        $this->assertEquals(ProjectSelection::none(), $store->selection());
+
+        $this->actors->set(ActorReference::system(), new TrustedEntryAuthority('engine'));
+        $inside = $store->forTarget(new StackTarget($actor->id, 'session'), $store->selection(...));
+
+        $this->assertEquals(ProjectSelection::none(), $inside);
+        $this->assertEquals(ProjectSelection::all(), $store->selection());
+    }
+
     public function test_an_agents_project_is_read_once_per_request(): void
     {
         $store = $this->store();
@@ -70,6 +88,11 @@ final class CurrentProjectTest extends TestCase
         $store->selection();
 
         $this->assertSame(1, $this->projectReads);
+
+        $store->forgetAgentProject(self::AGENT_OF_A);
+        $store->selection();
+
+        $this->assertSame(2, $this->projectReads);
     }
 
     public function test_the_journal_reads_all_projects_outside_a_pinned_target(): void
@@ -186,21 +209,22 @@ final class CurrentProjectTest extends TestCase
         {
             public function __construct(private int &$reads) {}
 
-            public function projectIdOf(string $agentId): string
+            public function projectOf(string $agentId): ProjectOwner
             {
                 $this->reads++;
 
                 return [
-                    CurrentProjectTest::AGENT_OF_A => CurrentProjectTest::PROJECT_A,
-                    CurrentProjectTest::AGENT_OF_B => CurrentProjectTest::PROJECT_B,
+                    CurrentProjectTest::AGENT_OF_A => ProjectOwner::ofProject(CurrentProjectTest::PROJECT_A),
+                    CurrentProjectTest::AGENT_OF_B => ProjectOwner::ofProject(CurrentProjectTest::PROJECT_B),
+                    CurrentProjectTest::AGENT_WITHOUT_PROJECT => ProjectOwner::global(),
                 ][$agentId];
             }
 
-            public function projectIdsOf(array $agentIds): array
+            public function projectsOf(array $agentIds): array
             {
                 $this->reads++;
 
-                return array_combine($agentIds, array_map($this->projectIdOf(...), $agentIds));
+                return array_combine($agentIds, array_map($this->projectOf(...), $agentIds));
             }
         };
     }
