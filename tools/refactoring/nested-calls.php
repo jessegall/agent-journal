@@ -25,6 +25,13 @@ require_once __DIR__.'/php-parse.php';
 /** The last calls of a chain that read rows, as against a query builder handed on as a subquery. */
 const ROW_READS = '/^(find\w*|first\w*|sole\w*|value|get|pluck|all|count|exists)$/';
 
+const ONE_ROW_READS = '/^(find\w*|first\w*|sole\w*)$/';
+
+/**
+ * What an optional row answers to: a transform of the option, not an action on the row.
+ */
+const OPTION_METHODS = '/^(map|flatMap|filter|getOrElse|getOrCall|getOrThrow|isDefined|isEmpty|forAll|orElse|get)$/';
+
 main(array_slice($argv, 1));
 
 /**
@@ -67,6 +74,11 @@ function faultsOf(string $file, Node $call): array
             .'when it is missing, then call';
     }
 
+    if ($call instanceof MethodCall && readsOneRow($call->var) && ! isOptionCall($call)) {
+        $faults[] = "{$file}:{$call->getStartLine()}\ta call on a row read in one expression: name the pair as a method "
+            .'that takes the id, such as markMessageDelivered($id)';
+    }
+
     if ($call->isFirstClassCallable()) {
         return $faults;
     }
@@ -100,6 +112,42 @@ function readsRows(Node $node): bool
     }
 
     return startsAtQuery($node);
+}
+
+/**
+ * Whether the expression reads one row: a query chain or a model's static finder whose last call finds one row.
+ */
+function readsOneRow(Node $node): bool
+{
+    if (! isCall($node) || ! $node->name instanceof Node\Identifier) {
+        return false;
+    }
+
+    if (preg_match(ONE_ROW_READS, $node->name->toString()) !== 1) {
+        return false;
+    }
+
+    return isModelFinder($node) || startsAtQuery($node);
+}
+
+function isOptionCall(MethodCall $call): bool
+{
+    return $call->name instanceof Node\Identifier && preg_match(OPTION_METHODS, $call->name->toString()) === 1;
+}
+
+/**
+ * Whether the call is a model's own static finder: a model class or, inside a model, self or static.
+ */
+function isModelFinder(Node $node): bool
+{
+    if (! $node instanceof StaticCall || ! $node->class instanceof Node\Name) {
+        return false;
+    }
+
+    $resolved = $node->class->getAttribute('resolvedName');
+    $class = $resolved instanceof Node\Name ? $resolved->toString() : $node->class->toString();
+
+    return str_contains($class, '\\Models\\') || in_array($class, ['self', 'static'], true);
 }
 
 /**
