@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Models\Connections;
 
 use App\Concerns\BoundedReads;
+use App\Concerns\Linkable;
 use App\Connections\Integrations\Enums\AttemptPhase;
-use App\Connections\Integrations\Enums\CandidateState;
+use App\Connections\Integrations\Enums\CandidateStatus;
 use App\Events\Connections\IntegrationCandidateChanged;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -24,7 +27,7 @@ use Illuminate\Support\Str;
  * @property string $attempt_id
  * @property string $reserved_secret_ref
  * @property string $approved_policy_digest
- * @property CandidateState $state
+ * @property CandidateStatus $state
  * @property string|null $reason
  * @property string|null $subject_id
  * @property string|null $tenant_key
@@ -39,6 +42,7 @@ use Illuminate\Support\Str;
 final class IntegrationCandidate extends JournalModel implements ReadableModel
 {
     use BoundedReads;
+    use Linkable;
 
     private const int REASON_MAXIMUM = 500;
 
@@ -48,7 +52,7 @@ final class IntegrationCandidate extends JournalModel implements ReadableModel
     protected function casts(): array
     {
         return [
-            'state' => CandidateState::class,
+            'state' => CandidateStatus::class,
             'verified_at' => 'immutable_datetime',
         ];
     }
@@ -58,28 +62,31 @@ final class IntegrationCandidate extends JournalModel implements ReadableModel
     /**
      * Reserves the attempt's candidate once, under a reference the server makes; reserving again answers the same one.
      */
-    public static function reserve(ConnectAttempt $attempt, string $approvedDigest): self
+    public static function create(ConnectAttempt $attempt, string $approvedDigest): self
     {
         $candidate = new self();
         $candidate->attempt_id = $attempt->id;
         $candidate->reserved_secret_ref = 'grant-'.strtolower((string) Str::ulid());
         $candidate->approved_policy_digest = $approvedDigest;
-        $candidate->state = CandidateState::Reserved;
+        $candidate->state = CandidateStatus::Reserved;
         $candidate->setAttribute($candidate->getKeyName(), $candidate->newUniqueId());
         $candidate->insertIfAbsent();
 
-        return self::query()->where('attempt_id', $attempt->id)->sole();
+        return self::findOfAttempt($attempt->id);
     }
 
     // ----------[ Mutations ]----------
 
+    /**
+     * The candidate's grant is sealed and staged, ready for its identity read.
+     */
     public function markStaged(): void
     {
-        $this->moveTo(CandidateState::Staged);
+        $this->moveTo(CandidateStatus::Staged);
     }
 
     /**
-     * Keeps whose account the staged grant belongs to, as the provider said, for the owner to confirm.
+     * Keeps whose account the staged grant belongs to, as the provider answered, for the owner to confirm.
      */
     public function recordIdentity(string $subject, string $tenant, string $label, CarbonImmutable $now): void
     {
@@ -91,9 +98,12 @@ final class IntegrationCandidate extends JournalModel implements ReadableModel
         $this->raise(new IntegrationCandidateChanged($this->id, $this->state));
     }
 
+    /**
+     * The grant became an account: the candidate is done.
+     */
     public function markAttached(): void
     {
-        $this->moveTo(CandidateState::Attached);
+        $this->moveTo(CandidateStatus::Attached);
     }
 
     /**
@@ -102,7 +112,7 @@ final class IntegrationCandidate extends JournalModel implements ReadableModel
     public function queueCleanup(string $reason): void
     {
         $this->reason = Str::limit($reason, self::REASON_MAXIMUM - 3);
-        $this->moveTo(CandidateState::Cleanup);
+        $this->moveTo(CandidateStatus::Cleanup);
     }
 
     /**
@@ -110,7 +120,16 @@ final class IntegrationCandidate extends JournalModel implements ReadableModel
      */
     public function markRetired(): void
     {
-        $this->moveTo(CandidateState::Retired);
+        $this->moveTo(CandidateStatus::Retired);
+    }
+
+    // ----------[ Internals ]----------
+
+    private function moveTo(CandidateStatus $state): void
+    {
+        $this->state = $state;
+        $this->saveAndAssert();
+        $this->raise(new IntegrationCandidateChanged($this->id, $state));
     }
 
     // ----------[ Queries ]----------
@@ -120,15 +139,11 @@ final class IntegrationCandidate extends JournalModel implements ReadableModel
      *
      * @return Collection<int, self>
      */
-    public static function stranded(CarbonImmutable $now): Collection
+    public static function findStranded(CarbonImmutable $now): Collection
     {
         return self::query()
-            ->where('state', CandidateState::Reserved->value)
-            ->whereIn('attempt_id', fn ($attempts) => $attempts
-                ->select('id')
-                ->from('integration_attempts')
-                ->where('phase', AttemptPhase::Exchanging->value)
-                ->where('expires_at', '<=', $now))
+            ->inState(CandidateStatus::Reserved)
+            ->whoseExchangeOutlived($now)
             ->with('attempt')
             ->limit(25)
             ->get();
@@ -147,26 +162,56 @@ final class IntegrationCandidate extends JournalModel implements ReadableModel
      *
      * @return Collection<int, self>
      */
-    public static function cleanupDue(CarbonImmutable $before): Collection
+    public static function findCleanupDue(CarbonImmutable $before): Collection
     {
-        return self::query()
-            ->where('state', CandidateState::Cleanup->value)
-            ->where('updated_at', '<=', $before)
-            ->limit(25)
-            ->get();
+        return self::query()->inState(CandidateStatus::Cleanup)->unchangedSince($before)->limit(25)->get();
     }
 
     public static function findOfAttempt(string $attemptId): self
     {
-        return self::query()->where('attempt_id', $attemptId)->sole();
+        return self::query()->ofAttempt($attemptId)->firstOrFail();
     }
 
-    // ----------[ Internals ]----------
+    // ----------[ Scopes ]----------
 
-    private function moveTo(CandidateState $state): void
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inState(Builder $query, CandidateStatus $state): void
     {
-        $this->state = $state;
-        $this->saveAndAssert();
-        $this->raise(new IntegrationCandidateChanged($this->id, $state));
+        $query->where('state', $state->value);
+    }
+
+    /**
+     * The candidates whose attempt is still exchanging past its deadline.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function whoseExchangeOutlived(Builder $query, CarbonImmutable $now): void
+    {
+        $query->whereHas(
+            'attempt',
+            fn (Builder $attempts) => $attempts->inPhase(AttemptPhase::Exchanging)->dueBy($now),
+        );
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unchangedSince(Builder $query, CarbonImmutable $before): void
+    {
+        $query->where('updated_at', '<=', $before);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofAttempt(Builder $query, string $attemptId): void
+    {
+        $query->where('attempt_id', $attemptId);
     }
 }

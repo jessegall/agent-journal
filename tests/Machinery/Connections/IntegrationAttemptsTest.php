@@ -16,14 +16,16 @@ use App\Models\Connections\IntegrationCandidate;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Tests\Support\Connections\ArrangesConnectAttempts;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A Connect attempt, its application and the account it makes are kept keyed and owner-bound (doc 169 revision 5,
- * sections 6 to 8 and 13): a request id answers one attempt, a return exchanges once, another owner never takes a
- * grant family, a stale generation changes nothing, and the facts carry no secret.
+ * A Connect attempt, its application and the account it makes are kept keyed and owner-bound: a request id answers one
+ * attempt, a return exchanges once, another owner never takes a grant family, a stale generation changes nothing, and
+ * the facts carry no secret.
  */
+#[TestsMachinery(ConnectAttempt::class)]
 final class IntegrationAttemptsTest extends TestCase
 {
     use ArrangesConnectAttempts;
@@ -76,10 +78,10 @@ final class IntegrationAttemptsTest extends TestCase
 
     public function test_another_owner_never_takes_a_grant_family_already_held(): void
     {
-        ExternalAuthorization::claim($this->owner, 'https://gitlab.com', 'client-1', '42', ExternalAuthorization::NO_TENANT);
+        ExternalAuthorization::create($this->owner, 'https://gitlab.com', 'client-1', '42', ExternalAuthorization::NO_TENANT);
 
         $this->assertThrows(
-            fn () => ExternalAuthorization::claim(ActorReference::forUser('01JOTHER000000000000000002'), 'https://gitlab.com', 'client-1', '42', ExternalAuthorization::NO_TENANT),
+            fn () => ExternalAuthorization::create(ActorReference::forUser('01JOTHER000000000000000002'), 'https://gitlab.com', 'client-1', '42', ExternalAuthorization::NO_TENANT),
             IntegrationAttemptRefused::class,
         );
         $this->assertSame($this->owner->id, ExternalAuthorization::query()->sole()->owner_id);
@@ -87,9 +89,9 @@ final class IntegrationAttemptsTest extends TestCase
 
     public function test_a_new_grant_raises_the_generation_and_a_stale_disconnect_changes_nothing(): void
     {
-        $authorization = ExternalAuthorization::claim($this->owner, 'https://gitlab.com', 'client-1', '42', ExternalAuthorization::NO_TENANT);
-        IntegrationAccount::attach($this->owner, $this->application, $authorization, 'ada', ['repository.read'], 'grant-1');
-        $account = IntegrationAccount::attach($this->owner, $this->application, $authorization, 'ada', ['repository.read'], 'grant-2');
+        $authorization = ExternalAuthorization::create($this->owner, 'https://gitlab.com', 'client-1', '42', ExternalAuthorization::NO_TENANT);
+        IntegrationAccount::create($this->owner, $this->application, $authorization, 'ada', ['repository.read'], 'grant-1');
+        $account = IntegrationAccount::create($this->owner, $this->application, $authorization, 'ada', ['repository.read'], 'grant-2');
 
         $this->assertSame(2, $account->generation);
         $this->assertThrows(fn () => $account->disconnect(1), IntegrationAttemptRefused::class);
@@ -104,9 +106,9 @@ final class IntegrationAttemptsTest extends TestCase
     {
         $attempt = $this->consenting();
 
-        $first = IntegrationCandidate::reserve($attempt, $this->application->approved_policy_digest);
+        $first = IntegrationCandidate::create($attempt, $this->application->approved_policy_digest);
 
-        $this->assertSame($first->reserved_secret_ref, IntegrationCandidate::reserve($attempt, $this->application->approved_policy_digest)->reserved_secret_ref);
+        $this->assertSame($first->reserved_secret_ref, IntegrationCandidate::create($attempt, $this->application->approved_policy_digest)->reserved_secret_ref);
         $this->assertStringStartsWith('grant-', $first->reserved_secret_ref);
     }
 

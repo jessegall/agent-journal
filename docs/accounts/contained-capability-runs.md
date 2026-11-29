@@ -83,7 +83,7 @@ as the same user in the same container, and the relay's material is readable by 
 
 ## The other three
 
-callback-separation, completion-fence and stop-deadline are properties of a launched Claude Code session: its hook
+callback-separation, completion-gate and stop-deadline are properties of a launched Claude Code session: its hook
 callbacks, its completion and its Stop hook. They need a signed-in Claude Code launched in an agent container by the
 host, which the contained start of plan 37's later phases builds; their rows stay unverified until those runs are
 recorded here.

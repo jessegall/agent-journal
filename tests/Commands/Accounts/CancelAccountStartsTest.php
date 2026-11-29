@@ -42,7 +42,7 @@ use Tests\TestCase;
  * one.
  */
 #[TestsCommand(CancelAccountStartsCommand::class)]
-final class CancelAccountUsesTest extends TestCase
+final class CancelAccountStartsTest extends TestCase
 {
     use CommitsHookRows;
 

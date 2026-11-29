@@ -16,9 +16,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\TestCase;
 
 /**
- * The callback listener answers only its fixed addresses on the configured callback host (doc 169 revision 5,
- * sections 7, 9 and 12): its address comes from configuration, never from a request, and every other host, path and
- * method is refused as not found before anything of it is read.
+ * The callback listener answers only its fixed addresses on the configured callback host: its address comes from
+ * configuration, never from a request, and every other host, path and method is refused as not found before anything of
+ * it is read.
  */
 final class CallbackListenerTest extends TestCase
 {
@@ -72,9 +72,9 @@ final class CallbackListenerTest extends TestCase
         $router = $this->app->make(Router::class);
         $router->setRoutes(new RouteCollection());
         $router->group([], base_path('routes/connections/integration-callbacks.php'));
-        $ticket = str_repeat('a', 43);
+        $code = str_repeat('a', 43);
 
-        foreach (["/integrations/callback/handoff/{$ticket}", "/integrations/callback/continue/{$ticket}", '/integrations/callback/gitlab/registration'] as $path) {
+        foreach (["/integrations/callback/handoff/{$code}", "/integrations/callback/continue/{$code}", '/integrations/callback/gitlab/registration'] as $path) {
             $this->assertSame('GET', $router->getRoutes()->match(Request::create(self::ORIGIN.$path))->methods()[0]);
         }
 

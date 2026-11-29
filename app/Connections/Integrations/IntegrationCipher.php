@@ -33,15 +33,15 @@ final readonly class IntegrationCipher
         #[SensitiveParameter]
         string $plaintext,
     ): string {
-        $nonce = random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
+        $uniqueValue = random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
         $sealed = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt(
             $plaintext,
             $this->binding($reference, $registration, $generation),
-            $nonce,
+            $uniqueValue,
             $this->keyBytes(),
         );
 
-        return implode(':', [self::FORMAT, $this->keyVersion, base64_encode($nonce), base64_encode($sealed)]);
+        return implode(':', [self::FORMAT, $this->keyVersion, base64_encode($uniqueValue), base64_encode($sealed)]);
     }
 
     public function open(string $reference, string $registration, int $generation, string $sealed): string

@@ -19,7 +19,7 @@ final readonly class RetryIntegrationHandler implements CommandHandler
         $account = IntegrationAccount::findOfOwner($command->accountId, $command->dispatchedBy());
         $now = CarbonImmutable::now();
 
-        foreach (IntegrationRevocation::pendingOfAccount($account->id) as $revocation) {
+        foreach (IntegrationRevocation::findPendingOfAccount($account->id) as $revocation) {
             $revocation->dueNow($now);
         }
     }

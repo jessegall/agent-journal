@@ -7,7 +7,7 @@
   "key": "linear",
   "issuer": "{web}",
   "label": "Linear",
-  "provider": "App\\Connections\\Integrations\\ManifestProvider",
+  "provider": "App\\Connections\\Integrations\\IntegrationProvider",
   "auth": {
     "registration": "linear_prefill",
     "authorize": "{web}/oauth/authorize",

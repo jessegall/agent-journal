@@ -17,8 +17,7 @@ use Illuminate\Filesystem\Filesystem;
 use Tests\TestCase;
 
 /**
- * Modules are installed as immutable snapshots and made active in one step (doc 169 revision 5, section 5 and story
- * book 23): the same contents install once, an update keeps the release it replaced, code of a module's own needs both
+ * Modules are installed as immutable snapshots and made active in one step: the same contents install once, an update keeps the release it replaced, code of a module's own needs both
  * digests approved, and a refused or failed install leaves the active modules as they were.
  */
 final class ModuleInstallerTest extends TestCase

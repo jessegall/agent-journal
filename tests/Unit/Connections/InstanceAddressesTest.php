@@ -16,8 +16,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * A connection's addresses are resolved once from the base the owner chose (doc 169 revision 5, section 4 and story
- * book 25): the hosted service at exactly its default base, a self-hosted installation with its own prefix otherwise,
+ * A connection's addresses are resolved once from the base the owner chose: the hosted service at exactly its default base, a self-hosted installation with its own prefix otherwise,
  * and every endpoint only appends to those roots.
  */
 final class InstanceAddressesTest extends TestCase

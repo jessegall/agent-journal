@@ -91,6 +91,8 @@ final class AgentListingTest extends TestCase
 
         $this->journal->actAs('Owner');
         $listing = $this->app->make(AgentList::class);
+        // The owner's user is read once per request, so a first listing reads it before either page is measured.
+        $listing->firstPageWith([]);
 
         DB::enableQueryLog();
         $first = $listing->firstPageWith([]);

@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Models\Connections;
 
 use App\Concerns\BoundedReads;
-use App\Connections\Integrations\Enums\HookRunState;
+use App\Concerns\Linkable;
+use App\Connections\Integrations\Enums\HookRunStatus;
 use App\Events\Connections\IntegrationHookRunRecorded;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
@@ -25,7 +26,7 @@ use PhpOption\Some;
  * @property string $module
  * @property string $script
  * @property string $account_id
- * @property HookRunState $state
+ * @property HookRunStatus $state
  * @property string|null $reason
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -36,6 +37,7 @@ use PhpOption\Some;
 final class IntegrationHookRun extends JournalModel implements ReadableModel
 {
     use BoundedReads;
+    use Linkable;
 
     private const int REASON_LIMIT = 500;
 
@@ -44,7 +46,7 @@ final class IntegrationHookRun extends JournalModel implements ReadableModel
      */
     protected function casts(): array
     {
-        return ['state' => HookRunState::class];
+        return ['state' => HookRunStatus::class];
     }
 
     // ----------[ Constructors ]----------
@@ -54,7 +56,7 @@ final class IntegrationHookRun extends JournalModel implements ReadableModel
      *
      * @return Option<self>
      */
-    public static function claim(string $runKey, string $module, string $script, string $accountId): Option
+    public static function create(string $runKey, string $module, string $script, string $accountId): Option
     {
         $run = new self();
         $run->setAttribute($run->getKeyName(), $run->newUniqueId());
@@ -62,31 +64,37 @@ final class IntegrationHookRun extends JournalModel implements ReadableModel
         $run->module = $module;
         $run->script = $script;
         $run->account_id = $accountId;
-        $run->state = HookRunState::Claimed;
+        $run->state = HookRunStatus::Claimed;
 
         if (! $run->insertIfAbsent()) {
             return None::create();
         }
 
-        $run->raise(new IntegrationHookRunRecorded($run->id, $accountId, HookRunState::Claimed));
+        $run->raise(new IntegrationHookRunRecorded($run->id, $accountId, HookRunStatus::Claimed));
 
         return new Some($run);
     }
 
     // ----------[ Mutations ]----------
 
+    /**
+     * The hook's run was sent to the journal's host.
+     */
     public function markSent(): void
     {
-        $this->state = HookRunState::Sent;
+        $this->state = HookRunStatus::Sent;
         $this->saveAndAssert();
-        $this->raise(new IntegrationHookRunRecorded($this->id, $this->account_id, HookRunState::Sent));
+        $this->raise(new IntegrationHookRunRecorded($this->id, $this->account_id, HookRunStatus::Sent));
     }
 
+    /**
+     * The hook could not run: the run is kept as refused with its reason.
+     */
     public function refuse(string $reason): void
     {
-        $this->state = HookRunState::Refused;
+        $this->state = HookRunStatus::Refused;
         $this->reason = Str::limit($reason, self::REASON_LIMIT - 3);
         $this->saveAndAssert();
-        $this->raise(new IntegrationHookRunRecorded($this->id, $this->account_id, HookRunState::Refused));
+        $this->raise(new IntegrationHookRunRecorded($this->id, $this->account_id, HookRunStatus::Refused));
     }
 }

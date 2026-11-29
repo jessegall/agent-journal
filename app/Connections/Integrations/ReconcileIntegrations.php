@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 
 /**
  * The bounded background round of Connect: what a restart, a crash or a passed deadline left behind is settled, one
- * batch of each kind per round. It reads and changes rows of every owner but tells nobody another owner's data.
+ * batch of each kind per round. It reads and changes rows of every owner but notifies nobody of another owner's data.
  */
 final readonly class ReconcileIntegrations
 {
@@ -41,14 +41,14 @@ final readonly class ReconcileIntegrations
      */
     private function settleStranded(CarbonImmutable $now): void
     {
-        foreach (IntegrationCandidate::stranded($now) as $candidate) {
+        foreach (IntegrationCandidate::findStranded($now) as $candidate) {
             $this->candidates->recover($candidate, $candidate->attempt);
         }
     }
 
     private function expireAttempts(CarbonImmutable $now): void
     {
-        foreach (ConnectAttempt::overdue($now) as $attempt) {
+        foreach (ConnectAttempt::findOverdue($now) as $attempt) {
             $attempt->end(AttemptPhase::Expired, 'The connection was not finished in time; start it again.');
             $this->ingress->release($attempt->id, $now);
         }
@@ -56,14 +56,14 @@ final readonly class ReconcileIntegrations
 
     private function releaseClaims(CarbonImmutable $now): void
     {
-        foreach (IntegrationAccount::withExpiredClaim($now) as $account) {
+        foreach (IntegrationAccount::findWithExpiredClaim($now) as $account) {
             $account->releaseRefresh((string) $account->refresh_claim);
         }
     }
 
     private function retireCandidates(CarbonImmutable $now): void
     {
-        foreach (IntegrationCandidate::cleanupDue($now->subMinutes(self::CLEANUP_GRACE_MINUTES)) as $candidate) {
+        foreach (IntegrationCandidate::findCleanupDue($now->subMinutes(self::CLEANUP_GRACE_MINUTES)) as $candidate) {
             $this->secrets->retire($candidate->reserved_secret_ref);
             $candidate->markRetired();
         }

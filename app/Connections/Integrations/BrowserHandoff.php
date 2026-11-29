@@ -6,10 +6,13 @@ namespace App\Connections\Integrations;
 
 use App\Connections\Exceptions\IntegrationAttemptRefused;
 use App\Connections\Integrations\Enums\HandoffStep;
+use App\Connections\Integrations\Values\AttemptCookie;
+use App\Connections\Integrations\Values\ChallengeStep;
 use App\Models\Connections\ConnectAttempt;
 use App\Models\Connections\IntegrationApplication;
 use App\Models\Connections\IntegrationHandoff;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -21,8 +24,6 @@ use Symfony\Component\HttpFoundation\Cookie;
  */
 final readonly class BrowserHandoff
 {
-    public const string COOKIE_PREFIX = 'journal_connect_';
-
     public function __construct(
         private IntegrationSecrets $secrets,
         private ConnectPolicies $policies,
@@ -43,63 +44,57 @@ final readonly class BrowserHandoff
     }
 
     /**
-     * On the callback origin: spends the handoff ticket, gives this browser the attempt's cookie and sends it back to
+     * On the callback origin: spends the handoff code, gives this browser the attempt's cookie and sends it back to
      * the owner's tab to confirm.
-     *
-     * @return array{string, Cookie}
      */
-    public function handoff(string $ticket, CarbonImmutable $now): array
+    public function handoff(string $code, CarbonImmutable $now): ChallengeStep
     {
-        $attempt = IntegrationHandoff::spend($ticket, HandoffStep::Handoff, $now, function (ConnectAttempt $attempt): void {
+        $attempt = $this->spend($code, HandoffStep::Handoff, $now, function (ConnectAttempt $attempt): void {
             if ($attempt->phase->hasEnded()) {
-                throw IntegrationAttemptRefused::ticketSpent();
+                throw IntegrationAttemptRefused::codeSpent();
             }
         });
         $browser = Str::random(43);
         $attempt->bindBrowser(hash('sha256', $browser));
-        $challenge = IntegrationHandoff::mint($attempt, HandoffStep::Challenge, $now);
-        $cookie = Cookie::create(self::COOKIE_PREFIX.$attempt->id, $browser)
-            ->withExpires($attempt->expires_at)
-            ->withPath(CallbackAddress::PREFIX)
-            ->withSecure()
-            ->withHttpOnly()
-            ->withSameSite(Cookie::SAMESITE_LAX);
+        $challenge = IntegrationHandoff::create($attempt, HandoffStep::Challenge, $now);
+        $address = rtrim($this->journalAddress, '/')."/project-connections/integrations/challenge/{$challenge}";
 
-        return [rtrim($this->journalAddress, '/')."/project-connections/integrations/challenge/{$challenge}", $cookie];
+        $cookie = new AttemptCookie($attempt->id, $browser);
+
+        return new ChallengeStep($address, $cookie, $attempt->expires_at->getTimestamp());
     }
 
     /**
      * On the owner's tab: spends the challenge for the owner who started the attempt and sends the browser on.
      */
-    public function challenge(string $ticket, string $ownerType, string $ownerId, CarbonImmutable $now): string
+    public function challenge(string $code, string $ownerType, string $ownerId, CarbonImmutable $now): string
     {
         $isOwner = function (ConnectAttempt $attempt) use ($ownerType, $ownerId): void {
             if ($attempt->owner_type !== $ownerType || $attempt->owner_id !== $ownerId) {
                 throw IntegrationAttemptRefused::browserMismatch();
             }
         };
-        $attempt = IntegrationHandoff::spend($ticket, HandoffStep::Challenge, $now, $isOwner);
+        $attempt = $this->spend($code, HandoffStep::Challenge, $now, $isOwner);
 
         return $this->stepUrl($attempt, HandoffStep::Continue, $now);
     }
 
     /**
-     * On the callback origin: spends the continue ticket with the attempt's cookie, then opens the provider's consent.
+     * On the callback origin: spends the continue code with the attempt's cookie, then opens the provider's consent.
+     *
+     * @param  list<AttemptCookie>  $cookies  the attempt cookies the browser sent, one of which must be this attempt's
      */
-    /**
-     * @param  array<string, string>  $cookies  the cookies the browser sent, one of which must be this attempt's
-     */
-    public function continue(string $ticket, array $cookies, CarbonImmutable $now): string
+    public function continue(string $code, array $cookies, CarbonImmutable $now): string
     {
         $browser = '';
         $isOwnBrowser = function (ConnectAttempt $attempt) use ($cookies, &$browser): void {
-            $browser = $cookies[self::COOKIE_PREFIX.$attempt->id] ?? throw IntegrationAttemptRefused::browserMismatch();
+            $browser = AttemptCookie::browserOf($cookies, $attempt->id);
 
             if (! hash_equals((string) $attempt->browser_digest, hash('sha256', $browser))) {
                 throw IntegrationAttemptRefused::browserMismatch();
             }
         };
-        $attempt = IntegrationHandoff::spend($ticket, HandoffStep::Continue, $now, $isOwnBrowser);
+        $attempt = $this->spend($code, HandoffStep::Continue, $now, $isOwnBrowser);
         $application = IntegrationApplication::query()->findOrFail($attempt->application_id);
 
         if (! $application->isRegistered()) {
@@ -119,8 +114,24 @@ final readonly class BrowserHandoff
 
     private function stepUrl(ConnectAttempt $attempt, HandoffStep $step, CarbonImmutable $now): string
     {
-        $ticket = IntegrationHandoff::mint($attempt, $step, $now);
+        $code = IntegrationHandoff::create($attempt, $step, $now);
 
-        return CallbackAddress::at($this->callbackOrigin)->stepUrl($step->value, $ticket);
+        return CallbackAddress::at($this->callbackOrigin)->stepUrl($step->value, $code);
+    }
+
+    /**
+     * Spends the step's code once and answers its attempt: the code's row is locked in the command's transaction, the
+     * step's own check of the attempt runs, and only then is the code marked spent, so a failed check leaves it unspent.
+     *
+     * @param  Closure(ConnectAttempt): void  $check  refuses, by throwing, an attempt the step cannot go on with
+     */
+    private function spend(string $code, HandoffStep $step, CarbonImmutable $now, Closure $check): ConnectAttempt
+    {
+        $handoff = IntegrationHandoff::findLockedOfCode($code, $step);
+        $attempt = ConnectAttempt::query()->findOrFail($handoff->attempt_id);
+        $check($attempt);
+        $handoff->markSpent($now);
+
+        return $attempt;
     }
 }

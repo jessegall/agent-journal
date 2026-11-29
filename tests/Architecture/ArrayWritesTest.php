@@ -26,7 +26,7 @@ final class ArrayWritesTest extends TestCase
 
     public function test_array_writes_are_listed_and_property_writes_mass_updates_and_values_are_not(): void
     {
-        preg_match_all('/Ticket\.php:(\d+)\t/', $this->checkOutput(self::FIXTURE), $lines);
+        preg_match_all('/Voucher\.php:(\d+)\t/', $this->checkOutput(self::FIXTURE), $lines);
 
         $this->assertSame(['20', '25', '30', '49'], $lines[1]);
     }

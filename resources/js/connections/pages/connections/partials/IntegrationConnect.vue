@@ -2,26 +2,32 @@
 import type { IntegrationServiceData } from '@generated/types/connections';
 import { start } from '@generated/routes/connections/integrations';
 import Button from '@library/Button';
+import Field from '@library/Field';
+import Input from '@library/Input';
 import { keyedPost } from '@library/keyedPost';
 import { newRequestId } from '@library/requestId';
-import { ref } from 'vue';
+import { computed, nextTick, ref, useTemplateRef } from 'vue';
 
 /**
- * Connect to one service: the hosted address by default, or for a service that supports it Self-hosted and the one
- * web address of the installation. Connect goes to the service in the same tab; until its real round trip is recorded
- * it says so instead of offering a Connect that would not come back (Home v6 step 36).
+ * Connect to one service at its hosted address, or for GitHub and GitLab at a self-hosted one: a second button opens
+ * one address field with Connect and Cancel, and a self-hosted address that fails offers itself again (Home v6 step 36).
  */
 const props = defineProps<{ service: IntegrationServiceData; savedBase: string }>();
 
-const selfHosted = ref(props.savedBase !== '' && props.savedBase !== props.service.defaultBase);
-const address = ref(selfHosted.value ? props.savedBase : '');
+const form = ref<{ address: string; error: string } | null>(null);
+const failedAddress = ref('');
 const status = ref('');
 const refusal = ref('');
 const busy = ref(false);
+const addressField = useTemplateRef<InstanceType<typeof Input>>('addressField');
+const selfHostedButton = useTemplateRef<HTMLElement>('selfHostedButton');
 let requestId = newRequestId();
 
-function connect(): void {
-  const baseAddress = selfHosted.value ? address.value.trim() : props.service.defaultBase;
+const canConnect = computed(() => props.service.actions.includes('connect'));
+const placeholder = computed(() => `https://${new URL(props.service.defaultBase).hostname.split('.')[0]}.example.com`);
+const selfHostedLabel = computed(() => (failedAddress.value !== '' ? 'Try that address again' : `Connect a self-hosted ${props.service.label}`));
+
+function connect(baseAddress: string): void {
   busy.value = true;
   refusal.value = '';
   status.value = `Opening ${props.service.label}…`;
@@ -36,6 +42,7 @@ function connect(): void {
       busy.value = false;
       status.value = '';
       refusal.value = reason ?? `${props.service.label} did not connect.`;
+      failedAddress.value = baseAddress === props.service.defaultBase ? '' : baseAddress;
       requestId = newRequestId();
     },
     onUncertain: () => {
@@ -44,54 +51,101 @@ function connect(): void {
     },
   });
 }
+
+function startingAddress(): string {
+  if (failedAddress.value !== '') return failedAddress.value;
+
+  return props.savedBase === props.service.defaultBase ? '' : props.savedBase;
+}
+
+async function openForm(): Promise<void> {
+  form.value = { address: startingAddress(), error: '' };
+  refusal.value = '';
+  await nextTick();
+  addressField.value?.focus();
+}
+
+async function closeForm(): Promise<void> {
+  form.value = null;
+  await nextTick();
+  selfHostedButton.value?.focus();
+}
+
+function connectSelfHosted(): void {
+  if (form.value === null) return;
+  const address = form.value.address.trim().replace(/\/+$/, '');
+  if (!/^https:\/\/[^\s/]+\.[^\s/]+/.test(address)) {
+    form.value.error = address === '' ? 'Enter its web address first' : 'Enter the full address, starting with https://';
+    addressField.value?.focus();
+    return;
+  }
+  const base = new URL(address).origin;
+  form.value = null;
+  connect(base);
+}
 </script>
 
 <template>
   <div class="flex flex-col gap-2" data-integration-connect>
-    <template v-if="service.supportsSelfHosting">
-        <label class="flex items-center gap-2 text-small text-text-2">
-          <input v-model="selfHosted" type="checkbox" :disabled="busy" />Self-hosted
-        </label>
+    <template v-if="form === null">
+      <div class="flex flex-wrap gap-2">
+        <Button
+          variant="primary"
+          size="sm"
+          :disabled="busy || !canConnect"
+          :pending="busy"
+          data-integration-action="connect"
+          @click="connect(service.defaultBase)"
+        >
+          {{ refusal && failedAddress === '' ? 'Try again' : `Connect ${service.label}` }}
+        </Button>
+        <template v-if="service.supportsSelfHosting">
+          <span ref="selfHostedButton" class="contents">
+            <Button variant="bordered" size="sm" :disabled="busy || !canConnect" data-integration-action="self-hosted" @click="openForm">
+              {{ selfHostedLabel }}
+            </Button>
+          </span>
+        </template>
+      </div>
     </template>
-    <template v-if="service.supportsSelfHosting && selfHosted">
-        <label class="flex flex-col gap-1 text-small text-text-2">
-          Service web address
-          <input
-            v-model="address"
-            class="rounded-md border border-line bg-surface px-2 py-1 text-body text-text"
-            type="url"
-            inputmode="url"
-            placeholder="https://git.example.com"
-            :disabled="busy"
-          />
-        </label>
+    <template v-else>
+      <form class="flex flex-col gap-2" data-integration-self-hosted novalidate @submit.prevent="connectSelfHosted" @keydown.esc.prevent.stop="closeForm">
+        <b class="text-body text-text">Connect a self-hosted {{ service.label }}</b>
+        <Field
+          label="Its web address"
+          :hint="form.error === '' ? `The address you open your ${service.label} at. The journal sends you there to authorize it.` : undefined"
+          :error="form.error === '' ? undefined : form.error"
+        >
+          <template #default="{ id, describedBy, invalid }">
+            <Input
+              :id="id"
+              ref="addressField"
+              v-model="form.address"
+              type="url"
+              inputmode="url"
+              autocomplete="url"
+              spellcheck="false"
+              :placeholder="placeholder"
+              :aria-describedby="describedBy"
+              :invalid="invalid"
+              @input="form.error = ''"
+            />
+          </template>
+        </Field>
+        <div class="flex gap-2">
+          <Button variant="primary" size="sm" type="submit" data-integration-action="self-hosted-connect">Connect</Button>
+          <Button size="sm" @click="closeForm">Cancel</Button>
+        </div>
+      </form>
     </template>
-    <div>
-      <Button
-        variant="primary"
-        :disabled="busy || !service.actions.includes('connect') || (selfHosted && address.trim() === '')"
-        :aria-busy="busy"
-        data-integration-action="connect"
-        @click="connect"
-      >
-        {{ refusal ? 'Try again' : `Connect ${service.label}` }}
-      </Button>
-    </div>
-    <template v-if="!service.isRoundTripRecorded">
-        <p class="m-0 text-small text-text-3">
-          Connect opens once a real connection to {{ service.label }} has been recorded.
-        </p>
-    </template>
-    <template v-else-if="!service.isCallbackReady">
-        <p class="m-0 text-small text-text-3">
-          Connect needs the address the service returns to; it is not set on this journal.
-        </p>
+    <template v-if="!service.isCallbackReady">
+      <p class="m-0 text-small text-text-3">Connect needs the address the service returns to; it is not set on this journal.</p>
     </template>
     <template v-if="status">
-        <p class="m-0 text-small text-text-2" role="status">{{ status }}</p>
+      <p class="m-0 text-small text-text-2" role="status">{{ status }}</p>
     </template>
     <template v-if="refusal">
-        <p class="m-0 text-small text-danger" role="alert">{{ refusal }}</p>
+      <p class="m-0 text-small text-danger" role="alert">{{ refusal }}</p>
     </template>
   </div>
 </template>

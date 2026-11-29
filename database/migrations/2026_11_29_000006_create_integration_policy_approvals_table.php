@@ -14,7 +14,6 @@ return new class extends Migration
             $table->ulid('id')->primary();
             $table->char('policy_digest', 64)->unique();
             $table->string('module_key', 64)->index();
-            $table->json('snapshot');
             $table->timestampsTz();
         });
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Connections\Integrations;
 
+use App\Connections\Data\SealedGrantData;
 use App\Connections\Exceptions\IntegrationSecretRefused;
 use App\Files\Contracts\Files;
 use App\Files\Enums\Permissions;
@@ -59,7 +60,7 @@ final readonly class IntegrationSecrets
         $sealed = $this->files->read($this->path($reference));
         $json = $this->cipher->open($reference, $registration, $generation, $sealed);
 
-        return GrantBundle::fromSealed(json_decode($json, true, 4, JSON_THROW_ON_ERROR));
+        return GrantBundle::fromSealed(SealedGrantData::from(json_decode($json, true, 4, JSON_THROW_ON_ERROR)));
     }
 
     public function retire(string $reference): void

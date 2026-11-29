@@ -122,7 +122,7 @@ function recheckAccount(): void {
                 <template v-if="account.isStartDefault && !isLeaving">
                     <span class="text-text-4">·</span>
                     <span class="whitespace-nowrap text-text-2" data-start-default-mark
-                        >default for new chats</span
+                        >default for new starts</span
                     >
                 </template>
                 <span class="text-text-4">·</span>

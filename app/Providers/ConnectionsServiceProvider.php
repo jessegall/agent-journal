@@ -16,7 +16,7 @@ use App\Bus\JournalRoutes;
 use App\Concerns\LoadsCoreRoutes;
 use App\Connections\Integrations\CallbackLeaseDemand;
 use App\Connections\Integrations\IntegrationRegistry;
-use App\Connections\Integrations\ManifestProvider;
+use App\Connections\Integrations\IntegrationProvider;
 use App\Connections\Integrations\ModuleInstaller;
 use App\Connections\Integrations\ModuleLoader;
 use App\Connections\Integrations\ReconcileIntegrations;
@@ -91,7 +91,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
         // The integration modules shipped in integration/ and the active installed ones, checked together once per process.
         $this->app->singleton(IntegrationRegistry::class, fn (Application $app) => IntegrationRegistry::of(
             [...$app->make(ModuleLoader::class)->shipped(), ...$app->make(ModuleInstaller::class)->definitions()],
-            $app->make(ManifestProvider::class),
+            $app->make(IntegrationProvider::class),
         ));
 
         $this->app->singleton(WorkerLease::class);

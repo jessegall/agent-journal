@@ -17,14 +17,16 @@ use App\Sharing\Enums\GatewayOutcome;
 use Carbon\CarbonImmutable;
 use Tests\Commands\Sharing\SharingTestCase;
 use Tests\Support\Connections\ArrangesConnectAttempts;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Sharing\FakeShareGateway;
 
 /**
- * A Connect attempt holds the callback gateway open only while it needs it (doc 169 revision 5, section 9): a public
+ * A Connect attempt holds the callback gateway open only while it needs it: a public
  * deployment opens nothing, the first attempt opens the gateway, two attempts share its endpoint, the last one to end
  * or expire closes it, and an endpoint serving another host refuses before any consent opens.
  */
+#[TestsMachinery(CallbackIngress::class)]
 final class CallbackIngressTest extends SharingTestCase
 {
     use RefreshHookDatabase;

@@ -6,7 +6,7 @@ namespace Tests\Machinery\Connections;
 
 use App\Connections\Exceptions\IntegrationSecretRefused;
 use App\Connections\Integrations\Enums\AttemptPhase;
-use App\Connections\Integrations\Enums\CandidateState;
+use App\Connections\Integrations\Enums\CandidateStatus;
 use App\Connections\Integrations\GrantBundle;
 use App\Connections\Integrations\IntegrationCandidates;
 use App\Connections\Integrations\IntegrationSecrets;
@@ -15,14 +15,15 @@ use App\Models\Connections\IntegrationCandidate;
 use Carbon\CarbonImmutable;
 use Illuminate\Filesystem\Filesystem;
 use Tests\Support\Connections\ArrangesConnectAttempts;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * Integration credentials are sealed under a reference the server made (doc 169 revision 5, section 8 and story book
- * 24): a sealed file opens only for its own reference, registration and generation, a bundle never travels in a
+ * Integration credentials are sealed under a reference the server made: a sealed file opens only for its own reference, registration and generation, a bundle never travels in a
  * job, and after a crash a complete file is taken up again while a missing one ends the attempt uncertain.
  */
+#[TestsMachinery(IntegrationSecrets::class)]
 final class IntegrationSecretsTest extends TestCase
 {
     use ArrangesConnectAttempts;
@@ -77,7 +78,7 @@ final class IntegrationSecretsTest extends TestCase
 
         $this->app->make(IntegrationCandidates::class)->recover($candidate, $attempt);
 
-        $this->assertSame(CandidateState::Staged, $candidate->fresh()?->state);
+        $this->assertSame(CandidateStatus::Staged, $candidate->fresh()?->state);
         $this->assertSame(AttemptPhase::Exchanging, $attempt->fresh()?->phase);
     }
 
@@ -88,7 +89,7 @@ final class IntegrationSecretsTest extends TestCase
         $this->app->make(IntegrationCandidates::class)->recover($candidate, $attempt);
 
         $this->assertSame(AttemptPhase::Uncertain, $attempt->fresh()?->phase);
-        $this->assertSame(CandidateState::Cleanup, $candidate->fresh()?->state);
+        $this->assertSame(CandidateStatus::Cleanup, $candidate->fresh()?->state);
     }
 
     /**

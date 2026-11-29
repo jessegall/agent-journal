@@ -23,6 +23,7 @@ final readonly class RunModuleHooks implements Listener
             return;
         }
 
-        $this->hooks->afterConnected(IntegrationAccount::query()->findOrFail($fact->accountId));
+        $account = IntegrationAccount::query()->findOrFail($fact->accountId);
+        $this->hooks->afterConnected($account);
     }
 }

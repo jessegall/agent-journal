@@ -15,7 +15,7 @@ enum AttemptPhase: string
     case Exchanging = 'exchanging';
     case AwaitingConfirmation = 'awaiting-confirmation';
     case Completed = 'completed';
-    case Denied = 'denied';
+    case Refused = 'refused';
     case Cancelled = 'cancelled';
     case Expired = 'expired';
     case Uncertain = 'uncertain';
@@ -33,6 +33,6 @@ enum AttemptPhase: string
      */
     public static function ended(): array
     {
-        return [self::Completed, self::Denied, self::Cancelled, self::Expired, self::Uncertain];
+        return [self::Completed, self::Refused, self::Cancelled, self::Expired, self::Uncertain];
     }
 }

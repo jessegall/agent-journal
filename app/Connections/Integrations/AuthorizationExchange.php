@@ -47,13 +47,13 @@ final readonly class AuthorizationExchange
         #[SensitiveParameter]
         string $clientSecret,
         #[SensitiveParameter]
-        string $refreshToken,
+        string $token,
     ): GrantBundle {
         return $this->grantFrom($policy, [
             'grant_type' => 'refresh_token',
             'client_id' => $policy->clientId,
             'client_secret' => $clientSecret,
-            'refresh_token' => $refreshToken,
+            'refresh_token' => $token,
         ]);
     }
 

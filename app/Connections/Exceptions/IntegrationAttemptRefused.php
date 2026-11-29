@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Connections\Exceptions;
 
 use App\Connections\Integrations\Enums\AttemptPhase;
+use App\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 
 /**
@@ -12,6 +13,11 @@ use RuntimeException;
  */
 final class IntegrationAttemptRefused extends RuntimeException
 {
+    /**
+     * @use ThrowsLater<IntegrationAttemptRefused>
+     */
+    use ThrowsLater;
+
     public static function requestReused(string $requestId): self
     {
         return new self("The request {$requestId} already started another connection.");
@@ -34,7 +40,7 @@ final class IntegrationAttemptRefused extends RuntimeException
         return new self('The connection took too long; start it again.');
     }
 
-    public static function ticketSpent(): self
+    public static function codeSpent(): self
     {
         return new self('This link was used already or is too old; start Connect again from the journal.');
     }

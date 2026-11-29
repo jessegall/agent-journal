@@ -5,10 +5,10 @@ declare(strict_types=1);
 use App\Connections\Enums\BindingReadiness;
 use App\Connections\Enums\CommandRunStatus;
 use App\Connections\Integrations\Enums\AttemptPhase;
-use App\Connections\Integrations\Enums\CandidateState;
-use App\Connections\Integrations\Enums\HookRunState;
+use App\Connections\Integrations\Enums\CandidateStatus;
+use App\Connections\Integrations\Enums\HookRunStatus;
 use App\Connections\Integrations\Enums\IntegrationAccountStatus;
-use App\Connections\Integrations\Enums\RevocationState;
+use App\Connections\Integrations\Enums\RevocationStatus;
 use App\Events\Connections\BindingRuntimeLeaseRevoked;
 use App\Events\Connections\BindingRuntimeRecorded;
 use App\Events\Connections\BindingRuntimeStopConfirmed;
@@ -70,6 +70,8 @@ use App\Events\Connections\IntegrationAccountChanged;
 use App\Events\Connections\IntegrationApplicationRegistered;
 use App\Events\Connections\IntegrationAttemptChanged;
 use App\Events\Connections\IntegrationCandidateChanged;
+use App\Events\Connections\IntegrationHandoffIssued;
+use App\Events\Connections\IntegrationHandoffSpent;
 use App\Events\Connections\IntegrationHookRunRecorded;
 use App\Events\Connections\IntegrationRevocationChanged;
 use App\Events\Connections\PlacementGrantRevoked;
@@ -283,23 +285,37 @@ return [
         'producers' => [],
         'sample' => fn () => new ProjectBindingRevoked('binding', 2, new DateTimeImmutable('2026-01-01')),
     ],
-    IntegrationHookRunRecorded::class => [
+    IntegrationHandoffIssued::class => [
         'role' => EventRole::RowFact,
-        'owner' => ['IntegrationHookRun::claim', 'IntegrationHookRun::markSent', 'IntegrationHookRun::refuse'],
+        'owner' => 'IntegrationHandoff::create',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new IntegrationHookRunRecorded('run', 'account', HookRunState::Sent),
+        'sample' => fn () => new IntegrationHandoffIssued('handoff', 'attempt'),
+    ],
+    IntegrationHandoffSpent::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'IntegrationHandoff::markSpent',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new IntegrationHandoffSpent('handoff', 'attempt'),
+    ],
+    IntegrationHookRunRecorded::class => [
+        'role' => EventRole::RowFact,
+        'owner' => ['IntegrationHookRun::create', 'IntegrationHookRun::markSent', 'IntegrationHookRun::refuse'],
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new IntegrationHookRunRecorded('run', 'account', HookRunStatus::Sent),
     ],
     GitTransferLeaseChanged::class => [
         'role' => EventRole::RowFact,
-        'owner' => ['GitTransferLease::issue', 'GitTransferLease::rotate', 'GitTransferLease::revoke'],
+        'owner' => ['GitTransferLease::create', 'GitTransferLease::rotate', 'GitTransferLease::revoke'],
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new GitTransferLeaseChanged('lease', 'import', false),
     ],
     ProjectImportBound::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'ProjectImportBinding::bind',
+        'owner' => 'ProjectImportBinding::create',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProjectImportBound('import', 'account'),
@@ -678,7 +694,6 @@ return [
         'role' => EventRole::RowFact,
         'owner' => [
             'ConnectAttempt::moveTo',
-            'ConnectAttempt::startExchanging',
             'ConnectAttempt::bindBrowser',
             'ConnectAttempt::renew',
         ],
@@ -690,9 +705,6 @@ return [
         'role' => EventRole::RowFact,
         'owner' => [
             'IntegrationAccount::changeTo',
-            'IntegrationAccount::claimRefresh',
-            'IntegrationAccount::publishRefresh',
-            'IntegrationAccount::releaseRefresh',
         ],
         'migrated' => true,
         'producers' => [],
@@ -710,7 +722,7 @@ return [
         'owner' => ['IntegrationCandidate::moveTo', 'IntegrationCandidate::recordIdentity'],
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new IntegrationCandidateChanged('candidate', CandidateState::Staged),
+        'sample' => fn () => new IntegrationCandidateChanged('candidate', CandidateStatus::Staged),
     ],
     CallbackLeaseChanged::class => [
         'role' => EventRole::RowFact,
@@ -721,14 +733,14 @@ return [
     ],
     IntegrationRevocationChanged::class => [
         'role' => EventRole::RowFact,
-        'owner' => ['IntegrationRevocation::queue', 'IntegrationRevocation::changed'],
+        'owner' => ['IntegrationRevocation::create', 'IntegrationRevocation::changed'],
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new IntegrationRevocationChanged('revocation', 'account', RevocationState::Pending),
+        'sample' => fn () => new IntegrationRevocationChanged('revocation', 'account', RevocationStatus::Pending),
     ],
     ConsentReservationMade::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'ConsentReservation::reserve',
+        'owner' => 'ConsentReservation::create',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ConsentReservationMade('reservation', 'attempt'),

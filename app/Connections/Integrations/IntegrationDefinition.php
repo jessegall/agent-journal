@@ -37,7 +37,7 @@ final readonly class IntegrationDefinition
     ];
 
     /**
-     * @param  class-string  $provider  the shared ManifestProvider, or a class of the module's own namespace
+     * @param  class-string  $provider  the shared IntegrationProvider, or a class of the module's own namespace
      * @param  list<string>  $capabilities
      * @param  array<string, EndpointTemplate>  $registrationRoutes
      * @param  list<ActionDeclaration>  $actions
@@ -99,8 +99,8 @@ final readonly class IntegrationDefinition
             ...array_map(fn (ActionDeclaration $action) => $action->key, $actions),
             ...array_map(fn (HandlerDeclaration $handler) => $handler->key, $handlers),
         ];
-        self::refuseRepeatedKeys($fields, 'actions and handlers', $operations);
-        self::refuseRepeatedKeys($fields, 'scripts', array_map(fn ($script) => $script->key, $scripts));
+        self::assertUniqueKeys($fields, 'actions and handlers', $operations);
+        self::assertUniqueKeys($fields, 'scripts', array_map(fn ($script) => $script->key, $scripts));
         $scriptKeys = array_map(fn (ScriptDeclaration $script) => $script->key, $scripts);
 
         return new self(
@@ -158,7 +158,7 @@ final readonly class IntegrationDefinition
      */
     public function isDataOnly(): bool
     {
-        return $this->provider === ManifestProvider::class
+        return $this->provider === IntegrationProvider::class
             && $this->handlers === []
             && $this->hooks === []
             && $this->scripts === [];
@@ -193,7 +193,7 @@ final readonly class IntegrationDefinition
     /**
      * @param  list<string>  $keys
      */
-    private static function refuseRepeatedKeys(ManifestFields $fields, string $what, array $keys): void
+    private static function assertUniqueKeys(ManifestFields $fields, string $what, array $keys): void
     {
         foreach (array_count_values($keys) as $key => $count) {
             if ($count > 1) {

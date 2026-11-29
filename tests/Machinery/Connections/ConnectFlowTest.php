@@ -4,34 +4,42 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Connections;
 
+use App\Accounts\Enums\CommandEntry;
 use App\Connections\Exceptions\IntegrationAttemptRefused;
-use App\Connections\Integrations\AuthorizationReturn;
 use App\Connections\Integrations\BrowserHandoff;
 use App\Connections\Integrations\Commands\CancelIntegration\CancelIntegrationCommand;
 use App\Connections\Integrations\Commands\ConfirmIntegration\ConfirmIntegrationCommand;
+use App\Connections\Integrations\Commands\PassIntegrationChallenge\PassIntegrationChallengeCommand;
+use App\Connections\Integrations\Commands\PassIntegrationContinue\PassIntegrationContinueCommand;
+use App\Connections\Integrations\Commands\PassIntegrationHandoff\PassIntegrationHandoffCommand;
+use App\Connections\Integrations\Commands\ReceiveIntegrationReturn\ReceiveIntegrationReturnCommand;
 use App\Connections\Integrations\Commands\SaveIntegrationApplication\SaveIntegrationApplicationCommand;
 use App\Connections\Integrations\Commands\StartIntegration\StartIntegrationCommand;
 use App\Connections\Integrations\Enums\AttemptPhase;
 use App\Connections\Integrations\IntegrationSecrets;
+use App\Connections\Integrations\Values\AttemptCookie;
+use App\Connections\Integrations\Values\ChallengeStep;
+use App\Connections\Integrations\Values\ProviderAnswer;
 use App\Models\Connections\ConnectAttempt;
 use App\Models\Connections\IntegrationApplication;
-use App\Support\ActorReference;
-use Carbon\CarbonImmutable;
 use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\Cookie;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A Connect goes from the owner's tab to the provider only through its one-use steps (doc 169 revision 5, sections 7,
- * 12 and story book 24): two attempts keep separate cookies, a copied link or another browser's cookie spends nothing,
+ * A Connect goes from the owner's tab to the provider only through its one-use steps: two attempts keep separate cookies, a copied link or another browser's cookie spends nothing,
  * the owner's own session confirms the handoff, and a denial or a replayed return ends or claims nothing more.
  */
+#[TestsMachinery(BrowserHandoff::class)]
 final class ConnectFlowTest extends TestCase
 {
     use RefreshHookDatabase;
 
     private const string ORIGIN = 'https://callbacks.journal.example';
+
+    private const string CALLBACK_ENTRY = 'integration callback';
 
     private string $secrets;
 
@@ -69,24 +77,27 @@ final class ConnectFlowTest extends TestCase
 
     public function test_a_handoff_link_works_once(): void
     {
-        $ticket = $this->ticketOf($this->start('01JREQUEST0000000000000001'));
+        $code = $this->codeOf($this->start('01JREQUEST0000000000000001'));
 
-        $this->handoff()->handoff($ticket, CarbonImmutable::now());
+        $this->passHandoff($code);
 
-        $this->assertThrows(fn () => $this->handoff()->handoff($ticket, CarbonImmutable::now()), IntegrationAttemptRefused::class);
+        $this->assertThrows(fn () => $this->passHandoff($code), IntegrationAttemptRefused::class);
     }
 
     public function test_only_the_owner_who_started_it_passes_the_challenge(): void
     {
-        [$challenge] = $this->handoff()->handoff($this->ticketOf($this->start('01JREQUEST0000000000000001')), CarbonImmutable::now());
-        $ticket = $this->ticketOf($challenge);
+        $step = $this->passHandoff($this->codeOf($this->start('01JREQUEST0000000000000001')));
+        $code = $this->codeOf($step->challengeAddress);
+        $this->journal->user('Stranger');
 
         $this->assertThrows(
-            fn () => $this->handoff()->challenge($ticket, 'user', '01JSTRANGER000000000000001', CarbonImmutable::now()),
+            fn () => $this->journal->runAs('Stranger', new PassIntegrationChallengeCommand($code)),
             IntegrationAttemptRefused::class,
         );
-        $owner = ActorReference::of($this->journal->ownerUser());
-        $this->assertStringStartsWith(self::ORIGIN.'/integrations/callback/continue/', $this->handoff()->challenge($ticket, $owner->type, $owner->id, CarbonImmutable::now()));
+        $this->assertStringStartsWith(
+            self::ORIGIN.'/integrations/callback/continue/',
+            $this->journal->run(new PassIntegrationChallengeCommand($code)),
+        );
     }
 
     public function test_two_attempts_keep_their_own_cookies_and_neither_continues_with_the_other_s(): void
@@ -96,11 +107,11 @@ final class ConnectFlowTest extends TestCase
 
         $this->assertNotSame($cookieA->getName(), $cookieB->getName());
         $this->assertThrows(
-            fn () => $this->handoff()->continue($continueA, [$cookieB->getName() => (string) $cookieB->getValue()], CarbonImmutable::now()),
+            fn () => $this->passContinue($continueA, $cookieB),
             IntegrationAttemptRefused::class,
         );
 
-        $consent = $this->handoff()->continue($continueA, [$cookieA->getName() => (string) $cookieA->getValue()], CarbonImmutable::now());
+        $consent = $this->passContinue($continueA, $cookieA);
 
         $this->assertStringStartsWith('https://gitlab.com/oauth/authorize?', $consent);
         $this->assertStringContainsString('code_challenge_method=S256', $consent);
@@ -111,17 +122,17 @@ final class ConnectFlowTest extends TestCase
     public function test_a_denial_with_the_attempt_s_own_state_and_cookie_ends_it_and_a_replay_finds_nothing(): void
     {
         [$continue, $cookie] = $this->toContinue('01JREQUEST0000000000000001');
-        $consent = $this->handoff()->continue($continue, [$cookie->getName() => (string) $cookie->getValue()], CarbonImmutable::now());
+        $consent = $this->passContinue($continue, $cookie);
         parse_str((string) parse_url($consent, PHP_URL_QUERY), $sent);
-        $returns = $this->app->make(AuthorizationReturn::class);
-        $query = ['state' => (string) $sent['state'], 'error' => 'access_denied'];
+        $refusal = new ProviderAnswer((string) $sent['state'], '', 'access_denied');
+        $cookies = AttemptCookie::listOf([$cookie->getName() => $cookie->getValue()]);
 
-        $this->assertThrows(fn () => $returns->receive('gitlab', 'authorization', $query, [], CarbonImmutable::now()), IntegrationAttemptRefused::class);
-        $this->assertSame(AttemptPhase::Denied, $returns->receive('gitlab', 'authorization', $query, [$cookie->getName() => (string) $cookie->getValue()], CarbonImmutable::now()));
+        $this->assertThrows(fn () => $this->receiveReturn($refusal, []), IntegrationAttemptRefused::class);
+        $this->assertSame(AttemptPhase::Refused, $this->receiveReturn($refusal, $cookies));
 
-        $replay = ['state' => (string) $sent['state'], 'code' => 'any-code'];
-        $this->assertThrows(fn () => $returns->receive('gitlab', 'authorization', $replay, [$cookie->getName() => (string) $cookie->getValue()], CarbonImmutable::now()), IntegrationAttemptRefused::class);
-        $this->assertSame(AttemptPhase::Denied, ConnectAttempt::query()->sole()->phase);
+        $replay = new ProviderAnswer((string) $sent['state'], 'any-code', '');
+        $this->assertThrows(fn () => $this->receiveReturn($replay, $cookies), IntegrationAttemptRefused::class);
+        $this->assertSame(AttemptPhase::Refused, ConnectAttempt::query()->sole()->phase);
     }
 
     public function test_a_cancelled_attempt_is_never_confirmed(): void
@@ -141,7 +152,7 @@ final class ConnectFlowTest extends TestCase
     }
 
     /**
-     * The attempt's continue ticket and its browser cookie, after its handoff and its owner's challenge.
+     * The attempt's continue code and its browser cookie, after its handoff and its owner's challenge.
      *
      * @return array{string, Cookie}
      */
@@ -149,11 +160,10 @@ final class ConnectFlowTest extends TestCase
     {
         $first = $this->start($requestId);
         $this->registerClient();
-        [$challenge, $cookie] = $this->handoff()->handoff($this->ticketOf($first), CarbonImmutable::now());
-        $owner = ActorReference::of($this->journal->ownerUser());
-        $continue = $this->handoff()->challenge($this->ticketOf($challenge), $owner->type, $owner->id, CarbonImmutable::now());
+        $step = $this->passHandoff($this->codeOf($first));
+        $continue = $this->journal->run(new PassIntegrationChallengeCommand($this->codeOf($step->challengeAddress)));
 
-        return [$this->ticketOf($continue), $cookie];
+        return [$this->codeOf($continue), $step->cookie()];
     }
 
     /**
@@ -171,13 +181,30 @@ final class ConnectFlowTest extends TestCase
         $this->journal->run(new SaveIntegrationApplicationCommand($application->id, 'client-1', 'client-secret-one'));
     }
 
-    private function ticketOf(string $url): string
+    private function codeOf(string $url): string
     {
         return basename((string) parse_url($url, PHP_URL_PATH));
     }
 
-    private function handoff(): BrowserHandoff
+    private function passHandoff(string $code): ChallengeStep
     {
-        return $this->app->make(BrowserHandoff::class);
+        return $this->journal->runAsJournal(CommandEntry::IntegrationCallback, self::CALLBACK_ENTRY, new PassIntegrationHandoffCommand($code));
+    }
+
+    private function passContinue(string $code, Cookie $cookie): string
+    {
+        $command = new PassIntegrationContinueCommand($code, AttemptCookie::listOf([$cookie->getName() => $cookie->getValue()]));
+
+        return $this->journal->runAsJournal(CommandEntry::IntegrationCallback, self::CALLBACK_ENTRY, $command);
+    }
+
+    /**
+     * @param  list<AttemptCookie>  $cookies
+     */
+    private function receiveReturn(ProviderAnswer $answer, array $cookies): AttemptPhase
+    {
+        $command = new ReceiveIntegrationReturnCommand('gitlab', 'authorization', $answer, $cookies);
+
+        return $this->journal->runAsJournal(CommandEntry::IntegrationCallback, self::CALLBACK_ENTRY, $command);
     }
 }

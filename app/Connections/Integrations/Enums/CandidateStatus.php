@@ -7,7 +7,7 @@ namespace App\Connections\Integrations\Enums;
 /**
  * Where the grant an exchange returned stands before it becomes an account, or is cleaned up.
  */
-enum CandidateState: string
+enum CandidateStatus: string
 {
     case Reserved = 'reserved';
     case Staged = 'staged';

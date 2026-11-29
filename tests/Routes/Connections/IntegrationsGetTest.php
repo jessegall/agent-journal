@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Connections;
 
+use App\Connections\Data\IntegrationServiceData;
 use App\Connections\Integrations\Enums\IntegrationAccountAction;
 use App\Connections\Integrations\IntegrationApprovals;
 use App\Connections\Integrations\IntegrationPolicy;
@@ -26,7 +27,7 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * The operator opens the Integrations page once integrations are switched on (doc 169 revision 5, section 11): one card
+ * The operator opens the Integrations page once integrations are switched on: one card
  * per shipped module, with nothing ready and no Connect action yet. While integrations are off, nobody sees it.
  */
 #[TestsRoute('GET', 'connections.integrations')]
@@ -60,8 +61,9 @@ final class IntegrationsGetTest extends GuardedRouteEntryTestCase
 
         $this->assertSame(['ada'], array_map(fn ($account) => $account->label, $page->accounts->rows));
         $this->assertSame([IntegrationAccountAction::Disconnect], $page->accounts->rows[0]->actions);
-        $this->assertSame([[], [], []], array_map(fn ($service) => $service->actions, $page->services));
-        $this->assertSame('Clone any repository your account can read, private ones too', $page->services[1]->abilities[0]);
+        $connect = [IntegrationServiceData::CONNECT];
+        $this->assertSame([$connect, $connect, $connect], array_map(fn ($service) => $service->actions, $page->services));
+        $this->assertSame(__('integrations.abilities.repository.read'), $page->services[1]->abilities[0]);
         $this->assertNull($page->accounts->nextCursor);
     }
 
@@ -84,9 +86,9 @@ final class IntegrationsGetTest extends GuardedRouteEntryTestCase
             'https://callbacks.example/integrations/callback/gitlab/authorization',
             new ModuleDigests('manifest', 'code'),
         );
-        $application = IntegrationApplication::forInstance($owner, $policy, 'https://callbacks.example', $this->app->make(IntegrationApprovals::class)->approve($policy));
-        $authorization = ExternalAuthorization::claim($owner, 'https://gitlab.com', 'client-1', $subject, ExternalAuthorization::NO_TENANT);
-        IntegrationAccount::attach($owner, $application, $authorization, $subject === '42' ? 'ada' : 'grace', ['read_api'], "grant-{$subject}");
+        $application = IntegrationApplication::create($owner, $policy, 'https://callbacks.example', $this->app->make(IntegrationApprovals::class)->approve($policy));
+        $authorization = ExternalAuthorization::create($owner, 'https://gitlab.com', 'client-1', $subject, ExternalAuthorization::NO_TENANT);
+        IntegrationAccount::create($owner, $application, $authorization, $subject === '42' ? 'ada' : 'grace', ['read_api'], "grant-{$subject}");
     }
 
     protected function arrange(TestJournal $journal): RouteCall

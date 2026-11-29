@@ -37,7 +37,7 @@ final readonly class IntegrationRevocations
     {
         $revoked = 0;
 
-        foreach (IntegrationRevocation::due($now) as $revocation) {
+        foreach (IntegrationRevocation::findDue($now) as $revocation) {
             $revoked += $this->revoke($revocation, $now) ? 1 : 0;
         }
 
@@ -96,10 +96,10 @@ final readonly class IntegrationRevocations
 
         if ($wasUsable && $account->secret_ref !== null) {
             $digest = IntegrationApplication::query()->findOrFail($account->application_id)->approved_policy_digest;
-            IntegrationRevocation::queue($account, $account->secret_ref, $generation, $digest, $now);
+            IntegrationRevocation::create($account, $account->secret_ref, $generation, $digest, $now);
         }
 
-        foreach (GitTransferLease::liveOfAccount($account->id) as $lease) {
+        foreach (GitTransferLease::findLiveOfAccount($account->id) as $lease) {
             $lease->revoke($now);
         }
 

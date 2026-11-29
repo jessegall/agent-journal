@@ -17,9 +17,8 @@ use Closure;
 use Illuminate\Support\Str;
 
 /**
- * Installs, updates and removes integration modules as immutable snapshots in the integrations place: each release is
- * published whole under .installed/<key>/<revision> and then made active by replacing the active index in one step,
- * under one lock. A module that runs code of its own is installed only with both of its digests approved, and a
+ * Installs, updates and removes integration modules as immutable snapshots, each published whole and made active by
+ * replacing the active index in one step under one lock. A module that runs code needs both digests approved, and a
  * refused or failed install leaves the active modules as they were.
  */
 final readonly class ModuleInstaller
@@ -197,7 +196,7 @@ final readonly class ModuleInstaller
 
             // The whole candidate set is checked before anything becomes active; a duplicate key refuses it.
             $candidates = [...$shipped, ...$this->definitionsBut($key), $snapshot->definition];
-            IntegrationRegistry::of($candidates, new ManifestProvider());
+            IntegrationRegistry::of($candidates, new IntegrationProvider());
             $this->writeRelease($snapshot, $release, $receipt);
             $this->writeIndex([...$index, $key => $receipt]);
 

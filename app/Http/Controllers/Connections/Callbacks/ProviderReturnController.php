@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Connections\Callbacks;
 
+use App\Accounts\Enums\CommandEntry;
+use App\Bus\Attributes\Dispatches;
+use App\Bus\JournalCommands;
 use App\Connections\Exceptions\IntegrationAttemptRefused;
-use App\Connections\Integrations\AuthorizationReturn;
+use App\Connections\Integrations\Commands\ReceiveIntegrationReturn\ReceiveIntegrationReturnCommand;
 use App\Connections\Integrations\Enums\AttemptPhase;
+use App\Connections\Integrations\Values\AttemptCookie;
+use App\Connections\Integrations\Values\ProviderAnswer;
 use App\Http\Middleware\Connections\SecureCallbackResponse;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -21,17 +25,21 @@ final readonly class ProviderReturnController
 {
     private const array PAGES = [
         AttemptPhase::AwaitingConfirmation->value => 'Connected. Go back to the journal to confirm the account.',
-        AttemptPhase::Denied->value => 'Access was not granted. You can close this tab.',
+        AttemptPhase::Refused->value => 'Access was not granted. You can close this tab.',
     ];
 
     private const string OTHER_PAGE = 'The connection could not be completed. Go back to the journal for the reason.';
 
-    public function __invoke(string $module, string $stage, Request $request, AuthorizationReturn $returns): Response
+    #[Dispatches(ReceiveIntegrationReturnCommand::class)]
+    public function __invoke(string $module, string $stage, Request $request, JournalCommands $dispatchers): Response
     {
-        $query = array_map(strval(...), array_filter($request->query->all(), is_string(...)));
+        $query = $request->query;
+        $answer = new ProviderAnswer($query->getString('state'), $query->getString('code'), $query->getString('error'));
+        $cookies = AttemptCookie::listOf($request->cookies->all());
+        $command = new ReceiveIntegrationReturnCommand($module, $stage, $answer, $cookies);
 
         try {
-            $phase = $returns->receive($module, $stage, $query, $request->cookies->all(), CarbonImmutable::now());
+            $phase = $dispatchers->runAsJournal(CommandEntry::IntegrationCallback, 'integration callback', $command);
         } catch (IntegrationAttemptRefused) {
             return SecureCallbackResponse::notFound();
         }

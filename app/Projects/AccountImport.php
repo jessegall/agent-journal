@@ -18,13 +18,13 @@ final readonly class AccountImport implements ImportAccess
 
     public function attachTo(ProjectImport $import): void
     {
-        ProjectImportBinding::bind($import, $this->binding);
+        ProjectImportBinding::create($import, $this->binding);
     }
 
     public function matches(ProjectImport $import): bool
     {
-        $rows = ProjectImportBinding::ofImport($import->id);
+        $rows = ProjectImportBinding::findOfImport($import->id);
 
-        return $rows !== [] && $rows[0]->binding()->isSameAs($this->binding);
+        return $rows !== [] && $rows[0]->repositoryBinding->isSameAs($this->binding);
     }
 }

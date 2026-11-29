@@ -12,7 +12,6 @@ return new class extends Migration
     {
         Schema::create('integration_consent_reservations', function (Blueprint $table) {
             $table->ulid('id')->primary();
-            $table->foreignUlid('application_id')->constrained('integration_applications')->restrictOnDelete();
             $table->foreignUlid('attempt_id')->unique()->constrained('integration_attempts')->restrictOnDelete();
             $table->timestampsTz();
         });

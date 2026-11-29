@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Models\Projects;
 
 use App\Concerns\BoundedReads;
+use App\Concerns\Linkable;
 use App\Events\Connections\ProjectImportBound;
+use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Projects\Values\RepositoryBinding;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 /**
  * The account an import reads its repository through, with the issuer, the provider account and the instance it was
@@ -21,6 +24,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
  * @property string $issuer
  * @property string $subject_id
  * @property string $instance
+ * @property-read RepositoryBinding $repositoryBinding
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  *
@@ -30,6 +34,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 final class ProjectImportBinding extends JournalModel implements ReadableModel
 {
     use BoundedReads;
+    use Linkable;
 
     public $incrementing = false;
 
@@ -39,7 +44,7 @@ final class ProjectImportBinding extends JournalModel implements ReadableModel
 
     // ----------[ Constructors ]----------
 
-    public static function bind(ProjectImport $import, RepositoryBinding $binding): void
+    public static function create(ProjectImport $import, RepositoryBinding $binding): void
     {
         $row = new self();
         $row->import_id = $import->id;
@@ -51,17 +56,27 @@ final class ProjectImportBinding extends JournalModel implements ReadableModel
         $row->raise(new ProjectImportBound($import->id, $binding->accountId));
     }
 
-    // ----------[ Queries ]----------
+    // ----------[ Accessors ]----------
 
-    public function binding(): RepositoryBinding
+    /**
+     * @return Attribute<RepositoryBinding, never>
+     */
+    protected function repositoryBinding(): Attribute
     {
-        return new RepositoryBinding($this->integration_account_id, $this->issuer, $this->subject_id, $this->instance);
+        return Accessor::get(fn () => new RepositoryBinding(
+            $this->integration_account_id,
+            $this->issuer,
+            $this->subject_id,
+            $this->instance,
+        ));
     }
+
+    // ----------[ Queries ]----------
 
     /**
      * @return list<self>
      */
-    public static function ofImport(string $importId): array
+    public static function findOfImport(string $importId): array
     {
         return array_values(self::query()->whereKey($importId)->limit(1)->get()->all());
     }

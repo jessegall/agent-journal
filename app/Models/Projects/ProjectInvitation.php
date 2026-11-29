@@ -64,10 +64,10 @@ final class ProjectInvitation extends JournalModel implements ReadableModel
      * The attempt's line, kept by the digest of its invitation code and expiring LIFETIME_MINUTES from now: for a new project,
      * or to join the attempt's project, issued by the attempt's owner.
      */
-    public static function create(InstallAttempt $attempt, string $invitationCodeDigest): self
+    public static function create(InstallAttempt $attempt, string $codeDigest): self
     {
         $invitation = new self();
-        $invitation->code_digest = $invitationCodeDigest;
+        $invitation->code_digest = $codeDigest;
         $invitation->issuer_user_id = $attempt->owner_user_id;
         $invitation->mode = $attempt->mode;
         $invitation->project_id = $attempt->project_id;
@@ -153,9 +153,12 @@ final class ProjectInvitation extends JournalModel implements ReadableModel
      *
      * @throws InvitationUnusable
      */
-    public static function findRedeemableFor(string $invitationCode): self
+    public static function findRedeemableFor(string $code): self
     {
-        return self::query()->pending()->withInvitationCode($invitationCode)->firstOr(InvitationUnusable::throwing()->forInvitationCode());
+        return self::query()
+            ->pending()
+            ->withInvitationCode($code)
+            ->firstOr(InvitationUnusable::throwing()->forInvitationCode());
     }
 
     /**
@@ -163,11 +166,11 @@ final class ProjectInvitation extends JournalModel implements ReadableModel
      *
      * @throws InvitationUnusable
      */
-    public static function findLockedRedeemableFor(string $invitationCode): self
+    public static function findLockedRedeemableFor(string $code): self
     {
         return self::query()
             ->pending()
-            ->withInvitationCode($invitationCode)
+            ->withInvitationCode($code)
             ->lockForUpdate()
             ->firstOr(InvitationUnusable::throwing()->forInvitationCode());
     }
@@ -216,9 +219,9 @@ final class ProjectInvitation extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withInvitationCode(Builder $query, string $invitationCode): void
+    protected function withInvitationCode(Builder $query, string $code): void
     {
-        $query->where('code_digest', InvitationCode::digestOf($invitationCode));
+        $query->where('code_digest', InvitationCode::digestOf($code));
     }
 
     /**

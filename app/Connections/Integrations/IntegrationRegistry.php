@@ -23,7 +23,7 @@ final readonly class IntegrationRegistry
      *
      * @param  list<IntegrationDefinition>  $definitions
      */
-    public static function of(array $definitions, ManifestProvider $sharedProvider): self
+    public static function of(array $definitions, IntegrationProvider $sharedProvider): self
     {
         $modulesByKey = [];
 
@@ -34,7 +34,7 @@ final readonly class IntegrationRegistry
 
             $bindings = new ModuleBindings();
 
-            if ($definition->provider === ManifestProvider::class) {
+            if ($definition->provider === IntegrationProvider::class) {
                 $sharedProvider->register($definition, $bindings);
             }
 

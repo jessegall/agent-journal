@@ -15,7 +15,7 @@ function choicePart(): LayoutPartData {
   return {
     key: "model",
     style: "choice",
-    text: "Model for new chats",
+    text: "Model for new starts",
     children: [],
     field: { name: "model", value: "", options: ["", "opus"], optionLabels: ["The driver's own", "opus"] },
   } as unknown as LayoutPartData;
@@ -29,7 +29,7 @@ describe("a choice in a settings row", () => {
     });
     const label = field.get("[data-field-label]");
 
-    expect(label.text()).toBe("Model for new chats");
+    expect(label.text()).toBe("Model for new starts");
     expect(field.get("button").attributes("aria-labelledby")).toBe(label.attributes("id"));
   });
 });

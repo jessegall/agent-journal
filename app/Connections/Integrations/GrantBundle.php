@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Connections\Integrations;
 
+use App\Connections\Data\SealedGrantData;
 use App\Connections\Exceptions\IntegrationSecretRefused;
 use Carbon\CarbonImmutable;
 use SensitiveParameter;
@@ -27,12 +28,9 @@ final readonly class GrantBundle
         public array $scopes,
     ) {}
 
-    /**
-     * @param  array{accessToken: string, refreshToken: string, expiresAt: int, scopes: list<string>}  $fields
-     */
-    public static function fromSealed(#[SensitiveParameter] array $fields): self
+    public static function fromSealed(#[SensitiveParameter] SealedGrantData $sealed): self
     {
-        return new self($fields['accessToken'], $fields['refreshToken'], $fields['expiresAt'], $fields['scopes']);
+        return new self($sealed->accessToken, $sealed->refreshToken, $sealed->expiresAt, $sealed->scopes);
     }
 
     /**
@@ -49,6 +47,14 @@ final readonly class GrantBundle
     }
 
     /**
+     * Whether the access token runs out within the given seconds; a grant without an expiry never does.
+     */
+    public function expiresWithin(CarbonImmutable $now, int $seconds): bool
+    {
+        return $this->expiresAt > 0 && $this->expiresAt - $now->getTimestamp() < $seconds;
+    }
+
+    /**
      * @return array<string, string>
      */
     public function __debugInfo(): array
@@ -59,14 +65,6 @@ final readonly class GrantBundle
     /**
      * @return never
      */
-    /**
-     * Whether the access token runs out within the given seconds; a grant without an expiry never does.
-     */
-    public function expiresWithin(CarbonImmutable $now, int $seconds): bool
-    {
-        return $this->expiresAt > 0 && $this->expiresAt - $now->getTimestamp() < $seconds;
-    }
-
     public function __serialize(): array
     {
         throw IntegrationSecretRefused::serialized();

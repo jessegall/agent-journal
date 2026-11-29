@@ -32,7 +32,9 @@ final readonly class ProjectImportReservations
     ): ProjectImport {
         $host = Host::findImportHost() ?? throw HostUnavailable::forImports();
 
-        if (count(ProjectImport::findOpenPageOf($owner, null)->items()) >= self::OPEN_LIMIT) {
+        $open = ProjectImport::findOpenPageOf($owner, null);
+
+        if (count($open->items()) >= self::OPEN_LIMIT) {
             throw UnsafeRepository::tooManyOpen(self::OPEN_LIMIT);
         }
 

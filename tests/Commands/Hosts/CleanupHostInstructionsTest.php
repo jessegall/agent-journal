@@ -23,7 +23,7 @@ use Tests\TestCase;
  * answered instructions are deleted after their hour.
  */
 #[TestsCommand(CleanupHostInstructionsCommand::class)]
-final class SweepHostInstructionsTest extends TestCase
+final class CleanupHostInstructionsTest extends TestCase
 {
     use RefreshHookDatabase;
 

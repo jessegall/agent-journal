@@ -18,15 +18,16 @@ use App\Projects\ProjectImportReservations;
 use App\Support\ActorReference;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Tests\Support\Connections\ArrangesConnectAttempts;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * An import through an account is bound to the account, its provider account and the exact instance it was approved
- * for (doc 169 revision 5, sections 6, 10, 14 and 15): the same submission is one import, another account or way in
- * under the same key is refused, and a repository off the instance or hidden behind an encoding is refused before any
- * credential is touched, while GitLab's subgroups are kept.
+ * An import through an account is bound to the account and its approved instance: the same submission is one import,
+ * another account under the same key is refused, and a repository off the instance or hidden behind an encoding is
+ * refused before any credential is touched, while GitLab's subgroups are kept.
  */
+#[TestsMachinery(ImportAccounts::class)]
 final class PrivateImportTest extends TestCase
 {
     use ArrangesConnectAttempts;
@@ -40,8 +41,8 @@ final class PrivateImportTest extends TestCase
     {
         parent::setUp();
 
-        $authorization = ExternalAuthorization::claim($this->connectOwner(), 'https://gitlab.com', 'client-1', '42', ExternalAuthorization::NO_TENANT);
-        $this->account = IntegrationAccount::attach($this->connectOwner(), $this->connectApplication(), $authorization, 'ada', ['read_api'], 'grant-1');
+        $authorization = ExternalAuthorization::create($this->connectOwner(), 'https://gitlab.com', 'client-1', '42', ExternalAuthorization::NO_TENANT);
+        $this->account = IntegrationAccount::create($this->connectOwner(), $this->connectApplication(), $authorization, 'ada', ['read_api'], 'grant-1');
         $this->journal->owner()->enrollContainedHost('Box', [base_path()]);
     }
 
@@ -54,7 +55,7 @@ final class PrivateImportTest extends TestCase
 
         $this->assertSame($first->id, $again->id);
         $this->assertSame(self::REPOSITORY, $repository);
-        $binding = ProjectImportBinding::ofImport($first->id)[0]->binding();
+        $binding = ProjectImportBinding::findOfImport($first->id)[0]->repositoryBinding;
         $this->assertSame(['42', 'https://gitlab.com'], [$binding->subjectId, $binding->instance]);
     }
 

@@ -8,6 +8,8 @@ use App\Connections\Exceptions\IntegrationAttemptRefused;
 use App\Connections\Exceptions\IntegrationExchangeFailed;
 use App\Connections\Exceptions\IntegrationPolicyChanged;
 use App\Connections\Integrations\Enums\AttemptPhase;
+use App\Connections\Integrations\Values\AttemptCookie;
+use App\Connections\Integrations\Values\ProviderAnswer;
 use App\Models\Connections\ConnectAttempt;
 use App\Models\Connections\IntegrationApplication;
 use App\Models\Connections\IntegrationCandidate;
@@ -16,10 +18,9 @@ use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Str;
 
 /**
- * A provider sending the browser back after consent: the return must name the attempt's own state, come to its exact
- * address and carry its browser's cookie before anything is done with it, a denial included. A valid code is claimed
- * once, exchanged outside any lock under the approved policy, sealed before its identity is read, and the attempt then
- * waits for its owner's confirmation; a failure leaves no account and hands the grant to cleanup.
+ * A provider sending the browser back after consent: it must name the attempt's state, reach its exact address and
+ * carry its browser's cookie, a refusal included. A valid code is claimed once, exchanged outside any lock, sealed
+ * before its identity is read and waits for the owner's confirmation; a failure leaves no account.
  */
 final readonly class AuthorizationReturn
 {
@@ -39,34 +40,36 @@ final readonly class AuthorizationReturn
     /**
      * Handles the return and answers how it ended, for the fixed receipt page; nothing of the provider's answer is in it.
      *
-     * @param  array<string, string>  $query
-     * @param  array<string, string>  $cookies
+     * @param  list<AttemptCookie>  $cookies
      */
     public function receive(
         string $module,
         string $stage,
-        array $query,
+        ProviderAnswer $answer,
         array $cookies,
         CarbonImmutable $now,
     ): AttemptPhase {
-        $attempt = ConnectAttempt::findByState($query['state'] ?? '')
+        $attempt = ConnectAttempt::findByState($answer->state)
             ?? throw IntegrationAttemptRefused::stateMismatch();
-        $browser = $cookies[BrowserHandoff::COOKIE_PREFIX.$attempt->id]
-            ?? throw IntegrationAttemptRefused::browserMismatch();
+        $browser = AttemptCookie::browserOf($cookies, $attempt->id);
         $expected = CallbackAddress::at($this->callbackOrigin)->returnFor($attempt->provider, 'authorization');
 
         if ($module !== $attempt->provider || $stage !== 'authorization' || $attempt->redirect_uri !== $expected) {
             throw IntegrationAttemptRefused::stateMismatch();
         }
 
-        if (isset($query['error'])) {
-            return $this->deny($attempt, $query['state'], $browser, $now);
+        if ($answer->isRefusal()) {
+            return $this->deny($attempt, $answer->state, $browser, $now);
         }
 
-        $code = $query['code'] ?? throw IntegrationAttemptRefused::stateMismatch();
+        $code = $answer->requiredCode();
         $application = IntegrationApplication::query()->findOrFail($attempt->application_id);
         $claimId = strtolower((string) Str::ulid());
-        $attempt->startExchanging(hash('sha256', $query['state']), hash('sha256', $browser), $claimId, $now);
+        $stateDigest = hash('sha256', $answer->state);
+        $browserDigest = hash('sha256', $browser);
+        $locked = ConnectAttempt::findLockedById($attempt->id);
+        $locked->startExchanging($stateDigest, $browserDigest, $claimId, $now);
+        $attempt->refresh();
         $candidate = $this->candidates->reserve($attempt, $application->approved_policy_digest);
 
         try {
@@ -89,10 +92,10 @@ final readonly class AuthorizationReturn
             throw IntegrationAttemptRefused::browserMismatch();
         }
 
-        $attempt->end(AttemptPhase::Denied, 'The provider did not grant access.');
+        $attempt->end(AttemptPhase::Refused, 'The provider did not grant access.');
         $this->ingress->release($attempt->id, $now);
 
-        return AttemptPhase::Denied;
+        return AttemptPhase::Refused;
     }
 
     private function exchangeFor(

@@ -21,7 +21,7 @@ use Tests\TestCase;
  * reader whose policy answers another action, or who has not read the message, gets nothing.
  */
 #[TestsCommand(HandleMessageReadCommand::class)]
-final class HandleReadMessageTest extends TestCase
+final class HandleMessageReadTest extends TestCase
 {
     use CommitsHookRows;
     use MessageWorkScene;

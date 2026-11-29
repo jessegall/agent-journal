@@ -38,12 +38,12 @@ trait ArrangesConnectAttempts
         );
         $digest = $this->app->make(IntegrationApprovals::class)->approve($policy);
 
-        return IntegrationApplication::forInstance($this->connectOwner(), $policy, 'https://callbacks.example', $digest);
+        return IntegrationApplication::create($this->connectOwner(), $policy, 'https://callbacks.example', $digest);
     }
 
     protected function connectAttempt(string $requestId, string $fingerprint = 'fingerprint-a'): ConnectAttempt
     {
-        return ConnectAttempt::reserve(
+        return ConnectAttempt::create(
             $this->connectOwner(),
             $requestId,
             hash('sha256', $fingerprint),

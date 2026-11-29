@@ -19,14 +19,16 @@ use App\Projects\ProjectImportReservations;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Tests\Support\Connections\ArrangesConnectAttempts;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A private transfer reads only its leased repository (doc 169 revision 5, sections 5, 8, 10 and 24): a bridge's
+ * A private transfer reads only its leased repository: a bridge's
  * request is narrowed to a clone's discovery and negotiation, its lease holds only for its own host and attempt, and a
  * disconnect or a new attempt leaves it no authority before any credential is read.
  */
+#[TestsMachinery(GitRepositoryAccess::class)]
 final class GitReadTest extends TestCase
 {
     use ArrangesConnectAttempts;
@@ -43,8 +45,8 @@ final class GitReadTest extends TestCase
         parent::setUp();
 
         $this->journal->owner()->enrollContainedHost('Box', [base_path()]);
-        $authorization = ExternalAuthorization::claim($this->connectOwner(), 'https://gitlab.com', 'client-1', '42', ExternalAuthorization::NO_TENANT);
-        $this->account = IntegrationAccount::attach($this->connectOwner(), $this->connectApplication(), $authorization, 'ada', ['read_api'], 'grant-1');
+        $authorization = ExternalAuthorization::create($this->connectOwner(), 'https://gitlab.com', 'client-1', '42', ExternalAuthorization::NO_TENANT);
+        $this->account = IntegrationAccount::create($this->connectOwner(), $this->connectApplication(), $authorization, 'ada', ['read_api'], 'grant-1');
         [$access, $repository] = $this->app->make(ImportAccounts::class)->accessFor($this->connectOwner(), $this->account->id, self::REPOSITORY);
         $this->import = $this->app->make(ProjectImportReservations::class)->reserve($this->connectOwner(), 'key-1', $repository, $access);
     }
@@ -85,7 +87,7 @@ final class GitReadTest extends TestCase
         $this->app->make(IntegrationRevocations::class)->disconnect($this->account, 1, $now);
 
         $this->assertThrows(fn () => GitTransferLease::findLive($lease->id, $token, $now), GitReadRefused::class);
-        $this->assertFalse(GitTransferLease::permitsPublishing($this->import->id, $this->import->attempt));
+        $this->assertFalse(GitTransferLease::isPublishingPermitted($this->import->id, $this->import->attempt));
         $this->assertThrows(fn () => $this->issue($now), GitReadRefused::class);
     }
 
@@ -105,6 +107,6 @@ final class GitReadTest extends TestCase
      */
     private function issue(CarbonImmutable $now): array
     {
-        return GitTransferLease::issue($this->import, ProjectImportBinding::ofImport($this->import->id)[0]->binding(), 1, $now);
+        return GitTransferLease::create($this->import, ProjectImportBinding::findOfImport($this->import->id)[0]->repositoryBinding, 1, $now);
     }
 }

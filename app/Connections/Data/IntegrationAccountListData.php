@@ -44,6 +44,12 @@ final class IntegrationAccountListData extends Data
             $accounts,
         );
 
-        return new self(array_values($rows), $page->nextCursor()?->encode());
+        $next = $page->nextCursor();
+
+        if ($next === null) {
+            return new self(array_values($rows), null);
+        }
+
+        return new self(array_values($rows), $next->encode());
     }
 }

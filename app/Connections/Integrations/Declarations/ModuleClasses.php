@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Connections\Integrations\Declarations;
 
+use App\Connections\Integrations\IntegrationProvider;
 use App\Connections\Integrations\ManifestFields;
-use App\Connections\Integrations\ManifestProvider;
 use Illuminate\Support\Str;
 
 /**
  * The PHP classes a module may name: its own, in JournalIntegrations followed by its key in studly case, and as its
- * provider also the journal's shared ManifestProvider.
+ * provider also the journal's shared IntegrationProvider.
  */
 final class ModuleClasses
 {
@@ -43,8 +43,8 @@ final class ModuleClasses
      */
     public static function provider(ManifestFields $fields, string $namespace): string
     {
-        return $fields->string('provider') === ManifestProvider::class
-            ? ManifestProvider::class
+        return $fields->string('provider') === IntegrationProvider::class
+            ? IntegrationProvider::class
             : self::in($fields, 'provider', $namespace);
     }
 }

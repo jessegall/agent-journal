@@ -21,14 +21,16 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Filesystem\Filesystem;
 use Tests\Support\Connections\ArrangesConnectAttempts;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * An account's grant is borrowed and renewed one generation at a time (doc 169 revision 5, sections 8, 13 and 24):
+ * An account's grant is borrowed and renewed one generation at a time:
  * one borrower claims a renewal while the others read the grant it publishes, a publish loses to a disconnect or a
  * newer claim, a grant that cannot renew asks the owner to connect again, and every borrow rechecks its owner.
  */
+#[TestsMachinery(IntegrationRefresh::class)]
 final class IntegrationRefreshTest extends TestCase
 {
     use ArrangesConnectAttempts;
@@ -51,8 +53,8 @@ final class IntegrationRefreshTest extends TestCase
             'journal.integrations.secrets_key' => base64_encode(str_repeat('k', SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES)),
         ]);
         $this->application = $this->registeredApplication();
-        $authorization = ExternalAuthorization::claim($this->connectOwner(), 'https://gitlab.com', 'client-1', '42', ExternalAuthorization::NO_TENANT);
-        $this->account = IntegrationAccount::attach($this->connectOwner(), $this->application, $authorization, 'ada', ['read_api'], 'grant-1');
+        $authorization = ExternalAuthorization::create($this->connectOwner(), 'https://gitlab.com', 'client-1', '42', ExternalAuthorization::NO_TENANT);
+        $this->account = IntegrationAccount::create($this->connectOwner(), $this->application, $authorization, 'ada', ['read_api'], 'grant-1');
     }
 
     protected function tearDown(): void
@@ -97,11 +99,11 @@ final class IntegrationRefreshTest extends TestCase
         $this->account->claimRefresh('claim-a', $now, $now->addMinute());
         $this->account->claimRefresh('claim-b', $now->addMinutes(2), $now->addMinutes(3));
 
-        $this->assertFalse($this->account->publishRefresh('claim-a', 'grant-2', $now->addHour(), $now));
+        $this->assertFalse($this->account->publishRefresh('claim-a', 'grant-2', $now->addHour()));
 
         $this->account->disconnect(1);
 
-        $this->assertFalse($this->account->publishRefresh('claim-b', 'grant-2', $now->addHour(), $now));
+        $this->assertFalse($this->account->publishRefresh('claim-b', 'grant-2', $now->addHour()));
         $this->assertSame(1, $this->account->fresh()?->generation);
         $this->assertSame('grant-1', $this->account->fresh()?->secret_ref);
     }
@@ -111,7 +113,7 @@ final class IntegrationRefreshTest extends TestCase
         $now = CarbonImmutable::now();
         $this->account->claimRefresh('claim-a', $now, $now->addMinute());
 
-        $this->assertTrue($this->account->publishRefresh('claim-a', 'grant-2', $now->addHour(), $now));
+        $this->assertTrue($this->account->publishRefresh('claim-a', 'grant-2', $now->addHour()));
 
         $fresh = $this->account->fresh();
         $this->assertSame(2, $fresh?->generation);

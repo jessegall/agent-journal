@@ -16,14 +16,16 @@ use App\Projects\ProjectCloneRuns;
 use App\Projects\ProjectImportReservations;
 use Carbon\CarbonImmutable;
 use Tests\Support\Connections\ArrangesConnectAttempts;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A private import's clone runs through the journal's relay (doc 169 revision 5, sections 9, 10, 14, 15 and 24): its
+ * A private import's clone runs through the journal's relay: its
  * remote is the relay, its one credential the attempt's lease token, no account token reaches the run, and a clone
  * whose lease a disconnect revoked publishes nothing.
  */
+#[TestsMachinery(ProjectCloneRuns::class)]
 final class PrivateCloneTest extends TestCase
 {
     use ArrangesConnectAttempts;
@@ -41,8 +43,8 @@ final class PrivateCloneTest extends TestCase
 
         config(['journal.agents.session_journal_url' => 'http://journal.internal:8000']);
         $this->journal->owner()->enrollContainedHost('Box', [base_path()]);
-        $authorization = ExternalAuthorization::claim($this->connectOwner(), 'https://gitlab.com', 'client-1', '42', ExternalAuthorization::NO_TENANT);
-        $this->account = IntegrationAccount::attach($this->connectOwner(), $this->connectApplication(), $authorization, 'ada', ['read_api'], 'grant-1');
+        $authorization = ExternalAuthorization::create($this->connectOwner(), 'https://gitlab.com', 'client-1', '42', ExternalAuthorization::NO_TENANT);
+        $this->account = IntegrationAccount::create($this->connectOwner(), $this->connectApplication(), $authorization, 'ada', ['read_api'], 'grant-1');
         [$access, $repository] = $this->app->make(ImportAccounts::class)->accessFor($this->connectOwner(), $this->account->id, self::REPOSITORY);
         $this->import = $this->app->make(ProjectImportReservations::class)->reserve($this->connectOwner(), 'key-1', $repository, $access);
     }
@@ -66,7 +68,7 @@ final class PrivateCloneTest extends TestCase
 
         $this->app->make(IntegrationRevocations::class)->disconnect($this->account, 1, CarbonImmutable::now());
 
-        $this->assertFalse(GitTransferLease::permitsPublishing($this->import->id, $this->import->attempt));
+        $this->assertFalse(GitTransferLease::isPublishingPermitted($this->import->id, $this->import->attempt));
         $this->assertThrows(fn () => $runs->runOf($this->import, CarbonImmutable::now()), IntegrationRefreshPending::class);
     }
 

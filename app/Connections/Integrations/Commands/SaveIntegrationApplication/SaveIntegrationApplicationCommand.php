@@ -10,7 +10,7 @@ use App\Policies\ConnectionsPolicy;
 use App\Support\Command;
 
 /**
- * The owner keeps the OAuth client they registered at a provider for one application of theirs: its client id, and the
+ * The owner keeps the OAuth client they registered at a provider for one application they own: its client id, and the
  * client secret already sealed under a reference the server made; the command never carries the secret itself.
  *
  * @extends Command<void>

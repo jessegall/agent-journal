@@ -33,9 +33,9 @@ final readonly class CallbackAddress
     /**
      * The address of one browser step on the callback origin, such as the handoff that sets an attempt's cookie.
      */
-    public function stepUrl(string $step, string $ticket): string
+    public function stepUrl(string $step, string $code): string
     {
-        return $this->origin->root.self::PREFIX."/{$step}/{$ticket}";
+        return $this->origin->root.self::PREFIX."/{$step}/{$code}";
     }
 
     /**

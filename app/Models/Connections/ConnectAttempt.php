@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Connections;
 
 use App\Concerns\BoundedReads;
+use App\Concerns\Linkable;
 use App\Connections\Exceptions\IntegrationAttemptRefused;
 use App\Connections\Integrations\Enums\AttemptPhase;
 use App\Events\Connections\IntegrationAttemptChanged;
@@ -49,6 +50,7 @@ use Illuminate\Support\Str;
 final class ConnectAttempt extends JournalModel implements ReadableModel
 {
     use BoundedReads;
+    use Linkable;
 
     public const int MINUTES = 10;
 
@@ -73,7 +75,7 @@ final class ConnectAttempt extends JournalModel implements ReadableModel
      * Reserves the owner's attempt under the request id; the same request with the same fingerprint answers the attempt
      * it made first, and with another fingerprint it is refused.
      */
-    public static function reserve(
+    public static function create(
         ActorReference $owner,
         string $requestId,
         string $fingerprint,
@@ -81,12 +83,10 @@ final class ConnectAttempt extends JournalModel implements ReadableModel
         string $redirectUri,
         CarbonImmutable $now,
     ): self {
-        $existing = self::query()->ofOwner($owner)->where('request_id', $requestId)->first();
+        $existing = self::findOfRequest($owner, $requestId);
 
         if ($existing !== null) {
-            if ($existing->request_fingerprint !== $fingerprint) {
-                throw IntegrationAttemptRefused::requestReused($requestId);
-            }
+            $existing->assertSameRequest($fingerprint);
 
             return $existing;
         }
@@ -111,15 +111,13 @@ final class ConnectAttempt extends JournalModel implements ReadableModel
     /**
      * Binds the attempt to the browser the handoff gave its cookie, once; another browser can never go on with it.
      */
-    public function bindBrowser(string $browserDigest): void
+    public function bindBrowser(string $digest): void
     {
         $this->assertIn(AttemptPhase::Reserved, AttemptPhase::AwaitingRegistration);
 
-        if ($this->browser_digest !== null) {
-            throw IntegrationAttemptRefused::browserMismatch();
-        }
+        $this->assertNoBrowser();
 
-        $this->browser_digest = $browserDigest;
+        $this->browser_digest = $digest;
         $this->saveAndAssert();
         $this->raise(new IntegrationAttemptChanged($this->id, $this->owner_id, $this->phase));
     }
@@ -137,8 +135,8 @@ final class ConnectAttempt extends JournalModel implements ReadableModel
     }
 
     /**
-     * Claims the attempt's one code exchange after a valid return, in one conditional update that only one caller can
-     * win: the phase, state, browser and deadline are all checked by it, so a replayed or late return claims nothing.
+     * Claims the attempt's one code exchange after a valid return; the caller holds the row locked, so the phase,
+     * state, browser and deadline checked here hold for this save, and a replayed or late return claims nothing.
      */
     public function startExchanging(
         string $stateDigest,
@@ -148,35 +146,15 @@ final class ConnectAttempt extends JournalModel implements ReadableModel
     ): void {
         $this->assertIn(AttemptPhase::AwaitingConsent);
         $this->assertLive($now);
-
-        if (! hash_equals((string) $this->state_digest, $stateDigest)) {
-            throw IntegrationAttemptRefused::stateMismatch();
-        }
-
+        $this->assertState($stateDigest);
         $this->assertBrowser($browserDigest);
-        $claimed = self::query()
-            ->whereKey($this->id)
-            ->where('phase', AttemptPhase::AwaitingConsent->value)
-            ->where('state_digest', $stateDigest)
-            ->where('expires_at', '>', $now)
-            ->update(['phase' => AttemptPhase::Exchanging->value, 'claim_id' => $claimId, 'updated_at' => $now]);
-
-        if ($claimed !== 1) {
-            throw IntegrationAttemptRefused::notIn(AttemptPhase::Exchanging, AttemptPhase::AwaitingConsent);
-        }
-
-        $this->refresh();
-        $this->raise(new IntegrationAttemptChanged($this->id, $this->owner_id, AttemptPhase::Exchanging));
+        $this->claim_id = $claimId;
+        $this->moveTo(AttemptPhase::Exchanging);
     }
 
     /**
-     * The attempt a provider's return names by its state, if there is one.
+     * The exchange and identity read succeeded: the owner confirms the account next.
      */
-    public static function findByState(string $state): self|null
-    {
-        return self::query()->where('state_digest', hash('sha256', $state))->first();
-    }
-
     public function awaitConfirmation(): void
     {
         $this->assertIn(AttemptPhase::Exchanging);
@@ -210,6 +188,9 @@ final class ConnectAttempt extends JournalModel implements ReadableModel
         return IntegrationAccount::query()->findOrFail($this->reconnect_account_id)->subject_id === $subjectId;
     }
 
+    /**
+     * The owner confirmed: the attempt ends completed with the account it made.
+     */
     public function complete(IntegrationAccount $account): void
     {
         $this->assertIn(AttemptPhase::AwaitingConfirmation);
@@ -218,7 +199,7 @@ final class ConnectAttempt extends JournalModel implements ReadableModel
     }
 
     /**
-     * Ends an attempt the owner cancelled, the provider denied or its deadline passed; an ended one stays as it is.
+     * Ends an attempt the owner cancelled, the provider refused or its deadline passed; an ended one stays as it is.
      */
     public function end(AttemptPhase $outcome, string $reason): void
     {
@@ -231,67 +212,27 @@ final class ConnectAttempt extends JournalModel implements ReadableModel
         $this->moveTo($outcome);
     }
 
-    // ----------[ Queries ]----------
-
-    /**
-     * The attempts past their deadline that never ended, a bounded batch at a time; an exchange cut off by a crash
-     * is left to its candidate's recovery.
-     *
-     * @return Collection<int, self>
-     */
-    public static function overdue(CarbonImmutable $now): Collection
-    {
-        $open = array_filter(
-            AttemptPhase::cases(),
-            fn (AttemptPhase $phase) => ! $phase->hasEnded() && $phase !== AttemptPhase::Exchanging,
-        );
-
-        return self::query()
-            ->whereIn('phase', array_map(fn (AttemptPhase $phase) => $phase->value, $open))
-            ->where('expires_at', '<=', $now)
-            ->orderBy('expires_at')
-            ->limit(self::OVERDUE_BATCH)
-            ->get();
-    }
-
-    /**
-     * The owner's Connects still under way, newest first, a few at most.
-     *
-     * @return list<self>
-     */
-    public static function openOf(ActorReference $owner, CarbonImmutable $now): array
-    {
-        $ended = array_map(fn (AttemptPhase $phase) => $phase->value, AttemptPhase::ended());
-
-        return array_values(self::query()
-            ->ofOwner($owner)
-            ->whereNotIn('phase', $ended)
-            ->where('expires_at', '>', $now)
-            ->orderByDesc('created_at')
-            ->limit(self::OVERDUE_BATCH)
-            ->get()
-            ->all());
-    }
-
-    public static function countIn(AttemptPhase $phase): int
-    {
-        return self::query()->where('phase', $phase->value)->count();
-    }
-
-    public static function findLockedById(string $id): self
-    {
-        return self::query()->whereKey($id)->lockForUpdate()->firstOrFail();
-    }
-
-    /**
-     * The owner's own attempt, locked; another owner's attempt is not found.
-     */
-    public static function findLockedOfOwner(string $id, ActorReference $owner): self
-    {
-        return self::query()->whereKey($id)->ofOwner($owner)->lockForUpdate()->firstOrFail();
-    }
-
     // ----------[ Asserts ]----------
+
+    /**
+     * @throws IntegrationAttemptRefused when the same request id was sent with another fingerprint
+     */
+    private function assertSameRequest(string $fingerprint): void
+    {
+        if ($this->request_fingerprint !== $fingerprint) {
+            throw IntegrationAttemptRefused::requestReused($this->request_id);
+        }
+    }
+
+    /**
+     * @throws IntegrationAttemptRefused when another browser is already bound
+     */
+    private function assertNoBrowser(): void
+    {
+        if ($this->browser_digest !== null) {
+            throw IntegrationAttemptRefused::browserMismatch();
+        }
+    }
 
     private function assertIn(AttemptPhase ...$expected): void
     {
@@ -300,9 +241,19 @@ final class ConnectAttempt extends JournalModel implements ReadableModel
         }
     }
 
-    private function assertBrowser(string $browserDigest): void
+    /**
+     * @throws IntegrationAttemptRefused when the return names another state
+     */
+    private function assertState(string $digest): void
     {
-        if ($this->browser_digest === null || ! hash_equals($this->browser_digest, $browserDigest)) {
+        if (! hash_equals((string) $this->state_digest, $digest)) {
+            throw IntegrationAttemptRefused::stateMismatch();
+        }
+    }
+
+    private function assertBrowser(string $digest): void
+    {
+        if ($this->browser_digest === null || ! hash_equals($this->browser_digest, $digest)) {
             throw IntegrationAttemptRefused::browserMismatch();
         }
     }
@@ -326,7 +277,157 @@ final class ConnectAttempt extends JournalModel implements ReadableModel
         $this->raise(new IntegrationAttemptChanged($this->id, $this->owner_id, $phase));
     }
 
+    // ----------[ Queries ]----------
+
+    /**
+     * The owner's attempt reserved under the request id, if there is one.
+     */
+    public static function findOfRequest(ActorReference $owner, string $requestId): self|null
+    {
+        return self::query()->ofOwner($owner)->ofRequest($requestId)->first();
+    }
+
+    /**
+     * The attempts past their deadline that never ended, a bounded batch at a time; an exchange cut off by a crash
+     * is left to its candidate's recovery.
+     *
+     * @return Collection<int, self>
+     */
+    public static function findOverdue(CarbonImmutable $now): Collection
+    {
+        return self::query()->unfinished()->dueBy($now)->oldestDeadlineFirst()->limit(self::OVERDUE_BATCH)->get();
+    }
+
+    /**
+     * The owner's Connects still under way, newest first, a few at most.
+     *
+     * @return list<self>
+     */
+    public static function findOpenOf(ActorReference $owner, CarbonImmutable $now): array
+    {
+        return array_values(self::query()
+            ->ofOwner($owner)
+            ->openAt($now)
+            ->newestFirst()
+            ->limit(self::OVERDUE_BATCH)
+            ->get()
+            ->all());
+    }
+
+    public static function countIn(AttemptPhase $phase): int
+    {
+        return self::query()->inPhase($phase)->count();
+    }
+
+    public static function findLockedById(string $id): self
+    {
+        return self::query()->whereKey($id)->lockForUpdate()->firstOrFail();
+    }
+
+    /**
+     * The owner's own attempt, locked; another owner's attempt is not found.
+     */
+    public static function findLockedOfOwner(string $id, ActorReference $owner): self
+    {
+        return self::query()->whereKey($id)->ofOwner($owner)->lockForUpdate()->firstOrFail();
+    }
+
+    /**
+     * The attempt a provider's return names by its state, if there is one.
+     */
+    public static function findByState(string $state): self|null
+    {
+        return self::query()->ofState($state)->first();
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofApplication(Builder $query, string $applicationId): void
+    {
+        $query->where('application_id', $applicationId);
+    }
+
+    /**
+     * The attempts that never ended and hold no exchange a crash may have cut off.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unfinished(Builder $query): void
+    {
+        $ended = array_map(fn (AttemptPhase $phase) => $phase->value, AttemptPhase::ended());
+        $query->whereNotIn('phase', [...$ended, AttemptPhase::Exchanging->value]);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function dueBy(Builder $query, CarbonImmutable $now): void
+    {
+        $query->where('expires_at', '<=', $now);
+    }
+
+    /**
+     * The attempts that have neither ended nor passed their deadline.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function openAt(Builder $query, CarbonImmutable $now): void
+    {
+        $ended = array_map(fn (AttemptPhase $phase) => $phase->value, AttemptPhase::ended());
+        $query->whereNotIn('phase', $ended)->where('expires_at', '>', $now);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestDeadlineFirst(Builder $query): void
+    {
+        $query->orderBy('expires_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('created_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inPhase(Builder $query, AttemptPhase $phase): void
+    {
+        $query->where('phase', $phase->value);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofState(Builder $query, string $state): void
+    {
+        $query->where('state_digest', hash('sha256', $state));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofRequest(Builder $query, string $requestId): void
+    {
+        $query->where('request_id', $requestId);
+    }
 
     /**
      * @param  Builder<self>  $query

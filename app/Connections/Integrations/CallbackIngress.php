@@ -14,10 +14,9 @@ use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 
 /**
- * Where a Connect attempt's provider returns the browser to. A public deployment answers on its fixed callback origin
- * and holds nothing open. Otherwise the attempt holds the callback gateway open for ten minutes at most, the gateway
- * opens with the first demand and closes once none is left, and an attempt goes on only while the endpoint serves
- * exactly the configured callback origin.
+ * Where a Connect attempt's provider returns the browser to: a public deployment's fixed callback origin, or the
+ * callback gateway, held open by each attempt for ten minutes at most and closed once none holds it; an attempt goes
+ * on only while the endpoint serves exactly the configured origin.
  */
 final readonly class CallbackIngress
 {
@@ -42,12 +41,14 @@ final readonly class CallbackIngress
             throw CallbackIngressRefused::notConfigured();
         }
 
+        $address = CallbackAddress::at($this->callbackOrigin);
+
         if ($this->isPublic()) {
-            return CallbackAddress::at($this->callbackOrigin);
+            return $address;
         }
 
         $configuration = ShareGatewayConfiguration::query()->findOrFail($this->gatewayConfigurationId);
-        $lease = CallbackLease::reserve($attemptId, $configuration->id, $now);
+        $lease = CallbackLease::create($attemptId, $configuration->id, $now);
         $endpoint = ShareGatewayEndpoint::findNewestRunningOf($configuration)->getOrElse(null);
 
         if ($endpoint === null) {
@@ -55,8 +56,6 @@ final readonly class CallbackIngress
 
             throw CallbackIngressRefused::notOpenYet();
         }
-
-        $address = CallbackAddress::at($this->callbackOrigin);
 
         $servedHost = (string) parse_url($endpoint->public_origin, PHP_URL_HOST);
 
@@ -74,14 +73,10 @@ final readonly class CallbackIngress
      */
     public function release(string $attemptId, CarbonImmutable $now): void
     {
-        $lease = CallbackLease::query()->where('attempt_id', $attemptId)->first();
-
-        if ($lease === null) {
-            return;
+        foreach (CallbackLease::findHeldBy($attemptId) as $lease) {
+            $lease->release($now);
+            $this->closeWithoutDemand($now);
         }
-
-        $lease->release($now);
-        $this->closeWithoutDemand($now);
     }
 
     /**

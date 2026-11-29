@@ -15,7 +15,7 @@ use Illuminate\Console\Command;
 
 /**
  * Runs one background round of Connect now and prints how many attempts ended each way, accounts stand in each
- * status and revocations wait, as counts only, so an operator tells them apart without reading anyone's data.
+ * status and revocations wait, as counts only, so an operator sees them without reading anyone's data.
  */
 final class ReconcileIntegrationsCommand extends Command
 {
@@ -32,7 +32,7 @@ final class ReconcileIntegrationsCommand extends Command
             AttemptPhase::ended(),
         ));
         $this->table(['Accounts', 'Count'], array_map(
-            fn (IntegrationAccountStatus $status) => [$status->value, IntegrationAccount::countIn($status)],
+            fn (IntegrationAccountStatus $status) => [$status->value, IntegrationAccount::countInStatus($status)],
             IntegrationAccountStatus::cases(),
         ));
         $this->line('Remote cleanup waiting: '.IntegrationRevocation::countPending());

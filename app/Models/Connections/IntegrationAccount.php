@@ -5,16 +5,21 @@ declare(strict_types=1);
 namespace App\Models\Connections;
 
 use App\Concerns\BoundedReads;
+use App\Concerns\Linkable;
 use App\Connections\Exceptions\IntegrationAttemptRefused;
 use App\Connections\Exceptions\IntegrationRefreshPending;
 use App\Connections\Integrations\Enums\IntegrationAccountStatus;
 use App\Events\Connections\IntegrationAccountChanged;
+use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -41,6 +46,7 @@ use Illuminate\Support\Str;
  * @property string|null $reason
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read ActorReference $ownerReference
  *
  * @mixin \Eloquent
  */
@@ -48,11 +54,14 @@ use Illuminate\Support\Str;
 final class IntegrationAccount extends JournalModel implements ReadableModel
 {
     use BoundedReads;
+    use Linkable;
 
     public const int PAGE_LIMIT = 25;
 
     /**
      * @return array<string, string>
+     *
+     * @column grants list<string>
      */
     protected function casts(): array
     {
@@ -73,7 +82,7 @@ final class IntegrationAccount extends JournalModel implements ReadableModel
      *
      * @param  list<string>  $grants
      */
-    public static function attach(
+    public static function create(
         ActorReference $owner,
         IntegrationApplication $application,
         ExternalAuthorization $authorization,
@@ -81,15 +90,7 @@ final class IntegrationAccount extends JournalModel implements ReadableModel
         array $grants,
         string $secretRef,
     ): self {
-        $account = self::query()
-            ->where('owner_type', $owner->type)
-            ->where('owner_id', $owner->id)
-            ->where('application_id', $application->id)
-            ->where('tenant_key', $authorization->tenant_key)
-            ->where('subject_id', $authorization->subject_id)
-            ->lockForUpdate()
-            ->first();
-        $account ??= new self();
+        $account = self::findLockedOfSubject($owner, $application, $authorization) ?? new self();
 
         $account->owner_type = $owner->type;
         $account->owner_id = $owner->id;
@@ -114,9 +115,7 @@ final class IntegrationAccount extends JournalModel implements ReadableModel
      */
     public function disconnect(int $generation): void
     {
-        if ($this->generation !== $generation) {
-            throw IntegrationAttemptRefused::staleGeneration($generation, $this->generation);
-        }
+        $this->assertGeneration($generation);
 
         if ($this->status->isUsable()) {
             $this->changeTo(IntegrationAccountStatus::Disconnecting);
@@ -137,71 +136,60 @@ final class IntegrationAccount extends JournalModel implements ReadableModel
     }
 
     /**
-     * Claims the refresh of the account's current generation for one caller, in a conditional update only one caller
-     * can win; a claim whose deadline passed may be taken over.
+     * Claims the renewal of the account's current generation for one caller; the caller holds the row locked, so only
+     * one claim is made, and a claim whose deadline passed may be taken over. Answers whether this caller holds it.
      */
     public function claimRefresh(string $claimId, CarbonImmutable $now, CarbonImmutable $deadline): bool
     {
-        $claimed = self::query()
-            ->whereKey($this->id)
-            ->where('generation', $this->generation)
-            ->where('status', IntegrationAccountStatus::Active->value)
-            ->where(fn ($query) => $query->whereNull('refresh_claim')->orWhere('claim_deadline', '<', $now))
-            ->update(['refresh_claim' => $claimId, 'claim_deadline' => $deadline, 'updated_at' => $now]);
+        $isExpired = $this->claim_deadline !== null && $this->claim_deadline->isBefore($now);
+        $isFree = $this->refresh_claim === null || $isExpired;
 
-        $this->refresh();
-
-        if ($claimed === 1) {
-            $this->raise(new IntegrationAccountChanged($this->id, $this->owner_id, $this->status));
+        if ($this->status !== IntegrationAccountStatus::Active || ! $isFree) {
+            return false;
         }
 
-        return $claimed === 1;
+        $this->refresh_claim = $claimId;
+        $this->claim_deadline = $deadline;
+        $this->changeTo($this->status);
+
+        return true;
     }
 
     /**
      * Publishes the renewed grant under the next generation, only for the claim that is still the account's and only
-     * while the account is still active; a disconnect in between wins.
+     * while the account is still active; a disconnect in between wins. The caller holds the row locked.
      */
     public function publishRefresh(
         string $claimId,
         string $secretRef,
         CarbonImmutable $expiresAt,
-        CarbonImmutable $now,
     ): bool {
-        $published = self::query()
-            ->whereKey($this->id)
-            ->where('generation', $this->generation)
-            ->where('refresh_claim', $claimId)
-            ->where('status', IntegrationAccountStatus::Active->value)
-            ->update([
-                'generation' => $this->generation + 1,
-                'secret_ref' => $secretRef,
-                'expires_at' => $expiresAt,
-                'refresh_claim' => null,
-                'claim_deadline' => null,
-                'updated_at' => $now,
-            ]);
-
-        $this->refresh();
-
-        if ($published === 1) {
-            $this->raise(new IntegrationAccountChanged($this->id, $this->owner_id, $this->status));
+        if ($this->refresh_claim !== $claimId || $this->status !== IntegrationAccountStatus::Active) {
+            return false;
         }
 
-        return $published === 1;
+        $this->generation++;
+        $this->secret_ref = $secretRef;
+        $this->expires_at = $expiresAt;
+        $this->refresh_claim = null;
+        $this->claim_deadline = null;
+        $this->changeTo($this->status);
+
+        return true;
     }
 
     /**
-     * Lets go of a refresh claim that failed for a passing reason, so the next borrower tries again.
+     * Lets go of a renewal claim that failed for a passing reason, so the next borrower tries again.
      */
     public function releaseRefresh(string $claimId): void
     {
-        self::query()
-            ->whereKey($this->id)
-            ->where('refresh_claim', $claimId)
-            ->update(['refresh_claim' => null, 'claim_deadline' => null]);
-        $this->refresh();
-        $this->raise(new IntegrationAccountChanged($this->id, $this->owner_id, $this->status));
+        if ($this->refresh_claim !== $claimId) {
+            return;
+        }
+
+        $this->refresh_claim = null;
+        $this->claim_deadline = null;
+        $this->changeTo($this->status);
     }
 
     /**
@@ -219,19 +207,14 @@ final class IntegrationAccount extends JournalModel implements ReadableModel
         $this->changeTo(IntegrationAccountStatus::ReconnectRequired);
     }
 
-    // ----------[ Queries ]----------
-
-    public function ownerReference(): ActorReference
-    {
-        return ActorReference::fromStored($this->owner_type, $this->owner_id);
-    }
-
     /**
      * The reference of the account's sealed grant; an account without one has nothing to lend.
      */
     public function grantRef(): string
     {
-        return $this->secret_ref ?? throw IntegrationRefreshPending::notUsable();
+        $this->assertHasGrant();
+
+        return (string) $this->secret_ref;
     }
 
     /**
@@ -239,11 +222,7 @@ final class IntegrationAccount extends JournalModel implements ReadableModel
      */
     public static function findOfOwner(string $id, ActorReference $owner): self
     {
-        return self::query()
-            ->whereKey($id)
-            ->where('owner_type', $owner->type)
-            ->where('owner_id', $owner->id)
-            ->firstOrFail();
+        return self::query()->whereKey($id)->ofOwner($owner)->firstOrFail();
     }
 
     /**
@@ -251,12 +230,7 @@ final class IntegrationAccount extends JournalModel implements ReadableModel
      */
     public static function findLockedOfOwner(string $id, ActorReference $owner): self
     {
-        return self::query()
-            ->whereKey($id)
-            ->where('owner_type', $owner->type)
-            ->where('owner_id', $owner->id)
-            ->lockForUpdate()
-            ->firstOrFail();
+        return self::query()->whereKey($id)->ofOwner($owner)->lockForUpdate()->firstOrFail();
     }
 
     /**
@@ -266,32 +240,47 @@ final class IntegrationAccount extends JournalModel implements ReadableModel
      */
     public static function findPageOf(ActorReference $owner, string|null $cursor): CursorPaginator
     {
-        return self::query()
-            ->where('owner_type', $owner->type)
-            ->where('owner_id', $owner->id)
-            ->orderBy('created_at')
-            ->orderBy('id')
-            ->cursorPaginate(self::PAGE_LIMIT, cursor: $cursor);
+        return self::query()->ofOwner($owner)->oldestFirst()->cursorPaginate(self::PAGE_LIMIT, cursor: $cursor);
     }
 
     /**
-     * The accounts whose renewal claim passed its deadline, a bounded batch at a time.
-     *
-     * @return Collection<int, self>
+     * The account, locked for a change in the caller's transaction.
      */
-    public static function withExpiredClaim(CarbonImmutable $now): Collection
-    {
-        return self::query()->whereNotNull('refresh_claim')->where('claim_deadline', '<', $now)->limit(25)->get();
-    }
-
-    public static function countIn(IntegrationAccountStatus $status): int
-    {
-        return self::query()->where('status', $status->value)->count();
-    }
-
     public static function findLockedById(string $id): self
     {
         return self::query()->whereKey($id)->lockForUpdate()->firstOrFail();
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * @return Attribute<ActorReference, never>
+     */
+    protected function ownerReference(): Attribute
+    {
+        return Accessor::get(fn () => ActorReference::fromStored($this->owner_type, $this->owner_id));
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * @throws IntegrationAttemptRefused when the owner saw another generation
+     */
+    private function assertGeneration(int $generation): void
+    {
+        if ($this->generation !== $generation) {
+            throw IntegrationAttemptRefused::staleGeneration($generation, $this->generation);
+        }
+    }
+
+    /**
+     * @throws IntegrationRefreshPending when the account holds no sealed grant
+     */
+    private function assertHasGrant(): void
+    {
+        if ($this->secret_ref === null) {
+            throw IntegrationRefreshPending::notUsable();
+        }
     }
 
     // ----------[ Internals ]----------
@@ -304,5 +293,84 @@ final class IntegrationAccount extends JournalModel implements ReadableModel
         $this->status = $status;
         $this->saveAndAssert();
         $this->raise(new IntegrationAccountChanged($this->id, $this->owner_id, $status));
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * The owner's account at the application for the grant family's subject, locked, if there is one.
+     */
+    public static function findLockedOfSubject(
+        ActorReference $owner,
+        IntegrationApplication $application,
+        ExternalAuthorization $authorization,
+    ): self|null {
+        return self::query()
+            ->ofOwner($owner)
+            ->ofSubject($application->id, $authorization->tenant_key, $authorization->subject_id)
+            ->lockForUpdate()
+            ->first();
+    }
+
+    /**
+     * The accounts whose renewal claim passed its deadline, a bounded batch at a time.
+     *
+     * @return Collection<int, self>
+     */
+    public static function findWithExpiredClaim(CarbonImmutable $now): Collection
+    {
+        return self::query()->withClaimExpiredAt($now)->limit(25)->get();
+    }
+
+    public static function countInStatus(IntegrationAccountStatus $status): int
+    {
+        return self::query()->inStatus($status)->count();
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestFirst(Builder $query): void
+    {
+        $query->orderBy('created_at')->orderBy('id');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withClaimExpiredAt(Builder $query, CarbonImmutable $now): void
+    {
+        $query->whereNotNull('refresh_claim')->where('claim_deadline', '<', $now);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inStatus(Builder $query, IntegrationAccountStatus $status): void
+    {
+        $query->where('status', $status->value);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofOwner(Builder $query, ActorReference $owner): void
+    {
+        $query->where('owner_type', $owner->type)->where('owner_id', $owner->id);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofSubject(Builder $query, string $applicationId, string $tenant, string $subject): void
+    {
+        $query->where('application_id', $applicationId)->where('tenant_key', $tenant)->where('subject_id', $subject);
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Connections;
 
 use App\Concerns\BoundedReads;
+use App\Concerns\Linkable;
 use App\Connections\Exceptions\IntegrationAttemptRefused;
 use App\Connections\Integrations\Enums\ApplicationStatus;
 use App\Connections\Integrations\IntegrationPolicy;
@@ -13,7 +14,9 @@ use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The journal's application at one provider instance, registered once per owner, module, instance and callback
@@ -44,6 +47,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 final class IntegrationApplication extends JournalModel implements ReadableModel
 {
     use BoundedReads;
+    use Linkable;
 
     /**
      * @return array<string, string>
@@ -61,7 +65,7 @@ final class IntegrationApplication extends JournalModel implements ReadableModel
     /**
      * The owner's application for the policy's module and instance, claimed once before any provider is contacted.
      */
-    public static function forInstance(
+    public static function create(
         ActorReference $owner,
         IntegrationPolicy $policy,
         string $callbackOrigin,
@@ -82,7 +86,7 @@ final class IntegrationApplication extends JournalModel implements ReadableModel
         $application->setAttribute($application->getKeyName(), $application->newUniqueId());
         $application->insertIfAbsent();
 
-        return self::query()->where('registration_key', $key)->sole();
+        return self::findOfRegistrationKey($key);
     }
 
     // ----------[ Mutations ]----------
@@ -114,34 +118,17 @@ final class IntegrationApplication extends JournalModel implements ReadableModel
      */
     public function clientSecretRef(): string
     {
-        return $this->secret_ref ?? throw IntegrationAttemptRefused::notRegistered();
+        $this->assertRegistered();
+
+        return (string) $this->secret_ref;
     }
 
     /**
-     * The providers at which the owner has a registered application.
-     *
-     * @return list<string>
+     * The owner's own application, locked for a change; another owner's is not found.
      */
-    public static function registeredProvidersOf(ActorReference $owner): array
-    {
-        return array_values(self::query()
-            ->where('owner_type', $owner->type)
-            ->where('owner_id', $owner->id)
-            ->whereNotNull('oauth_client_id')
-            ->limit(100)
-            ->pluck('provider')
-            ->unique()
-            ->all());
-    }
-
     public static function findLockedOfOwner(string $id, ActorReference $owner): self
     {
-        return self::query()
-            ->whereKey($id)
-            ->where('owner_type', $owner->type)
-            ->where('owner_id', $owner->id)
-            ->lockForUpdate()
-            ->firstOrFail();
+        return self::query()->whereKey($id)->ofOwner($owner)->lockForUpdate()->firstOrFail();
     }
 
     // ----------[ Predicates ]----------
@@ -149,5 +136,69 @@ final class IntegrationApplication extends JournalModel implements ReadableModel
     public function isRegistered(): bool
     {
         return $this->status === ApplicationStatus::Registered;
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * @throws IntegrationAttemptRefused when the application is not registered yet
+     */
+    private function assertRegistered(): void
+    {
+        if ($this->secret_ref === null) {
+            throw IntegrationAttemptRefused::notRegistered();
+        }
+    }
+
+    // ----------[ Queries ]----------
+
+    public static function findOfRegistrationKey(string $key): self
+    {
+        return self::query()->ofRegistrationKey($key)->firstOrFail();
+    }
+
+    /**
+     * The providers at which the owner has a registered application.
+     *
+     * @return list<string>
+     */
+    public static function resolveRegisteredProvidersOf(ActorReference $owner): array
+    {
+        return array_values(self::query()
+            ->ofOwner($owner)
+            ->registered()
+            ->limit(100)
+            ->pluck('provider')
+            ->unique()
+            ->all());
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofOwner(Builder $query, ActorReference $owner): void
+    {
+        $query->where('owner_type', $owner->type)->where('owner_id', $owner->id);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function registered(Builder $query): void
+    {
+        $query->whereNotNull('oauth_client_id');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofRegistrationKey(Builder $query, string $key): void
+    {
+        $query->where('registration_key', $key);
     }
 }

@@ -114,25 +114,6 @@ final readonly class IntegrationPolicy
         );
     }
 
-    /**
-     * The policy as an approval keeps it, restored to read a recipient it approved, such as an original revoke address.
-     *
-     * @param  array<string, mixed>  $snapshot
-     */
-    public static function fromSnapshot(array $snapshot): self
-    {
-        return new self(
-            $snapshot['module'],
-            $snapshot['base'],
-            $snapshot['issuer'],
-            $snapshot['clientId'],
-            $snapshot['callback'],
-            $snapshot['capabilities'],
-            ModuleDigests::fromSnapshot($snapshot['digests']),
-            array_map(Recipient::fromSnapshot(...), $snapshot['recipients']),
-        );
-    }
-
     public function recipient(RecipientPurpose $purpose, string $name): Recipient
     {
         return $this->recipients["{$purpose->value}:{$name}"];

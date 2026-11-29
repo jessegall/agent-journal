@@ -7,7 +7,7 @@
   "key": "gitlab",
   "issuer": "{web}",
   "label": "GitLab",
-  "provider": "App\\Connections\\Integrations\\ManifestProvider",
+  "provider": "App\\Connections\\Integrations\\IntegrationProvider",
   "auth": {
     "registration": "registered_client",
     "authorize": "{web}/oauth/authorize",

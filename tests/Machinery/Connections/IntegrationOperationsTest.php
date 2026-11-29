@@ -11,13 +11,15 @@ use App\Connections\Integrations\Enums\ValueType;
 use App\Connections\Integrations\IntegrationRegistry;
 use App\Connections\Integrations\OperationInput;
 use App\Connections\Integrations\Values\JsonAnswer;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**
- * An operation a module declares runs only with its checked inputs and answers only its typed outputs (doc 169
- * revision 5, sections 3 to 5 and 23): Linear's issue lookup binds its id as a GraphQL variable, refuses an input it
- * does not declare or of the wrong type, and reads only the fields its pointers name.
+ * An operation a module declares runs only with its checked inputs and answers only its typed outputs: Linear's issue
+ * lookup binds its id as a GraphQL variable, refuses an input it does not declare or of the wrong type, and reads only
+ * the fields its pointers name.
  */
+#[TestsMachinery(OperationInput::class)]
 final class IntegrationOperationsTest extends TestCase
 {
     private const string ISSUE = '5a3c9b8e-2f41-4c6d-9e7a-1b2c3d4e5f60';

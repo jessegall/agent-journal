@@ -102,11 +102,11 @@ final class AskLevel extends JournalModel implements ReadableModel
     /**
      * The level keeps how its target was asked for a turn.
      */
-    public function recordTurnRequest(string $turnRequest): void
+    public function recordTurnRequest(string $request): void
     {
-        $this->turn_request = $turnRequest;
+        $this->turn_request = $request;
         $this->save();
-        $this->raise(new AskLevelTurnRequestRecorded($this->ask_id, $this->id, $turnRequest));
+        $this->raise(new AskLevelTurnRequestRecorded($this->ask_id, $this->id, $request));
     }
 
     /**

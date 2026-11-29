@@ -103,7 +103,7 @@ final class DomainClassesTest extends TestCase
             'PlanStarted',
             'PlanProgressChanged',
             'PlanReviewRequested',
-            'PlanReviewWithdrawn',
+            'PlanReviewCancelled',
             'PlanReviewDecided',
             'PlanReviewStatus',
             'PlanResolver',
@@ -112,7 +112,7 @@ final class DomainClassesTest extends TestCase
             'ReassignPlanWorkCommand',
             'UnassignPlanWorkCommand',
             'PlanMissing',
-            'StartDenied',
+            'StartRefused',
             'PlanFilters',
             'PlanList',
             'PlanSelection',
@@ -140,7 +140,7 @@ final class DomainClassesTest extends TestCase
 
         yield 'Rules' => [RulesDomain::class, [], [
             'RuleApproved',
-            'RuleDenied',
+            'RuleRefused',
             'RuleRemoved',
             'RuleResolver',
             'ApproveRuleCommand',

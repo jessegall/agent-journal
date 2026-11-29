@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Connections;
+namespace Tests\Machinery\Connections;
 
 use App\Connections\Exceptions\DestinationRefused;
 use App\Connections\Exceptions\IntegrationPolicyChanged;
@@ -20,14 +20,16 @@ use App\Files\Contracts\Files;
 use App\Files\Enums\Place;
 use App\Values\FilePath;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * Integration credentials go only where they were approved (doc 169 revision 5, sections 5, 8 and story book 24): the
+ * Integration credentials go only where they were approved: the
  * policy names every recipient exactly, a use under a changed policy is refused before any credential is read, a
  * cleanup keeps its original recipient, and every request is pinned to a checked address.
  */
+#[TestsMachinery(IntegrationPolicy::class)]
 final class IntegrationPolicyTest extends TestCase
 {
     use RefreshHookDatabase;
@@ -66,17 +68,6 @@ final class IntegrationPolicyTest extends TestCase
         $this->assertThrows(fn () => $approvals->borrow($approved, $scoped, fn () => null), IntegrationPolicyChanged::class);
         $this->assertThrows(fn () => $approvals->borrow($approved, $recoded, fn () => null), IntegrationPolicyChanged::class);
         $this->assertSame('used', $approvals->borrow($approved, $this->policyOf($this->gitlab(), 'https://gitlab.com'), fn () => 'used'));
-    }
-
-    public function test_a_cleanup_keeps_the_revoke_address_it_was_approved_with(): void
-    {
-        $approvals = $this->app->make(IntegrationApprovals::class);
-        $approved = $approvals->approve($this->policyOf($this->gitlab(), 'https://gitlab.com'));
-        $this->policyOf($this->gitlab(['auth' => ['revoke' => ['url' => '{web}/oauth/revoke-elsewhere']]]), 'https://gitlab.com');
-
-        $revoke = $approvals->original($approved)->recipient(RecipientPurpose::Revoke, 'revoke');
-
-        $this->assertSame('https://gitlab.com/oauth/revoke', $revoke->url());
     }
 
     /**

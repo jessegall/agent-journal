@@ -9,11 +9,11 @@ use App\Http\Controllers\Connections\Callbacks\ProviderReturnController;
 use Illuminate\Support\Facades\Route;
 
 // The only addresses the callback listener answers: the browser handoff, its continue step and a provider's return.
-Route::get(CallbackAddress::PREFIX.'/handoff/{ticket}', HandoffCallbackController::class)
-    ->where('ticket', '[A-Za-z0-9_-]{43}');
+Route::get(CallbackAddress::PREFIX.'/handoff/{code}', HandoffCallbackController::class)
+    ->where('code', '[A-Za-z0-9_-]{43}');
 
-Route::get(CallbackAddress::PREFIX.'/continue/{ticket}', ContinueCallbackController::class)
-    ->where('ticket', '[A-Za-z0-9_-]{43}');
+Route::get(CallbackAddress::PREFIX.'/continue/{code}', ContinueCallbackController::class)
+    ->where('code', '[A-Za-z0-9_-]{43}');
 
 Route::get(CallbackAddress::PREFIX.'/{module}/{stage}', ProviderReturnController::class)
     ->where('module', '[a-z]+(-[a-z]+)*')

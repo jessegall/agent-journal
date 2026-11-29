@@ -31,7 +31,7 @@ final readonly class ProjectCloneRuns
 
     public function runOf(ProjectImport $import, CarbonImmutable $now): HostContainerRunPayload
     {
-        foreach (ProjectImportBinding::ofImport($import->id) as $row) {
+        foreach (ProjectImportBinding::findOfImport($import->id) as $row) {
             return $this->privateRunOf($import, $row, $now);
         }
 
@@ -47,10 +47,10 @@ final readonly class ProjectCloneRuns
             throw GitReadRefused::noJournalAddress();
         }
 
-        $binding = $row->binding();
+        $binding = $row->repositoryBinding;
         $this->accounts->recheck(ActorReference::fromStored($import->actor_type, $import->actor_id), $binding);
         $generation = IntegrationAccount::query()->findOrFail($binding->accountId)->generation;
-        [$lease, $token] = GitTransferLease::issue($import, $binding, $generation, $now);
+        [$lease, $token] = GitTransferLease::create($import, $binding, $generation, $now);
         $relay = rtrim($this->journalAddress, '/')."/transfers/{$lease->id}/repository.git";
 
         return $this->runs->importPrivateProject($import, $relay, $token);

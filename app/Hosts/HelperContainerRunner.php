@@ -269,10 +269,9 @@ final readonly class HelperContainerRunner
     }
 
     /**
-     * One approved module script run to its end in the given runner image, apart from everything else: its own
-     * unprivileged user, a read-only root, no capabilities and no new privileges, no network, no journal mount and
-     * no engine socket, only a small scratch folder, fixed processor, memory, process and file limits, and its
-     * deadline. The script's code arrives as its standard input, so no folder of the journal is shared with it.
+     * One approved module script run to its end in the runner image, apart from everything else: its own unprivileged
+     * user, a read-only root, no capabilities, network, journal mount or engine socket, fixed limits and its deadline.
+     * Its code arrives on standard input, so no folder of the journal is shared with it.
      *
      * @param  list<string>  $environment
      */

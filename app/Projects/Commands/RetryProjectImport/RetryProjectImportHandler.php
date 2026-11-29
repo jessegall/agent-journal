@@ -26,8 +26,8 @@ final readonly class RetryProjectImportHandler implements CommandHandler
             throw ProjectImportRefused::notTheOwners($import->id);
         }
 
-        foreach (ProjectImportBinding::ofImport($import->id) as $binding) {
-            $this->accounts->recheck($owner, $binding->binding());
+        foreach (ProjectImportBinding::findOfImport($import->id) as $binding) {
+            $this->accounts->recheck($owner, $binding->repositoryBinding);
         }
 
         $import->nextAttempt();

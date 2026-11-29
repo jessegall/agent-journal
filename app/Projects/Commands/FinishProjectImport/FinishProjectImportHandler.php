@@ -49,9 +49,9 @@ final readonly class FinishProjectImportHandler implements CommandHandler
             return null;
         }
 
-        $isBound = ProjectImportBinding::ofImport($import->id) !== [];
+        $isBound = ProjectImportBinding::findOfImport($import->id) !== [];
 
-        if ($isBound && ! GitTransferLease::permitsPublishing($import->id, $import->attempt)) {
+        if ($isBound && ! GitTransferLease::isPublishingPermitted($import->id, $import->attempt)) {
             $import->recordFailure(self::DISCONNECTED_DURING_CLONE);
 
             return null;

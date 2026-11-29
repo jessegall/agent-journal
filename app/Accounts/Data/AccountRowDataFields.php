@@ -223,11 +223,11 @@ final class AccountRowDataFields
     /**
      * Whether new agents start on the account, and the model and effort they run there; none keeps its driver's own.
      */
-    public function startDefaults(bool $isStartDefault, string|null $startModel, string|null $startEffort): self
+    public function startDefaults(bool $isStartDefault, string|null $model, string|null $effort): self
     {
         $this->isStartDefault = $isStartDefault;
-        $this->startModel = $startModel;
-        $this->startEffort = $startEffort;
+        $this->startModel = $model;
+        $this->startEffort = $effort;
 
         return $this;
     }

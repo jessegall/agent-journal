@@ -180,10 +180,10 @@ describe('an account row', () => {
         );
 
         expect(line.text()).toContain('Codex subscription');
-        expect(line.text()).toContain('default for new chats');
+        expect(line.text()).toContain('default for new starts');
         expect(line.text()).toContain('Signed in');
         expect(row().find('li > div > div').text()).not.toContain(
-            'default for new chats',
+            'default for new starts',
         );
     });
 
@@ -374,11 +374,11 @@ describe('the settings dialog', () => {
         expect(shown.text()).toContain("A name can't have a slash in it.");
     });
 
-    it('makes another account the default for new chats, and says so for the default one', async () => {
+    it('makes another account the default for new starts, and says so for the default one', async () => {
         const other = row();
         await openSettings(other);
         expect(other.get('[data-start-default-line]').text()).toBe(
-            'New chat starts on another account.',
+            'New starts run on another account.',
         );
 
         await other.get('[data-start-default]').trigger('click');
@@ -399,7 +399,7 @@ describe('the settings dialog', () => {
             chosen.get('[data-start-default]').attributes('disabled'),
         ).toBeDefined();
         expect(chosen.get('[data-start-default-line]').text()).toBe(
-            'New chat starts on this account.',
+            'New starts run on this account.',
         );
     });
 
@@ -472,7 +472,7 @@ describe('the settings dialog', () => {
         });
         expect(draining.text()).toContain('Removing');
         expect(draining.text()).toContain('2 agents still running');
-        expect(draining.text()).not.toContain('default for new chats');
+        expect(draining.text()).not.toContain('default for new starts');
         draining.unmount();
 
         const kept = row({ account: account({}) });

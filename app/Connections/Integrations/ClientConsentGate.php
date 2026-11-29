@@ -30,7 +30,7 @@ final readonly class ClientConsentGate
             throw IntegrationAttemptRefused::cleanupPending();
         }
 
-        ConsentReservation::reserve($attempt);
+        ConsentReservation::create($attempt);
     }
 
     /**

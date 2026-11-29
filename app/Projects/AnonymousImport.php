@@ -17,6 +17,6 @@ final readonly class AnonymousImport implements ImportAccess
 
     public function matches(ProjectImport $import): bool
     {
-        return ProjectImportBinding::ofImport($import->id) === [];
+        return ProjectImportBinding::findOfImport($import->id) === [];
     }
 }

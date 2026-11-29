@@ -32,7 +32,7 @@ use Carbon\CarbonImmutable;
 
 /**
  * The accounts as the design draws them: each by its driver mark, name, type and sign-in state, and the reader of the
- * chosen one with Name, the defaults for new chats, Sign-in and its usage readings. Add account opens the native
+ * chosen one with Name, the defaults for new starts, Sign-in and its usage readings. Add account opens the native
  * sign-in flow in the reader, since its steps are not declared.
  */
 final readonly class AccountsIndex extends AccountsPage
@@ -111,14 +111,14 @@ final readonly class AccountsIndex extends AccountsPage
 
     /**
      * The row's second line as the design words it: what kind of account it is, such as Claude Code subscription,
-     * then default for new chats when new chats start on it.
+     * then default for new starts when new starts run on it.
      */
     private function detailOf(AccountRowData $row): string
     {
         $type = $this->typeOf($row);
 
         if ($row->isStartDefault) {
-            return "{$type} · default for new chats";
+            return "{$type} · default for new starts";
         }
 
         return $type;
@@ -226,7 +226,7 @@ final readonly class AccountsIndex extends AccountsPage
     }
 
     /**
-     * The account as the design draws it: its Name, for a signed-in account whether new chats start on it and their
+     * The account as the design draws it: its Name, for a signed-in account whether new starts run on it and their
      * model and effort there, and the Sign-in row with its state or the button that signs in again.
      */
     private function identityGroup(AccountRowData $row): SettingsGroup
@@ -293,7 +293,7 @@ final readonly class AccountsIndex extends AccountsPage
     }
 
     /**
-     * Default for new chats, and the model and effort new chats run on the account; each row sends its own field with
+     * Default for new starts, and the model and effort new starts run on the account; each row sends its own field with
      * the other two as they stand, as the route takes all three.
      *
      * @return list<SettingsRow>
@@ -312,26 +312,26 @@ final readonly class AccountsIndex extends AccountsPage
             $this->startDefaultRow(
                 $row,
                 $standing,
-                'Default for new chats',
+                'Default for new starts',
                 LayoutFieldData::build()->name('isDefault')->value($standing['isDefault'])->finish(),
                 'toggle',
-            )->help($row->isStartDefault ? 'New chat starts on this account.' : 'New chat starts on another account.')
+            )->help($row->isStartDefault ? 'New starts run on this account.' : 'New starts run on another account.')
                 ->finish(),
             $this->startDefaultRow(
                 $row,
                 $standing,
-                'Model for new chats',
+                'Model for new starts',
                 $this->startChoice('model', $standing['model'], $family->models),
                 'choice',
-            )->help("The model new chats run on this account; the driver's own when none is chosen.")
+            )->help("The model new starts run on this account; the driver's own when none is chosen.")
                 ->finish(),
             $this->startDefaultRow(
                 $row,
                 $standing,
-                'Effort for new chats',
+                'Effort for new starts',
                 $this->startChoice('effort', $standing['effort'], $family->effortChoices()),
                 'choice',
-            )->help("The effort new chats run on this account; the driver's own when none is chosen.")
+            )->help("The effort new starts run on this account; the driver's own when none is chosen.")
                 ->finish(),
         ];
     }

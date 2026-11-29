@@ -20,7 +20,7 @@ final readonly class IntegrationApprovals
      */
     public function approve(IntegrationPolicy $policy): string
     {
-        return ApprovedIntegrationPolicy::approve($policy)->policy_digest;
+        return ApprovedIntegrationPolicy::create($policy)->policy_digest;
     }
 
     /**
@@ -42,13 +42,5 @@ final readonly class IntegrationApprovals
         }
 
         return $use($current);
-    }
-
-    /**
-     * The policy as it was approved, for a cleanup that must reach the recipients its credentials were issued for.
-     */
-    public function original(string $approvedDigest): IntegrationPolicy
-    {
-        return ApprovedIntegrationPolicy::findOfDigest($approvedDigest)->policy();
     }
 }

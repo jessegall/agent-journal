@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Models\Connections;
 
 use App\Concerns\BoundedReads;
-use App\Connections\Integrations\Enums\RevocationState;
+use App\Concerns\Linkable;
+use App\Connections\Integrations\Enums\RevocationStatus;
 use App\Events\Connections\IntegrationRevocationChanged;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
@@ -27,7 +28,7 @@ use Illuminate\Support\Str;
  * @property string $secret_ref
  * @property int $generation
  * @property string $approved_policy_digest
- * @property RevocationState $state
+ * @property RevocationStatus $state
  * @property int $tries
  * @property CarbonImmutable $due_at
  * @property string|null $reason
@@ -40,6 +41,7 @@ use Illuminate\Support\Str;
 final class IntegrationRevocation extends JournalModel implements ReadableModel
 {
     use BoundedReads;
+    use Linkable;
 
     // The longest wait between two tries of a provider that does not answer.
     private const int WAIT_MINUTES_LIMIT = 60;
@@ -55,7 +57,7 @@ final class IntegrationRevocation extends JournalModel implements ReadableModel
     {
         return [
             'generation' => 'integer',
-            'state' => RevocationState::class,
+            'state' => RevocationStatus::class,
             'tries' => 'integer',
             'due_at' => 'immutable_datetime',
         ];
@@ -66,7 +68,7 @@ final class IntegrationRevocation extends JournalModel implements ReadableModel
     /**
      * Queues the revocation of one bundle of the account; queueing the same bundle again keeps the first.
      */
-    public static function queue(
+    public static function create(
         IntegrationAccount $account,
         string $secretRef,
         int $generation,
@@ -80,15 +82,15 @@ final class IntegrationRevocation extends JournalModel implements ReadableModel
         $revocation->secret_ref = $secretRef;
         $revocation->generation = $generation;
         $revocation->approved_policy_digest = $approvedDigest;
-        $revocation->state = RevocationState::Pending;
+        $revocation->state = RevocationStatus::Pending;
         $revocation->due_at = $now;
 
         if ($revocation->insertIfAbsent()) {
-            $fact = new IntegrationRevocationChanged($revocation->id, $account->id, RevocationState::Pending);
+            $fact = new IntegrationRevocationChanged($revocation->id, $account->id, RevocationStatus::Pending);
             $revocation->raise($fact);
         }
 
-        return self::query()->where('secret_ref', $secretRef)->sole();
+        return self::findOfBundle($secretRef);
     }
 
     // ----------[ Mutations ]----------
@@ -98,7 +100,7 @@ final class IntegrationRevocation extends JournalModel implements ReadableModel
      */
     public function markRevoked(): void
     {
-        $this->state = RevocationState::Revoked;
+        $this->state = RevocationStatus::Revoked;
         $this->reason = null;
         $this->changed();
     }
@@ -123,24 +125,37 @@ final class IntegrationRevocation extends JournalModel implements ReadableModel
         $this->changed();
     }
 
+    // ----------[ Internals ]----------
+
+    private function changed(): void
+    {
+        $this->saveAndAssert();
+        $this->raise(new IntegrationRevocationChanged($this->id, $this->account_id, $this->state));
+    }
+
     // ----------[ Queries ]----------
+
+    public static function findOfBundle(string $secretRef): self
+    {
+        return self::query()->ofBundle($secretRef)->firstOrFail();
+    }
 
     /**
      * The pending revocations whose time has come, oldest first, a bounded batch at a time.
      *
      * @return Collection<int, self>
      */
-    public static function due(CarbonImmutable $now): Collection
+    public static function findDue(CarbonImmutable $now): Collection
     {
-        return self::query()->pending()->where('due_at', '<=', $now)->orderBy('due_at')->limit(self::DUE_BATCH)->get();
+        return self::query()->pending()->dueBy($now)->oldestDueFirst()->limit(self::DUE_BATCH)->get();
     }
 
     /**
      * @return Collection<int, self>
      */
-    public static function pendingOfAccount(string $accountId): Collection
+    public static function findPendingOfAccount(string $accountId): Collection
     {
-        return self::query()->pending()->where('account_id', $accountId)->orderBy('id')->limit(self::DUE_BATCH)->get();
+        return self::query()->pending()->ofAccount($accountId)->oldestFirst()->limit(self::DUE_BATCH)->get();
     }
 
     public static function countPending(): int
@@ -150,7 +165,7 @@ final class IntegrationRevocation extends JournalModel implements ReadableModel
 
     public static function hasPendingOfAccount(string $accountId): bool
     {
-        return self::query()->pending()->where('account_id', $accountId)->exists();
+        return self::query()->pending()->ofAccount($accountId)->exists();
     }
 
     /**
@@ -158,7 +173,7 @@ final class IntegrationRevocation extends JournalModel implements ReadableModel
      */
     public static function hasPendingOfApplication(string $applicationId): bool
     {
-        return self::query()->pending()->where('application_id', $applicationId)->exists();
+        return self::query()->pending()->ofApplication($applicationId)->exists();
     }
 
     // ----------[ Scopes ]----------
@@ -167,16 +182,62 @@ final class IntegrationRevocation extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function pending(Builder $query): void
+    protected function dueBy(Builder $query, CarbonImmutable $now): void
     {
-        $query->where('state', RevocationState::Pending->value);
+        $query->where('due_at', '<=', $now);
     }
 
-    // ----------[ Internals ]----------
-
-    private function changed(): void
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestDueFirst(Builder $query): void
     {
-        $this->saveAndAssert();
-        $this->raise(new IntegrationRevocationChanged($this->id, $this->account_id, $this->state));
+        $query->orderBy('due_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestFirst(Builder $query): void
+    {
+        $query->orderBy('id');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofAccount(Builder $query, string $accountId): void
+    {
+        $query->where('account_id', $accountId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofApplication(Builder $query, string $applicationId): void
+    {
+        $query->where('application_id', $applicationId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofBundle(Builder $query, string $secretRef): void
+    {
+        $query->where('secret_ref', $secretRef);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function pending(Builder $query): void
+    {
+        $query->where('state', RevocationStatus::Pending->value);
     }
 }

@@ -58,10 +58,10 @@ final class IssueProjectInvitationRequest extends FormRequest
     /**
      * The command for a new line, carrying only the digest of its invitation code.
      */
-    public function commandFor(InvitationCode $invitationCode): IssueProjectInvitationCommand
+    public function commandFor(InvitationCode $code): IssueProjectInvitationCommand
     {
         return new IssueProjectInvitationCommand(
-            $invitationCode->digest(),
+            $code->digest(),
             $this->issuanceKey(),
             $this->projectId(),
             $this->environmentId(),

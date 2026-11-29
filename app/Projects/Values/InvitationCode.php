@@ -22,9 +22,9 @@ final readonly class InvitationCode
     /**
      * The stored form of an invitation code: its digest, so the invitation code itself is never kept.
      */
-    public static function digestOf(string $invitationCode): string
+    public static function digestOf(string $code): string
     {
-        return hash('sha256', $invitationCode);
+        return hash('sha256', $code);
     }
 
     public function digest(): string

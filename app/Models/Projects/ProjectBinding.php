@@ -603,11 +603,11 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
      *
      * @throws BindingUnrecoverable
      */
-    public static function findForHostByInstallationSecret(string $hostId, string $installationSecret): self
+    public static function findForHostByInstallationSecret(string $hostId, string $secret): self
     {
         return self::query()
             ->onHost($hostId)
-            ->withInstallationSecret($installationSecret)
+            ->withInstallationSecret($secret)
             ->firstOr(BindingUnrecoverable::throwing()->generic());
     }
 
@@ -748,9 +748,9 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withInstallationSecret(Builder $query, string $installationSecret): void
+    protected function withInstallationSecret(Builder $query, string $secret): void
     {
-        $query->where('installation_secret', $installationSecret);
+        $query->where('installation_secret', $secret);
     }
 
     /**

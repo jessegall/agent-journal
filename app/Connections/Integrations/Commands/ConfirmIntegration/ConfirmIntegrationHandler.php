@@ -61,7 +61,7 @@ final readonly class ConfirmIntegrationHandler implements CommandHandler
         $application = IntegrationApplication::query()->findOrFail($attempt->application_id);
 
         try {
-            $authorization = ExternalAuthorization::claim(
+            $authorization = ExternalAuthorization::create(
                 $owner,
                 $application->issuer,
                 (string) $application->oauth_client_id,
@@ -78,7 +78,7 @@ final readonly class ConfirmIntegrationHandler implements CommandHandler
         $grant = $this->secrets->read($candidate->reserved_secret_ref, $application->id, $generation);
         $secretRef = 'grant-'.strtolower((string) Str::ulid());
         $label = (string) $candidate->label;
-        $account = IntegrationAccount::attach($owner, $application, $authorization, $label, $grant->scopes, $secretRef);
+        $account = IntegrationAccount::create($owner, $application, $authorization, $label, $grant->scopes, $secretRef);
         $this->secrets->stage($secretRef, $application->id, $account->generation, $grant);
         $candidate->markAttached();
         $attempt->complete($account);

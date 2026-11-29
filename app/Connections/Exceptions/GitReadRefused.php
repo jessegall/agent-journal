@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Connections\Exceptions;
 
+use App\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 
 /**
@@ -11,6 +12,11 @@ use RuntimeException;
  */
 final class GitReadRefused extends RuntimeException
 {
+    /**
+     * @use ThrowsLater<GitReadRefused>
+     */
+    use ThrowsLater;
+
     public static function noLease(): self
     {
         return new self('This transfer holds no live lease.');

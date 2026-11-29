@@ -6,15 +6,15 @@ import { privateMethod as importPrivate, retry, store } from '@generated/routes/
 import { integrations } from '@generated/routes/connections';
 import Button from '@library/Button';
 import Field from '@library/Field';
+import Select from '@library/Select';
 import { keyedPost } from '@library/keyedPost';
 import { computed, nextTick, ref, watch } from 'vue';
 import RepositoryPicker from './RepositoryPicker.vue';
 
 /**
- * New project from Git: a public https address and Clone, or a repository one of the owner's connected accounts can
- * read, found as you type; then a row per import, newest first, with its state and Try again. A sole account is chosen
- * at once with Anonymous beside it, two need a choice. A repeat finds the same import by its request id, and the same
- * address and way in twice moves focus to its one row.
+ * New project from Git: a public https address, or a repository a connected account can read, found as you type;
+ * then a row per import, newest first, with its state and Try again. A sole account is chosen at once, two need a
+ * choice, and the same address and way in twice moves focus to its one row.
  */
 const props = defineProps<{
     imports: ProjectImportRowData[];
@@ -112,6 +112,10 @@ function tryAgain(row: ProjectImportRowData): void {
         onFinish: () => undefined,
     });
 }
+const accountOptions = computed(() => [
+    { value: ANONYMOUS, label: 'No account: a public repository' },
+    ...props.accounts.map((account) => ({ value: account.id, label: `${account.label} · ${account.instance}` })),
+]);
 </script>
 
 <template>
@@ -119,14 +123,7 @@ function tryAgain(row: ProjectImportRowData): void {
         <template v-if="accounts.length > 0">
             <label class="flex flex-col gap-1 text-small text-text-2">
                 Clone through
-                <select v-model="accountId" class="rounded-md border border-line bg-surface px-2 py-1 text-body text-text" data-import-account>
-                    <option :value="ANONYMOUS">No account: a public repository</option>
-                    <template v-for="account in accounts" :key="account.id">
-                        <option :value="account.id">
-                            {{ account.label }} · {{ account.instance }}
-                        </option>
-                    </template>
-                </select>
+                <Select v-model="accountId" :options="accountOptions" data-import-account />
             </label>
         </template>
         <template v-else>

@@ -9,7 +9,6 @@ use App\Connections\Data\IntegrationAccountListData;
 use App\Connections\Data\IntegrationAttemptData;
 use App\Connections\Data\IntegrationServiceData;
 use App\Connections\Integrations\IntegrationModule;
-use App\Connections\Integrations\IntegrationRecordings;
 use App\Connections\Integrations\IntegrationRegistry;
 use App\Models\Connections\ConnectAttempt;
 use App\Models\Connections\IntegrationAccount;
@@ -27,7 +26,6 @@ final readonly class IntegrationPageBuilder implements PageBuilder
     public function __construct(
         private IntegrationRegistry $registry,
         private CurrentActor $actors,
-        private IntegrationRecordings $recordings,
         #[Config('journal.integrations.callback_origin')]
         private string $callbackOrigin,
     ) {}
@@ -35,19 +33,19 @@ final readonly class IntegrationPageBuilder implements PageBuilder
     public function build(Request $visit): IntegrationPageData
     {
         $owner = $this->actors->actor();
-        $registered = IntegrationApplication::registeredProvidersOf($owner);
+        $registered = IntegrationApplication::resolveRegisteredProvidersOf($owner);
         $services = array_map(
             fn (IntegrationModule $module) => IntegrationServiceData::forOwner(
                 $module,
                 in_array($module->key(), $registered, true),
                 $this->callbackOrigin !== '',
-                $this->recordings->hasRoundTrip($module->key()),
             ),
             $this->registry->all(),
         );
         $cursor = $visit->string('cursor')->toString();
         $accounts = IntegrationAccount::findPageOf($owner, $cursor === '' ? null : $cursor);
-        $attempts = array_map(IntegrationAttemptData::fromAttempt(...), ConnectAttempt::openOf($owner, CarbonImmutable::now()));
+        $open = ConnectAttempt::findOpenOf($owner, CarbonImmutable::now());
+        $attempts = array_map(IntegrationAttemptData::fromAttempt(...), $open);
 
         return IntegrationPageData::from([
             'services' => $services,

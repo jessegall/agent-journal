@@ -7,7 +7,7 @@
   "key": "github",
   "issuer": "{web}",
   "label": "GitHub",
-  "provider": "App\\Connections\\Integrations\\ManifestProvider",
+  "provider": "App\\Connections\\Integrations\\IntegrationProvider",
   "auth": {
     "registration": "github_manifest",
     "authorize": "{web}/login/oauth/authorize",

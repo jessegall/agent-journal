@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Models\Connections;
 
 use App\Concerns\BoundedReads;
+use App\Concerns\Linkable;
 use App\Connections\Exceptions\IntegrationAttemptRefused;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * One remote grant family at a provider: its resolved issuer, the OAuth client and the account's immutable subject,
@@ -33,6 +36,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 final class ExternalAuthorization extends JournalModel implements ReadableModel
 {
     use BoundedReads;
+    use Linkable;
 
     public const string NO_TENANT = '';
 
@@ -51,7 +55,7 @@ final class ExternalAuthorization extends JournalModel implements ReadableModel
     /**
      * Claims the grant family for the owner; the family another owner holds is refused and left as it is.
      */
-    public static function claim(
+    public static function create(
         ActorReference $owner,
         string $issuer,
         string $clientId,
@@ -68,17 +72,45 @@ final class ExternalAuthorization extends JournalModel implements ReadableModel
         $authorization->setAttribute($authorization->getKeyName(), $authorization->newUniqueId());
         $authorization->insertIfAbsent();
 
-        $held = self::query()
-            ->where('issuer', $issuer)
-            ->where('oauth_client_id', $clientId)
-            ->where('subject_id', $subject)
-            ->where('tenant_key', $tenant)
-            ->sole();
-
-        if ($held->owner_type !== $owner->type || $held->owner_id !== $owner->id) {
-            throw IntegrationAttemptRefused::grantOwnedElsewhere();
-        }
+        $held = self::findFamily($issuer, $clientId, $subject, $tenant);
+        $held->assertHeldBy($owner);
 
         return $held;
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * @throws IntegrationAttemptRefused when another owner holds the family
+     */
+    private function assertHeldBy(ActorReference $owner): void
+    {
+        if ($this->owner_type !== $owner->type || $this->owner_id !== $owner->id) {
+            throw IntegrationAttemptRefused::grantOwnedElsewhere();
+        }
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * The grant family of the issuer, client, subject and tenant.
+     */
+    public static function findFamily(string $issuer, string $clientId, string $subject, string $tenant): self
+    {
+        return self::query()->ofFamily($issuer, $clientId, $subject, $tenant)->firstOrFail();
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofFamily(Builder $query, string $issuer, string $clientId, string $subject, string $tenant): void
+    {
+        $query->where('issuer', $issuer)
+            ->where('oauth_client_id', $clientId)
+            ->where('subject_id', $subject)
+            ->where('tenant_key', $tenant);
     }
 }

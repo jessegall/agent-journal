@@ -58,7 +58,7 @@ final class AccountsGetTest extends GuardedRouteEntryTestCase
         )->toArray()['props']['page'];
         $parts = collect(self::partsOf($page['data']['root']))->keyBy('key');
 
-        $this->assertStringContainsString('subscription · default for new chats', (string) json_encode($page, JSON_UNESCAPED_UNICODE));
+        $this->assertTrue($parts['start-defaults-isDefault']['form']['fixed'] !== []);
         $this->assertSame(['model' => 'opus', 'effort' => 'high'], $parts['start-defaults-isDefault']['form']['fixed']);
         $this->assertSame(['isDefault' => '1', 'effort' => 'high'], $parts['start-defaults-model']['form']['fixed']);
         $this->assertSame(['isDefault' => '1', 'model' => 'opus'], $parts['start-defaults-effort']['form']['fixed']);

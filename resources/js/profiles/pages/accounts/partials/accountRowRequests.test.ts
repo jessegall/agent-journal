@@ -72,7 +72,7 @@ describe('the Inertia submits of an account row, as the page sends them', () => 
         holdsContract('account-retry-cleanup', sent.at(-1));
     });
 
-    it('makes the account the default for new chats and removes it from its settings', async () => {
+    it('makes the account the default for new starts and removes it from its settings', async () => {
         const shown = row();
         await shown.find('[aria-label="Settings of Work"]').trigger('click');
         await flushPromises();

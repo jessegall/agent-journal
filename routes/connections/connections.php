@@ -124,8 +124,8 @@ Route::middleware(['web', 'auth', 'journal.user', 'throttle:20,1'])
         Route::post('/integration-accounts/{account}/reconnect', ReconnectIntegrationController::class)
             ->whereUlid('account')
             ->name('integrations.reconnect');
-        Route::get('/integrations/challenge/{ticket}', ChallengeController::class)
-            ->where('ticket', '[A-Za-z0-9_-]{43}')
+        Route::get('/integrations/challenge/{code}', ChallengeController::class)
+            ->where('code', '[A-Za-z0-9_-]{43}')
             ->name('integrations.challenge');
 
         Route::post('/imports/{import}/retry', RetryProjectImportController::class)

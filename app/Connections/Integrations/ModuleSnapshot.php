@@ -13,10 +13,9 @@ use App\Files\Values\Depth;
 use App\Values\FilePath;
 
 /**
- * The exact contents of one module, read from a supplied folder before it is installed: its manifest and the files of
- * its src and scripts folders, with the two digests an approval names. The folder may be an uncommitted checkout; its
- * .git folder is left out, and a link, a submodule, a file that changes while it is read, a file past the limits or a
- * runnable file outside src and the declared scripts refuses the whole snapshot.
+ * The exact contents of one module read before it is installed: its manifest and its src and scripts files, with the
+ * two digests an approval names. Its .git folder is left out; a link, a submodule, a file that changes while read, a
+ * file past the limits or a runnable file outside src and the declared scripts refuses the whole snapshot.
  */
 final readonly class ModuleSnapshot
 {

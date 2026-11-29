@@ -89,7 +89,9 @@ function declaredNames(array $files): array
 
             foreach ($type->stmts as $member) {
                 foreach (membersOf($member) as [$declarationType, $name, $role]) {
-                    $isOverride = $declarationType === 'method' && overridesVendor(rtrim($name, '()'), $parents);
+                    // A magic method such as __debugInfo is named by PHP, as a vendor's method is by its vendor.
+                    $isOverride = $declarationType === 'method'
+                        && (overridesVendor(rtrim($name, '()'), $parents) || str_starts_with($name, '__'));
                     $names[] = new DeclaredName(
                         $declarationType,
                         "{$typeName}::{$name}",

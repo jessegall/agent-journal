@@ -101,7 +101,7 @@
             "reason": "No container run has shown that every model-run descendant, background shells included, stays in one process group the host can see and end."
         },
         {
-            "capability": "completion-fence",
+            "capability": "completion-gate",
             "driver": "claude-code",
             "program_version": "2.1.323",
             "account_mode": "subscription",
@@ -111,7 +111,7 @@
             "reason": "A property of a launched Claude Code session (its hook callbacks, completion or Stop hook), shown only by a signed-in Claude Code launched in an agent container by the host, which plan 37's contained start builds; no such launch has run yet."
         },
         {
-            "capability": "completion-fence",
+            "capability": "completion-gate",
             "driver": "codex",
             "program_version": "0.165.0",
             "account_mode": "subscription",

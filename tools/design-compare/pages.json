@@ -85,5 +85,10 @@
     },
     "rules.list": {
         "noDesign": "The design draws no Rules page yet."
+    },
+    "connections.integrations": {
+        "views": [
+            "integrations"
+        ]
     }
 }

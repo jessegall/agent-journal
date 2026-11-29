@@ -6,7 +6,7 @@ namespace App\Connections\Integrations;
 
 use App\Connections\Exceptions\IntegrationSecretRefused;
 use App\Connections\Integrations\Enums\AttemptPhase;
-use App\Connections\Integrations\Enums\CandidateState;
+use App\Connections\Integrations\Enums\CandidateStatus;
 use App\Models\Connections\ConnectAttempt;
 use App\Models\Connections\IntegrationCandidate;
 
@@ -30,7 +30,7 @@ final readonly class IntegrationCandidates
      */
     public function reserve(ConnectAttempt $attempt, string $approvedDigest): IntegrationCandidate
     {
-        return IntegrationCandidate::reserve($attempt, $approvedDigest);
+        return IntegrationCandidate::create($attempt, $approvedDigest);
     }
 
     /**
@@ -49,7 +49,7 @@ final readonly class IntegrationCandidates
      */
     public function recover(IntegrationCandidate $candidate, ConnectAttempt $attempt): void
     {
-        if ($candidate->state !== CandidateState::Reserved || $attempt->phase !== AttemptPhase::Exchanging) {
+        if ($candidate->state !== CandidateStatus::Reserved || $attempt->phase !== AttemptPhase::Exchanging) {
             return;
         }
 

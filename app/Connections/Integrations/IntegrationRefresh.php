@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace App\Connections\Integrations;
 
+use App\Bus\Enums\TransactionIsolation;
+use App\Bus\Transaction;
+use App\Bus\Values\TransactionOptions;
 use App\Connections\Exceptions\IntegrationExchangeFailed;
 use App\Connections\Exceptions\IntegrationRefreshPending;
 use App\Models\Connections\IntegrationAccount;
 use App\Models\Connections\IntegrationApplication;
 use App\Models\Connections\IntegrationRevocation;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Support\Str;
 
 /**
@@ -22,7 +26,11 @@ final readonly class IntegrationRefresh
     // A claim not published within this time may be taken over by the next borrower.
     private const int CLAIM_SECONDS = 60;
 
-    public function __construct(private AuthorizationExchange $exchange, private IntegrationSecrets $secrets) {}
+    public function __construct(
+        private AuthorizationExchange $exchange,
+        private IntegrationSecrets $secrets,
+        private Transaction $transaction,
+    ) {}
 
     public function refresh(
         IntegrationAccount $account,
@@ -39,7 +47,13 @@ final readonly class IntegrationRefresh
 
         $claimId = strtolower((string) Str::ulid());
 
-        if (! $account->claimRefresh($claimId, $now, $now->addSeconds(self::CLAIM_SECONDS))) {
+        $deadline = $now->addSeconds(self::CLAIM_SECONDS);
+        $claimed = $this->locked(
+            $account,
+            fn (IntegrationAccount $row) => $row->claimRefresh($claimId, $now, $deadline),
+        );
+
+        if (! $claimed) {
             return $this->secrets->read((string) $account->secret_ref, $application->id, $account->generation);
         }
 
@@ -67,7 +81,27 @@ final readonly class IntegrationRefresh
             return;
         }
 
-        $account->releaseRefresh($claimId);
+        $this->locked($account, fn (IntegrationAccount $row) => $row->releaseRefresh($claimId));
+    }
+
+    /**
+     * Runs the change on the account's row, read again and locked, in a transaction of its own; the account the
+     * caller holds is read again after it.
+     *
+     * @template T
+     *
+     * @param  Closure(IntegrationAccount): T  $change
+     * @return T
+     */
+    private function locked(IntegrationAccount $account, Closure $change): mixed
+    {
+        $answer = $this->transaction->run(
+            fn () => $change(IntegrationAccount::findLockedById($account->id)),
+            TransactionOptions::isolated(TransactionIsolation::ReadCommitted),
+        );
+        $account->refresh();
+
+        return $answer;
     }
 
     private function publish(
@@ -84,7 +118,12 @@ final readonly class IntegrationRefresh
             ? CarbonImmutable::createFromTimestamp($fresh->expiresAt)
             : $now->addYears(10);
 
-        if (! $account->publishRefresh($claimId, $reference, $expiresAt, $now)) {
+        $published = $this->locked(
+            $account,
+            fn (IntegrationAccount $row) => $row->publishRefresh($claimId, $reference, $expiresAt),
+        );
+
+        if (! $published) {
             $this->handOver($account, $application, $reference, $now);
 
             throw IntegrationRefreshPending::lost();
@@ -112,6 +151,6 @@ final readonly class IntegrationRefresh
         }
 
         $generation = $account->generation + 1;
-        IntegrationRevocation::queue($account, $reference, $generation, $application->approved_policy_digest, $now);
+        IntegrationRevocation::create($account, $reference, $generation, $application->approved_policy_digest, $now);
     }
 }

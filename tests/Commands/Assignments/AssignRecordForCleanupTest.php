@@ -26,7 +26,7 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
 #[TestsCommand(AssignRecordForCleanupCommand::class)]
-final class AssignRecordForMaintenanceTest extends TestCase
+final class AssignRecordForCleanupTest extends TestCase
 {
     use CommitsHookRows;
 

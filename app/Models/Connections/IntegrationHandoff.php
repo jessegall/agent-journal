@@ -5,20 +5,24 @@ declare(strict_types=1);
 namespace App\Models\Connections;
 
 use App\Concerns\BoundedReads;
+use App\Concerns\Linkable;
 use App\Connections\Exceptions\IntegrationAttemptRefused;
 use App\Connections\Integrations\Enums\HandoffStep;
+use App\Events\Connections\IntegrationHandoffIssued;
+use App\Events\Connections\IntegrationHandoffSpent;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
-use Closure;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
- * One one-use ticket of a Connect's browser steps, kept only as its digest: it is spent once, by the step it was made
+ * One one-use code of a Connect's browser steps, kept only as its digest: it is spent once, by the step it was made
  * for, before its deadline, and a copied or replayed link finds nothing to spend.
  *
  * @property string $id
- * @property string $ticket_digest
+ * @property string $code_digest
  * @property string $attempt_id
  * @property HandoffStep $step
  * @property CarbonImmutable $expires_at
@@ -32,6 +36,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 final class IntegrationHandoff extends JournalModel implements ReadableModel
 {
     use BoundedReads;
+    use Linkable;
 
     public const int MINUTES = 5;
 
@@ -50,50 +55,68 @@ final class IntegrationHandoff extends JournalModel implements ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * Makes a ticket for the attempt's step and answers it; only its digest is kept.
+     * Makes a code for the attempt's step and answers it; only its digest is kept.
      */
-    public static function mint(ConnectAttempt $attempt, HandoffStep $step, CarbonImmutable $now): string
+    public static function create(ConnectAttempt $attempt, HandoffStep $step, CarbonImmutable $now): string
     {
-        $ticket = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+        $code = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
         $handoff = new self();
-        $handoff->ticket_digest = hash('sha256', $ticket);
+        $handoff->code_digest = hash('sha256', $code);
         $handoff->attempt_id = $attempt->id;
         $handoff->step = $step;
         $handoff->expires_at = $now->addMinutes(self::MINUTES);
         $handoff->saveAndAssert();
+        $handoff->raise(new IntegrationHandoffIssued($handoff->id, $attempt->id));
 
-        return $ticket;
+        return $code;
     }
 
     // ----------[ Mutations ]----------
 
     /**
-     * Spends the ticket for its step and answers its attempt, once the check of what else the step needs passed; a
-     * ticket spent before, for another step or past its deadline spends nothing, and a failed check leaves it unspent.
-     *
-     * @param  Closure(ConnectAttempt): void  $check  refuses, by throwing, an attempt the step cannot go on with
+     * Spends the code, once; the caller holds its row locked, so a second spend of it finds it used.
      */
-    public static function spend(string $ticket, HandoffStep $step, CarbonImmutable $now, Closure $check): ConnectAttempt
+    public function markSpent(CarbonImmutable $now): void
     {
-        $handoff = self::query()
-            ->where('ticket_digest', hash('sha256', $ticket))
-            ->where('step', $step->value)
-            ->whereNull('used_at')
-            ->where('expires_at', '>', $now)
-            ->firstOr(fn () => throw IntegrationAttemptRefused::ticketSpent());
-        $attempt = ConnectAttempt::query()->findOrFail($handoff->attempt_id);
+        $this->assertUnspent($now);
+        $this->used_at = $now;
+        $this->saveAndAssert();
+        $this->raise(new IntegrationHandoffSpent($this->id, $this->attempt_id));
+    }
 
-        $check($attempt);
+    // ----------[ Asserts ]----------
 
-        $spent = self::query()
-            ->whereKey($handoff->id)
-            ->whereNull('used_at')
-            ->update(['used_at' => $now, 'updated_at' => $now]);
-
-        if ($spent !== 1) {
-            throw IntegrationAttemptRefused::ticketSpent();
+    /**
+     * @throws IntegrationAttemptRefused when the code was spent before or its deadline passed
+     */
+    private function assertUnspent(CarbonImmutable $now): void
+    {
+        if ($this->used_at !== null || ! $this->expires_at->isAfter($now)) {
+            throw IntegrationAttemptRefused::codeSpent();
         }
+    }
 
-        return $attempt;
+    // ----------[ Queries ]----------
+
+    /**
+     * The code's row for its step, locked for its spend; a code of another step or none at all is refused.
+     */
+    public static function findLockedOfCode(string $code, HandoffStep $step): self
+    {
+        return self::query()
+            ->ofCode($code, $step)
+            ->lockForUpdate()
+            ->firstOr(IntegrationAttemptRefused::throwing()->codeSpent());
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofCode(Builder $query, string $code, HandoffStep $step): void
+    {
+        $query->where('code_digest', hash('sha256', $code))->where('step', $step->value);
     }
 }

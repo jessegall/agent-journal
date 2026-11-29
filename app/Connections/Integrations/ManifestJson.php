@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Connections\Integrations;
 
+use App\Attributes\Rules\DecodesAnyJson;
 use App\Connections\Exceptions\IntegrationRefused;
 use JsonException;
 
@@ -20,6 +21,7 @@ final class ManifestJson
     /**
      * @return array<array-key, mixed>
      */
+    #[DecodesAnyJson]
     public static function decode(string $module, string $json): array
     {
         try {
@@ -106,6 +108,7 @@ final class ManifestJson
         }
     }
 
+    #[DecodesAnyJson]
     private function string(): string
     {
         if (preg_match('/"(?:[^"\\\\]|\\\\.)*"/A', $this->json, $match, 0, $this->at) !== 1) {

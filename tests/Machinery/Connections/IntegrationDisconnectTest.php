@@ -10,7 +10,7 @@ use App\Connections\Integrations\ClientConsentGate;
 use App\Connections\Integrations\ConnectPolicies;
 use App\Connections\Integrations\Enums\AttemptPhase;
 use App\Connections\Integrations\Enums\IntegrationAccountStatus;
-use App\Connections\Integrations\Enums\RevocationState;
+use App\Connections\Integrations\Enums\RevocationStatus;
 use App\Connections\Integrations\GrantBundle;
 use App\Connections\Integrations\IntegrationApprovals;
 use App\Connections\Integrations\IntegrationRevocations;
@@ -24,14 +24,16 @@ use App\Models\Connections\IntegrationRevocation;
 use Carbon\CarbonImmutable;
 use Illuminate\Filesystem\Filesystem;
 use Tests\Support\Connections\ArrangesConnectAttempts;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A disconnect stops local use at once and queues the provider-side cleanup before any remote call (doc 169 revision
- * 5, sections 6, 8 and 13): a repeated disconnect answers where it stands, a renewal that lost to it is revoked with
- * the rest, a pending cleanup keeps its client from new consent, and a cleanup waits for live consent to drain.
+ * A disconnect stops local use at once and queues the provider-side cleanup before any remote call: a repeated
+ * disconnect answers where it stands, a renewal that lost to it is revoked with the rest, a pending cleanup keeps its
+ * client from new consent, and a cleanup waits for live consent to drain.
  */
+#[TestsMachinery(IntegrationRevocations::class)]
 final class IntegrationDisconnectTest extends TestCase
 {
     use ArrangesConnectAttempts;
@@ -56,8 +58,8 @@ final class IntegrationDisconnectTest extends TestCase
         $this->application = $this->connectApplication();
         $policy = $this->app->make(ConnectPolicies::class)->policyFor('gitlab', InstanceBase::fromHttps('https://gitlab.com'), 'client-1', self::CALLBACK);
         $this->application->recordRegistration('client-1', 'client-1', '', 'client-secret-1', $this->app->make(IntegrationApprovals::class)->approve($policy));
-        $authorization = ExternalAuthorization::claim($this->connectOwner(), 'https://gitlab.com', 'client-1', '42', ExternalAuthorization::NO_TENANT);
-        $this->account = IntegrationAccount::attach($this->connectOwner(), $this->application, $authorization, 'ada', ['read_api'], 'grant-1');
+        $authorization = ExternalAuthorization::create($this->connectOwner(), 'https://gitlab.com', 'client-1', '42', ExternalAuthorization::NO_TENANT);
+        $this->account = IntegrationAccount::create($this->connectOwner(), $this->application, $authorization, 'ada', ['read_api'], 'grant-1');
         $grant = new GrantBundle('live-token', 'refresh-1', CarbonImmutable::now()->addHour()->getTimestamp(), ['read_api']);
         $this->app->make(IntegrationSecrets::class)->stage('grant-1', $this->application->id, 1, $grant);
     }
@@ -79,7 +81,7 @@ final class IntegrationDisconnectTest extends TestCase
 
         $this->assertSame(IntegrationAccountStatus::Disconnecting, $this->account->fresh()?->status);
         $this->assertSame(1, IntegrationRevocation::query()->count());
-        $this->assertSame(RevocationState::Pending, IntegrationRevocation::query()->sole()->state);
+        $this->assertSame(RevocationStatus::Pending, IntegrationRevocation::query()->sole()->state);
         $this->assertThrows(
             fn () => $this->app->make(IntegrationTokens::class)->forUse($this->connectOwner(), $this->account->id, 'repository.read', fn (string $token, $policy) => $token, $now),
             IntegrationRefreshPending::class,
@@ -92,7 +94,7 @@ final class IntegrationDisconnectTest extends TestCase
         $this->account->claimRefresh('claim-a', $now, $now->addMinute());
         $this->app->make(IntegrationRevocations::class)->disconnect($this->account, 1, $now);
 
-        $this->assertFalse($this->account->publishRefresh('claim-a', 'grant-2', $now->addHour(), $now));
+        $this->assertFalse($this->account->publishRefresh('claim-a', 'grant-2', $now->addHour()));
         $this->assertSame(1, $this->account->fresh()?->generation);
         $this->assertSame('grant-1', $this->account->fresh()?->secret_ref);
     }
@@ -131,7 +133,7 @@ final class IntegrationDisconnectTest extends TestCase
         $this->assertSame(0, $this->app->make(IntegrationRevocations::class)->revokeDue($now));
 
         $revocation = IntegrationRevocation::query()->sole();
-        $this->assertSame(RevocationState::Pending, $revocation->state);
+        $this->assertSame(RevocationStatus::Pending, $revocation->state);
         $this->assertSame(1, $revocation->tries);
         $this->assertTrue($revocation->due_at->isAfter($now));
         $this->assertSame(IntegrationAccountStatus::Disconnecting, $this->account->fresh()?->status);

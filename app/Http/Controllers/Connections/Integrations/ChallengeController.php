@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Connections\Integrations;
 
+use App\Bus\Attributes\Dispatches;
+use App\Bus\Contracts\CommandBus;
 use App\Connections\Exceptions\IntegrationAttemptRefused;
-use App\Connections\Integrations\BrowserHandoff;
+use App\Connections\Integrations\Commands\PassIntegrationChallenge\PassIntegrationChallengeCommand;
 use App\Http\Middleware\Connections\SecureCallbackResponse;
-use App\Support\ActorReference;
-use Carbon\CarbonImmutable;
-use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -18,12 +17,11 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final readonly class ChallengeController
 {
-    public function __invoke(string $ticket, Request $request, BrowserHandoff $handoff): Response
+    #[Dispatches(PassIntegrationChallengeCommand::class)]
+    public function __invoke(string $code, CommandBus $commands): Response
     {
-        $owner = ActorReference::of($request->user());
-
         try {
-            return redirect()->away($handoff->challenge($ticket, $owner->type, $owner->id, CarbonImmutable::now()));
+            return redirect()->away($commands->run(new PassIntegrationChallengeCommand($code)));
         } catch (IntegrationAttemptRefused) {
             return SecureCallbackResponse::notFound();
         }

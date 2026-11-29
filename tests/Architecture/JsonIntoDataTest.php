@@ -40,6 +40,9 @@ final class JsonIntoDataTest extends TestCase
         'App\\Console\\Concerns\\RunsApiPipelines::jsonOption',
         'App\\Console\\Commands\\ImportProfileDraftCommand::readCommands',
         'App\\Skills\\ConditionTree::fromJson',
+        // A third-party module's manifest, read member by member by ManifestFields, which refuses any it does not know.
+        'App\\Connections\\Integrations\\ManifestJson::decode',
+        'App\\Connections\\Integrations\\ManifestJson::string',
         'App\\Hosts\\WorkspaceSources::fromJson',
         'App\\Agents\\Drivers\\ClaudeCode\\ClaudeFirstRun::__invoke',
         'App\\Agents\\Drivers\\ClaudeCode\\TurnResult::readLine',

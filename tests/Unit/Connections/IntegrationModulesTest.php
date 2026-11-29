@@ -8,7 +8,7 @@ use App\Connections\Exceptions\IntegrationRefused;
 use App\Connections\Integrations\Declarations\HandlerDeclaration;
 use App\Connections\Integrations\IntegrationDefinition;
 use App\Connections\Integrations\IntegrationRegistry;
-use App\Connections\Integrations\ManifestProvider;
+use App\Connections\Integrations\IntegrationProvider;
 use App\Connections\Integrations\ModuleLoader;
 use App\Files\Contracts\Files;
 use App\Files\Enums\Permissions;
@@ -20,7 +20,7 @@ use Tests\TestCase;
 
 /**
  * Integration modules are read from integration/<key>/integration.json, checked whole and built through the shared
- * provider (doc 169 revision 5, sections 3 to 5): the three shipped modules hydrate, a data-only module needs no PHP,
+ * provider: the three shipped modules hydrate, a data-only module needs no PHP,
  * and a module with any unsafe or ambiguous declaration is refused before anything is built from it.
  */
 final class IntegrationModulesTest extends TestCase
@@ -32,7 +32,7 @@ final class IntegrationModulesTest extends TestCase
         $this->assertSame(['github', 'gitlab', 'linear'], array_map(fn ($module) => $module->key(), $registry->all()));
 
         foreach ($registry->all() as $module) {
-            $this->assertSame(ManifestProvider::class, $module->definition->provider);
+            $this->assertSame(IntegrationProvider::class, $module->definition->provider);
             $this->assertFalse($module->isAwaitingApproval());
         }
 
@@ -46,7 +46,7 @@ final class IntegrationModulesTest extends TestCase
     {
         $this->inRoot(['acme-tracker' => $this->manifest('acme-tracker')], function (FilePath $root) {
             $definitions = $this->app->make(ModuleLoader::class)->definitionsIn($root);
-            $registry = IntegrationRegistry::of($definitions, new ManifestProvider());
+            $registry = IntegrationRegistry::of($definitions, new IntegrationProvider());
 
             $this->assertTrue($registry->get('acme-tracker')->definition->isDataOnly());
             $this->assertFalse($registry->get('acme-tracker')->isAwaitingApproval());
@@ -58,7 +58,7 @@ final class IntegrationModulesTest extends TestCase
         $inUse = $this->app->make(IntegrationRegistry::class);
         $gitlab = $inUse->get('gitlab')->definition;
 
-        $refusal = $this->refusalOf(fn () => IntegrationRegistry::of([$gitlab, $gitlab], new ManifestProvider()));
+        $refusal = $this->refusalOf(fn () => IntegrationRegistry::of([$gitlab, $gitlab], new IntegrationProvider()));
 
         $this->assertSame(['gitlab', '/key'], [$refusal->module, $refusal->path]);
         $this->assertSame($inUse, $this->app->make(IntegrationRegistry::class));
@@ -74,7 +74,7 @@ final class IntegrationModulesTest extends TestCase
             'hooks' => [['event' => 'account.connected', 'script' => 'announce']],
         ]);
 
-        $module = IntegrationRegistry::of([IntegrationDefinition::fromManifest('acme', $manifest)], new ManifestProvider())->get('acme');
+        $module = IntegrationRegistry::of([IntegrationDefinition::fromManifest('acme', $manifest)], new IntegrationProvider())->get('acme');
 
         $this->assertTrue($module->isAwaitingApproval());
         $this->assertSame([], $module->bindings->awaitingApproval());

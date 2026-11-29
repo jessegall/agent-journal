@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Connections;
 
 use App\Concerns\BoundedReads;
+use App\Concerns\Linkable;
 use App\Events\Connections\CallbackLeaseChanged;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
@@ -12,6 +13,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
 
 /**
  * One Connect attempt's demand for the callback gateway: it holds the gateway open until the attempt ends or its ten
@@ -32,6 +34,7 @@ use Illuminate\Database\Eloquent\Builder;
 final class CallbackLease extends JournalModel implements ReadableModel
 {
     use BoundedReads;
+    use Linkable;
 
     public const int MINUTES = 10;
 
@@ -52,7 +55,7 @@ final class CallbackLease extends JournalModel implements ReadableModel
     /**
      * Reserves the attempt's demand once; reserving it again answers the lease it already has.
      */
-    public static function reserve(string $attemptId, string $configurationId, CarbonImmutable $now): self
+    public static function create(string $attemptId, string $configurationId, CarbonImmutable $now): self
     {
         $lease = new self();
         $lease->attempt_id = $attemptId;
@@ -61,7 +64,7 @@ final class CallbackLease extends JournalModel implements ReadableModel
         $lease->setAttribute($lease->getKeyName(), $lease->newUniqueId());
         $lease->insertIfAbsent();
 
-        return self::query()->ofAttempt($attemptId)->sole();
+        return self::findOfAttempt($attemptId);
     }
 
     // ----------[ Mutations ]----------
@@ -91,6 +94,23 @@ final class CallbackLease extends JournalModel implements ReadableModel
     }
 
     // ----------[ Queries ]----------
+
+    public static function findOfAttempt(string $attemptId): self
+    {
+        return self::query()->ofAttempt($attemptId)->firstOrFail();
+    }
+
+    /**
+     * The attempt's lease, if it holds one: an attempt through a public callback origin holds none.
+     *
+     * @return Option<self>
+     */
+    public static function findHeldBy(string $attemptId): Option
+    {
+        $lease = self::query()->ofAttempt($attemptId)->first();
+
+        return Option::fromValue($lease);
+    }
 
     public function isLive(CarbonImmutable $now): bool
     {

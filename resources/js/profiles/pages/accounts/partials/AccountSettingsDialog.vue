@@ -73,11 +73,11 @@ const effortOptions = computed(() =>
 );
 const defaultLine = computed(() => {
     if (props.account.isStartDefault) {
-        return 'New chat starts on this account.';
+        return 'New starts run on this account.';
     }
 
     return canBeDefault.value
-        ? 'New chat starts on another account.'
+        ? 'New starts run on another account.'
         : 'Sign in first.';
 });
 
@@ -105,9 +105,9 @@ const running = computed(() => {
 });
 
 const recentStartsTerm = 'Recent starts';
-const defaultTerm = 'Default for new chats';
-const modelTerm = 'Model for new chats';
-const effortTerm = 'Effort for new chats';
+const defaultTerm = 'Default for new starts';
+const modelTerm = 'Model for new starts';
+const effortTerm = 'Effort for new starts';
 const useFacts = computed(() => {
     const facts = [
         { term: defaultTerm, value: '' },
@@ -349,7 +349,7 @@ function signInAgain(): void {
                             :model-value="account.startModel"
                             :options="modelOptions"
                             placeholder="The driver's own"
-                            aria-label="Model for new chats"
+                            aria-label="Model for new starts"
                             data-start-model
                             @update:model-value="(model: string | null) => setStartDefaults({ model })"
                         />
@@ -359,7 +359,7 @@ function signInAgain(): void {
                             :model-value="account.startEffort"
                             :options="effortOptions"
                             placeholder="The driver's own"
-                            aria-label="Effort for new chats"
+                            aria-label="Effort for new starts"
                             data-start-effort
                             @update:model-value="(effort: string | null) => setStartDefaults({ effort })"
                         />

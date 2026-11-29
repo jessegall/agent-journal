@@ -34,22 +34,20 @@ final class IntegrationServiceData extends Data
         public readonly array $abilities,
         public readonly bool $isRegistrationReady,
         public readonly bool $isCallbackReady,
-        public readonly bool $isRoundTripRecorded,
         public readonly array $actions,
     ) {}
 
     /**
-     * The card of a module for its owner: Connect is offered only once the callback is ready, the provider's real
-     * round trip is recorded, and the module's code needs no approval.
+     * The card of a module for its owner: Connect is offered only once the callback is ready and the module's code
+     * needs no approval.
      */
     public static function forOwner(
         IntegrationModule $module,
         bool $isRegistrationReady,
         bool $isCallbackReady,
-        bool $isRoundTripRecorded,
     ): self {
         $definition = $module->definition;
-        $canConnect = $isCallbackReady && $isRoundTripRecorded && ! $module->isAwaitingApproval();
+        $canConnect = $isCallbackReady && ! $module->isAwaitingApproval();
         $abilities = array_map(
             fn (string $capability) => (string) __("integrations.abilities.{$capability}"),
             $definition->capabilities,
@@ -65,7 +63,6 @@ final class IntegrationServiceData extends Data
             $abilities,
             $isRegistrationReady,
             $isCallbackReady,
-            $isRoundTripRecorded,
             $canConnect ? [self::CONNECT] : [],
         );
     }
