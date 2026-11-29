@@ -28,6 +28,16 @@ final class ConnectProjectWindowDataFields
 
     private ProjectImportListData $imports;
 
+    /**
+     * @var list<IntegrationAccountData>
+     */
+    private array $importAccounts = [];
+
+    /**
+     * @var list<IntegrationRepositoryData>
+     */
+    private array $repositories = [];
+
     public function serverName(string $serverName): self
     {
         $this->serverName = $serverName;
@@ -93,6 +103,18 @@ final class ConnectProjectWindowDataFields
         return $this;
     }
 
+    /**
+     * @param  list<IntegrationAccountData>  $accounts
+     * @param  list<IntegrationRepositoryData>  $repositories
+     */
+    public function importAccounts(array $accounts, array $repositories): self
+    {
+        $this->importAccounts = $accounts;
+        $this->repositories = $repositories;
+
+        return $this;
+    }
+
     public function finish(): ConnectProjectWindowData
     {
         if (! isset($this->serverName)) {
@@ -141,6 +163,8 @@ final class ConnectProjectWindowDataFields
             attempts: $this->attempts,
             bindings: $this->bindings,
             imports: $this->imports,
+            importAccounts: $this->importAccounts,
+            repositories: $this->repositories,
         );
     }
 }

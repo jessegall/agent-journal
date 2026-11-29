@@ -16,6 +16,7 @@ final readonly class ModuleInstallReceipt
     public function __construct(
         public string $key,
         public ModuleOrigin $origin,
+        public ModuleOrigin $codeOrigin,
         public ModuleDigests $digests,
         public string $release,
         public string $replacedRelease,
@@ -30,6 +31,7 @@ final readonly class ModuleInstallReceipt
         return new self(
             $snapshot['key'],
             ModuleOrigin::fromSnapshot($snapshot['origin']),
+            ModuleOrigin::fromSnapshot($snapshot['codeOrigin']),
             ModuleDigests::fromSnapshot($snapshot['digests']),
             $snapshot['release'],
             $snapshot['replacedRelease'],
@@ -50,6 +52,7 @@ final readonly class ModuleInstallReceipt
         return [
             'key' => $this->key,
             'origin' => $this->origin->snapshot(),
+            'codeOrigin' => $this->codeOrigin->snapshot(),
             'digests' => $this->digests->snapshot(),
             'release' => $this->release,
             'replacedRelease' => $this->replacedRelease,

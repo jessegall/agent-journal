@@ -285,7 +285,11 @@ function revokeBinding(bindingId: string, deviceName: string): void {
             <template v-if="data.canIssue">
                 <LinkProjectWays :can-import="true">
                     <template #repository>
-                        <ImportRepositoryForm :imports="data.imports.rows" />
+                        <ImportRepositoryForm
+                            :imports="data.imports.rows"
+                            :accounts="data.importAccounts"
+                            :repositories="data.repositories"
+                        />
                     </template>
                     <template #line>
                         <InstallLinePanel :projects="data.projects" :attempts="attempts.rows" :fresh="fresh" />

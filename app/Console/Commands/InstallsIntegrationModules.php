@@ -27,10 +27,16 @@ trait InstallsIntegrationModules
         string $source,
         bool $isUpdate,
     ): int {
-        $publish = function (FilePath $folder, ModuleOrigin|null $origin) use ($files, $installer, $isUpdate): int {
-            foreach (ModuleSnapshot::of($files, $folder)->description() as $line) {
-                $this->line($line);
-            }
+        $publish = function (FilePath $folder, ModuleOrigin|null $origin) use ($installer, $isUpdate): int {
+            $installer->resolved($folder, function (ModuleSnapshot $snapshot, ModuleOrigin|null $code): void {
+                foreach ($snapshot->description() as $line) {
+                    $this->line($line);
+                }
+
+                if ($code !== null) {
+                    $this->line("Code from {$code->location} at {$code->revision}");
+                }
+            });
 
             $approved = $this->option('approve-manifest') === null
                 ? null

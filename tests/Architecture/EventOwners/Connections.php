@@ -283,7 +283,7 @@ return [
     ],
     GitTransferLeaseChanged::class => [
         'role' => EventRole::RowFact,
-        'owner' => ['GitTransferLease::issue', 'GitTransferLease::revoke'],
+        'owner' => ['GitTransferLease::issue', 'GitTransferLease::rotate', 'GitTransferLease::revoke'],
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new GitTransferLeaseChanged('lease', 'import', false),

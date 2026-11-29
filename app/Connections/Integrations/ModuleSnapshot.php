@@ -40,6 +40,41 @@ final readonly class ModuleSnapshot
 
     public static function of(Files $files, FilePath $folder): self
     {
+        return self::checked($folder->name(), self::filesOf($files, $folder));
+    }
+
+    /**
+     * This module with its code taken from a separately hosted wrapper's folder: only the wrapper's src files and the
+     * scripts the definition declares are taken, and a definition folder that holds code of its own is refused, so the
+     * code digest names exactly the wrapper's code.
+     */
+    public function withWrapper(Files $files, FilePath $code): self
+    {
+        $scripts = array_map(fn (ScriptDeclaration $script) => $script->path, $this->definition->scripts);
+        $own = array_filter(array_keys($this->files), fn (string $path) => self::isCodePath($path, $scripts));
+
+        if ($own !== []) {
+            $reason = 'its definition folder holds code beside its wrapper';
+
+            throw IntegrationRefused::unreadable($this->definition->key, $reason);
+        }
+
+        $wrapper = array_filter(
+            self::filesOf($files, $code),
+            fn (string $path) => self::isCodePath($path, $scripts),
+            ARRAY_FILTER_USE_KEY,
+        );
+        $contents = [...$this->files, ...$wrapper];
+        ksort($contents);
+
+        return self::checked($this->definition->key, $contents);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function filesOf(Files $files, FilePath $folder): array
+    {
         $contents = [];
         $bytes = 0;
 
@@ -80,7 +115,7 @@ final readonly class ModuleSnapshot
 
         ksort($contents);
 
-        return self::checked($folder->name(), $contents);
+        return $contents;
     }
 
     /**
@@ -121,7 +156,7 @@ final readonly class ModuleSnapshot
         $code = [];
 
         foreach ($contents as $path => $bytes) {
-            if ((str_starts_with($path, 'src/') && str_ends_with($path, '.php')) || in_array($path, $scripts, true)) {
+            if (self::isCodePath($path, $scripts)) {
                 $code[] = $path."\0".hash('sha256', $bytes);
             } elseif ($path !== ModuleLoader::MANIFEST && ! self::isDocumentation($path)) {
                 throw IntegrationRefused::unreadable($definition->key, "{$path} is not its manifest, code or documentation");
@@ -133,6 +168,14 @@ final readonly class ModuleSnapshot
             new ModuleDigests(hash('sha256', $manifest), hash('sha256', implode("\n", $code))),
             $contents,
         );
+    }
+
+    /**
+     * @param  list<string>  $scripts
+     */
+    private static function isCodePath(string $path, array $scripts): bool
+    {
+        return (str_starts_with($path, 'src/') && str_ends_with($path, '.php')) || in_array($path, $scripts, true);
     }
 
     private static function isDocumentation(string $path): bool

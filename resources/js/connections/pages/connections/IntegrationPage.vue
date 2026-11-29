@@ -1,25 +1,53 @@
 <script setup lang="ts">
 import type { IntegrationPageData } from '@generated/types/connections';
+import ListReaderLayout from '@library/ListReaderLayout';
 import PageHeader from '@library/PageHeader';
+import { computed, ref } from 'vue';
+import IntegrationDetail from './partials/IntegrationDetail.vue';
+import IntegrationServiceRow from './partials/IntegrationServiceRow.vue';
 
 /**
- * The Integrations page while integrations are being built: one card per service its modules declare, with where it
- * connects and what it asks for. Connecting comes with the connection phases.
+ * The Integrations page as Home v6 draws it: the services the journal connects to in a list, each with its mark and
+ * whether it is connected and as whom, and the chosen one in the reader with what it lets the journal do and the
+ * actions the server allows (steps 36 and 37).
  */
-defineProps<{ data: IntegrationPageData }>();
+const props = defineProps<{ data: IntegrationPageData }>();
+
+const chosen = ref(props.data.services[0]?.key ?? '');
+const service = computed(() => props.data.services.find((each) => each.key === chosen.value));
+const accountsOf = (provider: string) => props.data.accounts.rows.filter((account) => account.provider === provider);
+const attemptsOf = (provider: string) => props.data.attempts.filter((attempt) => attempt.provider === provider);
+const connectedCount = computed(() => props.data.accounts.rows.filter((account) => account.status === 'active').length);
 </script>
 
 <template>
-  <section class="flex flex-col gap-3 p-4" data-integrations>
-    <PageHeader title="Integrations" />
-    <template v-for="service in data.services" :key="service.key">
-      <article class="rounded-card border border-line p-3" :data-integration="service.key">
-        <h3 class="m-0 text-body font-medium text-text">{{ service.label }}</h3>
-        <p class="m-0 text-small text-text-3">
-          {{ service.defaultBase }}{{ service.supportsSelfHosting ? ' · also self-hosted' : '' }}
-        </p>
-        <p class="m-0 text-small text-text-3">{{ service.capabilities.join(', ') }}</p>
-      </article>
+  <ListReaderLayout data-integrations>
+    <template #top>
+      <PageHeader title="Integrations" :count="connectedCount" />
     </template>
-  </section>
+    <template #list>
+      <div role="listbox" aria-label="Services">
+        <template v-for="each in data.services" :key="each.key">
+            <IntegrationServiceRow
+             
+             
+              :service="each"
+              :accounts="accountsOf(each.key)"
+              :selected="each.key === chosen"
+              @choose="chosen = each.key"
+            />
+        </template>
+      </div>
+    </template>
+    <template #reader>
+      <template v-if="service">
+          <IntegrationDetail
+           
+            :service="service"
+            :accounts="accountsOf(service.key)"
+            :attempts="attemptsOf(service.key)"
+          />
+      </template>
+    </template>
+  </ListReaderLayout>
 </template>

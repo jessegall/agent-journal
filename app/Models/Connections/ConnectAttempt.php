@@ -254,6 +254,25 @@ final class ConnectAttempt extends JournalModel implements ReadableModel
             ->get();
     }
 
+    /**
+     * The owner's Connects still under way, newest first, a few at most.
+     *
+     * @return list<self>
+     */
+    public static function openOf(ActorReference $owner, CarbonImmutable $now): array
+    {
+        $ended = array_map(fn (AttemptPhase $phase) => $phase->value, AttemptPhase::ended());
+
+        return array_values(self::query()
+            ->ofOwner($owner)
+            ->whereNotIn('phase', $ended)
+            ->where('expires_at', '>', $now)
+            ->orderByDesc('created_at')
+            ->limit(self::OVERDUE_BATCH)
+            ->get()
+            ->all());
+    }
+
     public static function countIn(AttemptPhase $phase): int
     {
         return self::query()->where('phase', $phase->value)->count();

@@ -117,6 +117,23 @@ final class IntegrationApplication extends JournalModel implements ReadableModel
         return $this->secret_ref ?? throw IntegrationAttemptRefused::notRegistered();
     }
 
+    /**
+     * The providers at which the owner has a registered application.
+     *
+     * @return list<string>
+     */
+    public static function registeredProvidersOf(ActorReference $owner): array
+    {
+        return array_values(self::query()
+            ->where('owner_type', $owner->type)
+            ->where('owner_id', $owner->id)
+            ->whereNotNull('oauth_client_id')
+            ->limit(100)
+            ->pluck('provider')
+            ->unique()
+            ->all());
+    }
+
     public static function findLockedOfOwner(string $id, ActorReference $owner): self
     {
         return self::query()

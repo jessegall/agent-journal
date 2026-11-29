@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Connections\Integrations;
 
+use App\Connections\Data\IntegrationAccountData;
+use App\Connections\Data\IntegrationAccountListData;
 use App\Connections\Exceptions\IntegrationRefreshPending;
 use App\Connections\Integrations\Enums\IntegrationAccountStatus;
 use App\Connections\Integrations\Values\InstanceBase;
@@ -36,6 +38,20 @@ final readonly class ImportAccounts
         $instance = InstanceBase::fromHttps($application->canonical_base);
 
         return [new AccountImport($this->bindingOf($account, $application)), $instance->repositoryAt($repository)];
+    }
+
+    /**
+     * The owner's connected accounts an import can read through, oldest first.
+     *
+     * @return list<IntegrationAccountData>
+     */
+    public function eligibleOf(ActorReference $owner): array
+    {
+        $rows = IntegrationAccountListData::fromPage(IntegrationAccount::findPageOf($owner, null))->rows;
+        $isEligible = fn (IntegrationAccountData $row) => $row->status === IntegrationAccountStatus::Active
+            && $this->registry->get($row->provider)->offers(self::CAPABILITY);
+
+        return array_values(array_filter($rows, $isEligible));
     }
 
     /**

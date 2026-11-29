@@ -191,6 +191,21 @@ trait RunsCommands
      * @param  Command<TResult>  $command
      * @return TResult
      */
+    /**
+     * Reads something as the signed-in owner, such as a page built for its viewer, and acts as before after.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $read
+     * @return T
+     */
+    public function asOwnerReading(Closure $read): mixed
+    {
+        $owner = $this->ownerUser();
+
+        return $this->requests->during(fn () => $this->requests->asUser($owner), $read);
+    }
+
     public function asOwner(Command $command): mixed
     {
         $owner = $this->ownerUser();

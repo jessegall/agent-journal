@@ -16,9 +16,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class IntegrationServiceData extends Data
 {
+    public const string CONNECT = 'connect';
+
     /**
      * @param  array<string, string>  $permissions
      * @param  list<string>  $capabilities
+     * @param  list<string>  $abilities  what each capability lets the journal do, in plain words
      * @param  list<string>  $actions
      */
     public function __construct(
@@ -28,17 +31,29 @@ final class IntegrationServiceData extends Data
         public readonly bool $supportsSelfHosting,
         public readonly array $permissions,
         public readonly array $capabilities,
+        public readonly array $abilities,
         public readonly bool $isRegistrationReady,
         public readonly bool $isCallbackReady,
+        public readonly bool $isRoundTripRecorded,
         public readonly array $actions,
     ) {}
 
     /**
-     * The card of a module before connections exist: nothing is ready and no action is offered.
+     * The card of a module for its owner: Connect is offered only once the callback is ready, the provider's real
+     * round trip is recorded, and the module's code needs no approval.
      */
-    public static function fromModule(IntegrationModule $module): self
-    {
+    public static function forOwner(
+        IntegrationModule $module,
+        bool $isRegistrationReady,
+        bool $isCallbackReady,
+        bool $isRoundTripRecorded,
+    ): self {
         $definition = $module->definition;
+        $canConnect = $isCallbackReady && $isRoundTripRecorded && ! $module->isAwaitingApproval();
+        $abilities = array_map(
+            fn (string $capability) => (string) __("integrations.abilities.{$capability}"),
+            $definition->capabilities,
+        );
 
         return new self(
             $definition->key,
@@ -47,9 +62,11 @@ final class IntegrationServiceData extends Data
             $definition->addresses->supportsSelfHosting(),
             $definition->auth->permissions,
             $definition->capabilities,
-            false,
-            false,
-            [],
+            $abilities,
+            $isRegistrationReady,
+            $isCallbackReady,
+            $isRoundTripRecorded,
+            $canConnect ? [self::CONNECT] : [],
         );
     }
 }

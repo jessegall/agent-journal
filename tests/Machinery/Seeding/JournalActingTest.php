@@ -120,6 +120,16 @@ final class JournalActingTest extends TestCase
         $this->assertActor(ActorReference::of($this->journal->ownerUser()));
     }
 
+    public function test_a_read_as_the_owner_sees_the_owner_as_its_viewer_and_the_agent_acts_again_after(): void
+    {
+        $this->journal->owner()->agent('Ada')->actAs('Ada');
+
+        $viewer = $this->journal->asOwnerReading(fn () => $this->app->make(CurrentActor::class)->actor());
+
+        $this->assertEquals(ActorReference::of($this->journal->ownerUser()), $viewer);
+        $this->assertActor(ActorReference::forAgent($this->journal->agentCalled('Ada')->id));
+    }
+
     public function test_a_command_run_as_the_owner_is_the_owners_and_the_agent_acts_again_after(): void
     {
         $this->journal->owner()->agent('Ada')->sharedInbox('Owner', 'Ada')->actAs('Ada');

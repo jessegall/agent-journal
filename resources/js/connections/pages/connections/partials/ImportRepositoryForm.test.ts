@@ -12,12 +12,16 @@ vi.mock('@library/keyedPost', () => ({
 vi.mock('@generated/routes/connections/imports', () => ({
     store: () => ({ url: '/project-connections/imports' }),
     retry: (id: string) => ({ url: `/project-connections/imports/${id}/retry` }),
+    privateMethod: () => ({ url: '/project-connections/imports/private' }),
+}));
+vi.mock('@generated/routes/connections', () => ({
+    integrations: () => ({ url: '/connections/integrations' }),
 }));
 
 const { default: ImportRepositoryForm } = await import('./ImportRepositoryForm.vue');
 
 function form(imports: Array<Record<string, unknown>> = []) {
-    return mount(ImportRepositoryForm, { props: { imports: imports as never } });
+    return mount(ImportRepositoryForm, { props: { imports: imports as never, accounts: [], repositories: [] } });
 }
 
 async function clone(view: ReturnType<typeof form>, address: string) {
@@ -28,7 +32,7 @@ async function clone(view: ReturnType<typeof form>, address: string) {
 describe('New project from Git', () => {
     it.each([
         ['', 'Give the address of a Git repository.'],
-        ['http://github.com/acme/shop.git', 'Only a public https address can be cloned.'],
+        ['http://github.com/acme/shop.git', 'Only an https address can be cloned.'],
         ['https://bot:secret@github.com/acme/shop.git', 'Remove the sign-in or token from the address.'],
         ['https://github.com/acme/shop.git?token=x', 'Remove the sign-in or token from the address.'],
     ])('refuses %s before anything is sent', async (address, problem) => {

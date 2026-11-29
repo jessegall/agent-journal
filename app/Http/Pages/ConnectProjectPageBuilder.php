@@ -19,6 +19,6 @@ final readonly class ConnectProjectPageBuilder implements PageBuilder
     {
         $request = $this->requests->forVisit(ConnectProjectRequest::class, $visit);
 
-        return $this->projects->read($request->cursors());
+        return $this->projects->read($request->cursors(), $request->repositoryQuery());
     }
 }

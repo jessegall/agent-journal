@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Connections;
 
+use App\Connections\Values\RepositoryQuery;
 use App\Connections\ConnectionCursors;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -23,7 +24,24 @@ final class ConnectProjectRequest extends FormRequest
                 'string',
                 'max:2048',
             ],
+            'repositoryAccount' => [
+                'nullable',
+                'ulid',
+            ],
+            'repositorySearch' => [
+                'nullable',
+                'string',
+                'max:200',
+            ],
         ];
+    }
+
+    public function repositoryQuery(): RepositoryQuery
+    {
+        return new RepositoryQuery(
+            $this->string('repositoryAccount')->lower()->toString(),
+            $this->string('repositorySearch')->trim()->toString(),
+        );
     }
 
     public function cursors(): ConnectionCursors

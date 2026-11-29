@@ -7,6 +7,7 @@ namespace Tests\Machinery\Connections;
 use App\Connections\Exceptions\InstanceAddressRefused;
 use App\Connections\Exceptions\IntegrationRefreshPending;
 use App\Connections\Integrations\ImportAccounts;
+use App\Connections\Integrations\IntegrationRegistry;
 use App\Models\Connections\ExternalAuthorization;
 use App\Models\Connections\IntegrationAccount;
 use App\Models\Projects\ProjectImport;
@@ -101,6 +102,24 @@ final class PrivateImportTest extends TestCase
             fn () => $this->accounts()->accessFor($this->connectOwner(), $this->account->id, self::REPOSITORY),
             IntegrationRefreshPending::class,
         );
+    }
+
+    public function test_only_the_owners_connected_accounts_that_read_repositories_are_offered(): void
+    {
+        $this->assertSame([$this->account->id], array_map(fn ($account) => $account->id, $this->accounts()->eligibleOf($this->connectOwner())));
+        $this->assertSame([], $this->accounts()->eligibleOf(ActorReference::forUser('01JOTHER000000000000000002')));
+
+        $this->account->disconnect(1);
+
+        $this->assertSame([], $this->accounts()->eligibleOf($this->connectOwner()));
+    }
+
+    public function test_the_gitlab_search_answers_a_bounded_list_read_only_by_its_pointers(): void
+    {
+        $search = $this->app->make(IntegrationRegistry::class)->get('gitlab')->action('repository.search');
+
+        $this->assertTrue($search->answersList);
+        $this->assertSame(['id', 'path', 'address', 'visibility'], array_map(fn ($output) => $output->name, $search->outputs));
     }
 
     private function reservations(): ProjectImportReservations

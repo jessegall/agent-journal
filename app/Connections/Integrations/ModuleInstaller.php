@@ -6,7 +6,9 @@ namespace App\Connections\Integrations;
 
 use App\Connections\Exceptions\ModuleInstallRefused;
 use App\Connections\Integrations\Values\ModuleDigests;
+use App\Connections\Integrations\Declarations\GithubSource;
 use App\Connections\Integrations\Values\ModuleOrigin;
+use Closure;
 use App\Files\Contracts\Files;
 use App\Files\Enums\Permissions;
 use App\Files\Enums\Place;
@@ -30,7 +32,35 @@ final readonly class ModuleInstaller
 
     private const string LOCK = '.installed/install.lock';
 
-    public function __construct(private Files $files, private ModuleLoader $loader) {}
+    public function __construct(private Files $files, private ModuleLoader $loader, private GithubModules $github) {}
+
+    /**
+     * Reads the module in the folder and, for a definition whose code is hosted apart, fetches that wrapper once at
+     * its ref, and hands both to the work with where the code came from, before any code is approved or loaded.
+     *
+     * @template T
+     *
+     * @param  Closure(ModuleSnapshot, ModuleOrigin|null): T  $work  receives the code's origin when it is hosted apart
+     * @return T
+     */
+    public function resolved(FilePath $folder, Closure $work): mixed
+    {
+        $snapshot = ModuleSnapshot::of($this->files, $folder);
+        $source = $snapshot->definition->source;
+
+        if (! $source instanceof GithubSource) {
+            return $work($snapshot, null);
+        }
+
+        return $this->github->fetched(
+            $source->repository,
+            $source->ref,
+            fn (FilePath $checkout, ModuleOrigin $code) => $work(
+                $snapshot->withWrapper($this->files, $checkout->child($source->folder())),
+                $code,
+            ),
+        );
+    }
 
     /**
      * Installs the module in the folder; installing the same contents from the same place again answers the receipt
@@ -41,7 +71,14 @@ final readonly class ModuleInstaller
         ModuleOrigin|null $origin = null,
         ModuleDigests|null $approved = null,
     ): ModuleInstallReceipt {
-        return $this->publish($folder, $origin, $approved, isUpdate: false);
+        return $this->resolved($folder, fn (ModuleSnapshot $snapshot, ModuleOrigin|null $code) => $this->publish(
+            $snapshot,
+            $folder,
+            $origin,
+            $code,
+            $approved,
+            isUpdate: false,
+        ));
     }
 
     public function update(
@@ -49,7 +86,14 @@ final readonly class ModuleInstaller
         ModuleOrigin|null $origin = null,
         ModuleDigests|null $approved = null,
     ): ModuleInstallReceipt {
-        return $this->publish($folder, $origin, $approved, isUpdate: true);
+        return $this->resolved($folder, fn (ModuleSnapshot $snapshot, ModuleOrigin|null $code) => $this->publish(
+            $snapshot,
+            $folder,
+            $origin,
+            $code,
+            $approved,
+            isUpdate: true,
+        ));
     }
 
     /**
@@ -100,17 +144,19 @@ final readonly class ModuleInstaller
     }
 
     private function publish(
+        ModuleSnapshot $snapshot,
         FilePath $folder,
         ModuleOrigin|null $origin,
+        ModuleOrigin|null $codeOrigin,
         ModuleDigests|null $approved,
         bool $isUpdate,
     ): ModuleInstallReceipt {
         $this->files->makeFolder($this->path(self::INSTALLED), Permissions::Shared);
 
-        return $this->files->locked($this->path(self::LOCK), function () use ($folder, $origin, $approved, $isUpdate) {
-            $snapshot = ModuleSnapshot::of($this->files, $folder);
+        $publishing = function () use ($snapshot, $folder, $origin, $codeOrigin, $approved, $isUpdate) {
             $key = $snapshot->definition->key;
             $origin ??= ModuleOrigin::localFolder($this->files->realPath($folder), $snapshot->digests);
+            $codeOrigin ??= $origin;
             $index = $this->index();
             $current = $index[$key] ?? null;
 
@@ -124,10 +170,13 @@ final readonly class ModuleInstaller
                 throw ModuleInstallRefused::needsApproval($key);
             }
 
-            $release = self::INSTALLED."/{$key}/".substr($origin->revision, 0, 40);
+            // A new wrapper commit is a new release, so it never runs under the release its approval named.
+            $revision = hash('sha256', $origin->revision."\n".$codeOrigin->revision."\n".$snapshot->digests->code);
+            $release = self::INSTALLED."/{$key}/".substr($revision, 0, 40);
             $receipt = new ModuleInstallReceipt(
                 $key,
                 $origin,
+                $codeOrigin,
                 $snapshot->digests,
                 $release,
                 $current === null ? '' : $current->release,
@@ -153,7 +202,9 @@ final readonly class ModuleInstaller
             $this->writeIndex([...$index, $key => $receipt]);
 
             return $receipt;
-        });
+        };
+
+        return $this->files->locked($this->path(self::LOCK), $publishing);
     }
 
     /**

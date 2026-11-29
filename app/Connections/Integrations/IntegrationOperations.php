@@ -27,6 +27,8 @@ final readonly class IntegrationOperations
 
     private const int TEXT_MAXIMUM = 1000;
 
+    private const int LIST_LIMIT = 25;
+
     public function __construct(
         private IntegrationRegistry $registry,
         private IntegrationTokens $tokens,
@@ -44,18 +46,55 @@ final readonly class IntegrationOperations
         array $given,
         CarbonImmutable $now,
     ): array {
-        $account = IntegrationAccount::findOfOwner($accountId, $owner);
-        $application = IntegrationApplication::query()->findOrFail($account->application_id);
-        $action = $this->registry->get($application->provider)->action($operation);
+        $action = $this->actionOf($owner, $accountId, $operation);
         $input = OperationInput::check($action, $given);
 
         return $this->tokens->forUse(
             $owner,
-            $account->id,
+            $accountId,
             $action->capability,
             fn (string $token, IntegrationPolicy $approved) => $this->call($approved, $action, $input, $token),
             $now,
         );
+    }
+
+    /**
+     * Runs an operation that answers a list, such as a search, and answers at most 25 typed rows.
+     *
+     * @param  array<string, mixed>  $given
+     * @return list<array<string, string|int|bool>>
+     */
+    public function runList(
+        ActorReference $owner,
+        string $accountId,
+        string $operation,
+        array $given,
+        CarbonImmutable $now,
+    ): array {
+        $action = $this->actionOf($owner, $accountId, $operation);
+
+        if (! $action->answersList) {
+            throw IntegrationExchangeFailed::unexpectedAnswer('a list operation');
+        }
+
+        $input = OperationInput::check($action, $given);
+        $read = fn (string $token, IntegrationPolicy $approved) => array_map(
+            fn (JsonAnswer $item) => $this->outputsOf($action, $item),
+            $this->answerOf($approved, $action, $input, $token)->items(self::LIST_LIMIT, $operation),
+        );
+
+        return $this->tokens->forUse($owner, $accountId, $action->capability, $read, $now);
+    }
+
+    /**
+     * The owner's account's declared action of the operation; another owner's account is not found.
+     */
+    private function actionOf(ActorReference $owner, string $accountId, string $operation): ActionDeclaration
+    {
+        $account = IntegrationAccount::findOfOwner($accountId, $owner);
+        $application = IntegrationApplication::query()->findOrFail($account->application_id);
+
+        return $this->registry->get($application->provider)->action($operation);
     }
 
     /**
@@ -68,6 +107,16 @@ final readonly class IntegrationOperations
         #[SensitiveParameter]
         string $token,
     ): array {
+        return $this->outputsOf($action, $this->answerOf($policy, $action, $input, $token));
+    }
+
+    private function answerOf(
+        IntegrationPolicy $policy,
+        ActionDeclaration $action,
+        OperationInput $input,
+        #[SensitiveParameter]
+        string $token,
+    ): JsonAnswer {
         $recipient = $policy->recipient(RecipientPurpose::Action, $action->key);
         $request = $this->transport->pinned($recipient)->withToken($token)->acceptJson();
         $request = $request->timeout(self::TIMEOUT_SECONDS);
@@ -80,7 +129,14 @@ final readonly class IntegrationOperations
             throw IntegrationExchangeFailed::tokenRefused($response->status());
         }
 
-        $answer = new JsonAnswer($response->json());
+        return new JsonAnswer($response->json());
+    }
+
+    /**
+     * @return array<string, string|int|bool>
+     */
+    private function outputsOf(ActionDeclaration $action, JsonAnswer $answer): array
+    {
         $outputs = [];
 
         foreach ($action->outputs as $output) {

@@ -51,5 +51,50 @@
   },
   "registrationRoutes": {
     "setup": "{web}/-/user_settings/applications"
-  }
+  },
+  "actions": [
+    {
+      "key": "repository.search",
+      "capability": "repository.read",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "endpoint": {
+        "base": "{api}",
+        "path": "/projects",
+        "method": "GET"
+      },
+      "body": {
+        "search": {
+          "input": "query"
+        },
+        "membership": "true",
+        "simple": "true",
+        "per_page": "20"
+      },
+      "outputs": {
+        "id": {
+          "pointer": "/id",
+          "type": "integer"
+        },
+        "path": {
+          "pointer": "/path_with_namespace",
+          "type": "string"
+        },
+        "address": {
+          "pointer": "/http_url_to_repo",
+          "type": "string"
+        },
+        "visibility": {
+          "pointer": "/visibility",
+          "type": "string"
+        }
+      },
+      "list": true
+    }
+  ]
 }

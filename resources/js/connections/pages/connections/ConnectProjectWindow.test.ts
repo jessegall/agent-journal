@@ -42,6 +42,9 @@ vi.mock('@inertiajs/vue3', () => ({
     Link: { props: ['href'], template: '<a :href="href"><slot /></a>' },
 }));
 vi.mock('@library/keyedPost', () => ({ keyedPost }));
+vi.mock('@generated/routes/connections', () => ({
+    integrations: () => ({ url: '/connections/integrations' }),
+}));
 vi.mock('@generated/routes/connections/invitations', () => ({
     issue: () => ({ url: '/project-connections/invitations' }),
     revoke: ({ invitation }: { invitation: string }) => ({
@@ -85,6 +88,8 @@ function windowData(
             },
         ],
         imports: { rows: [], nextCursor: null },
+    importAccounts: [],
+    repositories: [],
         release: {
             release: '1.0.0',
             targets: [

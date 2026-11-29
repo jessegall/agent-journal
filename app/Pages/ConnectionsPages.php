@@ -92,7 +92,7 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
                 ->finish()
                 ->at('devices/{code}')
                 ->visibleWhen(ConnectionsOwnerCheck::class),
-            // Declared, but shown only once integrations are switched on; no navigation leads to it yet.
+            // Shown only once integrations are switched on.
             Page::build()
                 ->key('integrations')
                 ->title('Integrations')
@@ -137,7 +137,11 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
      */
     public function navigation(): array
     {
-        return [NavigationItem::page('connect', 'Link a local project', Icon::Connections, position: 50)->offSidebar()];
+        return [
+            NavigationItem::page('connect', 'Link a local project', Icon::Connections, position: 50)->offSidebar(),
+            // Home v6 step 36: just above Accounts, and only while integrations are switched on, as its page is.
+            NavigationItem::page('integrations', 'Integrations', Icon::Connections, position: 55),
+        ];
     }
 
     /**

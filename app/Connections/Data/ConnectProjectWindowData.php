@@ -23,6 +23,8 @@ final class ConnectProjectWindowData extends Data
     protected const string FIELDS = ConnectProjectWindowDataFields::class;
 
     /**
+     * @param  list<IntegrationAccountData>  $importAccounts  the owner's connected accounts that can read repositories
+     * @param  list<IntegrationRepositoryData>  $repositories  what the owner's search through one of them found
      * @param  list<string>  $pauseReasons  why the server issues no install line now, one sentence each
      * @param  list<JoinTargetData>  $projects
      */
@@ -37,5 +39,9 @@ final class ConnectProjectWindowData extends Data
         public readonly InstallAttemptListData $attempts,
         public readonly BindingListData $bindings,
         public readonly ProjectImportListData $imports,
+        #[DataCollectionOf(IntegrationAccountData::class)]
+        public readonly array $importAccounts,
+        #[DataCollectionOf(IntegrationRepositoryData::class)]
+        public readonly array $repositories,
     ) {}
 }

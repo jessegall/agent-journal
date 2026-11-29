@@ -27,6 +27,7 @@ final readonly class ActionDeclaration
         public ActionMethod $method,
         public array $body,
         public array $outputs,
+        public bool $answersList,
     ) {}
 
     /**
@@ -34,7 +35,7 @@ final readonly class ActionDeclaration
      */
     public static function read(ManifestFields $fields, AddressDeclaration $addresses, array $capabilities): self
     {
-        $fields->onlyMembers(['key', 'capability', 'inputs', 'endpoint', 'body', 'outputs']);
+        $fields->onlyMembers(['key', 'capability', 'inputs', 'endpoint', 'body', 'outputs', 'list']);
         $capability = $fields->string('capability');
 
         if (! in_array($capability, $capabilities, true)) {
@@ -53,6 +54,7 @@ final readonly class ActionDeclaration
             $endpoint->oneOf('method', ActionMethod::class),
             $fields->has('body') ? $fields->data('body') : [],
             array_map(fn (string $name) => ActionOutput::read($name, $outputs->object($name)), $outputs->names()),
+            $fields->has('list') && $fields->boolean('list'),
         );
     }
 }

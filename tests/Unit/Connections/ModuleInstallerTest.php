@@ -96,6 +96,29 @@ final class ModuleInstallerTest extends TestCase
         $this->assertEquals($digests, $this->installer()->install($source, null, $digests)->digests);
     }
 
+    public function test_a_separately_hosted_wrapper_brings_only_its_code_and_a_new_wrapper_commit_needs_approval_again(): void
+    {
+        $manifest = $this->manifest('acme', [
+            'source' => ['type' => 'github', 'repository' => 'https://github.com/acme/journal-wrapper', 'ref' => 'v1', 'path' => 'module'],
+            'handlers' => [['key' => 'issue.summary', 'class' => 'JournalIntegrations\\Acme\\IssueSummary']],
+        ]);
+        $definition = ModuleSnapshot::of($this->files, $this->source('acme', $manifest));
+        $first = $this->source('wrapper', '{}', ['module/src/IssueSummary.php' => "<?php\n\n// one\n", 'module/README.md' => 'Docs']);
+        $second = $this->source('wrapper', '{}', ['module/src/IssueSummary.php' => "<?php\n\n// two\n"]);
+
+        $withFirst = $definition->withWrapper($this->files, $first->child('module'));
+        $withSecond = $definition->withWrapper($this->files, $second->child('module'));
+
+        $this->assertSame($definition->digests->manifest, $withFirst->digests->manifest);
+        $this->assertArrayHasKey('src/IssueSummary.php', $withFirst->files);
+        $this->assertArrayNotHasKey('README.md', $withFirst->files);
+        $this->assertNotSame($withFirst->digests->code, $withSecond->digests->code);
+
+        $own = ModuleSnapshot::of($this->files, $this->source('acme', $manifest, ['src/Own.php' => "<?php\n"]));
+
+        $this->assertThrows(fn () => $own->withWrapper($this->files, $first->child('module')), IntegrationRefused::class);
+    }
+
     public function test_a_module_never_takes_the_key_of_a_shipped_one(): void
     {
         $this->assertThrows(

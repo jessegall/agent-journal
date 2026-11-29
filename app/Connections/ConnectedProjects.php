@@ -6,6 +6,9 @@ namespace App\Connections;
 
 use App\Actors\Contracts\ActorLabels;
 use App\Actors\Contracts\CurrentActor;
+use App\Connections\Integrations\ImportAccounts;
+use App\Connections\Integrations\RepositorySearch;
+use App\Connections\Values\RepositoryQuery;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Connections\Data\BindingListData;
 use App\Connections\Data\ConnectProjectWindowData;
@@ -42,10 +45,18 @@ final readonly class ConnectedProjects
         private ActorLabels $labels,
         private DriverCatalogue $drivers,
         private CurrentActor $actors,
+        private ImportAccounts $importAccounts,
+        private RepositorySearch $search,
     ) {}
 
-    public function read(ConnectionCursors $cursors): ConnectProjectWindowData
+    public function read(ConnectionCursors $cursors, RepositoryQuery $query): ConnectProjectWindowData
     {
+        $owner = $this->actors->actor();
+        $accounts = $this->importAccounts->eligibleOf($owner);
+        $repositories = $query->isAsked()
+            ? $this->search->matches($owner, $query->accountId, $query->words, CarbonImmutable::now())
+            : [];
+
         $now = CarbonImmutable::now();
         $projects = Project::findListed();
         $environments = Environment::findListedOfProjects(array_map(fn (Project $project) => $project->id, $projects));
@@ -66,7 +77,8 @@ final readonly class ConnectedProjects
                 ),
             )
             ->bindings($this->bindingList($now, $cursors->bindings))
-            ->imports(ProjectImportListData::fromPage(ProjectImport::findPageOf($this->actors->actor(), null)))
+            ->imports(ProjectImportListData::fromPage(ProjectImport::findPageOf($owner, null)))
+            ->importAccounts($accounts, $repositories)
             ->finish();
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
+use App\Connections\Values\RepositoryQuery;
 use App\Actors\Contracts\CurrentActor;
 use App\Connections\ConnectedProjects;
 use App\Connections\ConnectionCursors;
@@ -217,7 +218,7 @@ final readonly class SettingsIndex extends SettingsPage
         }
 
         try {
-            $connections = $this->projects->read($cursors);
+            $connections = $this->projects->read($cursors, RepositoryQuery::none());
         } catch (ServerOriginInvalid $invalid) {
             return [SettingsRow::build()
                 ->key('projects')

@@ -41,6 +41,22 @@ final readonly class JsonAnswer
         return $value;
     }
 
+    /**
+     * The answers of the list the whole answer is, at most the given number; an answer that is no list is refused.
+     *
+     * @return list<self>
+     */
+    public function items(int $limit, string $name): array
+    {
+        $items = $this->answer;
+
+        if (! is_array($items) || ! array_is_list($items)) {
+            throw IntegrationExchangeFailed::unexpectedAnswer($name);
+        }
+
+        return array_map(fn (mixed $item) => new self($item), array_slice($items, 0, $limit));
+    }
+
     private function valueAt(string $pointer): mixed
     {
         $value = $this->answer;

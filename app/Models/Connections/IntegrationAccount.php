@@ -13,6 +13,7 @@ use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -47,6 +48,8 @@ use Illuminate\Support\Str;
 final class IntegrationAccount extends JournalModel implements ReadableModel
 {
     use BoundedReads;
+
+    public const int PAGE_LIMIT = 25;
 
     /**
      * @return array<string, string>
@@ -256,6 +259,21 @@ final class IntegrationAccount extends JournalModel implements ReadableModel
             ->where('owner_id', $owner->id)
             ->lockForUpdate()
             ->firstOrFail();
+    }
+
+    /**
+     * The owner's accounts, oldest first by creation and id, a page of 25 at a time; another owner's never show.
+     *
+     * @return CursorPaginator<int, self>
+     */
+    public static function findPageOf(ActorReference $owner, string|null $cursor): CursorPaginator
+    {
+        return self::query()
+            ->where('owner_type', $owner->type)
+            ->where('owner_id', $owner->id)
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->cursorPaginate(self::PAGE_LIMIT, cursor: $cursor);
     }
 
     /**
