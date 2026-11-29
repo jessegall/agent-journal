@@ -18,7 +18,7 @@ final class ProjectImportRefused extends RuntimeException implements CodedRefusa
 {
     use RendersRefusal;
 
-    public function __construct(string $message, private readonly RefusalCode $code = RefusalCode::Conflict)
+    public function __construct(string $message, private readonly RefusalCode $refusalCode = RefusalCode::Conflict)
     {
         parent::__construct($message);
     }
@@ -45,7 +45,7 @@ final class ProjectImportRefused extends RuntimeException implements CodedRefusa
 
     public function refusalCode(): RefusalCode
     {
-        return $this->code;
+        return $this->refusalCode;
     }
 
     protected function status(): int
