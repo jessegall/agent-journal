@@ -80,8 +80,13 @@ final readonly class LocationQuery
         $isBound = is_array($fields)
             && ($fields['s'] ?? null) === $search
             && ($fields['v'] ?? null) === $viewer->text();
+
         $cursor = is_array($fields) ? ($fields['c'] ?? null) : null;
 
-        return $isBound && is_string($cursor) ? $cursor : null;
+        if ($isBound && is_string($cursor)) {
+            return $cursor;
+        }
+
+        return null;
     }
 }

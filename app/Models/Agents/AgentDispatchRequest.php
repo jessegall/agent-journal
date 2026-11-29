@@ -58,7 +58,50 @@ final class AgentDispatchRequest extends JournalModel implements ReadableModel
         ];
     }
 
-    // ----------[ Constructors ]----------
+    // ----------[ Mutations ]----------
+
+    /**
+     * Takes the owner's decision, once, on exactly the request the owner saw.
+     *
+     * @throws DispatchRefused when it was decided already or the owner saw another request
+     */
+    public function decide(DispatchDecision $decision, string $seenDigest): void
+    {
+        if ($this->decision !== null) {
+            throw DispatchRefused::decidedAlready($this->id);
+        }
+
+        if (! hash_equals($this->digest, $seenDigest) || ! hash_equals($this->digest, $this->digestNow())) {
+            throw DispatchRefused::changedSinceSeen($this->id);
+        }
+
+        $this->decision = $decision;
+        $this->decided_at = CarbonImmutable::now();
+        $this->saveAndAssert();
+    }
+
+    // ----------[ Answers ]----------
+
+    /**
+     * The digest over every part the owner approves.
+     */
+    public function digestNow(): string
+    {
+        return hash('sha256', json_encode([
+            $this->parent_agent_id,
+            $this->parent_session_id,
+            $this->project_id,
+            $this->source_type->value,
+            $this->source_id,
+            $this->workspace_mode->value,
+            $this->profile_key,
+            $this->name,
+            $this->work,
+            $this->start_request_id,
+        ], JSON_THROW_ON_ERROR));
+    }
+
+    // ----------[ Queries ]----------
 
     /**
      * The parent's request, waiting for the owner; asked again under the same start id, it is the one made first.
@@ -97,51 +140,6 @@ final class AgentDispatchRequest extends JournalModel implements ReadableModel
 
         return $request;
     }
-
-    // ----------[ Mutations ]----------
-
-    /**
-     * Takes the owner's decision, once, on exactly the request the owner saw.
-     *
-     * @throws DispatchRefused when it was decided already or the owner saw another request
-     */
-    public function decide(DispatchDecision $decision, string $seenDigest): void
-    {
-        if ($this->decision !== null) {
-            throw DispatchRefused::decidedAlready($this->id);
-        }
-
-        if (! hash_equals($this->digest, $seenDigest) || ! hash_equals($this->digest, $this->digestNow())) {
-            throw DispatchRefused::changedSinceSeen($this->id);
-        }
-
-        $this->decision = $decision;
-        $this->decided_at = CarbonImmutable::now();
-        $this->saveAndAssert();
-    }
-
-    // ----------[ Transformers ]----------
-
-    /**
-     * The digest over every part the owner approves.
-     */
-    public function digestNow(): string
-    {
-        return hash('sha256', json_encode([
-            $this->parent_agent_id,
-            $this->parent_session_id,
-            $this->project_id,
-            $this->source_type->value,
-            $this->source_id,
-            $this->workspace_mode->value,
-            $this->profile_key,
-            $this->name,
-            $this->work,
-            $this->start_request_id,
-        ], JSON_THROW_ON_ERROR));
-    }
-
-    // ----------[ Queries ]----------
 
     public static function findLockedById(string $id): self
     {

@@ -50,9 +50,11 @@ final readonly class RunStopConditionsHandler implements CommandHandler
         $workspace = $policy->execution->workspace;
         $worktree = $workspace?->worktree;
         $isOnHost = ! $policy->execution->isOwnContainer();
+
         $checkout = $worktree !== null && $isOnHost
             ? "{$runtime->canonical_folder}/{$worktree}"
             : $runtime->canonical_folder;
+
         $branch = $worktree === null ? null : "journal/{$workspace->environmentId}/".basename($worktree);
 
         $runs = array_map(

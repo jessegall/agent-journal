@@ -51,25 +51,6 @@ final class FirstMessageDelivery extends JournalModel implements ReadableModel
         ];
     }
 
-    // ----------[ Constructors ]----------
-
-    /**
-     * Keeps the failed first message of the agent's new chat; a second failure, of its one retry, keeps the newest
-     * reason.
-     */
-    public static function recordFailure(string $agentId, string $inboxId, string $body, string $failure): self
-    {
-        $delivery = self::query()->where('agent_id', $agentId)->lockForUpdate()->first() ?? new self();
-        $delivery->agent_id = $agentId;
-        $delivery->inbox_id = $inboxId;
-        $delivery->body = $body;
-        $delivery->failure = Str::limit($failure, self::FAILURE_MAXIMUM - 3);
-        $delivery->failed_at = CarbonImmutable::now();
-        $delivery->saveAndAssert();
-
-        return $delivery;
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -88,6 +69,23 @@ final class FirstMessageDelivery extends JournalModel implements ReadableModel
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * Keeps the failed first message of the agent's new chat; a second failure, of its one retry, keeps the newest
+     * reason.
+     */
+    public static function recordFailure(string $agentId, string $inboxId, string $body, string $failure): self
+    {
+        $delivery = self::query()->where('agent_id', $agentId)->lockForUpdate()->first() ?? new self();
+        $delivery->agent_id = $agentId;
+        $delivery->inbox_id = $inboxId;
+        $delivery->body = $body;
+        $delivery->failure = Str::limit($failure, self::FAILURE_MAXIMUM - 3);
+        $delivery->failed_at = CarbonImmutable::now();
+        $delivery->saveAndAssert();
+
+        return $delivery;
+    }
 
     /**
      * The failed first message of the agent, locked.

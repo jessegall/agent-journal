@@ -42,7 +42,10 @@ final readonly class RelativeWorkspacePath
      */
     public static function agentWorktree(string $environmentId, string $agentId): self
     {
-        foreach ([$environmentId, $agentId] as $id) {
+        foreach ([
+            $environmentId,
+            $agentId,
+        ] as $id) {
             if (preg_match('/^[A-Za-z0-9]+$/', $id) !== 1) {
                 throw WorkspacePathRefused::leaving($id);
             }

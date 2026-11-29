@@ -163,14 +163,6 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
         return $binding;
     }
 
-    /**
-     * A new binding's id, allocated before the binding is made, so its main agent can name it as its workspace.
-     */
-    public static function newId(): string
-    {
-        return strtolower((string) Str::ulid());
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -343,20 +335,6 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
         return $this->host_id === $hostId && ! $this->isRevoked();
     }
 
-    // ----------[ Transformers ]----------
-
-    /**
-     * Working in this folder, in the mode given, for an agent made to work here.
-     *
-     * @throws BindingRuntimeRefused when the binding works in no environment yet
-     */
-    public function workspace(WorkspaceMode $mode): ProjectWorkspace
-    {
-        $environment = $this->environment ?? throw BindingRuntimeRefused::environmentUnassigned($this->id);
-
-        return new ProjectWorkspace($this->project_id, $environment->id, ProjectSourceType::Binding, $this->id, $mode);
-    }
-
     /**
      * Whether the binding's machine runs contained starts now: the binding is ready, and its relay's last report named
      * a Docker daemon whose probe passed. A folder whose owner kept its agents to the terminal runs none.
@@ -379,6 +357,20 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
         }
 
         return $this->host->runsPlacement($placement);
+    }
+
+    // ----------[ Transformers ]----------
+
+    /**
+     * Working in this folder, in the mode given, for an agent made to work here.
+     *
+     * @throws BindingRuntimeRefused when the binding works in no environment yet
+     */
+    public function workspace(WorkspaceMode $mode): ProjectWorkspace
+    {
+        $environment = $this->environment ?? throw BindingRuntimeRefused::environmentUnassigned($this->id);
+
+        return new ProjectWorkspace($this->project_id, $environment->id, ProjectSourceType::Binding, $this->id, $mode);
     }
 
     /**
@@ -531,6 +523,14 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * A new binding's id, allocated before the binding is made, so its main agent can name it as its workspace.
+     */
+    public static function newId(): string
+    {
+        return strtolower((string) Str::ulid());
+    }
 
     /**
      * The first unrevoked binding of the connected project that is ready now and whose relay runs the placement, for a
@@ -764,6 +764,7 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
         }
 
         $pattern = '%'.TextSearch::literal($search).'%';
+
         $query->where(fn (Builder $labels) => $labels
             ->whereLike('project_label', $pattern, caseSensitive: false)
             ->orWhereLike('machine_label', $pattern, caseSensitive: false)

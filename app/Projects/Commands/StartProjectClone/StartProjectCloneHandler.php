@@ -29,6 +29,7 @@ final readonly class StartProjectCloneHandler implements CommandHandler
         }
 
         $import->markCloning();
+
         $this->instructions->runContainers(
             $import->host_id,
             HostInstructionSource::keyed(ProjectImportRuns::keyOf($import->id, $import->attempt, $command->delivery)),

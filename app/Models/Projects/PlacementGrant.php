@@ -57,38 +57,6 @@ final class PlacementGrant extends JournalModel implements ReadableModel
         ];
     }
 
-    // ----------[ Constructors ]----------
-
-    /**
-     * The agent's grant at the placement, made the first time it starts there and placed anew on a later start; a
-     * revoked grant is never placed again.
-     *
-     * @throws BindingRuntimeRefused when the agent's grant was revoked
-     */
-    public static function grantFor(PlacementTuple $placement): self
-    {
-        $grant = self::query()->ofAgent($placement->agentId)->lockForUpdate()->first() ?? new self();
-
-        if ($grant->revoked_at !== null) {
-            throw BindingRuntimeRefused::grantRevoked($placement->sourceId);
-        }
-
-        $grant->agent_id = $placement->agentId;
-        $grant->project_id = $placement->projectId;
-        $grant->environment_id = $placement->environmentId;
-        $grant->source_type = $placement->sourceType;
-        $grant->source_id = $placement->sourceId;
-        $grant->host_id = $placement->hostId;
-        $grant->daemon_id = $placement->daemonId;
-        $grant->root_identity = $placement->rootIdentity;
-        $grant->authority_generation = $placement->authorityGeneration;
-        $grant->access = $placement->access;
-        $grant->runtime_generation = $placement->runtimeGeneration;
-        $grant->saveAndAssert();
-
-        return $grant;
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -98,24 +66,6 @@ final class PlacementGrant extends JournalModel implements ReadableModel
     {
         $this->revoked_at = $revokedAt;
         $this->saveAndAssert();
-    }
-
-    // ----------[ Asserts ]----------
-
-    /**
-     * Refuses a placement that is not the granted one in every part, or a revoked grant.
-     *
-     * @throws BindingRuntimeRefused
-     */
-    public function assertPlaces(PlacementTuple $placement): void
-    {
-        if ($this->revoked_at !== null) {
-            throw BindingRuntimeRefused::grantRevoked($this->source_id);
-        }
-
-        if (! $this->placement()->isSameAs($placement)) {
-            throw BindingRuntimeRefused::placementChanged($this->source_id);
-        }
     }
 
     // ----------[ Predicates ]----------
@@ -147,7 +97,55 @@ final class PlacementGrant extends JournalModel implements ReadableModel
         );
     }
 
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a placement that is not the granted one in every part, or a revoked grant.
+     *
+     * @throws BindingRuntimeRefused
+     */
+    public function assertPlaces(PlacementTuple $placement): void
+    {
+        if ($this->revoked_at !== null) {
+            throw BindingRuntimeRefused::grantRevoked($this->source_id);
+        }
+
+        if (! $this->placement()->isSameAs($placement)) {
+            throw BindingRuntimeRefused::placementChanged($this->source_id);
+        }
+    }
+
     // ----------[ Queries ]----------
+
+    /**
+     * The agent's grant at the placement, made the first time it starts there and placed anew on a later start; a
+     * revoked grant is never placed again.
+     *
+     * @throws BindingRuntimeRefused when the agent's grant was revoked
+     */
+    public static function grantFor(PlacementTuple $placement): self
+    {
+        $grant = self::query()->ofAgent($placement->agentId)->lockForUpdate()->first() ?? new self();
+
+        if ($grant->revoked_at !== null) {
+            throw BindingRuntimeRefused::grantRevoked($placement->sourceId);
+        }
+
+        $grant->agent_id = $placement->agentId;
+        $grant->project_id = $placement->projectId;
+        $grant->environment_id = $placement->environmentId;
+        $grant->source_type = $placement->sourceType;
+        $grant->source_id = $placement->sourceId;
+        $grant->host_id = $placement->hostId;
+        $grant->daemon_id = $placement->daemonId;
+        $grant->root_identity = $placement->rootIdentity;
+        $grant->authority_generation = $placement->authorityGeneration;
+        $grant->access = $placement->access;
+        $grant->runtime_generation = $placement->runtimeGeneration;
+        $grant->saveAndAssert();
+
+        return $grant;
+    }
 
     /**
      * The agent's grant, none before it first started on a linked folder.

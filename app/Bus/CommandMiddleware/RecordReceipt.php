@@ -36,6 +36,7 @@ final readonly class RecordReceipt implements CommandMiddleware
         }
 
         $partition = $this->registry->receiptPartitionOf($call->name());
+
         $key = $partition === null
             ? $this->key->keyOfCurrentCommand()
             : $this->key->partitionKeyFor($partition->of($call->command()));

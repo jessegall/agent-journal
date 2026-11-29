@@ -103,6 +103,7 @@ final class CommandBusServiceProvider extends ServiceProvider
 
         $this->app->alias(LaravelCommandBus::class, CommandBus::class);
         $this->app->alias(LaravelCommandBus::class, GuardedCommandBus::class);
+
         $this->app->singleton(
             TrustedChildren::class,
             fn ($app) => TrustedChildren::checked(CoreCommands::trustedChildren(), $app->make(CommandRegistry::class)),

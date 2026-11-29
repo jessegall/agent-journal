@@ -56,6 +56,7 @@ final readonly class FinishProjectImportHandler implements CommandHandler
             $import->id,
             WorkspaceMode::Direct,
         ));
+
         $this->desks->provision(ActorReference::of($main), $main->name);
 
         return $project->id;

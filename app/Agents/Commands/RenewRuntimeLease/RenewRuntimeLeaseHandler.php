@@ -52,6 +52,7 @@ final readonly class RenewRuntimeLeaseHandler implements CommandHandler
         }
 
         $agent = Agent::query()->findOrFail($binding->main_agent_id);
+
         $grant = PlacementGrant::findForAgent($agent->id)
             ?? throw LeaseRefused::for($command->runtimeId, 'the binding\'s agent holds no placement grant');
 

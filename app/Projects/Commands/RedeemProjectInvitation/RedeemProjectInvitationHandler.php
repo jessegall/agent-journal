@@ -70,6 +70,7 @@ final readonly class RedeemProjectInvitationHandler implements CommandHandler
         // The binding's id is allocated first, so its main agent works in that folder from the start; both rows are
         // written in this transaction.
         $bindingId = ProjectBinding::newId();
+
         $mainAgent = Agent::create(
             "{$project->label} main agent",
             self::MAIN_AGENT_PROFILE,
@@ -81,6 +82,7 @@ final readonly class RedeemProjectInvitationHandler implements CommandHandler
                 WorkspaceMode::Direct,
             ),
         );
+
         $this->desks->provision(ActorReference::of($mainAgent), $mainAgent->name);
         $binding = ProjectBinding::create($host, $project, $environment, $mainAgent, $folder, $bindingId);
         $invitation->spendOn($binding);

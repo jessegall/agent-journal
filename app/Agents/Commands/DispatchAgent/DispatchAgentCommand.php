@@ -22,8 +22,8 @@ use App\Values\ProfileKey;
  *
  * @extends Command<DispatchAnswer>
  */
-#[Authorize(AgentPolicy::class, AccessType::Create)]
 #[RetainedActorRequestKey(answerDays: 30)]
+#[Authorize(AgentPolicy::class, AccessType::Create)]
 final readonly class DispatchAgentCommand extends Command
 {
     public function __construct(

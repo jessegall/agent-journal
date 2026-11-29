@@ -74,46 +74,6 @@ final class ProjectImport extends JournalModel implements EventSource, ReadableM
         ];
     }
 
-    // ----------[ Constructors ]----------
-
-    /**
-     * The owner's import of the repository on the journal host under the request key, reserved before any Docker work
-     * and cloned once this commits; the same key with the same repository and host is the import made first, and with
-     * another one it is refused.
-     *
-     * @throws ProjectImportRefused when the key was used for another import
-     */
-    public static function reserve(ActorReference $owner, string $requestKey, string $repository, string $hostId): self
-    {
-        $existing = self::query()
-            ->where('actor_type', $owner->type)
-            ->where('actor_id', $owner->id)
-            ->where('request_key', $requestKey)
-            ->first();
-
-        if ($existing !== null) {
-            if ($existing->repository !== $repository || $existing->host_id !== $hostId) {
-                throw ProjectImportRefused::keyReused($requestKey);
-            }
-
-            return $existing;
-        }
-
-        $import = new self();
-        $import->id = strtolower((string) Str::ulid());
-        $import->actor_type = $owner->type;
-        $import->actor_id = $owner->id;
-        $import->request_key = $requestKey;
-        $import->host_id = $hostId;
-        $import->repository = $repository;
-        $import->label = self::labelOf($repository);
-        $import->volume = self::installationName()."-project-{$import->id}";
-        $import->attempt = 0;
-        $import->requestClone();
-
-        return $import;
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -162,6 +122,13 @@ final class ProjectImport extends JournalModel implements EventSource, ReadableM
         $this->announceFinish();
     }
 
+    // ----------[ Predicates ]----------
+
+    public function isReady(): bool
+    {
+        return $this->status === ProjectImportStatus::Ready;
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -176,14 +143,83 @@ final class ProjectImport extends JournalModel implements EventSource, ReadableM
         }
     }
 
-    // ----------[ Predicates ]----------
+    // ----------[ Internals ]----------
 
-    public function isReady(): bool
+    /**
+     * Raises the attempt and asks for its clone once the save commits.
+     */
+    private function requestClone(): void
     {
-        return $this->status === ProjectImportStatus::Ready;
+        $this->attempt++;
+        $this->status = ProjectImportStatus::Pending;
+        $this->failure = null;
+        $this->saveAndAssert();
+        $this->raise(new ProjectImportRequested($this->id, $this->attempt));
+    }
+
+    /**
+     * Saves the ended import and says how it ended, once the save commits.
+     */
+    private function announceFinish(): void
+    {
+        $this->saveAndAssert();
+        $this->raise(new ProjectImportFinished($this->id, $this->status));
+    }
+
+    /**
+     * The label a repository is shown by: its name, without .git.
+     */
+    private static function labelOf(string $repository): string
+    {
+        $name = basename(rtrim((string) parse_url($repository, PHP_URL_PATH), '/'));
+
+        return Str::limit(Str::replaceEnd('.git', '', $name), 197) ?: 'Imported project';
+    }
+
+    private static function installationName(): string
+    {
+        return Container::getInstance()->make('config')->string('journal.agents.installation_name');
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * The owner's import of the repository on the journal host under the request key, reserved before any Docker work
+     * and cloned once this commits; the same key with the same repository and host is the import made first, and with
+     * another one it is refused.
+     *
+     * @throws ProjectImportRefused when the key was used for another import
+     */
+    public static function reserve(ActorReference $owner, string $requestKey, string $repository, string $hostId): self
+    {
+        $existing = self::query()
+            ->where('actor_type', $owner->type)
+            ->where('actor_id', $owner->id)
+            ->where('request_key', $requestKey)
+            ->first();
+
+        if ($existing !== null) {
+            if ($existing->repository !== $repository || $existing->host_id !== $hostId) {
+                throw ProjectImportRefused::keyReused($requestKey);
+            }
+
+            return $existing;
+        }
+
+        $import = new self();
+        $import->id = strtolower((string) Str::ulid());
+        $import->actor_type = $owner->type;
+        $import->actor_id = $owner->id;
+        $import->request_key = $requestKey;
+        $import->host_id = $hostId;
+        $import->repository = $repository;
+        $import->label = self::labelOf($repository);
+        $import->volume = self::installationName()."-project-{$import->id}";
+        $import->attempt = 0;
+        $import->requestClone();
+
+        return $import;
+    }
 
     public static function findLockedById(string $id): self
     {
@@ -264,43 +300,5 @@ final class ProjectImport extends JournalModel implements EventSource, ReadableM
     protected function nonterminal(Builder $query): void
     {
         $query->whereIn('status', [ProjectImportStatus::Pending, ProjectImportStatus::Cloning]);
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * Raises the attempt and asks for its clone once the save commits.
-     */
-    private function requestClone(): void
-    {
-        $this->attempt++;
-        $this->status = ProjectImportStatus::Pending;
-        $this->failure = null;
-        $this->saveAndAssert();
-        $this->raise(new ProjectImportRequested($this->id, $this->attempt));
-    }
-
-    /**
-     * Saves the ended import and says how it ended, once the save commits.
-     */
-    private function announceFinish(): void
-    {
-        $this->saveAndAssert();
-        $this->raise(new ProjectImportFinished($this->id, $this->status));
-    }
-
-    /**
-     * The label a repository is shown by: its name, without .git.
-     */
-    private static function labelOf(string $repository): string
-    {
-        $name = basename(rtrim((string) parse_url($repository, PHP_URL_PATH), '/'));
-
-        return Str::limit(Str::replaceEnd('.git', '', $name), 197) ?: 'Imported project';
-    }
-
-    private static function installationName(): string
-    {
-        return Container::getInstance()->make('config')->string('journal.agents.installation_name');
     }
 }

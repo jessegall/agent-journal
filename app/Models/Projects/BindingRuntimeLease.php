@@ -54,32 +54,6 @@ final class BindingRuntimeLease extends JournalModel implements ReadableModel
         ];
     }
 
-    // ----------[ Constructors ]----------
-
-    /**
-     * The runtime's lease in its generation, made on its first renewal and moved to the new expiry on each one after.
-     */
-    public static function renew(
-        ProjectBinding $binding,
-        string $runtimeId,
-        int $runtimeGeneration,
-        PlacementGrant $grant,
-        CarbonImmutable $expiresAt,
-    ): self {
-        $lease = self::query()
-            ->ofRuntime($runtimeId, $runtimeGeneration)
-            ->lockForUpdate()
-            ->first() ?? new self();
-        $lease->binding_id = $binding->id;
-        $lease->runtime_id = $runtimeId;
-        $lease->runtime_generation = $runtimeGeneration;
-        $lease->grant_id = $grant->id;
-        $lease->expires_at = $expiresAt;
-        $lease->saveAndAssert();
-
-        return $lease;
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -114,6 +88,31 @@ final class BindingRuntimeLease extends JournalModel implements ReadableModel
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * The runtime's lease in its generation, made on its first renewal and moved to the new expiry on each one after.
+     */
+    public static function renew(
+        ProjectBinding $binding,
+        string $runtimeId,
+        int $runtimeGeneration,
+        PlacementGrant $grant,
+        CarbonImmutable $expiresAt,
+    ): self {
+        $lease = self::query()
+            ->ofRuntime($runtimeId, $runtimeGeneration)
+            ->lockForUpdate()
+            ->first() ?? new self();
+
+        $lease->binding_id = $binding->id;
+        $lease->runtime_id = $runtimeId;
+        $lease->runtime_generation = $runtimeGeneration;
+        $lease->grant_id = $grant->id;
+        $lease->expires_at = $expiresAt;
+        $lease->saveAndAssert();
+
+        return $lease;
+    }
 
     /**
      * The runtime's leases on the binding that wait for its stop to be confirmed, newest first.

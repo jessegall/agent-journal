@@ -87,6 +87,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
         $installation = $cursor === null ? $this->installationLocation()->filter(
             fn (ProjectLocationData $location) => self::holds($location, $search),
         )->toArray() : [];
+
         $bindings = ProjectBinding::findStartLocationsAfter(
             $search,
             $this->agentProjectId(),
@@ -292,7 +293,11 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
     {
         $actor = $this->actors->actor();
 
-        return $actor->isAgent() ? $this->agentProjects->projectIdOf($actor->id) : null;
+        if ($actor->isAgent()) {
+            return $this->agentProjects->projectIdOf($actor->id);
+        }
+
+        return null;
     }
 
     /**

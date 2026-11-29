@@ -34,6 +34,7 @@ final class FrozenWorkspace extends Data
     public static function of(Agent $agent): self
     {
         $workspace = $agent->workspace();
+
         $worktree = $workspace->mode === WorkspaceMode::Worktree
             ? RelativeWorkspacePath::agentWorktree($workspace->environmentId, $agent->id)->path
             : null;

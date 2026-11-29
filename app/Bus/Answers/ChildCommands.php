@@ -87,6 +87,7 @@ final readonly class ChildCommands
         $throughEntry = fn (): mixed => $scope->entry->isEmpty()
             ? $work()
             : $this->entrance->through($scope->entry->get(), $work);
+
         $entered = fn (): mixed => $this->runner->within(
             $scope->actor,
             $scope->authority,

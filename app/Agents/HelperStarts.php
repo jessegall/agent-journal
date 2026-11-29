@@ -33,6 +33,7 @@ final readonly class HelperStarts
         string $requestId,
     ): DispatchReceipt {
         $profile = $this->profiles->select($profileKey, ModelSelection::fromInput(null), null, null);
+
         $helper = $this->commands->run(
             new CreateAgentCommand($name, $profileKey->key, $workspace->projectId, $workspace),
         );

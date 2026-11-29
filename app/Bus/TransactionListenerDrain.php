@@ -44,6 +44,7 @@ final readonly class TransactionListenerDrain
             while ($unit->hasPending()) {
                 $next = $unit->takePending();
                 $chain = $next->chainWithItself();
+
                 $this->units->workOf($unit)->forAll(
                     fn (AnswerWork $work) => $work->chargeTurn('transaction listeners', $next->event),
                 );

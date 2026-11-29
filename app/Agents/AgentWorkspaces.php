@@ -27,18 +27,23 @@ final readonly class AgentWorkspaces
     public static function summariesOf(Collection $agents): array
     {
         $limit = max($agents->count(), 1);
+
         $projects = Project::query()->whereKey($agents->pluck('project_id')->unique()->all())->limit($limit)->get()
             ->keyBy('id');
+
         $environments = Environment::query()->acrossProjects()
             ->whereKey($agents->pluck('environment_id')->unique()->all())->limit($limit)->get()->keyBy('id');
+
         $bindingIds = $agents->filter(fn (Agent $agent) => $agent->source_type === ProjectSourceType::Binding)
             ->pluck('source_id')->unique()->all();
+
         $bindings = ProjectBinding::query()->acrossProjects()->whereKey($bindingIds)->limit($limit)->get()->keyBy('id');
 
         $summaries = [];
 
         foreach ($agents as $agent) {
             $workspace = $agent->workspace();
+
             $summaries[$agent->id] = new AgentWorkspaceData(
                 (string) $projects->get($agent->project_id)?->label,
                 (string) $environments->get($agent->environment_id)?->label,

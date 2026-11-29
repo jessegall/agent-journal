@@ -16,6 +16,9 @@ final readonly class DispatchPending implements DispatchAnswer
 
     public function fields(): array
     {
-        return ['status' => 'waiting_for_owner_approval', 'dispatch_request_id' => $this->requestId];
+        return [
+            'status' => 'waiting_for_owner_approval',
+            'dispatch_request_id' => $this->requestId,
+        ];
     }
 }

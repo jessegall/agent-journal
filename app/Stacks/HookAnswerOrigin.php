@@ -146,6 +146,7 @@ final class HookAnswerOrigin implements AnswerOrigin
     public static function answering(mixed $returned, string $state, string $hook, StackTarget $target): self
     {
         $origin = new self($state, $hook, $target);
+
         $parts = $returned instanceof Traversable && ! $returned instanceof Generator
             ? self::stateParts($returned)
             : $returned;

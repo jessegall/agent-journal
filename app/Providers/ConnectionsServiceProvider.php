@@ -113,6 +113,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
             $schedule
                 ->call(fn (ProjectImportReconciler $imports) => $imports->reconcile(CarbonImmutable::now()))
                 ->everyFiveMinutes();
+
             $schedule
                 ->call(fn (ProjectReadRetentionService $pruning) => $pruning->prune(CarbonImmutable::now()))
                 ->everyMinute();

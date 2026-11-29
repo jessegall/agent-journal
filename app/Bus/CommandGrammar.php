@@ -26,7 +26,11 @@ final readonly class CommandGrammar
     /**
      * The results of a handler that answers nothing or answers in parts, each of which the answer frame checks.
      */
-    private const array ANSWERED_IN_PARTS = ['void', Generator::class, HandlerAnswer::class];
+    private const array ANSWERED_IN_PARTS = [
+        'void',
+        Generator::class,
+        HandlerAnswer::class,
+    ];
 
     private const array SCALARS = [
         'int',

@@ -26,8 +26,8 @@ use App\Values\ProjectOwner;
  *
  * @extends Command<ActorReference>
  */
-#[Authorize(AgentPolicy::class, AccessType::Create)]
 #[RetainedActorRequestKey(answerDays: 30)]
+#[Authorize(AgentPolicy::class, AccessType::Create)]
 final readonly class CreateMainAgentCommand extends Command implements ProjectCommand
 {
     public function __construct(
