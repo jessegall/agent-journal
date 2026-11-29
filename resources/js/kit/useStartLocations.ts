@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/vue3';
 import { ref, shallowRef } from 'vue';
-import type { ProjectLocationData, ProjectLocationPageData } from '@/types/generated';
+import type { ProjectLocationData, ProjectLocationPageData } from '@generated/types/core';
 
 /**
  * The places a new agent may start in, read a page at a time by a partial reload of startLocations alone, so only
