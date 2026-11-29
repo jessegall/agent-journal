@@ -65,7 +65,8 @@ final class PagePropsTest extends TestCase
 
     public function test_home_loads_the_full_chat_content_for_the_requested_column_alone(): void
     {
-        $journal = $this->journal->owner()->installProfiles()->idleAgent('Selected agent')->idleAgent('Other column');
+        $journal = $this->journal->owner()->installProfiles()->idleAgent('Selected agent')->idleAgent('Other column')
+            ->sharedInbox('Owner', 'Other column');
         $selected = $journal->agentCalled('Selected agent')->id;
         $column = $journal->agentCalled('Other column')->id;
         $prop = 'window_chat_conversation';
