@@ -4,12 +4,15 @@ ${hit.title}, ${hit.locationLabel}
 ${node.line}: ${node.label}
 ${option.description} ${option.billingNote}
 01JPAGEREQUESTMESSAGE00000
+1 ? "are" : "is" }} not signed in.
 1 day
 1 hour
 30 days
 7 days
 : {{ step.action }} by {{ step.actor }}, project {{ step.projectId ?? 'not recorded' }}
 = range.from && line
+A new agent for it
+A note for it (optional)
 A sample run: it shows what the command does and gives no result.
 Access
 Account
@@ -28,12 +31,15 @@ Add another
 Add as tab
 Add it as a new account
 Add it yourself
+Agent
+Agent pages
 Agent terminal, read only
 Alias
 All caught up
 All projects
 All sources
 Allow one sample run of this exact line
+Allow writes
 An agent asks a few questions, then drafts it.
 An agent asks three short questions and drafts it.
 Answered
@@ -44,6 +50,7 @@ Approve only when the terminal shows this same code.
 Approve proposal {{ proposal.number }}
 Approve revision {{ proposal.currentRevision }}
 Ask
+Ask for help
 Asks
 Attempt
 Audit
@@ -59,6 +66,7 @@ Cancel sign-in
 Cancel start
 Cancelled
 Cancelling the sign-in…
+Change the defaults
 Change the last answer
 Chats
 Check and switch
@@ -73,6 +81,7 @@ Checking your notifications again…
 Choices
 Choose a chat
 Choose a file from Project.
+Choose a project
 Choose a source
 Choose a source:
 Choose a way to sign in to continue.
@@ -148,6 +157,7 @@ Driver menu
 Driver version
 Dropped compared with the rule in use: {{ revision.removedClasses.join(", ") || "none" }}
 Edit
+Effort
 Email
 End session
 Ended
@@ -163,6 +173,9 @@ Exit codes not seen in a sample yet: {{ data.unsampledStatuses.join(", ") }}
 Expires
 Expires {{ dateOnly(account.expiresAt) }}
 Failed
+Files
+Find a project
+Find an agent
 Finish signing in
 Fixed public address
 Float this window
@@ -201,6 +214,7 @@ It has no email, so give it a name you'll recognise.
 It is
 It never arrived
 It waits on the host until it expires. Resume it from the Accounts header, or cancel it now.
+Its own branch, {{ branch }}, in the project's .journal folder.
 Join ${titleOf(other)}
 Journal
 Journal operation
@@ -226,13 +240,16 @@ Linked records
 Listener port
 Load older
 Loading notifications…
+Loading projects…
 Make default
 Make it the default once it is ready
 Mark all read
 Mark read
 Menus and lists
 Mermaid
+Model
 Module bundles waiting
+More agents
 More could not be read. The rows above are kept.
 More pages
 Name
@@ -246,6 +263,7 @@ New notifications
 Next
 Next option
 No
+No account is signed in
 No connected host runs agents in this place.
 No endpoint is serving this share.
 No file is open
@@ -259,6 +277,7 @@ No output yet. Status {{ part.lifecycle }}, ended by {{ part.end }}.
 No project is connected
 No project is connected yet, so there is nothing to join.
 No project is connected.
+No project is ready
 No projects connected yet
 No questions waiting.
 No samples
@@ -290,6 +309,7 @@ Only when you ask for it.
 Open
 Open ${item.label}
 Open Asks
+Open Connected projects
 Open a copy
 Open a window
 Open commands
@@ -334,6 +354,7 @@ Process control
 Progress report
 Project
 Project files
+Projects
 Proposal by {{ proposal.author }}: {{ proposal.state }}, revision {{ proposal.currentRevision }}
 Provider host
 Public address
@@ -421,6 +442,7 @@ Saved, but {{ recipientName }} was not told.
 Search
 Search again
 Search all
+Search by project, machine or environment
 Search commands, pages and records
 Search results
 Search windows
@@ -469,6 +491,7 @@ Split this pane in two?
 Stacked
 Start
 Start again
+Start choices
 Start refused
 Started
 Starting
@@ -509,6 +532,7 @@ That conversation ran on another driver; start a new conversation instead.
 That conversation was for other work; start a new conversation instead.
 That item is no longer available.
 The address is not available.
+The agent gets the problem, what happened and what was tried in its chat.
 The chosen option cannot be read from the screen; refresh or go back.
 The comment was not sent. Your text is kept.
 The desk
@@ -555,6 +579,7 @@ Usage
 Usage unavailable
 Use
 Use the dark color scheme
+Use the defaults
 Use the light color scheme
 Use these lines
 Used for {{ revision.purpose }}; its output is {{ revision.outputRequirement }}
@@ -578,10 +603,13 @@ When
 Where the request stands
 Where to get it.
 Who
+Who helps
 Why
 Window menu
 Windows to add
 Working
+Works in {{ project.label }} itself: its edits and yours are the same files.
+Worktree
 Write
 You can approve once the request is ready for review; a check first needs a checked reader.
 You can change it later from the list.

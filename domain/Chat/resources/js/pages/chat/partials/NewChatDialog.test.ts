@@ -12,9 +12,11 @@ type Outcome = {
 
 const posts: Array<{ url: string; body: Record<string, unknown>; key: string; outcome: Outcome }> = [];
 let signedIn = true;
+const visits: string[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
   Link: { props: ["href"], template: '<a :href="href"><slot /></a>' },
+  router: { visit: (url: string) => visits.push(url), reload: () => undefined, on: () => () => undefined },
   usePage: () => ({
     url: "/",
     get props() {
@@ -29,7 +31,10 @@ vi.mock("@inertiajs/vue3", () => ({
             defaultModel: "sonnet",
             preferredDriver: null,
             accounts: signedIn
-              ? [{ id: "acc-1", label: "Work (Max)", isDefault: true, unavailableReason: null, unavailableSentence: null, expiresAt: null, signInRevision: 3 }]
+              ? [
+                  { id: "acc-1", label: "Work (Max)", isDefault: true, unavailableReason: null, unavailableSentence: null, expiresAt: null, signInRevision: 3, isStartDefault: true, startModel: "sonnet", startEffort: "medium" },
+                  { id: "acc-2", label: "Home (Pro)", isDefault: false, unavailableReason: null, unavailableSentence: null, expiresAt: null, signInRevision: 1, isStartDefault: false, startModel: "opus", startEffort: "low" },
+                ]
               : [],
           },
         ],
@@ -89,6 +94,10 @@ vi.mock("@kit/Dialog", () => ({
 
 const { default: NewChatDialog } = await import("./NewChatDialog.vue");
 
+function dialogText(view: ReturnType<typeof dialog>): string {
+  return view.get("[data-agent-card]").text();
+}
+
 function dialog() {
   return mount(NewChatDialog, { props: { open: true, agentName: "Agent 4" } });
 }
@@ -116,17 +125,19 @@ describe("the New chat dialog", () => {
     posts.length = 0;
     signedIn = true;
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   afterEach(() => vi.clearAllMocks());
 
-  it("preselects the signed-in driver, model and effort and makes nothing when it opens", async () => {
+  it("opens on the defaults, the account new agents start on with its model and effort, and makes nothing", async () => {
     const view = dialog();
     await flushPromises();
 
     expect(posts).toHaveLength(0);
-    expect(view.get("[data-new-chat-row=agent]").text()).toContain("Claude Code");
-    expect(view.get("[data-new-chat-row=agent]").text()).toContain("Work (Max)");
+    expect(view.get("[data-agent-card]").text()).toContain("Work (Max)");
+    expect(view.get("[data-agent-settings]").text()).toBe("sonnet · medium");
+    expect(view.find("[data-agent-default]").exists()).toBe(true);
     expect(view.get("[data-new-chat-title] input, input[data-new-chat-title]").attributes("placeholder")).toBe("Agent 4");
   });
 
@@ -155,6 +166,35 @@ describe("the New chat dialog", () => {
     });
     expect(posts[0].body).not.toHaveProperty("firstMessage");
     expect(view.emitted("started")?.[0]).toEqual(["agent-4"]);
+  });
+
+  it("starts on another account with that account's own model and effort once it is chosen", async () => {
+    const view = dialog();
+    await flushPromises();
+    await view.get("[data-agent-card]").trigger("click");
+    await flushPromises();
+    await view.get('[data-agent-account="acc-2"]').trigger("click");
+    await chooseProject(view, 0, "worktree");
+
+    await view.get("[data-new-chat-start]").trigger("click");
+
+    expect(view.find("[data-agent-default]").exists()).toBe(false);
+    expect(posts[0].body).toMatchObject({ accountId: "acc-2", accountRevision: 1, model: "opus", effort: "low" });
+  });
+
+  it("keeps the choice as a draft while the user changes the defaults on Accounts, and opens on it once", async () => {
+    visits.length = 0;
+    const view = dialog();
+    await flushPromises();
+    await view.get("[data-agent-card]").trigger("click");
+    await flushPromises();
+    await view.get('[data-agent-account="acc-2"]').trigger("click");
+
+    await view.get("[data-change-defaults]").trigger("click");
+
+    expect(visits).toEqual(["/accounts"]);
+    expect(dialogText(dialog())).toContain("Home (Pro)");
+    expect(dialogText(dialog())).toContain("Work (Max)");
   });
 
   it("keeps one fixed height whatever it shows, with the name row first", async () => {

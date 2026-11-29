@@ -17,12 +17,18 @@ export type StartDriver = {
   defaultEffort: string;
 };
 
+/** One signed-in account a chat may start on, with the driver it runs. */
+export type StartAccount = {
+  driver: StartDriver;
+  account: EligibleAccountData;
+};
+
 /**
- * Choosing what a chat starts on, shared by the start picker of an ended chat and the New chat dialog: the signed-in
- * drivers from the app context, the account, model and effort, preselected from the choice given (the chat's last run
- * or the user's last new chat); the start itself is the caller's.
+ * Choosing what a new chat starts on: one choice per signed-in account, which sets the driver, then the model and the
+ * effort. It opens on the defaults (the account new agents start on, with its model and effort) unless a draft is
+ * given; the start itself is the caller's.
  */
-export function useStartDriverChoice(preferred: () => Partial<NewChatChoice> | null) {
+export function useStartDriverChoice(draft: () => Partial<NewChatChoice> | null) {
   const { drivers: looks, startAccounts } = useAppContext();
   const family = ref<string | null>(null);
   const accountId = ref<string | null>(null);
@@ -51,42 +57,79 @@ export function useStartDriverChoice(preferred: () => Partial<NewChatChoice> | n
   );
   const startable = computed(() => allDrivers.value.filter((driver) => driver.accounts.length > 0));
   const notSignedIn = computed(() => allDrivers.value.filter((driver) => driver.accounts.length === 0));
+  const accounts = computed<StartAccount[]>(() =>
+    startable.value.flatMap((driver) => driver.accounts.map((account) => ({ driver, account }))),
+  );
   const chosen = computed(() => startable.value.find((driver) => driver.family === family.value));
-  const isPreferred = computed(() => preferred()?.family !== undefined && preferred()?.family === family.value);
+  const chosenAccount = computed(() => accounts.value.find((entry) => entry.account.id === accountId.value));
+  const defaultAccount = computed(
+    () => accounts.value.find((entry) => entry.account.isStartDefault) ?? accounts.value[0],
+  );
 
-  function chooseDriver(driver: StartDriver, start: Partial<NewChatChoice> = {}): void {
-    const account = driver.accounts.find((each) => each.id === start.accountId) ?? driver.accounts[0];
-    family.value = driver.family;
-    accountId.value = account?.id ?? null;
-    model.value = start.model !== undefined && driver.models.includes(start.model) ? start.model : driver.defaultModel;
-    effort.value =
-      start.effort !== undefined && driver.efforts.includes(start.effort) ? start.effort : driver.defaultEffort;
+  function modelOf(entry: StartAccount): string {
+    return entry.driver.models.includes(entry.account.startModel) ? entry.account.startModel : entry.driver.defaultModel;
   }
 
-  function preselect(): void {
-    const kept = preferred();
-    const first = startable.value.find((driver) => driver.family === kept?.family) ?? startable.value[0];
+  function effortOf(entry: StartAccount): string {
+    return entry.driver.efforts.includes(entry.account.startEffort)
+      ? entry.account.startEffort
+      : entry.driver.defaultEffort;
+  }
 
-    if (first !== undefined) {
-      chooseDriver(first, kept ?? {});
+  const isDefault = computed(() => {
+    const standard = defaultAccount.value;
+
+    return (
+      standard !== undefined &&
+      accountId.value === standard.account.id &&
+      model.value === modelOf(standard) &&
+      effort.value === effortOf(standard)
+    );
+  });
+
+  /** Chooses the account, its driver, and the model and effort that account starts new agents with. */
+  function chooseAccount(entry: StartAccount): void {
+    family.value = entry.driver.family;
+    accountId.value = entry.account.id;
+    model.value = modelOf(entry);
+    effort.value = effortOf(entry);
+  }
+
+  function useDefaults(): void {
+    if (defaultAccount.value !== undefined) {
+      chooseAccount(defaultAccount.value);
     }
   }
 
+  function preselect(): void {
+    const kept = draft();
+    const entry = accounts.value.find((each) => each.account.id === kept?.accountId);
+
+    if (entry === undefined) {
+      useDefaults();
+
+      return;
+    }
+
+    chooseAccount(entry);
+    model.value = kept?.model !== undefined && entry.driver.models.includes(kept.model) ? kept.model : model.value;
+    effort.value = kept?.effort !== undefined && entry.driver.efforts.includes(kept.effort) ? kept.effort : effort.value;
+  }
+
   /**
-   * The whole choice, once a driver, a signed-in account, a model and an effort are chosen.
+   * The whole choice, once a signed-in account, a model and an effort are chosen.
    */
   function choice(): NewChatChoice | null {
-    const driver = chosen.value;
-    const account = driver?.accounts.find((each) => each.id === accountId.value);
+    const entry = chosenAccount.value;
 
-    if (driver === undefined || account === undefined || model.value === null || effort.value === null) {
+    if (entry === undefined || model.value === null || effort.value === null) {
       return null;
     }
 
     return {
-      family: driver.family,
-      accountId: account.id,
-      accountRevision: account.signInRevision,
+      family: entry.driver.family,
+      accountId: entry.account.id,
+      accountRevision: entry.account.signInRevision,
       model: model.value,
       effort: effort.value,
     };
@@ -94,7 +137,20 @@ export function useStartDriverChoice(preferred: () => Partial<NewChatChoice> | n
 
   preselect();
 
-  return { startable, notSignedIn, chosen, accountId, model, effort, isPreferred, chooseDriver, choice };
+  return {
+    startable,
+    notSignedIn,
+    accounts,
+    chosen,
+    chosenAccount,
+    accountId,
+    model,
+    effort,
+    isDefault,
+    chooseAccount,
+    useDefaults,
+    choice,
+  };
 }
 
 export type StartDriverChoice = ReturnType<typeof useStartDriverChoice>;

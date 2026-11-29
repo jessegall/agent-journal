@@ -1,8 +1,7 @@
-import { keepStoredJson, readStoredJson } from "@kit/browserStorage";
+import { forgetStored, keepStoredJson, readStoredJson } from "@kit/browserStorage";
 
 /**
- * What a user last started a new chat on, kept in this browser so the next new chat preselects it: the driver family,
- * the account with the sign-in revision seen, the model, the effort, and the project.
+ * What a new chat starts on: the driver family, the account with the sign-in revision seen, the model and the effort.
  */
 export type NewChatChoice = {
   family: string;
@@ -10,21 +9,43 @@ export type NewChatChoice = {
   accountRevision: number | null;
   model: string;
   effort: string;
-  /** The place it started in, checked against the list again on open; its files mode follows from the place. */
-  sourceType?: string;
-  sourceId?: string;
 };
 
-function storageKeyOf(viewerId: string): string {
-  return `journal.new-chat-choice.${viewerId}`;
+/** The place the last new chat started in, kept in this browser and checked against the list again on open. */
+export type NewChatPlace = {
+  sourceType: string;
+  sourceId: string;
+};
+
+function placeKeyOf(viewerId: string): string {
+  return `journal.new-chat-place.${viewerId}`;
 }
 
-export function readNewChatChoice(viewerId: string): Partial<NewChatChoice> | null {
-  return readStoredJson<Partial<NewChatChoice>>("local", storageKeyOf(viewerId), (decoded) =>
-    typeof decoded === "object" && decoded !== null ? (decoded as Partial<NewChatChoice>) : null,
-  );
+function draftKeyOf(viewerId: string): string {
+  return `journal.new-chat-draft.${viewerId}`;
 }
 
-export function keepNewChatChoice(viewerId: string, choice: NewChatChoice): void {
-  keepStoredJson("local", storageKeyOf(viewerId), choice);
+function decodedObject<T>(decoded: unknown): T | null {
+  return typeof decoded === "object" && decoded !== null ? (decoded as T) : null;
+}
+
+export function readNewChatPlace(viewerId: string): Partial<NewChatPlace> | null {
+  return readStoredJson<Partial<NewChatPlace>>("local", placeKeyOf(viewerId), decodedObject);
+}
+
+export function keepNewChatPlace(viewerId: string, place: NewChatPlace): void {
+  keepStoredJson("local", placeKeyOf(viewerId), place);
+}
+
+/** Keeps the dialog's choice while the user changes the defaults on Accounts, so New chat opens on it once more. */
+export function keepNewChatDraft(viewerId: string, choice: NewChatChoice): void {
+  keepStoredJson("session", draftKeyOf(viewerId), choice);
+}
+
+/** The choice kept across a visit to Accounts, given once; without one New chat opens on the defaults. */
+export function takeNewChatDraft(viewerId: string): Partial<NewChatChoice> | null {
+  const draft = readStoredJson<Partial<NewChatChoice>>("session", draftKeyOf(viewerId), decodedObject);
+  forgetStored("session", draftKeyOf(viewerId));
+
+  return draft;
 }

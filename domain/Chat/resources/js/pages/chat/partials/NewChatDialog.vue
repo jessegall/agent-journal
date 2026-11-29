@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { router } from "@inertiajs/vue3";
 import Button from "@kit/Button";
 import Dialog from "@kit/Dialog";
 import Icon from "@kit/Icon";
@@ -9,15 +10,15 @@ import { newRequestId } from "@kit/requestId";
 import { accountsPage, createMainAgent } from "@kit/sessionStarts";
 import { computed, ref } from "vue";
 import { useStartDriverChoice } from "../../../composables/useStartDriverChoice";
-import { keepNewChatChoice, readNewChatChoice } from "../../../newChatChoice";
-import StartChoiceFields from "./StartChoiceFields.vue";
+import { keepNewChatDraft, keepNewChatPlace, readNewChatPlace, takeNewChatDraft } from "../../../newChatChoice";
+import AgentChoiceCard from "./AgentChoiceCard.vue";
 import FilesChoice from "./FilesChoice.vue";
 import ProjectPicker from "./ProjectPicker.vue";
 import type { ProjectLocationData } from "@kit/CoreTypes";
 
 /**
  * New chat, made quiet: one fixed height, four labelled rows (Name, Agent, Project, Files) with hairlines between
- * them, the last choice preselected. Start makes the chat and starts its agent in one request and opens the chat, whose
+ * them, opening on the defaults and the last project. Start makes the chat and starts its agent in one request and opens the chat, whose
  * composer takes the first message; a refused start makes nothing and keeps every choice.
  */
 const props = defineProps<{ open: boolean; agentName: string }>();
@@ -27,12 +28,12 @@ const TITLE_MAXIMUM = 120;
 
 const { viewer } = useAppContext();
 const viewerId = viewer.value.id ?? "guest";
-const choice = useStartDriverChoice(() => readNewChatChoice(viewerId));
+const choice = useStartDriverChoice(() => takeNewChatDraft(viewerId));
 const title = ref("");
 const location = ref<ProjectLocationData | null>(null);
 const workspaceMode = ref<"direct" | "worktree" | null>(null);
 const writesDirectly = ref(false);
-const remembered = readNewChatChoice(viewerId);
+const remembered = readNewChatPlace(viewerId);
 const rememberedLocation =
   remembered?.sourceType && remembered.sourceId
     ? { sourceType: remembered.sourceType, sourceId: remembered.sourceId }
@@ -71,6 +72,17 @@ function refuse(reason: string): void {
   requestId = newRequestId();
 }
 
+/** Goes to Accounts to change the defaults, keeping this choice so New chat opens on it when the user comes back. */
+function changeDefaults(): void {
+  const chosen = choice.choice();
+
+  if (chosen !== null) {
+    keepNewChatDraft(viewerId, chosen);
+  }
+
+  router.visit(accountsPage.url());
+}
+
 function start(): void {
   const chosen = choice.choice();
   const place = location.value;
@@ -100,11 +112,7 @@ function start(): void {
     key,
     {
       onAccepted: (flash) => {
-        keepNewChatChoice(viewerId, {
-          ...chosen,
-          sourceType: place.sourceType,
-          sourceId: place.sourceId,
-        });
+        keepNewChatPlace(viewerId, { sourceType: place.sourceType, sourceId: place.sourceId });
 
         if (typeof flash.createdAgentId === "string") {
           emit("started", flash.createdAgentId);
@@ -166,7 +174,7 @@ function startFromAnywhere(event: KeyboardEvent): void {
               </div>
             </template>
             <template v-else>
-              <StartChoiceFields :choice="choice" :disabled="isStarting" @submit="start" />
+              <AgentChoiceCard :choice="choice" :disabled="isStarting" @change-defaults="changeDefaults" />
             </template>
           </div>
         </div>
