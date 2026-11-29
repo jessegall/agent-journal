@@ -4,18 +4,19 @@
     "scenario_hash": "2db8be0c8c211d66008c4583e5c991ead520c8b78b3a3641a13d5ec2d117bf33",
     "driver": "claude-code",
     "build": "2.1.332",
-    "protocol_digest": "f151cbf61b771655fd6012a8a74b9bee23b6ab5abc9bbce28a5f7fef3f50140c",
-    "recorded_at": "2026-11-29T01:54:51+00:00",
+    "protocol_digest": "6931b708fedfa2eef0d79d489646ebb5e8e77c2eda20e175902553a87136d549",
+    "recorded_at": "2026-11-29T19:48:03+00:00",
     "exchanges": [
-        "01-host-caller-8e6e67d6f486875d",
-        "02-hooks-caller-a35682be882d7df0",
-        "03-hooks-caller-cebc8cb8a49d262f",
-        "04-agent-caller-a35682be882d7df0",
-        "05-agent-caller-cebc8cb8a49d262f",
-        "06-docker-daemon",
-        "07-driver-01m8jg5sr0pg49mgygcam3msvf",
-        "08-driver-01m8jg5t7zh2efwtnhrb4w10gn",
-        "09-driver-01m8jg5v4yhfbgbqm5ymf236w8",
-        "10-driver-01m8jg62e9brvtxr622kvrcgar"
+        "01-host-caller-943136f4b29d3eb0",
+        "02-host-caller-b713378890af869e",
+        "03-hooks-caller-2cfde341f53d4c7b",
+        "04-hooks-caller-494806d03e8b811f",
+        "05-agent-caller-2cfde341f53d4c7b",
+        "06-agent-caller-494806d03e8b811f",
+        "07-docker-daemon",
+        "08-driver-01m8mdjkgq2ssmf784wv4p3xws",
+        "09-driver-01m8mdjnvn4rqcmhp3363j0ad6",
+        "10-driver-01m8mdjsdjjmjtsjr0bb9z5w76",
+        "11-driver-01m8mdk38se45qmjm4e1ac6a2r"
     ]
 }

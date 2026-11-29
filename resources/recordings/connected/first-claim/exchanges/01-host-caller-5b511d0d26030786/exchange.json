@@ -1,0 +1,178 @@
+{
+    "opening": {
+        "wire": "host",
+        "exchange": "caller-5b511d0d26030786",
+        "mode": "calls",
+        "argv": [],
+        "environment": {},
+        "inherited": [],
+        "folder": null,
+        "columns": 0,
+        "rows": 0,
+        "image": null,
+        "openedAt": 1795982788709827,
+        "ownTerminal": false
+    },
+    "events": [
+        {
+            "type": "asked",
+            "at": 1795982788709783,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/host/inventory",
+                "query": {},
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJwcm90b2NvbCI6MiwicmVsZWFzZSI6ImxvY2FsLTIwMjYxMTI5MjA0MzM4LWZkZWIxMDAyIiwiY2FwYWJpbGl0aWVzIjpbImFsbG93X2ltYWdlcyIsImJ1aWxkX2ltYWdlIiwiY2xvc2VfcHJpdmF0ZSIsImNsb3NlX3N0ZGluIiwibGlzdF9jb250YWluZXJzIiwib3Blbl9jb250YWluZXIiLCJvcGVuX3ByaXZhdGUiLCJvcGVuX3Byb2Nlc3MiLCJyZWFkX3Byb2plY3QiLCJyZW1vdmUiLCJyZW1vdmVfaW1hZ2UiLCJyZW1vdmVfbmV0d29yayIsInJlc2l6ZSIsInJ1bl9jb250YWluZXJzIiwicnVuX2xpbWl0ZWQiLCJzaWduYWwiLCJzbmFwc2hvdCIsInN0b3AiLCJzdHJlYW0iLCJ1cGdyYWRlIiwid3JpdGVfa2V5cyIsIndyaXRlX3ByaXZhdGUiLCJ3cml0ZV9zdGRpbiJdLCJwcm9jZXNzZXMiOltdLCJhbnN3ZXJlZF90aHJvdWdoIjoiIiwiY29udGFpbmVycyI6W119",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1795982788732952,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/host/inventory",
+                "query": {},
+                "status": 204,
+                "headers": {},
+                "body": "",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1795982788782244,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/host/bindings/00000000000000000000000001/presence",
+                "query": {},
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJib290SWQiOiIxMWI2NmU3NjM0MGFhMmYzZWQ0ZmM5NDYyZjJlYjdjYiIsInNlcXVlbmNlIjoxLCJyZWxlYXNlIjoibG9jYWwtMjAyNjExMjkyMDQzMzgtZmRlYjEwMDIiLCJwcm92aXNpb25pbmciOiJzdWNjZWVkZWQiLCJpc1Rha2VvdmVyIjp0cnVlLCJzZXR1cEdlbmVyYXRpb24iOjEsImlzUmVjb25jaWxlZCI6ZmFsc2V9",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1795982788822093,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/host/instructions/claim",
+                "query": {
+                    "limit": "50",
+                    "wait": "25"
+                },
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "e30=",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1795982788949851,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/host/bindings/00000000000000000000000001/presence",
+                "query": {},
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJiaW5kaW5nSWQiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMSIsImdlbmVyYXRpb24iOjEsInNldHVwR2VuZXJhdGlvbiI6MSwic2VydmVyVGltZSI6IjIwMjYtMTEtMjlUMjA6MDY6MjgrMDA6MDAiLCJwcmVzZW5jZUV4cGlyZXNBdCI6IjIwMjYtMTEtMjlUMjA6MDg6MjgrMDA6MDAiLCJhdXRob3JpdHlHZW5lcmF0aW9uIjoxLCJyZWFkaW5lc3MiOiJyZWFkeSIsImxhc3RDb250YWN0QXQiOiIyMDI2LTExLTI5VDIwOjA2OjI4KzAwOjAwIn0=",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1795982789008947,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/host/bindings/00000000000000000000000001/presence",
+                "query": {},
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJib290SWQiOiIxMWI2NmU3NjM0MGFhMmYzZWQ0ZmM5NDYyZjJlYjdjYiIsInNlcXVlbmNlIjoyLCJyZWxlYXNlIjoibG9jYWwtMjAyNjExMjkyMDQzMzgtZmRlYjEwMDIiLCJwcm92aXNpb25pbmciOiJzdWNjZWVkZWQiLCJpc1Rha2VvdmVyIjpmYWxzZSwic2V0dXBHZW5lcmF0aW9uIjoxLCJpc1JlY29uY2lsZWQiOnRydWV9",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1795982789035595,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/host/bindings/00000000000000000000000001/presence",
+                "query": {},
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJiaW5kaW5nSWQiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMSIsImdlbmVyYXRpb24iOjEsInNldHVwR2VuZXJhdGlvbiI6MSwic2VydmVyVGltZSI6IjIwMjYtMTEtMjlUMjA6MDY6MjkrMDA6MDAiLCJwcmVzZW5jZUV4cGlyZXNBdCI6IjIwMjYtMTEtMjlUMjA6MDg6MjkrMDA6MDAiLCJhdXRob3JpdHlHZW5lcmF0aW9uIjoxLCJyZWFkaW5lc3MiOiJyZWFkeSIsImxhc3RDb250YWN0QXQiOiIyMDI2LTExLTI5VDIwOjA2OjI5KzAwOjAwIn0=",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        }
+    ],
+    "exit_code": null
+}

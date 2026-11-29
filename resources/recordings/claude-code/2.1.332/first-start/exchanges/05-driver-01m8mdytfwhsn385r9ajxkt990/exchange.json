@@ -1,0 +1,292 @@
+{
+    "opening": {
+        "wire": "driver",
+        "exchange": "01m8mdytfwhsn385r9ajxkt990",
+        "mode": "terminal",
+        "argv": [
+            "{host:CLAUDE_CODE_EXECUTABLE}",
+            "--settings",
+            "{folder:files}/settings.json",
+            "--setting-sources",
+            "",
+            "--strict-mcp-config",
+            "--agents",
+            "{}",
+            "--tools",
+            "Bash,Read,Edit,Write,NotebookEdit,WebFetch,WebSearch,ToolSearch",
+            "--disallowedTools",
+            "Agent",
+            "Task",
+            "Workflow",
+            "SendMessage",
+            "ListAgents",
+            "RemoteTrigger",
+            "Skill",
+            "--model",
+            "claude-haiku-5-5",
+            "--session-id",
+            "00000000-0000-4000-8000-000000000001"
+        ],
+        "environment": {
+            "CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN": "{env:CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN}",
+            "HOME": "{env:HOME}",
+            "CLAUDE_CONFIG_DIR": "{env:CLAUDE_CONFIG_DIR}",
+            "PATH": "{env:PATH}",
+            "JOURNAL_URL": "{env:JOURNAL_URL}",
+            "JOURNAL_START_TOKEN": "{env:JOURNAL_START_TOKEN}",
+            "JOURNAL_PROFILE": "{env:JOURNAL_PROFILE}",
+            "JOURNAL_PROFILE_REVISION": "{env:JOURNAL_PROFILE_REVISION}"
+        },
+        "inherited": [
+            "LANG",
+            "LC_ALL",
+            "LC_CTYPE",
+            "LC_MESSAGES",
+            "TERM",
+            "COLORTERM",
+            "TZ",
+            "USER",
+            "LOGNAME",
+            "SHELL"
+        ],
+        "folder": "Example User/project",
+        "columns": 120,
+        "rows": 40,
+        "image": null,
+        "openedAt": 1795982060033275,
+        "ownTerminal": true
+    },
+    "events": [
+        {
+            "type": "printed",
+            "at": 1795982062916082,
+            "bytes": "GzcbW3IbOBtbPzI1aA==",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795982063095446,
+            "bytes": "G1s/MjVs",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795982063111781,
+            "bytes": "G1s/MjAwNGgbWz8yMDMxaBtbPzEwMDRo",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795982063133510,
+            "bytes": "G10wO+KcsyBDbGF1ZGUgQ29kZQc=",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795982063147248,
+            "bytes": "",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795982063166126,
+            "bytes": "",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795982063186732,
+            "bytes": "G1s+MHE=",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795982063206383,
+            "bytes": "G1s/dRtdNzUwMTs/BxtbYw==",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "typed",
+            "at": 1795982063461122,
+            "bytes": "G1syMDB+Q2hlY2sgeW91ciBwZW5kaW5nIGpvdXJuYWwgd29yay4bWzIwMX4=",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795982063485484,
+            "bytes": "G1s/MjVsG1syRBtbM0ING1syQxtbM0FDaGVjayB5b3VyIHBlbmRpbmcgam91cm5hbCB3b3JrLg0bWzQ3QxtbMkIgICAgICAgICAgICAgICANDQobWzM0QxtbM0EbWz8yNWg=",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "typed",
+            "at": 1795982063775719,
+            "bytes": "DQ==",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795982063807533,
+            "bytes": "G10wO+KXkCBDbGF1ZGUgQ29kZQc=",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795982063826278,
+            "bytes": "G1s/MjVsG1szNEQbWzNCDRtbNEEbWzQ4OzI7NTU7NTU7NTVtG1szODsyOzE1MzsxNTM7MTUzbeKdryAbWzM4OzI7MjU1OzI1NTsyNTVtQ2hlY2sgeW91ciBwZW5kaW5nIGpvdXJuYWwgd29yay4bWzM5bSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgDRtbMUIbWzQ5bRtbSw0bWzFCG1szODsyOzIxNTsxMTk7ODdt4py7G1szOW0gG1szODsyOzIxNTsxMTk7ODdtRGV0ZXJtaW5pbmfigKYgG1szODsyOzE1MzsxNTM7MTUzbShydW5uaW5nIFVzZXJQcm9tcHRTdWJtaXQgaG9vayDCtyAwcykbWzM5bRtbSw0bWzJDG1sxQhtbSw0NChtbMzg7MjsxMzY7MTM2OzEzNm3ilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIAbWzM5bQ0NChtbMzg7MjsxNTM7MTUzOzE1M23ina/CoBtbMzltDQ0KG1szODsyOzEzNjsxMzY7MTM2beKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgA==",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795982063841366,
+            "bytes": "4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSAG1szOW0NDQobWzNHG1szODsyOzI1NTsxMDc7MTI4beKPteKPtRtbNkdieXBhc3MbWzEzR3Blcm1pc3Npb25zG1syNUdvbhtbMzg7MjsxNTM7MTUzOzE1M20gKHNoaWZ0K3RhYhtbMzlHdG8bWzQyR2N5Y2xlKRtbNDlHwrcbWzUxR2VzYxtbNTVHdG8bWzU4R2ludGVycnVwdBtbNjhHwrcbWzcwR+KGkBtbNzJHZm9yG1s3NkdhZ2VudHMbWzEwNEfil4sbWzEwNkdsb3cbWzExMEfCtxtbMTEyRy9lZmZvcnQbWzM5bQ0NChtbMkMbWzNBG1s/MjVo",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795982063986016,
+            "bytes": "G1s/MjVsG1syRBtbM0ING1sxNUMbWzZBG1tLDQ0KDQoNCg0KDQoNChtbMkMbWzNBG1s/MjVo",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795982064000979,
+            "bytes": "G1s/MjVsG1syRBtbM0ING1s2QRtbMzg7MjsyMTU7MTE5Ozg3beKcvRtbMzltDQ0KDQoNCg0KDQoNChtbMkMbWzNBG1s/MjVo",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795982064182504,
+            "bytes": "G1s/MjVsG1syRBtbM0ING1s2QRtbMzg7MjsyNTU7MTA3OzEyOG3inLsbWzNHQVBJIGVycm9yG1szODsyOzE1MzsxNTM7MTUzbSDCtyByZXRyeWluZyBpbiAxcyDCtyBhdHRlbXB0IDEvMTAbWzM5bQ0NCg0KDQoNCg0KDQobWzJDG1szQRtbPzI1aA==",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795982064507777,
+            "bytes": "G1s/MTAwNmwbWz8xMDAzbBtbPzEwMDJsG1s/MTAwMGw=",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795982064753200,
+            "bytes": "G1syRBtbM0I=",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795982064769435,
+            "bytes": "G1s/MTAwNGwbWz40bRtbPHUbWz8yMDMxbBtbPzIwMDRsGyhCDxtbPzEwMTZsG1s/MTAwNmwbWz8xMDAzbBtbPzEwMDJsG1s/MTAwMGwbWz83aBtbPzI1aBs3G1tyGzg=",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795982064790866,
+            "bytes": "G10wOwc=",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795982064811833,
+            "bytes": "G1sybRtbMjJtDQobWzJtUmVzdW1lIHRoaXMgc2Vzc2lvbiB3aXRoOhtbMjJtDQobWzJtY2xhdWRlIC0tcmVzdW1lIDAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMRtbMjJtDQobWzJtG1syMm0=",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1795982064827347,
+            "bytes": "G10wO+KXkSBDbGF1ZGUgQ29kZQc=",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        }
+    ],
+    "exit_code": 143
+}

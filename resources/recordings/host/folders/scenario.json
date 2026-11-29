@@ -4,10 +4,10 @@
     "scenario_hash": "597ea2720c85ec3de688bb90741834c4f94dd3c8e9e74165c43f4d9b266f9782",
     "driver": "host",
     "build": "",
-    "protocol_digest": "6aab8b60f3a63af2bc9575cb02c918af1f6baa2fc334862f407993c6015f4a77",
-    "recorded_at": "2026-11-29T01:41:22+00:00",
+    "protocol_digest": "abb9744c8e23136d84b5ebeb7ec3e44a32b2a149ec131b2771d45254d36d13a4",
+    "recorded_at": "2026-11-29T20:09:33+00:00",
     "exchanges": [
-        "01-host-caller-8e6e67d6f486875d",
+        "01-host-caller-943136f4b29d3eb0",
         "02-docker-daemon"
     ]
 }

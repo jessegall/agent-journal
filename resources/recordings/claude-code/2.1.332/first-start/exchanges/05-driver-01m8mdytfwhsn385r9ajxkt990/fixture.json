@@ -1,0 +1,95 @@
+{
+    "driver": "driver",
+    "driver_version": null,
+    "profile": "",
+    "mode": "terminal",
+    "geometry": {
+        "columns": 120,
+        "rows": 40
+    },
+    "recorded_at": "2026-11-29T19:54:20.033275+00:00",
+    "initial_state": {
+        "working_folder": "Example User/project",
+        "arguments": [
+            "{host:CLAUDE_CODE_EXECUTABLE}",
+            "--settings",
+            "{folder:files}/settings.json",
+            "--setting-sources",
+            "",
+            "--strict-mcp-config",
+            "--agents",
+            "{}",
+            "--tools",
+            "Bash,Read,Edit,Write,NotebookEdit,WebFetch,WebSearch,ToolSearch",
+            "--disallowedTools",
+            "Agent",
+            "Task",
+            "Workflow",
+            "SendMessage",
+            "ListAgents",
+            "RemoteTrigger",
+            "Skill",
+            "--model",
+            "claude-haiku-5-5",
+            "--session-id",
+            "00000000-0000-4000-8000-000000000001"
+        ],
+        "environment_names": [
+            "CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN",
+            "CLAUDE_CONFIG_DIR",
+            "COLORTERM",
+            "HOME",
+            "JOURNAL_PROFILE",
+            "JOURNAL_PROFILE_REVISION",
+            "JOURNAL_START_TOKEN",
+            "JOURNAL_URL",
+            "LANG",
+            "LC_ALL",
+            "LC_CTYPE",
+            "LC_MESSAGES",
+            "LOGNAME",
+            "PATH",
+            "SHELL",
+            "TERM",
+            "TZ",
+            "USER"
+        ]
+    },
+    "output": [
+        {
+            "offset": 2882807000,
+            "stream": "stdout",
+            "bytes": "GzcbW3IbOBtbPzI1aBtbPzI1bBtbPzIwMDRoG1s/MjAzMWgbWz8xMDA0aBtdMDvinLMgQ2xhdWRlIENvZGUHG1s+MHEbWz91G103NTAxOz8HG1tj"
+        },
+        {
+            "offset": 3452209000,
+            "stream": "stdout",
+            "bytes": "G1s/MjVsG1syRBtbM0ING1syQxtbM0FDaGVjayB5b3VyIHBlbmRpbmcgam91cm5hbCB3b3JrLg0bWzQ3QxtbMkIgICAgICAgICAgICAgICANDQobWzM0QxtbM0EbWz8yNWg="
+        },
+        {
+            "offset": 3774258000,
+            "stream": "stdout",
+            "bytes": "G10wO+KXkCBDbGF1ZGUgQ29kZQcbWz8yNWwbWzM0RBtbM0ING1s0QRtbNDg7Mjs1NTs1NTs1NW0bWzM4OzI7MTUzOzE1MzsxNTNt4p2vIBtbMzg7MjsyNTU7MjU1OzI1NW1DaGVjayB5b3VyIHBlbmRpbmcgam91cm5hbCB3b3JrLhtbMzltICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICANG1sxQhtbNDltG1tLDRtbMUIbWzM4OzI7MjE1OzExOTs4N23inLsbWzM5bSAbWzM4OzI7MjE1OzExOTs4N21EZXRlcm1pbmluZ+KApiAbWzM4OzI7MTUzOzE1MzsxNTNtKHJ1bm5pbmcgVXNlclByb21wdFN1Ym1pdCBob29rIMK3IDBzKRtbMzltG1tLDRtbMkMbWzFCG1tLDQ0KG1szODsyOzEzNjsxMzY7MTM2beKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgBtbMzltDQ0KG1szODsyOzE1MzsxNTM7MTUzbeKdr8KgG1szOW0NDQobWzM4OzI7MTM2OzEzNjsxMzZt4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSAG1szOW0NDQobWzNHG1szODsyOzI1NTsxMDc7MTI4beKPteKPtRtbNkdieXBhc3MbWzEzR3Blcm1pc3Npb25zG1syNUdvbhtbMzg7MjsxNTM7MTUzOzE1M20gKHNoaWZ0K3RhYhtbMzlHdG8bWzQyR2N5Y2xlKRtbNDlHwrcbWzUxR2VzYxtbNTVHdG8bWzU4R2ludGVycnVwdBtbNjhHwrcbWzcwR+KGkBtbNzJHZm9yG1s3NkdhZ2VudHMbWzEwNEfil4sbWzEwNkdsb3cbWzExMEfCtxtbMTEyRy9lZmZvcnQbWzM5bQ0NChtbMkMbWzNBG1s/MjVoG1s/MjVsG1syRBtbM0ING1sxNUMbWzZBG1tLDQ0KDQoNCg0KDQoNChtbMkMbWzNBG1s/MjVoG1s/MjVsG1syRBtbM0ING1s2QRtbMzg7MjsyMTU7MTE5Ozg3beKcvRtbMzltDQ0KDQoNCg0KDQoNChtbMkMbWzNBG1s/MjVoG1s/MjVsG1syRBtbM0ING1s2QRtbMzg7MjsyNTU7MTA3OzEyOG3inLsbWzNHQVBJIGVycm9yG1szODsyOzE1MzsxNTM7MTUzbSDCtyByZXRyeWluZyBpbiAxcyDCtyBhdHRlbXB0IDEvMTAbWzM5bQ0NCg0KDQoNCg0KDQobWzJDG1szQRtbPzI1aBtbPzEwMDZsG1s/MTAwM2wbWz8xMDAybBtbPzEwMDBsG1syRBtbM0IbWz8xMDA0bBtbPjRtG1s8dRtbPzIwMzFsG1s/MjAwNGwbKEIPG1s/MTAxNmwbWz8xMDA2bBtbPzEwMDNsG1s/MTAwMmwbWz8xMDAwbBtbPzdoG1s/MjVoGzcbW3IbOBtdMDsHG1sybRtbMjJtDQobWzJtUmVzdW1lIHRoaXMgc2Vzc2lvbiB3aXRoOhtbMjJtDQobWzJtY2xhdWRlIC0tcmVzdW1lIDAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMRtbMjJtDQobWzJtG1syMm0bXTA74peRIENsYXVkZSBDb2RlBw=="
+        }
+    ],
+    "inputs": [
+        {
+            "offset": 3427847000,
+            "bytes": "G1syMDB+Q2hlY2sgeW91ciBwZW5kaW5nIGpvdXJuYWwgd29yay4bWzIwMX4=",
+            "secret": false,
+            "length": 44
+        },
+        {
+            "offset": 3742444000,
+            "bytes": "DQ==",
+            "secret": false,
+            "length": 1
+        }
+    ],
+    "resizes": [],
+    "exit_code": 143,
+    "checkpoints": [],
+    "script_parameters": [],
+    "expected_keys": [],
+    "expected_transitions": []
+}
