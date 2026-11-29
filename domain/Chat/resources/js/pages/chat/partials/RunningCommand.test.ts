@@ -8,41 +8,66 @@ import { notifyRunningCommand, type RunningCommandData } from "@kit/runningComma
 import { RUNNING_COMMAND_GAP_MS } from "../../../composables/useRunningCommand";
 import RunningCommand from "./RunningCommand.vue";
 
-function agentIn(sessionState: SessionActivityStatus): AgentOptionData {
-  return { id: "agent-1", status: { sessionState } } as unknown as AgentOptionData;
+function agentIn(sessionState: SessionActivityStatus, reason: string | null = null): AgentOptionData {
+  const labels: Partial<Record<SessionActivityStatus, string>> = {
+    working: "Working",
+    starting: "Starting the session",
+    "waiting-for-sign-in": "Waiting for sign-in",
+  };
+
+  return {
+    id: "agent-1",
+    waitsOnYou: false,
+    needsAttention: false,
+    status: { sessionState, reason, label: labels[sessionState] ?? "Stopped" },
+  } as unknown as AgentOptionData;
 }
 
 function running(line: string | null, changedAt = new Date().toISOString()): RunningCommandData {
   return { agentId: "agent-1", line, isRunning: line !== null, changedAt };
 }
 
-function mountStrip(sessionState: SessionActivityStatus = "working", seed: RunningCommandData | null = null) {
+function mountStrip(
+  sessionState: SessionActivityStatus = "working",
+  seed: RunningCommandData | null = null,
+  reason: string | null = null,
+) {
   return mount(RunningCommand, {
-    props: { agent: agentIn(sessionState), inboxId: "chat-1", seed },
+    props: { agent: agentIn(sessionState, reason), inboxId: "chat-1", seed },
   });
 }
 
 enableAutoUnmount(afterEach);
 
 describe("RunningCommand", () => {
-  it("names the seeded command with its full text as the title and a held dot", () => {
+  it("names the seeded command with its full text as the title beside the working dot", () => {
     const strip = mountStrip("working", running("Bash npm test"));
 
     const line = strip.get("[data-running-line]");
     expect([line.text(), line.attributes("title")]).toEqual(["Bash npm test", "Bash npm test"]);
     expect(line.classes()).toContain("truncate");
-    expect(strip.get("[data-running-dot]").attributes("data-held")).toBe("true");
+    expect(strip.get("[data-running-dot]").attributes("data-dot-state")).toBe("working");
   });
 
   it.each([
-    ["working", "thinking"],
-    ["idle", "idle"],
-  ] as const)("shows the idle word of a %s agent with no command, and a grey dot", (state, word) => {
-    const strip = mountStrip(state);
+    ["working", "Working", "working"],
+    ["starting", "Starting the session", "working"],
+    ["idle", "Idle", "idle"],
+    ["stopped", "Idle", "idle"],
+    ["waiting-for-sign-in", "Waiting for sign-in", "waiting"],
+  ] as const)("shows a %s agent with no command in its session's words beside its dot", (sessionState, word, state) => {
+    const strip = mountStrip(sessionState);
 
     expect(strip.get("[data-running-idle]").text()).toBe(word);
     expect(strip.find("[data-running-line]").exists()).toBe(false);
-    expect(strip.get("[data-running-dot]").attributes("data-held")).toBe("false");
+    expect(strip.get("[data-running-dot]").attributes("data-dot-state")).toBe(state);
+  });
+
+  it("names a failed agent's reason beside the failed dot", () => {
+    const strip = mountStrip("failed", null, "The host was unlinked from this journal.");
+
+    expect(strip.get("[data-running-idle]").text()).toBe("The host was unlinked from this journal.");
+    expect(strip.get("[data-running-dot]").attributes("data-dot-state")).toBe("failed");
   });
 
   it("rolls in a new text and keeps the same element for the same text again", async () => {

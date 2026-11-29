@@ -3,7 +3,7 @@ import Button from "@kit/Button";
 import Icon from "@kit/Icon";
 import Input from "@kit/Input";
 import { useStartLocations } from "@kit/useStartLocations";
-import type { ProjectLocationData } from "@generated/types/core";
+import type { ProjectLocationData } from "@kit/CoreTypes";
 import { computed, onMounted, ref, watch } from "vue";
 
 /**

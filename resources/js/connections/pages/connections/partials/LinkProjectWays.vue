@@ -42,17 +42,17 @@ async function chooseFolder(): Promise<void> {
         <div class="flex flex-wrap gap-2" role="group" aria-label="How to link a project">
             <Button
                 :disabled="!canImport"
-                :variant="way === 'repository' ? 'primary' : 'secondary'"
+                :variant="way === 'repository' ? 'primary' : 'bordered'"
                 data-way-repository
                 @click="way = 'repository'"
                 >Choose a GitHub repo</Button
             >
             <template v-if="canPickFolders">
-                <Button :variant="way === 'folder' ? 'primary' : 'secondary'" data-way-folder @click="chooseFolder"
+                <Button :variant="way === 'folder' ? 'primary' : 'bordered'" data-way-folder @click="chooseFolder"
                     >Choose a folder</Button
                 >
             </template>
-            <Button :variant="way === 'terminal' ? 'primary' : 'secondary'" data-way-terminal @click="way = 'terminal'"
+            <Button :variant="way === 'terminal' ? 'primary' : 'bordered'" data-way-terminal @click="way = 'terminal'"
                 >Use the terminal</Button
             >
         </div>

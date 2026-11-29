@@ -13,7 +13,7 @@ import { useStartDriverChoice } from "../../../composables/useStartDriverChoice"
 import { keepNewChatChoice, readNewChatChoice } from "../../../newChatChoice";
 import StartChoiceFields from "./StartChoiceFields.vue";
 import StartLocationFields from "./StartLocationFields.vue";
-import type { ProjectLocationData } from "@generated/types/core";
+import type { ProjectLocationData } from "@kit/CoreTypes";
 
 /**
  * New chat: a new main agent's driver, account, model, effort, project and file mode, the last choice preselected,

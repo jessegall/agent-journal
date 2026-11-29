@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ProjectImportRowData } from '@generated/types/connections';
+import type { ProjectImportRowData } from '@kit/CoreTypes';
 import { retry, store } from '@generated/routes/connections/imports';
 import Button from '@kit/Button';
 import Field from '@kit/Field';

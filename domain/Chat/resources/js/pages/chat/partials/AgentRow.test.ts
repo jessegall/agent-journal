@@ -38,13 +38,13 @@ function rowOf(agent: AgentOptionData) {
 }
 
 describe("AgentRow", () => {
-  it("names the agent above the composer: what it does on the left, its name, state, model and effort on the right", () => {
+  it("names the agent above the composer: what it does on the left, its name, model and effort on the right, and no state on the name", () => {
     const row = rowOf(agentWith());
     const chip = row.get('[data-agent-chip="agent-1"]');
 
     expect(row.find("[data-running-strip]").exists()).toBe(true);
     expect(chip.text()).toContain("Agent 1 · main");
-    expect(chip.text()).toContain("Working");
+    expect(chip.text()).not.toContain("Working");
     expect(row.get("[data-agent-settings]").text()).toBe("opus · high");
   });
 

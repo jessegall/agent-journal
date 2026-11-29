@@ -284,7 +284,7 @@ describe("ChatPane", () => {
     await flushPromises();
 
     expect(pane.find("[data-running-line]").exists()).toBe(false);
-    expect(pane.get("[data-running-idle]").text()).toBe("thinking");
+    expect(pane.get("[data-running-idle]").text()).toBe("Working");
   });
   it("shows No accounts yet with the account wizard in place of the conversation while no account is signed in", async () => {
     revealedProps.value = new Set(["window_chat_conversation"]);

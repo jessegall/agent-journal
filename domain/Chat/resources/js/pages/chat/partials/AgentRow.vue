@@ -2,14 +2,12 @@
 import Button from "@kit/Button";
 import Avatar from "@kit/Avatar";
 import Icon from "@kit/Icon";
-import Status from "@kit/Status";
 import { useAppContext } from "@kit/appContext";
 import { computed } from "vue";
 import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
 import type { RunningCommandData } from "@kit/runningCommands";
 import { requestNewChat } from "../../../composables/useChatBarAsks";
 import { useOpenChats } from "../../../composables/useOpenChats";
-import { sessionLooks } from "../../../sessionLooks";
 import AgentSessionActions from "./AgentSessionActions.vue";
 import ConversationMenu from "./ConversationMenu.vue";
 import RunningCommand from "./RunningCommand.vue";
@@ -95,7 +93,6 @@ function openBeside(other: AgentOptionData): void {
         <span class="flex min-w-0 items-center gap-[7px]" :data-agent-chip="agent.id">
           <Avatar :participant="{ kind: 'agent', driver: agent.sessionDriver ?? '' }" />
           <span class="min-w-0 truncate text-small font-medium text-text">{{ name }}</span>
-          <Status :state="sessionLooks[agent.status.sessionState]" :label="agent.status.label" secondary />
           <template v-if="settings !== ''">
             <span class="text-meta whitespace-nowrap text-text-4 @max-[560px]:hidden" data-agent-settings>{{
               settings

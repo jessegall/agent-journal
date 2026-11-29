@@ -17,6 +17,7 @@ vi.mock("@kit/useWindowQuery", async (importOriginal) => ({
 const created: Array<{ url: string; body: Record<string, unknown> }> = [];
 
 vi.mock("@inertiajs/vue3", () => ({
+  Link: { template: "<a><slot /></a>" },
   usePage: () => ({ url: "/", props: { drivers: declaredLooks, viewer: { id: "user-tabs" } } }),
   router: {
     reload: (options: { only: string[]; data: { agent: string } }) => {

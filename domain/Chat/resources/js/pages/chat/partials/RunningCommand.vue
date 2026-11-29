@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
+import Dot from "@kit/Dot";
+import { agentStateWords } from "@kit/DriverMark";
 import type { RunningCommandData } from "@kit/runningCommands";
 import { useRunningCommand } from "../../../composables/useRunningCommand";
+import { agentStateOf } from "../../../sessionLooks";
 
 /**
- * The strip above the composer, as version 5 drew it: a dot that shows whether the agent holds a command, and the
- * command it runs rolling in as each new one arrives, or the idle word when none shows.
+ * The line above the composer: the one dot of the chat, in the agent's state, beside its words: the command it runs,
+ * rolling in as each new one arrives, or else the session's own words: Idle for an idle agent, a failure's reason.
  */
 const props = defineProps<{
   agent: AgentOptionData;
@@ -14,14 +17,23 @@ const props = defineProps<{
   seed: RunningCommandData | null;
 }>();
 
-const { line, held } = useRunningCommand(
+const { line } = useRunningCommand(
   () => props.agent.id,
   () => props.inboxId,
   () => props.seed,
 );
-const idleWord = computed(() =>
-  props.agent.status.sessionState === "working" ? "thinking" : "idle",
-);
+const state = computed(() => agentStateOf(props.agent));
+const stateWords = computed(() => {
+  if (state.value === "idle") {
+    return agentStateWords.idle;
+  }
+
+  if (state.value === "failed" && props.agent.status.reason) {
+    return props.agent.status.reason;
+  }
+
+  return props.agent.status.label || agentStateWords[state.value];
+});
 </script>
 
 <template>
@@ -29,11 +41,7 @@ const idleWord = computed(() =>
     class="m-0 flex flex-none items-center gap-2 px-3.5 py-1 font-mono text-[12px] text-text-3"
     data-running-strip
   >
-    <span
-      :class="['size-1.5 flex-none rounded-full', held ? 'bg-accent' : 'bg-text-4']"
-      :data-held="held"
-      data-running-dot
-    />
+    <Dot :state="state" data-running-dot />
     <span
       class="pointer-events-none relative flex min-w-0 flex-[0_1_auto] items-center text-[10.5px] text-text-3"
       data-running-command
@@ -52,7 +60,7 @@ const idleWord = computed(() =>
           :title="line"
           data-running-line
         >{{ line }}</span>
-        <span v-else key="idle" class="inline-block max-w-[44ch] truncate" data-running-idle>{{ idleWord }}</span>
+        <span v-else key="state" class="inline-block max-w-[44ch] truncate" data-running-idle>{{ stateWords }}</span>
       </Transition>
     </span>
   </p>

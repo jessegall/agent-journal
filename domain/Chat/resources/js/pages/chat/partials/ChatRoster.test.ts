@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ConversationData } from "@generated/types/chat";
 
 vi.mock("@inertiajs/vue3", () => ({
-  router: { post: vi.fn() },
+  router: { post: vi.fn(), on: () => () => undefined },
 }));
 vi.mock("@generated/routes/chat", () => ({
   addMember: () => ({ url: "/chat/chats/members" }),
