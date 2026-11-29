@@ -1524,7 +1524,13 @@ function testCases(): array
                 'app/Use/steps.php' => $stepUser,
             ],
             [
-                'app/Steps/StepType.php' => str_replace(['case Heal', 'self::Heal'], ['case Repair', 'self::Repair'], $stepType),
+                'app/Steps/StepType.php' => str_replace([
+                    'case Heal',
+                    'self::Heal',
+                ], [
+                    'case Repair',
+                    'self::Repair',
+                ], $stepType),
                 'app/Use/steps.php' => str_replace('StepType::Heal', 'StepType::Repair', $stepUser),
             ],
             false,
