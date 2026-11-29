@@ -39,6 +39,7 @@ function message(
     targetNumber?: number;
     delivery?: "sent" | "arrived" | "read" | "failed";
     deliveryFailure?: string;
+    isReadByViewer?: boolean;
   } = {},
 ): ChatEntryData {
   const targetNumber = options.targetNumber ?? null;
@@ -56,7 +57,7 @@ function message(
       body: options.body ?? `message ${number}`,
       targetMessageId: targetNumber === null ? null : `m${targetNumber}`,
       targetNumber,
-      isReadByViewer: true,
+      isReadByViewer: options.isReadByViewer ?? true,
       delivery: options.delivery ?? "sent",
       deliveryFailure: options.deliveryFailure ?? null,
     },
@@ -198,5 +199,12 @@ describe("MessageList", () => {
     expect(list.findAll("[data-delivery]")).toHaveLength(1);
     await list.get("[data-retry-delivery]").trigger("click");
     expect(list.emitted("retryDelivery")).toEqual([["m1"]]);
+  });
+
+  it("shows no read state on an agent's message, read or not: only the viewer's own carry theirs", () => {
+    const list = listOf({ entries: [message(1, "agent:a3", "Agent 3", { isReadByViewer: false })] });
+
+    expect(list.text()).not.toContain("Unread");
+    expect(list.findAll("[data-delivery]")).toHaveLength(0);
   });
 });

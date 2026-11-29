@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from "vue";
 import type { ChatEntryData, MessageEntryData } from "@generated/types/chat";
 import type { ReactionCount } from "../../../chatEntries";
 import { sendReaction } from "../../../reactions";
@@ -36,8 +35,6 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ reply: []; retry: [] }>();
-
-const isUnread = computed(() => !props.isOwn && !props.message.isReadByViewer);
 
 function react(emoji: string): void {
   sendReaction(props.inboxId, props.message.id, emoji, props.conversationProp);
@@ -86,9 +83,6 @@ function react(emoji: string): void {
     <p class="text-body whitespace-pre-wrap text-text">
       {{ message.body }}
     </p>
-    <template v-if="isUnread">
-      <span class="text-small text-text-3">Unread</span>
-    </template>
     <MessageReactions
       :reactions="reactions"
       :message-id="message.id"
