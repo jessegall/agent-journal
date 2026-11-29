@@ -23,6 +23,7 @@ final readonly class NotifyStoppedHandler implements CommandHandler
 
         if ($start->stopWithProof()) {
             yield new AfterCommit(new AccountUseChanged($start->accountIdentity));
+
             yield new AfterCommit(new SessionStateChanged($start->session_id));
             $stoppingSwitch = DriverSwitch::findStoppingOf($start->session_id);
 

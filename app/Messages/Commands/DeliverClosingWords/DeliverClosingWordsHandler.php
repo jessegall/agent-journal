@@ -24,9 +24,9 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
     ) {}
 
     /**
-     * @throws ClosingWordsRefused
-     *
      * @return Generator<int, SendMessageCommand, string, string>
+     *
+     * @throws ClosingWordsRefused
      */
     public function handle(DeliverClosingWordsCommand $command): Generator
     {

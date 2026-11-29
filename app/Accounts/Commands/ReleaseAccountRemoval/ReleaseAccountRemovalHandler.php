@@ -31,7 +31,9 @@ final readonly class ReleaseAccountRemovalHandler implements CommandHandler
         }
 
         $identity = $account->recordIdentity;
+
         yield new HoldAccountUsesCommand($identity);
+
         yield new CancelAccountUsesCommand($identity);
 
         if (! $this->uses->counts([$identity])->isEmpty()) {

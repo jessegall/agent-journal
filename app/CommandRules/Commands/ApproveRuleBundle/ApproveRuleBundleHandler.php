@@ -45,6 +45,7 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
 
         $owner = $command->dispatchedBy();
         $approval = ModuleRuleBundle::create($this->projects->find(), $installed[0], $owner);
+
         yield new AfterCommit(BundleActivated::forApproval($approval));
 
         return $approval->getKey();

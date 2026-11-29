@@ -19,6 +19,7 @@ final readonly class HoldAccountUsesHandler implements CommandHandler
     public function handle(HoldAccountUsesCommand $command): Generator
     {
         $sessionIds = SessionProcess::resolveUnresolvedSessionIdsOf($command->account);
+
         yield new AfterCommit(new AccountUseChanged($command->account));
 
         return new HeldAccountUses($command->account, $sessionIds);

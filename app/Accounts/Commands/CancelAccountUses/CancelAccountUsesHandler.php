@@ -33,6 +33,7 @@ final readonly class CancelAccountUsesHandler implements CommandHandler
     public function handle(CancelAccountUsesCommand $command): Generator
     {
         $cancelled = $this->cancelPendingOf($command->account);
+
         yield from $this->stopProcessesOf($command->account);
 
         if ($cancelled > 0) {

@@ -16,9 +16,9 @@ final readonly class ProposeRuleDeclarationHandler implements CommandHandler
     public function __construct(private RuleDeclarations $declarations) {}
 
     /**
-     * @throws DeclarationInvalid
-     *
      * @return Generator<int, ProposeCommandRuleCommand, ProposalReceipt, ProposalReceipt>
+     *
+     * @throws DeclarationInvalid
      */
     public function handle(ProposeRuleDeclarationCommand $command): Generator
     {

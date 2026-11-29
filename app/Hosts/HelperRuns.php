@@ -161,8 +161,7 @@ final readonly class HelperRuns
         string $repository,
         string $revision,
         string $deployKeySecret,
-    ): HostContainerRunPayload
-    {
+    ): HostContainerRunPayload {
         $arguments = [
             $repository,
             $revision,

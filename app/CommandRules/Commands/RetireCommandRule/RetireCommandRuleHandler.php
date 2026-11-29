@@ -27,6 +27,7 @@ final readonly class RetireCommandRuleHandler implements CommandHandler
 
         $rule->retire($command->expectedRevision, $command->reason);
         $retired = RuleRetired::forRule($rule, $command->reason);
+
         yield new AfterCommit($retired);
 
         return $rule->getKey();

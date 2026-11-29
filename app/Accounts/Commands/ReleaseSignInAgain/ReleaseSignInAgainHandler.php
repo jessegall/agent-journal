@@ -33,7 +33,9 @@ final readonly class ReleaseSignInAgainHandler implements CommandHandler
         }
 
         $account = new RecordIdentity(Account::linkType(), $attempt->account_id);
+
         yield new HoldAccountUsesCommand($account);
+
         yield new CancelAccountUsesCommand($account);
 
         if (! $this->uses->counts([$account])->isEmpty()) {
