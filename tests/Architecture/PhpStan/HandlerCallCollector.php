@@ -170,6 +170,10 @@ final class HandlerCallCollector implements Collector
         $targets = [];
 
         foreach ($classes as $class) {
+            if ($class->isAnonymous()) {
+                continue;
+            }
+
             $reflected = Reflector::of($class->getName());
 
             if ($reflected->hasMethod($method)) {

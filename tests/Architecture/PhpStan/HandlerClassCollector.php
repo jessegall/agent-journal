@@ -29,11 +29,17 @@ final class HandlerClassCollector implements Collector
     }
 
     /**
-     * @return array{string, list<string>, array<string, string>, list<string>}
+     * @return array{string, list<string>, array<string, string>, list<string>}|null
      */
-    public function processNode(Node $node, Scope $scope): array
+    public function processNode(Node $node, Scope $scope): array|null
     {
         $class = $node->getClassReflection();
+
+        // An anonymous class is never a handler or a state, and only PHPStan can name it.
+        if ($class->isAnonymous()) {
+            return null;
+        }
+
         $reflected = Reflector::of($class->getName());
         $bodies = [];
 
