@@ -9,33 +9,22 @@ import type { ProjectLocationData } from "@kit/CoreTypes";
 import { computed, onMounted, ref, watch } from "vue";
 
 /**
- * The New chat dialog's Project and Files: a searchable list of start places by project, machine and environment, and
- * how the agent works in their files: directly after an explicit yes, or in a worktree where the folder has a Git
- * commit. Changing the project clears what no longer fits and says why.
+ * The New chat dialog's Project: a searchable list of start places by project, machine and environment; the remembered
+ * one is preselected once it is listed and ready.
  */
 const props = defineProps<{
-  agentName: string;
   disabled: boolean;
   /** The source the last new chat started in, preselected once it is listed and ready. */
-  remembered: { sourceType: string; sourceId: string; workspaceMode: string | null } | null;
+  remembered: { sourceType: string; sourceId: string } | null;
 }>();
 const location = defineModel<ProjectLocationData | null>("location", { required: true });
-const mode = defineModel<"direct" | "worktree" | null>("mode", { required: true });
-const writesDirectly = defineModel<boolean>("writesDirectly", { required: true });
 const emit = defineEmits<{ submit: []; openConnectedProjects: [] }>();
 
 const reader = useStartLocations();
 const search = ref("");
-const notice = ref<string | null>(null);
 
 const choosable = computed(() => reader.locations.value.filter((row) => row.refusal === null));
 const hasNoneReady = computed(() => !reader.isLoading.value && reader.search.value === "" && choosable.value.length === 0);
-const worktreeName = computed(() => {
-  const project = location.value?.label ?? "the project";
-  const agent = props.agentName.toLowerCase().replace(/\s+/g, "-");
-
-  return { branch: `journal/${agent}`, folder: `${project}/.journal/worktrees/${agent}` };
-});
 
 function keyOf(row: ProjectLocationData): string {
   return `${row.sourceType}:${row.sourceId}`;
@@ -56,26 +45,7 @@ function choose(row: ProjectLocationData): void {
     return;
   }
 
-  const changed = location.value !== null && keyOf(location.value) !== keyOf(row);
   location.value = row;
-
-  if (!changed) {
-    return;
-  }
-
-  const reasons: string[] = [];
-
-  if (writesDirectly.value) {
-    writesDirectly.value = false;
-    reasons.push("confirm writing directly again for this project");
-  }
-
-  if (mode.value === "worktree" && !row.hasWorktree) {
-    mode.value = null;
-    reasons.push(`a Git worktree is not available here: ${row.worktreeRefusal ?? "no Git folder"}`);
-  }
-
-  notice.value = reasons.length ? `Project changed: ${reasons.join("; ")}.` : null;
 }
 
 /** Up and Down move the choice through the rows that can be chosen; Enter starts. */
@@ -118,8 +88,6 @@ watch(
 
     if (match && match.refusal === null) {
       location.value = match;
-      // Only a remembered worktree is preselected, where it still fits; working directly always asks again.
-      mode.value = remembered.workspaceMode === "worktree" && match.hasWorktree ? "worktree" : null;
     }
   },
 );
@@ -174,48 +142,5 @@ onMounted(() => reader.find(""));
       >
     </fieldset>
 
-    <fieldset v-if="location" class="m-0 space-y-2 border-0 p-0" :disabled="disabled" data-files-choice>
-      <legend class="mb-1 text-small text-text-3">Files</legend>
-      <div class="rounded border border-border p-2" data-files-direct>
-        <label class="block">
-          <Input choice="radio" name="files" :checked="mode === 'direct'" data-mode-direct @change="mode = 'direct'" />
-          Use the project files directly
-          <span class="block text-small text-text-3">
-            {{ agentName }} edits the files you edit, at the same time; nothing keeps its changes apart from yours.
-          </span>
-        </label>
-        <label v-if="mode === 'direct'" class="mt-1 flex items-center gap-1.5 text-small" data-writes-directly>
-          <Input
-            choice="checkbox"
-            :checked="writesDirectly"
-            @change="writesDirectly = ($event.target as HTMLInputElement).checked"
-          />
-          Let {{ agentName }} write in these files directly
-        </label>
-      </div>
-      <label
-        class="block rounded border border-border p-2"
-        :class="{ 'opacity-50': !location.hasWorktree }"
-        :title="location.hasWorktree ? undefined : location.worktreeRefusal ?? undefined"
-        data-files-worktree
-      >
-        <Input
-          choice="radio"
-          name="files"
-          :checked="mode === 'worktree'"
-          :disabled="!location.hasWorktree"
-          data-mode-worktree
-          @change="mode = 'worktree'"
-        />
-        Use a Git worktree
-        <span class="block text-small text-text-3">
-          <template v-if="location.hasWorktree">
-            Its own branch {{ worktreeName.branch }} in {{ worktreeName.folder }}, from the last commit.
-          </template>
-          <template v-else>{{ location.worktreeRefusal }}</template>
-        </span>
-      </label>
-    </fieldset>
-    <p v-if="notice" class="m-0 text-small text-text-3" role="status" data-location-notice>{{ notice }}</p>
   </div>
 </template>

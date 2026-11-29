@@ -93,13 +93,13 @@ function dialog() {
   return mount(NewChatDialog, { props: { open: true, agentName: "Agent 4" } });
 }
 
-/** Chooses the project row at the index and how the agent works in its files, saying yes to direct writes. */
+/** Chooses the project row at the index and how the agent works in its files, allowing writes in the project files. */
 async function chooseProject(view: ReturnType<typeof dialog>, index: number, mode: "direct" | "worktree") {
   await view.findAll("[data-project-row]")[index].trigger("click");
-  await view.get(`[data-mode-${mode}]`).setValue(true);
+  await view.get(`[data-files-choice] [data-segment="${mode}"]`).trigger("click");
 
   if (mode === "direct") {
-    await view.get("[data-writes-directly] input").setValue(true);
+    await view.get('[data-allow-writes] [role="switch"]').trigger("click");
   }
 }
 
@@ -158,6 +158,7 @@ describe("the New chat dialog", () => {
       "name",
       "agent",
       "project",
+      "files",
     ]);
   });
 
@@ -176,32 +177,33 @@ describe("the New chat dialog", () => {
     expect(view.emitted("started")).toBeUndefined();
   });
 
-  it("waits for a project, a files choice and an explicit yes to direct writes before it starts", async () => {
+  it("waits for a project and, in the project files, for Allow writes before it starts", async () => {
     const view = dialog();
     await flushPromises();
     const start = () => view.get("[data-new-chat-start]");
 
     expect(start().attributes("title")).toBe("Choose the project the agent works in.");
     await view.findAll("[data-project-row]")[1].trigger("click");
-    expect(start().attributes("disabled")).toBeDefined();
-    await view.get('[data-mode-direct]').setValue(true);
-    expect(start().attributes("title")).toBe("Confirm the agent may write in these files directly.");
-    await view.get("[data-writes-directly] input").setValue(true);
+
+    expect(view.get('[data-files-choice] [data-segment="direct"]').attributes("aria-checked")).toBe("true");
+    expect(start().attributes("title")).toBe("Allow writes to let the agent work in the project files.");
+    await view.get('[data-allow-writes] [role="switch"]').trigger("click");
 
     expect(start().attributes("disabled")).toBeUndefined();
-    expect(view.get('[data-mode-worktree]').attributes("disabled")).toBeDefined();
+    expect(view.get('[data-files-choice] [data-segment="worktree"]').attributes("disabled")).toBeDefined();
   });
 
-  it("clears the yes to direct writes when the project changes and says why, and skips an offline project", async () => {
+  it("applies the project's own files default again when the project changes, with Allow writes off", async () => {
     const view = dialog();
     await flushPromises();
     await chooseProject(view, 1, "direct");
 
     await view.findAll("[data-project-row]")[2].trigger("click");
-    expect(view.find("[data-location-notice]").exists()).toBe(false);
     await view.findAll("[data-project-row]")[0].trigger("click");
 
-    expect(view.get("[data-location-notice]").text()).toContain("confirm writing directly again");
+    expect(view.get('[data-files-choice] [data-segment="worktree"]').attributes("aria-checked")).toBe("true");
+    await view.get('[data-files-choice] [data-segment="direct"]').trigger("click");
+    expect(view.get('[data-allow-writes] [role="switch"]').attributes("aria-checked")).toBe("false");
     expect(view.get("[data-new-chat-start]").attributes("disabled")).toBeDefined();
   });
 

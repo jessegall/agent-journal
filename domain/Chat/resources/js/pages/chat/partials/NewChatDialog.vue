@@ -11,6 +11,7 @@ import { computed, ref } from "vue";
 import { useStartDriverChoice } from "../../../composables/useStartDriverChoice";
 import { keepNewChatChoice, readNewChatChoice } from "../../../newChatChoice";
 import StartChoiceFields from "./StartChoiceFields.vue";
+import FilesChoice from "./FilesChoice.vue";
 import StartLocationFields from "./StartLocationFields.vue";
 import type { ProjectLocationData } from "@kit/CoreTypes";
 
@@ -34,7 +35,7 @@ const writesDirectly = ref(false);
 const remembered = readNewChatChoice(viewerId);
 const rememberedLocation =
   remembered?.sourceType && remembered.sourceId
-    ? { sourceType: remembered.sourceType, sourceId: remembered.sourceId, workspaceMode: remembered.workspaceMode ?? null }
+    ? { sourceType: remembered.sourceType, sourceId: remembered.sourceId }
     : null;
 const isStarting = ref(false);
 const refusal = ref<string | null>(null);
@@ -48,7 +49,7 @@ const notReady = computed<string | null>(() => {
   if (location.value === null) return "Choose the project the agent works in.";
   if (location.value.refusal !== null) return location.value.refusal;
   if (workspaceMode.value === null) return "Choose how the agent works in the project's files.";
-  if (workspaceMode.value === "direct" && !writesDirectly.value) return "Confirm the agent may write in these files directly.";
+  if (workspaceMode.value === "direct" && !writesDirectly.value) return "Allow writes to let the agent work in the project files.";
 
   return null;
 });
@@ -103,7 +104,6 @@ function start(): void {
           ...chosen,
           sourceType: place.sourceType,
           sourceId: place.sourceId,
-          workspaceMode: files,
         });
 
         if (typeof flash.createdAgentId === "string") {
@@ -175,13 +175,22 @@ function startFromAnywhere(event: KeyboardEvent): void {
           <div class="min-w-0 flex-1">
             <StartLocationFields
               v-model:location="location"
-              v-model:mode="workspaceMode"
-              v-model:writes-directly="writesDirectly"
-              :agent-name="agentName"
               :disabled="isStarting"
               :remembered="rememberedLocation"
               @submit="start"
               @open-connected-projects="emit('openConnectedProjects')"
+            />
+          </div>
+        </div>
+        <div class="flex items-start gap-3 py-2.5" data-new-chat-row="files">
+          <span class="w-16 flex-none pt-1 text-small text-text-3">Files</span>
+          <div class="min-w-0 flex-1">
+            <FilesChoice
+              v-model:mode="workspaceMode"
+              v-model:writes-directly="writesDirectly"
+              :location="location"
+              :agent-name="agentName"
+              :disabled="isStarting"
             />
           </div>
         </div>
