@@ -29,6 +29,8 @@ final class ReadPartLiveTest extends TestCase
     {
         $part = $this->normalRun(0, self::PASSED_OUTPUT);
 
+        $this->journal->run(new ReadPartLiveCommand($part->id));
+
         $position = $this->livePosition($part);
         $this->assertSame(InterpretationStatus::Provisional, $position->interpretation);
         $this->assertSame(['stdout' => strlen(self::PASSED_OUTPUT)], $position->checkpoint->offsets);
@@ -38,6 +40,7 @@ final class ReadPartLiveTest extends TestCase
     {
         $part = $this->normalRun(0, str_repeat('x', 70_000)."\n".self::PASSED_OUTPUT);
 
+        $this->journal->run(new ReadPartLiveCommand($part->id));
         $this->assertSame(InterpretationStatus::ReaderFailed, $this->livePosition($part)->interpretation);
         $activity = $this->app->make(ActivityProjection::class)->ofPart($part->refresh());
         $this->assertSame(70_001 + strlen(self::PASSED_OUTPUT), $activity->bytes['stdout']);
