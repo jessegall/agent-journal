@@ -19,6 +19,8 @@ class HelperType:
     separate_folder: ClassVar[bool] = False
     # a writing type that works in the project's own checkout, as the main agent does, in the main agent's place
     stands_in_for_main: ClassVar[bool] = False
+    # a writing type that works in the project's own checkout beside the main agent, such as a designer saving designs
+    writes_beside_main: ClassVar[bool] = False
     default_profile: ClassVar[str] = ""
     start_line: ClassVar[str] = ""
     roster: ClassVar[type[AgentRoster] | None] = None

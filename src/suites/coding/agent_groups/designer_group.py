@@ -2,9 +2,9 @@ from engine.agent.groups.agent_group import AgentGroup
 
 
 class DesignerGroup(AgentGroup):
-    """The read-only helpers started with the designer profile."""
+    """The designers: writing helpers started with the designer profile."""
 
     key = "designer"
     label = "Designer"
-    agent_type = "helper"
+    agent_type = "designer"
     profiles = ("journal-designer",)
