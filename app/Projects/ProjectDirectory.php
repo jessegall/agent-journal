@@ -134,19 +134,43 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             throw ProjectLocationRefused::inaccessible();
         }
 
+        return $this->workspaceAt($sourceId, $sourceType, $mode, $this->canUseProject(...));
+    }
+
+    public function assertUsable(ProjectWorkspace $workspace): void
+    {
+        $current = $this->workspaceAt(
+            $workspace->sourceId,
+            $workspace->sourceType,
+            $workspace->mode,
+            static fn (string $projectId): bool => $projectId === $workspace->projectId,
+        );
+
+        if ($current != $workspace) {
+            throw ProjectLocationRefused::inaccessible();
+        }
+    }
+
+    /** @param callable(string): bool $admits */
+    private function workspaceAt(
+        string $sourceId,
+        ProjectSourceType $sourceType,
+        WorkspaceMode $mode,
+        callable $admits,
+    ): ProjectWorkspace {
         return match ($sourceType) {
-            ProjectSourceType::Installation => $this->installationWorkspace($sourceId, $mode),
-            ProjectSourceType::Binding => $this->bindingWorkspace($sourceId, $mode),
-            ProjectSourceType::Import => $this->importWorkspace($sourceId, $mode),
+            ProjectSourceType::Installation => $this->installationWorkspace($sourceId, $mode, $admits),
+            ProjectSourceType::Binding => $this->bindingWorkspace($sourceId, $mode, $admits),
+            ProjectSourceType::Import => $this->importWorkspace($sourceId, $mode, $admits),
         };
     }
 
     /**
      * @throws ProjectLocationRefused
      */
-    private function installationWorkspace(string $sourceId, WorkspaceMode $mode): ProjectWorkspace
+    private function installationWorkspace(string $sourceId, WorkspaceMode $mode, callable $admits): ProjectWorkspace
     {
-        $environment = $this->installationEnvironment()->getOrThrow(ProjectLocationRefused::inaccessible());
+        $environment = $this->installationEnvironment($admits)->getOrThrow(ProjectLocationRefused::inaccessible());
 
         if ($environment->id !== $sourceId) {
             throw ProjectLocationRefused::inaccessible();
@@ -169,11 +193,11 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
      *
      * @throws ProjectLocationRefused
      */
-    private function importWorkspace(string $sourceId, WorkspaceMode $mode): ProjectWorkspace
+    private function importWorkspace(string $sourceId, WorkspaceMode $mode, callable $admits): ProjectWorkspace
     {
         $import = ProjectImport::query()->whereKey($sourceId)->first();
 
-        if ($import === null || $import->project_id === null || ! $this->canUseProject($import->project_id)) {
+        if ($import === null || $import->project_id === null || ! $admits($import->project_id)) {
             throw ProjectLocationRefused::inaccessible();
         }
 
@@ -199,11 +223,11 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
      *
      * @throws ProjectLocationRefused
      */
-    private function bindingWorkspace(string $sourceId, WorkspaceMode $mode): ProjectWorkspace
+    private function bindingWorkspace(string $sourceId, WorkspaceMode $mode, callable $admits): ProjectWorkspace
     {
         $binding = ProjectBinding::findStartLocation($sourceId)->getOrThrow(ProjectLocationRefused::inaccessible());
 
-        if (! $this->canUseProject($binding->project_id)) {
+        if (! $admits($binding->project_id)) {
             throw ProjectLocationRefused::inaccessible();
         }
 
@@ -225,7 +249,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
      */
     private function installationLocation(): Option
     {
-        return $this->installationEnvironment()->map(function (Environment $environment) {
+        return $this->installationEnvironment($this->canUseProject(...))->map(function (Environment $environment) {
             $refusal = $this->arrangement->installationRefusal();
             $hasWorktree = $this->arrangement->offersInstallationWorktree();
 
@@ -250,10 +274,10 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
      *
      * @return Option<Environment>
      */
-    private function installationEnvironment(): Option
+    private function installationEnvironment(callable $admits): Option
     {
         return Project::findLocalWhenMade()
-            ->filter(fn (Project $project) => $this->canUseProject($project->id))
+            ->filter(fn (Project $project) => $admits($project->id))
             ->map(fn (Project $project) => Environment::findDefaultOf($project->id));
     }
 

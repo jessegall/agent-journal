@@ -45,4 +45,11 @@ interface ProjectDirectory
         ProjectSourceType $sourceType,
         WorkspaceMode $mode,
     ): ProjectWorkspace;
+
+    /**
+     * Confirms the exact workspace is still available, independently of the viewer's project selection.
+     *
+     * @throws ProjectLocationRefused
+     */
+    public function assertUsable(ProjectWorkspace $workspace): void;
 }

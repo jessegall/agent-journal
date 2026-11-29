@@ -160,6 +160,8 @@ final class SelectProjectTest extends TestCase
                 return new ProjectLocationPageData([], null, 'The agent keeps its own folder.');
             }
 
+            public function assertUsable(ProjectWorkspace $workspace): void {}
+
             public function workspaceFor(
                 string $sourceId,
                 ProjectSourceType $sourceType,
