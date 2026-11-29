@@ -120,7 +120,7 @@ final readonly class StartAgentHandler implements CommandHandler
                 $request->chosenAccount->reviewedSignIn,
             );
 
-        $this->accountSharing->assertMayStart($pinned, $account);
+        $this->accountSharing->assertCanStart($pinned, $account);
 
         $parent = $request->parentSessionId === null
             ? null

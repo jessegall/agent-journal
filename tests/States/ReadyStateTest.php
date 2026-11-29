@@ -43,7 +43,7 @@ final class ReadyStateTest extends TestCase
         $this->journal->owner()->agent('Writer');
     }
 
-    public function test_a_profile_that_edits_files_may_edit(): void
+    public function test_a_profile_that_edits_files_can_edit(): void
     {
         $this->grantFileChanges(true);
         $this->journal->stateOn('Writer', $this->ready(), fn (StateHandle $ready) => $ready->fileEdit(

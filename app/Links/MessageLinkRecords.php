@@ -65,7 +65,7 @@ final readonly class MessageLinkRecords implements RecordProvider
     /**
      * A message is linked by whoever may read it; reading it is what changing its links needs.
      */
-    protected function mayChange(Model $record): bool
+    protected function canChange(Model $record): bool
     {
         return true;
     }

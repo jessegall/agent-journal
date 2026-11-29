@@ -23,7 +23,7 @@ final readonly class TaskWaitGuard
     /**
      * Whether the current actor may change the waits of this task: it may edit it and the task has not ended.
      */
-    public function mayChange(Task $task): bool
+    public function canChange(Task $task): bool
     {
         $allowed = $this->authorizer->filterActions(TaskPolicy::class, $task, [AccessType::Edit]);
 
@@ -36,7 +36,7 @@ final readonly class TaskWaitGuard
      * @throws TaskMissing
      * @throws TaskWaitRefused
      */
-    public function assertMayAdd(Task $dependent, Task|null $prerequisite, string $prerequisiteId): Task
+    public function assertCanAdd(Task $dependent, Task|null $prerequisite, string $prerequisiteId): Task
     {
         if ($prerequisite === null) {
             throw TaskMissing::forId($prerequisiteId);

@@ -61,10 +61,10 @@ final class ProjectSelectionTest extends TestCase
     {
         $owner = ProjectOwner::ofProject(self::PROJECT);
 
-        $this->assertTrue($owner->mayJoin(ProjectOwner::ofProject(self::PROJECT)));
-        $this->assertTrue($owner->mayJoin(ProjectOwner::global()));
-        $this->assertFalse($owner->mayJoin(ProjectOwner::ofProject(self::OTHER_PROJECT)));
-        $this->assertTrue(ProjectOwner::global()->mayJoin(ProjectOwner::global()));
-        $this->assertFalse(ProjectOwner::global()->mayJoin($owner));
+        $this->assertTrue($owner->canJoin(ProjectOwner::ofProject(self::PROJECT)));
+        $this->assertTrue($owner->canJoin(ProjectOwner::global()));
+        $this->assertFalse($owner->canJoin(ProjectOwner::ofProject(self::OTHER_PROJECT)));
+        $this->assertTrue(ProjectOwner::global()->canJoin(ProjectOwner::global()));
+        $this->assertFalse(ProjectOwner::global()->canJoin($owner));
     }
 }

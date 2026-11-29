@@ -80,7 +80,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
 
     public function locations(string $search, string|null $cursor): ProjectLocationPageData
     {
-        if (! $this->mayStartAgents()) {
+        if (! $this->canStartAgents()) {
             return new ProjectLocationPageData([], null);
         }
 
@@ -109,7 +109,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
         ProjectSourceType $sourceType,
         WorkspaceMode $mode,
     ): ProjectWorkspace {
-        if (! $this->mayStartAgents()) {
+        if (! $this->canStartAgents()) {
             throw ProjectLocationRefused::inaccessible();
         }
 
@@ -152,7 +152,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
     {
         $import = ProjectImport::query()->whereKey($sourceId)->first();
 
-        if ($import === null || $import->project_id === null || ! $this->mayUseProject($import->project_id)) {
+        if ($import === null || $import->project_id === null || ! $this->canUseProject($import->project_id)) {
             throw ProjectLocationRefused::inaccessible();
         }
 
@@ -178,7 +178,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
     {
         $binding = ProjectBinding::findStartLocation($sourceId)->getOrThrow(ProjectLocationRefused::inaccessible());
 
-        if (! $this->mayUseProject($binding->project_id)) {
+        if (! $this->canUseProject($binding->project_id)) {
             throw ProjectLocationRefused::inaccessible();
         }
 
@@ -228,7 +228,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
     private function installationEnvironment(): Option
     {
         return Project::findLocalWhenMade()
-            ->filter(fn (Project $project) => $this->mayUseProject($project->id))
+            ->filter(fn (Project $project) => $this->canUseProject($project->id))
             ->map(fn (Project $project) => Environment::findDefaultOf($project->id));
     }
 
@@ -273,7 +273,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
     /**
      * Whether the acting actor may make agents at all, as the commands that make one require.
      */
-    private function mayStartAgents(): bool
+    private function canStartAgents(): bool
     {
         return $this->authorizer->filterActions(AgentPolicy::class, Agent::class, [AccessType::Create]) !== [];
     }
@@ -281,7 +281,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
     /**
      * Whether the viewer may use the project: the selection shows it, and an agent stays in its own project.
      */
-    private function mayUseProject(string $projectId): bool
+    private function canUseProject(string $projectId): bool
     {
         $agentProjectId = $this->agentProjectId();
 

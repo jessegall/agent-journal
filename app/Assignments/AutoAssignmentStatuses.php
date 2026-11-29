@@ -70,7 +70,7 @@ final readonly class AutoAssignmentStatuses
     {
         $actor = $fact->key->actor;
 
-        if (! $this->providers->activity($actor->type)->mayTakeWork($actor)) {
+        if (! $this->providers->activity($actor->type)->canTakeWork($actor)) {
             return $this->status($fact, AutoAssignmentStatus::Inactive, $pool, None::create());
         }
 
@@ -85,7 +85,7 @@ final readonly class AutoAssignmentStatuses
         $held = $this->work->count($fact->key->assignableType, AssigneeIdentity::ofActorReference($actor));
         $room = min($fact->size, max(0, $this->room->available($fact, $held)));
 
-        $totals = $this->access->mayReadTotals($this->actors->actor(), $actor)
+        $totals = $this->access->canReadTotals($this->actors->actor(), $actor)
             ? Some::create(new AssignmentTotals($held, $room))
             : None::create();
 

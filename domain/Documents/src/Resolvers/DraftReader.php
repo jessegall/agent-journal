@@ -25,7 +25,7 @@ final readonly class DraftReader implements DraftReaderContract
         private SessionProvenance $provenance,
     ) {}
 
-    public function mayAdminister(): bool
+    public function canAdminister(): bool
     {
         return $this->actors->hasActor() && $this->authorizer->filterActions(
             DocumentAdministrationPolicy::class,
@@ -44,7 +44,7 @@ final readonly class DraftReader implements DraftReaderContract
         $this->actors->actor();
         $draft = RetainedDraft::query()->forRecovery()->findOr($id, DraftMissing::throwing()->unavailable());
 
-        if ($this->mayAdminister() || $this->provenance->isFromCurrentSession($draft)) {
+        if ($this->canAdminister() || $this->provenance->isFromCurrentSession($draft)) {
             return $draft;
         }
 

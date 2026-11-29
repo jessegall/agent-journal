@@ -102,7 +102,7 @@ final class SelectProjectTest extends TestCase
      * @param  array<string, string>  $query
      */
     #[DataProvider('refusedInputs')]
-    public function test_a_choice_the_browser_may_not_make_is_unavailable(array $headers, array $query): void
+    public function test_a_choice_the_browser_can_not_make_is_unavailable(array $headers, array $query): void
     {
         $this->expectException(ProjectUnavailable::class);
 

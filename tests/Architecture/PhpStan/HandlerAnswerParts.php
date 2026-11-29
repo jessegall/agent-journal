@@ -92,9 +92,9 @@ final class HandlerAnswerParts
     /**
      * Whether the type may be one of the protocol parts.
      */
-    public static function mayBeProtocolPart(Type $type): bool
+    public static function canBeProtocolPart(Type $type): bool
     {
-        return self::mayBeAny($type, self::PROTOCOL_PARTS);
+        return self::canBeAny($type, self::PROTOCOL_PARTS);
     }
 
     /**
@@ -114,7 +114,7 @@ final class HandlerAnswerParts
     /**
      * @param  list<class-string>  $classes
      */
-    private static function mayBeAny(Type $type, array $classes): bool
+    private static function canBeAny(Type $type, array $classes): bool
     {
         foreach ($classes as $class) {
             if (! new ObjectType($class)->isSuperTypeOf($type)->no()) {

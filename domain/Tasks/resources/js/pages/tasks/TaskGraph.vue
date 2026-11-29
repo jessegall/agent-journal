@@ -310,7 +310,7 @@ function undo(): void {
                                 <Button variant="bordered" :href="openHref(selected.address, selected.id)">Open task</Button>
                                 <Button variant="ghost" @click="clear">Close</Button>
                             </div>
-                            <template v-if="!selected.mayEditWaits">
+                            <template v-if="!selected.canEditWaits">
                                 <span class="flex flex-col gap-1">
                                     <Button variant="bordered" disabled aria-describedby="graph-change-reason">Change waits</Button>
                                     <span id="graph-change-reason" class="text-small text-text-3">{{ selected.reason }}</span>

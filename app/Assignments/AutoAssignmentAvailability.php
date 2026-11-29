@@ -31,6 +31,6 @@ final readonly class AutoAssignmentAvailability
     {
         $actor = $fact->key->actor;
 
-        return $this->providers->activity($actor->type)->mayTakeWork($actor);
+        return $this->providers->activity($actor->type)->canTakeWork($actor);
     }
 }

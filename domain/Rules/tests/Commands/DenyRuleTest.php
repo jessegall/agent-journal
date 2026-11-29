@@ -47,7 +47,7 @@ final class DenyRuleTest extends TestCase
         Event::assertDispatchedTimes(RuleDenied::class, 1);
     }
 
-    public function test_an_agent_may_not_deny_and_the_rule_stays_proposed(): void
+    public function test_an_agent_can_not_deny_and_the_rule_stays_proposed(): void
     {
         $this->journal->actAs('Planner');
 

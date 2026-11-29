@@ -50,7 +50,7 @@ final class StartReceiptLoaderTest extends TestCase
         $this->assertSame(['refused', 'unknown'], [$answer['state'], $answer['reasonCode']]);
     }
 
-    public function test_a_request_the_reader_may_not_see_is_unavailable(): void
+    public function test_a_request_the_reader_can_not_see_is_unavailable(): void
     {
         $records = Mockery::mock(SessionRequestResolver::class);
         $records->allows('receipt')->andThrow(SessionRequestMissing::forRequest('request-1'));

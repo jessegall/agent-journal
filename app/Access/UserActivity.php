@@ -16,7 +16,7 @@ final readonly class UserActivity implements AutoAssignmentActivity
 {
     public function __construct(private JournalAdmission $admission) {}
 
-    public function mayTakeWork(ActorReference $actor): bool
+    public function canTakeWork(ActorReference $actor): bool
     {
         $user = User::query()->find($actor->id);
 

@@ -20,7 +20,7 @@ final class PlanWorkPreviewData extends Data
      * @param  list<PlanWorkRecipientData>  $recipients
      */
     public function __construct(
-        public readonly bool $mayAssign,
+        public readonly bool $canAssign,
         public readonly int $phaseCount,
         public readonly int $taskCount,
         public readonly int $movingTasks,

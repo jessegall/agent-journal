@@ -30,11 +30,11 @@ const typed = ref("");
 const line = ref<InstanceType<typeof Input> | null>(null);
 const controlsButton = ref<HTMLElement | null>(null);
 const view = computed(() => props.control.view.value);
-const mayTakeControl = computed(
+const canTakeControl = computed(
   () =>
     view.value.state === "watching" &&
     !props.otherViewControls &&
-    props.control.mayTake(),
+    props.control.canTake(),
 );
 
 const ownerLabel = computed(() => {
@@ -234,7 +234,7 @@ watch(
   { immediate: true },
 );
 
-const mayConfirm = computed(
+const canConfirm = computed(
   () =>
     props.menu !== null &&
     seen.value !== null &&
@@ -244,7 +244,7 @@ const mayConfirm = computed(
 );
 
 function confirmChoice(): void {
-  if (!mayConfirm.value) {
+  if (!canConfirm.value) {
     return;
   }
 
@@ -304,7 +304,7 @@ async function copy(text: string): Promise<void> {
       <span ref="controlsButton" tabindex="-1" class="text-small text-text-2">{{
         ownerLabel
       }}</span>
-      <template v-if="mayTakeControl">
+      <template v-if="canTakeControl">
         <template v-if="view.unsentLine === ''">
           <Button variant="primary" size="sm" @click="control.take()"
             >Take control</Button
@@ -475,10 +475,10 @@ async function copy(text: string): Promise<void> {
             <Button
               variant="primary"
               size="sm"
-              :disabled="!mayConfirm"
+              :disabled="!canConfirm"
               @click="confirmChoice"
             >
-              Confirm {{ mayConfirm ? highlightedLabel : "" }}
+              Confirm {{ canConfirm ? highlightedLabel : "" }}
             </Button>
             <Button variant="ghost" size="sm" @click="control.check()"
               >Refresh</Button

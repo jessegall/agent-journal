@@ -135,7 +135,7 @@ final class StateMethodsTest extends TestCase
         ];
     }
 
-    public function test_an_event_method_may_answer_with_a_command_or_a_delegate_decision(): void
+    public function test_an_event_method_can_answer_with_a_command_or_a_delegate_decision(): void
     {
         $state = new class extends AgentState
         {
@@ -153,7 +153,7 @@ final class StateMethodsTest extends TestCase
         $this->assertArrayHasKey(TaskStarted::class, new StateMethods()->eventsOf($state::class));
     }
 
-    public function test_an_event_method_may_answer_with_a_state_to_push(): void
+    public function test_an_event_method_can_answer_with_a_state_to_push(): void
     {
         $state = new class extends AgentState
         {

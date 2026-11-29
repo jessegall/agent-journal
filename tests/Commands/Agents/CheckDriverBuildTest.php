@@ -97,7 +97,7 @@ final class CheckDriverBuildTest extends TestCase
         );
     }
 
-    public function test_a_container_the_session_may_not_run_ends_the_start_with_its_reason(): void
+    public function test_a_container_the_session_can_not_run_ends_the_start_with_its_reason(): void
     {
         $this->journal->owner()
             ->chooseActiveAccounts()

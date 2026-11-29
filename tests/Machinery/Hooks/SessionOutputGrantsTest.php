@@ -72,9 +72,9 @@ final class SessionOutputGrantsTest extends TestCase
         $this->enter($session, 'native-b', 'call-2');
         $this->enter($session, 'native-a', 'call-3');
 
-        $this->assertTrue($this->access->mayRead($session->id, self::PROJECT.'/native-a.jsonl'));
-        $this->assertTrue($this->access->mayRead($session->id, self::PROJECT.'/native-a/tool-results/out.txt'));
-        $this->assertTrue($this->access->mayRead($session->id, self::PROJECT.'/native-b/tool-results/out.txt'));
+        $this->assertTrue($this->access->canRead($session->id, self::PROJECT.'/native-a.jsonl'));
+        $this->assertTrue($this->access->canRead($session->id, self::PROJECT.'/native-a/tool-results/out.txt'));
+        $this->assertTrue($this->access->canRead($session->id, self::PROJECT.'/native-b/tool-results/out.txt'));
         $this->assertCount(2, $this->access->grantedTo($session->id));
         $start = SessionProcess::findCurrentOf($session->id);
         $this->assertSame(3, $start?->output_generation);
@@ -100,11 +100,11 @@ final class SessionOutputGrantsTest extends TestCase
             CarbonImmutable::now(),
         );
 
-        $this->assertTrue($this->access->mayRead($session->id, self::PROJECT.'/native-fork/tool-results/out.txt'));
-        $this->assertFalse($this->access->mayRead($session->id, self::PROJECT.'/native-parent.jsonl'));
-        $this->assertFalse($this->access->mayRead($session->id, self::PROJECT.'/native-parent/tool-results/out.txt'));
-        $this->assertFalse($this->access->mayRead($session->id, self::PROJECT.'/native-fork/../native-parent.jsonl'));
-        $this->assertFalse($this->access->mayRead($session->id, self::PROJECT));
+        $this->assertTrue($this->access->canRead($session->id, self::PROJECT.'/native-fork/tool-results/out.txt'));
+        $this->assertFalse($this->access->canRead($session->id, self::PROJECT.'/native-parent.jsonl'));
+        $this->assertFalse($this->access->canRead($session->id, self::PROJECT.'/native-parent/tool-results/out.txt'));
+        $this->assertFalse($this->access->canRead($session->id, self::PROJECT.'/native-fork/../native-parent.jsonl'));
+        $this->assertFalse($this->access->canRead($session->id, self::PROJECT));
         $this->assertCount(1, $this->access->grantedTo($session->id));
     }
 
@@ -130,8 +130,8 @@ final class SessionOutputGrantsTest extends TestCase
         $this->enter($successor, 'native-b', 'call-2');
         $this->enter($stranger, 'native-c', 'call-3');
 
-        $this->assertTrue($this->access->mayRead($successor->id, self::PROJECT.'/native-a/tool-results/out.txt'));
-        $this->assertFalse($this->access->mayRead($stranger->id, self::PROJECT.'/native-a/tool-results/out.txt'));
+        $this->assertTrue($this->access->canRead($successor->id, self::PROJECT.'/native-a/tool-results/out.txt'));
+        $this->assertFalse($this->access->canRead($stranger->id, self::PROJECT.'/native-a/tool-results/out.txt'));
     }
 
     private function enter(AgentSession $session, string $nativeId, string $eventId): void

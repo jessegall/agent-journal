@@ -25,7 +25,7 @@ interface ShareRecordProvider
     /**
      * Whether the record may be disclosed publicly now, by this record type's own policy.
      */
-    public function mayDisclose(RecordIdentity $record): bool;
+    public function canDisclose(RecordIdentity $record): bool;
 
     /**
      * The project the record belongs to, or Global; a share's walk from it reads only what that owner reaches.

@@ -67,7 +67,7 @@ final readonly class AutoAssignmentTrigger implements AutoAssignmentTriggerContr
         $nextAfterId = $page->items[array_key_last($page->items)]->id;
 
         $ready = array_values(
-            array_filter($page->items, fn (AutoAssignmentFact $fact) => $this->mayTakeTurn($fact, $stop)),
+            array_filter($page->items, fn (AutoAssignmentFact $fact) => $this->canTakeTurn($fact, $stop)),
         );
 
         usort($ready, static fn (AutoAssignmentFact $one, AutoAssignmentFact $other) => $one->compareTurn($other));
@@ -99,7 +99,7 @@ final readonly class AutoAssignmentTrigger implements AutoAssignmentTriggerContr
         return new AutoAssignmentRun(count($page->items), $started, $assigned, $failed, $nextAfterId);
     }
 
-    private function mayTakeTurn(AutoAssignmentFact $fact, StopTime $stop): bool
+    private function canTakeTurn(AutoAssignmentFact $fact, StopTime $stop): bool
     {
         if (! $fact->isEnabled || $stop->remainingMilliseconds() <= 0 || ! $this->availability->domainsEnabled($fact)) {
             return false;

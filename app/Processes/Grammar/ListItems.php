@@ -9,5 +9,5 @@ namespace App\Processes\Grammar;
  */
 final readonly class ListItems
 {
-    public function __construct(public UnparsedList $toParse, public bool $mayTakeSemicolon) {}
+    public function __construct(public UnparsedList $toParse, public bool $canTakeSemicolon) {}
 }

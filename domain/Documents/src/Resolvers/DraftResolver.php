@@ -56,13 +56,13 @@ final readonly class DraftResolver implements DraftResolverContract
 
             $administrativeAccesses = [AccessType::Edit];
 
-            $mayAdminister = $this->authorizer->filterActions(
+            $canAdminister = $this->authorizer->filterActions(
                 DocumentAdministrationPolicy::class,
                 Document::class,
                 $administrativeAccesses,
             ) !== [];
 
-            return DraftState::from($mayAdminister ? [
+            return DraftState::from($canAdminister ? [
                 ...$held,
                 'held' => $draft->view($document),
             ] : $held);

@@ -431,7 +431,7 @@ final class AgentStatusTest extends TestCase
         );
     }
 
-    public function test_only_an_actor_allowed_to_reconcile_may_continue_an_unconfirmed_switch(): void
+    public function test_only_an_actor_allowed_to_reconcile_can_continue_an_unconfirmed_switch(): void
     {
         $evidence = new AgentEvidence(
             false,

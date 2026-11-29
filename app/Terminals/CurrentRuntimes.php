@@ -23,11 +23,11 @@ final readonly class CurrentRuntimes
         $agent = Agent::query()->find($agentId);
 
         if ($agent === null || $agent->currentRuntime()->isEmpty()) {
-            throw TerminalViewRefused::mayNotInspect();
+            throw TerminalViewRefused::canNotInspect();
         }
 
         $sessionId = $agent->currentRuntime()->get()->target->sessionId;
 
-        return AgentRuntime::findForSession($sessionId) ?? throw TerminalViewRefused::mayNotInspect();
+        return AgentRuntime::findForSession($sessionId) ?? throw TerminalViewRefused::canNotInspect();
     }
 }

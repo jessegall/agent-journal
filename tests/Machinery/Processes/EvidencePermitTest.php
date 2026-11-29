@@ -55,7 +55,7 @@ final class EvidencePermitTest extends TestCase
 
         $run = ProcessRun::query()->withoutGlobalScopes()->findOrFail($permit->refresh()->process_run_id);
         $this->assertSame(RunMode::Evidence, $run->mode);
-        $this->assertFalse($run->mayAnswer());
+        $this->assertFalse($run->canAnswer());
         $this->assertSame(1, PartRun::query()->where('process_run_id', $run->id)->count());
     }
 

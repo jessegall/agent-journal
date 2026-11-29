@@ -100,7 +100,7 @@ final readonly class OpenAgentRuntimeHandler implements CommandHandler
         }
 
         $account = $this->accounts->forStart($selection->driver);
-        $this->accountSharing->assertMayStart($pinned, $account);
+        $this->accountSharing->assertCanStart($pinned, $account);
 
         $started = $this->starts->start(
             $agent,

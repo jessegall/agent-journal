@@ -22,7 +22,7 @@ final class TaskGraphNode extends Data
         public readonly string $title,
         public readonly TaskStatus $status,
         public readonly string $address,
-        public readonly bool $mayEditWaits,
+        public readonly bool $canEditWaits,
         public readonly string|Optional $reason = new Optional(),
     ) {}
 }

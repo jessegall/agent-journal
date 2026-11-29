@@ -40,19 +40,19 @@ final readonly class PlanReviewView
 
         $allowed = $this->authorizer->filterActions(PlanPolicy::class, $plan, [AccessType::Edit, AccessType::Admin]);
 
-        $mayEdit = in_array(AccessType::Edit, $allowed, true);
+        $canEdit = in_array(AccessType::Edit, $allowed, true);
         $requested = PlanReviewEdition::findRequestedOf($plan->id);
         $latest = PlanReviewEdition::findLatestOf($plan->id);
         $approval = PlanReviewEdition::findLatestApprovalOf($plan->id);
 
         return PlanReviewData::from([
-            'mayRequest' => $mayEdit && $plan->status === PlanStatus::Planned,
-            'mayWithdraw' => $mayEdit && $plan->status === PlanStatus::Reviewing,
-            'mayDecide' => in_array(AccessType::Admin, $allowed, true) && $plan->status === PlanStatus::Reviewing,
-            'mayCancel' => $mayEdit && ! $plan->status->hasEnded(),
-            'mayFinish' => $mayEdit && $plan->status === PlanStatus::Started && $plan->progress->unfinished() === 0,
+            'canRequest' => $canEdit && $plan->status === PlanStatus::Planned,
+            'canWithdraw' => $canEdit && $plan->status === PlanStatus::Reviewing,
+            'canDecide' => in_array(AccessType::Admin, $allowed, true) && $plan->status === PlanStatus::Reviewing,
+            'canCancel' => $canEdit && ! $plan->status->hasEnded(),
+            'canFinish' => $canEdit && $plan->status === PlanStatus::Started && $plan->progress->unfinished() === 0,
             'revision' => $plan->revision,
-            'work' => $this->workOf($plan, $mayEdit),
+            'work' => $this->workOf($plan, $canEdit),
             'reviewNumber' => $requested?->number,
             'receipt' => self::receiptOrMissing($approval),
             'changesRequested' => $latest !== null && $latest->status === PlanReviewStatus::ChangesRequested
@@ -65,13 +65,13 @@ final readonly class PlanReviewView
      * What assigning the plan's work would move, from its tallies and one count of its phases, and the first eligible
      * workers; a plan over the one limit can be previewed but not assigned.
      */
-    private function workOf(Plan $plan, bool $mayEdit): PlanWorkPreviewData
+    private function workOf(Plan $plan, bool $canEdit): PlanWorkPreviewData
     {
         $phaseCount = $plan->phases()->count();
         $progress = $plan->progress;
 
         return PlanWorkPreviewData::from([
-            'mayAssign' => $mayEdit && ! $plan->status->hasEnded(),
+            'canAssign' => $canEdit && ! $plan->status->hasEnded(),
             'phaseCount' => $phaseCount,
             'taskCount' => $progress->total,
             'movingTasks' => $progress->unfinished(),

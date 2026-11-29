@@ -22,7 +22,7 @@ use App\Values\ProjectOwner;
  */
 final class PamphletShareProvider implements ShareRecordProvider
 {
-    public function mayDisclose(RecordIdentity $record): bool
+    public function canDisclose(RecordIdentity $record): bool
     {
         return $record->type === 'pamphlets.pamphlet';
     }

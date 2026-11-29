@@ -23,7 +23,7 @@ final readonly class ListAutoAssignmentsController
         AutoAssignmentResolver $assignments,
     ): JsonResponse {
         $actor = $request->actor();
-        $access->assertMayRead($actors->actor(), $actor);
+        $access->assertCanRead($actors->actor(), $actor);
 
         return new JsonResponse(AutoAssignmentPageData::of($assignments->listFor($actor, $request->page())));
     }

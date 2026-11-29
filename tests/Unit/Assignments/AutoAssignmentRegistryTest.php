@@ -68,7 +68,7 @@ final class AutoAssignmentRegistryTest extends TestCase
         $this->assertSame([], $this->registry->pools('tasks.task'));
     }
 
-    public function test_a_pool_may_be_declared_before_its_types_owner_boots(): void
+    public function test_a_pool_can_be_declared_before_its_types_owner_boots(): void
     {
         $this->boot(RoundsDomain::class, ErrandsDomain::class);
 

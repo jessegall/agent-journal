@@ -48,7 +48,7 @@ final readonly class PlanRecords implements RecordProvider
         return $this->numberedCard($record, "plan {$record->number}", $record->title, "/plans/{$record->number}");
     }
 
-    protected function mayChange(Model $record): bool
+    protected function canChange(Model $record): bool
     {
         return true;
     }

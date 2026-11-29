@@ -142,7 +142,7 @@ final readonly class BoundaryChecker
                 continue;
             }
 
-            if (CompositionSite::holding($use->file, $basePath)?->mayName($name)) {
+            if (CompositionSite::holding($use->file, $basePath)?->canName($name)) {
                 continue;
             }
 

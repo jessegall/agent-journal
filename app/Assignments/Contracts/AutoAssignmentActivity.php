@@ -15,5 +15,5 @@ interface AutoAssignmentActivity
     /**
      * Whether the actor is active enough to be handed work automatically now.
      */
-    public function mayTakeWork(ActorReference $actor): bool;
+    public function canTakeWork(ActorReference $actor): bool;
 }

@@ -58,7 +58,7 @@ final readonly class SubagentDispatcher
             $workspace->projectId,
             $workspace->environmentId,
             $workspace->mode,
-            $profile->base->mayChangeWorkspaceFiles(),
+            $profile->base->canChangeWorkspaceFiles(),
         );
     }
 }

@@ -59,8 +59,8 @@ final readonly class DocumentLinkRecords implements RecordProvider
         );
     }
 
-    protected function mayChange(Model $record): bool
+    protected function canChange(Model $record): bool
     {
-        return $this->changes->mayChange($record);
+        return $this->changes->canChange($record);
     }
 }

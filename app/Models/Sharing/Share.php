@@ -444,7 +444,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, Readab
             throw ShareRetryRefused::for($this->id, ShareStatus::Expired);
         }
 
-        if (! $this->status->mayRetry()) {
+        if (! $this->status->canRetry()) {
             throw ShareRetryRefused::for($this->id, $this->status);
         }
     }

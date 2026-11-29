@@ -20,8 +20,8 @@ final class TaskWaitActionsData extends Data
      * @param  list<TaskWaitChoiceData>  $choices
      */
     public function __construct(
-        public readonly bool $mayEdit,
-        public readonly bool $mayWaive,
+        public readonly bool $canEdit,
+        public readonly bool $canWaive,
         #[DataCollectionOf(TaskWaitChoiceData::class)]
         public readonly array $choices,
         public readonly string|Optional $reason = new Optional(),

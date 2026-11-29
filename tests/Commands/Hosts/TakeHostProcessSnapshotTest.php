@@ -82,7 +82,7 @@ final class TakeHostProcessSnapshotTest extends TestCase
         );
     }
 
-    public function test_a_driver_worker_may_run_it_and_a_web_request_may_not(): void
+    public function test_a_driver_worker_can_run_it_and_a_web_request_can_not(): void
     {
         $this->journal->asSystem($this->command(HostInstructionSource::fromJournal()));
 

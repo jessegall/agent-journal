@@ -42,7 +42,7 @@ final readonly class AddTaskWaitHandler extends TaskCommandHandler
 
         $this->tasks->requireVisible($command->prerequisiteTaskId);
         [$dependent, $locked] = $this->lock->lock($command->dependentTaskId, $command->prerequisiteTaskId);
-        $prerequisite = $this->rules->assertMayAdd($dependent, $locked, $command->prerequisiteTaskId);
+        $prerequisite = $this->rules->assertCanAdd($dependent, $locked, $command->prerequisiteTaskId);
         $prerequisite->assertSameProjectAs($dependent);
 
         $this->graph->assertNoCycle($dependent, $prerequisite);

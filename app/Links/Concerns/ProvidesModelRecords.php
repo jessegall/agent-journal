@@ -31,7 +31,7 @@ trait ProvidesModelRecords
     /**
      * @param  TRecord  $record
      */
-    abstract protected function mayChange(Model $record): bool;
+    abstract protected function canChange(Model $record): bool;
 
     abstract protected function linkType(): string;
 
@@ -93,7 +93,7 @@ trait ProvidesModelRecords
     {
         $readable = $this->requireReadable($record);
 
-        if (! $this->mayChange($readable)) {
+        if (! $this->canChange($readable)) {
             throw RecordUnavailable::forActor($record);
         }
 

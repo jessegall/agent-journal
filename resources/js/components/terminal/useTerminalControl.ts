@@ -224,7 +224,7 @@ export function useTerminalControl(
     submitPrivate: (value: string) => control.submitPrivate(value),
     cancelPrivate: () => control.cancelPrivate(),
     hasGrant: () => control.hasGrant(),
-    mayTake: () => {
+    canTake: () => {
       const frame = screen.value.frame;
 
       return (

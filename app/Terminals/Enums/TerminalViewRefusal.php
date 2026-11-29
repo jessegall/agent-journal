@@ -11,7 +11,7 @@ use App\Engine\Enums\RefusalCode;
  */
 enum TerminalViewRefusal: string
 {
-    case MayNotInspect = 'may_not_inspect';
+    case InspectionForbidden = 'inspection_forbidden';
     case ProcessDriver = 'process_driver';
     case NotRunning = 'not_running';
     case TooManyViews = 'too_many_views';
@@ -25,7 +25,7 @@ enum TerminalViewRefusal: string
     public function code(): RefusalCode
     {
         return match ($this) {
-            self::MayNotInspect => RefusalCode::Forbidden,
+            self::InspectionForbidden => RefusalCode::Forbidden,
             self::NotRunning => RefusalCode::StateBlocked,
             self::ProcessDriver, self::UnsupportedInterval => RefusalCode::InvalidInput,
             self::TooManyViews => RefusalCode::Busy,

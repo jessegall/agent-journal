@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Web;
 
-use App\Accounts\Commands\SetNewChatDefaults\SetNewChatDefaultsCommand;
+use App\Accounts\Commands\SetStartDefaults\SetStartDefaultsCommand;
 use App\Http\Controllers\RenameAccountController;
 use App\Http\Middleware\Web\HandleInertiaRequests;
 use App\Models\Accounts\Account;
@@ -53,14 +53,14 @@ final class AppContextOnceTest extends TestCase
     {
         $this->journal->owner()->installProfiles()->chooseActiveAccount('claude-code', 'Work');
         $account = Account::query()->where('label', 'Work')->sole();
-        $this->journal->asOwner(new SetNewChatDefaultsCommand($account->id, true, 'sonnet', 'high'));
+        $this->journal->asOwner(new SetStartDefaultsCommand($account->id, true, 'sonnet', 'high'));
 
         $claudeCode = collect($this->visit()->json('props.startAccounts'))->firstWhere('driver', 'claude-code');
 
         $this->assertSame(
             [[true, 'sonnet', 'high']],
             array_map(
-                fn (array $each) => [$each['isNewChatDefault'], $each['newChatModel'], $each['newChatEffort']],
+                fn (array $each) => [$each['isStartDefault'], $each['startModel'], $each['startEffort']],
                 $claudeCode['accounts'],
             ),
         );

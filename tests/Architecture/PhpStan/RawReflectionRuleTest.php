@@ -57,7 +57,7 @@ final class RawReflectionRuleTest extends RuleTestCase
         $this->analyse([self::fixture('RawReflectionControls.php'), self::fixture('RawReflectionFactory.php')], []);
     }
 
-    public function test_a_wrapper_file_may_use_native_reflection_but_not_name_it_in_a_public_signature(): void
+    public function test_a_wrapper_file_can_use_native_reflection_but_not_name_it_in_a_public_signature(): void
     {
         $this->wrapperFiles = ['tests/Fixtures/PhpStan/RawReflectionWrapper.php'];
 

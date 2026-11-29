@@ -57,7 +57,7 @@ final readonly class NoteLinkRecords implements RecordProvider
     /**
      * @param  Note  $record
      */
-    protected function mayChange(Model $record): bool
+    protected function canChange(Model $record): bool
     {
         return $record->isWrittenBy($this->actors->actor());
     }

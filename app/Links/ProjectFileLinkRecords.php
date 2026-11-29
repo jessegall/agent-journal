@@ -48,7 +48,7 @@ final readonly class ProjectFileLinkRecords implements RecordProvider
         return $this->numberedCard($record, "file {$record->number}", $record->path, null);
     }
 
-    protected function mayChange(Model $record): bool
+    protected function canChange(Model $record): bool
     {
         return false;
     }

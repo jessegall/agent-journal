@@ -209,7 +209,7 @@ final readonly class AppContext
             'id' => $user->map(fn (CurrentUser $signedIn) => $signedIn->id)->getOrElse(Optional::create()),
             'name' => $user->map(fn (CurrentUser $signedIn) => $signedIn->name)->getOrElse(Optional::create()),
             'canShare' => $user
-                ->map(fn (CurrentUser $signedIn) => $this->sharing->mayManage(ActorReference::forUser($signedIn->id)))
+                ->map(fn (CurrentUser $signedIn) => $this->sharing->canManage(ActorReference::forUser($signedIn->id)))
                 ->getOrElse(false),
         ]);
     }

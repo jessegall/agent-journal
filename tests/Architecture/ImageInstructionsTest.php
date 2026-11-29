@@ -44,7 +44,7 @@ final class ImageInstructionsTest extends TestCase
         $this->assertNoFindings($outsideDriverFolders);
     }
 
-    public function test_a_driver_folder_may_copy_its_own_configuration_but_none_from_outside_it(): void
+    public function test_a_driver_folder_can_copy_its_own_configuration_but_none_from_outside_it(): void
     {
         $codex = '.docker/drivers/codex/Dockerfile:9:';
 

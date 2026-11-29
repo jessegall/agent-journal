@@ -51,7 +51,7 @@ final readonly class NoteSnapshotLinkRecords implements RecordProvider
         ]);
     }
 
-    protected function mayChange(Model $record): bool
+    protected function canChange(Model $record): bool
     {
         return false;
     }

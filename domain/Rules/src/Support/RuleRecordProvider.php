@@ -48,7 +48,7 @@ final readonly class RuleRecordProvider implements RecordProvider
         return $this->numberedCard($record, "rule {$record->number}", $record->text, "/rules?rule={$record->id}");
     }
 
-    protected function mayChange(Model $record): bool
+    protected function canChange(Model $record): bool
     {
         return false;
     }

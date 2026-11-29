@@ -75,9 +75,9 @@ final readonly class PlanGraphEditor
      */
     public function offered(TaskGraph $graph, string $number): TaskGraph
     {
-        $mayChange = array_filter($graph->nodes, fn (TaskGraphNode $node) => $node->mayEditWaits) !== [];
+        $canChange = array_filter($graph->nodes, fn (TaskGraphNode $node) => $node->canEditWaits) !== [];
 
-        if (! $mayChange) {
+        if (! $canChange) {
             return $graph;
         }
 

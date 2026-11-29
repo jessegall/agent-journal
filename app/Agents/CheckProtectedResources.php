@@ -23,7 +23,7 @@ final readonly class CheckProtectedResources
     public function refusesRead(string $sessionId, NamedReadPaths $read): bool
     {
         foreach ($read->paths as $path) {
-            if ($this->accounts->covers($path) && ! $this->outputs->mayRead($sessionId, $path)) {
+            if ($this->accounts->covers($path) && ! $this->outputs->canRead($sessionId, $path)) {
                 return true;
             }
         }

@@ -7,9 +7,9 @@ namespace App\Http\Requests\Profiles;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * What the owner chose for new chats on one account: whether it is the default, and its model and effort.
+ * What the owner chose for new agents on one account: whether it is the default, and its model and effort.
  */
-final class SetNewChatDefaultsRequest extends FormRequest
+final class SetStartDefaultsRequest extends FormRequest
 {
     /**
      * @return array<string, list<string>>
@@ -34,7 +34,7 @@ final class SetNewChatDefaultsRequest extends FormRequest
     }
 
     /**
-     * The model new chats on the account run; none keeps the driver's own.
+     * The model new agents on the account run; none keeps the driver's own.
      */
     public function model(): string|null
     {
@@ -42,7 +42,7 @@ final class SetNewChatDefaultsRequest extends FormRequest
     }
 
     /**
-     * The effort new chats on the account run; none keeps the driver's own.
+     * The effort new agents on the account run; none keeps the driver's own.
      */
     public function effort(): string|null
     {

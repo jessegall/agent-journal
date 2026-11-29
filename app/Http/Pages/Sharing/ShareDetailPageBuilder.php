@@ -48,9 +48,9 @@ final readonly class ShareDetailPageBuilder implements PageBuilder
         $controls = ShareControlsPartData::from([
             'id' => $share->id,
             'status' => $share->status,
-            'mayReveal' => $this->links->linkFor($this->actors->actor(), $share->id)->isDefined(),
-            'mayRetry' => $share->status->mayRetry() && $share->expires_at->isFuture(),
-            'mayRevoke' => ! $share->status->isTerminal(),
+            'canReveal' => $this->links->linkFor($this->actors->actor(), $share->id)->isDefined(),
+            'canRetry' => $share->status->canRetry() && $share->expires_at->isFuture(),
+            'canRevoke' => ! $share->status->isTerminal(),
         ]);
 
         return $this->page->of(

@@ -63,7 +63,7 @@ final class BoundaryCheckerTest extends TestCase
         ]];
     }
 
-    public function test_the_shared_place_may_use_no_domain(): void
+    public function test_the_shared_place_can_use_no_domain(): void
     {
         $use = new NameUse(
             dirname(__DIR__, 2).'/app/Domains/DomainRegistry.php',
@@ -81,7 +81,7 @@ final class BoundaryCheckerTest extends TestCase
         );
     }
 
-    public function test_the_core_may_use_no_domain(): void
+    public function test_the_core_can_use_no_domain(): void
     {
         $use = new NameUse(
             dirname(__DIR__, 2).'/app/Hooks/AgentStacks.php',

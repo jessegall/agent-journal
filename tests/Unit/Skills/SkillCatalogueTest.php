@@ -22,7 +22,7 @@ use Tests\TestCase;
  */
 final class SkillCatalogueTest extends TestCase
 {
-    public function test_a_module_may_not_declare_a_journal_key(): void
+    public function test_a_module_can_not_declare_a_journal_key(): void
     {
         $this->expectException(SkillDeclarationInvalid::class);
         $this->expectExceptionMessage(SkillDeclarationInvalid::reservedKey('Guide', 'journal-guide')->getMessage());

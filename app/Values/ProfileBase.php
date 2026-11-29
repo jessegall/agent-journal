@@ -187,7 +187,7 @@ final readonly class ProfileBase
      */
     public function defaultAccess(): AccessPolicy
     {
-        $processes = $this->mayChangeWorkspaceFiles() ? ProcessGrants::everything() : ProcessGrants::readingOnly();
+        $processes = $this->canChangeWorkspaceFiles() ? ProcessGrants::everything() : ProcessGrants::readingOnly();
 
         return AccessPolicy::from(['paths' => $this->paths, 'destinations' => [], 'processes' => $processes]);
     }
@@ -195,7 +195,7 @@ final readonly class ProfileBase
     /**
      * Whether a profile from this base may change workspace files at all; its overrides never pass this ceiling.
      */
-    public function mayChangeWorkspaceFiles(): bool
+    public function canChangeWorkspaceFiles(): bool
     {
         return array_any($this->paths, fn (HostAccess $scope) => $scope->changesFiles());
     }
@@ -222,7 +222,7 @@ final readonly class ProfileBase
      */
     public function isReadOnly(): bool
     {
-        return ! $this->mayChangeWorkspaceFiles();
+        return ! $this->canChangeWorkspaceFiles();
     }
 
     public function allows(AccessType $access): bool

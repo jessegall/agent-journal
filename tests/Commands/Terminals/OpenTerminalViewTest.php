@@ -103,7 +103,7 @@ final class OpenTerminalViewTest extends TestCase
     {
         $unknown = new OpenTerminalViewCommand('no-such-agent', (string) Str::ulid());
 
-        $this->assertRefused($unknown, TerminalViewRefused::mayNotInspect()->getMessage());
+        $this->assertRefused($unknown, TerminalViewRefused::canNotInspect()->getMessage());
     }
 
     public function test_an_actor_without_inspect_is_refused_before_anything_is_read(): void

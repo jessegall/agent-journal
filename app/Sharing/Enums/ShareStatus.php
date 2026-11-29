@@ -51,7 +51,7 @@ enum ShareStatus: string
     /**
      * Whether the owner may retry opening the share on its gateway, keeping its deadline.
      */
-    public function mayRetry(): bool
+    public function canRetry(): bool
     {
         return match ($this) {
             self::Pending, self::Failed => true,

@@ -25,7 +25,7 @@ final readonly class ExclusiveAccountUse
     /**
      * @throws AccountWriterTaken
      */
-    public function assertMayStart(PinnedDriver $driver, SelectedAccount $account): void
+    public function assertCanStart(PinnedDriver $driver, SelectedAccount $account): void
     {
         $sessionIds = SessionProcess::resolveUnresolvedSessionIdsOf($account->record);
 

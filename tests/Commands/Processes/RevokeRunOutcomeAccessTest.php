@@ -43,7 +43,7 @@ final class RevokeRunOutcomeAccessTest extends TestCase
 
         $this->assertSame(self::FAILED_LABEL, $summary->label);
         $this->assertSame(substr($run->attempt_id, -8), $summary->attemptReference);
-        $this->assertTrue($summary->mayOpenFullRun);
+        $this->assertTrue($summary->canOpenFullRun);
         $this->assertSame(2, NotificationReceipt::query()->count());
 
         $this->journal->runAs('Atlas', new RevokeRunOutcomeAccessCommand($run->id));

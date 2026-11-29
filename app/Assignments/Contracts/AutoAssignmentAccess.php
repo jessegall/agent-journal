@@ -18,17 +18,17 @@ interface AutoAssignmentAccess
      * @throws AutoAssignmentDenied
      * @throws AssignmentDenied
      */
-    public function assertMayRead(Actor $actor, ActorReference $target): void;
+    public function assertCanRead(Actor $actor, ActorReference $target): void;
 
     /**
      * @throws AutoAssignmentDenied
      * @throws AssignmentDenied
      */
-    public function assertMayWrite(Actor $actor, ActorReference $target): void;
+    public function assertCanWrite(Actor $actor, ActorReference $target): void;
 
     /**
      * Whether the reader may see the target's held count and room, asked once requireRead has passed: an actor
      * reading its own auto-assignment sees only its safe status.
      */
-    public function mayReadTotals(Actor $actor, ActorReference $target): bool;
+    public function canReadTotals(Actor $actor, ActorReference $target): bool;
 }

@@ -18,7 +18,7 @@ final readonly class TrustedEntryAuthority implements AuthoritySource
         return "the trusted entry {$this->entry}";
     }
 
-    public function mayRunApplicationCommands(): bool
+    public function canRunApplicationCommands(): bool
     {
         return false;
     }

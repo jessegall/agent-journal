@@ -16,9 +16,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class TaskActionsData extends Data
 {
     public function __construct(
-        public readonly bool $mayStart,
-        public readonly bool $mayBlock,
-        public readonly bool $mayCancel,
+        public readonly bool $canStart,
+        public readonly bool $canBlock,
+        public readonly bool $canCancel,
         public readonly int $runNumber,
         public readonly string|Optional $startReason = new Optional(),
     ) {}

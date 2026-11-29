@@ -20,5 +20,5 @@ interface SessionOutputAccess
     /**
      * Whether the current reader may read the file at the path the session wrote.
      */
-    public function mayRead(string $sessionId, string $path): bool;
+    public function canRead(string $sessionId, string $path): bool;
 }

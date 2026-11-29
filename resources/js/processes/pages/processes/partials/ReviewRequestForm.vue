@@ -27,7 +27,7 @@ const state = computed(() => props.data.request.state);
 const isCheck = computed(
     () => props.proposal.revisions[0]?.contract.length > 0,
 );
-const mayApprove = computed(
+const canApprove = computed(
     () =>
         props.proposal.state === 'pending' &&
         (state.value === 'awaiting_approval' || !isCheck.value),
@@ -96,12 +96,12 @@ function reject(): void {
             <Textarea v-model="reason" :rows="2" />
         </label>
         <div class="flex gap-2">
-            <Button variant="primary" type="submit" :disabled="!mayApprove">
+            <Button variant="primary" type="submit" :disabled="!canApprove">
                 Approve revision {{ proposal.currentRevision }}
             </Button>
             <Button variant="bordered" @click="reject">Reject</Button>
         </div>
-        <template v-if="!mayApprove">
+        <template v-if="!canApprove">
             <p>
                 You can approve once the request is ready for review; a check
                 first needs a checked reader.

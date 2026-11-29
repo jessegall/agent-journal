@@ -41,7 +41,7 @@ final class SharingValuesTest extends TestCase
     {
         $live = array_values(array_filter(ShareStatus::cases(), fn (ShareStatus $status) => $status->isLive()));
         $terminal = array_values(array_filter(ShareStatus::cases(), fn (ShareStatus $status) => $status->isTerminal()));
-        $retryable = array_values(array_filter(ShareStatus::cases(), fn (ShareStatus $status) => $status->mayRetry()));
+        $retryable = array_values(array_filter(ShareStatus::cases(), fn (ShareStatus $status) => $status->canRetry()));
 
         $this->assertSame([ShareStatus::Pending, ShareStatus::Active, ShareStatus::Failed], $live);
 

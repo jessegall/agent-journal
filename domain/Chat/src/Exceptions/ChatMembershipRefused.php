@@ -15,7 +15,7 @@ use RuntimeException;
  */
 final class ChatMembershipRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {
-    public static function mayNotCreate(): self
+    public static function canNotCreate(): self
     {
         return new self('You may not open chats here.');
     }

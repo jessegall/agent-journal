@@ -69,7 +69,7 @@ describe('TaskWaitsTab changes', () => {
         expect(reader.findAll('button').map((button) => button.text())).not.toContain('Add prerequisite');
 
         const editor = mount(TaskWaitsTab, {
-            props: { waits, actions: { mayEdit: true, mayWaive: true, choices: [] }, number: '31' },
+            props: { waits, actions: { canEdit: true, canWaive: true, choices: [] }, number: '31' },
         });
         const labels = editor.findAll('button').map((button) => button.text());
         expect(labels).toContain('Add prerequisite');

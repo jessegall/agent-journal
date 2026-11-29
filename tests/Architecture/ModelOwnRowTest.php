@@ -77,7 +77,7 @@ final class ModelOwnRowTest extends TestCase
         );
     }
 
-    public function test_an_event_recording_model_may_not_write_where_the_capture_cannot_see(): void
+    public function test_an_event_recording_model_can_not_write_where_the_capture_cannot_see(): void
     {
         $file = ParsedFile::fromPath(base_path(self::FIXTURES.'/Recording/RecordingWriter.php'));
         $writes = [];

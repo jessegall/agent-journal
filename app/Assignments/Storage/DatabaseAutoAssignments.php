@@ -56,7 +56,7 @@ final readonly class DatabaseAutoAssignments implements AutoAssignmentResolver, 
 
     public function status(AutoAssignmentKey $key): AutoAssignmentView
     {
-        $this->access->assertMayRead($this->actors->actor(), $key->actor);
+        $this->access->assertCanRead($this->actors->actor(), $key->actor);
         $row = AutoAssignment::query()->forKey($key)->first();
 
         if ($row === null) {

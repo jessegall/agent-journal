@@ -17,7 +17,7 @@ interface SharePolicy
     /**
      * Whether the actor may create and change shares.
      */
-    public function mayManage(Actor $actor): bool;
+    public function canManage(Actor $actor): bool;
 
     /**
      * @throws SharingNotAllowed
@@ -27,5 +27,5 @@ interface SharePolicy
     /**
      * Whether the record may be shown outside the journal.
      */
-    public function mayDisclose(RecordIdentity $record): bool;
+    public function canDisclose(RecordIdentity $record): bool;
 }

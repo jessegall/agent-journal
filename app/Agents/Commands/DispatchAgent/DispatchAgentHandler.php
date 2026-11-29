@@ -44,7 +44,7 @@ final readonly class DispatchAgentHandler implements CommandHandler
         }
 
         $profile = $this->profiles->selectForSubagent($command->profile, AgentSession::query()->findOrFail($parent->current_session_id)->selection->driver);
-        $writes = $profile->base->mayChangeWorkspaceFiles();
+        $writes = $profile->base->canChangeWorkspaceFiles();
         $mode = $command->workspaceMode ?? ($writes ? WorkspaceMode::Worktree : WorkspaceMode::Direct);
         $mustFinishClean = $profile->startPolicy()->stopConditions->requiresCleanWorktree();
 

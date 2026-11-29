@@ -24,7 +24,7 @@ final readonly class SessionOutputAccess implements SessionOutputAccessContract
         return SessionOutputGrant::resolveCurrentOf($start);
     }
 
-    public function mayRead(string $sessionId, string $path): bool
+    public function canRead(string $sessionId, string $path): bool
     {
         foreach ($this->grantedTo($sessionId) as $paths) {
             if ($paths->contains($path)) {

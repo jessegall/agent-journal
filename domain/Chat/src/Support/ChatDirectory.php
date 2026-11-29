@@ -61,7 +61,7 @@ final readonly class ChatDirectory
      */
     public function assertManages(string $inboxId): void
     {
-        $this->inboxes->assertMayManage($inboxId);
+        $this->inboxes->assertCanManage($inboxId);
     }
 
     /**
@@ -69,9 +69,9 @@ final readonly class ChatDirectory
      *
      * @throws ChatUnavailable
      */
-    public function assertMayCreate(): void
+    public function assertCanCreate(): void
     {
-        if (! $this->mayCreate()) {
+        if (! $this->canCreate()) {
             throw ChatUnavailable::none();
         }
     }
@@ -79,7 +79,7 @@ final readonly class ChatDirectory
     /**
      * Whether the viewer may open chats.
      */
-    public function mayCreate(): bool
+    public function canCreate(): bool
     {
         return $this->eligibility->holds($this->actors->actor(), InboxPermission::OpenInboxes);
     }

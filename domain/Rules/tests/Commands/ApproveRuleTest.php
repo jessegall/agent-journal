@@ -72,7 +72,7 @@ final class ApproveRuleTest extends TestCase
         );
     }
 
-    public function test_an_agent_may_not_approve_and_the_rule_stays_proposed(): void
+    public function test_an_agent_can_not_approve_and_the_rule_stays_proposed(): void
     {
         $this->journal->actAs('Planner');
 

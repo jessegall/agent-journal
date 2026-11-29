@@ -23,7 +23,7 @@ final readonly class InboxAccess
     /**
      * @throws InvalidInboxMembers
      */
-    public function assertMayOpen(ActorReference $opener, InboxMembers $members): void
+    public function assertCanOpen(ActorReference $opener, InboxMembers $members): void
     {
         $system = ActorReference::system();
 

@@ -29,7 +29,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
 
     public function __construct(private PublicCommentResolver $comments) {}
 
-    public function mayDisclose(RecordIdentity $record): bool
+    public function canDisclose(RecordIdentity $record): bool
     {
         return $record->type === Document::linkType() && Document::query()->sharedPublished()->whereKey(
             $record->id,

@@ -29,7 +29,7 @@ final readonly class ProblemConversation implements ProblemConversationContract
 
     public function isAvailable(): bool
     {
-        return $this->chats->mayCreate();
+        return $this->chats->canCreate();
     }
 
     /**
@@ -37,7 +37,7 @@ final readonly class ProblemConversation implements ProblemConversationContract
      */
     public function assertAvailable(): void
     {
-        $this->chats->assertMayCreate();
+        $this->chats->assertCanCreate();
     }
 
     public function pairWith(ActorReference $recipient): ProblemHandoffConversation

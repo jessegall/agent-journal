@@ -18,7 +18,7 @@ final readonly class OwnerAuthority implements AuthoritySource
         return "an owner admitted through {$this->entry}";
     }
 
-    public function mayRunApplicationCommands(): bool
+    public function canRunApplicationCommands(): bool
     {
         return true;
     }

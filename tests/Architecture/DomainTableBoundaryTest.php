@@ -26,7 +26,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 final class DomainTableBoundaryTest extends TestCase
 {
     #[TimeLimit(seconds: 45, reason: 'A cold cache reads the full tree for model declarations and table calls.')]
-    public function test_no_domain_uses_a_table_it_may_not(): void
+    public function test_no_domain_uses_a_table_it_can_not(): void
     {
         $registry = $this->app->make(DomainRegistry::class);
         $owners = [TableOwner::core(app_path()), ...array_map(TableOwner::fromDomain(...), $registry->all())];

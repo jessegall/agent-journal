@@ -60,7 +60,7 @@ final readonly class TaskGraphResolver implements TaskGraphResolverContract
 
     private function nodeOf(Task $task): TaskGraphNode
     {
-        $mayEdit = $this->rules->mayChange($task);
+        $canEdit = $this->rules->canChange($task);
 
         return TaskGraphNode::from(
             [
@@ -69,8 +69,8 @@ final readonly class TaskGraphResolver implements TaskGraphResolverContract
                 'title' => $task->title,
                 'status' => $task->status,
                 'address' => "/tasks/{$task->number}",
-                'mayEditWaits' => $mayEdit,
-                'reason' => $mayEdit ? Optional::create() : $this->reasonFor($task),
+                'canEditWaits' => $canEdit,
+                'reason' => $canEdit ? Optional::create() : $this->reasonFor($task),
             ],
         );
     }

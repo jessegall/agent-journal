@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Accounts\Commands\SetNewChatDefaults;
+namespace App\Accounts\Commands\SetStartDefaults;
 
 use App\Accounts\Commands\SwitchAccount\SwitchAccountCommand;
-use App\Accounts\Exceptions\NewChatChoiceRefused;
+use App\Accounts\Exceptions\StartChoiceRefused;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Bus\AdvisoryLock;
 use App\Bus\Attributes\AtomicChildren;
@@ -15,28 +15,28 @@ use App\Values\DriverFamily;
 use Generator;
 
 /**
- * Keeps the account's model and effort for new chats, offered by its driver, and makes it the one account new chats
+ * Keeps the account's model and effort for new agents, offered by its driver, and makes it the one account new agents
  * start on when asked: under one lock, so exactly one account holds that, and its driver's active account follows.
  */
-#[AtomicChildren('The driver\'s active account follows the new-chat default in the same commit, so the two never disagree.')]
-final readonly class SetNewChatDefaultsHandler implements CommandHandler
+#[AtomicChildren('The driver\'s active account follows the start default in the same commit, so the two never disagree.')]
+final readonly class SetStartDefaultsHandler implements CommandHandler
 {
-    private const string DEFAULT_LOCK = 'accounts.new-chat-default';
+    private const string DEFAULT_LOCK = 'accounts.start-default';
 
     public function __construct(private DriverCatalogue $drivers, private AdvisoryLock $lock) {}
 
     /**
      * @return Generator<int, SwitchAccountCommand, mixed, null>
      *
-     * @throws NewChatChoiceRefused when the driver offers no such model or effort
+     * @throws StartChoiceRefused when the driver offers no such model or effort
      */
-    public function handle(SetNewChatDefaultsCommand $command): Generator
+    public function handle(SetStartDefaultsCommand $command): Generator
     {
         $account = Account::findLockedForChange($command->accountId);
         $this->assertOffered($this->drivers->family($account->account_protocol), $command);
-        $account->chooseForNewChats($command->model, $command->effort);
+        $account->chooseForStarts($command->model, $command->effort);
 
-        if ($command->isDefault && ! $account->is_new_chat_default) {
+        if ($command->isDefault && ! $account->is_start_default) {
             $this->lock->lock(self::DEFAULT_LOCK, fn () => $this->moveDefaultTo($account));
 
             yield new SwitchAccountCommand($account->id);
@@ -47,26 +47,26 @@ final readonly class SetNewChatDefaultsHandler implements CommandHandler
 
     private function moveDefaultTo(Account $account): void
     {
-        $current = Account::findNewChatDefaultLocked();
+        $current = Account::findStartDefaultLocked();
 
         if ($current !== null) {
-            $current->stopBeingNewChatDefault();
+            $current->stopBeingStartDefault();
         }
 
-        $account->becomeNewChatDefault();
+        $account->becomeStartDefault();
     }
 
     /**
-     * @throws NewChatChoiceRefused
+     * @throws StartChoiceRefused
      */
-    private function assertOffered(DriverFamily $family, SetNewChatDefaultsCommand $command): void
+    private function assertOffered(DriverFamily $family, SetStartDefaultsCommand $command): void
     {
         if ($command->model !== null && ! in_array($command->model, $family->models, true)) {
-            throw NewChatChoiceRefused::unknownModel($family->key, $command->model);
+            throw StartChoiceRefused::unknownModel($family->key, $command->model);
         }
 
         if ($command->effort !== null && ! in_array($command->effort, $family->effortChoices(), true)) {
-            throw NewChatChoiceRefused::unknownEffort($family->key, $command->effort);
+            throw StartChoiceRefused::unknownEffort($family->key, $command->effort);
         }
     }
 }

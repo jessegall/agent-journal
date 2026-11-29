@@ -25,7 +25,7 @@ final readonly class CommentShareProvider implements ShareRecordProvider
 {
     public const string CAPABILITY = 'share-comment';
 
-    public function mayDisclose(RecordIdentity $record): bool
+    public function canDisclose(RecordIdentity $record): bool
     {
         return false;
     }

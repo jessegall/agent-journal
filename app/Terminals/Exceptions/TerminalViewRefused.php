@@ -34,9 +34,9 @@ final class TerminalViewRefused extends RuntimeException implements CodedRefusal
      * An unknown agent and an agent the viewer may not inspect get this same answer, which says nothing of whether the
      * agent runs.
      */
-    public static function mayNotInspect(Throwable|null $previous = null): self
+    public static function canNotInspect(Throwable|null $previous = null): self
     {
-        return new self('You may not inspect this agent', TerminalViewRefusal::MayNotInspect, $previous);
+        return new self('You may not inspect this agent', TerminalViewRefusal::InspectionForbidden, $previous);
     }
 
     public static function processDriver(): self

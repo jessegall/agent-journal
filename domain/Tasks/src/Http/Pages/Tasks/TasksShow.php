@@ -126,7 +126,7 @@ final readonly class TasksShow extends TasksPage
             : $reader->actions->startReason;
 
         $parts = [
-            $reader->actions->mayStart
+            $reader->actions->canStart
                 ? LayoutPartData::build()
                     ->asForm()
                     ->key('start')
@@ -151,10 +151,10 @@ final readonly class TasksShow extends TasksPage
         ];
 
         foreach ([
-            'block' => $reader->actions->mayBlock,
-            'cancel' => $reader->actions->mayCancel,
-        ] as $name => $may) {
-            if ($may) {
+            'block' => $reader->actions->canBlock,
+            'cancel' => $reader->actions->canCancel,
+        ] as $name => $can) {
+            if ($can) {
                 $parts[] = LayoutPartData::build()
                     ->asForm()
                     ->key($name)

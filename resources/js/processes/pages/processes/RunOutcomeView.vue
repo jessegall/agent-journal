@@ -32,7 +32,7 @@ onMounted(() => {
                 <dt class="text-text-3">Recorded</dt>
                 <dd>{{ data.summary.completedAt }}</dd>
             </dl>
-            <template v-if="data.summary.mayOpenFullRun">
+            <template v-if="data.summary.canOpenFullRun">
                 <Link :href="`/processes/runs/${data.runId}`" class="underline">Open full run</Link>
             </template>
         </template>

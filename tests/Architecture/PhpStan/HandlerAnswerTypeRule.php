@@ -84,7 +84,7 @@ final class HandlerAnswerTypeRule implements Rule
      */
     private function businessErrorsOf(string $method, Type $value, Type $declared): array
     {
-        if (HandlerAnswerParts::mayBeProtocolPart($value)) {
+        if (HandlerAnswerParts::canBeProtocolPart($value)) {
             $part = $value->describe(VerbosityLevel::typeOnly());
 
             return [

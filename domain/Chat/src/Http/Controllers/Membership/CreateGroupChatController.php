@@ -34,7 +34,7 @@ final readonly class CreateGroupChatController
         CommandBus $commands,
         ResponseFactory $inertia,
     ): RedirectResponse {
-        $chats->assertMayCreate();
+        $chats->assertCanCreate();
         $viewer = $actors->actor();
 
         $users = array_map(

@@ -24,7 +24,7 @@ final readonly class ListAutoAssignmentsController
         AutoAssignmentResolver $assignments,
     ): AutoAssignmentPageData {
         $actor = ActorReference::fromStored($call->actorType, strtolower($call->actorId));
-        $access->assertMayRead($actors->actor(), $actor);
+        $access->assertCanRead($actors->actor(), $actor);
         $page = new IdListPage($call->after === null ? null : strtolower($call->after));
 
         return AutoAssignmentPageData::of($assignments->listFor($actor, $page));

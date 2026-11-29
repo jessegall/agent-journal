@@ -55,7 +55,7 @@ final readonly class ShareScopeFinder
         ShareBudget $budget,
     ): ShareCandidates {
         try {
-            if (! $budget->run(fn () => $provider->mayDisclose($root))) {
+            if (! $budget->run(fn () => $provider->canDisclose($root))) {
                 throw RecordUnavailable::forActor($root);
             }
 

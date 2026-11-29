@@ -32,7 +32,7 @@ final readonly class OwnerAutoAssignmentAccess implements AutoAssignmentAccess
      * @throws AutoAssignmentDenied
      * @throws AssignmentDenied
      */
-    public function assertMayRead(Actor $actor, ActorReference $target): void
+    public function assertCanRead(Actor $actor, ActorReference $target): void
     {
         if ($this->admission->admits($actor) || self::isSelf($actor, $target)) {
             return;
@@ -45,7 +45,7 @@ final readonly class OwnerAutoAssignmentAccess implements AutoAssignmentAccess
      * @throws AutoAssignmentDenied
      * @throws AssignmentDenied
      */
-    public function assertMayWrite(Actor $actor, ActorReference $target): void
+    public function assertCanWrite(Actor $actor, ActorReference $target): void
     {
         if ($this->admission->admits($actor)) {
             return;
@@ -54,7 +54,7 @@ final readonly class OwnerAutoAssignmentAccess implements AutoAssignmentAccess
         $this->requireDispatcherOfAnotherAgent($actor, $target, AutoAssignmentDenied::forWrite($actor));
     }
 
-    public function mayReadTotals(Actor $actor, ActorReference $target): bool
+    public function canReadTotals(Actor $actor, ActorReference $target): bool
     {
         return $this->admission->admits($actor) || ! self::isSelf($actor, $target);
     }

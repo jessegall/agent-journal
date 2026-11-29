@@ -22,13 +22,13 @@ use App\Events\Accounts\AccountCleaned;
 use App\Events\Accounts\AccountCleanupReleased;
 use App\Events\Accounts\AccountCleanupRetried;
 use App\Events\Accounts\AccountHeldForMaintenance;
-use App\Events\Accounts\AccountNewChatDefaultsChanged;
 use App\Events\Accounts\AccountRecheckRequested;
 use App\Events\Accounts\AccountRemovalStarted;
 use App\Events\Accounts\AccountRemoved;
 use App\Events\Accounts\AccountRenamed;
 use App\Events\Accounts\AccountSignedIn;
 use App\Events\Accounts\AccountSignedOut;
+use App\Events\Accounts\AccountStartDefaultsChanged;
 use App\Events\Accounts\AccountWriterClaimed;
 use App\Events\Accounts\AccountWriterReleased;
 use App\Models\Support\Accessor;
@@ -75,9 +75,9 @@ use Illuminate\Support\Str;
  * @property CarbonImmutable|null $updated_at
  * @property CarbonImmutable|null $check_inconclusive_at
  * @property int $name_revision
- * @property bool $is_new_chat_default
- * @property string|null $new_chat_model
- * @property string|null $new_chat_effort
+ * @property bool $is_start_default
+ * @property string|null $start_model
+ * @property string|null $start_effort
  * @property-read mixed $record_identity
  * @property-read mixed $selected_for_start
  * @property-read mixed $start_unavailable_reason
@@ -107,7 +107,7 @@ final class Account extends JournalModel implements ReadableModel
         return [
             'status' => AccountStatus::class,
             'maintenance' => 'boolean',
-            'is_new_chat_default' => 'boolean',
+            'is_start_default' => 'boolean',
             'sign_in_generation' => 'integer',
             'cleanup_pending' => 'boolean',
             'cleanup_released' => 'boolean',
@@ -272,39 +272,42 @@ final class Account extends JournalModel implements ReadableModel
      * @throws AccountNameChanged
      */
     /**
-     * Makes this signed-in account the one new chats start on.
+     * Makes this signed-in account the one new agents start on.
      *
      * @throws AccountUnavailable when the account is not signed in
      */
-    public function becomeNewChatDefault(): void
+    public function becomeStartDefault(): void
     {
         $this->assertSignedIn();
-        $this->is_new_chat_default = true;
+        $this->is_start_default = true;
         $this->saveAndAssert();
-        $this->raise(new AccountNewChatDefaultsChanged($this->account_protocol, $this->id));
+        $this->raise(new AccountStartDefaultsChanged($this->account_protocol, $this->id));
     }
 
     /**
-     * Stops being the account new chats start on, as another one became it.
+     * Stops being the account new agents start on, as another one became it.
      */
-    public function stopBeingNewChatDefault(): void
+    public function stopBeingStartDefault(): void
     {
-        $this->is_new_chat_default = false;
+        $this->is_start_default = false;
         $this->saveAndAssert();
-        $this->raise(new AccountNewChatDefaultsChanged($this->account_protocol, $this->id));
+        $this->raise(new AccountStartDefaultsChanged($this->account_protocol, $this->id));
     }
 
     /**
-     * Keeps the model and effort a new chat on this account starts with; none keeps its driver's own.
+     * Keeps the model and effort a new agent on this account starts with; none keeps its driver's own.
      */
-    public function chooseForNewChats(string|null $model, string|null $effort): void
+    public function chooseForStarts(string|null $model, string|null $effort): void
     {
-        $this->new_chat_model = $model;
-        $this->new_chat_effort = $effort;
+        $this->start_model = $model;
+        $this->start_effort = $effort;
         $this->saveAndAssert();
-        $this->raise(new AccountNewChatDefaultsChanged($this->account_protocol, $this->id));
+        $this->raise(new AccountStartDefaultsChanged($this->account_protocol, $this->id));
     }
 
+    /**
+     * Gives the account a new name the owner chose, refused when another account holds it or the name changed since.
+     */
     public function rename(AccountLabel $label, int|null $seenRevision = null): void
     {
         $this->assertNameUnchangedSince($seenRevision);
@@ -765,11 +768,11 @@ final class Account extends JournalModel implements ReadableModel
     }
 
     /**
-     * The account new chats start on, locked; none before an owner chose one.
+     * The account new agents start on, locked; none before an owner chose one.
      */
-    public static function findNewChatDefaultLocked(): self|null
+    public static function findStartDefaultLocked(): self|null
     {
-        return self::query()->newChatDefault()->lockForUpdate()->first();
+        return self::query()->startDefault()->lockForUpdate()->first();
     }
 
     /**
@@ -970,14 +973,14 @@ final class Account extends JournalModel implements ReadableModel
     // ----------[ Scopes ]----------
 
     /**
-     * The account new chats start on.
+     * The account new agents start on.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function newChatDefault(Builder $query): void
+    protected function startDefault(Builder $query): void
     {
-        $query->where('is_new_chat_default', true);
+        $query->where('is_start_default', true);
     }
 
     /**

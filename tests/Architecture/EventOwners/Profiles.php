@@ -13,7 +13,7 @@ use App\Events\Accounts\AccountNoticeResolved;
 use App\Events\Accounts\AccountRecheckRequested;
 use App\Events\Accounts\AccountRemovalStarted;
 use App\Events\Accounts\AccountRemoved;
-use App\Events\Accounts\AccountNewChatDefaultsChanged;
+use App\Events\Accounts\AccountStartDefaultsChanged;
 use App\Events\Accounts\AccountRenamed;
 use App\Events\Accounts\AccountsChanged;
 use App\Events\Accounts\AccountSignedIn;
@@ -120,12 +120,12 @@ return [
         'producers' => [],
         'sample' => fn () => new AccountRenamed('claude-code', 'account'),
     ],
-    AccountNewChatDefaultsChanged::class => [
+    AccountStartDefaultsChanged::class => [
         'role' => EventRole::RowFact,
-        'owner' => ['Account::becomeNewChatDefault', 'Account::stopBeingNewChatDefault', 'Account::chooseForNewChats'],
+        'owner' => ['Account::becomeStartDefault', 'Account::stopBeingStartDefault', 'Account::chooseForStarts'],
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new AccountNewChatDefaultsChanged('claude-code', 'account'),
+        'sample' => fn () => new AccountStartDefaultsChanged('claude-code', 'account'),
     ],
     AccountSignedIn::class => [
         'role' => EventRole::RowFact,

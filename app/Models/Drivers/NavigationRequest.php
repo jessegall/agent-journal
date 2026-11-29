@@ -320,7 +320,7 @@ final class NavigationRequest extends JournalModel implements Assignable, Readab
      *
      * @throws NavigationTransitionRefused
      */
-    private function assertMayMoveTo(NavigationStatus $next): void
+    private function assertCanMoveTo(NavigationStatus $next): void
     {
         if (! $this->status->canMoveTo($next)) {
             throw NavigationTransitionRefused::from($this->status, $next);
@@ -331,7 +331,7 @@ final class NavigationRequest extends JournalModel implements Assignable, Readab
 
     private function moveTo(NavigationStatus $next): void
     {
-        $this->assertMayMoveTo($next);
+        $this->assertCanMoveTo($next);
 
         $this->status = $next;
         $this->change();

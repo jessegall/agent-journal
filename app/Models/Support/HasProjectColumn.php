@@ -42,7 +42,7 @@ trait HasProjectColumn
      */
     public function assertSameProjectAs(ProjectOwned $other): void
     {
-        if ($this->projectOwner()->mayJoin($other->projectOwner())) {
+        if ($this->projectOwner()->canJoin($other->projectOwner())) {
             return;
         }
 

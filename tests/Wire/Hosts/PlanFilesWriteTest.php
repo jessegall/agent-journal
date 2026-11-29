@@ -36,7 +36,7 @@ final class PlanFilesWriteTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_a_key_only_the_program_may_read_is_written_its_own_and_the_rest_shared(): void
+    public function test_a_key_only_the_program_can_read_is_written_its_own_and_the_rest_shared(): void
     {
         $folder = "{$this->session}/process/files";
         $archive = TarArchive::of(

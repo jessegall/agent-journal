@@ -92,7 +92,7 @@ final class DocumentsServiceProvider extends ServiceProvider
      */
     private function limitDrafts(Builder $drafts): void
     {
-        if ($this->app->make(DraftReader::class)->mayAdminister()) {
+        if ($this->app->make(DraftReader::class)->canAdminister()) {
             return;
         }
 

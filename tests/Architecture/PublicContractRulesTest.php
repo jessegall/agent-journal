@@ -38,7 +38,7 @@ final class PublicContractRulesTest extends TestCase
         );
     }
 
-    public function test_another_owners_exported_value_may_be_shown(): void
+    public function test_another_owners_exported_value_can_be_shown(): void
     {
         $this->assertSame([], $this->violationsOf([PlanSummary::class]));
     }

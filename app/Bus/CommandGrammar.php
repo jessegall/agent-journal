@@ -43,9 +43,9 @@ final readonly class CommandGrammar
         .'a value docblock';
 
     /**
-     * @param  callable(string): bool  $mayName  whether the command's owner may name a value class
+     * @param  callable(string): bool  $canName  whether the command's owner may name a value class
      */
-    public function __construct(private mixed $mayName) {}
+    public function __construct(private mixed $canName) {}
 
     /**
      * Why a property or a value's property falls outside the grammar, or null when every one fits.
@@ -239,7 +239,7 @@ final readonly class CommandGrammar
 
     private function problemWithContract(string $name): string|null
     {
-        if (($this->mayName)($name)) {
+        if (($this->canName)($name)) {
             return null;
         }
 
@@ -278,7 +278,7 @@ final readonly class CommandGrammar
             return "holds {$name}, which is not a final readonly value";
         }
 
-        if (! ($this->mayName)($name)) {
+        if (! ($this->canName)($name)) {
             return "holds {$name}, which the owner neither owns nor has exported to it";
         }
 

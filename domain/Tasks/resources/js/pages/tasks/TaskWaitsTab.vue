@@ -114,7 +114,7 @@ function spoken(direction: 'waitsFor' | 'holdsUp', item: TaskWaitItemData): stri
         <template v-if="actions?.reason !== undefined">
             <p class="text-small text-text-3">{{ actions.reason }}</p>
         </template>
-        <template v-if="actions?.mayEdit">
+        <template v-if="actions?.canEdit">
             <div>
                 <Button
                     size="small"
@@ -170,7 +170,7 @@ function spoken(direction: 'waitsFor' | 'holdsUp', item: TaskWaitItemData): stri
                                 <template
                                     v-if="direction === 'waitsFor' && item.number !== undefined"
                                 >
-                                    <template v-if="actions?.mayEdit">
+                                    <template v-if="actions?.canEdit">
                                         <Button
                                             size="small"
                                             @click="dialog = { change: 'remove', prerequisite: item.number }"
@@ -178,7 +178,7 @@ function spoken(direction: 'waitsFor' | 'holdsUp', item: TaskWaitItemData): stri
                                         >
                                     </template>
                                     <template
-                                        v-if="actions?.mayWaive && !item.isSatisfied"
+                                        v-if="actions?.canWaive && !item.isSatisfied"
                                     >
                                         <Button
                                             size="small"

@@ -30,7 +30,7 @@ final class RuleFixturesTest extends TestCase
             ->holdingRule('Held', 'Held rule.', proposer: 'Colleague', approver: 'Owner');
     }
 
-    public function test_an_agent_may_not_remove_a_rule_and_it_still_holds(): void
+    public function test_an_agent_can_not_remove_a_rule_and_it_still_holds(): void
     {
         $this->journal->observeEvents(RuleRemoved::class);
 

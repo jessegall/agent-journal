@@ -23,7 +23,7 @@ final class ChatCandidatesLoaderTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_the_manager_of_a_chat_reads_who_may_join_it(): void
+    public function test_the_manager_of_a_chat_reads_who_can_join_it(): void
     {
         $this->journal->owner()->user('Sam')->admitInboxMember('Sam')->actAs('Owner');
         $chat = $this->startTeam();

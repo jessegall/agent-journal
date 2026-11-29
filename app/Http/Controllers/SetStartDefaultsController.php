@@ -4,27 +4,27 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Accounts\Commands\SetNewChatDefaults\SetNewChatDefaultsCommand;
+use App\Accounts\Commands\SetStartDefaults\SetStartDefaultsCommand;
 use App\Attributes\Web\RefreshesAppContext;
 use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Requests\Profiles\SetNewChatDefaultsRequest;
+use App\Http\Requests\Profiles\SetStartDefaultsRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
 /**
- * Sets what new chats start with on one account through the bus and returns to the Accounts page.
+ * Sets what new agents start with on one account through the bus and returns to the Accounts page.
  */
 #[RefreshesAppContext]
-final readonly class SetNewChatDefaultsController
+final readonly class SetStartDefaultsController
 {
-    #[Dispatches(SetNewChatDefaultsCommand::class)]
+    #[Dispatches(SetStartDefaultsCommand::class)]
     public function __invoke(
-        SetNewChatDefaultsRequest $request,
+        SetStartDefaultsRequest $request,
         CommandBus $commands,
         Redirector $redirect,
     ): RedirectResponse {
-        $commands->run(new SetNewChatDefaultsCommand(
+        $commands->run(new SetStartDefaultsCommand(
             $request->accountId(),
             $request->isDefault(),
             $request->model(),

@@ -95,10 +95,10 @@ final readonly class CheckCommandMiddleware implements Pipe
             );
         }
 
-        $mayName = $commandOwner->exportsCommand($scope->target)
+        $canName = $commandOwner->exportsCommand($scope->target)
             && ($commandOwner->name === CommandOwner::CORE || $owner->requiresOwner($commandOwner->name));
 
-        if ($commandOwner !== $owner && ! $mayName) {
+        if ($commandOwner !== $owner && ! $canName) {
             throw MiddlewareDeclarationInvalid::for(
                 $declaration->middleware,
                 "its owner may not name {$scope->target}: it is neither its own nor exported by an owner it requires",

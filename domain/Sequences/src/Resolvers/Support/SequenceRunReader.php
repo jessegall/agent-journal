@@ -40,12 +40,12 @@ final readonly class SequenceRunReader
     /**
      * The runs of these ids the actor may read, by id, in one read.
      *
-     * @param  list<string>  $runIds
+     * @param  list<string>  $ids
      * @return array<string, SequenceRun>
      */
-    public function many(array $runIds): array
+    public function many(array $ids): array
     {
-        return SequenceRun::query()->forActor()->whereKey($runIds)->get()->keyBy('id')->all();
+        return SequenceRun::query()->forActor()->whereKey($ids)->get()->keyBy('id')->all();
     }
 
     /**

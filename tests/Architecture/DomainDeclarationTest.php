@@ -80,7 +80,7 @@ final class DomainDeclarationTest extends TestCase
         );
     }
 
-    public function test_starter_kit_code_may_use_no_domain(): void
+    public function test_starter_kit_code_can_use_no_domain(): void
     {
         $violations = $this->rules($this->registry())->starterKitDomainUses([$this->fixture('App/Http/Listed.php')]);
 

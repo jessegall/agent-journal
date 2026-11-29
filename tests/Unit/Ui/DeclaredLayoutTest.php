@@ -348,7 +348,7 @@ final class DeclaredLayoutTest extends TestCase
             ->finish();
     }
 
-    public function test_a_skeleton_carries_its_placeholder_rows_and_a_plain_notice_may_not_claim_that_style(): void
+    public function test_a_skeleton_carries_its_placeholder_rows_and_a_plain_notice_can_not_claim_that_style(): void
     {
         $skeleton = LayoutPartData::build()
             ->asSkeleton()

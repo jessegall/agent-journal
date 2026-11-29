@@ -64,7 +64,7 @@ enum DriverSwitchStage: string
         return in_array($this, [self::Stopping, self::StopUnconfirmed, self::Starting, self::StartUnconfirmed], true);
     }
 
-    public function mayMoveTo(self $next): bool
+    public function canMoveTo(self $next): bool
     {
         return in_array($next, $this->followers(), true);
     }

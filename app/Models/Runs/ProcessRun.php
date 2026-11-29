@@ -334,7 +334,7 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
         return $this->stale_reason !== '';
     }
 
-    public function mayAnswer(): bool
+    public function canAnswer(): bool
     {
         return $this->mode === RunMode::Normal;
     }

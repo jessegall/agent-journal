@@ -314,7 +314,7 @@ final class AgentStackTest extends TestCase
      * @param  class-string<Throwable>  $refusal
      */
     #[DataProvider('refusedAnswers')]
-    public function test_an_answer_a_state_may_not_give_is_refused(Closure $answer, string $refusal): void
+    public function test_an_answer_a_state_can_not_give_is_refused(Closure $answer, string $refusal): void
     {
         $stack = $this->stack($this->ready(), $this->frame('top', new StopAnswerState($answer())));
 

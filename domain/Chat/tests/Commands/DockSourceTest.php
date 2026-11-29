@@ -283,7 +283,7 @@ final class DockSourceTest extends TestCase
         $this->assertSame(['Build ready'], $this->dockedTitles($inbox));
     }
 
-    public function test_notes_docked_by_the_owner_and_an_agent_show_each_side_only_what_it_may_read(): void
+    public function test_notes_docked_by_the_owner_and_an_agent_show_each_side_only_what_it_can_read(): void
     {
         $this->createNotesTables();
         $this->installNotesModule();

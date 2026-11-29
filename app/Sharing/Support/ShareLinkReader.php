@@ -23,7 +23,7 @@ final readonly class ShareLinkReader
      */
     public function linkFor(Actor $resolver, string $shareId): Option
     {
-        if (! $this->policy->mayManage($resolver)) {
+        if (! $this->policy->canManage($resolver)) {
             return None::create();
         }
 

@@ -34,7 +34,7 @@ final class DomainBoundaryTest extends TestCase
         $this->assertNoFindings($violations, BoundaryReport::of($violations, base_path()));
     }
 
-    public function test_the_root_seeder_may_call_seeders_only(): void
+    public function test_the_root_seeder_can_call_seeders_only(): void
     {
         $registry = $this->app->make(DomainRegistry::class);
         $roots = ProjectRoots::fromComposer(base_path('composer.json'));

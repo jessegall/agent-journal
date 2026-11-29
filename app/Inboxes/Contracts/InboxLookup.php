@@ -39,5 +39,5 @@ interface InboxLookup
      *
      * @throws InboxUnavailable
      */
-    public function assertMayManage(string $inboxId): void;
+    public function assertCanManage(string $inboxId): void;
 }

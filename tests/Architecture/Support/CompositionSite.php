@@ -29,7 +29,7 @@ enum CompositionSite: string
     /**
      * Whether this file may name the class: a descriptor, a provider, a middleware, the user model or a seeder.
      */
-    public function mayName(string $className): bool
+    public function canName(string $className): bool
     {
         return match ($this) {
             self::Domains => Reflector::factory()->isSubclassOf($className, Domain::class),

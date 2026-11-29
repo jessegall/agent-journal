@@ -168,7 +168,7 @@ export class PageReadScheduler {
     }
 
     private readNext(): void {
-        if (!this.isDirty() || !this.mayStart()) {
+        if (!this.isDirty() || !this.canStart()) {
             return;
         }
 
@@ -253,7 +253,7 @@ export class PageReadScheduler {
         return this.dirtyGeneration > this.appliedGeneration.value;
     }
 
-    private mayStart(): boolean {
+    private canStart(): boolean {
         return !this.isReading && this.formsSending === 0 && this.retryTimer === undefined;
     }
 }

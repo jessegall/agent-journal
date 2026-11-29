@@ -45,7 +45,7 @@ final readonly class CheckEntry implements CommandMiddleware
 
         if ($entry === CommandEntry::Application
             && ! $isNestedApplicationCall
-            && ! $this->mayRunApplicationCommands()
+            && ! $this->canRunApplicationCommands()
         ) {
             throw CommandNotRegistered::for($call->name());
         }
@@ -56,12 +56,12 @@ final readonly class CheckEntry implements CommandMiddleware
     /**
      * An actor's own authority decides, unless trusted work opened the application's entrance for its commands.
      */
-    private function mayRunApplicationCommands(): bool
+    private function canRunApplicationCommands(): bool
     {
         if ($this->entrance->isOpenedForApplication() || ! $this->actors->hasActor()) {
             return true;
         }
 
-        return $this->actors->authority()->mayRunApplicationCommands();
+        return $this->actors->authority()->canRunApplicationCommands();
     }
 }

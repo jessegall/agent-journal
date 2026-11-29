@@ -68,7 +68,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
 
         if (! $share->isReadableNow()
             || ! $this->policy->grantHolds($share)
-            || ! $this->records->provider($root->type)->mayDisclose($root)) {
+            || ! $this->records->provider($root->type)->canDisclose($root)) {
             return $this->deny($share, 'share');
         }
 
@@ -104,7 +104,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
                 return false;
             }
 
-            if (! $this->records->provider($hop->target->type)->mayDisclose($hop->target)) {
+            if (! $this->records->provider($hop->target->type)->canDisclose($hop->target)) {
                 return false;
             }
 

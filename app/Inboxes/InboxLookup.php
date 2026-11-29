@@ -43,7 +43,7 @@ final readonly class InboxLookup implements InboxLookupContract
         return InboxMember::resolveActiveActorsOf($inboxId);
     }
 
-    public function assertMayManage(string $inboxId): void
+    public function assertCanManage(string $inboxId): void
     {
         $this->assertAttached($inboxId);
 

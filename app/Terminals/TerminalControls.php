@@ -56,7 +56,7 @@ final readonly class TerminalControls
         string $takeId,
         CarbonImmutable $now,
     ): string {
-        $this->assertMayControl();
+        $this->assertCanControl();
         $runtime = $this->lockedRuntime($agentId);
         $taken = TerminalGrant::query()->ownedBy($writer)->ofTake($takeId)->first();
 
@@ -331,7 +331,7 @@ final readonly class TerminalControls
         int $sequence,
         CarbonImmutable $now,
     ): TerminalControlData {
-        $this->assertMayControl();
+        $this->assertCanControl();
         $grant = $this->takeOf($writer, $takeId);
 
         if ($sequence === 0 || $grant->grant_id === null) {
@@ -389,7 +389,7 @@ final readonly class TerminalControls
      */
     private function writingGrant(string $agentId, ActorReference $writer, string $grantId, CarbonImmutable $now): array
     {
-        $this->assertMayControl();
+        $this->assertCanControl();
         $runtime = $this->lockedRuntime($agentId);
         $grant = $this->grantOf($writer, $grantId);
 
@@ -472,14 +472,14 @@ final readonly class TerminalControls
     /**
      * @throws TerminalControlRefused
      */
-    private function assertMayControl(): void
+    private function assertCanControl(): void
     {
-        if (! $this->mayControl()) {
+        if (! $this->canControl()) {
             throw TerminalControlRefused::inspectOnly();
         }
     }
 
-    private function mayControl(): bool
+    private function canControl(): bool
     {
         $allowed = [AccessType::Edit];
 

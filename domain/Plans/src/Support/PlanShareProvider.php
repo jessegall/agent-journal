@@ -30,7 +30,7 @@ final readonly class PlanShareProvider implements ShareRecordProvider
         'state',
     ];
 
-    public function mayDisclose(RecordIdentity $record): bool
+    public function canDisclose(RecordIdentity $record): bool
     {
         return $record->type === Plan::linkType() && Plan::query()->whereKey($record->id)->exists();
     }

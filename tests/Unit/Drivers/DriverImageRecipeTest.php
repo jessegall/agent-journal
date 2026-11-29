@@ -40,7 +40,7 @@ final class DriverImageRecipeTest extends TestCase
         );
     }
 
-    public function test_a_path_no_tar_entry_may_carry_is_refused_by_name(): void
+    public function test_a_path_no_tar_entry_can_carry_is_refused_by_name(): void
     {
         $refused = [];
 

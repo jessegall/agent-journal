@@ -25,7 +25,7 @@ final readonly class SkipListSeparator implements Pipe
         $cursor = $listCursor->toParse->cursor();
 
         if ($cursor->is(TokenType::Semicolon)) {
-            $this->stepPastSemicolon($cursor, $listCursor->mayTakeSemicolon);
+            $this->stepPastSemicolon($cursor, $listCursor->canTakeSemicolon);
         }
 
         $cursor->skip(TokenType::Newline, TokenType::Comment);
@@ -36,7 +36,7 @@ final readonly class SkipListSeparator implements Pipe
     /**
      * @throws ShellGrammarStopped
      */
-    private function stepPastSemicolon(TokenCursor $cursor, bool $mayTakeSemicolon): void
+    private function stepPastSemicolon(TokenCursor $cursor, bool $canTakeSemicolon): void
     {
         if ($cursor->isNext(1, TokenType::Semicolon)) {
             throw ShellGrammarStopped::invalid(
@@ -45,7 +45,7 @@ final readonly class SkipListSeparator implements Pipe
             );
         }
 
-        if (! $mayTakeSemicolon) {
+        if (! $canTakeSemicolon) {
             throw ShellGrammarStopped::invalid(AgentText::of('core.shell.separator_misplaced'), $cursor->position());
         }
 

@@ -103,7 +103,7 @@ final readonly class ChatReader
             ->mainAgentId($main->getOrElse(Optional::create()))
             ->dockSections($this->slots->sectionsIn(self::PAGE, 'dock'))
             ->chats($this->pages->summariesOf($chats))
-            ->canCreateChats($this->chats->mayCreate())
+            ->canCreateChats($this->chats->canCreate())
             ->noAccounts($this->noAccounts());
 
         return $fields;

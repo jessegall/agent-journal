@@ -56,7 +56,7 @@ final class RemoveRuleTest extends TestCase
         Event::assertDispatched(RuleRemoved::class, fn (RuleRemoved $event) => $event->ruleId === $this->active->id);
     }
 
-    public function test_an_agent_may_not_remove_a_rule_and_it_still_holds(): void
+    public function test_an_agent_can_not_remove_a_rule_and_it_still_holds(): void
     {
         $this->journal->actAs('Planner');
 

@@ -329,7 +329,7 @@ final class ModuleMiddlewareTest extends CommandBusTestCase
         }
     }
 
-    public function test_a_middleware_may_not_replace_tasks_private_finish(): void
+    public function test_a_middleware_can_not_replace_tasks_private_finish(): void
     {
         $this->installCommandModules(MiddlewareDeclaration::around(ReplacesTasksCommand::class, CommandScope::all()));
         $this->journal->actAsUserId(TestIds::of(1));
@@ -365,7 +365,7 @@ final class ModuleMiddlewareTest extends CommandBusTestCase
         }
     }
 
-    public function test_a_middleware_may_not_replace_another_owners_private_command(): void
+    public function test_a_middleware_can_not_replace_another_owners_private_command(): void
     {
         $this->installCommandModules(MiddlewareDeclaration::around(ReplacesCardsCommand::class, CommandScope::all()));
         $this->journal->actAsUserId(TestIds::of(1));

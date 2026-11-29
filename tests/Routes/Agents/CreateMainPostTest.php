@@ -70,7 +70,7 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
         $this->assertSame([1, $first], [count($first), $agents()]);
     }
 
-    public function test_a_place_the_owner_may_not_start_in_makes_no_agent_and_names_nothing_of_it(): void
+    public function test_a_place_the_owner_can_not_start_in_makes_no_agent_and_names_nothing_of_it(): void
     {
         $this->journal->owner()->idleAgent('Main', 'main-agent');
         $agents = Agent::query()->count();

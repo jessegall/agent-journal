@@ -321,7 +321,7 @@ final class PartRun extends JournalModel implements ReadableModel
      *
      * @throws PartTransitionRefused
      */
-    private function assertMayMoveTo(LifecycleStatus $next): void
+    private function assertCanMoveTo(LifecycleStatus $next): void
     {
         if (! $this->lifecycle->canMoveTo($next)) {
             throw PartTransitionRefused::between($this->lifecycle, $next);
@@ -339,7 +339,7 @@ final class PartRun extends JournalModel implements ReadableModel
 
     private function moveTo(LifecycleStatus $next): void
     {
-        $this->assertMayMoveTo($next);
+        $this->assertCanMoveTo($next);
 
         $this->lifecycle = $next;
     }

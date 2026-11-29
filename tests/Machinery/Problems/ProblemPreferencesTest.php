@@ -104,7 +104,7 @@ final class ProblemPreferencesTest extends TestCase
         $this->assertTrue($this->preferences()->isIgnored($first, $other));
     }
 
-    public function test_a_stale_version_is_refused_and_a_hidden_problem_may_not_be_fixed(): void
+    public function test_a_stale_version_is_refused_and_a_hidden_problem_can_not_be_fixed(): void
     {
         $problem = Problem::create($this->observation());
         $problem->recordObservation($this->observation(release: '6.3.0'));
@@ -115,7 +115,7 @@ final class ProblemPreferencesTest extends TestCase
         );
 
         $this->preferences()->ignore($this->owner, new ProblemVersion($problem->id, $problem->version));
-        $this->assertThrows(fn () => $this->preferences()->assertMayFix($problem), ProblemRefused::class);
+        $this->assertThrows(fn () => $this->preferences()->assertCanFix($problem), ProblemRefused::class);
     }
 
     private function preferences(): ProblemPreferences

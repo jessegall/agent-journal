@@ -191,8 +191,8 @@ final readonly class TaskPageBuilder implements PageBuilder
         )->cards;
 
         return TaskWaitActionsData::from([
-            'mayEdit' => ! $hasEnded && in_array(AccessType::Edit, $allowed, true),
-            'mayWaive' => ! $hasEnded && in_array(AccessType::Admin, $allowed, true),
+            'canEdit' => ! $hasEnded && in_array(AccessType::Edit, $allowed, true),
+            'canWaive' => ! $hasEnded && in_array(AccessType::Admin, $allowed, true),
             'choices' => array_values(array_map(
                 fn (TaskCard $card) => TaskWaitChoiceData::ofCard($card),
                 array_filter($choices, fn (TaskCard $card) => $card->id !== $taskId),
@@ -218,22 +218,22 @@ final readonly class TaskPageBuilder implements PageBuilder
             [AccessType::Create, AccessType::Edit],
         );
 
-        $mayCreate = in_array(AccessType::Create, $allowed, true);
-        $mayEditRun = in_array(AccessType::Edit, $allowed, true);
+        $canCreate = in_array(AccessType::Create, $allowed, true);
+        $canEditRun = in_array(AccessType::Edit, $allowed, true);
         $isWaiting = $this->waits->readyAmong([$task->id]) === [];
 
         $startReason = match (true) {
             $task->status->hasEnded() => "Task {$task->number} is {$task->status->value}.",
             $task->status === TaskStatus::Started => "Task {$task->number} is already being worked on.",
             $isWaiting => "Task {$task->number} waits for other tasks to finish.",
-            ! $mayCreate => 'You may not start this task.',
+            ! $canCreate => 'You may not start this task.',
             default => null,
         };
 
         return TaskActionsData::from(array_filter([
-            'mayStart' => $startReason === null,
-            'mayBlock' => $mayEditRun && $task->status === TaskStatus::Started,
-            'mayCancel' => $mayEditRun && ! $task->status->hasEnded(),
+            'canStart' => $startReason === null,
+            'canBlock' => $canEditRun && $task->status === TaskStatus::Started,
+            'canCancel' => $canEditRun && ! $task->status->hasEnded(),
             'runNumber' => $task->run_number,
             'startReason' => $startReason,
         ], fn (mixed $actionValue) => $actionValue !== null));

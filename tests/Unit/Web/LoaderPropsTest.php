@@ -117,7 +117,7 @@ final class LoaderPropsTest extends TestCase
         );
     }
 
-    public function test_every_call_the_viewer_may_not_make_is_unavailable_alike(): void
+    public function test_every_call_the_viewer_can_not_make_is_unavailable_alike(): void
     {
         $unavailable = ['loaderFailure' => ['token' => 't1', 'status' => 'unavailable']];
 

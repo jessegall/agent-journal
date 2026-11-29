@@ -253,9 +253,9 @@ final class DriverSwitch extends JournalModel implements ReadableModel
      *
      * @throws DriverSwitchStageRefused
      */
-    private function assertMayMoveTo(DriverSwitchStage $next): void
+    private function assertCanMoveTo(DriverSwitchStage $next): void
     {
-        if (! $this->stage->mayMoveTo($next)) {
+        if (! $this->stage->canMoveTo($next)) {
             throw DriverSwitchStageRefused::from($this->stage, $next);
         }
     }
@@ -277,7 +277,7 @@ final class DriverSwitch extends JournalModel implements ReadableModel
      */
     private function moveTo(DriverSwitchStage $next, string|null $reason = null): void
     {
-        $this->assertMayMoveTo($next);
+        $this->assertCanMoveTo($next);
 
         $this->stage = $next;
         $this->failure_reason = $reason;

@@ -231,7 +231,7 @@ final readonly class PolicyResolver
                 throw ProfilePolicyRefused::protectedArea($profile->key);
             }
 
-            if ($rule->access->changesFiles() && ! $profile->base->mayChangeWorkspaceFiles()) {
+            if ($rule->access->changesFiles() && ! $profile->base->canChangeWorkspaceFiles()) {
                 throw ProfilePolicyRefused::readOnlyCeiling($profile->key);
             }
         }

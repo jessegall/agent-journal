@@ -48,7 +48,7 @@ final readonly class TaskRecords implements RecordProvider
         return $this->numberedCard($record, "task {$record->number}", $record->title, "/tasks/{$record->number}");
     }
 
-    protected function mayChange(Model $record): bool
+    protected function canChange(Model $record): bool
     {
         return true;
     }

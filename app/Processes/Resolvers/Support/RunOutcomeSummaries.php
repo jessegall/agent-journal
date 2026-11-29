@@ -30,7 +30,7 @@ final readonly class RunOutcomeSummaries
             ->firstOption();
 
         return $run
-            ->filter(fn (ProcessRun $found) => $this->mayHearOf($found))
+            ->filter(fn (ProcessRun $found) => $this->canHearOf($found))
             ->flatMap(fn (ProcessRun $found) => RunOutcome::findForRun($found)
                 ->map(fn (RunOutcome $outcome) => $this->summary($found, $outcome)));
     }
@@ -38,7 +38,7 @@ final readonly class RunOutcomeSummaries
     /**
      * Whether the existing actor-and-project policy lets the reader read the whole run.
      */
-    public function mayOpenFullRun(string $runId): bool
+    public function canOpenFullRun(string $runId): bool
     {
         return ProcessRun::query()
             ->forActor()
@@ -46,9 +46,9 @@ final readonly class RunOutcomeSummaries
             ->exists();
     }
 
-    private function mayHearOf(ProcessRun $run): bool
+    private function canHearOf(ProcessRun $run): bool
     {
-        return $run->hasOutcomeFor($this->actors->actor()) || $this->mayOpenFullRun($run->id);
+        return $run->hasOutcomeFor($this->actors->actor()) || $this->canOpenFullRun($run->id);
     }
 
     private function summary(ProcessRun $run, RunOutcome $outcome): RunOutcomeSummaryData
@@ -60,7 +60,7 @@ final readonly class RunOutcomeSummaries
             substr($outcome->attempt_id, -8),
             $outcome->result->value,
             $outcome->updated_at->toIso8601String(),
-            $this->mayOpenFullRun($run->id),
+            $this->canOpenFullRun($run->id),
         );
     }
 }

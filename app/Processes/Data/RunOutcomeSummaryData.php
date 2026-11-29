@@ -21,6 +21,6 @@ final class RunOutcomeSummaryData extends Data
         public readonly string $attemptReference,
         public readonly string $result,
         public readonly string $completedAt,
-        public readonly bool $mayOpenFullRun,
+        public readonly bool $canOpenFullRun,
     ) {}
 }

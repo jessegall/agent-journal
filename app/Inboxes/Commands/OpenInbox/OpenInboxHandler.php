@@ -19,7 +19,7 @@ final readonly class OpenInboxHandler implements CommandHandler
     public function handle(OpenInboxCommand $command): string
     {
         $members = new InboxMembers($command->members);
-        $this->access->assertMayOpen($command->dispatchedBy(), $members);
+        $this->access->assertCanOpen($command->dispatchedBy(), $members);
 
         return $this->addresses->open($members, $command->title)->id;
     }

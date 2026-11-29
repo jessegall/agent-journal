@@ -50,7 +50,7 @@ final readonly class ApplyTaskWaitsHandler extends TaskCommandHandler
         ] as $pair) {
             $dependent = $locked[$pair->dependentTaskId];
 
-            if (! $this->rules->mayChange($dependent)) {
+            if (! $this->rules->canChange($dependent)) {
                 throw TaskWaitRefused::notEditable($dependent->number);
             }
         }
@@ -75,7 +75,7 @@ final readonly class ApplyTaskWaitsHandler extends TaskCommandHandler
         foreach ($command->added as $pair) {
             $dependent = $locked[$pair->dependentTaskId];
 
-            $prerequisite = $this->rules->assertMayAdd(
+            $prerequisite = $this->rules->assertCanAdd(
                 $dependent,
                 $locked[$pair->prerequisiteTaskId] ?? null,
                 $pair->prerequisiteTaskId,

@@ -59,7 +59,7 @@ final class AutoAssignmentTriggerTest extends TestCase
         $this->mock(StopTimes::class)->shouldReceive('at')->andReturn($stop);
         $this->mock(DomainAvailability::class)->shouldReceive('isEnabled')->with('Tasks')->andReturn(true);
         $activity = $this->createStub(AutoAssignmentActivity::class);
-        $activity->method('mayTakeWork')->willReturnCallback(
+        $activity->method('canTakeWork')->willReturnCallback(
             fn (ActorReference $actor): bool => $actor->id !== TestIds::of(25),
         );
         $providers = $this->mock(AssignmentProviders::class);

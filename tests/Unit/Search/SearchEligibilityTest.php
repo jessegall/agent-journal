@@ -63,7 +63,7 @@ final class SearchEligibilityTest extends TestCase
         $this->assertSame(['Tasks (logs.line)', 'Tasks (tasks.task)'], $resolution->displays());
     }
 
-    public function test_a_source_the_user_may_not_search_is_left_out_of_the_choice(): void
+    public function test_a_source_the_user_can_not_search_is_left_out_of_the_choice(): void
     {
         $resolution = self::eligibility([], ['tasks_read', 'logs_read'])->resolve(self::user(), 'Tasks');
 

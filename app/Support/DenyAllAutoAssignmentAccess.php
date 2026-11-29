@@ -13,17 +13,17 @@ use App\Assignments\Exceptions\AutoAssignmentDenied;
  */
 final readonly class DenyAllAutoAssignmentAccess implements AutoAssignmentAccess
 {
-    public function assertMayRead(Actor $actor, ActorReference $target): void
+    public function assertCanRead(Actor $actor, ActorReference $target): void
     {
         throw AutoAssignmentDenied::forRead($actor);
     }
 
-    public function assertMayWrite(Actor $actor, ActorReference $target): void
+    public function assertCanWrite(Actor $actor, ActorReference $target): void
     {
         throw AutoAssignmentDenied::forWrite($actor);
     }
 
-    public function mayReadTotals(Actor $actor, ActorReference $target): bool
+    public function canReadTotals(Actor $actor, ActorReference $target): bool
     {
         return false;
     }

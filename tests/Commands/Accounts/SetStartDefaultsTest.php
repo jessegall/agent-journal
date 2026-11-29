@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Accounts;
 
-use App\Accounts\Commands\SetNewChatDefaults\SetNewChatDefaultsCommand;
+use App\Accounts\Commands\SetStartDefaults\SetStartDefaultsCommand;
 use App\Accounts\Enums\AccountStatus;
 use App\Accounts\Exceptions\AccountUnavailable;
-use App\Accounts\Exceptions\NewChatChoiceRefused;
+use App\Accounts\Exceptions\StartChoiceRefused;
 use App\Models\Accounts\Account;
 use App\Models\Accounts\ActiveAccount;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -18,8 +18,8 @@ use Tests\TestCase;
  * The owner chooses the account new chats start on, and its model and effort: exactly one account holds the default,
  * a signed-out account is refused it, and a model or effort its driver does not offer is refused.
  */
-#[TestsCommand(SetNewChatDefaultsCommand::class)]
-final class SetNewChatDefaultsTest extends TestCase
+#[TestsCommand(SetStartDefaultsCommand::class)]
+final class SetStartDefaultsTest extends TestCase
 {
     use RefreshHookDatabase;
 
@@ -28,16 +28,16 @@ final class SetNewChatDefaultsTest extends TestCase
         $this->journal->owner()->chooseActiveAccount('claude-code', 'Work')->chooseActiveAccount('claude-code', 'Home');
         [$work, $home] = [$this->accountCalled('Work'), $this->accountCalled('Home')];
 
-        $this->journal->asOwner(new SetNewChatDefaultsCommand($work->id, true, 'sonnet', 'high'));
-        $this->journal->asOwner(new SetNewChatDefaultsCommand($home->id, true, null, null));
+        $this->journal->asOwner(new SetStartDefaultsCommand($work->id, true, 'sonnet', 'high'));
+        $this->journal->asOwner(new SetStartDefaultsCommand($home->id, true, null, null));
 
         $this->assertSame(
             [false, 'sonnet', 'high', true, $home->id],
             [
-                $work->refresh()->is_new_chat_default,
-                $work->new_chat_model,
-                $work->new_chat_effort,
-                $home->refresh()->is_new_chat_default,
+                $work->refresh()->is_start_default,
+                $work->start_model,
+                $work->start_effort,
+                $home->refresh()->is_start_default,
                 ActiveAccount::resolveDefaultAccountIdOf('claude-code'),
             ],
         );
@@ -49,20 +49,20 @@ final class SetNewChatDefaultsTest extends TestCase
         $work = $this->accountCalled('Work');
 
         $this->journal->assertRefused(
-            NewChatChoiceRefused::class,
-            fn () => $this->journal->asOwner(new SetNewChatDefaultsCommand($work->id, false, 'no-such-model', null)),
+            StartChoiceRefused::class,
+            fn () => $this->journal->asOwner(new SetStartDefaultsCommand($work->id, false, 'no-such-model', null)),
         );
         $this->journal->assertRefused(
-            NewChatChoiceRefused::class,
-            fn () => $this->journal->asOwner(new SetNewChatDefaultsCommand($work->id, false, null, 'no-such-effort')),
+            StartChoiceRefused::class,
+            fn () => $this->journal->asOwner(new SetStartDefaultsCommand($work->id, false, null, 'no-such-effort')),
         );
         $work->forceFill(['status' => AccountStatus::Unauthenticated])->save();
         $this->journal->assertRefused(
             AccountUnavailable::class,
-            fn () => $this->journal->asOwner(new SetNewChatDefaultsCommand($work->id, true, null, null)),
+            fn () => $this->journal->asOwner(new SetStartDefaultsCommand($work->id, true, null, null)),
         );
 
-        $this->assertFalse($work->refresh()->is_new_chat_default);
+        $this->assertFalse($work->refresh()->is_start_default);
     }
 
     private function accountCalled(string $label): Account

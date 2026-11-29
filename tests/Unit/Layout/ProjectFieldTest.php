@@ -29,7 +29,7 @@ final class ProjectFieldTest extends TestCase
         $this->assertSame(['Shop', 'Web · web-a', 'Web · web-b'], $field->optionLabels);
     }
 
-    public function test_a_record_that_may_be_global_offers_global_after_the_projects(): void
+    public function test_a_record_that_can_be_global_offers_global_after_the_projects(): void
     {
         $field = $this->onlyFieldOf($this->field(ProjectSelection::all())->forProjectOrGlobal());
 

@@ -77,7 +77,7 @@ final class AssertBindingRuntimeTest extends TestCase
         $this->assertSame($runtimes, AgentRuntime::query()->count());
     }
 
-    public function test_a_program_the_binding_may_not_start_is_refused_by_name_before_any_runtime(): void
+    public function test_a_program_the_binding_can_not_start_is_refused_by_name_before_any_runtime(): void
     {
         $binding = $this->connected('the-ticket', self::NONCE);
 

@@ -125,28 +125,28 @@ function decidedText(decidedById: string, decidedByType: string, decidedAt: stri
             <p role="alert" class="text-small text-text-2">{{ notice }}</p>
         </template>
         <div class="flex flex-wrap gap-2">
-            <template v-if="review.work.mayAssign">
+            <template v-if="review.work.canAssign">
                 <Button size="small" variant="bordered" @click="isAssigning = true">{{
                     holder === undefined ? 'Assign' : 'Reassign'
                 }}</Button>
             </template>
-            <template v-if="review.mayFinish">
+            <template v-if="review.canFinish">
                 <Button size="small" variant="primary" @click="ending = 'finish'">Finish plan</Button>
             </template>
-            <template v-if="review.mayCancel">
+            <template v-if="review.canCancel">
                 <Button size="small" variant="danger" @click="ending = 'cancel'">Cancel plan</Button>
             </template>
-            <template v-if="review.mayRequest">
+            <template v-if="review.canRequest">
                 <Button size="small" variant="bordered" :pending="pending" @click="post(requestReview.url({ plan: number }), {})"
                     >Request review</Button
                 >
             </template>
-            <template v-if="review.mayWithdraw">
+            <template v-if="review.canWithdraw">
                 <Button size="small" :pending="pending" @click="post(withdrawReview.url({ plan: number }), {})"
                     >Withdraw review</Button
                 >
             </template>
-            <template v-if="review.mayDecide && review.reviewNumber">
+            <template v-if="review.canDecide && review.reviewNumber">
                 <Button
                     size="small"
                     variant="primary"
@@ -156,7 +156,7 @@ function decidedText(decidedById: string, decidedByType: string, decidedAt: stri
                 >
             </template>
         </div>
-        <template v-if="review.mayDecide && review.reviewNumber">
+        <template v-if="review.canDecide && review.reviewNumber">
             <label class="flex flex-col gap-1 text-small text-text-2">
                 <span>What has to change</span>
                 <Textarea ref="reasonField" v-model="reason" :rows="2" />

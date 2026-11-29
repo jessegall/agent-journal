@@ -17,11 +17,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PlanReviewData extends Data
 {
     public function __construct(
-        public readonly bool $mayRequest,
-        public readonly bool $mayWithdraw,
-        public readonly bool $mayDecide,
-        public readonly bool $mayCancel,
-        public readonly bool $mayFinish,
+        public readonly bool $canRequest,
+        public readonly bool $canWithdraw,
+        public readonly bool $canDecide,
+        public readonly bool $canCancel,
+        public readonly bool $canFinish,
         public readonly int $revision,
         public readonly PlanWorkPreviewData $work,
         public readonly int|null $reviewNumber = null,

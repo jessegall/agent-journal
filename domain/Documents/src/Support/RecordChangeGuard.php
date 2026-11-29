@@ -38,7 +38,7 @@ final readonly class RecordChangeGuard
         }
     }
 
-    public function mayChange(Model $record): bool
+    public function canChange(Model $record): bool
     {
         $others = [AccessType::Edit];
 

@@ -18,7 +18,7 @@ final readonly class InboxMemberAuthority implements AuthoritySource
         return "an inbox member admitted through {$this->entry}";
     }
 
-    public function mayRunApplicationCommands(): bool
+    public function canRunApplicationCommands(): bool
     {
         return false;
     }

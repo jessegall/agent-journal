@@ -20,7 +20,7 @@ const copied = ref(false);
 const page = usePage<{ errors: Record<string, string> }>();
 
 watch(
-    () => [props.id, props.mayReveal],
+    () => [props.id, props.canReveal],
     () => {
         revealed.value = null;
         copied.value = false;
@@ -76,7 +76,7 @@ function revoke(): void {
 <template>
     <div class="flex flex-col gap-2">
         <FormErrors :errors="page.props.errors" />
-        <template v-if="mayReveal">
+        <template v-if="canReveal">
             <section class="flex flex-col gap-2" aria-label="Public address">
                 <template v-if="revealed">
                     <div class="flex items-center gap-2">
@@ -97,10 +97,10 @@ function revoke(): void {
             </section>
         </template>
         <div class="flex gap-2">
-            <template v-if="mayRetry">
+            <template v-if="canRetry">
                 <Button type="button" @click="retry">Retry</Button>
             </template>
-            <template v-if="mayRevoke">
+            <template v-if="canRevoke">
                 <Button type="button" @click="revoke">{{
                     status === 'proposed' ? 'Dismiss' : 'Revoke'
                 }}</Button>

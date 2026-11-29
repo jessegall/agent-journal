@@ -15,7 +15,7 @@ use App\Support\ActorReference;
  */
 final readonly class AgentActivity implements AutoAssignmentActivity
 {
-    public function mayTakeWork(ActorReference $actor): bool
+    public function canTakeWork(ActorReference $actor): bool
     {
         $agent = Agent::query()->find($actor->id);
 

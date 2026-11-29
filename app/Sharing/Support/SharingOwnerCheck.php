@@ -17,6 +17,6 @@ final readonly class SharingOwnerCheck implements VisibilityCheck
 
     public function allows(Actor $actor): bool
     {
-        return $this->policy->mayManage($actor);
+        return $this->policy->canManage($actor);
     }
 }

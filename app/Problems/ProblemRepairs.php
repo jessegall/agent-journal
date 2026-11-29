@@ -176,7 +176,7 @@ final readonly class ProblemRepairs
         CarbonImmutable $now,
     ): Generator {
         $problem = $target->problem;
-        $this->preferences->assertMayFix($problem);
+        $this->preferences->assertCanFix($problem);
         $release = $target->release();
 
         // The upgrade runs as the journal's host control, through the audited edge CoreCommands declares.

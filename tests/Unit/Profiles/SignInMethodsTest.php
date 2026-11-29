@@ -43,7 +43,7 @@ final class SignInMethodsTest extends TestCase
         $protocols->for('codex', SignInMethod::ProviderToken);
     }
 
-    public function test_only_a_token_and_a_key_are_secret_and_checking_one_says_it_may_send_a_request(): void
+    public function test_only_a_token_and_a_key_are_secret_and_checking_one_says_it_can_send_a_request(): void
     {
         $secrets = array_filter(SignInMethod::cases(), fn (SignInMethod $method) => $method->isSecret());
         $protocols = $this->app->make(SignInProtocols::class);

@@ -63,7 +63,7 @@ final class HoldAccountUsesTest extends TestCase
         $this->actAsOwner();
     }
 
-    public function test_an_agent_may_neither_read_nor_maintain_account_uses(): void
+    public function test_an_agent_can_neither_read_nor_maintain_account_uses(): void
     {
         $account = $this->account();
         $this->actAsAgent();

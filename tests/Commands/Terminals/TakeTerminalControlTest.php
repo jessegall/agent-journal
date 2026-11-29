@@ -71,7 +71,7 @@ final class TakeTerminalControlTest extends TestCase
         );
     }
 
-    public function test_an_actor_who_may_only_inspect_is_refused_control(): void
+    public function test_an_actor_who_can_only_inspect_is_refused_control(): void
     {
         $runtime = $this->controllableRuntime();
         $interest = $this->openInterest($runtime);

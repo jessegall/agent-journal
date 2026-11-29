@@ -70,7 +70,7 @@ final readonly class ProjectOwner
     /**
      * Whether a record of this owner may be joined to one of the other: both of one project, or the other Global.
      */
-    public function mayJoin(self $other): bool
+    public function canJoin(self $other): bool
     {
         if ($other->isGlobal()) {
             return true;

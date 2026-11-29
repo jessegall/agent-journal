@@ -68,7 +68,7 @@ final class HookAnswerOriginTest extends TestCase
         $this->assertSame([$fact, $command], $wrapped->effects());
     }
 
-    public function test_a_push_and_a_line_may_follow_a_denial(): void
+    public function test_a_push_and_a_line_can_follow_a_denial(): void
     {
         $state = $this->createStub(AgentState::class);
         $line = new ContextLine(AgentText::of('texts.line'));

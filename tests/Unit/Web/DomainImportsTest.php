@@ -81,7 +81,7 @@ final class DomainImportsTest extends TestCase
     }
 
     #[TimeLimit(10, 'It starts the node import check over every domain of the project.')]
-    public function test_every_domain_of_the_project_imports_only_what_it_may(): void
+    public function test_every_domain_of_the_project_imports_only_what_it_can(): void
     {
         $owners = [];
 

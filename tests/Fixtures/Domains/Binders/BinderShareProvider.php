@@ -29,7 +29,7 @@ final class BinderShareProvider implements ShareRecordProvider
 
     public function __construct(private readonly BinderPublications $publications) {}
 
-    public function mayDisclose(RecordIdentity $record): bool
+    public function canDisclose(RecordIdentity $record): bool
     {
         return ! in_array($record->id, [self::INELIGIBLE_ID, self::HIDDEN_ROOT_ID], true);
     }
@@ -48,10 +48,10 @@ final class BinderShareProvider implements ShareRecordProvider
     {
         DB::select('select 1');
         $eligible = array_values(
-            array_filter($read->targets, fn (RecordIdentity $target) => $this->mayDisclose($target)),
+            array_filter($read->targets, fn (RecordIdentity $target) => $this->canDisclose($target)),
         );
         $ineligible = array_values(
-            array_filter($read->targets, fn (RecordIdentity $target) => ! $this->mayDisclose($target)),
+            array_filter($read->targets, fn (RecordIdentity $target) => ! $this->canDisclose($target)),
         );
 
         return new ShareRecords(array_map($this->card(...), $eligible), $ineligible, null);

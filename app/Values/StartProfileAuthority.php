@@ -30,7 +30,7 @@ final readonly class StartProfileAuthority implements AuthoritySource
         return "revision {$this->profile->revision} of profile {$this->profile->key->key}";
     }
 
-    public function mayRunApplicationCommands(): bool
+    public function canRunApplicationCommands(): bool
     {
         return true;
     }

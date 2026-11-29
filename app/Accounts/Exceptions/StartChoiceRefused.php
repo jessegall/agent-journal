@@ -11,9 +11,9 @@ use App\Engine\Enums\RefusalCode;
 use RuntimeException;
 
 /**
- * A model or effort for new chats that the account's driver does not offer.
+ * A model or effort for new agents that the account's driver does not offer.
  */
-final class NewChatChoiceRefused extends RuntimeException implements CodedRefusal, CommandRefusal
+final class StartChoiceRefused extends RuntimeException implements CodedRefusal, CommandRefusal
 {
     use RendersRefusal;
 

@@ -132,7 +132,7 @@ final readonly class ProblemPreferences
      *
      * @throws ProblemRefused
      */
-    public function assertMayFix(Problem $problem): void
+    public function assertCanFix(Problem $problem): void
     {
         if ($this->isIgnored($problem, $this->admission->owner())) {
             throw ProblemRefused::unavailable();

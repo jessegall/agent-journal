@@ -60,7 +60,7 @@ final class HookRepliesTest extends TestCase
         );
     }
 
-    public function test_only_the_program_may_read_the_key_and_the_reply_file_is_shared(): void
+    public function test_only_the_program_can_read_the_key_and_the_reply_file_is_shared(): void
     {
         [$replyFile, $keyFile] = $this->app->make(HookReplies::class)->filesFor(
             ClaudeCodeAdapter::class,

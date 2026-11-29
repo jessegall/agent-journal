@@ -34,7 +34,7 @@ final readonly class ReportShareProvider implements ShareRecordProvider
 
     public function __construct(private PublicCommentResolver $comments) {}
 
-    public function mayDisclose(RecordIdentity $record): bool
+    public function canDisclose(RecordIdentity $record): bool
     {
         return $record->type === Report::linkType() && Report::query()->sharedPublished()->whereKey(
             $record->id,

@@ -139,7 +139,7 @@ final readonly class WriteAssignments implements
     {
         $this->providers->assertPublic($record->type);
         $this->transaction->assertOpen();
-        $this->assertMayUnassign();
+        $this->assertCanUnassign();
         $this->providers->recordProvider($record->type)->requireAssignable($record);
 
         if ($this->store->lockCurrent($record)->isEmpty()) {
@@ -190,7 +190,7 @@ final readonly class WriteAssignments implements
     public function unassignUnfinished(AssignmentReference $expectedRoot, Closure $records): AssignmentResult
     {
         $this->transaction->assertOpen();
-        $this->assertMayUnassign();
+        $this->assertCanUnassign();
         [$group, $finished] = $this->checkedGroup($records);
         $this->store->lockExpected($group->root, $expectedRoot);
 
@@ -248,7 +248,7 @@ final readonly class WriteAssignments implements
     /**
      * Authorizes the caller for the write, then checks the recipient may hold work, before anything changes.
      */
-    private function assertMayUnassign(): void
+    private function assertCanUnassign(): void
     {
         $this->authorizer->authorize(
             AssignmentRecipientPolicy::class,

@@ -114,7 +114,7 @@ final class RequestProjectReadTest extends TestCase
         );
     }
 
-    public function test_a_signed_in_member_who_is_not_the_owner_may_not_read_the_project(): void
+    public function test_a_signed_in_member_who_is_not_the_owner_can_not_read_the_project(): void
     {
         $this->ownedBy(8);
         $this->app->make(CurrentActorSetter::class)->set(
