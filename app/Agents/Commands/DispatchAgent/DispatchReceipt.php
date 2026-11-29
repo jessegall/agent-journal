@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\DispatchAgent;
 
+use App\Agents\Contracts\DispatchAnswer;
 use App\Projects\Enums\WorkspaceMode;
 
 /**
  * The helper a parent dispatched: the agent and its session, and where it works and what it may do there, as the
  * parent's chat names the start.
  */
-final readonly class DispatchReceipt
+final readonly class DispatchReceipt implements DispatchAnswer
 {
     public function __construct(
         public string $agentId,
@@ -20,6 +21,19 @@ final readonly class DispatchReceipt
         public WorkspaceMode $mode,
         public bool $writes,
     ) {}
+
+    public function fields(): array
+    {
+        return [
+            'status' => 'started',
+            'agent_id' => $this->agentId,
+            'session_id' => $this->sessionId,
+            'project_id' => $this->projectId,
+            'environment_id' => $this->environmentId,
+            'workspace_mode' => $this->mode->value,
+            'access' => $this->writes ? 'reads and writes' : 'reads only',
+        ];
+    }
 
     /**
      * The start as the parent reads it: where the helper works, in which mode, and whether it may write.

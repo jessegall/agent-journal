@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\DispatchAgent;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\Contracts\DispatchAnswer;
 use App\Agents\Exceptions\DispatchRefused;
 use App\Agents\HelperStarts;
 use App\Bus\Contracts\CommandHandler;
@@ -32,7 +33,7 @@ final readonly class DispatchAgentHandler implements CommandHandler
         private HelperStarts $helpers,
     ) {}
 
-    public function handle(DispatchAgentCommand $command): DispatchReceipt|DispatchPending
+    public function handle(DispatchAgentCommand $command): DispatchAnswer
     {
         $actor = $this->actors->actor();
         $parent = $actor->isAgent() ? Agent::query()->findOrFail($actor->id) : null;

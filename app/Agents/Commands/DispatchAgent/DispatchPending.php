@@ -4,11 +4,18 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\DispatchAgent;
 
+use App\Agents\Contracts\DispatchAnswer;
+
 /**
  * A helper asked for on another project, waiting for its owner: the request the owner approves or declines, and the
  * digest of exactly what was asked.
  */
-final readonly class DispatchPending
+final readonly class DispatchPending implements DispatchAnswer
 {
     public function __construct(public string $requestId, public string $digest) {}
+
+    public function fields(): array
+    {
+        return ['status' => 'waiting_for_owner_approval', 'dispatch_request_id' => $this->requestId];
+    }
 }

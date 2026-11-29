@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\DispatchAgent;
 
+use App\Agents\Contracts\DispatchAnswer;
 use App\Agents\Enums\AccessType;
 use App\Attributes\Commands\Authorize;
 use App\Attributes\Commands\RetainedActorRequestKey;
@@ -19,7 +20,7 @@ use App\Values\ProfileKey;
  * parent is the agent that asks. The answer is the helper's receipt, naming where it works, or the request waiting for
  * the owner when the helper would work in another project.
  *
- * @extends Command<DispatchReceipt|DispatchPending>
+ * @extends Command<DispatchAnswer>
  */
 #[Authorize(AgentPolicy::class, AccessType::Create)]
 #[RetainedActorRequestKey(answerDays: 30)]
