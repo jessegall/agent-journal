@@ -23,5 +23,5 @@ Route::middleware(['web', 'auth', 'journal.user'])->prefix('comments')->name('co
     Route::post('post', PostCommentController::class)->name('post');
     Route::get('list', ListCommentsController::class)->name('list');
     Route::get('location', CommentLocationController::class)->name('location');
-    Route::post('file-tell', SendFileCommentController::class)->middleware('throttle:20,1')->name('file-tell');
+    Route::post('file-notify', SendFileCommentController::class)->middleware('throttle:20,1')->name('file-notify');
 });

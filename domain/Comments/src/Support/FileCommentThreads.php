@@ -57,7 +57,7 @@ final readonly class FileCommentThreads implements FileComments
 
     public function messageAddress(): string
     {
-        return route('comments.file-tell', absolute: false);
+        return route('comments.file-notify', absolute: false);
     }
 
     /**
