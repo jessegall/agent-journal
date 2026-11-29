@@ -27,7 +27,6 @@ final class ImportsRetryPostTest extends GuardedRouteEntryTestCase
             ->parameters([
                 'import' => $import,
             ])
-            ->reply(RetryProjectImportCommand::class, null)
             ->expects(RetryProjectImportCommand::class, [
                 'importId' => $import,
             ]);

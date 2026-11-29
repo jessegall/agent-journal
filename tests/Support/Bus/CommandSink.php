@@ -49,8 +49,9 @@ final class CommandSink implements CommandEnd
             return $this->replies[$call->name()];
         }
 
+        // A handler that yields declares its result only in its command's doc type, so it is sunk with no reply.
         foreach ($this->returnTypeOf($call->name()) as $type) {
-            if (! $type->isVoid() && ! $type->accepts(null)) {
+            if (! $type->isVoid() && ! $type->isNamedAs(Generator::class) && ! $type->accepts(null)) {
                 throw SunkReplyRefused::missing($call->name(), $type->text);
             }
         }
