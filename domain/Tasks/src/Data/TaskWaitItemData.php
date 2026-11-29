@@ -39,10 +39,10 @@ final class TaskWaitItemData extends Data
             'number' => $link->number === null ? null : (string) $link->number,
             'title' => $link->title,
             'state' => $link->status,
-            'waivedAt' => $link->skippedAt?->toIso8601String(),
-            'waivedByType' => $link->skippedBy?->type,
-            'waivedById' => $link->skippedBy?->id,
-            'waiveReason' => $link->skipReason,
+            'skippedAt' => $link->skippedAt?->toIso8601String(),
+            'skippedByType' => $link->skippedBy?->type,
+            'skippedById' => $link->skippedBy?->id,
+            'skipReason' => $link->skipReason,
         ], fn (mixed $itemValue) => $itemValue !== null));
     }
 }

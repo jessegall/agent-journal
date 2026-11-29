@@ -48,7 +48,7 @@ const durations = [
 
 const minutes = ref<number>(10080);
 
-const confirm = useForm({ previewId: '', previewChecksum: '', minutes: 10080 });
+const confirm = useForm({ previewId: '', previewDigest: '', minutes: 10080 });
 
 function confirmTo(url: string): void {
     const saved = props.data.savedPreview;
@@ -58,7 +58,7 @@ function confirmTo(url: string): void {
     }
 
     confirm.previewId = saved.id;
-    confirm.previewChecksum = saved.digest;
+    confirm.previewDigest = saved.digest;
     confirm.minutes = minutes.value;
     confirm.post(url, {
         headers: { 'Idempotency-Key': crypto.randomUUID() },

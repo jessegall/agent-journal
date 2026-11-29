@@ -225,7 +225,7 @@ final class EventPayloads
             ],
             EvidenceFoundInvalid::class => [
                 'fields' => [
-                    'assessmentId' => 'string',
+                    'resultId' => 'string',
                     'partRunId' => 'string',
                     'actorType' => 'string',
                     'actorId' => 'string',

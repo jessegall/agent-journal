@@ -183,7 +183,7 @@ final class Document extends JournalModel implements
 
         return PublicationCard::from([
             ...$this->card->all(),
-            'snippet' => $matchingRevision->excerptFor($words),
+            'excerpt' => $matchingRevision->excerptFor($words),
             'foundIn' => "revision {$matchingRevision->number}",
         ]);
     }

@@ -78,7 +78,7 @@ final class ScriptGraph
         $digest = hash('sha256', json_encode($this->definitions, JSON_THROW_ON_ERROR));
 
         return CompiledScript::from([
-            'sourceHash' => $sourceDigest,
+            'sourceDigest' => $sourceDigest,
             'handlers' => $handlers,
             'instructions' => $this->instructions,
             'definitionDigest' => $digest,

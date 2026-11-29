@@ -197,7 +197,7 @@ final class Report extends JournalModel implements
     {
         return PublicationCard::from([
             ...$this->card->all(),
-            'snippet' => $this->excerptFor($words),
+            'excerpt' => $this->excerptFor($words),
             'foundIn' => 'report',
         ]);
     }

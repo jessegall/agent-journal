@@ -656,7 +656,7 @@ final class ActivateProfilesTest extends TestCase
     {
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
         $this->app->make(CommandBus::class)->run(new ActivateProfilesCommand(TestProposals::of(
-            TestProposals::profile(self::EXECUTOR, ProfileBase::writingSubagent(), withheldGrants: $refused),
+            TestProposals::profile(self::EXECUTOR, ProfileBase::writingSubagent(), refusedGrants: $refused),
             TestProposals::profile(self::WRITER, ProfileBase::writingSubagent()),
         )));
     }

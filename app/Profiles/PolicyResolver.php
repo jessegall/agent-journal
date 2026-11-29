@@ -57,7 +57,7 @@ final readonly class PolicyResolver
             $this->stopConditions($profile),
             $this->execution($profile),
             ProfileProvenance::from([
-                'configuration_hash' => $configurationDigest,
+                'configuration_digest' => $configurationDigest,
                 'origins' => [
                     ['field' => 'preferredDriver', 'origin' => PolicyOriginType::Profile],
                     ['field' => 'access', 'origin' => self::originOf($project, $profile->override)],

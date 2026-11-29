@@ -190,7 +190,7 @@ final readonly class TaskPageBuilder implements PageBuilder
 
         return TaskWaitActionsData::from([
             'canEdit' => ! $hasEnded && in_array(AccessType::Edit, $allowed, true),
-            'canWaive' => ! $hasEnded && in_array(AccessType::Admin, $allowed, true),
+            'canSkip' => ! $hasEnded && in_array(AccessType::Admin, $allowed, true),
             'choices' => array_values(array_map(
                 fn (TaskCard $card) => TaskWaitChoiceData::ofCard($card),
                 array_filter($choices, fn (TaskCard $card) => $card->id !== $taskId),

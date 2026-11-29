@@ -20,7 +20,7 @@ trait ReadsConfirmedPreview
                 'string',
                 'ulid',
             ],
-            'previewChecksum' => [
+            'previewDigest' => [
                 'required',
                 'string',
                 'size:64',
@@ -35,6 +35,6 @@ trait ReadsConfirmedPreview
 
     public function previewDigest(): string
     {
-        return $this->string('previewChecksum')->toString();
+        return $this->string('previewDigest')->toString();
     }
 }

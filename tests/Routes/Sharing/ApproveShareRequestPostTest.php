@@ -51,7 +51,7 @@ final class ApproveShareRequestPostTest extends GuardedRouteEntryTestCase
         return RouteCall::as(Caller::User)
             ->parameters(['share' => $share->id])
             ->headers(['Idempotency-Key' => 'share-1'])
-            ->payload(['previewId' => $preview->previewId, 'previewChecksum' => $preview->checksum])
+            ->payload(['previewId' => $preview->previewId, 'previewDigest' => $preview->checksum])
             ->reply(ApproveShareRequestCommand::class, new ShareSummary(
                 $share->id,
                 $share->number,
@@ -60,7 +60,7 @@ final class ApproveShareRequestPostTest extends GuardedRouteEntryTestCase
             ->expects(ApproveShareRequestCommand::class, [
                 'shareId' => $share->id,
                 'previewId' => $preview->previewId,
-                'previewChecksum' => $preview->checksum,
+                'previewDigest' => $preview->checksum,
                 'requestKey' => 'share-1',
             ]);
     }

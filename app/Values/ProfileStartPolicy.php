@@ -54,7 +54,7 @@ final class ProfileStartPolicy extends Data
             StopConditions::from(['conditions' => $type->defaultStopConditions()]),
             self::defaultExecution($type),
             ProfileProvenance::from([
-                'configuration_hash' => $configurationDigest,
+                'configuration_digest' => $configurationDigest,
                 'origins' => array_map(fn (string $field) => FieldOrigin::from([
                     'field' => $field,
                     'origin' => PolicyOriginType::GlobalDefault,

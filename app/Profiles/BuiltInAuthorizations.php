@@ -46,7 +46,7 @@ final class BuiltInAuthorizations
         return ProfileAuthorization::from([
             'type' => AuthorizationType::Policies,
             'grants' => $grants,
-            'denied_commands' => [],
+            'refused_commands' => [],
             'reads' => $orientation,
         ]);
     }

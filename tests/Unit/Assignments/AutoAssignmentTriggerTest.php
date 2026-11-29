@@ -63,7 +63,7 @@ final class AutoAssignmentTriggerTest extends TestCase
             fn (ActorReference $actor): bool => $actor->id !== TestIds::of(25),
         );
         $providers = $this->mock(AssignmentProviders::class);
-        $providers->shouldReceive('recordOwner', 'poolOwner')->andReturn('Tasks');
+        $providers->shouldReceive('recordOwner', 'candidatesOwner')->andReturn('Tasks');
         $providers->shouldReceive('activity')->andReturn($activity);
         $providers->shouldReceive('autoAssignerClass')->andReturn(AutoAssigner::class);
     }
