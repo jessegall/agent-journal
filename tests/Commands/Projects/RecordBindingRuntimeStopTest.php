@@ -96,6 +96,9 @@ final class RecordBindingRuntimeStopTest extends TestCase
 
     private function bindingOf(string $binding): ProjectBinding
     {
-        return ProjectBinding::query()->findOrFail($binding);
+        // Read as the connected folders page reads it, with its leases.
+        $page = ProjectBinding::findPageAfter(null)->items();
+
+        return array_values(array_filter($page, fn (ProjectBinding $row) => $row->id === $binding))[0];
     }
 }

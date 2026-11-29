@@ -31,6 +31,7 @@ use App\Projects\Values\BindingFolder;
 use App\Projects\Values\PresenceReceipt;
 use App\Projects\Values\ProjectWorkspace;
 use App\Projects\Values\ProviderEligibility;
+use App\Reads\Values\RelationRead;
 use App\Records\Contracts\ReadableModel;
 use App\Support\TextSearch;
 use App\Values\BindingDocker;
@@ -634,7 +635,14 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
      */
     public static function findPageAfter(string|null $cursor): CursorPaginator
     {
-        return self::query()->with(['project', 'environment', 'host', 'leases'])->oldestFirst()
+        return self::query()
+            ->with([
+                'project',
+                'environment',
+                'host',
+                'leases' => RelationRead::complete(max: BindingRuntimeLease::LISTED_MAXIMUM)->constraint(),
+            ])
+            ->oldestFirst()
             ->cursorPaginate(self::PAGE_LIMIT, cursor: $cursor);
     }
 
