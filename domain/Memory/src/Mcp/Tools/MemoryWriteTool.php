@@ -9,7 +9,7 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Tools\JournalWriteTool;
 
-#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingHelper)]
+#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingSubagent)]
 abstract class MemoryWriteTool extends JournalWriteTool
 {
     final protected function present(mixed $memoryId): ToolResult

@@ -32,7 +32,7 @@ final class PlanSkill implements Skill
 
     public function condition(): SkillCondition
     {
-        return Conditions::any(Conditions::dispatchesWork(), Conditions::profileBases(ProfileBase::writingHelper()));
+        return Conditions::any(Conditions::dispatchesWork(), Conditions::profileBases(ProfileBase::writingSubagent()));
     }
 
     public function sections(): SkillSections

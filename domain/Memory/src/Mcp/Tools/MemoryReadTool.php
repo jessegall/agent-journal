@@ -19,7 +19,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsReadOnly]
 #[Name(MemoryReadResult::TOOL)]
 #[Description('Read the text, weight, and revision of one of your memories.')]
-#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingHelper)]
+#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingSubagent)]
 final class MemoryReadTool extends JournalReadTool
 {
     public function __construct(private readonly MemoryReadResult $memories) {}

@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\Octane;
 
-use App\Bus\RunningCommand;
+use App\Bus\OpenCommandTransaction;
 
 /**
  * A class listener that records the running command it was built with, a service scoped to each request.
  */
 final class ContainerRecordingListener
 {
-    public static RunningCommand|null $running = null;
+    public static OpenCommandTransaction|null $openTransaction = null;
 
-    public function __construct(RunningCommand $running)
+    public function __construct(OpenCommandTransaction $openTransaction)
     {
-        self::$running = $running;
+        self::$openTransaction = $openTransaction;
     }
 
     public function handle(): void {}

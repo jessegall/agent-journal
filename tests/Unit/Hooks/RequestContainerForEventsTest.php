@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Hooks;
 
-use App\Bus\RunningCommand;
+use App\Bus\OpenCommandTransaction;
 use App\Support\Octane\RequestEventContainer;
 use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Fixtures\Hooks\Octane\ContainerRecordingListener;
@@ -20,14 +20,14 @@ final class RequestContainerForEventsTest extends TestCase
     {
         $events = $this->app->make(Dispatcher::class);
         $events->listen('octane.sandbox-check', ContainerRecordingListener::class);
-        $workerCommand = $this->app->make(RunningCommand::class);
+        $workerCommand = $this->app->make(OpenCommandTransaction::class);
         $sandbox = clone $this->app;
         $sandbox->forgetScopedInstances();
 
         new RequestEventContainer()->handle((object) ['sandbox' => $sandbox]);
         $events->dispatch('octane.sandbox-check');
 
-        $this->assertSame($sandbox->make(RunningCommand::class), ContainerRecordingListener::$running);
-        $this->assertNotSame($workerCommand, ContainerRecordingListener::$running);
+        $this->assertSame($sandbox->make(OpenCommandTransaction::class), ContainerRecordingListener::$openTransaction);
+        $this->assertNotSame($workerCommand, ContainerRecordingListener::$openTransaction);
     }
 }

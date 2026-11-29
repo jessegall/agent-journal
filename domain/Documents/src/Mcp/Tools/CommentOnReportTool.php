@@ -23,7 +23,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[Name('reports_comment')]
 #[Dispatches(CommentOnReportCommand::class)]
 #[Description('Add an attributed comment to a report.')]
-#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingHelper, DiscoveryProfile::ReadOnlyHelper)]
+#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingSubagent, DiscoveryProfile::ReadOnlySubagent)]
 final class CommentOnReportTool extends JournalWriteTool
 {
     use PublicationArguments;

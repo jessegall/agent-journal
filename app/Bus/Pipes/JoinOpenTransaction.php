@@ -8,8 +8,8 @@ use App\Bus\Contracts\Pipe;
 use App\Bus\Enums\TransactionIsolation;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\Exceptions\CommandTransactionMismatch;
+use App\Bus\OpenCommandTransaction;
 use App\Bus\OuterTransactionOwner;
-use App\Bus\RunningCommand;
 use App\Bus\Values\CommandOutcome;
 use App\Bus\Values\CommandTransactionRun;
 use App\Support\ActiveEventUnits;
@@ -25,7 +25,7 @@ final readonly class JoinOpenTransaction implements Pipe
 {
     public function __construct(
         private ConnectionInterface $database,
-        private RunningCommand $running,
+        private OpenCommandTransaction $openTransaction,
         private EventUnitLifecycle $lifecycle,
         private ActiveEventUnits $units,
         private OuterTransactionOwner $outerOwner,
@@ -38,16 +38,16 @@ final readonly class JoinOpenTransaction implements Pipe
     {
         $joined = $run->inIsolation($this->joinableIsolation($run));
 
-        if (! $this->running->isRunning() && ! $this->isEnlisted()) {
+        if (! $this->openTransaction->isRunning() && ! $this->isEnlisted()) {
             throw CommandTransactionMismatch::notEnlisted($run->name());
         }
 
-        if (! $this->running->isRunning() && $this->isUnownedOuterTransaction()) {
+        if (! $this->openTransaction->isRunning() && $this->isUnownedOuterTransaction()) {
             return $this->lifecycle->run($this->database, $run->name(), fn () => $next($joined), fn () => null, fn () => null);
         }
 
-        return $this->lifecycle->within($this->database, fn () => $this->running->isRunning()
-            ? new CommandOutcome($this->running->joined($run->call, fn () => $run->runCommand()->reply))
+        return $this->lifecycle->within($this->database, fn () => $this->openTransaction->isRunning()
+            ? new CommandOutcome($this->openTransaction->joined($run->call, fn () => $run->runCommand()->reply))
             : $next($joined));
     }
 
@@ -57,9 +57,9 @@ final readonly class JoinOpenTransaction implements Pipe
      */
     private function joinableIsolation(CommandTransactionRun $run): TransactionIsolation
     {
-        $open = $this->running->isolation() ?? (string) $this->database->scalar('SHOW transaction_isolation');
+        $open = $this->openTransaction->isolation() ?? (string) $this->database->scalar('SHOW transaction_isolation');
 
-        if (! $this->running->isRunning() && $this->openTransactionHasNoLimits()) {
+        if (! $this->openTransaction->isRunning() && $this->openTransactionHasNoLimits()) {
             throw CommandTransactionMismatch::for(
                 $run->name(),
                 'the open transaction has no lock and statement limits; open it through the bus or the stack transaction',
@@ -67,7 +67,7 @@ final readonly class JoinOpenTransaction implements Pipe
         }
 
         if ($open !== $run->isolation->value) {
-            $outer = $this->running->name() ?? 'code outside the bus';
+            $outer = $this->openTransaction->name() ?? 'code outside the bus';
 
             throw CommandTransactionMismatch::for(
                 $run->name(),

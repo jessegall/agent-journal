@@ -11,11 +11,11 @@ use Illuminate\Container\Attributes\Scoped;
 use Throwable;
 
 /**
- * The command whose transaction is open in this request: its name and isolation, whether a command is running, and
- * which joined command failed, if one did. Scoped, so a worker serving the next request starts with none.
+ * The command transaction open in this request: the command that opened it, its isolation, and which command joined
+ * to it failed, if one did. Scoped, so a worker serving the next request starts with none.
  */
 #[Scoped]
-final class RunningCommand
+final class OpenCommandTransaction
 {
     private string|null $command = null;
 

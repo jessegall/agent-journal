@@ -22,7 +22,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[Name('reminders_finish')]
 #[Dispatches(FinishReminderCommand::class)]
 #[Description('Mark one of your open reminders done.')]
-#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingHelper)]
+#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingSubagent)]
 final class FinishReminderTool extends JournalWriteTool
 {
     protected function writeSchema(JsonSchema $schema): array

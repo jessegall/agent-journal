@@ -71,8 +71,8 @@ final readonly class BeginAttempt implements Pipe
 
                     return $next($run);
                 },
-                fn () => $this->database->commit(),
-                fn () => $this->database->rollBack(),
+                $this->database->commit(...),
+                $this->database->rollBack(...),
             );
         } catch (QueryException $failure) {
             if (in_array($failure->getCode(), self::TIMED_OUT_CODES, true)) {

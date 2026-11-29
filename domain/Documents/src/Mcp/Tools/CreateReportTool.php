@@ -25,7 +25,7 @@ use PhpOption\None;
 #[Name('reports_create')]
 #[Dispatches(CreateReportCommand::class)]
 #[Description('File a report from text or one sealed upload.')]
-#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingHelper, DiscoveryProfile::ReadOnlyHelper)]
+#[VisibleToProfiles(DiscoveryProfile::MainAgent, DiscoveryProfile::WritingSubagent, DiscoveryProfile::ReadOnlySubagent)]
 final class CreateReportTool extends JournalWriteTool
 {
     use PublicationArguments;
