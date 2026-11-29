@@ -1,0 +1,144 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Expr\NullsafeMethodCall;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+
+/**
+ * The calls of a file nested the ways the code refuses: a row read passed straight into another call, a call on a row
+ * read in the same expression, and a null-safe call on another call's result. Each is a line and what to do instead.
+ *
+ * @implements FileScan<array{line: int, fault: string}>
+ */
+final readonly class NestedCallScan implements FileScan
+{
+    private const string ROW_READS = '/^(find\w*|first\w*|sole\w*|value|get|pluck|all|count|exists)$/';
+
+    private const string ONE_ROW_READS = '/^(find\w*|first\w*|sole\w*)$/';
+
+    /**
+     * What an optional row answers to: a transform of the option, not an action on the row.
+     */
+    private const string OPTION_METHODS = '/^(map|flatMap|filter|getOrElse|getOrCall|getOrThrow|isDefined|isEmpty|forAll|orElse|get)$/';
+
+    public function key(): string
+    {
+        return 'nested-calls-1';
+    }
+
+    public function findingsIn(ParsedFile $file): array
+    {
+        $found = new NodeFinder()->find($file->statements, fn (Node $node) => self::isCall($node) || $node instanceof New_);
+        $findings = [];
+
+        foreach ($found as $call) {
+            array_push($findings, ...self::faultsOf($call));
+        }
+
+        return $findings;
+    }
+
+    /**
+     * @return list<array{line: int, fault: string}>
+     */
+    private static function faultsOf(Node $call): array
+    {
+        $faults = [];
+
+        if ($call instanceof NullsafeMethodCall && self::isCall($call->var)) {
+            $faults[] = ['line' => $call->getStartLine(), 'fault' => "a null-safe call on a call's result: bind the "
+                .'result, leave early when it is missing, then call'];
+        }
+
+        if ($call instanceof MethodCall && self::readsOneRow($call->var) && ! self::isOptionCall($call)) {
+            $faults[] = ['line' => $call->getStartLine(), 'fault' => 'a call on a row read in one expression: name the '
+                .'pair as a method that takes the id, such as markMessageDelivered($id)'];
+        }
+
+        if (! $call instanceof MethodCall && ! $call instanceof NullsafeMethodCall && ! $call instanceof StaticCall
+            && ! $call instanceof New_) {
+            return $faults;
+        }
+
+        if ($call->isFirstClassCallable()) {
+            return $faults;
+        }
+
+        foreach ($call->getArgs() as $argument) {
+            if (self::readsRows($argument->value)) {
+                $faults[] = ['line' => $argument->value->getStartLine(), 'fault' => 'a row read passed straight into '
+                    .'another call: bind it to a variable first'];
+            }
+        }
+
+        return $faults;
+    }
+
+    private static function isCall(Node $node): bool
+    {
+        return $node instanceof MethodCall || $node instanceof NullsafeMethodCall || $node instanceof StaticCall;
+    }
+
+    /**
+     * Whether the expression is a query chain that ends in a read: it starts at query() and its last call reads rows.
+     */
+    private static function readsRows(Node $node): bool
+    {
+        return self::isNamedCall($node, self::ROW_READS) && self::startsAtQuery($node);
+    }
+
+    /**
+     * Whether the expression reads one row: a query chain or a model's static finder whose last call finds one row.
+     */
+    private static function readsOneRow(Node $node): bool
+    {
+        return self::isNamedCall($node, self::ONE_ROW_READS)
+            && (self::isModelFinder($node) || self::startsAtQuery($node));
+    }
+
+    private static function isNamedCall(Node $node, string $pattern): bool
+    {
+        return self::isCall($node) && $node->name instanceof Node\Identifier
+            && preg_match($pattern, $node->name->toString()) === 1;
+    }
+
+    private static function isOptionCall(MethodCall $call): bool
+    {
+        return $call->name instanceof Node\Identifier && preg_match(self::OPTION_METHODS, $call->name->toString()) === 1;
+    }
+
+    /**
+     * Whether the call is a model's own static finder: a class in a Models namespace or, inside a model, self or static.
+     */
+    private static function isModelFinder(Node $node): bool
+    {
+        if (! $node instanceof StaticCall || ! $node->class instanceof Node\Name) {
+            return false;
+        }
+
+        $class = $node->class->toString();
+
+        return str_contains($class, '\\Models\\') || in_array($class, ['self', 'static'], true);
+    }
+
+    /**
+     * Whether a call chain starts at a model's query().
+     */
+    private static function startsAtQuery(Node $node): bool
+    {
+        while (self::isCall($node) && ! $node instanceof StaticCall) {
+            $node = $node->var;
+        }
+
+        return $node instanceof StaticCall && $node->name instanceof Node\Identifier
+            && $node->name->toString() === 'query';
+    }
+}
