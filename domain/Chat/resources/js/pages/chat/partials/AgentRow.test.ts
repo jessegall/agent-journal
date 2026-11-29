@@ -43,6 +43,7 @@ describe("AgentRow", () => {
     const chip = row.get('[data-agent-chip="agent-1"]');
 
     expect(row.find("[data-running-strip]").exists()).toBe(true);
+    expect(row.find("[data-agent-pulse]").exists()).toBe(false);
     expect(chip.text()).toContain("Agent 1 · main");
     expect(chip.text()).not.toContain("Working");
     expect(row.get("[data-agent-settings]").text()).toBe("opus · high");

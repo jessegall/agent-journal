@@ -1,61 +1,122 @@
-import { nextTick, onMounted, watch, type Ref, type WatchSource } from "vue";
+import { nextTick, onMounted, onUnmounted, watch, type Ref, type WatchSource } from "vue";
 
-/** How close to the bottom, in pixels, still counts as reading the newest rows. */
-const BOTTOM_MARGIN = 48;
+const ANCHOR_INSET = 16;
+const BOTTOM_MARGIN = 8;
 
-/**
- * Keeps a chat's scroll where the reader expects it: at the bottom when the chat opens and when the reader sends;
- * at the bottom when a row arrives while the reader was there, and left alone when they scrolled up to read; and on
- * the row they were reading when earlier rows load above it.
- */
 export function useChatScroll(
   log: Readonly<Ref<HTMLElement | null>>,
+  content: Readonly<Ref<HTMLElement | null>>,
+  spacer: Readonly<Ref<HTMLElement | null>>,
   rowKeys: WatchSource<string[]>,
-  sentCount: WatchSource<number>,
+  pendingKey: WatchSource<string | undefined>,
+  ownKey: WatchSource<string | undefined>,
 ): void {
-  function toBottom(): void {
-    if (log.value !== null) {
-      log.value.scrollTop = log.value.scrollHeight;
+  let mode: "anchored" | "following" | "free" = "following";
+  let anchor: string | undefined;
+  let ownBeforeSend: string | undefined;
+  let placedAt = 0;
+  let observer: ResizeObserver | undefined;
+
+  function to(element: HTMLElement, top: number): void {
+    element.scrollTop = top;
+    placedAt = element.scrollTop;
+  }
+
+  function scrolled(): void {
+    const element = log.value;
+
+    if (element === null || Math.abs(element.scrollTop - placedAt) < 1) {
+      return;
+    }
+
+    placedAt = element.scrollTop;
+    const atBottom = element.scrollHeight - element.clientHeight - placedAt <= BOTTOM_MARGIN;
+
+    if (!atBottom) {
+      mode = "free";
+    } else if (mode === "free") {
+      mode = anchor === undefined ? "following" : "anchored";
+      place();
     }
   }
 
-  function isAtBottom(element: HTMLElement): boolean {
-    return element.scrollHeight - element.scrollTop - element.clientHeight <= BOTTOM_MARGIN;
-  }
+  function place(): void {
+    const element = log.value;
+    const rows = content.value;
+    const room = spacer.value;
 
-  onMounted(toBottom);
-
-  watch(sentCount, (count, previous) => {
-    if (count > previous) {
-      void nextTick(toBottom);
+    if (element === null || rows === null || room === null || mode === "free") {
+      return;
     }
-  });
 
-  watch(
-    rowKeys,
-    (keys, previous) => {
-      const element = log.value;
+    if (mode === "anchored" && anchor !== undefined) {
+      const row = rows.querySelector<HTMLElement>(`[data-scroll-key="${CSS.escape(anchor)}"]`);
 
-      if (element === null) {
-        return;
-      }
+      if (row !== null) {
+        const top = Math.max(0, row.offsetTop - ANCHOR_INSET);
+        const needed = top + element.clientHeight - rows.offsetHeight;
 
-      const wasAtBottom = isAtBottom(element);
-      const heightBefore = element.scrollHeight;
-      const loadedAbove = previous.length > 0 && keys.at(-1) === previous.at(-1) && keys[0] !== previous[0];
-
-      void nextTick(() => {
-        if (loadedAbove) {
-          element.scrollTop += element.scrollHeight - heightBefore;
+        if (needed > 0) {
+          room.style.height = `${needed}px`;
+          to(element, top);
 
           return;
         }
+      }
+    }
 
-        if (wasAtBottom) {
-          toBottom();
-        }
-      });
-    },
-    { flush: "pre" },
-  );
+    anchor = undefined;
+    mode = "following";
+    room.style.height = "0px";
+    to(element, Math.max(0, element.scrollHeight - element.clientHeight));
+  }
+
+  watch([rowKeys, pendingKey, ownKey], ([keys, sent, own], [previous, lastSent]) => {
+    const element = log.value;
+
+    if (element === null) {
+      return;
+    }
+
+    const heightBefore = element.scrollHeight;
+    const loadedAbove = previous.length > 0 && keys.at(-1) === previous.at(-1) && keys[0] !== previous[0];
+    const justSent = sent !== undefined && sent !== lastSent;
+
+    if (justSent) {
+      mode = "anchored";
+      anchor = sent;
+      ownBeforeSend = own;
+    } else if (sent === undefined && anchor === lastSent) {
+      anchor = own === ownBeforeSend ? undefined : own;
+    }
+
+    void nextTick(() => {
+      if (justSent) {
+        content.value?.querySelector<HTMLElement>(`[data-scroll-key="${CSS.escape(sent)}"]`)
+          ?.classList.add("chat-message-land");
+      }
+
+      if (mode === "free" && loadedAbove) {
+        to(element, element.scrollTop + element.scrollHeight - heightBefore);
+      }
+
+      place();
+    });
+  });
+
+  onMounted(() => {
+    place();
+    log.value?.addEventListener("scroll", scrolled, { passive: true });
+
+    if (typeof ResizeObserver !== "undefined" && content.value !== null && log.value !== null) {
+      observer = new ResizeObserver(place);
+      observer.observe(content.value);
+      observer.observe(log.value);
+    }
+  });
+
+  onUnmounted(() => {
+    log.value?.removeEventListener("scroll", scrolled);
+    observer?.disconnect();
+  });
 }

@@ -70,7 +70,7 @@ vi.mock("./MessageList.vue", () => ({
 }));
 vi.mock("./DockStack.vue", () => ({ default: { template: "<div />" } }));
 vi.mock("./Composer.vue", () => ({
-  default: { name: "Composer", template: '<form aria-label="Composer" />' },
+  default: { name: "Composer", template: '<form aria-label="Composer"><textarea /></form>' },
 }));
 vi.mock("./ConversationMenu.vue", () => ({
   default: { name: "ConversationMenu", template: "<div />" },
@@ -350,16 +350,37 @@ describe("ChatPane", () => {
     expect(row.findComponent({ name: "ConversationMenu" }).exists()).toBe(false);
   });
 
-  it("keeps showing a chat whose start runs as starting after a reload, with its composer", async () => {
+  it("unfolds a new chat’s steps in place and focuses the composer when ready", async () => {
     revealedProps.value = new Set(["window_chat_conversation"]);
     const chat = chatWith("conversation-1", null, false);
     chat.agents[0] = { ...chat.agents[0], status: chatAgentStatus("starting", "Starting the session") };
     const pane = mount(ChatPane, {
+      attachTo: document.body,
       props: { chat, offersChoice: false, loadMore: () => undefined, protectedProp: "window_chat_conversation" },
     });
     await flushPromises();
 
-    expect(pane.find('[aria-label="Composer"]').exists()).toBe(true);
-    expect(pane.get("[data-agent-row]").text()).toContain("Starting the session");
+    expect(pane.find('[aria-label="Composer"]').exists()).toBe(false);
+    expect(pane.find("[data-agent-row]").exists()).toBe(false);
+    const starting = pane.get("[data-chat-starting]");
+    const steps = starting.findAll("ol > li > button");
+    expect(steps.map((step) => step.text())).toEqual(["Preparing", "Starting the agent", "Ready"]);
+    expect(steps[0].attributes("aria-current")).toBe("step");
+    expect(steps[2].attributes("disabled")).toBeDefined();
+    await steps[0].trigger("click");
+    expect(starting.text()).toContain("Working on it");
+
+    await pane.setProps({ chat: {
+      ...chat,
+      agents: [{ ...chat.agents[0], status: chatAgentStatus("verifying", "Verifying") }],
+    } });
+    expect(starting.get('[aria-current="step"]').text()).toBe("Ready");
+    await steps[2].trigger("click");
+    expect(steps.map((step) => step.attributes("aria-expanded"))).toEqual(["false", "false", "true"]);
+
+    await pane.setProps({ chat: chatWith("conversation-1") });
+    await flushPromises();
+    expect(pane.find("[data-chat-starting]").exists()).toBe(false);
+    expect(document.activeElement).toBe(pane.get('[aria-label="Composer"] textarea').element);
   });
 });

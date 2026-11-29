@@ -29,7 +29,8 @@ import Composer from "./Composer.vue";
 import RunningCommand from "./RunningCommand.vue";
 import AgentRow from "./AgentRow.vue";
 import AgentLogPanel from "./AgentLogPanel.vue";
-import DebugLines from "./DebugLines.vue";
+import ChatStarting from "./ChatStarting.vue";
+import { chatRuns } from "../../../chatRuns";
 import VerifyingSessionCard from "./VerifyingSessionCard.vue";
 import RecordPanel from "./RecordPanel.vue";
 import DockStack from "./DockStack.vue";
@@ -184,6 +185,20 @@ function closeSwitch(): void {
  * This view's own entries of the chat, merged by id in order, and paged back on request.
  */
 const timeline = useChatTimeline(conversation);
+
+const startsChat = computed(() => {
+  const state = selected.value?.status.sessionState;
+
+  return !timeline.hasOlder.value && !timeline.entries.value.some((entry) => entry.type === "message") &&
+    (state === "starting" || state === "verifying" || state === "failed" || state === "refused");
+});
+const runs = computed(() => chatRuns(conversation.value?.debugLines ?? [], selected.value?.status.sessionState ?? "idle"));
+
+watch([startsChat, () => conversation.value?.inboxId], ([starting, inbox], [wasStarting, previous]) => {
+  if (!starting && wasStarting && inbox === previous) {
+    focusComposer();
+  }
+});
 
 const paneElement = useTemplateRef<HTMLElement>("paneElement");
 
@@ -427,7 +442,7 @@ watch(isShown, readOnOpen);
       <LayoutEmptyPage :part="chat.noAccounts" />
     </template>
     <template v-else-if="conversation && key">
-      <template v-if="offersChoice && selected">
+      <template v-if="offersChoice && selected && !startsChat">
         <section
           id="chosen-agent-controls"
           :aria-label="`Session controls for ${selected.name}`"
@@ -442,29 +457,84 @@ watch(isShown, readOnOpen);
         </p>
       </template>
       <template v-if="isShown">
-        <MessageList
-          :entries="timeline.entries.value"
-          :has-older="timeline.hasOlder.value"
-          :pending="pending"
-          :refused="refused"
-          :viewer="conversation.viewer"
-          :participants="conversation.participants"
-          :conversation-prop="protectedProp"
-          :inbox-id="conversation.inboxId"
-          :start-wait="startWait"
-          :addressee-name="selected?.name ?? 'the chat'"
-          @retry-delivery="retryDelivery"
-          @reply="(target) => (replyingTo = target)"
-          @older="timeline.loadOlder"
-          @check-again="(intent) => owner?.retry(intent, protectedProp)"
-          @restore="(intentKey) => owner?.restore(intentKey)"
-          @discard="(intentKey) => owner?.discardRecovery(intentKey)"
-          @open-record="openRecord"
+        <ChatStarting
+          v-if="startsChat && selected"
+          :key="conversation.inboxId"
+          :agent="selected"
+          :lines="conversation.debugLines"
+          @open="(lineId) => (agentLogAt = { lineId })"
         />
-        <template v-if="retryRefusal">
-          <p class="text-small text-danger" role="alert">{{ retryRefusal }}</p>
+        <template v-else>
+          <MessageList
+            :key="conversation.inboxId"
+            :runs="runs"
+            :entries="timeline.entries.value"
+            :has-older="timeline.hasOlder.value"
+            :pending="pending"
+            :refused="refused"
+            :viewer="conversation.viewer"
+            :participants="conversation.participants"
+            :conversation-prop="protectedProp"
+            :inbox-id="conversation.inboxId"
+            :start-wait="startWait"
+            :addressee-name="selected?.name ?? 'the chat'"
+            @retry-delivery="retryDelivery"
+            @reply="(target) => (replyingTo = target)"
+            @older="timeline.loadOlder"
+            @check-again="(intent) => owner?.retry(intent, protectedProp)"
+            @restore="(intentKey) => owner?.restore(intentKey)"
+            @discard="(intentKey) => owner?.discardRecovery(intentKey)"
+            @open-record="openRecord"
+            @open-log="(lineId) => (agentLogAt = { lineId })"
+          />
+          <template v-if="retryRefusal">
+            <p class="text-small text-danger" role="alert">{{ retryRefusal }}</p>
+          </template>
+          <template v-if="openedRecord !== null">
+            <RecordPanel :card="openedRecord" @close="closeRecord" />
+          </template>
+          <p role="status" aria-live="polite" class="sr-only">
+            {{ owner?.announcement.value }} {{ arrival }}
+          </p>
+          <template v-if="selected && !offersChoice">
+            <AgentRow
+              :agent="selected"
+              :inbox-id="conversation.inboxId"
+              :seed="conversation.runningCommand"
+              @switch-driver="openSwitch"
+              @session-ended="focusComposer"
+            />
+          </template>
+          <template v-else-if="selected">
+            <RunningCommand
+              :agent="selected"
+              :inbox-id="conversation.inboxId"
+              :seed="conversation.runningCommand"
+            />
+          </template>
+          <SlotSections :sections="chat.dockSections" />
+          <DockStack
+            :key="conversation.inboxId"
+            :dock="conversation.dock"
+            :inbox-id="conversation.inboxId"
+            :load-more="loadMore"
+          />
+          <template v-if="selected">
+            <VerifyingSessionCard :agent="selected" />
+          </template>
+          <Composer
+            :draft-key="key"
+            :agent="agentIdsInChat.length === 1 ? (selected?.id ?? null) : null"
+            :addressee-name="selected?.name ?? null"
+            :session-id="conversation.sessionId"
+            :inbox-id="conversation.inboxId"
+            :replying-to="replyingTo"
+            :conversation-prop="protectedProp"
+            :working-agent="workingAgent"
+            @replied="replyingTo = null"
+            @cancel-reply="replyingTo = null"
+          />
         </template>
-        <DebugLines :lines="conversation.debugLines" @open="(lineId) => (agentLogAt = { lineId })" />
         <template v-if="agentLogAt !== null && selected">
           <AgentLogPanel
             :key="selected.id"
@@ -474,52 +544,6 @@ watch(isShown, readOnOpen);
             @close="agentLogAt = null"
           />
         </template>
-        <template v-if="openedRecord !== null">
-          <RecordPanel :card="openedRecord" @close="closeRecord" />
-        </template>
-        <p role="status" aria-live="polite" class="sr-only">
-          {{ owner?.announcement.value }} {{ arrival }}
-        </p>
-        <template v-if="selected && !offersChoice">
-          <AgentRow
-            :agent="selected"
-            :inbox-id="conversation.inboxId"
-            :seed="conversation.runningCommand"
-            @switch-driver="openSwitch"
-            @technical-details="agentLogAt = { lineId: null }"
-            @session-ended="focusComposer"
-          />
-        </template>
-        <template v-else-if="selected">
-          <RunningCommand
-            :agent="selected"
-            :inbox-id="conversation.inboxId"
-            :seed="conversation.runningCommand"
-          />
-        </template>
-        <SlotSections :sections="chat.dockSections" />
-        <DockStack
-          :key="conversation.inboxId"
-          :dock="conversation.dock"
-          :inbox-id="conversation.inboxId"
-          :load-more="loadMore"
-        />
-        <template v-if="selected">
-          <VerifyingSessionCard :agent="selected" />
-        </template>
-        <!-- The composer never hides: a message to an agent that runs no session asks it for a turn, and it reads the chat first. -->
-        <Composer
-          :draft-key="key"
-          :agent="agentIdsInChat.length === 1 ? (selected?.id ?? null) : null"
-          :addressee-name="selected?.name ?? null"
-          :session-id="conversation.sessionId"
-          :inbox-id="conversation.inboxId"
-          :replying-to="replyingTo"
-          :conversation-prop="protectedProp"
-          :working-agent="workingAgent"
-          @replied="replyingTo = null"
-          @cancel-reply="replyingTo = null"
-        />
         <template v-if="liveStage === 'refused'">
           <p
             role="status"

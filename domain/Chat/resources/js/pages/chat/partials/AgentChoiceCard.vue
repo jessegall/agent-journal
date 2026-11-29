@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Link } from "@inertiajs/vue3";
 import Avatar from "@library/Avatar";
 import Button from "@library/Button";
 import Icon from "@library/Icon";
@@ -19,9 +18,11 @@ const props = defineProps<{ choice: StartDriverChoice; disabled: boolean }>();
 const emit = defineEmits<{ changeDefaults: [] }>();
 
 const LIST_ID = "agent-choice-accounts";
+const ADD_ACCOUNT_ID = "agent-choice-add-account";
 
 const isOpen = ref(false);
 const activeId = ref<string | null>(null);
+const choices = useTemplateRef<HTMLElement>("choices");
 const trigger = useTemplateRef<InstanceType<typeof Button>>("trigger");
 const anchor = computed<HTMLElement | null>(() => trigger.value?.$el ?? null);
 const list = useTemplateRef<InstanceType<typeof ListBox>>("list");
@@ -43,13 +44,15 @@ function optionId(account: StartAccount): string {
   return `${LIST_ID}-${account.account.id}`;
 }
 
-function open(): void {
+async function open(): Promise<void> {
   if (props.disabled) {
     return;
   }
 
   activeId.value = entry.value === undefined ? null : optionId(entry.value);
   isOpen.value = true;
+  await nextTick();
+  choices.value?.focus();
 }
 
 function toggle(): void {
@@ -59,7 +62,7 @@ function toggle(): void {
     return;
   }
 
-  open();
+  void open();
 }
 
 /** Closes the list and gives the focus back to the card. */
@@ -80,6 +83,10 @@ function press(event: KeyboardEvent): void {
   }
 
   const target = event.target as HTMLElement;
+
+  if (target.closest("a") !== null) {
+    return;
+  }
 
   if (target.closest('[role="radiogroup"]') !== null && event.key !== "Enter") {
     return;
@@ -125,13 +132,8 @@ function changeDefaults(): void {
       </template>
       <Icon name="caret" :size="13" class="flex-none text-text-3" />
     </Button>
-    <template v-if="choice.notSignedIn.value.length > 0">
-      <p class="m-0 text-small text-text-3" data-not-signed-in>
-        <Link :href="accountsPage.url()" class="underline">Add an account</Link>
-      </p>
-    </template>
     <Popover v-model:open="isOpen" label="Agent" :anchor="anchor" :width="360">
-      <div @keydown="press">
+      <div ref="choices" tabindex="-1" class="outline-none" @keydown="press">
         <ListBox :id="LIST_ID" ref="list" v-model:active-id="activeId" size="bare" label="Accounts" class="py-1">
           <template v-for="account in choice.accounts.value" :key="account.account.id">
             <MenuItem
@@ -150,6 +152,15 @@ function changeDefaults(): void {
               >
             </MenuItem>
           </template>
+          <MenuItem
+            v-if="choice.notSignedIn.value.length > 0"
+            :id="ADD_ACCOUNT_ID"
+            :href="accountsPage.url()"
+            option
+            data-add-account
+          >
+            Add an account
+          </MenuItem>
         </ListBox>
         <template v-if="entry !== undefined">
           <div class="space-y-2 border-t border-line px-3 py-2.5">
