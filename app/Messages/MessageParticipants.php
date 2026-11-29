@@ -14,17 +14,23 @@ use App\Support\ActorReference;
 
 /**
  * The model behind the actor in hand, as the sender or the reader of messages; an actor that is neither is refused.
+ * One request reads each actor's model once, as a bulk read raises a fact per message.
  */
-final readonly class MessageParticipants implements MessageParticipantsContract
+final class MessageParticipants implements MessageParticipantsContract
 {
-    public function __construct(private ActorResolver $actors) {}
+    /**
+     * @var array<string, Actor>
+     */
+    private array $models = [];
+
+    public function __construct(private readonly ActorResolver $actors) {}
 
     /**
      * @throws MessageParticipantRefused
      */
     public function sender(Actor $actor): MessageSender
     {
-        $model = $this->actors->get(ActorReference::of($actor));
+        $model = $this->modelOf($actor);
 
         if ($model instanceof MessageSender) {
             return $model;
@@ -38,12 +44,19 @@ final readonly class MessageParticipants implements MessageParticipantsContract
      */
     public function reader(Actor $actor): MessageSender&MessageReceiver
     {
-        $model = $this->actors->get(ActorReference::of($actor));
+        $model = $this->modelOf($actor);
 
         if ($model instanceof MessageSender && $model instanceof MessageReceiver) {
             return $model;
         }
 
         throw MessageParticipantRefused::cannotRead($actor->actorType());
+    }
+
+    private function modelOf(Actor $actor): Actor
+    {
+        $reference = ActorReference::of($actor);
+
+        return $this->models[$reference->text()] ??= $this->actors->get($reference);
     }
 }

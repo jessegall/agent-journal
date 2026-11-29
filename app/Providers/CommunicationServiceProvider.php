@@ -71,6 +71,7 @@ final class CommunicationServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(NotificationDeliveryContract::class, NotificationDelivery::class);
+        $this->app->scoped(MessageParticipants::class);
         $this->app->bind(MessageParticipantsContract::class, MessageParticipants::class);
         $this->app->scoped(PersonalInboxProvisionerContract::class, PersonalInboxProvisioner::class);
         $this->app->scoped(ActorInboxResolverContract::class, ActorInboxResolver::class);
