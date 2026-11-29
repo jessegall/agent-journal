@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
+import Button from "@/components/library/Button.vue";
 import EmptyState from "@/components/library/EmptyState.vue";
 import Icon from "@/components/library/Icon.vue";
 import LayoutPart from "@/components/layout/LayoutPart.vue";
@@ -9,9 +10,9 @@ import SwitchCase from "@/components/library/SwitchCase.vue";
 import { useHostProp } from "@/framework/hostProp";
 import type { LayoutPartData } from "@/generated/types/core";
 
-// A notice of a declared layout: an empty state, placeholder rows while a read is pending, a stale notice whose Retry
-// reads only this window's prop, an error naming what could not be read, a callout card with its actions, or a titled
-// message that alerts on a refusal.
+// A notice of a declared layout: an empty state, placeholder rows while a read is pending, a stale notice or a failure
+// whose Retry reads only this window's prop again, a polite status line, an error naming what could not be read, a
+// callout card with its actions, or a titled message that alerts on a refusal.
 defineProps<{ part: LayoutPartData }>();
 const hostProp = useHostProp();
 
@@ -42,6 +43,18 @@ function retry(): void {
           :title="part.text ?? ''"
           :text="part.detail ?? undefined"
         />
+      </div>
+    </template>
+    <template #status>
+      <!-- The region stays while its text is empty, so the words that come later are announced. -->
+      <p role="status" aria-live="polite" data-layout-notice="status" class="text-text-2">
+        {{ part.text }}
+      </p>
+    </template>
+    <template #retry>
+      <div role="alert" data-layout-notice="retry" class="flex items-center gap-3">
+        <p class="text-text-2">{{ part.text }}</p>
+        <Button variant="bordered" size="sm" @click="retry">Retry</Button>
       </div>
     </template>
     <template #callout>

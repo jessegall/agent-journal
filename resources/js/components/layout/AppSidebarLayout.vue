@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import TextLink from "@library/TextLink";
-import { usePage } from "@inertiajs/vue3";
+import { Head, usePage } from "@inertiajs/vue3";
 import { computed } from "vue";
 import GuidedChatDialog from "@/components/creation/GuidedChatDialog.vue";
 import CommandPalette from "@/components/shell/CommandPalette.vue";
@@ -46,9 +46,16 @@ useShellShortcuts(() => canOpenProblems.value);
 const title = computed(() =>
   typeof page.props.title === "string" ? page.props.title : page.component,
 );
+// The browser tab carries the registered page title alone, never a component name.
+const tabTitle = computed(() =>
+  typeof page.props.title === "string" ? page.props.title : null,
+);
 </script>
 
 <template>
+  <template v-if="tabTitle !== null">
+    <Head :title="tabTitle" />
+  </template>
   <div class="flex h-dvh w-full overflow-hidden bg-bg text-text">
     <AppSidebar />
     <div class="relative flex min-w-0 flex-1 flex-col">

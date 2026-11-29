@@ -35,6 +35,10 @@ parameters:
         - tests/Fixtures/NestedCalls/*
         # The affected tests' fixture is a small code tree read only for its syntax; AffectedTestsTest reads it.
         - tests/Fixtures/AffectedTests/*
+        # The declared pages fixture is read as a syntax tree only and names a constant on purpose; DeclaredPagesTest reads it.
+        - tests/Fixtures/DeclaredPages/*
+        # The native parts fixture is read as a syntax tree only; PageOwnersTest reads it.
+        - tests/Fixtures/NativeParts/*
         # The state return check's fixture answers with arrays on purpose; StateReturnsTest reads it.
         - tests/Fixtures/StateReturns/*
         # These fixtures break one code rule each on purpose, and the architecture test of that rule reads them.

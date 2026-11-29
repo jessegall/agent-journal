@@ -5,10 +5,10 @@ import type { DeclaredLayoutData } from '@/generated/types/core';
 import { provideLayoutAppend } from '../../components/layout/layoutAppend';
 
 // The one renderer of every page a domain declares as a layout: it draws the checked tree its reader built.
-// A page runs edge to edge and fills the height, its head fixed and its body scrolling, as the design draws every page;
-// any other layout keeps its padded column.
+// A page, and a page that is one full-height part, run edge to edge and fill the height, a page's head fixed and its body
+// scrolling, as the design draws every page; any other layout keeps its padded column.
 const props = defineProps<{ data: DeclaredLayoutData }>();
-const isPage = computed(() => props.data.root.style === 'page');
+const isPage = computed(() => ['page', 'full'].includes(props.data.root.style));
 provideLayoutAppend();
 </script>
 

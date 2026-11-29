@@ -34,36 +34,16 @@ final readonly class SettingsGroup
 
     public static function page(self ...$groups): DeclaredLayoutData
     {
-        return DeclaredLayoutData::build()
-            ->root(
-                LayoutPartData::build()
-                    ->asBox()
-                    ->key('settings')
-                    ->style('page')
-                    ->children(
-                        LayoutPartData::build()
-                            ->asBox()
-                            ->key('header')
-                            ->style('page-head')
-                            ->children(
-                                LayoutPartData::build()
-                                    ->asText()
-                                    ->key('title')
-                                    ->value('Settings')
-                                    ->style('heading')
-                                    ->finish(),
-                            )
-                            ->finish(),
-                        LayoutPartData::build()
-                            ->asBox()
-                            ->key('settings-page')
-                            ->style('settings-page')
-                            ->children(...array_map(fn (self $group) => $group->part(), $groups))
-                            ->finish(),
-                    )
-                    ->finish(),
-            )
-            ->finish();
+        return HeadedPage::of(
+            'settings',
+            [LayoutPartData::build()->asText()->key('title')->value('Settings')->style('heading')->finish()],
+            LayoutPartData::build()
+                ->asBox()
+                ->key('settings-page')
+                ->style('settings-page')
+                ->children(...array_map(fn (self $group) => $group->part(), $groups))
+                ->finish(),
+        );
     }
 
     /**

@@ -7,6 +7,10 @@ const props = reactive<Record<string, unknown>>({});
 
 vi.mock("@inertiajs/vue3", () => ({
   usePage: () => ({ props, component: "Home" }),
+  Head: defineComponent({
+    props: { title: { type: String, required: true } },
+    setup: (head) => () => h("title", { "data-head": "" }, head.title),
+  }),
 }));
 vi.mock("@/composables/protectedView", () => ({ isRevealed: () => true }));
 vi.mock("@/composables/useLiveConnection", () => ({
@@ -77,5 +81,22 @@ describe("the shell layout", () => {
     expect(
       mount(AppSidebarLayout).find('[data-stub="ProblemConsole"]').exists(),
     ).toBe(false);
+  });
+
+  it("gives the browser tab the registered page title, and follows it to the next page", async () => {
+    Object.assign(props, { viewer: { type: "owner", id: "owner" }, title: "Accounts" });
+    const view = mount(AppSidebarLayout);
+
+    expect(view.get("[data-head]").text()).toBe("Accounts");
+
+    props.title = "Profiles";
+    await view.vm.$nextTick();
+    expect(view.get("[data-head]").text()).toBe("Profiles");
+  });
+
+  it("gives the tab no component name when the page has no registered title", () => {
+    Object.assign(props, { viewer: { type: "owner", id: "owner" }, title: undefined });
+
+    expect(mount(AppSidebarLayout).find("[data-head]").exists()).toBe(false);
   });
 });

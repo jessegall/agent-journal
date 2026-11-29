@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import LayoutPart from "@/components/layout/LayoutPart.vue";
 import TextLink from "@/components/library/TextLink.vue";
 import type { LayoutRowData } from "@/generated/types/core";
 
 // The facts of a declared layout as term and value pairs; a fact's value draws each piece as its own link when it has
-// an address.
+// an address, and its trailing parts, such as a badge, after it.
 defineProps<{ rows: LayoutRowData[] }>();
 </script>
 
@@ -22,6 +23,9 @@ defineProps<{ rows: LayoutRowData[] }>();
           </template>
         </template>
         <template v-else>{{ row.value }}</template>
+        <template v-for="trailing in row.trailing ?? []" :key="trailing.key">
+          <span class="ml-2 inline-flex align-middle"><LayoutPart :part="trailing" /></span>
+        </template>
       </dd>
     </template>
   </dl>

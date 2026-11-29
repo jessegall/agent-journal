@@ -95,6 +95,27 @@ final readonly class DetailPage
     }
 
     /**
+     * The page standing alone: its title and actions in the head bar, the rest in a padded body under it.
+     */
+    public function headed(string $chosen = ''): DeclaredLayoutData
+    {
+        $isInBar = fn (LayoutPartData $part) => in_array($part->key, ['title', 'actions'], true);
+        $head = $this->head();
+        $lead = array_filter($head, fn (LayoutPartData $part) => ! $isInBar($part));
+
+        return HeadedPage::of(
+            'detail',
+            array_values(array_filter($head, $isInBar)),
+            LayoutPartData::build()
+                ->asBox()
+                ->key('body')
+                ->style('page-body')
+                ->children(...[...$lead, ...$this->body($chosen)])
+                ->finish(),
+        );
+    }
+
+    /**
      * The page as one part, to stand in the reader of a split beside its list.
      */
     public function part(string $chosen = ''): LayoutPartData

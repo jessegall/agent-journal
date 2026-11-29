@@ -79,6 +79,8 @@ enum LayoutTag: string
                 'page',
                 'page-list',
                 'page-empty',
+                'page-body',
+                'full',
             ],
             self::Text => [
                 'plain',
@@ -89,6 +91,7 @@ enum LayoutTag: string
                 'keyHint',
                 'paragraph',
                 'time',
+                'zoned-time',
                 'chip',
                 'icon',
                 'driver',
@@ -113,6 +116,8 @@ enum LayoutTag: string
                 'skeleton',
                 'stale',
                 'callout',
+                'status',
+                'retry',
             ],
             self::Action => [
                 'bordered',

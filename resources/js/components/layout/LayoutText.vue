@@ -8,7 +8,7 @@ import type { IconName } from "@/components/library/Icon.vue";
 import StateBadge from "@/components/library/StateBadge.vue";
 import SwitchCase from "@/components/library/SwitchCase.vue";
 import type { LayoutPartData } from "@/generated/types/core";
-import { dateTime } from "@/library/format";
+import { dateTime, dateTimeWithZone } from "@/library/format";
 
 // A line of text of a declared layout, drawn by its style.
 const props = defineProps<{ part: LayoutPartData }>();
@@ -70,6 +70,14 @@ const badgeTone = computed(() => (props.part.tone ?? "quiet") as BadgeTone);
         >{{ part.text }}
         <time :datetime="part.detail ?? ''">{{
           dateTime(part.detail ?? "")
+        }}</time></span
+      >
+    </template>
+    <template #zoned-time>
+      <span data-layout-text="zoned-time" class="text-text-3"
+        >{{ part.text }}
+        <time :datetime="part.detail ?? ''">{{
+          dateTimeWithZone(part.detail ?? "")
         }}</time></span
       >
     </template>

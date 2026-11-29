@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { LayoutPartData } from "@/generated/types/core";
 import { useLayoutChoosing } from "./layoutChoosing";
 
-// The list's part stands in for a list whose row was chosen: pressing it tells the split which row, as a real list does.
+// The list's part stands in for a list whose row was chosen: pressing it notifies the split of the row, as a real list does.
 vi.mock("@/components/layout/LayoutPart.vue", () => ({
   default: defineComponent({
     props: { part: { type: Object, required: true } },

@@ -15,11 +15,9 @@ import SettingGroup from "@/components/library/SettingGroup.vue";
 import SwitchCase from "@/components/library/SwitchCase.vue";
 import type { LayoutPartData } from "@/generated/types/core";
 
-// A box of a declared layout, by its style: a divider, a row, a bulleted list under its title, a card, a reader, the
-// settings parts, a page with its head, list, empty state and footer, a bar, or a split of its first child as a list
-// beside the rest as its reader, whose chosen row shows at once and whose reader shows a skeleton until the server
-// answers.
-// Each larger style is drawn by a component of its own; a card box draws its head, time and actions in the kit Card.
+// A box of a declared layout, by its style: a row, a card, a reader, the settings parts, a page's head, list, empty
+// state, body and footer, a full-height body of one part, a bar, or a split of a list beside its reader, whose chosen
+// row shows at once and whose reader shows a skeleton until the server answers; larger styles have their own component.
 const props = defineProps<{ part: LayoutPartData }>();
 // Only a split holds the row its list just chose, so a box nested in the list passes it through to the reader; the
 // server's answer replaces the split's part, which ends the wait the chosen row started.
@@ -121,6 +119,20 @@ function readerPart(key: string): LayoutPartData | undefined {
             <LayoutPart :part="child" />
           </template>
         </div>
+      </div>
+    </template>
+    <template #full>
+      <div data-layout-box="full" class="flex h-full min-h-0 flex-col overflow-y-auto">
+        <template v-for="child in part.children" :key="child.key">
+          <LayoutPart :part="child" />
+        </template>
+      </div>
+    </template>
+    <template #page-body>
+      <div data-layout-box="page-body" class="flex w-full max-w-180 flex-col gap-4 px-6 py-5">
+        <template v-for="child in part.children" :key="child.key">
+          <LayoutPart :part="child" />
+        </template>
       </div>
     </template>
     <template #page-list>

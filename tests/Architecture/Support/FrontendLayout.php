@@ -82,6 +82,35 @@ final readonly class FrontendLayout
     }
 
     /**
+     * Every Vue file of a page folder, its partials left out, that is neither registered nor imported by code other
+     * than a test: a page file nothing can show.
+     *
+     * @param  list<string>  $registered  the registered component files, as paths from the project root
+     * @return list<string>
+     */
+    public function unownedPageFiles(array $registered): array
+    {
+        $files = $this->files();
+        $importers = $this->importersOf($files);
+        $unowned = [];
+
+        foreach ($files as $file) {
+            $isPageFile = str_ends_with($file, '.vue')
+                && preg_match('#^pages/[^/]+/[^/]+\.vue$#', $this->placeOf($file)) === 1;
+            $codeImporters = array_filter(
+                $importers[$file] ?? [],
+                fn (string $importer) => ! str_ends_with($importer, '.test.ts'),
+            );
+
+            if ($isPageFile && $codeImporters === [] && ! in_array($file, $registered, true)) {
+                $unowned[] = "{$file} is no registered page, section or native part, and no code imports it";
+            }
+        }
+
+        return $unowned;
+    }
+
+    /**
      * @param  list<string>  $importers
      * @return list<string>
      */

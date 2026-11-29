@@ -16,10 +16,12 @@ const share = computed(() =>
     ? 0
     : Math.round((progress.value.value / progress.value.max) * 100),
 );
+// The part's own text when it names the count, such as 3 of 5 phases done; else the words built from the numbers.
 const words = computed(() =>
   progress.value === undefined
     ? ""
-    : `${progress.value.value} of ${progress.value.max} ${progress.value.unit}`,
+    : (props.part.text ??
+      `${progress.value.value} of ${progress.value.max} ${progress.value.unit}`),
 );
 </script>
 

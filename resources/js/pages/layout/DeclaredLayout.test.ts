@@ -7,6 +7,12 @@ import { provideHostProp } from '@/framework/hostProp';
 import DeclaredLayout from '@/pages/layout/DeclaredLayout.vue';
 import type { LayoutPartData } from '@/generated/types/core';
 
+// A visit's page as the shell gives it: the list identity reads its address and its viewer.
+vi.mock('@inertiajs/vue3', async (actual) => ({
+    ...(await actual<typeof import('@inertiajs/vue3')>()),
+    usePage: () => ({ props: { viewer: { id: 'owner' } }, url: '/' }),
+}));
+
 function part(
     fields: Partial<LayoutPartData> &
         Pick<LayoutPartData, 'tag' | 'key' | 'style'>,
@@ -71,7 +77,7 @@ describe('a declared layout', () => {
         expect(view.find('[role="alert"]').text()).toContain('Not read');
     });
 
-    it('names why an action cannot run, links an action to its own window query, and tones a badge', () => {
+    it('names why an action cannot run, keeps an action to its own window query pressable, and tones a badge', () => {
         const view = mount(DeclaredLayout, {
             props: {
                 data: {
@@ -132,7 +138,8 @@ describe('a declared layout', () => {
         expect(view.find(`#${reasonId}`).text()).toBe(
             'Only the owner approves',
         );
-        expect(view.find('a').attributes('href')).toContain('cursor=abc');
+        const next = view.findAll('button').find((button) => button.text() === 'Next page');
+        expect(next?.attributes('disabled')).toBeUndefined();
         expect(view.text()).toContain('Open');
     });
 
@@ -909,5 +916,110 @@ describe('a declared layout', () => {
         expect(document.body.querySelector('[role="dialog"]')).toBeNull();
         expect(document.activeElement).toBe(opener.element);
         view.unmount();
+    });
+
+    it('draws a page of one full-height part edge to edge with no head and no padding', () => {
+        const view = mount(DeclaredLayout, {
+            props: {
+                data: {
+                    root: part({
+                        tag: 'box',
+                        key: 'home',
+                        style: 'full',
+                        children: [part({ tag: 'text', key: 'home-part', style: 'plain', text: 'Home' })],
+                    }),
+                },
+            },
+        });
+
+        expect(view.get('[data-layout-box="full"]').classes()).toEqual(
+            expect.arrayContaining(['h-full', 'min-h-0', 'flex-col']),
+        );
+        expect(view.find('[data-layout-box="page-head"]').exists()).toBe(false);
+        expect(view.classes()).not.toContain('p-4');
+        expect(view.get('[data-layout-box="full"]').text()).toBe('Home');
+    });
+
+    it('draws a headed page as a head bar above its padded body', () => {
+        const view = mount(DeclaredLayout, {
+            props: {
+                data: {
+                    root: part({
+                        tag: 'box',
+                        key: 'detail',
+                        style: 'page',
+                        children: [
+                            part({
+                                tag: 'box',
+                                key: 'header',
+                                style: 'page-head',
+                                children: [part({ tag: 'text', key: 'title', style: 'heading', text: 'Run 7' })],
+                            }),
+                            part({
+                                tag: 'box',
+                                key: 'body',
+                                style: 'page-body',
+                                children: [part({ tag: 'text', key: 'abstract', style: 'muted', text: 'Ended' })],
+                            }),
+                        ],
+                    }),
+                },
+            },
+        });
+
+        expect(view.get('[data-layout-box="page-head"]').text()).toContain('Run 7');
+        expect(view.get('[data-layout-box="page-head"]').classes()).toContain('border-b');
+        expect(view.get('[data-layout-box="page-body"]').text()).toBe('Ended');
+    });
+
+    it('draws a polite status line, a failure with Retry, a zoned time, a fact with its badge and a count in its own words', () => {
+        const view = mount(DeclaredLayout, {
+            props: {
+                data: {
+                    root: part({
+                        tag: 'box',
+                        key: 'root',
+                        style: 'stack',
+                        children: [
+                            part({ tag: 'notice', key: 'status', style: 'status', text: '' }),
+                            part({ tag: 'notice', key: 'retry', style: 'retry', text: 'The receipt could not be read' }),
+                            part({ tag: 'text', key: 'ended', style: 'zoned-time', text: 'Ended', detail: '2026-11-29T20:00:00Z' }),
+                            part({
+                                tag: 'collection',
+                                key: 'facts',
+                                style: 'facts',
+                                rows: [
+                                    {
+                                        key: 'state',
+                                        label: 'State',
+                                        value: 'Ended',
+                                        query: {},
+                                        isCurrent: false,
+                                        hasColumns: false,
+                                        trailing: [part({ tag: 'text', key: 'badge', style: 'badge', text: 'Passed' })],
+                                    },
+                                ],
+                            }),
+                            part({
+                                tag: 'progress',
+                                key: 'phases',
+                                style: 'counted',
+                                text: '3 of 5 phases done',
+                                progress: { value: 3, max: 5, label: 'Plan 4', unit: 'phases' },
+                            }),
+                        ],
+                    }),
+                },
+            },
+        });
+
+        const status = view.get('[data-layout-notice="status"]');
+        expect(status.attributes('role')).toBe('status');
+        expect(status.attributes('aria-live')).toBe('polite');
+        expect(view.get('[data-layout-notice="retry"]').attributes('role')).toBe('alert');
+        expect(view.get('[data-layout-notice="retry"] button').text()).toBe('Retry');
+        expect(view.get('[data-layout-text="zoned-time"] time').attributes('datetime')).toBe('2026-11-29T20:00:00Z');
+        expect(view.get('dd').text()).toContain('Passed');
+        expect(view.get('[role="progressbar"]').attributes('aria-valuetext')).toBe('3 of 5 phases done');
     });
 });

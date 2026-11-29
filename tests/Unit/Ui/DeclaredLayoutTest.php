@@ -141,6 +141,31 @@ final class DeclaredLayoutTest extends TestCase
             ->finish();
     }
 
+    public function test_a_status_line_a_retry_notice_and_a_zoned_time_are_declared_parts(): void
+    {
+        $layout = DeclaredLayoutData::build()
+            ->root(
+                LayoutPartData::build()
+                    ->asBox()
+                    ->key('root')
+                    ->style('stack')
+                    ->children(
+                        LayoutPartData::build()->asNotice()->key('status')->style('status')->title('')->finish(),
+                        LayoutPartData::build()->asNotice()->key('retry')->style('retry')->title('Not read')->finish(),
+                        LayoutPartData::build()->asText()->key('ended')->value('Ended')->style('zoned-time')->finish(),
+                        LayoutPartData::build()->asBox()->key('body')->style('page-body')->finish(),
+                        LayoutPartData::build()->asBox()->key('home')->style('full')->finish(),
+                    )
+                    ->finish(),
+            )
+            ->finish();
+
+        $this->assertSame(
+            ['status', 'retry', 'zoned-time', 'page-body', 'full'],
+            array_map(fn (LayoutPartData $part) => $part->style, $layout->root->children),
+        );
+    }
+
     public function test_a_driver_type_outside_the_catalogue_is_refused(): void
     {
         $this->expectException(LayoutRefused::class);

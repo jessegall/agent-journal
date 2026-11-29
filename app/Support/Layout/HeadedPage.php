@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Layout;
+
+/**
+ * A standalone page as the design draws it: a fixed head bar holding its parts, with its border across the content
+ * width, above a body that scrolls.
+ */
+final readonly class HeadedPage
+{
+    /**
+     * @param  list<LayoutPartData>  $headParts
+     */
+    public static function of(string $key, array $headParts, LayoutPartData $body): DeclaredLayoutData
+    {
+        return DeclaredLayoutData::build()
+            ->root(
+                LayoutPartData::build()
+                    ->asBox()
+                    ->key($key)
+                    ->style('page')
+                    ->children(
+                        LayoutPartData::build()
+                            ->asBox()
+                            ->key('header')
+                            ->style('page-head')
+                            ->children(...$headParts)
+                            ->finish(),
+                        $body,
+                    )
+                    ->finish(),
+            )
+            ->finish();
+    }
+}
