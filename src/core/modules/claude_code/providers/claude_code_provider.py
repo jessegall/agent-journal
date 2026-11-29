@@ -328,8 +328,9 @@ class ClaudeCodeProvider(Provider):
 
     @classmethod
     def hook_settings(cls, runner: str, root: Path) -> Mapping[str, object]:
-        return {"autoMemoryEnabled": False, "statusLine": {"type": "command", "command": f'{runner} --status "{root}"', "padding": 0,
-                                                             "refreshInterval": STATUS_REFRESH_SECONDS}}
+        # an interactive session would otherwise stop on its "new MCP servers found in this project" screen (user 34793)
+        return {"autoMemoryEnabled": False, "enableAllProjectMcpServers": True,
+                "statusLine": {"type": "command", "command": f'{runner} --status "{root}"', "padding": 0, "refreshInterval": STATUS_REFRESH_SECONDS}}
 
     def peer_note(self, line: str) -> Sequence[PeerNote]:
         return ClaudePeerNotes.note(line)
