@@ -216,7 +216,7 @@ final class ClaudeCodeHooksTest extends TestCase
 
     public function test_no_native_flag_makes_a_line_admitted(): void
     {
-        $flagged = json_decode($this->recordedHookBody('claude-code/one-shot-allowlist', 'PreToolUse', 9), true);
+        $flagged = json_decode($this->recordedHookBody('claude-code/one-shot-allowlist', 'PreToolUse', 7), true);
         $flagged['tool_input']['saved'] = true;
 
         $stdout = $this->hookOutput('claude-code', (string) json_encode($flagged));
