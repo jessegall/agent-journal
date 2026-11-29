@@ -27,9 +27,9 @@ use Tests\Support\TestProjects;
 use Tests\TestCase;
 
 /**
- * A new agent starts from one paged list of the installation and the linked folders, checked again at the start (stories
- * 'Distinguish duplicate labels', 'Find a later project', 'Stale project selection', 'Respect project scope', 'Select
- * the owning machine').
+ * A new agent starts from one paged list of the installation and its linked folders, checked again at the start
+ * (stories 'Distinguish duplicate labels', 'Find a later project', 'Stale project selection', 'Respect project scope',
+ * 'Select the owning machine').
  */
 #[TestsRead(ProjectDirectory::class)]
 final class ProjectLocationsTest extends TestCase
