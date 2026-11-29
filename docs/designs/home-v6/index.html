@@ -5355,7 +5355,7 @@ WIRE_EXTRA.push(on=>{
   on('[data-tunstop]',b=>b.onclick=()=>{const was={...TUN};TUN.state='none';render();focusFk('tungo');toast('The tunnel is stopped. Services cannot connect',()=>{Object.assign(TUN,was);render()})});
   on('[data-tuncheck]',b=>b.onclick=()=>{TUN.checked=new Date().toTimeString().slice(0,5);render();focusFk('tuncheck');toast('The tunnel answered')})});
 document.head.insertAdjacentHTML('beforeend',`<style>
-.pglist.sl33{width:260px}
+/* The Settings list keeps the width of every other list page (user 35192). */
 .sl33 .ghead{padding:14px 12px 6px}
 .sn33 .st{margin-left:auto;width:auto;font-size:var(--text-small)}
 .set33{max-width:640px}
