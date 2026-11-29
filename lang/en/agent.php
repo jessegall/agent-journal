@@ -27,6 +27,9 @@ return [
             .'foreground: the journal moves a long run to its own background, gives you its output number and tells '
             .'you when it ends.',
         'no_runtime' => 'This session has no runtime to run it in.',
+        'no_project_on_host' => 'You cannot run shell commands on this host without a project.',
+        'needs_project' => 'This command needs a project.',
+        'choose_project' => 'Ask the owner to assign a project.',
         'unreadable' => 'The line could not be read whole.',
         'rewrite' => 'Rewrite the line.',
         'dynamic_words' => 'Write the line without words only known when it runs.',

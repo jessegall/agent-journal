@@ -29,6 +29,7 @@ use App\Processes\Enums\ShellDialect;
 use App\Processes\ExecutionPlanner;
 use App\Processes\OutputDiskCapacity;
 use App\Processes\RunnerCapability;
+use App\Projects\Contracts\CurrentProject;
 use App\Projects\SelectedProject;
 use App\Projects\ServedEnvironment;
 use App\Support\ActorReference;
@@ -68,6 +69,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         private OutputDiskCapacity $capacity,
         private SelectedProject $selected,
         private StackTransaction $transaction,
+        private CurrentProject $currentProject,
     ) {}
 
     public function admit(
@@ -76,9 +78,19 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         ExecutionContext $context,
         string $requestKey,
     ): Admission {
+        $tree = $this->syntax->parse($line, $dialect);
+
+        if ($this->currentProject->selection()->isForUnassignedAgent()) {
+            return $this->refused(
+                AdmissionRefusalCode::RunnerUnavailable,
+                $tree,
+                AgentText::of('core.shell.no_project_on_host'),
+                AgentText::of('core.shell.choose_project'),
+            );
+        }
+
         $this->projects->assertFolderAllowed($context->workingFolder);
         $actor = $this->actors->actor();
-        $tree = $this->syntax->parse($line, $dialect);
         $earlier = ProcessRun::query()->acrossActors()->ofAdmission($requestKey)->first();
 
         if ($earlier !== null) {
@@ -146,6 +158,10 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         foreach ($classification->parts as $part) {
             if ($part->outputRequirement() === OutputRequirement::Full) {
                 $code = AdmissionRefusalCode::RunnerUnavailable;
+                if ($this->currentProject->selection()->isForUnassignedAgent()) {
+                    return $this->needsProject($code, $tree, $part);
+                }
+
                 $reason = AgentText::of('core.shell.needs_runner_output');
 
                 return $this->partRefusal($code, $tree, $part, $reason, AgentText::of('core.shell.run_on_runner'));
@@ -226,6 +242,10 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     ): AdmissionRefusal|null {
         foreach ($classification->parts as $part) {
             if (! $part->isKnown()) {
+                if ($this->currentProject->selection()->isForUnassignedAgent()) {
+                    return $this->needsProject(AdmissionRefusalCode::CommandUnknown, $tree, $part);
+                }
+
                 $unknown = $this->unknown($tree, $part);
 
                 return $this->held($unknown, $part, $tree, $context, RequestPauseReason::UnknownCommand);
@@ -267,6 +287,20 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         }
 
         return null;
+    }
+
+    private function needsProject(
+        AdmissionRefusalCode $code,
+        ShellTree $tree,
+        PartClassification $part,
+    ): AdmissionRefusal {
+        return $this->partRefusal(
+            $code,
+            $tree,
+            $part,
+            AgentText::of('core.shell.needs_project'),
+            AgentText::of('core.shell.choose_project'),
+        );
     }
 
     private function unknown(ShellTree $tree, PartClassification $part): AdmissionRefusal
