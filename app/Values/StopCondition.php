@@ -87,6 +87,21 @@ final class StopCondition extends Data
     }
 
     /**
+     * The run in the agent's own checkout; the clean-worktree check is also told the checkout and the branch the work
+     * must sit on, so it judges the agent's worktree, never the shared root.
+     */
+    public function runInCheckout(string $checkout, string|null $branch): FencedRun
+    {
+        $run = $this->runIn($checkout);
+
+        if ($this->key !== self::CLEAN_WORKTREE || $branch === null) {
+            return $run;
+        }
+
+        return new FencedRun([...$run->argv, $checkout, $branch], $run->folder, $run->deadlineMs, $run->outputLimit);
+    }
+
+    /**
      * The built-in check every writing helper must pass: no tracked or untracked change is left uncommitted.
      */
     public static function cleanWorktree(): self
