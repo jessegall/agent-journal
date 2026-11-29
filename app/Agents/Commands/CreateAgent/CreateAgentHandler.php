@@ -19,7 +19,7 @@ final readonly class CreateAgentHandler implements CommandHandler
 
     public function handle(CreateAgentCommand $command): ActorReference
     {
-        $workspace = Environment::findDefaultOf($command->projectId)->installationWorkspace();
+        $workspace = $command->workspace ?? Environment::findDefaultOf($command->projectId)->installationWorkspace();
         $agent = Agent::create($command->name, $command->profileKey, $workspace);
         $actor = ActorReference::of($agent);
         $this->desks->provision($actor, $agent->name);
