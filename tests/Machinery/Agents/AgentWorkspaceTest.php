@@ -71,9 +71,9 @@ final class AgentWorkspaceTest extends TestCase
 
         $frozen = SessionPolicy::create($start->session, StartPolicy::mainOnHost());
 
-        $this->assertEquals(
-            FrozenWorkspace::of($start->agent),
-            $frozen->execution_policy->workspace,
+        $this->assertSame(
+            FrozenWorkspace::of($start->agent)->toArray(),
+            $frozen->execution_policy->workspace?->toArray(),
         );
         $this->assertSame(WorkspaceMode::Direct, $frozen->execution_policy->workspace?->mode);
     }

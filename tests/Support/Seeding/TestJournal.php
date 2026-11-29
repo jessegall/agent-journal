@@ -35,8 +35,6 @@ use App\Support\ActorReference;
 use App\Support\Command;
 use App\Support\DomainRegistry;
 use App\Time\Contracts\ServerClock;
-use App\Values\ProfileBase;
-use App\Values\ProfileKey;
 use App\Values\ProjectSelection;
 use App\Values\SelectedDriver;
 use App\Values\StackTarget;
@@ -167,19 +165,8 @@ final class TestJournal
 
         $this->owner = $this->makeUser($name);
         $this->app->instance(AccessSettings::class, new AccessSettings($this->owner->id));
-        $this->installedHost();
 
         return $this->actAs($this->owner->name);
-    }
-
-    /**
-     * The built-in profiles, which a running host installs at its start, so every start finds its profile.
-     */
-    private function installedHost(): void
-    {
-        if (! Profile::hasCurrent(ProfileKey::from(ProfileBase::mainAgent()->key))) {
-            $this->installProfiles();
-        }
     }
 
     /**
@@ -335,7 +322,6 @@ final class TestJournal
      */
     public function idleAgent(string $name, string $profile = 'main-agent', string|null $project = null): self
     {
-        $this->installedHost();
         $name = trim($name);
         $this->assertNameFree($name);
         $agent = Agent::create($name, $profile, $this->workspaceIn($project));
