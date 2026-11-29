@@ -7,7 +7,6 @@ namespace App\Agents\Commands\ContinueStart;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Enums\ConversationModeType;
-use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Exceptions\StartRefused;
 use App\Models\Agents\AgentSession;
@@ -15,6 +14,7 @@ use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Enums\StartOriginType;
 use App\Sessions\StartReceipt;
 use App\Values\StartRequest;
+use Generator;
 use Symfony\Component\Uid\Ulid;
 
 /**
@@ -25,11 +25,13 @@ use Symfony\Component\Uid\Ulid;
 final readonly class ContinueStartHandler implements CommandHandler
 {
     public function __construct(
-        private CommandBus $commands,
         private SessionPolicyReader $policies,
     ) {}
 
-    public function handle(ContinueStartCommand $command): StartReceipt
+    /**
+     * @return Generator<int, StartAgentCommand, StartReceipt, StartReceipt>
+     */
+    public function handle(ContinueStartCommand $command): Generator
     {
         $predecessor = AgentSession::query()
             ->whereKey($command->sessionId)
@@ -40,7 +42,7 @@ final readonly class ContinueStartHandler implements CommandHandler
             throw StartRefused::withoutPredecessor($command->sessionId);
         }
 
-        return $this->commands->run(new StartAgentCommand(new StartRequest(
+        return yield new StartAgentCommand(new StartRequest(
             self::successorRequestId($predecessor),
             $predecessor->agent_id,
             $predecessor->selection,
@@ -51,7 +53,7 @@ final readonly class ContinueStartHandler implements CommandHandler
             $predecessor->parent_session_id,
             $this->policies->policyFor($predecessor->id),
             driverType: DriverType::ofJournalStart(),
-        )));
+        ));
     }
 
     /**

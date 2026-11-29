@@ -9,7 +9,7 @@ use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Exceptions\DriverSwitchStale;
 use App\Agents\Values\DriverSwitchReceipt;
-use App\Bus\Contracts\CommandBus;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentRuntime;
@@ -17,20 +17,24 @@ use App\Models\Agents\AgentSession;
 use App\Models\Drivers\DriverSwitch;
 use App\Sessions\Contracts\ProfileSelections;
 use App\Sessions\Contracts\StartPreflight;
+use Generator;
 
+#[AtomicChildren('The turn and the session stop in the transaction that records the switch.')]
 final readonly class SwitchAgentDriverHandler implements CommandHandler
 {
     public function __construct(
         private ProfileSelections $profiles,
         private StartPreflight $preflight,
-        private CommandBus $commands,
         private DriverCatalogue $drivers,
     ) {}
 
     /**
      * @throws DriverSwitchStale
      */
-    public function handle(SwitchAgentDriverCommand $command): DriverSwitchReceipt
+    /**
+     * @return Generator<int, StopAgentCommand|InterruptAgentCommand, mixed, DriverSwitchReceipt>
+     */
+    public function handle(SwitchAgentDriverCommand $command): Generator
     {
         $existing = DriverSwitch::findForRequest($command->requestId);
 
@@ -60,8 +64,8 @@ final readonly class SwitchAgentDriverHandler implements CommandHandler
         if ($refusals === []) {
             $switch->markPreflighted();
             $switch->beginStopping(AgentRuntime::findForSession($session->id));
-            $this->stopTurn($command);
-            $this->commands->run(new StopAgentCommand($agent->id, $session->id, $command->requestId));
+            yield from $this->stopTurn($command);
+            yield new StopAgentCommand($agent->id, $session->id, $command->requestId);
         } else {
             $switch->refuse($refusals[0]->value);
         }
@@ -72,14 +76,15 @@ final readonly class SwitchAgentDriverHandler implements CommandHandler
     /**
      * Ends the current turn first when the owner chose not to wait for it, so the switch starts at once.
      */
-    private function stopTurn(SwitchAgentDriverCommand $command): void
+    /**
+     * @return Generator<int, InterruptAgentCommand, mixed, void>
+     */
+    private function stopTurn(SwitchAgentDriverCommand $command): Generator
     {
         if ($command->stopsTurn) {
-            $this->commands->run(new InterruptAgentCommand(
-                $command->agentId,
-                $command->expectedSessionId,
-                "{$command->requestId}-turn",
-            ));
+            $turn = "{$command->requestId}-turn";
+
+            yield new InterruptAgentCommand($command->agentId, $command->expectedSessionId, $turn);
         }
     }
 

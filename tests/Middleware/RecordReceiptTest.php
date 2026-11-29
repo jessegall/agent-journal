@@ -40,10 +40,9 @@ use Tests\Support\TestIds;
 use Tests\TestCase;
 
 /**
- * A keyed write runs once and is receipted in its actor's key space: a repeat answers from the receipt, a changed
- * payload conflicts, another actor's key is its own, and a command needing a key is refused without one. An expired key
- * is refused, then forgotten. A nested command has no receipt of its own unless it declares a partition: a partition
- * gets its own key from its members, never its title, and the request's key stays as it was.
+ * A keyed write runs once per actor's key: a repeat answers from the receipt, a changed payload conflicts, a keyless
+ * command that needs one and an expired key are refused. A nested command has a receipt only by its partition, keyed
+ * by its members, never its title, and the request's key stays as it was.
  */
 #[TestsMiddleware(RecordReceipt::class)]
 final class RecordReceiptTest extends TestCase

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Links;
 
+use App\Bus\Answers\AnswerFrames;
 use App\Bus\Contracts\CommandFacts;
 use App\Events\Links\LinksRemoved;
 use App\Models\Records\Link;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class LinkRemoval
 {
-    public function __construct(private CommandFacts $facts) {}
+    public function __construct(private CommandFacts $facts, private AnswerFrames $answers) {}
 
     /**
      * Removes every link to or from the given models, which are about to be deleted.
@@ -66,7 +67,7 @@ final readonly class LinkRemoval
             return;
         }
 
-        $this->facts->publishAfterCommit(new LinksRemoved($ids));
+        $this->answers->afterCommit(new LinksRemoved($ids));
         $this->facts->runTransactionListeners();
     }
 }

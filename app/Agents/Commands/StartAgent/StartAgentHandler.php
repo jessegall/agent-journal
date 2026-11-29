@@ -12,7 +12,7 @@ use App\Agents\Enums\ExecutionModeType;
 use App\Agents\Exceptions\StartPreviewStale;
 use App\Agents\Resolvers\Support\PendingStartSecrets;
 use App\Agents\Values\RuntimeIntent;
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use App\Events\Sessions\StartAccepted;
 use App\Exceptions\AgentBusy;
@@ -38,6 +38,7 @@ use App\Sessions\StartSessions;
 use App\Support\ContainerAdmission;
 use App\Values\StackTarget;
 use App\Values\StartRequest;
+use Generator;
 
 /**
  * Starts inside the command's transaction: the request's record first, locked, so a repeat finds its start or refusal;
@@ -53,7 +54,6 @@ final readonly class StartAgentHandler implements CommandHandler
         private RegisterPendingStart $pendingStarts,
         private PendingStartSecrets $pendingSecrets,
         private ContainerAdmission $containers,
-        private CommandFacts $facts,
         private AgentWakes $wakes,
         private PinnedBuilds $builds,
         private DriverCatalogue $drivers,
@@ -61,13 +61,15 @@ final readonly class StartAgentHandler implements CommandHandler
     ) {}
 
     /**
+     * @return Generator<int, AfterCommit, null, StartReceipt>
+     *
      * @throws StartPreviewStale
      * @throws StartRequestConflict
      * @throws StartRefusalReplayed
      * @throws StartRefused
      * @throws AgentBusy
      */
-    public function handle(StartAgentCommand $command): StartReceipt
+    public function handle(StartAgentCommand $command): Generator
     {
         $request = $command->request;
         $dispatcher = $command->dispatchedBy();
@@ -139,7 +141,7 @@ final readonly class StartAgentHandler implements CommandHandler
         $record->startedAs($started->session);
         $this->pendingSecrets->keep($request->requestId, $started);
 
-        $this->facts->publishAfterCommit(new StartAccepted(
+        yield new AfterCommit(new StartAccepted(
             $request->requestId,
             $request->agentId,
             $started->session->id,

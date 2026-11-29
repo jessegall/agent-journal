@@ -66,7 +66,7 @@ final class RecordStopConditionResultsTest extends TestCase
         $allowed = $this->stop($start, 'stop-2');
 
         $this->assertSame(AnswerType::Deny, $this->typeOf($refused));
-        $this->assertStringContainsString(self::DIRTY_WORKTREE, TestText::words($refused->decision->refusalReason()));
+        $this->assertStringContainsString(self::DIRTY_WORKTREE, TestText::words($refused->decision()->get()->refusalReason()));
         $this->assertSame(AnswerType::Allow, $this->typeOf($allowed));
         $this->assertSame([], $this->messagesOf($allowed));
     }

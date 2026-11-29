@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Problems;
 
 use App\Access\Contracts\JournalAdmission;
-use App\Exceptions\ActorNotAllowed;
+use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Hosts\Commands\NotifyHostInventory\NotifyHostInventoryCommand;
 use App\Hosts\Protocol\Payloads\HostInventoryPayload;
 use App\Models\Problems\Problem;
@@ -31,7 +31,6 @@ use Carbon\CarbonImmutable;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Hosts\TestEnrolledHost;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestIds;
 use Tests\TestCase;
 
 /**
@@ -147,13 +146,13 @@ final class ChangeProblemTest extends TestCase
         $this->assertFalse($this->preferences()->isIgnored($box, $this->owner()));
     }
 
-    public function test_another_user_is_refused_by_the_owner_only_policy(): void
+    public function test_an_agent_is_refused_since_the_owner_only_policy_grants_it_nothing(): void
     {
         $problem = $this->open('Mac');
         $ignore = $this->row(ProblemRowActionType::Ignore, $problem);
-        $this->journal->actAsUserId(TestIds::of(8));
+        $this->journal->agent('Planner')->actAs('Planner');
 
-        $this->expectException(ActorNotAllowed::class);
+        $this->expectException(CommandAdmissionRefused::class);
 
         $this->journal->run($ignore);
     }

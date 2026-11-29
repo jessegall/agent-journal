@@ -5,22 +5,25 @@ declare(strict_types=1);
 namespace App\Agents\Commands\ReassignAgentRuntime;
 
 use App\Agents\DriverRequestLedger;
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use App\Events\Sessions\AgentRuntimeReassigned;
 use App\Exceptions\DriverRequestRefused;
 use App\Models\Agents\AgentSession;
 use App\Sessions\SessionTokens;
+use Generator;
 
 final readonly class ReassignAgentRuntimeHandler implements CommandHandler
 {
     public function __construct(
         private DriverRequestLedger $requests,
         private SessionTokens $credentials,
-        private CommandFacts $facts,
     ) {}
 
-    public function handle(ReassignAgentRuntimeCommand $command): int
+    /**
+     * @return Generator<int, AfterCommit, null, int>
+     */
+    public function handle(ReassignAgentRuntimeCommand $command): Generator
     {
         $target = $command->target();
         $runtime = $this->requests->runtimeOf($target);
@@ -43,7 +46,7 @@ final readonly class ReassignAgentRuntimeHandler implements CommandHandler
         $token = $this->credentials->rotate($agentSession);
         $runtime->reassignTo($command->hostId ?? $fromHostId, $token);
 
-        $this->facts->publishAfterCommit(new AgentRuntimeReassigned(
+        yield new AfterCommit(new AgentRuntimeReassigned(
             $runtime->id,
             $fromHostId,
             $runtime->host_id,

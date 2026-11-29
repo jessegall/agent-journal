@@ -9,13 +9,15 @@ use App\Asks\AskTypeRegistry;
 use App\Asks\Commands\RouteAsk\RouteAskCommand;
 use App\Asks\Enums\AskOriginType;
 use App\Asks\Exceptions\AskRefused;
-use App\Bus\Contracts\CommandBus;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Asks\Ask;
 use App\Models\Asks\AskRequester;
 use App\Stacks\Contracts\Work\AgentFocuses;
 use App\Values\AskReference;
+use Generator;
 
+#[AtomicChildren('The ask is routed in the transaction that records it.')]
 final readonly class AskSupervisorHandler implements CommandHandler
 {
     private const int OPEN_LIMIT = 5;
@@ -24,10 +26,12 @@ final readonly class AskSupervisorHandler implements CommandHandler
         private AgentFocuses $focuses,
         private AskTypeRegistry $types,
         private AskService $opening,
-        private CommandBus $commands,
     ) {}
 
-    public function handle(AskSupervisorCommand $command): AskReference
+    /**
+     * @return Generator<int, RouteAskCommand, mixed, AskReference>
+     */
+    public function handle(AskSupervisorCommand $command): Generator
     {
         $requester = $command->dispatchedBy();
         $body = trim($command->body);
@@ -56,7 +60,7 @@ final readonly class AskSupervisorHandler implements CommandHandler
             AskOriginType::Supervisor,
         );
 
-        $this->commands->run(new RouteAskCommand($ask->reference, 0));
+        yield new RouteAskCommand($ask->reference, 0);
 
         return $ask->reference;
     }

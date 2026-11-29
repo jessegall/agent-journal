@@ -24,10 +24,9 @@ use Illuminate\Database\QueryException;
 use Throwable;
 
 /**
- * The one place a command transaction starts. With none open it begins one in the command's isolation with lock and
- * statement limits, reruns the whole attempt on a serialization failure, a deadlock or a lost race (RetriedConflict),
- * three attempts at most, and finishes the attempt while the command still runs; with one open it joins it after
- * checking the isolation, with no savepoint.
+ * The one place a command transaction starts: in the command's isolation with lock and statement limits, rerun up
+ * to three times on a serialization failure, deadlock or RetriedConflict, its attempt finished while the command runs.
+ * With one open, it joins after checking the isolation, with no savepoint.
  */
 final readonly class RunInTransaction implements CommandMiddleware
 {

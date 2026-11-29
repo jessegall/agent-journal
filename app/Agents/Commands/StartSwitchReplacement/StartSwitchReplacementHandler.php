@@ -6,17 +6,19 @@ namespace App\Agents\Commands\StartSwitchReplacement;
 
 use App\Agents\Commands\StartProfileMain\StartProfileMainCommand;
 use App\Agents\Drivers\Enums\DriverSwitchStage;
-use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Agents\Agent;
 use App\Models\Drivers\DriverSwitch;
+use App\Sessions\StartReceipt;
 use App\Values\ProfileKey;
+use Generator;
 
 final readonly class StartSwitchReplacementHandler implements CommandHandler
 {
-    public function __construct(private CommandBus $commands) {}
-
-    public function handle(StartSwitchReplacementCommand $command): void
+    /**
+     * @return Generator<int, StartProfileMainCommand, StartReceipt, void>
+     */
+    public function handle(StartSwitchReplacementCommand $command): Generator
     {
         $switch = DriverSwitch::findLockedById($command->switchId);
 
@@ -26,12 +28,12 @@ final readonly class StartSwitchReplacementHandler implements CommandHandler
 
         $agent = Agent::query()->findOrFail($switch->agent_id);
 
-        $receipt = $this->commands->run(StartProfileMainCommand::toTarget(
+        $receipt = yield StartProfileMainCommand::toTarget(
             $switch->request_id,
             $agent->id,
             ProfileKey::from($agent->profile_key),
             $switch->target,
-        ));
+        );
 
         $switch->beginStarting($receipt->sessionId);
     }

@@ -8,25 +8,25 @@ use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use Generator;
 use Tests\Fixtures\Modules\Cards\Commands\DrawCard\DrawCardCommand;
-use Tests\Fixtures\Modules\Cards\Events\CardDealt;
+use Tests\Fixtures\Modules\Cards\Events\CardDeal;
 use Tests\Fixtures\Modules\Cards\Exceptions\DealFailed;
 
 final class DealCardsHandler implements CommandHandler
 {
     /**
-     * @return Generator<int, DrawCardCommand|AfterCommit, string|null, string>
+     * @return Generator<int, DrawCardCommand|AfterCommit, string, list<string>>
      */
     public function handle(DealCardsCommand $command): Generator
     {
         $first = yield new DrawCardCommand($command->deck);
-        yield new AfterCommit(new CardDealt($first));
+        yield new AfterCommit(new CardDeal($first));
         $second = yield new DrawCardCommand($command->deck);
-        yield new AfterCommit(new CardDealt($second));
+        yield new AfterCommit(new CardDeal($second));
 
         if ($command->fails) {
             throw DealFailed::afterTheSecondCard();
         }
 
-        return "{$first}, {$second}";
+        return [$first, $second];
     }
 }

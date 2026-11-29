@@ -8,11 +8,11 @@ use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\DriverRequestLedger;
 use App\Agents\Enums\AccessType;
 use App\Agents\Exceptions\AgentRetirementDenied;
-use App\Assignments\Contracts\AssignmentFactPublisher;
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Assignments\Enums\AssignmentReason;
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
+use App\Events\Assignments\AssignmentsChanged;
 use App\Events\Sessions\AccountUseChanged;
 use App\Inboxes\Contracts\InboxParticipationEnding;
 use App\Models\Agents\Agent;
@@ -29,6 +29,7 @@ use App\Support\Lifecycle\AgentLocks;
 use App\Support\RecordIdentity;
 use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
+use Generator;
 
 /**
  * Retires an agent for good: it ends its sessions and releases its assignments, under the agent's exclusive
@@ -42,13 +43,14 @@ final readonly class RetireAgentHandler implements CommandHandler
         private AgentSessions $sessions,
         private SessionTokens $credentials,
         private AssignmentStorage $store,
-        private AssignmentFactPublisher $facts,
         private DriverRequestLedger $requests,
-        private CommandFacts $commandFacts,
         private InboxParticipationEnding $inboxes,
     ) {}
 
-    public function handle(RetireAgentCommand $command): AssignmentResult
+    /**
+     * @return Generator<int, AfterCommit, null, AssignmentResult>
+     */
+    public function handle(RetireAgentCommand $command): Generator
     {
         // The exclusive lifecycle lock comes first, so a start of the same agent waits or is retried as a whole.
         $target = $this->lifecycle->lockExclusive($command->agentId);
@@ -65,13 +67,16 @@ final readonly class RetireAgentHandler implements CommandHandler
         $this->inboxes->endForRetirement(ActorReference::of($target));
 
         foreach ($this->cancelPendingOfAgent($target->id) as $account) {
-            $this->commandFacts->publishAfterCommit(new AccountUseChanged($account));
+            yield new AfterCommit(new AccountUseChanged($account));
         }
 
         $assignee = AssigneeIdentity::of($target);
 
         $released = $this->store->releaseAll($assignee);
-        $this->facts->publish($caller, AssignmentReason::Retired, $released);
+
+        if ($released->hasChanges()) {
+            yield new AfterCommit(AssignmentsChanged::forChange($caller, AssignmentReason::Retired, $released));
+        }
 
         return $released;
     }

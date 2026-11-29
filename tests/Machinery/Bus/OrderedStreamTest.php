@@ -7,9 +7,7 @@ namespace Tests\Machinery\Bus;
 use App\Bus\Answers\AfterCommit;
 use App\Bus\Answers\AnswerFrames;
 use App\Bus\EventUnitLifecycle;
-use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\ListenerRegistry;
-use App\Bus\TransactionListenerDrain;
 use Generator;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Schema\Blueprint;
@@ -106,6 +104,15 @@ final class OrderedStreamTest extends TestCase
         $this->assertSame(['M one', 'M two', 'L progress of one', 'L progress of two'], $this->released);
     }
 
+    public function test_the_fact_of_the_last_save_releases_after_the_commit(): void
+    {
+        $row = $this->row();
+
+        $this->commit(fn () => $row->rename('last'));
+
+        $this->assertSame(['M last'], $this->released);
+    }
+
     public function test_a_rollback_releases_nothing(): void
     {
         $row = $this->row();
@@ -118,16 +125,6 @@ final class OrderedStreamTest extends TestCase
         }), RuntimeException::class);
 
         $this->assertSame([], $this->released);
-    }
-
-    public function test_a_listener_answering_with_parts_outside_an_open_unit_is_refused(): void
-    {
-        $this->useRequired([RowRenamed::class => [StagesProgress::class.'@handle']]);
-
-        $this->assertThrows(
-            fn () => $this->app->make(TransactionListenerDrain::class)->applyNow(new RowRenamed(1, 'outside')),
-            EventUnitRefused::class,
-        );
     }
 
     /**

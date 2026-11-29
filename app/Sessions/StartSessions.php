@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sessions;
 
 use App\Agents\Values\RuntimeIntent;
+use App\Bus\Answers\AnswerFrames;
 use App\Bus\Contracts\CommandFacts;
 use App\Events\Sessions\SessionClosed;
 use App\Events\Sessions\SessionOpened;
@@ -29,6 +30,7 @@ final readonly class StartSessions
         private AgentRuntimes $runtimes,
         private Dispatcher $events,
         private CommandFacts $facts,
+        private AnswerFrames $answers,
     ) {}
 
     /**
@@ -103,7 +105,7 @@ final readonly class StartSessions
             $session->keepDriverLabel($runtime->driver_label);
         }
 
-        $this->facts->publishAfterCommit(new SessionOpened($agent->id, $session->id));
+        $this->answers->afterCommit(new SessionOpened($agent->id, $session->id));
         $this->facts->runTransactionListeners();
 
         return new StartedAgent(
@@ -121,7 +123,7 @@ final readonly class StartSessions
             $this->sessions->end($session);
             $this->credentials->revoke($session);
 
-            $this->facts->publishAfterCommit(new SessionClosed($session->agent_id, $session->id));
+            $this->answers->afterCommit(new SessionClosed($session->agent_id, $session->id));
             $this->facts->runTransactionListeners();
         });
     }

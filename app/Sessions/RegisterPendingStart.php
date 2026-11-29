@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sessions;
 
 use App\Actors\Contracts\IdentityLinks;
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AnswerFrames;
 use App\Events\Sessions\AccountUseChanged;
 use App\Models\Agents\AgentSession;
 use App\Models\Sessions\SessionProcess;
@@ -23,7 +23,7 @@ final readonly class RegisterPendingStart
         private IdentityLinks $links,
         #[Config('journal.agents.transport_profile')]
         private string $transportProfile,
-        private CommandFacts $facts,
+        private AnswerFrames $answers,
     ) {}
 
     public function register(AgentSession $session, SelectedAccount $account): SessionProcess
@@ -31,7 +31,7 @@ final readonly class RegisterPendingStart
         $this->links->link($session, $account->record);
         $transport = TransportProfileType::from($this->transportProfile);
         $start = SessionProcess::create($session, $account, $transport);
-        $this->facts->publishAfterCommit(new AccountUseChanged($account->record));
+        $this->answers->afterCommit(new AccountUseChanged($account->record));
 
         return $start;
     }

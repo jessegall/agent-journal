@@ -5,19 +5,22 @@ declare(strict_types=1);
 namespace App\Sessions\Commands\ReleaseAgentHold;
 
 use App\Agents\DriverRequestLedger;
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use App\Events\Sessions\AgentHoldReleased;
 use App\Exceptions\DriverRequestRefused;
+use Generator;
 
 final readonly class ReleaseAgentHoldHandler implements CommandHandler
 {
     public function __construct(
         private DriverRequestLedger $requests,
-        private CommandFacts $facts,
     ) {}
 
-    public function handle(ReleaseAgentHoldCommand $command): void
+    /**
+     * @return Generator<int, AfterCommit, null, void>
+     */
+    public function handle(ReleaseAgentHoldCommand $command): Generator
     {
         $target = $command->target();
         $runtime = $this->requests->runtimeOf($target);
@@ -37,8 +40,6 @@ final readonly class ReleaseAgentHoldHandler implements CommandHandler
         $runtime->releaseHold();
         $actor = $command->dispatchedBy();
 
-        $this->facts->publishAfterCommit(
-            new AgentHoldReleased($runtime->id, $command->expectedHold, $actor, $command->reason),
-        );
+        yield new AfterCommit(new AgentHoldReleased($runtime->id, $command->expectedHold, $actor, $command->reason));
     }
 }

@@ -18,6 +18,8 @@ use App\Assignments\Exceptions\AssignmentConflict;
 use App\Assignments\Exceptions\AssignmentRootFinished;
 use App\Assignments\Storage\AssignmentStorage;
 use App\Assignments\Support\AssignmentBatch;
+use App\Bus\Answers\AnswerFrames;
+use App\Events\Assignments\AssignmentsChanged;
 use App\Policies\AssignmentRecipientPolicy;
 use App\Support\AssigneeIdentity;
 use App\Support\Assignment;
@@ -42,7 +44,7 @@ final readonly class WriteAssignments implements
         private AssignmentProviders $providers,
         private AssignmentTransaction $transaction,
         private AssignmentStorage $store,
-        private AssignmentFactPublisher $facts,
+        private AnswerFrames $answers,
         private AssignmentBatch $batch,
         private AdmitPublicAssignments $admission,
         private AdmitJournalAssignment $journalAdmission,
@@ -236,7 +238,9 @@ final readonly class WriteAssignments implements
 
     private function published(AssignmentReason $reason, AssignmentResult $change): AssignmentResult
     {
-        $this->facts->publish($this->actors->actor(), $reason, $change);
+        if ($change->hasChanges()) {
+            $this->answers->afterCommit(AssignmentsChanged::forChange($this->actors->actor(), $reason, $change));
+        }
 
         return $change;
     }
@@ -281,7 +285,11 @@ final readonly class WriteAssignments implements
             [new AssignmentChange($record, $before, $after)],
         );
 
-        $this->facts->publish($this->actors->actor(), $reason, $assignmentChange);
+        if ($assignmentChange->hasChanges()) {
+            $this->answers->afterCommit(
+                AssignmentsChanged::forChange($this->actors->actor(), $reason, $assignmentChange),
+            );
+        }
 
         return $assignmentChange;
     }

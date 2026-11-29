@@ -76,7 +76,7 @@ final readonly class AgentStack implements HookDecider
                 $this->target,
             );
 
-            $decision = $answered->decision();
+            $decision = $answered->decision()->getOrCall(Decision::delegate(...));
             $steps[] = $handler->walkStep($decision, count($answered->lines()), $texts);
 
             $effects = [

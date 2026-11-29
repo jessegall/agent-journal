@@ -33,13 +33,18 @@ final readonly class EventCallScan implements FileScan
 
     private const array HELPERS = ['event', 'broadcast'];
 
+    /**
+     * The answer part a handler yields, returns or hands to then() to send a fact with no row after the commit.
+     */
+    private const string AFTER_COMMIT = 'AfterCommit';
+
     private const array RECEIVER_METHODS = [
         'listen' => false,
         'subscribe' => false,
         'dispatch' => true,
         'until' => true,
         'raise' => true,
-        'publishAfterCommit' => true,
+        'afterCommit' => true,
     ];
 
     /**
@@ -61,7 +66,7 @@ final readonly class EventCallScan implements FileScan
 
     public function key(): string
     {
-        return 'event-calls-5';
+        return 'event-calls-6';
     }
 
     public function findingsIn(ParsedFile $file): array
@@ -121,7 +126,20 @@ final readonly class EventCallScan implements FileScan
             );
         }
 
+        foreach ($finder->findInstanceOf($file->statements, Expr\New_::class) as $part) {
+            if (! self::isAfterCommit($part)) {
+                continue;
+            }
+
+            $calls[] = self::eventCall($file, $part, 'new AfterCommit()', raises: true, takesOnlyEvents: true);
+        }
+
         return [...$calls, ...self::declaredRegistrations($file)];
+    }
+
+    private static function isAfterCommit(Expr\New_ $part): bool
+    {
+        return $part->class instanceof Name && $part->class->getLast() === self::AFTER_COMMIT;
     }
 
     /**

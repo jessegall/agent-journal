@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AnswerFrames;
 use App\CommandRules\ActiveRules;
 use App\Events\Processes\EvidenceFoundInvalid;
 use App\Models\Runs\OutputAssessment;
@@ -27,7 +27,7 @@ final readonly class PartAssessments
         private ReaderReplay $replays,
         private EvidenceValidator $validator,
         private ReceiptPublisher $publisher,
-        private CommandFacts $facts,
+        private AnswerFrames $answers,
         private RunUpdates $updates,
     ) {}
 
@@ -71,9 +71,8 @@ final readonly class PartAssessments
                 (string) $run->actor_id,
             ];
 
-            $this->facts->publishAfterCommit(
-                new EvidenceFoundInvalid($assessment->id, $part->id, $actor[0], $actor[1], $codes),
-            );
+            $invalid = new EvidenceFoundInvalid($assessment->id, $part->id, $actor[0], $actor[1], $codes);
+            $this->answers->afterCommit($invalid);
 
             return '';
         }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
+use App\Bus\Answers\HandlerAnswer;
 use App\Reflection\ReflectedProperty;
 use App\Support\DeclaredType;
 use App\Support\ProjectCode;
@@ -22,6 +23,11 @@ use Spatie\LaravelData\Contracts\PropertyMorphableData;
  */
 final readonly class CommandGrammar
 {
+    /**
+     * The results of a handler that answers nothing or answers in parts, each of which the answer frame checks.
+     */
+    private const array ANSWERED_IN_PARTS = ['void', Generator::class, HandlerAnswer::class];
+
     private const array SCALARS = [
         'int',
         'string',
@@ -71,9 +77,10 @@ final readonly class CommandGrammar
     {
         $type = $handle->returnType();
 
-        // A handler that yields its answer in parts returns a Generator; the frame checks each part it yields.
-        if ($type->isDefined() && ($type->get()->isNamedAs('void') || $type->get()->isNamedAs(Generator::class))) {
-            return null;
+        foreach (self::ANSWERED_IN_PARTS as $name) {
+            if ($type->isDefined() && $type->get()->isNamedAs($name)) {
+                return null;
+            }
         }
 
         return $this->problemWithType($type, null, []);

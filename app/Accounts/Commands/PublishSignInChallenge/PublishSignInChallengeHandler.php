@@ -7,11 +7,12 @@ namespace App\Accounts\Commands\PublishSignInChallenge;
 use App\Accounts\Exceptions\SignInChallengeRefused;
 use App\Accounts\SignInChallenges;
 use App\Accounts\SignInProtocols;
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use App\Events\Accounts\AccountsChanged;
 use App\Models\Accounts\SignInAttempt;
 use App\Values\SignInChallenge;
+use Generator;
 
 /**
  * Keeps the challenge for the user until the attempt's deadline, and notifies the page a challenge waits, without it.
@@ -20,11 +21,13 @@ final readonly class PublishSignInChallengeHandler implements CommandHandler
 {
     public function __construct(
         private SignInChallenges $challenges,
-        private CommandFacts $facts,
         private SignInProtocols $protocols,
     ) {}
 
-    public function handle(PublishSignInChallengeCommand $command): void
+    /**
+     * @return Generator<int, AfterCommit, null, void>
+     */
+    public function handle(PublishSignInChallengeCommand $command): Generator
     {
         $attempt = SignInAttempt::findRunBy($command->hostId, $command->attemptId);
 
@@ -41,7 +44,7 @@ final readonly class PublishSignInChallengeHandler implements CommandHandler
         $challenge = new SignInChallenge($command->address, $command->code);
         $this->challenges->publish($attempt->id, $challenge, $attempt->expires_at);
 
-        $this->facts->publishAfterCommit(
+        yield new AfterCommit(
             new AccountsChanged($attempt->account_protocol, $attempt->account_id ?? $attempt->id),
         );
     }

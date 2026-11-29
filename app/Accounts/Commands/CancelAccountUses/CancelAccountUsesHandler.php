@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Accounts\Commands\CancelAccountUses;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Agents\Enums\SessionProcessStatus;
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AfterCommit;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Contracts\JournalCommands;
 use App\Events\Sessions\AccountUseChanged;
 use App\Hosts\Commands\StopHostProcess\StopHostProcessCommand;
 use App\Models\Hosts\HostProcess;
@@ -16,11 +15,11 @@ use App\Models\Sessions\SessionProcess;
 use App\Support\RecordIdentity;
 use App\Values\HostInstructionSource;
 use Carbon\CarbonImmutable;
+use Generator;
 
+#[AtomicChildren('The processes are told to stop in the transaction that cancels the starts.')]
 final readonly class CancelAccountUsesHandler implements CommandHandler
 {
-    private const string TRUSTED_ENTRY = 'account drains';
-
     /**
      * How long a stopped process of the account may take to end on its own, and then to be killed.
      */
@@ -28,15 +27,16 @@ final readonly class CancelAccountUsesHandler implements CommandHandler
 
     private const int STOP_FORCE_MS = 5000;
 
-    public function __construct(private CommandFacts $facts, private JournalCommands $commands) {}
-
-    public function handle(CancelAccountUsesCommand $command): int
+    /**
+     * @return Generator<int, StopHostProcessCommand|AfterCommit, string|null, int>
+     */
+    public function handle(CancelAccountUsesCommand $command): Generator
     {
         $cancelled = $this->cancelPendingOf($command->account);
-        $this->stopProcessesOf($command->account);
+        yield from $this->stopProcessesOf($command->account);
 
         if ($cancelled > 0) {
-            $this->facts->publishAfterCommit(new AccountUseChanged($command->account));
+            yield new AfterCommit(new AccountUseChanged($command->account));
         }
 
         return $cancelled;
@@ -46,7 +46,10 @@ final readonly class CancelAccountUsesHandler implements CommandHandler
      * Stops every live process of the account's starts, so each start ends with its process and the account's uses
      * run out; the account's sign-in waits for that.
      */
-    private function stopProcessesOf(RecordIdentity $account): void
+    /**
+     * @return Generator<int, StopHostProcessCommand, string|null, void>
+     */
+    private function stopProcessesOf(RecordIdentity $account): Generator
     {
         $processes = HostProcess::query()->live()
             ->ofStarts(SessionProcess::query()->supervised()->onAccount($account)->ids())
@@ -60,7 +63,7 @@ final readonly class CancelAccountUsesHandler implements CommandHandler
                 HostInstructionSource::fromJournal(),
             );
 
-            $this->commands->runAsJournal(CommandEntry::DriverWorker, self::TRUSTED_ENTRY, $stop);
+            yield $stop;
         }
     }
 

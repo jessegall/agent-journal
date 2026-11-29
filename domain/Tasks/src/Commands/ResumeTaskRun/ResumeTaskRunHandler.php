@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\ResumeTaskRun;
 
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AfterCommit;
 use App\Processes\Contracts\RunClaims;
 use App\Processes\Exceptions\RunClaimRefused;
 use App\Stacks\Contracts\Work\AgentStacks;
@@ -21,6 +21,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 use Domain\Tasks\Support\States\WorkOnTaskState;
+use Generator;
 
 final readonly class ResumeTaskRunHandler extends TaskCommandHandler
 {
@@ -28,7 +29,6 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
         private RunClaims $claims,
         private AgentStacks $stacks,
         private CurrentState $currentStates,
-        private CommandFacts $facts,
         private States $states,
     ) {}
 
@@ -37,12 +37,14 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
      * on the stacks of the actor's admitted sessions; the run keeps its number. Another task that is current on the
      * stack refuses it before anything changes.
      *
+     * @return Generator<int, AfterCommit, null, int>
+     *
      * @throws TaskRunFinished
      * @throws TaskRunStale
      * @throws TaskResumeCovered
      * @throws RunClaimRefused
      */
-    public function handle(ResumeTaskRunCommand $command, Task $task): int
+    public function handle(ResumeTaskRunCommand $command, Task $task): Generator
     {
         $run = TaskRun::ownForUpdate($command->runId);
 
@@ -61,9 +63,7 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
 
         $this->stacks->activateForCaller($this->states->make(new TaskWorkStart($task)));
 
-        $this->facts->publishAfterCommit(
-            new TaskRunClaimed($task->id, $run->run_number, $actor, $claim->assignmentIds()),
-        );
+        yield new AfterCommit(new TaskRunClaimed($task->id, $run->run_number, $actor, $claim->assignmentIds()));
 
         return $run->run_number;
     }

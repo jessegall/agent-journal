@@ -47,14 +47,14 @@ return [
     ],
     MessageClaimed::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'MessageHandling::grant',
+        'owner' => 'MessageHandling::create',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new MessageClaimed('message', 'inbox', ActorReference::ofClass(Agent::class, 'agent')),
     ],
     MessageHandlingGranted::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'MessageHandling::grant',
+        'owner' => 'MessageHandling::create',
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new MessageHandlingGranted(

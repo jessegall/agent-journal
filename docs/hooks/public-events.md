@@ -19,7 +19,7 @@ Every other event stays private to its owner. Another domain hears a public even
 
 A fact is captured where its change is made: a row fact is raised by the model method that saves the change, after
 that save succeeded, and a command-level fact is staged by the command's own code through
-`App\Bus\Contracts\CommandFacts::publishAfterCommit`. Both join the event unit of the transaction in save order.
+a yielded `App\Bus\Answers\AfterCommit` part. Both join the event unit of the transaction in save order.
 The fact's transaction listeners run inside that transaction, before it commits; its public listeners hear it through
 Laravel's dispatcher only after the real commit, once no command of the request still runs. A rolled-back change
 releases nothing. Each fact carries plain values: ids, and Core values such as `StackTarget` or `ActorReference`.

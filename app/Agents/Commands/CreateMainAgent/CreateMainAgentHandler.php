@@ -8,8 +8,8 @@ use App\Agents\Commands\CreateAgent\CreateAgentCommand;
 use App\Agents\Commands\StartProfileMain\StartProfileMainCommand;
 use App\Agents\Contracts\MainAgentConversations;
 use App\Agents\Values\NewConversationStart;
+use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Contracts\CommandFacts;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
 use App\Events\Agents\NewConversationOpened;
@@ -19,12 +19,13 @@ use App\Support\ActorReference;
 use App\Values\ModelSelection;
 use App\Values\ProfileBase;
 use App\Values\ProfileKey;
+use Generator;
 use Illuminate\Support\Str;
 
 /**
  * Creates the agent on the main-agent profile through Core's CreateAgentCommand, named Agent and the next number, and
- * keeps the chosen driver, model and account for its first start; a new conversation from the dialog is then opened under its
- * title, its agent started and the first message sent, all inside this one command.
+ * keeps the chosen driver, model and account for its first start; a new conversation from the dialog then opens under
+ * its title, its agent starts and the first message goes out, all inside this one command.
  */
 final readonly class CreateMainAgentHandler implements CommandHandler
 {
@@ -32,22 +33,22 @@ final readonly class CreateMainAgentHandler implements CommandHandler
         private CommandBus $commands,
         private MainAgentConversations $conversations,
         private RequestKey $keys,
-        private CommandFacts $facts,
     ) {}
 
-    public function handle(CreateMainAgentCommand $command): ActorReference
+    /**
+     * @return Generator<int, CreateAgentCommand|AfterCommit, mixed, ActorReference>
+     */
+    public function handle(CreateMainAgentCommand $command): Generator
     {
         $number = Agent::query()->count() + 1;
         $name = "Agent {$number}";
 
-        $actor = $this->commands->run(
-            new CreateAgentCommand($name, ProfileBase::mainAgent()->key, $command->projectId),
-        );
+        $actor = yield new CreateAgentCommand($name, ProfileBase::mainAgent()->key, $command->projectId);
 
         AgentStartChoice::create($actor->id, $command->driver, $command->model, $command->account);
 
         if ($command->conversation !== null) {
-            $this->startConversation($command, $command->conversation, $actor, $name);
+            yield from $this->startConversation($command, $command->conversation, $actor, $name);
         }
 
         return $actor;
@@ -58,7 +59,7 @@ final readonly class CreateMainAgentHandler implements CommandHandler
         NewConversationStart $conversation,
         ActorReference $actor,
         string $name,
-    ): void {
+    ): Generator {
         $inboxId = $this->conversations->open($actor, $conversation->title ?? $name);
 
         $this->keys->forPart('start', fn () => $this->commands->run(new StartProfileMainCommand(
@@ -71,9 +72,9 @@ final readonly class CreateMainAgentHandler implements CommandHandler
             effort: $conversation->effort,
         )));
 
-        // A message numbers itself in a transaction of its own, so the first one goes out once the new conversation commits.
+        // A message numbers itself in a transaction of its own, so the first one goes out after the commit.
         if ($conversation->firstMessage !== null) {
-            $this->facts->publishAfterCommit(new NewConversationOpened($actor->id, $inboxId, $conversation->firstMessage));
+            yield new AfterCommit(new NewConversationOpened($actor->id, $inboxId, $conversation->firstMessage));
         }
     }
 }

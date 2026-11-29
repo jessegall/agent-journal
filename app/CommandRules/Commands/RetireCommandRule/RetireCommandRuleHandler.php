@@ -4,20 +4,21 @@ declare(strict_types=1);
 
 namespace App\CommandRules\Commands\RetireCommandRule;
 
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use App\CommandRules\Exceptions\ClassificationRuleRefused;
 use App\Events\Processes\RuleRetired;
 use App\Models\CommandRules\ClassificationRule;
+use Generator;
 
 final readonly class RetireCommandRuleHandler implements CommandHandler
 {
-    public function __construct(private CommandFacts $facts) {}
-
     /**
+     * @return Generator<int, AfterCommit, null, string>
+     *
      * @throws ClassificationRuleRefused
      */
-    public function handle(RetireCommandRuleCommand $command): string
+    public function handle(RetireCommandRuleCommand $command): Generator
     {
         $rule = ClassificationRule::query()
             ->whereKey($command->classificationRuleId)
@@ -26,7 +27,7 @@ final readonly class RetireCommandRuleHandler implements CommandHandler
 
         $rule->retire($command->expectedRevision, $command->reason);
         $retired = RuleRetired::forRule($rule, $command->reason);
-        $this->facts->publishAfterCommit($retired);
+        yield new AfterCommit($retired);
 
         return $rule->getKey();
     }

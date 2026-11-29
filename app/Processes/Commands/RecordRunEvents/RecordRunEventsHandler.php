@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\RecordRunEvents;
 
-use App\Bus\Contracts\CommandBus;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
@@ -15,16 +15,20 @@ use App\Processes\RunUpdates;
 use App\Processes\Values\RunEvent;
 use App\Processes\Values\RunEventBatch;
 use App\Reads\Contracts\OutputRecorder;
+use Generator;
 
+#[AtomicChildren('An ended part is assessed in the transaction that records its end.')]
 final readonly class RecordRunEventsHandler implements CommandHandler
 {
     public function __construct(
         private OutputRecorder $recorder,
-        private CommandBus $commands,
         private RunUpdates $updates,
     ) {}
 
-    public function handle(RecordRunEventsCommand $command): int
+    /**
+     * @return Generator<int, AssessPartOutputCommand, mixed, int>
+     */
+    public function handle(RecordRunEventsCommand $command): Generator
     {
         $processRun = ProcessRun::query()->findOrFail($command->processRunId);
         $events = new RecordedRunEvents($processRun, $this->recorder);
@@ -41,7 +45,7 @@ final readonly class RecordRunEventsHandler implements CommandHandler
         }
 
         foreach (PartRun::query()->endedUnassessedOf($processRun)->limit(100)->get() as $ended) {
-            $this->commands->run(new AssessPartOutputCommand($ended->id));
+            yield new AssessPartOutputCommand($ended->id);
         }
 
         if (array_any($batch, fn (RunEvent $event) => $event->type->isTerminal())) {

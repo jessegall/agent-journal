@@ -6,7 +6,7 @@ namespace App\Agents\Drivers\Commands\NotifyRuntimeActivity;
 
 use App\Actors\AttentionOrigin;
 use App\Actors\Contracts\ActorAttention;
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use App\Events\Sessions\SessionStateChanged;
 use App\Exceptions\HostReportRefused;
@@ -19,16 +19,19 @@ use App\Processes\Enums\RuntimeActivity;
 use App\Processes\Enums\RuntimeEventType;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
+use Generator;
 
 final readonly class NotifyRuntimeActivityHandler implements CommandHandler
 {
     public function __construct(
         private HostRuntimes $runtimes,
-        private CommandFacts $facts,
         private ActorAttention $attention,
     ) {}
 
-    public function handle(NotifyRuntimeActivityCommand $command): void
+    /**
+     * @return Generator<int, AfterCommit, null, void>
+     */
+    public function handle(NotifyRuntimeActivityCommand $command): Generator
     {
         $runtime = $this->runtimes->lockedFor($command->hostId, $command->runtimeId);
 
@@ -75,7 +78,7 @@ final readonly class NotifyRuntimeActivityHandler implements CommandHandler
             $this->presentBacklog($runtime, $command->processGeneration);
         }
 
-        $this->facts->publishAfterCommit(new SessionStateChanged($runtime->agent_session_id));
+        yield new AfterCommit(new SessionStateChanged($runtime->agent_session_id));
     }
 
     private function presentBacklog(AgentRuntime $runtime, int $processGeneration): void

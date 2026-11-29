@@ -16,11 +16,9 @@ use App\Support\CommandRegistry;
 use Closure;
 
 /**
- * Inside the outermost transaction: a request key already used for the same write answers with its stored result, one
- * used for another write is a conflict, and an expired one is refused; an unused key is taken and its result stored in
- * the same transaction. A command that requires a key is refused without one. A command that declares a receipt partition
- * is receipted under its partition's own key at any depth, beside the request's key; a replay returns the stored result
- * without running the producer again.
+ * Inside the outermost transaction: a request key used for the same write answers its stored result, one used for
+ * another write conflicts and an expired one is refused; an unused key stores its result. A receipt partition keys a
+ * command at any depth; a command that requires a key is refused without one.
  */
 final readonly class RecordReceipt implements CommandMiddleware
 {
