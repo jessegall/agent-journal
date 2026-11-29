@@ -8,7 +8,7 @@ const reload = vi.fn();
 vi.mock('@library/useWindowQuery', () => ({ useWindowReload: () => reload }));
 vi.mock('@inertiajs/vue3', () => ({ Link: { template: '<a><slot /></a>' } }));
 
-const { default: ProjectWindow } = await import('./ProjectWindow.vue');
+const { default: ProjectTreePart } = await import('./ProjectTreePart.vue');
 
 function entry(path: string, isFolder: boolean, more: Partial<ProjectTreeEntryData> = {}): ProjectTreeEntryData {
     return { path, name: path.split('/').pop() ?? path, isFolder, size: 0, isOpen: false, isLoading: false, isFailed: false, children: [], ...more };
@@ -25,8 +25,8 @@ afterEach(() => {
 
 describe('the Project window', () => {
     it('asks the server for this window with the folder it opened', async () => {
-        const view = mount(ProjectWindow, {
-            props: { data: windowData('ready', [entry('src', true), entry('README.md', false)]) },
+        const view = mount(ProjectTreePart, {
+            props: windowData('ready', [entry('src', true), entry('README.md', false)]),
             attachTo: document.body,
         });
 
@@ -37,26 +37,23 @@ describe('the Project window', () => {
         view.unmount();
     });
 
-    it('tells an empty project from a failed read and an offline machine', () => {
-        const empty = mount(ProjectWindow, { props: { data: windowData('ready') } });
-        const failed = mount(ProjectWindow, { props: { data: windowData('failed') } });
-        const offline = mount(ProjectWindow, { props: { data: windowData('offline') } });
+    it('tells an empty project from a failed read', () => {
+        const empty = mount(ProjectTreePart, { props: windowData('ready') });
+        const failed = mount(ProjectTreePart, { props: windowData('failed') });
 
         expect(empty.find('[role="alert"]').exists()).toBe(false);
         expect(failed.find('[role="alert"]').exists()).toBe(true);
-        expect(offline.text()).toContain('Owner laptop');
-        expect(offline.text()).not.toBe(failed.text());
     });
 
     it('shows the skeleton while the host has not answered, asks again, then offers Retry', async () => {
         vi.useFakeTimers();
-        const view = mount(ProjectWindow, { props: { data: windowData('pending') } });
+        const view = mount(ProjectTreePart, { props: windowData('pending') });
 
         expect(view.find('[aria-busy="true"]').exists()).toBe(true);
 
         for (let poll = 1; poll <= 10; poll++) {
             await vi.advanceTimersByTimeAsync(700);
-            await view.setProps({ data: windowData('pending') });
+            await view.setProps(windowData('pending'));
         }
 
         expect(reload).toHaveBeenCalledTimes(10);
@@ -67,17 +64,10 @@ describe('the Project window', () => {
     });
 
     it('shows the tree once the host answered', async () => {
-        const view = mount(ProjectWindow, { props: { data: windowData('pending') } });
+        const view = mount(ProjectTreePart, { props: windowData('pending') });
 
-        await view.setProps({ data: windowData('ready', [entry('src', true)]) });
+        await view.setProps(windowData('ready', [entry('src', true)]));
 
         expect(view.findAll('[role="treeitem"]')).toHaveLength(1);
-    });
-
-    it('says when no project is linked and leads to Link a local project', () => {
-        const view = mount(ProjectWindow, { props: { data: windowData('none') } });
-
-        expect(view.get('a').attributes('href')).toBe('/connections');
-        expect(view.get('a').text()).toBe('Link a local project');
     });
 });

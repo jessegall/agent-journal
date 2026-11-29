@@ -11,6 +11,7 @@ use App\Connections\Enums\FileWindowStatus;
 use App\Connections\Layout\LayoutBodyData;
 use App\Hosts\Contracts\ProjectFiles;
 use App\Hosts\Contracts\ServedEnvironment;
+use App\Http\Pages\Connections\FilesShow;
 use App\Http\Requests\Connections\FileWindowRequest;
 use App\Models\Agents\Agent;
 use App\Models\Projects\ProjectBinding;
@@ -45,9 +46,15 @@ final readonly class FilePageBuilder implements PageBuilder
         private ServedEnvironment $served,
         private PageFormRequests $requests,
         private FileComments $comments,
+        private FilesShow $layout,
     ) {}
 
-    public function build(Request $visit): FileWindowData
+    public function build(Request $visit): FilePageData
+    {
+        return FilePageData::build()->shown($this->layout->of($this->read($visit)))->finish();
+    }
+
+    private function read(Request $visit): FileWindowData
     {
         $input = $this->requests->forVisit(FileWindowRequest::class, $visit);
 

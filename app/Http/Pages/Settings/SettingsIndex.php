@@ -12,6 +12,7 @@ use App\Connections\Exceptions\ServerOriginInvalid;
 use App\Connections\Integrations\CallbackIngress;
 use App\Connections\Integrations\CallbackTunnel;
 use App\Connections\Values\RepositoryQuery;
+use App\Http\Pages\Connections\ConnectedProjectsGroup;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\CoreSettings;
 use App\Settings\Data\SettingData;
@@ -33,7 +34,6 @@ use App\Support\Layout\LayoutActionData;
 use App\Support\Layout\LayoutBackData;
 use App\Support\Layout\LayoutFieldData;
 use App\Support\Layout\LayoutFormData;
-use App\Support\Layout\LayoutNativeData;
 use App\Support\Layout\LayoutPartData;
 use App\Support\Layout\LayoutRowData;
 use App\Support\Layout\ListPage;
@@ -71,6 +71,7 @@ final readonly class SettingsIndex extends SettingsPage
         private ConnectedProjects $projects,
         private CallbackTunnel $tunnel,
         private CallbackIngress $ingress,
+        private ConnectedProjectsGroup $connectedProjects,
     ) {}
 
     /**
@@ -365,23 +366,7 @@ final readonly class SettingsIndex extends SettingsPage
                 ->finish()->inBlock()];
         }
 
-        $panel = LayoutPartData::build()
-            ->asNative()
-            ->key('projects')
-            ->native(
-                LayoutNativeData::build()
-                    ->component('connections/ConnectedProjectsPart')
-                    ->props($connections)
-                    ->finish(),
-            )
-            ->finish();
-
-        return [SettingsRow::build()
-            ->key('projects')
-            ->label('Connected projects')
-            ->control($panel)
-            ->isBlock(true)
-            ->finish()];
+        return [$this->connectedProjects->rowOf($connections)];
     }
 
     /**

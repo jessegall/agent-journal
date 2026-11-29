@@ -7,25 +7,24 @@ import {
 import Button from '@library/Button';
 import EmptyState from '@library/EmptyState';
 import { dateTimeWithZone } from '@library/format';
-import PageHeader from '@library/PageHeader';
 import StaleListNotice from '@library/StaleListNotice';
-import { usePage } from '@inertiajs/vue3';
 import { router } from '@inertiajs/vue3';
+import { withChoice } from '@library/choices';
 import { keyedPost } from '@library/keyedPost';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import BindingRow from './partials/BindingRow.vue';
-import InstallAttemptList from './partials/InstallAttemptList.vue';
-import ImportRepositoryForm from './partials/ImportRepositoryForm.vue';
-import InstallLinePanel from './partials/InstallLinePanel.vue';
-import LinkProjectWays from './partials/LinkProjectWays.vue';
-import ReleasePlatforms from './partials/ReleasePlatforms.vue';
+import BindingRow from './BindingRow.vue';
+import InstallAttemptList from './InstallAttemptList.vue';
+import ImportRepositoryForm from './ImportRepositoryForm.vue';
+import InstallLinePanel from './InstallLinePanel.vue';
+import LinkProjectWays from './LinkProjectWays.vue';
+import ReleasePlatforms from './ReleasePlatforms.vue';
 
 /**
  * The owner connects a project on another machine: the install line panel issues, replaces and cancels one line, and
  * below are the connected folders with Revoke, one or several at once. When a reread fails it keeps the last verified
- * list and holds every action back; embedded in Settings it has no header.
+ * list and holds every action back. Its page or its Settings group gives it its heading.
  */
-const props = withDefaults(defineProps<{ data: ConnectProjectWindowData; embedded?: boolean }>(), { embedded: false });
+const props = defineProps<{ data: ConnectProjectWindowData }>();
 const bindings = computed(() => props.data.bindings);
 const attempts = computed(() => props.data.attempts);
 
@@ -41,13 +40,6 @@ const recovery = ref('');
 // The row whose Revoke had focus when the journal became unreachable, to return to once it answers again.
 let revokeRowBeforeOutage: string | null = null;
 const retryButton = ref<{ $el: HTMLElement } | null>(null);
-const page = usePage();
-// The address that opened this window, such as a Settings group, so Back leads there; only a path on this journal.
-const backAddress = computed(() => {
-    const asked = new URL(page.url, 'http://journal.local').searchParams.get('return');
-
-    return asked !== null && asked.startsWith('/') && !asked.startsWith('//') ? asked : null;
-});
 const list = ref<HTMLElement | null>(null);
 
 /**
@@ -158,15 +150,7 @@ const machines = computed(() => [
 ]);
 
 function choose(bindingId: string, isChosen: boolean): void {
-    const next = new Set(chosen.value);
-
-    if (isChosen) {
-        next.add(bindingId);
-    } else {
-        next.delete(bindingId);
-    }
-
-    chosen.value = next;
+    chosen.value = new Set(withChoice(chosen.value, bindingId, isChosen));
 }
 
 /**
@@ -260,15 +244,7 @@ function revokeBinding(bindingId: string, deviceName: string): void {
 </script>
 
 <template>
-    <div class="flex w-full flex-col gap-4" :class="embedded ? '' : 'mx-auto max-w-[760px] sm:pt-4'">
-        <template v-if="backAddress !== null && !embedded">
-            <div class="px-4 sm:px-0">
-                <Button :href="backAddress" size="small" variant="ghost">Back</Button>
-            </div>
-        </template>
-        <template v-if="!embedded">
-            <PageHeader title="Connected projects" :count="bindings.rows.length" />
-        </template>
+    <div class="flex w-full flex-col gap-4">
         <section
             class="flex flex-col gap-3 border-y border-line px-4 py-4 sm:rounded-card sm:border sm:bg-bg"
             aria-labelledby="link-local-project"

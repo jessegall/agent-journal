@@ -61,7 +61,7 @@ vi.mock('@generated/routes/connections/bindings', () => ({
 }));
 
 const { default: ConnectProjectWindow } =
-    await import('./ConnectProjectWindow.vue');
+    await import('./ConnectedProjects.vue');
 
 const LINE =
     'curl -fsSL https://journal.example.com/install/Tk3_x-9QvZ0aB1cD2eF3gH4iJ5kL6mN7oP8qR9sT0u | sh';
@@ -164,7 +164,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-describe('ConnectProjectWindow', () => {
+describe('ConnectedProjects', () => {
     it('shows each supported platform with its size and prerequisites and names a platform not offered yet', () => {
         const text = windowWith(true).text();
 
@@ -228,9 +228,9 @@ describe('ConnectProjectWindow', () => {
         ).not.toContain('Generate install line');
     });
 
-    it('drawn inside Settings it has no header or opener and shows the install line action in place', () => {
+    it('has no header of its own and shows the install line action in place', () => {
         const wrapper = mount(ConnectProjectWindow, {
-            props: { data: windowData(true), embedded: true },
+            props: { data: windowData(true) },
             global: { stubs: { teleport: true } },
         });
 
@@ -479,20 +479,5 @@ describe('ConnectProjectWindow', () => {
         expect(wrapper.text()).toContain('Revoke not confirmed: the journal did not answer.');
         expect(reload).toHaveBeenCalled();
         expect(button(wrapper, 'Retry revoke').exists()).toBe(true);
-    });
-
-    it('leads Back to the address that opened it, and only to a path on this journal', async () => {
-        pageUrl.value = '/connections?return=%2Fsettings%23connected';
-        const wrapper = mount(ConnectProjectWindow, { props: { data: windowData(true) }, attachTo: document.body });
-
-        expect(wrapper.find('a[href="/settings#connected"]').text()).toBe('Back');
-        wrapper.unmount();
-
-        pageUrl.value = '/connections?return=https%3A%2F%2Felsewhere.example';
-        const refused = mount(ConnectProjectWindow, { props: { data: windowData(true) }, attachTo: document.body });
-
-        expect(refused.findAll('a').some((link) => link.text() === 'Back')).toBe(false);
-        pageUrl.value = '/connections';
-        refused.unmount();
     });
 });

@@ -9,6 +9,7 @@ use App\Http\Windows\ProjectWindowBuilder;
 use App\Projects\Enums\ProjectWindowStatus;
 use App\Web\Creation\WindowFactory;
 use Illuminate\Http\Request;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -32,6 +33,21 @@ final class ProjectGetTest extends GuardedRouteEntryTestCase
         $this->assertSame(ProjectWindowStatus::None, $pane->status);
         $this->assertSame([], $pane->items);
         $this->assertSame(route('connections.project', absolute: false), $pane->fullUrl);
+    }
+
+    public function test_with_no_project_linked_the_page_offers_to_link_one(): void
+    {
+        $this->journal->owner()->installProfiles();
+
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('connections.project'))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('layout/DeclaredLayout')
+                ->where('page.status', 'ready')
+                ->where('page.data.root.children.0.key', 'none')
+                ->where('page.data.root.children.1.action.href', route('connections.connect', absolute: false))
+                ->missing('page.data.shown'));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

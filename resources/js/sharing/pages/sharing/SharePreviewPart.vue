@@ -2,6 +2,7 @@
 import type { SharePreviewData } from '@generated/types/sharing';
 import { useForm } from '@inertiajs/vue3';
 import Button from '@library/Button';
+import { withChoice } from '@library/choices';
 import FormErrors from '@library/FormErrors';
 import Select from '@library/Select';
 import Toggle from '@library/Toggle';
@@ -30,7 +31,7 @@ const form = useForm({
  * Puts a linked record in the share or takes it out.
  */
 function choose(id: string, isChosen: boolean): void {
-    form.selected = isChosen ? [...form.selected, id] : form.selected.filter((chosen) => chosen !== id);
+    form.selected = withChoice(form.selected, id, isChosen);
 }
 
 function save(): void {

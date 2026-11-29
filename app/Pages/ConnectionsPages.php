@@ -34,13 +34,16 @@ use App\Connections\Enums\ConnectionAuditType;
 use App\Connections\Enums\FileWindowStatus;
 use App\Connections\IntegrationsEnabledCheck;
 use App\Declarations\Page;
+use App\Http\Pages\ConnectedProjectsPageData;
 use App\Http\Pages\ConnectProjectPageBuilder;
 use App\Http\Pages\DeviceApprovalPageBuilder;
 use App\Http\Pages\DeviceApprovalPageData;
 use App\Http\Pages\FilePageBuilder;
+use App\Http\Pages\FilePageData;
 use App\Http\Pages\Integrations\IntegrationPageBuilder;
 use App\Http\Pages\Integrations\IntegrationsPageData;
 use App\Http\Pages\ProjectPageBuilder;
+use App\Http\Pages\ProjectPageData;
 use App\Http\Windows\FileWindowBuilder;
 use App\Http\Windows\ProjectWindowBuilder;
 use App\Navigation\Contracts\NavigationProvider;
@@ -61,13 +64,14 @@ use App\Web\Enums\WindowPlace;
 final class ConnectionsPages implements NativePartProvider, NavigationProvider, PageProvider, TypeProvider
 {
     /**
-     * The Connected projects part Settings draws from the window's own data, and the Integrations reader's Connect.
+     * The Connected projects part its page and Settings draw, the Integrations reader's Connect, the project's file
+     * tree and a file's lines.
      *
      * @return list<string>
      */
     public function nativeParts(): array
     {
-        return ['ConnectedProjectsPart.vue', 'IntegrationConnectPart.vue'];
+        return ['ConnectedProjectsPart.vue', 'FileLinesPart.vue', 'IntegrationConnectPart.vue', 'ProjectTreePart.vue'];
     }
 
     public function pages(): array
@@ -77,9 +81,9 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
                 ->key('connect')
                 ->title('Connected projects')
                 ->icon(Icon::Connections)
-                ->pageType(ConnectProjectWindowData::class)
+                ->pageType(ConnectedProjectsPageData::class)
                 ->pageBuilder(ConnectProjectPageBuilder::class)
-                ->component('ConnectProjectWindow.vue')
+                ->declaredLayout()
                 ->finish()
                 ->visibleWhen(ConnectionsOwnerCheck::class),
             Page::build()
@@ -107,9 +111,9 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
                 ->key('project')
                 ->title('Project')
                 ->icon(Icon::Project)
-                ->pageType(ProjectWindowData::class)
+                ->pageType(ProjectPageData::class)
                 ->pageBuilder(ProjectPageBuilder::class)
-                ->component('ProjectWindow.vue')
+                ->declaredLayout()
                 ->withWindow(ProjectPaneData::class, ProjectWindowBuilder::class, 'ProjectPane.vue')
                 ->finish()
                 ->at('project')
@@ -120,9 +124,9 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
                 ->key('file')
                 ->title('File')
                 ->icon(Icon::File)
-                ->pageType(FileWindowData::class)
+                ->pageType(FilePageData::class)
                 ->pageBuilder(FilePageBuilder::class)
-                ->component('FileWindow.vue')
+                ->declaredLayout()
                 ->withWindow(FilePaneData::class, FileWindowBuilder::class, 'FilePane.vue')
                 ->finish()
                 ->at('file')

@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import type { ConnectProjectWindowData } from '@generated/types/connections';
-import ConnectProjectWindow from './ConnectProjectWindow.vue';
+import { computed } from 'vue';
+import ConnectedProjects from './partials/ConnectedProjects.vue';
 
 /**
- * The Connected projects section of Settings: the connect line with its token, the waiting attempts and each connected
- * folder with its state and Revoke, the same as the Connected projects window shows, drawn inside the section.
+ * Connected projects, on its own page and in its Settings group: the connect line with its token, the waiting
+ * attempts and each connected folder with its state and Revoke.
  */
-// A native part is given its data's fields one by one, so the part takes them as its props and hands them on whole.
 const props = defineProps<ConnectProjectWindowData>();
+// A new object per answer, as the window's data prop was.
+const data = computed(() => ({ ...props }));
 </script>
 
 <template>
-    <ConnectProjectWindow :data="props" embedded />
+    <ConnectedProjects :data="data" />
 </template>

@@ -10,6 +10,7 @@ use App\Connections\Enums\BindingReadiness;
 use App\Hosts\Contracts\ProjectFiles;
 use App\Hosts\Contracts\ServedEnvironment;
 use App\Hosts\Protocol\Payloads\HostProjectEntryPayload;
+use App\Http\Pages\Connections\ProjectsShow;
 use App\Http\Requests\Connections\ProjectWindowRequest;
 use App\Models\Projects\ProjectBinding;
 use App\Projects\Enums\ProjectReadStatus;
@@ -30,9 +31,15 @@ final readonly class ProjectPageBuilder implements PageBuilder
         private ProjectFiles $files,
         private ServedEnvironment $served,
         private PageFormRequests $requests,
+        private ProjectsShow $layout,
     ) {}
 
-    public function build(Request $visit): ProjectWindowData
+    public function build(Request $visit): ProjectPageData
+    {
+        return ProjectPageData::build()->shown($this->layout->of($this->read($visit)))->finish();
+    }
+
+    private function read(Request $visit): ProjectWindowData
     {
         $input = $this->requests->forVisit(ProjectWindowRequest::class, $visit);
 

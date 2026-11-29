@@ -22,9 +22,6 @@ final class DeclaredPagesTest extends TestCase
      * The pages that still name their own component, by file and key; the sign-in surface is listed as surface.
      */
     private const array NOT_YET_DECLARED = [
-        'app/Pages/ConnectionsPages.php connect',
-        'app/Pages/ConnectionsPages.php file',
-        'app/Pages/ConnectionsPages.php project',
         'app/Pages/WebPages.php activity',
         'app/Pages/WebPages.php home',
         'app/Pages/WebPages.php terminal',

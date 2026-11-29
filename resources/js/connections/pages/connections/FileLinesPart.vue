@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { FileWindowData } from '@generated/types/connections';
-import Button from '@library/Button';
 import CodeView from '@library/CodeView';
-import EmptyState from '@library/EmptyState';
 import RowSkeleton from '@library/RowSkeleton';
 import SwitchCase from '@library/SwitchCase';
 import { useWindowReload } from '@library/useWindowQuery';
@@ -11,69 +9,38 @@ import FileLines from './partials/FileLines.vue';
 import { usePendingPoll } from '../../usePendingPoll';
 
 /**
- * One file of the connected project in its own window: its lines with a gutter and theme menu, or a Markdown file drawn
- * as the document reader draws it. It waits for the host, offers Retry after a failed read, says so for a binary or too
- * large file, and takes comments once a version is kept.
+ * One file of the connected project as its lines, with a gutter and theme menu. It waits for the host, offers Retry
+ * after a failed read, says so for a too large file, and takes comments once a version is kept; the page's layout
+ * draws a file that cannot be shown and a Markdown file.
  */
-const props = defineProps<{ data: FileWindowData }>();
+const props = defineProps<FileWindowData>();
+// A new object per answer, so the pending poll sees every answer, also two that are alike.
+const data = computed(() => ({ ...props }));
 
 const reload = useWindowReload();
 
 function ask(): void {
-    reload({ path: props.data.path }, { onNetworkError: () => true, onHttpException: () => true });
+    reload({ path: data.value.path }, { onNetworkError: () => true, onHttpException: () => true });
 }
 
 const { isAbandoned, retry } = usePendingPoll(
-    () => props.data,
-    () => props.data.status === 'pending',
+    () => data.value,
+    () => data.value.status === 'pending',
     ask,
 );
 
 /**
- * What the window shows: the reading placeholder while the host has not answered, a Markdown file as a document, or
- * the file's state, whose lines show for every state without a look of its own (a read that failed or gave up shows
- * them with Retry).
+ * What the part shows: the reading placeholder while the host has not answered, else the file's lines (a read that
+ * failed or gave up shows them with Retry).
  */
-const shown = computed(() => {
-    if (props.data.status === 'pending' && !isAbandoned.value) {
-        return 'reading';
-    }
-
-    if (props.data.status === 'ready' && props.data.markdown !== undefined) {
-        return 'markdown';
-    }
-
-    return props.data.status;
-});
+const shown = computed(() => (data.value.status === 'pending' && !isAbandoned.value ? 'reading' : 'lines'));
 </script>
 
 <template>
     <section :aria-label="data.name || 'File'" class="flex h-full min-h-0 flex-col">
         <SwitchCase :value="shown">
-            <template #none>
-                <EmptyState icon="file" title="No project is connected" />
-            </template>
-            <template #empty>
-                <EmptyState icon="file" title="No file is open" text="Open a file from Project to read it here." />
-            </template>
-            <template #offline>
-                <div role="alert" class="flex flex-col items-start gap-2 p-4 text-body text-text-2">
-                    <p>The project's machine is not connected, so {{ data.name }} cannot be read.</p>
-                    <Button variant="bordered" size="small" @click="retry">Retry</Button>
-                </div>
-            </template>
             <template #reading>
                 <RowSkeleton :label="`Reading ${data.name}`" :rows="8" />
-            </template>
-            <template #binary>
-                <EmptyState
-                    icon="file"
-                    :title="`${data.name} is not a text file`"
-                    text="Only text files can be shown here."
-                />
-            </template>
-            <template #markdown>
-                <div class="prose min-h-0 flex-1 overflow-auto p-4" v-html="data.markdown?.html" />
             </template>
             <template #default>
                 <template v-if="data.status === 'too_large'">

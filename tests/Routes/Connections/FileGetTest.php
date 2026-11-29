@@ -6,11 +6,17 @@ namespace Tests\Routes\Connections;
 
 use App\Connections\Data\FilePaneData;
 use App\Connections\Data\FileWindowData;
+use App\Connections\Enums\FileWindowStatus;
+use App\Connections\Layout\LayoutBodyData;
+use App\Http\Pages\Connections\FilesShow;
 use App\Http\Pages\FilePageBuilder;
+use App\Http\Pages\FilePageData;
 use App\Http\Windows\FileWindowBuilder;
+use App\Support\Layout\LayoutPartData;
 use App\Web\Creation\PageFactory;
 use App\Web\Creation\WindowFactory;
 use Illuminate\Http\Request;
+use Spatie\LaravelData\Optional;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -23,17 +29,28 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'connections.file')]
 final class FileGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_file_builder_reads_the_path_from_its_admitted_visit(): void
+    public function test_with_no_project_connected_the_page_says_so(): void
     {
         $this->journal->owner();
         $factory = new PageFactory($this->app);
-        $factory->register(FileWindowData::class, FilePageBuilder::class);
-        $visit = Request::create('/connections/file?path=notes%2Fentry.md');
+        $factory->register(FilePageData::class, FilePageBuilder::class);
 
-        $file = $factory->create(FileWindowData::class, $visit);
+        $root = $factory->create(FilePageData::class, Request::create('/connections/file?path=notes%2Fentry.md'))->layout()->root;
 
-        $this->assertSame('notes/entry.md', $file->path);
-        $this->assertSame('entry.md', $file->name);
+        $this->assertSame(['none'], array_map(fn (LayoutPartData $part) => $part->key, $root->children));
+        $this->assertSame('empty', $root->children[0]->style);
+    }
+
+    public function test_a_markdown_file_is_a_document_and_a_code_file_is_its_lines_part(): void
+    {
+        $layout = $this->app->make(FilesShow::class);
+        $markdown = $layout->of($this->file(FileWindowStatus::Ready, LayoutBodyData::fromMarkdown("# Notes\nText.")))->root;
+        $code = $layout->of($this->file(FileWindowStatus::Pending, Optional::create()))->root;
+        $offline = $layout->of($this->file(FileWindowStatus::Offline, Optional::create()))->root;
+
+        $this->assertSame('markdown', $markdown->children[0]->children[0]->key);
+        $this->assertSame('connections/FileLinesPart', $code->children[0]->toArray()['native']['component']);
+        $this->assertSame('retry', $offline->children[0]->style);
     }
 
     public function test_the_file_pane_preserves_its_selected_path_in_the_full_link(): void
@@ -54,5 +71,27 @@ final class FileGetTest extends GuardedRouteEntryTestCase
 
         return RouteCall::as(Caller::User)
             ->hiddenFrom('Member');
+    }
+
+    private function file(FileWindowStatus $status, LayoutBodyData|Optional $markdown): FileWindowData
+    {
+        return FileWindowData::from([
+            'status' => $status,
+            'name' => 'entry.md',
+            'path' => 'notes/entry.md',
+            'isMarkdown' => $markdown instanceof LayoutBodyData,
+            'lines' => [],
+            'cutLineNumbers' => [],
+            'isTruncated' => false,
+            'digest' => null,
+            'size' => null,
+            'commentTarget' => null,
+            'threads' => [],
+            'recipientId' => null,
+            'recipientName' => null,
+            'commentAddress' => null,
+            'messageAddress' => null,
+            'markdown' => $markdown,
+        ]);
     }
 }
