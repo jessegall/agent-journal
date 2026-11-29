@@ -12,7 +12,7 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**
- * project-import.sh run for real with Git on a stand-in volume: a clone is published once with its receipt, a lost
+ * project-import.sh run for real with Git on a mock volume: a clone is published once with its receipt, a lost
  * connection or a stale attempt publishes nothing, and a published project finishes without cloning again (stories
  * 'Clone a repository', 'Retry network failure', 'Recover publication').
  */

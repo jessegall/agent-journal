@@ -18,7 +18,7 @@ use App\Support\Decisions\Decision;
 use Generator;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use Tests\Fixtures\Bus\Answers\StandInOrigin;
+use Tests\Fixtures\Bus\Answers\MockOrigin;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 
 /**
@@ -34,7 +34,7 @@ final class AnswerFrameTest extends TestCase
 
     private AnswerWork $work;
 
-    private StandInOrigin $origin;
+    private MockOrigin $origin;
 
     protected function setUp(): void
     {
@@ -42,7 +42,7 @@ final class AnswerFrameTest extends TestCase
 
         $this->unit = new EventUnit();
         $this->work = AnswerWork::of($this->unit);
-        $this->origin = new StandInOrigin(true, fn () => self::REPLY);
+        $this->origin = new MockOrigin(true, fn () => self::REPLY);
     }
 
     public function test_a_returned_a_yielded_and_a_terminal_command_give_the_same_reply(): void
@@ -95,7 +95,7 @@ final class AnswerFrameTest extends TestCase
         $command = $this->refusal(HandlerAnswer::of(new WriteNoteCommand('result')));
 
         $this->assertSame(
-            [[StandInOrigin::METHOD, AfterCommit::class], [StandInOrigin::METHOD, WriteNoteCommand::class]],
+            [[MockOrigin::METHOD, AfterCommit::class], [MockOrigin::METHOD, WriteNoteCommand::class]],
             [[$fact->method, $fact->partType], [$command->method, $command->partType]],
         );
         $this->assertSame([], $this->staged());
@@ -103,7 +103,7 @@ final class AnswerFrameTest extends TestCase
 
     public function test_a_hook_cannot_return_a_business_result(): void
     {
-        $this->origin = new StandInOrigin(false, fn () => self::REPLY);
+        $this->origin = new MockOrigin(false, fn () => self::REPLY);
 
         $refused = $this->refusal(HandlerAnswer::of('result'));
 
@@ -162,7 +162,7 @@ final class AnswerFrameTest extends TestCase
     public function test_a_failed_yielded_child_is_thrown_back_at_its_yield_and_caught_there(): void
     {
         $failure = new RuntimeException('the child failed');
-        $this->origin = new StandInOrigin(true, fn () => throw $failure);
+        $this->origin = new MockOrigin(true, fn () => throw $failure);
 
         $caught = $this->drive((function (): Generator {
             try {

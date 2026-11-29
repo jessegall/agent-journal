@@ -10,7 +10,7 @@ use Closure;
 /**
  * A child command of a unit test: running it calls the test's closure, which answers the reply or throws.
  */
-final readonly class StandInChild implements ChildOperation
+final readonly class MockChild implements ChildOperation
 {
     /**
      * @param  Closure(): mixed  $run

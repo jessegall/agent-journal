@@ -16,12 +16,12 @@ use App\Values\StackTarget;
 use Closure;
 
 /**
- * The producer of a unit test: a command handler or a hook named StandIn::handle, whose children answer what the test
+ * The producer of a unit test: a command handler or a hook named Mock::handle, whose children answer what the test
  * gives, and which keeps the commands it ran, the effects it allowed and the controls it recorded.
  */
-final class StandInOrigin implements AnswerOrigin
+final class MockOrigin implements AnswerOrigin
 {
-    public const string METHOD = 'StandIn::handle';
+    public const string METHOD = 'Mock::handle';
 
     /**
      * @var list<Command<mixed>>
@@ -55,7 +55,7 @@ final class StandInOrigin implements AnswerOrigin
 
     public function child(Command $command): ChildOperation
     {
-        return new StandInChild(function () use ($command): mixed {
+        return new MockChild(function () use ($command): mixed {
             $this->ran[] = $command;
 
             return ($this->childReply)($command);

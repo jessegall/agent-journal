@@ -11,7 +11,7 @@ use App\Bus\EventUnit;
 use App\Stacks\AgentState;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Bus\Answers\RecordingStatePushes;
-use Tests\Fixtures\Bus\Answers\StandInOrigin;
+use Tests\Fixtures\Bus\Answers\MockOrigin;
 
 /**
  * The attempt's pushes are prepared one per turn in the order they were given, the second above the first, and then
@@ -22,7 +22,7 @@ final class AnswerWorkPushesTest extends TestCase
     public function test_pushes_are_prepared_in_their_order_and_then_saved(): void
     {
         $work = AnswerWork::of(new EventUnit());
-        $frame = new AnswerFrame(new StandInOrigin(false, fn () => null), $work);
+        $frame = new AnswerFrame(new MockOrigin(false, fn () => null), $work);
         $first = $this->createStub(AgentState::class);
         $second = $this->createStub(AgentState::class);
         $frame->accept($first, AnswerSlot::Yielded);
