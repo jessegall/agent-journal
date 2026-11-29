@@ -17,7 +17,7 @@ use Tests\TestCase;
 #[TestsMachinery(HostClaimSlots::class)]
 final class HostClaimSlotsTest extends TestCase
 {
-    public function test_the_hosts_newest_claim_holds_the_slot_and_the_one_it_deposed_gives_nothing_back(): void
+    public function test_the_hosts_newest_claim_holds_the_slot_and_the_one_it_replaced_gives_nothing_back(): void
     {
         $slots = $this->journal->service(HostClaimSlots::class);
         $host = (string) Str::ulid();

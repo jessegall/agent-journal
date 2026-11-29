@@ -241,7 +241,7 @@ func (daemon *Daemon) AddContainer(name string, labels map[string]string, runnin
 }
 
 func (daemon *Daemon) stop() {
-	// A container a host heals while the daemon stops would hold its attach open past the server's close.
+	// A container a host restarts while the daemon stops would hold its attach open past the server's close.
 	daemon.mutex.Lock()
 	daemon.stopping = true
 	daemon.mutex.Unlock()

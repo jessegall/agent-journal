@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Hosts;
 
 use App\Exceptions\HostProtocolRefused;
-use App\Exceptions\WorkerFenced;
+use App\Exceptions\WorkerReplaced;
 use App\Hosts\Commands\SignalHostProcess\SignalHostProcessCommand;
 use App\Hosts\Protocol\HostInstructionType;
 use App\Hosts\Protocol\HostProcessReportType;
@@ -50,13 +50,13 @@ final class SignalHostProcessTest extends TestCase
         );
     }
 
-    public function test_a_replaced_worker_is_fenced_and_a_repeated_step_makes_no_second_instruction(): void
+    public function test_a_replaced_worker_is_refused_and_a_repeated_step_makes_no_second_instruction(): void
     {
         $replaced = HostInstructionSource::forStep('request-1', 'step', 0, 1);
         $current = HostInstructionSource::forStep('request-1', 'step', 0, 0);
 
         $this->journal->assertRefused(
-            WorkerFenced::class,
+            WorkerReplaced::class,
             fn () => $this->journal->asSystem($this->command($replaced)),
         );
         $first = $this->journal->asSystem($this->command($current));

@@ -20,7 +20,7 @@ import (
 )
 
 // ProcessTable holds the processes the journal ordered the host to open: it starts pipe processes, follows
-// adopted terminals, heals a crashed one whose restart policy asks it, and reports each change through the report queue.
+// adopted terminals, restarts a crashed one whose restart policy asks it, and reports each change through the report queue.
 type ProcessTable struct {
 	containers host.Containers
 	reports    *ReportQueue
@@ -38,7 +38,7 @@ type ProcessTable struct {
 	mutex               sync.Mutex
 	processes           map[string]*heldProcess
 	terminalGenerations map[string]int
-	// fences are the fences a run_fenced instruction closed, each until its deadline, so one left closed opens again.
+	// fences are the fences a run_limited instruction closed, each until its deadline, so one left closed opens again.
 	fences map[string]time.Time
 }
 
@@ -55,7 +55,7 @@ type keptProcess struct {
 type heldProcess struct {
 	id   string
 	plan OpenPlan
-	// generation and identity change as the process is healed, while the inventory and the order that opened it read
+	// generation and identity change as the process is restarted, while the inventory and the order that opened it read
 	// them, so they are read and written under their own lock.
 	stateMutex sync.Mutex
 	generation int
@@ -327,7 +327,7 @@ func (held *heldProcess) awaitDrained() {
 	}
 }
 
-// watchContainer waits for each exit of the container: a crash of a process healed on a crash starts it again,
+// watchContainer waits for each exit of the container: a crash of a process restarted on a crash starts it again,
 // anything else ends it with one exit report.
 func (table *ProcessTable) watchContainer(held *heldProcess) {
 	ctx := context.Background()
@@ -460,7 +460,7 @@ func (table *ProcessTable) watchNative(held *heldProcess) {
 	}
 }
 
-// restartArgv is what a process runs when it is opened or healed: its restart argv once its restart file exists, its
+// restartArgv is what a process runs when it is opened or restarted: its restart argv once its restart file exists, its
 // argv otherwise.
 func (plan OpenPlan) restartArgv() []string {
 	if len(plan.RestartArgv) == 0 || plan.restartFile().Folder == "" {
@@ -671,7 +671,7 @@ func (held *heldProcess) setIdentity(identity string) {
 	held.identity = identity
 }
 
-// nextGeneration counts one more start of the healed process.
+// nextGeneration counts one more start of the restarted process.
 func (held *heldProcess) nextGeneration() {
 	held.stateMutex.Lock()
 	defer held.stateMutex.Unlock()

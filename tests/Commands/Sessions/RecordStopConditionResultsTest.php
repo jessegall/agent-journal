@@ -26,7 +26,7 @@ use Tests\TestCase;
 /**
  * A stop of a session with stop conditions opens its attempt and ends the turn with the job open while the host's
  * checks run; a failed result refuses the stop with its summary and a passed one allows it; a session without
- * conditions stops at once on a passed attempt. The host's run_fenced runner is proven by the Go tests of hostapi.
+ * conditions stops at once on a passed attempt. The host's run_limited runner is proven by the Go tests of hostapi.
  */
 #[TimeLimit(seconds: 3, reason: 'It starts a test agent session and empties the hook tables.')]
 #[TestsCommand(RecordStopConditionResultsCommand::class)]

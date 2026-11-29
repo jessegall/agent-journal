@@ -152,12 +152,12 @@ func TestACrashedContainerHealedOnACrashIsStartedAgainAndANeverContainerIsLeftDo
 	killed := dockermock.RecordedProgramOf(t, "killed-mid-turn", "/bin/sh")
 	table, sent := mockTable(t, daemon)
 
-	if _, err := carry(testInstructions{ProcessTable: table}, "open_container")(context.Background(), openInstruction(t, "healed", "on_crash", mockImage)); err != nil {
+	if _, err := carry(testInstructions{ProcessTable: table}, "open_container")(context.Background(), openInstruction(t, "restarted", "on_crash", mockImage)); err != nil {
 		t.Fatal(err)
 	}
 	sent.waitFor(t, "running")
-	healed, _ := daemon.Container("journal-process-healed")
-	healed.Exit(killed.ExitCode())
+	restarted, _ := daemon.Container("journal-process-restarted")
+	restarted.Exit(killed.ExitCode())
 	sent.waitFor(t, "running", "restarted")
 
 	neverTable, neverSent := mockTable(t, daemon)
@@ -457,7 +457,7 @@ func recordedOutputFile(t *testing.T, output []byte) string {
 	return path
 }
 
-// A healed process resumes once its restart file lies anywhere under its folder, as a transcript in a project folder.
+// A restarted process resumes once its restart file lies anywhere under its folder, as a transcript in a project folder.
 func TestAHealedProcessRunsItsRestartArgvOnceItsFileExistsUnderItsFolder(t *testing.T) {
 	folder := t.TempDir()
 	plan := OpenPlan{SpoolBytes: 1 << 20, DrainMs: 5000, ExitLogLines: 20, ExitLogBytes: 4096, Argv: []string{"program", "--session-id", "c1"}, RestartArgv: []string{"program", "--resume", "c1"},
@@ -471,7 +471,7 @@ func TestAHealedProcessRunsItsRestartArgvOnceItsFileExistsUnderItsFolder(t *test
 	}
 
 	if before[1] != "--session-id" || plan.restartArgv()[1] != "--resume" {
-		t.Fatalf("the healed process ran %v before its transcript and %v after", before, plan.restartArgv())
+		t.Fatalf("the restarted process ran %v before its transcript and %v after", before, plan.restartArgv())
 	}
 }
 

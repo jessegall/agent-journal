@@ -7,7 +7,7 @@ namespace App\Agents\Drivers\Work;
 use Closure;
 
 /**
- * The process and generation of the driver worker whose command runs now, so every command it runs is fenced, a
+ * The process and generation of the driver worker whose command runs now, so every command it runs is refused once it is replaced, a
  * report as much as an instruction.
  */
 final class WorkerLease

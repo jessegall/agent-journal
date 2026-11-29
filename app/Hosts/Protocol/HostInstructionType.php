@@ -27,7 +27,7 @@ enum HostInstructionType: string
     case Stop = 'stop';
     case Stream = 'stream';
     case Snapshot = 'snapshot';
-    case RunFenced = 'run_fenced';
+    case RunLimited = 'run_limited';
     case AllowImages = 'allow_images';
     case RunContainers = 'run_containers';
     case ListContainers = 'list_containers';
@@ -126,7 +126,7 @@ enum HostInstructionType: string
             self::Signal => Payloads\HostSignalPlanPayload::class,
             self::Stop => Payloads\HostStopPlanPayload::class,
             self::Stream => Payloads\HostStreamPlanPayload::class,
-            self::RunFenced => Payloads\HostFencedPlanPayload::class,
+            self::RunLimited => Payloads\HostLimitedPlanPayload::class,
             self::AllowImages => Payloads\HostImagesPlanPayload::class,
             self::RunContainers => Payloads\HostContainerRunsPayload::class,
             self::ListContainers => Payloads\HostContainerLabelPayload::class,
@@ -163,7 +163,7 @@ enum HostInstructionType: string
             self::RemoveImage,
             self::Remove,
             self::ReadProject => Payloads\HostEmptyPayload::class,
-            self::RunFenced => Payloads\HostFencedResultsPayload::class,
+            self::RunLimited => Payloads\HostLimitedResultsPayload::class,
             self::AllowImages => Payloads\HostImagesAllowedPayload::class,
             self::RunContainers => Payloads\HostContainerRunResultsPayload::class,
             self::ListContainers => Payloads\HostContainerNamesPayload::class,

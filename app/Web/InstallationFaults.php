@@ -15,7 +15,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Reads the updater's last complete observation of the installation, storage/installation/faults.json, which
- * .docker/updater/heal.sh replaces whole after each pass; a file that is missing or cannot be trusted reads as
+ * .docker/updater/repair.sh replaces whole after each pass; a file that is missing or cannot be trusted reads as
  * unavailable, with its reason logged.
  */
 final readonly class InstallationFaults

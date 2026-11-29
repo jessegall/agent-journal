@@ -41,7 +41,7 @@ final class CredentialRejected extends RuntimeException
         return new self('The session of this start token has ended.');
     }
 
-    public static function fenced(): self
+    public static function replaced(): self
     {
         return new self('This runtime was replaced by a newer one of the same agent; use the newer credential.');
     }

@@ -12,7 +12,7 @@ use App\Values\PlanAddition;
 
 /**
  * The transcript Claude Code writes once the conversation holds a turn, in the configuration folder the account names
- * or else in its home: a terminal healed after it exists resumes that conversation instead of starting it again.
+ * or else in its home: a terminal restarted after it exists resumes that conversation instead of starting it again.
  */
 final readonly class ClaudeCodeTranscript implements AccountPlanPart
 {
@@ -22,7 +22,7 @@ final readonly class ClaudeCodeTranscript implements AccountPlanPart
     private const string CONFIGURATION_FOLDER = 'CLAUDE_CONFIG_DIR';
 
     /**
-     * The transcript file the host waits on before it heals the terminal by resuming.
+     * The transcript file the host waits on before it restarts the terminal by resuming.
      */
     public function __invoke(DriverStart $start, DriverAccount $account): PlanAddition
     {

@@ -256,7 +256,7 @@ final class ScenarioStep extends Data
     /**
      * The command line that changes the machine for the step, which the record script runs on the machine from the
      * checkout's root, as the journal's container holds no Docker: an image removed from the agent daemon, the
-     * daemon stopped or started, or the installation made, updated or healed.
+     * daemon stopped or started, or the installation made, updated or repaired.
      *
      * @return list<string>
      *
@@ -306,7 +306,7 @@ final class ScenarioStep extends Data
                 'scripts/local-host.sh',
                 '--fresh',
             ],
-            ScenarioStepType::Update, ScenarioStepType::Heal => [
+            ScenarioStepType::Update, ScenarioStepType::Repair => [
                 'sh',
                 'scripts/local-host.sh',
             ],

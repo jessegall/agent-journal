@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Middleware;
 
 use App\Agents\Drivers\Work\WorkerLease;
-use App\Bus\CommandMiddleware\FenceDriverWorker;
-use App\Exceptions\WorkerFenced;
+use App\Bus\CommandMiddleware\RefuseReplacedWorker;
+use App\Exceptions\WorkerReplaced;
 use App\Hosts\Commands\ClaimHostWorker\ClaimHostWorkerCommand;
 use App\Hosts\Commands\NotifyHostProcess\NotifyHostProcessCommand;
 use App\Hosts\Enums\HostProcessStatus;
@@ -20,17 +20,17 @@ use Tests\TestCase;
  * Every command a driver worker runs is refused once another worker took its process over, a report as much as an
  * order; the worker that holds the process runs it.
  */
-#[TestsMiddleware(FenceDriverWorker::class)]
-final class FenceDriverWorkerTest extends TestCase
+#[TestsMiddleware(RefuseReplacedWorker::class)]
+final class RefuseReplacedWorkerTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_deposed_workers_report_is_refused_and_the_current_workers_goes_through(): void
+    public function test_a_replaced_workers_report_is_refused_and_the_current_workers_goes_through(): void
     {
         $this->journal->enrollHost('Mac', [base_path()])->host('Mac', fn (TestEnrolledHost $mac) => $mac
             ->openProcess('shell'));
         $process = $this->journal->hostProcessCalled('shell');
-        $deposed = $this->journal->asSystem(new ClaimHostWorkerCommand($process->id));
+        $replaced = $this->journal->asSystem(new ClaimHostWorkerCommand($process->id));
         $current = $this->journal->asSystem(new ClaimHostWorkerCommand($process->id));
         $report = new NotifyHostProcessCommand(
             $process->host_id,
@@ -46,8 +46,8 @@ final class FenceDriverWorkerTest extends TestCase
 
         $this->journal
             ->assertRefused(
-                WorkerFenced::class,
-                fn () => $lease->hold($process->id, $deposed, fn () => $this->journal->asSystem($report)),
+                WorkerReplaced::class,
+                fn () => $lease->hold($process->id, $replaced, fn () => $this->journal->asSystem($report)),
             )
             ->assertResult(HostProcessStatus::Ordered, $this->journal->hostProcessCalled('shell')->status);
         $lease->hold($process->id, $current, fn () => $this->journal->asSystem($report));

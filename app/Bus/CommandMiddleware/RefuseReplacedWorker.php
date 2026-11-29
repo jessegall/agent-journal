@@ -13,9 +13,9 @@ use Closure;
 
 /**
  * A command a driver worker runs goes through only while that worker still holds its process, checked in the
- * command's own transaction: a deposed worker records nothing, no turn, cost or usage, and makes no order.
+ * command's own transaction: a replaced worker records nothing, no turn, cost or usage, and makes no order.
  */
-final readonly class FenceDriverWorker implements CommandMiddleware
+final readonly class RefuseReplacedWorker implements CommandMiddleware
 {
     public function __construct(private WorkerLease $lease, private CommandNesting $nesting) {}
 

@@ -371,7 +371,7 @@ final class AgentRuntime extends JournalModel implements ReadableModel
     }
 
     /**
-     * The host healed the runtime's crashed process: its next process generation starts now, so reports of the
+     * The host restarted the runtime's crashed process: its next process generation starts now, so reports of the
      * crashed one are refused.
      */
     public function beginProcessGeneration(CarbonImmutable $at): void

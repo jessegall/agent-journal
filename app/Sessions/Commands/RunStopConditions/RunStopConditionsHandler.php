@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sessions\Commands\RunStopConditions;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Hosts\Commands\RunFenced\RunFencedCommand;
+use App\Hosts\Commands\RunLimited\RunLimitedCommand;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Sessions\StopCheck;
 use App\Sessions\Contracts\SessionPolicyReader;
@@ -22,7 +22,7 @@ final readonly class RunStopConditionsHandler implements CommandHandler
     public function __construct(private SessionPolicyReader $policies) {}
 
     /**
-     * @return Generator<int, RunFencedCommand, string, void>
+     * @return Generator<int, RunLimitedCommand, string, void>
      */
     public function handle(RunStopConditionsCommand $command): Generator
     {
@@ -62,7 +62,7 @@ final readonly class RunStopConditionsHandler implements CommandHandler
             $conditions->conditions,
         );
 
-        $fenced = new RunFencedCommand(
+        $fenced = new RunLimitedCommand(
             $runtime->host_id,
             $attempt->session_id,
             $runtime->liveAgentProcessIds(),

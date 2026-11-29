@@ -132,7 +132,7 @@ final class Agent extends JournalModel implements
     }
 
     /**
-     * Makes the session the agent's current runtime under a new generation; every earlier runtime is fenced.
+     * Makes the session the agent's current runtime under a new generation; every earlier runtime is replaced.
      */
     public function adoptRuntime(AgentSession $session): void
     {

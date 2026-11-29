@@ -9,7 +9,7 @@ use App\Models\Agents\AgentSession;
 
 /**
  * Refuses a session that may no longer act: no credential, a revoked one, an ended session, a session another
- * runtime of its agent fenced off, or a retired agent.
+ * runtime of its agent replaced, or a retired agent.
  */
 trait RefusesUnusableSessions
 {
@@ -31,7 +31,7 @@ trait RefusesUnusableSessions
         }
 
         if (! $session->agent->isCurrentRuntime($session)) {
-            throw CredentialRejected::fenced();
+            throw CredentialRejected::replaced();
         }
 
         if ($session->agent->isRetired()) {

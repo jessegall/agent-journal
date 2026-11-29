@@ -9,12 +9,12 @@ use App\Bus\Contracts\JournalCommands;
 use App\Contracts\Events\Listener;
 use App\Hosts\Contracts\HostInstructionAnswerEvent;
 use App\Hosts\Protocol\HostInstructionType;
-use App\Sessions\Commands\SettleFencedStopCheck\SettleFencedStopCheckCommand;
+use App\Sessions\Commands\SettleStopCheck\SettleStopCheckCommand;
 
 /**
- * The host's answer to a run_fenced instruction, or its refusal, settles the stop attempt whose conditions it ran.
+ * The host's answer to a run_limited instruction, or its refusal, settles the stop attempt whose conditions it ran.
  */
-final readonly class SettleStopCheckByFencedAnswer implements Listener
+final readonly class SettleStopCheckByRunAnswer implements Listener
 {
     private const string TRUSTED_ENTRY = 'stop conditions';
 
@@ -22,11 +22,11 @@ final readonly class SettleStopCheckByFencedAnswer implements Listener
 
     public function handle(HostInstructionAnswerEvent $fact): void
     {
-        if ($fact->type !== HostInstructionType::RunFenced) {
+        if ($fact->type !== HostInstructionType::RunLimited) {
             return;
         }
 
-        $command = new SettleFencedStopCheckCommand($fact->instructionId);
+        $command = new SettleStopCheckCommand($fact->instructionId);
         $this->commands->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, $command);
     }
 }

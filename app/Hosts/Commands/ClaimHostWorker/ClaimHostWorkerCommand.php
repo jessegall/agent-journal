@@ -9,7 +9,7 @@ use App\Attributes\Commands\Entry;
 use App\Support\Command;
 
 /**
- * A worker takes over a process: the worker before it is fenced from now on, and it answers its generation. Run by a driver worker (internal, not exported).
+ * A worker takes over a process: the worker before it is replaced and refused from now on, and it answers its generation. Run by a driver worker (internal, not exported).
  *
  * @extends Command<int>
  */

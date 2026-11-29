@@ -10,7 +10,7 @@ use Illuminate\Console\Command;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 
 /**
- * Drives one process until its worker is fenced, asked to restart or the process ends.
+ * Drives one process until its worker is replaced, asked to restart or the process ends.
  */
 final class DriverWorkCommand extends Command
 {

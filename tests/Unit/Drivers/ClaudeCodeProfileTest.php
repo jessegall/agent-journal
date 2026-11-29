@@ -189,7 +189,7 @@ final class ClaudeCodeProfileTest extends TestCase
         );
     }
 
-    public function test_an_account_terminal_is_healed_by_resuming_its_conversation_once_its_transcript_exists(): void
+    public function test_an_account_terminal_is_restarted_by_resuming_its_conversation_once_its_transcript_exists(): void
     {
         $id = '3d9b1c22-7e40-4a51-9f63-5b8e2a1c0d77';
         $terminal = new DriverStart($id, HostProcessType::Terminal, '/work', account: $this->account(), model: self::MODEL, effort: self::EFFORT);

@@ -54,3 +54,10 @@ heard	say last contact, or contact from (doc 161)
 info	name it for what it holds (doc 161)
 watchdog	say loop timeout (doc 161)
 name:may	vague permission: say what decides it (shouldRetry, isAllowed, canStart)
+heal	metaphor (doc 161): a crashed process is restarted, an installation repaired
+heals	metaphor (doc 161): say restarts or repairs
+healed	metaphor (doc 161): say restarted or repaired
+healing	metaphor (doc 161): say restarting or repairing
+deposed	metaphor (doc 161): a worker another took over is replaced
+deposes	metaphor (doc 161): say replaces
+verb:fence	metaphor (doc 161): a worker another took over is refused as replaced (RefuseReplacedWorker)

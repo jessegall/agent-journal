@@ -19,7 +19,7 @@ use App\Events\Connections\HostProcessStarted;
 use App\Events\Connections\HostProcessWorkerClaimed;
 use App\Events\Connections\HostProcessWorkerRenewed;
 use App\Exceptions\HostProcessGone;
-use App\Exceptions\WorkerFenced;
+use App\Exceptions\WorkerReplaced;
 use App\Hosts\Enums\HostProcessPurpose;
 use App\Hosts\Enums\HostProcessStatus;
 use App\Hosts\Enums\RestartPolicy;
@@ -156,7 +156,7 @@ final class HostProcess extends JournalModel implements ReadableModel
     }
 
     /**
-     * The host healed the crashed process and runs it again under a new identity.
+     * The host restarted the crashed process and runs it again under a new identity.
      */
     public function restart(string $identity): void
     {
@@ -266,9 +266,9 @@ final class HostProcess extends JournalModel implements ReadableModel
     }
 
     /**
-     * The journal worker that drives the process renews its hold on it; a fenced worker is refused.
+     * The journal worker that drives the process renews its hold on it; a replaced worker is refused.
      *
-     * @throws WorkerFenced
+     * @throws WorkerReplaced
      */
     public function renewWorker(int $generation, CarbonImmutable $now): void
     {
@@ -414,12 +414,12 @@ final class HostProcess extends JournalModel implements ReadableModel
     // ----------[ Asserts ]----------
 
     /**
-     * @throws WorkerFenced
+     * @throws WorkerReplaced
      */
     public function assertWorker(int $generation): void
     {
         if ($this->worker_generation !== $generation) {
-            throw WorkerFenced::forProcess($this->id, $generation, $this->worker_generation);
+            throw WorkerReplaced::forProcess($this->id, $generation, $this->worker_generation);
         }
     }
 

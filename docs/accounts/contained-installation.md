@@ -214,9 +214,9 @@ pinned images are loaded again from `images/`. After changing `.env`, run `docke
 --wait` again. To keep the installation on the newest commit of its branch, see "Updating automatically" in the
 README.
 
-## 10. How the installation heals itself
+## 10. How the installation repairs itself
 
-The updater (`.docker/updater/loop.sh`) runs `.docker/updater/heal.sh` after every round, once a minute:
+The updater (`.docker/updater/loop.sh`) runs `.docker/updater/repair.sh` after every round, once a minute:
 
 1. It lists the containers of every service of the installation's profiles.
 2. A service that keeps running (restart `unless-stopped`) and is not running, or is unhealthy, is started again and

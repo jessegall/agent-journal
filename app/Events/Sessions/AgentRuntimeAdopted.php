@@ -7,7 +7,7 @@ namespace App\Events\Sessions;
 use App\Sessions\Contracts\AgentRuntimeEvent;
 
 /**
- * An agent made a session its current runtime under a new generation, fencing every earlier one.
+ * An agent made a session its current runtime under a new generation, replacing every earlier one.
  */
 final readonly class AgentRuntimeAdopted implements AgentRuntimeEvent, SessionEvent
 {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Hosts;
 
 use App\Exceptions\HostProtocolRefused;
-use App\Exceptions\WorkerFenced;
+use App\Exceptions\WorkerReplaced;
 use App\Hosts\Exceptions\HostProtocolUnsupported;
 use App\Hosts\Protocol\HostInstructionType;
 use App\Hosts\Protocol\HostProtocol;
@@ -43,7 +43,7 @@ final readonly class HostInstructionPlacement
     /**
      * @param  array<string, mixed>  $payload
      *
-     * @throws WorkerFenced
+     * @throws WorkerReplaced
      * @throws HostProtocolRefused
      */
     public function forProcess(

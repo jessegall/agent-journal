@@ -260,7 +260,7 @@ final readonly class ScenarioPlayer
             $isInstaller = in_array($step->stepType, [
                 ScenarioStepType::Install,
                 ScenarioStepType::Update,
-                ScenarioStepType::Heal,
+                ScenarioStepType::Repair,
             ], true);
 
             if ($isInstaller) {

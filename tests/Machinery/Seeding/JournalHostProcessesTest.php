@@ -164,8 +164,8 @@ final class JournalHostProcessesTest extends TestCase
         $this->journal->assertResult(
             [
                 [
-                    $first->refresh()->fence_instruction_id,
-                    $second->refresh()->fence_instruction_id,
+                    $first->refresh()->run_instruction_id,
+                    $second->refresh()->run_instruction_id,
                 ],
                 HostInstructionStatus::Done,
                 HostInstructionStatus::Refused,

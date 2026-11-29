@@ -8,7 +8,7 @@ use App\Processes\Contracts\Condition;
 use App\Values\DriverStart;
 
 /**
- * A terminal start on a saved account, which hands its status line on and heals by resuming.
+ * A terminal start on a saved account, which hands its status line on and restarts by resuming.
  *
  * @implements Condition<DriverStart>
  */

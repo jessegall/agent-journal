@@ -56,7 +56,7 @@ func (table *ProcessTable) AllowOnly(allowed *AllowedPrograms) {
 	table.allowed = allowed
 }
 
-// requireListed refuses a plan whose program, or the program it heals with, is not on the list.
+// requireListed refuses a plan whose program, or the program it restarts with, is not on the list.
 func (table *ProcessTable) requireListed(plan OpenPlan) error {
 	if table.allowed == nil {
 		return nil

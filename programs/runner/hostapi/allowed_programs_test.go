@@ -16,14 +16,14 @@ func TestAConnectedHostOpensOnlyItsSealedPrograms(t *testing.T) {
 
 	listed := table.requireListed(OpenPlan{SpoolBytes: 1 << 20, DrainMs: 5000, ExitLogLines: 20, ExitLogBytes: 4096, Argv: []string{"/sealed/bin/agent", "--print"}})
 	unlisted := table.requireListed(OpenPlan{SpoolBytes: 1 << 20, DrainMs: 5000, ExitLogLines: 20, ExitLogBytes: 4096, Argv: []string{"/bin/sh", "-c", "id"}})
-	healed := table.requireListed(OpenPlan{SpoolBytes: 1 << 20, DrainMs: 5000, ExitLogLines: 20, ExitLogBytes: 4096, Argv: []string{"/sealed/bin/agent"}, RestartArgv: []string{"/usr/bin/env"}})
+	restarted := table.requireListed(OpenPlan{SpoolBytes: 1 << 20, DrainMs: 5000, ExitLogLines: 20, ExitLogBytes: 4096, Argv: []string{"/sealed/bin/agent"}, RestartArgv: []string{"/usr/bin/env"}})
 
 	var refusal RefusalError
 	if listed != nil {
 		t.Fatalf("a sealed program was refused: %v", listed)
 	}
-	if !errors.As(unlisted, &refusal) || !errors.As(healed, &refusal) || refusal.Refusal != Unsafe {
-		t.Fatalf("an unlisted program was opened: %v, %v", unlisted, healed)
+	if !errors.As(unlisted, &refusal) || !errors.As(restarted, &refusal) || refusal.Refusal != Unsafe {
+		t.Fatalf("an unlisted program was opened: %v, %v", unlisted, restarted)
 	}
 }
 

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs the installation scenarios against this machine's real Docker, never from composer test: a first install of
-# the branch, its services booting, a stopped service healed, and an update with nothing new that changes nothing.
+# the branch, its services booting, a stopped service repaired, and an update with nothing new that changes nothing.
 #   sh scripts/installation-suite.sh [branch]   (the branch's newest commit of this checkout, version-6 by default)
 set -eu
 
@@ -13,7 +13,7 @@ main() {
     run_updater "$checkout" "$folder" "$branch" update.sh
     check_services_run "$folder"
     stop_service "$folder" queue
-    run_updater "$checkout" "$folder" "$branch" heal.sh
+    run_updater "$checkout" "$folder" "$branch" repair.sh
     check_services_run "$folder"
     check_update_changes_nothing "$checkout" "$folder" "$branch"
     echo "The installation scenarios passed against the real Docker."
@@ -37,7 +37,7 @@ run_updater() {
     local script="$4"
     (cd "$folder/root" && exec env "COMPOSE_PROJECT_NAME=$(basename "$folder")" "JOURNAL_ROOT=$folder/root" \
         "JOURNAL_BRANCH=$branch" "JOURNAL_REPOSITORY=$checkout" "JOURNAL_UPDATER_STATE=$folder/state" \
-        "JOURNAL_UPDATER_LOOP=$folder/state/journal-updater" "JOURNAL_HEAL_PAUSE_SECONDS=0" \
+        "JOURNAL_UPDATER_LOOP=$folder/state/journal-updater" "JOURNAL_REPAIR_PAUSE_SECONDS=0" \
         sh "$checkout/.docker/updater/$script")
 }
 

@@ -34,7 +34,7 @@ use Tests\TestCase;
 
 /**
  * A session's whole life through host protocol 1 against the Docker mock: it starts, answers a message, survives a
- * host restart without a second paste, is healed after a crash and stops with one exit report; a headless turn held
+ * host restart without a second paste, is restarted after a crash and stops with one exit report; a headless turn held
  * across a host restart finishes with its whole output once.
  */
 #[OverTheWire]
@@ -239,7 +239,7 @@ final class SessionLifeTest extends TestCase
 
     public function test_a_crashed_claude_code_terminal_starts_its_conversation_again_until_its_transcript_exists(): void
     {
-        $healed = fn (int $times) => fn (Assert $journal) => $journal
+        $restarted = fn (int $times) => fn (Assert $journal) => $journal
             ->where('hostProcesses.terminal.generation', fn (int $generation) => $generation >= $times)
             ->where('testHost.claudeStarts', fn (array $starts) => count($starts) > $times);
         [$first] = $this->journal->recordedTurns('claude-code');
@@ -257,7 +257,7 @@ final class SessionLifeTest extends TestCase
                 ->driveUntil($this->composerShownOn('terminal')));
         $this->typeTaken('crash', fn (Assert $journal) => $this->isHealed($journal, 1));
         $this->journal->hostProcess('terminal', fn (TestHostProcess $terminal) => $terminal
-            ->driveUntil($healed(1))
+            ->driveUntil($restarted(1))
             ->driveUntil($this->composerShownOn('terminal')));
         $this->typeTaken(
             $first->keys,
@@ -269,7 +269,7 @@ final class SessionLifeTest extends TestCase
         $this->typeTaken('crash', fn (Assert $journal) => $this->isHealed($journal, 2));
 
         $this->journal
-            ->hostProcess('terminal', fn (TestHostProcess $terminal) => $terminal->driveUntil($healed(2)))
+            ->hostProcess('terminal', fn (TestHostProcess $terminal) => $terminal->driveUntil($restarted(2)))
             ->assertJournal(fn (Assert $journal) => $journal->where(
                 'testHost.claudeStarts',
                 fn (array $starts) => $this->resumes($starts) === ['--session-id', '--session-id', '--resume'],
@@ -476,7 +476,7 @@ final class SessionLifeTest extends TestCase
     }
 
     /**
-     * The terminal's process was healed the times, and Claude Code started once more than that.
+     * The terminal's process was restarted the times, and Claude Code started once more than that.
      */
     private function isHealed(Assert $journal, int $times): bool
     {

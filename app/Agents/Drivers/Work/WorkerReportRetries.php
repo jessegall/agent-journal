@@ -10,7 +10,7 @@ use App\Agents\Drivers\Enums\RetriedAction;
 use App\Agents\Drivers\Enums\RetryOutcome;
 use App\Agents\Drivers\Exceptions\WorkerReportFailed;
 use App\Bus\Contracts\CommandRefusal;
-use App\Exceptions\WorkerFenced;
+use App\Exceptions\WorkerReplaced;
 use App\Models\Drivers\RetryAttempt;
 use App\Models\Hosts\HostProcess;
 use App\Support\StackTransaction;
@@ -24,7 +24,7 @@ use Throwable;
 /**
  * Retries a driver worker's progress or activity report that failed: a throw out of the command bus means its
  * transaction rolled back, since nothing after the commit throws to the caller, so sending it again is safe and the
- * handlers' replay checks take a repeat once. A fence or a refusal stops the retries.
+ * handlers' replay checks take a repeat once. A replacement or a refusal stops the retries.
  */
 final readonly class WorkerReportRetries
 {
@@ -55,10 +55,10 @@ final readonly class WorkerReportRetries
         for ($retry = 0; ; $retry++) {
             try {
                 $answer = $send();
-            } catch (WorkerFenced $fenced) {
+            } catch (WorkerReplaced $replaced) {
                 $this->settle($attempt, RetryOutcome::Cancelled, self::LEASE_LOST);
 
-                throw $fenced;
+                throw $replaced;
             } catch (CommandRefusal $refusal) {
                 $this->settle($attempt, RetryOutcome::Refused, $refusal::class);
 
@@ -148,7 +148,7 @@ final readonly class WorkerReportRetries
 
     /**
      * Waits before the retry, renewing the worker's lease in slices; a lease lost meanwhile is final: the waiting row
-     * is cancelled and the fence goes on, so the next worker takes the process over.
+     * is cancelled and the replacement stands, so the next worker takes the process over.
      *
      * @param  Closure(): void  $renew
      */
@@ -163,10 +163,10 @@ final readonly class WorkerReportRetries
                 $this->sleeper->sleep($intervalMs * 1_000_000);
                 $remainingMs -= $intervalMs;
             }
-        } catch (WorkerFenced $fenced) {
+        } catch (WorkerReplaced $replaced) {
             $this->settle($attempt, RetryOutcome::Cancelled, self::LEASE_LOST);
 
-            throw $fenced;
+            throw $replaced;
         }
     }
 }

@@ -112,11 +112,11 @@ final readonly class MockInstallation
     }
 
     /**
-     * Runs the supervisor's heal step once, as the updater's loop does after each round, with no pause between tries.
+     * Runs the supervisor's repair step once, as the updater's loop does after each round, with no pause between tries.
      */
-    public function heal(): Process
+    public function repair(): Process
     {
-        return $this->run('heal.sh', ['JOURNAL_HEAL_PAUSE_SECONDS' => '0']);
+        return $this->run('repair.sh', ['JOURNAL_REPAIR_PAUSE_SECONDS' => '0']);
     }
 
     /**

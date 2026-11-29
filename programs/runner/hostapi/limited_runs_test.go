@@ -10,13 +10,13 @@ import (
 	"journal-runner/dockermock"
 )
 
-func fencedInstruction(t *testing.T, plan FencedPlan) Instruction {
+func limitedInstruction(t *testing.T, plan LimitedPlan) Instruction {
 	t.Helper()
 	payload, err := json.Marshal(plan)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return Instruction{ID: "fenced", Type: "run_fenced", Payload: string(payload)}
+	return Instruction{ID: "limited", Type: "run_limited", Payload: string(payload)}
 }
 
 func openFencedProcess(t *testing.T, table *ProcessTable, processID, fence string) error {
@@ -29,23 +29,23 @@ func openFencedProcess(t *testing.T, table *ProcessTable, processID, fence strin
 	return err
 }
 
-func resultsOf(t *testing.T, facts map[string]any) []FencedResult {
+func resultsOf(t *testing.T, facts map[string]any) []LimitedResult {
 	t.Helper()
 	encoded, err := json.Marshal(facts)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var reply FencedResults
+	var reply LimitedResults
 	if err := json.Unmarshal(encoded, &reply); err != nil || len(reply.Results) == 0 {
 		t.Fatalf("the answer holds no results: %v", facts)
 	}
 	return reply.Results
 }
 
-func TestEachFencedRunEndsWithItsStatusAndOutputInOrder(t *testing.T) {
+func TestEachLimitedRunEndsWithItsStatusAndOutputInOrder(t *testing.T) {
 	table, _ := mockTable(t, dockermock.Start(t, mockImage))
 	folder := t.TempDir()
-	runs := []FencedRun{
+	runs := []LimitedRun{
 		{Argv: []string{"/bin/sh", "-c", "echo clean"}, Folder: folder, DeadlineMs: 5000, OutputLimit: 1024},
 		{Argv: []string{"/bin/sh", "-c", "echo dirty; exit 2"}, Folder: folder, DeadlineMs: 5000, OutputLimit: 1024},
 		{Argv: []string{"/bin/sh", "-c", "sleep 5"}, Folder: folder, DeadlineMs: 100, OutputLimit: 1024},
@@ -53,7 +53,7 @@ func TestEachFencedRunEndsWithItsStatusAndOutputInOrder(t *testing.T) {
 		{Argv: []string{"/bin/sh", "-c", "printf 0123456789"}, Folder: folder, DeadlineMs: 5000, OutputLimit: 4},
 	}
 
-	facts, err := carry(testInstructions{ProcessTable: table}, "run_fenced")(context.Background(), fencedInstruction(t, FencedPlan{Fence: "s1", BudgetMs: 30000, Runs: runs}))
+	facts, err := carry(testInstructions{ProcessTable: table}, "run_limited")(context.Background(), limitedInstruction(t, LimitedPlan{Fence: "s1", BudgetMs: 30000, Runs: runs}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,7 +63,7 @@ func TestEachFencedRunEndsWithItsStatusAndOutputInOrder(t *testing.T) {
 	for _, result := range results {
 		statuses = append(statuses, result.Status)
 	}
-	want := []string{fencedPassed, fencedFailed, fencedTimedOut, fencedFailedToStart, fencedPassed}
+	want := []string{limitedPassed, limitedFailed, limitedTimedOut, limitedFailedToStart, limitedPassed}
 	if len(statuses) != len(want) {
 		t.Fatalf("statuses %v, want %v", statuses, want)
 	}
@@ -72,7 +72,7 @@ func TestEachFencedRunEndsWithItsStatusAndOutputInOrder(t *testing.T) {
 			t.Fatalf("statuses %v, want %v", statuses, want)
 		}
 	}
-	if *results[0].Output != "clean\n" || *results[1].ExitCode != 2 || !results[4].Truncated || *results[4].Output != "0123"+fencedTruncatedMarker {
+	if *results[0].Output != "clean\n" || *results[1].ExitCode != 2 || !results[4].Truncated || *results[4].Output != "0123"+limitedTruncatedMarker {
 		t.Fatalf("results do not hold what each run printed: %+v", results)
 	}
 }
@@ -80,18 +80,18 @@ func TestEachFencedRunEndsWithItsStatusAndOutputInOrder(t *testing.T) {
 func TestARunPastTheBudgetIsNotRun(t *testing.T) {
 	table, _ := mockTable(t, dockermock.Start(t, mockImage))
 	folder := t.TempDir()
-	runs := []FencedRun{
+	runs := []LimitedRun{
 		{Argv: []string{"/bin/sh", "-c", "sleep 5"}, Folder: folder, DeadlineMs: 5000, OutputLimit: 1024},
 		{Argv: []string{"/bin/sh", "-c", "true"}, Folder: folder, DeadlineMs: 5000, OutputLimit: 1024},
 	}
 
-	facts, err := carry(testInstructions{ProcessTable: table}, "run_fenced")(context.Background(), fencedInstruction(t, FencedPlan{Fence: "s1", BudgetMs: 200, Runs: runs}))
+	facts, err := carry(testInstructions{ProcessTable: table}, "run_limited")(context.Background(), limitedInstruction(t, LimitedPlan{Fence: "s1", BudgetMs: 200, Runs: runs}))
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	results := resultsOf(t, facts)
-	if results[0].Status != fencedTimedOut || results[1].Status != fencedNotRun {
+	if results[0].Status != limitedTimedOut || results[1].Status != limitedNotRun {
 		t.Fatalf("the budget did not bound the runs: %+v", results)
 	}
 }
@@ -110,10 +110,10 @@ func TestALiveProcessOfTheFenceRefusesTheRunButOneWaitingOnItDoesNot(t *testing.
 	t.Cleanup(func() {
 		_, _ = carry(testInstructions{ProcessTable: table}, "stop")(context.Background(), stopInstruction(t, "other-session"))
 	})
-	run := []FencedRun{{Argv: []string{"/bin/sh", "-c", "true"}, Folder: t.TempDir(), DeadlineMs: 5000, OutputLimit: 64}}
+	run := []LimitedRun{{Argv: []string{"/bin/sh", "-c", "true"}, Folder: t.TempDir(), DeadlineMs: 5000, OutputLimit: 64}}
 
-	_, refused := carry(testInstructions{ProcessTable: table}, "run_fenced")(context.Background(), fencedInstruction(t, FencedPlan{Fence: "s1", BudgetMs: 5000, Runs: run}))
-	_, waited := carry(testInstructions{ProcessTable: table}, "run_fenced")(context.Background(), fencedInstruction(t, FencedPlan{Fence: "s1", Waiting: []string{"agent"}, BudgetMs: 5000, Runs: run}))
+	_, refused := carry(testInstructions{ProcessTable: table}, "run_limited")(context.Background(), limitedInstruction(t, LimitedPlan{Fence: "s1", BudgetMs: 5000, Runs: run}))
+	_, waited := carry(testInstructions{ProcessTable: table}, "run_limited")(context.Background(), limitedInstruction(t, LimitedPlan{Fence: "s1", Waiting: []string{"agent"}, BudgetMs: 5000, Runs: run}))
 
 	var refusal RefusalError
 	if !errors.As(refused, &refusal) || refusal.Refusal != Fenced {
@@ -149,9 +149,9 @@ func TestAProcessOfAClosedFenceIsRefusedUntilItsDeadlinePasses(t *testing.T) {
 
 func TestTheFenceOpensAgainOnceTheRunsEnd(t *testing.T) {
 	table, _ := mockTable(t, dockermock.Start(t, mockImage))
-	run := []FencedRun{{Argv: []string{"/bin/sh", "-c", "true"}, Folder: t.TempDir(), DeadlineMs: 5000, OutputLimit: 64}}
+	run := []LimitedRun{{Argv: []string{"/bin/sh", "-c", "true"}, Folder: t.TempDir(), DeadlineMs: 5000, OutputLimit: 64}}
 
-	if _, err := carry(testInstructions{ProcessTable: table}, "run_fenced")(context.Background(), fencedInstruction(t, FencedPlan{Fence: "s1", BudgetMs: 5000, Runs: run})); err != nil {
+	if _, err := carry(testInstructions{ProcessTable: table}, "run_limited")(context.Background(), limitedInstruction(t, LimitedPlan{Fence: "s1", BudgetMs: 5000, Runs: run})); err != nil {
 		t.Fatal(err)
 	}
 

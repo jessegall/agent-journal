@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Hosts;
 
 use App\Exceptions\HostProtocolRefused;
-use App\Exceptions\WorkerFenced;
+use App\Exceptions\WorkerReplaced;
 use App\Hosts\Commands\CloseHostInput\CloseHostInputCommand;
 use App\Hosts\Protocol\HostInstructionType;
 use App\Hosts\Protocol\HostProcessReportType;
@@ -47,10 +47,10 @@ final class CloseHostInputTest extends TestCase
         );
     }
 
-    public function test_a_replaced_worker_is_fenced(): void
+    public function test_a_replaced_worker_is_refused(): void
     {
         $this->journal->assertRefused(
-            WorkerFenced::class,
+            WorkerReplaced::class,
             fn () => $this->journal->asSystem($this->command(
                 'pipe',
                 HostInstructionSource::forStep('request-1', 'close', 0, 1),

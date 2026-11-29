@@ -9,10 +9,10 @@ use Tests\Support\Installation\MockInstallation;
 use Tests\TestCase;
 
 /**
- * The updater's supervisor (.docker/updater/heal.sh) run for real against the mock Docker.
+ * The updater's supervisor (.docker/updater/repair.sh) run for real against the mock Docker.
  */
 #[OverTheWire]
-final class HealTest extends TestCase
+final class RepairTest extends TestCase
 {
     private const string WEB = 'web';
 
@@ -43,9 +43,9 @@ final class HealTest extends TestCase
 
     public function test_an_installation_that_is_well_is_left_as_it_is(): void
     {
-        $heal = $this->installation->heal();
+        $repair = $this->installation->repair();
 
-        $this->assertSame(0, $heal->getExitCode(), $heal->getOutput().$heal->getErrorOutput());
+        $this->assertSame(0, $repair->getExitCode(), $repair->getOutput().$repair->getErrorOutput());
         $this->assertFalse($this->installation->docker->wasAsked('up -d'));
         $snapshot = json_decode($this->installation->faultsSnapshot(), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame(1, $snapshot['version']);
@@ -64,7 +64,7 @@ final class HealTest extends TestCase
     {
         $this->installation->containersAre([$this->web('exited', ''), $this->step(0)]);
 
-        $this->installation->heal();
+        $this->installation->repair();
 
         $this->assertTrue($this->installation->docker->wasAsked(self::START_SERVICE));
         $this->assertSame(
@@ -83,7 +83,7 @@ final class HealTest extends TestCase
     {
         $this->installation->containersAre([$this->web('running', 'healthy'), $this->step(0)]);
 
-        $this->installation->heal();
+        $this->installation->repair();
 
         $this->assertSame(
             ['state' => 'failing', 'code' => 'missing', 'attempts' => 0, 'exhausted' => false, 'detail' => []],
@@ -96,7 +96,7 @@ final class HealTest extends TestCase
         $drivers = ['Service' => 'drivers', 'State' => 'exited', 'Health' => '', 'ExitCode' => 1];
         $this->installation->containersAre([$this->web('running', 'healthy'), $drivers, $this->step(0)]);
 
-        $this->installation->heal();
+        $this->installation->repair();
 
         $this->assertTrue($this->installation->docker->wasAsked('up -d --wait --wait-timeout 120 drivers'));
     }
@@ -105,7 +105,7 @@ final class HealTest extends TestCase
     {
         $this->installation->containersAre([$this->web('running', 'unhealthy'), $this->step(0), $this->drivers()]);
 
-        $this->installation->heal();
+        $this->installation->repair();
 
         $this->assertTrue($this->installation->docker->wasAsked(self::START_SERVICE));
         $this->assertSame('unhealthy', $this->failing(self::WEB)['code']);
@@ -115,19 +115,19 @@ final class HealTest extends TestCase
     {
         $this->installation->containersAre([$this->web('running', 'healthy'), $this->step(1)]);
 
-        $this->installation->heal();
+        $this->installation->repair();
 
         $this->assertTrue($this->installation->docker->wasAsked(self::RUN_STEP));
         $this->assertTrue($this->installation->docker->wasAsked('wait container-'.self::STEP));
     }
 
-    public function test_a_fault_that_does_not_heal_is_tried_five_times_and_then_shown_with_its_reason(): void
+    public function test_a_fault_that_does_not_repair_is_tried_five_times_and_then_shown_with_its_reason(): void
     {
         $this->installation->containersAre([$this->web('running', 'healthy'), $this->step(1)]);
         $this->installation->endStepsWith(1);
 
         foreach (range(1, 6) as $round) {
-            $this->installation->heal();
+            $this->installation->repair();
         }
 
         $this->assertCount(5, $this->installation->docker->callsHolding(self::RUN_STEP));
@@ -148,9 +148,9 @@ final class HealTest extends TestCase
         $this->installation->containersAre([$this->web('running', 'healthy'), $this->step(1), $this->drivers()]);
         $this->installation->endStepsWith(1);
 
-        $this->installation->heal();
+        $this->installation->repair();
         $first = $this->installation->faults()[self::STEP];
-        $this->installation->heal();
+        $this->installation->repair();
         $second = $this->installation->faults()[self::STEP];
 
         $this->assertSame([1, 2], [$first['attempts'], $second['attempts']]);
@@ -158,22 +158,22 @@ final class HealTest extends TestCase
         $this->assertFalse($second['exhausted']);
     }
 
-    public function test_a_fault_that_heals_by_itself_is_forgotten_and_no_longer_shown(): void
+    public function test_a_fault_that_repairs_by_itself_is_forgotten_and_no_longer_shown(): void
     {
         $this->installation->containersAre([$this->web('running', 'healthy'), $this->step(1)]);
         $this->installation->endStepsWith(1);
 
         foreach (range(1, 5) as $round) {
-            $this->installation->heal();
+            $this->installation->repair();
         }
 
         $this->installation->containersAre([$this->web('running', 'healthy'), $this->step(0), $this->drivers()]);
-        $this->installation->heal();
+        $this->installation->repair();
 
         $this->assertSame('healthy', $this->installation->faults()[self::STEP]['state']);
 
         $this->installation->containersAre([$this->web('running', 'healthy'), $this->step(1), $this->drivers()]);
-        $this->installation->heal();
+        $this->installation->repair();
 
         $this->assertSame([1, false], [
             $this->installation->faults()[self::STEP]['attempts'],
@@ -183,16 +183,16 @@ final class HealTest extends TestCase
 
     public function test_a_malformed_or_failed_probe_leaves_the_previous_snapshot_in_place(): void
     {
-        $this->installation->heal();
+        $this->installation->repair();
         $previous = $this->installation->faultsSnapshot();
 
         $this->installation->containerListIs('{"Service": "web", "State": "sleeping"}');
-        $malformed = $this->installation->heal();
+        $malformed = $this->installation->repair();
         $this->installation->containerListIs('{"Service": "web", "State": "runn');
-        $cut = $this->installation->heal();
+        $cut = $this->installation->repair();
         $this->installation->containersAre([$this->web('running', 'healthy'), $this->step(0), $this->drivers()]);
         $this->installation->docker->failCallsHolding('ps --all --format json');
-        $failed = $this->installation->heal();
+        $failed = $this->installation->repair();
 
         $this->assertNotSame(0, $malformed->getExitCode());
         $this->assertNotSame(0, $cut->getExitCode());

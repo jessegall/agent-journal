@@ -25,7 +25,7 @@ final readonly class InstallationProblemSnapshot
     public const int VERSION = 1;
 
     /**
-     * How old a completed final probe may be: the updater's loop sleeps a minute after its heals, which may each
+     * How old a completed final probe may be: the updater's loop sleeps a minute after its repairs, which may each
      * wait two minutes.
      */
     public const int FRESH_SECONDS = 15 * 60;

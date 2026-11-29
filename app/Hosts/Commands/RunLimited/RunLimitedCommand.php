@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Hosts\Commands\RunFenced;
+namespace App\Hosts\Commands\RunLimited;
 
 use App\Accounts\Enums\CommandEntry;
 use App\Attributes\Commands\Entry;
-use App\Hosts\Values\FencedRun;
+use App\Hosts\Values\LimitedRun;
 use App\Support\Command;
 
 /**
@@ -17,11 +17,11 @@ use App\Support\Command;
  * @extends Command<string>
  */
 #[Entry(CommandEntry::HostControl)]
-final readonly class RunFencedCommand extends Command
+final readonly class RunLimitedCommand extends Command
 {
     /**
      * @param  list<string>  $waiting  the processes of the fence that wait on the run, such as the agent at its stop
-     * @param  list<FencedRun>  $runs
+     * @param  list<LimitedRun>  $runs
      */
     public function __construct(
         public string $hostId,

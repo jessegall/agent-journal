@@ -43,10 +43,10 @@ final readonly class JournalHostCalls implements HostCalls
     #[Dispatches(ClaimHostInstructionsCommand::class)]
     public function claimInstruction(HostContext $host, int $limit, int $wait): HostClaimedInstructionsPayload
     {
-        $deposesAnother = $this->slots->isTaken($host->hostId);
+        $replacesAnother = $this->slots->isTaken($host->hostId);
 
-        return $this->slots->within($host->hostId, function (string $slot) use ($host, $deposesAnother, $limit, $wait): HostClaimedInstructionsPayload {
-            if ($deposesAnother) {
+        return $this->slots->within($host->hostId, function (string $slot) use ($host, $replacesAnother, $limit, $wait): HostClaimedInstructionsPayload {
+            if ($replacesAnother) {
                 $this->wake->wakeHost($host->hostId);
             }
 

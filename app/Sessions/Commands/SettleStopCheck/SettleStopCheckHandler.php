@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Sessions\Commands\SettleFencedStopCheck;
+namespace App\Sessions\Commands\SettleStopCheck;
 
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Hooks\Data\StopConditionResultData;
 use App\Hosts\Enums\HostInstructionStatus;
-use App\Hosts\Protocol\Payloads\HostFencedResultPayload;
-use App\Hosts\Protocol\Payloads\HostFencedResultsPayload;
+use App\Hosts\Protocol\Payloads\HostLimitedResultPayload;
+use App\Hosts\Protocol\Payloads\HostLimitedResultsPayload;
 use App\Models\Hosts\HostInstruction;
 use App\Models\Sessions\StopCheck;
 use App\Sessions\Commands\RecordStopConditionResults\RecordStopConditionResultsCommand;
@@ -23,7 +23,7 @@ use Generator;
  * as while a process of the session still ran, leaves the attempt unresolved, so the agent's next stop asks again.
  */
 #[AtomicChildren('The results of each attempt are recorded in the transaction that settles its instruction.')]
-final readonly class SettleFencedStopCheckHandler implements CommandHandler
+final readonly class SettleStopCheckHandler implements CommandHandler
 {
     private const string REFUSED_SUBMISSION = 'fence-refused';
 
@@ -32,7 +32,7 @@ final readonly class SettleFencedStopCheckHandler implements CommandHandler
     /**
      * @return Generator<int, RecordStopConditionResultsCommand, mixed, void>
      */
-    public function handle(SettleFencedStopCheckCommand $command): Generator
+    public function handle(SettleStopCheckCommand $command): Generator
     {
         $instruction = HostInstruction::findLocked($command->instructionId);
 
@@ -49,10 +49,10 @@ final readonly class SettleFencedStopCheckHandler implements CommandHandler
             }
 
             $conditions = $this->policies->policyFor($attempt->session_id)->stopConditions->conditions;
-            $results = HostFencedResultsPayload::from($instruction->answer->facts ?? [])->results;
+            $results = HostLimitedResultsPayload::from($instruction->answer->facts ?? [])->results;
 
             $rows = array_map(
-                fn (HostFencedResultPayload $result, int $index) => $this->rowOf($conditions[$index], $result),
+                fn (HostLimitedResultPayload $result, int $index) => $this->rowOf($conditions[$index], $result),
                 $results,
                 array_keys($results),
             );
@@ -79,7 +79,7 @@ final readonly class SettleFencedStopCheckHandler implements CommandHandler
      *
      * @return array<string, mixed>
      */
-    private function rowOf(StopCondition $condition, HostFencedResultPayload $result): array
+    private function rowOf(StopCondition $condition, HostLimitedResultPayload $result): array
     {
         return [
             ...$result->toArray(),

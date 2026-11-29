@@ -13,7 +13,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A worker claims a process by taking its next generation, which deposes the worker before it, and holds the lease
+ * A worker claims a process by taking its next generation, which replaces the worker before it, and holds the lease
  * for its length from now.
  */
 #[TestsCommand(ClaimHostWorkerCommand::class)]

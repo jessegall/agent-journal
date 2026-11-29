@@ -10,7 +10,7 @@ use App\Hosts\Protocol\Payloads\HostProcessReportPayload;
 use App\Support\Command;
 
 /**
- * A host reports a change of one of its processes: it runs, it was healed and runs again, it exited or it was lost.
+ * A host reports a change of one of its processes: it runs, it was restarted and runs again, it exited or it was lost.
  * Run for an authenticated host by the journal itself (internal, not exported).
  *
  * @extends Command<null>

@@ -10,7 +10,7 @@ use App\Agents\Drivers\Commands\OpenHeadlessTurn\OpenHeadlessTurnCommand;
 use App\Agents\Drivers\Processes\ProcessDriverFactory;
 use App\Bus\Contracts\CommandRefusal;
 use App\Bus\Contracts\JournalCommands;
-use App\Exceptions\WorkerFenced;
+use App\Exceptions\WorkerReplaced;
 use App\Hosts\Commands\ClaimHostWorker\ClaimHostWorkerCommand;
 use App\Hosts\Commands\ClaimRuntimeRequests\ClaimRuntimeRequestsCommand;
 use App\Hosts\Commands\RenewHostWorker\RenewHostWorkerCommand;
@@ -36,7 +36,7 @@ use Throwable;
 
 /**
  * Runs the worker of one process: it takes the process over, goes on where the worker before it stopped, and then
- * hands its process driver each output, request and instruction answer as it arrives, until it is fenced, asked to
+ * hands its process driver each output, request and instruction answer as it arrives, until it is replaced, asked to
  * restart or the process ends. Nothing polls: a step waits on the process's feed and its runtime's wakes.
  */
 final readonly class DriverWorker
@@ -120,7 +120,7 @@ final readonly class DriverWorker
     {
         try {
             return $this->carryOn($work, $waitMs);
-        } catch (WorkerFenced) {
+        } catch (WorkerReplaced) {
             return false;
         }
     }
@@ -228,14 +228,14 @@ final readonly class DriverWorker
 
     /**
      * Opens the runtime's next turn as a turn's end asks: it is no report, so it is not sent again here; a failure
-     * other than a refusal or a fence is reported and left to a Continue retry of the runtime, and the worker goes on.
+     * other than a refusal or a replacement is reported and left to a Continue retry of the runtime, and the worker goes on.
      */
     private function openNextTurn(OpenHeadlessTurnCommand $command): mixed
     {
         try {
             return $this->run($command);
         } catch (Throwable $failure) {
-            // A refusal, a fence among them, is the answer of the work itself: it is not retried.
+            // A refusal, a replacement among them, is the answer of the work itself: it is not retried.
             if ($failure instanceof CommandRefusal) {
                 throw $failure;
             }

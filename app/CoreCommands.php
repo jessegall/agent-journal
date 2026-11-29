@@ -33,7 +33,7 @@ use App\Hosts\Commands\InstructHostUpgrade\InstructHostUpgradeCommand;
 use App\Hosts\Commands\OpenHostProcess\OpenHostProcessCommand;
 use App\Hosts\Commands\RecordDriverImageAnswer\RecordDriverImageAnswerHandler;
 use App\Hosts\Commands\ReserveHostDriverImages\ReserveHostDriverImagesCommand;
-use App\Hosts\Commands\RunFenced\RunFencedCommand;
+use App\Hosts\Commands\RunLimited\RunLimitedCommand;
 use App\Hosts\Commands\StopHostProcess\StopHostProcessCommand;
 use App\Hosts\Commands\UpgradeHost\UpgradeHostHandler;
 use App\Hosts\Commands\UpgradeIdleHost\UpgradeIdleHostCommand;
@@ -41,7 +41,7 @@ use App\Problems\Commands\ChangeProblem\ChangeProblemHandler;
 use App\Problems\Commands\FixProblem\FixProblemHandler;
 use App\Sessions\Commands\RecordStopConditionResults\RecordStopConditionResultsCommand;
 use App\Sessions\Commands\RunStopConditions\RunStopConditionsHandler;
-use App\Sessions\Commands\SettleFencedStopCheck\SettleFencedStopCheckHandler;
+use App\Sessions\Commands\SettleStopCheck\SettleStopCheckHandler;
 use App\Support\Exports;
 use App\Support\ProjectCode;
 
@@ -124,14 +124,14 @@ final class CoreCommands
                 InstructHostUpgradeCommand::class,
                 new TrustedChild(CommandEntry::HostControl, 'host upgrades'),
             ),
-            self::edge(RunStopConditionsHandler::class, RunFencedCommand::class, $stopConditions),
+            self::edge(RunStopConditionsHandler::class, RunLimitedCommand::class, $stopConditions),
             self::edge(OpenHeadlessTurnHandler::class, OpenHostProcessCommand::class, $headlessStarts),
             self::edge(
                 RecordDriverImageAnswerHandler::class,
                 AllowHostImagesCommand::class,
                 new TrustedChild(CommandEntry::HostControl, 'host driver images'),
             ),
-            self::edge(SettleFencedStopCheckHandler::class, RecordStopConditionResultsCommand::class, $stopConditions),
+            self::edge(SettleStopCheckHandler::class, RecordStopConditionResultsCommand::class, $stopConditions),
             self::edge(OpenJournalStartHandler::class, ProbeClaimedStartCommand::class, $headlessStarts),
             self::edge(ClaimHostInstructionsHandler::class, ReserveHostDriverImagesCommand::class, $hostImages),
             self::edge(ClaimHostInstructionsHandler::class, BuildHostDriverImageCommand::class, $hostImages),

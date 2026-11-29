@@ -13,7 +13,7 @@ use RuntimeException;
 /**
  * A worker whose process another worker took over makes no more orders, and exits.
  */
-final class WorkerFenced extends RuntimeException implements CodedRefusal, CommandRefusal
+final class WorkerReplaced extends RuntimeException implements CodedRefusal, CommandRefusal
 {
     use RendersRefusal;
 

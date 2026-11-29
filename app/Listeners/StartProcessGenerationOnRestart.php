@@ -15,7 +15,7 @@ use App\Time\Contracts\ServerClock;
  * A healed agent process starts its runtime's next process generation, so reports of the crashed one are refused.
  */
 #[InCommandTransaction]
-final readonly class RestartDriverOnHeal implements Listener
+final readonly class StartProcessGenerationOnRestart implements Listener
 {
     public function __construct(private HostRuntimes $runtimes, private ServerClock $clock) {}
 

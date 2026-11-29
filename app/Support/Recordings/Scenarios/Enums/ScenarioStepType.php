@@ -37,7 +37,7 @@ enum ScenarioStepType: string
     case StartDaemon = 'start-daemon';
     case Install = 'install';
     case Update = 'update';
-    case Heal = 'heal';
+    case Repair = 'repair';
     case WaitFor = 'wait-for';
     case RestartHost = 'restart-host';
 
@@ -94,7 +94,7 @@ enum ScenarioStepType: string
             self::StartDaemon,
             self::Install,
             self::Update,
-            self::Heal,
+            self::Repair,
         ], true);
     }
 
@@ -144,7 +144,7 @@ enum ScenarioStepType: string
                 'fact',
                 'seconds',
             ],
-            self::KillAgents, self::StopDaemon, self::StartDaemon, self::Install, self::Update, self::Heal,
+            self::KillAgents, self::StopDaemon, self::StartDaemon, self::Install, self::Update, self::Repair,
             self::RestartHost => [],
         };
     }

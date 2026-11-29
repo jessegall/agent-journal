@@ -1,11 +1,11 @@
 {
-    "description": "An installation whose agent daemon was stopped is healed by running it again",
+    "description": "An installation whose agent daemon was stopped is repaired by running the installer again",
     "steps": [
         {
             "do": "stop-daemon"
         },
         {
-            "do": "heal"
+            "do": "repair"
         },
         {
             "do": "wait-for",

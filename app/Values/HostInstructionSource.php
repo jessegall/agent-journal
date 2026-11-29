@@ -7,7 +7,7 @@ namespace App\Values;
 use Illuminate\Support\Str;
 
 /**
- * Who an instruction comes from: a worker carrying out one step of a driver request, fenced by its generation, or the
+ * Who an instruction comes from: a worker carrying out one step of a driver request, refused once its generation is replaced, or the
  * journal itself. A step's instruction keeps one idempotency key over its retries, so a repeated step makes no second instruction.
  */
 final readonly class HostInstructionSource

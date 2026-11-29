@@ -70,7 +70,7 @@ var InstructionTypes = map[string]InstructionTraits{
 	"stop":            {HostWide: false, Repeatable: true, Opens: false},
 	"stream":          {HostWide: false, Repeatable: true, Opens: false},
 	"snapshot":        {HostWide: false, Repeatable: true, Opens: false},
-	"run_fenced":      {HostWide: true, Repeatable: false, Opens: false},
+	"run_limited":     {HostWide: true, Repeatable: false, Opens: false},
 	"allow_images":    {HostWide: true, Repeatable: false, Opens: false},
 	"run_containers":  {HostWide: true, Repeatable: true, Opens: false},
 	"list_containers": {HostWide: true, Repeatable: true, Opens: false},
@@ -349,13 +349,13 @@ type KeysWritten struct {
 	RowHash         string `json:"row_hash,omitempty"`
 }
 
-// FencedResults is the fenced_results of host protocol 1.
-type FencedResults struct {
-	Results []FencedResult `json:"results"`
+// LimitedResults is the limited_results of host protocol 1.
+type LimitedResults struct {
+	Results []LimitedResult `json:"results"`
 }
 
-// FencedResult is the fenced_result of host protocol 1.
-type FencedResult struct {
+// LimitedResult is the limited_result of host protocol 1.
+type LimitedResult struct {
 	Status    string  `json:"status"`
 	StartedAt string  `json:"started_at"`
 	EndedAt   *string `json:"ended_at"`
@@ -389,16 +389,16 @@ type RemovePlan struct {
 	StopSeconds int    `json:"stop_seconds"`
 }
 
-// FencedPlan is the fenced_plan of host protocol 1.
-type FencedPlan struct {
-	Fence    string      `json:"fence"`
-	Waiting  []string    `json:"waiting"`
-	BudgetMs int         `json:"budget_ms"`
-	Runs     []FencedRun `json:"runs"`
+// LimitedPlan is the limited_plan of host protocol 1.
+type LimitedPlan struct {
+	Fence    string       `json:"fence"`
+	Waiting  []string     `json:"waiting"`
+	BudgetMs int          `json:"budget_ms"`
+	Runs     []LimitedRun `json:"runs"`
 }
 
-// FencedRun is the fenced_run of host protocol 1.
-type FencedRun struct {
+// LimitedRun is the limited_run of host protocol 1.
+type LimitedRun struct {
 	Argv        []string `json:"argv"`
 	Folder      string   `json:"folder"`
 	DeadlineMs  int      `json:"deadline_ms"`

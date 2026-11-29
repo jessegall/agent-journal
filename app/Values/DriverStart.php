@@ -48,7 +48,7 @@ final readonly class DriverStart
     }
 
     /**
-     * The same start resuming its conversation, as a healed terminal does once its transcript exists.
+     * The same start resuming its conversation, as a restarted terminal does once its transcript exists.
      */
     public function resumed(): self
     {

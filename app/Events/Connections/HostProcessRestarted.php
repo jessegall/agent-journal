@@ -7,7 +7,7 @@ namespace App\Events\Connections;
 use App\Hosts\Contracts\HostProcessEvent;
 
 /**
- * The host healed the process's crashed container and runs it again.
+ * The host restarted the process's crashed container and runs it again.
  */
 final readonly class HostProcessRestarted implements ConnectionEvent, HostProcessEvent
 {

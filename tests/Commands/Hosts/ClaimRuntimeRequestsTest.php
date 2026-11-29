@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Hosts;
 
 use App\Agents\Drivers\Enums\DriverType;
-use App\Exceptions\WorkerFenced;
+use App\Exceptions\WorkerReplaced;
 use App\Hosts\Commands\ClaimHostWorker\ClaimHostWorkerCommand;
 use App\Hosts\Commands\ClaimRuntimeRequests\ClaimRuntimeRequestsCommand;
 use App\Hosts\Enums\HostProcessPurpose;
@@ -18,8 +18,8 @@ use Tests\Support\WithActiveAccount;
 use Tests\TestCase;
 
 /**
- * The worker that holds a process claims the waiting requests of the process's runtime, each once; a deposed worker
- * is fenced and claims nothing.
+ * The worker that holds a process claims the waiting requests of the process's runtime, each once; a replaced worker
+ * is refused and claims nothing.
  */
 #[TestsCommand(ClaimRuntimeRequestsCommand::class)]
 final class ClaimRuntimeRequestsTest extends TestCase
@@ -48,7 +48,7 @@ final class ClaimRuntimeRequestsTest extends TestCase
         'users',
     ];
 
-    public function test_the_current_worker_claims_the_runtimes_request_once_and_a_deposed_one_is_fenced(): void
+    public function test_the_current_worker_claims_the_runtimes_request_once_and_a_replaced_one_is_refused(): void
     {
         $this->chooseActiveAccounts();
         $this->journal->owner()->showDriverArrangements()->idleAgent('Driven')->enrollHost('Mac', [base_path()]);
@@ -65,7 +65,7 @@ final class ClaimRuntimeRequestsTest extends TestCase
 
         $this->journal
             ->assertRefused(
-                WorkerFenced::class,
+                WorkerReplaced::class,
                 fn () => $this->journal->asSystem(new ClaimRuntimeRequestsCommand($id, $generation - 1, 10)),
             )
             ->assertResult([1, 0], [count($first->requests), count($again->requests)]);

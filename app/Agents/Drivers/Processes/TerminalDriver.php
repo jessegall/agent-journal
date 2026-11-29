@@ -1186,7 +1186,7 @@ final class TerminalDriver implements ProcessDriver
     }
 
     /**
-     * What the runtime is doing now, under its process generation as it stands, so a terminal its host healed after a
+     * What the runtime is doing now, under its process generation as it stands, so a terminal its host restarted after a
      * crash reports under the generation of the process it now draws.
      */
     private function activity(RuntimeActivity $activity, HoldReason $hold): NotifyRuntimeActivityCommand

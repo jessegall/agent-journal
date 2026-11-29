@@ -8,7 +8,7 @@ use App\Agents\Drivers\Enums\DriverType;
 use App\Hosts\Protocol\HostRefusal;
 use App\Models\Sessions\StopCheck;
 use App\Models\Sessions\StopConditionResult;
-use App\Sessions\Commands\SettleFencedStopCheck\SettleFencedStopCheckCommand;
+use App\Sessions\Commands\SettleStopCheck\SettleStopCheckCommand;
 use App\Sessions\Enums\StopCheckStatus;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -17,11 +17,11 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * The host's answer to a stop's run_fenced instruction settles its attempt by each condition's result; a refused run leaves
+ * The host's answer to a stop's run_limited instruction settles its attempt by each condition's result; a refused run leaves
  * it unresolved, so the agent's next stop asks again.
  */
-#[TestsCommand(SettleFencedStopCheckCommand::class)]
-final class SettleFencedStopCheckTest extends TestCase
+#[TestsCommand(SettleStopCheckCommand::class)]
+final class SettleStopCheckTest extends TestCase
 {
     use RefreshHookDatabase;
 

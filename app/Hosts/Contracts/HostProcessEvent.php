@@ -7,7 +7,7 @@ namespace App\Hosts\Contracts;
 use App\Contracts\Events\Event;
 
 /**
- * A process on a host started, was healed, exited or was lost: what a worker and its supervisor wake on.
+ * A process on a host started, was restarted, exited or was lost: what a worker and its supervisor wake on.
  */
 interface HostProcessEvent extends Event
 {

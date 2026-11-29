@@ -18,7 +18,7 @@ use Illuminate\Support\Str;
  * build archived records that image, as the build would have, and starts again under a new request; on a server, or
  * for any other image, the refusal stands.
  */
-final readonly class HealLocalAgentImage implements Listener
+final readonly class RecordLocalAgentImage implements Listener
 {
     public function __construct(
         private Repository $config,

@@ -12,7 +12,7 @@ use App\Agents\Enums\ConversationModeType;
 use App\Agents\Values\SelectionSource;
 use App\Bus\Contracts\CommandBus;
 use App\Events\Sessions\AgentImageRefused;
-use App\Listeners\HealLocalAgentImage;
+use App\Listeners\RecordLocalAgentImage;
 use App\Sessions\Enums\StartOriginType;
 use App\Sessions\Values\StartPolicy;
 use App\Support\ActorReference;
@@ -30,8 +30,8 @@ use Tests\TestCase;
  * that image: it is recorded and the start runs again under a new request; an image the archive does not hold, or a
  * journal that is not local, stays refused.
  */
-#[TestsMachinery(HealLocalAgentImage::class)]
-final class HealLocalAgentImageTest extends TestCase
+#[TestsMachinery(RecordLocalAgentImage::class)]
+final class RecordLocalAgentImageTest extends TestCase
 {
     private const string IMAGE = 'sha256:2c589b9c0f70924e3ea8824856caaef693b76db820ae955c831234499acac6c7';
 
@@ -49,7 +49,7 @@ final class HealLocalAgentImageTest extends TestCase
                 && $start->request->agentId === 'agent-1');
         $this->app->instance(CommandBus::class, $bus);
 
-        $this->app->make(HealLocalAgentImage::class)->handle($this->refused(self::IMAGE));
+        $this->app->make(RecordLocalAgentImage::class)->handle($this->refused(self::IMAGE));
 
         Process::assertRan(fn (PendingProcess $process) => $this->records($process));
     }
@@ -62,7 +62,7 @@ final class HealLocalAgentImageTest extends TestCase
         $bus->shouldNotReceive('run');
         $this->app->instance(CommandBus::class, $bus);
 
-        $this->app->make(HealLocalAgentImage::class)->handle($this->refused(self::IMAGE));
+        $this->app->make(RecordLocalAgentImage::class)->handle($this->refused(self::IMAGE));
 
         Process::assertNotRan(fn (PendingProcess $process) => $this->records($process));
     }
@@ -72,7 +72,7 @@ final class HealLocalAgentImageTest extends TestCase
         config(['app.env' => 'production']);
         Process::fake();
 
-        $this->app->make(HealLocalAgentImage::class)->handle($this->refused(self::IMAGE));
+        $this->app->make(RecordLocalAgentImage::class)->handle($this->refused(self::IMAGE));
 
         Process::assertNothingRan();
     }

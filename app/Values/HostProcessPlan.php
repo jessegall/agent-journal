@@ -16,7 +16,7 @@ use App\Hosts\Protocol\Payloads\HostRestartFilePayload;
 use App\Terminals\Screens\ShieldRule;
 
 /**
- * How a host opens one process: its purpose, terminal or pipes, whether it is healed, argv and environment, folder,
+ * How a host opens one process: its purpose, terminal or pipes, whether it is restarted, argv and environment, folder,
  * container and the files the host writes first into {folder:files}. Its folders are empty folders of its own,
  * {folder:<name>}, and each side socket in {folder:sockets} streams its bytes as output under its name.
  */
@@ -71,12 +71,12 @@ final readonly class HostProcessPlan
          */
         public array $shieldRules = [],
         /**
-         * What a process the host heals after a crash runs once its restart file exists, such as a resume.
+         * What a process the host restarts after a crash runs once its restart file exists, such as a resume.
          */
         public array $restartArgv = [],
         public HostRestartFilePayload|null $restartWhenFile = null,
         /**
-         * The fence of the session the process runs for, which a run_fenced instruction of that session closes; none for a
+         * The fence of the session the process runs for, which a run_limited instruction of that session closes; none for a
          * process of no session.
          */
         public string|null $fence = null,

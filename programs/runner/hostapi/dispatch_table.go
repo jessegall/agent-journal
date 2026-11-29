@@ -23,7 +23,7 @@ type InstructionHandlers interface {
 	Stop(ctx context.Context, instruction Instruction, payload StopPlan) (Empty, error)
 	Stream(ctx context.Context, instruction Instruction, payload StreamPlan) (Empty, error)
 	Snapshot(ctx context.Context, instruction Instruction) (Empty, error)
-	RunFenced(ctx context.Context, instruction Instruction, payload FencedPlan) (FencedResults, error)
+	RunLimited(ctx context.Context, instruction Instruction, payload LimitedPlan) (LimitedResults, error)
 	AllowImages(ctx context.Context, instruction Instruction, payload ImagesPlan) (ImagesAllowed, error)
 	RunContainers(ctx context.Context, instruction Instruction, payload ContainerRuns) (ContainerRunResults, error)
 	ListContainers(ctx context.Context, instruction Instruction, payload host.ContainerLabel) (ContainerNames, error)
@@ -51,7 +51,7 @@ func Executors(handlers InstructionHandlers) map[string]Executor {
 		"stop":            carrying(handlers.Stop),
 		"stream":          carrying(handlers.Stream),
 		"snapshot":        carryingNothing(handlers.Snapshot),
-		"run_fenced":      carrying(handlers.RunFenced),
+		"run_limited":      carrying(handlers.RunLimited),
 		"allow_images":    carrying(handlers.AllowImages),
 		"run_containers":  carrying(handlers.RunContainers),
 		"list_containers": carrying(handlers.ListContainers),

@@ -28,7 +28,7 @@ use Tests\Support\WithActiveAccount;
 use Tests\TestCase;
 
 /**
- * A host's report moves its process: it runs, is healed into the runtime's next process generation, or ends and ends
+ * A host's report moves its process: it runs, is restarted into the runtime's next process generation, or ends and ends
  * its runtime's session; a report about another host's process is refused.
  */
 #[TestsCommand(NotifyHostProcessCommand::class)]
@@ -85,13 +85,13 @@ final class NotifyHostProcessTest extends TestCase
         $this->journal
             ->hostProcess('agent', fn (TestHostProcess $agent) => $agent
                 ->report(HostProcessReportType::Running)->report(HostProcessReportType::Restarted));
-        $healed = AgentRuntime::query()->whereKey($opened->runtimeId)->sole()->process_generation;
+        $restarted = AgentRuntime::query()->whereKey($opened->runtimeId)->sole()->process_generation;
         $this->journal->hostProcess('agent', fn (TestHostProcess $agent) => $agent
             ->report(HostProcessReportType::Exited, 1));
 
         $this->journal->assertResult(
             [$generation + 1, false],
-            [$healed, AgentSession::query()->whereKey($opened->sessionId)->sole()->isActive()],
+            [$restarted, AgentSession::query()->whereKey($opened->sessionId)->sole()->isActive()],
         );
     }
 

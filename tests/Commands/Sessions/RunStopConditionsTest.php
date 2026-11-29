@@ -48,7 +48,7 @@ final class RunStopConditionsTest extends TestCase
         $workspace = AgentRuntime::query()->whereKey($opened->runtimeId)->sole()->canonical_folder;
         $this->journal->assertResult(
             [
-                HostInstructionType::RunFenced,
+                HostInstructionType::RunLimited,
                 $opened->sessionId,
                 [$this->journal->hostProcessCalled('terminal')->id],
                 [
@@ -64,7 +64,7 @@ final class RunStopConditionsTest extends TestCase
                 $payload['waiting'],
                 $payload['runs'][0]['argv'],
                 $payload['runs'][0]['folder'],
-                $attempt->refresh()->fence_instruction_id,
+                $attempt->refresh()->run_instruction_id,
             ],
         );
     }

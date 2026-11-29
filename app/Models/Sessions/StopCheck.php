@@ -41,7 +41,7 @@ use PhpOption\Option;
  * @property array<string,string> $condition_hashes
  * @property StopCheckStatus $status
  * @property string|null $submission_digest
- * @property string|null $fence_instruction_id
+ * @property string|null $run_instruction_id
  * @property CarbonImmutable|null $certified_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -135,11 +135,11 @@ final class StopCheck extends JournalModel implements ReadableModel
     }
 
     /**
-     * Records the run_fenced order its conditions run under on the session's host, whose answer settles it.
+     * Records the run_limited order its conditions run under on the session's host, whose answer settles it.
      */
     public function runUnder(string $instructionId): void
     {
-        $this->fence_instruction_id = $instructionId;
+        $this->run_instruction_id = $instructionId;
         $this->saveAndAssert();
         $this->raise(new StopCheckConditionsInstructed($this->id, $instructionId));
     }
@@ -321,13 +321,13 @@ final class StopCheck extends JournalModel implements ReadableModel
     }
 
     /**
-     * The attempt whose conditions run under the run_fenced order, none or one.
+     * The attempt whose conditions run under the run_limited order, none or one.
      *
      * @return list<self>
      */
     public static function findRunUnder(string $instructionId): array
     {
-        $checks = self::query()->acrossSessions()->fencedByInstruction($instructionId)->limit(1)->get();
+        $checks = self::query()->acrossSessions()->underRunInstruction($instructionId)->limit(1)->get();
 
         return array_values($checks->all());
     }
@@ -413,13 +413,13 @@ final class StopCheck extends JournalModel implements ReadableModel
     }
 
     /**
-     * The attempt whose conditions run under the run_fenced order.
+     * The attempt whose conditions run under the run_limited order.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function fencedByInstruction(Builder $query, string $instructionId): void
+    protected function underRunInstruction(Builder $query, string $instructionId): void
     {
-        $query->where('fence_instruction_id', $instructionId);
+        $query->where('run_instruction_id', $instructionId);
     }
 }

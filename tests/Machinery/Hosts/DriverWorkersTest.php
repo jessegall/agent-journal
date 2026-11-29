@@ -17,7 +17,7 @@ use App\Agents\Drivers\Work\DriverWorker;
 use App\Agents\Drivers\Work\WorkerReportRetries;
 use App\Bus\Contracts\CommandHandler;
 use App\Exceptions\DriverRequestRefused;
-use App\Exceptions\WorkerFenced;
+use App\Exceptions\WorkerReplaced;
 use App\Hosts\Enums\HostProcessPurpose;
 use App\Hosts\Protocol\HostInstructionType;
 use App\Models\Drivers\RetryAttempt;
@@ -43,7 +43,7 @@ use Throwable;
 
 /**
  * A worker drives its process from what arrives on its feed: output, an answer to one of its instructions and its runtime's
- * requests, each without polling; a replaced worker is fenced and ends, and a restart ends a worker between steps.
+ * requests, each without polling; a replaced worker is refused and ends, and a restart ends a worker between steps.
  */
 #[TestsMachinery(DriverWorker::class)]
 final class DriverWorkersTest extends TestCase
@@ -63,7 +63,7 @@ final class DriverWorkersTest extends TestCase
             ->host('Mac', fn (TestEnrolledHost $mac) => $mac->openProcess('shell'));
     }
 
-    public function test_a_replaced_worker_is_fenced_and_the_one_after_it_pastes_no_second_time(): void
+    public function test_a_replaced_worker_is_refused_and_the_one_after_it_pastes_no_second_time(): void
     {
         $first = $this->journal->service(DriverWorker::class)->begin($this->journal->hostProcessCalled('shell')->id);
         $this->journal->hostProcess('shell', fn (TestHostProcess $shell) => $shell->print('> '));
@@ -181,9 +181,9 @@ final class DriverWorkersTest extends TestCase
 
                     throw new RuntimeException('The activity report did not commit.');
                 },
-                fn () => throw WorkerFenced::forProcess($work->processId, $work->generation, $work->generation + 1),
+                fn () => throw WorkerReplaced::forProcess($work->processId, $work->generation, $work->generation + 1),
             );
-        }, WorkerFenced::class);
+        }, WorkerReplaced::class);
         $this->assertSame(1, $sends);
         $row = RetryAttempt::query()->where('host_process_id', $work->processId)->sole();
         $this->assertSame([RetryOutcome::Cancelled, 'lease lost'], [$row->outcome, $row->evidence]);

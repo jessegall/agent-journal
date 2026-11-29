@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Values;
 
 use App\Agents\Enums\AccessType;
-use App\Hosts\Values\FencedRun;
+use App\Hosts\Values\LimitedRun;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -74,11 +74,11 @@ final class StopCondition extends Data
     }
 
     /**
-     * The FencedRun the host runs for the condition in the workspace.
+     * The LimitedRun the host runs for the condition in the workspace.
      */
-    public function runIn(string $workspace): FencedRun
+    public function runIn(string $workspace): LimitedRun
     {
-        return new FencedRun(
+        return new LimitedRun(
             [$this->executable, ...$this->arguments],
             $this->folderIn($workspace),
             $this->timeoutSeconds * 1000,
@@ -90,7 +90,7 @@ final class StopCondition extends Data
      * The run in the agent's own checkout; the clean-worktree check is also told the checkout and the branch the work
      * must sit on, so it judges the agent's worktree, never the shared root.
      */
-    public function runInCheckout(string $checkout, string|null $branch): FencedRun
+    public function runInCheckout(string $checkout, string|null $branch): LimitedRun
     {
         $run = $this->runIn($checkout);
 
@@ -98,7 +98,7 @@ final class StopCondition extends Data
             return $run;
         }
 
-        return new FencedRun([...$run->argv, $checkout, $branch], $run->folder, $run->deadlineMs, $run->outputLimit);
+        return new LimitedRun([...$run->argv, $checkout, $branch], $run->folder, $run->deadlineMs, $run->outputLimit);
     }
 
     /**
