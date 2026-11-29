@@ -5440,6 +5440,123 @@ const R34_NOTES=[['Nothing chosen, nothing yet (round 34)','With nothing chosen,
 NOTE_CARDS.push(...R34_NOTES);
 if(dn)dn.insertAdjacentHTML('beforeend',R34_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
 }
+/* =====================================================================================================================
+   Round 35 (user 35591): when the journal server cannot be reached there is no bar under the top bar. The whole page
+   blurs behind a calm reconnecting screen with the plug illustration (assets/reconnecting-light.png and -dark.png),
+   which retries by itself, counts down to the next try, and lifts once the connection is back.
+   ===================================================================================================================== */
+{
+document.querySelector('svg defs').insertAdjacentHTML('beforeend',
+  '<symbol id="sync44" viewBox="0 0 16 16"><path d="M12.9 7.2A5 5 0 0 0 4 4.6M3.1 8.8A5 5 0 0 0 12 11.4"/><path d="M4.2 2.2v2.6h2.6M11.8 13.8v-2.6H9.2"/></symbol>'
+  +'<symbol id="wifioff44" viewBox="0 0 16 16"><path d="M2 6.2a9 9 0 0 1 3-1.8M8.6 4a9 9 0 0 1 5.4 2.2M4.2 8.6a6 6 0 0 1 2-1.1M10.4 7.8a6 6 0 0 1 1.4.8M6.4 11a3 3 0 0 1 3.2 0M8 13.2h.01M2.5 2.5l11 11"/></symbol>');
+const WAITS=[1,2,4,8,15,30];
+const RC={st:'off',attempt:0,left:0,trying:false,comesBack:false,back:'',timer:null,prevFocus:null};
+const wait44=()=>WAITS[Math.min(RC.attempt,WAITS.length-1)];
+function start44(st){RC.st=st;RC.back='';RC.comesBack=false;RC.trying=false;
+  if(st==='retry'){RC.attempt=3;RC.left=wait44()}
+  if(st==='long'){RC.attempt=9;RC.left=27}
+  clearInterval(RC.timer);RC.timer=setInterval(tick44,1000);paint44()}
+function tick44(){if(step!=='rc44'){stop44();return}
+  if(RC.st==='retry'||RC.st==='long'){if(RC.trying)return;RC.left--;if(RC.left<=0)try44();else paint44()}}
+function try44(){RC.trying=true;paint44();
+  setTimeout(()=>{if(step!=='rc44')return;RC.trying=false;
+    if(RC.comesBack){back44();return}
+    RC.attempt++;RC.left=wait44();paint44()},CALM.matches?600:1300)}
+function back44(){RC.st='back';RC.back='catching';paint44();
+  setTimeout(()=>{RC.back='lifting';paint44();
+    setTimeout(()=>{RC.st='off';paint44();const f=RC.prevFocus;if(f&&document.contains(f))f.focus()},CALM.matches?0:360)},900)}
+function stop44(){clearInterval(RC.timer);RC.timer=null;RC.st='off';paint44()}
+const art44=`<img class="art44 lt" src="assets/reconnecting-light.png" alt="" width="300" height="150"><img class="art44 dk" src="assets/reconnecting-dark.png" alt="" width="300" height="150">`;
+function card44(){const s=RC.st,dots='<span class="dots44" aria-hidden="true"><i></i><i></i><i></i></span>';
+  const state=RC.trying?`<span class="sy44 on">${I('sync44')}</span>Trying now${dots}`
+    :`<span class="sy44">${I('sync44')}</span>Trying again in <b class="n44">${RC.left} s</b>`;
+  if(s==='retry')return{h:'Reconnecting to the journal',
+    why:'This page lost its connection to the journal. Your agents keep working, and what you typed stays here.',
+    state,acts:`<button class="btn sm bordered" data-rc44try data-fk="rc44try">Try now</button>`,
+    meta:`Lost at 14:02 · try ${RC.attempt+1}`};
+  if(s==='long')return{h:'Still reconnecting',
+    why:'The journal has not answered for 2 minutes. If it runs on this computer, check that it is up:',
+    cmd:'journal status',state,
+    acts:`<button class="btn sm bordered" data-rc44try data-fk="rc44try">Try now</button><button class="btn sm" data-rc44reload data-fk="rc44reload">Reload the page</button>`,
+    meta:`Lost at 14:02 · try ${RC.attempt+1} · every 30 s from now on`};
+  if(s==='offline')return{h:'You are offline',
+    why:'This computer has no network. The page reconnects by itself as soon as the network is back.',
+    state:`<span class="sy44">${I('wifioff44')}</span>Waiting for the network`,acts:'',meta:'Lost at 14:02'};
+  if(s==='signedout')return{h:'Signed out',
+    why:'The journal answers, but this browser is no longer signed in to it. Sign in again and you are back where you were.',
+    state:'',acts:`<button class="btn sm primary" data-rc44sign data-fk="rc44sign">Sign in again</button>`,meta:''};
+  return{h:'Connected again',why:'Everything you see is read again, so nothing is out of date.',
+    state:`<span class="sy44 ok">${I('tick')}</span>${RC.back==='catching'?'Catching up'+dots:'Up to date'}`,acts:'',meta:''}}
+function paint44(){const app=$('#app');if(!app)return;let o=$('#rc44');
+  const on=step==='rc44'&&RC.st!=='off';
+  app.classList.toggle('rc44blur',on&&RC.back!=='lifting');
+  ['#side','#main'].forEach(q=>{const e=$(q);if(e)e.inert=on});
+  if(!on){if(o)o.remove();return}
+  const first=!o;if(first){RC.prevFocus=document.activeElement;o=document.createElement('div');o.id='rc44';app.append(o)}
+  const c=card44(),fk=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.fk;
+  o.className='rc44'+(RC.back==='lifting'?' lift':'');o.dataset.st=RC.st;
+  o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','rc44h');o.setAttribute('aria-describedby','rc44w');
+  o.innerHTML=`<div class="card44">${art44}<h2 id="rc44h">${c.h}</h2><p id="rc44w" class="why44">${c.why}</p>
+    ${c.cmd?`<div class="cmd44"><code id="rc44cmd">${c.cmd}</code><button class="btn sm" data-rc44copy data-fk="rc44copy">${I('copy','s14')}Copy</button></div>`:''}
+    ${c.state?`<p class="st44"${RC.st!=='offline'&&!RC.trying&&RC.st!=='back'?'':' role="status"'}>${c.state}</p>`:''}
+    ${c.acts?`<div class="acts44">${c.acts}</div>`:''}
+    ${c.meta?`<p class="meta44">${c.meta}</p>`:''}</div>`;
+  const t=$('[data-rc44try]',o);if(t)t.onclick=()=>{if(!RC.trying)try44()};
+  const r=$('[data-rc44reload]',o);if(r)r.onclick=()=>{RC.attempt=0;start44('retry')};
+  const g=$('[data-rc44sign]',o);if(g)g.onclick=()=>{g.disabled=true;g.textContent='Signing in…';setTimeout(back44,900)};
+  const cp=$('[data-rc44copy]',o);if(cp)cp.onclick=()=>{const done=()=>{cp.innerHTML=I('tick','s14')+'Copied'};
+    const pick=()=>{const rg=document.createRange();rg.selectNodeContents($('#rc44cmd'));const s=getSelection();s.removeAllRanges();s.addRange(rg)};
+    try{navigator.clipboard.writeText('journal status').then(done,pick)}catch(e){pick()}};
+  const keep=fk&&$(`[data-fk="${fk}"]`,o);
+  if(keep)keep.focus();else if(first||document.activeElement===document.body){const b=$('button:not([disabled])',o);if(b)b.focus();else o.tabIndex=-1,o.focus()}}
+AFTER_RENDER.push(paint44);
+STEPS.rc44=['44 · The journal cannot be reached','No bar under the top bar any more. When this page loses the journal for longer than 2 seconds (a shorter blip shows nothing), the whole page blurs softly behind a calm screen: the two plug ends about to meet, Reconnecting to the journal, one line that says your agents keep working and what you typed stays, and the next try counting down beside a small sync mark (Trying again in 8 s, then Trying now with three soft dots). It tries again by itself after 1, 2, 4, 8, 15, then every 30 seconds; Try now does it at once. After 2 minutes it says Still reconnecting, with the command that checks the journal on this computer (Copy) and Reload the page. With no network at all it says You are offline and waits for the network, with no countdown. When the journal answers that this browser is signed out, it offers Sign in again. When the connection comes back the mark turns to a tick, Connected again, Catching up while every shown prop is read again, then the blur lifts and focus returns where it was, drafts untouched. Nothing behind the screen can be clicked or typed into while it shows.',''];
+Object.defineProperty(STEPS.rc44,2,{get:()=>[['retry','Reconnecting'],['long','After 2 minutes'],['offline','No network'],['signedout','Signed out']].map(([k,t])=>`<button class="tbtn" data-rc44st="${k}" aria-pressed="${RC.st===k}">${t}</button>`).join(' ')
+  +` <button class="tbtn" data-rc44back aria-pressed="${RC.comesBack||RC.st==='back'}">The connection comes back</button> <button class="tbtn" data-rc44mode>${mode==='dark'?'Show it light':'Show it dark'}</button>`});
+LOADERS.push(()=>{if(step!=='rc44'){if(RC.timer)stop44();return}page='home';RC.st='retry';RC.attempt=3;RC.left=wait44();clearInterval(RC.timer);RC.timer=setInterval(tick44,1000)});
+AFTER_RENDER.push(()=>{const sl=$('#sLine');if(!sl||step!=='rc44')return;
+  sl.innerHTML=`<b>${STEPS[step][0]}</b> · ${STEPS[step][1]} ${STEPS[step][2]}`;
+  $$('[data-rc44st]',sl).forEach(b=>b.onclick=()=>{start44(b.dataset.rc44st);render()});
+  const bk=$('[data-rc44back]',sl);if(bk)bk.onclick=()=>{
+    if(RC.st==='off'||RC.st==='back'){start44('retry');render();return}
+    if(RC.st==='offline'||RC.st==='signedout'){back44();render();return}
+    RC.comesBack=true;RC.left=Math.min(RC.left,2);render()};
+  const md=$('[data-rc44mode]',sl);if(md)md.onclick=()=>setMode(mode==='dark'?'light':'dark')});
+{const b=document.createElement('button');b.dataset.k='rc44';b.textContent=STEPS.rc44[0];b.onclick=()=>{step='rc44';page='home';load()};$('#steps').append(b)}
+document.head.insertAdjacentHTML('beforeend',`<style>
+.app>#side,.app>#main{transition:filter var(--duration-panel) var(--ease-journal)}
+.app.rc44blur>#side,.app.rc44blur>#main{filter:blur(7px) saturate(.85);pointer-events:none;user-select:none}
+.rc44{position:absolute;inset:0;z-index:400;display:grid;place-items:center;padding:24px;
+  background:color-mix(in srgb,var(--bg) 42%,transparent);animation:in44 var(--duration-panel) var(--ease-journal);
+  transition:opacity var(--duration-panel) var(--ease-journal)}
+.rc44.lift{opacity:0}
+.card44{width:min(420px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;
+  padding:28px 32px 24px;border-radius:16px;border:1px solid var(--border);
+  background:color-mix(in srgb,var(--bg) 88%,transparent);box-shadow:var(--shadow-window)}
+.art44{width:260px;max-width:100%;height:auto;margin:0 0 14px;display:block}
+.app.dark .art44.lt,.app:not(.dark) .art44.dk{display:none}
+.rc44[data-st=back] .art44{opacity:.55;transition:opacity var(--duration-panel)}
+.card44 h2{margin:0;font-size:var(--text-title);font-weight:600;color:var(--text);letter-spacing:-.005em;text-wrap:balance}
+.why44{margin:6px 0 0;max-width:34ch;color:var(--text-3);font-size:var(--text-body);line-height:1.5;text-wrap:pretty}
+.cmd44{display:flex;align-items:center;gap:6px;margin-top:12px;padding:3px 4px 3px 10px;border:1px solid var(--border-2);border-radius:var(--radius-field);background:var(--code-bg)}
+.cmd44 code{font-family:var(--font-mono);font-size:var(--text-small);color:var(--text-2)}
+.st44{display:inline-flex;align-items:center;gap:7px;margin:16px 0 0;padding:4px 11px 4px 8px;border-radius:999px;background:var(--chip);color:var(--text-2);font-size:var(--text-small);font-variant-numeric:tabular-nums}
+.st44 .n44{font-weight:500;color:var(--text);min-width:3.2ch;text-align:left}
+.sy44{display:inline-flex;color:var(--text-3)}.sy44 svg.i{width:14px;height:14px}
+.sy44.on svg{animation:s 1.6s linear infinite}
+.sy44.ok{color:var(--text)}
+.dots44{display:inline-flex;gap:2px;margin-left:1px}.dots44 i{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.3;animation:d44 1.2s infinite}
+.dots44 i:nth-child(2){animation-delay:.2s}.dots44 i:nth-child(3){animation-delay:.4s}
+.acts44{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.meta44{margin:12px 0 0;font-size:var(--text-meta);color:var(--text-4);font-variant-numeric:tabular-nums}
+@keyframes in44{from{opacity:0}}
+@keyframes d44{0%,100%{opacity:.25}40%{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.app>#side,.app>#main,.rc44{transition:none;animation:none}.sy44.on svg,.dots44 i{animation:none}}
+</style>`);
+const R35_NOTES=[['When the journal cannot be reached (round 35)','No bar under the top bar. After 2 seconds without the journal the page blurs behind a calm screen: the two plug ends about to meet, Reconnecting to the journal, one reassuring line, and the next try counting down (1, 2, 4, 8, 15, then every 30 seconds) with Try now. After 2 minutes: Still reconnecting, the command to check the journal and Reload the page. No network: You are offline, waiting for it. Signed out: Sign in again. Back: a tick, Connected again, Catching up, then the blur lifts with focus and drafts where they were.']];
+NOTE_CARDS.push(...R35_NOTES);
+if(dn)dn.insertAdjacentHTML('beforeend',R35_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
+}
 load();
 })();
 </script>
