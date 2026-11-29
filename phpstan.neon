@@ -54,7 +54,6 @@ parameters:
     level: 7
 
 rules:
-    - Tests\Architecture\PhpStan\ActorReferenceCopyRule
     - Tests\Architecture\PhpStan\HandlerAnswerTypeRule
 
 services:

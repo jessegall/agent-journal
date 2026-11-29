@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\PhpStan;
+namespace Tests\Fixtures\ActorReferenceCopies;
 
 use App\Actors\Contracts\Actor;
 use App\Support\ActorReference;

@@ -8,12 +8,9 @@ use PhpParser\Node;
 use PhpParser\Node\ComplexType;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
-use PhpParser\Node\IntersectionType;
 use PhpParser\Node\Name;
-use PhpParser\Node\NullableType;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt;
-use PhpParser\Node\UnionType;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
 
@@ -102,19 +99,21 @@ final readonly class RawReflectionScan implements FileScan
         'trait_exists' => 'Reflector::exists($name) and Reflector::of($name)->isTrait()',
     ];
 
-    /**
-     * How many steps back a receiver's type is followed, so a variable given a call on itself ends the search.
-     */
-    private const int DEEPEST = 6;
-
     private const string CONSTRUCTION_HINT = 'Reflector::of($target), or reflect() of the Reflects trait';
 
     private const string METHOD_HINT = 'the Reflector answer for it; add that answer to the wrapper when it has none';
 
+    private DeclaredTypes $types;
+
     /**
      * @param  list<string>  $wrapperFiles  the files allowed to use native reflection, relative to the project root
      */
-    public function __construct(private array $wrapperFiles = self::WRAPPER_FILES, private string $root = '') {}
+    public function __construct(private array $wrapperFiles = self::WRAPPER_FILES, private string $root = '')
+    {
+        $this->types = new DeclaredTypes(fn (array $receivers, string $method) => self::natives($receivers) === []
+            ? null
+            : (isset(self::NATIVE_ANSWERS[$method]) ? [self::NATIVE_ANSWERS[$method]] : []));
+    }
 
     public function key(): string
     {
@@ -160,7 +159,7 @@ final readonly class RawReflectionScan implements FileScan
         return match (true) {
             $node instanceof Expr\New_ => array_map(
                 fn (string $name) => self::finding($node, "new {$name}", self::CONSTRUCTION_HINT),
-                self::natives($node->class instanceof Name ? [$node->class->toString()] : $this->typesOf($node->class)),
+                self::natives($node->class instanceof Name ? [$node->class->toString()] : $this->types->typesOf($node->class)),
             ),
             $node instanceof Expr\StaticCall && $node->class instanceof Name && $node->name instanceof Identifier => array_map(
                 fn (string $name) => self::finding($node, "{$name}::{$node->name->toString()}()", self::CONSTRUCTION_HINT),
@@ -206,7 +205,7 @@ final readonly class RawReflectionScan implements FileScan
     private function instanceofFindings(Expr\Instanceof_ $node): array
     {
         if ($node->class instanceof Expr) {
-            return in_array('string', $this->typesOf($node->class), true)
+            return in_array('string', $this->types->typesOf($node->class), true)
                 ? [self::finding($node, 'instanceof on a type held as a name', 'Reflector::of($type)->isInstance($value)')]
                 : [];
         }
@@ -227,7 +226,7 @@ final readonly class RawReflectionScan implements FileScan
         }
 
         $method = $node->name->toString();
-        $receiver = $this->typesOf($node->var);
+        $receiver = $this->types->typesOf($node->var);
         $natives = self::natives($receiver);
 
         if ($natives !== []) {
@@ -246,131 +245,6 @@ final readonly class RawReflectionScan implements FileScan
                 'an explicit type for the receiver, so the reflection check can decide',
             )]
             : [];
-    }
-
-    /**
-     * The class names an expression's value is declared to be, 'string' for a class name held as text, 'mixed' when
-     * declared mixed, and none when nothing declares it.
-     *
-     * @return list<string>
-     */
-    private function typesOf(Expr $expression, int $depth = 0): array
-    {
-        if ($depth > self::DEEPEST) {
-            return [];
-        }
-
-        return match (true) {
-            $expression instanceof Expr\New_ && $expression->class instanceof Name => [$expression->class->toString()],
-            $expression instanceof Expr\ClassConstFetch && $expression->class instanceof Name
-                && $expression->name instanceof Identifier
-                && $expression->name->toString() === 'class' => [$expression->class->toString(), 'string'],
-            $expression instanceof Expr\Variable && is_string($expression->name) => $this->variableTypes($expression, $depth),
-            $expression instanceof Expr\PropertyFetch => $this->propertyTypes($expression),
-            $expression instanceof Expr\MethodCall, $expression instanceof Expr\NullsafeMethodCall => $this->answerTypes(
-                $expression,
-                $depth,
-            ),
-            $expression instanceof Expr\StaticCall && $expression->class instanceof Name => self::natives([$expression->class->toString()]),
-            default => [],
-        };
-    }
-
-    /**
-     * What a variable is declared or given in its function: its parameter type, the value assigned to it, the class
-     * name it holds, or the element of the list it iterates.
-     *
-     * @return list<string>
-     */
-    private function variableTypes(Expr\Variable $variable, int $depth): array
-    {
-        $function = self::enclosing($variable, Node\FunctionLike::class);
-
-        if (! $function instanceof Node\FunctionLike) {
-            return [];
-        }
-
-        foreach ($function->getParams() as $param) {
-            if ($param->var instanceof Expr\Variable && $param->var->name === $variable->name) {
-                return $param->type === null ? ['mixed'] : self::namesIn($param->type);
-            }
-        }
-
-        $finder = new NodeFinder();
-
-        foreach ($finder->findInstanceOf((array) $function->getStmts(), Expr\Assign::class) as $assign) {
-            if ($assign->var instanceof Expr\Variable && $assign->var->name === $variable->name
-                && $assign->getStartLine() <= $variable->getStartLine()) {
-                return $this->typesOf($assign->expr, $depth + 1);
-            }
-        }
-
-        foreach ($finder->findInstanceOf((array) $function->getStmts(), Stmt\Foreach_::class) as $loop) {
-            if ($loop->valueVar instanceof Expr\Variable && $loop->valueVar->name === $variable->name) {
-                return array_map(fn (string $type) => rtrim($type, '[]'), $this->typesOf($loop->expr, $depth + 1));
-            }
-        }
-
-        return [];
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function propertyTypes(Expr\PropertyFetch $fetch): array
-    {
-        $class = self::enclosing($fetch, Stmt\ClassLike::class);
-
-        if (! $class instanceof Stmt\ClassLike || ! $fetch->name instanceof Identifier) {
-            return [];
-        }
-
-        foreach ($class->getProperties() as $property) {
-            foreach ($property->props as $declared) {
-                if ($declared->name->toString() === $fetch->name->toString()) {
-                    return $property->type === null ? [] : self::namesIn($property->type);
-                }
-            }
-        }
-
-        return [];
-    }
-
-    /**
-     * What a method call answers: a native reflector's known answer, or the return type or @return tag of a method of
-     * the same class called on $this.
-     *
-     * @return list<string>
-     */
-    private function answerTypes(Expr\MethodCall|Expr\NullsafeMethodCall $call, int $depth): array
-    {
-        if (! $call->name instanceof Identifier) {
-            return [];
-        }
-
-        $method = strtolower($call->name->toString());
-
-        if (self::natives($this->typesOf($call->var, $depth + 1)) !== []) {
-            return isset(self::NATIVE_ANSWERS[$method]) ? [self::NATIVE_ANSWERS[$method]] : [];
-        }
-
-        $class = self::enclosing($call, Stmt\ClassLike::class);
-        $isOwn = $call->var instanceof Expr\Variable && $call->var->name === 'this';
-        $declared = $isOwn && $class instanceof Stmt\ClassLike ? $class->getMethod($call->name->toString()) : null;
-
-        if ($declared === null) {
-            return [];
-        }
-
-        // A tag is read only where it names a native reflector plainly: a short name could be one of the project's own.
-        $isNativeTag = preg_match(
-            '/@return\s+\\\\?(Reflection\w*)\b/',
-            (string) $declared->getDocComment()?->getText(),
-            $found,
-        ) === 1;
-        $tag = $isNativeTag ? [$found[1]] : [];
-
-        return $tag !== [] ? $tag : ($declared->returnType === null ? [] : self::namesIn($declared->returnType));
     }
 
     /**
@@ -407,7 +281,7 @@ final readonly class RawReflectionScan implements FileScan
      */
     private static function signatureFindings(Node $node, array $types): array
     {
-        $names = array_merge([], ...array_map(fn ($type) => $type === null ? [] : self::namesIn($type), $types));
+        $names = array_merge([], ...array_map(fn ($type) => $type === null ? [] : DeclaredTypes::namesIn($type), $types));
 
         return array_map(
             fn (string $name) => self::finding(
@@ -426,25 +300,8 @@ final readonly class RawReflectionScan implements FileScan
     {
         return array_map(
             fn (string $name) => self::finding($node, "{$name} type", 'a Reflector or the answer it gives'),
-            self::natives($type === null ? [] : self::namesIn($type)),
+            self::natives($type === null ? [] : DeclaredTypes::namesIn($type)),
         );
-    }
-
-    /**
-     * @return list<string>
-     */
-    private static function namesIn(Identifier|Name|ComplexType $type): array
-    {
-        return match (true) {
-            $type instanceof NullableType => self::namesIn($type->type),
-            $type instanceof UnionType, $type instanceof IntersectionType => array_merge(
-                [],
-                ...array_map(self::namesIn(...), $type->types),
-            ),
-            $type instanceof Name => [$type->toString()],
-            $type instanceof Identifier => [$type->toLowerString()],
-            default => [],
-        };
     }
 
     /**
@@ -457,23 +314,6 @@ final readonly class RawReflectionScan implements FileScan
             array_map(fn (string $name) => ltrim(rtrim($name, '[]'), '\\'), $names),
             fn (string $name) => in_array(strtolower($name), self::NATIVE_REFLECTORS, true),
         )));
-    }
-
-    /**
-     * @template TNode of Node
-     *
-     * @param  class-string<TNode>  $type
-     * @return TNode|null
-     */
-    private static function enclosing(Node $node, string $type): Node|null
-    {
-        $parent = $node->getAttribute('parent');
-
-        while ($parent instanceof Node && ! $parent instanceof $type) {
-            $parent = $parent->getAttribute('parent');
-        }
-
-        return $parent instanceof $type ? $parent : null;
     }
 
     /**
