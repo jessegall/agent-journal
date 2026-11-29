@@ -21,11 +21,16 @@ use Tests\TestCase;
  */
 final class ClaudeResultTest extends TestCase
 {
+    /**
+     * How much of its week the recording account had used when the turns were recorded.
+     */
+    private const float WEEK_USED_PERCENT = 81.0;
+
     public function test_each_recorded_turn_gives_its_model_window_cost_and_success(): void
     {
         $recorded = [
-            'headless-turn' => ['0.002659780000', '0.000335900000'],
-            'one-shot-allowlist' => ['0.001212000000', '0.000816460000'],
+            'headless-turn' => ['0.000877780000', '0.000313590000'],
+            'one-shot-allowlist' => ['0.000831440000', '0.000729200000'],
         ];
 
         foreach ($recorded as $name => $costs) {
@@ -84,7 +89,7 @@ final class ClaudeResultTest extends TestCase
         $windows = array_values(array_filter($usage, fn ($reading) => $reading instanceof UsageWindowReading));
 
         $this->assertSame(
-            [[$cost], [UsageWindowSlot::SevenDay], [98.0], 'claude-haiku-5-5', RequestProgress::Applied],
+            [[$cost], [UsageWindowSlot::SevenDay], [self::WEEK_USED_PERCENT], 'claude-haiku-5-5', RequestProgress::Applied],
             [
                 array_map(fn (UsageCost $reading) => $reading->usd->amount, $costs),
                 array_map(fn (UsageWindowReading $reading) => $reading->slot, $windows),
