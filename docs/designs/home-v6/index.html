@@ -2327,7 +2327,7 @@ const PROFILES=[['designer','Designer','Claude Code','Opus',['Opus','Sonnet'],'T
 let PROFSEL='designer';
 function profilesHtml(){const sel=PROFILES.find(p=>p[0]===PROFSEL),row2=(t,line,v)=>`<div class="srow"><div class="t">${t}<small>${line}</small></div><div style="text-align:right;max-width:280px">${v}</div></div>`,chips=a=>a.map(x=>`<span class="chip faint">${esc(x)}</span>`).join(' ');
   return shell('Profiles','',String(PROFILES.length),'',PROFILES.map(p=>row('prof:'+p[0],`<span class="nm2"><span class="t">${p[1]}</span><small>${esc(p[12])}</small></span>`,PROFSEL===p[0]).replace('class="lrow"','class="lrow two"')).join(''),
-    `<div class="reader"><h2>${sel[1]}</h2><p class="ab">${esc(sel[12])}</p><div class="sgroup">
+    !sel?'<div class="empty"><b>Nothing selected</b></div>':`<div class="reader"><h2>${sel[1]}</h2><p class="ab">${esc(sel[12])}</p><div class="sgroup">
       ${row2('Program','What it runs on.',esc(sel[2]))}${row2('Model','The model it starts with.',esc(sel[3]))}${row2('Models it may use','Others can be chosen when it starts.',chips(sel[4]))}
       ${row2('Driver','How the journal runs it.',esc(sel[5]))}${row2('Answers to','Its supervisor, who gets its reports and questions.',esc(sel[6]))}${row2('How many run','Whether one is reused or a new one starts for each job.',esc(sel[7]))}</div>
       <div class="sec">Rules it works under</div><div class="sgroup">${row2('Skills it must read','Loaded before it starts.',chips(sel[8]))}${row2('Commands it may not run','Refused when it tries.',chips(sel[9]))}${row2('When it stops','Its job ends when this holds.',sel[10].map(esc).join('<br>'))}
@@ -4831,6 +4831,7 @@ let IGSELF=null;
 const hostOf=u=>u.replace(/^https:\/\//,'').replace(/\/.*$/,'');
 const igOf=id=>IG.find(x=>x.id===id);
 window.igGitOn=()=>IG.some(x=>x.git&&x.on);
+window.igSelect=id=>{IGSEL=id};window.igOff=()=>IG.filter(x=>!x.on);
 /* Each service's own mark, simplified to stay crisp at 20 px, in its own colours; GitHub follows the text colour and
    Sentry lightens in dark so both read in either scheme (user 33343). */
 const MK16={
@@ -5333,7 +5334,7 @@ function tunnelPage(){const T=TUN,busy=T.state==='starting',seg=(v,t)=>`<button 
 function domainPage(k){const d=DOM33.find(x=>x[0]===k),on=SET[k]!==false;
   const extra=k==='integrations'?`<div class="sgroup"><button class="srow lk33" data-setp="tunnel" data-fk="setp:tunnel"><div class="t">Tunnel<small>${TUN.state==='up'?'Up · services can connect':'Not set up · services cannot connect yet'}</small></div><span class="st">${tunDot()}${tunWord()}</span>${I('arrow','s14')}</button></div>`:'';
   return head33(d[1],on?`On. ${d[2]}`:`Off. ${d[2]}`,{k,on})+(on?(extra||`<p class="off33">${d[1]} has no other settings.</p>`):`<p class="off33">Turn ${d[1]} on to change its settings.</p>`)}
-function setPage(){const k=window.SETP;if(SET.integrations==null)SET.integrations=true;return k==='tunnel'?tunnelPage():k==='projects'?projectsPage():k==='general'?generalPage():domainPage(k)}
+function setPage(){const k=window.SETP;if(SET.integrations==null)SET.integrations=true;if(!k)return '<div class="empty"><b>Nothing selected</b></div>';return k==='tunnel'?tunnelPage():k==='projects'?projectsPage():k==='general'?generalPage():domainPage(k)}
 settingsHtml=function(){return shell('Settings','','','',setNav(),`<div class="reader set33" data-keepscroll="settings">${setPage()}</div>`).replace('<div class="pglist"','<div class="pglist sl33"')};
 /* Starting the tunnel: a moment, then up at the gateway's address, or down with why when it cannot start. */
 function tunStart(){const T=TUN;if(T.way==='fixed'){const u=T.fixed.trim().replace(/\/+$/,'');
@@ -5381,7 +5382,8 @@ button.srow.lk33:focus-visible{outline:2px solid var(--focus);outline-offset:-2p
 STEPS.tunnel=['41 · No tunnel yet','This journal has no tunnel, so a service could not send you back after you authorize it. Integrations shows no Connect for a service that is not connected: in its place one calm warning, No tunnel is set up, says why in one line and offers Set up the tunnel. It opens Settings → Tunnel, with Back to Integrations above it. Choose the way back: a gateway (Cloudflare Tunnel or ngrok, opened whenever a service needs it) or a fixed address of your own (checked for https://). Start the tunnel: Starting the tunnel… for a moment, then Up, answering at its address, checked at a time, with Stop the tunnel and Check now. Back to Integrations: Connect GitHub is there again. “The tunnel does not start” shows Down with why and Try again. Connected services keep Disconnect throughout.',''];
 STEPS.setnav=['42 · Settings, page by page','Settings is a list and a page, like every other page. This journal: General (the name), Tunnel (its state at a glance: Up and its address, or Not set up) and Connected projects (its own page now, with its own switch, the command and the linked projects). Domains: Tasks, Plans, Documents, Sequences, Memory, Reminders, Helpers and Integrations, each On or Off in the list. Each domain opens its own page: its name, one line on what turning it off does, its switch at the top right, then its settings; a domain off says “Turn it on to change its settings”. Integrations\' page links to the tunnel. Links into Settings (Link a project, Connect one in New chat) open the page they mean.',''];
 Object.defineProperty(STEPS.tunnel,2,{get:()=>`<button class="tbtn" data-tunfail aria-pressed="${!!TUN.failNext}">The tunnel does not start</button>`});
-LOADERS.push(()=>{TUN=TUN_BASE();SETBACK=null;window.SETP='general';
+window.tunnelState=()=>TUN.state;
+LOADERS.push(()=>{TUN=TUN_BASE();SETBACK=null;window.SETP=null;
   if(step==='tunnel'){TUN.state='none';TUN.addr='';page='integrations'}
   if(step==='setnav'){page='settings';window.SETP='integrations';SET.sequences=false}});
 AFTER_RENDER.push(()=>{const sl=$('#sLine');if(!sl||!['tunnel','setnav'].includes(step))return;
@@ -5391,6 +5393,52 @@ AFTER_RENDER.push(()=>{const sl=$('#sLine');if(!sl||!['tunnel','setnav'].include
 const R33_NOTES=[['Settings, page by page (round 33)','Settings is a list and a page. This journal: General, Tunnel and Connected projects; then every domain, On or Off at a glance. A domain\'s page has its own switch and its own settings, and says plainly what turning it off does. The tunnel is how a service finds its way back after you authorize it: a gateway that opens on demand, or a fixed https address. Without one Integrations shows no Connect buttons, only a calm warning with Set up the tunnel.']];
 NOTE_CARDS.push(...R33_NOTES);
 if(dn)dn.insertAdjacentHTML('beforeend',R33_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
+}
+/* =====================================================================================================================
+   Round 34 (user 35225): a list page with nothing chosen opens on a start screen, centred in the reader, with the quick
+   actions that page is for. A page with no row at all already takes its full width with one centred empty state and
+   its create button (round 5); together they leave no "Nothing selected" line anywhere.
+   ===================================================================================================================== */
+{
+const START={
+  accounts:{ic:'account',t:'Accounts',line:'Agents run on these accounts. Choose one on the left to change it, or start here.',
+    acts:()=>[['Add account','data-create="account" data-fk="startq:0"',1],['Open the default account','data-startsel="accounts" data-fk="startq:1"']]},
+  profiles:{ic:'users',t:'Profiles',line:'Each profile is a kind of helper: what it runs on and the rules it works under. Choose one to read it, or start here.',
+    acts:()=>[['New profile','data-newprofile data-fk="startq:0"',1],...(PROFILES.length?[[`Open ${PROFILES[0][1]}`,'data-startsel="profiles" data-fk="startq:1"']]:[])]},
+  integrations:{ic:'plug',t:'Integrations',line:'Connect the services your agents work with. Choose one on the left, or start here.',
+    acts:()=>window.tunnelState()!=='up'?[['Set up the tunnel','data-tunset data-fk="startq:0"',1]]:window.igOff().slice(0,2).map((x,i)=>[`Connect ${x.t}`,`data-ig="${x.id}" data-fk="startq:${i}"`,!i])},
+  settings:{ic:'cog',t:'Settings',line:'How this journal is set up. Choose a page on the left, or start here.',
+    acts:()=>[['Rename this journal','data-setp="general" data-fk="startq:0"'],[window.tunnelState()==='up'?'Check the tunnel':'Set up the tunnel','data-setp="tunnel" data-fk="startq:1"',window.tunnelState()!=='up'],['Link a project','data-setp="projects" data-fk="startq:2"',window.tunnelState()==='up']]},
+  tasks:{ic:'todos',t:'Tasks',line:'Every piece of work an agent takes on. Choose one to read it, or start here.',acts:()=>[['New task','data-create="task" data-fk="startq:0"',1]]},
+  plans:{ic:'plan',t:'Plans',line:'Bigger work in phases and tasks. Choose one to see its tasks, or start here.',acts:()=>[['New plan','data-create="plan" data-fk="startq:0"',1]]},
+  docs:{ic:'docs',t:'Documents',line:'Designs, plans and notes. Choose one to read it, or start here.',acts:()=>[['New document','data-create="document" data-fk="startq:0"',1]]},
+  sequences:{ic:'seq',t:'Sequences',line:'Steps an agent follows the same way each time. Choose one to see its steps, or start here.',acts:()=>[['New sequence','data-create="sequence" data-fk="startq:0"',1]]}};
+function startHtml(id){const p=START[id];if(!p)return '<div class="empty"><b>Nothing selected</b></div>';
+  return `<div class="emptyfull st34" role="region" aria-label="${p.t}"><div class="in"><span class="mark">${I(p.ic)}</span><b>${p.t}</b>${p.line}
+    <div class="qa34">${p.acts().map(([t,a,main])=>`<button class="btn sm ${main?'primary':'bordered'}" ${a}>${main?I('plus','s14'):''}${t}</button>`).join('')}</div></div></div>`}
+const r33Shell=shell;
+shell=function(title,views,count,actions,list,reader){const r=String(reader||'');
+  return r33Shell(title,views,count,actions,list,r.includes('<b>Nothing selected</b>')?startHtml(page):r)};
+WIRE_EXTRA.push(on=>on('[data-startsel]',b=>b.onclick=()=>{const k=b.dataset.startsel;
+  if(k==='accounts'){SELP.accounts=(ACCOUNTS.find(a=>a[5])||ACCOUNTS[0])[1];render();focusFk('row:pacc:'+SELP.accounts)}
+  if(k==='profiles'){PROFSEL=PROFILES[0][0];render();focusFk('row:prof:'+PROFSEL)}}));
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pgread>.st34{height:100%}
+.qa34{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.emptyfull .qa34 .btn{margin-top:0}
+</style>`);
+STEPS.start34=['43 · Nothing chosen, nothing yet','A list page opened with nothing chosen shows no “Nothing selected” line: its reader holds a start screen, centred both ways, in the empty state\'s look: the page\'s mark, its name, one line on what it is for, and its quick actions. Accounts: Add account and Open the default account. Profiles: New profile and Open Designer. Integrations: Connect GitLab and Connect Jira, or Set up the tunnel when there is none. Settings: Rename this journal, Set up or Check the tunnel, Link a project. Choosing a row, or a quick action, opens it. A page with no row at all has no list column: “No account yet” shows Accounts at full width, No accounts yet centred with Add account; the first account brings the list back, chosen.',''];
+Object.defineProperty(STEPS.start34,2,{get:()=>['accounts','profiles','integrations','settings'].map(k=>`<button class="tbtn" data-start34="${k}" aria-pressed="${page===k&&!showEmpty}">${START[k].t}</button>`).join(' ')+` <button class="tbtn" data-start34none aria-pressed="${showEmpty&&page==='accounts'}">No account yet</button>`});
+const blank34=()=>{SELP.accounts=null;PROFSEL=null;window.igSelect(null);window.SETP=null};
+LOADERS.push(()=>{if(step!=='start34')return;blank34();page='accounts'});
+AFTER_RENDER.push(()=>{const sl=$('#sLine');if(!sl||step!=='start34')return;
+  sl.innerHTML=`<b>${STEPS[step][0]}</b> · ${STEPS[step][1]} ${STEPS[step][2]}`;
+  $$('[data-start34]',sl).forEach(b=>b.onclick=()=>{if(showEmpty)setRowsMode(false);blank34();page=b.dataset.start34;render()});
+  const n=$('[data-start34none]',sl);if(n)n.onclick=()=>{page='accounts';blank34();setRowsMode(!showEmpty)}});
+{const b=document.createElement('button');b.dataset.k='start34';b.textContent=STEPS.start34[0];b.onclick=()=>{step='start34';page='home';load()};$('#steps').append(b)}
+const R34_NOTES=[['Nothing chosen, nothing yet (round 34)','With nothing chosen, a list page\'s reader is a start screen centred both ways: the page\'s mark and name, one line, and its quick actions (Add account, New profile, Connect a service or Set up the tunnel, the Settings pages). With no row at all there is no list column: the page is one centred empty state with its create button, and the first row brings the list back.']];
+NOTE_CARDS.push(...R34_NOTES);
+if(dn)dn.insertAdjacentHTML('beforeend',R34_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
 }
 load();
 })();
