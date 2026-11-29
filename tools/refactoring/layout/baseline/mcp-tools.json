@@ -11,6 +11,7 @@
     "command_requests_sample",
     "command_requests_show",
     "command_types_propose",
+    "dispatch_agent",
     "dock_add",
     "dock_list",
     "dock_remove",

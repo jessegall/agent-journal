@@ -459,6 +459,57 @@
                 "outputSchema": null,
                 "title": "Command Type Propose Tool"
             },
+            "dispatch_agent": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "name": {
+                            "maxLength": 120,
+                            "type": "string"
+                        },
+                        "profile": {
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "source_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "source_type": {
+                            "enum": [
+                                "installation",
+                                "binding",
+                                "import"
+                            ],
+                            "type": "string"
+                        },
+                        "work": {
+                            "maxLength": 20000,
+                            "type": "string"
+                        },
+                        "workspace_mode": {
+                            "enum": [
+                                "direct",
+                                "worktree"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "profile",
+                        "name",
+                        "work",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "dispatch_agent",
+                "outputSchema": null,
+                "title": "Dispatch Agent Tool"
+            },
             "dock_add": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -3959,6 +4010,57 @@
                 "name": "command_types_propose",
                 "outputSchema": null,
                 "title": "Command Type Propose Tool"
+            },
+            "dispatch_agent": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "name": {
+                            "maxLength": 120,
+                            "type": "string"
+                        },
+                        "profile": {
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "source_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "source_type": {
+                            "enum": [
+                                "installation",
+                                "binding",
+                                "import"
+                            ],
+                            "type": "string"
+                        },
+                        "work": {
+                            "maxLength": 20000,
+                            "type": "string"
+                        },
+                        "workspace_mode": {
+                            "enum": [
+                                "direct",
+                                "worktree"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "profile",
+                        "name",
+                        "work",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "dispatch_agent",
+                "outputSchema": null,
+                "title": "Dispatch Agent Tool"
             },
             "dock_add": {
                 "inputSchema": {
