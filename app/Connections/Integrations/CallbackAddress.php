@@ -31,6 +31,14 @@ final readonly class CallbackAddress
     }
 
     /**
+     * The address of one browser step on the callback origin, such as the handoff that sets an attempt's cookie.
+     */
+    public function stepUrl(string $step, string $ticket): string
+    {
+        return $this->origin->root.self::PREFIX."/{$step}/{$ticket}";
+    }
+
+    /**
      * The return address of one module's stage, such as /integrations/callback/gitlab/authorization.
      */
     public function returnFor(string $module, string $stage): string

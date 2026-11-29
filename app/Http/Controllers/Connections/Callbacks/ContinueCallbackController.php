@@ -4,17 +4,25 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Connections\Callbacks;
 
+use App\Connections\Exceptions\IntegrationAttemptRefused;
+use App\Connections\Integrations\BrowserHandoff;
 use App\Http\Middleware\Connections\SecureCallbackResponse;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The continue step that sends the browser on to the provider. No attempt can reach this step until the authorization phase is built, so every request is refused
- * as not found, and nothing of it is read or kept.
+ * The continue step on the callback origin: with the attempt's own cookie it opens the provider's consent; a spent
+ * ticket or another browser's cookie is not found.
  */
 final readonly class ContinueCallbackController
 {
-    public function __invoke(): Response
+    public function __invoke(string $ticket, Request $request, BrowserHandoff $handoff): Response
     {
-        return SecureCallbackResponse::notFound();
+        try {
+            return redirect()->away($handoff->continue($ticket, $request->cookies->all(), CarbonImmutable::now()));
+        } catch (IntegrationAttemptRefused) {
+            return SecureCallbackResponse::notFound();
+        }
     }
 }

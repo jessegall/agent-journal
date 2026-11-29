@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Connections\Integrations\Enums;
+
+/**
+ * Where a Connect attempt stands, from its reservation to its end.
+ */
+enum AttemptPhase: string
+{
+    case Reserved = 'reserved';
+    case AwaitingRegistration = 'awaiting-registration';
+    case AwaitingConsent = 'awaiting-consent';
+    case Exchanging = 'exchanging';
+    case AwaitingConfirmation = 'awaiting-confirmation';
+    case Completed = 'completed';
+    case Denied = 'denied';
+    case Cancelled = 'cancelled';
+    case Expired = 'expired';
+    case Uncertain = 'uncertain';
+
+    /**
+     * Whether the attempt has ended and nothing more happens to it.
+     */
+    public function hasEnded(): bool
+    {
+        return in_array($this, [self::Completed, self::Denied, self::Cancelled, self::Expired, self::Uncertain], true);
+    }
+}

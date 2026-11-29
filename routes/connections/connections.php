@@ -11,6 +11,12 @@ use App\Http\Controllers\BindingPresenceController;
 use App\Http\Controllers\BindingRuntimeController;
 use App\Http\Controllers\BindingRuntimeStopController;
 use App\Http\Controllers\BindingStatusController;
+use App\Http\Controllers\Connections\Integrations\CancelIntegrationController;
+use App\Http\Controllers\Connections\Integrations\ChallengeController;
+use App\Http\Controllers\Connections\Integrations\ConfirmIntegrationController;
+use App\Http\Controllers\Connections\Integrations\ContinueIntegrationController;
+use App\Http\Controllers\Connections\Integrations\SaveIntegrationApplicationController;
+use App\Http\Controllers\Connections\Integrations\StartIntegrationController;
 use App\Http\Controllers\DeviceCommandController;
 use App\Http\Controllers\DeviceGrantController;
 use App\Http\Controllers\ImportProjectController;
@@ -92,6 +98,21 @@ Route::middleware(['web', 'auth', 'journal.user', 'throttle:20,1'])
         Route::post('/invitations', IssueProjectInvitationController::class)->name('invitations.issue');
 
         Route::post('/imports', ImportProjectController::class)->name('imports.store');
+
+        Route::post('/integrations/{provider}/connect', StartIntegrationController::class)
+            ->where('provider', '[a-z]+(-[a-z]+)*')
+            ->name('integrations.start');
+        Route::post('/integration-attempts/{attempt}/cancel', CancelIntegrationController::class)
+            ->name('integrations.cancel');
+        Route::post('/integration-attempts/{attempt}/continue', ContinueIntegrationController::class)
+            ->name('integrations.continue');
+        Route::post('/integration-attempts/{attempt}/confirm', ConfirmIntegrationController::class)
+            ->name('integrations.confirm');
+        Route::post('/integration-applications/{application}', SaveIntegrationApplicationController::class)
+            ->name('integrations.application');
+        Route::get('/integrations/challenge/{ticket}', ChallengeController::class)
+            ->where('ticket', '[A-Za-z0-9_-]{43}')
+            ->name('integrations.challenge');
 
         Route::post('/imports/{import}/retry', RetryProjectImportController::class)
             ->whereUlid('import')

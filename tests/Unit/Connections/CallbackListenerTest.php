@@ -66,7 +66,7 @@ final class CallbackListenerTest extends TestCase
         $this->assertSame(Response::HTTP_NOT_FOUND, $response->getStatusCode());
     }
 
-    public function test_the_listener_routes_only_its_fixed_addresses_and_refuses_each_until_authorization_exists(): void
+    public function test_the_listener_routes_only_its_fixed_addresses(): void
     {
         // The listener's own bootstrap does the same: every route is replaced by the callback routes alone.
         $router = $this->app->make(Router::class);
@@ -75,14 +75,11 @@ final class CallbackListenerTest extends TestCase
         $ticket = str_repeat('a', 43);
 
         foreach (["/integrations/callback/handoff/{$ticket}", "/integrations/callback/continue/{$ticket}", '/integrations/callback/gitlab/registration'] as $path) {
-            $response = $router->dispatch(Request::create(self::ORIGIN.$path));
-
-            $this->assertSame(Response::HTTP_NOT_FOUND, $response->getStatusCode());
-            $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+            $this->assertSame('GET', $router->getRoutes()->match(Request::create(self::ORIGIN.$path))->methods()[0]);
         }
 
         foreach (['/integrations/callback/gitlab/elsewhere', '/integrations', '/login', '/integrations/callback/handoff/short'] as $path) {
-            $this->assertThrows(fn () => $router->dispatch(Request::create(self::ORIGIN.$path)), NotFoundHttpException::class);
+            $this->assertThrows(fn () => $router->getRoutes()->match(Request::create(self::ORIGIN.$path)), NotFoundHttpException::class);
         }
     }
 }

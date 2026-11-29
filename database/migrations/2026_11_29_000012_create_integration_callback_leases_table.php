@@ -12,8 +12,7 @@ return new class extends Migration
     {
         Schema::create('integration_callback_leases', function (Blueprint $table) {
             $table->ulid('id')->primary();
-            // The Connect attempt the callback gateway is held open for; its foreign key comes with the attempt model.
-            $table->ulid('attempt_id')->unique();
+            $table->foreignUlid('attempt_id')->unique()->constrained('integration_attempts')->restrictOnDelete();
             $table->foreignUlid('share_gateway_configuration_id')->constrained('share_gateway_configurations')->restrictOnDelete();
             $table->unsignedInteger('endpoint_version')->nullable();
             $table->timestampTz('expires_at')->index();

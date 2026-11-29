@@ -24,6 +24,16 @@ final readonly class SecureCallbackResponse
     }
 
     /**
+     * The fixed receipt page: one plain sentence, no provider value, no script and no outside asset.
+     */
+    public static function page(string $sentence): Response
+    {
+        $html = '<!doctype html><html lang="en"><meta charset="utf-8"><title>Journal</title><p>'.e($sentence).'</p></html>';
+
+        return new Response($html, Response::HTTP_OK, ['Content-Type' => 'text/html; charset=utf-8', ...PrivateResponseHeaders::HEADERS]);
+    }
+
+    /**
      * The one refusal the listener gives, whatever was wrong: not found, with the private headers and nothing of the
      * request in it.
      */

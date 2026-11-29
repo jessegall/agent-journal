@@ -633,6 +633,21 @@ return [
         */
 
         'callback_gateway' => (string) env('JOURNAL_INTEGRATION_CALLBACK_GATEWAY', ''),
+
+        /*
+        |--------------------------------------------------------------------------
+        | Secrets Key
+        |--------------------------------------------------------------------------
+        |
+        | The base64 key that seals integration credentials, and its version. It
+        | lives outside the secrets volume and its backups, so a copied volume
+        | alone opens nothing; a new version seals every new bundle.
+        |
+        */
+
+        'secrets_key' => (string) env('JOURNAL_INTEGRATION_SECRETS_KEY', ''),
+
+        'secrets_key_version' => (string) env('JOURNAL_INTEGRATION_SECRETS_KEY_VERSION', '1'),
     ],
 
     'operations' => [

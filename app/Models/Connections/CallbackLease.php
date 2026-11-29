@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Connections;
 
 use App\Concerns\BoundedReads;
+use App\Events\Connections\CallbackLeaseChanged;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
@@ -72,6 +73,7 @@ final class CallbackLease extends JournalModel implements ReadableModel
     {
         $this->endpoint_version = $endpointVersion;
         $this->saveAndAssert();
+        $this->raise(new CallbackLeaseChanged($this->id, false));
     }
 
     /**
@@ -85,6 +87,7 @@ final class CallbackLease extends JournalModel implements ReadableModel
 
         $this->released_at = $now;
         $this->saveAndAssert();
+        $this->raise(new CallbackLeaseChanged($this->id, true));
     }
 
     // ----------[ Queries ]----------

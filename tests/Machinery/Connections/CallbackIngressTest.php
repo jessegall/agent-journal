@@ -16,6 +16,7 @@ use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\GatewayOutcome;
 use Carbon\CarbonImmutable;
 use Tests\Commands\Sharing\SharingTestCase;
+use Tests\Support\Connections\ArrangesConnectAttempts;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Sharing\FakeShareGateway;
 
@@ -30,7 +31,13 @@ final class CallbackIngressTest extends SharingTestCase
 
     private const string RUN = '01JD8X0G9M3QZ6V4K2RUN0000A';
 
+    use ArrangesConnectAttempts;
+
     private ShareGatewayConfiguration $configuration;
+
+    private string $attempt1;
+
+    private string $attempt2;
 
     protected function setUp(): void
     {
@@ -38,11 +45,13 @@ final class CallbackIngressTest extends SharingTestCase
 
         $this->journal->owner();
         $this->configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $this->attempt1 = $this->connectAttempt('request-1')->id;
+        $this->attempt2 = $this->connectAttempt('request-2')->id;
     }
 
     public function test_a_public_deployment_answers_its_fixed_origin_and_holds_nothing_open(): void
     {
-        $address = $this->ingress(isPublic: true)->acquire('attempt-1', CarbonImmutable::now());
+        $address = $this->ingress(isPublic: true)->acquire($this->attempt1, CarbonImmutable::now());
 
         $this->assertSame('share.fake.test', $address->host());
         $this->assertSame(0, CallbackLease::query()->count());
@@ -51,7 +60,7 @@ final class CallbackIngressTest extends SharingTestCase
 
     public function test_the_first_attempt_asks_the_gateway_to_open_and_waits_for_it(): void
     {
-        $this->assertThrows(fn () => $this->ingress()->acquire('attempt-1', CarbonImmutable::now()), CallbackIngressRefused::class);
+        $this->assertThrows(fn () => $this->ingress()->acquire($this->attempt1, CarbonImmutable::now()), CallbackIngressRefused::class);
 
         $this->assertSame([GatewayOperationType::Open], ShareGatewayOperation::query()->pluck('type')->all());
     }
@@ -59,22 +68,22 @@ final class CallbackIngressTest extends SharingTestCase
     public function test_two_attempts_share_one_endpoint_and_the_last_to_end_closes_it(): void
     {
         $now = CarbonImmutable::now();
-        $this->openFor('attempt-1');
+        $this->openFor($this->attempt1);
 
-        $this->ingress()->acquire('attempt-1', $now);
-        $this->ingress()->acquire('attempt-2', $now);
-        $this->ingress()->release('attempt-1', $now);
+        $this->ingress()->acquire($this->attempt1, $now);
+        $this->ingress()->acquire($this->attempt2, $now);
+        $this->ingress()->release($this->attempt1, $now);
         $this->assertSame(0, $this->closes());
 
-        $this->ingress()->release('attempt-2', $now);
+        $this->ingress()->release($this->attempt2, $now);
         $this->assertSame(1, $this->closes());
     }
 
     public function test_an_expired_attempt_lets_the_gateway_close(): void
     {
         $now = CarbonImmutable::now();
-        $this->openFor('attempt-1');
-        $this->ingress()->acquire('attempt-1', $now);
+        $this->openFor($this->attempt1);
+        $this->ingress()->acquire($this->attempt1, $now);
 
         $this->ingress()->closeWithoutDemand($now->addMinutes(CallbackLease::MINUTES - 1));
         $this->assertSame(0, $this->closes());
@@ -85,10 +94,10 @@ final class CallbackIngressTest extends SharingTestCase
 
     public function test_an_endpoint_serving_another_host_refuses_before_consent(): void
     {
-        $this->openFor('attempt-1');
+        $this->openFor($this->attempt1);
 
         $this->assertThrows(
-            fn () => $this->ingress('https://callbacks.other.test')->acquire('attempt-1', CarbonImmutable::now()),
+            fn () => $this->ingress('https://callbacks.other.test')->acquire($this->attempt1, CarbonImmutable::now()),
             CallbackIngressRefused::class,
         );
     }

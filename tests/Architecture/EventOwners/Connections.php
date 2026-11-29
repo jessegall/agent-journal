@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 use App\Connections\Enums\BindingReadiness;
 use App\Connections\Enums\CommandRunStatus;
+use App\Connections\Integrations\Enums\AttemptPhase;
+use App\Connections\Integrations\Enums\CandidateState;
+use App\Connections\Integrations\Enums\IntegrationAccountStatus;
 use App\Events\Connections\BindingRuntimeLeaseRevoked;
 use App\Events\Connections\BindingRuntimeRecorded;
 use App\Events\Connections\BindingRuntimeStopConfirmed;
+use App\Events\Connections\CallbackLeaseChanged;
 use App\Events\Connections\DeviceGrantApproved;
 use App\Events\Connections\DeviceGrantIssued;
 use App\Events\Connections\DeviceGrantPolled;
@@ -58,6 +62,10 @@ use App\Events\Connections\InstallAttemptCancelled;
 use App\Events\Connections\InstallAttemptOpened;
 use App\Events\Connections\InstallAttemptReplaced;
 use App\Events\Connections\InstallAttemptSpent;
+use App\Events\Connections\IntegrationAccountChanged;
+use App\Events\Connections\IntegrationApplicationRegistered;
+use App\Events\Connections\IntegrationAttemptChanged;
+use App\Events\Connections\IntegrationCandidateChanged;
 use App\Events\Connections\PlacementGrantRevoked;
 use App\Events\Connections\ProjectBindingCreated;
 use App\Events\Connections\ProjectBindingEnvironmentAssigned;
@@ -637,5 +645,40 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new HostProtocolRecorded('host'),
+    ],
+    IntegrationAttemptChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => ['ConnectAttempt::moveTo', 'ConnectAttempt::startExchanging', 'ConnectAttempt::bindBrowser'],
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new IntegrationAttemptChanged('attempt', 'owner', AttemptPhase::Reserved),
+    ],
+    IntegrationAccountChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'IntegrationAccount::changeTo',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new IntegrationAccountChanged('account', 'owner', IntegrationAccountStatus::Active),
+    ],
+    IntegrationApplicationRegistered::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'IntegrationApplication::recordRegistration',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new IntegrationApplicationRegistered('application'),
+    ],
+    IntegrationCandidateChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => ['IntegrationCandidate::moveTo', 'IntegrationCandidate::recordIdentity'],
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new IntegrationCandidateChanged('candidate', CandidateState::Staged),
+    ],
+    CallbackLeaseChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => ['CallbackLease::pinTo', 'CallbackLease::release'],
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new CallbackLeaseChanged('lease', true),
     ],
 ];
