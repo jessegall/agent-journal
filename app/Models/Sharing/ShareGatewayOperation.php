@@ -8,8 +8,6 @@ use App\Concerns\BoundedReads;
 use App\Concerns\InsertsRowSets;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Sharing\ShareGatewayOperationClaimed;
 use App\Events\Sharing\ShareGatewayOperationFinished;
 use App\Models\Support\JournalModel;
@@ -40,13 +38,12 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class ShareGatewayOperation extends JournalModel implements EventSource, ReadableModel
+final class ShareGatewayOperation extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use InsertsRowSets;
     use Linkable;
     use OrdersById;
-    use RaisesEvents;
 
     private const int LEASE_SECONDS = 90;
 

@@ -6,8 +6,6 @@ namespace App\Models\Profiles;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Accounts\ProfileRunFinished;
 use App\Events\Accounts\ProfileRunResumed;
 use App\Events\Accounts\ProfileRunStarted;
@@ -56,13 +54,12 @@ use PhpOption\Some;
  * @mixin \Eloquent
  */
 #[Table('profile_runs')]
-final class ProfileRun extends JournalModel implements EventSource, ReadableModel
+final class ProfileRun extends JournalModel implements ReadableModel
 {
     use BelongsToOneActor;
     use BoundedReads;
     use HasActorColumns;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * The most step results one run is read with: a profile script runs far fewer steps.

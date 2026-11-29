@@ -12,8 +12,6 @@ use App\CommandRules\Values\RuleReference;
 use App\CommandRules\Values\RuleScope;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Processes\RuleProposalAdopted;
 use App\Events\Processes\RuleProposalApproved;
 use App\Events\Processes\RuleProposalRejected;
@@ -59,12 +57,11 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class RuleProposal extends JournalModel implements EventSource, ProjectOwned, ReadableModel
+final class RuleProposal extends JournalModel implements ProjectOwned, ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use ProjectMembership;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

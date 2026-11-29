@@ -7,8 +7,6 @@ namespace App\Models\Skills;
 use App\Concerns\BoundedReads;
 use App\Concerns\HasNumber;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Skills\SkillsChanged;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
@@ -41,12 +39,11 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class Skill extends JournalModel implements EventSource, Numbered, ReadableModel
+final class Skill extends JournalModel implements Numbered, ReadableModel
 {
     use BoundedReads;
     use HasNumber;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

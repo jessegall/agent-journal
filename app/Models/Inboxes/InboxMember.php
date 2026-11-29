@@ -8,8 +8,6 @@ use App\Actors\Contracts\StoredActor;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Inboxes\InboxJoined;
 use App\Events\Inboxes\InboxLeft;
 use App\Inboxes\Values\InboxMembers;
@@ -32,12 +30,11 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class InboxMember extends JournalModel implements EventSource, ReadableModel
+final class InboxMember extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use OrdersById;
-    use RaisesEvents;
 
     /**
      * The most inboxes one read lists for an actor.

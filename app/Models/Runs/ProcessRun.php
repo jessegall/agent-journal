@@ -6,8 +6,6 @@ namespace App\Models\Runs;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Processes\ProcessRunConsumed;
 use App\Events\Processes\ProcessRunLost;
 use App\Events\Processes\ProcessRunMarkedStale;
@@ -78,13 +76,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-final class ProcessRun extends JournalModel implements EventSource, ProjectOwned, ReadableModel
+final class ProcessRun extends JournalModel implements ProjectOwned, ReadableModel
 {
     use BelongsToOneActor;
     use BoundedReads;
     use Linkable;
     use ProjectMembership;
-    use RaisesEvents;
 
     /**
      * How long a quick command runs at most; a run past it shows in its agent's conversation.

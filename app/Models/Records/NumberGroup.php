@@ -6,8 +6,6 @@ namespace App\Models\Records;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Engine\NumberGroupRetired;
 use App\Events\Engine\NumberTaken;
 use App\Models\Support\JournalModel;
@@ -29,11 +27,10 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class NumberGroup extends JournalModel implements EventSource, ReadableModel
+final class NumberGroup extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * The highest number a group hands out, the largest signed bigint.

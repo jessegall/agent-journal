@@ -6,8 +6,6 @@ namespace Domain\Sequences\Models;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectOrGlobalMembership;
 use App\Projects\Contracts\ProjectOwned;
@@ -39,12 +37,11 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class Sequence extends JournalModel implements EventSource, ProjectOwned, ReadableModel
+final class Sequence extends JournalModel implements ProjectOwned, ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use ProjectOrGlobalMembership;
-    use RaisesEvents;
 
     /**
      * @var array<string, mixed>

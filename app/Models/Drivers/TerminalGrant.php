@@ -6,8 +6,6 @@ namespace App\Models\Drivers;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Sessions\TerminalGrantGivenBack;
 use App\Events\Sessions\TerminalGrantIssued;
 use App\Events\Sessions\TerminalGrantRefused;
@@ -50,12 +48,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class TerminalGrant extends JournalModel implements EventSource, ReadableModel
+final class TerminalGrant extends JournalModel implements ReadableModel
 {
     use BelongsToOneActor;
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * How long a grant lasts after its take or its last renewal, the host's own lifetime for it.

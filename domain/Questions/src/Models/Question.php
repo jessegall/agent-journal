@@ -6,8 +6,6 @@ namespace Domain\Questions\Models;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectMembership;
@@ -49,12 +47,11 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class Question extends JournalModel implements AuthoredModel, EventSource, ProjectOwned, ReadableModel
+final class Question extends JournalModel implements AuthoredModel, ProjectOwned, ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use ProjectMembership;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

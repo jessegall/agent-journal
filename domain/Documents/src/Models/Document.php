@@ -9,7 +9,6 @@ use App\Concerns\BoundedReads;
 use App\Concerns\HasNumber;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
 use App\Contracts\Events\EventSource;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
@@ -83,7 +82,6 @@ final class Document extends JournalModel implements
     use Linkable;
     use OrdersById;
     use ProjectOrGlobalMembership;
-    use RaisesEvents;
     use Settles;
     use SharedWithComments;
 

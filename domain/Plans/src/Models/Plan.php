@@ -12,8 +12,6 @@ use App\Concerns\BoundedReads;
 use App\Concerns\HasNumber;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Models\Support\Accessor;
 use App\Models\Support\AssignableListing;
 use App\Models\Support\JournalModel;
@@ -92,7 +90,7 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[UseFactory(PlanFactory::class)]
-final class Plan extends JournalModel implements Assignable, EventSource, Numbered, ProjectOwned, ReadableModel, Shareable
+final class Plan extends JournalModel implements Assignable, Numbered, ProjectOwned, ReadableModel, Shareable
 {
     use AssignableListing;
     use BoundedReads;
@@ -106,7 +104,6 @@ final class Plan extends JournalModel implements Assignable, EventSource, Number
     use Linkable;
     use OrdersById;
     use ProjectMembership;
-    use RaisesEvents;
 
     /**
      * The most characters a plan's title or a phase's title holds.

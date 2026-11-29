@@ -7,8 +7,6 @@ namespace App\Models\Records;
 use App\Casts\SettingsDocumentCast;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Settings\SettingsRevised;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
@@ -30,11 +28,10 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[Table('settings_records')]
-final class SettingsRecord extends JournalModel implements EventSource, ReadableModel
+final class SettingsRecord extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

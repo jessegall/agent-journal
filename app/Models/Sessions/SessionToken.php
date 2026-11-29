@@ -6,8 +6,6 @@ namespace App\Models\Sessions;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Sessions\SessionTokenIssued;
 use App\Events\Sessions\SessionTokenRevoked;
 use App\Events\Sessions\SessionTokenRotated;
@@ -28,11 +26,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class SessionToken extends JournalModel implements EventSource, ReadableModel
+final class SessionToken extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

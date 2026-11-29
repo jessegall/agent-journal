@@ -8,8 +8,6 @@ use App\Accounts\Exceptions\AccountSelectionChanged;
 use App\Accounts\Exceptions\AccountUnavailable;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Accounts\AccountSwitched;
 use App\Events\Accounts\ActiveAccountCleared;
 use App\Events\Accounts\ActiveAccountSelected;
@@ -33,11 +31,10 @@ use Illuminate\Support\Str;
  *
  * @mixin \Eloquent
  */
-final class ActiveAccount extends JournalModel implements EventSource, ReadableModel
+final class ActiveAccount extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

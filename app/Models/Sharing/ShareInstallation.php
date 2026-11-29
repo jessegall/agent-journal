@@ -6,8 +6,6 @@ namespace App\Models\Sharing;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Sharing\ShareInstallationHeld;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
@@ -26,11 +24,10 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ShareInstallation extends JournalModel implements EventSource, ReadableModel
+final class ShareInstallation extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     private const string NAME = 'installation';
 

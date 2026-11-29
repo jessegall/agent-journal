@@ -12,8 +12,6 @@ use App\Agents\Storage\StoredFrames;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Engine\AgentStackClosed;
 use App\Events\Engine\AgentStackFramesSaved;
 use App\Events\Engine\AgentStackHeldForInvestigation;
@@ -51,12 +49,11 @@ use PhpOption\Some;
  *
  * @mixin \Eloquent
  */
-final class AgentStackRow extends JournalModel implements EventSource, ReadableModel
+final class AgentStackRow extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use OrdersById;
-    use RaisesEvents;
 
     protected $table = 'agent_stacks';
 

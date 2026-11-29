@@ -9,8 +9,6 @@ use App\Concerns\BoundedReads;
 use App\Concerns\HasNumber;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Exceptions\RecordUnavailable;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
@@ -54,14 +52,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class Phase extends JournalModel implements Assignable, EventSource, Numbered, ProjectOwned, ReadableModel
+final class Phase extends JournalModel implements Assignable, Numbered, ProjectOwned, ReadableModel
 {
     use BoundedReads;
     use HasNumber;
     use Linkable;
     use OrdersById;
     use ProjectMembership;
-    use RaisesEvents;
 
     /**
      * @var array<string, mixed>

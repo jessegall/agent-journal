@@ -10,8 +10,6 @@ use App\Agents\Drivers\Values\MenuStep;
 use App\Agents\Drivers\Values\ScriptGoal;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Sessions\MenuEntryMarkedStale;
 use App\Events\Sessions\MenuEntryProven;
 use App\Events\Sessions\MenuEntrySuperseded;
@@ -59,12 +57,11 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class MenuEntry extends JournalModel implements EventSource, ReadableModel
+final class MenuEntry extends JournalModel implements ReadableModel
 {
     use BelongsToOneActor;
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @var array<string, mixed>

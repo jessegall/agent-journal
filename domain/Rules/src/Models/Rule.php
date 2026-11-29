@@ -8,8 +8,6 @@ use App\Concerns\BoundedReads;
 use App\Concerns\HasNumber;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Exceptions\CrossProjectEdge;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectOrGlobalMembership;
@@ -47,14 +45,13 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class Rule extends JournalModel implements EventSource, Numbered, ProjectOwned, ReadableModel
+final class Rule extends JournalModel implements Numbered, ProjectOwned, ReadableModel
 {
     use BoundedReads;
     use HasNumber;
     use Linkable;
     use OrdersById;
     use ProjectOrGlobalMembership;
-    use RaisesEvents;
 
     /**
      * The most characters a rule's text holds.

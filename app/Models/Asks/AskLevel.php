@@ -8,8 +8,6 @@ use App\Asks\Enums\CoreAskType;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Asks\AskLevelAnswered;
 use App\Events\Asks\AskLevelAssigned;
 use App\Events\Asks\AskLevelAttentionRecorded;
@@ -43,13 +41,12 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class AskLevel extends JournalModel implements EventSource, ReadableModel
+final class AskLevel extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use HasActorColumns;
     use Linkable;
     use OrdersById;
-    use RaisesEvents;
 
     public const string PENDING_DELIVERY = 'pending';
 

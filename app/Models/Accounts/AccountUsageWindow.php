@@ -7,8 +7,6 @@ namespace App\Models\Accounts;
 use App\Accounts\Enums\UsageWindowSlot;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Accounts\AccountUsageChanged;
 use App\Models\Concerns\KeepsNewestReading;
 use App\Models\Concerns\OfSignIn;
@@ -39,13 +37,12 @@ use Illuminate\Pagination\LengthAwarePaginator;
  *
  * @mixin \Eloquent
  */
-final class AccountUsageWindow extends JournalModel implements EventSource, ReadableModel
+final class AccountUsageWindow extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use KeepsNewestReading;
     use Linkable;
     use OfSignIn;
-    use RaisesEvents;
     use RemovedWithAccount;
 
     public const int DETAIL_LIMIT = 25;

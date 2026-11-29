@@ -7,8 +7,6 @@ namespace App\Models\Skills;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Skills\SkillRead;
 use App\Events\Skills\SkillReadForgotten;
 use App\Models\Agents\AgentSession;
@@ -33,12 +31,11 @@ use Illuminate\Database\Eloquent\Collection;
  *
  * @mixin \Eloquent
  */
-final class SkillReadEntry extends JournalModel implements EventSource, ReadableModel
+final class SkillReadEntry extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use OrdersById;
-    use RaisesEvents;
 
     public const string CREATED_AT = 'read_at';
 

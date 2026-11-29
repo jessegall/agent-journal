@@ -6,8 +6,6 @@ namespace App\Models\Records;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Assignments\AutoAssignmentConfigured;
 use App\Exceptions\AssignmentTypeUnavailable;
 use App\Models\Support\HasActorColumns;
@@ -44,12 +42,11 @@ use Spatie\LaravelData\Exceptions\CannotCreateData;
  * @mixin \Eloquent
  */
 #[Table('auto_assignments')]
-final class AutoAssignment extends JournalModel implements EventSource, ReadableModel
+final class AutoAssignment extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use HasActorColumns;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

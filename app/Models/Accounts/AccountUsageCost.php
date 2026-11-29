@@ -8,8 +8,6 @@ use App\Accounts\Exceptions\UsageCostConflict;
 use App\Accounts\Values\MonthCost;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Accounts\AccountUsageChanged;
 use App\Models\Concerns\OfSignIn;
 use App\Models\Concerns\RemovedWithAccount;
@@ -35,12 +33,11 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class AccountUsageCost extends JournalModel implements EventSource, ReadableModel
+final class AccountUsageCost extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use OfSignIn;
-    use RaisesEvents;
     use RemovedWithAccount;
 
     /**

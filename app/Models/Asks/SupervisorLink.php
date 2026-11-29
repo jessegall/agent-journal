@@ -6,8 +6,6 @@ namespace App\Models\Asks;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\SupervisorLinks\SupervisorLinkChanged;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\JournalModel;
@@ -28,12 +26,11 @@ use Carbon\CarbonImmutable;
  *
  * @mixin \Eloquent
  */
-final class SupervisorLink extends JournalModel implements EventSource, ReadableModel
+final class SupervisorLink extends JournalModel implements ReadableModel
 {
     use BelongsToOneActor;
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

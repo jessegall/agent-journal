@@ -7,8 +7,6 @@ namespace App\Models\Sharing;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Sharing\ShareGatewayChanged;
 use App\Events\Sharing\ShareGatewayMadeDefault;
 use App\Models\Support\Accessor;
@@ -37,12 +35,11 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class ShareGatewayConfiguration extends JournalModel implements EventSource, ReadableModel
+final class ShareGatewayConfiguration extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use OrdersById;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

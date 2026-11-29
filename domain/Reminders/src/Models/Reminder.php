@@ -6,8 +6,6 @@ namespace Domain\Reminders\Models;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Models\Concerns\FindsForUpdate;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\JournalModel;
@@ -32,13 +30,12 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class Reminder extends JournalModel implements EventSource, ReadableModel
+final class Reminder extends JournalModel implements ReadableModel
 {
     use BelongsToOneActor;
     use BoundedReads;
     use FindsForUpdate;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * The most characters a reminder's title holds.

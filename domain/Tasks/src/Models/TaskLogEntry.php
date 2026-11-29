@@ -7,8 +7,6 @@ namespace Domain\Tasks\Models;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
@@ -37,12 +35,11 @@ use Illuminate\Database\Eloquent\Collection;
  *
  * @mixin \Eloquent
  */
-final class TaskLogEntry extends JournalModel implements EventSource, ReadableModel
+final class TaskLogEntry extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use OrdersById;
-    use RaisesEvents;
     use TaskSequence;
 
     public const null UPDATED_AT = null;

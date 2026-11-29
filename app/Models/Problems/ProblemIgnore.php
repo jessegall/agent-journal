@@ -6,8 +6,6 @@ namespace App\Models\Problems;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Problems\ProblemPreferencesChanged;
 use App\Models\Support\HasActorColumns;
 use App\Models\Support\JournalModel;
@@ -30,12 +28,11 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ProblemIgnore extends JournalModel implements EventSource, ReadableModel
+final class ProblemIgnore extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use HasActorColumns;
     use Linkable;
-    use RaisesEvents;
 
     // ----------[ Constructors ]----------
 

@@ -54,6 +54,7 @@ use App\Sessions\Enums\StartOriginType;
 use App\Sessions\Enums\StartUnavailableReason;
 use App\Sessions\Exceptions\SessionPolicyFrozen;
 use App\Sessions\StartReceipt;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Sessions\Values\StartPolicy;
 use App\Time\Contracts\ServerClock;
 use App\Values\PresenceReport;
@@ -416,7 +417,8 @@ final class StartAgentTest extends TestCase
 
         $frozen = $this->app->make(SessionPolicyReader::class)->policyFor($receipt->sessionId);
         $this->assertSame(1, SessionPolicy::query()->where('session_id', $receipt->sessionId)->count());
-        $this->assertSame($request->policy->digest(), $frozen->digest());
+        $agent = Agent::query()->findOrFail($request->agentId);
+        $this->assertSame($request->policy->inWorkspace(FrozenWorkspace::of($agent))->digest(), $frozen->digest());
     }
 
     public function test_a_frozen_policy_cannot_change(): void

@@ -7,8 +7,6 @@ namespace Domain\Memory\Models;
 use App\Concerns\BoundedReads;
 use App\Concerns\HasNumber;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Models\Concerns\FindsForUpdate;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\JournalModel;
@@ -35,14 +33,13 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class Memory extends JournalModel implements EventSource, Numbered, ReadableModel
+final class Memory extends JournalModel implements Numbered, ReadableModel
 {
     use BelongsToOneActor;
     use BoundedReads;
     use FindsForUpdate;
     use HasNumber;
     use Linkable;
-    use RaisesEvents;
 
     public const int LIGHTEST = 1;
 

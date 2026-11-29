@@ -8,8 +8,6 @@ use App\Agents\Drivers\Enums\RetriedAction;
 use App\Agents\Drivers\Enums\RetryOutcome;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Sessions\RetryAttemptScheduled;
 use App\Events\Sessions\RetryAttemptSettled;
 use App\Models\Agents\AgentRuntime;
@@ -41,11 +39,10 @@ use Illuminate\Database\Eloquent\Collection;
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
-final class RetryAttempt extends JournalModel implements EventSource, ReadableModel
+final class RetryAttempt extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * The most pending attempts one runtime holds at once: one series per action and request.

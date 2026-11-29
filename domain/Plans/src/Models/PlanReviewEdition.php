@@ -6,8 +6,6 @@ namespace Domain\Plans\Models;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
@@ -39,11 +37,10 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class PlanReviewEdition extends JournalModel implements EventSource, ReadableModel
+final class PlanReviewEdition extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

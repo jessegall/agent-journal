@@ -17,8 +17,6 @@ use App\Accounts\Values\AccountLabel;
 use App\Accounts\Values\CleanupProgress;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Accounts\AccountCheckRequested;
 use App\Events\Accounts\AccountCleaned;
 use App\Events\Accounts\AccountCleanupReleased;
@@ -82,12 +80,11 @@ use Illuminate\Support\Str;
  *
  * @mixin \Eloquent
  */
-final class Account extends JournalModel implements EventSource, ReadableModel
+final class Account extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use KeepsCleanupTries;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @var list<string>

@@ -9,8 +9,6 @@ use App\Agents\Drivers\Enums\ExecutablePlace;
 use App\Agents\Enums\ExecutionModeType;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Connections\HostAllowedImagesForgotten;
 use App\Events\Connections\HostCallAnswered;
 use App\Events\Connections\HostCallFailed;
@@ -75,11 +73,10 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class Host extends JournalModel implements EventSource, ReadableModel
+final class Host extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * What the instruction secret is worked out for, on both sides.

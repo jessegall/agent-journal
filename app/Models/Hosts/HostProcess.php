@@ -6,8 +6,6 @@ namespace App\Models\Hosts;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Connections\HostProcessExited;
 use App\Events\Connections\HostProcessInputGenerationRaised;
 use App\Events\Connections\HostProcessInstructionNumbered;
@@ -74,11 +72,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class HostProcess extends JournalModel implements EventSource, ReadableModel
+final class HostProcess extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * The start of the name of every container the host opens a process in, followed by the process's id.

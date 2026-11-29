@@ -7,8 +7,6 @@ namespace App\Models\Access;
 use App\Access\Concerns\GrantedInEnvironment;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Access\EnvironmentUserGrantRevoked;
 use App\Messages\Enums\InboxPermission;
 use App\Models\Support\JournalModel;
@@ -34,12 +32,11 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class EnvironmentUserGrant extends JournalModel implements EventSource, ReadableModel
+final class EnvironmentUserGrant extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use GrantedInEnvironment;
     use Linkable;
-    use RaisesEvents;
 
     public const string LOCAL_ENVIRONMENT = '';
 

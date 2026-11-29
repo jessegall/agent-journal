@@ -6,8 +6,6 @@ namespace Domain\Chat\Models;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Exceptions\InboxUnavailable;
 use App\Models\Inboxes\Inbox;
 use App\Models\Messages\Message;
@@ -42,11 +40,10 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  *
  * @mixin \Eloquent
  */
-final class ChatMessage extends JournalModel implements EventSource, ReadableModel
+final class ChatMessage extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     public const int PAGE_SIZE = 50;
 

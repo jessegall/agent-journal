@@ -7,8 +7,6 @@ namespace Domain\Tasks\Models;
 use App\Assignments\Contracts\Assignable;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Models\Concerns\FindsForUpdate;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
@@ -41,12 +39,11 @@ use Illuminate\Database\Eloquent\Collection;
  * @mixin \Eloquent
  */
 #[Table('task_runs')]
-final class TaskRun extends JournalModel implements Assignable, EventSource, ReadableModel
+final class TaskRun extends JournalModel implements Assignable, ReadableModel
 {
     use BoundedReads;
     use FindsForUpdate;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @return array<string, mixed>

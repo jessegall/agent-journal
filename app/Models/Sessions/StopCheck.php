@@ -7,8 +7,6 @@ namespace App\Models\Sessions;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Sessions\StopCheckCertified;
 use App\Events\Sessions\StopCheckConditionsInstructed;
 use App\Events\Sessions\StopCheckOpened;
@@ -53,12 +51,11 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class StopCheck extends JournalModel implements EventSource, ReadableModel
+final class StopCheck extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use OrdersById;
-    use RaisesEvents;
 
     /**
      * The workspace generation every attempt is asked under until the host counts the changes it admits.

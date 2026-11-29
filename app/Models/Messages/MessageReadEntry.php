@@ -6,8 +6,6 @@ namespace App\Models\Messages;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Messages\MessageRead;
 use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Contracts\MessageReceiver;
@@ -33,11 +31,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class MessageReadEntry extends JournalModel implements EventSource, ReadableModel
+final class MessageReadEntry extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     public const string CREATED_AT = 'read_at';
 

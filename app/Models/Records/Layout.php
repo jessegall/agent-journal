@@ -6,8 +6,6 @@ namespace App\Models\Records;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Web\LayoutRemoved;
 use App\Events\Web\LayoutSaved;
 use App\Models\Support\JournalModel;
@@ -27,11 +25,10 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class Layout extends JournalModel implements EventSource, ReadableModel
+final class Layout extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

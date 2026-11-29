@@ -6,8 +6,6 @@ namespace App\Models\Drivers;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Sessions\TerminalViewClosed;
 use App\Events\Sessions\TerminalViewFollowed;
 use App\Models\Agents\AgentRuntime;
@@ -39,12 +37,11 @@ use Illuminate\Support\Str;
  *
  * @mixin \Eloquent
  */
-final class TerminalView extends JournalModel implements EventSource, ReadableModel
+final class TerminalView extends JournalModel implements ReadableModel
 {
     use BelongsToOneActor;
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * How long a view stays live after it was opened or last renewed.

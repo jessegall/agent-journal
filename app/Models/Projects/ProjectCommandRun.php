@@ -7,9 +7,7 @@ namespace App\Models\Projects;
 use App\Api\Connections\ProjectCommandFrame;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
 use App\Connections\Enums\CommandRunStatus;
-use App\Contracts\Events\EventSource;
 use App\Events\Connections\ProjectCommandCancellationRequested;
 use App\Events\Connections\ProjectCommandCancelled;
 use App\Events\Connections\ProjectCommandFinished;
@@ -40,11 +38,10 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class ProjectCommandRun extends JournalModel implements EventSource, ReadableModel
+final class ProjectCommandRun extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

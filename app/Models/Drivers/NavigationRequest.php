@@ -8,8 +8,6 @@ use App\Agents\Drivers\Values\ScriptGoal;
 use App\Assignments\Contracts\Assignable;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Sessions\NavigationRequestAbandoned;
 use App\Events\Sessions\NavigationRequestAnswered;
 use App\Events\Sessions\NavigationRequestCancelled;
@@ -78,13 +76,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class NavigationRequest extends JournalModel implements Assignable, EventSource, ReadableModel
+final class NavigationRequest extends JournalModel implements Assignable, ReadableModel
 {
     use BelongsToOneActor;
     use BoundedReads;
     use HasActorColumns;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @var array<string, mixed>

@@ -14,8 +14,6 @@ use App\CommandRules\ReceiptCaller;
 use App\CommandRules\ReceiptCallers;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Engine\Enums\RefusalCode;
 use App\Events\Engine\CommandReceiptCompleted;
 use App\Events\Engine\CommandReceiptRefused;
@@ -55,11 +53,10 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class CommandReceipt extends JournalModel implements EventSource, ReadableModel
+final class CommandReceipt extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * The major version of the agent contract the keys belong to; a new major starts a new key space.

@@ -8,8 +8,6 @@ use App\Assignments\Contracts\Assignee;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Inboxes\InboxMessageNumberTaken;
 use App\Events\Inboxes\InboxOpened;
 use App\Exceptions\InboxUnavailable;
@@ -46,12 +44,11 @@ use PhpOption\Some;
  * @mixin \Eloquent
  */
 #[Table('inboxes')]
-final class Inbox extends JournalModel implements Assignee, EventSource, LabeledInbox, ReadableModel
+final class Inbox extends JournalModel implements Assignee, LabeledInbox, ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use OrdersById;
-    use RaisesEvents;
 
     public const string ASSIGNEE_TYPE = 'inbox';
 

@@ -6,8 +6,6 @@ namespace App\Models\Projects;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Connections\EnvironmentOpened;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectMembership;
@@ -29,12 +27,11 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class Environment extends JournalModel implements EventSource, ProjectOwned, ReadableModel
+final class Environment extends JournalModel implements ProjectOwned, ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use ProjectMembership;
-    use RaisesEvents;
 
     /**
      * The label of the environment a new project starts with.

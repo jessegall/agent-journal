@@ -10,8 +10,6 @@ use App\Agents\Enums\ConversationModeType;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Contracts\Refusals\StartRefusal;
 use App\Events\Sessions\SessionRequestRefused;
 use App\Events\Sessions\StartIdentityBecameUncertain;
@@ -88,12 +86,11 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class SessionRequest extends JournalModel implements EventSource, ReadableModel
+final class SessionRequest extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use OrdersById;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

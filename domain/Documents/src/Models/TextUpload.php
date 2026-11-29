@@ -6,8 +6,6 @@ namespace Domain\Documents\Models;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectMembership;
 use App\Projects\Contracts\ProjectOwned;
@@ -42,12 +40,11 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class TextUpload extends JournalModel implements EventSource, ProjectOwned, ReadableModel
+final class TextUpload extends JournalModel implements ProjectOwned, ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use ProjectMembership;
-    use RaisesEvents;
 
     public const int BYTE_LIMIT = 2 * 1024 * 1024;
 

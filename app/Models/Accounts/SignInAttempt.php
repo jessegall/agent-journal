@@ -15,8 +15,6 @@ use App\Accounts\Values\CleanupProgress;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Accounts\SignInAttemptAnswerAccepted;
 use App\Events\Accounts\SignInAttemptClaimed;
 use App\Events\Accounts\SignInAttemptCleanupApplied;
@@ -74,14 +72,13 @@ use Illuminate\Support\Str;
  *
  * @mixin \Eloquent
  */
-final class SignInAttempt extends JournalModel implements EventSource, ReadableModel
+final class SignInAttempt extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use HasActorColumns;
     use KeepsCleanupTries;
     use Linkable;
     use OrdersById;
-    use RaisesEvents;
 
     /**
      * How long an attempt may wait for a sign-in service to take it up before the dialog says none has.

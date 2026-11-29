@@ -6,8 +6,6 @@ namespace App\Models\Hosts;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Connections\HostInstructionAnswered;
 use App\Events\Connections\HostInstructionClaimed;
 use App\Events\Connections\HostInstructionMade;
@@ -55,11 +53,10 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class HostInstruction extends JournalModel implements EventSource, ReadableModel
+final class HostInstruction extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * How long a claimed instruction waits for its answer before it is handed out again; the host answers one it carried out

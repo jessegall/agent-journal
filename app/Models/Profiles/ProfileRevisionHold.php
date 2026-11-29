@@ -6,8 +6,6 @@ namespace App\Models\Profiles;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Sessions\ProfileRevisionHoldReconciled;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
@@ -27,11 +25,10 @@ use Illuminate\Database\Eloquent\Builder;
  * @mixin \Eloquent
  */
 #[Table('profile_revision_holds')]
-final class ProfileRevisionHold extends JournalModel implements EventSource, ReadableModel
+final class ProfileRevisionHold extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

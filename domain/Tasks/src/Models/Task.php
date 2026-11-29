@@ -12,7 +12,6 @@ use App\Concerns\BoundedReads;
 use App\Concerns\HasNumber;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
 use App\Contracts\Events\EventSource;
 use App\Engine\Enums\NoSubject;
 use App\Models\Support\Accessor;
@@ -110,7 +109,6 @@ final class Task extends JournalModel implements
     use Linkable;
     use OrdersById;
     use ProjectMembership;
-    use RaisesEvents;
 
     /**
      * The most characters a task's title holds.

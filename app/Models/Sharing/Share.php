@@ -8,8 +8,6 @@ use App\Concerns\BoundedReads;
 use App\Concerns\HasNumber;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Sharing\ShareActivated;
 use App\Events\Sharing\ShareCreated;
 use App\Events\Sharing\ShareExpired;
@@ -82,7 +80,7 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[Hidden(['token_digest', 'token_ciphertext'])]
-final class Share extends JournalModel implements EventSource, Numbered, ProjectOwned, ReadableModel
+final class Share extends JournalModel implements Numbered, ProjectOwned, ReadableModel
 {
     use BelongsToOneRoot;
     use BoundedReads;
@@ -91,7 +89,6 @@ final class Share extends JournalModel implements EventSource, Numbered, Project
     use Linkable;
     use OrdersById;
     use ProjectOrGlobalMembership;
-    use RaisesEvents;
 
     /**
      * The most live, unexpired shares an installation holds at once.

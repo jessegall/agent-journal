@@ -6,8 +6,6 @@ namespace Domain\Comments\Models;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\Commentable;
@@ -45,11 +43,10 @@ use Override;
  *
  * @mixin \Eloquent
  */
-final class Comment extends JournalModel implements EventSource, ReadableModel, Shareable
+final class Comment extends JournalModel implements ReadableModel, Shareable
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     public const null UPDATED_AT = null;
 

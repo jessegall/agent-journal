@@ -6,8 +6,6 @@ namespace App\Models\Projects;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Connections\ProjectCreated;
 use App\Exceptions\ModelMissing;
 use App\Models\Support\JournalModel;
@@ -27,11 +25,10 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class Project extends JournalModel implements EventSource, ReadableModel
+final class Project extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     // ----------[ Constructors ]----------
 

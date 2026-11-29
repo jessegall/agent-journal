@@ -6,8 +6,6 @@ namespace App\Models\Inboxes;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Inboxes\Exceptions\InboxAddressTaken;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
@@ -25,11 +23,10 @@ use Illuminate\Database\Eloquent\Builder;
  * @mixin \Eloquent
  */
 #[Table('inbox_member_sets')]
-final class InboxMemberSet extends JournalModel implements EventSource, ReadableModel
+final class InboxMemberSet extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     public $timestamps = false;
 

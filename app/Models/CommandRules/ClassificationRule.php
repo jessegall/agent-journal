@@ -10,8 +10,6 @@ use App\CommandRules\Exceptions\ClassificationRuleRefused;
 use App\CommandRules\Values\RuleScope;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Processes\ClassificationRuleActivated;
 use App\Events\Processes\ClassificationRuleRestored;
 use App\Events\Processes\ClassificationRuleRetired;
@@ -45,13 +43,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class ClassificationRule extends JournalModel implements EventSource, ProjectOwned, ReadableModel
+final class ClassificationRule extends JournalModel implements ProjectOwned, ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use NamedByRuleScope;
     use ProjectMembership;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

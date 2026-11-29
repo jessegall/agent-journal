@@ -7,8 +7,6 @@ namespace Domain\Documents\Models;
 use App\Actors\Contracts\Actor;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
@@ -44,11 +42,10 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class DocumentClose extends JournalModel implements EventSource, ReadableModel
+final class DocumentClose extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     protected function casts(): array
     {

@@ -13,8 +13,6 @@ use App\Assignments\Contracts\Assignable;
 use App\Casts\AskTypeKeyCast;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Asks\AskAccepted;
 use App\Events\Asks\AskAnsweredLate;
 use App\Events\Asks\AskClosed;
@@ -63,13 +61,12 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class Ask extends JournalModel implements Assignable, EventSource, ReadableModel
+final class Ask extends JournalModel implements Assignable, ReadableModel
 {
     use BelongsToOneActor;
     use BoundedReads;
     use HasActorColumns;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * How long an ask may stay open, however it progresses, before it closes unanswered.

@@ -6,8 +6,6 @@ namespace App\Models\Drivers;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Sessions\DriverBuildsApproved;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
@@ -25,11 +23,10 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class DriverApproval extends JournalModel implements EventSource, ReadableModel
+final class DriverApproval extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

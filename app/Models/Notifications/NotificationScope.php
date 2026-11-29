@@ -6,8 +6,6 @@ namespace App\Models\Notifications;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Messages\NotificationsChanged;
 use App\Events\Messages\NotificationsMarkAllAdvanced;
 use App\Events\Messages\NotificationsMarkAllFinished;
@@ -39,11 +37,10 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[Table('notification_scopes')]
-final class NotificationScope extends JournalModel implements EventSource, ReadableModel
+final class NotificationScope extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @return array<string, mixed>

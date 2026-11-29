@@ -6,8 +6,6 @@ namespace App\Models\Messages;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Messages\MessageClaimed;
 use App\Events\Messages\MessageHandlingGranted;
 use App\Models\Support\JournalModel;
@@ -33,11 +31,10 @@ use Illuminate\Database\Eloquent\Builder;
  * @mixin \Eloquent
  */
 #[Table('message_handlings')]
-final class MessageHandling extends JournalModel implements EventSource, ReadableModel
+final class MessageHandling extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     public const string CREATED_AT = 'granted_at';
 

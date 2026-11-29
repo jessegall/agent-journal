@@ -12,8 +12,6 @@ use App\Agents\Drivers\Enums\RetryOutcome;
 use App\Agents\Values\RuntimeIntent;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Sessions\AgentRuntimeClosed;
 use App\Events\Sessions\AgentRuntimeConfirmedAlive;
 use App\Events\Sessions\AgentRuntimeConversationChosen;
@@ -94,11 +92,10 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class AgentRuntime extends JournalModel implements EventSource, ReadableModel
+final class AgentRuntime extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * How old a host observation may be before the runtime's status is shown as stale.

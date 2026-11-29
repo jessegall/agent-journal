@@ -6,8 +6,6 @@ namespace App\Models\Runs;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Processes\PartRunCaptured;
 use App\Events\Processes\PartRunCaptureMarked;
 use App\Events\Processes\PartRunDrained;
@@ -68,11 +66,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-final class PartRun extends JournalModel implements EventSource, ReadableModel
+final class PartRun extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @var array<string, mixed>

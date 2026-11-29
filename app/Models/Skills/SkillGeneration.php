@@ -7,8 +7,6 @@ namespace App\Models\Skills;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Skills\SkillGenerationRetired;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
@@ -35,12 +33,11 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class SkillGeneration extends JournalModel implements EventSource, ReadableModel
+final class SkillGeneration extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use OrdersById;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

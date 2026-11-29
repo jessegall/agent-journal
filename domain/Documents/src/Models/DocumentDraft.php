@@ -6,8 +6,6 @@ namespace Domain\Documents\Models;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Models\Agents\Agent;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
@@ -46,11 +44,10 @@ use Illuminate\Support\Str;
  *
  * @mixin \Eloquent
  */
-final class DocumentDraft extends JournalModel implements EventSource, ReadableModel
+final class DocumentDraft extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     protected $attributes = ['version' => 1];
 

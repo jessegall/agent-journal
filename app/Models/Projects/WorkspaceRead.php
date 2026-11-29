@@ -6,8 +6,6 @@ namespace App\Models\Projects;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Connections\WorkspaceReadAnswered;
 use App\Models\Agents\AgentSession;
 use App\Models\Support\Accessor;
@@ -50,12 +48,11 @@ use PhpOption\Some;
  * @mixin \Eloquent
  */
 #[Table('workspace_reads')]
-final class WorkspaceRead extends JournalModel implements EventSource, ReadableModel
+final class WorkspaceRead extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use HasActorColumns;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

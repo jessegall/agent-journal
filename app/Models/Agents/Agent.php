@@ -13,7 +13,6 @@ use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersByCreation;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
 use App\Concerns\TakesPartInMessages;
 use App\Contracts\Events\EventSource;
 use App\Events\Sessions\AgentDriverTypePreferred;
@@ -80,7 +79,6 @@ final class Agent extends JournalModel implements
     use Linkable;
     use OrdersByCreation;
     use OrdersById;
-    use RaisesEvents;
     use TakesPartInMessages;
 
     /**

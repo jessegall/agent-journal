@@ -6,8 +6,6 @@ namespace App\Models\Notifications;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Messages\NotificationReceiptHidden;
 use App\Events\Messages\NotificationReceiptRead;
 use App\Events\Messages\NotificationReceiptRevealed;
@@ -33,11 +31,10 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[Table('notification_receipts')]
-final class NotificationReceipt extends JournalModel implements EventSource, ReadableModel
+final class NotificationReceipt extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     public const ?string UPDATED_AT = null;
 

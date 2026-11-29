@@ -8,9 +8,7 @@ use App\Agents\Enums\ExecutionModeType;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
 use App\Connections\Enums\BindingReadiness;
-use App\Contracts\Events\EventSource;
 use App\Events\Connections\ProjectBindingCreated;
 use App\Events\Connections\ProjectBindingEnvironmentAssigned;
 use App\Events\Connections\ProjectBindingLeased;
@@ -86,13 +84,12 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class ProjectBinding extends JournalModel implements EventSource, ProjectOwned, ReadableModel
+final class ProjectBinding extends JournalModel implements ProjectOwned, ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use OrdersById;
     use ProjectMembership;
-    use RaisesEvents;
 
     /**
      * How long one presence report keeps a binding ready; the relay reports again well before it ends.
@@ -368,9 +365,9 @@ final class ProjectBinding extends JournalModel implements EventSource, ProjectO
      */
     public function workspace(WorkspaceMode $mode): ProjectWorkspace
     {
-        $environment = $this->environment ?? throw BindingRuntimeRefused::environmentUnassigned($this->id);
+        $environmentId = $this->environment_id ?? throw BindingRuntimeRefused::environmentUnassigned($this->id);
 
-        return new ProjectWorkspace($this->project_id, $environment->id, ProjectSourceType::Binding, $this->id, $mode);
+        return new ProjectWorkspace($this->project_id, $environmentId, ProjectSourceType::Binding, $this->id, $mode);
     }
 
     /**

@@ -6,8 +6,6 @@ namespace App\Models\Agents;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Hooks\RunningToolChanged;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
@@ -34,11 +32,10 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class AgentRunningTool extends JournalModel implements EventSource, ReadableModel
+final class AgentRunningTool extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     public const string CHANGED_AT_FORMAT = 'Y-m-d\TH:i:s.u\Z';
 

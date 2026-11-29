@@ -6,8 +6,6 @@ namespace App\Models\Runs;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Processes\RunOutcomeRecorded;
 use App\Models\Support\JournalModel;
 use App\Processes\Enums\RunLogicalResult;
@@ -32,11 +30,10 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[Table('run_outcomes')]
-final class RunOutcome extends JournalModel implements EventSource, ReadableModel
+final class RunOutcome extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @return array<string, mixed>

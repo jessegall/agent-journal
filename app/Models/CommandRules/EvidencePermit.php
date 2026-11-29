@@ -9,8 +9,6 @@ use App\CommandRules\Values\PermitLimits;
 use App\CommandRules\Values\PermittedLine;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Processes\EvidencePermitConsumed;
 use App\Events\Processes\EvidencePermitExpired;
 use App\Models\Projects\Project;
@@ -49,12 +47,11 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class EvidencePermit extends JournalModel implements EventSource, ProjectOwned, ReadableModel
+final class EvidencePermit extends JournalModel implements ProjectOwned, ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use ProjectMembership;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Agents\Drivers\Enums\DriverType;
-use App\Bus\JournalCommands;
-use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use App\Sessions\Contracts\BuiltInStartProfiles as BuiltInStartProfilesContract;
 use App\Sessions\Contracts\ProfileResolver;
 use App\Sessions\Values\StartPolicy;
@@ -24,7 +21,6 @@ final readonly class BuiltInStartProfiles implements BuiltInStartProfilesContrac
 {
     public function __construct(
         private ProfileResolver $profiles,
-        private JournalCommands $dispatchers,
     ) {}
 
     public function snapshotFor(ProfileBase $type): ProfileSnapshot
@@ -56,18 +52,10 @@ final readonly class BuiltInStartProfiles implements BuiltInStartProfilesContrac
     }
 
     /**
-     * The profile's current revision, installing the built-in profiles first when they are not there yet.
+     * The profile's current revision; the host installs the built-in profiles at its start.
      */
     private function snapshotOf(ProfileKey $key): ProfileSnapshot
     {
-        if (! $this->profiles->has($key)) {
-            $this->dispatchers->runAsJournal(
-                CommandEntry::HostControl,
-                'built-in profiles',
-                new InstallBuiltInProfilesCommand(),
-            );
-        }
-
         return $this->profiles->snapshotFor($key);
     }
 }

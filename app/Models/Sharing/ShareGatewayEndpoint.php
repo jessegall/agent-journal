@@ -7,8 +7,6 @@ namespace App\Models\Sharing;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Sharing\ShareGatewayEndpointFoundHealthy;
 use App\Events\Sharing\ShareGatewayEndpointMoved;
 use App\Models\Support\Accessor;
@@ -37,12 +35,11 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
-final class ShareGatewayEndpoint extends JournalModel implements EventSource, ReadableModel
+final class ShareGatewayEndpoint extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use OrdersById;
-    use RaisesEvents;
 
     /**
      * How long after its last healthy report an endpoint still counts as healthy.

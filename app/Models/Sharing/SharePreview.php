@@ -7,8 +7,6 @@ namespace App\Models\Sharing;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Sharing\SharePreviewConsumed;
 use App\Models\Support\Accessor;
 use App\Models\Support\BelongsToOneRoot;
@@ -42,13 +40,12 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class SharePreview extends JournalModel implements EventSource, ReadableModel
+final class SharePreview extends JournalModel implements ReadableModel
 {
     use BelongsToOneRoot;
     use BoundedReads;
     use Linkable;
     use OrdersById;
-    use RaisesEvents;
 
     public const int MINUTES_VALID = 10;
 

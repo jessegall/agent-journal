@@ -6,8 +6,6 @@ namespace App\Models\CommandRules;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Processes\CommandAliasLineRecorded;
 use App\Models\Projects\Project;
 use App\Models\Support\Accessor;
@@ -35,12 +33,11 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class CommandAlias extends JournalModel implements EventSource, ProjectOwned, ReadableModel
+final class CommandAlias extends JournalModel implements ProjectOwned, ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use ProjectMembership;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

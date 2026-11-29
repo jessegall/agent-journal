@@ -8,8 +8,6 @@ use App\Accounts\Enums\AccountNoticeReason;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Accounts\AccountNoticeRecorded;
 use App\Events\Accounts\AccountNoticeResolved;
 use App\Models\Support\AccountOwnerScope;
@@ -30,12 +28,11 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class AccountNotice extends JournalModel implements EventSource, ReadableModel
+final class AccountNotice extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use OrdersById;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

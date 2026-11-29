@@ -9,8 +9,6 @@ use App\Agents\Drivers\Storage\RecordedSteps;
 use App\Agents\Drivers\Storage\RecordedStepsCast;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Hooks\HookCallRecorded;
 use App\Models\Support\AgentSessionScope;
 use App\Models\Support\JournalModel;
@@ -36,11 +34,10 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  *
  * @mixin \Eloquent
  */
-final class HookCall extends JournalModel implements EventSource, ReadableModel
+final class HookCall extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

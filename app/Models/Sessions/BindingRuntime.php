@@ -6,8 +6,6 @@ namespace App\Models\Sessions;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Connections\BindingRuntimeRecorded;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Support\JournalModel;
@@ -26,11 +24,10 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class BindingRuntime extends JournalModel implements EventSource, ReadableModel
+final class BindingRuntime extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     public const ?string UPDATED_AT = null;
 

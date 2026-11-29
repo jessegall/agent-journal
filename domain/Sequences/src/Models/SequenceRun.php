@@ -8,8 +8,6 @@ use App\Actors\Exceptions\CrossOwnerReadRefused;
 use App\Concerns\BoundedReads;
 use App\Concerns\HasNumber;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\AuthoredModel;
@@ -45,13 +43,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-final class SequenceRun extends JournalModel implements AuthoredModel, EventSource, Numbered, ReadableModel
+final class SequenceRun extends JournalModel implements AuthoredModel, Numbered, ReadableModel
 {
     use BelongsToOneActor;
     use BoundedReads;
     use HasNumber;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * The most actors the runs list offers to choose from.

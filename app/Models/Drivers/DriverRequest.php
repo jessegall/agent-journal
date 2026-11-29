@@ -16,8 +16,6 @@ use App\Agents\Drivers\Values\ScriptGoal;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersByCreation;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Sessions\DriverRequestAccepted;
 use App\Events\Sessions\DriverRequestApplied;
 use App\Events\Sessions\DriverRequestAttemptStarted;
@@ -106,12 +104,11 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class DriverRequest extends JournalModel implements EventSource, ReadableModel
+final class DriverRequest extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use OrdersByCreation;
-    use RaisesEvents;
 
     /**
      * The evidence a waiting retry keeps when its request is cancelled.

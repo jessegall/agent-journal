@@ -9,8 +9,6 @@ use App\Agents\Enums\SessionProcessStatus;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Sessions\SessionProcessCancelled;
 use App\Events\Sessions\SessionProcessClaimed;
 use App\Events\Sessions\SessionProcessOutputAdvanced;
@@ -62,12 +60,11 @@ use Illuminate\Support\Str;
  *
  * @mixin \Eloquent
  */
-final class SessionProcess extends JournalModel implements EventSource, ReadableModel
+final class SessionProcess extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use OrdersById;
-    use RaisesEvents;
 
     /**
      * @var list<string>

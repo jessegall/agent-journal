@@ -6,8 +6,6 @@ namespace App\Models\Messages;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Messages\MessageDeliveryChanged;
 use App\Events\Messages\MessageSent;
 use App\Messages\Contracts\MessageParticipant;
@@ -50,11 +48,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-final class Message extends JournalModel implements AuthoredModel, EventSource, ReadableModel
+final class Message extends JournalModel implements AuthoredModel, ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

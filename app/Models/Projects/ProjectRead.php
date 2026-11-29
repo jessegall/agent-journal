@@ -7,8 +7,6 @@ namespace App\Models\Projects;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Connections\ProjectReadAnsweredWithEntries;
 use App\Events\Connections\ProjectReadAnsweredWithText;
 use App\Events\Connections\ProjectReadFailed;
@@ -53,13 +51,12 @@ use Spatie\LaravelData\DataCollection;
  * @mixin \Eloquent
  */
 #[Table('project_reads')]
-final class ProjectRead extends JournalModel implements EventSource, ReadableModel
+final class ProjectRead extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use HasActorColumns;
     use Linkable;
     use OrdersById;
-    use RaisesEvents;
 
     /**
      * The most entries one folder answer holds.

@@ -6,8 +6,6 @@ namespace App\Models\Projects;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Connections\ProjectInvitationIssued;
 use App\Events\Connections\ProjectInvitationRevoked;
 use App\Events\Connections\ProjectInvitationSpent;
@@ -37,11 +35,10 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ProjectInvitation extends JournalModel implements EventSource, ReadableModel
+final class ProjectInvitation extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * How long an install line can be redeemed after it is issued.

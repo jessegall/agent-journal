@@ -10,8 +10,6 @@ use App\Agents\Drivers\Exceptions\DriverSwitchStageRefused;
 use App\Agents\Enums\SessionProcessStatus;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Sessions\DriverSwitchCancelled;
 use App\Events\Sessions\DriverSwitchConfirmed;
 use App\Events\Sessions\DriverSwitchPreflighted;
@@ -62,11 +60,10 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @mixin \Eloquent
  */
-final class DriverSwitch extends JournalModel implements EventSource, ReadableModel
+final class DriverSwitch extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>

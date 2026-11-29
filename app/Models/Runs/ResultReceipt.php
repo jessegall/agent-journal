@@ -6,8 +6,6 @@ namespace App\Models\Runs;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Processes\ResultReceiptSuperseded;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectMembership;
@@ -38,12 +36,11 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class ResultReceipt extends JournalModel implements EventSource, ProjectOwned, ReadableModel
+final class ResultReceipt extends JournalModel implements ProjectOwned, ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use ProjectMembership;
-    use RaisesEvents;
 
     public const string CREATED_AT = 'published_at';
 

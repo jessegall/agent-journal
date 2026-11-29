@@ -7,8 +7,6 @@ namespace App\Models\Projects;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Connections\DriverImageAdmitted;
 use App\Events\Connections\DriverImageAllowed;
 use App\Events\Connections\DriverImageAllowReset;
@@ -47,12 +45,11 @@ use Illuminate\Database\Eloquent\Builder;
  * @property CarbonImmutable|null $ready_at
  */
 #[Table('host_driver_images')]
-final class HostDriverImage extends JournalModel implements EventSource, ReadableModel
+final class HostDriverImage extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
     use OrdersById;
-    use RaisesEvents;
 
     /**
      * How many recoveries in a row may fail before the image is refused: an interruption, an image the daemon lost or

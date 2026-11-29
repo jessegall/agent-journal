@@ -6,8 +6,6 @@ namespace App\Models\Problems;
 
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
-use App\Concerns\RaisesEvents;
-use App\Contracts\Events\EventSource;
 use App\Events\Problems\ProblemChanged;
 use App\Hosts\Enums\HostProcessStatus;
 use App\Models\Support\JournalModel;
@@ -62,11 +60,10 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  *
  * @mixin \Eloquent
  */
-final class Problem extends JournalModel implements EventSource, ReadableModel
+final class Problem extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
-    use RaisesEvents;
 
     /**
      * @return array<string, string>
