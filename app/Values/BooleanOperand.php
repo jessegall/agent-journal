@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Values;
 
 use App\Profiles\Enums\ScriptOperandType;
+use App\Scripts\Contracts\InstructionRefusals;
 
 /**
  * A condition an instruction tests: a member of a script object, maybe negated.
@@ -26,5 +27,13 @@ final class BooleanOperand extends ScriptOperand
         }
 
         return "{$this->object}.{$this->member}";
+    }
+
+    public function refusalFor(
+        InstructionRefusals $refusals,
+        ProfileDefinition $profile,
+        string $keyword,
+    ): string|null {
+        return $refusals->ofRead($profile, $this->object, $this->member);
     }
 }

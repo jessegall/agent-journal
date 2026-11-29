@@ -9,20 +9,19 @@ use App\Actors\Contracts\AgentTexts;
 use App\Agents\Enums\AccessType;
 use App\Profiles\Enums\DiagnosticCode;
 use App\Profiles\Enums\ReadEntitlementType;
+use App\Scripts\Contracts\InstructionRefusals;
 use App\Scripts\Contracts\ScriptChecks;
 use App\Scripts\Contracts\ScriptCompilation as ScriptCompilationContract;
 use App\Scripts\Exceptions\InvalidScript;
 use App\Scripts\Exceptions\ScriptSyntaxError;
-use App\Values\BooleanOperand;
 use App\Values\CompiledScript;
-use App\Values\NamedCommand;
 use App\Values\Operation;
 use App\Values\ProfileDefinition;
 use App\Values\ResourceRequest;
 use App\Values\ScriptKeywordDefinition;
 use App\Values\ScriptSource;
 
-final readonly class ScriptCompilation implements ScriptCompilationContract
+final readonly class ScriptCompilation implements InstructionRefusals, ScriptCompilationContract
 {
     public function __construct(
         private ScriptChecks $checks,
@@ -53,7 +52,7 @@ final readonly class ScriptCompilation implements ScriptCompilationContract
         $compiled = $this->compile($source);
 
         foreach ($compiled->instructions as $instruction) {
-            $refusal = $this->refusalOf($instruction->keyword, $instruction->operand, $profile);
+            $refusal = $instruction->operand->refusalFor($this, $profile, $instruction->keyword);
 
             if ($refusal !== null) {
                 $failure = ScriptSyntaxError::at(DiagnosticCode::CommandNotAllowed, $instruction->source, $refusal);
@@ -66,38 +65,9 @@ final readonly class ScriptCompilation implements ScriptCompilationContract
     }
 
     /**
-     * Why the profile may not run this instruction, or null when it may.
-     */
-    private function refusalOf(string $token, object $operand, ProfileDefinition $profile): string|null
-    {
-        if ($operand instanceof NamedCommand) {
-            return $this->hostRefusal($profile, 'profile.command:'.$operand->key, $operand->effects);
-        }
-
-        if ($operand instanceof BooleanOperand) {
-            $read = $this->objects->get($operand->object)->members[$operand->member]->read->key;
-
-            return $this->readRefusal($profile, $read);
-        }
-
-        $definition = $this->keywords->get($token)->definition;
-        $effects = $definition instanceof ScriptKeywordDefinition ? $definition->effects : [];
-
-        foreach ($effects as $effect) {
-            $refusal = $this->hostRefusal($profile, $effect->value, [AccessType::Execute]);
-
-            if ($refusal !== null) {
-                return $refusal;
-            }
-        }
-
-        return null;
-    }
-
-    /**
      * @param  list<AccessType>  $accesses
      */
-    private function hostRefusal(ProfileDefinition $profile, string $name, array $accesses): string|null
+    public function ofHostAction(ProfileDefinition $profile, string $name, array $accesses): string|null
     {
         $operation = new Operation('script', $name, $accesses, [ResourceRequest::path('.')], [], 1);
         $decision = $profile->start->decide($operation);
@@ -109,8 +79,9 @@ final readonly class ScriptCompilation implements ScriptCompilationContract
         return $this->texts->render($decision->reason);
     }
 
-    private function readRefusal(ProfileDefinition $profile, string $read): string|null
+    public function ofRead(ProfileDefinition $profile, string $object, string $member): string|null
     {
+        $read = $this->objects->get($object)->members[$member]->read->key;
         $entitlement = $this->reads->of($read);
 
         $allowed = match ($entitlement->type) {
@@ -124,5 +95,21 @@ final readonly class ScriptCompilation implements ScriptCompilationContract
         }
 
         return "The profile does not hold the read {$read}.";
+    }
+
+    public function ofKeyword(ProfileDefinition $profile, string $keyword): string|null
+    {
+        $definition = $this->keywords->get($keyword)->definition;
+        $effects = $definition instanceof ScriptKeywordDefinition ? $definition->effects : [];
+
+        foreach ($effects as $effect) {
+            $refusal = $this->ofHostAction($profile, $effect->value, [AccessType::Execute]);
+
+            if ($refusal !== null) {
+                return $refusal;
+            }
+        }
+
+        return null;
     }
 }

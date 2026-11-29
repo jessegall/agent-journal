@@ -8,6 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Profiles\Enums\CommandDirectory;
 use App\Profiles\Enums\ScriptOperandType;
 use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Scripts\Contracts\InstructionRefusals;
 
 final class NamedCommand extends ScriptOperand
 {
@@ -78,5 +79,13 @@ final class NamedCommand extends ScriptOperand
     public function label(): string
     {
         return $this->key;
+    }
+
+    public function refusalFor(
+        InstructionRefusals $refusals,
+        ProfileDefinition $profile,
+        string $keyword,
+    ): string|null {
+        return $refusals->ofHostAction($profile, 'profile.command:'.$this->key, $this->effects);
     }
 }
