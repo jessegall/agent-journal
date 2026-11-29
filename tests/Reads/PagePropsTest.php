@@ -74,7 +74,7 @@ final class PagePropsTest extends TestCase
 
         $this->actingAs($journal->ownerUser())->get($uri)->assertInertia(
             fn (AssertableInertia $page) => $page
-                ->where('page.data.windows.0.component', 'chat/HomeChatWindow')
+                ->where('page.data.root.children.0.native.props.windows.0.component', 'chat/HomeChatWindow')
                 ->missing($prop)
                 ->reloadOnly($prop, fn (AssertableInertia $window) => $window
                     ->where("{$prop}.status", 'ready')

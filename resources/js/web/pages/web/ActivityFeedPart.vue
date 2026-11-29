@@ -6,15 +6,17 @@ import { useWindowReload } from '@library/useWindowQuery';
 import type { ActivityEventData, ActivityWindowData } from '@/types/generated';
 
 /**
- * The Activity window on Home: what the agents of this project did, newest at the bottom. Every read the server pushes
- * is merged into the events already held by id, so nothing the reader sees is dropped; reaching the top reads the page
- * before the oldest event held, once, and the window then asks for the newest page again.
+ * What the agents of this project did, newest at the bottom. Every read the server pushes is merged into the events
+ * held by id, so nothing shown is dropped; reaching the top reads the page before the oldest event held, and a failed
+ * read of it can be tried again; then the part asks for the newest page again.
  */
-const props = defineProps<{ data: ActivityWindowData }>();
+const props = defineProps<ActivityWindowData>();
+// A new object per answer, so every pushed read is merged, also one alike the last.
+const data = computed(() => ({ ...props }));
 
 const reload = useWindowReload();
 const held = ref(new Map<string, ActivityEventData>());
-const hasOlder = ref(props.data.hasOlder);
+const hasOlder = ref(data.value.hasOlder);
 const readingOlder = ref(false);
 
 const events = computed(() =>
@@ -35,25 +37,31 @@ function hold(read: ActivityEventData[]): void {
     held.value = merged;
 }
 
-hold(props.data.events);
+hold(data.value.events);
 
 const ignoreFailure = { onNetworkError: () => true, onHttpException: () => true };
 
-watch(
-    () => props.data,
-    (data) => {
-        hold(data.events);
+/**
+ * A failed read of the older page ends it, so the next scroll can read it again.
+ */
+function endOlderRead(): boolean {
+    readingOlder.value = false;
 
-        if (!readingOlder.value) {
-            return;
-        }
+    return true;
+}
 
-        hasOlder.value = data.hasOlder;
-        readingOlder.value = false;
-        // Back to the newest page, so the next pushed read is of the newest entries again.
-        reload({ before: '' }, ignoreFailure);
-    },
-);
+watch(data, (answer) => {
+    hold(answer.events);
+
+    if (!readingOlder.value) {
+        return;
+    }
+
+    hasOlder.value = answer.hasOlder;
+    readingOlder.value = false;
+    // Back to the newest page, so the next pushed read is of the newest entries again.
+    reload({ before: '' }, ignoreFailure);
+});
 
 function readOlder(): void {
     const oldest = events.value[0];
@@ -63,7 +71,7 @@ function readOlder(): void {
     }
 
     readingOlder.value = true;
-    reload({ before: oldest.id }, ignoreFailure);
+    reload({ before: oldest.id }, { onNetworkError: endOlderRead, onHttpException: endOlderRead });
 }
 </script>
 

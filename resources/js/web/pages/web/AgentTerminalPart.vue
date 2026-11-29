@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
 import AgentTerminal from '@library/AgentTerminal';
 import Button from '@library/Button';
 import TerminalControlBar from '@library/TerminalControlBar';
@@ -7,27 +7,28 @@ import TerminalHeader from '@library/TerminalHeader';
 import { useTerminalController } from '@library/terminalController';
 import type { TerminalWindowData } from '@/types/generated';
 import { home } from '@/routes';
-import { ref, toRef } from 'vue';
+import { computed, ref, toRef } from 'vue';
 
 /**
  * An agent's terminal on its own page, read only: the page builds the terminal's controller, which reads through the
  * terminal's JSON actions, hands its state to the shared terminal drawing, and always offers the way back to the
  * agent's chat, even when the page was opened directly.
  */
-const props = defineProps<{ data: TerminalWindowData }>();
+const props = defineProps<TerminalWindowData>();
+// A new object per answer, as the page's data prop was.
+const data = computed(() => ({ ...props }));
 
-const { presentation, retry, control } = useTerminalController(toRef(() => props.data.agentId), ref(true));
+const { presentation, retry, control } = useTerminalController(toRef(() => data.value.agentId), ref(true));
 const ownerLabel = ref('Watching');
 
 const backAction = {
     key: 'back',
     label: 'Back to agent chat',
-    run: () => router.visit(home.url({ query: { agent: props.data.agentId } })),
+    run: () => router.visit(home.url({ query: { agent: data.value.agentId } })),
 };
 </script>
 
 <template>
-    <Head title="Terminal" />
     <div class="flex flex-col gap-3 p-6">
         <TerminalHeader
             agent-name="Terminal"

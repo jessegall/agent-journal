@@ -7,8 +7,8 @@ namespace Domain\Chat\Tests\Routes;
 use App\Web\Creation\PageFactory;
 use App\Web\Creation\WindowFactory;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Data\ChatData;
 use Domain\Chat\Data\ChatWindowData;
+use Domain\Chat\Http\Pages\ChatPageData;
 use Domain\Chat\Http\Windows\ChatWindowBuilder;
 use Illuminate\Http\Request;
 use Inertia\Testing\AssertableInertia;
@@ -32,7 +32,7 @@ final class ConversationGetTest extends GuardedRouteEntryTestCase
         $pages = $this->app->make(PageFactory::class);
 
         $this->assertSame(ChatWindowBuilder::class, $windows->builderFor(ChatWindowData::class));
-        $this->assertFalse($windows->hasBuilderFor(ChatData::class));
+        $this->assertFalse($windows->hasBuilderFor(ChatPageData::class));
         $this->assertFalse($pages->hasBuilderFor(ChatWindowData::class));
 
         $window = $windows->create(ChatWindowData::class, Request::create('/'));
@@ -40,10 +40,12 @@ final class ConversationGetTest extends GuardedRouteEntryTestCase
         $this->assertSame([], $window->agents);
 
         $this->actingAs($journal->ownerUser())->get(route('chat.conversation'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component('chat/ChatWindow')
+            fn (AssertableInertia $page) => $page->component('layout/DeclaredLayout')
                 ->where('page.status', 'ready')
-                ->has('page.data.agents')
-                ->missing('page.data.items'),
+                ->where('page.data.root.style', 'full')
+                ->where('page.data.root.children.0.native.component', 'chat/ChatPart')
+                ->has('page.data.root.children.0.native.props.agents')
+                ->missing('page.data.shown'),
         );
     }
 

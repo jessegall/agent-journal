@@ -35,7 +35,7 @@ vi.mock("./partials/TerminalModal.vue", () => ({
   default: { template: "<div />" },
 }));
 
-const { default: ChatWindow } = await import("./ChatWindow.vue");
+const { default: ChatPart } = await import("./ChatPart.vue");
 const { useOpenChats } = await import("../../composables/useOpenChats");
 
 function conversationOf(agentId: string): ConversationData {
@@ -67,7 +67,7 @@ function mountOnHome(data: ChatData) {
         provideWindowKey("chat.conversation");
         provideHostProp("window_chat_conversation");
 
-        return () => h(ChatWindow, { data: props.data });
+        return () => h(ChatPart, { ...props.data });
       },
     }),
     { props: { data } },
@@ -77,7 +77,7 @@ function mountOnHome(data: ChatData) {
 // A window left mounted would read its columns again when the next test opens its chats.
 enableAutoUnmount(afterEach);
 
-describe("ChatWindow", () => {
+describe("ChatPart", () => {
   beforeEach(() => {
     reloads.length = 0;
     window.history.replaceState(null, "", "/");
@@ -146,8 +146,8 @@ describe("ChatWindow", () => {
   });
 
   it("keeps the full address in one column even if Home has more visible", async () => {
-    const window = mount(ChatWindow, {
-      props: { data: windowWith("agent-2", conversationOf("agent-2")) },
+    const window = mount(ChatPart, {
+      props: windowWith("agent-2", conversationOf("agent-2")),
     });
     await flushPromises();
 

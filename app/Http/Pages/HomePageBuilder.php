@@ -6,6 +6,8 @@ namespace App\Http\Pages;
 
 use App\Data\Pages\HomeData;
 use App\Data\Pages\HomeWindowData;
+use App\Http\Pages\Home\HomePageData;
+use App\Http\Pages\Home\HomeShow;
 use App\Navigation\Contracts\ClientOwnerAvailability;
 use App\Support\ClientDeclarations;
 use App\Support\Views\SavedLayouts;
@@ -23,9 +25,15 @@ final readonly class HomePageBuilder implements PageBuilder
         private ClientDeclarations $declarations,
         private SavedLayouts $layouts,
         private ClientOwnerAvailability $owners,
+        private HomeShow $layout,
     ) {}
 
-    public function build(Request $visit): HomeData
+    public function build(Request $visit): HomePageData
+    {
+        return HomePageData::build()->shown($this->layout->of($this->home()))->finish();
+    }
+
+    private function home(): HomeData
     {
         $windows = array_values(
             array_filter($this->declarations->pages(), fn (RegisteredPage $page) => $page->page->homePosition !== null),

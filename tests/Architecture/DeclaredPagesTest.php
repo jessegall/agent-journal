@@ -22,10 +22,6 @@ final class DeclaredPagesTest extends TestCase
      * The pages that still name their own component, by file and key; the sign-in surface is listed as surface.
      */
     private const array NOT_YET_DECLARED = [
-        'app/Pages/WebPages.php activity',
-        'app/Pages/WebPages.php home',
-        'app/Pages/WebPages.php terminal',
-        'domain/Chat/src/ChatDomain.php conversation',
     ];
 
     /**
@@ -83,7 +79,7 @@ final class DeclaredPagesTest extends TestCase
         );
         $listed = array_map(
             fn (string $entry) => substr($entry, strrpos($entry, ' ') + 1),
-            array_values(array_filter(self::NOT_YET_DECLARED, fn (string $entry) => ! str_ends_with($entry, ' surface'))),
+            array_filter(self::NOT_YET_DECLARED, fn (string $entry) => ! str_ends_with($entry, ' surface')),
         );
         sort($registered);
         sort($listed);

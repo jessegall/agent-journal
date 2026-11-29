@@ -12,7 +12,9 @@ import { useReadConversations } from "../../composables/useReadConversations";
 import ChatPane from "./partials/ChatPane.vue";
 import TerminalModal from "./partials/TerminalModal.vue";
 
-const props = defineProps<{ data: ChatData }>();
+const props = defineProps<ChatData>();
+// A new object per answer, as the page's data prop was, so every read reaches the watches below.
+const data = computed(() => ({ ...props }));
 const { viewer } = useAppContext();
 const inWindow = useIsInWindow();
 const hostProp = useHostProp();
@@ -23,17 +25,17 @@ const reading = ref<string | null>(null);
 const failed = reactive(new Set<string>());
 
 watch(
-  () => props.data.conversation,
+  () => data.value.conversation,
   (conversation) => {
     if (conversation !== undefined) {
-      conversations.remember(conversation, props.data.agents);
+      conversations.remember(conversation, data.value.agents);
     }
   },
   { immediate: true },
 );
 
 const agents = computed(() => {
-  const chosen = props.data.selectedAgentId;
+  const chosen = data.value.selectedAgentId;
 
   if (!inWindow || chosen === undefined || openChats.chats.columns < 2) {
     return [];
@@ -42,7 +44,7 @@ const agents = computed(() => {
   return [chosen, ...openChats.besideOf(chosen)];
 });
 const columns = computed(() => agents.value.map((agentId) => ({ agentId, chat: columnOf(agentId) })));
-const chosenChat = computed(() => columnOf(props.data.selectedAgentId) ?? props.data);
+const chosenChat = computed(() => columnOf(data.value.selectedAgentId) ?? data.value);
 const unread = computed(() => agents.value.find((id) => conversations.forAgent(id) === undefined && !failed.has(id)));
 
 watch([unread, reading], ([agentId, pending]) => {
@@ -70,13 +72,13 @@ function columnOf(agentId: string | undefined): ChatData | undefined {
   }
 
   return {
-    ...props.data,
+    ...data.value,
     selectedAgentId: agentId,
     conversation: remembered.conversation,
-    agents: remembered.agent !== undefined && !props.data.agents.some((agent) => agent.id === agentId)
-      ? [...props.data.agents, remembered.agent]
-      : props.data.agents,
-    dockSections: agentId === props.data.selectedAgentId ? props.data.dockSections : [],
+    agents: remembered.agent !== undefined && !data.value.agents.some((agent) => agent.id === agentId)
+      ? [...data.value.agents, remembered.agent]
+      : data.value.agents,
+    dockSections: agentId === data.value.selectedAgentId ? data.value.dockSections : [],
   };
 }
 
@@ -102,9 +104,9 @@ function readColumn(agentId: string): void {
 }
 
 function chooseColumn(agentId: string): void {
-  const agent = props.data.agents.find((candidate) => candidate.id === agentId);
+  const agent = data.value.agents.find((candidate) => candidate.id === agentId);
 
-  if (agent !== undefined && agentId !== props.data.selectedAgentId) {
+  if (agent !== undefined && agentId !== data.value.selectedAgentId) {
     requestChatChoice(agent.id, agent.sessionId);
   }
 }
@@ -119,39 +121,46 @@ function loadMoreIn(agentId: string, token: string): void {
 </script>
 
 <template>
-  <div
-    v-if="columns.length > 1"
-    class="grid h-full min-h-0 w-full grid-flow-col auto-cols-[minmax(400px,1fr)] gap-2 overflow-x-auto"
-    data-side-by-side
-  >
+  <template v-if="columns.length > 1">
     <div
-      v-for="column in columns"
-      :key="column.agentId"
-      class="min-h-0 rounded-card border border-line"
-      :data-column="column.agentId"
-      @focusin="chooseColumn(column.agentId)"
+      class="grid h-full min-h-0 w-full grid-flow-col auto-cols-[minmax(400px,1fr)] gap-2 overflow-x-auto"
+      data-side-by-side
     >
-      <ChatPane
-        v-if="column.chat"
-        :chat="column.chat"
-        :offers-choice="false"
-        :load-more="(token) => loadMoreIn(column.agentId, token)"
-        :protected-prop="hostProp"
-      />
-      <div v-else class="p-4" data-column-loading>
-        <Button v-if="failed.has(column.agentId)" variant="bordered" @click="readColumn(column.agentId)">
-          Retry conversation
-        </Button>
-        <RowSkeleton v-else label="Loading this chat" />
-      </div>
+      <template v-for="column in columns" :key="column.agentId">
+        <div
+          class="min-h-0 rounded-card border border-line"
+          :data-column="column.agentId"
+          @focusin="chooseColumn(column.agentId)"
+        >
+          <template v-if="column.chat">
+            <ChatPane
+              :chat="column.chat"
+              :offers-choice="false"
+              :load-more="(token) => loadMoreIn(column.agentId, token)"
+              :protected-prop="hostProp"
+            />
+          </template>
+          <template v-else>
+            <div class="p-4" data-column-loading>
+              <template v-if="failed.has(column.agentId)">
+                <Button variant="bordered" @click="readColumn(column.agentId)">Retry conversation</Button>
+              </template>
+              <template v-else>
+                <RowSkeleton label="Loading this chat" />
+              </template>
+            </div>
+          </template>
+        </div>
+      </template>
     </div>
-  </div>
-  <ChatPane
-    v-else
-    :chat="chosenChat"
-    :offers-choice="!inWindow"
-    :load-more="loadMore"
-    :protected-prop="hostProp"
-  />
+  </template>
+  <template v-else>
+    <ChatPane
+      :chat="chosenChat"
+      :offers-choice="!inWindow"
+      :load-more="loadMore"
+      :protected-prop="hostProp"
+    />
+  </template>
   <TerminalModal :agents="data.agents" />
 </template>

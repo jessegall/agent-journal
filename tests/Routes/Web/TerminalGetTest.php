@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Web;
 
 use App\Http\Pages\TerminalPageBuilder;
-use App\Terminals\Data\TerminalWindowData;
+use App\Http\Pages\Terminals\TerminalPageData;
 use App\Web\Creation\PageFactory;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
@@ -29,13 +29,16 @@ final class TerminalGetTest extends GuardedRouteEntryTestCase
     public function test_the_builder_uses_the_effective_route_on_its_visit(): void
     {
         $factory = new PageFactory($this->app);
-        $factory->register(TerminalWindowData::class, TerminalPageBuilder::class);
+        $factory->register(TerminalPageData::class, TerminalPageBuilder::class);
         $visit = Request::create('/web/terminal/target?agent=ignored');
         $route = new Route('GET', '/web/terminal/{agent}', []);
         $route->bind($visit);
         $visit->setRouteResolver(static fn () => $route);
 
-        $this->assertSame('target', $factory->create(TerminalWindowData::class, $visit)->agentId);
+        $part = $factory->create(TerminalPageData::class, $visit)->layout()->root->children[0]->toArray()['native'];
+
+        $this->assertSame('web/AgentTerminalPart', $part['component']);
+        $this->assertSame('target', $part['props']['agentId']);
     }
 
     protected function arrange(TestJournal $journal): RouteCall

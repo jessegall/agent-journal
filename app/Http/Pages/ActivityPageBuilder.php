@@ -8,6 +8,8 @@ use App\Actors\Contracts\ActorLabels;
 use App\Agents\Activity\Data\ActivityEventData;
 use App\Agents\Activity\Data\ActivityWindowData;
 use App\Hosts\Contracts\ServedEnvironment;
+use App\Http\Pages\Activity\ActivityPageData;
+use App\Http\Pages\Activity\ActivityShow;
 use App\Http\Requests\ActivityWindowRequest;
 use App\Models\Agents\ActivityEntry;
 use App\Reads\PageFormRequests;
@@ -25,9 +27,15 @@ final readonly class ActivityPageBuilder implements PageBuilder
         private ServedEnvironment $served,
         private PageFormRequests $requests,
         private ActorLabels $labels,
+        private ActivityShow $layout,
     ) {}
 
-    public function build(Request $visit): ActivityWindowData
+    public function build(Request $visit): ActivityPageData
+    {
+        return ActivityPageData::build()->shown($this->layout->of($this->activity($visit)))->finish();
+    }
+
+    private function activity(Request $visit): ActivityWindowData
     {
         $input = $this->requests->forVisit(ActivityWindowRequest::class, $visit);
 

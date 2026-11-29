@@ -92,7 +92,7 @@ final class HomePageTest extends TestCase
         $this->actingAs($this->journal->ownerUser())->get($uri, [
             'X-Inertia' => 'true',
             'X-Inertia-Version' => (string) $version,
-            'X-Inertia-Partial-Component' => 'web/Home',
+            'X-Inertia-Partial-Component' => 'layout/DeclaredLayout',
             'X-Inertia-Partial-Data' => "{$first},{$second},window_web_terminal",
         ])->assertOk()
             ->assertJsonPath("props.{$first}.data.items.0.label", self::PLAN_TITLE)

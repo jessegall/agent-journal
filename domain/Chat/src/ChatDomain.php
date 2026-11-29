@@ -6,6 +6,7 @@ namespace Domain\Chat;
 
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
+use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Agents\Enums\AccessType;
 use App\Contracts\Events\EngineListenerProvider;
 use App\Declarations\Page;
@@ -25,7 +26,6 @@ use App\Support\Exports;
 use App\Support\SearchSource;
 use App\Text\Declarations\Section;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
-use Domain\Chat\Data\ChatData;
 use Domain\Chat\Data\ChatWindowData;
 use Domain\Chat\Events\ChatMessageChanged;
 use Domain\Chat\Events\DockChanged;
@@ -49,6 +49,7 @@ use Domain\Chat\Http\Loaders\ChatCandidatesLoader;
 use Domain\Chat\Http\Loaders\ChatRowsLoader;
 use Domain\Chat\Http\Loaders\StartDriversLoader;
 use Domain\Chat\Http\Pages\ChatPageBuilder;
+use Domain\Chat\Http\Pages\ChatPageData;
 use Domain\Chat\Http\Pages\Resolvers\ChosenAgentSection;
 use Domain\Chat\Http\Windows\ChatWindowBuilder;
 use Domain\Chat\Policies\DockPlacementPolicy;
@@ -60,6 +61,7 @@ use Domain\Sequences\SequencesDomain;
 final class ChatDomain extends Domain implements
     EngineListenerProvider,
     McpToolProvider,
+    NativePartProvider,
     PageProvider,
     PolicyProvider,
     SectionProvider,
@@ -108,6 +110,16 @@ final class ChatDomain extends Domain implements
         ];
     }
 
+    /**
+     * The native part the chat page mounts: the chat the Home chat window also draws.
+     *
+     * @return list<string>
+     */
+    public function nativeParts(): array
+    {
+        return ['ChatPart.vue'];
+    }
+
     public function pages(): array
     {
         return [
@@ -115,9 +127,9 @@ final class ChatDomain extends Domain implements
                 ->key('conversation')
                 ->title('Chat')
                 ->icon(Icon::Speech)
-                ->pageType(ChatData::class)
+                ->pageType(ChatPageData::class)
                 ->pageBuilder(ChatPageBuilder::class)
-                ->component('ChatWindow.vue')
+                ->declaredLayout()
                 ->withWindow(ChatWindowData::class, ChatWindowBuilder::class, 'HomeChatWindow.vue')
                 ->finish()
                 ->onHome(10)

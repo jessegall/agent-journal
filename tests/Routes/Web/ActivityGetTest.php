@@ -8,6 +8,7 @@ use App\Agents\Activity\Data\ActivityPaneData;
 use App\Http\Windows\ActivityWindowBuilder;
 use App\Web\Creation\WindowFactory;
 use Illuminate\Http\Request;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -30,6 +31,21 @@ final class ActivityGetTest extends GuardedRouteEntryTestCase
 
         $this->assertCount(0, $pane->items);
         $this->assertSame(route('web.activity', absolute: false), $pane->fullUrl);
+    }
+
+    public function test_activity_is_a_declared_page_of_one_feed_part(): void
+    {
+        $this->journal->owner()->installProfiles();
+
+        $this->actingAs($this->journal->ownerUser())->get(route('web.activity'))->assertOk()->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->component('layout/DeclaredLayout')
+                ->where('page.status', 'ready')
+                ->where('page.data.root.style', 'full')
+                ->where('page.data.root.children.0.native.component', 'web/ActivityFeedPart')
+                ->has('page.data.root.children.0.native.props.events')
+                ->missing('page.data.shown'),
+        );
     }
 
     protected function arrange(TestJournal $journal): RouteCall

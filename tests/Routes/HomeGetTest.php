@@ -17,6 +17,21 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'home')]
 final class HomeGetTest extends GuardedRouteEntryTestCase
 {
+    public function test_home_is_a_declared_page_of_one_desk_part(): void
+    {
+        $this->journal->owner()->installProfiles();
+
+        $this->actingAs($this->journal->ownerUser())->get(route('home'))->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->component('layout/DeclaredLayout')
+                ->where('page.status', 'ready')
+                ->where('page.data.root.style', 'full')
+                ->where('page.data.root.children.0.native.component', 'web/HomeDeskPart')
+                ->has('page.data.root.children.0.native.props.windows')
+                ->missing('page.data.shown'),
+        );
+    }
+
     public function test_the_owners_page_is_kept_encrypted_in_the_history(): void
     {
         $this->journal->owner()->installProfiles();

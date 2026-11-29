@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages;
 
+use App\Http\Pages\Terminals\TerminalPageData;
+use App\Http\Pages\Terminals\TerminalsShow;
 use App\Http\Requests\Agents\TerminalFrameRequest;
 use App\Reads\PageFormRequests;
 use App\Terminals\Data\TerminalWindowData;
@@ -16,12 +18,14 @@ use Illuminate\Http\Request;
  */
 final readonly class TerminalPageBuilder implements PageBuilder
 {
-    public function __construct(private PageFormRequests $requests) {}
+    public function __construct(private PageFormRequests $requests, private TerminalsShow $layout) {}
 
-    public function build(Request $visit): TerminalWindowData
+    public function build(Request $visit): TerminalPageData
     {
         $input = $this->requests->forVisit(TerminalFrameRequest::class, $visit);
 
-        return TerminalWindowData::build()->agentId($input->agentId())->finish();
+        $terminal = TerminalWindowData::build()->agentId($input->agentId())->finish();
+
+        return TerminalPageData::build()->shown($this->layout->of($terminal))->finish();
     }
 }

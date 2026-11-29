@@ -109,7 +109,7 @@ final class DomainSwitchPagesTest extends TestCase
         $this->switchDomainOff('plans');
 
         $this->inertia('/', [
-            'X-Inertia-Partial-Component' => 'web/Home',
+            'X-Inertia-Partial-Component' => 'layout/DeclaredLayout',
             'X-Inertia-Partial-Data' => 'window_plans_list',
         ])->assertOk()->assertJsonMissingPath('props.window_plans_list');
         $this->assertSame(0, $resolved);

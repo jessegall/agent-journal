@@ -54,15 +54,18 @@ use App\Http\Loaders\Agents\StartPreviewLoader;
 use App\Http\Loaders\Drafts\DraftQuestionsLoader;
 use App\Http\Loaders\Drafts\DraftRecordLoader;
 use App\Http\Loaders\Profiles\StartReceiptLoader;
+use App\Http\Pages\Activity\ActivityPageData;
 use App\Http\Pages\ActivityPageBuilder;
 use App\Http\Pages\AskDetailPageBuilder;
 use App\Http\Pages\AskInbox\AskInboxPageData;
 use App\Http\Pages\AskInbox\AskPageData;
 use App\Http\Pages\AskInboxPageBuilder;
+use App\Http\Pages\Home\HomePageData;
 use App\Http\Pages\HomePageBuilder;
 use App\Http\Pages\RuntimeStatusPageBuilder;
 use App\Http\Pages\RuntimeStatusPageData;
 use App\Http\Pages\TerminalPageBuilder;
+use App\Http\Pages\Terminals\TerminalPageData;
 use App\Http\Windows\ActivityWindowBuilder;
 use App\Http\Windows\AskInboxWindowBuilder;
 use App\Messages\Data\DraftQuestionsData;
@@ -151,14 +154,17 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
     }
 
     /**
-     * The native parts core pages mount: the receipt that marks a shown target's notification read, the sign-in form,
-     * and each runtime's live controls and the refused recovery above them.
+     * The native parts core pages mount: the activity feed, an agent's terminal, Home's desk, the receipt that marks a
+     * shown target's notification read, the sign-in form, and each runtime's live controls and its refused recovery.
      *
      * @return list<string>
      */
     public function nativeParts(): array
     {
         return [
+            'ActivityFeedPart.vue',
+            'AgentTerminalPart.vue',
+            'HomeDeskPart.vue',
             'ReadReceipt.vue',
             'SignInForm.vue',
             'RuntimeCard.vue',
@@ -178,9 +184,9 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
                 ->key('home')
                 ->title('Home')
                 ->icon(Icon::Home)
-                ->pageType(HomeData::class)
+                ->pageType(HomePageData::class)
                 ->pageBuilder(HomePageBuilder::class)
-                ->component('Home.vue')
+                ->declaredLayout()
                 ->finish()
                 ->slots(fn (PageSlots $slots) => $slots->add('bar', SlotContextType::Nothing))
                 ->loaders(fn (PageLoaders $loaders) => $loaders
@@ -254,9 +260,9 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
                 ->key('activity')
                 ->title('Activity')
                 ->icon(Icon::Activity)
-                ->pageType(ActivityWindowData::class)
+                ->pageType(ActivityPageData::class)
                 ->pageBuilder(ActivityPageBuilder::class)
-                ->component('ActivityPanel.vue')
+                ->declaredLayout()
                 ->withWindow(ActivityPaneData::class, ActivityWindowBuilder::class, 'ActivityPane.vue')
                 ->finish()
                 ->at('activity')
@@ -267,9 +273,9 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
                 ->key('terminal')
                 ->title('Terminal')
                 ->icon(Icon::Activity)
-                ->pageType(TerminalWindowData::class)
+                ->pageType(TerminalPageData::class)
                 ->pageBuilder(TerminalPageBuilder::class)
-                ->component('TerminalWindow.vue')
+                ->declaredLayout()
                 ->finish()
                 ->at('agents/{agent}/terminal')
                 ->actions(fn (PageActions $actions) => $actions
