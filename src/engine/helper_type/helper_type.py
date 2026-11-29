@@ -21,6 +21,8 @@ class HelperType:
     stands_in_for_main: ClassVar[bool] = False
     # a writing type that works in the project's own checkout beside the main agent, such as a designer saving designs
     writes_beside_main: ClassVar[bool] = False
+    # a type that runs as an interactive session, for tools its program offers only there, such as Claude Code's Artifact
+    is_interactive: ClassVar[bool] = False
     default_profile: ClassVar[str] = ""
     start_line: ClassVar[str] = ""
     roster: ClassVar[type[AgentRoster] | None] = None

@@ -1,7 +1,9 @@
 from engine.file.file_access import FileAccess
 from pathlib import Path
 
+from engine.helper_type.helper_type_book import HelperTypeBook
 from engine.provider.helper_launch import HelperLaunch
+from engine.provider.launch import Launch
 from engine.provider.launch_command import LaunchCommand
 from engine.provider.providers import Providers
 from engine.provider.program_settings_sync import ProgramSettingsSync
@@ -28,8 +30,8 @@ class HelperCommand:
     session that follows an earlier one of the same agent starts with the line that says what it carries."""
 
     def __init__(self, providers: Providers, folders: AgentFolders, profiles: ProfileFiles, environments: EnvironmentRows, start_folders: HelperStartFolder, programs: HelperPrograms, session_lines: NewSessionLine,
-                 sync: ProgramSettingsSync) -> None:
-        self.session_lines, self.sync = session_lines, sync
+                 sync: ProgramSettingsSync, types: HelperTypeBook) -> None:
+        self.session_lines, self.sync, self.types = session_lines, sync, types
         self.providers, self.folders, self.profiles, self.environments = providers, folders, profiles, environments
         self.start_folders, self.programs = start_folders, programs
 
@@ -52,6 +54,10 @@ class HelperCommand:
 
     def launched(self, agent: Agent, session: SessionStart, brief: str) -> LaunchCommand:
         environment = self.environments.find(agent.environment_id)
-        launch = HelperLaunch(root=Path(environment.folder), folder=self.folders.folder(agent), model=agent.program_model, launch="", session=session,
-                              variables={ENVIRONMENT_VARIABLE: environment.name, ACTIVE_VARIABLE: "1"}, brief=brief)
-        return self.providers.provider(agent.program).helper_command(launch)
+        variables = {ENVIRONMENT_VARIABLE: environment.name, ACTIVE_VARIABLE: "1"}
+        provider = self.providers.provider(agent.program)
+        # an interactive type runs its brief as the first prompt of a session, which the journal stops once it reports
+        if self.types.is_helper(agent.role) and self.types.find(agent.role).is_interactive:
+            return provider.session_command(Launch(Path(environment.folder), self.folders.folder(agent), agent.program_model, "", session, variables, first_prompt=brief))
+        launch = HelperLaunch(root=Path(environment.folder), folder=self.folders.folder(agent), model=agent.program_model, launch="", session=session, variables=variables, brief=brief)
+        return provider.helper_command(launch)

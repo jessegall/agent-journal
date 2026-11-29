@@ -10,4 +10,6 @@ class Designer(Helper):
     label = "Designer"
     access = Access.WRITING
     writes_beside_main = True
+    # Claude Code offers its Artifact tool only to an interactive session (user 34755)
+    is_interactive = True
     line = "Designs screens and flows, saves them under docs/designs and publishes them as artifacts."
