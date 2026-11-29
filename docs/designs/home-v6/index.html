@@ -4992,7 +4992,7 @@ function bootHtml(c){const b=BOOT[c],nm=esc(MEM[agentOf(c)].name),P=PROG[progOf(
     <span class="mk15 bk20" data-st="working">${P.mk('s14')}</span>
     <h3>Starting ${nm}</h3>
     <ol class="bl20">${BOOT_STEPS.map(row).join('')}</ol>
-    <button type="button" class="lk td20" data-boottech="${c}" data-fk="boottech:${c}" aria-expanded="${b.open}" aria-controls="bt20-${c}">Log${I('caret','s13')}</button>
+    <button type="button" class="lk td20" data-boottech="${c}" data-fk="boottech:${c}" aria-expanded="${b.open}" aria-controls="bt20-${c}">${BOOT_STEPS[Math.min(b.phase,2)]}${I('caret','s13')}</button>
     ${b.open?`<div class="tl20" id="bt20-${c}">${b.log.map(([t,x,y])=>`<div class="dbg"><span class="tm">${t.slice(0,5)}</span><span class="mk8"><span class="dt"></span></span><span class="tx">${esc(x)} <i>· ${esc(y)}</i></span></div>`).join('')||'<div class="dbg"><span class="tx"><i>Nothing yet</i></span></div>'}</div>`:''}
   </div>`}
 const r19Chat=chatHtml;
@@ -5057,14 +5057,18 @@ const isTech=(c,m)=>m&&m[0]==='dbg'&&(()=>{const e=evOf(c,m);return !!e&&!e.end}
 const r20Dbg=EXTRA_KIND.dbg;
 EXTRA_KIND.dbg=(c,m)=>{const ms=CONV[c].msgs,i=ms.indexOf(m);if(i<0||!isTech(c,m))return r20Dbg(c,m);
   let f=i;while(f>0&&isTech(c,ms[f-1]))f--;const key=c+':'+f,open=!!TX21[key];let head='';
-  if(f===i){let n=0,bad=false,live=false;for(let j=f;j<ms.length&&isTech(c,ms[j]);j++){n++;const e=evOf(c,ms[j]);if(e.bad)bad=true;if(e.live||e.wait!=null)live=true}
-    head=`<button type="button" class="tx21${bad?' bad':''}" data-tx21="${key}" data-fk="tx21:${key}" aria-expanded="${open}" aria-label="Log, ${n} ${n===1?'line':'lines'}${bad?', one failed':''}">${I('pulse','s14')}<span>Log</span><span class="n21">${n}</span>${live?'<span class="sd12 working" aria-hidden="true"></span>':''}<span class="ln21" aria-hidden="true"></span>${I('caret','s13')}</button>`}
-  return head+(open?`<div class="xl21">${r20Dbg(c,m)}</div>`:'')};
+  /* Round 23 (user 33577): very small, very faint, no rule; the label says what is happening; only a final failure is red. */
+  const s=(TECH[c]||[]).find(x=>x.n===m[1]),fail=!!(s&&s.fail);
+  if(f===i){let live=false;for(let j=f;j<ms.length&&isTech(c,ms[j]);j++){const e=evOf(c,ms[j]);if(e.live||e.wait!=null)live=true}
+    const said=live?'Starting the agent':fail?'The agent did not start':'Started the agent';
+    head=`<button type="button" class="tx21${fail?' bad':''}" data-tx21="${key}" data-fk="tx21:${key}" aria-expanded="${open}"${live?' role="status"':''}><span>${said}</span>${I('caret','s13')}</button>`}
+  const line=open?r20Dbg(c,m):'';
+  return head+(open?`<div class="xl21">${fail?line:line.replace('class="dbg bad"','class="dbg"')}</div>`:'')};
 WIRE_EXTRA.push(on=>on('[data-tx21]',b=>b.onclick=()=>{const k=b.dataset.tx21;TX21[k]=!TX21[k];render();focusFk('tx21:'+k)}));
 /* The button above the composer goes: the entry in the chat is the one way in. */
 const r20Composer=composer;
 composer=function(c){return r20Composer(c).replace(/<button class="ib tech8[\s\S]*?<\/button>/,'')};
-STEPS.tx21=['40 · Log in the chat','Agent 1 wakes and its start retries once. What the journal does around it is not a button above the composer any more: each run of technical lines is one entry in the chat\'s flow, full width, a quiet line with the pulse icon, Log and its count, and the working dot while it is still going (red when a line failed). Click it to open the lines in place, each with its time; click again to close. A start that finally failed still shows its one red line. Steps 22 to 24 show the same.',''];
+STEPS.tx21=['40 · What the agent is doing, in the chat','Agent 1 wakes and its start retries once. What the journal does around it is one very small, very faint line in the chat, no icon, no count, no rule: it says what is happening, “Starting the agent”, then “Started the agent”. Click it to open its lines in place, each with its time; click again to close. The retry that worked is not shown as a failure: only a final failure turns the line red (“The agent did not start”, step 24). The starting screen (step 39) names its step the same way. Steps 22 to 24 show the same.',''];
 Object.defineProperty(STEPS.tx21,2,{get:()=>`<button class="tbtn" data-again21>Play again</button>`});
 const play21=()=>{TRUN++;CONV.main.msgs=TECH_BASE();techSeed();NOSESS.main='asleep';STATE.main='Idle';if(CPANEL&&CPANEL.kind==='tech')CPANEL=null;render();techPlay('main',TECH_PLANS.retry)};
 LOADERS.push(()=>{Object.keys(TX21).forEach(k=>delete TX21[k]);if(step!=='tx21')return;MC.open=['main'];MC.seen=['main'];A.mainConv='main';CONV.main.msgs=TECH_BASE();
@@ -5077,13 +5081,17 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .tx21:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
 .tx21 .i{flex:none;color:var(--text-4)}
 .tx21 .n21{font-variant-numeric:tabular-nums;color:var(--text-4)}
-.tx21 .ln21{flex:1;height:1px;background:var(--line)}
 .tx21[aria-expanded=true] .i:last-child{transform:rotate(180deg)}
 .tx21.bad,.tx21.bad .i{color:var(--danger)}
+/* Round 23: the entry as a whisper: tiny, faint, no icon, no count, no rule. */
+.tx21{width:auto;gap:3px;font-size:10.5px;color:var(--text-4);opacity:.85;padding:0}
+.tx21:hover{color:var(--text-3);opacity:1}
+.tx21 .i{width:10px;height:10px;color:inherit}
+.tx21.bad{opacity:1}
 .xl21{padding-left:22px}
 .xl21+.xl21{margin-top:-2px}
 </style>`);
-const R21_NOTES=[['Log in the chat (round 21)','No Log button above the composer. Each run of technical lines (a wake, a start and its retries) is one full-width entry in the chat\'s flow, like a memory mark: the pulse icon, Log, the count of lines, the working dot while it runs, red when a line failed, and a hairline to the edge. It opens the lines in place and closes again. A start that failed keeps its red line in the chat.']];
+const R21_NOTES=[['What the agent is doing, in the chat (rounds 21 and 23)','No log button above the composer. Each run of technical lines (a wake, a start and its retries) is one very small, very faint line in the chat\'s flow, with no icon, count or rule, saying what is happening: Starting the agent, then Started the agent. It opens its lines in place and closes again. A retry that worked is not a failure; only a final failure is red (The agent did not start), and that start keeps its red line in the chat. The starting screen names its step the same way.']];
 NOTE_CARDS.push(...R21_NOTES);
 if(dn)dn.insertAdjacentHTML('beforeend',R21_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
 }
