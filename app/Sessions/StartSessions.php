@@ -47,7 +47,7 @@ final readonly class StartSessions
         $settings = $this->settingsFor($selection);
 
         return $this->transaction->run(
-            fn () => $this->open($agent, $selection, $requestId, $parent, $settings, $intent),
+            fn () => $this->open($agent, $selection, $requestId, $parent, $settings, $intent, null),
         );
     }
 
@@ -62,8 +62,17 @@ final readonly class StartSessions
         string $requestId,
         AgentSession|null $parent = null,
         RuntimeIntent|null $intent = null,
+        string|null $conversationId = null,
     ): StartedAgent {
-        return $this->open($agent, $selection, $requestId, $parent, $this->settingsFor($selection), $intent);
+        return $this->open(
+            $agent,
+            $selection,
+            $requestId,
+            $parent,
+            $this->settingsFor($selection),
+            $intent,
+            $conversationId,
+        );
     }
 
     /**
@@ -92,6 +101,7 @@ final readonly class StartSessions
         AgentSession|null $parent,
         IsolatedHookSettings $settings,
         RuntimeIntent|null $intent,
+        string|null $conversationId,
     ): StartedAgent {
         $session = $this->sessions->start($agent, $selection, $requestId, $parent);
         $token = $this->credentials->issue($session);
@@ -105,7 +115,7 @@ final readonly class StartSessions
             $session->keepDriverLabel($runtime->driver_label);
         }
 
-        $this->answers->afterCommit(new SessionOpened($agent->id, $session->id));
+        $this->answers->afterCommit(new SessionOpened($agent->id, $session->id, $conversationId));
         $this->facts->runTransactionListeners();
 
         return new StartedAgent(

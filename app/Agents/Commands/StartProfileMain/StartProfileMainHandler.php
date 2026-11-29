@@ -16,6 +16,7 @@ use App\Sessions\Contracts\StartPreflight;
 use App\Sessions\Enums\StartOriginType;
 use App\Sessions\StartPreviews;
 use App\Sessions\StartReceipt;
+use App\Sessions\Values\WorkspaceIdentity;
 use App\Values\StartRequest;
 use Generator;
 
@@ -65,11 +66,12 @@ final readonly class StartProfileMainHandler implements CommandHandler
 
         $target = $command->conversationId === null
             ? null
-            : DriverConversation::resolveChosenFor(
+            : DriverConversation::findContinuable(
                 $command->conversationId,
                 $agent->id,
                 $profile->selection->driver,
                 null,
+                WorkspaceIdentity::ofAgent($agent),
             );
 
         return yield new StartAgentCommand(new StartRequest(
@@ -82,11 +84,12 @@ final readonly class StartProfileMainHandler implements CommandHandler
             $command->conversationId === null ? ConversationModeType::New : ConversationModeType::Resume,
             null,
             $profile->startPolicy(),
-            conversationTarget: $target,
+            conversationTarget: $target?->native_id,
             driverType: $driverType,
             chosenAccount: $command->chosenAccount,
             savesDriverType: $command->shouldSaveDriverType,
             previewRevision: $command->previewRevision,
+            conversationId: $target?->id,
         ));
     }
 }

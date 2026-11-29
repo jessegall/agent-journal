@@ -21,6 +21,6 @@ final readonly class OpenSessionStates implements Listener
 
     public function handle(SessionOpened $event): void
     {
-        $this->stacks->open(new StackTarget($event->agentId, $event->sessionId));
+        $this->stacks->open(new StackTarget($event->agentId, $event->sessionId), $event->conversationId);
     }
 }

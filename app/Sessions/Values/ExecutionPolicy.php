@@ -33,6 +33,7 @@ final class ExecutionPolicy extends Data
         public readonly array $networkCapabilities,
         public readonly bool $isAttachable = false,
         public readonly FrozenWorkspace|null $workspace = null,
+        public readonly string|null $workspaceIdentity = null,
     ) {
         if ($mode === ExecutionModeType::RequiredContainer && $imageReference === null) {
             throw ExecutionPolicyInvalid::imageMissing();
@@ -59,8 +60,8 @@ final class ExecutionPolicy extends Data
     /**
      * The same policy frozen in the agent's workspace, as one start runs it.
      */
-    public function inWorkspace(FrozenWorkspace $workspace): self
+    public function inWorkspace(FrozenWorkspace|null $workspace, string $identity): self
     {
-        return clone ($this, ['workspace' => $workspace]);
+        return clone ($this, ['workspace' => $workspace, 'workspaceIdentity' => $identity]);
     }
 }

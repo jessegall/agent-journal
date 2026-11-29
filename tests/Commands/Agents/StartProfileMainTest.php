@@ -181,6 +181,24 @@ final class StartProfileMainTest extends TestCase
         }
     }
 
+    public function test_a_conversation_cannot_resume_after_the_agent_leaves_and_returns(): void
+    {
+        $this->activate(self::main(ModelTier::Inventive, DefaultDrivers::CLAUDE_CODE));
+        $session = AgentSession::query()->findOrFail($this->start('default', null)->sessionId);
+        $conversation = DriverConversation::create($session, 'settings', 'original-thread', null);
+        $this->endSession($session);
+        $agent = Agent::query()->findOrFail($session->agent_id);
+        $workspace = $agent->chosenWorkspace()->get();
+        $agent->unassignProject();
+        $agent->assignWorkspace($workspace);
+
+        $this->journal->assertRefused(
+            ResumeRefused::class,
+            fn () => $this->resume($conversation->id),
+            fn (ResumeRefused $refused) => $this->assertSame(ResumeRefusal::OtherWorkspace, $refused->refusal),
+        );
+    }
+
     private function resume(string $conversationId): StartReceipt
     {
         return $this->app->make(CommandBus::class)->run(new StartProfileMainCommand(

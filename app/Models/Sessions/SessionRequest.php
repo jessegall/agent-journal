@@ -455,17 +455,6 @@ final class SessionRequest extends JournalModel implements ReadableModel
     }
 
     /**
-     * Whether the session was started to resume an earlier conversation of the same agent.
-     */
-    public static function isConversationResumed(string $sessionId): bool
-    {
-        return self::query()
-            ->ofSessions([$sessionId])
-            ->inConversationMode(ConversationModeType::Resume)
-            ->exists();
-    }
-
-    /**
      * The session request made under this start request; none before it.
      */
     public static function findUnderRequest(string $requestId): self|null
@@ -631,17 +620,6 @@ final class SessionRequest extends JournalModel implements ReadableModel
     protected function withConversationTarget(Builder $query): void
     {
         $query->whereNotNull('conversation_target');
-    }
-
-    /**
-     * The records of that conversation mode.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function inConversationMode(Builder $query, ConversationModeType $mode): void
-    {
-        $query->where('conversation_mode', $mode->value);
     }
 
     /**

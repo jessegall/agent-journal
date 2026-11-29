@@ -8,6 +8,8 @@ use App\Accounts\Contracts\ActiveAccountReader;
 use App\Accounts\ExclusiveAccountStart;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\Contracts\PinnedBuilds;
+use App\Agents\Drivers\Exceptions\ResumeRefused;
+use App\Agents\Enums\ConversationModeType;
 use App\Agents\Enums\ExecutionModeType;
 use App\Agents\Exceptions\StartPreviewStale;
 use App\Agents\Resolvers\Support\PendingStartSecrets;
@@ -22,12 +24,14 @@ use App\Exceptions\StartRefused;
 use App\Exceptions\StartRequestConflict;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
+use App\Models\Drivers\DriverConversation;
 use App\Models\Drivers\DriverSwitch;
 use App\Models\Projects\Host;
 use App\Models\Sessions\SessionPolicy;
 use App\Models\Sessions\SessionRequest;
 use App\Sessions\AgentSessions;
 use App\Sessions\AgentTurnRequests;
+use App\Sessions\Enums\ResumeRefusal;
 use App\Sessions\Enums\StartOriginType;
 use App\Sessions\InitialTurnRequestSettlement;
 use App\Sessions\PendingStartRegistration;
@@ -35,6 +39,7 @@ use App\Sessions\StartedAgent;
 use App\Sessions\StartReceipt;
 use App\Sessions\StartSessions;
 use App\Sessions\Values\FrozenWorkspace;
+use App\Sessions\Values\WorkspaceIdentity;
 use App\Support\ContainerAdmission;
 use App\Values\StackTarget;
 use App\Values\StartRequest;
@@ -103,6 +108,7 @@ final readonly class StartAgentHandler implements CommandHandler
         $this->sessions->reserveStart(Agent::query()->findOrFail($request->agentId));
         $agent = Agent::query()->findOrFail($request->agentId);
         $workspace = FrozenWorkspace::ofAgent($agent);
+        $this->assertResume($request, WorkspaceIdentity::of($workspace, $agent->project_revision));
         $runtime = $this->hostRuntimeOf($request, $agent, $workspace);
 
         if (DriverSwitch::findOpenOf($agent->id)?->stage->blocksWriter() === true) {
@@ -133,12 +139,13 @@ final readonly class StartAgentHandler implements CommandHandler
             $request->requestId,
             $parent,
             $runtime,
+            $request->conversationId,
         );
 
         $started->session->keepDriverLabel($record->driver_label);
         $this->pendingStarts->register($started->session, $account);
         $this->requestTurnOnHost($started);
-        SessionPolicy::create($started->session, $workspace, $request->policy);
+        SessionPolicy::create($started->session, $workspace, $request->policy, $agent->project_revision);
         $record->startedAs($started->session);
         $this->pendingSecrets->keep($request->requestId, $started);
 
@@ -150,6 +157,29 @@ final readonly class StartAgentHandler implements CommandHandler
         ));
 
         return $this->receiptOf($request, $started->session, true);
+    }
+
+    private function assertResume(StartRequest $request, string $identity): void
+    {
+        if ($request->conversationMode !== ConversationModeType::Resume) {
+            return;
+        }
+
+        if ($request->conversationId === null) {
+            throw ResumeRefused::because(ResumeRefusal::ConversationMissing);
+        }
+
+        $conversation = DriverConversation::findContinuable(
+            $request->conversationId,
+            $request->agentId,
+            $request->selection->driver,
+            $request->contextReference,
+            $identity,
+        );
+
+        if ($conversation->native_id !== $request->conversationTarget) {
+            throw ResumeRefused::because(ResumeRefusal::ConversationMissing);
+        }
     }
 
     /**

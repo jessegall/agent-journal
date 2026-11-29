@@ -7,6 +7,8 @@ namespace App\Sessions\Values;
 use App\Agents\Enums\ExecutionModeType;
 use App\Values\AccessPolicy;
 use App\Values\ExecutionBudgets;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The policy a start runs under, frozen with the session it starts: what the agent may reach, when it may stop, how
@@ -77,10 +79,16 @@ final readonly class StartPolicy
      */
     public function inWorkspace(FrozenWorkspace $workspace): self
     {
+        return $this->freezeWorkspace(Some::create($workspace), 0);
+    }
+
+    /** @param Option<FrozenWorkspace> $workspace */
+    public function freezeWorkspace(Option $workspace, int $projectRevision): self
+    {
         return new self(
             $this->access,
             $this->stopConditions,
-            $this->execution->inWorkspace($workspace),
+            $this->execution->inWorkspace($workspace->getOrElse(null), WorkspaceIdentity::of($workspace, $projectRevision)),
             $this->profileKey,
             $this->profileRevision,
             $this->configurationDigest,

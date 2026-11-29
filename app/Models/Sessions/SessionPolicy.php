@@ -69,9 +69,13 @@ final class SessionPolicy extends JournalModel implements ReadableModel
      *
      * @param  Option<FrozenWorkspace>  $workspace
      */
-    public static function create(AgentSession $session, Option $workspace, StartPolicy $policy): self
-    {
-        $policy = $workspace->map($policy->inWorkspace(...))->getOrElse($policy);
+    public static function create(
+        AgentSession $session,
+        Option $workspace,
+        StartPolicy $policy,
+        int $projectRevision = 0,
+    ): self {
+        $policy = $policy->freezeWorkspace($workspace, $projectRevision);
         $frozen = new self();
         $frozen->session_id = $session->id;
         $frozen->profile_key = $policy->profileKey;
@@ -84,6 +88,11 @@ final class SessionPolicy extends JournalModel implements ReadableModel
         $frozen->save();
 
         return $frozen;
+    }
+
+    public static function workspaceIdentityOf(string $sessionId): string|null
+    {
+        return self::query()->ofSession($sessionId)->first()?->execution_policy->workspaceIdentity;
     }
 
     /**

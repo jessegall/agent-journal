@@ -9,6 +9,7 @@ use App\Exceptions\ConversationIncompatible;
 use App\Models\Agents\AgentSession;
 use App\Models\Drivers\ConversationVisit;
 use App\Models\Drivers\DriverConversation;
+use App\Models\Sessions\SessionPolicy;
 use App\Models\Sessions\SessionProcess;
 use App\Models\Sessions\SessionRequest;
 use App\Sessions\Contracts\ConversationVisits as ConversationVisitsContract;
@@ -50,13 +51,17 @@ final readonly class ConversationVisits implements ConversationVisitsContract
             (string) $session->driver_key,
             $settings,
             $nativeId,
-        )->first()
-            ?? DriverConversation::create($session, $settings, $nativeId, $context);
+        )->first();
 
-        if (! $conversation->admits($session->agent_id, $context)) {
+        if ($conversation !== null && ! $conversation->admits(
+            $session->agent_id,
+            $context,
+            SessionPolicy::workspaceIdentityOf($session->id),
+        )) {
             throw ConversationIncompatible::forSession($session->id);
         }
 
+        $conversation ??= DriverConversation::create($session, $settings, $nativeId, $context);
         ConversationVisit::create($session, $conversation, $eventId, $observedAt);
         $session->enterConversation($conversation);
         $this->confirmConversation($session->id, $nativeId);

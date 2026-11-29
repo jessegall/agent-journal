@@ -9,6 +9,7 @@ use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
 use App\Models\Agents\AgentSession;
+use App\Models\Sessions\SessionPolicy;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use App\Sessions\Enums\ResumeRefusal;
@@ -55,6 +56,7 @@ final class DriverConversation extends JournalModel implements ReadableModel
         $driverConversation->settings_identity = $settingsIdentity;
         $driverConversation->native_id = $nativeId;
         $driverConversation->agent_id = $session->agent_id;
+        $driverConversation->workspace_identity = SessionPolicy::workspaceIdentityOf($session->id);
         $driverConversation->context_reference = $context;
         $driverConversation->save();
 
@@ -66,9 +68,16 @@ final class DriverConversation extends JournalModel implements ReadableModel
     /**
      * Whether a session of this agent, started for this context, may continue the conversation.
      */
-    public function admits(string $agentId, string|null $contextReference): bool
+    public function admits(string $agentId, string|null $contextReference, string|null $workspaceIdentity): bool
     {
-        return $this->agent_id === $agentId && $this->context_reference === $contextReference;
+        return $this->agent_id === $agentId
+            && $this->context_reference === $contextReference
+            && $this->isInWorkspace($workspaceIdentity);
+    }
+
+    public function isInWorkspace(string|null $identity): bool
+    {
+        return $identity !== null && $this->workspace_identity === $identity;
     }
 
     // ----------[ Asserts ]----------
@@ -76,12 +85,17 @@ final class DriverConversation extends JournalModel implements ReadableModel
     /**
      * @throws ResumeRefused
      */
-    public function assertContinuableBy(string $agentId, string $driver, string|null $contextReference): void
-    {
+    public function assertContinuableBy(
+        string $agentId,
+        string $driver,
+        string|null $contextReference,
+        string $workspaceIdentity,
+    ): void {
         $refusal = match (true) {
             $this->agent_id !== $agentId => ResumeRefusal::OtherAgent,
             $this->resume_protocol !== $driver => ResumeRefusal::OtherDriver,
             $this->context_reference !== $contextReference => ResumeRefusal::OtherContext,
+            ! $this->isInWorkspace($workspaceIdentity) => ResumeRefusal::OtherWorkspace,
             default => null,
         };
 
@@ -93,38 +107,24 @@ final class DriverConversation extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /**
-     * The native id of the agent's latest conversation under this context in this driver, the one a resume
-     * continues; none when it never had one there.
-     */
-    public static function resolveLastUnder(string $agentId, string $contextReference, string $driver): string|null
-    {
-        $conversation = self::query()
-            ->heldUnder($agentId, $contextReference, $driver)
-            ->newestFirst()
-            ->first();
-
-        return $conversation?->native_id;
-    }
-
-    /**
-     * The native id of the conversation the owner chose, once it is checked to be this agent's, on this driver and
-     * for this context; a newer conversation never takes its place.
+     * The exact conversation row, checked against the agent, driver, context and workspace.
      *
      * @throws ResumeRefused
      */
-    public static function resolveChosenFor(
+    public static function findContinuable(
         string $conversationId,
         string $agentId,
         string $driver,
         string|null $contextReference,
-    ): string {
+        string $workspaceIdentity,
+    ): self {
         $conversation = self::query()
             ->whereKey($conversationId)
             ->firstOr(ResumeRefused::throwing()->because(ResumeRefusal::ConversationMissing));
 
-        $conversation->assertContinuableBy($agentId, $driver, $contextReference);
+        $conversation->assertContinuableBy($agentId, $driver, $contextReference, $workspaceIdentity);
 
-        return $conversation->native_id;
+        return $conversation;
     }
 
     // ----------[ Scopes ]----------
@@ -151,19 +151,6 @@ final class DriverConversation extends JournalModel implements ReadableModel
     }
 
     /**
-     * The agent's conversations under the context, resumed by the driver.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function heldUnder(Builder $query, string $agentId, string $contextReference, string $driver): void
-    {
-        $query->where('agent_id', $agentId)
-            ->where('context_reference', $contextReference)
-            ->where('resume_protocol', $driver);
-    }
-
-    /**
      * The rows of any of the given agents.
      *
      * @param  Builder<self>  $query
@@ -181,7 +168,7 @@ final class DriverConversation extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withContextReference(Builder $query, string $reference): void
+    protected function withContextReference(Builder $query, string|null $reference): void
     {
         $query->where('context_reference', $reference);
     }

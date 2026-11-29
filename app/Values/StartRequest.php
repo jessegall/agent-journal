@@ -35,6 +35,7 @@ final readonly class StartRequest
         public bool $savesDriverType = false,
         // The catalogue revision the start was previewed at, when it was; the start refuses once it moved on.
         public int|null $previewRevision = null,
+        public string|null $conversationId = null,
     ) {}
 
     /**
@@ -57,6 +58,7 @@ final readonly class StartRequest
             $this->chosenAccount,
             $this->savesDriverType,
             $this->previewRevision,
+            $this->conversationId,
         );
     }
 
@@ -111,6 +113,7 @@ final readonly class StartRequest
             $this->parentSessionId,
             $this->policy->digest(),
             $this->conversationTarget,
+            $this->conversationId,
             $this->driverType->value,
             $this->chosenAccount?->accountId,
             $this->chosenAccount?->reviewedSignIn,

@@ -12,5 +12,6 @@ final readonly class SessionOpened implements SessionEvent
     public function __construct(
         public string $agentId,
         public string $sessionId,
+        public string|null $conversationId = null,
     ) {}
 }

@@ -128,7 +128,7 @@ final readonly class OpenAgentRuntimeHandler implements CommandHandler
         );
 
         $this->pendingStarts->register($started->session, $account);
-        SessionPolicy::create($started->session, $workspace, $policy);
+        SessionPolicy::create($started->session, $workspace, $policy, $agent->project_revision);
 
         return $started->opened();
     }

@@ -641,6 +641,14 @@ final class AgentSession extends JournalModel implements ReadableModel
         return $running !== null;
     }
 
+    /**
+     * @return Builder<self>
+     */
+    public static function idsOfConversation(string $agentId, string $conversationId): Builder
+    {
+        return self::query()->ofAgent($agentId)->where('current_conversation_id', $conversationId)->ids();
+    }
+
     // ----------[ Scopes ]----------
 
     /**

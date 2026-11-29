@@ -31,6 +31,7 @@ use App\Policies\AgentPolicy;
 use App\Projects\Contracts\AgentProjects;
 use App\Sessions\Contracts\AgentDirectory as AgentDirectoryContract;
 use App\Sessions\SessionStartOutcome;
+use App\Sessions\Values\WorkspaceIdentity;
 use App\Support\AgentFacts;
 use App\Support\AgentStatusDecision;
 use App\Support\HomeAgent;
@@ -151,8 +152,14 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
 
         $startOutcomes = $this->startOutcomesOf(array_values(array_map(strval(...), $ids)));
 
-        $conversations = DriverConversation::query()->ofAgents($ids)->newestCreatedFirst()
-            ->limit(self::AGENTS_SHOWN * self::CONVERSATIONS_SHOWN)->get()->groupBy('agent_id');
+        $identities = $agents->mapWithKeys(fn (Agent $agent) => [$agent->id => WorkspaceIdentity::ofAgent($agent)]);
+        $conversations = DriverConversation::query()->ofAgents($ids)
+            ->whereIn('workspace_identity', $identities->unique()->values()->all())
+            ->newestCreatedFirst()
+            ->limit(self::AGENTS_SHOWN * self::CONVERSATIONS_SHOWN)
+            ->get()
+            ->filter(fn (DriverConversation $row) => $row->isInWorkspace($identities->get($row->agent_id)))
+            ->groupBy('agent_id');
 
         $workspaces = AgentWorkspaces::summariesOf($agents);
 

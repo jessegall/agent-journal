@@ -228,15 +228,16 @@ final class AgentStackRow extends JournalModel implements ReadableModel
     }
 
     /**
-     * The agent's most recently closed stack in another session: the one a continued session carries work from.
+     * The last closed stack among the agent's sessions of this conversation.
      *
      * @return Option<self>
      */
-    public static function findLastClosedBefore(StackTarget $target): Option
+    public static function findLastClosedBefore(StackTarget $target, string $conversationId): Option
     {
         $agentStackRow = self::query()
             ->withoutGlobalScope(AgentSessionScope::class)
             ->ofAgentOutsideSession($target)
+            ->whereIn('session_id', AgentSession::idsOfConversation($target->agentId, $conversationId))
             ->inStatus(StackStatus::Closed)
             ->lastClosedFirst()
             ->first();
