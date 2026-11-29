@@ -93,6 +93,6 @@ final class StoredPolicyShapesTest extends TestCase
             ['binding', 'worktree', '.journal/worktrees/01JENV/01JAGENT'],
             [$stored['workspace']['source_type'], $stored['workspace']['mode'], $stored['workspace']['worktree']],
         );
-        $this->assertEquals($execution, ExecutionPolicy::from($stored));
+        $this->assertSame($stored, ExecutionPolicy::from($stored)->toArray());
     }
 }
