@@ -2,22 +2,8 @@
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AgentLogLineData } from "@generated/types/chat";
+import { chatRuns, type ChatRun } from "../../../chatRuns";
 import DebugLines from "./DebugLines.vue";
-
-const KINDS: Array<[AgentLogLineData["type"], string, boolean]> = [
-  ["start-asked", "Start asked", false],
-  ["start-refused", "Start refused", true],
-  ["start-ended", "Ended", false],
-  ["process-started", "Process started", false],
-  ["process-ended", "Process ended", false],
-  ["process-failed", "Process failed", true],
-  ["turn-requested", "Turn requested", false],
-  ["turn-request-failed", "Turn request failed", true],
-  ["turn-opened", "Turn opened", false],
-  ["turn-failed", "Turn failed", true],
-  ["retrying", "Retrying", false],
-  ["abandoned", "Abandoned", true],
-];
 
 function lineOf(type: AgentLogLineData["type"], title: string, isFailure: boolean): AgentLogLineData {
   return {
@@ -37,89 +23,67 @@ function retryLine(id: string, detail: string, retryAt: string | null): AgentLog
   return { ...lineOf("retrying", "Retrying", false), id, detail, retryAt };
 }
 
-async function unfolded(lines: AgentLogLineData[]) {
-  const shown = mount(DebugLines, { props: { lines } });
-  await shown.get("[data-debug-toggle]").trigger("click");
-
-  return shown;
+function shown(run: ChatRun) {
+  return mount(DebugLines, { props: { run } });
 }
 
 describe("DebugLines", () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
+  afterEach(() => vi.useRealTimers());
 
-  it("keeps the lines folded into one small icon until it is pressed, red when a step failed", async () => {
-    const lines = mount(DebugLines, {
-      props: { lines: [lineOf("turn-requested", "Turn requested", false), lineOf("turn-request-failed", "Turn request failed", true)] },
-    });
+  it("unfolds a recovered start in place without coloring the retry red", async () => {
+    const [run] = chatRuns([
+      lineOf("start-asked", "Start asked", false),
+      lineOf("process-failed", "Process failed", true),
+      lineOf("process-started", "Process started", false),
+    ], "idle");
+    const lines = shown(run);
 
+    expect(lines.get("[data-debug-toggle]").text()).toBe("Started the agent");
     expect(lines.find("[data-debug-line]").exists()).toBe(false);
-    expect(lines.get("[data-debug-toggle]").classes()).toContain("text-danger");
     await lines.get("[data-debug-toggle]").trigger("click");
+    expect(lines.findAll("[data-debug-line]")).toHaveLength(3);
+    expect(lines.get('[data-debug-line="process-failed"]').classes()).toContain("text-text-4");
 
-    expect(lines.findAll("[data-debug-line]")).toHaveLength(2);
+    await lines.get('[data-debug-line="process-failed"]').trigger("click");
+    expect(lines.emitted("open")).toEqual([["line-process-failed"]]);
+    await lines.get("[data-debug-toggle]").trigger("click");
+    expect(lines.find("[data-debug-line]").exists()).toBe(false);
   });
 
-  it.each(KINDS)("shows a %s line quietly with its words and detail, a failure in red", async (type, title, isFailure) => {
-    const lines = mount(DebugLines, { props: { lines: [lineOf(type, title, isFailure)] } });
-    await lines.get("[data-debug-toggle]").trigger("click");
-    const line = lines.get(`[data-debug-line="${type}"]`);
-
-    expect(line.text()).toContain(title);
-    expect(line.classes()).toContain(isFailure ? "text-danger" : "text-text-4");
-  });
-
-  it("opens Technical details at the line pressed, and shows nothing with no line", async () => {
-    const lines = mount(DebugLines, { props: { lines: [lineOf("turn-request-failed", "Turn request failed", true)] } });
-    await lines.get("[data-debug-toggle]").trigger("click");
-
-    await lines.get("[data-debug-line]").trigger("click");
-
-    expect(lines.emitted("open")).toEqual([["line-turn-request-failed"]]);
-    expect(mount(DebugLines, { props: { lines: [] } }).find("[data-debug-lines]").exists()).toBe(false);
-  });
-
-  it("shows a waiting retry quietly, counting down to its time, and keeps the icon quiet", async () => {
+  it("animates a waiting start and counts down to its retry", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-11-28T14:31:00+00:00"));
-    const waiting = retryLine("waiting", "Turn open failed · retry 1 of 3", "2026-11-28T14:31:05+00:00");
-    const lines = await unfolded([waiting]);
+    const [run] = chatRuns([
+      lineOf("start-asked", "Start asked", false),
+      retryLine("waiting", "Open failed · retry 1 of 3", "2026-11-28T14:31:05+00:00"),
+    ], "starting");
+    const lines = shown(run);
 
-    expect(lines.get("[data-debug-countdown]").text()).toBe("· Turn open failed · retry 1 of 3 in 5 s");
+    expect(lines.get("[data-debug-toggle]").text()).toBe("Starting the agent");
+    expect(lines.find(".chat-working-label").exists()).toBe(true);
+    expect(lines.findAll(".chat-working-dots i")).toHaveLength(3);
+    await lines.get("[data-debug-toggle]").trigger("click");
+    expect(lines.get("[data-debug-countdown]").text()).toBe("· Open failed · retry 1 of 3 in 5 s");
     await vi.advanceTimersByTimeAsync(2000);
-
-    expect(lines.get("[data-debug-countdown]").text()).toBe("· Turn open failed · retry 1 of 3 in 3 s");
-    expect(lines.get("[data-debug-toggle]").classes()).toContain("text-text-4");
-    expect(lines.get('[data-debug-line="retrying"]').classes()).not.toContain("text-danger");
+    expect(lines.get("[data-debug-countdown]").text()).toBe("· Open failed · retry 1 of 3 in 3 s");
+    lines.unmount();
   });
 
-  it("shows a retry that went through as its own step, quietly", async () => {
-    const lines = await unfolded([
-      { ...lineOf("turn-opened", "Turn opened", false), detail: "Turn opened on retry 2 of 3" },
-    ]);
-
-    expect(lines.get('[data-debug-line="turn-opened"]').text()).toContain("Turn opened on retry 2 of 3");
-    expect(lines.find("[data-debug-countdown]").exists()).toBe(false);
-    expect(lines.get("[data-debug-toggle]").classes()).toContain("text-text-4");
-  });
-
-  it("shows a series that gave up in red, and the icon red", async () => {
-    const lines = await unfolded([lineOf("abandoned", "Abandoned", true)]);
-
-    expect(lines.get('[data-debug-line="abandoned"]').classes()).toContain("text-danger");
+  it("colors a final start failure and offers a separate disclosure for each completed turn", async () => {
+    const [failed] = chatRuns([lineOf("start-refused", "Start refused", true)], "refused");
+    const lines = shown(failed);
+    expect(lines.get("[data-debug-toggle]").text()).toBe("The agent did not start");
     expect(lines.get("[data-debug-toggle]").classes()).toContain("text-danger");
-  });
+    expect(lines.find(".chat-working-dots").exists()).toBe(false);
+    await lines.get("[data-debug-toggle]").trigger("click");
+    expect(lines.get("[data-debug-line]").classes()).toContain("text-danger");
 
-  it("shows a refused or cancelled retry as such, never in red", async () => {
-    const lines = await unfolded([
-      retryLine("refused", "Turn request · retry 1 of 3 · refused", null),
-      retryLine("cancelled", "Turn request · retry 2 of 3 · cancelled", null),
-    ]);
-
-    const shown = lines.findAll('[data-debug-line="retrying"]');
-    expect(shown.map((line) => line.classes().includes("text-danger"))).toEqual([false, false]);
-    expect(shown[1].text()).toContain("cancelled");
-    expect(lines.get("[data-debug-toggle]").classes()).toContain("text-text-4");
+    const turns = chatRuns([
+      lineOf("turn-requested", "Turn requested", false),
+      lineOf("turn-opened", "Turn opened", false),
+      { ...lineOf("turn-requested", "Turn requested", false), id: "second-request" },
+      { ...lineOf("turn-opened", "Turn opened", false), id: "second-open" },
+    ], "idle");
+    expect(turns.map((turn) => turn.label)).toEqual(["Opened a turn", "Opened a turn"]);
   });
 });

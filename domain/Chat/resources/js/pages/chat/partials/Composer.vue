@@ -115,6 +115,7 @@ function sendOnEnter(event: KeyboardEvent): void {
 
 <template>
   <form
+    aria-label="Composer"
     class="mb-3.5 flex flex-col rounded-composer border border-border-3 bg-bg pt-2.5 pr-2.5 pb-2 pl-3"
     @submit.prevent="submit"
   >

@@ -402,6 +402,91 @@
         animation: mark-breathe 3.6s ease-in-out infinite;
     }
 
+    .chat-scroll {
+        overflow-anchor: none;
+        scrollbar-width: none;
+    }
+
+    .chat-scroll::-webkit-scrollbar {
+        display: none;
+    }
+
+    .chat-message-land {
+        animation: chat-message-land 240ms cubic-bezier(0.22, 0.7, 0.3, 1);
+    }
+
+    @keyframes chat-message-land {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+    }
+
+    .chat-working-label {
+        background: linear-gradient(90deg, currentColor 35%, var(--text) 50%, currentColor 65%);
+        background-size: 250% 100%;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: chat-working-glimmer 2.8s linear infinite;
+    }
+
+    @keyframes chat-working-glimmer {
+        from { background-position: 100% 0; }
+        to { background-position: 0 0; }
+    }
+
+    .chat-working-dots {
+        display: inline-flex;
+        gap: 2px;
+        align-items: center;
+    }
+
+    .chat-working-dots i {
+        width: 2px;
+        height: 2px;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0.5;
+        animation: chat-working-dot 1.4s ease-in-out infinite;
+    }
+
+    .chat-working-dots i:nth-child(2) { animation-delay: 160ms; }
+    .chat-working-dots i:nth-child(3) { animation-delay: 320ms; }
+
+    @keyframes chat-working-dot {
+        0%, 75%, 100% { opacity: 0.3; }
+        35% { opacity: 1; }
+    }
+
+    .chat-starting-label .chat-working-dots {
+        position: absolute;
+        left: 100%;
+        margin-left: 6px;
+        color: var(--text-3);
+    }
+
+    .chat-starting-label .chat-working-dots + svg {
+        margin-left: 24px;
+    }
+
+    .chat-starting-lines {
+        inline-size: 100%;
+        contain: inline-size;
+        text-align: left;
+    }
+
+    .chat-starting-lines > * {
+        inline-size: max-content;
+        max-inline-size: min(42cqw, 26rem);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .chat-working-label {
+            background: none;
+            -webkit-text-fill-color: currentColor;
+        }
+    }
+
     a:hover {
         color: var(--text);
     }

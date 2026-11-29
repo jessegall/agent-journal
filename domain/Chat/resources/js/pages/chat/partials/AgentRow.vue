@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import Button from "@library/Button";
 import Avatar from "@library/Avatar";
 import Icon from "@library/Icon";
 import { computed } from "vue";
@@ -20,10 +19,8 @@ const props = defineProps<{
   seed: RunningCommandData | null;
 }>();
 
-const emit = defineEmits<{ switchDriver: []; technicalDetails: []; sessionEnded: [] }>();
+const emit = defineEmits<{ switchDriver: []; sessionEnded: [] }>();
 
-// The pulse turns red while the agent's last start failed.
-const hasFailedStart = computed(() => ["failed", "refused"].includes(props.agent.status.sessionState));
 const name = computed(() => (props.agent.isMain ? `${props.agent.name} · main` : props.agent.name));
 // The model and effort in quiet text; an agent with no session names none.
 // Where the next session starts, from the workspace the agent was made with: it stays the same on every turn request.
@@ -49,21 +46,6 @@ const settings = computed(() =>
     <div class="min-w-0 flex-1">
       <RunningCommand :agent="agent" :inbox-id="inboxId" :seed="seed" />
     </div>
-    <Button
-      variant="bare"
-      type="button"
-      class="flex size-6 flex-none items-center justify-center rounded-control hover:bg-hover"
-      :class="hasFailedStart ? 'text-danger' : 'text-text-4'"
-      :aria-label="`Technical details of ${agent.name}`"
-      title="Technical details"
-      data-agent-pulse
-      :data-failed="hasFailedStart"
-      @click="emit('technicalDetails')"
-    >
-      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" aria-hidden="true">
-        <path d="M1 7.5h2.5L5 3.5l2.5 7L9 6l1 1.5h3" />
-      </svg>
-    </Button>
     <AgentSessionActions :key="`${agent.id}-${agent.sessionGeneration}`" :agent="agent" />
     <AgentMenu :agent="agent" @switch-driver="emit('switchDriver')" @ended="emit('sessionEnded')">
       <template #trigger>

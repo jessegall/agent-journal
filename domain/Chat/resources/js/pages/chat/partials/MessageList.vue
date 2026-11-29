@@ -3,6 +3,8 @@ import { timeOfDay } from "@library/format";
 import TextLink from "@library/TextLink";
 import QuietLine from "@library/QuietLine";
 import { computed, useTemplateRef } from "vue";
+import type { ChatRun } from "../../../chatRuns";
+import DebugLines from "./DebugLines.vue";
 import type { DockCardEnvelope } from "@library/dockCards";
 import { ACTING_AGENT, groupTurns } from "../../../chatTurns";
 import { entriesByMessage, reactionsByMessage } from "../../../chatEntries";
@@ -28,7 +30,7 @@ import RefusedSend from "./RefusedSend.vue";
  * driver, reactions on their message, questions as cards and events as lines. After them come the user's sends still
  * settling and the refused ones. Bodies show as text, never HTML.
  */
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   entries: ChatEntryData[];
   // Whether older entries wait before the first one shown.
   hasOlder: boolean;
@@ -44,7 +46,8 @@ const props = defineProps<{
   // Whom the viewer's own messages go to, and what they wait for while only sent, such as the agent's start.
   addresseeName: string;
   startWait: string | null;
-}>();
+  runs?: ChatRun[];
+}>(), { runs: () => [] });
 
 const emit = defineEmits<{
   reply: [target: ReplyTarget];
@@ -54,6 +57,7 @@ const emit = defineEmits<{
   discard: [intentKey: string];
   openRecord: [card: DockCardEnvelope];
   retryDelivery: [messageId: string];
+  openLog: [lineId: string];
 }>();
 
 const dayFormat = new Intl.DateTimeFormat(undefined, {
@@ -101,6 +105,18 @@ const rows = computed((): LogRow[] => {
   });
 });
 
+const runsByRow = computed(() => {
+  const runs = new Map<string, ChatRun[]>();
+
+  for (const run of props.runs) {
+    const row = rows.value.find(({ entry }) => Date.parse(entry.createdAt) >= Date.parse(run.at));
+    const key = row?.entry.id ?? "";
+    runs.set(key, [...(runs.get(key) ?? []), run]);
+  }
+
+  return runs;
+});
+
 const reactions = computed(() => reactionsByMessage(props.entries, props.viewer));
 const messages = computed(() => entriesByMessage(props.entries));
 
@@ -139,11 +155,16 @@ function continuesRun(turnRows: LogRow[], index: number): boolean {
 }
 
 const log = useTemplateRef<HTMLElement>("log");
+const content = useTemplateRef<HTMLElement>("content");
+const spacer = useTemplateRef<HTMLElement>("spacer");
 
 useChatScroll(
   log,
+  content,
+  spacer,
   () => rows.value.map((row) => row.entry.id),
-  () => props.pending.length,
+  () => props.pending.at(-1)?.key,
+  () => props.entries.filter((entry) => entry.type === "message" && isOwn(entry)).at(-1)?.id,
 );
 
 function isOwn(entry: ChatEntryData): boolean {
@@ -178,6 +199,7 @@ function replyTo(message: MessageEntryData): void {
 const isEmpty = computed(
   () =>
     rows.value.length === 0 &&
+    props.runs.length === 0 &&
     props.pending.length === 0 &&
     props.refused.length === 0,
 );
@@ -186,91 +208,108 @@ const isEmpty = computed(
 <template>
   <div
     ref="log"
-    class="flex flex-1 flex-col gap-6 overflow-y-auto pt-[22px] pb-[18px]"
+    class="chat-scroll relative min-h-0 flex-1 overflow-y-auto"
     role="log"
     aria-live="polite"
     aria-label="Messages"
   >
-    <template v-if="isEmpty">
-      <NoMessages />
-    </template>
-    <template v-if="hasOlder">
-      <TextLink variant="quiet" class="self-center" @click="emit('older')">
-        Show earlier messages
-      </TextLink>
-    </template>
-    <template v-for="turn in turns" :key="turn.key">
-      <template v-if="turn.day !== null">
-        <p class="self-center text-badge text-text-3">{{ turn.day }}</p>
+    <div ref="content" class="flex flex-col gap-6 pt-[22px] pb-[18px]" :class="{ 'min-h-full': isEmpty }">
+      <template v-if="isEmpty">
+        <NoMessages />
       </template>
-      <div class="flex flex-col gap-2" data-turn>
-        <template v-for="({ entry, time }, index) in turn.rows" :key="entry.id">
-          <template v-if="entry.event !== undefined">
-            <QuietLine
-              icon="sequence"
-              class="self-start"
-              :title="time"
-              @click="entry.event && emit('openRecord', entry.event)"
-            >
-              {{ entry.event.accessibleName }}
-            </QuietLine>
-          </template>
-          <template v-else-if="entry.question !== undefined">
-            <QuestionCard
-              :question="entry.question"
-              :asked-by="isOwn(entry) ? 'you' : nameOf(entry)"
-              :time="time"
-              :conversation-prop="conversationProp"
-            />
-          </template>
-          <template v-else-if="entry.message !== undefined">
-            <div
-              :class="
-                isOwn(entry)
-                  ? 'group/own relative flex max-w-[78%] flex-col items-end gap-[3px] self-end'
-                  : 'contents'
-              "
-            >
-              <MessageRow
-                :message="entry.message"
-                :time="time"
-                :is-own="isOwn(entry)"
-                :continues-run="continuesRun(turn.rows, index)"
-                :label="rowLabel(entry)"
-                :name="nameOf(entry)"
-                :driver="driverOf(entry)"
-                :original="
-                  entry.message.targetMessageId === null
-                    ? undefined
-                    : messages.get(entry.message.targetMessageId)
-                "
-                :reactions="reactions.get(entry.message.id) ?? []"
-                :viewer="viewer"
-                :inbox-id="inboxId"
-                :conversation-prop="conversationProp"
-                :addressee-name="addresseeName"
-                :start-wait="startWait"
-                @reply="entry.message && replyTo(entry.message)"
-                @retry="entry.message && emit('retryDelivery', entry.message.id)"
-              />
-            </div>
-          </template>
+      <template v-if="hasOlder">
+        <TextLink variant="quiet" class="self-center" @click="emit('older')">
+          Show earlier messages
+        </TextLink>
+      </template>
+      <template v-for="turn in turns" :key="turn.key">
+        <template v-if="turn.day !== null">
+          <p class="self-center text-badge text-text-3">{{ turn.day }}</p>
         </template>
-      </div>
-    </template>
-    <template v-for="intent in pending" :key="intent.key">
-      <PendingMessage
-        :intent="intent"
-        @check-again="(shown) => emit('checkAgain', shown)"
+        <div class="flex flex-col gap-2" data-turn>
+          <template v-for="({ entry, time }, index) in turn.rows" :key="entry.id">
+            <DebugLines
+              v-for="run in runsByRow.get(entry.id)"
+              :key="run.id"
+              :run="run"
+              @open="emit('openLog', $event)"
+            />
+            <template v-if="entry.event !== undefined">
+              <QuietLine
+                icon="sequence"
+                class="self-start"
+                :title="time"
+                @click="entry.event && emit('openRecord', entry.event)"
+              >
+                {{ entry.event.accessibleName }}
+              </QuietLine>
+            </template>
+            <template v-else-if="entry.question !== undefined">
+              <QuestionCard
+                :question="entry.question"
+                :asked-by="isOwn(entry) ? 'you' : nameOf(entry)"
+                :time="time"
+                :conversation-prop="conversationProp"
+              />
+            </template>
+            <template v-else-if="entry.message !== undefined">
+              <div
+                :data-scroll-key="entry.id"
+                :class="
+                  isOwn(entry)
+                    ? 'group/own relative flex max-w-[78%] flex-col items-end gap-[3px] self-end'
+                    : 'contents'
+                "
+              >
+                <MessageRow
+                  :message="entry.message"
+                  :time="time"
+                  :is-own="isOwn(entry)"
+                  :continues-run="continuesRun(turn.rows, index)"
+                  :label="rowLabel(entry)"
+                  :name="nameOf(entry)"
+                  :driver="driverOf(entry)"
+                  :original="
+                    entry.message.targetMessageId === null
+                      ? undefined
+                      : messages.get(entry.message.targetMessageId)
+                  "
+                  :reactions="reactions.get(entry.message.id) ?? []"
+                  :viewer="viewer"
+                  :inbox-id="inboxId"
+                  :conversation-prop="conversationProp"
+                  :addressee-name="addresseeName"
+                  :start-wait="startWait"
+                  @reply="entry.message && replyTo(entry.message)"
+                  @retry="entry.message && emit('retryDelivery', entry.message.id)"
+                />
+              </div>
+            </template>
+          </template>
+        </div>
+      </template>
+      <DebugLines
+        v-for="run in runsByRow.get('')"
+        :key="run.id"
+        :run="run"
+        @open="emit('openLog', $event)"
       />
-    </template>
-    <template v-for="item in refused" :key="item.entry.intentKey">
-      <RefusedSend
-        :entry="item.entry"
-        :reason="item.reason"
-        @restore="(intentKey) => emit('restore', intentKey)"
-        @discard="(intentKey) => emit('discard', intentKey)"
-      />
-    </template>
+      <template v-for="intent in pending" :key="intent.key">
+        <PendingMessage
+          :intent="intent"
+          :data-scroll-key="intent.key"
+          @check-again="(shown) => emit('checkAgain', shown)"
+        />
+      </template>
+      <template v-for="item in refused" :key="item.entry.intentKey">
+        <RefusedSend
+          :entry="item.entry"
+          :reason="item.reason"
+          @restore="(intentKey) => emit('restore', intentKey)"
+          @discard="(intentKey) => emit('discard', intentKey)"
+        />
+      </template>
+    </div>
+    <div ref="spacer" aria-hidden="true" />
   </div>
 </template>

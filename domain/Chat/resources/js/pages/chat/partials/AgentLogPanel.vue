@@ -9,7 +9,7 @@ import { secondsClockOf } from "../../../agentLogTimes";
 import { useAgentLog } from "../../../composables/useAgentLog";
 
 /**
- * Technical details, inside the chat: the agent's starts newest first, each with its outcome and its lines to the
+ * Log, inside the chat: the agent's starts newest first, each with its outcome and its lines to the
  * second, Everything or only the Failures; a failure opens to its reason and its evidence, which can be copied. It
  * reads its log only once opened. The arrow keys move between failures and Escape closes it.
  */
@@ -69,13 +69,13 @@ onMounted(async () => {
     ref="panel"
     tabindex="-1"
     class="absolute top-3 right-3 z-20 flex max-h-[calc(100%-24px)] w-[420px] flex-col overflow-hidden rounded-card border border-border-2 bg-raised shadow-lg outline-none max-[760px]:static max-[760px]:w-full"
-    aria-label="Technical details"
+    aria-label="Log"
     data-agent-log
     @keydown="press"
   >
     <header class="flex items-center gap-2 border-b border-border px-3 py-2.5 text-body text-text">
-      <b class="min-w-0 flex-1 truncate font-medium">Technical details · {{ agentName }} · newest first</b>
-      <IconButton icon="close" label="Close Technical details" size="sm" @click="emit('close')" />
+      <b class="min-w-0 flex-1 truncate font-medium">Log · {{ agentName }} · newest first</b>
+      <IconButton icon="close" label="Close Log" size="sm" @click="emit('close')" />
     </header>
     <div class="flex gap-1 border-b border-line px-3 py-2" role="group" aria-label="Show">
       <ChipButton shape="pill" :pressed="log.filter.value === 'everything'" data-log-filter="everything" @click="log.filter.value = 'everything'"

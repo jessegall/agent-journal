@@ -65,7 +65,7 @@ describe("AgentLogPanel", () => {
     const panel = await panelAt(null);
 
     expect(reads).toEqual([{ agent: "agent-1" }]);
-    expect(panel.text()).toContain("Technical details · Agent 1 · newest first");
+    expect(panel.text()).toContain("Log · Agent 1 · newest first");
     expect(panel.findAll("[data-log-start]").map((start) => start.attributes("data-log-start"))).toEqual([
       "session-2",
       "session-1",
