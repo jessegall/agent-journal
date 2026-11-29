@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\PhpStan;
+namespace Tests\Fixtures\RawReflection;
 
 use App\Support\Reflector;
 use Illuminate\Database\Eloquent\Model;

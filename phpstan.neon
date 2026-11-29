@@ -27,6 +27,8 @@ parameters:
         - tests/Architecture/Seeding/*
         # The attribute rules' own fixtures break the rules on purpose; their tests analyse them alone.
         - tests/Fixtures/PhpStan/*
+        # The raw reflection fixtures use native reflection on purpose; RawReflectionTest reads their syntax trees.
+        - tests/Fixtures/RawReflection/*
         # The static factory scan's fixture repeats calls and passes loose names on purpose; StaticFactoryScanTest reads it.
         - tests/Fixtures/StaticFactories/*
         # The core domain text fixture is a small project tree read as text; CoreNamesNoDomainTest reads it.
@@ -52,7 +54,6 @@ parameters:
     level: 7
 
 rules:
-    - Tests\Architecture\PhpStan\RawReflectionRule
     - Tests\Architecture\PhpStan\ActorReferenceCopyRule
     - Tests\Architecture\PhpStan\HandlerAnswerTypeRule
 
