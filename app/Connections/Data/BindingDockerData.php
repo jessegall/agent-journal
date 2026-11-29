@@ -37,7 +37,7 @@ final class BindingDockerData extends Data
         return new BindingDocker(
             $this->daemonId,
             $this->bootGeneration,
-            array_values(array_map(strval(...), array_slice($this->capabilities, 0, self::CAPABILITIES_MAXIMUM))),
+            array_map(strval(...), array_slice($this->capabilities, 0, self::CAPABILITIES_MAXIMUM)),
         );
     }
 }

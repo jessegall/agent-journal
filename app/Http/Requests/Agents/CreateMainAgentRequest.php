@@ -16,6 +16,7 @@ use App\Projects\Values\ProjectWorkspace;
 use App\Values\ChosenAccount;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Enum;
 
 /**
  * The form for adding a main agent: the driver, the model (a name or default) and, optionally, the signed-in account
@@ -30,7 +31,7 @@ final class CreateMainAgentRequest extends FormRequest
     public const int FIRST_MESSAGE_MAXIMUM = 20000;
 
     /**
-     * @return array<string, list<string>>
+     * @return array<string, list<string|Enum>>
      */
     public function rules(): array
     {

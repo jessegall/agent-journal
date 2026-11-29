@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\RetryFirstMessage;
 
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AfterCommit;
 use App\Bus\Contracts\CommandHandler;
 use App\Events\Agents\FirstMessageRetried;
 use App\Models\Agents\FirstMessageDelivery;
+use Generator;
 
 /**
  * Takes the delivery's one retry and sends the message after commit, as a message numbers itself in a transaction of
@@ -15,15 +16,11 @@ use App\Models\Agents\FirstMessageDelivery;
  */
 final readonly class RetryFirstMessageHandler implements CommandHandler
 {
-    public function __construct(private CommandFacts $facts) {}
-
-    public function handle(RetryFirstMessageCommand $command): void
+    public function handle(RetryFirstMessageCommand $command): Generator
     {
         $delivery = FirstMessageDelivery::findLockedForAgent($command->agentId);
         $delivery->takeRetry();
 
-        $this->facts->publishAfterCommit(
-            new FirstMessageRetried($delivery->agent_id, $delivery->inbox_id, $delivery->body),
-        );
+        yield new AfterCommit(new FirstMessageRetried($delivery->agent_id, $delivery->inbox_id, $delivery->body));
     }
 }

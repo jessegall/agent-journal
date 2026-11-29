@@ -84,9 +84,10 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             return new ProjectLocationPageData([], null);
         }
 
-        $installation = $cursor === null ? $this->installationLocation()->filter(
-            fn (ProjectLocationData $location) => self::holds($location, $search),
-        )->toArray() : [];
+        $installation = $cursor === null ? $this->installationLocation()
+            ->filter(fn (ProjectLocationData $location) => self::holds($location, $search))
+            ->map(fn (ProjectLocationData $location) => [$location])
+            ->getOrElse([]) : [];
 
         $bindings = ProjectBinding::findStartLocationsAfter(
             $search,

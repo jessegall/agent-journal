@@ -128,6 +128,8 @@ final class KeptAnswerOrigin implements AnswerOrigin
     }
 
     /**
+     * @param  Command<mixed>|Event|AgentState  $effect
+     *
      * @throws StateAnswerRefused
      */
     private function keep(Command|Event|AgentState $effect): void
