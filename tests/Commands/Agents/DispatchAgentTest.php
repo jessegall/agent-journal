@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\DispatchAgent\DispatchAgentCommand;
-use App\Agents\Commands\DispatchAgent\DispatchPending;
+use App\Agents\Commands\DispatchAgent\Support\DispatchPending;
 use App\Agents\Exceptions\DispatchRefused;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentDispatchRequest;

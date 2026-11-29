@@ -53,7 +53,7 @@ final class ExplicitTransactionTest extends TestCase
      * decision: an owner of an event unit, one that joins a unit, or one that holds no unit.
      */
     public const array OPENERS = [
-        'app/Bus/Pipes/BeginAttempt.php' => 'owns a unit: the command attempt',
+        'app/Bus/Pipes/StartTransaction.php' => 'owns a unit: the command attempt',
         'app/Support/StackTransaction.php' => 'owns a unit: the stack transaction',
         'app/Assignments/Storage/AssignmentTransaction.php' => 'joins the open unit inside a command',
         'app/Sessions/DatabaseStartTransaction.php' => 'joins the open unit inside a command',

@@ -23,14 +23,18 @@ final readonly class PublishHookEffects implements Pipe
     public function handle(WalkedCall $walked): SettledCall
     {
         foreach ($walked->answer->effects as $effect) {
-            $this->answers->afterCommit($effect instanceof Command
-                ? new StateCommandAnswered(
-                    $walked->call->target,
-                    $effect,
-                    $this->actors->actor(),
-                    $this->actors->authority(),
-                )
-                : $effect);
+            if (! $effect instanceof Command) {
+                $this->answers->afterCommit($effect);
+
+                continue;
+            }
+
+            $this->answers->afterCommit(new StateCommandAnswered(
+                $walked->call->target,
+                $effect,
+                $this->actors->actor(),
+                $this->actors->authority(),
+            ));
         }
 
         return $walked->settled();

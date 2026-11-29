@@ -8,6 +8,7 @@ use App\Agents\Drivers\Enums\RetriedAction;
 use App\Agents\Drivers\Enums\RetryOutcome;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
+use App\Events\Sessions\RetryAttemptClaimed;
 use App\Events\Sessions\RetryAttemptScheduled;
 use App\Events\Sessions\RetryAttemptSettled;
 use App\Models\Agents\AgentRuntime;
@@ -124,6 +125,7 @@ final class RetryAttempt extends JournalModel implements ReadableModel
 
         $this->ran_at = $now;
         $this->saveAndAssert();
+        $this->raise(new RetryAttemptClaimed($this->id, $this->sessionId()));
 
         return true;
     }

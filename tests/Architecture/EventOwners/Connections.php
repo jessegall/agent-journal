@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Connections\Enums\BindingReadiness;
 use App\Connections\Enums\CommandRunStatus;
 use App\Events\Connections\BindingRuntimeRecorded;
+use App\Events\Connections\BindingRuntimeStopConfirmed;
 use App\Events\Connections\DeviceGrantApproved;
 use App\Events\Connections\DeviceGrantIssued;
 use App\Events\Connections\DeviceGrantPolled;
@@ -55,6 +56,7 @@ use App\Events\Connections\InstallAttemptCancelled;
 use App\Events\Connections\InstallAttemptOpened;
 use App\Events\Connections\InstallAttemptReplaced;
 use App\Events\Connections\InstallAttemptSpent;
+use App\Events\Connections\PlacementGrantRevoked;
 use App\Events\Connections\ProjectBindingCreated;
 use App\Events\Connections\ProjectBindingEnvironmentAssigned;
 use App\Events\Connections\ProjectBindingLeased;
@@ -67,6 +69,7 @@ use App\Events\Connections\ProjectCommandFinished;
 use App\Events\Connections\ProjectCommandProcessRecorded;
 use App\Events\Connections\ProjectCommandReconciled;
 use App\Events\Connections\ProjectCreated;
+use App\Events\Connections\ProjectImportCloning;
 use App\Events\Connections\ProjectImportFinished;
 use App\Events\Connections\ProjectImportRequested;
 use App\Events\Connections\ProjectInvitationIssued;
@@ -269,6 +272,27 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProjectImportFinished('import', ProjectImportStatus::Ready),
+    ],
+    BindingRuntimeStopConfirmed::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'BindingRuntimeLease::confirmStop',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new BindingRuntimeStopConfirmed('binding', 'runtime'),
+    ],
+    PlacementGrantRevoked::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'PlacementGrant::revoke',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new PlacementGrantRevoked('grant', 'agent'),
+    ],
+    ProjectImportCloning::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ProjectImport::markCloning',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProjectImportCloning('import'),
     ],
     ProjectBindingLeased::class => [
         'role' => EventRole::RowFact,

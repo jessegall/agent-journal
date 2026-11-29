@@ -8,6 +8,7 @@ use App\Agents\Exceptions\FirstMessageRetryRefused;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
+use App\Events\Agents\FirstMessageRetryTaken;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
@@ -66,6 +67,7 @@ final class FirstMessageDelivery extends JournalModel implements ReadableModel
 
         $this->retried_at = CarbonImmutable::now();
         $this->saveAndAssert();
+        $this->raise(new FirstMessageRetryTaken($this->agent_id));
     }
 
     // ----------[ Queries ]----------

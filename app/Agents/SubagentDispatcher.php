@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Commands\CreateAgent\CreateAgentCommand;
-use App\Agents\Commands\DispatchAgent\DispatchReceipt;
+use App\Agents\Commands\DispatchAgent\Support\DispatchReceipt;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Enums\ConversationModeType;
 use App\Bus\Contracts\CommandBus;

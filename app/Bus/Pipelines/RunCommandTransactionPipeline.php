@@ -7,10 +7,10 @@ namespace App\Bus\Pipelines;
 use App\Bus\Contracts\PipelineDefinition;
 use App\Bus\Contracts\RetriedConflict;
 use App\Bus\Exceptions\CommandRetryExhausted;
-use App\Bus\Pipes\BeginAttempt;
 use App\Bus\Pipes\HoldTransaction;
 use App\Bus\Pipes\JoinOpenTransaction;
 use App\Bus\Pipes\RunCommand;
+use App\Bus\Pipes\StartTransaction;
 use App\Bus\Values\CommandOutcome;
 use App\Bus\Values\CommandTransactionRun;
 use App\Pipelines\Support\Step;
@@ -47,7 +47,7 @@ final readonly class RunCommandTransactionPipeline implements PipelineDefinition
                 fn (CommandTransactionRun $run) => $run->isJoining,
                 then: JoinOpenTransaction::class,
                 else: Step::attempted(
-                    BeginAttempt::class,
+                    StartTransaction::class,
                     fn (CommandTransactionRun $run, int $attempt) => $run->forAttempt($attempt),
                     $this->shouldRetry(...),
                 ),

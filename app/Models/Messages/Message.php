@@ -7,6 +7,7 @@ namespace App\Models\Messages;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Messages\MessageDeliveryChanged;
+use App\Events\Messages\MessageHandlingAdvanced;
 use App\Events\Messages\MessageSent;
 use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Contracts\MessageReceiver;
@@ -111,6 +112,7 @@ final class Message extends JournalModel implements AuthoredModel, ReadableModel
     {
         $this->handling_revision++;
         $this->saveAndAssert();
+        $this->raise(new MessageHandlingAdvanced($this->id, $this->handling_revision));
     }
 
     /**

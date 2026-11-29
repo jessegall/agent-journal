@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Agents\Commands\DispatchAgent;
+namespace App\Agents\Commands\DispatchAgent\Support;
 
 use App\Agents\Contracts\DispatchAnswer;
 

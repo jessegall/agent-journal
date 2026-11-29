@@ -2,15 +2,20 @@
 
 declare(strict_types=1);
 
+use App\Events\Inboxes\InboxForwardingStarted;
 use App\Events\Inboxes\InboxJoined;
 use App\Events\Inboxes\InboxLeft;
 use App\Events\Inboxes\InboxMessageNumberTaken;
+use App\Events\Inboxes\InboxNameBound;
 use App\Events\Inboxes\InboxOpened;
 use App\Events\Messages\ClosingWordsDelivered;
 use App\Events\Messages\MessageClaimed;
 use App\Events\Messages\MessageDeliveryChanged;
+use App\Events\Messages\MessageHandlingAdvanced;
+use App\Events\Messages\MessageHandlingDelivered;
 use App\Events\Messages\MessageHandlingGranted;
 use App\Events\Messages\MessageRead;
+use App\Events\Messages\MessageReadAgain;
 use App\Events\Messages\MessageSent;
 use App\Events\Messages\NotificationReceiptHidden;
 use App\Events\Messages\NotificationReceiptRead;
@@ -150,6 +155,41 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new InboxOpened('inbox'),
+    ],
+    InboxNameBound::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Inbox::bindName',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new InboxNameBound('inbox', 'name'),
+    ],
+    InboxForwardingStarted::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Inbox::forwardToMembers',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new InboxForwardingStarted('inbox'),
+    ],
+    MessageHandlingAdvanced::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Message::advanceHandlingRevision',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new MessageHandlingAdvanced('message', 2),
+    ],
+    MessageHandlingDelivered::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'MessageHandling::markDelivered',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new MessageHandlingDelivered('message', 'reader'),
+    ],
+    MessageReadAgain::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'MessageReadEntry::readAgain',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new MessageReadAgain('message', 'reader'),
     ],
     InboxJoined::class => [
         'role' => EventRole::RowFact,

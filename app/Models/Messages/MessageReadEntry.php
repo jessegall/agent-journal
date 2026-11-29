@@ -7,6 +7,7 @@ namespace App\Models\Messages;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Messages\MessageRead;
+use App\Events\Messages\MessageReadAgain;
 use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
@@ -82,6 +83,7 @@ final class MessageReadEntry extends JournalModel implements ReadableModel
     {
         $this->last_read_at = $at;
         $this->saveAndAssert();
+        $this->raise(new MessageReadAgain($this->message_id, $this->reader_id));
     }
 
     // ----------[ Relations ]----------

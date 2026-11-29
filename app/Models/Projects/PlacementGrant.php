@@ -7,6 +7,7 @@ namespace App\Models\Projects;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
+use App\Events\Connections\PlacementGrantRevoked;
 use App\Models\Support\JournalModel;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Exceptions\BindingRuntimeRefused;
@@ -66,6 +67,7 @@ final class PlacementGrant extends JournalModel implements ReadableModel
     {
         $this->revoked_at = $revokedAt;
         $this->saveAndAssert();
+        $this->raise(new PlacementGrantRevoked($this->id, $this->agent_id));
     }
 
     // ----------[ Predicates ]----------

@@ -9,6 +9,7 @@ use App\Agents\Exceptions\DispatchRefused;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
+use App\Events\Agents\AgentDispatchDecided;
 use App\Models\Support\JournalModel;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
@@ -78,6 +79,7 @@ final class AgentDispatchRequest extends JournalModel implements ReadableModel
         $this->decision = $decision;
         $this->decided_at = CarbonImmutable::now();
         $this->saveAndAssert();
+        $this->raise(new AgentDispatchDecided($this->id, $decision));
     }
 
     // ----------[ Answers ]----------

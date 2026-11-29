@@ -2,14 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Events\Messages;
+namespace App\Messages\Contracts;
 
+use App\Contracts\Events\Event;
 use App\Support\ActorReference;
 
 /**
  * A reader was newly granted the work of a message, alone or beside others: one fact per grant.
  */
-interface MessageWorkGranted extends MessageEvent
+interface MessageWorkGranted extends Event
 {
     public string $messageId { get; }
 

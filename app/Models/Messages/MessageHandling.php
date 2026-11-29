@@ -7,6 +7,7 @@ namespace App\Models\Messages;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Messages\MessageClaimed;
+use App\Events\Messages\MessageHandlingDelivered;
 use App\Events\Messages\MessageHandlingGranted;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
@@ -72,9 +73,13 @@ final class MessageHandling extends JournalModel implements ReadableModel
         $grant->granted_at = $at;
         $grant->saveAndAssert();
 
-        $grant->raise($isExclusive
-            ? new MessageClaimed($message->id, $message->inbox_id, $reader)
-            : new MessageHandlingGranted($message->id, $message->inbox_id, $reader));
+        if ($isExclusive) {
+            $grant->raise(new MessageClaimed($message->id, $message->inbox_id, $reader));
+
+            return;
+        }
+
+        $grant->raise(new MessageHandlingGranted($message->id, $message->inbox_id, $reader));
     }
 
     // ----------[ Mutations ]----------
@@ -86,6 +91,7 @@ final class MessageHandling extends JournalModel implements ReadableModel
     {
         $this->delivered_at = $at;
         $this->saveAndAssert();
+        $this->raise(new MessageHandlingDelivered($this->message_id, $this->reader_id));
     }
 
     // ----------[ Queries ]----------

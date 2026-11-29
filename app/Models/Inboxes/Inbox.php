@@ -8,7 +8,9 @@ use App\Assignments\Contracts\Assignee;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
+use App\Events\Inboxes\InboxForwardingStarted;
 use App\Events\Inboxes\InboxMessageNumberTaken;
+use App\Events\Inboxes\InboxNameBound;
 use App\Events\Inboxes\InboxOpened;
 use App\Exceptions\InboxUnavailable;
 use App\Inboxes\Contracts\LabeledInbox;
@@ -79,6 +81,7 @@ final class Inbox extends JournalModel implements Assignee, LabeledInbox, Readab
     {
         $this->name = $name;
         $this->saveAndAssert();
+        $this->raise(new InboxNameBound($this->id, $name));
     }
 
     /**
@@ -88,6 +91,7 @@ final class Inbox extends JournalModel implements Assignee, LabeledInbox, Readab
     {
         $this->forwards_members = true;
         $this->saveAndAssert();
+        $this->raise(new InboxForwardingStarted($this->id));
     }
 
     /**

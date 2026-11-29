@@ -7,6 +7,7 @@ namespace App\Models\Projects;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
+use App\Events\Connections\BindingRuntimeStopConfirmed;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
@@ -67,6 +68,7 @@ final class BindingRuntimeLease extends JournalModel implements ReadableModel
 
         $this->stop_confirmed_at = $confirmedAt;
         $this->saveAndAssert();
+        $this->raise(new BindingRuntimeStopConfirmed($this->binding_id, $this->runtime_id));
     }
 
     // ----------[ Predicates ]----------

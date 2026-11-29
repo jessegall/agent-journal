@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\DispatchAgent;
 
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\Commands\DispatchAgent\Support\DispatchPending;
 use App\Agents\Contracts\DispatchAnswer;
 use App\Agents\Exceptions\DispatchRefused;
 use App\Agents\SubagentDispatcher;

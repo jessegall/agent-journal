@@ -17,11 +17,11 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\QueryException;
 
 /**
- * Begins one attempt's transaction in the command's isolation, with lock and statement limits from the time the
+ * Starts one attempt's transaction in the command's isolation, with lock and statement limits from the time the
  * operation has left, and commits it once the rest succeeds or rolls it back; a lock or statement timeout ends it as
  * timed out. A retry runs as a declared schedule, so its repeated reads are allowed.
  */
-final readonly class BeginAttempt implements Pipe
+final readonly class StartTransaction implements Pipe
 {
     private const array TIMED_OUT_CODES = [
         '55P03',

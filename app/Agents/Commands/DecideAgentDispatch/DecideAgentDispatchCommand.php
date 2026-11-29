@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\DecideAgentDispatch;
 
-use App\Agents\Commands\DispatchAgent\DispatchReceipt;
+use App\Agents\Commands\DispatchAgent\Support\DispatchReceipt;
 use App\Agents\Enums\AccessType;
 use App\Agents\Enums\DispatchDecision;
 use App\Attributes\Commands\Authorize;

@@ -5,7 +5,10 @@ declare(strict_types=1);
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Drivers\Enums\HoldReason;
 use App\Agents\Drivers\Enums\RetryOutcome;
+use App\Agents\Enums\DispatchDecision;
+use App\Events\Agents\AgentDispatchDecided;
 use App\Events\Agents\FirstMessageRetried;
+use App\Events\Agents\FirstMessageRetryTaken;
 use App\Events\Agents\NewConversationOpened;
 use App\Events\Sessions\AccountSettingsRequested;
 use App\Events\Sessions\AccountUseChanged;
@@ -90,6 +93,7 @@ use App\Events\Sessions\NavigationRequestProven;
 use App\Events\Sessions\NavigationRequestSaved;
 use App\Events\Sessions\NavigationRequestScreenShown;
 use App\Events\Sessions\ProfileRevisionHoldReconciled;
+use App\Events\Sessions\RetryAttemptClaimed;
 use App\Events\Sessions\RetryAttemptScheduled;
 use App\Events\Sessions\RetryAttemptSettled;
 use App\Events\Sessions\SessionClosed;
@@ -1011,6 +1015,27 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new RetryAttemptScheduled('attempt', 'session'),
+    ],
+    RetryAttemptClaimed::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'RetryAttempt::claimDue',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new RetryAttemptClaimed('attempt', 'session'),
+    ],
+    AgentDispatchDecided::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentDispatchRequest::decide',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentDispatchDecided('request', DispatchDecision::Approved),
+    ],
+    FirstMessageRetryTaken::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'FirstMessageDelivery::takeRetry',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new FirstMessageRetryTaken('agent'),
     ],
     RetryAttemptSettled::class => [
         'role' => EventRole::RowFact,
