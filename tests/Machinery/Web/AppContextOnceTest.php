@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Web;
 
+use App\Accounts\Commands\SetNewChatDefaults\SetNewChatDefaultsCommand;
 use App\Http\Controllers\RenameAccountController;
 use App\Http\Middleware\Web\HandleInertiaRequests;
+use App\Models\Accounts\Account;
 use App\Web\AppContextFreshness;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
@@ -45,6 +47,23 @@ final class AppContextOnceTest extends TestCase
             ],
         );
         $this->assertNotEmpty($first['startAccounts'][0]['defaultModel']);
+    }
+
+    public function test_each_start_account_carries_its_new_chat_default_model_and_effort(): void
+    {
+        $this->journal->owner()->installProfiles()->chooseActiveAccount('claude-code', 'Work');
+        $account = Account::query()->where('label', 'Work')->sole();
+        $this->journal->asOwner(new SetNewChatDefaultsCommand($account->id, true, 'sonnet', 'high'));
+
+        $claudeCode = collect($this->visit()->json('props.startAccounts'))->firstWhere('driver', 'claude-code');
+
+        $this->assertSame(
+            [[true, 'sonnet', 'high']],
+            array_map(
+                fn (array $each) => [$each['isNewChatDefault'], $each['newChatModel'], $each['newChatEffort']],
+                $claudeCode['accounts'],
+            ),
+        );
     }
 
     public function test_after_a_route_that_changes_it_the_next_page_sends_it_again(): void

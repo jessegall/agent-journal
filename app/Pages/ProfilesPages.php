@@ -49,6 +49,7 @@ use App\Http\Controllers\RemoveAccountController;
 use App\Http\Controllers\RenameAccountController;
 use App\Http\Controllers\RetryAccountCleanupController;
 use App\Http\Controllers\RetryAttemptCleanupController;
+use App\Http\Controllers\SetNewChatDefaultsController;
 use App\Http\Controllers\SignInAgainController;
 use App\Http\Controllers\SignInChallengeController;
 use App\Http\Controllers\StartSignInController;
@@ -117,6 +118,7 @@ final class ProfilesPages implements NativePartProvider, NavigationProvider, Pag
                     ->add('start-accounts', StartAccountsLoader::class))
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('{account}/activate', ActivateAccountController::class, 'activate')
+                    ->post('{account}/new-chat-defaults', SetNewChatDefaultsController::class, 'new-chat-defaults')
                     ->patch('{account}', RenameAccountController::class, 'rename')
                     ->post('sign-ins', StartSignInController::class, 'start-sign-in')
                     ->post('{account}/sign-in-again', SignInAgainController::class, 'sign-in-again')

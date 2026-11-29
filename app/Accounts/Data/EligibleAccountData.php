@@ -23,5 +23,9 @@ final class EligibleAccountData extends Data
         public readonly string|null $expiresAt,
         public readonly int $signInRevision,
         public readonly bool $isDefault,
+        // Whether new chats start on this account, and the model and effort they run there.
+        public readonly bool $isNewChatDefault,
+        public readonly string $newChatModel,
+        public readonly string $newChatEffort,
     ) {}
 }

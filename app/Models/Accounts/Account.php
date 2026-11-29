@@ -22,6 +22,7 @@ use App\Events\Accounts\AccountCleaned;
 use App\Events\Accounts\AccountCleanupReleased;
 use App\Events\Accounts\AccountCleanupRetried;
 use App\Events\Accounts\AccountHeldForMaintenance;
+use App\Events\Accounts\AccountNewChatDefaultsChanged;
 use App\Events\Accounts\AccountRecheckRequested;
 use App\Events\Accounts\AccountRemovalStarted;
 use App\Events\Accounts\AccountRemoved;
@@ -74,6 +75,9 @@ use Illuminate\Support\Str;
  * @property CarbonImmutable|null $updated_at
  * @property CarbonImmutable|null $check_inconclusive_at
  * @property int $name_revision
+ * @property bool $is_new_chat_default
+ * @property string|null $new_chat_model
+ * @property string|null $new_chat_effort
  * @property-read mixed $record_identity
  * @property-read mixed $selected_for_start
  * @property-read mixed $start_unavailable_reason
@@ -103,6 +107,7 @@ final class Account extends JournalModel implements ReadableModel
         return [
             'status' => AccountStatus::class,
             'maintenance' => 'boolean',
+            'is_new_chat_default' => 'boolean',
             'sign_in_generation' => 'integer',
             'cleanup_pending' => 'boolean',
             'cleanup_released' => 'boolean',
@@ -266,6 +271,40 @@ final class Account extends JournalModel implements ReadableModel
      * @throws AccountLabelTaken
      * @throws AccountNameChanged
      */
+    /**
+     * Makes this signed-in account the one new chats start on.
+     *
+     * @throws AccountUnavailable when the account is not signed in
+     */
+    public function becomeNewChatDefault(): void
+    {
+        $this->assertSignedIn();
+        $this->is_new_chat_default = true;
+        $this->saveAndAssert();
+        $this->raise(new AccountNewChatDefaultsChanged($this->account_protocol, $this->id));
+    }
+
+    /**
+     * Stops being the account new chats start on, as another one became it.
+     */
+    public function stopBeingNewChatDefault(): void
+    {
+        $this->is_new_chat_default = false;
+        $this->saveAndAssert();
+        $this->raise(new AccountNewChatDefaultsChanged($this->account_protocol, $this->id));
+    }
+
+    /**
+     * Keeps the model and effort a new chat on this account starts with; none keeps its driver's own.
+     */
+    public function chooseForNewChats(string|null $model, string|null $effort): void
+    {
+        $this->new_chat_model = $model;
+        $this->new_chat_effort = $effort;
+        $this->saveAndAssert();
+        $this->raise(new AccountNewChatDefaultsChanged($this->account_protocol, $this->id));
+    }
+
     public function rename(AccountLabel $label, int|null $seenRevision = null): void
     {
         $this->assertNameUnchangedSince($seenRevision);
@@ -552,6 +591,16 @@ final class Account extends JournalModel implements ReadableModel
     }
 
     /**
+     * @throws AccountUnavailable when the account is not signed in
+     */
+    private function assertSignedIn(): void
+    {
+        if (! $this->status->canStart()) {
+            throw AccountUnavailable::forStart($this->account_protocol, $this->status->startUnavailableReason());
+        }
+    }
+
+    /**
      * Refuses an account that is not there or was removed.
      *
      * @throws AccountMissing
@@ -713,6 +762,14 @@ final class Account extends JournalModel implements ReadableModel
             ->kept()
             ->apartFrom($attempt->account_id)
             ->first();
+    }
+
+    /**
+     * The account new chats start on, locked; none before an owner chose one.
+     */
+    public static function findNewChatDefaultLocked(): self|null
+    {
+        return self::query()->newChatDefault()->lockForUpdate()->first();
     }
 
     /**
@@ -911,6 +968,17 @@ final class Account extends JournalModel implements ReadableModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The account new chats start on.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newChatDefault(Builder $query): void
+    {
+        $query->where('is_new_chat_default', true);
+    }
 
     /**
      * @param  Builder<self>  $query

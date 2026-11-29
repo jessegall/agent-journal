@@ -46,6 +46,7 @@ final readonly class StartAccounts implements StartAccountsContract
     {
         $this->authorizer->authorize(ProfileAdministrationPolicy::class, Profile::class, AccessType::Create);
         $default = ActiveAccount::resolveDefaultAccountIdOf($driver);
+        $family = $this->drivers->family($driver);
 
         $accounts = array_filter(
             Account::findListed(),
@@ -55,7 +56,7 @@ final readonly class StartAccounts implements StartAccountsContract
         return EligibleAccountsData::from([
             'driver' => $driver,
             'accounts' => array_values(array_map(
-                fn (Account $account) => EligibleAccountFactory::of($account, $account->id === $default),
+                fn (Account $account) => EligibleAccountFactory::of($account, $account->id === $default, $family),
                 $accounts,
             )),
         ]);

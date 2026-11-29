@@ -40,6 +40,9 @@ return new class extends Migration
             $table->index('account_protocol');
             $table->timestampTz('check_inconclusive_at')->nullable();
             $table->unsignedInteger('name_revision')->default(0);
+            $table->boolean('is_new_chat_default')->default(false);
+            $table->string('new_chat_model', 120)->nullable();
+            $table->string('new_chat_effort', 32)->nullable();
         });
 
         DB::statement("create unique index accounts_label_in_use on accounts (account_protocol, label_key) where status <> 'removed'");
