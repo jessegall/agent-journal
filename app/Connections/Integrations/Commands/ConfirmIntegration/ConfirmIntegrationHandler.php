@@ -51,6 +51,13 @@ final readonly class ConfirmIntegrationHandler implements CommandHandler
             throw IntegrationAttemptRefused::expired();
         }
 
+        if (! $attempt->accepts((string) $candidate->subject_id)) {
+            $refused = IntegrationAttemptRefused::otherSubject();
+            $this->abandon($attempt, $candidate, AttemptPhase::Cancelled, $refused->getMessage(), $now);
+
+            throw $refused;
+        }
+
         $application = IntegrationApplication::query()->findOrFail($attempt->application_id);
 
         try {

@@ -15,6 +15,9 @@ use App\Http\Controllers\Connections\Integrations\CancelIntegrationController;
 use App\Http\Controllers\Connections\Integrations\ChallengeController;
 use App\Http\Controllers\Connections\Integrations\ConfirmIntegrationController;
 use App\Http\Controllers\Connections\Integrations\ContinueIntegrationController;
+use App\Http\Controllers\Connections\Integrations\DisconnectIntegrationController;
+use App\Http\Controllers\Connections\Integrations\ReconnectIntegrationController;
+use App\Http\Controllers\Connections\Integrations\RetryIntegrationController;
 use App\Http\Controllers\Connections\Integrations\SaveIntegrationApplicationController;
 use App\Http\Controllers\Connections\Integrations\StartIntegrationController;
 use App\Http\Controllers\DeviceCommandController;
@@ -110,6 +113,15 @@ Route::middleware(['web', 'auth', 'journal.user', 'throttle:20,1'])
             ->name('integrations.confirm');
         Route::post('/integration-applications/{application}', SaveIntegrationApplicationController::class)
             ->name('integrations.application');
+        Route::delete('/integration-accounts/{account}', DisconnectIntegrationController::class)
+            ->whereUlid('account')
+            ->name('integrations.disconnect');
+        Route::post('/integration-accounts/{account}/retry', RetryIntegrationController::class)
+            ->whereUlid('account')
+            ->name('integrations.retry');
+        Route::post('/integration-accounts/{account}/reconnect', ReconnectIntegrationController::class)
+            ->whereUlid('account')
+            ->name('integrations.reconnect');
         Route::get('/integrations/challenge/{ticket}', ChallengeController::class)
             ->where('ticket', '[A-Za-z0-9_-]{43}')
             ->name('integrations.challenge');

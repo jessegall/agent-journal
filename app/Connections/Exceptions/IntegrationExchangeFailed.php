@@ -13,7 +13,22 @@ final class IntegrationExchangeFailed extends RuntimeException
 {
     public static function tokenRefused(int $status): self
     {
-        return new self("The provider refused the authorization code (HTTP {$status}).");
+        return new self("The provider refused the request (HTTP {$status}).", $status);
+    }
+
+    /**
+     * The provider refused the grant itself: it will not renew, and the account needs a new Connect.
+     */
+    public static function grantRefused(int $status): self
+    {
+        $reason = "The provider no longer accepts this grant (HTTP {$status}); connect the account again.";
+
+        return new self($reason, $status);
+    }
+
+    public function isFinal(): bool
+    {
+        return $this->getCode() === 400 || $this->getCode() === 401;
     }
 
     public static function unexpectedAnswer(string $what): self

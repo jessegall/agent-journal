@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Models\Connections;
 
 use App\Concerns\BoundedReads;
+use App\Connections\Integrations\Enums\AttemptPhase;
 use App\Connections\Integrations\Enums\CandidateState;
 use App\Events\Connections\IntegrationCandidateChanged;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
@@ -102,7 +105,56 @@ final class IntegrationCandidate extends JournalModel implements ReadableModel
         $this->moveTo(CandidateState::Cleanup);
     }
 
+    /**
+     * The sealed file of a grant that never became an account is gone.
+     */
+    public function markRetired(): void
+    {
+        $this->moveTo(CandidateState::Retired);
+    }
+
     // ----------[ Queries ]----------
+
+    /**
+     * The reserved candidates whose exchange outlived its attempt's deadline: a crash cut it off.
+     *
+     * @return Collection<int, self>
+     */
+    public static function stranded(CarbonImmutable $now): Collection
+    {
+        return self::query()
+            ->where('state', CandidateState::Reserved->value)
+            ->whereIn('attempt_id', fn ($attempts) => $attempts
+                ->select('id')
+                ->from('integration_attempts')
+                ->where('phase', AttemptPhase::Exchanging->value)
+                ->where('expires_at', '<=', $now))
+            ->with('attempt')
+            ->limit(25)
+            ->get();
+    }
+
+    /**
+     * @return BelongsTo<ConnectAttempt, $this>
+     */
+    public function attempt(): BelongsTo
+    {
+        return $this->belongsTo(ConnectAttempt::class, 'attempt_id');
+    }
+
+    /**
+     * The candidates handed to cleanup before the given time, a bounded batch at a time.
+     *
+     * @return Collection<int, self>
+     */
+    public static function cleanupDue(CarbonImmutable $before): Collection
+    {
+        return self::query()
+            ->where('state', CandidateState::Cleanup->value)
+            ->where('updated_at', '<=', $before)
+            ->limit(25)
+            ->get();
+    }
 
     public static function findOfAttempt(string $attemptId): self
     {

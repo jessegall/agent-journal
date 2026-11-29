@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Connections\Integrations;
 
+use Carbon\CarbonImmutable;
 use App\Connections\Exceptions\IntegrationSecretRefused;
 use SensitiveParameter;
 
@@ -58,6 +59,14 @@ final readonly class GrantBundle
     /**
      * @return never
      */
+    /**
+     * Whether the access token runs out within the given seconds; a grant without an expiry never does.
+     */
+    public function expiresWithin(CarbonImmutable $now, int $seconds): bool
+    {
+        return $this->expiresAt > 0 && $this->expiresAt - $now->getTimestamp() < $seconds;
+    }
+
     public function __serialize(): array
     {
         throw IntegrationSecretRefused::serialized();

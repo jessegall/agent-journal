@@ -15,6 +15,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
@@ -37,6 +38,7 @@ use Illuminate\Support\Str;
  * @property CarbonImmutable $expires_at
  * @property string|null $claim_id
  * @property string|null $result_account_id
+ * @property string|null $reconnect_account_id
  * @property string|null $reason
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -51,6 +53,8 @@ final class ConnectAttempt extends JournalModel implements ReadableModel
     public const int MINUTES = 10;
 
     private const int REASON_MAXIMUM = 500;
+
+    private const int OVERDUE_BATCH = 25;
 
     /**
      * @return array<string, string>
@@ -179,6 +183,33 @@ final class ConnectAttempt extends JournalModel implements ReadableModel
         $this->moveTo(AttemptPhase::AwaitingConfirmation);
     }
 
+    /**
+     * Names the account this attempt renews, once, before the browser goes to the provider.
+     */
+    public function renew(IntegrationAccount $account): void
+    {
+        if ($this->reconnect_account_id === $account->id) {
+            return;
+        }
+
+        $this->assertIn(AttemptPhase::Reserved, AttemptPhase::AwaitingRegistration);
+        $this->reconnect_account_id = $account->id;
+        $this->saveAndAssert();
+        $this->raise(new IntegrationAttemptChanged($this->id, $this->owner_id, $this->phase));
+    }
+
+    /**
+     * Whether the subject the provider named may complete this attempt: any, unless it renews an account.
+     */
+    public function accepts(string $subjectId): bool
+    {
+        if ($this->reconnect_account_id === null) {
+            return true;
+        }
+
+        return IntegrationAccount::query()->findOrFail($this->reconnect_account_id)->subject_id === $subjectId;
+    }
+
     public function complete(IntegrationAccount $account): void
     {
         $this->assertIn(AttemptPhase::AwaitingConfirmation);
@@ -201,6 +232,32 @@ final class ConnectAttempt extends JournalModel implements ReadableModel
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * The attempts past their deadline that never ended, a bounded batch at a time; an exchange cut off by a crash
+     * is left to its candidate's recovery.
+     *
+     * @return Collection<int, self>
+     */
+    public static function overdue(CarbonImmutable $now): Collection
+    {
+        $open = array_filter(
+            AttemptPhase::cases(),
+            fn (AttemptPhase $phase) => ! $phase->hasEnded() && $phase !== AttemptPhase::Exchanging,
+        );
+
+        return self::query()
+            ->whereIn('phase', array_map(fn (AttemptPhase $phase) => $phase->value, $open))
+            ->where('expires_at', '<=', $now)
+            ->orderBy('expires_at')
+            ->limit(self::OVERDUE_BATCH)
+            ->get();
+    }
+
+    public static function countIn(AttemptPhase $phase): int
+    {
+        return self::query()->where('phase', $phase->value)->count();
+    }
 
     public static function findLockedById(string $id): self
     {

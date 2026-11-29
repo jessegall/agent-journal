@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Connections;
 
+use App\Connections\Exceptions\IntegrationAttemptRefused;
 use App\Concerns\BoundedReads;
 use App\Connections\Integrations\Enums\ApplicationStatus;
 use App\Connections\Integrations\IntegrationPolicy;
@@ -106,6 +107,14 @@ final class IntegrationApplication extends JournalModel implements ReadableModel
         $this->status = ApplicationStatus::Registered;
         $this->saveAndAssert();
         $this->raise(new IntegrationApplicationRegistered($this->id));
+    }
+
+    /**
+     * The reference of the sealed client secret; an application not yet registered has none to give.
+     */
+    public function clientSecretRef(): string
+    {
+        return $this->secret_ref ?? throw IntegrationAttemptRefused::notRegistered();
     }
 
     public static function findLockedOfOwner(string $id, ActorReference $owner): self

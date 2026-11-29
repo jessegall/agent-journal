@@ -33,6 +33,17 @@ final readonly class ConnectPolicies
     }
 
     /**
+     * The policy a registered application stands under now, for its own authorization return.
+     */
+    public function currentPolicyOf(IntegrationApplication $application): IntegrationPolicy
+    {
+        $origin = CallbackAddress::at($application->callback_origin);
+        $callback = $origin->returnFor($application->provider, 'authorization');
+
+        return $this->policyOf($application, $callback);
+    }
+
+    /**
      * The policy of an application's own instance and client, for a return to the given callback.
      */
     public function policyOf(IntegrationApplication $application, string $callback): IntegrationPolicy

@@ -26,6 +26,8 @@ return new class extends Migration
             $table->timestampTz('expires_at')->index();
             $table->string('claim_id', 64)->nullable();
             $table->ulid('result_account_id')->nullable();
+            // A reconnect names the account it renews, so another provider account never takes its place.
+            $table->ulid('reconnect_account_id')->nullable();
             $table->string('reason', 500)->nullable();
             $table->timestampsTz();
             $table->unique(['owner_type', 'owner_id', 'request_id']);

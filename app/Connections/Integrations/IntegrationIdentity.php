@@ -7,6 +7,7 @@ namespace App\Connections\Integrations;
 use App\Connections\Exceptions\IntegrationExchangeFailed;
 use App\Connections\Integrations\Enums\IdentityProfile;
 use App\Connections\Integrations\Enums\RecipientPurpose;
+use App\Connections\Integrations\Values\JsonAnswer;
 use App\Models\Connections\ExternalAuthorization;
 use SensitiveParameter;
 
@@ -37,44 +38,19 @@ final readonly class IntegrationIdentity
             throw IntegrationExchangeFailed::identityUnreadable();
         }
 
-        $answer = $response->json();
+        $answer = new JsonAnswer($response->json());
         $bindings = $definition->identity->bindings;
-        $subject = $this->at($answer, $bindings['subject']);
-        $label = $this->at($answer, $bindings['label']);
+        $subject = $answer->textAt($bindings['subject']);
+        $label = $answer->textAt($bindings['label']);
 
         if ($subject === '' || $label === '') {
             throw IntegrationExchangeFailed::identityUnreadable();
         }
 
-        return [
-            'subject' => $subject,
-            'label' => $label,
-            'tenant' => $this->tenantOf($answer, $bindings),
-        ];
-    }
+        $tenant = array_key_exists('tenant', $bindings)
+            ? $answer->textAt($bindings['tenant'])
+            : ExternalAuthorization::NO_TENANT;
 
-    /**
-     * @param  array<string, string>  $bindings
-     */
-    private function tenantOf(mixed $answer, array $bindings): string
-    {
-        return array_key_exists('tenant', $bindings) ? $this->at($answer, $bindings['tenant']) : ExternalAuthorization::NO_TENANT;
-    }
-
-    private function at(mixed $answer, string $pointer): string
-    {
-        $value = $answer;
-
-        foreach (array_slice(explode('/', $pointer), 1) as $segment) {
-            $key = str_replace(['~1', '~0'], ['/', '~'], $segment);
-
-            if (! is_array($value) || ! array_key_exists($key, $value)) {
-                return '';
-            }
-
-            $value = $value[$key];
-        }
-
-        return is_string($value) || is_int($value) ? (string) $value : '';
+        return ['subject' => $subject, 'label' => $label, 'tenant' => $tenant];
     }
 }

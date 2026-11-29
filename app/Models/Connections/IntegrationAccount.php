@@ -6,6 +6,7 @@ namespace App\Models\Connections;
 
 use App\Concerns\BoundedReads;
 use App\Connections\Exceptions\IntegrationAttemptRefused;
+use App\Connections\Exceptions\IntegrationRefreshPending;
 use App\Connections\Integrations\Enums\IntegrationAccountStatus;
 use App\Events\Connections\IntegrationAccountChanged;
 use App\Models\Support\JournalModel;
@@ -13,6 +14,8 @@ use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * An owner's connected provider account, keyed by its application, tenant and immutable subject, never by its label.
@@ -117,7 +120,153 @@ final class IntegrationAccount extends JournalModel implements ReadableModel
         }
     }
 
+    /**
+     * Ends a disconnect once the provider confirmed every queued revocation of the account; until then it stays
+     * disconnecting, with its cleanup visible.
+     */
+    public function finishDisconnect(): void
+    {
+        $isCleanedUp = ! IntegrationRevocation::hasPendingOfAccount($this->id);
+
+        if ($this->status === IntegrationAccountStatus::Disconnecting && $isCleanedUp) {
+            $this->changeTo(IntegrationAccountStatus::Disconnected);
+        }
+    }
+
+    /**
+     * Claims the refresh of the account's current generation for one caller, in a conditional update only one caller
+     * can win; a claim whose deadline passed may be taken over.
+     */
+    public function claimRefresh(string $claimId, CarbonImmutable $now, CarbonImmutable $deadline): bool
+    {
+        $claimed = self::query()
+            ->whereKey($this->id)
+            ->where('generation', $this->generation)
+            ->where('status', IntegrationAccountStatus::Active->value)
+            ->where(fn ($query) => $query->whereNull('refresh_claim')->orWhere('claim_deadline', '<', $now))
+            ->update(['refresh_claim' => $claimId, 'claim_deadline' => $deadline, 'updated_at' => $now]);
+
+        $this->refresh();
+
+        if ($claimed === 1) {
+            $this->raise(new IntegrationAccountChanged($this->id, $this->owner_id, $this->status));
+        }
+
+        return $claimed === 1;
+    }
+
+    /**
+     * Publishes the renewed grant under the next generation, only for the claim that is still the account's and only
+     * while the account is still active; a disconnect in between wins.
+     */
+    public function publishRefresh(
+        string $claimId,
+        string $secretRef,
+        CarbonImmutable $expiresAt,
+        CarbonImmutable $now,
+    ): bool
+    {
+        $published = self::query()
+            ->whereKey($this->id)
+            ->where('generation', $this->generation)
+            ->where('refresh_claim', $claimId)
+            ->where('status', IntegrationAccountStatus::Active->value)
+            ->update([
+                'generation' => $this->generation + 1,
+                'secret_ref' => $secretRef,
+                'expires_at' => $expiresAt,
+                'refresh_claim' => null,
+                'claim_deadline' => null,
+                'updated_at' => $now,
+            ]);
+
+        $this->refresh();
+
+        if ($published === 1) {
+            $this->raise(new IntegrationAccountChanged($this->id, $this->owner_id, $this->status));
+        }
+
+        return $published === 1;
+    }
+
+    /**
+     * Lets go of a refresh claim that failed for a passing reason, so the next borrower tries again.
+     */
+    public function releaseRefresh(string $claimId): void
+    {
+        self::query()
+            ->whereKey($this->id)
+            ->where('refresh_claim', $claimId)
+            ->update(['refresh_claim' => null, 'claim_deadline' => null]);
+        $this->refresh();
+        $this->raise(new IntegrationAccountChanged($this->id, $this->owner_id, $this->status));
+    }
+
+    /**
+     * The provider will not renew the grant: the account stops being used until its owner connects it again.
+     */
+    public function requireReconnect(string $reason): void
+    {
+        if ($this->status !== IntegrationAccountStatus::Active) {
+            return;
+        }
+
+        $this->reason = Str::limit($reason, 497);
+        $this->refresh_claim = null;
+        $this->claim_deadline = null;
+        $this->changeTo(IntegrationAccountStatus::ReconnectRequired);
+    }
+
     // ----------[ Queries ]----------
+
+    /**
+     * The reference of the account's sealed grant; an account without one has nothing to lend.
+     */
+    public function grantRef(): string
+    {
+        return $this->secret_ref ?? throw IntegrationRefreshPending::notUsable();
+    }
+
+    /**
+     * The owner's own account; another owner's account is not found.
+     */
+    public static function findOfOwner(string $id, ActorReference $owner): self
+    {
+        return self::query()
+            ->whereKey($id)
+            ->where('owner_type', $owner->type)
+            ->where('owner_id', $owner->id)
+            ->firstOrFail();
+    }
+
+
+    /**
+     * The owner's own account, locked for a change; another owner's account is not found.
+     */
+    public static function findLockedOfOwner(string $id, ActorReference $owner): self
+    {
+        return self::query()
+            ->whereKey($id)
+            ->where('owner_type', $owner->type)
+            ->where('owner_id', $owner->id)
+            ->lockForUpdate()
+            ->firstOrFail();
+    }
+
+    /**
+     * The accounts whose renewal claim passed its deadline, a bounded batch at a time.
+     *
+     * @return Collection<int, self>
+     */
+    public static function withExpiredClaim(CarbonImmutable $now): Collection
+    {
+        return self::query()->whereNotNull('refresh_claim')->where('claim_deadline', '<', $now)->limit(25)->get();
+    }
+
+    public static function countIn(IntegrationAccountStatus $status): int
+    {
+        return self::query()->where('status', $status->value)->count();
+    }
 
     public static function findLockedById(string $id): self
     {

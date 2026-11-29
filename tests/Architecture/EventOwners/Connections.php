@@ -11,6 +11,9 @@ use App\Events\Connections\BindingRuntimeLeaseRevoked;
 use App\Events\Connections\BindingRuntimeRecorded;
 use App\Events\Connections\BindingRuntimeStopConfirmed;
 use App\Events\Connections\CallbackLeaseChanged;
+use App\Events\Connections\ConsentReservationMade;
+use App\Events\Connections\IntegrationRevocationChanged;
+use App\Connections\Integrations\Enums\RevocationState;
 use App\Events\Connections\DeviceGrantApproved;
 use App\Events\Connections\DeviceGrantIssued;
 use App\Events\Connections\DeviceGrantPolled;
@@ -648,14 +651,24 @@ return [
     ],
     IntegrationAttemptChanged::class => [
         'role' => EventRole::RowFact,
-        'owner' => ['ConnectAttempt::moveTo', 'ConnectAttempt::startExchanging', 'ConnectAttempt::bindBrowser'],
+        'owner' => [
+            'ConnectAttempt::moveTo',
+            'ConnectAttempt::startExchanging',
+            'ConnectAttempt::bindBrowser',
+            'ConnectAttempt::renew',
+        ],
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new IntegrationAttemptChanged('attempt', 'owner', AttemptPhase::Reserved),
     ],
     IntegrationAccountChanged::class => [
         'role' => EventRole::RowFact,
-        'owner' => 'IntegrationAccount::changeTo',
+        'owner' => [
+            'IntegrationAccount::changeTo',
+            'IntegrationAccount::claimRefresh',
+            'IntegrationAccount::publishRefresh',
+            'IntegrationAccount::releaseRefresh',
+        ],
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new IntegrationAccountChanged('account', 'owner', IntegrationAccountStatus::Active),
@@ -680,5 +693,19 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new CallbackLeaseChanged('lease', true),
+    ],
+    IntegrationRevocationChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => ['IntegrationRevocation::queue', 'IntegrationRevocation::changed'],
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new IntegrationRevocationChanged('revocation', 'account', RevocationState::Pending),
+    ],
+    ConsentReservationMade::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ConsentReservation::reserve',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ConsentReservationMade('reservation', 'attempt'),
     ],
 ];

@@ -14,7 +14,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\JournalCommands;
 use App\Bus\JournalRoutes;
 use App\Concerns\LoadsCoreRoutes;
-use App\Connections\Integrations\CallbackIngress;
+use App\Connections\Integrations\ReconcileIntegrations;
 use App\Connections\Integrations\CallbackLeaseDemand;
 use App\Connections\Integrations\IntegrationRegistry;
 use App\Connections\Integrations\ManifestProvider;
@@ -138,10 +138,11 @@ final class ConnectionsServiceProvider extends ServiceProvider
                 ->call(fn (ProjectReadRetention $pruning) => $pruning->prune(CarbonImmutable::now()))
                 ->everyMinute();
 
-            // An expired attempt or a restart can leave the callback gateway open with no demand: close it.
+            // A restart, a crash or a passed deadline leaves Connect work behind, an open gateway among it.
             $schedule
-                ->call(fn (CallbackIngress $ingress) => $ingress->closeWithoutDemand(CarbonImmutable::now()))
-                ->everyMinute();
+                ->call(fn (ReconcileIntegrations $integrations) => $integrations->reconcile(CarbonImmutable::now()))
+                ->everyMinute()
+                ->withoutOverlapping();
 
             $schedule
                 ->call(fn (JournalCommands $commands) => $commands->runAsJournal(

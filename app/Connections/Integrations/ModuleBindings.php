@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Connections\Integrations;
 
+use App\Connections\Exceptions\IntegrationRefused;
 use App\Connections\Integrations\Declarations\ActionDeclaration;
 use App\Connections\Integrations\Declarations\BindingDeclaration;
 use App\Connections\Integrations\Declarations\HandlerDeclaration;
@@ -33,6 +34,12 @@ final class ModuleBindings
 
     public function registerAction(ActionDeclaration $action): void
     {
+        foreach ($this->awaitingApproval as $declaration) {
+            if ($declaration instanceof HandlerDeclaration && $declaration->key === $action->key) {
+                throw IntegrationRefused::field($action->key, '/actions', 'the operation already has a handler');
+            }
+        }
+
         $this->actions[$action->key] = $action;
     }
 
@@ -43,6 +50,10 @@ final class ModuleBindings
 
     public function registerHandler(HandlerDeclaration $handler): void
     {
+        if (array_key_exists($handler->key, $this->actions)) {
+            throw IntegrationRefused::field($handler->key, '/handlers', 'the operation is already a declared action');
+        }
+
         $this->awaitingApproval[] = $handler;
     }
 

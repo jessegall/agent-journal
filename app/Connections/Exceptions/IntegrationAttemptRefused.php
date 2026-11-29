@@ -54,6 +54,16 @@ final class IntegrationAttemptRefused extends RuntimeException
         return new self('That provider account is connected to another owner of this journal.');
     }
 
+    public static function cleanupPending(): self
+    {
+        return new self('An earlier disconnect at this service is still being cleaned up; connect again once done.');
+    }
+
+    public static function otherSubject(): self
+    {
+        return new self('You signed in as another account than the one you reconnect; sign in as that account.');
+    }
+
     public static function staleGeneration(int $expected, int $current): self
     {
         return new self("The account changed since generation {$expected}; it is at generation {$current} now.");

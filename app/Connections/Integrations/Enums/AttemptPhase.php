@@ -25,6 +25,14 @@ enum AttemptPhase: string
      */
     public function hasEnded(): bool
     {
-        return in_array($this, [self::Completed, self::Denied, self::Cancelled, self::Expired, self::Uncertain], true);
+        return in_array($this, self::ended(), true);
+    }
+
+    /**
+     * @return list<self>
+     */
+    public static function ended(): array
+    {
+        return [self::Completed, self::Denied, self::Cancelled, self::Expired, self::Uncertain];
     }
 }

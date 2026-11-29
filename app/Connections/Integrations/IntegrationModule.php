@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Connections\Integrations;
 
+use App\Connections\Exceptions\IntegrationRefused;
+use App\Connections\Integrations\Declarations\ActionDeclaration;
+use App\Connections\Integrations\Enums\RevokeProfile;
+
 /**
  * One loaded module: its checked definition and what its provider registered. A module with a provider of its own
  * registers nothing until its code is approved, so it never runs code the operator has not seen.
@@ -15,6 +19,28 @@ final readonly class IntegrationModule
     public function key(): string
     {
         return $this->definition->key;
+    }
+
+    /**
+     * Whether the module offers the capability an operation asks for.
+     */
+    public function offers(string $capability): bool
+    {
+        return in_array($capability, $this->definition->capabilities, true);
+    }
+
+    /**
+     * The declared action of the operation; an operation the module does not declare is refused.
+     */
+    public function action(string $operation): ActionDeclaration
+    {
+        return $this->bindings->actions()[$operation]
+            ?? throw IntegrationRefused::field($this->key(), '/actions', "it declares no operation {$operation}");
+    }
+
+    public function revokeProfile(): RevokeProfile
+    {
+        return $this->definition->auth->revoke->profile;
     }
 
     public function isAwaitingApproval(): bool
