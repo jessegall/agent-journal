@@ -128,6 +128,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
         $records->register(ProjectFile::linkType(), ProjectFileLinkRecords::class);
 
         $this->loadCoreRoutes('connections/connections.php');
+        $this->loadCoreRoutes('connections/credential-service.php');
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule

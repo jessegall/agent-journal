@@ -84,6 +84,8 @@ use App\Events\Connections\ProjectCommandReconciled;
 use App\Events\Connections\ProjectCreated;
 use App\Events\Connections\ProjectImportCloneStarted;
 use App\Events\Connections\ProjectImportFinished;
+use App\Events\Connections\GitTransferLeaseChanged;
+use App\Events\Connections\ProjectImportBound;
 use App\Events\Connections\ProjectImportRequested;
 use App\Events\Connections\ProjectInvitationIssued;
 use App\Events\Connections\ProjectInvitationRevoked;
@@ -278,6 +280,20 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProjectBindingRevoked('binding', 2, new DateTimeImmutable('2026-01-01')),
+    ],
+    GitTransferLeaseChanged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => ['GitTransferLease::issue', 'GitTransferLease::revoke'],
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new GitTransferLeaseChanged('lease', 'import', false),
+    ],
+    ProjectImportBound::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ProjectImportBinding::bind',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProjectImportBound('import', 'account'),
     ],
     ProjectImportRequested::class => [
         'role' => EventRole::RowFact,

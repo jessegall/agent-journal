@@ -18,6 +18,9 @@ final readonly class InstanceBase
 
     private const string PREFIX_SEGMENT = '#^[A-Za-z0-9._~-]+$#';
 
+    // A repository path names at least its owner and its own name.
+    private const int REPOSITORY_SEGMENTS = 2;
+
     private function __construct(public string $root) {}
 
     public static function fromHttps(string $address): self
@@ -44,6 +47,35 @@ final readonly class InstanceBase
         $port = isset($parts['port']) && $parts['port'] !== 443 ? ":{$parts['port']}" : '';
 
         return new self("https://{$host}{$port}".self::prefixOf($parts['path'] ?? ''));
+    }
+
+    /**
+     * The canonical address of a repository on this instance: the same scheme, host and port, a path below the
+     * instance's own prefix of at least an owner and a name (GitLab's subgroups kept), and nothing an encoding, a
+     * credential, a query, a fragment or a step up could hide.
+     */
+    public function repositoryAt(string $address): string
+    {
+        $repository = trim($address);
+
+        if (str_contains($repository, '%') || str_contains($repository, '\\')) {
+            throw InstanceAddressRefused::malformed('an encoded or ambiguous character');
+        }
+
+        $instance = self::fromHttps($repository);
+        $prefix = $this->root.'/';
+
+        if (! str_starts_with($instance->root.'/', $prefix)) {
+            throw InstanceAddressRefused::otherInstance();
+        }
+
+        $path = substr($instance->root, strlen($this->root));
+
+        if (substr_count($path, '/') < self::REPOSITORY_SEGMENTS) {
+            throw InstanceAddressRefused::malformed('a path without an owner and a repository');
+        }
+
+        return $instance->root;
     }
 
     public function equals(self $other): bool

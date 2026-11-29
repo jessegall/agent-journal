@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Connections\Exceptions;
+
+use RuntimeException;
+
+/**
+ * A private repository read the journal will not make, refused before any credential is read.
+ */
+final class GitReadRefused extends RuntimeException
+{
+    public static function noLease(): self
+    {
+        return new self('This transfer holds no live lease.');
+    }
+
+    public static function leaseIssued(): self
+    {
+        return new self('This attempt already has its transfer lease.');
+    }
+
+    public static function stale(): self
+    {
+        return new self('The import or its account changed since the transfer began.');
+    }
+
+    public static function operation(string $what): self
+    {
+        return new self("Only a clone's discovery and upload-pack reads pass, not {$what}.");
+    }
+
+    public static function bodyTooLarge(int $limit): self
+    {
+        return new self("A negotiation body holds at most {$limit} bytes.");
+    }
+}

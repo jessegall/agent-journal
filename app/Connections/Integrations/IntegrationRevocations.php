@@ -7,6 +7,7 @@ namespace App\Connections\Integrations;
 use App\Connections\Exceptions\IntegrationExchangeFailed;
 use App\Connections\Exceptions\IntegrationPolicyChanged;
 use App\Connections\Exceptions\IntegrationSecretRefused;
+use App\Models\Connections\GitTransferLease;
 use App\Models\Connections\IntegrationAccount;
 use App\Models\Connections\IntegrationApplication;
 use App\Models\Connections\IntegrationRevocation;
@@ -96,6 +97,10 @@ final readonly class IntegrationRevocations
         if ($wasUsable && $account->secret_ref !== null) {
             $digest = IntegrationApplication::query()->findOrFail($account->application_id)->approved_policy_digest;
             IntegrationRevocation::queue($account, $account->secret_ref, $generation, $digest, $now);
+        }
+
+        foreach (GitTransferLease::liveOfAccount($account->id) as $lease) {
+            $lease->revoke($now);
         }
 
         $account->finishDisconnect();

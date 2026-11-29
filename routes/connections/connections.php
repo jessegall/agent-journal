@@ -22,6 +22,7 @@ use App\Http\Controllers\Connections\Integrations\SaveIntegrationApplicationCont
 use App\Http\Controllers\Connections\Integrations\StartIntegrationController;
 use App\Http\Controllers\DeviceCommandController;
 use App\Http\Controllers\DeviceGrantController;
+use App\Http\Controllers\ImportPrivateProjectController;
 use App\Http\Controllers\ImportProjectController;
 use App\Http\Controllers\InstallScriptController;
 use App\Http\Controllers\IssueProjectInvitationController;
@@ -101,6 +102,7 @@ Route::middleware(['web', 'auth', 'journal.user', 'throttle:20,1'])
         Route::post('/invitations', IssueProjectInvitationController::class)->name('invitations.issue');
 
         Route::post('/imports', ImportProjectController::class)->name('imports.store');
+        Route::post('/imports/private', ImportPrivateProjectController::class)->name('imports.private');
 
         Route::post('/integrations/{provider}/connect', StartIntegrationController::class)
             ->where('provider', '[a-z]+(-[a-z]+)*')

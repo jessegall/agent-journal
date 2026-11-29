@@ -31,4 +31,9 @@ final class InstanceAddressRefused extends RuntimeException
     {
         return new self("The endpoint needs a value for {$name}.");
     }
+
+    public static function otherInstance(): self
+    {
+        return new self('The repository is not on the instance this account was connected at.');
+    }
 }

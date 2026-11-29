@@ -219,6 +219,11 @@ final class IntegrationAccount extends JournalModel implements ReadableModel
 
     // ----------[ Queries ]----------
 
+    public function ownerReference(): ActorReference
+    {
+        return ActorReference::fromStored($this->owner_type, $this->owner_id);
+    }
+
     /**
      * The reference of the account's sealed grant; an account without one has nothing to lend.
      */

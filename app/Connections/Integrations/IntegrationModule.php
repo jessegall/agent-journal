@@ -38,6 +38,17 @@ final readonly class IntegrationModule
             ?? throw IntegrationRefused::field($this->key(), '/actions', "it declares no operation {$operation}");
     }
 
+    /**
+     * The fixed Git user name the module's Git host takes with an account token; a module without Git reads none.
+     */
+    public function gitUsername(): string
+    {
+        $git = $this->definition->git
+            ?? throw IntegrationRefused::field($this->key(), '/git', 'it declares no Git access');
+
+        return $git->username;
+    }
+
     public function revokeProfile(): RevokeProfile
     {
         return $this->definition->auth->revoke->profile;
