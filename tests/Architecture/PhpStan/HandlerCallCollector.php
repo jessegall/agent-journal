@@ -170,7 +170,7 @@ final class HandlerCallCollector implements Collector
         $targets = [];
 
         foreach ($classes as $class) {
-            if ($class->isAnonymous()) {
+            if ($class->isAnonymous() || Reflector::find($class->getName())->isEmpty()) {
                 continue;
             }
 

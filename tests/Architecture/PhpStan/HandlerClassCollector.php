@@ -35,8 +35,8 @@ final class HandlerClassCollector implements Collector
     {
         $class = $node->getClassReflection();
 
-        // An anonymous class is never a handler or a state, and only PHPStan can name it.
-        if ($class->isAnonymous()) {
+        // An anonymous class, or a class no autoloader finds, is never a handler or a state the bus can build.
+        if ($class->isAnonymous() || Reflector::find($class->getName())->isEmpty()) {
             return null;
         }
 
