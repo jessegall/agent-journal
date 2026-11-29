@@ -17,6 +17,7 @@ use App\Connections\Data\FileThreadData;
 use App\Connections\Data\FileWindowData;
 use App\Connections\Data\InstallAttemptListData;
 use App\Connections\Data\InstallAttemptRowData;
+use App\Connections\Data\IntegrationServiceData;
 use App\Connections\Data\JoinTargetData;
 use App\Connections\Data\ProjectBindingRowData;
 use App\Connections\Data\ProjectPaneData;
@@ -31,10 +32,13 @@ use App\Connections\Enums\CommandRunStatus;
 use App\Connections\Enums\ConnectionAuditActor;
 use App\Connections\Enums\ConnectionAuditType;
 use App\Connections\Enums\FileWindowStatus;
+use App\Connections\IntegrationsEnabledCheck;
 use App\Declarations\Page;
 use App\Http\Pages\ConnectProjectPageBuilder;
 use App\Http\Pages\DeviceApprovalPageBuilder;
 use App\Http\Pages\FilePageBuilder;
+use App\Http\Pages\Integrations\IntegrationPageBuilder;
+use App\Http\Pages\Integrations\IntegrationPageData;
 use App\Http\Pages\ProjectPageBuilder;
 use App\Http\Windows\FileWindowBuilder;
 use App\Http\Windows\ProjectWindowBuilder;
@@ -88,6 +92,17 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
                 ->finish()
                 ->at('devices/{code}')
                 ->visibleWhen(ConnectionsOwnerCheck::class),
+            // Declared, but shown only once integrations are switched on; no navigation leads to it yet.
+            Page::build()
+                ->key('integrations')
+                ->title('Integrations')
+                ->icon(Icon::Connections)
+                ->pageType(IntegrationPageData::class)
+                ->pageBuilder(IntegrationPageBuilder::class)
+                ->component('IntegrationPage.vue')
+                ->finish()
+                ->at('integrations')
+                ->visibleWhen(IntegrationsEnabledCheck::class),
             Page::build()
                 ->key('project')
                 ->title('Project')
@@ -133,6 +148,8 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
         return [
             FilePaneData::class,
             ProjectPaneData::class,
+            IntegrationPageData::class,
+            IntegrationServiceData::class,
             BindingListData::class,
             BindingProviderData::class,
             ConnectProjectWindowData::class,

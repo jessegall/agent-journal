@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "type": "package",
+    "path": "."
+  },
+  "key": "linear",
+  "issuer": "{web}",
+  "label": "Linear",
+  "provider": "App\\Connections\\Integrations\\ManifestProvider",
+  "auth": {
+    "registration": "linear_prefill",
+    "authorize": "{web}/oauth/authorize",
+    "token": "{api}/oauth/token",
+    "revoke": {
+      "profile": "form_token",
+      "url": "{api}/oauth/revoke"
+    },
+    "scopes": [
+      "read"
+    ],
+    "scopeSeparator": ",",
+    "pkce": "S256"
+  },
+  "identity": {
+    "profile": "graphql",
+    "endpoint": "{api}/graphql",
+    "query": "{ viewer { id name organization { id name } } }",
+    "bindings": {
+      "subject": "/data/viewer/id",
+      "label": "/data/viewer/name",
+      "tenant": "/data/viewer/organization/id"
+    }
+  },
+  "capabilities": [
+    "issue.read"
+  ],
+  "addresses": {
+    "defaultBase": "https://linear.app",
+    "hosted": {
+      "web": "{base}",
+      "api": "https://api.linear.app"
+    }
+  },
+  "registrationRoutes": {
+    "setup": "{web}/settings/api/applications/new"
+  },
+  "actions": [
+    {
+      "key": "issue.lookup",
+      "capability": "issue.read",
+      "inputs": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true
+        }
+      ],
+      "endpoint": {
+        "base": "{api}",
+        "path": "/graphql",
+        "method": "POST"
+      },
+      "body": {
+        "query": "query Issue($id: String!) { issue(id: $id) { id identifier title } }",
+        "variables": {
+          "id": {
+            "input": "id"
+          }
+        }
+      },
+      "outputs": {
+        "id": {
+          "pointer": "/data/issue/id",
+          "type": "string"
+        },
+        "identifier": {
+          "pointer": "/data/issue/identifier",
+          "type": "string"
+        },
+        "title": {
+          "pointer": "/data/issue/title",
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

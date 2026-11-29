@@ -76,9 +76,6 @@ final readonly class DomainRegistry
             self::refuseCycleFrom($domainsByName, $entry, []);
         }
 
-        foreach ($domainsByName as $entry) {
-        }
-
         return new self($domainsByName);
     }
 

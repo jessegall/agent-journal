@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "type": "package",
+    "path": "."
+  },
+  "key": "gitlab",
+  "issuer": "{web}",
+  "label": "GitLab",
+  "provider": "App\\Connections\\Integrations\\ManifestProvider",
+  "auth": {
+    "registration": "registered_client",
+    "authorize": "{web}/oauth/authorize",
+    "token": "{web}/oauth/token",
+    "revoke": {
+      "profile": "form_client_token",
+      "url": "{web}/oauth/revoke"
+    },
+    "scopes": [
+      "read_user",
+      "read_repository"
+    ],
+    "scopeSeparator": " ",
+    "pkce": "S256"
+  },
+  "identity": {
+    "profile": "json_get",
+    "endpoint": "{api}/user",
+    "bindings": {
+      "subject": "/id",
+      "label": "/username"
+    }
+  },
+  "capabilities": [
+    "repository.read"
+  ],
+  "git": {
+    "username": "oauth2",
+    "base": "{web}"
+  },
+  "addresses": {
+    "defaultBase": "https://gitlab.com",
+    "hosted": {
+      "web": "{base}",
+      "api": "{base}/api/v4"
+    },
+    "selfHosted": {
+      "web": "{base}",
+      "api": "{base}/api/v4"
+    }
+  },
+  "registrationRoutes": {
+    "setup": "{web}/-/user_settings/applications"
+  }
+}

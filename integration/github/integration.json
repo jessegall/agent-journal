@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "type": "package",
+    "path": "."
+  },
+  "key": "github",
+  "issuer": "{web}",
+  "label": "GitHub",
+  "provider": "App\\Connections\\Integrations\\ManifestProvider",
+  "auth": {
+    "registration": "github_manifest",
+    "authorize": "{web}/login/oauth/authorize",
+    "token": "{web}/login/oauth/access_token",
+    "revoke": {
+      "profile": "github_grant",
+      "url": "{api}/applications/{client_id}/grant"
+    },
+    "scopes": [],
+    "scopeSeparator": " ",
+    "pkce": "S256",
+    "permissions": {
+      "contents": "read"
+    }
+  },
+  "identity": {
+    "profile": "json_get",
+    "endpoint": "{api}/user",
+    "bindings": {
+      "subject": "/id",
+      "label": "/login"
+    }
+  },
+  "capabilities": [
+    "repository.read"
+  ],
+  "git": {
+    "username": "x-access-token",
+    "base": "{web}"
+  },
+  "addresses": {
+    "defaultBase": "https://github.com",
+    "hosted": {
+      "web": "{base}",
+      "api": "https://api.github.com"
+    },
+    "selfHosted": {
+      "web": "{base}",
+      "api": "{base}/api/v3"
+    }
+  },
+  "registrationRoutes": {
+    "personal": "{web}/settings/apps/new",
+    "organization": "{web}/organizations/{organization}/settings/apps/new",
+    "conversion": "{api}/app-manifests/{code}/conversions",
+    "install": "{web}/apps/{slug}/installations/new",
+    "installations": "{api}/user/installations",
+    "repositories": "{api}/user/installations/{id}/repositories"
+  }
+}

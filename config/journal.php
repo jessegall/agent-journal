@@ -580,6 +580,35 @@ return [
         'context_budget_characters' => (int) env('HOOK_CONTEXT_BUDGET_CHARACTERS', 8000),
     ],
 
+    'integrations' => [
+        /*
+        |--------------------------------------------------------------------------
+        | Trusted Instances
+        |--------------------------------------------------------------------------
+        |
+        | The self-hosted service installations on a private network that the
+        | operator lets integration credentials reach. Each names its exact host,
+        | port, path prefix and network range; any other private, loopback,
+        | link-local or metadata address is always refused.
+        |
+        */
+
+        'trusted_instances' => [],
+
+        /*
+        |--------------------------------------------------------------------------
+        | Enabled
+        |--------------------------------------------------------------------------
+        |
+        | Whether the Integrations page and its Connect actions are offered. It
+        | stays off until each provider's real connection has been tried, and
+        | while it is off the anonymous Git import works as before.
+        |
+        */
+
+        'enabled' => (bool) env('JOURNAL_INTEGRATIONS_ENABLED', false),
+    ],
+
     'operations' => [
         /*
         |--------------------------------------------------------------------------

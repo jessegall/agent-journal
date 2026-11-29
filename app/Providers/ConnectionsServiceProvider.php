@@ -14,6 +14,10 @@ use App\Agents\Enums\AccessType;
 use App\Bus\JournalCommands;
 use App\Bus\JournalRoutes;
 use App\Concerns\LoadsCoreRoutes;
+use App\Connections\Integrations\IntegrationRegistry;
+use App\Connections\Integrations\ManifestProvider;
+use App\Connections\Integrations\ModuleInstaller;
+use App\Connections\Integrations\ModuleLoader;
 use App\Hosts\Commands\CleanupHostInstructions\CleanupHostInstructionsCommand;
 use App\Hosts\Commands\MarkFailedUpgrades\MarkFailedUpgradesCommand;
 use App\Hosts\Commands\MarkSilentHosts\MarkSilentHostsCommand;
@@ -54,6 +58,7 @@ use App\Records\Contracts\RecordProviderRegistration;
 use App\Resolvers\AgentDirectory;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -73,6 +78,12 @@ final class ConnectionsServiceProvider extends ServiceProvider
 
         // Each purpose of process the journal drives has its process driver; a test adds its mock drivers.
         $this->app->singleton(ProcessDriverFactory::class, fn ($app) => ProcessDriverFactory::journalDrivers($app));
+
+        // The integration modules shipped in integration/ and the active installed ones, checked together once per process.
+        $this->app->singleton(IntegrationRegistry::class, fn (Application $app) => IntegrationRegistry::of(
+            [...$app->make(ModuleLoader::class)->shipped(), ...$app->make(ModuleInstaller::class)->definitions()],
+            $app->make(ManifestProvider::class),
+        ));
 
         $this->app->singleton(WorkerLease::class);
         $this->app->bind(HostOperatorAccessContract::class, HostOperatorAccess::class);

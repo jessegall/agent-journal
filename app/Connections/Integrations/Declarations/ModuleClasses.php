@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Connections\Integrations\Declarations;
+
+use App\Connections\Integrations\ManifestFields;
+use App\Connections\Integrations\ManifestProvider;
+use Illuminate\Support\Str;
+
+/**
+ * The PHP classes a module may name: its own, in JournalIntegrations followed by its key in studly case, and as its
+ * provider also the journal's shared ManifestProvider.
+ */
+final class ModuleClasses
+{
+    public static function namespaceOf(string $moduleKey): string
+    {
+        return 'JournalIntegrations\\'.Str::studly($moduleKey).'\\';
+    }
+
+    /**
+     * @return class-string
+     */
+    public static function in(ManifestFields $fields, string $name, string $namespace): string
+    {
+        $class = $fields->matching($name, '~^[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)+$~', 'a PHP class name');
+
+        if (! str_starts_with($class, $namespace)) {
+            throw $fields->refusal($name, "it is not a class of the module's namespace {$namespace}");
+        }
+
+        /** @var class-string $class */
+        return $class;
+    }
+
+    /**
+     * @return class-string
+     */
+    public static function provider(ManifestFields $fields, string $namespace): string
+    {
+        return $fields->string('provider') === ManifestProvider::class
+            ? ManifestProvider::class
+            : self::in($fields, 'provider', $namespace);
+    }
+}
