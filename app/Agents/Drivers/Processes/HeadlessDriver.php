@@ -40,8 +40,7 @@ use App\Values\UsageWindowReading;
 /**
  * Drives one headless turn: a pipe process opened for one request, whose prompt is in its argv. It closes the turn's
  * input, reads the result and usage from what the process prints, signals or stops the process for an interrupt or a
- * stop, and reports the turn's request, and each interrupt, with what the host saw when the process ended; each report
- * names the attempt the turn was opened for, and none is sent once a later attempt replaced it.
+ * stop, and reports the turn's request, and each interrupt, with what the host saw when the process ended.
  */
 final class HeadlessDriver implements ProcessDriver
 {

@@ -27,10 +27,8 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * The sources give each subject the problem the clock table prescribes: a genuine failure past a minute is a link
- * error, a contained host quiet for two minutes a warning, a host on another release a warning, an installation
- * service the updater gave up on an error; heartbeat silence is none, and missing evidence is unavailable, never
- * absent.
+ * The sources give each subject the problem the clock table prescribes: a failure past a minute is an error, a quiet
+ * contained host or another release a warning, a service given up on an error; missing evidence is unavailable.
  */
 #[TestsMachinery(ProblemSources::class)]
 final class ProblemSourcesTest extends TestCase

@@ -7,14 +7,17 @@ defineProps<{ count: number; step: number }>();
 </script>
 
 <template>
-    <span class="flex items-center gap-1" :aria-label="`Step ${step} of ${count}`">
-        <template v-for="bar in count" :key="bar">
-            <i
-                data-step-bar
-                :data-done="bar <= step"
-                class="block h-[3px] w-5 rounded-[2px]"
-                :class="bar <= step ? 'bg-brand' : 'bg-border-2'"
-            />
-        </template>
-    </span>
+  <span
+    class="flex items-center gap-1"
+    :aria-label="`Step ${step} of ${count}`"
+  >
+    <template v-for="bar in count" :key="bar">
+      <i
+        data-step-bar
+        :data-done="bar <= step"
+        class="block h-[3px] w-5 rounded-[2px]"
+        :class="bar <= step ? 'bg-brand' : 'bg-border-2'"
+      />
+    </template>
+  </span>
 </template>

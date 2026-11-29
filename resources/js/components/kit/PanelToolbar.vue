@@ -8,12 +8,16 @@ defineProps<{ label: string }>();
 </script>
 
 <template>
-    <div role="toolbar" :aria-label="label" class="flex h-8 shrink-0 items-center gap-2 border-b border-line pr-2.5 pl-3">
-        <slot />
-        <template v-if="$slots.actions">
-            <div class="ml-auto flex items-center gap-1.5">
-                <slot name="actions" />
-            </div>
-        </template>
-    </div>
+  <div
+    role="toolbar"
+    :aria-label="label"
+    class="flex h-8 shrink-0 items-center gap-2 border-b border-line pr-2.5 pl-3"
+  >
+    <slot />
+    <template v-if="$slots.actions">
+      <div class="ml-auto flex items-center gap-1.5">
+        <slot name="actions" />
+      </div>
+    </template>
+  </div>
 </template>

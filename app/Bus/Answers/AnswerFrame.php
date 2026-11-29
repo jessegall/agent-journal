@@ -41,8 +41,7 @@ final readonly class AnswerFrame
             $part instanceof AfterCommit => $this->acceptFact($part->event, $part, $slot),
             $part instanceof Event => $this->acceptFact($part, $part, $slot),
             $part instanceof AgentState => $this->acceptState($part, $slot),
-            $part instanceof Decision, $part instanceof ContextLine, $part instanceof MessageLine
-                => $this->acceptControl($part, $slot),
+            $part instanceof Decision, $part instanceof ContextLine, $part instanceof MessageLine => $this->acceptControl($part, $slot),
             default => $this->acceptValue($part, $slot),
         };
     }

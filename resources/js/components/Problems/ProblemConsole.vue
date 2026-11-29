@@ -13,10 +13,9 @@ import type { ProblemHelpChoice, ProblemHistory } from "./problemTypes";
 import { useProblems } from "./useProblems";
 
 /**
- * Problems for the owner: the pill, and the console it opens, newest first, the filters above three open problems,
- * Fix all for what the journal can fix now, then the collapsed Cleared, Fixed for you and Ignored groups in the same
- * scroll, one open at a time; the Fix known problems myself switch in its foot. Up and Down move between rows, and the
- * picker opened from a row suspends the console until it closes.
+ * Problems for the owner: the pill, and the console it opens, newest first, the filters above three open problems, Fix
+ * all for what the journal can fix now, then the collapsed Cleared, Fixed for you and Ignored groups in the same
+ * scroll, one open at a time; the Fix known problems myself switch in its bottom.
  */
 const problems = useProblems();
 const {
@@ -31,7 +30,7 @@ const {
   ping,
   error,
   busy,
-  chatUrl,
+  conversationUrl,
 } = problems;
 const rows = useTemplateRef<HTMLElement>("rows");
 const heading = useTemplateRef<HTMLElement>("heading");
@@ -169,7 +168,7 @@ function ask(choice: ProblemHelpChoice, note: string): void {
         >
           {{ error }}
         </p>
-        <Link v-if="chatUrl" :href="chatUrl" class="text-small"
+        <Link v-if="conversationUrl" :href="conversationUrl" class="text-small"
           >Open the chat</Link
         >
         <p

@@ -7,14 +7,14 @@ defineProps<{ lines: string[]; label: string }>();
 </script>
 
 <template>
-    <ul
-        :aria-label="label"
-        class="m-0 ml-[calc(var(--spacing)*17.25)] list-none border-l border-line py-1 pl-2.5 text-badge text-text-3"
-    >
-        <template v-for="line in lines" :key="line">
-            <li class="py-0.5 [overflow-wrap:anywhere]">
-                <slot :line="line">{{ line }}</slot>
-            </li>
-        </template>
-    </ul>
+  <ul
+    :aria-label="label"
+    class="m-0 ml-[calc(var(--spacing)*17.25)] list-none border-l border-line py-1 pl-2.5 text-badge text-text-3"
+  >
+    <template v-for="line in lines" :key="line">
+      <li class="py-0.5 [overflow-wrap:anywhere]">
+        <slot :line="line">{{ line }}</slot>
+      </li>
+    </template>
+  </ul>
 </template>

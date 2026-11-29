@@ -26,10 +26,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * The owner's choices decide what the journal may repair: the switch starts on, an ignore always wins and holds only
- * while the fingerprint it was made on stays, a rule fixes its type with the switch off, and the owner's own Fix
- * needs only that the problem is not hidden (stories 'An owner ignores a warning', 'A diagnostic changes on an
- * ignored warning', 'A diagnostic repeats with a new timestamp', 'A first-time owner encounters an eligible fault').
+ * The owner's choices decide what the journal may repair.
  */
 #[TestsMachinery(ProblemPreferences::class)]
 final class ProblemPreferencesTest extends TestCase

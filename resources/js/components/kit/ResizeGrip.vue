@@ -9,30 +9,32 @@ let last = { x: 0, y: 0 };
 let holding = false;
 
 function press(event: PointerEvent): void {
-    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
-    last = { x: event.clientX, y: event.clientY };
-    holding = true;
+  (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+  last = { x: event.clientX, y: event.clientY };
+  holding = true;
 }
 
 function drag(event: PointerEvent): void {
-    if (!holding) {
-        return;
-    }
+  if (!holding) {
+    return;
+  }
 
-    emit('resize', event.clientX - last.x, event.clientY - last.y);
-    last = { x: event.clientX, y: event.clientY };
+  emit("resize", event.clientX - last.x, event.clientY - last.y);
+  last = { x: event.clientX, y: event.clientY };
 }
 </script>
 
 <template>
-    <div
-        aria-hidden="true"
-        class="absolute right-0 bottom-0 size-4 cursor-nwse-resize touch-none"
-        @pointerdown="press"
-        @pointermove="drag"
-        @pointerup="holding = false"
-        @pointercancel="holding = false"
-    >
-        <span class="absolute right-1 bottom-1 size-[7px] border-r-[1.5px] border-b-[1.5px] border-border-3" />
-    </div>
+  <div
+    aria-hidden="true"
+    class="absolute right-0 bottom-0 size-4 cursor-nwse-resize touch-none"
+    @pointerdown="press"
+    @pointermove="drag"
+    @pointerup="holding = false"
+    @pointercancel="holding = false"
+  >
+    <span
+      class="absolute right-1 bottom-1 size-[7px] border-r-[1.5px] border-b-[1.5px] border-border-3"
+    />
+  </div>
 </template>

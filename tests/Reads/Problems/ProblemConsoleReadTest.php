@@ -30,10 +30,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * The owner reads the console by SQL counts and stable pages: open errors and warnings apart from hidden ones, the
- * history groups, 25 rows a page with the id breaking ties, cursors bound to their list, the changes after a cursor
- * with a gap when older ones were pruned, and nothing at all for anyone else (stories 'An owner opens a journal with
- * many problems', 'An owner filters a crowded console', 'An operator looks up yesterday's recovery').
+ * The owner reads the console by SQL counts and stable pages.
  */
 #[TestsRead(ProblemConsoleRead::class)]
 final class ProblemConsoleReadTest extends TestCase

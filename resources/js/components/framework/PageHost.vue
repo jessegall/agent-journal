@@ -35,7 +35,12 @@ const keptData = ref<unknown>();
 watch(
   [() => props.page, () => visit.url?.split("?")[0], () => viewer.value?.id],
   ([result, path, actor], old) => {
-    if (path !== old?.[1] || actor !== old?.[2] || result.status === "denied" || result.status === "unavailable") {
+    if (
+      path !== old?.[1] ||
+      actor !== old?.[2] ||
+      result.status === "denied" ||
+      result.status === "unavailable"
+    ) {
       keptData.value = undefined;
     }
 

@@ -44,7 +44,7 @@ final readonly class ProblemHelp
 
     /**
      * One page of the agents the owner may hand a problem to, matched by name then id, each with its state and the
-     * session it runs; the new agent's start choices only when asked. Without Chat, or for anyone but the owner, the
+     * session it runs; the new agent's start choices only when asked. Without the conversation domain, or for anyone but the owner, the
      * picker is refused before any read.
      *
      * @throws ProblemRefused

@@ -13,15 +13,17 @@ import type { AgentOptionData } from "@generated/types/chat";
 import { agentStateOf } from "../../../sessionLooks";
 import { useOpenChats } from "../../../composables/useOpenChats";
 import ChatLayoutPicker from "./ChatLayoutPicker.vue";
-import { onChatChoiceRequest, onNewChatRequest, requestChatList } from "../../../composables/useChatBarAsks";
+import {
+  onChatChoiceRequest,
+  onNewChatRequest,
+  requestChatList,
+} from "../../../composables/useChatBarAsks";
 import { chooseHomeChat } from "../../../chatChoice";
 import NewChatDialog from "./NewChatDialog.vue";
 
 /**
  * The open chats in Home's one chat bar, so the user moves between several agents: each tab shows the agent, its state
- * and unread count, the chosen one a caret that opens the chat list, and closing one leaves the agent working. New chat
- * (Option+N) opens the dialog that chooses what the new chat starts on, and one icon picks how many chats show side by
- * side.
+ * and unread count, the chosen one a caret that opens the chat list, and closing one leaves the agent working.
  */
 const props = defineProps<{
   agents: AgentOptionData[];
@@ -36,7 +38,9 @@ const openChats = useOpenChats(viewerId);
 const closed = ref<{ agent: AgentOptionData; place: number } | null>(null);
 
 const tabs = computed(() =>
-  openChats.chats.agentIds.flatMap((id) => props.agents.filter((agent) => agent.id === id && !agent.isRetired)),
+  openChats.chats.agentIds.flatMap((id) =>
+    props.agents.filter((agent) => agent.id === id && !agent.isRetired),
+  ),
 );
 
 // The chat shown is always open as a tab, and the most recently used.
@@ -116,19 +120,26 @@ function startedNewChat(agentId: string): void {
 onNewChatRequest(openNewChat);
 
 function openOnShortcut(event: KeyboardEvent): void {
-  if (event.altKey && !event.metaKey && !event.ctrlKey && event.code === "KeyN") {
+  if (
+    event.altKey &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    event.code === "KeyN"
+  ) {
     event.preventDefault();
     openNewChat();
   }
 }
-
 
 onMounted(() => window.addEventListener("keydown", openOnShortcut));
 onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
 </script>
 
 <template>
-  <div class="@container/bar flex h-full w-full min-w-0 items-stretch gap-1" data-chat-tabs>
+  <div
+    class="@container/bar flex h-full w-full min-w-0 items-stretch gap-1"
+    data-chat-tabs
+  >
     <Tabs
       variant="bare"
       label="Open chats"
@@ -140,7 +151,11 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
         <template v-for="agent in tabs" :key="agent.id">
           <div
             class="group/tab flex max-w-[220px] flex-none items-center gap-1.5 border-r border-line px-2.5 text-small"
-            :class="agent.id === selectedAgentId ? 'bg-bg text-text' : 'text-text-2 hover:bg-hover'"
+            :class="
+              agent.id === selectedAgentId
+                ? 'bg-bg text-text'
+                : 'text-text-2 hover:bg-hover'
+            "
           >
             <Tab
               bare
@@ -149,15 +164,26 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
               :id="tabId(agent)"
               :data-chat-tab="agent.id"
               class="flex min-w-0 items-center gap-1.5 whitespace-nowrap"
-              :class="columnAgentIds.includes(agent.id) && 'underline underline-offset-4'"
+              :class="
+                columnAgentIds.includes(agent.id) &&
+                'underline underline-offset-4'
+              "
               @keydown.delete.prevent="close(agent)"
             >
-              <DriverMark :driver="agent.sessionDriver ?? ''" :size="12" :state="agentStateOf(agent)" />
-              <span class="min-w-0 truncate">{{ agent.isMain ? `${agent.name} · main` : agent.name }}</span>
+              <DriverMark
+                :driver="agent.sessionDriver ?? ''"
+                :size="12"
+                :state="agentStateOf(agent)"
+              />
+              <span class="min-w-0 truncate">{{
+                agent.isMain ? `${agent.name} · main` : agent.name
+              }}</span>
               <template v-if="agent.unreadCount > 0">
-                <span class="font-medium text-text" :aria-label="`${agent.unreadCount} unread`">{{
-                  agent.unreadCount
-                }}</span>
+                <span
+                  class="font-medium text-text"
+                  :aria-label="`${agent.unreadCount} unread`"
+                  >{{ agent.unreadCount }}</span
+                >
               </template>
             </Tab>
             <template v-if="agent.id === selectedAgentId">

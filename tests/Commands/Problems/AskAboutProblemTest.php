@@ -29,9 +29,7 @@ use Tests\TestCase;
 
 /**
  * The owner hands a problem to an agent in their pair chat: one plain message with the problem and the note, the
- * problem linked to that chat, the chat's route answered; a retry or a second tab on the same version gets the same
- * chat and no second message, a stale version or a retired agent is refused with nothing committed, and without Chat
- * nothing is made at all (doc section 27). Chat is booted, as the handoff is written in its pair chat.
+ * problem linked to that chat, the chat's route answered.
  */
 #[TestsCommand(AskAboutProblemCommand::class)]
 final class AskAboutProblemTest extends TestCase

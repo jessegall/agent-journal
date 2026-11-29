@@ -132,7 +132,7 @@ final class StateEventDeliveryTest extends TestCase
             $targets,
             fn () => $dispatcher->dispatch(new NoteWritten(ordinary: [new RecordNoteEffectCommand('watching')])),
         ));
-        // Every stack's bottom hears a process opened; the audience is every live stack.
+        // Every stack's bottom listens for a process opened; the audience is every live stack.
         ReadMeter::ofCurrentScope()->measure('a process opened', fn () => $scope->admit(
             $targets,
             fn () => $dispatcher->dispatch(new HostProcessOpened(TestIds::of(77), null, $this->target->sessionId)),

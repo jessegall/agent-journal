@@ -9,10 +9,7 @@ use Tests\Support\Installation\MockInstallation;
 use Tests\TestCase;
 
 /**
- * The updater's supervisor (.docker/updater/heal.sh) run for real against the mock Docker: a service that stopped
- * or turned unhealthy is started again, a step that failed runs again, a fault that does not heal is tried a bounded
- * number of times, and after the heals a fresh probe is published whole as storage/installation/faults.json, version
- * 1, one row per configured service; a failed or malformed probe leaves the previous snapshot in place.
+ * The updater's supervisor (.docker/updater/heal.sh) run for real against the mock Docker.
  */
 #[OverTheWire]
 final class HealTest extends TestCase

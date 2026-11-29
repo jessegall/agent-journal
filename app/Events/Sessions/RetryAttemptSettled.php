@@ -8,7 +8,7 @@ use App\Agents\Drivers\Enums\RetryOutcome;
 use App\Navigation\Contracts\ClientUpdate;
 
 /**
- * A retry recorded its outcome, with the session it belongs to, so the open chat and its technical details read
+ * A retry recorded its outcome, with the session it belongs to, so the open conversation and its technical details read
  * their retry lines again; no session when the retried work has no runtime.
  */
 final readonly class RetryAttemptSettled implements ClientUpdate, SessionEvent

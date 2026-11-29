@@ -12,7 +12,7 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Problems\Commands\LinkProblemHandoffMessage\LinkProblemHandoffMessageCommand;
 
 /**
- * Once a handoff commits, sends its one message in the chat, under a key of the handoff's request so a retry sends it
+ * Once a handoff commits, sends its one message in the conversation, under a key of the handoff's request so a retry sends it
  * once, and links the problem to that message.
  */
 final readonly class SendProblemHandoff implements Listener

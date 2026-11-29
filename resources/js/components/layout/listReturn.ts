@@ -1,6 +1,10 @@
-import { forgetStored, keepStoredJson, readStoredJson } from '@/composables/browserStorage';
+import {
+  forgetStored,
+  keepStoredJson,
+  readStoredJson,
+} from "@/composables/browserStorage";
 
-const STORAGE_KEY = 'journal.list-return';
+const STORAGE_KEY = "journal.list-return";
 
 type ListReturn = { address: string; rowKey: string };
 
@@ -9,7 +13,10 @@ type ListReturn = { address: string; rowKey: string };
  * row its focus again.
  */
 export function rememberRow(address: string, rowKey: string): void {
-    keepStoredJson('session', STORAGE_KEY, { address, rowKey } satisfies ListReturn);
+  keepStoredJson("session", STORAGE_KEY, {
+    address,
+    rowKey,
+  } satisfies ListReturn);
 }
 
 /**
@@ -17,29 +24,37 @@ export function rememberRow(address: string, rowKey: string): void {
  * heading. A list that was not left through a row is left alone.
  */
 export function restoreRow(list: HTMLElement, address: string): void {
-    const remembered = readStoredJson<ListReturn>('session', STORAGE_KEY, (decoded) =>
-        typeof decoded === 'object' && decoded !== null && 'address' in decoded && 'rowKey' in decoded
-            ? (decoded as ListReturn)
-            : null,
-    );
+  const remembered = readStoredJson<ListReturn>(
+    "session",
+    STORAGE_KEY,
+    (decoded) =>
+      typeof decoded === "object" &&
+      decoded !== null &&
+      "address" in decoded &&
+      "rowKey" in decoded
+        ? (decoded as ListReturn)
+        : null,
+  );
 
-    if (remembered === null || remembered.address !== address) {
-        return;
-    }
+  if (remembered === null || remembered.address !== address) {
+    return;
+  }
 
-    forgetStored('session', STORAGE_KEY);
+  forgetStored("session", STORAGE_KEY);
 
-    const row = [...list.querySelectorAll<HTMLElement>('[data-row-key]')].find(
-        (candidate) => candidate.dataset.rowKey === remembered.rowKey,
-    );
-    const heading = document.querySelector<HTMLElement>('[data-layout-box="page-head"] h2');
+  const row = [...list.querySelectorAll<HTMLElement>("[data-row-key]")].find(
+    (candidate) => candidate.dataset.rowKey === remembered.rowKey,
+  );
+  const heading = document.querySelector<HTMLElement>(
+    '[data-layout-box="page-head"] h2',
+  );
 
-    if (row !== undefined) {
-        row.focus();
+  if (row !== undefined) {
+    row.focus();
 
-        return;
-    }
+    return;
+  }
 
-    heading?.setAttribute('tabindex', '-1');
-    heading?.focus();
+  heading?.setAttribute("tabindex", "-1");
+  heading?.focus();
 }

@@ -6,11 +6,11 @@ namespace App\Problems;
 
 use App\Problems\Contracts\ProblemConversation;
 use App\Problems\Exceptions\ProblemRefused;
-use App\Problems\Values\ProblemChat;
+use App\Problems\Values\ProblemHandoffConversation;
 use App\Support\ActorReference;
 
 /**
- * The conversation while Chat is not installed: every call refuses before an agent or a message is made.
+ * The conversation while the conversation domain is not installed: every call refuses before an agent or a message is made.
  */
 final readonly class UnavailableConversation implements ProblemConversation
 {
@@ -21,16 +21,16 @@ final readonly class UnavailableConversation implements ProblemConversation
 
     public function assertAvailable(): void
     {
-        throw ProblemRefused::withoutChat();
+        throw ProblemRefused::withoutConversation();
     }
 
-    public function pairWith(ActorReference $recipient): ProblemChat
+    public function pairWith(ActorReference $recipient): ProblemHandoffConversation
     {
-        throw ProblemRefused::withoutChat();
+        throw ProblemRefused::withoutConversation();
     }
 
     public function authorizedUrl(string $inboxId): string
     {
-        throw ProblemRefused::withoutChat();
+        throw ProblemRefused::withoutConversation();
     }
 }

@@ -8,7 +8,10 @@ withDefaults(defineProps<{ flush?: boolean }>(), { flush: false });
 </script>
 
 <template>
-    <div class="min-h-0 flex-1 overflow-y-auto" :class="{ 'px-4 py-3.5': !flush }">
-        <slot />
-    </div>
+  <div
+    class="min-h-0 flex-1 overflow-y-auto"
+    :class="{ 'px-4 py-3.5': !flush }"
+  >
+    <slot />
+  </div>
 </template>

@@ -15,9 +15,8 @@ import StartChoiceFields from "./StartChoiceFields.vue";
 
 /**
  * New chat: a new main agent, chosen before anything is made, on a signed-in driver, its account when there are
- * several, the model and the effort (the last new chat's choice preselected), with an optional title and first
- * message. Start makes the chat and starts its agent in one request, so a refused start makes nothing and keeps every
- * choice; Cancel, Esc or a click outside close it and make nothing.
+ * several, the model and the effort (the last new chat's choice preselected), with an optional title and first message.
+ * Start makes the chat and starts its agent in one request, so a refused start makes nothing and keeps every choice.
  */
 const props = defineProps<{ open: boolean; agentName: string }>();
 const emit = defineEmits<{ close: []; started: [agentId: string] }>();
@@ -34,7 +33,11 @@ const refusal = ref<string | null>(null);
 let requestId = newRequestId();
 
 const summary = computed(() =>
-  [choice.chosen.value?.label, choice.model.value, choice.effort.value && `${choice.effort.value} effort`]
+  [
+    choice.chosen.value?.label,
+    choice.model.value,
+    choice.effort.value && `${choice.effort.value} effort`,
+  ]
     .filter(Boolean)
     .join(" · "),
 );
@@ -87,8 +90,12 @@ function start(): void {
           emit("started", flash.createdAgentId);
         }
       },
-      onRefused: (reason) => refuse(`${reason ?? "The chat could not be started"}. Nothing was made.`),
-      onUncertain: () => refuse("We could not confirm the chat started; look in the chat list."),
+      onRefused: (reason) =>
+        refuse(
+          `${reason ?? "The chat could not be started"}. Nothing was made.`,
+        ),
+      onUncertain: () =>
+        refuse("We could not confirm the chat started; look in the chat list."),
       onFinish: () => (isStarting.value = false),
     },
   );
@@ -103,19 +110,35 @@ function startFromAnywhere(event: KeyboardEvent): void {
 </script>
 
 <template>
-  <Dialog :open="props.open" title="New chat" size="lg" mobile-sheet @close="close">
+  <Dialog
+    :open="props.open"
+    title="New chat"
+    size="lg"
+    mobile-sheet
+    @close="close"
+  >
     <div class="space-y-3" data-new-chat-dialog @keydown="startFromAnywhere">
-      <p class="m-0 text-small text-text-3">With a new main agent · it becomes {{ agentName }}</p>
+      <p class="m-0 text-small text-text-3">
+        With a new main agent · it becomes {{ agentName }}
+      </p>
       <template v-if="choice.startable.value.length === 0">
         <div class="flex items-center gap-2.5" data-no-account>
           <Icon name="users" :size="14" />
-          <b class="text-title font-medium text-text">No account is signed in</b>
+          <b class="text-title font-medium text-text"
+            >No account is signed in</b
+          >
           <span class="flex-1"></span>
-          <Button variant="primary" :href="accountsPage.url()" data-add-account>Add an account</Button>
+          <Button variant="primary" :href="accountsPage.url()" data-add-account
+            >Add an account</Button
+          >
         </div>
       </template>
       <template v-else>
-        <StartChoiceFields :choice="choice" :disabled="isStarting" @submit="start" />
+        <StartChoiceFields
+          :choice="choice"
+          :disabled="isStarting"
+          @submit="start"
+        />
       </template>
       <label class="block text-small text-text-3">
         Title (optional)
@@ -138,15 +161,26 @@ function startFromAnywhere(event: KeyboardEvent): void {
           data-new-chat-message
         />
       </label>
-      <p v-if="refusal" class="m-0 flex items-center gap-1.5 text-small text-danger" role="alert" data-new-chat-refusal>
+      <p
+        v-if="refusal"
+        class="m-0 flex items-center gap-1.5 text-small text-danger"
+        role="alert"
+        data-new-chat-refusal
+      >
         <Icon name="alert" :size="14" />{{ refusal }}
       </p>
     </div>
     <template #footer>
-      <span class="flex-1 text-small text-text-3" :role="isStarting ? 'status' : undefined">{{
-        isStarting ? "Making the chat and starting its agent…" : summary
-      }}</span>
-      <Button :disabled="isStarting" data-new-chat-cancel @click="close">Cancel</Button>
+      <span
+        class="flex-1 text-small text-text-3"
+        :role="isStarting ? 'status' : undefined"
+        >{{
+          isStarting ? "Making the chat and starting its agent…" : summary
+        }}</span
+      >
+      <Button :disabled="isStarting" data-new-chat-cancel @click="close"
+        >Cancel</Button
+      >
       <Button
         variant="primary"
         :pending="isStarting"

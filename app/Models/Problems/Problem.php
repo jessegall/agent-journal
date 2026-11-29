@@ -219,7 +219,7 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
     }
 
     /**
-     * The owner handed the occurrence to an agent: the chat it went to and the request that sent it; its message is
+     * The owner handed the occurrence to an agent: the conversation it went to and the request that sent it; its message is
      * linked once it went out.
      */
     public function handOff(ActorReference $recipient, string $inboxId, string $requestKey): void
@@ -233,7 +233,7 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
     }
 
     /**
-     * The handoff's message went out in the chat; the recipient's read of it shows from now on.
+     * The handoff's message went out in the conversation; the recipient's read of it shows from now on.
      */
     public function linkHandoffMessage(string $messageId): void
     {
@@ -300,7 +300,7 @@ final class Problem extends JournalModel implements EventSource, ReadableModel
     // ----------[ Answers ]----------
 
     /**
-     * The chat the problem already went to when a handoff request repeats the accepted one, by its key or by the
+     * The conversation the problem already went to when a handoff request repeats the accepted one, by its key or by the
      * version it was sent from; none for any other request.
      */
     public function handoffInboxFor(string $requestKey, int $version): string|null

@@ -77,6 +77,18 @@ final class MessageReadEntry extends JournalModel implements EventSource, Readab
         self::recordFirst($message, $reader, $at);
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Message, $this>
+     */
+    public function message(): BelongsTo
+    {
+        return $this->belongsTo(Message::class);
+    }
+
+    // ----------[ Queries ]----------
+
     /**
      * Records the reader's first read of a message it has not read, raising MessageRead; a concurrent first read of the
      * same reader that inserted first keeps its row, and this one raises nothing.
@@ -97,18 +109,6 @@ final class MessageReadEntry extends JournalModel implements EventSource, Readab
             $entry->raise(new MessageRead($message->id, $message->inbox_id, ActorReference::of($reader)));
         }
     }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return BelongsTo<Message, $this>
-     */
-    public function message(): BelongsTo
-    {
-        return $this->belongsTo(Message::class);
-    }
-
-    // ----------[ Queries ]----------
 
     /**
      * The reader's entry for the message; none before the first read.

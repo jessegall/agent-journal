@@ -17,7 +17,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Wires the Problems console: a refusing conversation until Chat binds its own, the owner-only problem policy, the
+ * Wires the Problems console: a refusing conversation until the conversation domain binds its own, the owner-only problem policy, the
  * scan every 15 seconds and the hourly prune of the replayable changes.
  */
 final class ProblemsServiceProvider extends ServiceProvider

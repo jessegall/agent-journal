@@ -4,5 +4,5 @@ defineProps<{ id?: string }>();
 </script>
 
 <template>
-    <p :id="id" class="mt-1.25 text-small text-danger"><slot /></p>
+  <p :id="id" class="mt-1.25 text-small text-danger"><slot /></p>
 </template>

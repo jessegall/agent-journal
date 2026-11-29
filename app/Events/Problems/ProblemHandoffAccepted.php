@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Events\Problems;
 
 /**
- * A problem was handed to an agent's chat: its message goes out once the handoff commits, as a message numbers itself
+ * A problem was handed to an agent's conversation: its message goes out once the handoff commits, as a message numbers itself
  * in a transaction of its own.
  */
 final readonly class ProblemHandoffAccepted implements ProblemEvent

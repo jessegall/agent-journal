@@ -33,7 +33,7 @@ final class ProblemRowData extends Data
         public readonly string|null $closedAt,
         public readonly string|null $closedReason,
         public readonly string|null $recipient,
-        public readonly string|null $chatUrl,
+        public readonly string|null $conversationUrl,
         public readonly string|null $hostsUrl,
         public readonly bool $helpAvailable,
         public readonly bool $recipientRead,

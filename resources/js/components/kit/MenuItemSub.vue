@@ -6,7 +6,7 @@
 </script>
 
 <template>
-    <span class="block min-w-0 truncate text-badge text-text-3">
-        <slot />
-    </span>
+  <span class="block min-w-0 truncate text-badge text-text-3">
+    <slot />
+  </span>
 </template>

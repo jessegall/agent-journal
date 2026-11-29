@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Drivers\Enums\HoldReason;
 use App\Agents\Drivers\Enums\RetryOutcome;
-use App\Events\Agents\NewChatOpened;
+use App\Events\Agents\NewConversationOpened;
 use App\Events\Sessions\AccountSettingsRequested;
 use App\Events\Sessions\AccountUseChanged;
 use App\Events\Sessions\ActivityRecorded;
@@ -177,7 +177,7 @@ return [
             'app/Accounts/Commands/SettleAccountUses/SettleAccountUsesHandler.php',
         ],
     ],
-    NewChatOpened::class => [
+    NewConversationOpened::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'producers' => [

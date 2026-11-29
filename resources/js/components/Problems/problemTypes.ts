@@ -1,4 +1,4 @@
-import type { ProblemSection, ProblemSeverity } from '@/types/generated';
+import type { ProblemSection, ProblemSeverity } from "@/types/generated";
 
 /**
  * What the console asks of the server, in the browser's words: the Open list's filter and page, the expanded
@@ -6,10 +6,23 @@ import type { ProblemSection, ProblemSeverity } from '@/types/generated';
  */
 export type ProblemView = { severity?: ProblemSeverity; cursor?: string };
 
-export type ProblemHistory = { section: Exclude<ProblemSection, 'open'>; cursor?: string; older?: boolean };
+export type ProblemHistory = {
+  section: Exclude<ProblemSection, "open">;
+  cursor?: string;
+  older?: boolean;
+};
 
-export type ProblemPicker = { query?: string; cursor?: string; chooseStart?: boolean };
+export type ProblemPicker = {
+  query?: string;
+  cursor?: string;
+  chooseStart?: boolean;
+};
 
 export type ProblemHelpChoice =
-    | { actorId: string; expectedSessionId: string | null }
-    | { driver: string; model: string; accountId?: string; accountRevision?: number };
+  | { actorId: string; expectedSessionId: string | null }
+  | {
+      driver: string;
+      model: string;
+      accountId?: string;
+      accountRevision?: number;
+    };

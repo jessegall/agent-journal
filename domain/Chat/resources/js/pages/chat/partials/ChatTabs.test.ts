@@ -2,6 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentOptionData } from "@generated/types/chat";
+import { declaredLooks } from "@kit/testing/driverLooks";
 
 // The chats chosen, each as the agent its reload named and the props it read.
 const visited: string[] = [];
@@ -16,7 +17,7 @@ vi.mock("@kit/useWindowQuery", async (importOriginal) => ({
 const created: Array<{ url: string; body: Record<string, unknown> }> = [];
 
 vi.mock("@inertiajs/vue3", () => ({
-  usePage: () => ({ url: "/", props: { drivers: [{ family: "claude-code" }], viewer: { id: "user-tabs" } } }),
+  usePage: () => ({ url: "/", props: { drivers: declaredLooks, viewer: { id: "user-tabs" } } }),
   router: {
     reload: (options: { only: string[]; data: { agent: string } }) => {
       visited.push(options.data.agent);

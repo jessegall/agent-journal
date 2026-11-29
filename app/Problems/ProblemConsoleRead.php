@@ -232,7 +232,7 @@ final readonly class ProblemConsoleRead
                 'closedAt' => $problem->closed_at?->utc()->toIso8601ZuluString(),
                 'closedReason' => $problem->closed_reason,
                 'recipient' => $recipient === null ? null : $names->nameOf($recipient),
-                'chatUrl' => $inbox === null ? null : $this->conversation->authorizedUrl($inbox),
+                'conversationUrl' => $inbox === null ? null : $this->conversation->authorizedUrl($inbox),
                 'hostsUrl' => null,
                 'helpAvailable' => $isHelpAvailable && $problem->active_key !== null,
                 'recipientRead' => $recipient !== null && in_array(

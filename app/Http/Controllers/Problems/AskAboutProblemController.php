@@ -12,7 +12,7 @@ use App\Problems\Commands\AskAboutProblem\AskAboutProblemCommand;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * The owner hands a problem to an agent; the page gets back the chat it went to.
+ * The owner hands a problem to an agent; the page gets back the conversation it went to.
  */
 final readonly class AskAboutProblemController
 {
@@ -22,8 +22,8 @@ final readonly class AskAboutProblemController
         CommandBus $commands,
         PageActionAnswers $answers,
     ): RedirectResponse {
-        $chatUrl = $commands->run($request->command());
+        $conversationUrl = $commands->run($request->command());
 
-        return $answers->backWith('problemChatUrl', $chatUrl);
+        return $answers->backWith('problemConversationUrl', $conversationUrl);
     }
 }

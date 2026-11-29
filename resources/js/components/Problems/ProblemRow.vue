@@ -11,10 +11,9 @@ import type {
 } from "@/types/generated";
 
 /**
- * One problem in the console, by interpolation only: its title, source and since; an open one with why, what to do,
- * its command, where it was handed for help, and its actions (Fix and Auto-fix only with a remedy, a confirmation
- * that takes Escape first); a Fixing one with its spinner; a closed one with what was done and when; a hidden one with
- * Show again.
+ * One problem in the console, by interpolation only: its title, source and since; an open one with why, what to do, its
+ * command, where it was handed for help, and its actions (Fix and Auto-fix only with a remedy, a confirmation that
+ * takes Escape first); a Fixing one with its spinner; a closed one with what was done and when.
  */
 const props = defineProps<{
   problem: ProblemRowData;
@@ -136,7 +135,7 @@ function autoFix(): void {
             >{{ problem.command }}</pre>
         </div>
         <p
-          v-if="problem.chatUrl && problem.recipient"
+          v-if="problem.conversationUrl && problem.recipient"
           class="m-0 text-meta text-text"
           role="status"
         >
@@ -145,7 +144,7 @@ function autoFix(): void {
               ? `${problem.recipient} is looking at it`
               : `Sent to ${problem.recipient}`
           }}
-          · <Link :href="problem.chatUrl">open its chat</Link>
+          · <Link :href="problem.conversationUrl">open its chat</Link>
         </p>
         <p
           v-if="problem.status === 'fixing' || problem.status === 'queued'"
@@ -211,7 +210,7 @@ function autoFix(): void {
             v-if="problem.helpAvailable"
             size="sm"
             variant="bordered"
-            :disabled="busy || !!problem.chatUrl"
+            :disabled="busy || !!problem.conversationUrl"
             aria-haspopup="dialog"
             data-ask-help
             @click="emit('help')"

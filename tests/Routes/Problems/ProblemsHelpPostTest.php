@@ -18,7 +18,7 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('POST', 'problems.help')]
 final class ProblemsHelpPostTest extends GuardedRouteEntryTestCase
 {
-    private const string PROBLEM = '01jproblem0000000000000001';
+    private const string PROBLEM = '01jpr0b1em0000000000000001';
 
     private const string AGENT = '01jagent000000000000000001';
 

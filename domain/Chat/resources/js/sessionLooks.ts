@@ -25,7 +25,7 @@ export const sessionLooks: Record<SessionActivityStatus, StatusState> = {
 };
 
 /**
- * Each session state as one of the four agent states; a state the journal cannot tell yet reads as idle.
+ * Each session state as one of the four agent states; a state the journal cannot show yet reads as idle.
  */
 export const agentStates: Record<SessionActivityStatus, AgentState> = {
   idle: "idle",

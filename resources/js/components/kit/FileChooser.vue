@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue';
-import Button from './Button.vue';
-import Icon from './Icon.vue';
-import type { IconName } from './Icon.vue';
+import { useTemplateRef } from "vue";
+import Button from "./Button.vue";
+import Icon from "./Icon.vue";
+import type { IconName } from "./Icon.vue";
 
 /**
  * A button that opens the browser's file chooser and hands on the one file chosen; choosing the same file again hands
@@ -11,24 +11,31 @@ import type { IconName } from './Icon.vue';
 defineProps<{ label: string; accept: string; icon?: IconName }>();
 
 const emit = defineEmits<{ chosen: [file: File] }>();
-const input = useTemplateRef<HTMLInputElement>('input');
+const input = useTemplateRef<HTMLInputElement>("input");
 
 function handOn(): void {
-    const file = input.value?.files?.[0];
+  const file = input.value?.files?.[0];
 
-    if (file !== undefined) {
-        emit('chosen', file);
-    }
+  if (file !== undefined) {
+    emit("chosen", file);
+  }
 
-    if (input.value !== null) {
-        input.value.value = '';
-    }
+  if (input.value !== null) {
+    input.value.value = "";
+  }
 }
 </script>
 
 <template>
-    <Button @click="input?.click()"
-        ><template v-if="icon"><Icon :name="icon" :size="12" /></template><slot
-    /></Button>
-    <input ref="input" type="file" :accept="accept" class="hidden" :aria-label="label" @change="handOn" />
+  <Button @click="input?.click()"
+    ><template v-if="icon"><Icon :name="icon" :size="12" /></template><slot
+  /></Button>
+  <input
+    ref="input"
+    type="file"
+    :accept="accept"
+    class="hidden"
+    :aria-label="label"
+    @change="handOn"
+  />
 </template>

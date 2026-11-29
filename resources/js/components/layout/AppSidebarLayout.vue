@@ -17,16 +17,19 @@ import {
 } from "@/composables/useLiveConnection";
 import { usePresenceHeartbeat } from "@/composables/usePresenceHeartbeat";
 import { isRevealed } from "@/composables/protectedView";
-import { useShellOverlays, useShellShortcuts } from "@/composables/useShellOverlays";
+import {
+  useShellOverlays,
+  useShellShortcuts,
+} from "@/composables/useShellOverlays";
 import type { ProblemSummaryData, ViewerData } from "@/types/generated";
 
 /**
- * The persistent shell every signed-in page sits in: it stays mounted across visits, only the page inside changes, and
- * it holds the tab's one live connection, its one presence heartbeat, its one toast region, the overlay layer every
- * dialog mounts into, and for the owner the Problems pill and console over the content column, which takes no room
- * from the page.
+ * The persistent shell every signed-in page sits in.
  */
-const page = usePage<{ viewer: ViewerData; problemSummary?: ProblemSummaryData }>();
+const page = usePage<{
+  viewer: ViewerData;
+  problemSummary?: ProblemSummaryData;
+}>();
 const { isProblemsOpen } = useShellOverlays();
 // Problems is the admitted owner's alone: the summary must name the viewer and still be revealed in this tab.
 const canOpenProblems = computed(
@@ -64,7 +67,10 @@ const title = computed(() =>
     </div>
     <ToastRegion />
     <GuidedChatDialog />
-    <CommandPalette :can-open-problems="canOpenProblems" @show-problems="isProblemsOpen = true" />
+    <CommandPalette
+      :can-open-problems="canOpenProblems"
+      @show-problems="isProblemsOpen = true"
+    />
     <SearchPalette />
     <KeyboardHelp :can-open-problems="canOpenProblems" />
     <div id="overlay-layer" class="contents"></div>
