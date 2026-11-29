@@ -93,6 +93,7 @@ final readonly class HostProcessPlan
          * Whether the host sends the terminal's bytes from the first one, as a recording run asks.
          */
         public bool $isRawBytes = false,
+        public bool $shouldMakeFolder = false,
     ) {}
 
     /**
@@ -101,6 +102,11 @@ final readonly class HostProcessPlan
     public function askingRawBytes(): self
     {
         return new self(...[...get_object_vars($this), 'isRawBytes' => true]);
+    }
+
+    public function makingFolder(): self
+    {
+        return new self(...[...get_object_vars($this), 'shouldMakeFolder' => true]);
     }
 
     /**
@@ -183,6 +189,7 @@ final readonly class HostProcessPlan
             'kept_files' => $this->keptFiles,
             'state_files' => array_map(fn (PlanStateFile $file) => $file->protocolData(), $this->stateFiles),
             'raw_bytes' => $this->isRawBytes,
+            'make_folder' => $this->shouldMakeFolder,
             'exit_log_lines' => self::EXIT_LOG_LINES,
             'exit_log_bytes' => self::EXIT_LOG_BYTES,
             'drain_ms' => self::DRAIN_MS,

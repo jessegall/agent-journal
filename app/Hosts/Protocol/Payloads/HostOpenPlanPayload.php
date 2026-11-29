@@ -82,6 +82,9 @@ final class HostOpenPlanPayload extends Data
         #[MapName('raw_bytes')]
         #[OptionalField]
         public readonly bool $isRawBytes = false,
+        #[MapName('make_folder')]
+        #[OptionalField]
+        public readonly bool $isMakeFolder = false,
         #[MapName('exit_log_lines')]
         #[OptionalField]
         public readonly int $exitLogLines = 0,

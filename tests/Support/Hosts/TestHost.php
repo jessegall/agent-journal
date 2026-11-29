@@ -1045,7 +1045,7 @@ final class TestHost
         $command = [
             self::binary(), 'protocol', '--state', $state, '--docker', $docker, '--until-input-ends',
             '--installation', $this->installation(), '--hook-command', "{$this->installation()}/bin/journal-hook",
-            '--arrangement', $this->arrangement->value,
+            '--arrangement', $this->arrangement->value, '--start-roots', $this->folder,
         ];
 
         if ($this->arrangement->isContained()) {
