@@ -11,11 +11,6 @@ use LogicException;
  */
 final class HookAnswerRefused extends LogicException
 {
-    public static function afterDecision(string $state, string $hook): self
-    {
-        return new self("{$state} yielded more after its decision on {$hook}. The decision must be the last thing.");
-    }
-
     public static function allowIsPassing(string $state, string $hook): self
     {
         return new self("{$state} answered {$hook} with allow. A state that lets the hook through returns nothing.");
@@ -25,7 +20,12 @@ final class HookAnswerRefused extends LogicException
     {
         return new self(
             "{$state} answered {$hook} with {$answer}. A state answers with nothing, a decision, a command, an event,"
-            .' a context line or a message line, or yields several with the decision last.',
+            .' a pending state, a context line or a message line, or yields several with one decision among them.',
         );
+    }
+
+    public static function secondDecision(string $state, string $hook): self
+    {
+        return new self("{$state} gave {$hook} a second decision. A state gives one decision, delegate included.");
     }
 }

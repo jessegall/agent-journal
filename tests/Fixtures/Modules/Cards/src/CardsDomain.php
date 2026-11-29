@@ -14,8 +14,13 @@ use App\Bus\MiddlewareDeclaration;
 use App\Support\Domain;
 use App\Support\Exports;
 use Tests\Fixtures\Modules\Cards\CommandMiddleware\RecordCards;
+use Tests\Fixtures\Modules\Cards\Commands\DealCards\DealCardsCommand;
 use Tests\Fixtures\Modules\Cards\Commands\DrawCard\DrawCardCommand;
+use Tests\Fixtures\Modules\Cards\Commands\QueueCard\QueueCardCommand;
+use Tests\Fixtures\Modules\Cards\Commands\ReturnCard\ReturnCardCommand;
 use Tests\Fixtures\Modules\Cards\Commands\ShuffleDeck\ShuffleDeckCommand;
+use Tests\Fixtures\Modules\Cards\Commands\TerminalCard\TerminalCardCommand;
+use Tests\Fixtures\Modules\Cards\Commands\YieldCard\YieldCardCommand;
 use Tests\Fixtures\Modules\Cards\Policies\DeckPolicy;
 
 /**
@@ -42,7 +47,15 @@ final class CardsDomain extends Domain implements CommandMiddlewareProvider, Com
 
     public function commands(): array
     {
-        return [DrawCardCommand::class, ShuffleDeckCommand::class];
+        return [
+            DrawCardCommand::class,
+            ShuffleDeckCommand::class,
+            ReturnCardCommand::class,
+            YieldCardCommand::class,
+            TerminalCardCommand::class,
+            QueueCardCommand::class,
+            DealCardsCommand::class,
+        ];
     }
 
     public function commandMiddleware(): array

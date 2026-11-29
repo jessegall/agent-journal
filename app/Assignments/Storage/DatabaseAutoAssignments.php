@@ -24,6 +24,7 @@ use App\Support\CursorPage;
 use App\Support\IdListPage;
 use App\Time\Contracts\ServerClock;
 use Closure;
+use Generator;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -119,7 +120,7 @@ final readonly class DatabaseAutoAssignments implements AutoAssignmentResolver, 
         return new AutoAssignmentChange($changed, $row->configuration_revision);
     }
 
-    public function claim(AutoAssignmentKey $key, Closure $claim): AutoAssignmentOutcome
+    public function claim(AutoAssignmentKey $key, Closure $claim): Generator
     {
         $this->transaction->assertOpen();
         $row = AutoAssignment::findLockedFor($key);
@@ -129,7 +130,7 @@ final readonly class DatabaseAutoAssignments implements AutoAssignmentResolver, 
         }
 
         $assignment = $row->get();
-        $outcome = $claim($assignment->toFact());
+        $outcome = yield from $claim($assignment->toFact());
 
         if ($outcome->isAssigned()) {
             $assignment->markServedAt($this->clock->now());

@@ -23,4 +23,20 @@ final readonly class FrameMoment
     {
         return $this->frame->answerMoment($this->moment);
     }
+
+    /**
+     * The lifecycle method this moment calls, named for a refusal, such as WorkState::onEnter.
+     */
+    public function method(): string
+    {
+        return $this->frame->state::class.'::'.$this->moment->value;
+    }
+
+    /**
+     * What the state's lifecycle method returned, as it returned it.
+     */
+    public function answer(): mixed
+    {
+        return $this->frame->momentReturn($this->moment);
+    }
 }

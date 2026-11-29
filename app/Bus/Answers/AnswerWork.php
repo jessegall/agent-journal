@@ -1,0 +1,219 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Bus\Answers;
+
+use App\Bus\Contracts\AnswerOrigin;
+use App\Bus\Contracts\ChildOperation;
+use App\Bus\Contracts\StatePushes;
+use App\Bus\EventUnit;
+use App\Bus\Exceptions\EventUnitRefused;
+use App\Bus\Exceptions\HandlerAnswerRefused;
+use App\Bus\Values\QueuedCommand;
+use App\Bus\Values\QueuedPush;
+use App\Contracts\Events\Event;
+use App\Stacks\AgentState;
+
+/**
+ * The work one transaction attempt still owes its producers: queued child commands and pending pushes, each first in
+ * first out, and the count of parts the attempt accepted. Facts are not queued here: they take their place in the
+ * active unit's ordered stream as they are accepted.
+ */
+final class AnswerWork
+{
+    /**
+     * The most parts, terminals and queued items one attempt accepts; a retry counts afresh.
+     */
+    public const int MOST_PARTS_PER_ATTEMPT = 4096;
+
+    /**
+     * @var list<QueuedCommand>
+     */
+    private array $commands = [];
+
+    /**
+     * @var list<QueuedPush>
+     */
+    private array $pushes = [];
+
+    private int $parts = 0;
+
+    private int $sequence = 0;
+
+    private bool $isFinishing = false;
+
+    /**
+     * The attempt's own name, which its stack pushes are prepared and saved under.
+     */
+    private readonly string $attempt;
+
+    private function __construct(private readonly EventUnit|null $unit, private readonly bool $isKeptByOrigin = false)
+    {
+        $this->attempt = bin2hex(random_bytes(8));
+    }
+
+    public static function of(EventUnit $unit): self
+    {
+        return new self($unit);
+    }
+
+    /**
+     * Work with no transaction around it: a plain result passes, a fact or later work is refused.
+     */
+    public static function outsideUnit(): self
+    {
+        return new self(null);
+    }
+
+    /**
+     * Work whose origin keeps every fact and pending state it allowed, in order, for its caller to answer with: a
+     * hook's walk, which publishes its parts once it is decided.
+     */
+    public static function keptByOrigin(): self
+    {
+        return new self(null, true);
+    }
+
+    /**
+     * Counts one accepted part, and refuses the one past the attempt's limit.
+     *
+     * @throws HandlerAnswerRefused
+     */
+    public function charge(AnswerOrigin $origin, mixed $part): void
+    {
+        $this->chargeTurn($origin->method(), $part);
+    }
+
+    /**
+     * Counts one turn of the attempt's finish, such as one transaction listener's occurrence, against the same limit.
+     *
+     * @throws HandlerAnswerRefused
+     */
+    public function chargeTurn(string $turn, mixed $part): void
+    {
+        $this->parts++;
+
+        if ($this->parts > self::MOST_PARTS_PER_ATTEMPT) {
+            $reason = 'the attempt accepted '.self::MOST_PARTS_PER_ATTEMPT.' parts already';
+
+            throw HandlerAnswerRefused::at($turn, $part, $reason);
+        }
+    }
+
+    /**
+     * Refuses to go on when the attempt spent its limit, a joined command failed or the unit failed.
+     *
+     * @throws EventUnitRefused
+     */
+    public function assertHealthy(EventUnit $unit, string|null $failedJoinedCommand): void
+    {
+        if ($this->parts > self::MOST_PARTS_PER_ATTEMPT || $failedJoinedCommand !== null || $unit->hasFailed()) {
+            throw EventUnitRefused::failedBeforeCommit($failedJoinedCommand ?? 'the attempt');
+        }
+    }
+
+    public function enqueueCommand(AnswerOrigin $origin, ChildOperation $child): void
+    {
+        $this->unitFor($origin);
+        $this->commands[] = new QueuedCommand($origin, $child, $this->sequence++);
+    }
+
+    /**
+     * Stages the fact in the active unit's ordered stream at once, under its producer's origin.
+     */
+    public function enqueueEvent(AnswerOrigin $origin, Event $event): void
+    {
+        if ($this->isKeptByOrigin) {
+            return;
+        }
+
+        $unit = $this->unitFor($origin);
+        $origin->during(fn () => $unit->stage($event));
+    }
+
+    public function enqueuePush(AnswerOrigin $origin, AgentState $state): void
+    {
+        if ($this->isKeptByOrigin) {
+            return;
+        }
+
+        $this->unitFor($origin);
+        $this->pushes[] = new QueuedPush($origin, $state, $this->sequence++);
+    }
+
+    /**
+     * Runs the oldest queued child command, if one waits, and answers whether it ran one.
+     */
+    public function runNextCommand(): bool
+    {
+        $next = array_shift($this->commands);
+
+        if ($next === null) {
+            return false;
+        }
+
+        $next->child->execute();
+
+        return true;
+    }
+
+    /**
+     * Takes the oldest pending push off its queue; none while none waits.
+     */
+    public function takeNextPush(): QueuedPush|null
+    {
+        return array_shift($this->pushes);
+    }
+
+    /**
+     * Prepares the oldest pending push on its target's working stack, if one waits, and answers whether it did.
+     */
+    public function prepareNextPush(StatePushes $pushes): bool
+    {
+        $next = $this->takeNextPush();
+
+        if ($next === null) {
+            return false;
+        }
+
+        $pushes->prepare($this->attempt, $next->origin->pushTarget(), $next->state);
+
+        return true;
+    }
+
+    /**
+     * Saves the attempt's oldest prepared working stack, if one waits, and answers whether it did.
+     */
+    public function persistNextPreparedPush(StatePushes $pushes): bool
+    {
+        return $pushes->persistNext($this->attempt);
+    }
+
+    public function isFinishing(): bool
+    {
+        return $this->isFinishing;
+    }
+
+    public function beginFinish(): void
+    {
+        $this->isFinishing = true;
+    }
+
+    public function endFinish(): void
+    {
+        $this->isFinishing = false;
+    }
+
+    /**
+     * @throws EventUnitRefused
+     */
+    private function unitFor(AnswerOrigin $origin): EventUnit
+    {
+        if ($this->unit === null) {
+            throw EventUnitRefused::answerOutsideUnit($origin->method());
+        }
+
+        return $this->unit;
+    }
+}

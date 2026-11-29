@@ -7,6 +7,7 @@ namespace App\Bus;
 use App\Accounts\Enums\CommandEntry;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
+use PhpOption\Option;
 
 /**
  * The entry the command running now was dispatched through; the application's own, unless a trusted entry's
@@ -56,6 +57,19 @@ final class CommandEntrance
         }
 
         return in_array($entry, $this->entryStack, true);
+    }
+
+    /**
+     * The entry trusted work opened last; none while nothing trusted is open.
+     *
+     * @return Option<CommandEntry>
+     */
+    public function opened(): Option
+    {
+        /** @var Option<CommandEntry> $entry */
+        $entry = Option::fromValue($this->entryStack[array_key_last($this->entryStack) ?? -1] ?? null);
+
+        return $entry;
     }
 
     public function current(): CommandEntry

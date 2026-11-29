@@ -8,8 +8,11 @@ use App\Actors\PresenceWindow;
 use App\Agents\DriverRequestLedger;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Enums\SessionProcessStatus;
+use App\Bus\Answers\AfterCommit;
+use App\Bus\Answers\AnswerFrames;
 use App\Bus\Contracts\CommandFacts;
 use App\Bus\Contracts\CommandRefusal;
+use App\Bus\RunningCommand;
 use App\Events\Sessions\SessionClosed;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
@@ -23,6 +26,7 @@ use App\Sessions\Enums\SessionStatus;
 use App\Time\Contracts\ServerClock;
 use Carbon\CarbonImmutable;
 use Closure;
+use Generator;
 
 /**
  * Follows a start by its heartbeats. A session whose heartbeats stop for a presence window is marked silent, which only
@@ -59,6 +63,8 @@ final readonly class StartHeartbeats implements StartHeartbeatsContract
         private CommandFacts $facts,
         private DriverRequestLedger $endings,
         private DriverCatalogue $drivers,
+        private RunningCommand $running,
+        private AnswerFrames $answers,
     ) {}
 
     /**
@@ -95,16 +101,26 @@ final readonly class StartHeartbeats implements StartHeartbeatsContract
     }
 
     /**
-     * Runs the start's next step; a refusal on the way, such as a build or a container that may not run, ends the start
-     * with its reason instead of leaving it waiting.
+     * Runs the start's next step, a synchronous one or a generator of parts its caller drives; a refusal on the way,
+     * such as a build or a container that may not run, ends the start with its reason instead of leaving it waiting.
      *
-     * @param  Closure(): void  $step
+     * @param  Closure(): (Generator<int, mixed, mixed, mixed>|void)  $step
+     * @return Generator<int, mixed, mixed, void>
      */
-    public function continueStart(SessionProcess $start, Closure $step): void
+    public function continueStart(SessionProcess $start, Closure $step): Generator
     {
         try {
-            $step();
+            $returned = $step();
+
+            if ($returned instanceof Generator) {
+                yield from $returned;
+            }
         } catch (CommandRefusal $refusal) {
+            // A failed joined child poisoned the transaction, so its refusal cannot commit as the start's reason.
+            if ($this->running->failedJoinedCommand() !== null) {
+                throw $refusal;
+            }
+
             $this->refuseStart($start, $refusal->getMessage());
         }
     }
@@ -142,7 +158,10 @@ final readonly class StartHeartbeats implements StartHeartbeatsContract
      */
     private function endSession(AgentSession $session, string $evidence): void
     {
-        $this->transaction->runForSession($session->id, function () use ($session, $evidence): void {
+        $this->transaction->runForSession($session->id, fn () => $this->answers->driveScoped(function () use (
+            $session,
+            $evidence,
+        ): Generator {
             $session->endWithEvidenceAt(CarbonImmutable::now(), $evidence);
             $this->credentials->revoke($session);
 
@@ -153,9 +172,9 @@ final readonly class StartHeartbeats implements StartHeartbeatsContract
                 ->get()
                 ->each(fn (AgentRuntime $runtime) => $this->endings->closeAfterExit($runtime));
 
-            $this->facts->publishAfterCommit(new SessionClosed($session->agent_id, $session->id));
+            yield new AfterCommit(new SessionClosed($session->agent_id, $session->id));
             $this->facts->runTransactionListeners();
-        });
+        }));
     }
 
     /**
@@ -210,7 +229,10 @@ final readonly class StartHeartbeats implements StartHeartbeatsContract
 
     private function endUnclaimed(string $sessionId, CarbonImmutable $now): void
     {
-        $this->transaction->runForSession($sessionId, function () use ($sessionId, $now): void {
+        $this->transaction->runForSession($sessionId, fn () => $this->answers->driveScoped(function () use (
+            $sessionId,
+            $now,
+        ): Generator {
             $start = SessionProcess::findLockedCurrentOf($sessionId);
 
             // A start the journal claimed is as untaken as a pending one while its host takes up none of its processes.
@@ -236,9 +258,9 @@ final readonly class StartHeartbeats implements StartHeartbeatsContract
                 ->get()
                 ->each(fn (AgentRuntime $runtime) => $this->endings->closeAfterExit($runtime));
 
-            $this->facts->publishAfterCommit(new SessionClosed($session->agent_id, $session->id));
+            yield new AfterCommit(new SessionClosed($session->agent_id, $session->id));
             $this->facts->runTransactionListeners();
-        });
+        }));
     }
 
     /**

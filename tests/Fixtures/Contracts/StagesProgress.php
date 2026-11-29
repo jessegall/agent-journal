@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Contracts;
 
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Answers\AfterCommit;
+use App\Bus\Contracts\TransactionAnswerListener;
+use Generator;
 
 /**
- * A transaction listener that stages a public occurrence it has no row to raise on.
+ * A transaction listener that answers with a public occurrence it has no row to raise on.
  */
-final readonly class StagesProgress
+final readonly class StagesProgress implements TransactionAnswerListener
 {
-    public function __construct(private CommandFacts $lifecycle) {}
-
-    public function handle(RowRenamed $event): void
+    /**
+     * @return Generator<int, AfterCommit, null, void>
+     */
+    public function handle(RowRenamed $event): Generator
     {
-        $this->lifecycle->publishAfterCommit(new StreamedRenameNoticed("progress of {$event->name}"));
+        yield new AfterCommit(new StreamedRenameNoticed("progress of {$event->name}"));
     }
 }

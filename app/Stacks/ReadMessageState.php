@@ -15,7 +15,6 @@ use App\Stacks\Concerns\ToolBudgetDecisions;
 use App\Stacks\Contracts\Work\DurableState;
 use App\Stacks\Contracts\Work\UniqueSubjectState;
 use App\Stacks\References\SubjectReference;
-use App\Stacks\StartPayloads\AnswerMessageStart;
 use App\Stacks\StartPayloads\InboxReading;
 use App\Stacks\Values\AnswerBudget;
 use App\Support\ActorReference;
@@ -25,7 +24,6 @@ use App\Support\Inputs\ToolFinished;
 use App\Support\RecordIdentity;
 use App\Values\AgentText;
 use Carbon\CarbonImmutable;
-use Generator;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -60,7 +58,6 @@ final class ReadMessageState extends AgentState implements DurableState, UniqueS
     public function __construct(
         InboxReading $start,
         private readonly AnswerBudget $budget,
-        private readonly States $states,
     ) {
         $this->inboxId = $start->inboxId;
         $this->agentId = $start->agentId;
@@ -138,22 +135,15 @@ final class ReadMessageState extends AgentState implements DurableState, UniqueS
     }
 
     /**
-     * The agent read one of its unread messages: it now answers that message.
-     *
-     * @return Generator<int, AgentState>
+     * The agent read one of its unread messages: it is no longer unread here; whether the agent answers it is the
+     * grant's to decide.
      */
-    public function onMessageRead(MessageRead $event): Generator
+    public function onMessageRead(MessageRead $event): void
     {
-        if (! in_array($event->messageId, $this->unreadIds, true) || ! $this->isOwnAgent($event->reader)) {
-            return;
+        if ($event->inboxId === $this->inboxId && $this->isOwnAgent($event->reader)) {
+            $this->unreadIds = array_values(array_diff($this->unreadIds, [$event->messageId]));
+            $this->toolUses = 0;
         }
-
-        $this->unreadIds = array_values(array_diff($this->unreadIds, [$event->messageId]));
-        $this->toolUses = 0;
-
-        $message = Message::query()->findOrFail($event->messageId);
-
-        yield $this->states->make(new AnswerMessageStart($message, $this->agentId));
     }
 
     /**

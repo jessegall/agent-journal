@@ -24,9 +24,10 @@ use Illuminate\Database\QueryException;
 use Throwable;
 
 /**
- * The one place a command transaction starts. With none open it begins one in the
- * command's isolation with lock and statement limits, and reruns the whole attempt on a serialization failure, a
- * deadlock or a lost race (RetriedConflict), three attempts at most; with one open it joins it after checking the isolation, with no savepoint.
+ * The one place a command transaction starts. With none open it begins one in the command's isolation with lock and
+ * statement limits, reruns the whole attempt on a serialization failure, a deadlock or a lost race (RetriedConflict),
+ * three attempts at most, and finishes the attempt while the command still runs; with one open it joins it after
+ * checking the isolation, with no savepoint.
  */
 final readonly class RunInTransaction implements CommandMiddleware
 {
@@ -61,11 +62,15 @@ final readonly class RunInTransaction implements CommandMiddleware
         if ($this->database->transactionLevel() > 0) {
             $isolation = $this->requireJoinable($call);
 
+            if (! $this->running->isRunning() && ! $this->isEnlisted()) {
+                throw CommandTransactionMismatch::notEnlisted($call->name());
+            }
+
             if (! $this->running->isRunning() && $this->isUnownedOuterTransaction()) {
                 return $this->lifecycle->run(
                     $this->database,
                     $call->name(),
-                    fn () => $this->running->running($call, $isolation, fn () => $next($call)),
+                    fn () => $this->running->running($call, $isolation, fn () => $this->finishing($call, $next)),
                     fn () => null,
                     fn () => null,
                 );
@@ -74,7 +79,7 @@ final readonly class RunInTransaction implements CommandMiddleware
             // The first command inside a stack transaction is the running command; later ones join it.
             return $this->lifecycle->within($this->database, fn () => $this->running->isRunning()
                 ? $this->running->joined($call, fn () => $next($call))
-                : $this->running->running($call, $isolation, fn () => $next($call)));
+                : $this->running->running($call, $isolation, fn () => $this->finishing($call, $next)));
         }
 
         for ($attempt = 1; ; $attempt++) {
@@ -110,6 +115,18 @@ final readonly class RunInTransaction implements CommandMiddleware
     }
 
     /**
+     * Runs the command, then finishes its attempt while it is still the running command: queued children join its
+     * isolation, and work added while outer middleware unwound is drained with them.
+     */
+    private function finishing(CommandCall $call, Closure $next): mixed
+    {
+        $commandReply = $next($call);
+        $this->lifecycle->finishOpen($this->database);
+
+        return $commandReply;
+    }
+
+    /**
      * Refuses another attempt once the attempts or the deadline are spent.
      *
      * @throws CommandRetryExhausted
@@ -136,7 +153,7 @@ final readonly class RunInTransaction implements CommandMiddleware
                 $this->database->statement('SET TRANSACTION ISOLATION LEVEL '.strtoupper($isolation));
                 $this->database->statement("SET LOCAL lock_timeout = '{$deadline->lockMilliseconds()}ms'");
                 $this->database->statement("SET LOCAL statement_timeout = '{$deadline->milliseconds}ms'");
-                $commandReply = $this->running->running($call, $isolation, fn () => $next($call));
+                $commandReply = $this->running->running($call, $isolation, fn () => $this->finishing($call, $next));
                 $failed = $this->running->failedJoinedCommand();
 
                 if ($failed !== null) {
@@ -148,6 +165,14 @@ final readonly class RunInTransaction implements CommandMiddleware
             fn () => $this->database->commit(),
             fn () => $this->database->rollBack(),
         );
+    }
+
+    /**
+     * Whether an owner enlisted the open transaction: a unit is open on it, or the registered outer owner will open one.
+     */
+    private function isEnlisted(): bool
+    {
+        return $this->units->activeFor($this->database)->isDefined() || $this->outerOwner->isRegistered();
     }
 
     /**

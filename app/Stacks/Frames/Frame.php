@@ -15,9 +15,9 @@ use App\Stacks\Contracts\Work\UniqueSubjectState;
 use App\Stacks\Decisions\Contracts\AnswerPart;
 use App\Stacks\Declarations\StateMethod;
 use App\Stacks\Exceptions\StateAnswerRefused;
+use App\Stacks\KeptAnswerOrigin;
 use App\Stacks\References\SubjectReference;
 use App\Stacks\StateLoading\StateValues;
-use App\Stacks\Support\StateReturnedParts;
 use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Reflector;
 use App\Support\Storage\FrameRecord;
@@ -166,20 +166,27 @@ final readonly class Frame
     public function answerMoment(StackMoment $moment): array
     {
         $method = $this->state::class.'::'.$moment->value;
-
-        $effects = StateReturnedParts::of(match ($moment) {
-            StackMoment::Enter => $this->state->onEnter(),
-            StackMoment::Resume => $this->state->onResume(),
-            StackMoment::Exit => $this->state->onExit(),
-        }, $method);
+        $effects = KeptAnswerOrigin::answering($this->momentReturn($moment), $method, PHP_INT_MAX)->effects();
 
         foreach ($effects as $effect) {
-            if (! $effect instanceof Command && ! $effect instanceof Event) {
+            if ($effect instanceof AgentState) {
                 throw StateAnswerRefused::notAnEffect($method, $effect);
             }
         }
 
         return $effects;
+    }
+
+    /**
+     * What the state's method for a moment of its frame's life returned, as it returned it, for the answer driver.
+     */
+    public function momentReturn(StackMoment $moment): mixed
+    {
+        return match ($moment) {
+            StackMoment::Enter => $this->state->onEnter(),
+            StackMoment::Resume => $this->state->onResume(),
+            StackMoment::Exit => $this->state->onExit(),
+        };
     }
 
     /**

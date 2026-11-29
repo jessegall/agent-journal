@@ -10,10 +10,11 @@ use App\Hooks\Enums\AnswerType;
 use App\Sessions\States\ProfileState;
 use App\Stacks\Decisions\ContextLine;
 use App\Stacks\Decisions\MessageLine;
-use App\Stacks\StateAnswer;
+use App\Stacks\HookAnswerOrigin;
 use App\Support\Command;
 use App\Support\Inputs\StopRequested;
 use App\Support\Inputs\Values\HookIdentity;
+use App\Values\StackTarget;
 use Illuminate\Support\Facades\Event;
 use Tests\Fixtures\Agents\TestStart;
 
@@ -30,14 +31,19 @@ trait AsksTheProfileState
      */
     private array $profileStates = [];
 
-    private function stop(TestStart $start, string $stopId): StateAnswer
+    private function stop(TestStart $start, string $stopId): HookAnswerOrigin
     {
         $hook = new HookIdentity($start->agent->id, $start->session->id, $stopId, 'digest');
         $start->startRequest($this->app);
         $stop = new StopRequested($hook, new StopDetails('turn', false, ''));
-        $answer = StateAnswer::of($this->profileStateOf($start)->onStop($stop), ProfileState::class, 'onStop');
+        $answer = HookAnswerOrigin::answering(
+            $this->profileStateOf($start)->onStop($stop),
+            ProfileState::class,
+            'onStop',
+            new StackTarget($start->agent->id, $start->session->id),
+        );
 
-        foreach ($answer->effects as $effect) {
+        foreach ($answer->effects() as $effect) {
             if ($effect instanceof Command) {
                 $this->journal->runAsStart($start, $effect);
             }
@@ -58,9 +64,9 @@ trait AsksTheProfileState
         ]);
     }
 
-    private function typeOf(StateAnswer $answer): AnswerType
+    private function typeOf(HookAnswerOrigin $answer): AnswerType
     {
-        $type = $answer->decision->answerType();
+        $type = $answer->decision()->answerType();
 
         return $type === AnswerType::Delegate ? AnswerType::Allow : $type;
     }
@@ -68,8 +74,8 @@ trait AsksTheProfileState
     /**
      * @return list<string>
      */
-    private function messagesOf(StateAnswer $answer): array
+    private function messagesOf(HookAnswerOrigin $answer): array
     {
-        return array_map(fn (ContextLine|MessageLine $line) => TestText::words($line->text), $answer->lines);
+        return array_map(fn (ContextLine|MessageLine $line) => TestText::words($line->text), $answer->lines());
     }
 }

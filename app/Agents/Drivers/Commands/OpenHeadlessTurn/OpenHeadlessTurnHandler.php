@@ -4,24 +4,21 @@ declare(strict_types=1);
 
 namespace App\Agents\Drivers\Commands\OpenHeadlessTurn;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Agents\Drivers\Enums\DriverOperation;
 use App\Agents\Drivers\Setup\DriverProfiles;
 use App\Agents\Drivers\Work\DriverRequestClaims;
 use App\Agents\Drivers\Work\RuntimeStarts;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Contracts\JournalCommands;
 use App\Hosts\Commands\OpenHostProcess\OpenHostProcessCommand;
 use App\Hosts\Enums\HostProcessPurpose;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Drivers\DriverRequest;
 use App\Models\Sessions\SessionProcess;
 use App\Values\HostInstructionSource;
+use Generator;
 
 final readonly class OpenHeadlessTurnHandler implements CommandHandler
 {
-    private const string TRUSTED_ENTRY = 'headless starts';
-
     private const string OPEN_STEP = 'open';
 
     private const string APPLIED_AT_NEXT_START = 'next_start';
@@ -30,10 +27,12 @@ final readonly class OpenHeadlessTurnHandler implements CommandHandler
         private DriverRequestClaims $claims,
         private RuntimeStarts $headless,
         private DriverProfiles $profiles,
-        private JournalCommands $commands,
     ) {}
 
-    public function handle(OpenHeadlessTurnCommand $command): string|null
+    /**
+     * @return Generator<int, OpenHostProcessCommand, string, string|null>
+     */
+    public function handle(OpenHeadlessTurnCommand $command): Generator
     {
         $runtime = AgentRuntime::query()->withSessionAgent()->whereKey($command->runtimeId)->lockForUpdate()->sole();
 
@@ -87,6 +86,6 @@ final readonly class OpenHeadlessTurnHandler implements CommandHandler
 
         $open = new OpenHostProcessCommand($runtime->host_id, $runtime->id, $turn, $source, $start->id);
 
-        return $this->commands->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, $open);
+        return yield $open;
     }
 }

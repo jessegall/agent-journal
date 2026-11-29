@@ -145,9 +145,22 @@ final class RequestKey implements RequestKeyContract
             return $work();
         }
 
+        return $this->independently((string) $this->partitionKeyFor($part), $work);
+    }
+
+    /**
+     * The key a partition of this request's write is receipted under, made from the request's key and the part as
+     * forPart makes it, without changing the request's key; none for a request without a key.
+     */
+    public function partitionKeyFor(string $part): string|null
+    {
+        if ($this->key === null) {
+            return null;
+        }
+
         $hash = substr(hash('sha256', $this->key.$part), 0, self::PART_HASH_LENGTH);
 
-        return $this->independently(substr($this->key, 0, self::PART_KEY_PREFIX).'-'.$hash, $work);
+        return substr($this->key, 0, self::PART_KEY_PREFIX).'-'.$hash;
     }
 
     /**

@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Bus;
 
+use App\Bus\Answers\AfterCommit;
+use App\Bus\Answers\AnswerFrames;
 use App\Bus\EventUnitLifecycle;
+use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\ListenerRegistry;
+use App\Bus\TransactionListenerDrain;
+use Generator;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Events\Dispatcher;
@@ -115,6 +120,16 @@ final class OrderedStreamTest extends TestCase
         $this->assertSame([], $this->released);
     }
 
+    public function test_a_listener_answering_with_parts_outside_an_open_unit_is_refused(): void
+    {
+        $this->useRequired([RowRenamed::class => [StagesProgress::class.'@handle']]);
+
+        $this->assertThrows(
+            fn () => $this->app->make(TransactionListenerDrain::class)->applyNow(new RowRenamed(1, 'outside')),
+            EventUnitRefused::class,
+        );
+    }
+
     /**
      * @param  array<string, list<string>>  $required
      */
@@ -125,7 +140,9 @@ final class OrderedStreamTest extends TestCase
 
     private function stream(string $label): void
     {
-        $this->app->make(EventUnitLifecycle::class)->publishAfterCommit(new StreamedRenameNoticed($label));
+        $this->app->make(AnswerFrames::class)->driveScoped(function () use ($label): Generator {
+            yield new AfterCommit(new StreamedRenameNoticed($label));
+        });
     }
 
     private function row(): RaisingRow

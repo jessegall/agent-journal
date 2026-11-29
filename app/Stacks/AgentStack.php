@@ -69,25 +69,26 @@ final readonly class AgentStack implements HookDecider
         $highest = null;
 
         foreach ($selected as $handler) {
-            $answered = StateAnswer::of(
+            $answered = HookAnswerOrigin::answering(
                 $handler->frame->answer($input),
                 $handler->method->stateClass,
                 $input->methodName(),
+                $this->target,
             );
 
-            $decision = $answered->decision;
-            $steps[] = $handler->walkStep($decision, count($answered->lines), $texts);
+            $decision = $answered->decision();
+            $steps[] = $handler->walkStep($decision, count($answered->lines()), $texts);
 
             $effects = [
                 ...$effects,
-                ...$answered->effects,
+                ...$answered->effects(),
             ];
 
-            foreach ($answered->pushes as $push) {
+            foreach ($answered->pushes() as $push) {
                 $stack = $stack->withStateOnTop($push);
             }
 
-            foreach ($answered->lines as $line) {
+            foreach ($answered->lines() as $line) {
                 $words = $texts->render($line->text);
                 $context[] = $words;
 

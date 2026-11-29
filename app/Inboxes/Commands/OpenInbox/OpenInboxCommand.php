@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Commands\OpenInbox;
 
+use App\Bus\Attributes\ReceiptPartition;
 use App\Support\ActorReference;
 use App\Support\Command;
 
 /**
  * Opens the inbox of exactly these members, or finds the one they already have; returns its id. A title is only what a
- * new inbox is shown as: it never makes a second inbox and never renames one.
+ * new inbox is shown as: it never makes a second inbox, never renames one and never parts the receipt.
  *
  * @extends Command<string>
  */
+#[ReceiptPartition(['members'])]
 final readonly class OpenInboxCommand extends Command
 {
     /**

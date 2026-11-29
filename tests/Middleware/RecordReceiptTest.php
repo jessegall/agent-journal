@@ -16,6 +16,7 @@ use App\Http\Middleware\Web\ReadIdempotencyKey;
 use App\Models\CommandRules\CommandReceipt;
 use App\Models\Records\AssignmentRecord;
 use App\Skills\Exceptions\RequestKeyConflict;
+use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
 use Domain\Rules\RulesDomain;
 use Domain\Tasks\Models\Task;
@@ -25,8 +26,11 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Tests\Fixtures\Agents\TestStart;
+use Tests\Fixtures\Modules\Notes\Commands\CopyNote\CopyNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\KeepNote\KeepNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\RetainNote\RetainNoteCommand;
+use Tests\Fixtures\Modules\Notes\Commands\RoomNote\RoomNoteCommand;
+use Tests\Fixtures\Modules\Notes\Commands\TwoRoomsNote\TwoRoomsNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\ClearsStartRows;
@@ -38,7 +42,8 @@ use Tests\TestCase;
 /**
  * A keyed write runs once and is receipted in its actor's key space: a repeat answers from the receipt, a changed
  * payload conflicts, another actor's key is its own, and a command needing a key is refused without one. An expired key
- * is refused, then forgotten.
+ * is refused, then forgotten. A nested command has no receipt of its own unless it declares a partition: a partition
+ * gets its own key from its members, never its title, and the request's key stays as it was.
  */
 #[TestsMiddleware(RecordReceipt::class)]
 final class RecordReceiptTest extends TestCase
@@ -286,6 +291,66 @@ final class RecordReceiptTest extends TestCase
     /**
      * The setup the CommandReceipt cases share.
      */
+    public function test_a_normal_nested_call_has_no_receipt_of_its_own(): void
+    {
+        $this->prepareCommandReceipt();
+
+        $this->app->make(CommandBus::class)->run(new CopyNoteCommand('nested'));
+
+        $this->assertSame(
+            [CopyNoteCommand::class],
+            CommandReceipt::query()->withoutGlobalScopes()->pluck('command')->all(),
+        );
+    }
+
+    public function test_a_partition_has_its_own_key_and_the_request_key_stays(): void
+    {
+        $this->prepareCommandReceipt();
+
+        $this->app->make(CommandBus::class)->run(new RoomNoteCommand($this->members(), 'Room'));
+
+        $receipt = CommandReceipt::query()->withoutGlobalScopes()->sole();
+        $this->assertNotSame(self::KEY, $receipt->request_key);
+        $this->assertSame(self::KEY, $this->app->make(RequestKey::class)->key());
+    }
+
+    public function test_a_replay_keeps_its_receipt_and_the_same_members_with_another_title_share_the_partition(): void
+    {
+        $this->prepareCommandReceipt();
+        $bus = $this->app->make(CommandBus::class);
+
+        $first = $bus->run(new RoomNoteCommand($this->members(), 'Room'));
+        $replay = $bus->run(new RoomNoteCommand($this->members(), 'Room'));
+
+        $this->assertSame([$first, 1], [$replay, $this->rowCount()]);
+        $this->assertThrows(
+            fn () => $bus->run(new RoomNoteCommand($this->members(), 'Renamed')),
+            RequestKeyConflict::class,
+        );
+    }
+
+    public function test_two_partitions_of_one_request_keep_distinct_receipts(): void
+    {
+        $this->prepareCommandReceipt();
+        $other = [ActorReference::forAgent($this->start->agent->id)];
+
+        $rooms = $this->app->make(CommandBus::class)->run(new TwoRoomsNoteCommand($this->members(), $other));
+
+        $this->assertCount(2, array_unique($rooms));
+        $this->assertSame(
+            2,
+            CommandReceipt::query()->withoutGlobalScopes()->where('command', RoomNoteCommand::class)->count(),
+        );
+    }
+
+    /**
+     * @return list<ActorReference>
+     */
+    private function members(): array
+    {
+        return [ActorReference::forUser(TestIds::of(1)), ActorReference::forAgent($this->start->agent->id)];
+    }
+
     private function prepareCommandReceipt(): void
     {
         $this->installCommandModules();

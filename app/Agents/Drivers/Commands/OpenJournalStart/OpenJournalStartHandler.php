@@ -4,29 +4,30 @@ declare(strict_types=1);
 
 namespace App\Agents\Drivers\Commands\OpenJournalStart;
 
-use App\Accounts\Enums\CommandEntry;
 use App\Agents\Commands\ProbeClaimedStart\ProbeClaimedStartCommand;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
-use App\Bus\Contracts\JournalCommands;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Sessions\SessionProcess;
 use App\Sessions\StartClaims;
 use App\Sessions\StartHeartbeats;
+use Generator;
 use Illuminate\Support\Str;
 
+#[AtomicChildren('The claimed start is probed in the transaction that claimed it.')]
 final readonly class OpenJournalStartHandler implements CommandHandler
 {
-    private const string TRUSTED_ENTRY = 'headless starts';
-
     private const string CHILD_UNCONFINED = "a connected child's headless turns cannot be confined to its checkout yet";
 
     public function __construct(
         private StartHeartbeats $heartbeats,
         private StartClaims $claims,
-        private JournalCommands $commands,
     ) {}
 
-    public function handle(OpenJournalStartCommand $command): string|null
+    /**
+     * @return Generator<int, ProbeClaimedStartCommand, mixed, string|null>
+     */
+    public function handle(OpenJournalStartCommand $command): Generator
     {
         $runtime = AgentRuntime::findForSession($command->sessionId);
 
@@ -54,7 +55,7 @@ final readonly class OpenJournalStartHandler implements CommandHandler
         // A resume continues the conversation the owner chose; any other start begins one of its own.
         $runtime->chooseConversation($claimed->conversationTarget ?? (string) Str::uuid());
         $probe = new ProbeClaimedStartCommand($start->id);
-        $this->commands->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, $probe);
+        yield $probe;
 
         return $start->id;
     }

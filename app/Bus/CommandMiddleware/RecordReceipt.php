@@ -18,7 +18,9 @@ use Closure;
 /**
  * Inside the outermost transaction: a request key already used for the same write answers with its stored result, one
  * used for another write is a conflict, and an expired one is refused; an unused key is taken and its result stored in
- * the same transaction. A command that requires a key is refused without one.
+ * the same transaction. A command that requires a key is refused without one. A command that declares a receipt partition
+ * is receipted under its partition's own key at any depth, beside the request's key; a replay returns the stored result
+ * without running the producer again.
  */
 final readonly class RecordReceipt implements CommandMiddleware
 {
@@ -35,13 +37,19 @@ final readonly class RecordReceipt implements CommandMiddleware
             throw RequestKeyMissing::for($call->name());
         }
 
-        $key = $this->key->keyOfCurrentCommand();
+        $partition = $this->registry->receiptPartitionOf($call->name());
+        $key = $partition === null
+            ? $this->key->keyOfCurrentCommand()
+            : $this->key->partitionKeyFor($partition->of($call->command()));
 
         if ($key === null) {
             return $next($call);
         }
 
-        $this->key->markReceiptTaken();
+        if ($partition === null) {
+            $this->key->markReceiptTaken();
+        }
+
         $caller = $this->callers->forCommand($call->name(), $call->actor());
         $receipt = CommandReceipt::findLockedFor($caller, $call->name(), $key);
 

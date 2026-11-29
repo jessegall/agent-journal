@@ -4,20 +4,25 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
+use App\Bus\Answers\AnswerFrames;
+use App\Bus\Answers\AnswerWork;
 use App\Bus\Contracts\CommandFacts;
+use App\Bus\Contracts\StatePushes;
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\Contracts\Work\UnitOfWork;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\Contracts\Events\Event;
 use App\Support\ActiveEventUnits;
 use Closure;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\ConnectionInterface;
 use Throwable;
 
 /**
- * What a transaction owner does with its event unit: open one with the transaction, drain its required work and refuse
- * a failed unit before commit, mark the batch ready after commit, erase it on rollback and detach it on every exit. A
- * joining command drains its own work before it returns.
+ * What a transaction owner does with its event unit: open one, with its attempt's answer work, with the transaction,
+ * run the queued child commands and drain its required work, refuse a failed unit before commit, mark the batch ready
+ * after commit, erase it on rollback and detach it on every exit. A joining command drains its own work before it
+ * returns.
  */
 final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
 {
@@ -27,6 +32,8 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
         private Publication $publication,
         private ConnectionInterface $database,
         private FactStaging $staging,
+        private RunningCommand $running,
+        private Container $container,
     ) {}
 
     /**
@@ -47,10 +54,11 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
         Closure $rollBack,
     ): mixed {
         $unit = $this->units->open($connection);
+        $answers = $this->units->workFor($connection)->get();
 
         try {
             $result = $work();
-            $this->drain->runTransactionListeners($unit);
+            $this->finish($unit, $answers);
 
             if ($unit->hasFailed()) {
                 throw EventUnitRefused::failedBeforeCommit($owner);
@@ -72,6 +80,65 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
             throw $failure;
         } finally {
             $this->units->close($connection);
+        }
+    }
+
+    /**
+     * Brings the attempt to quiet before seal: one item per turn, the next queued child command first, then the
+     * required listeners of pending facts, then preparing the next push, then saving the next prepared stack, until
+     * none is left. It does not run again inside itself, and refuses to
+     * go on past a spent limit, a failed joined command or a failed unit.
+     */
+    public function finish(EventUnit $unit, AnswerWork $work): void
+    {
+        if ($work->isFinishing()) {
+            return;
+        }
+
+        $work->beginFinish();
+
+        try {
+            do {
+                $work->assertHealthy($unit, $this->running->failedJoinedCommand());
+
+                if ($work->runNextCommand()) {
+                    continue;
+                }
+
+                if ($unit->hasPending()) {
+                    $this->drain->runTransactionListeners($unit);
+
+                    continue;
+                }
+
+                if ($work->prepareNextPush($this->pushes())) {
+                    continue;
+                }
+
+                if ($work->persistNextPreparedPush($this->pushes())) {
+                    continue;
+                }
+
+                break;
+            } while (true);
+
+            $work->assertHealthy($unit, $this->running->failedJoinedCommand());
+        } finally {
+            $work->endFinish();
+        }
+    }
+
+    /**
+     * Finishes the attempt of the unit open on the connection, from inside its owner's running scope, so each queued
+     * child joins the owner's isolation and records its failure on the attempt.
+     */
+    public function finishOpen(ConnectionInterface $connection): void
+    {
+        $unit = $this->units->activeFor($connection);
+        $work = $this->units->workFor($connection);
+
+        if ($unit->isDefined() && $work->isDefined()) {
+            $this->finish($unit->get(), $work->get());
         }
     }
 
@@ -152,9 +219,19 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
         }
 
         $unit = $active->get();
-        $result = $unit->hold($work);
+        // Resolved here, not in the constructor: the frames' children run through the bus, whose middleware needs this.
+        $answers = $this->container->make(AnswerFrames::class);
+        $result = $unit->hold(fn (): mixed => $answers->driveScoped($work));
         $this->drain->runTransactionListeners($unit);
 
         return $result;
+    }
+
+    /**
+     * The owner of the attempt's stack pushes, resolved when a push is prepared or saved: Stacks implements it.
+     */
+    private function pushes(): StatePushes
+    {
+        return $this->container->make(StatePushes::class);
     }
 }

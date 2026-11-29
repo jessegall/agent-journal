@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Hosts\Commands\NotifyHostInventory;
 
-use App\Bus\Contracts\CommandBus;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Hosts\Commands\RemoveHostContainer\RemoveHostContainerCommand;
 use App\Hosts\Exceptions\HostProtocolUnsupported;
@@ -15,21 +15,25 @@ use App\Models\Hosts\HostInstruction;
 use App\Models\Hosts\HostProcess;
 use App\Models\Projects\HostDriverImage;
 use App\Time\Contracts\ServerClock;
+use Generator;
 
 /**
  * After a host started: keeps the processes it still runs, loses the rest, removes containers no live process runs in,
  * and refuses its claimed input instructions, so keys meant before the restart never land after it. A process opened
  * after the host built its inventory is left alone.
  */
+#[AtomicChildren('Left containers are removed in the same inventory write that loses their processes.')]
 final readonly class NotifyHostInventoryHandler implements CommandHandler
 {
     public function __construct(
         private HostInstructionPlacement $placement,
         private ServerClock $clock,
-        private CommandBus $commands,
     ) {}
 
-    public function handle(NotifyHostInventoryCommand $command): void
+    /**
+     * @return Generator<int, RemoveHostContainerCommand, string, void>
+     */
+    public function handle(NotifyHostInventoryCommand $command): Generator
     {
         $host = $this->placement->orderingHost($command->hostId);
         $inventory = $command->inventory;
@@ -84,7 +88,7 @@ final readonly class NotifyHostInventoryHandler implements CommandHandler
         $heldContainers = array_map(fn (HostProcess $process) => $process->container_name, $stillLive);
 
         foreach (array_diff($inventory->containers, $heldContainers) as $leftContainer) {
-            $this->commands->run(new RemoveHostContainerCommand($host->id, $leftContainer));
+            yield new RemoveHostContainerCommand($host->id, $leftContainer);
         }
 
         // An instruction the new process cannot carry out again ends here; any other goes to it, answered again from its
