@@ -193,8 +193,8 @@ function ask(choice: ProblemHelpChoice, note: string): void {
             <b class="block text-card font-medium text-text">{{
               summary.cleared || summary.fixed ? "All clear" : "No problems"
             }}</b>
-            Every host reaches the journal and runs its release, and the
-            installation is well.
+            Every host reaches the journal and runs its release, and nothing
+            else needs your attention.
           </p>
           <div
             v-for="problem in open.rows"

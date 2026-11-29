@@ -4,13 +4,13 @@ ${hit.title}, ${hit.locationLabel}
 ${node.line}: ${node.label}
 ${option.description} ${option.billingNote}
 01JPAGEREQUESTMESSAGE00000
-1 ? "are" : "is" }} not signed in.
 1 day
 1 hour
 30 days
 7 days
 : {{ step.action }} by {{ step.actor }}, project {{ step.projectId ?? 'not recorded' }}
 = range.from && line
+A GitHub repository the journal keeps, or a project folder on a computer, linked to this journal.
 A new agent for it
 A note for it (optional)
 A sample run: it shows what the command does and gives no result.
@@ -31,15 +31,14 @@ Add another
 Add as tab
 Add it as a new account
 Add it yourself
-Agent
 Agent pages
 Agent terminal, read only
 Alias
 All caught up
 All projects
 All sources
+All {{ total }}
 Allow one sample run of this exact line
-Allow writes
 An agent asks a few questions, then drafts it.
 An agent asks three short questions and drafts it.
 Answered
@@ -54,8 +53,11 @@ Ask for help
 Asks
 Attempt
 Audit
+Auto-fix
+Auto-fix from now on
 Back
 Back to Accounts
+Back to New chat
 Back to agent chat
 Before you share
 Breadcrumb
@@ -66,7 +68,6 @@ Cancel sign-in
 Cancel start
 Cancelled
 Cancelling the sign-in…
-Change the defaults
 Change the last answer
 Chats
 Check and switch
@@ -79,18 +80,22 @@ Checking the new session
 Checking the sign-in with {{ driverLabel(driver) }}…
 Checking your notifications again…
 Choices
+Choose a GitHub repo
 Choose a chat
 Choose a file from Project.
-Choose a project
+Choose a folder
 Choose a source
 Choose a source:
 Choose a way to sign in to continue.
 Choose all on {{ machine }}
+Choose another
 Choose another way
 Choose one
 Chosen: {{ describeRange(chosen) }}.
 Claude Code
+Cleared
 Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and {{ audit.prunedDeniedReads }} refused reads, and {{ audit.prunedLifecycleRows }} others.
+Clone
 Close
 Close all
 Close others
@@ -114,8 +119,7 @@ Complex coding that needs invention.
 Complex work
 Configure a gateway
 Confirm
-Confirm {{ mayConfirm ? highlightedLabel : '' }}
-Connect a project
+Confirm {{ canConfirm ? highlightedLabel : "" }}
 Connected projects
 Connection recovered
 Connection revoked
@@ -127,12 +131,13 @@ Copy code
 Copy failed. Select the link below and copy it yourself.
 Copy link
 Copy the code the page shows when you are done.
+Copy the command
 Could not load {{ subject }}
 Could not reach the journal for this sign-in. It keeps waiting on the host.
 Couldn't load notifications
 Couldn't refresh notifications
 Dark
-Default
+Default for new chats
 Delete
 Detach
 Detail
@@ -156,8 +161,9 @@ Driver
 Driver menu
 Driver version
 Dropped compared with the rule in use: {{ revision.removedClasses.join(", ") || "none" }}
+Earlier fixes
 Edit
-Effort
+Effort for new chats
 Email
 End session
 Ended
@@ -165,7 +171,9 @@ Enter adds it to this pane · drag a row to place it
 Enter opens it floating · drag a row onto Home to dock it
 Enter this code there when it asks.
 Environment
+Errors {{ summary.errors }}
 Estimated USD value observed by the journal. It covers only the sessions the journal ran.
+Every host reaches the journal and runs its release, and nothing else needs your attention.
 Everything
 Examples
 Exceptional work
@@ -173,17 +181,22 @@ Exit codes not seen in a sample yet: {{ data.unsampledStatuses.join(", ") }}
 Expires
 Expires {{ dateOnly(account.expiresAt) }}
 Failed
-Files
-Find a project
+Find
 Find an agent
 Finish signing in
+Fix
+Fix all {{ summary.fixable }}
+Fix known problems myself
+Fixed for you
 Fixed public address
+Fixing…
 Float this window
 Floating
 Floating windows
 Folder connected
 Follow the system color scheme
 From line
+From now on the journal fixes this type of problem without asking and lists it under Fixed for you. It fixes this one now too.
 Full
 Full screen
 Gateway
@@ -193,13 +206,17 @@ Generate install line
 Give back
 Go back
 Held by
+Hide it until it changes
 Hide pop-ups for now
 Home
+How to link a project
 How to sign in
 Idle
-If nothing installs, check the journal's address and this install line. The folder is connected only once the installer says so.
+Ignore
+Ignored
 Import
 Important
+In a terminal in the project's folder, run:
 In the panel
 Install attempts
 Install line
@@ -214,7 +231,6 @@ It has no email, so give it a name you'll recognise.
 It is
 It never arrived
 It waits on the host until it expires. Resume it from the Accounts header, or cancel it now.
-Its own branch, {{ branch }}, in the project's .journal folder.
 Join ${titleOf(other)}
 Journal
 Journal operation
@@ -234,21 +250,23 @@ Leave blank to keep the stored one
 Leave terminal
 Left to spend
 Light
+Link a local project
+Link a project
 Link copied.
 Linked
 Linked records
 Listener port
 Load older
 Loading notifications…
-Loading projects…
-Make default
 Make it the default once it is ready
 Mark all read
 Mark read
 Menus and lists
 Mermaid
 Model
+Model for new chats
 Module bundles waiting
+More
 More agents
 More could not be read. The rows above are kept.
 More pages
@@ -262,8 +280,6 @@ New compared with the rule in use: {{ revision.addedClasses.join(", ") || "none"
 New notifications
 Next
 Next option
-No
-No account is signed in
 No connected host runs agents in this place.
 No endpoint is serving this share.
 No file is open
@@ -277,8 +293,8 @@ No output yet. Status {{ part.lifecycle }}, ended by {{ part.end }}.
 No project is connected
 No project is connected yet, so there is nothing to join.
 No project is connected.
-No project is ready
-No projects connected yet
+No project is linked
+No projects linked yet
 No questions waiting.
 No samples
 No saved accounts yet
@@ -286,6 +302,7 @@ No sign-in service has picked this up yet. The journal's sign-in service is not 
 No sources are available to search.
 No terminal signed in to this folder yet.
 No window matches
+No {{ open.severity === "error" ? "errors" : "warnings" }}. All shows the {{ total }} open.
 Normal and up
 Not filled in yet: {{ revision.missingFields.join(", ") }}
 Not in contact yet
@@ -309,8 +326,10 @@ Only when you ask for it.
 Open
 Open ${item.label}
 Open Asks
-Open Connected projects
+Open Hosts
 Open a copy
+Open a terminal in
+Open a terminal in the project's folder and run this line.
 Open a window
 Open commands
 Open full file
@@ -319,6 +338,7 @@ Open in the document reader
 Open keyboard help
 Open project
 Open terminal
+Open the chat
 Open the draft
 Open the {{ label }} sign-in page and sign in.
 Open windows
@@ -354,7 +374,6 @@ Process control
 Progress report
 Project
 Project files
-Projects
 Proposal by {{ proposal.author }}: {{ proposal.state }}, revision {{ proposal.currentRevision }}
 Provider host
 Public address
@@ -370,9 +389,11 @@ Reader {{ reader.readerRevisionId }} for revision {{ reader.declarationRevision 
 Readers
 Readers and proofs
 Reading file…
+Reading problems
 Reading the project's files
 Reading the project's files…
 Reading the questions
+Reading {{ group.label }}
 Reading {{ row.entry.name }}
 Reading, sorting and small chores.
 Ready
@@ -396,6 +417,7 @@ Removing
 Rename
 Replace
 Reply
+Repository address
 Requesting control…
 Reset
 Reset layout
@@ -423,10 +445,8 @@ Revoke terminal access
 Revoked
 Revoked on the server
 Rule in use: {{ data.activeRevision === 0 ? 'none yet' : `revision ${data.activeRevision}` }}
-Run a project on your own computer and keep its tasks, plans and decisions on {{ data.serverName }} ({{ data.origin }}).
 Run outcome
 Run permitted commands as you in {{ data.projectLabel }} for up to 12 hours
-Run this command in a terminal inside your project folder. It works once, for ten minutes, and lets this server direct an agent to read and change files in that folder.
 Run {{ sample.runId }}: {{ sample.parts.join("; ") }}
 Samples
 Save
@@ -442,7 +462,6 @@ Saved, but {{ recipientName }} was not told.
 Search
 Search again
 Search all
-Search by project, machine or environment
 Search commands, pages and records
 Search results
 Search windows
@@ -461,10 +480,12 @@ Session not verified
 Set it up with an agent
 Setting up
 Settled
+Severity
 Share
 Share for
 Shell actions
 Shielding the screen before private input…
+Show again
 Show everything
 Show in notifications
 Show its connection
@@ -472,17 +493,19 @@ Show more folders
 Show older attempts
 Show or hide the sidebar
 Show pop-ups again
+Show problems
 Show the account
+Show them again
 Showing earlier results. {{ reason }}
 Showing the last update.
 Side by side
 Sign in
-Sign in first to make it the default
 Sign out
 Sign-in
 Signed in
 Signed in as {{ accountIdentity }}.
 Simplest work
+Since {{ clock.format(new Date(problem.since)) }}
 Sorting a command into kinds does not allow it to run, and a sample run only shows what the command does.
 Source text
 Sources
@@ -501,10 +524,9 @@ Status unknown
 Status: {{ part.lifecycle }}, ended by {{ part.end }}
 Still to do: {{ data.steps.join('; ') }}
 Stop
-Stop failed{{ reason ? `: ${reason}` : '' }}
+Stop failed{{ reason ? `: ${reason}` : "" }}
 Stop the agent
 Stop this agent? Its unfinished line is not sent.
-Stopped
 Stopping
 Stopping the old session
 Stopping…
@@ -537,6 +559,7 @@ The chosen option cannot be read from the screen; refresh or go back.
 The comment was not sent. Your text is kept.
 The desk
 The draft is ready. Drafted by {{ draft.agent }}.
+The driver's own
 The gateway provider can see the public address and everything this share shows.
 The journal cannot be reached to check this line is still valid, so it cannot be copied now.
 The new session failed to start
@@ -579,8 +602,8 @@ Usage
 Usage unavailable
 Use
 Use the dark color scheme
-Use the defaults
 Use the light color scheme
+Use the terminal
 Use these lines
 Used for {{ revision.purpose }}; its output is {{ revision.outputRequirement }}
 Verification pending
@@ -596,6 +619,7 @@ Waiting for the host to confirm the start
 Waiting for the host to confirm the stop
 Waiting for you to finish on the {{ label }} sign-in page…
 Wake
+Warnings {{ summary.warnings }}
 What
 What the journal is and how to read and write its records.
 What the line connects
@@ -608,8 +632,6 @@ Why
 Window menu
 Windows to add
 Working
-Works in {{ project.label }} itself: its edits and yours are the same files.
-Worktree
 Write
 You can approve once the request is ready for review; a check first needs a checked reader.
 You can change it later from the list.
@@ -622,19 +644,27 @@ a file the user names on the command line, wherever it lies
 a sharing gateway's program in the host's tool folders
 agent terminal
 agent turn
+and run this line.
 approved by {{ signIn.approvedBy }}
 as {{ sample.approvedClasses.join(", ") }}
 build probe
 cancelled
 characters
 classes
+cleared
+default for new chats
 depth
 effort
+errors
 executable parts
 exit %s: %s when %s
 expected
 failed
+fixable
+fixed
+fixing
 gave up
+ignored
 in the folder
 in the list.
 in {{ problem.stream }} bytes {{ problem.start }} to {{ problem.end }}:
@@ -647,6 +677,7 @@ no grant
 none
 now {{ setting.observed ?? 'unknown' }}, next {{ setting.staged ?? 'nothing' }}, asked for {{ setting.requested ?? 'nothing' }}
 open
+open its chat
 operation
 parts
 probe
@@ -656,8 +687,10 @@ purpose
 reader required
 recover
 refused
+revision
 script
 selected
+sha256
 shapes
 sign-in probe
 since {{ dateTime(signIn.issuedAt) }}
@@ -670,8 +703,9 @@ to
 tools
 unresolved
 until {{ dateTime(signIn.expiresAt) }}
+warnings
 {{ completed }} of {{ total }}
-{{ counted(memories.length, 'memory', 'memories') }} · the number is its weight, heaviest first
+{{ counted(memories.length, "memory", "memories") }} · the number is its weight, heaviest first
 {{ data.machineLabel }} is not connected, so {{ data.projectLabel }} cannot be read.
 {{ data.name }} is too large to show whole; this is its start.
 {{ data.request.state }}: waiting because {{ data.request.holdReason }}
@@ -694,8 +728,11 @@ until {{ dateTime(signIn.expiresAt) }}
 · Drag onto an agent
 · device sign-in
 · sign-in page
+· {{ summary.fixing }} fixing
+· {{ summary.ruleCount }} auto-fix {{ summary.ruleCount === 1 ? "rule" : "rules" }}
 ← Back
 ← Stay
 ↑ ↓ choose · Enter runs it · Esc closes
+↑ ↓ move · Esc closes
 ✓ Saved
 ✓ {{ method.title }} works.
