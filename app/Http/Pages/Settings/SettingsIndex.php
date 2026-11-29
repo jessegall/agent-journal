@@ -9,6 +9,7 @@ use App\Connections\ConnectedProjects;
 use App\Connections\ConnectionCursors;
 use App\Connections\ConnectionsOwnerCheck;
 use App\Connections\Exceptions\ServerOriginInvalid;
+use App\Connections\Integrations\CallbackIngress;
 use App\Connections\Integrations\CallbackTunnel;
 use App\Connections\Values\RepositoryQuery;
 use App\Settings\Contracts\SettingsCatalogue;
@@ -68,6 +69,7 @@ final readonly class SettingsIndex extends SettingsPage
         private CoreSettings $core,
         private ConnectedProjects $projects,
         private CallbackTunnel $tunnel,
+        private CallbackIngress $ingress,
     ) {}
 
     /**
@@ -124,6 +126,52 @@ final readonly class SettingsIndex extends SettingsPage
         }
 
         return $this->tunnel->gateway() === '' ? "Fixed address {$address}" : "Through a gateway at {$address}";
+    }
+
+    /**
+     * The tunnel's state, and with a gateway Start or Stop as the gateway is down or up; any other group has none.
+     *
+     * @param  array<string, string|int>  $fixed  the group's owner, key and the revision the page read
+     * @return list<SettingsRow>
+     */
+    private function tunnelRowsOf(SettingGroupData $group, array $fixed): array
+    {
+        if ($group->identity->key !== $this->core->tunnel->key) {
+            return [];
+        }
+
+        $state = SettingsRow::build()->key('tunnel-state')->label('State')->value($this->tunnelState())->finish();
+
+        if ($this->tunnel->gateway() === '') {
+            return [$state];
+        }
+
+        $isRunning = $this->ingress->isGatewayRunning();
+        $route = $isRunning ? 'settings.tunnel-stop' : 'settings.tunnel-start';
+        $form = LayoutPartData::build()
+            ->asForm()
+            ->key('tunnel-action')
+            ->form(LayoutFormData::build()->method(ActionMethod::Post)->href(route($route, [], false))->fixed($fixed)->finish())
+            ->style('inline')
+            ->children(
+                LayoutPartData::build()
+                    ->asAction()
+                    ->key('tunnel-action-send')
+                    ->label($isRunning ? 'Stop the tunnel' : 'Start the tunnel')
+                    ->action(LayoutActionData::build()->submits(true)->finish())
+                    ->finish(),
+            )
+            ->finish();
+
+        return [
+            $state,
+            SettingsRow::build()
+                ->key('tunnel-gateway')
+                ->label($isRunning ? 'Up' : 'Down')
+                ->help($isRunning ? 'The gateway is open; services can return here.' : 'The gateway opens on Start, or when a Connect needs it.')
+                ->control($form)
+                ->finish(),
+        ];
     }
 
     private function backToIntegrations(): LayoutPartData
@@ -197,13 +245,18 @@ final readonly class SettingsIndex extends SettingsPage
             && $group->identity->key === $this->core->connectedProjects->key;
 
         $rows = $isConnections ? $this->withoutSwitch($group->settings) : $group->settings;
+        // Whether the tunnel is kept open is what Start and Stop change, so it is drawn as those, not as a row.
+        $rows = array_values(array_filter(
+            $rows,
+            fn (SettingData $setting) => $setting->identity->key !== $this->core->tunnelKeptOpen->key,
+        ));
 
         $section = SettingsGroup::build()
             ->key($group->identity->key)
             ->title($group->label)
             ->help($group->description)
             ->finish()
-            ->withRows(...$this->rowsOf($rows, $isConnections, $cursors));
+            ->withRows(...$this->rowsOf($rows, $isConnections, $cursors), ...$this->tunnelRowsOf($group, $fixed));
 
         $section = match (true) {
             $isConnections => $section->switchedBy(

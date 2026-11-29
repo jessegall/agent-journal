@@ -16,6 +16,11 @@ final class CallbackIngressRefused extends RuntimeException
         return new self('No callback origin is configured, so a provider has nowhere to send the browser back to.');
     }
 
+    public static function noGateway(): self
+    {
+        return new self('No gateway is set for the tunnel, so there is nothing to start or stop.');
+    }
+
     public static function notOpenYet(): self
     {
         return new self('The callback gateway is still opening; try Connect again in a moment.');

@@ -29,6 +29,8 @@ final class CoreSettings implements SettingsDefinition
 
     public readonly StringSetting $tunnelGateway;
 
+    public readonly BooleanSetting $tunnelKeptOpen;
+
     public readonly SettingGroup $tunnel;
 
     /**
@@ -90,10 +92,16 @@ final class CoreSettings implements SettingsDefinition
             maximumLength: 255,
             description: 'The gateway configuration that opens a tunnel whenever a service needs to return here.',
         );
+        $this->tunnelKeptOpen = BooleanSetting::make(
+            key: 'tunnel_kept_open',
+            label: 'Kept open',
+            isDefault: false,
+            description: 'Start keeps the gateway open until Stop; otherwise it opens only while a Connect needs it.',
+        );
         $this->tunnel = SettingGroup::make(
             'tunnel',
             'Tunnel',
-            [$this->tunnelAddress, $this->tunnelGateway],
+            [$this->tunnelAddress, $this->tunnelGateway, $this->tunnelKeptOpen],
             'The public https way back to this journal that services return to after you authorize them.',
         );
     }

@@ -72,6 +72,7 @@ final class JournalProfilesTest extends TestCase
         $this->journal->setting('Core', $core->displayName, 'Our journal')
             ->setting('Core', $core->displayName, 'Our journal again')
             ->assertSetting($core->displayName, 'Our journal again');
+        $this->assertSame(2, $this->journal->settingsRevision('Core'));
 
         $this->journal->malformedStoredSetting('Library', '{"settings":"not a list"}');
         $this->assertThrows(

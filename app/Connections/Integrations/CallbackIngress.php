@@ -65,6 +65,39 @@ final readonly class CallbackIngress
     }
 
     /**
+     * Whether the gateway the tunnel names has an endpoint running now; a tunnel with no gateway has none.
+     */
+    public function isGatewayRunning(): bool
+    {
+        return ! $this->isPublic() && ShareGatewayEndpoint::hasAnyRunningOf($this->gatewayConfiguration());
+    }
+
+    /**
+     * Opens the tunnel's gateway now, for the owner's Start; one already opening or running is left as it is.
+     */
+    public function openGateway(): void
+    {
+        $configuration = $this->gatewayConfiguration();
+        $isOpening = ShareGatewayOperation::resolveConfigurationsWaitingToOpen([$configuration->id]) !== [];
+
+        if (! $isOpening && ! ShareGatewayEndpoint::hasAnyRunningOf($configuration)) {
+            ShareGatewayOperation::create($configuration, GatewayOperationType::Open);
+        }
+    }
+
+    /**
+     * Closes the tunnel's gateway now, for the owner's Stop; one not running is left as it is.
+     */
+    public function closeGateway(): void
+    {
+        $configuration = $this->gatewayConfiguration();
+
+        if (ShareGatewayEndpoint::hasAnyRunningOf($configuration)) {
+            ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
+        }
+    }
+
+    /**
      * Ends the attempt's demand; the gateway closes when it was the last.
      */
     public function release(string $attemptId, CarbonImmutable $now): void
@@ -91,5 +124,17 @@ final readonly class CallbackIngress
         if (! $isNeeded && ShareGatewayEndpoint::hasAnyRunningOf($configuration)) {
             ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
         }
+    }
+
+    /**
+     * @throws CallbackIngressRefused when the tunnel names no gateway
+     */
+    private function gatewayConfiguration(): ShareGatewayConfiguration
+    {
+        if ($this->isPublic()) {
+            throw CallbackIngressRefused::noGateway();
+        }
+
+        return ShareGatewayConfiguration::query()->findOrFail($this->tunnel->gateway());
     }
 }

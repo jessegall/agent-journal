@@ -8,6 +8,8 @@ use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Http\Controllers\ResetSettingsPageController;
 use App\Http\Controllers\SaveSettingsPageController;
+use App\Http\Controllers\StartTunnelPageController;
+use App\Http\Controllers\StopTunnelPageController;
 use App\Http\Controllers\SwitchSettingsGroupPageController;
 use App\Http\Pages\SettingsPageBuilder;
 use App\Http\Pages\SettingsPageData;
@@ -67,7 +69,9 @@ final class SettingsPages implements NavigationProvider, PageProvider, TypeProvi
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('save', SaveSettingsPageController::class, 'save')
                     ->post('reset', ResetSettingsPageController::class, 'reset')
-                    ->post('switch', SwitchSettingsGroupPageController::class, 'switch')),
+                    ->post('switch', SwitchSettingsGroupPageController::class, 'switch')
+                    ->post('tunnel/start', StartTunnelPageController::class, 'tunnel-start')
+                    ->post('tunnel/stop', StopTunnelPageController::class, 'tunnel-stop')),
         ];
     }
 

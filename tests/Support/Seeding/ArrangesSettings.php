@@ -29,9 +29,7 @@ trait ArrangesSettings
     public function setting(string $owner, Setting $setting, string|bool|int|Decimal $value): self
     {
         $commands = $this->app->make(SettingCommands::class);
-        $revision = SettingsRecord::findSharedRuntimeForOwner($owner)->map(
-            fn (SettingsRecord $record) => $record->revision,
-        )->getOrElse(0);
+        $revision = $this->settingsRevision($owner);
 
         $this->run(match (true) {
             $setting instanceof StringSetting && is_string($value) => $commands->string($setting, $value, $revision),
@@ -63,6 +61,16 @@ trait ArrangesSettings
             $setting instanceof DecimalSetting => $settings->decimal($setting),
             default => throw FixtureRefused::settingValue($setting->key()),
         };
+    }
+
+    /**
+     * The revision the owner's settings are at, as a settings page reads it; 0 before any change.
+     */
+    public function settingsRevision(string $owner): int
+    {
+        return SettingsRecord::findSharedRuntimeForOwner($owner)->map(
+            fn (SettingsRecord $record) => $record->revision,
+        )->getOrElse(0);
     }
 
     public function assertSetting(Setting $setting, string|bool|int|Decimal $expected): self

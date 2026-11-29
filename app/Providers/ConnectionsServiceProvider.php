@@ -15,8 +15,9 @@ use App\Bus\JournalCommands;
 use App\Bus\JournalRoutes;
 use App\Concerns\LoadsCoreRoutes;
 use App\Connections\Integrations\CallbackLeaseDemand;
-use App\Connections\Integrations\IntegrationRegistry;
 use App\Connections\Integrations\IntegrationProvider;
+use App\Connections\Integrations\IntegrationRegistry;
+use App\Connections\Integrations\KeptOpenTunnelDemand;
 use App\Connections\Integrations\ModuleInstaller;
 use App\Connections\Integrations\ModuleLoader;
 use App\Connections\Integrations\ReconcileIntegrations;
@@ -86,6 +87,12 @@ final class ConnectionsServiceProvider extends ServiceProvider
         $this->app->afterResolving(
             GatewayDemands::class,
             fn (GatewayDemands $demands) => $demands->register(new CallbackLeaseDemand()),
+        );
+
+        // The owner's Start keeps the tunnel's gateway open until Stop.
+        $this->app->afterResolving(
+            GatewayDemands::class,
+            fn (GatewayDemands $demands, Application $app) => $demands->register($app->make(KeptOpenTunnelDemand::class)),
         );
 
         // The integration modules shipped in integration/ and the active installed ones, checked together once per process.
