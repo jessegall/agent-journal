@@ -102,7 +102,7 @@ final class ScanCacheTest extends TestCase
                 return $this->key;
             }
 
-            public function findingsIn(ParsedFile $file): array
+            public function resultsIn(ParsedFile $file): array
             {
                 return [trim(substr($file->code, strlen('<?php')))];
             }
