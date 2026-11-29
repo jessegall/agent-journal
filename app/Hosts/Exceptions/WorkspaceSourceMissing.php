@@ -30,7 +30,7 @@ final class WorkspaceSourceMissing extends RuntimeException implements CodedRefu
 
     public static function forImport(): self
     {
-        return new self('Projects loaded from Git have no workspace source yet.');
+        return new self('This project is not loaded from Git yet, so its agent has no workspace.');
     }
 
     protected function status(): int

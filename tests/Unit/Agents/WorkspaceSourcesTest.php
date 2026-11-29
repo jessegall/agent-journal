@@ -9,8 +9,10 @@ use App\Files\Values\RelativeWorkspacePath;
 use App\Hosts\ArrangementSetting;
 use App\Hosts\Exceptions\WorkspaceSourceMissing;
 use App\Hosts\Exceptions\WorkspaceSourcesInvalid;
+use App\Hosts\ImportVolumeWorkspace;
 use App\Hosts\Protocol\HostMountType;
 use App\Hosts\WorkspaceSources;
+use App\Models\Projects\ProjectImport;
 use App\Support\HelperMounts;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Agents\TestWorkspaces;
@@ -87,6 +89,23 @@ final class WorkspaceSourcesTest extends TestCase
         $this->assertSame(
             '.journal/worktrees/01JENV/01JAGENT',
             $sources->for('main')->mountAt($worktree, true)->protocolData()->subpath,
+        );
+    }
+
+    public function test_an_imported_project_mounts_its_published_folder_and_its_worktrees_inside_it(): void
+    {
+        $import = new ProjectImport()->forceFill(['volume' => 'acme-project-01jimport']);
+        $source = ImportVolumeWorkspace::of($import);
+        $worktree = RelativeWorkspacePath::agentWorktree('01JENV', '01JAGENT');
+
+        $this->assertSame(
+            ['project', 'project/.journal/worktrees/01JENV/01JAGENT', 'acme-project-01jimport', true],
+            [
+                $source->mount(true)->protocolData()->subpath,
+                $source->mountAt($worktree, true)->protocolData()->subpath,
+                $source->mount(false)->source,
+                $source->offersWorktree(),
+            ],
         );
     }
 

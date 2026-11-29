@@ -16,6 +16,7 @@ use App\Hosts\Exceptions\WorkspaceSourcesInvalid;
 use App\Hosts\Protocol\Payloads\HostContainerLabelPayload;
 use App\Models\Projects\Host;
 use App\Models\Projects\ProjectBinding;
+use App\Models\Projects\ProjectImport;
 use App\Projects\Enums\ArrangementType;
 use App\Projects\Enums\LocationRefusal;
 use App\Projects\Enums\ProjectSourceType;
@@ -91,7 +92,7 @@ final readonly class ArrangementSetting
 
     /**
      * The source an agent's chosen workspace comes from: the installation's configured source for its own
-     * environment, or the folder a binding registered on its own host.
+     * environment, the folder a binding registered on its own host, or the volume of a published import.
      *
      * @throws WorkspaceSourceMissing
      */
@@ -103,7 +104,9 @@ final readonly class ArrangementSetting
                 ProjectBinding::findServingInstall($workspace->sourceId)
                     ?? throw WorkspaceSourceMissing::forLinkedFolder($workspace->sourceId),
             ),
-            ProjectSourceType::Import => throw WorkspaceSourceMissing::forImport(),
+            ProjectSourceType::Import => ImportVolumeWorkspace::of(
+                ProjectImport::findReadyById($workspace->sourceId) ?? throw WorkspaceSourceMissing::forImport(),
+            ),
         };
     }
 

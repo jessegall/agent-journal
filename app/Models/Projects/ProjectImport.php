@@ -191,6 +191,14 @@ final class ProjectImport extends JournalModel implements EventSource, ReadableM
     }
 
     /**
+     * The published import of this id, none before it is published.
+     */
+    public static function findReadyById(string $id): self|null
+    {
+        return self::query()->whereKey($id)->where('status', ProjectImportStatus::Ready)->first();
+    }
+
+    /**
      * The import of this attempt, none once another attempt replaced it.
      */
     public static function findForAttempt(string $id, int $attempt): self|null
