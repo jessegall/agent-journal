@@ -12,6 +12,8 @@ function.
   when its receiver's type resolves to the family (`$this`, a typed property, parameter or return, a `new` or a
   container make), left alone when it resolves elsewhere, and listed for checking by hand when it cannot be resolved;
   `--with=App\\Other\\Class` renames the other class's member as well.
+- An enum case is renamed as a constant (`constant App\\Enums\\StepType Heal Repair`): its `case` line and every
+  `StepType::Heal` and `self::Heal`; the case's stored value is left as it is.
 - A variable is renamed wherever it is used in the PHP files under the folder or file, including closure uses and
   `@param` lines. A line selects the parameter of the function, method or closure there.
 - Strings that spell the old name are listed for checking by hand, never changed.

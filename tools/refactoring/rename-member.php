@@ -9,6 +9,7 @@ declare(strict_types=1);
  *   php tools/refactoring/rename-member.php method   App\\Core\\Actors\\Support\\ActorIdentity isSameAs matches
  *   php tools/refactoring/rename-member.php property App\\Core\\Actors\\Support\\ActorIdentity kind type
  *   php tools/refactoring/rename-member.php constant App\\Core\\Web\\Pages\\LoginPage COMPONENT PAGE
+ *   php tools/refactoring/rename-member.php constant App\\Support\\Recordings\\Scenarios\\Enums\\StepType Heal Repair   an enum case
  *   php tools/refactoring/rename-member.php variable app/Core/Assignments kind type
  *   php tools/refactoring/rename-member.php variable app/Example.php:17 count itemCount
  *   php tools/refactoring/rename-member.php --list=tools/refactoring/members.txt
@@ -80,7 +81,7 @@ final class RenameRefused extends RuntimeException
 }
 
 /**
- * Marks each method, property and constant declaration with the full name of the type it is declared in.
+ * Marks each method, property, constant and enum case declaration with the full name of the type it is declared in.
  */
 final class DeclaringTypeMarker extends NodeVisitorAbstract
 {
@@ -96,7 +97,7 @@ final class DeclaringTypeMarker extends NodeVisitorAbstract
         }
 
         $declares = $node instanceof Node\Stmt\ClassMethod || $node instanceof Node\PropertyItem
-            || $node instanceof Node\Const_ || $node instanceof Node\Expr\StaticCall;
+            || $node instanceof Node\Const_ || $node instanceof Node\Stmt\EnumCase || $node instanceof Node\Expr\StaticCall;
 
         if ($this->types !== [] && $declares) {
             $node->setAttribute('declaringType', end($this->types));
@@ -497,6 +498,13 @@ function typeIndex(array $files): array
                     $constants,
                     ...array_map(static fn (Node\Const_ $const) => $const->name->toString(), $constant->consts),
                 );
+            }
+
+            // an enum case is named as a constant is, Enum::Case, so it is renamed as one
+            foreach ($type->stmts as $statement) {
+                if ($statement instanceof Node\Stmt\EnumCase) {
+                    $constants[] = $statement->name->toString();
+                }
             }
 
             $index[$type->namespacedName->toString()] = [
@@ -938,7 +946,7 @@ function memberSites(
         }
     } else {
         $named = match (true) {
-            $node instanceof Node\Const_ => isset($family[declaringType($node)]) ? $node->name : null,
+            $node instanceof Node\Const_, $node instanceof Node\Stmt\EnumCase => isset($family[declaringType($node)]) ? $node->name : null,
             $node instanceof Node\Expr\ClassConstFetch => $inFamily($node->class) ? $node->name : null,
             default => null,
         };
@@ -1360,6 +1368,8 @@ function testCases(): array
     $identity = "<?php\nnamespace App\\Ids;\nfinal class Identity\n{\n    public const KIND_COUNT = 2;\n\n    /**\n     * @param  string  \$kind  the kind\n     */\n    public function __construct(public string \$kind, public int \$id)\n    {\n        \$this->check(\$kind);\n    }\n\n    public function isSameAs(self \$other): bool\n    {\n        return \$this->kind === \$other->kind && self::KIND_COUNT > 0;\n    }\n\n    private function check(string \$kind): void {}\n}\n";
     $user = "<?php\nnamespace App\\Use;\nuse App\\Ids\\Identity;\nfunction run(Identity \$one): string\n{\n    \$kind = \$one->kind;\n    \$two = new Identity(kind: 'a', id: 1);\n\n    return \$two->isSameAs(\$one) ? \$kind.Identity::KIND_COUNT : 'kind';\n}\n";
     $other = "<?php\nnamespace App\\Ids;\nfinal class Other\n{\n    public string \$kind = '';\n}\n";
+    $stepType = "<?php\nnamespace App\\Steps;\nenum StepType: string\n{\n    case Heal = 'heal';\n    case Stop = 'stop';\n\n    public function isInstaller(): bool\n    {\n        return \$this === self::Heal;\n    }\n}\n";
+    $stepUser = "<?php\nnamespace App\\Use;\nuse App\\Steps\\StepType;\nfunction steps(): array\n{\n    return [StepType::Heal, StepType::Stop, 'Heal'];\n}\n";
     $owners = [
         'app/Units/Owner.php' => "<?php\nnamespace App\\Units;\ninterface Owner\n{\n    public function own(): void;\n}\n",
         'app/Units/Store.php' => "<?php\nnamespace App\\Units;\nfinal class Store implements Owner\n{\n    public function own(): void {}\n}\n",
@@ -1496,6 +1506,26 @@ function testCases(): array
             [
                 'app/Ids/Identity.php' => str_replace('KIND_COUNT', 'TYPE_COUNT', $identity),
                 'app/Use/run.php' => str_replace('KIND_COUNT', 'TYPE_COUNT', $user),
+            ],
+            false,
+            [],
+        ],
+        [
+            'an enum case, its self:: uses and its fetches elsewhere',
+            [
+                'constant',
+                'App\\Steps\\StepType',
+                'Heal',
+                'Repair',
+            ],
+            [],
+            [
+                'app/Steps/StepType.php' => $stepType,
+                'app/Use/steps.php' => $stepUser,
+            ],
+            [
+                'app/Steps/StepType.php' => str_replace(['case Heal', 'self::Heal'], ['case Repair', 'self::Repair'], $stepType),
+                'app/Use/steps.php' => str_replace('StepType::Heal', 'StepType::Repair', $stepUser),
             ],
             false,
             [],
