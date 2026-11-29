@@ -57,15 +57,25 @@ final class GitTransferLease extends JournalModel implements ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * Issues the attempt's lease once and answers its token, which leaves the journal only toward the job's bridge.
+     * Issues the attempt's lease and answers it with its token, which leaves the journal only toward the attempt's
+     * clone; a redelivery of the attempt gets a new token, so an earlier job of it reads no more. A revoked lease is
+     * never issued again.
+     *
+     * @return array{self, string}
      */
     public static function issue(
         ProjectImport $import,
         RepositoryBinding $binding,
         int $accountGeneration,
         CarbonImmutable $now,
-    ): string {
+    ): array {
         $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+        $existing = self::query()->where('import_id', $import->id)->where('attempt', $import->attempt)->first();
+
+        if ($existing !== null) {
+            return [$existing->rotate($token, $now), $token];
+        }
+
         $lease = new self();
         $lease->setAttribute($lease->getKeyName(), $lease->newUniqueId());
         $lease->import_id = $import->id;
@@ -77,16 +87,27 @@ final class GitTransferLease extends JournalModel implements ReadableModel
         $lease->token_digest = hash('sha256', $token);
         $lease->expires_at = $now->addMinutes(self::MINUTES);
 
-        if (! $lease->insertIfAbsent()) {
-            throw GitReadRefused::leaseIssued();
-        }
-
+        $lease->saveAndAssert();
         $lease->raise(new GitTransferLeaseChanged($lease->id, $import->id, false));
 
-        return $token;
+        return [$lease, $token];
     }
 
     // ----------[ Mutations ]----------
+
+    private function rotate(string $token, CarbonImmutable $now): self
+    {
+        if ($this->revoked_at !== null) {
+            throw GitReadRefused::leaseIssued();
+        }
+
+        $this->token_digest = hash('sha256', $token);
+        $this->expires_at = $now->addMinutes(self::MINUTES);
+        $this->saveAndAssert();
+        $this->raise(new GitTransferLeaseChanged($this->id, $this->import_id, false));
+
+        return $this;
+    }
 
     /**
      * Ends the lease at once: a disconnect or a new attempt leaves the transfer no authority.
@@ -105,16 +126,28 @@ final class GitTransferLease extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /**
-     * The live lease the token proves, for the attempt and host it names; anything else reads nothing.
+     * The live lease its token proves; another lease's token, a revoked lease or a passed deadline reads nothing.
      */
-    public static function findLive(string $token, string $hostId, CarbonImmutable $now): self
+    public static function findLive(string $leaseId, string $token, CarbonImmutable $now): self
     {
         return self::query()
+            ->whereKey($leaseId)
             ->where('token_digest', hash('sha256', $token))
-            ->where('host_id', $hostId)
             ->whereNull('revoked_at')
             ->where('expires_at', '>', $now)
             ->firstOr(fn () => throw GitReadRefused::noLease());
+    }
+
+    /**
+     * Whether the attempt's transfer may still publish: its lease was issued and is not revoked.
+     */
+    public static function permitsPublishing(string $importId, int $attempt): bool
+    {
+        return self::query()
+            ->where('import_id', $importId)
+            ->where('attempt', $attempt)
+            ->whereNull('revoked_at')
+            ->exists();
     }
 
     /**

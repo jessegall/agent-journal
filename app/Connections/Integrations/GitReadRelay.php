@@ -23,9 +23,9 @@ final readonly class GitReadRelay
         private GitTransfer $transfer,
     ) {}
 
-    public function read(string $token, string $hostId, GitReadRequest $read, CarbonImmutable $now): Response
+    public function read(string $leaseId, string $token, GitReadRequest $read, CarbonImmutable $now): Response
     {
-        $lease = GitTransferLease::findLive($token, $hostId, $now);
+        $lease = GitTransferLease::findLive($leaseId, $token, $now);
         $address = $this->access->addressFor($lease, $read->operation);
         $account = IntegrationAccount::query()->findOrFail($lease->integration_account_id);
         $owner = $account->ownerReference();

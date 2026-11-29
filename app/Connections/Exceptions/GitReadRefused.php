@@ -18,7 +18,12 @@ final class GitReadRefused extends RuntimeException
 
     public static function leaseIssued(): self
     {
-        return new self('This attempt already has its transfer lease.');
+        return new self('This attempt\'s transfer was revoked; try the import again.');
+    }
+
+    public static function noJournalAddress(): self
+    {
+        return new self('A private import needs the address its clone reaches the journal at, and none is set.');
     }
 
     public static function stale(): self

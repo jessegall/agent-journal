@@ -60,6 +60,18 @@ final class ProjectImportScriptTest extends TestCase
         );
     }
 
+    public function test_a_private_clone_runs_the_same_steps_with_its_lease_header_set(): void
+    {
+        [$result] = $this->import('1', null, [
+            'GIT_CONFIG_COUNT' => '1',
+            'GIT_CONFIG_KEY_0' => 'http.extraHeader',
+            'GIT_CONFIG_VALUE_0' => 'X-Journal-Transfer-Lease: lease-token',
+        ]);
+
+        $this->assertSame(ProjectCloneResult::Published, $result);
+        $this->assertStringNotContainsString('lease-token', (string) file_get_contents("{$this->volume}/project/.git/config"));
+    }
+
     public function test_a_lost_connection_publishes_nothing_and_a_retry_clones_again(): void
     {
         $this->assertSame([ProjectCloneResult::Network, 0], $this->import('1', 'file:///nowhere/shop.git'));
@@ -91,14 +103,15 @@ final class ProjectImportScriptTest extends TestCase
     /**
      * Runs the import script and reads what it printed: the result and the generation it published or found.
      *
+     * @param  array<string, string>  $environment
      * @return array{ProjectCloneResult, int}
      */
-    private function import(string $attempt, string|null $repository = null): array
+    private function import(string $attempt, string|null $repository = null, array $environment = []): array
     {
         $script = base_path('resources/host-scripts/project-import.sh');
         $run = new Process(
             ['sh', $script, $this->volume, $repository ?? "file://{$this->repository}", $attempt],
-            env: ['GIT_ALLOW_PROTOCOL' => 'file', 'PATH' => (string) getenv('PATH')],
+            env: ['GIT_ALLOW_PROTOCOL' => 'file', 'PATH' => (string) getenv('PATH'), ...$environment],
         );
         $run->run();
         $printed = trim($run->getOutput());

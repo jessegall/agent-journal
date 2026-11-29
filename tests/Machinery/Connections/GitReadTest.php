@@ -61,36 +61,50 @@ final class GitReadTest extends TestCase
         $this->assertThrows(fn () => GitReadRequest::from(Request::create('/x', 'GET'), 'git-receive-pack'), GitReadRefused::class);
     }
 
-    public function test_a_lease_holds_only_for_its_own_host_and_reads_only_its_repository(): void
+    public function test_a_lease_reads_only_its_repository_and_a_redelivery_takes_its_token_over(): void
     {
         $now = CarbonImmutable::now();
-        $token = GitTransferLease::issue($this->import, ProjectImportBinding::ofImport($this->import->id)[0]->binding(), 1, $now);
-        $lease = GitTransferLease::findLive($token, $this->import->host_id, $now);
+        [$issued, $token] = $this->issue($now);
+        $lease = GitTransferLease::findLive($issued->id, $token, $now);
 
         $this->assertSame(self::REPOSITORY.'/info/refs?service=git-upload-pack', $this->app->make(GitRepositoryAccess::class)->addressFor($lease, GitOperation::Discovery));
-        $this->assertThrows(fn () => GitTransferLease::findLive($token, '01JOTHERHOST00000000000001', $now), GitReadRefused::class);
-        $this->assertThrows(fn () => GitTransferLease::findLive('another-token', $this->import->host_id, $now), GitReadRefused::class);
-        $this->assertThrows(fn () => GitTransferLease::findLive($token, $this->import->host_id, $now->addMinutes(16)), GitReadRefused::class);
+        $this->assertThrows(fn () => GitTransferLease::findLive($issued->id, 'another-token', $now), GitReadRefused::class);
+        $this->assertThrows(fn () => GitTransferLease::findLive($issued->id, $token, $now->addMinutes(16)), GitReadRefused::class);
+
+        [, $redelivered] = $this->issue($now);
+
+        $this->assertThrows(fn () => GitTransferLease::findLive($issued->id, $token, $now), GitReadRefused::class);
+        $this->assertSame($issued->id, GitTransferLease::findLive($issued->id, $redelivered, $now)->id);
     }
 
     public function test_a_disconnect_leaves_the_transfer_no_authority(): void
     {
         $now = CarbonImmutable::now();
-        $token = GitTransferLease::issue($this->import, ProjectImportBinding::ofImport($this->import->id)[0]->binding(), 1, $now);
+        [$lease, $token] = $this->issue($now);
 
         $this->app->make(IntegrationRevocations::class)->disconnect($this->account, 1, $now);
 
-        $this->assertThrows(fn () => GitTransferLease::findLive($token, $this->import->host_id, $now), GitReadRefused::class);
+        $this->assertThrows(fn () => GitTransferLease::findLive($lease->id, $token, $now), GitReadRefused::class);
+        $this->assertFalse(GitTransferLease::permitsPublishing($this->import->id, $this->import->attempt));
+        $this->assertThrows(fn () => $this->issue($now), GitReadRefused::class);
     }
 
     public function test_a_new_attempt_makes_the_earlier_lease_stale(): void
     {
         $now = CarbonImmutable::now();
-        $token = GitTransferLease::issue($this->import, ProjectImportBinding::ofImport($this->import->id)[0]->binding(), 1, $now);
-        $lease = GitTransferLease::findLive($token, $this->import->host_id, $now);
+        [$issued, $token] = $this->issue($now);
+        $lease = GitTransferLease::findLive($issued->id, $token, $now);
         $this->import->recordFailure('network unreachable');
         $this->import->nextAttempt();
 
         $this->assertThrows(fn () => $this->app->make(GitRepositoryAccess::class)->addressFor($lease, GitOperation::UploadPack), GitReadRefused::class);
+    }
+
+    /**
+     * @return array{GitTransferLease, string}
+     */
+    private function issue(CarbonImmutable $now): array
+    {
+        return GitTransferLease::issue($this->import, ProjectImportBinding::ofImport($this->import->id)[0]->binding(), 1, $now);
     }
 }

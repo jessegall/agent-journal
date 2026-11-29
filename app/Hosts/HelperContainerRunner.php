@@ -11,7 +11,9 @@ use App\Files\Enums\Place;
 use App\Files\ManifestMount;
 use App\Hosts\Protocol\Payloads\HostContainerManifestPayload;
 use App\Hosts\Protocol\Payloads\HostContainerRunPayload;
+use App\Http\Controllers\Connections\Integrations\GitReadController;
 use App\Models\Projects\ProjectImport;
+use SensitiveParameter;
 use App\Support\HelperMounts;
 use App\Values\FilePath;
 use Illuminate\Container\Attributes\Config;
@@ -190,6 +192,31 @@ final readonly class HelperContainerRunner
     }
 
     /**
+     * The run that clones a private repository through the journal's relay for the import's current attempt: the
+     * clone's remote is the relay, and its one credential is the attempt's lease token, never the account's token.
+     */
+    public function importPrivateProject(
+        ProjectImport $import,
+        string $relay,
+        #[SensitiveParameter] string $leaseToken,
+    ): HostContainerRunPayload
+    {
+        $scheme = (string) parse_url($relay, PHP_URL_SCHEME);
+
+        return $this->run('project-import', [self::IMPORT_TARGET, $relay, (string) $import->attempt], [
+            'network' => 'bridge',
+            'tmpfs' => [['target' => '/tmp', 'options' => self::CLONE_TMPFS]],
+            'mounts' => [ManifestMount::volume($import->volume, self::IMPORT_TARGET, true)],
+        ], [
+            ...self::CLONE_ENVIRONMENT,
+            "GIT_ALLOW_PROTOCOL={$scheme}",
+            'GIT_CONFIG_COUNT=1',
+            'GIT_CONFIG_KEY_0=http.extraHeader',
+            'GIT_CONFIG_VALUE_0='.GitReadController::LEASE_HEADER.": {$leaseToken}",
+        ]);
+    }
+
+    /**
      * The run that gives one agent its own Git worktree of the project root the source mounts, on its reserved branch
      * from the root's committed HEAD resolved once, or reopens the one it was given before; a mismatch stops it with
      * every file kept.
@@ -289,7 +316,9 @@ final readonly class HelperContainerRunner
             'input' => $input === '' ? null : base64_encode($input),
             'inputSecret' => $inputSecret === '' ? null : $inputSecret,
             'outputLimit' => self::OUTPUT_LIMIT,
-            'deadlineMs' => ($container['network'] ?? 'none') === 'none' ? self::RUN_DEADLINE_MS : self::CLONE_DEADLINE_MS,
+            'deadlineMs' => ($container['network'] ?? 'none') === 'none'
+                ? self::RUN_DEADLINE_MS
+                : self::CLONE_DEADLINE_MS,
         ]);
     }
 }
