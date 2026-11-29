@@ -13,6 +13,7 @@ use App\Models\Agents\Agent;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
 use App\Models\Projects\ProjectBinding;
+use App\Models\Projects\ProjectImport;
 use App\Policies\AgentPolicy;
 use App\Projects\Contracts\AgentProjects;
 use App\Projects\Contracts\CurrentProject;
@@ -111,7 +112,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
         return match ($sourceType) {
             ProjectSourceType::Installation => $this->installationWorkspace($sourceId, $mode),
             ProjectSourceType::Binding => $this->bindingWorkspace($sourceId, $mode),
-            ProjectSourceType::Import => throw ProjectLocationRefused::because(LocationRefusal::ImportsUnavailable),
+            ProjectSourceType::Import => $this->importWorkspace($sourceId, $mode),
         };
     }
 
@@ -135,6 +136,33 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
         }
 
         return $environment->installationWorkspace()->withMode($mode);
+    }
+
+    /**
+     * The ready import the starter named, on the journal host whose volume holds it; one not yet published reads as
+     * unavailable.
+     *
+     * @throws ProjectLocationRefused
+     */
+    private function importWorkspace(string $sourceId, WorkspaceMode $mode): ProjectWorkspace
+    {
+        $import = ProjectImport::query()->whereKey($sourceId)->first();
+
+        if ($import === null || $import->project_id === null || ! $this->mayUseProject($import->project_id)) {
+            throw ProjectLocationRefused::inaccessible();
+        }
+
+        if (! $import->isReady() || $import->environment_id === null) {
+            throw ProjectLocationRefused::because(LocationRefusal::ImportsUnavailable);
+        }
+
+        return new ProjectWorkspace(
+            $import->project_id,
+            $import->environment_id,
+            ProjectSourceType::Import,
+            $import->id,
+            $mode,
+        );
     }
 
     /**

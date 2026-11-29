@@ -168,7 +168,7 @@ final class ProjectLocationsTest extends TestCase
             fn () => $this->directory->workspaceFor($ready->id, ProjectSourceType::Binding, WorkspaceMode::Worktree),
         );
         $this->assertRefusedWith(
-            LocationRefusal::ImportsUnavailable,
+            LocationRefusal::Unavailable,
             fn () => $this->directory->workspaceFor($ready->id, ProjectSourceType::Import, WorkspaceMode::Direct),
         );
     }

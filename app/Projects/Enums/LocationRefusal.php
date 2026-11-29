@@ -27,7 +27,7 @@ enum LocationRefusal: string
             self::MachineOffline => 'Its machine is offline.',
             self::FolderPending => 'Its folder is not set up yet.',
             self::SourceMissing => 'This journal has no workspace set up for its environment.',
-            self::ImportsUnavailable => 'Projects loaded from Git are not available yet.',
+            self::ImportsUnavailable => 'This project is still being loaded from Git, or its load failed.',
             self::NotGitFolder => 'Not a Git folder.',
             self::NoCommitYet => 'No commit yet.',
             self::GitUnproved => 'Its machine has not shown a Git folder with a commit yet.',
