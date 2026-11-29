@@ -70,16 +70,14 @@ final class PageFields
         return $this;
     }
 
-    public function component(string $component): self
-    {
-        $this->component = $component;
-
-        return $this;
-    }
-
+    /**
+     * The page is drawn by the shared renderer from the layout its type presents; every page is.
+     */
     public function declaredLayout(): self
     {
-        return $this->component(DomainClient::DECLARED_LAYOUT);
+        $this->component = DomainClient::DECLARED_LAYOUT;
+
+        return $this;
     }
 
     /**
@@ -108,9 +106,7 @@ final class PageFields
             }
         }
 
-        $isDeclared = $this->component === DomainClient::DECLARED_LAYOUT;
-
-        if ($isDeclared && ! Reflector::factory()->isSubclassOf($this->pageType, PresentsLayout::class)) {
+        if (! Reflector::factory()->isSubclassOf($this->pageType, PresentsLayout::class)) {
             throw InvalidPageDeclaration::typePresentsNoLayout($this->key, $this->pageType);
         }
 
@@ -122,7 +118,6 @@ final class PageFields
             surface: new SurfaceDefinition($this->pageType, $this->pageBuilder, $this->component),
             floatSize: FloatSize::standard(),
             window: $this->window,
-            isDeclared: $isDeclared,
         );
     }
 }

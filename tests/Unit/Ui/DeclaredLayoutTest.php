@@ -28,6 +28,7 @@ use Illuminate\Http\Request;
 use PHPUnit\Framework\TestCase;
 use Spatie\LaravelData\Optional;
 use Tests\Fixtures\ClientDeclarations\Desk\NotesResolver;
+use Tests\Fixtures\ClientDeclarations\Library\BooksPaneData;
 use Tests\Fixtures\ClientDeclarations\RecentNotesData;
 use Tests\Fixtures\ClientDeclarations\RecentNotesPageBuilder;
 use Tests\Fixtures\ClientDeclarations\Shelf\Http\Pages\ShelfLayoutPageBuilder;
@@ -71,7 +72,6 @@ final class DeclaredLayoutTest extends TestCase
             ->declaredLayout()
             ->finish()->at('shelf');
 
-        $this->assertTrue($page->isDeclared);
         $this->assertSame(ShelfLayoutPageData::class, $page->surface->type);
         $this->assertSame(DomainClient::DECLARED_LAYOUT, $page->surface->component);
         $this->assertSame('shelf', $page->path);
@@ -89,8 +89,22 @@ final class DeclaredLayoutTest extends TestCase
         $this->expectException(InvalidPageDeclaration::class);
 
         $this->expectExceptionMessage(
-            InvalidPageDeclaration::typePresentsNoLayout('notes', RecentNotesData::class)->getMessage(),
+            InvalidPageDeclaration::typePresentsNoLayout('notes', BooksPaneData::class)->getMessage(),
         );
+
+        Page::build()
+            ->key('notes')
+            ->title('Notes')
+            ->icon(Icon::Docs)
+            ->pageType(BooksPaneData::class)
+            ->pageBuilder(RecentNotesPageBuilder::class)
+            ->declaredLayout()
+            ->finish();
+    }
+
+    public function test_a_page_that_declares_no_layout_is_refused(): void
+    {
+        $this->expectExceptionObject(MissingFields::forType(Page::class, 'component'));
 
         Page::build()
             ->key('notes')
@@ -98,7 +112,6 @@ final class DeclaredLayoutTest extends TestCase
             ->icon(Icon::Docs)
             ->pageType(RecentNotesData::class)
             ->pageBuilder(RecentNotesPageBuilder::class)
-            ->declaredLayout()
             ->finish();
     }
 

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\Library;
 
+use App\Navigation\Contracts\PresentsLayout;
+use App\Support\Layout\DeclaredLayoutData;
 use Spatie\LaravelData\Data;
+use Tests\Fixtures\ClientDeclarations\TextsLayout;
 
-final class BooksPageData extends Data
+final class BooksPageData extends Data implements PresentsLayout
 {
     /** @use \App\Web\Creation\Buildable<BooksPageDataFields> */
     use \App\Web\Creation\Buildable;
@@ -17,4 +20,9 @@ final class BooksPageData extends Data
     public function __construct(
         public readonly array $titles,
     ) {}
+
+    public function layout(): DeclaredLayoutData
+    {
+        return TextsLayout::of('books', $this->titles);
+    }
 }

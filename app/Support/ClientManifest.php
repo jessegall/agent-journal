@@ -57,10 +57,10 @@ final readonly class ClientManifest
             'resources/js/generated/ui-manifest.ts' => $this->render('ui-manifest.ts', [
                 'hash' => $digest,
                 'components' => array_map(fn (string $path) => '../../../'.$path, $components),
-                'declaredPages' => array_map(
+                'declaredPages' => array_values(array_unique(array_map(
                     fn (RegisteredPage $page) => $page->componentName(),
                     $this->declarations->pages(),
-                ),
+                ))),
             ]),
             'tsconfig.domains.json' => $this->typeScriptConfig($digest, $folders),
             'vite.domains.ts' => $this->render('vite.domains.ts', [

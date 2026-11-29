@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Navigation\Declarations\DomainClient;
 use App\Support\ClientDeclarations;
 use App\Web\Declarations\RegisteredPage;
 use Tests\Architecture\Support\DomainFiles;
@@ -13,16 +14,16 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Every page declares its layout in PHP: a page names no component of its own, and nothing
- * registers or renders a page past the declarations. The pages not yet moved are listed, and the list only shrinks.
+ * registers or renders a page past the declarations.
  */
 #[TimeLimit(seconds: 20, reason: 'It parses every PHP file of the app and the domains.')]
 final class DeclaredPagesTest extends TestCase
 {
     /**
-     * The pages that still name their own component, by file and key; the sign-in surface is listed as surface.
+     * How a page past the declarations is put right, shown with every finding.
      */
-    private const array NOT_YET_DECLARED = [
-    ];
+    private const string HOW_TO_FIX = 'Register the page with declaredLayout(), build its layout from a recipe in '
+        .'app/Support/Layout or a layout of its own, and keep any hand-built Vue as a native part.';
 
     /**
      * The one place each kind is allowed: the page builder makes the Page and its surfaces, the core pages the guest
@@ -63,28 +64,24 @@ final class DeclaredPagesTest extends TestCase
         );
     }
 
-    public function test_every_page_is_declared_but_the_listed_ones(): void
+    public function test_every_page_is_declared(): void
     {
-        $this->assertSame(self::NOT_YET_DECLARED, $this->pagesPastTheDeclarations());
+        $past = $this->pagesPastTheDeclarations();
+
+        $this->assertSame([], $past, self::HOW_TO_FIX."\n".implode("\n", $past));
     }
 
-    public function test_the_registered_pages_that_name_their_own_component_are_the_listed_ones(): void
+    public function test_every_registered_page_is_drawn_by_the_shared_renderer(): void
     {
-        $registered = array_map(
-            fn (RegisteredPage $page) => $page->page->key,
+        $ownRenderers = array_map(
+            fn (RegisteredPage $page) => $page->key,
             array_values(array_filter(
                 $this->app->make(ClientDeclarations::class)->pages(),
-                fn (RegisteredPage $page) => ! $page->page->isDeclared,
+                fn (RegisteredPage $page) => $page->surface->component !== DomainClient::DECLARED_LAYOUT,
             )),
         );
-        $listed = array_map(
-            fn (string $entry) => substr($entry, strrpos($entry, ' ') + 1),
-            array_filter(self::NOT_YET_DECLARED, fn (string $entry) => ! str_ends_with($entry, ' surface')),
-        );
-        sort($registered);
-        sort($listed);
 
-        $this->assertSame($listed, $registered);
+        $this->assertSame([], $ownRenderers, self::HOW_TO_FIX."\n".implode("\n", $ownRenderers));
     }
 
     /**

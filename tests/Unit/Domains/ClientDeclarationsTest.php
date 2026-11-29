@@ -13,6 +13,7 @@ use App\Exceptions\ClientPathInvalid;
 use App\Exceptions\ClientPathRepeated;
 use App\Exceptions\ClientRouteConflict;
 use App\Exceptions\ClientSlotMissing;
+use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Declarations\SidebarGroup;
 use App\Navigation\Enums\Icon;
@@ -42,6 +43,7 @@ use Tests\Fixtures\ClientDeclarations\Library\BookCount;
 use Tests\Fixtures\ClientDeclarations\Library\BooksPageData;
 use Tests\Fixtures\ClientDeclarations\Library\BooksPaneData;
 use Tests\Fixtures\ClientDeclarations\Library\Http\Pages\BooksPageBuilder;
+use Tests\Fixtures\ClientDeclarations\Library\Http\Windows\BooksWindowBuilder;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfItems;
 use Tests\Fixtures\ClientDeclarations\Shelf\Http\Pages\ShelfPageBuilder;
@@ -72,7 +74,7 @@ final class ClientDeclarationsTest extends TestCase
             [BooksPageBuilder::class, BooksPageData::class, BooksPaneData::class],
             [$books->surface->builder, $books->surface->type, $books->window?->type],
         );
-        $this->assertStringEndsWith('Library/Resources/js/pages/library/Book/Reader.vue', $book->componentFile);
+        $this->assertStringEndsWith('resources/js/pages/layout/DeclaredLayout.vue', $book->componentFile);
 
         [$notes, $draft] = $declarations->sections();
         $this->assertSame(
@@ -166,7 +168,8 @@ final class ClientDeclarationsTest extends TestCase
                     ->icon(Icon::Docs)
                     ->pageType(BooksPageData::class)
                     ->pageBuilder(BooksPageBuilder::class)
-                    ->component('../../../../Desk/Resources/js/pages/desk/Notes.vue')
+                    ->declaredLayout()
+                    ->withWindow(BooksPaneData::class, BooksWindowBuilder::class, '../../../../Desk/Resources/js/pages/desk/Notes.vue')
                     ->finish(),
             ],
         );
@@ -182,14 +185,15 @@ final class ClientDeclarationsTest extends TestCase
             ->icon(Icon::Docs)
             ->pageType(BooksPageData::class)
             ->pageBuilder(BooksPageBuilder::class)
-            ->component('Missing.vue')
+            ->declaredLayout()
+            ->withWindow(BooksPaneData::class, BooksWindowBuilder::class, 'Missing.vue')
             ->finish()]);
     }
 
     public function test_a_page_cannot_use_another_owners_registered_pair(): void
     {
         $owner = DomainEntry::fromClass(LibraryDomain::class)->declaring();
-        $surface = new SurfaceDefinition(ShelfPageData::class, ShelfPageBuilder::class, 'Books.vue');
+        $surface = new SurfaceDefinition(ShelfPageData::class, ShelfPageBuilder::class, DomainClient::DECLARED_LAYOUT);
         $check = new DeclaredSurfaceCheck(new PageFactory(), new WindowFactory(), new CatalogueReflectorFactory());
 
         $this->expectExceptionObject(InvalidSurface::unowned(
@@ -263,7 +267,7 @@ final class ClientDeclarationsTest extends TestCase
                     'library.nowhere',
                     SlotContextType::Nothing,
                     NotesResolver::class,
-                    'Books.vue',
+                    'BooksPane.vue',
                 ),
             ],
         );
@@ -308,7 +312,7 @@ final class ClientDeclarationsTest extends TestCase
             ->icon(Icon::Docs)
             ->pageType(BooksPageData::class)
             ->pageBuilder(BooksPageBuilder::class)
-            ->component('Books.vue')
+            ->declaredLayout()
             ->finish();
     }
 

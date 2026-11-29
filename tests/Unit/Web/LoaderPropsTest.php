@@ -58,7 +58,7 @@ final class LoaderPropsTest extends TestCase
                     ->icon(Icon::Docs)
                     ->pageType(BooksPageData::class)
                     ->pageBuilder(BooksPageBuilder::class)
-                    ->component('Books.vue')
+                    ->declaredLayout()
                     ->finish()
                     ->at('')
                     ->loaders(fn (PageLoaders $loaders) => $loaders->add('shelf-rows', ShelfRowsLoader::class)),
@@ -68,7 +68,7 @@ final class LoaderPropsTest extends TestCase
                     ->icon(Icon::Docs)
                     ->pageType(BookPageData::class)
                     ->pageBuilder(BookPageBuilder::class)
-                    ->component('Book/Reader.vue')
+                    ->declaredLayout()
                     ->finish()
                     ->at('{book}')
                     ->visibleWhen(NobodySees::class)

@@ -62,7 +62,7 @@ final class ClientDeclarationValuesTest extends TestCase
             ->icon(Icon::Plan)
             ->pageType(RecentNotesData::class)
             ->pageBuilder(RecentNotesPageBuilder::class)
-            ->component('Plan.vue')
+            ->declaredLayout()
             ->finish()
             ->slots(fn (PageSlots $slots) => $slots
                 ->add('bar', SlotContextType::Nothing)
@@ -97,7 +97,7 @@ final class ClientDeclarationValuesTest extends TestCase
             ->icon(Icon::Plan)
             ->pageType(RecentNotesData::class)
             ->pageBuilder(RecentNotesPageBuilder::class)
-            ->component('Plan.vue')
+            ->declaredLayout()
             ->withWindow(BooksPaneData::class, BooksWindowBuilder::class, 'BooksPane.vue')
             ->finish()
             ->at('{plan}')
@@ -142,7 +142,7 @@ final class ClientDeclarationValuesTest extends TestCase
             ->icon(Icon::Plan)
             ->pageType(RecentNotesData::class)
             ->pageBuilder(RecentNotesPageBuilder::class)
-            ->component('PlansView.vue')
+            ->declaredLayout()
             ->finish();
         $moved = $page->at('lists/{list}');
 
@@ -162,7 +162,7 @@ final class ClientDeclarationValuesTest extends TestCase
             ->title('Plans')
             ->icon(Icon::Plan)
             ->pageType(RecentNotesData::class)
-            ->component('PlansView.vue')
+            ->declaredLayout()
             ->finish();
     }
 

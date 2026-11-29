@@ -32,17 +32,17 @@ final class PageComponentsTest extends TestCase
                     ->icon(Icon::Docs)
                     ->pageType(BooksPageData::class)
                     ->pageBuilder(BooksPageBuilder::class)
-                    ->component('Index.vue')
+                    ->declaredLayout()
                     ->finish()->at(''),
             ]),
         ]));
     }
 
-    public function test_a_declared_component_and_the_guest_layout_are_both_found(): void
+    public function test_the_declared_and_the_guest_layout_are_both_found(): void
     {
         $finder = $this->app->make('inertia.view-finder');
 
-        $this->assertStringEndsWith('Library/Resources/js/pages/library/Index.vue', $finder->find('library/Index'));
+        $this->assertStringEndsWith('resources/js/pages/layout/DeclaredLayout.vue', $finder->find('layout/DeclaredLayout'));
         $this->assertStringEndsWith('resources/js/pages/layout/GuestLayout.vue', $finder->find('layout/GuestLayout'));
     }
 
@@ -51,8 +51,7 @@ final class PageComponentsTest extends TestCase
         $finder = $this->app->make('inertia.view-finder');
 
         $this->assertSame('resources/js/pages/layout/GuestLayout.vue', $finder->entry('layout/GuestLayout'));
-        $this->assertStringEndsWith('Library/Resources/js/pages/library/Index.vue', $finder->entry('library/Index'));
-        $this->assertStringStartsNotWith('/', $finder->entry('library/Index'));
+        $this->assertSame('resources/js/pages/layout/DeclaredLayout.vue', $finder->entry('layout/DeclaredLayout'));
     }
 
     public function test_an_unknown_component_is_refused(): void

@@ -53,7 +53,6 @@ final class Page
         public readonly array $actions = [],
         public readonly array $loaders = [],
         public readonly string|null $visibility = null,
-        public readonly bool $isDeclared = false,
         public readonly WindowPlace|Optional $place = new Optional(),
     ) {}
 

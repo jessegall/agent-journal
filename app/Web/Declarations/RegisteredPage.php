@@ -78,7 +78,7 @@ final readonly class RegisteredPage
             uri: $owner->uri($path),
             surface: $page->surface,
             window: $page->window,
-            componentFile: $owner->presentationFile($key, $page->surface->component, $page->isDeclared),
+            componentFile: $owner->presentationFile($key, $page->surface->component, true),
             windowFile: $page->window === null ? null : $owner->componentFile($key, $page->window->component),
             propName: 'window_'.str_replace(['.', '-'], '_', $key),
             slots: self::checkedSlots($owner, $key, $path, $page->slots),
@@ -131,7 +131,7 @@ final readonly class RegisteredPage
      */
     public function componentName(): string
     {
-        return $this->owner->presentationName($this->surface->component, $this->page->isDeclared);
+        return $this->owner->presentationName($this->surface->component, true);
     }
 
     public function windowComponentName(): string|null

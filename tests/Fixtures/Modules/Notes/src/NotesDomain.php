@@ -174,7 +174,7 @@ final class NotesDomain extends Domain implements
                 ->icon(Icon::Docs)
                 ->pageType(NotesPageData::class)
                 ->pageBuilder(NotesPageBuilder::class)
-                ->component('Index.vue')
+                ->declaredLayout()
                 ->finish()->at(''),
             Page::build()
                 ->key('collection')
@@ -182,7 +182,7 @@ final class NotesDomain extends Domain implements
                 ->icon(Icon::Docs)
                 ->pageType(CollectionPageData::class)
                 ->pageBuilder(CollectionPageBuilder::class)
-                ->component('Collection.vue')
+                ->declaredLayout()
                 ->finish()
                 ->at('collections/{collection}')
                 ->slots(fn (PageSlots $slots) => $slots->record('note', 'collection', 'collection')),
