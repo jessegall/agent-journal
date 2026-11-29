@@ -84,6 +84,7 @@ function windowData(
                 ],
             },
         ],
+        imports: { rows: [], nextCursor: null },
         release: {
             release: '1.0.0',
             targets: [

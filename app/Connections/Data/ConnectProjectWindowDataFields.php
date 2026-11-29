@@ -26,6 +26,8 @@ final class ConnectProjectWindowDataFields
 
     private BindingListData $bindings;
 
+    private ProjectImportListData $imports;
+
     public function serverName(string $serverName): self
     {
         $this->serverName = $serverName;
@@ -84,6 +86,13 @@ final class ConnectProjectWindowDataFields
         return $this;
     }
 
+    public function imports(ProjectImportListData $imports): self
+    {
+        $this->imports = $imports;
+
+        return $this;
+    }
+
     public function finish(): ConnectProjectWindowData
     {
         if (! isset($this->serverName)) {
@@ -118,6 +127,10 @@ final class ConnectProjectWindowDataFields
             throw MissingFields::forType(ConnectProjectWindowData::class, 'bindings');
         }
 
+        if (! isset($this->imports)) {
+            throw MissingFields::forType(ConnectProjectWindowData::class, 'imports');
+        }
+
         return new ConnectProjectWindowData(
             serverName: $this->serverName,
             origin: $this->origin,
@@ -127,6 +140,7 @@ final class ConnectProjectWindowDataFields
             projects: $this->projects,
             attempts: $this->attempts,
             bindings: $this->bindings,
+            imports: $this->imports,
         );
     }
 }

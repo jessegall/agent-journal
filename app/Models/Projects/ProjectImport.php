@@ -221,6 +221,16 @@ final class ProjectImport extends JournalModel implements EventSource, ReadableM
     }
 
     /**
+     * The owner's imports, newest first, a page at a time.
+     *
+     * @return CursorPaginator<int, self>
+     */
+    public static function findPageOf(ActorReference $owner, string|null $cursor): CursorPaginator
+    {
+        return self::query()->ofActor($owner)->orderByDesc('id')->cursorPaginate(self::PAGE_MAXIMUM, cursor: $cursor);
+    }
+
+    /**
      * The imports of any owner that have not ended and have not moved since the time given, oldest first.
      *
      * @return list<self>

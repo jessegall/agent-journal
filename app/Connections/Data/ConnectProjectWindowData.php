@@ -36,5 +36,6 @@ final class ConnectProjectWindowData extends Data
         public readonly array $projects,
         public readonly InstallAttemptListData $attempts,
         public readonly BindingListData $bindings,
+        public readonly ProjectImportListData $imports,
     ) {}
 }

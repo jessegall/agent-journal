@@ -13,10 +13,12 @@ use App\Http\Controllers\BindingRuntimeStopController;
 use App\Http\Controllers\BindingStatusController;
 use App\Http\Controllers\DeviceCommandController;
 use App\Http\Controllers\DeviceGrantController;
+use App\Http\Controllers\ImportProjectController;
 use App\Http\Controllers\InstallScriptController;
 use App\Http\Controllers\IssueProjectInvitationController;
 use App\Http\Controllers\RecoverBindingController;
 use App\Http\Controllers\RedeemProjectInvitationController;
+use App\Http\Controllers\RetryProjectImportController;
 use App\Http\Controllers\RevokeDeviceGrantController;
 use App\Http\Controllers\RevokeProjectBindingController;
 use App\Http\Controllers\RevokeProjectBindingsController;
@@ -88,6 +90,12 @@ Route::middleware(['web', 'auth', 'journal.user', 'throttle:20,1'])
     ->name('connections.')
     ->group(function (): void {
         Route::post('/invitations', IssueProjectInvitationController::class)->name('invitations.issue');
+
+        Route::post('/imports', ImportProjectController::class)->name('imports.store');
+
+        Route::post('/imports/{import}/retry', RetryProjectImportController::class)
+            ->whereUlid('import')
+            ->name('imports.retry');
 
         Route::delete('/invitations/{invitation}', RevokeProjectInvitationController::class)
             ->whereUlid('invitation')
