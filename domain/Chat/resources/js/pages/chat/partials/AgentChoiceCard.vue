@@ -127,8 +127,6 @@ function changeDefaults(): void {
     </Button>
     <template v-if="choice.notSignedIn.value.length > 0">
       <p class="m-0 text-small text-text-3" data-not-signed-in>
-        {{ choice.notSignedIn.value.map((driver) => driver.label).join(" and ") }}
-        {{ choice.notSignedIn.value.length > 1 ? "are" : "is" }} not signed in.
         <Link :href="accountsPage.url()" class="underline">Add an account</Link>
       </p>
     </template>

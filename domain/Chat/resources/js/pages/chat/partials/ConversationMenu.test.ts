@@ -152,7 +152,7 @@ describe("ConversationMenu", () => {
     expect(list.get("[data-retired-toggle]").text()).toBe("Hide retired agents");
   });
 
-  it("caps the list at 336 px and scrolls it, with the foot outside it", async () => {
+  it("caps the list at 336 px and scrolls it, with its bottom row outside it", async () => {
     const list = await openList();
     const rows = list.get("[data-chat-list]");
 
@@ -196,7 +196,7 @@ describe("ConversationMenu", () => {
     expect(visited).toEqual(["main"]);
   });
 
-  it("holds New chat at its foot and no agent's actions", async () => {
+  it("holds New chat at its bottom and no agent's actions", async () => {
     const list = await openList([
       chatAgent("main", "Main agent", {
         sessionId: "session-1",

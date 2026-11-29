@@ -212,7 +212,7 @@ describe("ChatTabs", () => {
     expect(find.attributes("aria-expanded")).toBe("true");
   });
 
-  it("opens New chat from the chat list's foot", async () => {
+  it("opens New chat from the bottom of the chat list", async () => {
     const tabs = tabsFor("agent-2");
 
     await tabs.get("[data-chat-list-trigger]").trigger("click");

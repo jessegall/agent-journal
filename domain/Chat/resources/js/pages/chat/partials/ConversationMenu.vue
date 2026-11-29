@@ -24,7 +24,7 @@ import {
 
 /**
  * The one chat list, opened from Find in the chat bar or Option+F, so the user finds and opens any agent's chat: a
- * search, filters, the chats on Home then the recent ones, retired agents behind a toggle, and New chat at its foot.
+ * search, filters, the chats on Home then the recent ones, retired agents behind a toggle, and New chat at its bottom.
  * Shift+Enter opens a chat beside this one, and a dropped record is handed to that agent.
  */
 const props = withDefaults(

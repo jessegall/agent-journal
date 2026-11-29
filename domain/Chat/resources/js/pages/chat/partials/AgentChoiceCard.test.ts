@@ -135,10 +135,10 @@ describe("the Agent card", () => {
     expect(view.find('[role="dialog"]').exists()).toBe(false);
   });
 
-  it("says which drivers are not signed in, with a way to Accounts", () => {
+  it("offers only Add an account while a driver is not signed in, with no line about it", () => {
     const { view } = card();
 
-    expect(view.get("[data-not-signed-in]").text()).toContain("Codex is not signed in.");
+    expect(view.get("[data-not-signed-in]").text()).toBe("Add an account");
     expect(view.get("[data-not-signed-in] a").attributes("href")).toBe("/accounts");
   });
 
