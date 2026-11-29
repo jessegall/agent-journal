@@ -47,6 +47,16 @@ final class ProjectDestinationTest extends TestCase
         $this->destination(ProjectSelection::all())->projectFor(None::create());
     }
 
+    public function test_a_projectless_agent_defaults_to_global_for_a_record_that_can_be_global(): void
+    {
+        $destination = $this->destination(ProjectSelection::forUnassignedAgent('agent'));
+
+        $this->assertEquals(ProjectOwner::global(), $destination->ownerFor(None::create()));
+        $this->expectExceptionObject(ProjectNotChosen::forAgentWithoutProject());
+
+        $destination->projectFor(new Some(self::PROJECT));
+    }
+
     private function destination(ProjectSelection $selection): ProjectDestination
     {
         $projects = $this->createStub(CurrentProject::class);

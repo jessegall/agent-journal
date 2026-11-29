@@ -70,12 +70,12 @@ final class CurrentProjectTest extends TestCase
         $actor = ActorReference::forAgent(self::AGENT_WITHOUT_PROJECT);
         $this->actors->set($actor, new TrustedEntryAuthority('agent'));
 
-        $this->assertEquals(ProjectSelection::none(), $store->selection());
+        $this->assertEquals(ProjectSelection::forUnassignedAgent($actor->id), $store->selection());
 
         $this->actors->set(ActorReference::system(), new TrustedEntryAuthority('engine'));
         $inside = $store->forTarget(new StackTarget($actor->id, 'session'), $store->selection(...));
 
-        $this->assertEquals(ProjectSelection::none(), $inside);
+        $this->assertEquals(ProjectSelection::forUnassignedAgent($actor->id), $inside);
         $this->assertEquals(ProjectSelection::all(), $store->selection());
     }
 

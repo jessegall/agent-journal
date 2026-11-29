@@ -13,6 +13,7 @@ use App\CommandRules\Enums\ReceiptStatus;
 use App\Exceptions\RecordUnavailable;
 use App\Models\Agents\Agent;
 use App\Projects\CurrentProject;
+use App\Projects\Values\NoProject;
 use App\Projects\Values\ProjectWorkspace;
 use App\Values\ProjectOwner;
 use App\Values\ProjectSelection;
@@ -100,6 +101,22 @@ final class GuardCommandProjectTest extends TestCase
         $store->within(ProjectSelection::of($own), function () use ($own): void {
             $this->assertSame(self::PASSED, $this->guard(ProjectOwner::ofProject($own)));
             $this->assertGuardRefuses(ProjectOwner::ofProject($this->projectId('Shop')));
+        });
+    }
+
+    public function test_an_unassigned_agent_writes_only_global_under_its_own_selection(): void
+    {
+        $this->journal->owner()->agent('Ada', project: new NoProject())->actAs('Ada');
+
+        $this->assertSame(self::PASSED, $this->guard(ProjectOwner::global()));
+        $this->assertGuardRefuses(ProjectOwner::ofProject($this->localProject()->id));
+
+        $current = $this->app->make(CurrentProject::class);
+        $current->within(ProjectSelection::forUnassignedAgent('another agent'), function (): void {
+            $this->assertGuardRefuses(ProjectOwner::global());
+        });
+        $current->within(ProjectSelection::none(), function (): void {
+            $this->assertGuardRefuses(ProjectOwner::global());
         });
     }
 

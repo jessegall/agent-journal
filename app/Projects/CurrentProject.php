@@ -66,7 +66,7 @@ final class CurrentProject implements CurrentProjectContract
         $actor = $this->actors->actor();
 
         if ($actor->isAgent()) {
-            return ProjectSelection::reachableFrom($this->projectOf($actor->id));
+            return $this->selectionForAgent($actor->id);
         }
 
         if ($actor->isJournal()) {
@@ -98,7 +98,7 @@ final class CurrentProject implements CurrentProjectContract
      */
     public function forTarget(StackTarget $target, Closure $work): mixed
     {
-        return $this->within(ProjectSelection::reachableFrom($this->projectOf($target->agentId)), $work);
+        return $this->within($this->selectionForAgent($target->agentId), $work);
     }
 
     /**
@@ -144,6 +144,15 @@ final class CurrentProject implements CurrentProjectContract
     public function forgetAgentProject(string $agentId): void
     {
         unset($this->agentProjects[$agentId]);
+    }
+
+    private function selectionForAgent(string $agentId): ProjectSelection
+    {
+        $owner = $this->projectOf($agentId);
+
+        return $owner->isGlobal()
+            ? ProjectSelection::forUnassignedAgent($agentId)
+            : ProjectSelection::reachableFrom($owner);
     }
 
     private function projectOf(string $agentId): ProjectOwner
