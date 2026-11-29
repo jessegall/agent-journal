@@ -65,7 +65,7 @@ use App\Stacks\StateTypes;
 use App\Stacks\UserStack;
 use App\Support\AgentContext;
 use App\Support\Compatibility\PinnedBuilds;
-use App\Support\Delivery\StateBridgeFactStaging;
+use App\Support\Delivery\StateDeliveryFactStaging;
 use App\Support\Delivery\StateEventDispatcher;
 use App\Support\Inspection\Contracts\StackInspectionQuery as StackInspectionQueryContract;
 use App\Support\Inspection\Queries\StackInspectionQuery;
@@ -121,7 +121,7 @@ final class HooksServiceProvider extends ServiceProvider
             ->give(self::baseStatesOf($this->app->make(Repository::class)->array('journal.sessions.base_states')));
 
         $this->app->bind(StartTransaction::class, StackTransaction::class);
-        $this->app->bind(FactStaging::class, StateBridgeFactStaging::class);
+        $this->app->bind(FactStaging::class, StateDeliveryFactStaging::class);
         $this->app->bind(WorkProgressContract::class, WorkProgress::class);
 
         $this->app->singleton(ProtectedAccounts::class, fn ($app) => new ProtectedAccounts([

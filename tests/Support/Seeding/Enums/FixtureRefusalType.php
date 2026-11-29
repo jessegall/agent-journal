@@ -12,7 +12,7 @@ enum FixtureRefusalType
     case NoOwner;
     case SecondOwner;
     case NoServerClock;
-    case NoSink;
+    case NoRecorder;
     case MissingAlias;
     case NotOneStart;
     case SelfShare;

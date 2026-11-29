@@ -152,7 +152,7 @@ final class RouteCall
     }
 
     /**
-     * The reply the sink gives each command of the class, a value of the command's own result type, as the action
+     * The reply the recorder gives each command of the class, a value of the command's own result type, as the action
      * reads it.
      *
      * @param  class-string<Command<mixed>>  $command

@@ -15,7 +15,7 @@ use App\Terminals\Data\LayoutShape;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\AssertionFailedError;
 use Tests\Commands\Terminals\SaveLayoutTest;
-use Tests\Support\Bus\Exceptions\SunkReplyRefused;
+use Tests\Support\Bus\Exceptions\RecordedReplyRefused;
 use Tests\Support\Bus\ExpectedCommand;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -30,15 +30,15 @@ use Tests\TestCase;
  * key reaches the sink once, and the asserts fail on other arguments, another order or a short trail.
  */
 #[TestsMachinery(TestJournal::class)]
-final class JournalSinksTest extends TestCase
+final class JournalRecordsCommandsTest extends TestCase
 {
     use CommitsHookRows;
 
     protected const array TABLES = [];
 
-    public function test_a_route_sends_its_command_into_the_sink_through_every_middleware_and_writes_nothing(): void
+    public function test_a_route_sends_its_command_into_the_recorder_through_every_middleware_and_writes_nothing(): void
     {
-        $this->journal->owner()->sinkCommands();
+        $this->journal->owner()->recordCommands();
 
         $this->journal->route(
             'POST',
@@ -52,9 +52,9 @@ final class JournalSinksTest extends TestCase
         $this->assertSame(0, Layout::query()->count());
     }
 
-    public function test_a_request_its_validation_refuses_sinks_nothing(): void
+    public function test_a_request_its_validation_refuses_records_nothing(): void
     {
-        $this->journal->owner()->sinkCommands();
+        $this->journal->owner()->recordCommands();
 
         $this->journal->route(
             'POST',
@@ -66,11 +66,11 @@ final class JournalSinksTest extends TestCase
         $this->journal->assertNothingDispatched();
     }
 
-    public function test_an_arranged_reply_comes_back_and_a_replayed_key_reaches_the_sink_once(): void
+    public function test_an_arranged_reply_comes_back_and_a_replayed_key_reaches_the_recorder_once(): void
     {
-        $this->journal->owner()->agent('Ada')->sharedInbox('Owner', 'Ada')->sinkCommands();
+        $this->journal->owner()->agent('Ada')->sharedInbox('Owner', 'Ada')->recordCommands();
         $inbox = $this->journal->sharedInboxOf('Owner', 'Ada');
-        $this->journal->sinkReply(SendMessageCommand::class, 'message-1');
+        $this->journal->recorderReply(SendMessageCommand::class, 'message-1');
         $command = new SendMessageCommand($inbox->id, 'Hi');
 
         $first = $this->journal->run($command, 'key-1');
@@ -83,7 +83,7 @@ final class JournalSinksTest extends TestCase
 
     public function test_commands_are_kept_in_order_and_other_arguments_or_order_fail(): void
     {
-        $this->journal->owner()->sinkCommands();
+        $this->journal->owner()->recordCommands();
         $shape = LayoutShape::from(SaveLayoutTest::shape('chat'));
 
         $this->journal->runUnkeyed(new SaveLayoutCommand('First', $shape));
@@ -108,7 +108,7 @@ final class JournalSinksTest extends TestCase
 
     public function test_the_exact_commands_pass_through_every_middleware_and_another_list_fails(): void
     {
-        $this->journal->owner()->sinkCommands();
+        $this->journal->owner()->recordCommands();
         $this->journal->assertDispatchedExactly([]);
 
         $this->journal->route(
@@ -123,7 +123,7 @@ final class JournalSinksTest extends TestCase
 
     public function test_a_command_its_sender_does_not_declare_fails_the_declared_assert(): void
     {
-        $this->journal->owner()->sinkCommands();
+        $this->journal->owner()->recordCommands();
         $this->journal->runUnkeyed(new SaveLayoutCommand('Writing', LayoutShape::from(SaveLayoutTest::shape('chat'))));
 
         $this->journal->assertDispatchedOnlyDeclared([SaveLayoutCommand::class], 'the test');
@@ -135,9 +135,9 @@ final class JournalSinksTest extends TestCase
 
     public function test_replies_arranged_together_each_come_back_for_their_class(): void
     {
-        $this->journal->owner()->agent('Ada')->sharedInbox('Owner', 'Ada')->sinkCommands();
+        $this->journal->owner()->agent('Ada')->sharedInbox('Owner', 'Ada')->recordCommands();
         $inbox = $this->journal->sharedInboxOf('Owner', 'Ada');
-        $this->journal->sinkReplies([SendMessageCommand::class => 'message-1']);
+        $this->journal->recorderReplies([SendMessageCommand::class => 'message-1']);
 
         $this->assertSame('message-1', $this->journal->run(new SendMessageCommand($inbox->id, 'Hi')));
     }
@@ -153,7 +153,7 @@ final class JournalSinksTest extends TestCase
 
     public function test_a_value_object_argument_matches_an_equal_one_and_fails_a_different_one(): void
     {
-        $this->journal->owner()->sinkCommands();
+        $this->journal->owner()->recordCommands();
         $this->journal->runUnkeyed(new SaveLayoutCommand('Writing', LayoutShape::from(SaveLayoutTest::shape('chat'))));
 
         $this->journal->assertDispatched(SaveLayoutCommand::class, ['shape' => LayoutShape::from(SaveLayoutTest::shape('chat'))]);
@@ -168,9 +168,9 @@ final class JournalSinksTest extends TestCase
 
     public function test_an_argument_of_another_type_fails_the_assert(): void
     {
-        $this->journal->owner()->agent('Ada')->sharedInbox('Owner', 'Ada')->sinkCommands();
+        $this->journal->owner()->agent('Ada')->sharedInbox('Owner', 'Ada')->recordCommands();
         $inbox = $this->journal->sharedInboxOf('Owner', 'Ada');
-        $this->journal->sinkReply(SendMessageCommand::class, Str::ulid());
+        $this->journal->recorderReply(SendMessageCommand::class, Str::ulid());
 
         $this->journal->run(new SendMessageCommand($inbox->id, '7'));
 
@@ -182,7 +182,7 @@ final class JournalSinksTest extends TestCase
 
     public function test_a_command_with_a_short_trail_fails_the_whole_frame_assert(): void
     {
-        $this->journal->owner()->sinkCommands();
+        $this->journal->owner()->recordCommands();
         $command = new SaveLayoutCommand('Writing', LayoutShape::from(SaveLayoutTest::shape('chat')));
         $call = CommandCall::of($command, CommandOwner::CORE, false, false, null)->passedThrough(LogCommand::class);
 
@@ -195,37 +195,37 @@ final class JournalSinksTest extends TestCase
         );
     }
 
-    public function test_a_sink_verb_before_the_sink_is_in_place_is_refused(): void
+    public function test_a_recorder_verb_before_the_recorder_is_in_place_is_refused(): void
     {
         $this->assertThrows(
             fn () => $this->journal->dispatched(),
-            fn (FixtureRefused $refused) => $refused->type === FixtureRefusalType::NoSink,
+            fn (FixtureRefused $refused) => $refused->type === FixtureRefusalType::NoRecorder,
         );
     }
 
     public function test_a_stringable_reply_to_a_command_that_returns_a_string_comes_back_as_that_string(): void
     {
-        $this->journal->owner()->agent('Ada')->sharedInbox('Owner', 'Ada')->sinkCommands();
+        $this->journal->owner()->agent('Ada')->sharedInbox('Owner', 'Ada')->recordCommands();
         $inbox = $this->journal->sharedInboxOf('Owner', 'Ada');
         $id = Str::ulid();
-        $this->journal->sinkReply(SendMessageCommand::class, $id);
+        $this->journal->recorderReply(SendMessageCommand::class, $id);
 
         $this->assertSame((string) $id, $this->journal->run(new SendMessageCommand($inbox->id, 'Hi')));
     }
 
     public function test_a_reply_its_handler_could_not_give_is_refused(): void
     {
-        $this->journal->owner()->agent('Ada')->sharedInbox('Owner', 'Ada')->sinkCommands();
+        $this->journal->owner()->agent('Ada')->sharedInbox('Owner', 'Ada')->recordCommands();
         $inbox = $this->journal->sharedInboxOf('Owner', 'Ada');
 
-        $this->assertThrows(fn () => $this->journal->sinkReply(SendMessageCommand::class, 7), SunkReplyRefused::class);
+        $this->assertThrows(fn () => $this->journal->recorderReply(SendMessageCommand::class, 7), RecordedReplyRefused::class);
         $this->assertThrows(
-            fn () => $this->journal->sinkReply(SaveLayoutCommand::class, 'saved'),
-            SunkReplyRefused::class,
+            fn () => $this->journal->recorderReply(SaveLayoutCommand::class, 'saved'),
+            RecordedReplyRefused::class,
         );
         $this->assertThrows(
             fn () => $this->journal->run(new SendMessageCommand($inbox->id, 'Hi')),
-            SunkReplyRefused::class,
+            RecordedReplyRefused::class,
         );
     }
 }

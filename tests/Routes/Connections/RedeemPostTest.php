@@ -29,7 +29,7 @@ final class RedeemPostTest extends RouteEntryTestCase
     public function test_a_redemption_without_tls_is_refused_and_nothing_is_sent(): void
     {
         $this->issueLine('the-code');
-        $this->journal->sinkCommands();
+        $this->journal->recordCommands();
 
         $this->journal->jsonRoute('POST', 'connections.redeem', payload: $this->redemptionBody('the-code', self::INSTALLATION_SECRET))
             ->assertForbidden();

@@ -28,7 +28,7 @@ final class StartPostTest extends GuardedRouteEntryTestCase
     public function test_a_missing_program_or_model_or_the_default_model_is_refused_and_nothing_is_sent(): void
     {
         $agent = $this->journal->owner()->signedStart('Main')->agent;
-        $this->journal->sinkCommands();
+        $this->journal->recordCommands();
 
         foreach ([['model' => 'gpt-6-luna'], ['driver' => 'codex'], ['driver' => 'codex', 'model' => 'default']] as $input) {
             $status = $this->journal->jsonRoute('POST', 'agents.start', ['agent' => $agent->id], payload: [

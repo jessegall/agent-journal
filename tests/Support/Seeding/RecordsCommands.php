@@ -12,78 +12,78 @@ use App\Bus\RegisteredMiddleware;
 use App\Engine\Enums\MiddlewareStage;
 use App\Support\CommandRegistry;
 use PHPUnit\Framework\Assert;
-use Tests\Support\Bus\CommandSink;
+use Tests\Support\Bus\CommandRecorder;
 use Tests\Support\Bus\ExpectedCommand;
-use Tests\Support\Bus\SunkCommand;
+use Tests\Support\Bus\RecordedCommand;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
 /**
- * Commands that end in the test sink instead of their handlers: what a route, tool or state sent, in order, with the
+ * Commands that end in the test recorder instead of their handlers: what a route, tool or state sent, in order, with the
  * middleware each passed, so a test of an entry point proves what it sent without running what the command does.
  */
-trait SinksCommands
+trait RecordsCommands
 {
-    private CommandSink|null $sink = null;
+    private CommandRecorder|null $recorder = null;
 
     /**
-     * Ends every command of this application in the sink from now on, until the application is made again.
+     * Ends every command of this application in the recorder from now on, until the application is made again.
      */
-    public function sinkCommands(): self
+    public function recordCommands(): self
     {
-        $this->sink = $this->app->make(CommandSink::class);
-        $this->app->instance(CommandEnd::class, $this->sink);
-        // The request's bus holds the end it was built with, so it is built again with the sink.
+        $this->recorder = $this->app->make(CommandRecorder::class);
+        $this->app->instance(CommandEnd::class, $this->recorder);
+        // The request's bus holds the end it was built with, so it is built again with the recorder.
         $this->app->forgetInstance(LaravelCommandBus::class);
 
         return $this;
     }
 
     /**
-     * The reply the sink gives each command of the class, a value of the command's own result type.
+     * The reply the recorder gives each command of the class, a value of the command's own result type.
      *
      * @param  class-string<Command<mixed>>  $command
      */
-    public function sinkReply(string $command, mixed $reply): self
+    public function recorderReply(string $command, mixed $reply): self
     {
-        $this->sinkInPlace()->reply($command, $reply);
+        $this->recorderInPlace()->reply($command, $reply);
 
         return $this;
     }
 
     /**
-     * The reply the sink gives each command of these classes.
+     * The reply the recorder gives each command of these classes.
      *
      * @param  array<class-string<Command<mixed>>, mixed>  $replies
      */
-    public function sinkReplies(array $replies): self
+    public function recorderReplies(array $replies): self
     {
         foreach ($replies as $command => $reply) {
-            $this->sinkReply($command, $reply);
+            $this->recorderReply($command, $reply);
         }
 
         return $this;
     }
 
     /**
-     * @return list<SunkCommand>
+     * @return list<RecordedCommand>
      */
     public function dispatched(): array
     {
-        return $this->sinkInPlace()->sunk();
+        return $this->recorderInPlace()->recorded();
     }
 
     /**
-     * So many commands of the class were sunk, each with every named public property holding exactly its value.
+     * So many commands of the class were recorded, each with every named public property holding exactly its value.
      *
      * @param  class-string<Command<mixed>>  $command
      * @param  array<string, mixed>  $arguments
      */
     public function assertDispatched(string $command, array $arguments = [], int $times = 1): self
     {
-        $sunk = array_filter($this->dispatched(), fn (SunkCommand $sunk) => $sunk->name() === $command);
-        Assert::assertCount($times, $sunk, "A different number of {$command} was sent.");
+        $recorded = array_filter($this->dispatched(), fn (RecordedCommand $recorded) => $recorded->name() === $command);
+        Assert::assertCount($times, $recorded, "A different number of {$command} was sent.");
 
-        foreach ($sunk as $one) {
+        foreach ($recorded as $one) {
             Assert::assertTrue($one->matches($command, $arguments), "{$command} was sent with other arguments.");
         }
 
@@ -91,24 +91,24 @@ trait SinksCommands
     }
 
     /**
-     * The sunk commands are exactly these, class and arguments, in this order.
+     * The recorded commands are exactly these, class and arguments, in this order.
      *
      * @param  list<ExpectedCommand>  $expected
      */
     public function assertDispatchedInOrder(array $expected): self
     {
-        $sunk = $this->dispatched();
+        $recorded = $this->dispatched();
         Assert::assertSame(
             array_map(fn (ExpectedCommand $command) => $command->command, $expected),
-            array_map(fn (SunkCommand $command) => $command->name(), $sunk),
+            array_map(fn (RecordedCommand $command) => $command->name(), $recorded),
             'Other commands were sent, or in another order.',
         );
 
         foreach ($expected as $position => $command) {
             Assert::assertTrue(
-                $sunk[$position]->matches($command->command, $command->arguments),
+                $recorded[$position]->matches($command->command, $command->arguments),
                 "{$command->command} was sent with other arguments: "
-                    .$sunk[$position]->describe(array_keys($command->arguments)),
+                    .$recorded[$position]->describe(array_keys($command->arguments)),
             );
         }
 
@@ -116,7 +116,7 @@ trait SinksCommands
     }
 
     /**
-     * Each sunk command of the class passed the whole frame: Core's first steps, its module middleware before the
+     * Each recorded command of the class passed the whole frame: Core's first steps, its module middleware before the
      * transaction, the transaction, Core's inside steps and its module middleware inside.
      *
      * @param  class-string<Command<mixed>>  $command
@@ -131,9 +131,9 @@ trait SinksCommands
             ...$this->moduleMiddlewareOf($command, MiddlewareStage::InsideTransaction),
         ];
 
-        foreach ($this->dispatched() as $sunk) {
-            if ($sunk->name() === $command) {
-                Assert::assertSame($expected, $sunk->passedMiddleware, "{$command} skipped middleware of its frame.");
+        foreach ($this->dispatched() as $recorded) {
+            if ($recorded->name() === $command) {
+                Assert::assertSame($expected, $recorded->passedMiddleware, "{$command} skipped middleware of its frame.");
             }
         }
 
@@ -141,7 +141,7 @@ trait SinksCommands
     }
 
     /**
-     * The sunk commands are exactly the expected ones, in order, each through every middleware of its frame; with none
+     * The recorded commands are exactly the expected ones, in order, each through every middleware of its frame; with none
      * expected, nothing was sent.
      *
      * @param  list<ExpectedCommand>  $expected
@@ -150,7 +150,7 @@ trait SinksCommands
     {
         $this->assertDispatchedInOrder($expected);
 
-        foreach (array_unique(array_map(fn (SunkCommand $sunk) => $sunk->name(), $this->dispatched())) as $name) {
+        foreach (array_unique(array_map(fn (RecordedCommand $recorded) => $recorded->name(), $this->dispatched())) as $name) {
             $this->assertPassedEveryMiddleware($name);
         }
 
@@ -158,17 +158,17 @@ trait SinksCommands
     }
 
     /**
-     * Every sunk command is one the sender declares with #[Dispatches].
+     * Every recorded command is one the sender declares with #[Dispatches].
      *
      * @param  list<class-string<Command<mixed>>>  $declared
      */
     public function assertDispatchedOnlyDeclared(array $declared, string $sender): self
     {
-        foreach ($this->dispatched() as $sunk) {
+        foreach ($this->dispatched() as $recorded) {
             Assert::assertContains(
-                $sunk->name(),
+                $recorded->name(),
                 $declared,
-                "{$sender} sent {$sunk->name()}: declare it with #[Dispatches].",
+                "{$sender} sent {$recorded->name()}: declare it with #[Dispatches].",
             );
         }
 
@@ -182,9 +182,9 @@ trait SinksCommands
         return $this;
     }
 
-    private function sinkInPlace(): CommandSink
+    private function recorderInPlace(): CommandRecorder
     {
-        return $this->sink ?? throw FixtureRefused::noSink();
+        return $this->recorder ?? throw FixtureRefused::noRecorder();
     }
 
     /**

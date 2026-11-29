@@ -11,8 +11,8 @@ use App\Contracts\Events\EventSource;
 use Throwable;
 
 /**
- * The facts one physical transaction's saves raised, in save order. Each save opens a slot for its row and seals the
- * slot before it, so only the row saved last is held; a sealed slot keeps only its immutable facts, each with the
+ * The facts one physical transaction's saves raised, in save order. Each save opens a slot for its row and closes the
+ * slot before it, so only the row saved last is held; a closed slot keeps only its immutable facts, each with the
  * chain of facts whose transaction listeners raised it. Drained facts wait in the public batch for release.
  */
 final class EventUnit
@@ -20,7 +20,7 @@ final class EventUnit
     private EventSource|null $open = null;
 
     /**
-     * What stages each fact's delivery context as it is sealed, while its command's admission is open.
+     * What stages each fact's delivery context as its slot is closed, while its command's admission is open.
      */
     private FactStaging|null $staging;
 
@@ -37,7 +37,7 @@ final class EventUnit
     private array $levels = [];
 
     /**
-     * The facts held back from the drain until their operation ends, by the command depth whose scope holds them.
+     * The facts held back from the listener run until their operation ends, by the command depth whose scope holds them.
      *
      * @var array<int, list<Occurrence>>
      */
@@ -60,7 +60,7 @@ final class EventUnit
      */
     private array $cause = [];
 
-    private bool $isDraining = false;
+    private bool $isTakingFacts = false;
 
     private bool $hasFailed = false;
 
@@ -76,7 +76,7 @@ final class EventUnit
      */
     public function openSlot(EventSource $row): void
     {
-        $this->seal();
+        $this->closeSlot();
         $row->takeRaisedEvents();
         $this->open = $row;
         $this->openDepth = count($this->levels);
@@ -85,7 +85,7 @@ final class EventUnit
     /**
      * Moves the open slot's facts to the pending ones and lets go of its row.
      */
-    public function seal(): void
+    public function closeSlot(): void
     {
         if ($this->open === null) {
             return;
@@ -109,7 +109,7 @@ final class EventUnit
      */
     public function stage(Event $event): void
     {
-        $this->seal();
+        $this->closeSlot();
         $this->pending[] = new Occurrence($event, $this->cause, $this->staging?->stage($event));
     }
 
@@ -133,7 +133,7 @@ final class EventUnit
     }
 
     /**
-     * Holds the facts this level's saves raise while the work runs: a drain inside it, a nested scope or a nested
+     * Holds the facts this level's saves raise while the work runs: a listener run inside it, a nested scope or a nested
      * command never releases them. They join the end of the queue when the work returns and are dropped when it
      * throws; a scope already holding this level adds nothing.
      *
@@ -154,18 +154,18 @@ final class EventUnit
 
         try {
             $result = $work();
-            $this->seal();
+            $this->closeSlot();
             array_push($this->pending, ...$this->held[$level]);
 
             return $result;
         } finally {
-            $this->seal();
+            $this->closeSlot();
             unset($this->held[$level]);
         }
     }
 
     /**
-     * Whether a sealed fact waits for the drain.
+     * Whether a fact of a closed slot waits for the listener run.
      */
     public function hasPending(): bool
     {
@@ -187,13 +187,13 @@ final class EventUnit
      *
      * @param  callable(): void  $work
      */
-    public function drain(Occurrence $occurrence, callable $work): void
+    public function takeFact(Occurrence $occurrence, callable $work): void
     {
         $this->cause = $occurrence->chainWithItself();
 
         try {
             $work();
-            $this->seal();
+            $this->closeSlot();
         } finally {
             $this->cause = [];
         }
@@ -206,13 +206,13 @@ final class EventUnit
      *
      * @param  callable(): void  $work
      */
-    public function runUnlessDraining(callable $work): void
+    public function runUnlessTakingFacts(callable $work): void
     {
-        if ($this->isDraining) {
+        if ($this->isTakingFacts) {
             return;
         }
 
-        $this->isDraining = true;
+        $this->isTakingFacts = true;
 
         try {
             $work();
@@ -221,12 +221,12 @@ final class EventUnit
 
             throw $failure;
         } finally {
-            $this->isDraining = false;
+            $this->isTakingFacts = false;
         }
     }
 
     /**
-     * The drained facts in their order, waiting for release after the commit.
+     * The taken facts in their order, waiting for release after the commit.
      *
      * @return list<Event>
      */
@@ -236,7 +236,7 @@ final class EventUnit
     }
 
     /**
-     * The drained facts in their order, each with the delivery context staged for it.
+     * The taken facts in their order, each with the delivery context staged for it.
      *
      * @return list<Occurrence>
      */

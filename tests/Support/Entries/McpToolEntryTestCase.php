@@ -35,7 +35,7 @@ abstract class McpToolEntryTestCase extends TestCase
     public function test_the_tool_answers_and_dispatches_what_it_declares(): void
     {
         $call = $this->arrange($this->journal);
-        $this->journal->heartbeatOf($call->start)->sinkCommands()->sinkReplies($call->replies);
+        $this->journal->heartbeatOf($call->start)->recordCommands()->recorderReplies($call->replies);
 
         $response = $this->journal->mcpTool($call->start, $this->toolName(), $call->arguments);
 
@@ -58,7 +58,7 @@ abstract class McpToolEntryTestCase extends TestCase
             $this->journal->heartbeatOf($hidden);
         }
 
-        $this->journal->sinkCommands()->sinkReplies($call->replies);
+        $this->journal->recordCommands()->recorderReplies($call->replies);
 
         $this->postJson(self::MCP_ADDRESS, $this->frame($call->arguments))->assertUnauthorized();
         $this->journal->assertNothingDispatched();

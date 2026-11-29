@@ -15,19 +15,19 @@ use Closure;
 use Generator;
 use PhpOption\Option;
 use Stringable;
-use Tests\Support\Bus\Exceptions\SunkReplyRefused;
+use Tests\Support\Bus\Exceptions\RecordedReplyRefused;
 
 /**
- * The end of the bus in a test that sinks commands: it authorizes the subject as the handler's hand-over does, so a
+ * The end of the bus in a test that records commands: it authorizes the subject as the handler's hand-over does, so a
  * refused subject still throws, records the command and gives back the reply arranged for its class, running no
  * handler.
  */
-final class CommandSink implements CommandEnd
+final class CommandRecorder implements CommandEnd
 {
     /**
-     * @var list<SunkCommand>
+     * @var list<RecordedCommand>
      */
-    private array $sunk = [];
+    private array $recorded = [];
 
     /**
      * @var array<class-string, mixed>
@@ -43,16 +43,16 @@ final class CommandSink implements CommandEnd
     public function finish(CommandCall $call, Closure $handler): mixed
     {
         $this->subjects->authorized($call);
-        $this->sunk[] = new SunkCommand($call->command(), $call->passedMiddleware(), $call->actorText(), $this->requestKey->key());
+        $this->recorded[] = new RecordedCommand($call->command(), $call->passedMiddleware(), $call->actorText(), $this->requestKey->key());
 
         if (array_key_exists($call->name(), $this->replies)) {
             return $this->replies[$call->name()];
         }
 
-        // A handler that yields declares its result only in its command's doc type, so it is sunk with no reply.
+        // A handler that yields declares its result only in its command's doc type, so it is recorded with no reply.
         foreach ($this->returnTypeOf($call->name()) as $type) {
             if (! $type->isVoid() && ! $type->isNamedAs(Generator::class) && ! $type->accepts(null)) {
-                throw SunkReplyRefused::missing($call->name(), $type->text);
+                throw RecordedReplyRefused::missing($call->name(), $type->text);
             }
         }
 
@@ -73,11 +73,11 @@ final class CommandSink implements CommandEnd
     }
 
     /**
-     * @return list<SunkCommand>
+     * @return list<RecordedCommand>
      */
-    public function sunk(): array
+    public function recorded(): array
     {
-        return $this->sunk;
+        return $this->recorded;
     }
 
     /**
@@ -91,7 +91,7 @@ final class CommandSink implements CommandEnd
     private function replyOfType(string $command, DeclaredType $type, mixed $reply): mixed
     {
         if ($type->isVoid()) {
-            throw SunkReplyRefused::forVoid($command);
+            throw RecordedReplyRefused::forVoid($command);
         }
 
         // A handler that yields its answer declares its result only in its command's doc type, which PHPStan checks.
@@ -104,7 +104,7 @@ final class CommandSink implements CommandEnd
         }
 
         if (! $type->accepts($reply)) {
-            throw SunkReplyRefused::ofAnotherType($command, $type->text, get_debug_type($reply));
+            throw RecordedReplyRefused::ofAnotherType($command, $type->text, get_debug_type($reply));
         }
 
         return $reply;

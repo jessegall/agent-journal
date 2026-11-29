@@ -31,7 +31,7 @@ final class StartMainPostTest extends GuardedRouteEntryTestCase
         $agent = $this->journal->owner()->idleAgent('Agent 4', 'main-agent')->agentCalled('Agent 4');
         $requestId = strtolower((string) Str::ulid());
         $accountId = strtolower((string) Str::ulid());
-        $this->journal->sinkCommands()->sinkReply(
+        $this->journal->recordCommands()->recorderReply(
             StartProfileMainCommand::class,
             self::receiptFor($requestId, $agent->id),
         );

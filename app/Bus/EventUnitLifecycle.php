@@ -20,13 +20,13 @@ use Throwable;
 /**
  * What a transaction owner does with its event unit: open it with its attempt's answer work, run its queued children
  * and required work, refuse a failed unit before commit, mark the batch ready after commit, erase it on rollback and
- * detach it on every exit; a joining command drains its own work before it returns.
+ * detach it on every exit; a joining command runs the listeners of its own facts before it returns.
  */
 final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
 {
     public function __construct(
         private ActiveEventUnits $units,
-        private TransactionListenerDrain $drain,
+        private TransactionListenerRunner $listenerRunner,
         private Publication $publication,
         private ConnectionInterface $database,
         private CurrentTransaction $currentTransaction,
@@ -35,7 +35,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
     ) {}
 
     /**
-     * Runs work in a transaction of its own with a fresh unit: the transaction commits once the unit is sealed, and the
+     * Runs work in a transaction of its own with a fresh unit: the transaction commits once the unit is closed, and the
      * unit's facts are published after the commit.
      *
      * @template TResult
@@ -49,7 +49,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
         Closure $work,
         TransactionOptions $options,
     ): mixed {
-        return $this->runUnit($connection, $owner, $work, fn (Closure $sealed) => $this->transaction->run($sealed, $options));
+        return $this->runUnit($connection, $owner, $work, fn (Closure $unitWork) => $this->transaction->run($unitWork, $options));
     }
 
     /**
@@ -62,11 +62,11 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
      */
     public function runInOpen(ConnectionInterface $connection, string $owner, Closure $work): mixed
     {
-        return $this->runUnit($connection, $owner, $work, fn (Closure $sealed) => $sealed());
+        return $this->runUnit($connection, $owner, $work, fn (Closure $unitWork) => $unitWork());
     }
 
     /**
-     * Brings the attempt to quiet before seal, one item per turn: the next queued child, the required listeners of
+     * Brings the attempt to quiet before closing, one item per turn: the next queued child, the required listeners of
      * pending facts, the next push, the next prepared stack. It never runs inside itself, and stops at a spent limit,
      * a failed joined command or a failed unit.
      */
@@ -85,11 +85,11 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
                     continue;
                 }
 
-                // The row saved last still holds its facts in the open slot until it is sealed.
-                $unit->seal();
+                // The row saved last still holds its facts in the open slot until it is closed.
+                $unit->closeSlot();
 
                 if ($unit->hasPending()) {
-                    $this->drain->runTransactionListeners($unit);
+                    $this->listenerRunner->runTransactionListeners($unit);
 
                     continue;
                 }
@@ -125,7 +125,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
     }
 
     /**
-     * Runs a command inside the transaction already open: its required work is drained before it returns, and a
+     * Runs a command inside the transaction already open: the listeners its facts require run before it returns, and a
      * failure crossing it marks the unit failed. With no unit open the command runs as before.
      *
      * @template TResult
@@ -146,7 +146,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
         try {
             return $unit->runNested(function () use ($work, $unit): mixed {
                 $result = $work();
-                $this->drain->runTransactionListeners($unit);
+                $this->listenerRunner->runTransactionListeners($unit);
 
                 return $result;
             });
@@ -160,12 +160,12 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
     public function runTransactionListeners(): void
     {
         $this->units->activeFor($this->database)->forAll(
-            fn (EventUnit $unit) => $this->drain->runTransactionListeners($unit),
+            fn (EventUnit $unit) => $this->listenerRunner->runTransactionListeners($unit),
         );
     }
 
     /**
-     * Runs an operation whose facts wait until it ends: what its own saves raise is drained only when it returns,
+     * Runs an operation whose facts wait until it ends: the listeners of what its own saves raise run only when it returns,
      * after the work it does on the way, and dropped when it throws. Outside a unit the work runs as before.
      *
      * @template TResult
@@ -185,7 +185,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
         // Resolved here, not in the constructor: the frames' children run through the bus, whose middleware needs this.
         $answers = $this->container->make(AnswerFrames::class);
         $result = $unit->hold(fn (): mixed => $answers->driveScoped($work));
-        $this->drain->runTransactionListeners($unit);
+        $this->listenerRunner->runTransactionListeners($unit);
 
         return $result;
     }
@@ -202,7 +202,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
      * @template TResult
      *
      * @param  Closure(): TResult  $work
-     * @param  Closure(Closure(): TResult): TResult  $transaction  runs the sealed work and commits it
+     * @param  Closure(Closure(): TResult): TResult  $transaction  runs the work and commits it
      * @return TResult
      */
     private function runUnit(ConnectionInterface $connection, string $owner, Closure $work, Closure $transaction): mixed
@@ -219,7 +219,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
                             throw EventUnitRefused::failedBeforeCommit($owner);
                         }
 
-                        $unit->seal();
+                        $unit->closeSlot();
 
                         return $result;
                     });

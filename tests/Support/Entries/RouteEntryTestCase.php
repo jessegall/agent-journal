@@ -53,7 +53,7 @@ abstract class RouteEntryTestCase extends TestCase
             $this->journal->installProfiles();
         }
 
-        $this->journal->sinkCommands()->sinkReplies($call->replies);
+        $this->journal->recordCommands()->recorderReplies($call->replies);
 
         $response = $this->send($call, $call->caller);
 

@@ -23,7 +23,7 @@ final class BindingsRevokeChosenPostTest extends GuardedRouteEntryTestCase
     public function test_the_page_is_told_each_bindings_outcome(): void
     {
         $call = $this->arrangedCall();
-        $this->journal->sinkCommands()->sinkReplies($call->replies);
+        $this->journal->recordCommands()->recorderReplies($call->replies);
         $bindingId = $call->payload['bindings'][0];
 
         $this->send($call, $call->caller)

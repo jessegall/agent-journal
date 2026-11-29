@@ -78,9 +78,9 @@ final class TestJournal
     use OpensRuntimes;
     use PlaysScenarios;
     use PushesStates;
+    use RecordsCommands;
     use RunsCommands;
     use SendsRequests;
-    use SinksCommands;
     use StartsScenarios;
 
     private const string OWNER = 'The journal';

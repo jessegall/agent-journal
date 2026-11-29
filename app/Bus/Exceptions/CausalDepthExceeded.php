@@ -7,7 +7,7 @@ namespace App\Bus\Exceptions;
 use RuntimeException;
 
 /**
- * Transaction listeners raised facts whose listeners raised more, deeper than the drain allows: a loop, named by the
+ * Transaction listeners raised facts whose listeners raised more, deeper than the listener run allows: a loop, named by the
  * chain of event classes, never their payloads.
  */
 final class CausalDepthExceeded extends RuntimeException

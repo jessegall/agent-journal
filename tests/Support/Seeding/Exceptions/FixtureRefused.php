@@ -51,10 +51,10 @@ final class FixtureRefused extends LogicException
         );
     }
 
-    public static function noSink(): self
+    public static function noRecorder(): self
     {
         return new self(
-            FixtureRefusalType::NoSink,
+            FixtureRefusalType::NoRecorder,
             'The journal runs commands through their handlers: call sinkCommands() first.',
         );
     }

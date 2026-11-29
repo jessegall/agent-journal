@@ -16,11 +16,11 @@ use App\Support\ActiveEventUnits;
 use Illuminate\Contracts\Container\Container;
 
 /**
- * Runs the transaction listeners of a unit's facts inside the transaction: it seals the open slot, takes the facts
+ * Runs the transaction listeners of a unit's facts inside the transaction: it closes the open slot, takes the facts
  * first in first out and runs each one's listeners in order, never through the dispatcher, counting each fact against
- * its attempt's limit. One drain runs at a time, and a listener's failure marks the unit failed.
+ * its attempt's limit. One run of the listeners runs at a time, and a listener's failure marks the unit failed.
  */
-final readonly class TransactionListenerDrain
+final readonly class TransactionListenerRunner
 {
     /**
      * The deepest chain of facts raised by transaction listeners of earlier facts; deeper is a loop.
@@ -38,8 +38,8 @@ final readonly class TransactionListenerDrain
      */
     public function runTransactionListeners(EventUnit $unit): void
     {
-        $unit->runUnlessDraining(function () use ($unit): void {
-            $unit->seal();
+        $unit->runUnlessTakingFacts(function () use ($unit): void {
+            $unit->closeSlot();
 
             while ($unit->hasPending()) {
                 $next = $unit->takePending();
@@ -53,7 +53,7 @@ final readonly class TransactionListenerDrain
                     throw CausalDepthExceeded::along($chain, self::CAUSAL_DEPTH_LIMIT);
                 }
 
-                $unit->drain($next, fn () => $this->runListenersOf($next->event, $unit));
+                $unit->takeFact($next, fn () => $this->runListenersOf($next->event, $unit));
             }
         });
     }
@@ -88,7 +88,7 @@ final readonly class TransactionListenerDrain
     }
 
     /**
-     * Runs a listener that answers with parts inside the unit draining its fact, and drives its answer there.
+     * Runs a listener that answers with parts inside the unit taking its fact, and drives its answer there.
      *
      * @throws EventUnitRefused
      */

@@ -19,7 +19,7 @@ final class SubmitCodePostTest extends GuardedRouteEntryTestCase
 {
     public function test_a_refused_answer_flashes_no_code_into_the_session(): void
     {
-        $this->journal->owner()->sinkCommands();
+        $this->journal->owner()->recordCommands();
 
         $this->journal->route(
             'POST',

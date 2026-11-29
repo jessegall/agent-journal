@@ -11,7 +11,7 @@ use Tests\Support\Bus\ExpectedCommand;
 
 /**
  * The tools/call an MCP tool's entry test sends: the start that signs it, the arguments, the commands the tool is
- * expected to send on with the reply the sink gives each, and a profile that does not see the tool.
+ * expected to send on with the reply the recorder gives each, and a profile that does not see the tool.
  */
 final class ToolCall
 {
@@ -72,7 +72,7 @@ final class ToolCall
     }
 
     /**
-     * The reply the sink gives each command of the class, a value of the command's own result type.
+     * The reply the recorder gives each command of the class, a value of the command's own result type.
      *
      * @param  class-string<Command<mixed>>  $command
      */

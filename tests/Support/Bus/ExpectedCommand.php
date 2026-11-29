@@ -7,7 +7,7 @@ namespace Tests\Support\Bus;
 use App\Bus\Contracts\Command;
 
 /**
- * A command a test expects the sink to have taken: its class and the public properties it must hold.
+ * A command a test expects the recorder to have taken: its class and the public properties it must hold.
  */
 final readonly class ExpectedCommand
 {

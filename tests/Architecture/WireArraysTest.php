@@ -24,7 +24,7 @@ final class WireArraysTest extends TestCase
 
         foreach (ScanCache::findingsInFolders(new WireArrayScan(), [app_path(), ...DomainFiles::domainCode()]) as $path => $calls) {
             foreach ($calls as $call) {
-                $found[] = substr($path, strlen(base_path()) + 1).":{$call['line']} {$call['sink']}";
+                $found[] = substr($path, strlen(base_path()) + 1).":{$call['line']} {$call['target']}";
             }
         }
 
@@ -35,8 +35,8 @@ final class WireArraysTest extends TestCase
     {
         $fixture = base_path('tests/Fixtures/Architecture/WireArrays/HandsArraysToTheWire.php');
 
-        $sinks = array_column(ScanCache::findings(new WireArrayScan(), [$fixture]), 'sink');
+        $targets = array_column(ScanCache::findings(new WireArrayScan(), [$fixture]), 'target');
 
-        $this->assertSame(['new JsonResponse', 'ToolResult::succeeded'], $sinks);
+        $this->assertSame(['new JsonResponse', 'ToolResult::succeeded'], $targets);
     }
 }

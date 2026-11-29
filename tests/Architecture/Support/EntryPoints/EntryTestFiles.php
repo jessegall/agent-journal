@@ -109,7 +109,7 @@ final readonly class EntryTestFiles
         $missing = [
             ...array_map(fn (string $argument) => "the argument {$argument}", $required),
             ...(Reflector::of($tool)->isSubclassOf(JournalWriteTool::class)
-                ? ['the expected commands', 'the sink replies']
+                ? ['the expected commands', 'the recorder replies']
                 : []),
         ];
         $arrangement = $missing === []

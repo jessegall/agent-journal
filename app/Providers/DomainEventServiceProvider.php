@@ -48,7 +48,7 @@ final class DomainEventServiceProvider extends EventServiceProvider
 
     public function boot(): void
     {
-        $this->app->booted(fn () => $this->registerStateBridges());
+        $this->app->booted(fn () => $this->registerStateDeliveries());
     }
 
     public function shouldDiscoverEvents(): bool
@@ -108,7 +108,7 @@ final class DomainEventServiceProvider extends EventServiceProvider
         return $registry->byEvent(ListenerLane::AfterCommit);
     }
 
-    private function registerStateBridges(): void
+    private function registerStateDeliveries(): void
     {
         $states = $this->stateEvents();
 
@@ -125,9 +125,9 @@ final class DomainEventServiceProvider extends EventServiceProvider
 
         foreach ($states->eventClasses() as $event) {
             $wired = $dispatcher->getRawListeners()[$event] ?? [];
-            $bridged = is_array($wired) && in_array(StateEventDelivery::LISTENER, $wired, true);
+            $isDelivered = is_array($wired) && in_array(StateEventDelivery::LISTENER, $wired, true);
 
-            if (! $bridged) {
+            if (! $isDelivered) {
                 $dispatcher->listen($event, StateEventDelivery::LISTENER);
             }
         }

@@ -16,7 +16,7 @@ use JsonException;
 use stdClass;
 
 /**
- * Reads the JSON document column as a SettingsDocument, checking only its structure: the envelope, the shape and key
+ * Reads the JSON document column as a SettingsDocument, checking only its structure: the wrapper, the shape and key
  * of each entry, unique keys within a list and the size. Whether a value suits its setting is left to the reader.
  *
  * @implements CastsAttributes<SettingsDocument, SettingsDocument>
@@ -24,7 +24,7 @@ use stdClass;
 final class SettingsDocumentCast implements CastsAttributes
 {
     /**
-     * Its entry values are any JSON type, kept as stored, so the envelope is checked key by key, not by a Data class.
+     * Its entry values are any JSON type, kept as stored, so the wrapper is checked key by key, not by a Data class.
      *
      * @param  array<string, mixed>  $attributes
      *
@@ -36,29 +36,29 @@ final class SettingsDocumentCast implements CastsAttributes
         $owner = (string) $attributes['owner'];
 
         if (! is_string($value)) {
-            throw SettingsDocumentInvalid::wrongEnvelope($owner);
+            throw SettingsDocumentInvalid::wrongWrapper($owner);
         }
 
         $this->assertSizeWithinLimit($owner, $value);
 
         try {
-            $envelope = json_decode($value, false, 512, JSON_THROW_ON_ERROR);
+            $wrapper = json_decode($value, false, 512, JSON_THROW_ON_ERROR);
         } catch (JsonException $cause) {
             throw SettingsDocumentInvalid::notJson($owner, previous: $cause);
         }
 
-        if (! $this->isEnvelope($envelope)) {
-            throw SettingsDocumentInvalid::wrongEnvelope($owner);
+        if (! $this->isWrapper($wrapper)) {
+            throw SettingsDocumentInvalid::wrongWrapper($owner);
         }
 
         return new SettingsDocument(
             array_map(
                 fn (array $entry) => new EncodedEntry($entry['key'], $entry['value']),
-                $this->entries($owner, 'settings', $envelope->settings),
+                $this->entries($owner, 'settings', $wrapper->settings),
             ),
             array_map(
                 fn (array $entry) => new EncodedEntry($entry['key'], $entry['value']),
-                $this->entries($owner, 'toggles', $envelope->toggles),
+                $this->entries($owner, 'toggles', $wrapper->toggles),
             ),
         );
     }
@@ -135,15 +135,15 @@ final class SettingsDocumentCast implements CastsAttributes
     }
 
     /**
-     * Whether a decoded value is the document's envelope: an object holding exactly a settings list and a toggles list.
+     * Whether a decoded value is the document's wrapper: an object holding exactly a settings list and a toggles list.
      *
-     * @phpstan-assert-if-true stdClass&object{settings: list<mixed>, toggles: list<mixed>} $envelope
+     * @phpstan-assert-if-true stdClass&object{settings: list<mixed>, toggles: list<mixed>} $wrapper
      */
-    private function isEnvelope(mixed $envelope): bool
+    private function isWrapper(mixed $wrapper): bool
     {
-        return $envelope instanceof stdClass
-            && $this->holdsExactly($envelope, ['settings', 'toggles'])
-            && is_array($envelope->settings) && array_is_list($envelope->settings)
-            && is_array($envelope->toggles) && array_is_list($envelope->toggles);
+        return $wrapper instanceof stdClass
+            && $this->holdsExactly($wrapper, ['settings', 'toggles'])
+            && is_array($wrapper->settings) && array_is_list($wrapper->settings)
+            && is_array($wrapper->toggles) && array_is_list($wrapper->toggles);
     }
 }

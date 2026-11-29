@@ -21,7 +21,7 @@ use App\Bus\Exceptions\RaisedOutsideUnit;
 use App\Bus\ListenerRegistry;
 use App\Bus\OutsideCommandAllowance;
 use App\Bus\Publication;
-use App\Bus\TransactionListenerDrain;
+use App\Bus\TransactionListenerRunner;
 use App\Bus\Values\TransactionOptions;
 use App\Support\ActiveEventUnits;
 use App\Support\StackTransaction;
@@ -318,10 +318,10 @@ final class RunInTransactionTest extends TestCase
         $this->assertSame(['failing', 'next'], $received);
     }
 
-    public function test_a_commands_own_failure_survives_a_sink_failing_on_an_earlier_listener(): void
+    public function test_a_commands_own_failure_survives_a_recorder_failing_on_an_earlier_listener(): void
     {
         $this->preparePublication();
-        $sink = $this->keptFailures(failingReports: 1);
+        $recorder = $this->keptFailures(failingReports: 1);
         [$first, $second] = [$this->row(), $this->row()];
         $this->app->make(Dispatcher::class)->listen(RowRenamed::class, function (): void {
             throw new RuntimeException('the broadcaster failed');
@@ -339,13 +339,13 @@ final class RunInTransactionTest extends TestCase
             );
         });
 
-        $this->assertCount(2, $sink->taken);
+        $this->assertCount(2, $recorder->taken);
     }
 
     public function test_a_listeners_command_sends_its_facts_after_the_siblings_and_fails_once(): void
     {
         $this->preparePublication();
-        $sink = $this->keptFailures();
+        $recorder = $this->keptFailures();
         [$outer, $sibling, $nested] = [$this->row(), $this->row(), $this->row()];
         $received = [];
         $dispatcher = $this->app->make(Dispatcher::class);
@@ -369,13 +369,13 @@ final class RunInTransactionTest extends TestCase
         });
 
         $this->assertSame(['outer', 'sibling', 'nested'], $received);
-        $this->assertCount(1, $sink->taken);
+        $this->assertCount(1, $recorder->taken);
     }
 
     public function test_a_listener_failure_outside_a_release_never_throws_when_its_report_fails(): void
     {
         $this->preparePublication();
-        $sink = $this->keptFailures(failingReports: 1);
+        $recorder = $this->keptFailures(failingReports: 1);
         $row = $this->row();
         $this->app->make(Dispatcher::class)->listen(RowRenamed::class, function (): void {
             throw new RuntimeException('the broadcaster failed');
@@ -383,7 +383,7 @@ final class RunInTransactionTest extends TestCase
 
         $this->app->make(Dispatcher::class)->dispatch(new RowRenamed($row->id, 'outside'));
 
-        $this->assertCount(1, $sink->taken);
+        $this->assertCount(1, $recorder->taken);
     }
 
     public function test_a_fake_of_the_event_sees_it_after_the_commit(): void
@@ -457,7 +457,7 @@ final class RunInTransactionTest extends TestCase
         $unit = $this->owned(fn () => $this->lifecycle()->holdUntilReturn(function () use ($held, &$seen): void {
             $held->rename('held');
             $this->lifecycle()->holdUntilReturn(fn () => null);
-            $this->app->make(TransactionListenerDrain::class)->runTransactionListeners($this->activeUnit());
+            $this->app->make(TransactionListenerRunner::class)->runTransactionListeners($this->activeUnit());
             $seen = $this->activeUnit()->batch();
         }));
 
@@ -553,7 +553,7 @@ final class RunInTransactionTest extends TestCase
             $first->rename('x');
             $second->rename('y');
             $first->rename('z');
-            $this->drain($unit, []);
+            $this->runListeners($unit, []);
 
             $this->assertEquals(
                 [new RowRenamed($first->id, 'x'), new RowRenamed($second->id, 'y'), new RowRenamed($first->id, 'z')],
@@ -570,7 +570,7 @@ final class RunInTransactionTest extends TestCase
             $row = new RaisingRow();
 
             $row->rename('x');
-            $this->drain($unit, []);
+            $this->runListeners($unit, []);
 
             $this->assertEquals([new RowRenamed($row->id, 'x')], $unit->batch());
         });
@@ -589,7 +589,7 @@ final class RunInTransactionTest extends TestCase
         }
 
         unset($earlier);
-        $unit->seal();
+        $unit->closeSlot();
 
         $this->assertNull($watched->get());
         $this->assertFalse($unit->hasPending());
@@ -603,7 +603,7 @@ final class RunInTransactionTest extends TestCase
 
             $first->rename('first');
             $second->rename('second');
-            $this->drain($unit, [RowRenamed::class => [NotesFirstRename::class.'@handle']]);
+            $this->runListeners($unit, [RowRenamed::class => [NotesFirstRename::class.'@handle']]);
 
             $this->assertEquals(
                 [new RowRenamed($first->id, 'first'), new RowRenamed($second->id, 'second'), new RowNoted($first->id)],
@@ -617,12 +617,12 @@ final class RunInTransactionTest extends TestCase
         $this->prepareEventUnit();
         $this->withinUnit(function (EventUnit $unit): void {
             new RaisingRow()->rename('again');
-            $chain = array_fill(0, TransactionListenerDrain::CAUSAL_DEPTH_LIMIT + 1, RowRenamed::class);
+            $chain = array_fill(0, TransactionListenerRunner::CAUSAL_DEPTH_LIMIT + 1, RowRenamed::class);
 
-            $this->expectExceptionObject(CausalDepthExceeded::along($chain, TransactionListenerDrain::CAUSAL_DEPTH_LIMIT));
+            $this->expectExceptionObject(CausalDepthExceeded::along($chain, TransactionListenerRunner::CAUSAL_DEPTH_LIMIT));
 
             try {
-                $this->drain($unit, [RowRenamed::class => [RenamesAgain::class.'@handle']]);
+                $this->runListeners($unit, [RowRenamed::class => [RenamesAgain::class.'@handle']]);
             } finally {
                 $this->assertTrue($unit->hasFailed());
             }
@@ -651,14 +651,14 @@ final class RunInTransactionTest extends TestCase
     /**
      * @param  array<string, list<string>>  $required
      */
-    private function drain(EventUnit $unit, array $required): void
+    private function runListeners(EventUnit $unit, array $required): void
     {
-        $drain = new TransactionListenerDrain(
+        $runner = new TransactionListenerRunner(
             new ListenerRegistry($required),
             $this->app,
             $this->app->make(ActiveEventUnits::class),
         );
-        $drain->runTransactionListeners($unit);
+        $runner->runTransactionListeners($unit);
     }
 
     public function test_an_inner_commands_required_work_is_done_when_it_returns(): void
@@ -922,7 +922,7 @@ final class RunInTransactionTest extends TestCase
 
     private function drainCaptureSafeWrites(EventUnit $unit): void
     {
-        new TransactionListenerDrain(
+        new TransactionListenerRunner(
             new ListenerRegistry(),
             $this->app,
             $this->app->make(ActiveEventUnits::class),
@@ -960,11 +960,11 @@ final class RunInTransactionTest extends TestCase
      */
     private function keptFailures(int $failingReports = 0): KeptListenerFailures
     {
-        $sink = new KeptListenerFailures($failingReports);
-        $this->app->instance(CommittedListenerFailures::class, $sink);
+        $recorder = new KeptListenerFailures($failingReports);
+        $this->app->instance(CommittedListenerFailures::class, $recorder);
         $this->app->forgetInstance(Publication::class);
 
-        return $sink;
+        return $recorder;
     }
 
     /**

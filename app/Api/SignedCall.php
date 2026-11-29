@@ -32,8 +32,8 @@ final readonly class SignedCall
     ) {}
 
     /**
-     * The signature over the envelope, one field per line: method, request target of the url, call id, issue time and
-     * digest of the body. A field holding a line break could forge another envelope, so it is refused.
+     * The signature over the signed fields, one field per line: method, request target of the url, call id, issue time and
+     * digest of the body. A field holding a line break could forge other signed fields, so it is refused.
      *
      * @throws ApiFieldInvalid
      */
@@ -45,15 +45,15 @@ final readonly class SignedCall
         int $issuedAt,
         string $body,
     ): string {
-        return self::sign($token, self::envelope($method, $url, $callId, $issuedAt, $body));
+        return self::sign($token, self::signedFields($method, $url, $callId, $issuedAt, $body));
     }
 
     /**
-     * The signature a request should carry under this token: the envelope over its own method, target and body.
+     * The signature a request should carry under this token: the signed fields of its own method, target and body.
      */
     public static function signatureOfRequest(string $token, Request $request, string $callId, int $issuedAt): string
     {
-        $envelope = self::envelope(
+        $signedFields = self::signedFields(
             $request->getMethod(),
             $request->getRequestUri(),
             $callId,
@@ -61,11 +61,11 @@ final readonly class SignedCall
             $request->getContent(),
         );
 
-        return self::sign($token, $envelope);
+        return self::sign($token, $signedFields);
     }
 
     /**
-     * An agent call's signature: the envelope with the start's pinned profile key and revision after it, so a call
+     * An agent call's signature: the signed fields with the start's pinned profile key and revision after it, so a call
      * cannot claim another profile than the one it was started with.
      *
      * @throws ApiFieldInvalid
@@ -81,7 +81,7 @@ final readonly class SignedCall
     ): string {
         return self::sign(
             $token,
-            [...self::envelope($method, $url, $callId, $issuedAt, $body), $profile->key, (string) $profile->revision],
+            [...self::signedFields($method, $url, $callId, $issuedAt, $body), $profile->key, (string) $profile->revision],
         );
     }
 
@@ -111,7 +111,7 @@ final readonly class SignedCall
      *
      * @return list<string>
      */
-    private static function envelope(string $method, string $url, string $callId, int $issuedAt, string $body): array
+    private static function signedFields(string $method, string $url, string $callId, int $issuedAt, string $body): array
     {
         return [
             strtoupper($method),

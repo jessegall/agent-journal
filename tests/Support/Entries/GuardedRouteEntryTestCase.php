@@ -22,7 +22,7 @@ abstract class GuardedRouteEntryTestCase extends RouteEntryTestCase
     {
         $call = $this->arrangedCall();
         $stranger = $this->strangerOf($call);
-        $this->journal->sinkCommands()->sinkReplies($call->replies);
+        $this->journal->recordCommands()->recorderReplies($call->replies);
 
         $this->assertRefused($this->sendAsRefused($call, $stranger));
         $this->journal->assertNothingDispatched();
@@ -35,7 +35,7 @@ abstract class GuardedRouteEntryTestCase extends RouteEntryTestCase
     }
 
     /**
-     * The enrolled host a relay's route refuses, enrolled and answered before anything is sunk; none for another caller.
+     * The enrolled host a relay's route refuses, enrolled and answered before anything is recorded; none for another caller.
      *
      * @return Option<EnrolledHost>
      */

@@ -77,7 +77,7 @@ final class SwitchPostTest extends GuardedRouteEntryTestCase
     {
         $agent = $this->journal->owner()->idleAgent('Main', 'main-agent')->agentCalled('Main');
         $accountId = strtolower((string) Str::ulid());
-        $this->journal->sinkCommands();
+        $this->journal->recordCommands();
 
         $this->journal->route('POST', 'profiles.switch', ['profile' => 'main-agent'], payload: [
             'requestId' => strtolower((string) Str::ulid()),

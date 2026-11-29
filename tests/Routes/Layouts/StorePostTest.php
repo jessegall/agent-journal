@@ -37,7 +37,7 @@ final class StorePostTest extends GuardedRouteEntryTestCase
     public function test_a_name_used_by_the_owner_a_blank_name_or_an_empty_shape_is_refused_and_nothing_is_sent(): void
     {
         $this->journal->owner()->run(new SaveLayoutCommand('Review', LayoutShape::from(self::SHAPE)));
-        $this->journal->sinkCommands();
+        $this->journal->recordCommands();
 
         foreach ([
             [['name' => 'Review', 'shape' => self::SHAPE], ['name']],

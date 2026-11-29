@@ -63,7 +63,7 @@ final class StateEventDispatcher extends Dispatcher
      */
     public function dispatch($event, $arguments = [], $halt = false)
     {
-        if (! $event instanceof Event || ! $this->hasBridge($event::class)) {
+        if (! $event instanceof Event || ! $this->deliversToStates($event::class)) {
             return $this->send($event, $arguments, $halt);
         }
 
@@ -85,11 +85,11 @@ final class StateEventDispatcher extends Dispatcher
     }
 
     /**
-     * Whether a state observes the event through the bridge.
+     * Whether a state observes the event through the state delivery.
      */
-    public function bridges(string $event): bool
+    public function deliversToStates(string $event): bool
     {
-        return $this->hasBridge($event);
+        return $this->stateDeliveryPosition($event) !== null;
     }
 
     /**
@@ -116,7 +116,7 @@ final class StateEventDispatcher extends Dispatcher
      */
     protected function invokeListeners($event, $arguments, $halt = false): mixed
     {
-        if (! is_string($event) || ! $this->hasBridge($event)) {
+        if (! is_string($event) || ! $this->deliversToStates($event)) {
             return parent::invokeListeners($event, $arguments, $halt);
         }
 
@@ -134,7 +134,7 @@ final class StateEventDispatcher extends Dispatcher
 
     /**
      * Runs each listener of a journal fact isolated, the closures registered here too, so a failure is reported as that
-     * listener's own and never stops the listeners after it; the state bridge reports its own.
+     * listener's own and never stops the listeners after it; the state delivery reports its own.
      *
      * @return list<Closure>
      */
@@ -172,7 +172,7 @@ final class StateEventDispatcher extends Dispatcher
      */
     private function isolated(string $eventName, mixed $listener): mixed
     {
-        // The state bridge reports its own after-commit failures and leaves a failure received at once to its caller.
+        // The state delivery reports its own after-commit failures and leaves a failure received at once to its caller.
         if ($listener === StateEventDelivery::LISTENER || ! IsolatedListener::isolates($eventName)) {
             return $listener;
         }
@@ -205,13 +205,13 @@ final class StateEventDispatcher extends Dispatcher
     public function getListeners($eventName): array
     {
         $listeners = array_values(parent::getListeners($eventName));
-        $bridge = $this->bridgePosition($eventName);
+        $deliveryPosition = $this->stateDeliveryPosition($eventName);
 
-        if ($bridge === null) {
+        if ($deliveryPosition === null) {
             return $listeners;
         }
 
-        $last = array_splice($listeners, $bridge, 1);
+        $last = array_splice($listeners, $deliveryPosition, 1);
 
         return [
             ...$listeners,
@@ -261,12 +261,7 @@ final class StateEventDispatcher extends Dispatcher
         return $event instanceof Event && ! $event instanceof AnsweredAtOnce && ! $halt;
     }
 
-    private function hasBridge(string $event): bool
-    {
-        return $this->bridgePosition($event) !== null;
-    }
-
-    private function bridgePosition(string $event): int|null
+    private function stateDeliveryPosition(string $event): int|null
     {
         $listeners = $this->listeners[$event] ?? [];
 

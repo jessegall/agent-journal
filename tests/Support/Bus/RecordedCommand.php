@@ -8,10 +8,10 @@ use App\Bus\Contracts\Command;
 use App\Support\Reflector;
 
 /**
- * A command the test sink took in place of its handler: the command as it reached the end, the middleware it passed,
+ * A command the test recorder took in place of its handler: the command as it reached the end, the middleware it passed,
  * who sent it and under which request key.
  */
-final readonly class SunkCommand
+final readonly class RecordedCommand
 {
     /**
      * @param  Command<mixed>  $command

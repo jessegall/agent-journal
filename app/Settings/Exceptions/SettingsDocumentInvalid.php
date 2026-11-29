@@ -23,7 +23,7 @@ final class SettingsDocumentInvalid extends RuntimeException
         return new self("The settings document of {$owner} has {$bytes} bytes, more than the {$mostBytes} allowed.");
     }
 
-    public static function wrongEnvelope(string $owner): self
+    public static function wrongWrapper(string $owner): self
     {
         return new self(
             "The settings document of {$owner} is not an object holding exactly a settings list and a toggles list.",

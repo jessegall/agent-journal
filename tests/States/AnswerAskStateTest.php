@@ -62,7 +62,7 @@ final class AnswerAskStateTest extends TestCase
 
     public function test_its_ask_closing_ends_it_and_offers_the_holder_the_next_ask(): void
     {
-        $this->journal->sinkCommands()->stateOn('Writer', $this->answering(), fn (StateHandle $answering) => $answering
+        $this->journal->recordCommands()->stateOn('Writer', $this->answering(), fn (StateHandle $answering) => $answering
             ->event(new AskClosed('ask-2', 'question'), fn (StateAssert $state) => $state->isLive())
             ->event(new AskClosed(self::ASK, 'question'), fn (StateAssert $state) => $state->isFinished()));
 

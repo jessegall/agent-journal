@@ -8,7 +8,7 @@ use App\Bus\CommandCall;
 use Closure;
 
 /**
- * Where a command ends once it passed every middleware: the handler in production, a recording sink in a test.
+ * Where a command ends once it passed every middleware: the handler in production, the command recorder in a test.
  */
 interface CommandEnd
 {

@@ -49,7 +49,7 @@ final readonly class AnswerFrames
     }
 
     /**
-     * The frame of a required transaction listener inside the unit draining its fact; a listener outside an open unit
+     * The frame of a required transaction listener inside the unit taking its fact; a listener outside an open unit
      * is refused.
      *
      * @throws EventUnitRefused

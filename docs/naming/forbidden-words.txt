@@ -69,3 +69,4 @@ shield	metaphor (doc 161): a screen region hidden so a secret is not shown is re
 shielded	metaphor (doc 161): say redacted
 shields	metaphor (doc 161): say redacts
 alarmed	metaphor (doc 161): a recorded warning about a host is a warning
+sunk	metaphor (doc 161): a command the test bus takes in place of its handler is recorded (CommandRecorder)

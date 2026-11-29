@@ -10,10 +10,10 @@ use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
 
 /**
- * Every toArray() call handed straight to a wire sink, a JSON response or an MCP tool result, which turns a Data into
+ * Every toArray() call handed straight to a wire target, a JSON response or an MCP tool result, which turns a Data into
  * an array itself.
  *
- * @implements FileScan<array{line: int, sink: string}>
+ * @implements FileScan<array{line: int, target: string}>
  */
 final readonly class WireArrayScan implements FileScan
 {
@@ -38,10 +38,10 @@ final readonly class WireArrayScan implements FileScan
             }
 
             $argument = $call->getAttribute('parent');
-            $sink = $argument instanceof Node\Arg ? self::sinkOf($argument->getAttribute('parent')) : null;
+            $target = $argument instanceof Node\Arg ? self::targetOf($argument->getAttribute('parent')) : null;
 
-            if ($sink !== null) {
-                $findings[] = ['line' => $call->getStartLine(), 'sink' => $sink];
+            if ($target !== null) {
+                $findings[] = ['line' => $call->getStartLine(), 'target' => $target];
             }
         }
 
@@ -49,9 +49,9 @@ final readonly class WireArrayScan implements FileScan
     }
 
     /**
-     * The wire sink the call that takes the argument is, or none.
+     * The wire target the call that takes the argument is, or none.
      */
-    private static function sinkOf(mixed $receiver): string|null
+    private static function targetOf(mixed $receiver): string|null
     {
         if ($receiver instanceof Expr\New_ && $receiver->class instanceof Node\Name
             && in_array($receiver->class->toString(), self::RESPONSE_CLASSES, true)) {
