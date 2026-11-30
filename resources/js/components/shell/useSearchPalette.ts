@@ -95,8 +95,9 @@ export function useSearchPalette() {
     };
   }
 
+  // A continued read carries the words of its search, which the server requires and the continuation already holds.
   function nextPage(continuation: string): SearchInput {
-    return { query: "", within: null, limit: null, continuation };
+    return { ...firstPage(), continuation };
   }
 
   /**

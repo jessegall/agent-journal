@@ -158,7 +158,7 @@ describe("the search palette reads", () => {
     await vi.runAllTimersAsync();
 
     expect(asked[1]).toEqual({
-      query: "",
+      query: "driver",
       within: null,
       limit: null,
       continuation: "c1",
