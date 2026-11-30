@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Files\Contracts\Files;
+use App\Files\Enums\Place;
+use App\Values\FilePath;
 use Illuminate\Support\Str;
 use Illuminate\View\FileViewFinder;
 use InvalidArgumentException;
@@ -18,6 +21,7 @@ final readonly class PageComponents
     public function __construct(
         private ClientDeclarations $declarations,
         private FileViewFinder $shellPages,
+        private Files $files,
         private string $root,
     ) {}
 
@@ -48,8 +52,9 @@ final readonly class PageComponents
 
         foreach ($this->declarations->owners() as $owner) {
             $file = "{$owner->scriptFolder}/pages/{$component}.vue";
+            $isOwners = str_starts_with($component, "{$owner->key}/");
 
-            if (str_starts_with($component, "{$owner->key}/") && is_file($file)) {
+            if ($isOwners && $this->files->exists(FilePath::in(Place::Project, Str::after($file, "{$this->root}/")))) {
                 return $file;
             }
         }

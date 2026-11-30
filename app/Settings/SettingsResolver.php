@@ -35,7 +35,7 @@ final class SettingsResolver implements SettingsResolverContract
      */
     private array $owners = [];
 
-    private bool|null $storageIsReady = null;
+    private bool|null $isStorageReady = null;
 
     public function __construct(private readonly SettingRegistry $registry, private readonly SettingCodec $codec) {}
 
@@ -114,9 +114,9 @@ final class SettingsResolver implements SettingsResolverContract
      */
     private function read(string $owner): StoredSettings
     {
-        $this->storageIsReady ??= SettingsRecord::storageIsReady();
+        $this->isStorageReady ??= SettingsRecord::isStorageReady();
 
-        if (! $this->storageIsReady) {
+        if (! $this->isStorageReady) {
             return new StoredSettings($owner, 0, SettingsDocument::empty(), $this->codec, $this->registry);
         }
 

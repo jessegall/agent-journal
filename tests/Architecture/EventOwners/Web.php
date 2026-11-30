@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Events\Web\AgentActivityChanged;
 use App\Events\Web\InboxAccessEnded;
 use App\Events\Web\LayoutRemoved;
 use App\Events\Web\LayoutSaved;
@@ -17,6 +18,13 @@ use Tests\Architecture\Support\EventRole;
  * EventProducerTest fails on any producer not listed here.
  */
 return [
+    AgentActivityChanged::class => [
+        'role' => EventRole::Projection,
+        'migrated' => false,
+        'producers' => [
+            'app/Listeners/BroadcastPageChange.php',
+        ],
+    ],
     PageChanged::class => [
         'role' => EventRole::Projection,
         'migrated' => false,

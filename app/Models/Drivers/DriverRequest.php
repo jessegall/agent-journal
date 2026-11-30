@@ -811,6 +811,17 @@ final class DriverRequest extends JournalModel implements ReadableModel
     // ----------[ Scopes ]----------
 
     /**
+     * The requests by created at descending, the newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestCreatedFirst(Builder $query): void
+    {
+        $query->orderByDesc('created_at');
+    }
+
+    /**
      * The requests no older request of their runtime waits in front of: while an accepted request of the runtime is
      * given back to wait past the time given, by a retry or the staged give-back, nothing sent after it overtakes it.
      *

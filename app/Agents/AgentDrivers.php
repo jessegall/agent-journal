@@ -9,7 +9,7 @@ use App\Models\Agents\Agent;
 use App\Support\ActorReference;
 
 /**
- * The last driver each agent ran, as the chat roster shows it.
+ * The last driver each agent ran, as the roster of agents shows it.
  */
 final readonly class AgentDrivers implements AgentDriversContract
 {
@@ -26,7 +26,7 @@ final readonly class AgentDrivers implements AgentDriversContract
 
         $drivers = [];
 
-        $agents = Agent::query()->whereKey($agentIds)->with('latestSession')->limit(count($agentIds))->get();
+        $agents = Agent::query()->whereKey($agentIds)->withLatestSession()->limit(count($agentIds))->get();
 
         foreach ($agents as $agent) {
             $driver = $agent->latestSession?->driver_key;

@@ -854,6 +854,17 @@ final class AgentRuntime extends JournalModel implements ReadableModel
     }
 
     /**
+     * The rows with their host loaded.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withHost(Builder $query): void
+    {
+        $query->with('host');
+    }
+
+    /**
      * The rows with their session loaded.
      *
      * @param  Builder<self>  $query

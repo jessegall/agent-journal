@@ -227,14 +227,6 @@ final class Agent extends JournalModel implements
         return $this->current_session_id === $session->id;
     }
 
-    /**
-     * @return HasOne<AgentSession, $this>
-     */
-    public function latestSession(): HasOne
-    {
-        return $this->hasOne(AgentSession::class)->latestOfMany(['created_at', 'id']);
-    }
-
     public function isRetired(): bool
     {
         return $this->retired_at !== null;
@@ -298,6 +290,16 @@ final class Agent extends JournalModel implements
     public function actorId(): string
     {
         return $this->id;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return HasOne<AgentSession, $this>
+     */
+    public function latestSession(): HasOne
+    {
+        return $this->hasOne(AgentSession::class)->latestOfMany(['created_at', 'id']);
     }
 
     // ----------[ Asserts ]----------
@@ -427,6 +429,17 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The agents with their newest session loaded.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withLatestSession(Builder $query): void
+    {
+        $query->with('latestSession');
+    }
 
     /**
      * The agents that run under the profile.

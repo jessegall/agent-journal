@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link, setLayoutProps } from '@inertiajs/vue3';
+import ChipButton from '@library/ChipButton';
 import EmptyState from '@library/EmptyState';
 import ListPager from '@library/ListPager';
 import ListReaderLayout from '@library/ListReaderLayout';
@@ -51,14 +52,9 @@ function runHref(row: SequenceRunRow, follower: string | null, page: number): st
             <template v-if="list && list.followers.length > 1">
                 <div class="flex flex-wrap gap-2 px-4 pb-2" data-run-followers>
                     <template v-for="follower in list.followers" :key="follower.actor">
-                        <button
-                            type="button"
-                            class="rounded-full border border-line px-2.5 py-0.5 text-small aria-pressed:bg-chip"
-                            :aria-pressed="follower.actor === list.follower"
-                            @click="visit({ actor: follower.actor, page: null })"
-                        >
+                        <ChipButton shape="pill" :pressed="follower.actor === list.follower" @click="visit({ actor: follower.actor, page: null })">
                             {{ follower.name }}
-                        </button>
+                        </ChipButton>
                     </template>
                 </div>
             </template>

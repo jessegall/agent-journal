@@ -68,7 +68,6 @@ final class DomainClassesTest extends TestCase
             'TaskGraphDestinations',
             'TaskGraphEdge',
             'TaskGraphNode',
-            'TaskGraphPart',
             'TaskGraphResolver',
             'TaskGraphSuggestion',
             'TaskList',

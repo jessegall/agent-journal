@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChipButton from '@library/ChipButton';
 import { Link, router, setLayoutProps } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 import Button from '@library/Button';
@@ -40,9 +41,9 @@ function showMore(): void {
         <PageHeader title="Shares" />
         <div class="flex flex-wrap items-end gap-3 px-4 pb-3" data-share-filters>
             <div class="flex gap-2">
-                <button type="button" class="rounded-full border border-line px-2.5 py-0.5 text-small aria-pressed:bg-chip" :aria-pressed="filters.status === undefined" @click="visit({ state: null, after: null })">Any</button>
+                <ChipButton shape="pill" :pressed="filters.status === undefined" @click="visit({ state: null, after: null })">Any</ChipButton>
                 <template v-for="state in STATES" :key="state">
-                    <button type="button" class="rounded-full border border-line px-2.5 py-0.5 text-small aria-pressed:bg-chip" :aria-pressed="filters.status === state" @click="visit({ state, after: null })">{{ state }}</button>
+                    <ChipButton shape="pill" :pressed="filters.status === state" @click="visit({ state, after: null })">{{ state }}</ChipButton>
                 </template>
             </div>
             <Input :model-value="filters.rootType ?? ''" aria-label="Record type" placeholder="Record type" @change="(event: Event) => visit({ rootType: (event.target as HTMLInputElement).value, after: null })" />

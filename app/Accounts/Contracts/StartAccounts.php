@@ -23,10 +23,17 @@ interface StartAccounts
      */
     public function forProfileStart(string $driver, string $profileKey): EligibleAccountsData;
 
-    /** @return list<EligibleAccountsData> */
-    public function forNewChat(): array;
+    /**
+     * The accounts of every driver for a start of the main agent's profile, or none while that profile is not seeded.
+     *
+     * @return list<EligibleAccountsData>
+     */
+    public function forMainAgentStart(): array;
 
-    public function isNewChatReady(): bool;
+    /**
+     * Whether the main agent's profile is seeded, so a main agent can be started.
+     */
+    public function isMainAgentStartReady(): bool;
 
     /**
      * The driver families at least one account of the journal can run; it names no account.

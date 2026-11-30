@@ -75,11 +75,14 @@ final class SettingsRecord extends JournalModel implements ReadableModel
 
     // ----------[ Queries ]----------
 
-    public static function storageIsReady(): bool
+    /**
+     * Whether the settings table exists yet, which it does not while a fresh journal still migrates.
+     */
+    public static function isStorageReady(): bool
     {
-        $record = new self();
+        $query = self::query();
 
-        return $record->getConnection()->getSchemaBuilder()->hasTable($record->getTable());
+        return $query->getConnection()->getSchemaBuilder()->hasTable($query->getModel()->getTable());
     }
 
     /**

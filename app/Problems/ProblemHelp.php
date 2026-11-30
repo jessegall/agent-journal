@@ -68,7 +68,7 @@ final readonly class ProblemHelp
                 'state' => $agent->presence->label(),
                 'expectedSessionId' => $agent->sessionId,
             ]), $shown),
-            'startAccounts' => $picker->isChoosingStart ? $this->starts->forNewChat() : [],
+            'startAccounts' => $picker->isChoosingStart ? $this->starts->forMainAgentStart() : [],
             'next' => count($matching) > $picker->page->offset + ProblemPage::SIZE ? $picker->page->next($owner) : null,
             'previous' => $picker->page->previous($owner),
         ]);

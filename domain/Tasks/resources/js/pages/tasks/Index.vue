@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, setLayoutProps } from '@inertiajs/vue3';
 import Button from '@library/Button';
+import ChipButton from '@library/ChipButton';
 import CreationDialog from '@library/CreationDialog';
 import EmptyState from '@library/EmptyState';
 import ListPager from '@library/ListPager';
@@ -75,14 +76,9 @@ const isFiltered = () => props.filters.state !== undefined || (props.filters.q ?
             <ListSearch label="Search tasks" :words="filters.q ?? ''" @search="(words) => visit({ q: words, page: null })" />
             <div class="flex gap-2 px-4 pb-2" data-task-states>
                 <template v-for="state in STATES" :key="state.value">
-                    <button
-                        type="button"
-                        class="rounded-full border border-line px-2.5 py-0.5 text-small aria-pressed:bg-chip"
-                        :aria-pressed="(filters.state ?? '') === state.value"
-                        @click="visit({ state: state.value, page: null })"
-                    >
+                    <ChipButton shape="pill" :pressed="(filters.state ?? '') === state.value" @click="visit({ state: state.value, page: null })">
                         {{ state.label }}
-                    </button>
+                    </ChipButton>
                 </template>
             </div>
         </template>

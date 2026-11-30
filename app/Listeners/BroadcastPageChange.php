@@ -44,7 +44,12 @@ final readonly class BroadcastPageChange implements Listener
             return;
         }
 
-        $change = $fact instanceof AgentActivityUpdate ? new AgentActivityChanged($userIds) : new PageChanged($userIds);
-        $this->events->dispatch($change);
+        if ($fact instanceof AgentActivityUpdate) {
+            $this->events->dispatch(new AgentActivityChanged($userIds));
+
+            return;
+        }
+
+        $this->events->dispatch(new PageChanged($userIds));
     }
 }

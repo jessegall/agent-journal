@@ -91,7 +91,7 @@ final class SettingsPage extends Data
         $this->integrationsUrl = $this->request->string('back')->toString() === 'integrations'
             ? route('connections.integrations', [], false)
             : null;
-        $this->isSetupRequired = ! SettingsRecord::storageIsReady();
+        $this->isSetupRequired = ! SettingsRecord::isStorageReady();
         $this->groups = Lazy::closure(fn () => $this->resolveGroups());
         $this->tunnel = Lazy::closure(fn () => $this->resolveTunnel());
         $this->connections = Lazy::closure(fn () => $this->resolveConnections());

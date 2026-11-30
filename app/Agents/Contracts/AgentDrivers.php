@@ -7,7 +7,7 @@ namespace App\Agents\Contracts;
 use App\Support\ActorReference;
 
 /**
- * The last driver each agent ran, as the chat roster shows it.
+ * The last driver each agent ran, as the roster of agents shows it.
  */
 interface AgentDrivers
 {

@@ -90,9 +90,9 @@ final readonly class AppContext
             'startAccounts' => $user
                 ->filter(fn () => $type === ViewerType::Owner)
                 ->map(fn (CurrentUser $signedIn) => ContextLazy::onceLive(
-                    fn () => $this->starts->forNewChat(),
+                    fn () => $this->starts->forMainAgentStart(),
                     $isStale,
-                    $this->starts->isNewChatReady() ? "startAccounts.{$viewerKey}" : "startAccounts.settingUp.{$viewerKey}",
+                    $this->starts->isMainAgentStartReady() ? "startAccounts.{$viewerKey}" : "startAccounts.settingUp.{$viewerKey}",
                     LiveListeners::pageChanges($signedIn->id),
                 ))
                 ->getOrElse(Optional::create()),

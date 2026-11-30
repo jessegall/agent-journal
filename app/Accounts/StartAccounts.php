@@ -39,9 +39,9 @@ final readonly class StartAccounts implements StartAccountsContract
         );
     }
 
-    public function forNewChat(): array
+    public function forMainAgentStart(): array
     {
-        if (! $this->isNewChatReady()) {
+        if (! $this->isMainAgentStartReady()) {
             return [];
         }
 
@@ -53,7 +53,7 @@ final readonly class StartAccounts implements StartAccountsContract
         );
     }
 
-    public function isNewChatReady(): bool
+    public function isMainAgentStartReady(): bool
     {
         return $this->profiles->has($this->mainAgentKey());
     }

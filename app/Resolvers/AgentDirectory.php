@@ -123,7 +123,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
 
         $sessionIds = array_values($sessions->map(fn (AgentSession $session): string => $session->id)->all());
 
-        $runtimes = AgentRuntime::query()->ofSessions($sessionIds)->with('host')
+        $runtimes = AgentRuntime::query()->ofSessions($sessionIds)->withHost()
             ->limit(self::AGENTS_SHOWN)->get()->keyBy('agent_session_id');
 
         $starts = SessionProcess::query()->supervised()->ofSessions($sessionIds)
