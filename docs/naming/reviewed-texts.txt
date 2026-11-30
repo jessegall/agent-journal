@@ -302,6 +302,7 @@ Next step
 No account selected.
 No account: a public repository
 No accounts yet
+No active runtimes.
 No agent works in this project.
 No connected host runs agents in this place.
 No endpoint is serving this share.
@@ -484,6 +485,7 @@ Rules
 Rules it works under
 Rules not available
 Run {{ sample.runId }}: {{ sample.parts.join("; ") }}
+Runtimes
 Samples
 Save
 Save and clear
@@ -666,6 +668,7 @@ Waiting for the host to confirm the start
 Waiting for the host to confirm the stop
 Waiting for you to finish on the {{ label }} sign-in page…
 Warnings {{ summary.warnings }}
+Watch terminal
 What
 What the journal is and how to read and write its records.
 What the line connects
@@ -760,6 +763,7 @@ warnings
 {{ counted(memories.length, "memory", "memories") }} · the number is its weight, heaviest first
 {{ data.name }} is too large to show whole; this is its start.
 {{ data.request.state }}: waiting because {{ data.request.pauseReason }}
+{{ entry.status.watchers }} watching
 {{ failure }} Choose fewer lines, or comment on the lines instead of a quote.
 {{ guidedWay }} instead
 {{ name }} could not be read.

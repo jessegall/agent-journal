@@ -33,6 +33,7 @@ use App\Http\Controllers\Runtimes\ResolveRuntimeRequestController;
 use App\Http\Controllers\Runtimes\ResumeRuntimeController;
 use App\Http\Controllers\Runtimes\ResumeScriptRuntimeRequestController;
 use App\Http\Controllers\Runtimes\RetryRuntimeRequestController;
+use App\Http\Controllers\Runtimes\RuntimesController;
 use App\Http\Controllers\Runtimes\SendRuntimeRequestAgainController;
 use App\Http\Controllers\Terminal\CancelPrivateEntryController;
 use App\Http\Controllers\Terminal\CancelTerminalTakeController;
@@ -60,10 +61,6 @@ use App\Http\Pages\Home\Partials\HomeDeskPart;
 use App\Http\Pages\Home\Show as HomePageData;
 use App\Http\Pages\Home\ShowBuilder as HomePageBuilder;
 use App\Http\Pages\Records\Partials\ReadReceipt;
-use App\Http\Pages\Runtimes\Index as RuntimeStatusPageData;
-use App\Http\Pages\Runtimes\IndexBuilder as RuntimeStatusPageBuilder;
-use App\Http\Pages\Runtimes\Partials\RuntimeCard;
-use App\Http\Pages\Runtimes\Partials\RuntimeRefusal;
 use App\Http\Pages\Terminals\Partials\AgentTerminalPart;
 use App\Http\Pages\Terminals\Show as TerminalPageData;
 use App\Http\Pages\Terminals\ShowBuilder as TerminalPageBuilder;
@@ -165,8 +162,6 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
             AgentTerminalPart::class,
             HomeDeskPart::class,
             ReadReceipt::class,
-            RuntimeCard::class,
-            RuntimeRefusal::class,
         ];
     }
 
@@ -196,9 +191,7 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
                 ->key('runtimes')
                 ->title('Runtimes')
                 ->icon(Icon::Activity)
-                ->pageType(RuntimeStatusPageData::class)
-                ->pageBuilder(RuntimeStatusPageBuilder::class)
-                ->declaredLayout()
+                ->controller(RuntimesController::class)
                 ->finish()
                 ->at('runtimes')
                 ->actions(fn (PageActions $actions) => $actions
