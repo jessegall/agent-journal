@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans;
 
-use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\DetailPage;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
 use Domain\Plans\Data\PlanFiltersData;
 use Domain\Tasks\Data\TaskDetails;
 use Domain\Tasks\Data\TaskText;
@@ -21,7 +21,7 @@ final readonly class PlansTasksShow extends PlansPage
 {
     public function __construct(private PlansIndex $index) {}
 
-    public function of(PlanFiltersData $filters, int $number, string $back, TaskDetails $task): DeclaredLayoutData
+    public function of(PlanFiltersData $filters, int $number, string $back, TaskDetails $task): LayoutTree
     {
         $reader = DetailPage::build()->title($task->title)->finish()
             ->above(LayoutPartData::build()

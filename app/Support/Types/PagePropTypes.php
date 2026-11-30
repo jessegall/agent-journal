@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Types;
 
-use App\Navigation\Contracts\PresentsLayout;
-use App\Reflection\Contracts\ReflectorFactory;
 use App\Support\ClientDeclarations;
-use App\Support\Layout\DeclaredLayoutData;
 use App\Web\Declarations\RegisteredPage;
 use App\Web\Enums\PageDestination;
 use Illuminate\Support\Str;
@@ -21,7 +18,6 @@ final readonly class PagePropTypes
     public function __construct(
         private ClientDeclarations $declarations,
         private TypeOwners $owners,
-        private ReflectorFactory $reflector,
     ) {}
 
     /**
@@ -45,6 +41,10 @@ final readonly class PagePropTypes
         foreach ($this->declarations->pages() as $page) {
             $members = ['page: WindowResult<'.$this->dataName($page->surface->type).'>'];
 
+            foreach ($page->page->componentSlots as $slot) {
+                $members[] = "{$slot->prop}?: WindowResult<".$this->dataName($slot->type).'>';
+            }
+
             foreach ($this->declarations->sections() as $section) {
                 if ($section->host->key === $page->key) {
                     $members[] = "{$section->propName}?: WindowResult<".$this->dataName(
@@ -55,6 +55,7 @@ final readonly class PagePropTypes
 
             if ($inspectors !== null) {
                 $members[] = "inspector?: WindowResult<{$inspectors}> | null";
+                $members[] = 'inspectorSections?: string[]';
             }
 
             $props[$this->typeName($page)] = $members;
@@ -96,6 +97,8 @@ final readonly class PagePropTypes
         foreach ($this->declarations->pages() as $page) {
             $types[] = $page->surface->type;
 
+            array_push($types, ...array_column($page->page->componentSlots, 'type'));
+
             if ($page->window !== null) {
                 $types[] = $page->window->type;
             }
@@ -106,9 +109,7 @@ final readonly class PagePropTypes
         }
 
         foreach ($types as $type) {
-            $owner = $this->reflector->make($type)->isSubclassOf(PresentsLayout::class)
-                ? $this->owners->ownerOf(DeclaredLayoutData::class)
-                : $this->owners->ownerOf($type);
+            $owner = $this->owners->ownerOf($type);
 
             $imports[$owner][] = $this->dataName($type);
         }
@@ -136,11 +137,7 @@ final readonly class PagePropTypes
      */
     private function dataName(string $class): string
     {
-        if ($this->reflector->make($class)->isSubclassOf(PresentsLayout::class)) {
-            return 'DeclaredLayoutData';
-        }
-
-        return class_basename($class);
+        return TypeOwners::symbolOf($class);
     }
 
     /**

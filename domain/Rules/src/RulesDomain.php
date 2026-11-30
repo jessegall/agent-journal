@@ -32,8 +32,9 @@ use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Exceptions\RuleNotProposed;
 use Domain\Rules\Http\Controllers\ApproveRuleController;
 use Domain\Rules\Http\Controllers\DenyRuleController;
-use Domain\Rules\Http\Pages\RulesPageBuilder;
-use Domain\Rules\Http\Pages\RulesPageData;
+use Domain\Rules\Http\Pages\Rules\IndexBuilder as RulesPageBuilder;
+use Domain\Rules\Http\Pages\Rules\Index as RulesPageData;
+use Domain\Rules\Http\Windows\RulesWindow;
 use Domain\Rules\Http\Windows\RulesWindowBuilder;
 use Domain\Rules\Mcp\Resources\RulesResource;
 use Domain\Rules\Mcp\Tools\ProposeRuleTool;
@@ -112,9 +113,10 @@ final class RulesDomain extends Domain implements
                 ->pageType(RulesPageData::class)
                 ->pageBuilder(RulesPageBuilder::class)
                 ->declaredLayout()
-                ->withWindow(RulesPaneData::class, RulesWindowBuilder::class, 'RulesPane.vue')
+                ->withWindow(RulesWindow::class, RulesWindowBuilder::class, 'RulesPane.vue')
                 ->finish()
                 ->onHome(30)
+                ->withWindowFields('q', 'page', 'rule', 'state', 'status')
                 ->actions(fn (PageActions $actions) => $actions
                     ->patch('{rule}/approve', ApproveRuleController::class, 'approve')
                     ->patch('{rule}/deny', DenyRuleController::class, 'deny')),

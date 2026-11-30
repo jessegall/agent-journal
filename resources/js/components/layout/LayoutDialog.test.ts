@@ -22,7 +22,7 @@ vi.mock("@inertiajs/vue3", () => ({
   }),
 }));
 
-const { default: LayoutDialog } = await import("./LayoutDialog.vue");
+const { default: LayoutDialog } = await import("@/components/Dialog/LayoutDialog.vue");
 
 function part(
   fields: Partial<LayoutPartData> &
@@ -45,11 +45,11 @@ function dialog(
 ): LayoutPartData {
   const action: NonNullable<LayoutPartData["action"]> =
     href === undefined
-      ? { query: {}, submits: false, appends: false }
-      : { query: {}, submits: false, appends: false, href };
+      ? { query: {}, submits: false }
+      : { query: {}, submits: false, href };
 
   return part({
-    tag: "dialog",
+    tag: "dialog", renderer: "core:components/Dialog/LayoutDialog",
     key: "creation",
     style: "dialog",
     dialog: {
@@ -59,13 +59,13 @@ function dialog(
     },
     children: [
       part({
-        tag: "action",
+        tag: "action", renderer: "core:components/Action/LayoutAction",
         key: "open",
         style: "bordered",
         text: "New plan",
         action,
       }),
-      part({ tag: "form", key: "form", style: "stack" }),
+      part({ tag: "form", renderer: "core:components/Form/LayoutForm", key: "form", style: "stack" }),
     ],
   });
 }

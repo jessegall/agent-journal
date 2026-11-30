@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Domains;
 
+use Tests\Fixtures\ClientDeclarations\RecentNotesPage;
+
 use App\Declarations\ActionRoute;
 use App\Declarations\ChoiceOption;
 use App\Declarations\FloatSize;
@@ -60,7 +62,7 @@ final class ClientDeclarationValuesTest extends TestCase
             ->key('plan')
             ->title('Plan')
             ->icon(Icon::Plan)
-            ->pageType(RecentNotesData::class)
+            ->pageType(RecentNotesPage::class)
             ->pageBuilder(RecentNotesPageBuilder::class)
             ->declaredLayout()
             ->finish()
@@ -95,7 +97,7 @@ final class ClientDeclarationValuesTest extends TestCase
             ->key('plan')
             ->title('Plan')
             ->icon(Icon::Plan)
-            ->pageType(RecentNotesData::class)
+            ->pageType(RecentNotesPage::class)
             ->pageBuilder(RecentNotesPageBuilder::class)
             ->declaredLayout()
             ->withWindow(BooksPaneData::class, BooksWindowBuilder::class, 'BooksPane.vue')
@@ -118,7 +120,7 @@ final class ClientDeclarationValuesTest extends TestCase
             ->actions(fn (PageActions $actions) => $actions->post('start', AddBook::class, 'start'));
 
         $this->assertSame('{plan}', $page->path);
-        $this->assertSame(RecentNotesData::class, $page->surface->type);
+        $this->assertSame(RecentNotesPage::class, $page->surface->type);
         $this->assertSame(PageDestination::Inspector, $page->opensIn);
         $this->assertSame(PageSkeleton::Reader, $page->skeleton);
         $this->assertSame(20, $page->homePosition);
@@ -140,7 +142,7 @@ final class ClientDeclarationValuesTest extends TestCase
             ->key('list')
             ->title('Plans')
             ->icon(Icon::Plan)
-            ->pageType(RecentNotesData::class)
+            ->pageType(RecentNotesPage::class)
             ->pageBuilder(RecentNotesPageBuilder::class)
             ->declaredLayout()
             ->finish();
@@ -161,7 +163,7 @@ final class ClientDeclarationValuesTest extends TestCase
             ->key('list')
             ->title('Plans')
             ->icon(Icon::Plan)
-            ->pageType(RecentNotesData::class)
+            ->pageType(RecentNotesPage::class)
             ->declaredLayout()
             ->finish();
     }

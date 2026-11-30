@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Support\Types;
 
 use App\Actors\Contracts\Actor;
+use App\CorePages;
 use App\Exceptions\TypeOwnerRepeated;
+use App\Http\Components\Component\Component;
 use App\Support\ClientDeclarations;
 use App\Support\DomainRegistry;
 use Illuminate\Support\Str;
@@ -55,6 +57,18 @@ final readonly class TypeOwners
         return 'shared';
     }
 
+    public static function symbolOf(string $className): string
+    {
+        $parts = explode('\\', $className);
+        $pages = array_search('Pages', $parts, true);
+
+        if ($pages !== false && is_subclass_of($className, Component::class)) {
+            return implode('', array_slice($parts, $pages + 1));
+        }
+
+        return class_basename($className);
+    }
+
     /**
      * Every owner key, in order.
      *
@@ -78,20 +92,35 @@ final readonly class TypeOwners
     {
         $claims = [];
 
-        foreach ($declarations->owners() as $owner) {
+        foreach ([CorePages::loginOwner(), ...$declarations->owners()] as $owner) {
             $symbols = [];
+            $pageTypes = array_map(fn ($page) => $page->surface->type, $owner->pages);
+            $drawables = array_filter(
+                [...$pageTypes, ...array_column($owner->sections, 'dataClass')],
+                fn (string $type) => is_subclass_of($type, Component::class),
+            );
 
-            foreach ($owner->types as $className) {
+            foreach ($owner->pages as $page) {
+                array_push($drawables, ...array_column($page->componentSlots, 'type'));
+
+                if ($page->window !== null && is_subclass_of($page->window->type, Component::class)) {
+                    $drawables[] = $page->window->type;
+                }
+            }
+
+            foreach (array_unique([...$owner->types, ...$owner->nativeParts, ...$drawables]) as $className) {
                 if (array_key_exists($className, $claims)) {
                     throw TypeOwnerRepeated::forClass($className, $claims[$className], $owner->key);
                 }
 
-                if (in_array(class_basename($className), $symbols, true)) {
-                    throw TypeOwnerRepeated::forSymbol(class_basename($className), $owner->key);
+                $symbol = self::symbolOf($className);
+
+                if (in_array($symbol, $symbols, true)) {
+                    throw TypeOwnerRepeated::forSymbol($symbol, $owner->key);
                 }
 
                 $claims[$className] = $owner->key;
-                $symbols[] = class_basename($className);
+                $symbols[] = $symbol;
             }
         }
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Connections;
 
-use App\Connections\Data\ProjectPaneData;
+use App\Http\Windows\ProjectWindow;
 use App\Http\Windows\ProjectWindowBuilder;
 use App\Projects\Enums\ProjectWindowStatus;
 use App\Web\Creation\WindowFactory;
@@ -26,9 +26,9 @@ final class ProjectGetTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner();
         $factory = new WindowFactory($this->app);
-        $factory->register(ProjectPaneData::class, ProjectWindowBuilder::class);
+        $factory->register(ProjectWindow::class, ProjectWindowBuilder::class);
 
-        $pane = $factory->create(ProjectPaneData::class, Request::create('/'));
+        $pane = $factory->create(ProjectWindow::class, Request::create('/'))->props;
 
         $this->assertSame(ProjectWindowStatus::None, $pane->status);
         $this->assertSame([], $pane->items);

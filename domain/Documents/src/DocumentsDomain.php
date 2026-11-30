@@ -4,6 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Documents;
 
+use Domain\Documents\Http\Pages\Documents\Partials\RecoverForm;
+
+use Domain\Documents\Http\Pages\Documents\Partials\DraftEditor;
+
+use Domain\Documents\Http\Pages\Documents\Partials\DocumentFeedback;
+
+use Domain\Documents\Http\Pages\Documents\Partials\DocumentComments;
+
+use Domain\Documents\Http\Pages\Documents\Partials\RecordShare;
+
+use Domain\Documents\Http\Pages\Documents\Partials\RecordLinks;
+
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Drivers\Contracts\NativePartProvider;
@@ -93,14 +105,15 @@ use Domain\Documents\Http\Controllers\RecoverDocumentPageController;
 use Domain\Documents\Http\Controllers\SaveDraftPageController;
 use Domain\Documents\Http\Controllers\SettleDocumentPageController;
 use Domain\Documents\Http\Controllers\SettleReportPageController;
-use Domain\Documents\Http\Pages\DocumentPageBuilder;
-use Domain\Documents\Http\Pages\DocumentPageData;
-use Domain\Documents\Http\Pages\LibraryPageBuilder;
-use Domain\Documents\Http\Pages\LibraryPageData;
-use Domain\Documents\Http\Pages\ReportPageBuilder;
-use Domain\Documents\Http\Pages\ReportPageData;
-use Domain\Documents\Http\Pages\RevisionPageBuilder;
-use Domain\Documents\Http\Pages\RevisionPageData;
+use Domain\Documents\Http\Pages\Documents\ShowBuilder as DocumentPageBuilder;
+use Domain\Documents\Http\Pages\Documents\Show as DocumentPageData;
+use Domain\Documents\Http\Pages\Documents\IndexBuilder as LibraryPageBuilder;
+use Domain\Documents\Http\Pages\Documents\Index as LibraryPageData;
+use Domain\Documents\Http\Pages\Reports\ShowBuilder as ReportPageBuilder;
+use Domain\Documents\Http\Pages\Reports\Show as ReportPageData;
+use Domain\Documents\Http\Pages\Revisions\ShowBuilder as RevisionPageBuilder;
+use Domain\Documents\Http\Pages\Revisions\Show as RevisionPageData;
+use Domain\Documents\Http\Windows\DocumentsWindow;
 use Domain\Documents\Http\Windows\DocumentsWindowBuilder;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
@@ -319,17 +332,17 @@ final class DocumentsDomain extends Domain implements
      * The native parts the record layouts mount: a record's comments, a document's line comments and feedback, its links
      * and its share control, and a document's draft editor and the form that recovers a held draft.
      *
-     * @return list<string>
+     * @return list<class-string<\App\Http\Components\Component\Component>>
      */
     public function nativeParts(): array
     {
         return [
-            'DocumentComments.vue',
-            'DocumentFeedback.vue',
-            'DraftEditor.vue',
-            'RecordLinks.vue',
-            'RecordShare.vue',
-            'RecoverForm.vue',
+            DocumentComments::class,
+            DocumentFeedback::class,
+            DraftEditor::class,
+            RecordLinks::class,
+            RecordShare::class,
+            RecoverForm::class,
         ];
     }
 
@@ -343,9 +356,10 @@ final class DocumentsDomain extends Domain implements
                 ->pageType(LibraryPageData::class)
                 ->pageBuilder(LibraryPageBuilder::class)
                 ->declaredLayout()
-                ->withWindow(DocumentsPaneData::class, DocumentsWindowBuilder::class, 'DocumentsPane.vue')
+                ->withWindow(DocumentsWindow::class, DocumentsWindowBuilder::class, 'DocumentsPane.vue')
                 ->finish()
                 ->onHome(27)
+                ->withWindowFields('page', 'query', 'state', 'after', 'type')
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('docs', CreateDocumentPageController::class, 'create-document')
                     ->post('reports', CreateReportPageController::class, 'create-report')),
@@ -359,6 +373,7 @@ final class DocumentsDomain extends Domain implements
                 ->finish()
                 ->at('docs/{document}')
                 ->inInspector()
+                ->withWindowFields('tab', 'commentLocation', 'sectionsVersion', 'textVersion', 'firstLine', 'lastLine')
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('docs/{document}/open', OpenDocumentPageController::class, 'open-document')
                     ->post('docs/{document}/save', SaveDraftPageController::class, 'save-draft')

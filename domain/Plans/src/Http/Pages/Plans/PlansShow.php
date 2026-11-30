@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans;
 
+use Domain\Plans\Http\Pages\Plans\Partials\PlanWindow;
+use Domain\Tasks\Http\Pages\Tasks\Partials\TaskGraphPart;
+
 use App\Support\AssignmentData;
-use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\DetailPage;
-use App\Support\Layout\LayoutNativeData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\PublicationTab;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Publication\PublicationTab;
 use Closure;
 use Domain\Plans\Data\PlanCardData;
 use Domain\Plans\Data\PlanFiltersData;
@@ -35,7 +37,7 @@ final readonly class PlansShow extends PlansPage
         string $tab,
         Closure $reader,
         Closure $graph,
-    ): DeclaredLayoutData {
+    ): LayoutTree {
         $detail = DetailPage::build()->title($card->title)->finish()
             ->above(LayoutPartData::build()
                 ->asText()
@@ -52,7 +54,7 @@ final readonly class PlansShow extends PlansPage
                         ->asNative()
                         ->key('reader')
                         ->native(
-                            LayoutNativeData::build()->component('plans/PlanWindow')->props($reader())->finish(),
+                            PlanWindow::from(['key' => 'plan-window', 'props' => $reader()]),
                         )
                         ->finish(),
                 ),
@@ -63,7 +65,7 @@ final readonly class PlansShow extends PlansPage
                         ->asNative()
                         ->key('graph')
                         ->native(
-                            LayoutNativeData::build()->component('tasks/TaskGraph')->props($graph())->finish(),
+                            TaskGraphPart::from(['key' => 'task-graph', 'props' => $graph()]),
                         )
                         ->finish(),
                 ),

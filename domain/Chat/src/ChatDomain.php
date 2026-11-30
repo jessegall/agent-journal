@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat;
 
+use Domain\Chat\Http\Pages\Chats\Partials\ChatPart;
+
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Drivers\Contracts\NativePartProvider;
@@ -48,9 +50,10 @@ use Domain\Chat\Http\Loaders\AgentPageLoader;
 use Domain\Chat\Http\Loaders\ChatCandidatesLoader;
 use Domain\Chat\Http\Loaders\ChatRowsLoader;
 use Domain\Chat\Http\Loaders\StartDriversLoader;
-use Domain\Chat\Http\Pages\ChatPageBuilder;
-use Domain\Chat\Http\Pages\ChatPageData;
+use Domain\Chat\Http\Pages\Chats\ShowBuilder as ChatPageBuilder;
+use Domain\Chat\Http\Pages\Chats\Show as ChatPageData;
 use Domain\Chat\Http\Pages\Resolvers\ChosenAgentSection;
+use Domain\Chat\Http\Windows\ChatWindow;
 use Domain\Chat\Http\Windows\ChatWindowBuilder;
 use Domain\Chat\Policies\DockPlacementPolicy;
 use Domain\Chat\Policies\MessagePinPolicy;
@@ -113,11 +116,11 @@ final class ChatDomain extends Domain implements
     /**
      * The native part the chat page mounts: the chat the Home chat window also draws.
      *
-     * @return list<string>
+     * @return list<class-string<\App\Http\Components\Component\Component>>
      */
     public function nativeParts(): array
     {
-        return ['ChatPart.vue'];
+        return [ChatPart::class];
     }
 
     public function pages(): array
@@ -130,9 +133,10 @@ final class ChatDomain extends Domain implements
                 ->pageType(ChatPageData::class)
                 ->pageBuilder(ChatPageBuilder::class)
                 ->declaredLayout()
-                ->withWindow(ChatWindowData::class, ChatWindowBuilder::class, 'HomeChatWindow.vue')
+                ->withWindow(ChatWindow::class, ChatWindowBuilder::class, 'HomeChatWindow.vue')
                 ->finish()
                 ->onHome(10)
+                ->withWindowFields('agent', 'session', 'inbox', 'read', 'dock')
                 ->slots(fn (PageSlots $slots) => $slots->add('dock', SlotContextType::Session))
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('messages', SendMessageController::class, 'send')

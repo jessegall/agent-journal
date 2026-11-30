@@ -6,6 +6,9 @@ namespace Domain\Chat\Tests\Machinery;
 
 use App\Bus\Contracts\RequestKey;
 use App\Models\Inboxes\Inbox;
+use App\Web\Creation\SurfaceContexts;
+use App\Web\Values\WindowState;
+use App\Web\Values\WindowVisitState;
 use Domain\Chat\Data\ChatWindowData;
 use Domain\Chat\Http\Windows\ChatWindowBuilder;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
@@ -87,11 +90,13 @@ final class OneConversationReadTest extends TestCase
      */
     private function windowFor(array $query): ChatWindowData
     {
-        $visit = Request::create('/', 'GET', $query);
+        $visit = Request::create('/');
+        (new WindowVisitState(null, ['chat.conversation' => new WindowState($query, [])]))->attachTo($visit);
+        $context = $this->app->make(SurfaceContexts::class)->forVisit($visit);
 
         return $this->app->make(RequestKey::class)->within(
             (string) Str::ulid(),
-            fn () => $this->app->make(ChatWindowBuilder::class)->build($visit),
+            fn () => $this->app->make(ChatWindowBuilder::class)->build($context)->props,
         );
     }
 }

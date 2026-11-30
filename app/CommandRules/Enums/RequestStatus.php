@@ -9,11 +9,13 @@ use App\Mcp\Tools\CommandRequestProveTool;
 use App\Mcp\Tools\CommandRequestSampleTool;
 use App\Mcp\Tools\CommandRequestShowTool;
 use App\Mcp\Tools\CommandTypeProposeTool;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Where a command request stands. Each state names what is still owed and the one
  * command that moves it on; no state is left by a timeout, a skip, an unreadable mark or a waiver.
  */
+#[TypeScript]
 enum RequestStatus: string
 {
     case CollectingDeclaration = 'collecting_declaration';

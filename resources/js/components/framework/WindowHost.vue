@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import type { Component } from "vue";
-import { computed } from "vue";
+import { computed, onScopeDispose } from "vue";
 import { isPropStale } from "@/composables/usePageChanges";
 import { useWindowProps } from "@/composables/useWindowProps";
 import { provideHostProp } from "../../framework/hostProp";
 import { provideWindowKey } from "../../framework/useWindowQuery";
+import { bindWindowProp } from "@/framework/windowState";
+import ComponentView from "@/components/ComponentView/ComponentView.vue";
+import { isComponentNode } from "@/components/ComponentView/componentNode";
 import ResultView from "./ResultView.vue";
 
 /**
@@ -13,7 +15,6 @@ import ResultView from "./ResultView.vue";
  */
 const props = withDefaults(
   defineProps<{
-    component: Component;
     propName: string;
     pageKey?: string;
     askOnStart?: boolean;
@@ -25,15 +26,17 @@ const props = withDefaults(
 
 const emit = defineEmits<{ close: [] }>();
 const isBatchStale = computed(() => isPropStale(props.propName));
-const { result, keptData, retry } = useWindowProps(
-  props.propName,
-  () => props.askOnStart,
-);
 provideHostProp(props.propName);
 
 if (props.pageKey !== undefined) {
   provideWindowKey(props.pageKey);
+  onScopeDispose(bindWindowProp(props.propName, props.pageKey));
 }
+
+const { result, keptData, retry } = useWindowProps(
+  props.propName,
+  () => props.askOnStart,
+);
 </script>
 
 <template>
@@ -53,12 +56,7 @@ if (props.pageKey !== undefined) {
       @close="emit('close')"
     >
       <template #content="{ data }">
-        <component v-if="pageKey === undefined" :is="component" :data="data" />
-        <component
-          v-else
-          :is="component"
-          v-bind="data as Record<string, unknown>"
-        />
+        <ComponentView v-if="isComponentNode(data)" :node="data" />
       </template>
     </ResultView>
   </div>

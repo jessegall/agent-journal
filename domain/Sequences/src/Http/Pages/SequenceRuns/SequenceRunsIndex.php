@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\SequenceRuns;
 
+use App\Http\Pages\Page;
+
 use App\Actors\Contracts\ActorLabels;
 use App\Support\ActorReference;
-use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\EmptyListState;
-use App\Support\Layout\LayoutBackData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\ListPage;
-use App\Support\Layout\ListPaging;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\List\EmptyListState;
+use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\List\ListPage;
+use App\Http\Components\List\ListPaging;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Http\Pages\SequenceTabBar;
 use Domain\Sequences\Models\SequenceRun;
@@ -22,7 +24,7 @@ use Domain\Sequences\Values\SequenceRunPage;
  * The runs list: one actor's runs, newest first and numbered by page, with the actors to choose from above them and
  * the chosen run's reader beside them.
  */
-final readonly class SequenceRunsIndex extends SequenceRunsPage
+final readonly class SequenceRunsIndex extends Page
 {
     private const string EMPTY_TEXT = 'No sequence runs for this actor.';
 
@@ -38,7 +40,7 @@ final readonly class SequenceRunsIndex extends SequenceRunsPage
         SequenceRunPage $runs,
         string $chosenRunId = '',
         array $reader = [],
-    ): DeclaredLayoutData {
+    ): LayoutTree {
         $query = [
             'actor' => $follower->text(),
             'page' => $runs->page->number,
@@ -62,7 +64,7 @@ final readonly class SequenceRunsIndex extends SequenceRunsPage
     /**
      * The list when no actor follows a run yet.
      */
-    public function none(): DeclaredLayoutData
+    public function none(): LayoutTree
     {
         return ListPage::build()
             ->title('Runs')

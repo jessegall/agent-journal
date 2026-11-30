@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\Shelf\Http\Pages;
 
-use App\Support\Layout\DeclaredLayoutData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class ShelfLayoutPageDataFields
 {
-    private DeclaredLayoutData $shown;
+    private LayoutTree $shown;
 
-    public function shown(DeclaredLayoutData $shown): self
+    public function shown(LayoutTree $shown): self
     {
         $this->shown = $shown;
 
@@ -24,8 +24,6 @@ final class ShelfLayoutPageDataFields
             throw MissingFields::forType(ShelfLayoutPageData::class, 'shown');
         }
 
-        return new ShelfLayoutPageData(
-            shown: $this->shown,
-        );
+        return ShelfLayoutPageData::showing($this->shown);
     }
 }

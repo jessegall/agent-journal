@@ -4,25 +4,27 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Connections;
 
+use App\Http\Pages\Page;
+
 use App\Connections\Data\ConnectProjectWindowData;
-use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\HeadedPage;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\SettingsGroup;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Heading\HeadedPage;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Settings\SettingsGroup;
 
 /**
  * Connected projects on its own page: the head names it with the count of connected folders and leads Back to the
  * page of this journal that opened it, and the body holds the same group Settings shows.
  */
-final readonly class ConnectionsIndex extends ConnectionsPage
+final readonly class ConnectionsIndex extends Page
 {
     public function __construct(private ConnectedProjectsGroup $group) {}
 
     /**
      * @param  string  $returnAddress  the path on this journal that opened the page, or '' for none
      */
-    public function of(ConnectProjectWindowData $connections, string $returnAddress): DeclaredLayoutData
+    public function of(ConnectProjectWindowData $connections, string $returnAddress): LayoutTree
     {
         $head = [
             LayoutPartData::build()->asText()->key('title')->value('Connected projects')->style('heading')->finish(),

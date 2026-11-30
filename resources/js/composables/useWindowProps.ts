@@ -1,5 +1,6 @@
 import { router, usePage } from '@inertiajs/vue3';
 import { useAppContext } from '@/framework/appContext';
+import { propWindowIdentity } from '@/framework/windowState';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { SharedPropReads } from './sharedPropReads';
 import type { PropReadOutcome } from './sharedPropReads';
@@ -37,11 +38,17 @@ export function useWindowProps(propName: string, askOnStart: () => boolean = () 
     const page = usePage();
     const { viewer } = useAppContext();
     const mount = ++nextMount;
-    const result = computed(() => page.props[propName] as WindowResult<unknown> | null | undefined);
+    const identity = computed(() => propWindowIdentity(propName));
+    const delivered = computed(() => page.props[propName] as WindowResult<unknown> | null | undefined);
+    const deliveredIdentity = ref(identity.value);
+    const result = computed(() => deliveredIdentity.value === identity.value ? delivered.value : undefined);
     const keptData = ref<unknown>(undefined);
     // The outcome of the last read this mount announces; a mount that only joined announces nothing.
     const announcedOutcome = ref<PropReadOutcome | null>(null);
     let readKey: string | null = null;
+
+    watch(delivered, () => { deliveredIdentity.value = identity.value; }, { flush: 'sync' });
+    watch(identity, () => { keptData.value = undefined; }, { flush: 'sync' });
 
     watch(
         result,
@@ -59,7 +66,8 @@ export function useWindowProps(propName: string, askOnStart: () => boolean = () 
 
     function retry(): void {
         const principal = viewer.value.id ?? 'guest';
-        const query = page.url.includes('?') ? page.url.slice(page.url.indexOf('?')) : '';
+        const url = new URL(page.url, 'http://journal.local');
+        const query = JSON.stringify([url.search, identity.value]);
         readKey = sharedReads.keyOf(principal, propName, query);
         sharedReads.request(readKey, propName, mount, (outcome) => (announcedOutcome.value = outcome));
     }

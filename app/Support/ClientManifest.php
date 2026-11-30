@@ -9,6 +9,7 @@ use App\Exceptions\ClientManifestInvalid;
 use App\Files\Contracts\Files;
 use App\Support\Types\LoaderTypes;
 use App\Support\Types\PagePropTypes;
+use App\Support\Types\TypeOwners;
 use App\Values\FilePath;
 use App\Web\Declarations\RegisteredPage;
 use Illuminate\Contracts\View\Factory;
@@ -37,6 +38,7 @@ final readonly class ClientManifest
         private PagePropTypes $propTypes,
         private LoaderTypes $loaderTypes,
         private Files $files,
+        private TypeOwners $typeOwners,
     ) {}
 
     /**
@@ -48,8 +50,9 @@ final readonly class ClientManifest
         $root = $this->files->realPath($base);
         $components = $this->components($root);
         $folders = $this->domainFolders($root);
+        $renderers = $this->renderers($root);
 
-        $digest = substr(sha1((string) json_encode([$components, $folders])), 0, 12);
+        $digest = substr(sha1((string) json_encode([$components, $folders, $renderers])), 0, 12);
 
         $checks = $this->propChecks($root);
 
@@ -82,6 +85,10 @@ final readonly class ClientManifest
                 'imports' => $this->propTypes->imports(),
                 'pages' => $this->propTypes->pageProps(),
                 'windows' => $this->propTypes->windowProps(),
+            ]),
+            'resources/js/generated/types/component-nodes.ts' => $this->render('component-nodes.ts', [
+                'hash' => $digest,
+                'renderers' => $renderers,
             ]),
             'resources/js/generated/loaders.ts' => $this->render('loaders.ts', [
                 'hash' => $digest,
@@ -120,6 +127,27 @@ final readonly class ClientManifest
         return $digest;
     }
 
+    /** @return array<string, array{path: string, types: list<string>, native: bool, layoutPart: bool}> */
+    private function renderers(string $root): array
+    {
+        $renderers = [];
+
+        foreach ($this->declarations->renderers()->bindings as $class => $binding) {
+            $key = $binding->wireKey();
+            $owner = $this->typeOwners->ownerOf($class);
+            $symbol = TypeOwners::symbolOf($class);
+
+            $renderers[$key]['path'] = '../../../../'.$this->fromRoot($root, $binding->file);
+            $renderers[$key]['types'][] = "import('./{$owner}').{$symbol}";
+            $renderers[$key]['native'] = $binding->isNative;
+            $renderers[$key]['layoutPart'] = $binding->isLayoutPart;
+        }
+
+        ksort($renderers);
+
+        return $renderers;
+    }
+
     /**
      * Every component by its unique name, as a path from the project root: the guest layout the sign-in page is drawn
      * by, and each declared page and section by its domain and path.
@@ -151,10 +179,6 @@ final readonly class ClientManifest
             $components[$section->componentName()] = $this->fromRoot($root, $section->componentFile);
         }
 
-        foreach ($this->declarations->nativeParts() as $name => $file) {
-            $components[$name] = $this->fromRoot($root, $file);
-        }
-
         ksort($components);
 
         return $components;
@@ -179,15 +203,6 @@ final readonly class ClientManifest
                 'dataType' => $dataType,
             ];
 
-            if ($page->window !== null && $page->windowFile !== null) {
-                $pane = class_basename($page->window->type);
-
-                $checks["accepts_window_{$name}"] = [
-                    'type' => $pane,
-                    'path' => '../../../'.$this->fromRoot($root, $page->windowFile),
-                    'dataType' => $pane,
-                ];
-            }
         }
 
         ksort($checks);

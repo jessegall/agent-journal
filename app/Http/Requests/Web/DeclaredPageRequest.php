@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Web;
 
 use App\Web\Values\WindowInstance;
+use App\Web\Values\WindowVisitState;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
@@ -27,22 +28,7 @@ final class DeclaredPageRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'inspect' => [
-                'nullable',
-                'string',
-                'max:200',
-            ],
-            'window' => [
-                'nullable',
-                'array',
-            ],
-            'session' => [
-                'nullable',
-                'string',
-                'ulid',
-            ],
-        ];
+        return [];
     }
 
     /**
@@ -50,12 +36,14 @@ final class DeclaredPageRequest extends FormRequest
      */
     public function inspectedPage(): string
     {
-        return $this->string('inspect')->toString();
+        return $this->parameter('page');
     }
 
     public function parameter(string $name): string
     {
-        return $this->string($name)->toString();
+        $value = WindowVisitState::ofVisit($this)->stateFor('inspector')->fields[$name] ?? null;
+
+        return is_string($value) ? $value : '';
     }
 
     public function asksFor(string $component, string $prop): bool
@@ -67,7 +55,25 @@ final class DeclaredPageRequest extends FormRequest
         $only = array_map(trim(...), explode(',', (string) $this->header(Header::PARTIAL_ONLY)));
         $except = array_map(trim(...), explode(',', (string) $this->header(Header::PARTIAL_EXCEPT)));
 
-        return in_array($prop, $only, true) && ! in_array($prop, $except, true);
+        return array_any($only, fn (string $path) => $path === $prop || str_starts_with($path, "{$prop}."))
+            && ! in_array($prop, $except, true);
+    }
+
+    public function selectsProp(string $component, string $prop): bool
+    {
+        if (! $this->isPartialFor($component)) {
+            return false;
+        }
+
+        $except = array_map(trim(...), explode(',', (string) $this->header(Header::PARTIAL_EXCEPT)));
+
+        return ! in_array($prop, $except, true)
+            && (! $this->headers->has(Header::PARTIAL_ONLY) || $this->asksFor($component, $prop));
+    }
+
+    public function isPartialFor(string $component): bool
+    {
+        return $this->header(Header::PARTIAL_COMPONENT) === $component;
     }
 
     /**
@@ -81,7 +87,9 @@ final class DeclaredPageRequest extends FormRequest
         $copies = [];
 
         foreach (explode(',', (string) $this->header(Header::PARTIAL_ONLY)) as $asked) {
-            if (preg_match('/^'.preg_quote($propName, '/').'__([a-f0-9]{12})$/', trim($asked), $match) === 1) {
+            $prop = explode('.', trim($asked), 2)[0];
+
+            if (preg_match('/^'.preg_quote($propName, '/').'__([a-f0-9]{12})$/', $prop, $match) === 1) {
                 $copies[] = $match[1];
             }
         }
@@ -90,19 +98,13 @@ final class DeclaredPageRequest extends FormRequest
     }
 
     /**
-     * The filters of one window on Home, under window[<full page key>].
+     * The validated header state for one window.
      *
      * @return array<string, mixed>
      */
-    public function windowQuery(string $key): array
+    public function windowFields(string $key): array
     {
-        $own = $this->array('window')[$key] ?? [];
-
-        if (is_array($own)) {
-            return $own;
-        }
-
-        return [];
+        return WindowVisitState::ofVisit($this)->stateFor($key)->fields;
     }
 
     /** @param array<string, mixed> $query */
@@ -120,7 +122,7 @@ final class DeclaredPageRequest extends FormRequest
 
     public function windowVisit(WindowInstance $window): Request
     {
-        $visit = $this->visit($this->windowQuery($window->name()));
+        $visit = $this->visit($this->windowFields($window->name()));
         $window->attachTo($visit);
 
         return $visit;
@@ -133,14 +135,17 @@ final class DeclaredPageRequest extends FormRequest
      */
     public function plainQuery(): array
     {
-        return $this->query->all();
+        return array_diff_key($this->query->all(), array_flip(['agent', 'inbox', 'read', 'dock', 'session', 'tab']));
     }
 
     /**
      * The agent session chosen in the conversation window, as a decimal string, or an empty string when none is.
      */
-    public function chosenSession(): string
+    public function chosenSession(WindowInstance|null $instance = null): string
     {
-        return $this->string('session')->toString();
+        $key = $instance?->name() ?? 'chat.conversation';
+        $session = $this->windowFields($key)['session'] ?? null;
+
+        return is_string($session) ? $session : '';
     }
 }

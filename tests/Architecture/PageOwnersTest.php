@@ -5,41 +5,38 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\CorePages;
+use App\Http\Components\Component\Component;
+use App\Http\Components\Component\RendererBinding;
+use ReflectionClass;
 use App\Support\ClientDeclarations;
 use App\Web\Declarations\RegisteredPage;
 use App\Web\Declarations\RegisteredSection;
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\FrontendLayout;
-use Tests\Architecture\Support\NativeComponentScan;
+use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A declared layout mounts only a registered native part, never a Home pane or a name nothing resolves, and every
- * Vue file of a page folder is owned: registered, or imported by the code that shows it.
+ * Every drawable component has a renderer and every page presentation has an owner.
  */
 #[TimeLimit(seconds: 20, reason: 'It parses every PHP file of the app and the domains.')]
 final class PageOwnersTest extends TestCase
 {
-    public function test_a_part_nobody_registers_a_pane_and_a_name_that_is_no_literal_are_caught(): void
+    public function test_an_unregistered_concrete_component_is_reported_by_its_source(): void
     {
-        $findings = ScanCache::findingsInFolders(new NativeComponentScan(), [dirname(__DIR__).'/Fixtures/NativeParts']);
+        $findings = $this->unregisteredComponents([dirname(__DIR__).'/Fixtures/NativeParts']);
 
-        $this->assertSame(
-            ['NativePartNames.php:21 fixture/UnknownPart', 'NativePartNames.php:22 web/AskInboxPane', 'NativePartNames.php:23 a name that is no literal'],
-            array_map(
-                fn (string $fault) => substr($fault, (int) strpos($fault, 'NativePartNames.php')),
-                $this->unknownParts($findings, ['fixture/KnownPart']),
-            ),
+        $this->assertCount(1, $findings);
+        $this->assertStringEndsWith(
+            'UnregisteredPart.php Tests\Fixtures\NativeParts\UnregisteredPart has no renderer binding',
+            $findings[0],
         );
     }
 
-    public function test_every_native_part_a_layout_mounts_is_a_registered_part(): void
+    public function test_every_concrete_component_has_a_renderer_binding(): void
     {
-        $findings = ScanCache::findingsInFolders(new NativeComponentScan(), [app_path(), ...DomainFiles::domainCode()]);
-        $unknown = $this->unknownParts($findings, array_keys($this->app->make(ClientDeclarations::class)->nativeParts()));
-
-        $this->assertNoResults($unknown, "Not a registered native part:\n".implode("\n", $unknown));
+        $this->assertNoResults($this->unregisteredComponents([app_path(), ...DomainFiles::domainCode()]));
     }
 
     public function test_an_orphan_page_file_is_caught_and_an_imported_child_and_a_registered_file_are_not(): void
@@ -59,25 +56,25 @@ final class PageOwnersTest extends TestCase
         $this->assertNoResults($unowned, implode("\n", $unowned));
     }
 
-    /**
-     * @param  array<string, list<array{line: int, name: string|null}>>  $findings
-     * @param  list<string>  $known
-     * @return list<string>
-     */
-    private function unknownParts(array $findings, array $known): array
+    /** @param list<string> $folders @return list<string> */
+    private function unregisteredComponents(array $folders): array
     {
-        $unknown = [];
+        $declared = $this->app->make(ClientDeclarations::class)->renderers()->bindings;
+        $missing = [];
 
-        foreach ($findings as $path => $parts) {
-            foreach ($parts as $part) {
-                if ($part['name'] === null || ! in_array($part['name'], $known, true)) {
-                    $name = $part['name'] ?? 'a name that is no literal';
-                    $unknown[] = substr($path, strlen(base_path()) + 1).":{$part['line']} {$name}";
+        foreach (ScanCache::findingsInFolders(new ClassesDeclared(), $folders) as $file => $classes) {
+            foreach ($classes as $class) {
+                if (! is_subclass_of($class, Component::class) || new ReflectionClass($class)->isAbstract()) {
+                    continue;
+                }
+
+                if (! isset($declared[$class])) {
+                    $missing[] = "{$file} {$class} has no renderer binding";
                 }
             }
         }
 
-        return $unknown;
+        return $missing;
     }
 
     /**
@@ -92,7 +89,7 @@ final class PageOwnersTest extends TestCase
             ...array_map(fn (RegisteredPage $page) => $page->componentFile, $declarations->pages()),
             ...array_filter(array_map(fn (RegisteredPage $page) => $page->windowFile, $declarations->pages())),
             ...array_map(fn (RegisteredSection $section) => $section->componentFile, $declarations->sections()),
-            ...array_values($declarations->nativeParts()),
+            ...array_map(fn (RendererBinding $binding) => $binding->file, $declarations->renderers()->bindings),
             CorePages::loginOwner()->presentationFile('login', CorePages::login()->component, true),
         ];
 

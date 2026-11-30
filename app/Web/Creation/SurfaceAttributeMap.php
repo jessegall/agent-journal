@@ -18,8 +18,10 @@ use App\Web\Attributes\Optional as OptionalProp;
 use App\Web\Attributes\Paged;
 use App\Web\Attributes\PermissionGated;
 use App\Web\Attributes\RecordScoped;
+use App\Web\Attributes\Resolver;
 use App\Web\Attributes\RowIdentity;
 use App\Web\Attributes\WindowOnly;
+use App\Web\Contracts\PropertyResolver;
 use App\Web\Creation\Exceptions\InvalidSurfacePolicy;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Spatie\LaravelData\Attributes\InjectsPropertyValue;
@@ -78,13 +80,14 @@ final class SurfaceAttributeMap
         $bounds = [];
         $properties = [];
         $appendKeys = [];
+        $injectedKeys = [];
         $classAppend = $class->attributes(AppendBy::class)->first()->getOrElse(null);
 
         foreach ($this->data->getDataClass($type)->properties as $property) {
             $field = $class->property($property->name);
             $location = $type.'::'.$field->name();
             $properties[$field->name()] = $this->prop($field, $location);
-            $this->assertInputSource($field, $location);
+            array_push($injectedKeys, ...$this->injectedKeys($field, $property, $location));
             $bound = $field->attributes(Bounded::class)->first()->getOrElse(null);
 
             if ($bound !== null) {
@@ -117,6 +120,7 @@ final class SurfaceAttributeMap
             bounds: $bounds,
             isCopyScoped: $class->hasAttribute(CopyScoped::class),
             appendKeys: $appendKeys,
+            injectedKeys: $injectedKeys,
         );
     }
 
@@ -143,10 +147,58 @@ final class SurfaceAttributeMap
         );
     }
 
-    private function assertInputSource(ReflectedProperty $property, string $location): void
+    /** @return list<string> */
+    private function injectedKeys(ReflectedProperty $field, DataProperty $property, string $location): array
     {
-        if ($property->attributesImplementing(InjectsPropertyValue::class)->count() > 1) {
+        $sources = $field->attributesImplementing(InjectsPropertyValue::class);
+
+        if ($sources->count() > 1) {
             throw InvalidSurfacePolicy::at($location, 'A property can name only one input source.');
+        }
+
+        if ($sources->count() === 0) {
+            return [];
+        }
+
+        $source = $sources->first()->get();
+        $input = $property->inputMappedName;
+
+        if ($input !== null && str_contains($input, '.')) {
+            throw InvalidSurfacePolicy::at($location, 'An injected input must use a flat mapped name.');
+        }
+
+        if ($source instanceof Resolver) {
+            $this->assertResolver($source, $property, $location);
+        }
+
+        return $input === null ? [$property->name] : [$property->name, $input];
+    }
+
+    private function assertResolver(Resolver $source, DataProperty $property, string $location): void
+    {
+        $resolver = $this->reflectors->find($source->type)->getOrElse(null);
+
+        if ($resolver === null || ! $resolver->implements(PropertyResolver::class) || ! $resolver->isInstantiable()) {
+            throw InvalidSurfacePolicy::at($location, "{$source->type} must be a concrete property resolver.");
+        }
+
+        $result = $resolver->method('resolve')->returnType()->getOrElse(null);
+        $acceptsAbsence = $property->type->isNullable || $property->type->isOptional || $property->hasDefaultValue;
+
+        if ($result === null || ($result->allowsNull && ! $acceptsAbsence)) {
+            throw InvalidSurfacePolicy::at($location, 'The resolver must declare a compatible return type.');
+        }
+
+        $members = $result->isNamed() ? [$result] : $result->members;
+
+        foreach ($members as $member) {
+            if ($member->isNamedAs('null')) {
+                continue;
+            }
+
+            if (! $member->isNamed() || $member->isNamedAs('mixed') || ! $property->type->acceptsType($member->name())) {
+                throw InvalidSurfacePolicy::at($location, 'The resolver must declare a compatible return type.');
+            }
         }
     }
 

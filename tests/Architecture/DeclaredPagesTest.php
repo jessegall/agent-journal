@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\CorePages;
+use App\Http\Components\Page\Page;
 use App\Navigation\Declarations\DomainClient;
 use App\Support\ClientDeclarations;
-use App\Web\Declarations\RegisteredPage;
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\PageDeclarationScan;
 use Tests\Support\ScanCache\ScanCache;
@@ -22,8 +23,7 @@ final class DeclaredPagesTest extends TestCase
     /**
      * How a page past the declarations is put right, shown with every finding.
      */
-    private const string HOW_TO_FIX = 'Register the page with declaredLayout(), build its layout from a recipe in '
-        .'app/Support/Layout or a layout of its own, and keep any hand-built Vue as a native part.';
+    private const string HOW_TO_FIX = 'Register the page and its typed renderer with the owning domain.';
 
     /**
      * The one place each kind is allowed: the page builder makes the Page and its surfaces, the core pages the guest
@@ -73,15 +73,16 @@ final class DeclaredPagesTest extends TestCase
 
     public function test_every_registered_page_is_drawn_by_the_shared_renderer(): void
     {
-        $ownRenderers = array_map(
-            fn (RegisteredPage $page) => $page->key,
-            array_values(array_filter(
-                $this->app->make(ClientDeclarations::class)->pages(),
-                fn (RegisteredPage $page) => $page->surface->component !== DomainClient::DECLARED_LAYOUT,
-            )),
-        );
+        $declarations = $this->app->make(ClientDeclarations::class);
+        $renderers = $declarations->renderers()->bindings;
 
-        $this->assertSame([], $ownRenderers, self::HOW_TO_FIX."\n".implode("\n", $ownRenderers));
+        foreach ($declarations->pages() as $page) {
+            $this->assertSame(DomainClient::DECLARED_LAYOUT, $page->surface->component, $page->key);
+            $this->assertTrue(is_subclass_of($page->surface->type, Page::class), $page->key);
+            $this->assertArrayHasKey($page->surface->type, $renderers, $page->key);
+        }
+
+        $this->assertArrayHasKey(CorePages::login()->type, $renderers);
     }
 
     /**

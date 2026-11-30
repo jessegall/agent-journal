@@ -8,16 +8,26 @@ use App\Asks\AskReader;
 use App\Asks\Data\AskInboxPaneData;
 use App\Asks\Data\AskPreviewData;
 use App\Models\Asks\Ask;
-use App\Web\Creation\Contracts\WindowBuilder;
+use App\Web\Creation\Contracts\ContextWindowBuilder;
+use App\Web\Creation\SurfaceContext;
 use App\Web\Creation\SurfaceAttributeMap;
 use App\Web\Values\PaneExcerpt;
-use Illuminate\Http\Request;
 
-final readonly class AskInboxWindowBuilder implements WindowBuilder
+final readonly class AskInboxWindowBuilder implements ContextWindowBuilder
 {
     public function __construct(private AskReader $asks, private SurfaceAttributeMap $policies) {}
 
-    public function build(Request $visit): AskInboxPaneData
+    public function build(SurfaceContext $context): AskInboxWindow
+    {
+        $props = $this->pane();
+
+        return AskInboxWindow::from([
+            'key' => $context->window?->name() ?? 'web-askinboxwindow',
+            'props' => $props,
+        ]);
+    }
+
+    private function pane(): AskInboxPaneData
     {
         $policy = $this->policies->forType(AskInboxPaneData::class);
         $asks = $this->asks->preview($policy->limitFor('items'));

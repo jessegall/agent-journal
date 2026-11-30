@@ -15,7 +15,9 @@ use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionResolver;
 use App\Support\RecordIdentity;
 use App\Web\Values\WindowInstance;
+use App\Web\Declarations\TableSlot;
 use Illuminate\Http\Request;
+use Spatie\LaravelData\Data;
 
 final readonly class SurfaceContexts
 {
@@ -35,6 +37,8 @@ final readonly class SurfaceContexts
         WindowInstance|null $window = null,
         SlotContext|null $slot = null,
         RecordIdentity|null $inspector = null,
+        Data|null $slotInput = null,
+        TableSlot|null $tableSlot = null,
     ): SurfaceContext {
         return new SurfaceContext(
             $visit,
@@ -49,6 +53,8 @@ final readonly class SurfaceContexts
             $window ?? WindowInstance::ofVisit($visit),
             $slot,
             $inspector,
+            $slotInput,
+            $tableSlot,
         );
     }
 }

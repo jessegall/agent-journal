@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Handbook\Http\Pages;
 
 use App\Web\Creation\Buildable;
-use App\Web\Creation\LayoutPageData;
+use App\Http\Components\Page\RecipePage;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-final class EntryPageData extends LayoutPageData
+#[TypeScript]
+final class EntryPageData extends RecipePage
 {
     /** @use Buildable<EntryPageDataFields> */
     use Buildable;

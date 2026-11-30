@@ -9,7 +9,6 @@ use App\Files\Contracts\Files;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\Loader;
 use App\Navigation\Enums\Icon;
-use App\Reflection\Contracts\ReflectorFactory;
 use App\Support\ClientDeclarations;
 use App\Support\ClientManifest;
 use App\Support\DomainEntry;
@@ -61,15 +60,13 @@ final class ClientManifestTest extends TestCase
     private const string READY_STATE = "| { status: 'ready'; data: T; offer?: WindowOfferData }";
 
     private const string LIBRARY_PAGE_PROPS = "export type LibraryIndexPageProps = {\n"
-        .'    page: WindowResult<DeclaredLayoutData>;';
+        .'    page: WindowResult<BooksPageData>;';
 
     private const string SHELF_WINDOW = 'window_shelf_index?:';
 
     private const string SHELF_CHECK = "Shelf/Resources/js/pages/shelf/Index.vue').default> = true;";
 
     private const string LENT_WINDOW = 'window_shelf_lent?:';
-
-    private const string CORE_IMPORT = "import type { DeclaredLayoutData } from './core';";
 
     private const string LOADER_IMPORT = "import type { ShelfRowsInput, ShelfRowsData } from './types/library';";
 
@@ -124,12 +121,16 @@ final class ClientManifestTest extends TestCase
         $this->app->make(ClientManifest::class)->write($this->root);
         $components = File::get("{$this->root}/resources/js/generated/ui-manifest.ts");
         $props = File::get("{$this->root}/resources/js/generated/types/page-props.ts");
-        $checks = File::get("{$this->root}/resources/js/generated/ui-prop-checks.ts");
+        $renderers = File::get("{$this->root}/resources/js/generated/types/component-nodes.ts");
 
         $this->assertMatchesRegularExpression("~'web/AskInboxPane':\s*\(\)\s*=>\s*import\(~", $components);
         $this->assertStringNotContainsString("'web/AskInboxPane',", $components);
-        $this->assertMatchesRegularExpression('/window_web_asks\?\:\s*WindowResult<AskInboxPaneData>/', $props);
-        $this->assertMatchesRegularExpression('/accepts_window_web_asks:\s*Accepts<AskInboxPaneData/', $checks);
+        $this->assertMatchesRegularExpression('/window_web_asks\?\:\s*WindowResult<AskInboxWindow>/', $props);
+        $this->assertStringContainsString(
+            "NativeProps<NodeFor<'web:web/pages/web/AskInboxPane'>>",
+            $renderers,
+        );
+        $this->assertStringContainsString("import('./web').AskInboxWindow", $renderers);
         $this->assertStringNotContainsString('window_web_terminal?:', $props);
     }
 
@@ -210,7 +211,7 @@ final class ClientManifestTest extends TestCase
         $props = File::get("{$this->root}/resources/js/generated/types/page-props.ts");
 
         $this->assertStringNotContainsString(self::LENT_WINDOW, $props);
-        $this->assertStringContainsString(self::CORE_IMPORT, $props);
+        $this->assertStringContainsString('page: WindowResult<ShelfLayoutPageData>', $props);
         $this->assertStringContainsString(
             "'layout/DeclaredLayout',",
             File::get("{$this->root}/resources/js/generated/ui-manifest.ts"),
@@ -254,17 +255,18 @@ final class ClientManifestTest extends TestCase
     private function manifest(array $domains): ClientManifest
     {
         $declarations = ClientDeclarations::check($domains);
+        $owners = TypeOwners::of($this->app->make(DomainRegistry::class), $declarations);
 
         return new ClientManifest(
             $declarations,
             $this->app->make('view'),
             new PagePropTypes(
                 $declarations,
-                TypeOwners::of($this->app->make(DomainRegistry::class), $declarations),
-                $this->app->make(ReflectorFactory::class),
+                $owners,
             ),
-            new LoaderTypes($declarations, TypeOwners::of($this->app->make(DomainRegistry::class), $declarations)),
+            new LoaderTypes($declarations, $owners),
             $this->app->make(Files::class),
+            $owners,
         );
     }
 

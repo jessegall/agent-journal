@@ -17,8 +17,6 @@ final class HomeWindowDataFields
 
     private string $propName;
 
-    private string $component;
-
     private string $title;
 
     private Icon $icon;
@@ -47,13 +45,6 @@ final class HomeWindowDataFields
     public function propName(string $propName): self
     {
         $this->propName = $propName;
-
-        return $this;
-    }
-
-    public function component(string $component): self
-    {
-        $this->component = $component;
 
         return $this;
     }
@@ -93,10 +84,6 @@ final class HomeWindowDataFields
             throw MissingFields::forType(HomeWindowData::class, 'propName');
         }
 
-        if (! isset($this->component)) {
-            throw MissingFields::forType(HomeWindowData::class, 'component');
-        }
-
         if (! isset($this->title)) {
             throw MissingFields::forType(HomeWindowData::class, 'title');
         }
@@ -109,7 +96,6 @@ final class HomeWindowDataFields
             paneKey: $this->paneKey,
             key: $this->key,
             propName: $this->propName,
-            component: $this->component,
             title: $this->title,
             icon: $this->icon,
             place: $this->place,

@@ -1,18 +1,17 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import type { Component } from 'vue';
 import { computed, reactive } from 'vue';
 import PaneGrid from '@/web/pages/web/partials/PaneGrid.vue';
 import { showWindow } from '@/components/panes/arrangement';
 import { copyIdOf, openCopy, originalKeyOf, windowsIn } from '@/components/panes/paneLayout';
 import { provideFileOpener } from '@/framework/fileOpener';
 import { reloadWindow } from '@/framework/useWindowQuery';
+import { windowFields } from '@/framework/windowState';
 import type { PaneWindow } from '@/components/panes/paneLayout';
 import { providePaneLayout } from '@/components/panes/usePaneLayout';
 import { useWindowKeys } from '@/components/panes/useWindowKeys';
 import WindowHost from '@/components/framework/WindowHost.vue';
 import type { WindowResult } from '@/generated/types/page-props';
-import { componentNamed } from '@/framework/manifestComponents';
 import type { HomeData, HomeWindowData } from '@/types/generated';
 import AgentBar from './AgentBar.vue';
 import InformationBar from './InformationBar.vue';
@@ -32,10 +31,10 @@ const openingFiles = reactive(new Set<string>());
  */
 function resultOf(
     propName: string,
-): WindowResult<{ path?: string }> | undefined {
+): WindowResult<{ props: { path?: string } }> | undefined {
     // page.props is replaced on each visit, so it is read here, never kept.
     return page.props[propName] as
-        | WindowResult<{ path?: string }>
+        | WindowResult<{ props: { path?: string } }>
         | undefined;
 }
 
@@ -52,7 +51,7 @@ const layout = providePaneLayout('home-layout', () =>
         const hosted = hostedWindow(key);
         const result = hosted === undefined ? undefined : resultOf(hosted.propName);
 
-        return result?.status === 'ready' ? result.data.path?.split('/').pop() : undefined;
+        return result?.status === 'ready' ? result.data.props.path?.split('/').pop() : undefined;
     },
 );
 
@@ -98,12 +97,11 @@ provideFileOpener((path) => {
         return;
     }
 
-    const url = new URL(window.location.href);
     const grid = layout.layout.value;
     const showing = windowsIn(grid).find(
         (key) =>
             originalKeyOf(key) === fileWindow.paneKey &&
-            url.searchParams.get(`window[${hostedWindow(key)?.queryKey}][path]`) === path,
+            windowFields(hostedWindow(key)?.queryKey ?? '').path === path,
     );
 
     if (showing !== undefined) {
@@ -115,7 +113,7 @@ provideFileOpener((path) => {
     const unused = windowsIn(grid)
         .filter((key) => originalKeyOf(key) === fileWindow.paneKey)
         .map((key) => ({ key, hosted: hostedWindow(key) }))
-        .find(({ hosted }) => hosted !== undefined && !url.searchParams.get(`window[${hosted.queryKey}][path]`));
+        .find(({ hosted }) => hosted !== undefined && !windowFields(hosted.queryKey).path);
 
     if (unused?.hosted !== undefined) {
         layout.apply(showWindow(layout.arrangement.value, unused.key));
@@ -150,9 +148,6 @@ function showIn(hosted: { propName: string; queryKey: string }, path: string): v
     });
 }
 
-function componentOf(window: HomeWindowData): Component {
-    return componentNamed(window.component);
-}
 </script>
 
 <template>
@@ -163,7 +158,6 @@ function componentOf(window: HomeWindowData): Component {
                 :key="section.propName"
             >
                 <WindowHost
-                    :component="componentNamed(section.component)"
                     :prop-name="section.propName"
                     :ask-on-start="false"
                 />
@@ -179,7 +173,6 @@ function componentOf(window: HomeWindowData): Component {
                     >
                         <template v-if="hosted !== undefined">
                             <WindowHost
-                                :component="componentOf(hosted.window)"
                                 :prop-name="hosted.propName"
                                 :page-key="hosted.queryKey"
                                 :subject="hosted.window.title"

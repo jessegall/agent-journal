@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans;
 
-use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\DetailPage;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutNativeData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutProgressData;
-use App\Support\Layout\LayoutRowData;
+use Domain\Plans\Http\Pages\Plans\Partials\PhaseTasksPart;
+
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Progress\LayoutProgressData;
+use App\Http\Components\Collection\LayoutRowData;
 use Domain\Plans\Data\PhaseCheckData;
 use Domain\Plans\Data\PhaseReaderData;
 use Domain\Plans\Data\PhaseTasksPartData;
@@ -27,7 +28,7 @@ final readonly class PlansPhasesShow extends PlansPage
 
     public function __construct(private PlansIndex $index) {}
 
-    public function of(PlanFiltersData $filters, PhaseReaderData $phase): DeclaredLayoutData
+    public function of(PlanFiltersData $filters, PhaseReaderData $phase): LayoutTree
     {
         $plan = route('plans.plan', ['plan' => $phase->planNumber], false);
 
@@ -59,10 +60,10 @@ final readonly class PlansPhasesShow extends PlansPage
                 LayoutPartData::build()
                     ->asNative()
                     ->key('tasks')
-                    ->native(LayoutNativeData::build()
-                        ->component('plans/PhaseTasksPart')
-                        ->props(new PhaseTasksPartData($phase->number, $phase->tasks))
-                        ->finish())
+                    ->native(PhaseTasksPart::from([
+                        'key' => 'phase-tasks-part',
+                        'props' => new PhaseTasksPartData($phase->number, $phase->tasks),
+                    ]))
                     ->finish(),
                 ...$this->backOf($phase, $plan),
             ]);

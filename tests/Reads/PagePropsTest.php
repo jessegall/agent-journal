@@ -14,15 +14,17 @@ use App\Web\Creation\SurfaceDefinition;
 use App\Web\LiveProps;
 use App\Web\PageProps;
 use App\Web\UserChannel;
+use App\Web\WindowStateHeader;
 use Closure;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Windows\ChatWindowBuilder;
 use Illuminate\Testing\TestResponse;
+use Inertia\Support\Header;
 use Inertia\Testing\AssertableInertia;
 use LogicException;
 use Spatie\LaravelData\Lazy;
-use Tests\Fixtures\ClientDeclarations\Library\BooksPaneData;
-use Tests\Fixtures\ClientDeclarations\Library\Http\Windows\BooksWindowBuilder;
+use App\Http\Windows\ActivityWindow;
+use App\Http\Windows\ActivityWindowBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRead;
 use Tests\Support\RefreshHookDatabase;
@@ -54,12 +56,14 @@ final class PagePropsTest extends TestCase
             static fn () => throw new LogicException('The unselected chat pane was resolved.'),
         );
 
-        $this->actingAs($journal->ownerUser())->get(route('home', ['agent' => $agent->id]))->assertInertia(
+        $this->actingAs($journal->ownerUser())->get(route('home'))->assertInertia(
             fn (AssertableInertia $page) => $page
-                ->missing($section)
-                ->loadDeferredProps($section, fn (AssertableInertia $group) => $group
-                    ->where("{$section}.data.selectedAgentId", $agent->id)
-                    ->missing('window_chat_conversation')),
+                ->missing($section),
+        );
+        $this->get(route('home'), $this->partial($section, ['agent' => $agent->id]))->assertInertia(
+            fn (AssertableInertia $group) => $group
+                ->where("{$section}.data.props.selectedAgentId", $agent->id)
+                ->missing('window_chat_conversation'),
         );
     }
 
@@ -70,19 +74,20 @@ final class PagePropsTest extends TestCase
         $selected = $journal->agentCalled('Selected agent')->id;
         $column = $journal->agentCalled('Other column')->id;
         $prop = 'window_chat_conversation';
-        $uri = route('home', ['window' => ['chat.conversation' => ['agent' => $selected, 'read' => $column]]]);
-
-        $this->actingAs($journal->ownerUser())->get($uri)->assertInertia(
+        $this->actingAs($journal->ownerUser())->get(route('home'))->assertInertia(
             fn (AssertableInertia $page) => $page
-                ->where('page.data.root.children.0.native.props.windows.0.component', 'chat/HomeChatWindow')
-                ->missing($prop)
-                ->reloadOnly($prop, fn (AssertableInertia $window) => $window
-                    ->where("{$prop}.status", 'ready')
-                    ->where("{$prop}.data.selectedAgentId", $selected)
-                    ->where("{$prop}.data.conversation.agentId", $column)
-                    ->has("{$prop}.data.conversation.entries")
-                    ->missing('section_web_bar_chat_agent')
-                    ->missing('page')),
+                ->where('page.data.root.children.0.native.props.windows.0.key', 'chat.conversation')
+                ->missing($prop),
+        );
+        $this->get(route('home'), $this->partial($prop, ['agent' => $selected, 'read' => $column]))->assertInertia(
+            fn (AssertableInertia $window) => $window
+                ->where("{$prop}.status", 'ready')
+                ->where("{$prop}.data.renderer", 'chat:pages/chat/HomeChatWindow')
+                ->where("{$prop}.data.props.selectedAgentId", $selected)
+                ->where("{$prop}.data.props.conversation.agentId", $column)
+                ->has("{$prop}.data.props.conversation.entries")
+                ->missing('section_web_bar_chat_agent')
+                ->missing('page'),
         );
     }
 
@@ -131,16 +136,19 @@ final class PagePropsTest extends TestCase
     {
         $keys = $this->app->make(RequestKey::class);
         $results = $this->app->make(WindowResultBuilder::class);
-        $surface = new SurfaceDefinition(BooksPaneData::class, BooksWindowBuilder::class, 'BooksPane.vue');
+        $surface = new SurfaceDefinition(ActivityWindow::class, ActivityWindowBuilder::class, 'ActivityPane.vue');
         $keys->set('one-outer-visit');
 
         $this->app->make(ActorStore::class)->actAsSystem('fixture', function () use ($keys, $results, $surface): void {
             $seen = [];
 
-            $read = function () use ($keys, &$seen): BooksPaneData {
+            $read = function () use ($keys, &$seen): ActivityWindow {
                 $seen[] = $keys->key();
 
-                return BooksPaneData::build()->titles([])->finish();
+                return ActivityWindow::from([
+                    'key' => 'activity',
+                    'props' => ['items' => [], 'fullUrl' => '/web/activity'],
+                ]);
             };
 
             $parts = [
@@ -168,5 +176,17 @@ final class PagePropsTest extends TestCase
     private function pageObject(TestResponse $response): array
     {
         return json_decode((string) json_encode($response->viewData('page')), true);
+    }
+
+    /** @param array<string, string> $fields @return array<string, string> */
+    private function partial(string $prop, array $fields): array
+    {
+        $state = json_encode([['instance' => 'chat.conversation', 'fields' => $fields]], JSON_THROW_ON_ERROR);
+
+        return [
+            Header::PARTIAL_COMPONENT => 'layout/DeclaredLayout',
+            Header::PARTIAL_ONLY => $prop,
+            WindowStateHeader::STATE => rtrim(strtr(base64_encode($state), '+/', '-_'), '='),
+        ];
     }
 }

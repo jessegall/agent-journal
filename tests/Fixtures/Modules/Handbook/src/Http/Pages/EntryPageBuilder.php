@@ -6,15 +6,15 @@ namespace Tests\Fixtures\Modules\Handbook\Http\Pages;
 
 use App\Connections\Layout\LayoutBodyData;
 use App\Reads\PageFormRequests;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\PublicationPage;
-use App\Support\Layout\PublicationTab;
-use App\Web\Creation\Contracts\PageBuilder;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Publication\PublicationPage;
+use App\Http\Components\Publication\PublicationTab;
+use App\Web\Creation\Contracts\ContextPageBuilder;
 use Closure;
 use Illuminate\Contracts\Auth\Guard;
-use Illuminate\Http\Request;
+use App\Web\Creation\SurfaceContext;
 use Tests\Fixtures\Modules\Handbook\Http\Requests\EntryRequest;
 use Tests\Fixtures\Modules\Handbook\Support\HandbookEntries;
 use Tests\Fixtures\Modules\Handbook\Values\HandbookEntry;
@@ -24,7 +24,7 @@ use Tests\Fixtures\Modules\Handbook\Values\HandbookEntry;
  * alone. Text renders a bounded slice of the entry's text safely, the same reader the page shows without tabs; and
  * References, while the entry shares them, shows one page of them from the window's cursor, with no text read.
  */
-final readonly class EntryPageBuilder implements PageBuilder
+final readonly class EntryPageBuilder implements ContextPageBuilder
 {
     private const int TEXT_BYTE_LIMIT = 16384;
 
@@ -36,8 +36,9 @@ final readonly class EntryPageBuilder implements PageBuilder
         private Guard $auth,
     ) {}
 
-    public function build(Request $visit): EntryPageData
+    public function build(SurfaceContext $context): EntryPageData
     {
+        $visit = $context->visit();
         $request = $this->requests->forVisit(EntryRequest::class, $visit);
         $ownerId = (string) $this->auth->id();
         $entry = $this->entries->visibleTo($ownerId, $request->entryNumber());

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Concerns;
 
-use App\Support\Layout\ProjectField;
+use App\Http\Components\Field\ProjectField;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;

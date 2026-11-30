@@ -11,6 +11,7 @@ use App\Profiles\Enums\SlotContextType;
 use App\Records\Contracts\RecordResolver;
 use App\Support\RecordReference;
 use App\Web\Declarations\Slot;
+use App\Web\Values\WindowInstance;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Str;
 use PhpOption\None;
@@ -33,11 +34,15 @@ final readonly class SlotContexts
      *
      * @return Option<string>
      */
-    public function argumentFor(Slot $slot, DeclaredPageRequest $request, Route|null $route): Option
-    {
+    public function argumentFor(
+        Slot $slot,
+        DeclaredPageRequest $request,
+        Route|null $route,
+        WindowInstance|null $instance = null,
+    ): Option {
         return match ($slot->takes) {
             SlotContextType::Nothing => Some::create(''),
-            SlotContextType::Session => $this->idIn($request->chosenSession()),
+            SlotContextType::Session => $this->idIn($request->chosenSession($instance)),
             SlotContextType::Record => $this->textIn($route?->parameter((string) $slot->recordParameter)),
         };
     }

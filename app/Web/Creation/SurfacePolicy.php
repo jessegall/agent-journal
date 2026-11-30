@@ -8,6 +8,7 @@ use App\Access\Contracts\VisibilityCheck;
 use App\Support\Reflector;
 use App\Web\Attributes\Paged;
 use App\Web\Attributes\RecordScoped;
+use App\Web\Creation\Exceptions\InvalidSurfaceInput;
 use App\Web\Creation\Exceptions\InvalidSurfacePolicy;
 use Illuminate\Validation\ValidationException;
 use Spatie\LaravelData\Data;
@@ -20,6 +21,7 @@ final readonly class SurfacePolicy
      * @param  list<class-string<VisibilityCheck>>  $checks
      * @param  array<string, positive-int>  $bounds
      * @param  array<string, string>  $appendKeys
+     * @param  list<string>  $injectedKeys
      */
     public function __construct(
         public string $type,
@@ -31,7 +33,19 @@ final readonly class SurfacePolicy
         private array $bounds,
         public bool $isCopyScoped,
         public array $appendKeys,
+        private array $injectedKeys,
     ) {}
+
+    public function assertStructuralKeys(SurfacePayload $payload): void
+    {
+        $supplied = $payload->toArray();
+
+        foreach ($this->injectedKeys as $key) {
+            if (array_key_exists($key, $supplied)) {
+                throw InvalidSurfaceInput::structuralKey($this->type, $key);
+            }
+        }
+    }
 
     public function limitFor(string $field): int
     {

@@ -4,26 +4,29 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Ui;
 
+use Tests\Fixtures\ClientDeclarations\RecentNotesPage;
+
 use App\Declarations\Page;
 use App\Exceptions\LayoutRefused;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Enums\Icon;
 use App\Profiles\Enums\SlotContextType;
 use App\Settings\Enums\ActionMethod;
-use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutDialogData;
-use App\Support\Layout\LayoutFactValueData;
-use App\Support\Layout\LayoutFieldData;
-use App\Support\Layout\LayoutFormData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutProgressData;
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Dialog\LayoutDialogData;
+use App\Http\Components\Collection\LayoutFactValueData;
+use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Progress\LayoutProgressData;
+use App\Http\Components\Collection\LayoutRowData;
 use App\Terminals\Enums\LayoutTag;
 use App\Text\Declarations\Section;
 use App\Text\Exceptions\InvalidSectionDeclaration;
 use App\Web\Creation\Exceptions\MissingFields;
 use App\Web\Exceptions\InvalidPageDeclaration;
+use App\Web\Creation\SurfaceContexts;
 use Illuminate\Http\Request;
 use PHPUnit\Framework\TestCase;
 use Spatie\LaravelData\Optional;
@@ -76,7 +79,7 @@ final class DeclaredLayoutTest extends TestCase
         $this->assertSame(DomainClient::DECLARED_LAYOUT, $page->surface->component);
         $this->assertSame('shelf', $page->path);
 
-        $layout = new ShelfLayoutPageBuilder()->build(Request::create('/shelf'))->layout();
+        $layout = new ShelfLayoutPageBuilder()->build($this->app->make(SurfaceContexts::class)->forVisit(Request::create('/shelf')));
 
         $this->assertSame(
             ['title', 'books', 'none-lent'],
@@ -110,7 +113,7 @@ final class DeclaredLayoutTest extends TestCase
             ->key('notes')
             ->title('Notes')
             ->icon(Icon::Docs)
-            ->pageType(RecentNotesData::class)
+            ->pageType(RecentNotesPage::class)
             ->pageBuilder(RecentNotesPageBuilder::class)
             ->finish();
     }
@@ -132,7 +135,7 @@ final class DeclaredLayoutTest extends TestCase
         $this->expectException(LayoutRefused::class);
         $this->expectExceptionMessage(LayoutRefused::siblingKeyRepeated('root.list', 'same')->getMessage());
 
-        DeclaredLayoutData::build()
+        LayoutTree::build()
             ->root(
                 LayoutPartData::build()
                     ->asBox()
@@ -156,7 +159,7 @@ final class DeclaredLayoutTest extends TestCase
 
     public function test_a_status_line_a_retry_notice_and_a_zoned_time_are_declared_parts(): void
     {
-        $layout = DeclaredLayoutData::build()
+        $layout = LayoutTree::build()
             ->root(
                 LayoutPartData::build()
                     ->asBox()
@@ -187,7 +190,7 @@ final class DeclaredLayoutTest extends TestCase
             LayoutRefused::unknownStyle('root.title', LayoutTag::Text, 'shout')->getMessage(),
         );
 
-        DeclaredLayoutData::build()
+        LayoutTree::build()
             ->root(
                 LayoutPartData::build()
                     ->asBox()
@@ -203,7 +206,7 @@ final class DeclaredLayoutTest extends TestCase
 
     public function test_actions_fields_and_badges_carry_their_own_bindings(): void
     {
-        $layout = DeclaredLayoutData::build()
+        $layout = LayoutTree::build()
             ->root(
                 LayoutPartData::build()
                     ->asBox()
@@ -258,7 +261,7 @@ final class DeclaredLayoutTest extends TestCase
         $this->expectException(LayoutRefused::class);
         $this->expectExceptionMessage(LayoutRefused::submitOutsideForm('root.save')->getMessage());
 
-        DeclaredLayoutData::build()
+        LayoutTree::build()
             ->root(
                 LayoutPartData::build()
                     ->asBox()
@@ -279,7 +282,7 @@ final class DeclaredLayoutTest extends TestCase
 
     public function test_a_form_holds_its_fields_and_its_submitting_action(): void
     {
-        $layout = DeclaredLayoutData::build()
+        $layout = LayoutTree::build()
             ->root(
                 LayoutPartData::build()
                     ->asForm()
@@ -322,7 +325,7 @@ final class DeclaredLayoutTest extends TestCase
         $this->expectException(LayoutRefused::class);
         $this->expectExceptionMessage(LayoutRefused::toneNotAllowed('root', 'loud', self::BADGE_TONES)->getMessage());
 
-        DeclaredLayoutData::build()
+        LayoutTree::build()
             ->root(LayoutPartData::build()->asBadge()->key('state')->text('Open')->tone('loud')->finish())
             ->finish();
     }
@@ -332,7 +335,7 @@ final class DeclaredLayoutTest extends TestCase
         $this->expectException(LayoutRefused::class);
         $this->expectExceptionMessage(LayoutRefused::childrenNotAllowed('root', LayoutTag::Box)->getMessage());
 
-        DeclaredLayoutData::build()
+        LayoutTree::build()
             ->root(
                 LayoutPartData::build()
                     ->asBox()
@@ -365,7 +368,7 @@ final class DeclaredLayoutTest extends TestCase
             LayoutRefused::tooDeep('root.'.implode('.', $levels).'.leaf', LayoutPartData::DEPTH_LIMIT)->getMessage(),
         );
 
-        DeclaredLayoutData::build()->root($part)->finish();
+        LayoutTree::build()->root($part)->finish();
     }
 
     public function test_a_collection_past_its_row_limit_is_refused(): void
@@ -381,7 +384,7 @@ final class DeclaredLayoutTest extends TestCase
             LayoutRefused::tooManyRows('root', count($rows), LayoutPartData::ROW_LIMIT)->getMessage(),
         );
 
-        DeclaredLayoutData::build()
+        LayoutTree::build()
             ->root(LayoutPartData::build()->asCollection()->key('rows')->style('list')->rows($rows)->finish())
             ->finish();
     }
@@ -401,7 +404,7 @@ final class DeclaredLayoutTest extends TestCase
 
         $this->expectException(LayoutRefused::class);
 
-        DeclaredLayoutData::build()
+        LayoutTree::build()
             ->root(
                 LayoutPartData::build()
                     ->asNotice()

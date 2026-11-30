@@ -6,9 +6,9 @@ namespace Domain\Plans\Tests\Routes;
 
 use App\Web\Creation\PageFactory;
 use App\Web\Creation\WindowFactory;
-use Domain\Plans\Data\PlansPaneData;
-use Domain\Plans\Http\Pages\PlansPageBuilder;
-use Domain\Plans\Http\Pages\PlansPageData;
+use Domain\Plans\Http\Pages\Plans\IndexBuilder as PlansPageBuilder;
+use Domain\Plans\Http\Pages\Plans\Index as PlansPageData;
+use Domain\Plans\Http\Windows\PlansWindow;
 use Domain\Plans\Http\Windows\PlansWindowBuilder;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
@@ -33,7 +33,7 @@ final class ListGetTest extends GuardedRouteEntryTestCase
         $factory->register(PlansPageData::class, PlansPageBuilder::class);
         $result = $factory->create(PlansPageData::class, Request::create('/plans'));
 
-        $this->assertSame('Plans', $result->layout()->root->children[0]->children[0]->text);
+        $this->assertSame('Plans', $result->root->children[0]->children[0]->text);
     }
 
     public function test_the_pane_exposes_only_the_compact_rows_and_full_link(): void
@@ -42,9 +42,9 @@ final class ListGetTest extends GuardedRouteEntryTestCase
         $title = 'An example';
         $this->journal->fixtures(PlanFixtures::class)->createPlan($title);
         $factory = new WindowFactory($this->app);
-        $factory->register(PlansPaneData::class, PlansWindowBuilder::class);
+        $factory->register(PlansWindow::class, PlansWindowBuilder::class);
 
-        $pane = $factory->create(PlansPaneData::class, Request::create('/?q=example'));
+        $pane = $factory->create(PlansWindow::class, Request::create('/?q=example'))->props;
 
         $this->assertCount(1, $pane->items);
         $this->assertSame($title, $pane->items[0]->label);

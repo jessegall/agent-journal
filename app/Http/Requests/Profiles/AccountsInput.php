@@ -25,5 +25,7 @@ final class AccountsInput extends Data
         public readonly int $page = 1,
         #[QueryInput('usage_page'), IntegerType, Min(1)]
         public readonly int $usagePage = 1,
+        #[QueryInput('back'), Nullable, Max(32)]
+        public readonly string|null $back = null,
     ) {}
 }

@@ -17,6 +17,8 @@ use App\Exceptions\ClientKeyRepeated;
 use App\Exceptions\ClientPathRepeated;
 use App\Exceptions\ClientRouteConflict;
 use App\Exceptions\ClientSlotMissing;
+use App\Http\Components\Component\ComponentRenderers;
+use App\Http\Components\Component\Component;
 use App\Navigation\Contracts\DeclaredPages;
 use App\Navigation\Contracts\SlotSections;
 use App\Navigation\Data\Pages\SlotSectionData;
@@ -28,8 +30,12 @@ use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Declarations\SidebarGroup;
 use App\Navigation\Exceptions\InvalidNavigationDeclaration;
 use App\Web\Creation\SurfaceAttributeMap;
+use App\Web\Contracts\SlotReader;
+use App\Web\Creation\Exceptions\InvalidSurfacePolicy;
+use App\Web\PageProps;
 use App\Web\Declarations\RegisteredPage;
 use App\Web\Declarations\RegisteredSection;
+use App\Web\Values\WindowInstance;
 use PhpOption\Option;
 
 /**
@@ -60,6 +66,7 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
         private array $menus,
         private array $menuItems,
         private array $loaders,
+        private ComponentRenderers $renderers,
     ) {}
 
     /**
@@ -96,6 +103,15 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
             foreach ($owner->pages as $page) {
                 $registered = RegisteredPage::of($owner, $page, $policies);
                 $pages[$registered->key] = $registered;
+                self::assertUniqueKeys($owner, 'component slot', array_column($page->componentSlots, 'path'));
+
+                foreach ($page->componentSlots as $slot) {
+                    if (! $owner->owns($slot->reader) || ! $owner->owns($slot->type)
+                        || ! is_subclass_of($slot->reader, SlotReader::class)
+                        || ! is_subclass_of($slot->type, Component::class)) {
+                        throw InvalidSurfacePolicy::at($slot->path, 'The page must own the component and reader.');
+                    }
+                }
 
                 foreach (array_keys($registered->slots) as $slotKey) {
                     if (array_key_exists($slotKey, $slotHosts)) {
@@ -153,6 +169,12 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
 
         $actions = self::actionsOf($pages, $sections);
 
+        $renderers = ComponentRenderers::of($domains);
+
+        foreach (array_keys($renderers->bindings) as $class) {
+            $policies?->forType($class);
+        }
+
         $declarations = new self(
             $pages,
             $sections,
@@ -163,12 +185,18 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
             $menus,
             self::menuItemsOf($domains, $menus, $pages, $actions),
             self::loadersOf($domains, $pages),
+            $renderers,
         );
 
         $declarations->refuseRepeatedRoutes();
         $declarations->refuseRepeatedPropNames();
 
         return $declarations;
+    }
+
+    public function renderers(): ComponentRenderers
+    {
+        return $this->renderers;
     }
 
     /**
@@ -205,41 +233,6 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
     public function sections(): array
     {
         return array_values($this->sections);
-    }
-
-    /**
-     * Every native part a declared layout may mount, by the name a layout part gives it, with its component file.
-     *
-     * @return array<string, string>
-     */
-    public function nativeParts(): array
-    {
-        $parts = [];
-
-        foreach ($this->owners as $owner) {
-            foreach ($owner->nativeParts as $component) {
-                $parts[$owner->presentationName($component, false)] = $owner->componentFile(
-                    "{$owner->key} native part",
-                    $component,
-                );
-            }
-        }
-
-        return $parts;
-    }
-
-    public function sectionsIn(string $page, string $slot): array
-    {
-        return array_values(array_map(
-            fn (RegisteredSection $section) => SlotSectionData::from([
-                'propName' => $section->propName,
-                'component' => $section->componentName(),
-            ]),
-            array_filter(
-                $this->sections(),
-                fn (RegisteredSection $section) => $section->host->key === $page && $section->slot->key === $slot,
-            ),
-        ));
     }
 
     /**
@@ -538,7 +531,12 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
      */
     private function refuseRepeatedPropNames(): void
     {
-        $seen = [];
+        $seen = [
+            PageProps::TITLE => 'page title',
+            PageProps::PAGE => 'page',
+            PageProps::INSPECTOR => 'inspector',
+            PageProps::PAGE_KEY => 'page key',
+        ];
 
         $props = [
             ...array_map(
@@ -553,6 +551,16 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
                 $loader->key,
             ], array_values($this->loaders)),
         ];
+
+        foreach ($this->pages as $page) {
+            foreach ($page->page->componentSlots as $slot) {
+                $props[] = [$slot->prop, "{$page->key}.{$slot->path}"];
+            }
+        }
+
+        foreach ($this->sections as $section) {
+            $props[] = ["inspector_{$section->propName}", $section->key];
+        }
 
         foreach ($props as [$prop, $key]) {
             if (array_key_exists($prop, $seen)) {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Types;
 
+use App\Exceptions\TypeOwnerRepeated;
 use Spatie\TypeScriptTransformer\Collections\TransformedCollection;
 use Spatie\TypeScriptTransformer\Data\ModuleImportResolvedReference;
 use Spatie\TypeScriptTransformer\Data\WriteableFile;
@@ -39,6 +40,7 @@ final readonly class DomainTypeWriter implements Writer
         $files = [];
 
         foreach ($byPath as $path => $types) {
+            $this->assertUniqueSymbols($types);
             array_push($files, ...new FlatModuleWriter($path)->output($types, $transformedCollection));
         }
 
@@ -55,6 +57,23 @@ final readonly class DomainTypeWriter implements Writer
                 )."\n",
             ),
         ];
+    }
+
+    /** @param list<Transformed> $types */
+    private function assertUniqueSymbols(array $types): void
+    {
+        $names = [];
+
+        foreach ($types as $type) {
+            $name = (string) $type->getName();
+            $reference = $type->getReference();
+
+            if (isset($names[$name]) && $reference instanceof ClassStringReference) {
+                throw TypeOwnerRepeated::forSymbol($name, $this->owners->ownerOf($reference->classString));
+            }
+
+            $names[$name] = true;
+        }
     }
 
     /**

@@ -7,8 +7,10 @@ import type {
     RequestWindowData,
 } from '@generated/types/processes';
 import type { RequestPayload } from '@inertiajs/core';
-import { router } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref, useTemplateRef } from 'vue';
+import { approveProposal, approveSample as approveSampleRoute, rejectProposal } from '@generated/routes/processes';
+import { useHostProp } from '@/framework/hostProp';
+import { keyedPost } from '@/framework/keyedPost';
 
 /**
  * The owner's actions on one request: approve one evidence sample, approve the proposal with its proven reader, or
@@ -23,6 +25,11 @@ const props = defineProps<{
 const reason = ref('');
 const readerRevision = ref('');
 const proof = ref('');
+const host = useHostProp();
+const pending = ref(false);
+const failure = ref<string | null>(null);
+const alert = useTemplateRef<HTMLElement>('alert');
+let lastRequest: { fingerprint: string; id: string } | undefined;
 const state = computed(() => props.data.request.state);
 const isCheck = computed(
     () => props.proposal.revisions[0]?.contract.length > 0,
@@ -34,21 +41,41 @@ const canApprove = computed(
 );
 
 function post(path: string, body: RequestPayload): void {
-    router.post(path, body, {
-        headers: { 'Idempotency-Key': crypto.randomUUID() },
-        preserveScroll: true,
-    });
+    if (pending.value) {
+        return;
+    }
+
+    const fingerprint = JSON.stringify([path, body]);
+
+    if (lastRequest?.fingerprint !== fingerprint) {
+        lastRequest = { fingerprint, id: crypto.randomUUID() };
+    }
+
+    pending.value = true;
+    keyedPost(path, body, lastRequest.id, {
+        onAccepted: () => {
+            lastRequest = undefined;
+            failure.value = null;
+        },
+        onRefused: (reason) => {
+            lastRequest = undefined;
+            failure.value = reason;
+            void nextTick(() => alert.value?.focus());
+        },
+        onUncertain: () => {},
+        onFinish: () => { pending.value = false; },
+    }, [host]);
 }
 
 function approveSample(): void {
-    post(`/processes/requests/${props.data.request.id}/sample-approval`, {
+    post(approveSampleRoute.url({ request: props.data.request.id }), {
         expected_revision: props.proposal.currentRevision,
         command_digest: props.digest,
     });
 }
 
 function approve(): void {
-    post(`/processes/proposals/${props.proposal.id}/approval`, {
+    post(approveProposal.url({ proposal: props.proposal.id }), {
         expected_revision: props.proposal.currentRevision,
         expected_active_revision: props.data.activeRevision,
         reader_revision:
@@ -59,7 +86,7 @@ function approve(): void {
 }
 
 function refuse(): void {
-    post(`/processes/proposals/${props.proposal.id}/rejection`, {
+    post(rejectProposal.url({ proposal: props.proposal.id }), {
         reason: reason.value,
     });
 }
@@ -71,6 +98,7 @@ function refuse(): void {
         aria-label="Review this proposal"
         @submit.prevent="approve"
     >
+        <p v-if="failure !== null" ref="alert" tabindex="-1" role="alert">{{ failure }}</p>
         <template
             v-if="
                 state === 'awaiting_sample_approval' ||
@@ -96,7 +124,7 @@ function refuse(): void {
             <Textarea v-model="reason" :rows="2" />
         </label>
         <div class="flex gap-2">
-            <Button variant="primary" type="submit" :disabled="!canApprove">
+            <Button variant="primary" type="submit" :disabled="!canApprove" :pending="pending">
                 Approve revision {{ proposal.currentRevision }}
             </Button>
             <Button variant="bordered" @click="refuse">Reject</Button>

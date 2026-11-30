@@ -15,8 +15,9 @@ use App\Skills\Contracts\SkillProvider;
 use App\Support\Domain;
 use App\Support\Exports;
 use Domain\Reminders\Data\RemindersPaneData;
-use Domain\Reminders\Http\Pages\RemindersPageBuilder;
-use Domain\Reminders\Http\Pages\RemindersPageData;
+use Domain\Reminders\Http\Pages\Reminders\IndexBuilder as RemindersPageBuilder;
+use Domain\Reminders\Http\Pages\Reminders\Index as RemindersPageData;
+use Domain\Reminders\Http\Windows\RemindersWindow;
 use Domain\Reminders\Http\Windows\RemindersWindowBuilder;
 use Domain\Reminders\Policies\ReminderPolicy;
 use Domain\Reminders\Support\Skills\RemindersSkill;
@@ -59,8 +60,8 @@ final class RemindersDomain extends Domain implements
                 ->pageType(RemindersPageData::class)
                 ->pageBuilder(RemindersPageBuilder::class)
                 ->declaredLayout()
-                ->withWindow(RemindersPaneData::class, RemindersWindowBuilder::class, 'RemindersPane.vue')
-                ->finish()->onHome(30),
+                ->withWindow(RemindersWindow::class, RemindersWindowBuilder::class, 'RemindersPane.vue')
+                ->finish()->onHome(30)->withWindowFields('page'),
         ];
     }
 

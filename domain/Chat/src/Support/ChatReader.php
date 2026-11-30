@@ -19,8 +19,9 @@ use App\Reads\PageFormRequests;
 use App\Sessions\Contracts\AgentDirectory;
 use App\Support\ActorReference;
 use App\Support\HomeAgent;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutPartData;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Web\Values\WindowInstance;
 use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Data\ChatFields;
 use Domain\Chat\Http\Requests\ConversationRequest;
@@ -62,7 +63,7 @@ final readonly class ChatReader
         $chosenInbox = $input->chosenInbox();
 
         if ($chosenInbox->isDefined()) {
-            $fields = $this->fillShell($fields, $this->listing->firstPageWith([]), $main);
+            $fields = $this->fillShell($fields, $this->listing->firstPageWith([]), $main, $visit);
             $inbox = $this->chats->attached($chosenInbox->get());
 
             $fields->selectedInboxId($inbox->id)
@@ -76,7 +77,7 @@ final readonly class ChatReader
         $read = $input->columnAgent()->map($this->visibleOrPrivate(...))->orElse($chosen);
 
         $page = $this->listing->firstPageWith([...$this->idOf($chosen), ...$this->idOf($read)]);
-        $fields = $this->fillShell($fields, $page, $main);
+        $fields = $this->fillShell($fields, $page, $main, $visit);
         $fields->selectedAgentId($chosen->map(fn (HomeAgent $agent) => $agent->agentId)->getOrElse(Optional::create()));
 
         if ($read->isDefined()) {
@@ -93,7 +94,7 @@ final readonly class ChatReader
      * @param  Option<string>  $main
      * @return T
      */
-    private function fillShell(ChatFields $fields, AgentPageData $page, Option $main): ChatFields
+    private function fillShell(ChatFields $fields, AgentPageData $page, Option $main, Request $visit): ChatFields
     {
         $chats = $this->chats->joined()->limit(InboxMember::ATTACHED_LIMIT)->get();
 
@@ -101,7 +102,7 @@ final readonly class ChatReader
             ->nextAgents($page->next)
             ->isSetupRequired($main->isEmpty())
             ->mainAgentId($main->getOrElse(Optional::create()))
-            ->dockSections($this->slots->sectionsIn(self::PAGE, 'dock'))
+            ->dockSections($this->slots->sectionsIn(self::PAGE, 'dock', WindowInstance::ofVisit($visit)))
             ->chats($this->pages->summariesOf($chats))
             ->canCreateChats($this->chats->canCreate())
             ->noAccounts($this->noAccounts());

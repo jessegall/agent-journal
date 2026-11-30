@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Unit\Ui;
 
 use App\Settings\Enums\ActionMethod;
-use App\Support\Layout\LayoutFieldData;
-use App\Support\Layout\LayoutFormData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\SettingsGroup;
-use App\Support\Layout\SettingsRow;
+use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Settings\SettingsGroup;
+use App\Http\Components\Settings\SettingsRow;
 use Spatie\LaravelData\Optional;
 use Tests\TestCase;
 

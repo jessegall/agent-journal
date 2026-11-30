@@ -15,7 +15,7 @@ const { driverLabel } = useAppContext();
  * The bar's account notices on every page: what happened to a driver's accounts in safe words, a link to the
  * Accounts page to act on it, and dismissing it.
  */
-defineProps<{ data: AccountNoticesData }>();
+defineProps<AccountNoticesData>();
 
 const sentences: Record<AccountNoticeReason, string> = {
     no_account: 'has no account chosen, so its starts wait',
@@ -36,9 +36,9 @@ function dismiss(noticeId: string): void {
 </script>
 
 <template>
-    <template v-if="data.notices.length > 0">
+    <template v-if="notices.length > 0">
         <ul class="flex flex-col gap-1">
-            <template v-for="notice in data.notices" :key="notice.id">
+            <template v-for="notice in notices" :key="notice.id">
                 <li class="flex items-center gap-2 text-small text-tone-warn">
                     <span
                         >{{ driverLabel(notice.driver) }}

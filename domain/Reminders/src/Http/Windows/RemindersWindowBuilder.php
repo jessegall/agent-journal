@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Domain\Reminders\Http\Windows;
 
 use App\Reads\PageFormRequests;
-use App\Support\Layout\LayoutRowData;
-use App\Web\Creation\Contracts\WindowBuilder;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Web\Creation\Contracts\ContextWindowBuilder;
+use App\Web\Creation\SurfaceContext;
 use App\Web\Creation\SurfaceAttributeMap;
 use Domain\Reminders\Data\RemindersPaneData;
 use Domain\Reminders\Http\Requests\RemindersRequest;
@@ -14,7 +15,7 @@ use Domain\Reminders\Resolvers\Support\ReminderReader;
 use Domain\Reminders\Values\ReminderCard;
 use Illuminate\Http\Request;
 
-final readonly class RemindersWindowBuilder implements WindowBuilder
+final readonly class RemindersWindowBuilder implements ContextWindowBuilder
 {
     public function __construct(
         private PageFormRequests $requests,
@@ -22,7 +23,17 @@ final readonly class RemindersWindowBuilder implements WindowBuilder
         private ReminderReader $reminders,
     ) {}
 
-    public function build(Request $visit): RemindersPaneData
+    public function build(SurfaceContext $context): RemindersWindow
+    {
+        $props = $this->pane($context->visit());
+
+        return RemindersWindow::from([
+            'key' => $context->window?->name() ?? 'reminders-reminderswindow',
+            'props' => $props,
+        ]);
+    }
+
+    private function pane(Request $visit): RemindersPaneData
     {
         $input = $this->requests->forVisit(RemindersRequest::class, $visit);
         $policy = $this->policies->forType(RemindersPaneData::class);

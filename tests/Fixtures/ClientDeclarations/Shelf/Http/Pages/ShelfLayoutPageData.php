@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\Shelf\Http\Pages;
 
-use App\Web\Creation\LayoutPageData;
+use App\Http\Components\Page\RecipePage;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-final class ShelfLayoutPageData extends LayoutPageData
+#[TypeScript]
+final class ShelfLayoutPageData extends RecipePage
 {
     /** @use \App\Web\Creation\Buildable<ShelfLayoutPageDataFields> */
     use \App\Web\Creation\Buildable;

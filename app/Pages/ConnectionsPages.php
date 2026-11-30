@@ -4,6 +4,14 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Http\Pages\Integrations\Partials\IntegrationConnectPart;
+
+use App\Http\Pages\Connections\Partials\ConnectedProjectsPart;
+
+use App\Http\Pages\Connections\Partials\FileLinesPart;
+
+use App\Http\Pages\Connections\Partials\ProjectTreePart;
+
 use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Connections\ConnectionsOwnerCheck;
 use App\Connections\Data\BindingListData;
@@ -34,19 +42,21 @@ use App\Connections\Enums\ConnectionAuditType;
 use App\Connections\Enums\FileWindowStatus;
 use App\Connections\IntegrationsEnabledCheck;
 use App\Declarations\Page;
-use App\Http\Pages\ConnectedProjectsPageData;
-use App\Http\Pages\ConnectProjectPageBuilder;
-use App\Http\Pages\DeviceApprovalPageBuilder;
-use App\Http\Pages\DeviceApprovalPageData;
-use App\Http\Pages\FilePageBuilder;
-use App\Http\Pages\FilePageData;
-use App\Http\Pages\Integrations\IntegrationPageBuilder;
-use App\Http\Pages\Integrations\IntegrationsPageData;
-use App\Http\Pages\ProjectPageBuilder;
-use App\Http\Pages\ProjectPageData;
-use App\Http\Pages\Projects\ProjectsPageBuilder;
-use App\Http\Pages\Projects\ProjectsPageData;
+use App\Http\Pages\Connections\Index as ConnectedProjectsPageData;
+use App\Http\Pages\Connections\IndexBuilder as ConnectProjectPageBuilder;
+use App\Http\Pages\Connections\DeviceBuilder as DeviceApprovalPageBuilder;
+use App\Http\Pages\Connections\Device as DeviceApprovalPageData;
+use App\Http\Pages\Connections\FileBuilder as FilePageBuilder;
+use App\Http\Pages\Connections\File as FilePageData;
+use App\Http\Pages\Integrations\IndexBuilder as IntegrationPageBuilder;
+use App\Http\Pages\Integrations\Index as IntegrationsPageData;
+use App\Http\Pages\Connections\ProjectBuilder as ProjectPageBuilder;
+use App\Http\Pages\Connections\Project as ProjectPageData;
+use App\Http\Pages\Projects\IndexBuilder as ProjectsPageBuilder;
+use App\Http\Pages\Projects\Index as ProjectsPageData;
+use App\Http\Windows\FileWindow;
 use App\Http\Windows\FileWindowBuilder;
+use App\Http\Windows\ProjectWindow;
 use App\Http\Windows\ProjectWindowBuilder;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
@@ -69,15 +79,15 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
      * The Connected projects part its page and Settings draw, the Integrations reader's Connect, the project's file
      * tree and a file's lines.
      *
-     * @return list<string>
+     * @return list<class-string<\App\Http\Components\Component\Component>>
      */
     public function nativeParts(): array
     {
         return [
-            'ConnectedProjectsPart.vue',
-            'FileLinesPart.vue',
-            'IntegrationConnectPart.vue',
-            'ProjectTreePart.vue',
+            ConnectedProjectsPart::class,
+            FileLinesPart::class,
+            IntegrationConnectPart::class,
+            ProjectTreePart::class,
         ];
     }
 
@@ -131,11 +141,12 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
                 ->pageType(ProjectPageData::class)
                 ->pageBuilder(ProjectPageBuilder::class)
                 ->declaredLayout()
-                ->withWindow(ProjectPaneData::class, ProjectWindowBuilder::class, 'ProjectPane.vue')
+                ->withWindow(ProjectWindow::class, ProjectWindowBuilder::class, 'ProjectPane.vue')
                 ->finish()
                 ->at('project')
                 ->onHome(60)
                 ->placedAs(WindowPlace::Tree)
+                ->withWindowFields('open')
                 ->visibleWhen(ConnectionsOwnerCheck::class),
             Page::build()
                 ->key('file')
@@ -144,11 +155,12 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
                 ->pageType(FilePageData::class)
                 ->pageBuilder(FilePageBuilder::class)
                 ->declaredLayout()
-                ->withWindow(FilePaneData::class, FileWindowBuilder::class, 'FilePane.vue')
+                ->withWindow(FileWindow::class, FileWindowBuilder::class, 'FilePane.vue')
                 ->finish()
                 ->at('file')
                 ->onHome(61)
                 ->placedAs(WindowPlace::Editor)
+                ->withWindowFields('path')
                 ->visibleWhen(ConnectionsOwnerCheck::class),
         ];
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ClientDeclarations\Shelf;
 
 use App\Web\Creation\Exceptions\MissingFields;
+use Tests\Fixtures\ClientDeclarations\TextsLayout;
 
 final class ShelfPageDataFields
 {
@@ -25,8 +26,6 @@ final class ShelfPageDataFields
             throw MissingFields::forType(ShelfPageData::class, 'titles');
         }
 
-        return new ShelfPageData(
-            titles: $this->titles,
-        );
+        return ShelfPageData::showing(TextsLayout::of('shelf', $this->titles));
     }
 }

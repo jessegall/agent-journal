@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Ui;
 
-use App\Support\Layout\EmptyListState;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutBackData;
-use App\Support\Layout\LayoutFieldData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\LayoutTabData;
-use App\Support\Layout\ListPage;
-use App\Support\Layout\ListPaging;
+use App\Http\Components\List\EmptyListState;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Tabs\LayoutTabData;
+use App\Http\Components\List\ListPage;
+use App\Http\Components\List\ListPaging;
 use App\Terminals\Enums\LayoutTag;
 use App\Web\Enums\NarrowView;
 use App\Web\Enums\ReaderWidth;
@@ -151,7 +151,7 @@ final class ListPageTest extends TestCase
         $more = $content->children[1];
 
         $this->assertSame('more', $more->key);
-        $this->assertTrue($more->action->appends);
+        $this->assertSame('rows', $more->action->appendTo);
         $this->assertSame(['after' => 'abc'], $more->action->query);
 
         $last = ListPage::build()

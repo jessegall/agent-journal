@@ -14,7 +14,6 @@ use App\Declarations\ResolverDefinition;
 use App\Engine\Enums\RefusalCode;
 use App\Exceptions\PrivateRecordMissing;
 use App\Exceptions\ReaderDataMismatch;
-use App\Navigation\Contracts\PresentsLayout;
 use App\Navigation\Contracts\RecordWindow;
 use App\Navigation\Contracts\WindowOffers;
 use App\Navigation\Contracts\WindowResults as WindowResultsContract;
@@ -23,6 +22,8 @@ use App\Reads\ReadMeter;
 use App\Reflection\Contracts\ReflectorFactory;
 use App\Web\Creation\Exceptions\MissingBuilder;
 use App\Web\Creation\SurfaceDefinition;
+use App\Web\Declarations\ComponentSlot;
+use App\Web\Creation\Exceptions\InvalidBuilder;
 use App\Web\Data\Pages\UnavailableWindow;
 use Closure;
 use Illuminate\Auth\AuthenticationException;
@@ -71,6 +72,19 @@ final readonly class WindowResultBuilder implements WindowResultsContract
         return $this->read($key, $part, $checks, $surface->type, $surface->builder, $read);
     }
 
+    public function slot(string $prop, ComponentSlot $slot, array $checks, Closure $read): Data
+    {
+        return $this->read($prop, "slot {$prop}", $checks, $slot->type, $slot->reader, function () use ($slot, $read) {
+            $component = $read();
+
+            if ($component::class !== $slot->type) {
+                throw InvalidBuilder::result($slot->reader, $component::class, $slot->type);
+            }
+
+            return $component;
+        });
+    }
+
     /**
      * @param  list<class-string<VisibilityCheck>>  $checks
      * @param  class-string<Data>  $type
@@ -100,10 +114,7 @@ final readonly class WindowResultBuilder implements WindowResultsContract
             $record = $windowContent instanceof RecordWindow ? $windowContent->shownRecord() : None::create();
             $offer = $record->flatMap($this->offers->offerFor(...));
 
-            // A layout result is sent as the layout it presents, never with its server-only facts.
-            $shown = $windowContent instanceof PresentsLayout
-                ? $windowContent->layout()->toArray()
-                : $windowContent->toArray();
+            $shown = $windowContent->toArray();
 
             return $offer->map(fn (WindowOfferData $made) => ReadyWindow::offering($shown, $made))
                 ->getOrCall(fn () => ReadyWindow::of($shown));

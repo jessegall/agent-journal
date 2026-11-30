@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Profiles;
 
+use App\Http\Pages\Page;
+
 use App\Models\Profiles\Profile;
 use App\Models\Profiles\ProfileRevision;
 use App\Sessions\Contracts\ProfileResolver;
 use App\Sessions\Contracts\ProfileRules;
 use App\Sessions\Values\ProfileRule;
 use App\Sessions\Values\ProfileRuleGroup;
-use App\Support\Layout\DetailPage;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\SettingsGroup;
-use App\Support\Layout\SettingsRow;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Settings\SettingsGroup;
+use App\Http\Components\Settings\SettingsRow;
 use App\Values\ProfileKey;
 use App\Values\SupervisorRoutes;
 
@@ -23,7 +25,7 @@ use App\Values\SupervisorRoutes;
  * and How many run, then its Rules and Scripts. A fact no read supplies is left out, and the rules say they are not
  * available instead of looking empty.
  */
-final readonly class ProfilesShow extends ProfilesPage
+final readonly class ProfilesShow extends Page
 {
     /**
      * What the tier decides, after what the tier is for.

@@ -4,16 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks;
 
+use Domain\Comments\Http\Pages\Records\Partials\RecordComments;
+use Domain\Tasks\Http\Pages\Tasks\Partials\TaskLogsTab;
+use Domain\Tasks\Http\Pages\Tasks\Partials\TaskProofsTab;
+use Domain\Tasks\Http\Pages\Tasks\Partials\TaskWaitsTab;
+
+use App\Http\Pages\Page;
+
 use App\Settings\Enums\ActionMethod;
-use App\Support\Layout\DetailPage;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutFactValueData;
-use App\Support\Layout\LayoutFieldData;
-use App\Support\Layout\LayoutFormData;
-use App\Support\Layout\LayoutNativeData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\PublicationTab;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Collection\LayoutFactValueData;
+use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Publication\PublicationTab;
 use Domain\Comments\Data\RecordCommentsPartData;
 use Domain\Tasks\Data\TaskLogsPartData;
 use Domain\Tasks\Data\TaskProofsPartData;
@@ -28,7 +34,7 @@ use Spatie\LaravelData\Optional;
  * cancel it allows as forms, its facts, and its Waits, Logs and Proofs as tabs of native parts, of which only
  * the one the reader opened was read.
  */
-final readonly class TasksShow extends TasksPage
+final readonly class TasksShow extends Page
 {
     public const int EXCERPT_CHARACTERS = 2000;
 
@@ -87,15 +93,13 @@ final readonly class TasksShow extends TasksPage
                     ->asNative()
                     ->key('comments')
                     ->native(
-                        LayoutNativeData::build()
-                            ->component('comments/RecordComments')
-                            ->props(
-                                RecordCommentsPartData::from([
+                        RecordComments::from([
+                                    'key' => 'record-comments',
+                                    'props' => RecordCommentsPartData::from([
                                     'comments' => $reader->comments,
                                     'target' => $reader->label,
                                 ]),
-                            )
-                            ->finish(),
+                                ]),
                     )
                     ->finish()),
                 PublicationTab::deferred('brief', 'Brief', fn () => $brief),
@@ -242,16 +246,14 @@ final readonly class TasksShow extends TasksPage
             ->asNative()
             ->key('waits')
             ->native(
-                LayoutNativeData::build()
-                    ->component('tasks/TaskWaitsTab')
-                    ->props(
-                        TaskWaitsPartData::from([
+                TaskWaitsTab::from([
+                            'key' => 'task-waits-tab',
+                            'props' => TaskWaitsPartData::from([
                             'waits' => $reader->waits,
                             'actions' => $reader->waitActions,
                             'number' => $reader->number,
                         ]),
-                    )
-                    ->finish(),
+                        ]),
             )
             ->finish();
     }
@@ -271,10 +273,10 @@ final readonly class TasksShow extends TasksPage
             ->asNative()
             ->key('logs')
             ->native(
-                LayoutNativeData::build()
-                    ->component('tasks/TaskLogsTab')
-                    ->props(TaskLogsPartData::from(['logs' => $reader->logs]))
-                    ->finish(),
+                TaskLogsTab::from([
+                    'key' => 'task-logs-tab',
+                    'props' => TaskLogsPartData::from(['logs' => $reader->logs]),
+                ]),
             )
             ->finish();
     }
@@ -294,10 +296,10 @@ final readonly class TasksShow extends TasksPage
             ->asNative()
             ->key('proofs')
             ->native(
-                LayoutNativeData::build()
-                    ->component('tasks/TaskProofsTab')
-                    ->props(TaskProofsPartData::from(['proofs' => $reader->proofs]))
-                    ->finish(),
+                TaskProofsTab::from([
+                    'key' => 'task-proofs-tab',
+                    'props' => TaskProofsPartData::from(['proofs' => $reader->proofs]),
+                ]),
             )
             ->finish();
     }

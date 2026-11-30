@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Http\Pages;
 
 use App\Actors\Contracts\ActorVisibility;
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Collection\LayoutRowData;
 
 /**
  * The two views beside the Sequences header: the sequences, and the runs for a caller who may read every owner's runs.

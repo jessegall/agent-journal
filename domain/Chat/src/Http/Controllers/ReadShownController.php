@@ -8,7 +8,6 @@ use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Chat\Data\ReadShownInput;
-use Domain\Chat\Http\Requests\ConversationRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -24,11 +23,7 @@ final readonly class ReadShownController
             $commands->run(new ReadMessageCommand($messageId));
         }
 
-        $query = $input->agent === null
-            ? ConversationRequest::queryForInbox($input->inboxId)
-            : ConversationRequest::queryFor($input->agent);
-
-        $home = $redirect->getUrlGenerator()->route('home', $query, false);
+        $home = $redirect->getUrlGenerator()->route('home', absolute: false);
 
         // The page that showed the messages, Home or Chat's own, is shown again.
         return $redirect->back(303, [], $home);

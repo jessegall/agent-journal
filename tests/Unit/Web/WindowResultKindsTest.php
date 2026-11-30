@@ -9,8 +9,8 @@ use App\Data\Pages\FailedWindow;
 use App\Exceptions\LayoutRefused;
 use App\Exceptions\PrivateRecordMissing;
 use App\Navigation\Declarations\DomainClient;
-use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Layout\LayoutPartData;
 use App\Support\WindowResultBuilder;
 use App\Terminals\Enums\LayoutTag;
 use App\Web\Creation\SurfaceDefinition;
@@ -39,7 +39,7 @@ final class WindowResultKindsTest extends TestCase
 
     public function test_an_authorized_empty_read_is_ready(): void
     {
-        $result = $this->resultOf(fn () => DeclaredLayoutData::build()
+        $result = $this->resultOf(fn () => LayoutTree::build()
             ->root(LayoutPartData::build()->asCollection()->key('loans')->style('list')->rows([])->finish())
             ->finish());
 
@@ -83,7 +83,7 @@ final class WindowResultKindsTest extends TestCase
     public function test_a_part_with_an_unknown_style_names_the_styles_allowed(): void
     {
         $result = $this->resultOf(
-            fn () => DeclaredLayoutData::build()
+            fn () => LayoutTree::build()
                 ->root(LayoutPartData::build()->asText()->key('when')->value('Now')->style('clock')->finish())
                 ->finish(),
         );

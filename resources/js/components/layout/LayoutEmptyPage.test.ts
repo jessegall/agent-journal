@@ -21,13 +21,13 @@ function part(
 
 function emptyPage(children: LayoutPartData[] = []): LayoutPartData {
   return part({
-    tag: "box",
+    tag: "box", renderer: "core:components/Box/LayoutBox",
     key: "empty-page",
     style: "page-empty",
     children: [
-      part({ tag: "text", key: "icon", style: "icon", text: "account" }),
+      part({ tag: "text", renderer: "core:components/Text/LayoutText", key: "icon", style: "icon", text: "account" }),
       part({
-        tag: "notice",
+        tag: "notice", renderer: "core:components/Notice/LayoutNotice",
         key: "empty",
         style: "first",
         text: "No accounts yet",

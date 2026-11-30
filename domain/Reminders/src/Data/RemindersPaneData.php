@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Data;
 
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Collection\LayoutRowData;
 use App\Web\Attributes\Bounded;
 use App\Web\Attributes\Live;
 use App\Web\Attributes\Optional as OptionalProp;

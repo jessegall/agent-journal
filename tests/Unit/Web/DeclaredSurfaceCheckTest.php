@@ -16,9 +16,9 @@ use Domain\Rules\RulesDomain;
 use Illuminate\Container\Container;
 use Tests\Fixtures\Modules\Handbook\HandbookDomain;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
-use Tests\Fixtures\Web\Types\BookData;
+use Tests\Fixtures\Web\Types\BookBuiltPage;
 use Tests\Fixtures\Web\Types\BookPageBuilder;
-use Tests\Fixtures\Web\Types\ShelfPage;
+use Tests\Fixtures\Web\Types\ShelfBuiltPage;
 use Tests\TestCase;
 
 final class DeclaredSurfaceCheckTest extends TestCase
@@ -36,7 +36,7 @@ final class DeclaredSurfaceCheckTest extends TestCase
 
         $check->registerPage($this->library(), 'library.book', $this->book());
 
-        $this->assertSame(BookPageBuilder::class, $pages->builderFor(BookData::class));
+        $this->assertSame(BookPageBuilder::class, $pages->builderFor(BookBuiltPage::class));
         $this->assertFalse(Container::getInstance()->resolved(BookPageBuilder::class));
     }
 
@@ -45,19 +45,19 @@ final class DeclaredSurfaceCheckTest extends TestCase
         $check = $this->collector();
         $library = $this->library();
         $check->registerPage($library, 'library.book', $this->book());
-        $this->expectExceptionObject(InvalidSurface::repeatedType('library.book-copy', BookData::class));
+        $this->expectExceptionObject(InvalidSurface::repeatedType('library.book-copy', BookBuiltPage::class));
 
         $check->registerPage($library, 'library.book-copy', $this->book());
     }
 
     public function test_a_non_exact_declared_build_return_is_refused(): void
     {
-        $this->expectExceptionObject(InvalidSurface::builder('library.shelf', BookPageBuilder::class, ShelfPage::class));
+        $this->expectExceptionObject(InvalidSurface::builder('library.shelf', BookPageBuilder::class, ShelfBuiltPage::class));
 
         $this->collector()->registerPage(
             $this->library(),
             'library.shelf',
-            new SurfaceDefinition(ShelfPage::class, BookPageBuilder::class, DomainClient::DECLARED_LAYOUT),
+            new SurfaceDefinition(ShelfBuiltPage::class, BookPageBuilder::class, DomainClient::DECLARED_LAYOUT),
         );
     }
 
@@ -67,7 +67,7 @@ final class DeclaredSurfaceCheckTest extends TestCase
         $handbook = DomainEntry::fromClass(HandbookDomain::class)->declaring();
         $this->assertFalse($notes->owns(HandbookDomain::class));
         $this->assertFalse($handbook->owns(NotesDomain::class));
-        $this->expectExceptionObject(InvalidSurface::unowned('notes.book', BookData::class, BookPageBuilder::class));
+        $this->expectExceptionObject(InvalidSurface::unowned('notes.book', BookBuiltPage::class, BookPageBuilder::class));
 
         $this->collector()->registerPage($notes, 'notes.book', $this->book());
     }
@@ -84,6 +84,6 @@ final class DeclaredSurfaceCheckTest extends TestCase
 
     private function book(): SurfaceDefinition
     {
-        return new SurfaceDefinition(BookData::class, BookPageBuilder::class, DomainClient::DECLARED_LAYOUT);
+        return new SurfaceDefinition(BookBuiltPage::class, BookPageBuilder::class, DomainClient::DECLARED_LAYOUT);
     }
 }

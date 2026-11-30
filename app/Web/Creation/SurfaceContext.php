@@ -25,11 +25,15 @@ use App\Values\ProjectSelection;
 use App\Values\StackTarget;
 use App\Web\RouteNumber;
 use App\Web\Values\WindowInstance;
+use App\Web\Values\WindowVisitState;
+use App\Web\Declarations\TableSlot;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use App\Web\Creation\Exceptions\InvalidSurfaceInput;
+use Spatie\LaravelData\Data;
 
 final readonly class SurfaceContext
 {
@@ -46,6 +50,8 @@ final readonly class SurfaceContext
         public WindowInstance|null $window = null,
         public SlotContext|null $slot = null,
         public RecordIdentity|null $inspector = null,
+        private Data|null $slotInput = null,
+        private TableSlot|null $tableSlot = null,
     ) {}
 
     public function actor(): ActorReference|null
@@ -98,9 +104,56 @@ final readonly class SurfaceContext
         return $this->users->currentUser()->getOrElse(null);
     }
 
+    public function visit(): Request
+    {
+        return $this->visit;
+    }
+
     public function queryValue(string $key): mixed
     {
         return $this->visit->query->all()[$key] ?? null;
+    }
+
+    /**
+     * @template TInput of Data
+     * @param class-string<TInput> $type
+     * @return TInput
+     */
+    public function validatedSlotInput(string $type): Data
+    {
+        if (! $this->slotInput instanceof $type) {
+            throw InvalidSurfaceInput::missing($type, 'slot input');
+        }
+
+        return $this->slotInput;
+    }
+
+    public function tableSlot(): TableSlot
+    {
+        return $this->tableSlot ?? throw InvalidSurfaceInput::missing(self::class, 'table slot');
+    }
+
+    /** @return array<string, mixed> */
+    public function privateSlotFields(string $path): array
+    {
+        if ($this->window === null) {
+            return [];
+        }
+
+        return WindowVisitState::ofVisit($this->visit)->stateFor($this->window->name())->fieldsFor($path);
+    }
+
+    public function chosenTab(string $page): string
+    {
+        $instance = $this->window?->name() ?? $page;
+        $tab = WindowVisitState::ofVisit($this->visit)->stateFor($instance)->fields['tab'] ?? null;
+
+        return is_string($tab) ? $tab : '';
+    }
+
+    public function fullUrlWith(string $key, int $value): string
+    {
+        return $this->visit->fullUrlWithQuery([$key => $value]);
     }
 
     public function routeKey(string $parameter): string|null

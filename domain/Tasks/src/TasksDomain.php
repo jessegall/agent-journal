@@ -4,6 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Tasks;
 
+use Domain\Tasks\Http\Pages\Tasks\Partials\TaskGraphPart;
+
+use Domain\Tasks\Http\Pages\Tasks\Partials\TaskProofsTab;
+
+use Domain\Tasks\Http\Pages\Tasks\Partials\TaskLogsTab;
+
+use Domain\Tasks\Http\Pages\Tasks\Partials\TaskWaitsTab;
+
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Drivers\Contracts\NativePartProvider;
@@ -72,10 +80,11 @@ use Domain\Tasks\Http\Controllers\CreateTaskPageController;
 use Domain\Tasks\Http\Controllers\RemoveTaskWaitPageController;
 use Domain\Tasks\Http\Controllers\SkipTaskWaitPageController;
 use Domain\Tasks\Http\Controllers\StartTaskPageController;
-use Domain\Tasks\Http\Pages\TaskPageBuilder;
-use Domain\Tasks\Http\Pages\TaskPageData;
-use Domain\Tasks\Http\Pages\TasksPageBuilder;
-use Domain\Tasks\Http\Pages\TasksPageData;
+use Domain\Tasks\Http\Pages\Tasks\ShowBuilder as TaskPageBuilder;
+use Domain\Tasks\Http\Pages\Tasks\Show as TaskPageData;
+use Domain\Tasks\Http\Pages\Tasks\IndexBuilder as TasksPageBuilder;
+use Domain\Tasks\Http\Pages\Tasks\Index as TasksPageData;
+use Domain\Tasks\Http\Windows\TasksWindow;
 use Domain\Tasks\Http\Windows\TasksWindowBuilder;
 use Domain\Tasks\Mcp\Resources\TaskResource;
 use Domain\Tasks\Models\Task;
@@ -156,15 +165,15 @@ final class TasksDomain extends Domain implements
     /**
      * The native parts a declared page mounts: a plan's task graph, and a task's Waits, Logs and Proofs tabs.
      *
-     * @return list<string>
+     * @return list<class-string<\App\Http\Components\Component\Component>>
      */
     public function nativeParts(): array
     {
         return [
-            'TaskGraph.vue',
-            'TaskLogsTab.vue',
-            'TaskProofsTab.vue',
-            'TaskWaitsTab.vue',
+            TaskGraphPart::class,
+            TaskLogsTab::class,
+            TaskProofsTab::class,
+            TaskWaitsTab::class,
         ];
     }
 
@@ -183,9 +192,10 @@ final class TasksDomain extends Domain implements
                 ->pageType(TasksPageData::class)
                 ->pageBuilder(TasksPageBuilder::class)
                 ->declaredLayout()
-                ->withWindow(TasksPaneData::class, TasksWindowBuilder::class, 'TasksPane.vue')
+                ->withWindow(TasksWindow::class, TasksWindowBuilder::class, 'TasksPane.vue')
                 ->finish()
                 ->onHome(25)
+                ->withWindowFields('q', 'page', 'state', 'task', 'sort', 'after')
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('create', CreateTaskPageController::class, 'create-task')),
             Page::build()
@@ -198,6 +208,7 @@ final class TasksDomain extends Domain implements
                 ->finish()
                 ->at('{task}')
                 ->inInspector()
+                ->withWindowFields('tab', 'section', 'prerequisite_q', 'logs_before', 'proofs_after', 'passage', 'entry')
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('{task}/start', StartTaskPageController::class, 'start')
                     ->post('{task}/block', BlockTaskPageController::class, 'block')

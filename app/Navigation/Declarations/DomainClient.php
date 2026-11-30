@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Navigation\Declarations;
 
 use App\Agents\Drivers\Contracts\NativePartProvider;
+use App\Http\Components\Component\Component;
 use App\Declarations\Page;
 use App\Declarations\RoutePath;
 use App\Exceptions\FileMissing;
@@ -57,7 +58,7 @@ final readonly class DomainClient
      * @param  list<Page>  $pages
      * @param  list<NavigationItem>  $navigation
      * @param  list<Section>  $sections
-     * @param  list<string>  $nativeParts
+     * @param  list<class-string<Component>>  $nativeParts
      * @param  list<SidebarGroup>  $sidebarGroups
      * @param  list<Menu>  $menus
      * @param  list<MenuItem>  $menuItems
@@ -115,7 +116,7 @@ final readonly class DomainClient
      * @param  list<Page>  $pages
      * @param  list<NavigationItem>  $navigation
      * @param  list<Section>  $sections
-     * @param  list<string>  $nativeParts
+     * @param  list<class-string<Component>>  $nativeParts
      * @param  list<SidebarGroup>  $sidebarGroups
      * @param  list<Menu>  $menus
      * @param  list<MenuItem>  $menuItems
@@ -224,6 +225,51 @@ final readonly class DomainClient
         }
 
         return $file;
+    }
+
+    public function rendererFile(string $path): string
+    {
+        if (preg_match('~\A[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*/[A-Z][A-Za-z0-9]*\z~', $path) !== 1) {
+            throw ClientComponentMissing::outsideOwner($this->key, $path);
+        }
+
+        $code = ProjectCode::ofProcess();
+        $root = $code->projectPathOf($this->rendererRoot());
+        $folder = $root;
+
+        foreach (explode('/', "{$path}.vue") as $name) {
+            $entry = $folder->child($name);
+
+            if (! array_any($code->folder($folder->child('*'))->paths(), fn (FilePath $file) => $file == $entry)) {
+                throw ClientComponentMissing::at($this->key, $entry->relative);
+            }
+
+            $folder = $entry;
+        }
+
+        $parent = $folder->parent();
+        $entries = $code->folder($parent->child('*'))->entries;
+
+        if (! array_any($entries, fn ($entry) => $entry->path == $folder && $entry->isFile())) {
+            throw ClientComponentMissing::at($this->key, $folder->relative);
+        }
+
+        $file = $code->realPathOf($folder);
+
+        if (! str_starts_with($file, $code->realPathOf($root).'/')) {
+            throw ClientComponentMissing::outsideOwner($this->key, $path);
+        }
+
+        return $file;
+    }
+
+    private function rendererRoot(): string
+    {
+        if ($this->namespace === self::CORE_NAMESPACE) {
+            return dirname(__DIR__, 3).'/resources/js';
+        }
+
+        return $this->scriptFolder;
     }
 
     /**

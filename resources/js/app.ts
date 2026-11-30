@@ -6,6 +6,7 @@ import { pressedButtons } from '@/framework/pressedButtons';
 import { components, declaredPages } from '@/generated/ui-manifest';
 import AppSidebarLayout from '@/components/layout/AppSidebarLayout.vue';
 import { followProjectChoice } from '@/composables/useProject';
+import { followWindowState } from '@/framework/windowState';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Journal';
 
@@ -16,6 +17,7 @@ const pagesWithoutShell = new Set(['layout/GuestLayout']);
 
 pressedButtons.watch();
 followProjectChoice();
+followWindowState();
 
 void createInertiaApp({
     // Pages come from the generated manifest, so two domains' components of one name never collide. The manifest

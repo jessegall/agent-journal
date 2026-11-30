@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Data;
 
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Collection\LayoutRowData;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class RulesPaneDataFields

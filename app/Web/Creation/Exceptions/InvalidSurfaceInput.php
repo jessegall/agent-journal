@@ -18,6 +18,11 @@ final class InvalidSurfaceInput extends LogicException
         return new self("The admitted visit supplies no value for {$type}::{$field}.");
     }
 
+    public static function structuralKey(string $type, string $key): self
+    {
+        return new self("The structural payload for {$type} cannot supply {$key}.");
+    }
+
     public static function copy(string $copy): self
     {
         return new self("The window copy {$copy} must be twelve lowercase hexadecimal digits.");

@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Web\Types;
 
-use App\Web\Creation\Contracts\PageBuilder;
-use Illuminate\Http\Request;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Web\Creation\Contracts\ContextPageBuilder;
+use App\Web\Creation\SurfaceContext;
 
-final class BookPageBuilder implements PageBuilder
+final class BookPageBuilder implements ContextPageBuilder
 {
     private int $buildCount = 0;
 
-    public function build(Request $visit): BookData
+    public function build(SurfaceContext $context): BookBuiltPage
     {
-        $this->buildCount++;
+            $this->buildCount++;
 
-        return BookData::from(['title' => $visit->getPathInfo().' #'.$this->buildCount]);
+        return BookBuiltPage::from([
+            'key' => 'book',
+            'title' => $context->visit()->getPathInfo().' #'.$this->buildCount,
+            'root' => LayoutPartData::build()->asText()->key('title')->value('Book')->finish(),
+        ]);
     }
 }

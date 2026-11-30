@@ -7,8 +7,8 @@ namespace Domain\Chat\Tests\Routes;
 use App\Web\Creation\PageFactory;
 use App\Web\Creation\WindowFactory;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Data\ChatWindowData;
-use Domain\Chat\Http\Pages\ChatPageData;
+use Domain\Chat\Http\Pages\Chats\Show as ChatPageData;
+use Domain\Chat\Http\Windows\ChatWindow;
 use Domain\Chat\Http\Windows\ChatWindowBuilder;
 use Illuminate\Http\Request;
 use Inertia\Testing\AssertableInertia;
@@ -31,19 +31,19 @@ final class ConversationGetTest extends GuardedRouteEntryTestCase
         $windows = $this->app->make(WindowFactory::class);
         $pages = $this->app->make(PageFactory::class);
 
-        $this->assertSame(ChatWindowBuilder::class, $windows->builderFor(ChatWindowData::class));
+        $this->assertSame(ChatWindowBuilder::class, $windows->builderFor(ChatWindow::class));
         $this->assertFalse($windows->hasBuilderFor(ChatPageData::class));
-        $this->assertFalse($pages->hasBuilderFor(ChatWindowData::class));
+        $this->assertFalse($pages->hasBuilderFor(ChatWindow::class));
 
-        $window = $windows->create(ChatWindowData::class, Request::create('/'));
-        $this->assertSame(ChatWindowData::class, $window::class);
-        $this->assertSame([], $window->agents);
+        $window = $windows->create(ChatWindow::class, Request::create('/'));
+        $this->assertSame(ChatWindow::class, $window::class);
+        $this->assertSame([], $window->props->agents);
 
         $this->actingAs($journal->ownerUser())->get(route('chat.conversation'))->assertInertia(
             fn (AssertableInertia $page) => $page->component('layout/DeclaredLayout')
                 ->where('page.status', 'ready')
                 ->where('page.data.root.style', 'full')
-                ->where('page.data.root.children.0.native.component', 'chat/ChatPart')
+                ->where('page.data.root.children.0.native.renderer', 'chat:pages/chat/ChatPart')
                 ->has('page.data.root.children.0.native.props.agents')
                 ->missing('page.data.shown'),
         );

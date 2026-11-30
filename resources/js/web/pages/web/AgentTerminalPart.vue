@@ -7,6 +7,7 @@ import TerminalHeader from '@library/TerminalHeader';
 import { useTerminalController } from '@library/terminalController';
 import type { TerminalWindowData } from '@/types/generated';
 import { home } from '@/routes';
+import { setWindowFields } from '@/framework/windowState';
 import { computed, ref, toRef } from 'vue';
 
 /**
@@ -24,7 +25,10 @@ const ownerLabel = ref('Watching');
 const backAction = {
     key: 'back',
     label: 'Back to agent chat',
-    run: () => router.visit(home.url({ query: { agent: data.value.agentId } })),
+    run: () => {
+        setWindowFields('chat.conversation', { agent: data.value.agentId, inbox: undefined });
+        router.visit(home.url());
+    },
 };
 </script>
 

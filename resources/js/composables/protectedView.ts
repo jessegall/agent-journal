@@ -1,6 +1,7 @@
 import { router, usePage } from '@inertiajs/vue3';
 import { useAppContext } from '@/framework/appContext';
 import type { ActiveVisit, PendingVisit } from '@inertiajs/core';
+import { HttpCancelledError, interceptors } from '@inertiajs/core';
 import { ref } from 'vue';
 
 /**
@@ -13,7 +14,14 @@ export const protectedViewGeneration = ref(0);
  * What one visit asked for: the props it requested (none named means every prop), for which user and page, and the
  * generation it started in.
  */
-type VisitScope = { props: string[]; userId: string | undefined; url: string; generation: number };
+type VisitScope = {
+    props: string[];
+    userId: string | undefined;
+    url: string;
+    generation: number;
+    selections: Map<string, string>;
+    visitId?: string;
+};
 
 /**
  * A prop is revealed by the last successful visit that requested it, in the scope it was asked in.
@@ -23,6 +31,30 @@ const revealed = ref(new Map<string, VisitScope>());
 const EVERY_PROP = '*';
 
 const started = new Map<string, VisitScope>();
+const discarded = new Set<string>();
+const latestVisit = new Map<string, string>();
+let selectionOf = (_prop: string): string => '';
+
+export function protectVisitResponses(selection: (prop: string) => string): void {
+    selectionOf = selection;
+    interceptors.onVisitResponse((visit, response) => {
+        const scope = started.get(visit.id);
+        const beforeUpdate = visit.onBeforeUpdate;
+        const rejectStale = () => {
+            if (scope !== undefined && !scope.props.includes(EVERY_PROP) && (!hasSameScope(scope) || !isLatest(scope))) {
+                discarded.add(visit.id);
+                throw new HttpCancelledError();
+            }
+        };
+        rejectStale();
+        visit.onBeforeUpdate = (page) => {
+            rejectStale();
+            beforeUpdate(page);
+        };
+
+        return response;
+    });
+}
 
 /**
  * The generation the page's last answered visit started in.
@@ -41,9 +73,10 @@ function currentScope(props: string[]): VisitScope {
 
     return {
         props,
-        userId: useAppContext().viewer.value.id,
+        userId: useAppContext().viewer.value?.id,
         url: pageAddressOf(page.url),
         generation: protectedViewGeneration.value,
+        selections: new Map(props.map((prop) => [prop, selectionOf(prop)])),
     };
 }
 
@@ -66,7 +99,12 @@ export function pageAddressOf(url: string): string {
 function hasSameScope(scope: VisitScope): boolean {
     const now = currentScope([]);
 
-    return scope.userId === now.userId && scope.url === now.url && scope.generation === now.generation;
+    return scope.userId === now.userId && scope.url === now.url && scope.generation === now.generation
+        && [...scope.selections].every(([prop, value]) => selectionOf(prop) === value);
+}
+
+function isLatest(scope: VisitScope): boolean {
+    return scope.visitId === undefined || scope.props.every((prop) => latestVisit.get(prop) === scope.visitId);
 }
 
 router.on('before', () => {
@@ -75,14 +113,17 @@ router.on('before', () => {
 });
 router.on('start', (event: CustomEvent<{ visit: PendingVisit }>) => {
     const visit = event.detail.visit;
-    started.set(visit.id, currentScope(visit.only.length === 0 ? [EVERY_PROP] : visit.only));
+    const props = visit.only.length === 0 ? [EVERY_PROP] : visit.only;
+    props.forEach((prop) => latestVisit.set(prop, visit.id));
+    started.set(visit.id, { ...currentScope(props), visitId: visit.id });
 });
 router.on('finish', (event: CustomEvent<{ visit: ActiveVisit }>) => {
     const visit = event.detail.visit;
     const scope = started.get(visit.id);
     started.delete(visit.id);
 
-    if (scope === undefined || !visit.completed || visit.cancelled || visit.interrupted) {
+    if (discarded.delete(visit.id) || scope === undefined || !visit.completed
+        || visit.cancelled || visit.interrupted || !isLatest(scope)) {
         return;
     }
 
@@ -92,8 +133,14 @@ router.on('finish', (event: CustomEvent<{ visit: ActiveVisit }>) => {
         return;
     }
 
-    // The answer is installed now: what it reveals is for the user and page it installed.
     const answered = currentScope(scope.props);
+
+    if (scope.userId !== answered.userId || [...scope.selections].some(
+        ([prop, fingerprint]) => answered.selections.get(prop) !== fingerprint,
+    )) {
+        return;
+    }
+
     const next = new Map(revealed.value);
     answered.props.forEach((prop) => next.set(prop, answered));
     revealed.value = next;
@@ -152,6 +199,7 @@ export function clearProtectedViews(): void {
 export function purge(): void {
     clearProtectedViews();
     revealed.value = new Map();
+    latestVisit.clear();
     purgers.forEach((purger) => purger());
 }
 

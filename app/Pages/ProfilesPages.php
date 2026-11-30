@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Http\Pages\Accounts\Partials\AddAccountPart;
+
+use App\Http\Pages\Accounts\Partials\Reader;
+use App\Http\Pages\Accounts\Resolvers\SelectedAccountReader;
+use App\Web\Declarations\ComponentSlot;
 use App\Accounts\AccountOwnerCheck;
 use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\AccountMonthCostData;
@@ -53,15 +58,15 @@ use App\Http\Controllers\StartSignInController;
 use App\Http\Controllers\SubmitSignInCodeController;
 use App\Http\Loaders\Accounts\StartAccountsLoader;
 use App\Http\Loaders\Profiles\SignInReceiptLoader;
-use App\Http\Pages\AccountsPageBuilder;
-use App\Http\Pages\AccountsPageData;
-use App\Http\Pages\ProfilePageBuilder;
-use App\Http\Pages\ProfilePageData;
-use App\Http\Pages\ProfilesPageBuilder;
-use App\Http\Pages\ProfilesPageData;
+use App\Http\Pages\Accounts\IndexBuilder as AccountsPageBuilder;
+use App\Http\Pages\Accounts\Index as AccountsPageData;
+use App\Http\Pages\Profiles\ShowBuilder as ProfilePageBuilder;
+use App\Http\Pages\Profiles\Show as ProfilePageData;
+use App\Http\Pages\Profiles\IndexBuilder as ProfilesPageBuilder;
+use App\Http\Pages\Profiles\Index as ProfilesPageData;
 use App\Http\Pages\Resolvers\AccountNoticesSection;
-use App\Http\Pages\StartAccountPageBuilder;
-use App\Http\Pages\StartAccountPageData;
+use App\Http\Pages\Accounts\StartBuilder as StartAccountPageBuilder;
+use App\Http\Pages\Accounts\Start as StartAccountPageData;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Contracts\SectionProvider;
@@ -89,13 +94,12 @@ final class ProfilesPages implements NativePartProvider, NavigationProvider, Pag
      * The native parts the Accounts layout mounts: the account list with its setup, sign-in and recovery, and the
      * add-account wizard its Add account action opens.
      *
-     * @return list<string>
+     * @return list<class-string<\App\Http\Components\Component\Component>>
      */
     public function nativeParts(): array
     {
         return [
-            'AccountsWindow.vue',
-            'AddAccountPart.vue',
+            AddAccountPart::class,
         ];
     }
 
@@ -110,6 +114,7 @@ final class ProfilesPages implements NativePartProvider, NavigationProvider, Pag
                 ->pageBuilder(AccountsPageBuilder::class)
                 ->declaredLayout()
                 ->finish()
+                ->withComponentSlots(new ComponentSlot('reader', 'accounts_reader', Reader::class, SelectedAccountReader::class))
                 ->loaders(fn (PageLoaders $loaders) => $loaders
                     ->add('sign-in-receipt', SignInReceiptLoader::class)
                     ->add('start-accounts', StartAccountsLoader::class))

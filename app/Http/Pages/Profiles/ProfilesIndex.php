@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Profiles;
 
+use App\Http\Pages\Page;
+
 use App\Models\Profiles\Profile;
-use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\EmptyListState;
-use App\Support\Layout\LayoutBackData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\ListPage;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\List\EmptyListState;
+use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\List\ListPage;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -18,14 +20,14 @@ use Spatie\LaravelData\Optional;
  * beneath, its reader beside it, and an informational empty state when there are none. Only the key, label and
  * description are read for the list.
  */
-final readonly class ProfilesIndex extends ProfilesPage
+final readonly class ProfilesIndex extends Page
 {
     private const int ROWS = 100;
 
     /**
      * @param  list<LayoutPartData>  $reader  the opened profile's reader, none for the index address
      */
-    public function of(string $selectedKey, array $reader): DeclaredLayoutData
+    public function of(string $selectedKey, array $reader): LayoutTree
     {
         $profiles = Profile::findListed(self::ROWS);
 

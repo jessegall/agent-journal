@@ -7,19 +7,19 @@ namespace Domain\Plans\Http\Pages\Plans;
 use App\Http\Pages\CreationDialog;
 use App\Navigation\Contracts\DraftProducers;
 use App\Settings\Enums\ActionMethod;
-use App\Support\Layout\Contracts\ProjectField;
-use App\Support\Layout\Contracts\ProjectRowLabel;
-use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\EmptyListState;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutBackData;
-use App\Support\Layout\LayoutFieldData;
-use App\Support\Layout\LayoutFormData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutProgressData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\ListPage;
-use App\Support\Layout\ListPaging;
+use App\Http\Components\Layout\Contracts\ProjectField;
+use App\Http\Components\Layout\Contracts\ProjectRowLabel;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\List\EmptyListState;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Progress\LayoutProgressData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\List\ListPage;
+use App\Http\Components\List\ListPaging;
 use App\Web\Enums\ReaderWidth;
 use Domain\Plans\Contracts\PlanResolver;
 use Domain\Plans\Data\PlanCardData;
@@ -47,7 +47,7 @@ final readonly class PlansIndex extends PlansPage
     /**
      * @param  list<LayoutPartData>  $reader  the opened plan or task, none for the index address
      */
-    public function of(PlanFiltersData $filters, array $reader): DeclaredLayoutData
+    public function of(PlanFiltersData $filters, array $reader): LayoutTree
     {
         $page = $this->plans->list($filters->toDomain());
         $settled = $filters->onPage($page->page);

@@ -8,9 +8,9 @@ use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDestination;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Data\ProjectData;
-use App\Support\Layout\LayoutFieldData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\ProjectField;
+use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Field\ProjectField;
 use App\Values\ProjectSelection;
 use PHPUnit\Framework\TestCase;
 

@@ -15,39 +15,31 @@ vi.mock('@inertiajs/vue3', async (actual) => ({
 const { default: GuestLayout } = await import('./GuestLayout.vue');
 
 describe('the guest layout', () => {
-    it('names the tab and draws its page at full height outside the shell', () => {
+    it('gives the guest page a title and passes the initial values to the form', async () => {
         const view = mount(GuestLayout, {
             props: {
                 title: 'Sign in',
                 page: {
-                    root: {
-                        tag: 'box',
-                        key: 'sign-in',
-                        style: 'full',
-                        size: null,
-                        text: null,
-                        detail: null,
-                        rows: [],
-                        tabs: [],
-                        children: [
-                            {
-                                tag: 'text',
-                                key: 'sign-in-part',
-                                style: 'plain',
-                                size: null,
-                                text: 'Sign in',
-                                detail: null,
-                                rows: [],
-                                tabs: [],
-                                children: [],
-                            },
-                        ],
+                    key: 'sign-in',
+                    title: 'Sign in',
+                    renderer: 'login:pages/login/Show',
+                    body: {
+                        key: 'form',
+                        renderer: 'web:pages/login/partials/SignInForm',
+                        props: {
+                            email: 'sample@example.test',
+                            password: 'local-test-password',
+                            shouldRemember: false,
+                        },
                     },
                 },
             },
         });
 
         expect(view.get('[data-head]').text()).toBe('Sign in');
-        expect(view.get('[data-layout-box="full"]').text()).toBe('Sign in');
+        await vi.waitFor(() => expect(view.get('input[name="email"]').element).toHaveProperty(
+            'value',
+            'sample@example.test',
+        ));
     });
 });

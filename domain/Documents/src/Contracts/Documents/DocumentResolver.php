@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Contracts\Documents;
 
 use App\Data\Pages\RecordCard;
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Collection\LayoutRowData;
 use App\Support\TextSelection;
 use App\Text\Exceptions\SectionMissing;
 use Domain\Documents\Data\DocumentFilters;

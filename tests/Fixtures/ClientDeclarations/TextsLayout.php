@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations;
 
-use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Layout\LayoutPartData;
 
 /**
  * A test domain page's layout: each of its texts as a plain line.
@@ -15,7 +15,7 @@ final readonly class TextsLayout
     /**
      * @param  list<string>  $texts
      */
-    public static function of(string $key, array $texts): DeclaredLayoutData
+    public static function of(string $key, array $texts): LayoutTree
     {
         $lines = array_map(
             fn (string $text, int $index) => LayoutPartData::build()->asText()->key("text-{$index}")->value($text)->finish(),
@@ -23,7 +23,7 @@ final readonly class TextsLayout
             array_keys($texts),
         );
 
-        return DeclaredLayoutData::build()
+        return LayoutTree::build()
             ->root(LayoutPartData::build()->asBox()->key($key)->style('stack')->children(...$lines)->finish())
             ->finish();
     }

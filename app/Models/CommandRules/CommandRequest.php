@@ -54,7 +54,6 @@ final class CommandRequest extends JournalModel implements ProjectOwned, Readabl
 {
     use BoundedReads;
     use HasActorColumns;
-    use HasActorColumns;
     use Linkable;
     use ProjectMembership;
 
@@ -161,6 +160,20 @@ final class CommandRequest extends JournalModel implements ProjectOwned, Readabl
     public static function findLockedForChange(string $id): self
     {
         return self::query()->with('project')->whereKey($id)->lockForUpdate()->sole();
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function withOperation(Builder $query, string $operation): void
+    {
+        $query->where('operation', $operation);
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function withStatus(Builder $query, RequestStatus $status): void
+    {
+        $query->where('status', $status);
     }
 
     /**

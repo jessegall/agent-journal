@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Ui;
 
 use App\Navigation\Enums\Icon;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\RecordCard;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Record\RecordCard;
 use Tests\TestCase;
 
 /**

@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
+use App\Http\Pages\ProcessRuns\Partials\RunView;
+
+use App\Http\Pages\Requests\Partials\RequestWindow;
+
 use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\CommandRules\Enums\AdmissionRefusalCode;
 use App\CommandRules\Enums\AnalysisLimit;
@@ -51,16 +55,26 @@ use App\Http\Controllers\RestoreRulePageController;
 use App\Http\Controllers\RetireRulePageController;
 use App\Http\Controllers\StopRunPageController;
 use App\Http\Controllers\VerifyRestoredOutputPageController;
-use App\Http\Pages\ProcessRuns\RunOutcomePageData;
-use App\Http\Pages\RequestListPageBuilder;
-use App\Http\Pages\RequestListPageData;
-use App\Http\Pages\RequestPageBuilder;
-use App\Http\Pages\RequestPageData;
-use App\Http\Pages\RunListPageBuilder;
-use App\Http\Pages\RunListPageData;
-use App\Http\Pages\RunOutcomePageBuilder;
-use App\Http\Pages\RunPageBuilder;
-use App\Http\Pages\RunPageData;
+use App\Http\Pages\ProcessRuns\Outcome as RunOutcomePageData;
+use App\Http\Pages\Requests\Index;
+use App\Http\Pages\Requests\IndexBuilder;
+use App\Http\Pages\Requests\Partials\BundleApprovals;
+use App\Http\Pages\Requests\Partials\RequestTable;
+use App\Http\Pages\Requests\Partials\RequestTableViewData;
+use App\Http\Pages\Requests\Partials\Rules;
+use App\Http\Pages\Requests\Partials\TableKeys;
+use App\Http\Pages\Requests\Resolvers\BundleApprovalsReader;
+use App\Http\Pages\Requests\Resolvers\RequestSort;
+use App\Http\Pages\Requests\Resolvers\RequestTableInput;
+use App\Http\Pages\Requests\Resolvers\RequestTableSlotReader;
+use App\Http\Pages\Requests\Resolvers\RulesReader;
+use App\Http\Pages\Requests\ShowBuilder as RequestPageBuilder;
+use App\Http\Pages\Requests\Show as RequestPageData;
+use App\Http\Pages\ProcessRuns\IndexBuilder as RunListPageBuilder;
+use App\Http\Pages\ProcessRuns\Index as RunListPageData;
+use App\Http\Pages\ProcessRuns\OutcomeBuilder as RunOutcomePageBuilder;
+use App\Http\Pages\ProcessRuns\ShowBuilder as RunPageBuilder;
+use App\Http\Pages\ProcessRuns\Show as RunPageData;
 use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Enums\Icon;
@@ -105,6 +119,8 @@ use App\Profiles\Data\Pages\DeclarationData;
 use App\Profiles\Data\ProposalData;
 use App\Records\Contracts\TypeProvider;
 use App\Records\Enums\RecordRole;
+use App\Web\Declarations\ComponentSlot;
+use App\Web\Declarations\TableSlot;
 
 /**
  * The project owner's review of command classification: the requests by
@@ -117,14 +133,13 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
      * The native parts the process layouts mount: the bundle activations of the review list, one request's review and
      * one run's live cards with their streamed output.
      *
-     * @return list<string>
+     * @return list<class-string<\App\Http\Components\Component\Component>>
      */
     public function nativeParts(): array
     {
         return [
-            'BundleApprovals.vue',
-            'RequestWindow.vue',
-            'RunView.vue',
+            RequestWindow::class,
+            RunView::class,
         ];
     }
 
@@ -160,6 +175,10 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
             ProposalData::class,
             ReaderProofData::class,
             RequestRowData::class,
+            RequestTableViewData::class,
+            RequestTableInput::class,
+            TableKeys::class,
+            RequestSort::class,
             RequestWindowData::class,
             RunOutcomeSummaryData::class,
             RunRowData::class,
@@ -237,10 +256,21 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
             ->key('command-requests')
             ->title('Command review')
             ->icon(Icon::Rules)
-            ->pageType(RequestListPageData::class)
-            ->pageBuilder(RequestListPageBuilder::class)
+            ->pageType(Index::class)
+            ->pageBuilder(IndexBuilder::class)
             ->declaredLayout()
             ->finish()
+            ->withComponentSlots(
+                new ComponentSlot(
+                    'requests',
+                    'review_requests',
+                    RequestTable::class,
+                    RequestTableSlotReader::class,
+                    new TableSlot(25, 10_000, 'requests_search', 'requests_status', 'requests_sort', 'requests_page'),
+                ),
+                new ComponentSlot('rules', 'review_rules', Rules::class, RulesReader::class),
+                new ComponentSlot('bundles', 'review_bundles', BundleApprovals::class, BundleApprovalsReader::class),
+            )
             ->actions(fn (PageActions $actions) => $actions
                 ->post('bundles/approval', ApproveBundlePageController::class, 'approve-rule-bundle'));
     }

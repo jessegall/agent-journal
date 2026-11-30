@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Types;
 
+use App\Http\Components\Component\Component;
+use App\Http\Components\Component\ComponentRenderers;
 use App\Reflection\SourceNodeAttributes;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
@@ -11,11 +13,19 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Hidden as DataHidden;
 use Spatie\LaravelTypeScriptTransformer\LaravelData\Transformers\DataClassTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Spatie\TypeScriptTransformer\Data\TransformationContext;
 use Spatie\TypeScriptTransformer\PhpNodes\PhpClassNode;
 use Spatie\TypeScriptTransformer\PhpNodes\PhpPropertyNode;
+use Spatie\TypeScriptTransformer\Transformed\Transformed;
+use Spatie\TypeScriptTransformer\Transformed\Untransformable;
 use Spatie\TypeScriptTransformer\TypeResolvers\Data\ParsedClass;
 use Spatie\TypeScriptTransformer\TypeResolvers\Data\ParsedNameAndType;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptProperty;
+use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptIdentifier;
+use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptLiteral;
+use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptNode;
+use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptObject;
+use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptRaw;
 
 /**
  * Turns the Data classes marked #[TypeScript] into TypeScript types, and keeps a property marked with Laravel Data's
@@ -23,6 +33,46 @@ use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptProperty;
  */
 final class HiddenAwareDataTransformer extends DataClassTransformer
 {
+    public function transform(PhpClassNode $phpClassNode, TransformationContext $context): Transformed|Untransformable
+    {
+        if ($phpClassNode->getReflection(Component::class)) {
+            $context = new TransformationContext(
+                TypeOwners::symbolOf($phpClassNode->getName()),
+                $context->nameSpaceSegments,
+                $context->optional,
+            );
+        }
+
+        return parent::transform($phpClassNode, $context);
+    }
+
+    protected function getTypeScriptNode(
+        PhpClassNode $phpClassNode,
+        TransformationContext $context,
+        ParsedClass|null $parsedClass = null,
+    ): TypeScriptNode {
+        $class = $phpClassNode->getName();
+
+        if ($class === Component::class) {
+            return new TypeScriptRaw("import('../component-nodes').ComponentNode");
+        }
+
+        $node = parent::getTypeScriptNode($phpClassNode, $context, $parsedClass);
+
+        if (! $node instanceof TypeScriptObject
+            || $phpClassNode->isAbstract() || ! is_subclass_of($class, Component::class)) {
+            return $node;
+        }
+
+        foreach ($node->properties as $property) {
+            if ($property->name instanceof TypeScriptIdentifier && $property->name->getName() === 'renderer') {
+                $property->type = new TypeScriptLiteral(ComponentRenderers::registered()->wireKey($class));
+            }
+        }
+
+        return $node;
+    }
+
     protected function shouldTransform(PhpClassNode $phpClassNode): bool
     {
         return parent::shouldTransform($phpClassNode)

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Connections;
 
-use App\Connections\Data\FilePaneData;
 use App\Connections\Data\FileWindowData;
 use App\Connections\Enums\FileWindowStatus;
 use App\Connections\Layout\LayoutBodyData;
 use App\Http\Pages\Connections\FilesShow;
-use App\Http\Pages\FilePageBuilder;
-use App\Http\Pages\FilePageData;
+use App\Http\Pages\Connections\FileBuilder as FilePageBuilder;
+use App\Http\Pages\Connections\File as FilePageData;
+use App\Http\Windows\FileWindow;
 use App\Http\Windows\FileWindowBuilder;
-use App\Support\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutPartData;
 use App\Web\Creation\PageFactory;
 use App\Web\Creation\WindowFactory;
 use Illuminate\Http\Request;
@@ -35,7 +35,7 @@ final class FileGetTest extends GuardedRouteEntryTestCase
         $factory = new PageFactory($this->app);
         $factory->register(FilePageData::class, FilePageBuilder::class);
 
-        $root = $factory->create(FilePageData::class, Request::create('/connections/file?path=notes%2Fentry.md'))->layout()->root;
+        $root = $factory->create(FilePageData::class, Request::create('/connections/file?path=notes%2Fentry.md'))->root;
 
         $this->assertSame(['none'], array_map(fn (LayoutPartData $part) => $part->key, $root->children));
         $this->assertSame('empty', $root->children[0]->style);
@@ -49,7 +49,7 @@ final class FileGetTest extends GuardedRouteEntryTestCase
         $offline = $layout->of($this->file(FileWindowStatus::Offline, Optional::create()))->root;
 
         $this->assertSame('markdown', $markdown->children[0]->children[0]->key);
-        $this->assertSame('connections/FileLinesPart', $code->children[0]->toArray()['native']['component']);
+        $this->assertSame('connections:connections/pages/connections/FileLinesPart', $code->children[0]->toArray()['native']['renderer']);
         $this->assertSame('retry', $offline->children[0]->style);
     }
 
@@ -57,8 +57,8 @@ final class FileGetTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner();
         $factory = new WindowFactory($this->app);
-        $factory->register(FilePaneData::class, FileWindowBuilder::class);
-        $pane = $factory->create(FilePaneData::class, Request::create('/?path=notes%2Fentry.md'));
+        $factory->register(FileWindow::class, FileWindowBuilder::class);
+        $pane = $factory->create(FileWindow::class, Request::create('/?path=notes%2Fentry.md'))->props;
 
         $this->assertSame('notes/entry.md', $pane->path);
         $this->assertSame(route('connections.file', ['path' => $pane->path], false), $pane->fullUrl);

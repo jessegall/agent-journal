@@ -4,22 +4,24 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents;
 
+use App\Http\Pages\Page;
+
 use App\Http\Pages\CreationDialog;
 use App\Navigation\Contracts\DraftProducers;
 use App\Navigation\Contracts\RecordMenus;
 use App\Settings\Enums\ActionMethod;
-use App\Support\Layout\Contracts\ProjectField;
-use App\Support\Layout\Contracts\ProjectRowLabel;
-use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\EmptyListState;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutBackData;
-use App\Support\Layout\LayoutFieldData;
-use App\Support\Layout\LayoutFormData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\ListPage;
-use App\Support\Layout\ListPaging;
+use App\Http\Components\Layout\Contracts\ProjectField;
+use App\Http\Components\Layout\Contracts\ProjectRowLabel;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\List\EmptyListState;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\List\ListPage;
+use App\Http\Components\List\ListPaging;
 use App\Values\ProjectOwner;
 use Domain\Documents\Data\DocumentFilters;
 use Domain\Documents\Data\PublicationCard;
@@ -34,7 +36,7 @@ use Spatie\LaravelData\Optional;
  * by number, paging and a dialog to file a document or a report. An empty library says whether the search or a fresh
  * journal is why.
  */
-final readonly class DocumentsIndex extends DocumentsPage
+final readonly class DocumentsIndex extends Page
 {
     public function __construct(
         private RecordMenus $menus,
@@ -49,7 +51,7 @@ final readonly class DocumentsIndex extends DocumentsPage
         PublicationList|null $documents,
         PublicationList|null $reports,
         LayoutPartData ...$reader,
-    ): DeclaredLayoutData {
+    ): LayoutTree {
         $rows = [];
 
         if ($documents !== null) {
