@@ -84,6 +84,7 @@ final class CommentsDomain extends Domain implements
                 ListCommentsPayload::class,
                 RecordReadsData::class,
                 RecordCommentsPartData::class,
+                RecordComments::class,
             )
             ->build();
     }

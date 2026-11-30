@@ -5,6 +5,9 @@ import { useHostProp } from '@/framework/hostProp';
 import { useSlotPath } from '@/framework/slotPath';
 import { useViewInstance } from '@/framework/useWindowQuery';
 import { setSlotFields } from '@/framework/windowState';
+import Button from '@/components/library/Button.vue';
+import Input from '@/components/library/Input.vue';
+import Select from '@/components/library/Select.vue';
 import type { RequestSort, RequestsPartialsRequestTable } from '@/generated/types/processes';
 
 const props = defineProps<{ node: RequestsPartialsRequestTable }>();
@@ -52,12 +55,13 @@ function sortBy(sort: RequestSort): void {
     change({ [keys.value.sort]: sort, [paging.value.parameter]: null });
 }
 
-function setStatus(event: Event): void {
-    const select = event.currentTarget;
+const statusOptions = computed(() => [
+    { value: '', label: 'All states' },
+    ...view.value.statuses.map((status) => ({ value: status, label: status.replaceAll('_', ' ') })),
+]);
 
-    if (select instanceof HTMLSelectElement) {
-        change({ [keys.value.status]: select.value, [paging.value.parameter]: null });
-    }
+function setStatus(status: string | null): void {
+    change({ [keys.value.status]: status, [paging.value.parameter]: null });
 }
 </script>
 
@@ -70,19 +74,14 @@ function setStatus(event: Event): void {
         })">
             <label class="flex flex-col gap-1">
                 Exact operation
-                <input v-model="search" type="search" maxlength="120" class="rounded border px-2 py-1" />
+                <Input v-model="search" type="search" maxlength="120" :invalid="errorFor(keys.search) !== undefined" />
                 <span v-if="errorFor(keys.search)" role="alert">{{ errorFor(keys.search) }}</span>
             </label>
             <label class="flex flex-col gap-1">
                 State
-                <select :value="filters.status ?? ''" class="rounded border px-2 py-1" @change="setStatus">
-                    <option value="">All states</option>
-                    <option v-for="status in view.statuses" :key="status" :value="status">
-                        {{ status.replaceAll('_', ' ') }}
-                    </option>
-                </select>
+                <Select :model-value="filters.status ?? ''" :options="statusOptions" @update:model-value="setStatus" />
             </label>
-            <button type="submit" class="rounded border px-3 py-1">Search</button>
+            <Button type="submit" variant="bordered">Search</Button>
         </form>
         <p v-if="view.rows.length === 0" class="text-text-3">
             {{ view.hasRequests ? 'No requests match these filters.' : 'No command request is waiting.' }}
@@ -92,9 +91,9 @@ function setStatus(event: Event): void {
                 <thead>
                     <tr>
                         <th scope="col" class="p-2">
-                            <button type="button" @click="sortBy(filters.sort === 'operation' ? 'newest' : 'operation')">
+                            <Button variant="word" @click="sortBy(filters.sort === 'operation' ? 'newest' : 'operation')">
                                 Operation
-                            </button>
+                            </Button>
                         </th>
                         <th scope="col" class="p-2">Command</th>
                         <th scope="col" class="p-2">State</th>
@@ -113,17 +112,17 @@ function setStatus(event: Event): void {
         </div>
         <nav class="flex flex-wrap items-center gap-2" aria-label="Request pages">
             <span>{{ view.total }} requests · Page {{ paging.page }} of {{ paging.lastPage }}</span>
-            <button type="button" :disabled="paging.page <= 1" @click="change({ [paging.parameter]: paging.page - 1 })">
+            <Button size="sm" :disabled="paging.page <= 1" @click="change({ [paging.parameter]: paging.page - 1 })">
                 Previous
-            </button>
-            <button type="button" :disabled="paging.page >= paging.lastPage"
+            </Button>
+            <Button size="sm" :disabled="paging.page >= paging.lastPage"
                 @click="change({ [paging.parameter]: paging.page + 1 })">
                 Next
-            </button>
-            <button type="button" :disabled="paging.page >= paging.lastPage"
+            </Button>
+            <Button size="sm" :disabled="paging.page >= paging.lastPage"
                 @click="change({ [paging.parameter]: paging.lastPage })">
                 Last
-            </button>
+            </Button>
         </nav>
         <p v-if="errorFor(paging.parameter)" role="alert">{{ errorFor(paging.parameter) }}</p>
     </section>

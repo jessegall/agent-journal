@@ -107,8 +107,8 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
 
                 foreach ($page->componentSlots as $slot) {
                     if (! $owner->owns($slot->reader) || ! $owner->owns($slot->type)
-                        || ! is_subclass_of($slot->reader, SlotReader::class)
-                        || ! is_subclass_of($slot->type, Component::class)) {
+                        || ! Reflector::of($slot->reader)->implements(SlotReader::class)
+                        || ! Reflector::of($slot->type)->isSubclassOf(Component::class)) {
                         throw InvalidSurfacePolicy::at($slot->path, 'The page must own the component and reader.');
                     }
                 }

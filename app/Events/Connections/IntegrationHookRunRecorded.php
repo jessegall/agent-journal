@@ -12,5 +12,5 @@ use App\Connections\Integrations\Enums\HookRunStatus;
  */
 final readonly class IntegrationHookRunRecorded implements ConnectionEvent, IntegrationEvent
 {
-    public function __construct(public string $runId, public string $accountId, public HookRunStatus $state) {}
+    public function __construct(public string $runId, public string $accountId, public HookRunStatus $status) {}
 }

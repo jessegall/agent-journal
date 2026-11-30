@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('module', 64);
             $table->string('script', 64);
             $table->foreignUlid('account_id')->constrained('integration_accounts')->restrictOnDelete();
-            $table->string('state', 16);
+            $table->string('status', 16);
             $table->string('reason', 500)->nullable();
             $table->timestampsTz();
         });

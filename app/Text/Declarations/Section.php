@@ -10,6 +10,7 @@ use App\Http\Components\Component\Component;
 use App\Navigation\Contracts\SectionResolver;
 use App\Navigation\Declarations\DomainClient;
 use App\Profiles\Enums\SlotContextType;
+use App\Support\Reflector;
 use App\Text\Exceptions\InvalidSectionDeclaration;
 use Spatie\LaravelData\Data;
 
@@ -80,7 +81,7 @@ final class Section
     ): self {
         $section = self::make($key, $title, $slot, $takes, $resolver, DomainClient::DECLARED_LAYOUT);
 
-        if (! is_subclass_of($section->dataClass, Component::class)) {
+        if (! Reflector::of($section->dataClass)->isSubclassOf(Component::class)) {
             throw InvalidSectionDeclaration::readerReturnsNoLayout($key, $resolver);
         }
 

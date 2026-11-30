@@ -12,5 +12,5 @@ use App\Connections\Integrations\Enums\CandidateStatus;
  */
 final readonly class IntegrationCandidateChanged implements ConnectionEvent, IntegrationEvent
 {
-    public function __construct(public string $candidateId, public CandidateStatus $state) {}
+    public function __construct(public string $candidateId, public CandidateStatus $status) {}
 }

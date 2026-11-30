@@ -78,7 +78,7 @@ final class IntegrationSecretsTest extends TestCase
 
         $this->app->make(IntegrationCandidates::class)->recover($candidate, $attempt);
 
-        $this->assertSame(CandidateStatus::Staged, $candidate->fresh()?->state);
+        $this->assertSame(CandidateStatus::Staged, $candidate->fresh()?->status);
         $this->assertSame(AttemptPhase::Exchanging, $attempt->fresh()?->phase);
     }
 
@@ -89,7 +89,7 @@ final class IntegrationSecretsTest extends TestCase
         $this->app->make(IntegrationCandidates::class)->recover($candidate, $attempt);
 
         $this->assertSame(AttemptPhase::Uncertain, $attempt->fresh()?->phase);
-        $this->assertSame(CandidateStatus::Cleanup, $candidate->fresh()?->state);
+        $this->assertSame(CandidateStatus::Cleanup, $candidate->fresh()?->status);
     }
 
     /**

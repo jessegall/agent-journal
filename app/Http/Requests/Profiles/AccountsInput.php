@@ -26,7 +26,7 @@ final class AccountsInput extends Data
         public readonly int $page = 1,
         #[QueryInput('usage_page'), IntegerType, Min(1)]
         public readonly int $usagePage = 1,
-        /** The local path the page links back to, such as Home with New chat open. */
+        /** The local path of the page this one links back to. */
         #[QueryInput('back'), Nullable, Max(200), Regex('#\A/(?!/)[A-Za-z0-9/?=&._-]*\z#')]
         public readonly string|null $back = null,
     ) {}

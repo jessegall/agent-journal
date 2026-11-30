@@ -29,6 +29,7 @@ use App\Values\DriverStart;
 use App\Values\ExecutionBudgets;
 use App\Values\HostProcessPlan;
 use Closure;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Agents\TestWorkspaces;
 use Tests\TestCase;
 use Throwable;
@@ -37,6 +38,7 @@ use Throwable;
  * Every start plan and probe both drivers build, over a matrix of starts, is the one recorded in the fixture: a change
  * to how a driver is set up keeps each plan, flag and variable as it was.
  */
+#[Group('end-to-end')]
 final class DriverPlansTest extends TestCase
 {
     /**

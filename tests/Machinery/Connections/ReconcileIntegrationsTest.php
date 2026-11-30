@@ -60,10 +60,10 @@ final class ReconcileIntegrationsTest extends TestCase
         $now = CarbonImmutable::now();
 
         $this->app->make(ReconcileIntegrations::class)->reconcile($now);
-        $this->assertSame(CandidateStatus::Cleanup, $candidate->fresh()?->state);
+        $this->assertSame(CandidateStatus::Cleanup, $candidate->fresh()?->status);
 
         $this->app->make(ReconcileIntegrations::class)->reconcile($now->addMinutes(ReconcileIntegrations::CLEANUP_GRACE_MINUTES + 1));
-        $this->assertSame(CandidateStatus::Retired, $candidate->fresh()?->state);
+        $this->assertSame(CandidateStatus::Retired, $candidate->fresh()?->status);
     }
 
     public function test_connect_facts_reach_only_their_owner(): void

@@ -27,7 +27,7 @@ use Illuminate\Support\Str;
  * @property string $attempt_id
  * @property string $reserved_secret_ref
  * @property string $approved_policy_digest
- * @property CandidateStatus $state
+ * @property CandidateStatus $status
  * @property string|null $reason
  * @property string|null $subject_id
  * @property string|null $tenant_key
@@ -52,7 +52,7 @@ final class IntegrationCandidate extends JournalModel implements ReadableModel
     protected function casts(): array
     {
         return [
-            'state' => CandidateStatus::class,
+            'status' => CandidateStatus::class,
             'verified_at' => 'immutable_datetime',
         ];
     }
@@ -68,7 +68,7 @@ final class IntegrationCandidate extends JournalModel implements ReadableModel
         $candidate->attempt_id = $attempt->id;
         $candidate->reserved_secret_ref = 'grant-'.strtolower((string) Str::ulid());
         $candidate->approved_policy_digest = $approvedDigest;
-        $candidate->state = CandidateStatus::Reserved;
+        $candidate->status = CandidateStatus::Reserved;
         $candidate->setAttribute($candidate->getKeyName(), $candidate->newUniqueId());
         $candidate->insertIfAbsent();
 
@@ -95,7 +95,7 @@ final class IntegrationCandidate extends JournalModel implements ReadableModel
         $this->label = $label;
         $this->verified_at = $now;
         $this->saveAndAssert();
-        $this->raise(new IntegrationCandidateChanged($this->id, $this->state));
+        $this->raise(new IntegrationCandidateChanged($this->id, $this->status));
     }
 
     /**
@@ -125,11 +125,11 @@ final class IntegrationCandidate extends JournalModel implements ReadableModel
 
     // ----------[ Internals ]----------
 
-    private function moveTo(CandidateStatus $state): void
+    private function moveTo(CandidateStatus $status): void
     {
-        $this->state = $state;
+        $this->status = $status;
         $this->saveAndAssert();
-        $this->raise(new IntegrationCandidateChanged($this->id, $state));
+        $this->raise(new IntegrationCandidateChanged($this->id, $status));
     }
 
     // ----------[ Queries ]----------
@@ -142,7 +142,7 @@ final class IntegrationCandidate extends JournalModel implements ReadableModel
     public static function findStranded(CarbonImmutable $now): Collection
     {
         return self::query()
-            ->inState(CandidateStatus::Reserved)
+            ->inStatus(CandidateStatus::Reserved)
             ->whoseExchangeOutlived($now)
             ->with('attempt')
             ->limit(25)
@@ -164,7 +164,7 @@ final class IntegrationCandidate extends JournalModel implements ReadableModel
      */
     public static function findCleanupDue(CarbonImmutable $before): Collection
     {
-        return self::query()->inState(CandidateStatus::Cleanup)->unchangedSince($before)->limit(25)->get();
+        return self::query()->inStatus(CandidateStatus::Cleanup)->unchangedSince($before)->limit(25)->get();
     }
 
     public static function findOfAttempt(string $attemptId): self
@@ -178,9 +178,9 @@ final class IntegrationCandidate extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function inState(Builder $query, CandidateStatus $state): void
+    protected function inStatus(Builder $query, CandidateStatus $status): void
     {
-        $query->where('state', $state->value);
+        $query->where('status', $status->value);
     }
 
     /**

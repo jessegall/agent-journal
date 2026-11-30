@@ -70,6 +70,6 @@ final class ModuleScriptsTest extends TestCase
 
         $first->get()->refuse('no isolated script runner is set up on this journal');
 
-        $this->assertSame(HookRunStatus::Refused, $first->get()->fresh()?->state);
+        $this->assertSame(HookRunStatus::Refused, $first->get()->fresh()?->status);
     }
 }

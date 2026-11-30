@@ -7,6 +7,7 @@ namespace App\Support\Types;
 use App\Http\Components\Component\Component;
 use App\Http\Components\Component\ComponentRenderers;
 use App\Reflection\SourceNodeAttributes;
+use App\Support\Reflector;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -60,7 +61,7 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
         $node = parent::getTypeScriptNode($phpClassNode, $context, $parsedClass);
 
         if (! $node instanceof TypeScriptObject
-            || $phpClassNode->isAbstract() || ! is_subclass_of($class, Component::class)) {
+            || $phpClassNode->isAbstract() || ! Reflector::of($class)->isSubclassOf(Component::class)) {
             return $node;
         }
 

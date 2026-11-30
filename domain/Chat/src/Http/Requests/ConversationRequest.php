@@ -87,7 +87,8 @@ final class ConversationRequest extends FormRequest
 
     private function viewText(string $key): string|null
     {
-        $instance = WindowInstance::ofVisit($this)?->name() ?? 'chat.conversation';
+        $window = WindowInstance::ofVisit($this);
+        $instance = $window === null ? 'chat.conversation' : $window->name();
         $field = WindowVisitState::ofVisit($this)->stateFor($instance)->fields[$key] ?? null;
 
         if (is_string($field)) {

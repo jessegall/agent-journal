@@ -40,8 +40,7 @@ final class ProblemConversationTest extends TestCase
         $again = $this->pair($agent);
 
         $this->assertSame($first->inboxId, $again->inboxId);
-        $this->assertStringContainsString('chat.conversation', urldecode($first->url));
-        $this->assertStringContainsString($first->inboxId, $first->url);
+        $this->assertSame(route('chat.conversation', ['conversation' => $first->inboxId], false), $first->url);
 
         $this->assertSame($first->inboxId, $this->app->make(ChatDirectory::class)->existingOf([
             ActorReference::forUser($this->journal->ownerUser()->id),

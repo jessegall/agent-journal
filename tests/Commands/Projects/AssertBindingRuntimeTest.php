@@ -30,8 +30,6 @@ final class AssertBindingRuntimeTest extends TestCase
     use ConnectsProjects;
     use WithActiveAccount;
 
-    private const string HOOKS_NOT_KEPT = 'Codex does not keep its hooks to one session';
-
     private const array TABLES = [
         'connection_audits',
         'project_invitations',
@@ -77,17 +75,13 @@ final class AssertBindingRuntimeTest extends TestCase
         $this->assertSame($runtimes, AgentRuntime::query()->count());
     }
 
-    public function test_a_program_the_binding_can_not_start_is_refused_by_name_before_any_runtime(): void
+    public function test_codex_starts_on_a_binding_because_it_keeps_its_hooks_to_one_session(): void
     {
         $binding = $this->connected('the-code', self::INSTALLATION_SECRET);
 
-        $codex = $this->start($binding, ['driver' => 'codex'])->assertForbidden();
+        $this->start($binding, ['driver' => 'codex'])->assertCreated();
 
-        $this->assertStringContainsString(
-            self::HOOKS_NOT_KEPT,
-            (string) $codex->json('message'),
-        );
-        $this->assertSame(0, AgentRuntime::query()->count());
+        $this->assertSame(1, AgentRuntime::query()->count());
     }
 
     public function test_a_start_of_a_revoked_binding_cannot_be_looked_up(): void

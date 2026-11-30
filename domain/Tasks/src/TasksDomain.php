@@ -242,6 +242,7 @@ final class TasksDomain extends Domain implements
                 TaskResolver::class,
             )
             ->values(
+                TaskGraphPart::class,
                 TaskProgress::class,
                 TaskHistoryPage::class,
                 TaskTransition::class,

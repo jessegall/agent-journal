@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignUlid('attempt_id')->unique()->constrained('integration_attempts')->restrictOnDelete();
             $table->string('reserved_secret_ref', 128)->unique();
             $table->char('approved_policy_digest', 64);
-            $table->string('state', 16)->index();
+            $table->string('status', 16)->index();
             // The identity the grant was verified for, shown to the owner before it becomes an account.
             $table->string('subject_id', 255)->nullable();
             $table->string('tenant_key', 255)->nullable();

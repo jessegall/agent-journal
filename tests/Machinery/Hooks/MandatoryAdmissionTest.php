@@ -137,7 +137,7 @@ final class MandatoryAdmissionTest extends TestCase
 
     private function runInItsOwnContainer(): void
     {
-        $session = AgentSession::query()->findOrFail($this->target->sessionId);
+        $session = AgentSession::query()->with('agent')->findOrFail($this->target->sessionId);
         SessionPolicy::create(
             $session,
             FrozenWorkspace::ofAgent($session->agent),

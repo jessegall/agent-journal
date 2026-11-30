@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('secret_ref', 128)->unique();
             $table->unsignedInteger('generation');
             $table->char('approved_policy_digest', 64);
-            $table->string('state', 16)->index();
+            $table->string('status', 16)->index();
             $table->unsignedInteger('tries')->default(0);
             $table->timestampTz('due_at')->index();
             $table->string('reason', 500)->nullable();

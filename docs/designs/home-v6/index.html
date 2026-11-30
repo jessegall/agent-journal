@@ -4648,6 +4648,197 @@ const R10_NOTES=[['New chat is a dialog (round 10)','New chat no longer makes an
   ['Starting and failing','Start disables every field, Cancel and the close button, and reads Starting…; one keyed request makes the agent, starts its session and queues the first message, so a refusal leaves nothing half made. A refusal keeps the dialog open with every choice and the message, says why in red and offers Start again. On success the dialog closes, the new tab opens and its composer takes focus; a closed dialog returns focus to New chat.']];
 NOTE_CARDS.push(...R10_NOTES);
 if(dn)dn.insertAdjacentHTML('beforeend',R10_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
+
+/* =====================================================================================================================
+   Round 36 (users 35941, 35954): an agent in a container is never tied to one project. New chat lists the projects of
+   the computer it runs on, each with its own switch (read only, or with writes) and one switch for all of them. The
+   agent's menu keeps the same switches for later; a change restarts its container, after its turn when it is working.
+   An agent started in a terminal on your own computer has no project switches. It lives in this block for its names.
+   ===================================================================================================================== */
+let ACC45={},PEND45={},PJD=null;
+const PRJ_MORE45=()=>[{id:'r1',label:'marketing-site',machine:'MacBook Pro',env:'local',git:true,branch:'main',head:true,on:true},
+  {id:'r2',label:'notes-app',machine:'MacBook Pro',env:'local',git:true,branch:'main',head:false,on:true}];
+const machs45=()=>[...new Set(PRJ.filter(p=>p.on!=='gone').map(p=>p.machine))];
+const prjOf45=m=>PRJ.filter(p=>p.machine===m&&p.on!=='gone');
+const machWhy45=m=>{const ps=prjOf45(m);return ps.every(p=>!p.on)?`${m} is offline`:ps.every(p=>p.nodocker)?`Docker is turned off on ${m}`:''};
+const defMach45=()=>{const h=PRJ.find(p=>p.here);return h?h.machine:(machs45().find(m=>!machWhy45(m))||'')};
+const prjBlock45=(p,prog)=>p.nocodex&&prog==='codex'?`Codex is not installed on ${p.machine}`:'';
+const usable45=(m,prog)=>prjOf45(m).filter(p=>!prjBlock45(p,prog));
+const clone45=a=>({mach:a.mach,cur:a.cur,on:JSON.parse(JSON.stringify(a.on||{}))});
+const accOf45=c=>ACC45[c]||(ACC45[c]={mach:defMach45(),on:{}});
+const isHost45=c=>!!(CONV[c]&&CONV[c].term);
+const key45=a=>a.mach+JSON.stringify(Object.keys(a.on).sort().map(id=>[id,a.on[id].w,a.on[id].mode]));
+const sameAcc45=(a,b)=>key45(a)===key45(b);
+const accTx45=o=>!o.w?'read only':o.mode==='worktree'?'writes, in its own worktree':'writes in the project\'s files';
+function changes45(base,next){const out=[];new Set([...Object.keys(base.on),...Object.keys(next.on)]).forEach(id=>{const p=prjFind(id);if(!p)return;const a=base.on[id],b=next.on[id];
+  if(a&&!b)out.push(`${p.label} off`);else if(!a&&b)out.push(`${p.label} on, ${accTx45(b)}`);else if(a.w!==b.w||a.mode!==b.mode)out.push(`${p.label} ${accTx45(b)}`)});return out}
+const listTx45=st=>{const ps=Object.keys(st.on).map(prjFind).filter(Boolean);return ps.length?ps.map(p=>`${p.label} (${accTx45(st.on[p.id])})`).join(', '):'no projects'};
+const andList45=a=>a.length>2?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a.join(' and ');
+/* One list for New chat and for a running agent: the computer it runs on, one switch for all, then a row per project. */
+function pjHtml45(st,o){const list=prjOf45(st.mach),ok=usable45(st.mach,o.prog),onN=ok.filter(p=>st.on[p.id]).length,all=ok.length>0&&onN===ok.length,base=o.base,dis=o.busy?'disabled':'';
+  const mach=o.fixed?`<p class="hn14 pjf45">Runs in a container on ${esc(st.mach)}, so its projects are the ones on that computer.</p>`
+    :`<div class="pjm45"><span class="m14" id="pjl-m">Runs on</span><div class="seg14" role="radiogroup" aria-labelledby="pjl-m">${machs45().map((m,i)=>{const w=machWhy45(m),on=m===st.mach;
+      return `<button type="button" role="radio" id="pj-m-${i}" data-pjmach="${esc(m)}" aria-checked="${on}" tabindex="${on?0:-1}" ${w||dis?'disabled':''} ${w?`title="${esc(w)}"`:''}>${esc(m)}</button>`}).join('')}</div></div>`;
+  const rows=list.map(p=>{const a=st.on[p.id],why=prjBlock45(p,o.prog),was=base?base.on[p.id]:undefined,chg=!!base&&(!!was!==!!a||(!!a&&!!was&&(a.w!==was.w||a.mode!==was.mode)));
+    const meta=why||`${p.env} · ${p.git?'Git · '+p.branch+(p.head?'':' · no commit yet'):'not a Git folder'}`;
+    const seg=a?`<div class="seg14 pjs45" role="radiogroup" aria-label="What ${esc(p.label)} allows">${[['ro','Read only',false],['rw','Writes',true]].map(([k,t,w])=>`<button type="button" role="radio" id="pj-w-${p.id}-${k}" data-pjw="${p.id}|${k}" aria-checked="${a.w===w}" tabindex="${a.w===w?0:-1}" ${dis}>${t}</button>`).join('')}</div>`:'<span></span>';
+    const x=a&&a.w?`<p class="pjx45">${a.mode==='worktree'?`Writes in its own worktree, journal/agent-${o.n}, never in your checkout.`:'Writes in the project\'s files: its edits and yours are the same files.'}${wtWhy(p)?'':` <button type="button" class="lk" id="pj-x-${p.id}" data-pjmode="${p.id}" ${dis}>${a.mode==='worktree'?'Use the project\'s files':'Use a worktree'}</button>`}</p>`:'';
+    const tag=(o.cur===p.id&&a&&was?'<span class="pjc45">In use now</span>':'')+(chg?`<span class="pjc45 chg">${!was?'Was off':!a?'Was on':was.w?'Was writes':'Was read only'}</span>`:'');
+    return `<div class="pjr45${why?' off':''}" role="listitem"><div class="pjt45"><span class="t14">${esc(p.label)}</span>${tag}<span class="m14">${esc(meta)}</span></div>${seg}<button type="button" class="toggle" role="switch" id="pj-on-${p.id}" data-pjon="${p.id}" aria-checked="${!!a}" aria-label="${esc(p.label)}" ${why||dis?'disabled':''}></button>${x}</div>`}).join('');
+  const names=ok.filter(p=>st.on[p.id]).map(p=>p.label);
+  const sum=!onN?`No projects: it ${o.fixed?'works':'starts'} in an empty folder of its own. It can still see which projects there are, and ask you for one.`
+    :all?`It opens every project on ${st.mach}.`:`It opens ${andList45(names)}. It can see the others, but not open them.`;
+  return `<div class="pj45">${mach}
+    <div class="pja45"><span id="pjl-all">All projects<small>${onN} of ${ok.length} on</small></span><button type="button" class="toggle" role="switch" id="pj-all" data-pjall aria-checked="${all}" aria-labelledby="pjl-all" ${!ok.length||dis?'disabled':''}></button></div>
+    <div class="pjl45" role="list" aria-label="Projects on ${esc(st.mach)}">${rows||`<p class="hn14" style="padding:8px 0">No project on ${esc(st.mach)}.</p>`}</div>
+    <p class="hn14 pjsum45">${esc(sum)}</p></div>`}
+function pjAct45(st,el,prog){const d=el.dataset;
+  if(d.pjmach!==undefined){if(st.mach!==d.pjmach){st.mach=d.pjmach;st.on={}}return '#'+el.id}
+  if(d.pjall!==undefined){const ok=usable45(st.mach,prog);if(ok.every(p=>st.on[p.id]))st.on={};else ok.forEach(p=>{if(!st.on[p.id])st.on[p.id]={w:false,mode:defMode(p)}});return '#pj-all'}
+  if(d.pjon){const p=prjFind(d.pjon);if(st.on[p.id])delete st.on[p.id];else st.on[p.id]={w:false,mode:defMode(p)};return '#pj-on-'+p.id}
+  if(d.pjw){const [id,k]=d.pjw.split('|');st.on[id].w=k==='rw';return `#pj-w-${id}-${k}`}
+  if(d.pjmode){const o=st.on[d.pjmode];o.mode=o.mode==='worktree'?'direct':'worktree';return '#pj-w-'+d.pjmode+'-rw'}}
+function pjWire45(host,get,prog,redraw){$$('[data-pjmach],[data-pjall],[data-pjon],[data-pjw],[data-pjmode]',host).forEach(b=>{
+  b.onclick=()=>{const st=get();if(!st)return;const f=pjAct45(st,b,prog());redraw();ncFocus(f)};
+  if(b.getAttribute('role')==='radio')b.onkeydown=e=>{const dir={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!dir)return;e.preventDefault();e.stopPropagation();
+    const g=[...b.parentElement.querySelectorAll('[role=radio]:not([disabled])')],nx=g[(g.indexOf(b)+dir+g.length)%g.length];if(nx&&nx!==b)nx.click()}})}
+
+/* ---- New chat: Name, Agent and Projects. The Project combobox and the Files row are gone. ------------------------ */
+const fresh45=ncFresh;ncFresh=function(){const k=fresh45();k.pj={mach:defMach45(),on:{}};return k};
+ncHtml14=function(){const k=NC,n=ncN(),dis=k.busy?'disabled':'',caret=I('caret','s13');
+  if(!okProgs().length)return ncShell(`<div class="none"><b>No account is signed in</b><small>Add one on the Accounts page; New chat offers it here.</small><button class="btn sm bordered" data-ncacc>${I('plus','s14')}Add an account</button></div>`,k);
+  if(!k.pj)k.pj={mach:defMach45(),on:{}};
+  /* A page that opens New chat on one project turns that project on. */
+  if(k.proj){const p=prjFind(k.proj);if(p&&!machWhy45(p.machine)){k.pj.mach=p.machine;k.pj.on={[p.id]:{w:false,mode:defMode(p)}}}k.proj=null;k.mode=null}
+  Object.keys(k.pj.on).forEach(id=>{const p=prjFind(id);if(!p||p.on==='gone'||prjBlock45(p,k.prog))delete k.pj.on[id]});
+  const card=`<div class="aw14"><button type="button" class="cd14" id="ncap" data-ncap aria-haspopup="dialog" aria-expanded="${!!k.ap}" aria-label="Account, model and effort: ${esc(k.acct||'')}, ${esc(k.model)}, ${k.effort}${isDefChoice(k)?', the defaults':''}" ${dis}>
+      <span class="mk14">${PROG[k.prog].mk('s14')}</span><span class="t14">${esc(k.acct||'')}</span><span class="m14">${esc(k.model)} · ${k.effort}</span>${isDefChoice(k)?'<span class="df14">Default</span>':''}${caret}</button>${k.ap?ncAp14(k):''}</div>`;
+  const proj=!PRJ.length?`<p class="hn14" style="margin-top:7px">No project is linked yet, so it starts in an empty folder of its own. <button class="lk" data-ncconn>Link a project</button></p>`
+    :k.loading?'<p class="hn14" style="margin-top:7px" role="status">Loading the projects…</p>':pjHtml45(k.pj,{prog:k.prog,n,busy:k.busy});
+  const body=`<div class="rows14"><div class="r14"><label class="l14" for="nctitle">Name</label><div class="v14"><input class="ti14" id="nctitle" data-nctitle maxlength="120" placeholder="Agent ${n}" value="${esc(k.title)}" autocomplete="off" ${dis}></div></div>
+      <div class="r14"><span class="l14">Agent</span><div class="v14">${card}</div></div>
+      <div class="r14"><span class="l14">Projects</span><div class="v14">${proj}</div></div></div>
+    ${k.err?`<p class="er14" role="alert">${I('alert','s14')}<span>${esc(k.err)}. Your choices are kept.</span></p>`:''}`;
+  return ncShell(body,k)};
+const wire45=ncWire;ncWire=function(host){wire45(host);pjWire45(host,()=>NC&&NC.pj,()=>NC.prog,ncDraw)};
+const made45=ncMade;ncMade=function(k){made45(k,null);const n=MC.next-1,c='m'+n;if(!CONV[c])return;const st=clone45(k.pj||{mach:defMach45(),on:{}}),first=Object.keys(st.on)[0];
+  st.cur=first;ACC45[c]=st;if(first)WHERE[c]={proj:first,mode:st.on[first].mode,branch:'journal/agent-'+n};
+  CONV[c].msgs.forEach(m=>{if(m[0]==='sys'&&typeof m[1]==='string')m[1]=m[1].replace('no project, an empty folder of its own',first?`on ${esc(st.mach)} · ${esc(listTx45(st))}`:'no projects, an empty folder of its own')})};
+
+/* ---- A running agent: Projects in its menu opens the same list; a change restarts its container. ----------------- */
+function amInject45(){const g=$('#amenu');if(!g||$('.am45',g))return;const c=A.mainConv,grp=$('.am12a',g);if(!CONV[c]||!grp)return;
+  if(isHost45(c)){grp.insertAdjacentHTML('beforebegin',`<div class="am45 amh45" role="note">${I('folder','s14')}<span class="lb">Projects<small>Started in a terminal on your computer, not in a container, so nothing limits the folders it opens there. Projects are chosen only for agents in a container.</small></span></div>`);return}
+  const a=accOf45(c),pd=PEND45[c],n=Object.keys(a.on).length;
+  grp.insertAdjacentHTML('afterbegin',`<button class="mi am45" data-pj45 data-fk="pj45m" aria-haspopup="dialog">${I('folder','s14')}<span class="lb">Projects<small>${pd?'A change waits for the restart':n?`${n} on · ${esc(a.mach)}`:'None on'}</small></span></button>`);
+  $('[data-pj45]',g).onclick=()=>{amShut(false);pjOpen45(c)}}
+AFTER_RENDER.push(()=>queueMicrotask(amInject45));
+function pjOpen45(c){const a=accOf45(c);PJD={c,st:clone45(PEND45[c]?PEND45[c].acc:a),busy:false};render();ncFocus('#pjd45')}
+function pjShut45(){if(!PJD||PJD.busy)return;const c=PJD.c;PJD=null;render();focusFk('chip:'+c)}
+const say45=(c,t)=>CONV[c].msgs.push(['sys',esc(t)]);
+function pjRestart45(c,st,why){const nm=MEM[agentOf(c)].name,stopped=working(c)&&!/^Restarting/.test(STATE[c]||'');
+  if(PJD)PJD.busy=true;STATE[c]='Restarting its container';render();ncFocus('#pjd45');
+  setTimeout(()=>{const keep=st.on[ACC45[c]&&ACC45[c].cur]?ACC45[c].cur:Object.keys(st.on)[0];ACC45[c]={...clone45(st),cur:keep};delete PEND45[c];STATE[c]='Idle';
+    say45(c,`${why||`${nm}'s container restarted`}${stopped?', its turn stopped':''} · it now has ${listTx45(st)}`);PJD=null;render();focusFk('compose:'+c)},CALM.matches?300:1300)}
+function pjdHtml45(){const k=PJD,c=k.c,a=accOf45(c),pd=PEND45[c],nm=esc(MEM[agentOf(c)].name),st=k.st,target=pd?pd.acc:a,edited=!sameAcc45(st,target),chg=changes45(a,st),asleep=!!NOSESS[c],busy=working(c)&&!k.busy;
+  const banner=pd?`<div class="pjb45" role="status">${I('restore','s14')}<div><b>Waiting for the restart</b><small>${nm} is working. When its turn ends, its container restarts with this change: ${esc(changes45(a,pd.acc).join('; '))}.</small></div></div>`:'';
+  let note='',acts='';
+  if(k.busy){note='Restarting its container…';acts='<button class="btn sm primary" disabled aria-busy="true"><span class="spin" aria-hidden="true"></span>Restarting…</button>'}
+  else if(!edited&&pd)acts='<button class="btn sm" data-pjundo data-fk="pjundo">Undo the change</button><button class="btn sm primary" data-pjnow data-fk="pjnow" title="Stops its turn and restarts its container now">Restart now</button>';
+  else if(!edited){note='Turn a project on or off to change what it can open.';acts='<button class="btn sm primary" disabled>Restart</button>'}
+  else if(!chg.length)acts='<button class="btn sm primary" data-pjundo data-fk="pjundo">Undo the change</button>';
+  else if(asleep){note='It has no session now: it opens them when it next starts.';acts='<button class="btn sm primary" data-pjsave data-fk="pjsave">Save</button>'}
+  else if(busy){note='It is working: its container restarts when its turn ends. Restart now stops the turn.';acts='<button class="btn sm" data-pjnow data-fk="pjnow">Restart now</button><button class="btn sm primary" data-pjlater data-fk="pjlater">Restart after this turn</button>'}
+  else{note='Its container restarts at once; that takes a few seconds.';acts='<button class="btn sm primary" data-pjnow data-fk="pjnow">Restart now</button>'}
+  return `<div class="scrim" data-pjx></div><div class="cdlg nc14 pjd45" id="pjd45" role="dialog" aria-modal="true" aria-labelledby="pjd45t" tabindex="-1">
+    <header><b id="pjd45t">${nm}'s projects</b><button class="ib" data-pjx aria-label="Close" ${k.busy?'disabled':''}>${I('close','s14')}</button></header>
+    <div class="cbody">${banner}${pjHtml45(st,{prog:drv7(c).prog,n:PK[c]&&PK[c].n||String(c).replace(/\D/g,'')||'1',fixed:true,base:a,cur:a.cur,busy:k.busy})}</div>
+    <footer><span class="sum" ${k.busy?'role="status"':''}>${esc(note)}</span><button class="btn sm" data-pjx data-fk="pjx" ${k.busy?'disabled':''}>${!edited&&pd?'Close':'Cancel'}</button>${acts}</footer></div>`}
+AFTER_RENDER.push(()=>{const old=$('#pj45h');if(old)old.remove();if(!PJD||page!=='home'||!CONV[PJD.c])return;const m=$('#main');if(!m)return;
+  m.insertAdjacentHTML('beforeend',`<div id="pj45h">${pjdHtml45()}</div>`);const h=$('#pj45h'),g=$('#pjd45',h),k=PJD,c=k.c,nm=MEM[agentOf(c)].name;
+  pjWire45(h,()=>PJD&&!PJD.busy&&PJD.st,()=>drv7(c).prog,render);
+  $$('[data-pjx]',h).forEach(b=>b.onclick=pjShut45);
+  const on=(s,f)=>{const b=$(s,h);if(b)b.onclick=f};
+  on('[data-pjlater]',()=>{PEND45[c]={acc:clone45(k.st)};say45(c,`You changed ${nm}'s projects: ${changes45(accOf45(c),k.st).join('; ')} · its container restarts when its turn ends`);PJD=null;render();focusFk('chip:'+c)});
+  on('[data-pjnow]',()=>{say45(c,`You restarted ${nm}'s container for its projects: ${changes45(accOf45(c),k.st).join('; ')}`);pjRestart45(c,k.st,`${nm}'s container restarted`)});
+  on('[data-pjsave]',()=>{const a=accOf45(c);say45(c,`You changed ${nm}'s projects: ${changes45(a,k.st).join('; ')} · it opens them when it next starts`);ACC45[c]={...clone45(k.st),cur:k.st.on[a.cur]?a.cur:Object.keys(k.st.on)[0]};PJD=null;render();focusFk('chip:'+c)});
+  on('[data-pjundo]',()=>{delete PEND45[c];say45(c,`You took back the change to ${nm}'s projects`);PJD=null;render();focusFk('chip:'+c)});
+  g.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();pjShut45();return}
+    if(e.key==='Tab'){const f=$$('button:not([disabled])',g).filter(x=>x.tabIndex!==-1);if(!f.length)return;const a=f[0],z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}});
+/* Its turn ends: a waiting change restarts the container, then the chat names what it has now. */
+function pjTurn45(c){if(!PEND45[c])return;PJD=null;const st=PEND45[c].acc;STATE[c]='Idle';pjRestart45(c,st,`${MEM[agentOf(c)].name}'s turn ended and its container restarted`)}
+
+document.head.insertAdjacentHTML('beforeend',`<style>
+.cdlg.nc14{height:min(604px,calc(100% - 96px))}
+.cdlg.nc14.pjd45{height:auto;max-height:calc(100% - 96px);width:480px;max-width:calc(100% - 24px)}
+.pjd45 .cbody{padding-top:2px}
+.pj45{padding-top:3px}
+.pjm45{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.pjm45 .seg14{margin-top:0}
+.pjm45 .seg14 button{padding:0 8px}
+.pjm45 .seg14 button[disabled]{opacity:.5}
+.pjf45{margin:4px 0 6px}
+.pja45{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0 8px;border-bottom:1px solid var(--line);font-size:var(--text-small);font-weight:500;color:var(--text)}
+.pja45 small{margin-left:8px;font-weight:400;font-size:var(--text-meta);color:var(--text-3);font-variant-numeric:tabular-nums}
+.pjl45{max-height:184px;overflow:auto;margin-right:-8px;padding-right:8px}
+.pjd45 .pjl45{max-height:260px}
+.pjr45{display:grid;grid-template-columns:minmax(0,1fr) auto 30px;align-items:center;gap:4px 10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.pjr45:last-child{border-bottom:0}
+.pjt45{display:flex;flex-wrap:wrap;align-items:center;gap:1px 7px;min-width:0;font-size:var(--text-small)}
+.pjt45 .m14{flex-basis:100%;font-size:var(--text-meta);overflow:hidden;text-overflow:ellipsis}
+.pjr45.off .t14,.pjr45.off .m14{color:var(--text-4)}
+.r14 .pjs45,.pjs45{margin-top:0}
+.pjs45 button{height:22px;padding:0 8px;font-size:var(--text-meta)}
+.pjx45{grid-column:1/-1;margin:0;font-size:var(--text-meta);color:var(--text-3);line-height:1.5}
+.pjc45{font-size:var(--text-meta);color:var(--text-3);border:1px solid var(--line);border-radius:999px;padding:0 6px;line-height:16px;white-space:nowrap}
+.pjc45.chg{color:var(--text-2);border-color:var(--border-3)}
+.pjsum45{margin-top:8px}
+.toggle[disabled]{opacity:.4;cursor:default}
+.pjb45{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:0 0 8px;border:1px solid var(--border-2);border-radius:var(--radius-field);background:var(--raised);font-size:var(--text-small)}
+.pjb45 .i{margin-top:2px;color:var(--text-3)}
+.pjb45 b{display:block;font-weight:500;color:var(--text)}
+.pjb45 small{display:block;margin-top:2px;color:var(--text-3);line-height:1.5}
+.amh45{display:flex;gap:9px;align-items:flex-start;padding:6px 8px;font-size:var(--text-small);color:var(--text-2)}
+.amh45 .i{margin-top:2px;color:var(--text-3)}
+.amh45 .lb small{display:block;margin-top:2px;color:var(--text-3);font-size:var(--text-meta);line-height:1.45;white-space:normal}
+</style>`);
+
+/* ---- The steps ---------------------------------------------------------------------------------------------------- */
+STEPS.newdlg[1]='A quiet dialog of one fixed height: rows with hairlines only between them, Name (optional, a field like the others), Agent and Projects. The Agent list opens on a layer above the dialog, so nothing cuts it off and nothing moves. Agent is one card, the account with its driver\'s mark, then model · effort and “Default” while untouched; click it to choose another account (its own defaults follow), model or effort, or Change the defaults (the Accounts page, and back). Projects lists the projects of the computer the agent runs on, each with its own switch, and All projects switches every one on or off (step 45). It opens with none on: Start is ready, and one line says the agent starts in an empty folder of its own. There is no first message: Start opens the chat and you type in its composer. “Show it dark” or “Show it light” shows the other scheme.';
+STEPS.pj45=['45 · Projects in New chat','An agent is never tied to one project. Each project on the computer the agent runs on has its own switch, and All projects turns every one on or off, with how many are on beside it. It opens with none on: one line says the agent starts in an empty folder of its own and can still see which projects there are. A project turned on reads only until you choose Writes; Writes says where it writes, its own worktree where the project has Git and a commit (else the project\'s files), and the link beside it chooses the other. Runs on chooses the computer, since a container opens only the folders of the computer it runs on; choosing another clears the switches. Build box is offline and Studio Mac has Docker turned off, so neither can be chosen. Choose Codex as the agent and agent-journal on Journal server cannot be turned on: Codex is not installed there. No projects on, Some on and All on show the three states. An agent started in a terminal never comes from New chat (step 48).',''];
+STEPS.pj46=['46 · Changing an agent\'s projects','Agent 2 works on agent-journal (writes, in its own worktree) and design-notes (read only). Its menu, from its name above the composer, has Projects with how many are on; it opens the same switches, on the computer Agent 2 already runs on (another computer means another agent). In use now marks the project it is working in, and each row you change says what it was. A change restarts its container. Agent 2 is working, so Restart after this turn waits until its turn ends, and Restart now stops the turn and restarts at once. An idle agent offers only Restart now, which takes a few seconds; an agent with no session offers Save and opens them when it next starts.',''];
+STEPS.pj47=['47 · A change waits for the restart','Agent 2\'s projects were changed while it worked: marketing-site on with writes, design-notes off. The chat says so in one line, and Projects in its menu reads “A change waits for the restart”. Projects opens on the change, with Waiting for the restart above the list and each changed row marked, and offers Undo the change or Restart now; changing it again replaces the waiting change. Press “Agent 2\'s turn ends”: it reads Restarting its container for a moment, then the chat names the projects it has now.',''];
+STEPS.pj48=['48 · An agent in a terminal','Agent 5 was started in a terminal on MacBook Pro, not in a container. Its menu has no project switches: one quiet line under Model and Effort says nothing limits the folders it opens there, and that projects are chosen only for agents in a container. The rest of its menu stays.',''];
+const dk45=()=>`<button class="tbtn" data-pjdark>${mode==='dark'?'Show it light':'Show it dark'}</button>`;
+Object.defineProperty(STEPS.pj45,2,{get:()=>`<button class="tbtn" data-pjpre="none">No projects on</button> <button class="tbtn" data-pjpre="some">Some on</button> <button class="tbtn" data-pjpre="all">All on</button> `+dk45()});
+Object.defineProperty(STEPS.pj46,2,{get:()=>`<button class="tbtn" data-pjopen>${PJD?'Close Projects':'Open Projects'}</button> `+dk45()});
+Object.defineProperty(STEPS.pj47,2,{get:()=>`<button class="tbtn" data-pjturn ${PEND45.m2?'':'disabled'}>Agent 2's turn ends</button> <button class="tbtn" data-pjopen>${PJD?'Close Projects':'Open Projects'}</button> `+dk45()});
+Object.defineProperty(STEPS.pj48,2,{get:()=>`<button class="tbtn" data-pjmenu>Open the menu</button> `+dk45()});
+LOADERS.push(()=>{ACC45={main:{mach:'MacBook Pro',cur:'p1',on:{p1:{w:true,mode:'worktree'}}}};PEND45={};PJD=null;
+  if(!['pj45','pj46','pj47','pj48'].includes(step))return;
+  PRJ.push(...PRJ_MORE45());seed();
+  ACC45.m2={mach:'MacBook Pro',cur:'p1',on:{p1:{w:true,mode:'worktree'},p3:{w:false,mode:'direct'}}};
+  if(step==='pj45'){MC.open=['main','m2','m3'];MC.seen=['main','m2','m3'];A.mainConv='main';NC=ncFresh()}
+  if(step==='pj46'||step==='pj47'){MC.open=['main','m2','m3'];MC.seen=['m2','main','m3'];A.mainConv='m2';
+    if(step==='pj47'){const nx={mach:'MacBook Pro',cur:'p1',on:{p1:{w:true,mode:'worktree'},r1:{w:true,mode:'worktree'}}};PEND45.m2={acc:nx};
+      say45('m2',`You changed Agent 2's projects: ${changes45(ACC45.m2,nx).join('; ')} · its container restarts when its turn ends`)}
+    PJD={c:'m2',st:clone45(PEND45.m2?PEND45.m2.acc:ACC45.m2),busy:false}}
+  if(step==='pj48'){MEM.a5={name:'Agent 5',kind:'agent',prog:'claude',role:'Claude Code · main agent'};
+    CONV.m5={name:'Agent 5',sub:'Claude Code · in a terminal on MacBook Pro',term:true,origin:'Started in a terminal on MacBook Pro',msgs:[['day','Today'],['me','Tidy the README of design-notes.'],['ag','14:02','Done: the setup steps are in order and the dead links are gone.']]};
+    OWN.m5='a5';MAINS.add('a5');STATE.m5='Idle';INFO.m5={min:4};EXTRA.push('m5');
+    MC.open=['main','m2','m5'];MC.seen=['m5','main','m2'];A.mainConv='m5';setTimeout(()=>{if(step==='pj48'&&!$('#amenu'))chipOpen('m5')},80)}});
+AFTER_RENDER.push(()=>{const sl=$('#sLine');if(!sl)return;const on=(s,f)=>$$(s,sl).forEach(b=>b.onclick=()=>f(b));
+  on('[data-pjdark]',()=>setMode(mode==='dark'?'light':'dark'));
+  on('[data-pjpre]',b=>{if(!NC)ncOpen();const k=NC;if(!k)return;const w=b.dataset.pjpre;k.pj={mach:'MacBook Pro',on:{}};
+    if(w==='all')usable45('MacBook Pro',k.prog).forEach(p=>k.pj.on[p.id]={w:false,mode:defMode(p)});
+    if(w==='some')k.pj.on={p1:{w:true,mode:'worktree'},p3:{w:false,mode:'direct'}};ncDraw()});
+  on('[data-pjopen]',()=>{if(PJD){PJD=null;render()}else pjOpen45('m2')});
+  on('[data-pjturn]',()=>pjTurn45('m2'));
+  on('[data-pjmenu]',()=>{if(!$('#amenu'))chipOpen(A.mainConv)})});
+const R36_NOTES=[['Projects for an agent (round 36)','An agent in a container is never tied to one project. New chat lists the projects of the computer it runs on (Runs on; an offline computer or one with Docker off cannot be chosen), each with a switch, and All projects turns every one on or off. A project that is on is Read only or Writes; Writes works in its own worktree where the project has Git and a commit, else in the project\'s files, and either can be chosen. With none on it starts in an empty folder of its own and can still see which projects there are.'],
+  ['Changing them later','Projects in the agent\'s menu opens the same switches for a running agent, on the computer it runs on. A change restarts its container: a working agent offers Restart after this turn (the change waits, the chat and the menu say so, with Undo the change and Restart now) or Restart now, which stops the turn; an idle one restarts at once; one with no session saves the change for its next start. An agent started in a terminal on your own computer shows no switches, only a line that says why.']];
+NOTE_CARDS.push(...R36_NOTES);
+if(dn)dn.insertAdjacentHTML('beforeend',R36_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
 }
 
 /* =====================================================================================================================
@@ -5560,6 +5751,8 @@ const R35_NOTES=[['When the journal cannot be reached (round 35)','No bar under 
 NOTE_CARDS.push(...R35_NOTES);
 if(dn)dn.insertAdjacentHTML('beforeend',R35_NOTES.map(([t,x])=>`<div><b>${t}</b>${x}</div>`).join(''));
 }
+/* Round 36's steps (its code sits in round 10's block, beside New chat), listed after the latest step. */
+['pj45','pj46','pj47','pj48'].forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=STEPS[k][0];b.onclick=()=>{step=k;page='home';load()};$('#steps').append(b)});
 load();
 })();
 </script>

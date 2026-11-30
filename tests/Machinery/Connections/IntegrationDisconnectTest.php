@@ -81,7 +81,7 @@ final class IntegrationDisconnectTest extends TestCase
 
         $this->assertSame(IntegrationAccountStatus::Disconnecting, $this->account->fresh()?->status);
         $this->assertSame(1, IntegrationRevocation::query()->count());
-        $this->assertSame(RevocationStatus::Pending, IntegrationRevocation::query()->sole()->state);
+        $this->assertSame(RevocationStatus::Pending, IntegrationRevocation::query()->sole()->status);
         $this->assertThrows(
             fn () => $this->app->make(IntegrationTokens::class)->forUse($this->connectOwner(), $this->account->id, 'repository.read', fn (string $token, $policy) => $token, $now),
             IntegrationRefreshPending::class,
@@ -133,7 +133,7 @@ final class IntegrationDisconnectTest extends TestCase
         $this->assertSame(0, $this->app->make(IntegrationRevocations::class)->revokeDue($now));
 
         $revocation = IntegrationRevocation::query()->sole();
-        $this->assertSame(RevocationStatus::Pending, $revocation->state);
+        $this->assertSame(RevocationStatus::Pending, $revocation->status);
         $this->assertSame(1, $revocation->tries);
         $this->assertTrue($revocation->due_at->isAfter($now));
         $this->assertSame(IntegrationAccountStatus::Disconnecting, $this->account->fresh()?->status);

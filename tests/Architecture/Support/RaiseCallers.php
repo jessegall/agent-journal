@@ -92,7 +92,7 @@ final readonly class RaiseCallers
      */
     private function transitionOf(array $call): string|null
     {
-        if ($call['receiver'] === null) {
+        if ($call['receiver'] === null || $this->isNoModel($call['receiver'])) {
             return null;
         }
 
@@ -107,6 +107,12 @@ final readonly class RaiseCallers
         }
 
         return null;
+    }
+
+    /** A receiver whose class is no Eloquent model, such as a page named like one, runs no transition. */
+    private function isNoModel(string $receiver): bool
+    {
+        return Reflector::exists($receiver) && ! Reflector::of($receiver)->isSubclassOf(Model::class);
     }
 
     /**

@@ -68,6 +68,9 @@ final class ClientManifestTest extends TestCase
 
     private const string LENT_WINDOW = 'window_shelf_lent?:';
 
+    /** The page prop the manifest types for the shelf's declared layout. */
+    private const string SHELF_PAGE_PROP = 'page: WindowResult<ShelfLayoutPageData>';
+
     private const string LOADER_IMPORT = "import type { ShelfRowsInput, ShelfRowsData } from './types/library';";
 
     private const string LOADER_DESCRIPTOR = 'export const libraryShelfRows: Loader<ShelfRowsInput, ShelfRowsData> = '
@@ -211,7 +214,7 @@ final class ClientManifestTest extends TestCase
         $props = File::get("{$this->root}/resources/js/generated/types/page-props.ts");
 
         $this->assertStringNotContainsString(self::LENT_WINDOW, $props);
-        $this->assertStringContainsString('page: WindowResult<ShelfLayoutPageData>', $props);
+        $this->assertStringContainsString(self::SHELF_PAGE_PROP, $props);
         $this->assertStringContainsString(
             "'layout/DeclaredLayout',",
             File::get("{$this->root}/resources/js/generated/ui-manifest.ts"),

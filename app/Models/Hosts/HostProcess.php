@@ -648,7 +648,7 @@ final class HostProcess extends JournalModel implements ReadableModel
     #[Scope]
     protected function withRuntime(Builder $query): void
     {
-        $query->with('runtime');
+        $query->with('runtime.session');
     }
 
     /**

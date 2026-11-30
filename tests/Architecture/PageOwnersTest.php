@@ -8,12 +8,13 @@ use App\CorePages;
 use App\Http\Components\Component\Component;
 use App\Http\Components\Component\RendererBinding;
 use App\Support\ClientDeclarations;
+use App\Support\Reflector;
 use App\Web\Declarations\RegisteredPage;
 use App\Web\Declarations\RegisteredSection;
-use ReflectionClass;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\FrontendLayout;
+use Tests\Fixtures\NativeParts\UnregisteredPart;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -27,10 +28,9 @@ final class PageOwnersTest extends TestCase
     {
         $findings = $this->unregisteredComponents([dirname(__DIR__).'/Fixtures/NativeParts']);
 
-        $this->assertCount(1, $findings);
-        $this->assertStringEndsWith(
-            'UnregisteredPart.php Tests\Fixtures\NativeParts\UnregisteredPart has no renderer binding',
-            $findings[0],
+        $this->assertSame(
+            [dirname(__DIR__).'/Fixtures/NativeParts/UnregisteredPart.php' => UnregisteredPart::class],
+            $findings,
         );
     }
 
@@ -57,8 +57,10 @@ final class PageOwnersTest extends TestCase
     }
 
     /**
+     * Each concrete component with no renderer binding, keyed by the file that declares it.
+     *
      * @param  list<string>  $folders
-     * @return list<string>
+     * @return array<string, class-string>
      */
     private function unregisteredComponents(array $folders): array
     {
@@ -67,12 +69,12 @@ final class PageOwnersTest extends TestCase
 
         foreach (ScanCache::findingsInFolders(new ClassesDeclared(), $folders) as $file => $classes) {
             foreach ($classes as $class) {
-                if (! is_subclass_of($class, Component::class) || new ReflectionClass($class)->isAbstract()) {
+                if (! Reflector::of($class)->isSubclassOf(Component::class) || Reflector::of($class)->isAbstract()) {
                     continue;
                 }
 
                 if (! isset($declared[$class])) {
-                    $missing[] = "{$file} {$class} has no renderer binding";
+                    $missing[$file] = $class;
                 }
             }
         }

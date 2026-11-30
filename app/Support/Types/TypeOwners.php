@@ -10,6 +10,7 @@ use App\Exceptions\TypeOwnerRepeated;
 use App\Http\Components\Component\Component;
 use App\Support\ClientDeclarations;
 use App\Support\DomainRegistry;
+use App\Support\Reflector;
 use Illuminate\Support\Str;
 
 /**
@@ -62,7 +63,7 @@ final readonly class TypeOwners
         $parts = explode('\\', $className);
         $pages = array_search('Pages', $parts, true);
 
-        if ($pages !== false && is_subclass_of($className, Component::class)) {
+        if ($pages !== false && Reflector::of($className)->isSubclassOf(Component::class)) {
             return implode('', array_slice($parts, $pages + 1));
         }
 
@@ -101,13 +102,13 @@ final readonly class TypeOwners
 
             $drawables = array_filter(
                 [...$pageTypes, ...array_column($owner->sections, 'dataClass')],
-                fn (string $type) => is_subclass_of($type, Component::class),
+                fn (string $type) => Reflector::of($type)->isSubclassOf(Component::class),
             );
 
             foreach ($owner->pages as $page) {
                 array_push($drawables, ...array_column($page->componentSlots, 'type'));
 
-                if ($page->window !== null && is_subclass_of($page->window->type, Component::class)) {
+                if ($page->window !== null && Reflector::of($page->window->type)->isSubclassOf(Component::class)) {
                     $drawables[] = $page->window->type;
                 }
             }

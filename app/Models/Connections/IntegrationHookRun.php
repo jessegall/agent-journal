@@ -26,7 +26,7 @@ use PhpOption\Some;
  * @property string $module
  * @property string $script
  * @property string $account_id
- * @property HookRunStatus $state
+ * @property HookRunStatus $status
  * @property string|null $reason
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -46,7 +46,7 @@ final class IntegrationHookRun extends JournalModel implements ReadableModel
      */
     protected function casts(): array
     {
-        return ['state' => HookRunStatus::class];
+        return ['status' => HookRunStatus::class];
     }
 
     // ----------[ Constructors ]----------
@@ -64,7 +64,7 @@ final class IntegrationHookRun extends JournalModel implements ReadableModel
         $run->module = $module;
         $run->script = $script;
         $run->account_id = $accountId;
-        $run->state = HookRunStatus::Claimed;
+        $run->status = HookRunStatus::Claimed;
 
         if (! $run->insertIfAbsent()) {
             return None::create();
@@ -82,7 +82,7 @@ final class IntegrationHookRun extends JournalModel implements ReadableModel
      */
     public function markSent(): void
     {
-        $this->state = HookRunStatus::Sent;
+        $this->status = HookRunStatus::Sent;
         $this->saveAndAssert();
         $this->raise(new IntegrationHookRunRecorded($this->id, $this->account_id, HookRunStatus::Sent));
     }
@@ -92,7 +92,7 @@ final class IntegrationHookRun extends JournalModel implements ReadableModel
      */
     public function refuse(string $reason): void
     {
-        $this->state = HookRunStatus::Refused;
+        $this->status = HookRunStatus::Refused;
         $this->reason = Str::limit($reason, self::REASON_LIMIT - 3);
         $this->saveAndAssert();
         $this->raise(new IntegrationHookRunRecorded($this->id, $this->account_id, HookRunStatus::Refused));

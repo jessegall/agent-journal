@@ -28,7 +28,7 @@ use Illuminate\Support\Str;
  * @property string $secret_ref
  * @property int $generation
  * @property string $approved_policy_digest
- * @property RevocationStatus $state
+ * @property RevocationStatus $status
  * @property int $tries
  * @property CarbonImmutable $due_at
  * @property string|null $reason
@@ -57,7 +57,7 @@ final class IntegrationRevocation extends JournalModel implements ReadableModel
     {
         return [
             'generation' => 'integer',
-            'state' => RevocationStatus::class,
+            'status' => RevocationStatus::class,
             'tries' => 'integer',
             'due_at' => 'immutable_datetime',
         ];
@@ -82,7 +82,7 @@ final class IntegrationRevocation extends JournalModel implements ReadableModel
         $revocation->secret_ref = $secretRef;
         $revocation->generation = $generation;
         $revocation->approved_policy_digest = $approvedDigest;
-        $revocation->state = RevocationStatus::Pending;
+        $revocation->status = RevocationStatus::Pending;
         $revocation->due_at = $now;
 
         if ($revocation->insertIfAbsent()) {
@@ -100,7 +100,7 @@ final class IntegrationRevocation extends JournalModel implements ReadableModel
      */
     public function markRevoked(): void
     {
-        $this->state = RevocationStatus::Revoked;
+        $this->status = RevocationStatus::Revoked;
         $this->reason = null;
         $this->changed();
     }
@@ -130,7 +130,7 @@ final class IntegrationRevocation extends JournalModel implements ReadableModel
     private function changed(): void
     {
         $this->saveAndAssert();
-        $this->raise(new IntegrationRevocationChanged($this->id, $this->account_id, $this->state));
+        $this->raise(new IntegrationRevocationChanged($this->id, $this->account_id, $this->status));
     }
 
     // ----------[ Queries ]----------
@@ -238,6 +238,6 @@ final class IntegrationRevocation extends JournalModel implements ReadableModel
     #[Scope]
     protected function pending(Builder $query): void
     {
-        $query->where('state', RevocationStatus::Pending->value);
+        $query->where('status', RevocationStatus::Pending->value);
     }
 }

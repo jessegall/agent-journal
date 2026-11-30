@@ -85,7 +85,7 @@ final class StoredPolicyShapesTest extends TestCase
             '01JBINDING',
             WorkspaceMode::Worktree,
             '.journal/worktrees/01JENV/01JAGENT',
-        ));
+        ), 'workspace-identity');
 
         $stored = $execution->toArray();
 

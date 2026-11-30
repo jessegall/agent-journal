@@ -19,6 +19,7 @@ use Tests\Fixtures\Web\Types\BoundedShelfData;
 use Tests\Fixtures\Web\Types\ConflictingScheduleData;
 use Tests\Fixtures\Web\Types\ResolvedLabelData;
 use Tests\Fixtures\Web\Types\SurfaceVisitData;
+use Tests\Fixtures\Web\Types\VisitLabelResolver;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -72,8 +73,7 @@ final class SurfaceInputsTest extends TestCase
 
         $input = $payload->validatedInput(ResolvedLabelData::class);
 
-        $this->assertSame('From the visit', $input->label);
-        $this->assertSame(2, $input->position);
+        $this->assertSame([VisitLabelResolver::LABEL, 2], [$input->label, $input->position]);
     }
 
     public function test_a_mapped_resolver_field_cannot_be_supplied_structurally(): void

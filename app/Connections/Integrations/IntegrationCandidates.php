@@ -49,7 +49,7 @@ final readonly class IntegrationCandidates
      */
     public function recover(IntegrationCandidate $candidate, ConnectAttempt $attempt): void
     {
-        if ($candidate->state !== CandidateStatus::Reserved || $attempt->phase !== AttemptPhase::Exchanging) {
+        if ($candidate->status !== CandidateStatus::Reserved || $attempt->phase !== AttemptPhase::Exchanging) {
             return;
         }
 

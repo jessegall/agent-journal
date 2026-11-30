@@ -21,6 +21,7 @@ use App\Support\ActorReference;
 use App\Support\HomeAgent;
 use App\Support\RecordIdentity;
 use App\Support\RecordReference;
+use App\Support\Reflector;
 use App\Values\ProjectSelection;
 use App\Values\StackTarget;
 use App\Web\Creation\Exceptions\InvalidSurfaceInput;
@@ -122,7 +123,7 @@ final readonly class SurfaceContext
      */
     public function validatedSlotInput(string $type): Data
     {
-        if (! $this->slotInput instanceof $type) {
+        if (! Reflector::of($type)->isInstance($this->slotInput)) {
             throw InvalidSurfaceInput::missing($type, 'slot input');
         }
 
