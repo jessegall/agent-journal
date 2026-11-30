@@ -17,7 +17,6 @@ use App\Exceptions\ClientKeyRepeated;
 use App\Exceptions\ClientPathRepeated;
 use App\Exceptions\ClientRouteConflict;
 use App\Exceptions\ClientSlotMissing;
-use App\Http\Components\Component\Component;
 use App\Http\Components\Component\ComponentRenderers;
 use App\Navigation\Contracts\DeclaredPages;
 use App\Navigation\Contracts\SlotSections;
@@ -29,7 +28,6 @@ use App\Navigation\Declarations\MenuItem;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Declarations\SidebarGroup;
 use App\Navigation\Exceptions\InvalidNavigationDeclaration;
-use App\Web\Contracts\SlotReader;
 use App\Web\Creation\Exceptions\InvalidSurfacePolicy;
 use App\Web\Creation\SurfaceAttributeMap;
 use App\Web\Declarations\RegisteredPage;
@@ -106,9 +104,7 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
                 self::assertUniqueKeys($owner, 'component slot', array_column($page->componentSlots, 'path'));
 
                 foreach ($page->componentSlots as $slot) {
-                    if (! $owner->owns($slot->reader) || ! $owner->owns($slot->type)
-                        || ! Reflector::of($slot->reader)->implements(SlotReader::class)
-                        || ! Reflector::of($slot->type)->isSubclassOf(Component::class)) {
+                    if (! $owner->owns($slot->reader) || ! $owner->owns($slot->type)) {
                         throw InvalidSurfacePolicy::at($slot->path, 'The page must own the component and reader.');
                     }
                 }

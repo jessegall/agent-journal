@@ -13,7 +13,7 @@ final class LayoutNoticeFields
 {
     private string $key;
 
-    private NoticeStyle $style = NoticeStyle::Info;
+    private NoticeStyle $style = NoticeStyle::Neutral;
 
     private string|null $title = null;
 

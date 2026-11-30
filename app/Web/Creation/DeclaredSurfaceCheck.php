@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Web\Creation;
 
 use App\CorePages;
+use App\Http\Pages\Page;
 use App\Navigation\Declarations\DomainClient;
 use App\Reflection\Contracts\ReflectorFactory;
 use App\Support\ClientDeclarations;
@@ -92,8 +93,9 @@ final class DeclaredSurfaceCheck
             static fn () => throw InvalidSurface::builder($key, $surface->builder, $surface->type),
         );
 
-        if (! $builder->isFinal() || $builder->parent()->isDefined()
-            || ! $factory->supports($surface->builder, $surface->type)) {
+        $hasForeignParent = $builder->parent()->isDefined() && ! $builder->isSubclassOf(Page::class);
+
+        if (! $builder->isFinal() || $hasForeignParent || ! $factory->supports($surface->builder, $surface->type)) {
             throw InvalidSurface::builder($key, $surface->builder, $surface->type);
         }
 

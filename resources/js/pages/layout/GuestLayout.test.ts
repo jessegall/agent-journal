@@ -25,7 +25,7 @@ describe('the guest layout', () => {
                     renderer: 'login:pages/login/Show',
                     body: {
                         key: 'form',
-                        renderer: 'web:pages/login/partials/SignInForm',
+                        renderer: 'login:pages/login/partials/SignInForm',
                         props: {
                             email: 'sample@example.test',
                             password: 'local-test-password',

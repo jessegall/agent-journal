@@ -76,8 +76,7 @@ final readonly class ComponentRenderers
             ...$owners,
         ] as $owner) {
             foreach ($owner->nativeParts as $part) {
-                if (! Reflector::of($part)->isSubclassOf(Component::class)
-                    || ! Reflector::of($part)->hasAttribute(NativeRenderer::class)) {
+                if (! Reflector::of($part)->hasAttribute(NativeRenderer::class)) {
                     throw InvalidSurfacePolicy::at($part, 'A native part must declare a typed native renderer.');
                 }
             }
@@ -98,7 +97,7 @@ final readonly class ComponentRenderers
             }
 
             foreach (array_unique($types) as $type) {
-                if (! Reflector::of($type)->isSubclassOf(Component::class)) {
+                if (! Reflector::extendsType($type, Component::class)) {
                     continue;
                 }
 

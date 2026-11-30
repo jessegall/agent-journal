@@ -253,10 +253,7 @@ final readonly class TasksShow extends Page
                 ->finish();
         }
 
-        return TaskLogsTab::from([
-            'key' => 'logs',
-            'props' => TaskLogsPartData::from(['logs' => $reader->logs]),
-        ]);
+        return TaskLogsTab::from(['key' => 'logs', 'props' => TaskLogsPartData::from(['logs' => $reader->logs])]);
     }
 
     private function proofsOf(TaskReaderData $reader): Component

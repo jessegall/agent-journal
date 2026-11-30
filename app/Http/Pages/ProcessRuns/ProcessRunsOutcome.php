@@ -50,9 +50,9 @@ final readonly class ProcessRunsOutcome extends Page
                 LayoutRowData::build()->key('attempt')->label('Attempt')->value($summary->attemptReference)->finish(),
             )
             ->withStanding(ReadReceipt::from([
-            'key' => 'receipt',
-            'props' => new ReadReceiptPartData('run', $outcome->runId),
-        ]));
+                'key' => 'receipt',
+                'props' => new ReadReceiptPartData('run', $outcome->runId),
+            ]));
 
         if (! $summary->canOpenFullRun) {
             return $page->headed();

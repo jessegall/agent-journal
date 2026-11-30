@@ -81,7 +81,7 @@ final class Section
     ): self {
         $section = self::make($key, $title, $slot, $takes, $resolver, DomainClient::DECLARED_LAYOUT);
 
-        if (! Reflector::of($section->dataClass)->isSubclassOf(Component::class)) {
+        if (! Reflector::extendsType($section->dataClass, Component::class)) {
             throw InvalidSectionDeclaration::readerReturnsNoLayout($key, $resolver);
         }
 

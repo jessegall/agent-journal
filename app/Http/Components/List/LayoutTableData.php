@@ -32,7 +32,7 @@ final class LayoutTableData extends Data
     {
         $parts = [];
 
-        foreach (array_chunk($this->rows, Component::ROW_LIMIT) as $index => $rows) {
+        foreach (array_chunk($this->rows, LayoutCollection::ROW_LIMIT) as $index => $rows) {
             $key = $index === 0 ? self::ROWS_KEY : "rows-{$index}";
             $parts[] = LayoutCollection::build()->key($key)->style(CollectionStyle::List)->rows($rows)->finish();
         }

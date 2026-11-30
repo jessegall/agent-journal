@@ -54,7 +54,7 @@ final readonly class ProfilesShow extends Page
         if ($profile->isRetired()) {
             return $page->withStanding(LayoutNotice::build()
                 ->key('retired')
-                ->style(NoticeStyle::Info)
+                ->style(NoticeStyle::Neutral)
                 ->title('This profile is retired.')
                 ->finish())->part();
         }

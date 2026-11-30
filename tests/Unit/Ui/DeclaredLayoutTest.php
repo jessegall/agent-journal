@@ -71,7 +71,7 @@ final class DeclaredLayoutTest extends TestCase
 
     public function test_nullable_part_fields_preserve_explicit_null_and_the_shape_defaults(): void
     {
-        $notice = LayoutNotice::build()->key('empty')->style(NoticeStyle::Info)->title('Empty')->detail(null)->finish();
+        $notice = LayoutNotice::build()->key('empty')->style(NoticeStyle::Neutral)->title('Empty')->detail(null)->finish();
 
         $this->assertNull($notice->detail);
         $this->assertSame([], $notice->children);

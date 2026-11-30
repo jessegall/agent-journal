@@ -355,6 +355,21 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * Whether the named class exists and extends or implements the type, read from its name alone, for a name a
+     * declaration or a scan hands over as plain text.
+     *
+     * @template S of object
+     *
+     * @param  class-string<S>  $type
+     *
+     * @phpstan-assert-if-true class-string<S> $name
+     */
+    public static function extendsType(string $name, string $type): bool
+    {
+        return is_subclass_of($name, $type);
+    }
+
+    /**
      * Whether it implements this interface, itself or through a parent or another interface.
      *
      * @template S of object

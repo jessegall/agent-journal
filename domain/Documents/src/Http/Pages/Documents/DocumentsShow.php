@@ -150,7 +150,7 @@ final readonly class DocumentsShow extends Page
         if ($isPublic) {
             $parts[] = LayoutNotice::build()
                 ->key('public')
-                ->style(NoticeStyle::Info)
+                ->style(NoticeStyle::Neutral)
                 ->title('This document is shared publicly: a comment you leave here will be public.')
                 ->finish();
         }
@@ -220,7 +220,7 @@ final readonly class DocumentsShow extends Page
         if ($editing->status === EditingStatus::Held) {
             return [LayoutNotice::build()
                 ->key('editing')
-                ->style(NoticeStyle::Info)
+                ->style(NoticeStyle::Neutral)
                 ->title("{$this->holderOf($editing)} is editing this document.")
                 ->finish()];
         }

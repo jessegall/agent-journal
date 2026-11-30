@@ -69,7 +69,7 @@ final class PageOwnersTest extends TestCase
 
         foreach (ScanCache::findingsInFolders(new ClassesDeclared(), $folders) as $file => $classes) {
             foreach ($classes as $class) {
-                if (! Reflector::of($class)->isSubclassOf(Component::class) || Reflector::of($class)->isAbstract()) {
+                if (! Reflector::extendsType($class, Component::class) || Reflector::of($class)->isAbstract()) {
                     continue;
                 }
 

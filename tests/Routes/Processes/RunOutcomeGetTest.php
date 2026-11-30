@@ -6,6 +6,7 @@ namespace Tests\Routes\Processes;
 
 use App\Http\Pages\ProcessRuns\Outcome as RunOutcomePageData;
 use App\Http\Pages\ProcessRuns\OutcomeBuilder as RunOutcomePageBuilder;
+use App\Http\Pages\Records\Partials\ReadReceipt;
 use App\Models\Runs\ProcessRun;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
@@ -46,10 +47,10 @@ final class RunOutcomeGetTest extends GuardedRouteEntryTestCase
 
         $root = $factory->create(RunOutcomePageData::class, $visit)->root;
 
-        $receipt = $root->children[1]->children[2]->toArray();
+        $receipt = $root->children[1]->children[2];
 
-        $this->assertSame('web/ReadReceipt', $receipt['component']);
-        $this->assertSame(['targetKey' => 'run', 'targetId' => $run], $receipt['props']);
+        $this->assertInstanceOf(ReadReceipt::class, $receipt);
+        $this->assertSame(['targetKey' => 'run', 'targetId' => $run], $receipt->toArray()['props']);
     }
 
     public function test_a_run_with_no_outcome_yet_is_a_declared_layout_that_says_so_and_marks_nothing(): void

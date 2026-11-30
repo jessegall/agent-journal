@@ -628,7 +628,8 @@ describe('a declared layout', () => {
     });
 
     it('draws a row in columns as a grid whose state stands in the last column, with or without a meter before it', () => {
-        const state = part({ renderer: 'core:components/Text/LayoutText', key: 'state', style: 'badge', text: 'Signed in' });
+        const stateText = 'Signed in';
+        const state = part({ renderer: 'core:components/Text/LayoutText', key: 'state', style: 'badge', text: stateText });
         const view = mount(RecipePage, {
             props: {
                 node: {
@@ -671,8 +672,8 @@ describe('a declared layout', () => {
                 .map((cell) => cell.text());
 
         expect(measured.classes()).toContain('grid');
-        expect(cells(measured)).toEqual(['72', state.text]);
-        expect(cells(unmeasured)).toEqual(['', state.text]);
+        expect(cells(measured)).toEqual(['72', stateText]);
+        expect(cells(unmeasured)).toEqual(['', stateText]);
     });
 
     it('draws a settings group in the kit rows with the value below its label in a block row, chips and a switch only where declared', () => {

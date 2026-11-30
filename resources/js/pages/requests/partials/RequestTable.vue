@@ -28,7 +28,7 @@ function change(values: Record<string, string | number | null>): void {
         setSlotFields(instance, slot, Object.fromEntries(
             Object.entries(values).map(([field, value]) => [field, value ?? undefined]),
         ));
-        router.reload({ only: [prop], preserveScroll: true, preserveErrors: true });
+        router.reload({ only: [prop], preserveErrors: true });
         return;
     }
 

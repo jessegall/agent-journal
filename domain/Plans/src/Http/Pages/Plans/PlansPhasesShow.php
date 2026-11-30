@@ -61,9 +61,9 @@ final readonly class PlansPhasesShow extends PlansPage
                 $this->progressOf($phase),
                 $this->receiptOf($phase),
                 PhaseTasksPart::from([
-                'key' => 'tasks',
-                'props' => new PhaseTasksPartData($phase->number, $phase->tasks),
-            ]),
+                    'key' => 'tasks',
+                    'props' => new PhaseTasksPartData($phase->number, $phase->tasks),
+                ]),
                 ...$this->backOf($phase, $plan),
             ]);
 

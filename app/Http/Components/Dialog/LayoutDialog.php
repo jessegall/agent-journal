@@ -34,6 +34,7 @@ final class LayoutDialog extends Component
     public function builtChildren(): iterable
     {
         yield $this->opener;
+
         yield $this->form;
     }
 }

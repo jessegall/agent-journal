@@ -100,7 +100,7 @@ final readonly class EntryPageBuilder implements ContextPageBuilder
         if ($page === [] && $cursor === 0) {
             return LayoutNotice::build()
                 ->key('references')
-                ->style(NoticeStyle::Info)
+                ->style(NoticeStyle::Neutral)
                 ->title('No references.')
                 ->finish();
         }

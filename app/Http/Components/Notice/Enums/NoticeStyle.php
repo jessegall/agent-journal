@@ -9,7 +9,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 enum NoticeStyle: string
 {
-    case Info = 'info';
+    case Neutral = 'neutral';
     case Success = 'success';
     case Warning = 'warning';
     case Error = 'error';

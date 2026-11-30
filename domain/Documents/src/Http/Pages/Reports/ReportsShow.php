@@ -107,7 +107,7 @@ final readonly class ReportsShow extends Page
         if ($isPublic) {
             $parts[] = LayoutNotice::build()
                 ->key('public')
-                ->style(NoticeStyle::Info)
+                ->style(NoticeStyle::Neutral)
                 ->title('This report is shared publicly: a comment you leave here will be public.')
                 ->finish();
         }

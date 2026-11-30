@@ -6,7 +6,6 @@ namespace App\Http\Components\Layout\Contracts;
 
 use App\Http\Components\Component\Component;
 
-
 /**
  * The project field of a creation dialog, offering the projects the viewer may create in.
  */

@@ -63,7 +63,7 @@ final readonly class TypeOwners
         $parts = explode('\\', $className);
         $pages = array_search('Pages', $parts, true);
 
-        if ($pages !== false && Reflector::of($className)->isSubclassOf(Component::class)) {
+        if ($pages !== false && Reflector::extendsType($className, Component::class)) {
             return implode('', array_slice($parts, $pages + 1));
         }
 
@@ -102,13 +102,13 @@ final readonly class TypeOwners
 
             $drawables = array_filter(
                 [...$pageTypes, ...array_column($owner->sections, 'dataClass')],
-                fn (string $type) => Reflector::of($type)->isSubclassOf(Component::class),
+                fn (string $type) => Reflector::extendsType($type, Component::class),
             );
 
             foreach ($owner->pages as $page) {
                 array_push($drawables, ...array_column($page->componentSlots, 'type'));
 
-                if ($page->window !== null && Reflector::of($page->window->type)->isSubclassOf(Component::class)) {
+                if ($page->window !== null && Reflector::extendsType($page->window->type, Component::class)) {
                     $drawables[] = $page->window->type;
                 }
             }

@@ -22,6 +22,11 @@ const { clearProtectedViews, isRevealed, onPurge, pageAddressOf, protectVisitRes
 
 let visitCount = 0;
 
+/** An active Inertia visit holding only the fields the response guard reads. */
+function activeVisit(fields: Pick<InternalActiveVisit, 'id' | 'only' | 'onBeforeUpdate'>): InternalActiveVisit {
+    return fields as unknown as InternalActiveVisit;
+}
+
 function fire(name: string, visit: object): void {
     listeners.get(name)?.forEach((listener) => listener(new CustomEvent(name, { detail: { visit } })));
 }
@@ -97,7 +102,7 @@ describe('protected views', () => {
     it('rejects an old response before Inertia merges it after returning to the same selection', async () => {
         let selection = 'a';
         protectVisitResponses(() => selection);
-        const old = { id: 'a-first', only: ['review_requests'], onBeforeUpdate: () => {} } as InternalActiveVisit;
+        const old = activeVisit({ id: 'a-first', only: ['review_requests'], onBeforeUpdate: () => {} });
         const response = {} as HttpResponse;
         fire('start', old);
 
