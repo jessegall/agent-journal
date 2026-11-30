@@ -110,7 +110,7 @@ forget_unknown_host() {
     local host answer
     host=$(read_setting AGENTS_HOST_ID)
     [ -n "$host" ] || return 0
-    answer=$(docker compose exec -T app php artisan tinker --execute \
+    answer=$(docker compose exec -T app php -d memory_limit=512M artisan tinker --execute \
         "$(fill_template scripts/local-host/host-known.php host="$host")")
     case "$answer" in
         *known*) return 0 ;;

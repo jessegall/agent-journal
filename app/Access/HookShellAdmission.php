@@ -16,7 +16,6 @@ use App\States\AgentStack;
 use App\States\HookAnswer;
 use App\States\StackAccess;
 use App\Support\Decisions\Decision;
-use App\Support\HelperMounts;
 use App\Support\Inputs\ShellCommandRequested;
 use App\Values\AdmissionRefusal;
 use App\Values\AgentText;
@@ -56,8 +55,10 @@ final readonly class HookShellAdmission implements HookDecider
             return $answer->replacedBy($this, $this->runnerUnavailable($limit), $stackBefore);
         }
 
-        // A contained session's driver works in its container's workspace, where the bridge's shell claims the line.
-        $workspace = $isContained ? HelperMounts::CONTAINER_WORKSPACE : $folder;
+        // A contained session's driver works in its selected project folder behind /workspace, which is the folder its
+        // shell reports and claims the line in.
+        $workspace = $isContained ? $this->policies->policyFor($this->access->target()->sessionId)
+            ->execution->selectedFolder() : $folder;
 
         return $this->admitted($input, $answer, $stackBefore, $workspace);
     }

@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 
@@ -23,18 +25,42 @@ const (
 	programRole  = "program"
 )
 
-// Layout is where the init finds the executor, the executor's socket, the workspace and the tools user's home.
+// Layout is where the init finds the executor, the executor's socket, the workspace and the tools user's home, and
+// the selection /workspace points through.
 type Layout struct {
 	Executor   string
 	Workspace  string
+	Selection  string
+	Projects   string
 	ToolsHome  string
 	SocketWait time.Duration
 }
 
 // ContainerLayout is the layout inside a protected-account container.
 var ContainerLayout = Layout{
-	Executor: "/opt/journal/bin/journal-exec", Workspace: "/workspace",
-	ToolsHome: "/home/journal-tools", SocketWait: 10 * time.Second,
+	Executor: "/opt/journal/bin/journal-exec", Workspace: "/workspace", Selection: "/run/journal-selection",
+	Projects: "/projects", ToolsHome: "/home/journal-tools", SocketWait: 10 * time.Second,
+}
+
+// selectPrefix names the project folder /workspace points at first: journal-init --select=<folder> -- <program>.
+const selectPrefix = "--select="
+
+// selectFolder points /workspace at the start's project, or its scratch folder, before any process starts in it:
+// the link belongs to the selector's user, so neither the program's nor the tools user can repoint it.
+func selectFolder(layout Layout, folder string) error {
+	target := filepath.Clean(folder)
+	if filepath.Dir(target) != layout.Projects {
+		return errors.New("the selected folder is not a project folder")
+	}
+	current := filepath.Join(layout.Selection, "current")
+	_ = os.Remove(current)
+	if err := os.Symlink(target, current); err != nil {
+		return fmt.Errorf("pointing the workspace at its project failed: %w", err)
+	}
+	if err := os.Lchown(current, SelectorUser.UID, SelectorUser.GID); err != nil {
+		return fmt.Errorf("handing the workspace link to its selector failed: %w", err)
+	}
+	return nil
 }
 
 // Main runs the init, `journal-init -- <program argv>`, or one of its children, and answers the exit code. A failed
@@ -44,8 +70,15 @@ func Main(layout Layout, arguments []string) int {
 		return refuse(arguments[1], runChild(layout, arguments[1], arguments[2:]))
 	}
 
+	if len(arguments) >= 1 && strings.HasPrefix(arguments[0], selectPrefix) {
+		if err := selectFolder(layout, strings.TrimPrefix(arguments[0], selectPrefix)); err != nil {
+			return refuse("init", err)
+		}
+		arguments = arguments[1:]
+	}
+
 	if len(arguments) < 2 || arguments[0] != "--" {
-		return refuse("init", errors.New("the program to run is missing: journal-init -- <program>"))
+		return refuse("init", errors.New("the program to run is missing: journal-init [--select=<folder>] -- <program>"))
 	}
 
 	code, err := supervise(layout, arguments[1:])
@@ -224,7 +257,7 @@ func childPlan(layout Layout, role string, program []string) (Identity, string, 
 			return Identity{}, "", nil, nil, "", errors.New("the program could not be found")
 		}
 
-		return ProgramUser, path, program, os.Environ(), layout.Workspace, nil
+		return ProgramUser, path, program, os.Environ(), programFolder(layout), nil
 	}
 
 	return Identity{}, "", nil, nil, "", errors.New("the child role is unknown")
@@ -242,4 +275,14 @@ func refuse(role string, err error, code ...int) int {
 	}
 
 	return 0
+}
+
+// programFolder is where the program starts: /workspace once the init pointed it at a project, and the root when the
+// init was given no selection, as a check of the image is, so there is no workspace to enter.
+func programFolder(layout Layout) string {
+	if _, err := os.Stat(layout.Workspace); err != nil {
+		return "/"
+	}
+
+	return layout.Workspace
 }

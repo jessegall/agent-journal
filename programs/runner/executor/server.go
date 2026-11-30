@@ -36,9 +36,10 @@ type Server struct {
 	parts *parts
 }
 
-// NewServer is the executor of the tools user: it serves uid 10001 alone, in /workspace, with HOME the tools home.
+// NewServer is the executor of the tools user: it serves uid 10001 alone, in the project folders under /projects, with
+// HOME the tools home.
 func NewServer() Server {
-	return Server{AllowedUID: 10001, Workspace: "/workspace", Home: "/home/journal-tools",
+	return Server{AllowedUID: 10001, Workspace: "/projects", Home: "/home/journal-tools",
 		peerUID: connectedUID, parts: &parts{}}
 }
 

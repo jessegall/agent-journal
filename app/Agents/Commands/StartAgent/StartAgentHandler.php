@@ -23,11 +23,11 @@ use App\Exceptions\StartRefusalReplayed;
 use App\Exceptions\StartRefused;
 use App\Exceptions\StartRequestConflict;
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentProjectGrant;
 use App\Models\Agents\AgentSession;
 use App\Models\Drivers\DriverConversation;
 use App\Models\Drivers\DriverSwitch;
 use App\Models\Projects\Host;
-use App\Models\Agents\AgentProjectGrant;
 use App\Models\Sessions\SessionPolicy;
 use App\Models\Sessions\SessionRequest;
 use App\Sessions\AgentSessions;
@@ -148,7 +148,10 @@ final readonly class StartAgentHandler implements CommandHandler
         $this->pendingStarts->register($started->session, $account);
         $this->requestTurnOnHost($started);
         SessionPolicy::create(
-            $started->session, $workspace, $request->policy, $agent->project_revision,
+            $started->session,
+            $workspace,
+            $request->policy,
+            $agent->project_revision,
             AgentProjectGrant::resolveFrozenOfAgent($agent),
         );
         $record->startedAs($started->session);

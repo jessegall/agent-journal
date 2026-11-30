@@ -73,19 +73,10 @@ final readonly class SessionContainers
             $start->account_generation,
         );
 
-        $frozen = $policy->execution->currentWorkspace();
-
-        $workspace = $frozen->map(fn (FrozenWorkspace $workspace) => SessionWorkspace::ofFrozen(
-            $workspace,
-            $start->agent_id,
-            $policy->access->changesFiles(),
-        ));
-
-        $workspace->forAll(fn (SessionWorkspace $workspace) => $this->assertWorktreeProved($workspace, $runtime));
-
+        // The account and session mounts follow the current project's arrangement; each project has its own rules.
         $rules = $this->arrangement->mountRules(
             $account,
-            $frozen->map(fn (FrozenWorkspace $workspace) => $workspace->chosen()),
+            $policy->execution->currentWorkspace()->map(fn (FrozenWorkspace $workspace) => $workspace->chosen()),
             $this->drivers->ofFamily($runtime->family)->containerMounts(),
         );
 
@@ -100,8 +91,6 @@ final readonly class SessionContainers
         $manifest = ContainerManifest::compile(
             $sessionId,
             $runtime->session->frozenDriverImage(),
-            $runtime->canonical_folder,
-            $workspace,
             $policy->execution->forDriverScreen($runtime->has_screen),
             $this->arrangement->sessionContainerName($sessionId),
             $rules,
@@ -109,14 +98,12 @@ final readonly class SessionContainers
             SecurityOptions::agent($this->securityProfiles),
             $startProfile,
             $this->arrangement->labelsFor($sessionId, $account),
-            array_map(fn (GrantedProject $project) => $project->mount, $granted),
+            $granted,
+            $policy->execution->selectedFolder(),
         );
 
         return new SessionContainer($manifest->withDevelopmentBinaries($this->developmentBinaries)->preparedBy([
             $this->runs->socketFolders($sessionId),
-            ...$workspace->map(
-                fn (SessionWorkspace $workspace) => $this->workspacePreparations($rules, $workspace),
-            )->getOrElse([]),
             ...array_merge(...array_map(
                 fn (GrantedProject $project) => $this->workspacePreparations($project->rules, $project->workspace),
                 $granted,

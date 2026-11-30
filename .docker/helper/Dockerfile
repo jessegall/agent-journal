@@ -53,13 +53,18 @@ RUN groupadd --gid 10001 journal \
     && groupadd --gid 10003 journal-init \
     && useradd --uid 10003 --gid 10003 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin journal-init \
     && groupadd --gid 10010 journal-work \
-    && usermod --append --groups journal-work journal && usermod --append --groups journal-work journal-tools
-# A new workspace volume takes this folder's owner and mode: the program's user, the shared group, and new files
-# keeping the group.
-RUN mkdir -p /workspace && chown 10001:10010 /workspace && chmod 2770 /workspace
+    && usermod --append --groups journal-work journal && usermod --append --groups journal-work journal-tools \
+    && groupadd --gid 10005 journal-select \
+    && useradd --uid 10005 --gid 10005 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin journal-select
+# Each project a start may reach is mounted in its own folder under /projects; a new scratch folder takes this
+# folder's owner and mode: the program's user, the shared group, and new files keeping the group.
+RUN mkdir -p /projects/scratch && chmod 0755 /projects \
+    && chown 10001:10010 /projects/scratch && chmod 2770 /projects/scratch
+# /workspace is a fixed link through the selection the init makes and only the selector's user may repoint.
+RUN ln -s /run/journal-selection/current /workspace
 # A session's new history volume, mounted in the account folder, takes this folder's owner and mode too: the program's
 # user alone, or the program could not keep the conversation a later turn resumes.
 RUN mkdir -p /home/journal/.account/projects && chown -R 10001:10001 /home/journal \
     && chmod 0700 /home/journal/.account /home/journal/.account/projects
 USER 10001:10001
-WORKDIR /workspace
+WORKDIR /

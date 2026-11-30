@@ -9,17 +9,21 @@ use App\Agents\Drivers\Enums\StartProfileType;
 use App\Agents\Enums\ExecutionModeType;
 use App\Agents\Exceptions\ManifestRefused;
 use App\Agents\SecurityOptions;
+use App\Agents\Values\SessionWorkspace;
 use App\Files\ManifestMount;
 use App\Hosts\ArrangementSetting;
 use App\Hosts\Exceptions\AccountFolderInvalid;
 use App\Hosts\FolderWorkspace;
 use App\Models\Accounts\Account;
 use App\Sessions\Values\ExecutionPolicy;
+use App\Sessions\Values\GrantedProject;
 use App\Support\HelperMounts;
 use App\Support\RecordIdentity;
 use App\Values\ExecutionBudgets;
 use App\Values\SelectedAccount;
 use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 use Tests\Support\Agents\TestWorkspaces;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -33,6 +37,8 @@ use Tests\TestCase;
 #[TestsMachinery(ContainerManifest::class)]
 final class ContainerManifestTest extends TestCase
 {
+    private const string PROJECT_FOLDER = '/projects/01m7y41pesrb3jvbxmhd5ssfer';
+
     /**
      * A plan file a contained session mounts read-only at a place of its own.
      */
@@ -61,22 +67,12 @@ final class ContainerManifestTest extends TestCase
 
     public function test_a_writer_start_compiles_a_manifest_with_exactly_the_listed_controls(): void
     {
-        $manifest = ContainerManifest::compile(
-            self::SESSION,
-            self::IMAGE,
-            self::WORKSPACE,
-            TestWorkspaces::direct(),
-            $this->policy(),
-            'journal-start-1',
-            HelperMounts::local(),
-            null,
-            SecurityOptions::none(),
-        );
+        $manifest = $this->compiled(self::SESSION, HelperMounts::local(), TestWorkspaces::direct(), self::WORKSPACE, 'journal-start-1', $this->policy(), null, SecurityOptions::none());
 
         $sent = $manifest->protocolData()->toArray();
 
         $this->assertSame(
-            [self::IMAGE, '10001:10001', '/workspace', [], true, [], true, '', 'journal-start-1', 'no', ['/tmp', '/run/journal', '/home/journal']],
+            [self::IMAGE, '10001:10001', '/', [], true, [], true, '', 'journal-start-1', 'no', ['/tmp', '/run/journal', '/home/journal', '/run/journal-selection']],
             [
                 $sent['image'],
                 $sent['user'],
@@ -91,20 +87,13 @@ final class ContainerManifestTest extends TestCase
                 array_column($sent['tmpfs'], 'target'),
             ],
         );
-        $this->assertEquals([ManifestMount::bind('/workspaces/helper-7', '/workspace', true)], $manifest->mounts);
+        $this->assertEquals(
+            [ManifestMount::scratch(HelperMounts::SCRATCH_FOLDER), ManifestMount::bind('/workspaces/helper-7', self::PROJECT_FOLDER, true)],
+            $manifest->mounts,
+        );
         $this->assertSame(2, $manifest->budgets->cpuCores);
         $this->assertFalse(
-            ContainerManifest::compile(
-                self::SESSION,
-                self::IMAGE,
-                self::WORKSPACE,
-                TestWorkspaces::direct(false),
-                $this->policy(),
-                'journal-start-1',
-                HelperMounts::local(),
-                null,
-                SecurityOptions::none(),
-            )->mounts[0]->isWritable,
+            $this->compiled(self::SESSION, HelperMounts::local(), TestWorkspaces::direct(false), self::WORKSPACE, 'journal-start-1', $this->policy(), null, SecurityOptions::none())->mounts[1]->isWritable,
         );
     }
 
@@ -118,31 +107,22 @@ final class ContainerManifestTest extends TestCase
             1,
         );
 
-        $manifest = ContainerManifest::compile(
-            'helper-1',
-            self::IMAGE,
-            '/ignored',
-            TestWorkspaces::direct(false),
-            $this->policy(),
-            'acme-helper-1',
-            $setting->mountRules($account, TestWorkspaces::installation(), self::claudeMounts()),
-            null,
-            SecurityOptions::none(),
-        );
+        $manifest = $this->compiled('helper-1', $setting->mountRules($account, TestWorkspaces::installation(), self::claudeMounts()), TestWorkspaces::direct(false), '/ignored', 'acme-helper-1', $this->policy(), null, SecurityOptions::none());
 
         $this->assertEquals(
             [
-                ManifestMount::volume('acme-workspace-main', '/workspace', false),
+                ManifestMount::scratch(HelperMounts::SCRATCH_FOLDER),
                 ManifestMount::daemonBind('/srv/journal/accounts/01b2', '/home/journal/.account', true),
                 ManifestMount::volume('acme-history-helper-1', '/home/journal/.account/projects', true),
                 ManifestMount::planFiles('/tmp/journal-session'),
                 ...self::socketMounts('helper-1'),
                 ManifestMount::planFile('managed-settings.json', '/etc/claude-code/managed-settings.json'),
+                ManifestMount::volume('acme-workspace-main', self::PROJECT_FOLDER, false),
             ],
             $manifest->mounts,
         );
         // An installation folder keeps no .journal folder, so no mask needs a place in it.
-        $this->assertNotContains('/workspace/.journal', array_map(fn ($folder) => $folder->target, $manifest->tmpfs));
+        $this->assertNotContains(self::PROJECT_FOLDER.'/.journal', array_map(fn ($folder) => $folder->target, $manifest->tmpfs));
     }
 
     public function test_a_linked_folder_worked_directly_has_its_journal_folder_masked(): void
@@ -154,20 +134,10 @@ final class ContainerManifestTest extends TestCase
             '/accounts/01b2',
             1,
         );
-        $manifest = ContainerManifest::compile(
-            'helper-1',
-            self::IMAGE,
-            '/ignored',
-            TestWorkspaces::linkedFolder(false),
-            $this->policy(),
-            'acme-helper-1',
-            $setting->mountRules($account, TestWorkspaces::installation(), self::claudeMounts()),
-            null,
-            SecurityOptions::none(),
-        );
+        $manifest = $this->compiled('helper-1', $setting->mountRules($account, TestWorkspaces::installation(), self::claudeMounts()), TestWorkspaces::linkedFolder(false), '/ignored', 'acme-helper-1', $this->policy(), null, SecurityOptions::none());
 
         $this->assertContains(
-            ['target' => '/workspace/.journal', 'options' => 'ro,size=4k,mode=0555'],
+            ['target' => self::PROJECT_FOLDER.'/.journal', 'options' => 'ro,size=4k,mode=0555'],
             array_map(fn ($folder) => $folder->toArray(), $manifest->tmpfs),
         );
     }
@@ -176,84 +146,58 @@ final class ContainerManifestTest extends TestCase
     {
         $setting = ArrangementSetting::fromConfig('contained', 'acme', '{}');
         $rules = $setting->mountRules(null, None::create(), []);
-        $manifest = ContainerManifest::compile(
-            self::SESSION,
-            self::IMAGE,
-            self::WORKSPACE,
-            None::create(),
-            $this->policy(),
-            'acme-helper-1',
-            $rules,
-            null,
-            SecurityOptions::none(),
-        );
+        $manifest = $this->compiled(self::SESSION, $rules, None::create(), self::WORKSPACE, 'acme-helper-1', $this->policy(), null, SecurityOptions::none());
 
         $this->assertNull($rules->workspaceSource);
         $this->assertEquals(
-            ManifestMount::scratch(ContainerManifest::WORKDIR),
+            ManifestMount::scratch(HelperMounts::SCRATCH_FOLDER),
             $manifest->mounts[0],
         );
-        $this->assertNotContains('/workspace/.journal', array_map(fn ($folder) => $folder->target, $manifest->tmpfs));
+        $this->assertSame([], array_filter(
+            array_map(fn ($folder) => $folder->target, $manifest->tmpfs),
+            fn (string $target) => str_ends_with($target, '/.journal'),
+        ));
     }
 
-    public function test_a_driver_mount_over_the_workspace_collides_and_is_refused(): void
+    public function test_a_driver_mount_over_a_project_folder_collides_and_is_refused(): void
     {
         $setting = ArrangementSetting::fromConfig('contained', 'acme', self::GIT_SOURCE);
-        $colliding = [ManifestMount::planFile('settings.json', '/workspace')];
+        $colliding = [ManifestMount::planFile('settings.json', self::PROJECT_FOLDER)];
 
-        $this->assertRefused(fn () => ContainerManifest::compile(
-            'writer-1',
-            self::IMAGE,
-            '/ignored',
-            TestWorkspaces::worktree(),
-            $this->policy(),
-            'acme-writer-1',
-            $setting->mountRules(null, TestWorkspaces::installation(), $colliding),
-            null,
-            SecurityOptions::none(),
-        ));
+        $this->assertRefused(fn () => $this->compiled('writer-1', $setting->mountRules(null, TestWorkspaces::installation(), $colliding), TestWorkspaces::worktree(), '/ignored', 'acme-writer-1', $this->policy(), null, SecurityOptions::none()));
     }
 
     public function test_a_contained_worktree_writer_mounts_its_own_worktree_of_the_source_and_no_checkout_volume(): void
     {
         $setting = ArrangementSetting::fromConfig('contained', 'acme', self::GIT_SOURCE);
 
-        $manifest = ContainerManifest::compile(
-            'writer-1',
-            self::IMAGE,
-            '/ignored',
-            TestWorkspaces::worktree(),
-            $this->policy(),
-            'acme-writer-1',
-            $setting->mountRules(null, TestWorkspaces::installation(), self::claudeMounts()),
-            null,
-            SecurityOptions::none(),
-        );
+        $manifest = $this->compiled('writer-1', $setting->mountRules(null, TestWorkspaces::installation(), self::claudeMounts()), TestWorkspaces::worktree(), '/ignored', 'acme-writer-1', $this->policy(), null, SecurityOptions::none());
         $wire = $manifest->preparedBy([])->withPlanFilesIn('/srv/journal/sessions/writer-1/p1/files')->protocolData()->toArray();
 
         $this->assertSame(
             [
                 'type' => 'volume',
-                'target' => '/workspace',
+                'target' => self::PROJECT_FOLDER,
                 'isWritable' => true,
                 'subpath' => '.journal/worktrees/'.TestWorkspaces::ENVIRONMENT.'/'.TestWorkspaces::AGENT,
                 'source' => 'acme-workspace-main',
             ],
-            $wire['mounts'][0],
+            $wire['mounts'][6],
         );
         $this->assertSame(
             [
-                '/workspace',
+                HelperMounts::SCRATCH_FOLDER,
                 '/home/journal/.account/projects',
                 '/tmp/journal-session',
                 HelperMounts::EXECUTOR_TARGET,
                 HelperMounts::BRIDGE_TARGET,
                 '/etc/claude-code/managed-settings.json',
+                self::PROJECT_FOLDER,
             ],
             array_map(fn (ManifestMount $mount) => $mount->target, $manifest->mounts),
         );
         $this->assertSame(
-            [[['acme-history-writer-1', false]], ['/tmp', '/run/journal', '/home/journal']],
+            [[['acme-history-writer-1', false]], ['/tmp', '/run/journal', '/home/journal', '/run/journal-selection']],
             [
                 array_map(fn (array $volume) => [$volume['name'], $volume['isAlreadyMade']], $wire['volumes']),
                 array_column($wire['tmpfs'], 'target'),
@@ -369,27 +313,17 @@ final class ContainerManifestTest extends TestCase
 
     public function test_a_local_manifest_goes_on_the_wire_as_before_with_its_bind_type(): void
     {
-        $manifest = ContainerManifest::compile(
-            self::SESSION,
-            self::IMAGE,
-            self::WORKSPACE,
-            TestWorkspaces::direct(),
-            $this->policy(),
-            'journal-start-1',
-            HelperMounts::local(),
-            null,
-            SecurityOptions::none(),
-        );
+        $manifest = $this->compiled(self::SESSION, HelperMounts::local(), TestWorkspaces::direct(), self::WORKSPACE, 'journal-start-1', $this->policy(), null, SecurityOptions::none());
 
         $this->assertSame(
             [
                 'type' => 'bind',
-                'target' => '/workspace',
+                'target' => self::PROJECT_FOLDER,
                 'isWritable' => true,
                 'subpath' => null,
                 'source' => '/workspaces/helper-7',
             ],
-            $manifest->protocolData()->toArray()['mounts'][0],
+            $manifest->protocolData()->toArray()['mounts'][1],
         );
     }
 
@@ -424,26 +358,17 @@ final class ContainerManifestTest extends TestCase
             1,
         );
 
-        $manifestOf = fn (SelectedAccount $account) => ContainerManifest::compile(
-            self::SESSION,
-            self::IMAGE,
-            self::WORKSPACE,
-            TestWorkspaces::direct(),
-            $this->policy(),
-            'acme-s1',
-            $setting->mountRules($account, TestWorkspaces::installation(), self::claudeMounts()),
-            null,
-            SecurityOptions::none(),
-        );
+        $manifestOf = fn (SelectedAccount $account) => $this->compiled(self::SESSION, $setting->mountRules($account, TestWorkspaces::installation(), self::claudeMounts()), TestWorkspaces::direct(), self::WORKSPACE, 'acme-s1', $this->policy(), null, SecurityOptions::none());
 
         $this->assertEquals(
             [
-                ManifestMount::daemonBind('/srv/journal/workspaces/main', '/workspace', true),
+                ManifestMount::scratch(HelperMounts::SCRATCH_FOLDER),
                 ManifestMount::daemonBind('/srv/journal/accounts/01a1', '/home/journal/.account', true),
                 ManifestMount::volume('acme-history-session-1', '/home/journal/.account/projects', true),
                 ManifestMount::planFiles('/tmp/journal-session'),
                 ...self::socketMounts(self::SESSION),
                 ManifestMount::planFile('managed-settings.json', '/etc/claude-code/managed-settings.json'),
+                ManifestMount::daemonBind('/srv/journal/workspaces/main', self::PROJECT_FOLDER, true),
             ],
             $manifestOf($accountA)->mounts,
         );
@@ -566,10 +491,25 @@ final class ContainerManifestTest extends TestCase
         $manifest = $this->contained([...$this->containedMounts(), $project], SecurityOptions::none());
 
         $this->assertContains($project, $manifest->mounts);
+
         foreach (['/projects/../etc', '/projects/main', '/projects'] as $target) {
             $outside = ManifestMount::volume('acme-workspace-main', $target, false);
             $this->assertRefused(fn () => $this->contained([...$this->containedMounts(), $outside], SecurityOptions::none()));
         }
+    }
+
+    public function test_a_protected_start_tells_its_init_which_project_the_workspace_points_at_and_a_plain_one_does_not(): void
+    {
+        $protected = $this->protected([...$this->containedMounts(), ...self::socketMounts('s1')]);
+
+        $this->assertSame(
+            [['--select='.self::PROJECT_FOLDER, '--', 'claude'], ['--', 'claude'], ['claude']],
+            [
+                $protected->selecting(self::PROJECT_FOLDER)->commandOf(['claude']),
+                $protected->commandOf(['claude']),
+                $this->contained($this->containedMounts(), SecurityOptions::none())->selecting(self::PROJECT_FOLDER)->commandOf(['claude']),
+            ],
+        );
     }
 
     public function test_a_protected_start_with_no_account_is_refused(): void
@@ -610,17 +550,7 @@ final class ContainerManifestTest extends TestCase
     public function test_the_plan_file_mounts_bind_the_folder_their_process_files_are_written_to(): void
     {
         $setting = ArrangementSetting::fromConfig('contained', 'acme', self::GIT_SOURCE);
-        $manifest = ContainerManifest::compile(
-            's1',
-            self::IMAGE,
-            '/ignored',
-            TestWorkspaces::direct(),
-            $this->policy(),
-            'acme-s1',
-            $setting->mountRules(null, TestWorkspaces::installation(), self::claudeMounts()),
-            null,
-            SecurityOptions::none(),
-        )->withPlanFilesIn('/srv/journal/sessions/s1/p1/files');
+        $manifest = $this->compiled('s1', $setting->mountRules(null, TestWorkspaces::installation(), self::claudeMounts()), TestWorkspaces::direct(), '/ignored', 'acme-s1', $this->policy(), null, SecurityOptions::none())->withPlanFilesIn('/srv/journal/sessions/s1/p1/files');
 
         $this->assertSame(
             [
@@ -628,6 +558,7 @@ final class ContainerManifestTest extends TestCase
                 '/srv/journal/sessions/s1/executor',
                 '/srv/journal/sessions/s1/bridge',
                 '/srv/journal/sessions/s1/p1/files/managed-settings.json',
+                'acme-workspace-main',
             ],
             array_slice(array_column($manifest->protocolData()->toArray()['mounts'], 'source'), 2),
         );
@@ -726,5 +657,41 @@ final class ContainerManifestTest extends TestCase
     private static function claudeMounts(): array
     {
         return [ManifestMount::planFile(self::POLICY_FILE, self::POLICY_TARGET)];
+    }
+
+    /**
+     * The manifest of a session whose one workspace is granted as its project, in that project's folder, selected.
+     *
+     * @param  Option<SessionWorkspace>  $workspace
+     */
+    private function compiled(
+        string $sessionId,
+        HelperMounts $rules,
+        Option $workspace,
+        string $localFolder,
+        string $network,
+        ExecutionPolicy $policy,
+        string|null $resumedSessionId,
+        SecurityOptions $security,
+    ): ContainerManifest {
+        $projects = $workspace->map(fn (SessionWorkspace $granted) => [new GrantedProject(
+            $rules,
+            $granted,
+            $rules->workspaceMount($localFolder, Some::create($granted))->at(self::PROJECT_FOLDER),
+        )])->getOrElse([]);
+
+        return ContainerManifest::compile(
+            $sessionId,
+            self::IMAGE,
+            $policy,
+            $network,
+            $rules,
+            $resumedSessionId,
+            $security,
+            StartProfileType::Standard,
+            [],
+            $projects,
+            $projects === [] ? HelperMounts::SCRATCH_FOLDER : self::PROJECT_FOLDER,
+        );
     }
 }

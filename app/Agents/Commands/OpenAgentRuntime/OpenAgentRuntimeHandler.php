@@ -17,11 +17,11 @@ use App\Exceptions\HostUnavailable;
 use App\Exceptions\StartRefused;
 use App\Hosts\ArrangementSetting;
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentProjectGrant;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
 use App\Models\Projects\Host;
 use App\Models\Projects\ProjectImport;
-use App\Models\Agents\AgentProjectGrant;
 use App\Models\Sessions\SessionPolicy;
 use App\Projects\Enums\ProjectSourceType;
 use App\Sessions\AgentSessions;
@@ -133,7 +133,10 @@ final readonly class OpenAgentRuntimeHandler implements CommandHandler
 
         $this->pendingStarts->register($started->session, $account);
         SessionPolicy::create(
-            $started->session, $workspace, $policy, $agent->project_revision,
+            $started->session,
+            $workspace,
+            $policy,
+            $agent->project_revision,
             AgentProjectGrant::resolveFrozenOfAgent($agent),
         );
 

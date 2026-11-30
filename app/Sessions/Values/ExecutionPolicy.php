@@ -6,6 +6,7 @@ namespace App\Sessions\Values;
 
 use App\Agents\Enums\ExecutionModeType;
 use App\Sessions\Exceptions\ExecutionPolicyInvalid;
+use App\Support\HelperMounts;
 use App\Values\ExecutionBudgets;
 use PhpOption\None;
 use PhpOption\Option;
@@ -82,6 +83,21 @@ final class ExecutionPolicy extends Data
     public function inWorkspace(FrozenWorkspace|null $workspace, string $identity): self
     {
         return clone ($this, ['workspace' => $workspace, 'workspaceIdentity' => $identity]);
+    }
+
+    /**
+     * The project folder /workspace points at when the start begins: its current project's, when the start may reach
+     * it, and the scratch folder otherwise.
+     */
+    public function selectedFolder(): string
+    {
+        foreach ($this->grants as $grant) {
+            if ($grant->workspace->projectId === $this->workspace?->projectId) {
+                return $grant->containerFolder();
+            }
+        }
+
+        return HelperMounts::SCRATCH_FOLDER;
     }
 
     /**

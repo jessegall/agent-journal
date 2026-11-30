@@ -62,7 +62,7 @@ final readonly class ContainedPlans
 
         return $plan->asContained(
             $container->named($process->container_name),
-            $container->startProfile->commandOf($this->command($argv, $restart, $plan)),
+            $container->commandOf($this->command($argv, $restart, $plan)),
             array_map($this->filledText(...), $plan->environment),
         );
     }

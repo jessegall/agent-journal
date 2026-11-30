@@ -25,6 +25,8 @@ var (
 	ExecutorUser = Identity{UID: 10002, GID: 10002, Groups: []int{workGroup}}
 	// ProgramUser runs the program and alone reads the sign-in.
 	ProgramUser = Identity{UID: 10001, GID: 10001, Groups: []int{workGroup}}
+	// SelectorUser alone may repoint /workspace at another project; it holds no capability and runs no command.
+	SelectorUser = Identity{UID: 10005, GID: 10005}
 	// SupervisorUser is what the init itself drops to once both children run.
 	SupervisorUser = Identity{UID: 10003, GID: 10003}
 )

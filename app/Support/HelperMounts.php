@@ -45,7 +45,7 @@ final readonly class HelperMounts
     /**
      * Where a source mounted directly keeps the journal's private state, laid over by an empty read-only folder.
      */
-    private const string JOURNAL_MASK_TARGET = ContainerManifest::WORKDIR.'/.journal';
+    private const string SELECTION_TARGET = '/run/journal-selection';
 
     private const string MASK_OPTIONS = 'ro,size=4k,mode=0555';
 
@@ -67,15 +67,20 @@ final readonly class HelperMounts
      */
     public const string BRIDGE_TARGET = '/run/journal-bridge';
 
-    /**
-     * Where a contained session's workspace sits in its container.
-     */
-    public const string CONTAINER_WORKSPACE = '/workspace';
+    private const string PROJECT_FOLDER = '#^/projects/([0-9a-z]{26}|scratch)$#D';
 
-    private const string PROJECT_FOLDER = '#^/projects/[0-9a-z]{26}$#D';
+    /**
+     * Where a start with no project, or before it chose one, works.
+     */
+    public const string SCRATCH_FOLDER = '/projects/scratch';
+
+    /**
+     * Where a helper container, which runs the runner image, works on a workspace.
+     */
+    private const string HELPER_WORKSPACE = '/workspace';
 
     private const array CONTAINED_TARGETS = [
-        self::CONTAINER_WORKSPACE,
+        self::HELPER_WORKSPACE,
         self::ACCOUNT_TARGET,
         self::PROJECTS_TARGET,
         self::SESSION_TARGET,
@@ -174,7 +179,7 @@ final readonly class HelperMounts
      * @param  Option<SessionWorkspace>  $workspace
      * @return list<HostContainerTmpfsPayload>
      */
-    public function workspaceMasks(Option $workspace): array
+    public function workspaceMasks(Option $workspace, string $folder): array
     {
         $masksJournal = $workspace->filter(
             fn (SessionWorkspace $workspace) => $workspace->isLinkedFolder() && ! $workspace->isWorktree(),
@@ -185,8 +190,21 @@ final readonly class HelperMounts
         }
 
         return [
-            HostContainerTmpfsPayload::from(['target' => self::JOURNAL_MASK_TARGET, 'options' => self::MASK_OPTIONS]),
+            HostContainerTmpfsPayload::from(['target' => "{$folder}/.journal", 'options' => self::MASK_OPTIONS]),
         ];
+    }
+
+    /**
+     * The memory folder /workspace points through, which only the selector's user may write.
+     *
+     * @return list<HostContainerTmpfsPayload>
+     */
+    public function selectionMemory(): array
+    {
+        return [HostContainerTmpfsPayload::from([
+            'target' => self::SELECTION_TARGET,
+            'options' => 'uid=10005,gid=10005,mode=0755,size=64k',
+        ])];
     }
 
     /**
@@ -309,11 +327,10 @@ final readonly class HelperMounts
             throw ManifestRefused::because('a contained helper mounts at least its workspace');
         }
 
+        $targets = array_map(static fn (ManifestMount $mount) => $mount->target, $mounts);
+
         // Each project a start may reach sits in its own folder under /projects, named by the project's id.
-        $targets = array_values(array_filter(
-            array_map(static fn (ManifestMount $mount) => $mount->target, $mounts),
-            fn (string $target) => preg_match(self::PROJECT_FOLDER, $target) !== 1,
-        ));
+        $fixedTargets = array_filter($targets, fn (string $target) => preg_match(self::PROJECT_FOLDER, $target) !== 1);
 
         $driverTargets = array_map(fn (ManifestMount $mount) => $mount->target, $this->driverMounts);
 
@@ -322,7 +339,7 @@ final readonly class HelperMounts
             ...$driverTargets,
         ];
 
-        if (array_diff($targets, $allowed) !== [] || count(array_unique($targets)) !== count($targets)) {
+        if (array_diff($fixedTargets, $allowed) !== [] || count(array_unique($targets)) !== count($targets)) {
             throw ManifestRefused::because(
                 'a contained helper mounts only its workspace, account, projects and session files, once each',
             );
@@ -338,16 +355,31 @@ final readonly class HelperMounts
      */
     private function assertLocal(array $mounts): void
     {
-        if ($mounts == [ManifestMount::scratch(ContainerManifest::WORKDIR)]) {
-            return;
+        $isHelper = $mounts == [ManifestMount::scratch(self::HELPER_WORKSPACE)]
+            || (count($mounts) === 1 && $mounts[0]->type === HostMountType::Bind
+                && $mounts[0]->target === self::HELPER_WORKSPACE);
+        $isSession = $mounts !== [] && $mounts[0] == ManifestMount::scratch(self::SCRATCH_FOLDER)
+            && array_all(array_slice($mounts, 1), fn (ManifestMount $mount) => $mount->type === HostMountType::Bind
+                && preg_match(self::PROJECT_FOLDER, $mount->target) === 1);
+
+        if (! $isHelper && ! $isSession) {
+            throw ManifestRefused::because(
+                'a local helper mounts one workspace at /workspace, and a local session scratch and its project folders',
+            );
         }
 
-        if (count($mounts) !== 1 || $mounts[0]->type !== HostMountType::Bind || $mounts[0]->target !== '/workspace') {
-            throw ManifestRefused::because('a helper has exactly one mount, its workspace at /workspace');
+        foreach ($mounts as $mount) {
+            if ($mount->type === HostMountType::Bind) {
+                $this->assertLocalSource((string) $mount->source);
+            }
         }
+    }
 
-        $source = $mounts[0]->source;
-
+    /**
+     * @throws ManifestRefused
+     */
+    private function assertLocalSource(string $source): void
+    {
         if (! str_starts_with($source, '/')
             || in_array('..', explode('/', $source), true)
             || substr_count(trim($source, '/'), '/') < 1) {

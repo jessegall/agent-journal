@@ -132,9 +132,12 @@ check_protected_files() {
     done
 }
 
-# The tools user shares the workspace through its group, and a new history volume belongs to the account's user.
+# The tools user shares a scratch folder through its group, /workspace is the selection's fixed link, and a new
+# history volume belongs to the account's user.
 check_folders() {
-    run_in_image stat -c '%u:%g %a' /workspace | grep -qx '10001:10010 2770'
+    run_in_image stat -c '%u:%g %a' /projects/scratch | grep -qx '10001:10010 2770'
+    run_in_image stat -c '%u:%g %a' /projects | grep -qx '0:0 755'
+    run_in_image readlink /workspace | grep -qx /run/journal-selection/current
     run_in_image --mount=type=volume,target=/home/journal/.account/projects stat \
         -c '%u:%g %a' /home/journal/.account/projects | grep -qx '10001:10001 700'
 }

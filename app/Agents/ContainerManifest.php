@@ -6,7 +6,6 @@ namespace App\Agents;
 
 use App\Agents\Drivers\Enums\StartProfileType;
 use App\Agents\Exceptions\ManifestRefused;
-use App\Agents\Values\SessionWorkspace;
 use App\Files\ManifestMount;
 use App\Hosts\ContainerLabels;
 use App\Hosts\Protocol\Payloads\HostContainerLabelPayload;
@@ -15,9 +14,10 @@ use App\Hosts\Protocol\Payloads\HostContainerRunPayload;
 use App\Hosts\Protocol\Payloads\HostContainerTmpfsPayload;
 use App\Hosts\Protocol\Payloads\HostContainerVolumePayload;
 use App\Sessions\Values\ExecutionPolicy;
+use App\Sessions\Values\GrantedProject;
 use App\Support\HelperMounts;
 use App\Values\ExecutionBudgets;
-use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The whole container the journal has its host start, as the host hands it to Docker: the image by digest, the user
@@ -34,6 +34,11 @@ final readonly class ContainerManifest
     public const string USER = self::DRIVER_USER.':'.self::DRIVER_USER;
 
     public const string WORKDIR = '/workspace';
+
+    /**
+     * Where an agent container starts: its init points /workspace at the selected project before entering it.
+     */
+    private const string START_FOLDER = '/';
 
     /**
      * The memory folders every container writes to, with their sizes when the budgets name none.
@@ -66,6 +71,7 @@ final readonly class ContainerManifest
         public StartProfileType $startProfile,
         public array $preparations,
         public bool $takesInput = false,
+        public string|null $selected = null,
     ) {}
 
     /**
@@ -231,36 +237,38 @@ final readonly class ContainerManifest
     }
 
     /**
-     * The manifest of one session's start in the driver image it froze: its workspace at /workspace as its arrangement
-     * places it, writable only when the session writes, and its driver its own terminal process when the execution
-     * policy makes it attachable.
+     * The manifest of one session's start in the driver image it froze: each project it may reach in its folder under
+     * /projects, a scratch folder beside them, /workspace pointed at the selected one, and its driver its own terminal
+     * process when the execution policy makes it attachable.
      *
-     * @param  Option<SessionWorkspace>  $workspace
      * @param  list<HostContainerLabelPayload>  $labels
-     * @param  list<ManifestMount>  $projects  each project the start may reach, in its folder under /projects
+     * @param  list<GrantedProject>  $projects
      *
      * @throws ManifestRefused
      */
     public static function compile(
         string $sessionId,
         string $image,
-        string $localFolder,
-        Option $workspace,
         ExecutionPolicy $policy,
         string $network,
         HelperMounts $rules,
         string|null $resumedSessionId,
         SecurityOptions $security,
-        StartProfileType $startProfile = StartProfileType::Standard,
-        array $labels = [],
-        array $projects = [],
+        StartProfileType $startProfile,
+        array $labels,
+        array $projects,
+        string $selected,
     ): self {
         $mounts = [
-            $rules->workspaceMount($localFolder, $workspace),
+            ManifestMount::scratch(HelperMounts::SCRATCH_FOLDER),
             ...$rules->accountMounts(),
             ...$rules->sessionMounts($sessionId, $resumedSessionId),
-            ...$projects,
+            ...array_map(fn (GrantedProject $project) => $project->mount, $projects),
         ];
+        $masks = array_merge(...array_map(fn (GrantedProject $project) => $project->rules->workspaceMasks(
+            Some::create($project->workspace),
+            $project->mount->target,
+        ), $projects));
 
         return self::make(
             $image,
@@ -273,8 +281,33 @@ final readonly class ContainerManifest
             $startProfile,
             $labels,
             $rules->sessionVolumes($sessionId, $resumedSessionId),
-            [...$rules->workspaceMasks($workspace), ...$startProfile->executorMemory($rules)],
-        );
+            [...$masks, ...$startProfile->executorMemory($rules), ...$rules->selectionMemory()],
+        )->selecting($selected);
+    }
+
+    /**
+     * The same container whose init points /workspace at this project folder first.
+     */
+    public function selecting(string $folder): self
+    {
+        return clone ($this, ['selected' => $folder]);
+    }
+
+    /**
+     * The command the container runs: its start profile's, with the selected project when its init selects one.
+     *
+     * @param  list<string>  $command
+     * @return list<string>
+     */
+    public function commandOf(array $command): array
+    {
+        $profiled = $this->startProfile->commandOf($command);
+
+        if ($this->selected === null || $this->startProfile === StartProfileType::Standard) {
+            return $profiled;
+        }
+
+        return ["--select={$this->selected}", ...$profiled];
     }
 
     /**
@@ -314,7 +347,7 @@ final readonly class ContainerManifest
         return new self(
             null,
             self::pinned($image),
-            self::WORKDIR,
+            self::START_FOLDER,
             $security,
             $network,
             $mounts,
@@ -341,7 +374,7 @@ final readonly class ContainerManifest
         return new self(
             null,
             self::pinned($image),
-            self::WORKDIR,
+            self::START_FOLDER,
             $securityOptions,
             'none',
             [],

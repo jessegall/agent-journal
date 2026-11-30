@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Drivers\ClaudeCode;
 
-use App\Agents\ContainerManifest;
 use App\Agents\Drivers\Setup\Contracts\AccountFirstRun;
 use App\Attributes\Rules\DecodesAnyJson;
 use App\Files\Contracts\Files;
@@ -20,6 +19,12 @@ use stdClass;
 final readonly class ClaudeFirstRun implements AccountFirstRun
 {
     private const string STATE_FILE = '.claude.json';
+
+    /**
+     * The folder every project of a session lies in: Claude Code trusts a folder whose parent is trusted, and sees the
+     * project behind /workspace by its real folder.
+     */
+    private const string PROJECTS_FOLDER = '/projects';
 
     private const string WELCOME_PASSED = 'hasCompletedOnboarding';
 
@@ -81,7 +86,7 @@ final readonly class ClaudeFirstRun implements AccountFirstRun
         ) : new stdClass();
 
         $folders = $state->{self::FOLDERS} ?? new stdClass();
-        $sessionFolder = $folders->{ContainerManifest::WORKDIR} ?? new stdClass();
+        $sessionFolder = $folders->{self::PROJECTS_FOLDER} ?? new stdClass();
         $isWelcomePassed = ($state->{self::WELCOME_PASSED} ?? false) === true;
         $isFolderTrusted = ($sessionFolder->{self::FOLDER_TRUSTED} ?? false) === true;
         $isThemeChosen = isset($state->{self::THEME});
@@ -95,7 +100,7 @@ final readonly class ClaudeFirstRun implements AccountFirstRun
         $state->{self::NEVER_ASKS_ACCEPTED} = true;
 
         $sessionFolder->{self::FOLDER_TRUSTED} = true;
-        $folders->{ContainerManifest::WORKDIR} = $sessionFolder;
+        $folders->{self::PROJECTS_FOLDER} = $sessionFolder;
         $state->{self::FOLDERS} = $folders;
         $state->{self::WELCOME_PASSED} = true;
 
