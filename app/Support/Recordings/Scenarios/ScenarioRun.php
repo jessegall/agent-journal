@@ -16,6 +16,7 @@ use App\Models\Projects\Host;
 use App\Models\Projects\HostDriverImage;
 use App\Models\Projects\InstallAttempt;
 use App\Models\Projects\ProjectBinding;
+use App\Models\Runs\ProcessRun;
 use App\Projects\Commands\IssueProjectInvitation\IssueProjectInvitationCommand;
 use App\Projects\Values\InvitationCode;
 use App\Support\Recordings\Scenarios\Enums\ScenarioFact;
@@ -297,6 +298,11 @@ final class ScenarioRun
     {
         if ($this->lastAgent === null) {
             return null;
+        }
+
+        // A run still going is life: the journal settles it, at the latest once its supervisor's silence is judged.
+        if (ProcessRun::hasUnfinishedOfActor($this->lastAgent()->id)) {
+            return CarbonImmutable::now();
         }
 
         $session = (string) $this->lastAgent()->current_session_id;

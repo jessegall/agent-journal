@@ -1,0 +1,41 @@
+{
+    "driver": "driver",
+    "driver_version": "sha256:1a094a8699b4a92ce0a09aafb94416e8d49d63a80673abfa3ee108f285db45ea",
+    "profile": "",
+    "mode": "process",
+    "geometry": {
+        "columns": 0,
+        "rows": 0
+    },
+    "recorded_at": "2026-11-30T18:13:13.069087+00:00",
+    "initial_state": {
+        "working_folder": "/workspace",
+        "arguments": [
+            "--select=/projects/00000000000000000000000024",
+            "--",
+            "codex",
+            "login",
+            "status"
+        ],
+        "environment_names": [
+            "CODEX_HOME",
+            "HOME",
+            "JOURNAL_ACCOUNTS_ROOT",
+            "JOURNAL_START_REF"
+        ]
+    },
+    "output": [
+        {
+            "offset": 712690000,
+            "stream": "stderr",
+            "bytes": "TG9nZ2VkIGluIHVzaW5nIENoYXRHUFQK"
+        }
+    ],
+    "inputs": [],
+    "resizes": [],
+    "exit_code": 0,
+    "checkpoints": [],
+    "script_parameters": [],
+    "expected_keys": [],
+    "expected_transitions": []
+}

@@ -14,6 +14,6 @@ final readonly class ReconcileLostRunsHandler implements CommandHandler
 
     public function handle(ReconcileLostRunsCommand $command): int
     {
-        return $this->reconciler->reconcile(CarbonImmutable::now()->addSeconds($command->secondsAhead));
+        return $this->reconciler->reconcile(CarbonImmutable::now());
     }
 }

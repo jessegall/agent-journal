@@ -167,7 +167,7 @@ func TestEachRecordedOutputStopPlaysThroughTheHostWhole(t *testing.T) {
 // with it and are left out.
 func keptStateOf(t *testing.T, stateFolder string) string {
 	t.Helper()
-	kept := t.TempDir()
+	kept := hostStateFolder(t)
 	err := filepath.WalkDir(stateFolder, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -191,6 +191,18 @@ func keptStateOf(t *testing.T, stateFolder string) string {
 	return kept
 }
 
+// hostStateFolder is a folder for a replayed host's state. The host's goroutines may still write into it while they
+// wind down after the replay ends, which they are not waited for, so its removal does not fail the test.
+func hostStateFolder(t *testing.T) string {
+	t.Helper()
+	folder, err := os.MkdirTemp("", "host-state-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(folder) })
+	return folder
+}
+
 // inventoryPath is where a host sends its inventory, once at the start of each of its lifetimes.
 const inventoryPath = "/host/inventory"
 
@@ -199,19 +211,20 @@ func playThroughTheHostWhole(t *testing.T, scenario recorded.Scenario) {
 	makeRecordedFolders(t, scenario)
 	journalWire := hostapitest.Replay(t, scenario)
 	docker := dockermock.Play(t, scenario)
-	if err := verifyArrangement(host.Contained, recordedStartupImages(t, scenario), docker.Host(), ""); err != nil {
-		t.Fatal(err)
-	}
-	containers, err := host.ContainersOn(docker.Host(), recordedRules(t, scenario))
-	if err != nil {
-		t.Fatal(err)
-	}
 	enrollment := client.Enrollment{JournalURL: journalWire.URL, HostID: "host", Secret: hostapitest.EnrollmentSecret}
 	journal := client.New(enrollment).WithArrangement(string(host.Contained))
 	ctx, stop := context.WithTimeout(t.Context(), replayDeadline)
 	defer stop()
-	stateFolder := t.TempDir()
+	stateFolder := hostStateFolder(t)
+	// Each lifetime starts as the host does: it checks its arrangement and opens its own client of the daemon.
 	startLifetime := func(stateFolder string) context.CancelFunc {
+		if err := verifyArrangement(host.Contained, recordedStartupImages(t, scenario), docker.Host(), ""); err != nil {
+			t.Fatal(err)
+		}
+		containers, err := host.ContainersOn(docker.Host(), recordedRules(t, scenario))
+		if err != nil {
+			t.Fatal(err)
+		}
 		lifetime, end := context.WithCancel(ctx)
 		if _, err := startHostProtocol(lifetime, journal, enrollment, stateFolder, map[string]string{}, containers,
 			"development", hostProtocolOptions{}); err != nil {
@@ -222,7 +235,8 @@ func playThroughTheHostWhole(t *testing.T, scenario recorded.Scenario) {
 	endLifetime := startLifetime(stateFolder)
 	lifetimes := 1
 
-	for !journalWire.Calls.IsPlayedWhole() {
+	// The replay ends once both the journal's and the daemon's sides are played whole, so no start is cut off midway.
+	for !journalWire.Calls.IsPlayedWhole() || !docker.IsPlayedWhole() {
 		select {
 		case <-ctx.Done():
 			endLifetime()
@@ -239,6 +253,7 @@ func playThroughTheHostWhole(t *testing.T, scenario recorded.Scenario) {
 			calls.NextUnplayedIs(http.MethodPost, inventoryPath) {
 			kept := keptStateOf(t, stateFolder)
 			calls.RestartHost()
+			docker.RestartHost()
 			endLifetime()
 			stateFolder = kept
 			endLifetime = startLifetime(stateFolder)

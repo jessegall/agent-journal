@@ -619,6 +619,14 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     }
 
     /**
+     * Whether the actor has a run that has not ended yet.
+     */
+    public static function hasUnfinishedOfActor(string $actorId): bool
+    {
+        return self::query()->withoutGlobalScopes()->ofActorId($actorId)->unfinished()->exists();
+    }
+
+    /**
      * Runs that have not ended: admissions not yet started and runs still going.
      *
      * @param  Builder<self>  $query

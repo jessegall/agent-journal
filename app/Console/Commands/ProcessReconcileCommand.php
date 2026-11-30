@@ -23,7 +23,7 @@ final class ProcessReconcileCommand extends Command
         $lost = $dispatchers->runAsJournal(
             CommandEntry::HostControl,
             'process reconcile',
-            new ReconcileLostRunsCommand(0),
+            new ReconcileLostRunsCommand(),
         );
 
         $this->line("{$lost} runs marked lost.");

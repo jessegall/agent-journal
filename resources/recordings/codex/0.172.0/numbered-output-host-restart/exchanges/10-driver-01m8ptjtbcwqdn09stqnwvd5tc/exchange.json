@@ -1,0 +1,135 @@
+{
+    "opening": {
+        "wire": "driver",
+        "exchange": "01m8ptjtbcwqdn09stqnwvd5tc",
+        "mode": "process",
+        "argv": [
+            "--select=/projects/00000000000000000000000024",
+            "--",
+            "codex",
+            "exec",
+            "resume",
+            "00000000-0000-4000-8000-000000000001",
+            "--json",
+            "--skip-git-repo-check",
+            "--dangerously-bypass-approvals-and-sandbox",
+            "-m",
+            "gpt-6-luna",
+            "-c",
+            "model_reasoning_effort=low",
+            "-c",
+            "features.multi_agent=false",
+            "-c",
+            "features.multi_agent_mode=false",
+            "-c",
+            "features.multi_agent_v2=false",
+            "-c",
+            "features.multi_agent_v2_dynamic_tools=false",
+            "-c",
+            "features.agent_message_board=false",
+            "-c",
+            "features.runtime_agent_instances=false",
+            "Run exactly: CGO_ENABLED=0 go build -a std"
+        ],
+        "environment": {
+            "HOME": "{env:HOME}",
+            "CODEX_HOME": "{env:CODEX_HOME}",
+            "JOURNAL_ACCOUNTS_ROOT": "{env:JOURNAL_ACCOUNTS_ROOT}",
+            "JOURNAL_START_REF": "{env:JOURNAL_START_REF}",
+            "JOURNAL_URL": "{env:JOURNAL_URL}",
+            "JOURNAL_START_TOKEN": "{env:JOURNAL_START_TOKEN}",
+            "JOURNAL_PROFILE": "{env:JOURNAL_PROFILE}",
+            "JOURNAL_PROFILE_REVISION": "{env:JOURNAL_PROFILE_REVISION}"
+        },
+        "inherited": [],
+        "folder": "/workspace",
+        "columns": 0,
+        "rows": 0,
+        "image": "sha256:1a094a8699b4a92ce0a09aafb94416e8d49d63a80673abfa3ee108f285db45ea",
+        "openedAt": 1796062407087108,
+        "ownTerminal": false
+    },
+    "events": [
+        {
+            "type": "printed",
+            "at": 1796062407866955,
+            "bytes": "eyJ0eXBlIjoidGhyZWFkLnN0YXJ0ZWQiLCJ0aHJlYWRfaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEifQo=",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1796062408928144,
+            "bytes": "eyJ0eXBlIjoiaXRlbS5jb21wbGV0ZWQiLCJpdGVtIjp7ImlkIjoiaXRlbV8wIiwidHlwZSI6ImVycm9yIiwibWVzc2FnZSI6InNraXBwaW5nIE1DUCB0b29sIGhvb2sgaW4gL2V0Yy9jb2RleC9ob29rcy5qc29uOiBTZXNzaW9uRW5kIE1DUCBob29rcyBhcmUgbm90IHN1cHBvcnRlZCJ9fQo=",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1796062408942441,
+            "bytes": "eyJ0eXBlIjoidHVybi5zdGFydGVkIn0K",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1796062411765786,
+            "bytes": "eyJ0eXBlIjoiaXRlbS5jb21wbGV0ZWQiLCJpdGVtIjp7ImlkIjoiaXRlbV8xIiwidHlwZSI6ImFnZW50X21lc3NhZ2UiLCJ0ZXh0IjoiSeKAmWxsIHJ1biB0aGF0IGV4YWN0IGJ1aWxkIGNvbW1hbmQgaW4gdGhlIHdvcmtzcGFjZSBhbmQgcmVwb3J0IGl0cyByZXN1bHQuIn19Cg==",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1796062413219546,
+            "bytes": "eyJ0eXBlIjoiaXRlbS5zdGFydGVkIiwiaXRlbSI6eyJpZCI6Iml0ZW1fMiIsInR5cGUiOiJjb21tYW5kX2V4ZWN1dGlvbiIsImNvbW1hbmQiOiIvb3B0L2pvdXJuYWwvc2hlbGwvYmFzaCAtbGMgJ0NHT19FTkFCTEVEPTAgZ28gYnVpbGQgLWEgc3RkJyIsImFnZ3JlZ2F0ZWRfb3V0cHV0IjoiIiwiZXhpdF9jb2RlIjpudWxsLCJzdGF0dXMiOiJpbl9wcm9ncmVzcyJ9fQo=",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1796062424736195,
+            "bytes": "eyJ0eXBlIjoiaXRlbS5jb21wbGV0ZWQiLCJpdGVtIjp7ImlkIjoiaXRlbV8yIiwidHlwZSI6ImNvbW1hbmRfZXhlY3V0aW9uIiwiY29tbWFuZCI6Ii9vcHQvam91cm5hbC9zaGVsbC9iYXNoIC1sYyAnQ0dPX0VOQUJMRUQ9MCBnbyBidWlsZCAtYSBzdGQnIiwiYWdncmVnYXRlZF9vdXRwdXQiOiJTdGlsbCBydW5uaW5nIGFzIG91dHB1dCAzNy4gWW91IGFyZSB0b2xkIHdoZW4gaXQgZW5kczogcmVhZCBpdCB0aGVuIHdpdGggb3V0cHV0c19yZWFkLCBhbmQgZ28gb24gd2l0aCBvdGhlciB3b3JrIG1lYW53aGlsZS5cbiIsImV4aXRfY29kZSI6MCwic3RhdHVzIjoiY29tcGxldGVkIn19Cg==",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1796062426525338,
+            "bytes": "eyJ0eXBlIjoiaXRlbS5jb21wbGV0ZWQiLCJpdGVtIjp7ImlkIjoiaXRlbV8zIiwidHlwZSI6ImFnZW50X21lc3NhZ2UiLCJ0ZXh0IjoiVGhlIGNvbW1hbmQgc3RhcnRlZCwgYnV0IHRoZSBqb3VybmFsIHNheXMgaXRzIG91dHB1dCBpcyBzdGlsbCBwZW5kaW5nLiBJ4oCZbGwgbmVlZCB0byByZWFkIHRoYXQgb3V0cHV0IHdoZW4gaXTigJlzIGF2YWlsYWJsZSB0byBjb25maXJtIHRoZSByZXN1bHQuIn19Cg==",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        },
+        {
+            "type": "printed",
+            "at": 1796062426739848,
+            "bytes": "eyJ0eXBlIjoidHVybi5jb21wbGV0ZWQiLCJ1c2FnZSI6eyJpbnB1dF90b2tlbnMiOjExMjc4OCwiY2FjaGVkX2lucHV0X3Rva2VucyI6MTAyMjcyLCJjYWNoZV93cml0ZV9pbnB1dF90b2tlbnMiOjAsIm91dHB1dF90b2tlbnMiOjI0OCwicmVhc29uaW5nX291dHB1dF90b2tlbnMiOjB9fQo=",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        }
+    ],
+    "exit_code": 0
+}

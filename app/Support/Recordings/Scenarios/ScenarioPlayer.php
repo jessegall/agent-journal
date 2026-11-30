@@ -28,8 +28,6 @@ use App\Models\Hosts\HostInstruction;
 use App\Models\Hosts\HostProcess;
 use App\Models\Projects\Host;
 use App\Models\Projects\HostDriverImage;
-use App\Processes\Commands\ReconcileLostRuns\ReconcileLostRunsCommand;
-use App\Processes\RunReconciler;
 use App\Projects\Values\IssuedInvitation;
 use App\Support\ActorReference;
 use App\Support\KeyScripts\ScreenKeys;
@@ -252,15 +250,6 @@ final readonly class ScenarioPlayer
 
         if ($step->stepType === ScenarioStepType::RestartHost) {
             $this->restartHost($run);
-
-            return;
-        }
-
-        // The scheduled reconcile, run at once at a moment its whole silence window ahead, so a run whose supervisor
-        // is gone is settled without waiting out the window in real time.
-        if ($step->stepType === ScenarioStepType::ReconcileRuns) {
-            $ahead = new ReconcileLostRunsCommand(RunReconciler::REPLAY_WINDOW_SECONDS + 1);
-            $this->journal->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, $ahead);
 
             return;
         }

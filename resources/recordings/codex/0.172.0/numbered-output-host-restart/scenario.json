@@ -1,22 +1,21 @@
 {
     "format": 4,
     "protocol": 1,
-    "scenario_hash": "109001df9c34ccdfcd9c8fd0f344d5542ff41663b2f09e89f4d4e08f27a9ba60",
+    "scenario_hash": "ff938e283ae668775e8f6fd49ce19c6bae6a99521870403da8078ccccb5edc06",
     "driver": "codex",
     "build": "0.172.0",
     "protocol_digest": "c86fb016663e52ad08e0f520004ba7bc7208da4f91c5e5456e6781990c538e32",
-    "recorded_at": "2026-11-30T17:51:14+00:00",
+    "recorded_at": "2026-11-30T18:13:52+00:00",
     "exchanges": [
         "01-host-caller-943136f4b29d3eb0",
-        "02-hooks-caller-b037ee8ab5bbb78c",
-        "03-hooks-caller-e5e2d12403244a31",
-        "04-agent-caller-b037ee8ab5bbb78c",
-        "05-agent-caller-e5e2d12403244a31",
+        "02-hooks-caller-47099dccad3a6883",
+        "03-hooks-caller-6e9f0544eba56ad0",
+        "04-agent-caller-47099dccad3a6883",
+        "05-agent-caller-6e9f0544eba56ad0",
         "06-docker-daemon",
-        "07-driver-01m8ps8x0ky4gqjex2c27hepa0",
-        "08-driver-01m8ps8xfnb7amj8jj5pq75qtb",
-        "09-driver-01m8ps8ydz7rpa3pwza1e008gp",
-        "10-driver-01m8ps9cq284c5gfwasbpd2m8p",
-        "11-driver-01m8psa46tbqw1404yfq1tvjp7"
+        "07-driver-01m8ptjby3cdyhvrdn88213p3k",
+        "08-driver-01m8ptjcn800jbbvcx9rj6p465",
+        "09-driver-01m8ptjdj64kxec4n6wc9xkcxf",
+        "10-driver-01m8ptjtbcwqdn09stqnwvd5tc"
     ]
 }

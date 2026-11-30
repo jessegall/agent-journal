@@ -1,13 +1,12 @@
 {
-    "description": "The agent host restarts while a build goes on under an output number: its supervisor goes with the host, so the executor stops the build, and the journal's reconcile, run at once, records the silent run lost.",
+    "description": "The agent host restarts while a build goes on under an output number: its supervisor goes with the host, so the executor stops the build, and the journal's scheduled reconcile records the silent run lost once its heartbeat window has passed.",
     "steps": [
         {"do": "restart-host"},
         {"do": "start-session", "agent": "Coder", "type": "headless", "model": "claude-haiku-5-5", "effort": "low"},
         {"do": "send-message", "agent": "Coder", "text": "Run exactly: CGO_ENABLED=0 go build -a std"},
         {"do": "wait-for", "fact": "output-numbered", "seconds": 300},
         {"do": "restart-host"},
-        {"do": "reconcile-runs"},
-        {"do": "wait-for", "fact": "output-ended", "seconds": 60},
+        {"do": "wait-for", "fact": "output-ended", "seconds": 240},
         {"do": "stop", "agent": "Coder"},
         {"do": "wait-for", "fact": "stopped", "seconds": 60}
     ]

@@ -201,6 +201,11 @@ func (playing *Playing) AssertPlayedWhole(failures recorded.Failures) {
 	playing.replay.AssertPlayedWhole(failures)
 }
 
+// RestartHost settles the calls the killed host left waiting, for the host that starts after it.
+func (playing *Playing) RestartHost() {
+	playing.replay.RestartHost()
+}
+
 // IsPlayedWhole answers whether every recorded call was asked.
 func (playing *Playing) IsPlayedWhole() bool {
 	return playing.replay.IsPlayedWhole()

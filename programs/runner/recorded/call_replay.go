@@ -9,6 +9,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -107,6 +108,11 @@ func (replay *CallReplay) ServeHTTP(writer http.ResponseWriter, request *http.Re
 	replay.mutex.Lock()
 	index, err := replay.take(request, body)
 	replay.mutex.Unlock()
+	// A call past the recording's end was made after the recorded run stopped, so nothing judges it.
+	if errors.Is(err, ErrPastTheRecording) {
+		http.Error(writer, err.Error(), http.StatusServiceUnavailable)
+		return
+	}
 	if err != nil {
 		replay.t.Error(err)
 		http.Error(writer, err.Error(), http.StatusTeapot)
@@ -191,9 +197,31 @@ func (replay *CallReplay) HasUnplayed(method, path string) bool {
 	return false
 }
 
-// RestartHost marks the polls the ending host leaves waiting as never asked, for the host that starts after it.
+// ErrPastTheRecording is a call asked after every recorded call was played: the recording ended before it.
+var ErrPastTheRecording = errors.New("was asked after every recorded call was played")
+
+// RestartHost marks the polls the ending host leaves waiting as never asked, for the host that starts after it, and
+// settles the calls the recorded host left unanswered when it was killed, which no later host asks.
 func (replay *CallReplay) RestartHost() {
 	replay.restarting.Store(true)
+	replay.mutex.Lock()
+	defer replay.mutex.Unlock()
+	next := replay.firstUnplayedRequired()
+	for index := range replay.calls[:max(next, 0)] {
+		if !replay.played[index] && replay.calls[index].Answered.Status == nil {
+			replay.played[index] = true
+		}
+	}
+}
+
+// firstUnplayedRequired is the index of the earliest required call still to be asked, or -1 when none is.
+func (replay *CallReplay) firstUnplayedRequired() int {
+	for index := range replay.calls {
+		if !replay.played[index] && replay.isRequired(index) {
+			return index
+		}
+	}
+	return -1
 }
 
 // NextUnplayedIs answers whether the earliest required call still to be asked, in recorded order, has the method and
@@ -201,14 +229,12 @@ func (replay *CallReplay) RestartHost() {
 func (replay *CallReplay) NextUnplayedIs(method, path string) bool {
 	replay.mutex.Lock()
 	defer replay.mutex.Unlock()
-	for index, call := range replay.calls {
-		if replay.played[index] || !replay.isRequired(index) {
-			continue
-		}
-		request := call.Request()
-		return request.Method == method && request.Path == path
+	next := replay.firstUnplayedRequired()
+	if next < 0 {
+		return false
 	}
-	return false
+	request := replay.calls[next].Request()
+	return request.Method == method && request.Path == path
 }
 
 // PlayedCount answers how many calls of the method and path have been asked so far.
@@ -351,8 +377,9 @@ func (replay *CallReplay) take(request *http.Request, body []byte) (int, error) 
 	if read, isRead := replay.playedRead(request); isRead {
 		return read, nil
 	}
-	if next < 0 {
-		return 0, fmt.Errorf("%s was asked after every recorded call was played", asked)
+	// Every call the recording needs was asked, so what comes now was asked after the recorded run stopped.
+	if next < 0 || replay.firstUnplayedRequired() < 0 {
+		return 0, fmt.Errorf("%s: %w", asked, ErrPastTheRecording)
 	}
 	following := replay.calls[next].Request()
 	if nearest != nil {
@@ -392,7 +419,26 @@ func (replay *CallReplay) pathBound(index int, request *http.Request) (*recordin
 	if err := tried.Hear(replay.placeOf(index).Within("path"), recordedPath, heardPath); err != nil {
 		return nil, err
 	}
+	// The query tells calls of one path apart, as a stop's grace does.
+	recorded := call.Query
+	if recorded == nil {
+		recorded = map[string]string{}
+	}
+	recordedQuery, _ := json.Marshal(recorded)
+	heardQuery, _ := json.Marshal(firstValuesOf(request.URL.Query()))
+	if err := tried.Hear(replay.placeOf(index).Within("query"), recordedQuery, heardQuery); err != nil {
+		return nil, err
+	}
 	return tried, nil
+}
+
+// firstValuesOf keeps the first value of each query parameter, as a recording keeps them.
+func firstValuesOf(query url.Values) map[string]string {
+	first := map[string]string{}
+	for name, values := range query {
+		first[name] = values[0]
+	}
+	return first
 }
 
 // bodyBound binds the live values of the request's body to the call's fakes on the bindings, which a body of another

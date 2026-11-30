@@ -75,10 +75,12 @@ final class ReconcileLostRunsTest extends TestCase
         $this->assertSame(LifecycleStatus::Running, $this->part->refresh()->lifecycle);
     }
 
-    public function test_a_run_that_beats_now_is_lost_at_a_moment_past_its_silence_window(): void
+    public function test_a_run_that_beats_now_is_lost_once_its_silence_window_has_passed(): void
     {
         $this->run->recordHeartbeat();
-        $lost = $this->journal->asSystem(new ReconcileLostRunsCommand(RunReconciler::REPLAY_WINDOW_SECONDS + 1));
+        $this->travel(RunReconciler::REPLAY_WINDOW_SECONDS + 1)->seconds();
+
+        $lost = $this->journal->asSystem(new ReconcileLostRunsCommand());
 
         $this->assertSame([1, LifecycleStatus::Lost], [$lost, $this->run->refresh()->lifecycle]);
     }
