@@ -75,12 +75,27 @@ write_contained_settings() {
     set_setting AGENT_DAEMON_IMAGE docker:28-dind
     set_setting AGENT_DAEMON_DATA /var/lib/docker
     set_setting AGENT_DAEMON_SOCKET_GROUP 1000
-    mkdir -p "$HOME/.agent-journal-6/workspaces/main"
+    prepare_main_workspace "$HOME/.agent-journal-6/workspaces/main"
     set_setting AGENTS_WORKSPACES_FOLDER "$HOME/.agent-journal-6/workspaces"
     set_setting AGENTS_WORKSPACES '{"main":{"folder":"main"}}'
     set_setting AGENTS_SESSION_JOURNAL_URL "http://host.docker.internal:${APP_PORT:-54700}"
     set_setting AGENT_IMAGE "$(read_image_pin agent "$1")"
     set_setting RUNNER_IMAGE "$(read_image_pin runner "$1")"
+}
+
+# The local project's workspace is a clone of this checkout with no hooks, so agents work on its files and nothing they
+# write runs on this machine; a folder that is not yet such a clone is moved aside first.
+prepare_main_workspace() {
+    local aside
+    [ -d "$1/.git" ] && return 0
+    if [ -d "$1" ] && [ -n "$(ls -A "$1")" ]; then
+        aside="$1.before-clone-$(date +%Y%m%d%H%M%S)"
+        mv "$1" "$aside"
+        echo "Moved the old main workspace aside to $aside."
+    fi
+    mkdir -p "$(dirname "$1")"
+    git clone --quiet --no-hardlinks --template= "$PWD" "$1"
+    rm -rf "$1/.git/hooks"
 }
 
 # An image's pin is the id the agent daemon gives it once loaded, read from the saved archive.
