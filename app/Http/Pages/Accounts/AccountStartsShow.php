@@ -8,9 +8,12 @@ use App\Accounts\Data\StartAccountData;
 use App\Accounts\Enums\AccountStatus;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\DetailPage;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Text\Enums\BadgeTone;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Http\Pages\Page;
 
 /**
@@ -24,12 +27,12 @@ final readonly class AccountStartsShow extends Page
     public function of(StartAccountData $use): LayoutTree
     {
         $ended = $use->endedAt === null
-            ? LayoutPartData::build()->asText()->key('ended')->value('Still running')->style('muted')->finish()
-            : LayoutPartData::build()->asTime()->key('ended')->label('Ended')->detail($use->endedAt)->finish();
+            ? LayoutText::build()->key('ended')->text('Still running')->style(TextStyle::Muted)->finish()
+            : LayoutText::build()->asTime()->key('ended')->text('Ended')->detail($use->endedAt)->finish();
 
         return DetailPage::build()->title('Account of a start')->finish()
             ->above(
-                LayoutPartData::build()->asTime()->key('started')->label('Started')->detail($use->startedAt)->finish(),
+                LayoutText::build()->asTime()->key('started')->text('Started')->detail($use->startedAt)->finish(),
                 $ended,
             )
             ->withFacts(
@@ -51,27 +54,27 @@ final readonly class AccountStartsShow extends Page
     /**
      * The account's state in the start page's own words: a start knows no expiry, so it never says Expired.
      */
-    private function stateOf(AccountStatus $status): LayoutPartData
+    private function stateOf(AccountStatus $status): Component
     {
         [$word, $tone] = match ($status) {
             AccountStatus::Authenticated => [
                 'Signed in',
-                'good',
+                BadgeTone::Good,
             ],
             AccountStatus::Unauthenticated => [
                 'Needs sign-in',
-                'warn',
+                BadgeTone::Warn,
             ],
             AccountStatus::Removing => [
                 'Removing',
-                'busy',
+                BadgeTone::Busy,
             ],
             AccountStatus::Removed => [
                 'Removed',
-                'quiet',
+                BadgeTone::Quiet,
             ],
         };
 
-        return LayoutPartData::build()->asBadge()->key('state')->text($word)->tone($tone)->finish();
+        return LayoutText::build()->asBadge()->key('state')->text($word)->tone($tone)->finish();
     }
 }

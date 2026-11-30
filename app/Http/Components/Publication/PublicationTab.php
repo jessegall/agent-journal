@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Publication;
 
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Tabs\LayoutTabData;
+use App\Http\Components\Tabs\Tabs;
 use Closure;
 
 /**
@@ -14,7 +15,7 @@ use Closure;
 final readonly class PublicationTab
 {
     /**
-     * @param  Closure(): LayoutPartData  $read
+     * @param  Closure(): Component  $read
      */
     private function __construct(
         public string $key,
@@ -28,7 +29,7 @@ final readonly class PublicationTab
      *
      * @param  non-empty-list<self>  $tabs
      */
-    public static function setOf(array $tabs, string $chosen): LayoutPartData
+    public static function setOf(array $tabs, string $chosen): Tabs
     {
         $shown = $tabs[0];
 
@@ -47,11 +48,11 @@ final readonly class PublicationTab
             $tabs,
         );
 
-        return LayoutPartData::build()->asTabs()->key('tabs')->tabs($choices)->shown(($shown->read)())->finish();
+        return Tabs::from(['key' => 'tabs', 'choices' => $choices, 'shown' => ($shown->read)()]);
     }
 
     /**
-     * @param  Closure(): LayoutPartData  $read
+     * @param  Closure(): Component  $read
      */
     public static function deferred(string $key, string $label, Closure $read): self
     {

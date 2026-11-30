@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences;
 
+use App\Http\Components\Action\Enums\ActionStyle;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Collection\Enums\CollectionStyle;
+use App\Http\Components\Collection\LayoutCollection;
 use App\Http\Components\Collection\LayoutRowData;
 use App\Http\Components\Detail\DetailPage;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Http\Pages\Page;
 use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Models\Sequence;
@@ -27,8 +32,7 @@ final readonly class SequencesShow extends Page
         $summarisedPage = $sequence->summary === '' ? $page : $page->summarising($sequence->summary);
 
         $reader = $summarisedPage
-            ->withActions(LayoutPartData::build()
-                ->asAction()
+            ->withActions(LayoutAction::build()
                 ->key('edit-steps')
                 ->label('Edit steps')
                 ->action(
@@ -36,12 +40,11 @@ final readonly class SequencesShow extends Page
                         ->href(route('sequences.edit', ['sequence' => $sequence->id], false))
                         ->finish(),
                 )
-                ->style('bordered')
+                ->style(ActionStyle::Bordered)
                 ->finish())
-            ->withStanding(LayoutPartData::build()
-                ->asCollection()
+            ->withStanding(LayoutCollection::build()
                 ->key('steps')
-                ->style('list')
+                ->style(CollectionStyle::List)
                 ->rows($this->stepRows($sequence))
                 ->finish())
             ->part();
@@ -60,11 +63,10 @@ final readonly class SequencesShow extends Page
                 ->label($step->title)
                 ->detail("Runs when {$step->runsWhen} · done when {$step->doneWhen}")
                 ->leading(
-                    [LayoutPartData::build()
-                        ->asText()
+                    [LayoutText::build()
                         ->key('number')
-                        ->value((string) ($index + 1))
-                        ->style('muted')
+                        ->text((string) ($index + 1))
+                        ->style(TextStyle::Muted)
                         ->finish()],
                 )
                 ->finish(),

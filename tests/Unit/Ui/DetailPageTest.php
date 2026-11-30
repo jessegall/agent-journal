@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Ui;
 
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Collection\LayoutFactValueData;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Detail\LayoutBackData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Publication\PublicationTab;
+use App\Http\Components\Text\LayoutText;
 use Tests\TestCase;
 
 /**
@@ -24,15 +26,13 @@ final class DetailPageTest extends TestCase
         $reads = [];
 
         $root = DetailPage::build()->title('Task 7')->finish()
-            ->above(LayoutPartData::build()
-                ->asAction()
+            ->above(LayoutAction::build()
                 ->key('plan')
                 ->label('Plan 2')
                 ->action(LayoutActionData::build()->href('/plans/2')->finish())
                 ->finish())
             ->summarising('Done when it ships')
-            ->withActions(LayoutPartData::build()
-                ->asAction()
+            ->withActions(LayoutAction::build()
                 ->key('open')
                 ->label('Open')
                 ->action(LayoutActionData::build()->href('/tasks/7/open')->finish())
@@ -46,26 +46,26 @@ final class DetailPageTest extends TestCase
                         ->finish(),
                 )
                 ->finish())
-            ->withStanding(LayoutPartData::build()->asText()->key('note')->value('Standing')->finish())
+            ->withStanding(LayoutText::build()->key('note')->text('Standing')->finish())
             ->withTabs(
-                PublicationTab::deferred('logs', 'Logs', function () use (&$reads): LayoutPartData {
+                PublicationTab::deferred('logs', 'Logs', function () use (&$reads): Component {
                     $reads[] = 'logs';
 
-                    return LayoutPartData::build()->asText()->key('logs')->value('Logs')->finish();
+                    return LayoutText::build()->key('logs')->text('Logs')->finish();
                 }),
-                PublicationTab::deferred('proofs', 'Proofs', function () use (&$reads): LayoutPartData {
+                PublicationTab::deferred('proofs', 'Proofs', function () use (&$reads): Component {
                     $reads[] = 'proofs';
 
-                    return LayoutPartData::build()->asText()->key('proofs')->value('Proofs')->finish();
+                    return LayoutText::build()->key('proofs')->text('Proofs')->finish();
                 }),
             )
             ->layout('proofs')->root;
 
-        $this->assertSame('reader', $root->style);
+        $this->assertSame('reader', $root->style->value);
 
         $this->assertSame(
             ['title', 'metadata', 'abstract', 'actions', 'facts', 'note', 'tabs'],
-            array_map(fn (LayoutPartData $part) => $part->key, $root->children),
+            array_map(fn (Component $part) => $part->key, $root->children),
         );
 
         $this->assertSame(['proofs'], $reads);
@@ -80,7 +80,7 @@ final class DetailPageTest extends TestCase
             ->finish())->root;
 
         $this->assertSame('removed', $root->key);
-        $this->assertSame('empty', $root->children[0]->style);
+        $this->assertSame('empty', $root->children[0]->style->value);
         $this->assertSame('/tasks?state=open&page=2', $root->children[1]->action->href);
         $this->assertSame('Tasks', $root->children[1]->text);
     }

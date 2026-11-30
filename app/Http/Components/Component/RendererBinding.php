@@ -11,7 +11,6 @@ final readonly class RendererBinding
         public string $path,
         public string $file,
         public bool $isNative,
-        public bool $isLayoutPart,
     ) {}
 
     public function wireKey(): string

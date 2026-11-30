@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LayoutPart from "@/components/layout/LayoutPart.vue";
+import ComponentView from "@/components/ComponentView/ComponentView.vue";
 import TextLink from "@/components/library/TextLink.vue";
 import type { LayoutRowData } from "@/generated/types/core";
 
@@ -24,7 +24,7 @@ defineProps<{ rows: LayoutRowData[] }>();
         </template>
         <template v-else>{{ row.value }}</template>
         <template v-for="trailing in row.trailing ?? []" :key="trailing.key">
-          <span class="ml-2 inline-flex align-middle"><LayoutPart :part="trailing" /></span>
+          <span class="ml-2 inline-flex align-middle"><ComponentView :node="trailing" /></span>
         </template>
       </dd>
     </template>

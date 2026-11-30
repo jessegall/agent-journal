@@ -5,12 +5,20 @@ declare(strict_types=1);
 namespace App\Http\Pages\Connections;
 
 use App\Connections\Data\DeviceApprovalData;
+use App\Http\Components\Action\Enums\ActionStyle;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Form\Enums\FormStyle;
+use App\Http\Components\Form\LayoutForm;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Notice\Enums\NoticeStyle;
+use App\Http\Components\Notice\LayoutNotice;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Http\Pages\Page;
 use App\Settings\Enums\ActionMethod;
 
@@ -29,12 +37,12 @@ final readonly class DevicesShow extends Page
 
         if (! $isRevoked) {
             $page = $page
-                ->above(LayoutPartData::build()
+                ->above(LayoutText::build()
                     ->asTime()
                     ->key('expires')
-                    ->label('Expires')
+                    ->text('Expires')
                     ->detail($request->expiresAt)
-                    ->style('zoned-time')
+                    ->style(TextStyle::ZonedTime)
                     ->finish())
                 ->withFacts(
                     LayoutRowData::build()
@@ -60,24 +68,22 @@ final readonly class DevicesShow extends Page
      * The outcome line, which stays in every state so the change after Approve is announced, then Approve for a
      * pending request or Return to Settings for an ended one.
      *
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     private function standingOf(DeviceApprovalData $request, bool $canApprove, bool $isRevoked): array
     {
-        $outcome = LayoutPartData::build()
-            ->asNotice()
+        $outcome = LayoutNotice::build()
             ->key('outcome')
-            ->style('status')
-            ->text($canApprove ? '' : $this->outcomeOf($request))
+            ->style(NoticeStyle::Status)
+            ->title($canApprove ? '' : $this->outcomeOf($request))
             ->finish();
 
         if ($canApprove) {
             return [
-                LayoutPartData::build()
-                    ->asText()
+                LayoutText::build()
                     ->key('compare')
-                    ->value('Approve only when the terminal shows this same code.')
-                    ->style('muted')
+                    ->text('Approve only when the terminal shows this same code.')
+                    ->style(TextStyle::Muted)
                     ->finish(),
                 $this->approveForm($request),
                 $outcome,
@@ -87,8 +93,7 @@ final readonly class DevicesShow extends Page
         if ($isRevoked || $request->state === 'expired') {
             return [
                 $outcome,
-                LayoutPartData::build()
-                    ->asAction()
+                LayoutAction::build()
                     ->key('settings')
                     ->label('Return to Settings')
                     ->action(LayoutActionData::build()->href('/connections')->finish())
@@ -99,23 +104,21 @@ final readonly class DevicesShow extends Page
         return [$outcome];
     }
 
-    private function approveForm(DeviceApprovalData $request): LayoutPartData
+    private function approveForm(DeviceApprovalData $request): Component
     {
-        return LayoutPartData::build()
-            ->asForm()
+        return LayoutForm::build()
             ->key('approve')
             ->form(LayoutFormData::build()
                 ->method(ActionMethod::Post)
                 ->href(route('connections.devices.approve', ['code' => $request->userCode], false))
                 ->isKeyed(true)
                 ->finish())
-            ->style('inline')
-            ->children(LayoutPartData::build()
-                ->asAction()
+            ->style(FormStyle::Inline)
+            ->children(LayoutAction::build()
                 ->key('approve-send')
                 ->label('Approve')
                 ->action(LayoutActionData::build()->submits(true)->finish())
-                ->style('primary')
+                ->style(ActionStyle::Primary)
                 ->finish())
             ->finish();
     }

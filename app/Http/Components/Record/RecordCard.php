@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Record;
 
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Component\Component;
+use App\Http\Components\Text\Enums\BadgeTone;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Navigation\Enums\Icon;
 
 /**
@@ -16,14 +21,14 @@ final class RecordCard
 {
     private string|null $badgeWord = null;
 
-    private string $badgeTone = 'quiet';
+    private BadgeTone $badgeTone = BadgeTone::Quiet;
 
     private string|null $momentLabel = null;
 
     private string|null $moment = null;
 
     /**
-     * @var list<LayoutPartData>
+     * @var list<Component>
      */
     private array $actions = [];
 
@@ -41,7 +46,7 @@ final class RecordCard
     /**
      * The state word of the record in a tone: quiet, good, warn, danger or busy.
      */
-    public function withBadge(string $word, string $tone = 'quiet'): self
+    public function withBadge(string $word, BadgeTone $tone = BadgeTone::Quiet): self
     {
         $this->badgeWord = $word;
         $this->badgeTone = $tone;
@@ -63,22 +68,22 @@ final class RecordCard
     /**
      * The actions the server permits on the record, such as Answer; one the viewer may not take is not given.
      */
-    public function withActions(LayoutPartData ...$actions): self
+    public function withActions(Component ...$actions): self
     {
         $this->actions = array_values($actions);
 
         return $this;
     }
 
-    public function part(): LayoutPartData
+    public function part(): Component
     {
         $head = [
-            LayoutPartData::build()->asText()->key('icon')->value($this->icon->value)->style('icon')->finish(),
-            LayoutPartData::build()->asText()->key('title')->value($this->title)->finish(),
+            LayoutText::build()->key('icon')->text($this->icon->value)->style(TextStyle::Icon)->finish(),
+            LayoutText::build()->key('title')->text($this->title)->finish(),
         ];
 
         if ($this->badgeWord !== null) {
-            $head[] = LayoutPartData::build()
+            $head[] = LayoutText::build()
                 ->asBadge()
                 ->key('badge')
                 ->text($this->badgeWord)
@@ -86,26 +91,25 @@ final class RecordCard
                 ->finish();
         }
 
-        $parts = [LayoutPartData::build()->asBox()->key('head')->style('row')->children(...$head)->finish()];
+        $parts = [LayoutBox::build()->key('head')->style(BoxStyle::Row)->children(...$head)->finish()];
 
         if ($this->momentLabel !== null && $this->moment !== null) {
-            $parts[] = LayoutPartData::build()
+            $parts[] = LayoutText::build()
                 ->asTime()
                 ->key('time')
-                ->label($this->momentLabel)
+                ->text($this->momentLabel)
                 ->detail($this->moment)
                 ->finish();
         }
 
         if ($this->actions !== []) {
-            $parts[] = LayoutPartData::build()
-                ->asBox()
+            $parts[] = LayoutBox::build()
                 ->key('actions')
-                ->style('row')
+                ->style(BoxStyle::Row)
                 ->children(...$this->actions)
                 ->finish();
         }
 
-        return LayoutPartData::build()->asBox()->key($this->key)->style('card')->children(...$parts)->finish();
+        return LayoutBox::build()->key($this->key)->style(BoxStyle::Card)->children(...$parts)->finish();
     }
 }

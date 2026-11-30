@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Page;
 
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Layout\LayoutTree;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,7 +15,7 @@ class RecipePage extends Page
 
     protected const string TITLE = '';
 
-    public function __construct(string $key, string $title, public readonly LayoutPartData $root)
+    public function __construct(string $key, string $title, public readonly Component $root)
     {
         parent::__construct($key, $title);
     }

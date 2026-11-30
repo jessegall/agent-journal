@@ -6,16 +6,25 @@ namespace App\Http\Components\Component;
 
 use App\CorePages;
 use App\Exceptions\ClientKeyRepeated;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Action\LayoutAction;
+use App\Http\Components\Body\LayoutBody;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Collection\LayoutCollection;
+use App\Http\Components\Dialog\LayoutDialog;
+use App\Http\Components\Field\LayoutField;
+use App\Http\Components\Form\LayoutForm;
+use App\Http\Components\Menu\LayoutMenu;
+use App\Http\Components\Notice\LayoutNotice;
 use App\Http\Components\Notice\Notice;
 use App\Http\Components\Page\RecipePage;
+use App\Http\Components\Progress\LayoutProgress;
 use App\Http\Components\Slot\SlotReference;
 use App\Http\Components\Stack\Stack;
 use App\Http\Components\Tabs\Tabs;
+use App\Http\Components\Text\LayoutText;
 use App\Navigation\Declarations\DomainClient;
 use App\Support\ClientDeclarations;
 use App\Support\Reflector;
-use App\Terminals\Enums\LayoutTag;
 use App\Web\Creation\Exceptions\InvalidSurfacePolicy;
 use Illuminate\Container\Container;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -45,7 +54,17 @@ final readonly class ComponentRenderers
                 Notice::class,
                 RecipePage::class,
                 Tabs::class,
-                ...array_map(fn (LayoutTag $tag) => $tag->component(), LayoutTag::cases()),
+                LayoutBox::class,
+                LayoutText::class,
+                LayoutCollection::class,
+                LayoutNotice::class,
+                LayoutAction::class,
+                LayoutField::class,
+                LayoutForm::class,
+                LayoutBody::class,
+                LayoutMenu::class,
+                LayoutProgress::class,
+                LayoutDialog::class,
             ],
         );
 
@@ -121,7 +140,6 @@ final readonly class ComponentRenderers
                 $path,
                 $viewOwner->rendererFile($path),
                 $native,
-                Reflector::of($view)->isSubclassOf(LayoutPartData::class),
             );
 
             $key = $binding->wireKey();

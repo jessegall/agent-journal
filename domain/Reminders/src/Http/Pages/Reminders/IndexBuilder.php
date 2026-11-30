@@ -5,11 +5,20 @@ declare(strict_types=1);
 namespace Domain\Reminders\Http\Pages\Reminders;
 
 use App\Exceptions\ActorNotAllowed;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Collection\Enums\CollectionStyle;
+use App\Http\Components\Collection\LayoutCollection;
 use App\Http\Components\Collection\LayoutRowData;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\List\ListPaging;
+use App\Http\Components\Notice\Enums\NoticeStyle;
+use App\Http\Components\Notice\LayoutNotice;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
+use App\Http\Pages\Page;
 use App\Reads\PageFormRequests;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 use App\Web\Creation\SurfaceContext;
@@ -23,7 +32,7 @@ use Illuminate\Http\Request;
  * The reminders window: the caller's own reminders with their due time and status, the No reminders yet empty state
  * when there are none, and Reminders unavailable for a caller who may not read them.
  */
-final readonly class IndexBuilder implements ContextPageBuilder
+final readonly class IndexBuilder extends Page implements ContextPageBuilder
 {
     public const string EMPTY_TITLE = 'No reminders yet';
 
@@ -45,10 +54,9 @@ final readonly class IndexBuilder implements ContextPageBuilder
         try {
             $page = $this->reminders->own($input->pageNumber());
         } catch (ActorNotAllowed) {
-            return $this->window(LayoutPartData::build()
-                ->asNotice()
+            return $this->window(LayoutNotice::build()
                 ->key('unavailable')
-                ->style('empty')
+                ->style(NoticeStyle::Empty)
                 ->title('Reminders unavailable')
                 ->detail('You may not read reminders here.')
                 ->finish());
@@ -64,10 +72,9 @@ final readonly class IndexBuilder implements ContextPageBuilder
         }
 
         return $this->window(
-            LayoutPartData::build()
-                ->asCollection()
+            LayoutCollection::build()
                 ->key('reminders')
-                ->style('list')
+                ->style(CollectionStyle::List)
                 ->rows(
                     array_map(
                         fn (ReminderCard $card) => LayoutRowData::build()
@@ -75,13 +82,13 @@ final readonly class IndexBuilder implements ContextPageBuilder
                             ->label($card->title)
                             ->trailing(
                                 [
-                                    LayoutPartData::build()
+                                    LayoutText::build()
                                         ->asTime()
                                         ->key('due')
-                                        ->label('Due')
+                                        ->text('Due')
                                         ->detail($card->dueAt->toIso8601String())
                                         ->finish(),
-                                    LayoutPartData::build()
+                                    LayoutText::build()
                                         ->asBadge()
                                         ->key('status')
                                         ->text($card->status->label())
@@ -97,16 +104,15 @@ final readonly class IndexBuilder implements ContextPageBuilder
         );
     }
 
-    private function window(LayoutPartData ...$parts): LayoutTree
+    private function window(Component ...$parts): LayoutTree
     {
         return LayoutTree::build()
             ->root(
-                LayoutPartData::build()
-                    ->asBox()
+                LayoutBox::build()
                     ->key('reminders')
-                    ->style('stack')
+                    ->style(BoxStyle::Stack)
                     ->children(
-                        LayoutPartData::build()->asText()->key('title')->value('Reminders')->style('heading')->finish(),
+                        LayoutText::build()->key('title')->text('Reminders')->style(TextStyle::Heading)->finish(),
                         ...$parts,
                     )
                     ->finish(),

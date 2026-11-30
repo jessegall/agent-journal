@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\Shelf\Http\Pages;
 
-use App\Web\Creation\Contracts\ContextPageBuilder;
-use App\Http\Components\Layout\LayoutTree;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Collection\Enums\CollectionStyle;
+use App\Http\Components\Collection\LayoutCollection;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Notice\Enums\NoticeStyle;
+use App\Http\Components\Notice\LayoutNotice;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
+use App\Web\Creation\Contracts\ContextPageBuilder;
 use App\Web\Creation\SurfaceContext;
 
 /**
@@ -24,16 +31,14 @@ final readonly class ShelfLayoutPageBuilder implements ContextPageBuilder
     {
         return LayoutTree::build()
             ->root(
-                LayoutPartData::build()
-                ->asBox()
+                LayoutBox::build()
                 ->key('shelf')
-                ->style('stack')
+                ->style(BoxStyle::Stack)
                 ->children(
-                    LayoutPartData::build()->asText()->key('title')->value('Shelf')->style('heading')->finish(),
-                    LayoutPartData::build()
-                    ->asCollection()
+                    LayoutText::build()->key('title')->text('Shelf')->style(TextStyle::Heading)->finish(),
+                    LayoutCollection::build()
                     ->key('books')
-                    ->style('list')
+                    ->style(CollectionStyle::List)
                     ->rows(
                         [
                             LayoutRowData::build()->key('book-1')->label('Dune')->value('read')->finish(),
@@ -41,10 +46,9 @@ final readonly class ShelfLayoutPageBuilder implements ContextPageBuilder
                         ],
                     )
                     ->finish(),
-                    LayoutPartData::build()
-                    ->asNotice()
+                    LayoutNotice::build()
                     ->key('none-lent')
-                    ->style('empty')
+                    ->style(NoticeStyle::Empty)
                     ->title('No book is lent out')
                     ->finish(),
                 )

@@ -6,9 +6,10 @@ namespace Domain\Plans\Http\Pages\Plans;
 
 use App\Http\Components\Collection\LayoutRowData;
 use App\Http\Components\Detail\DetailPage;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Publication\PublicationTab;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Support\AssignmentData;
 use Closure;
 use Domain\Plans\Data\PlanCardData;
@@ -38,35 +39,22 @@ final readonly class PlansShow extends PlansPage
         Closure $graph,
     ): LayoutTree {
         $detail = DetailPage::build()->title($card->title)->finish()
-            ->above(LayoutPartData::build()
-                ->asText()
+            ->above(LayoutText::build()
                 ->key('label')
-                ->value("Plan {$card->number} · {$this->percentOf($card)}%")
-                ->style('code')
+                ->text("Plan {$card->number} · {$this->percentOf($card)}%")
+                ->style(TextStyle::Code)
                 ->finish())
             ->withFacts(...$this->factsOf($card))
             ->withTabs(
                 PublicationTab::deferred(
                     'tasks',
                     'Tasks',
-                    fn () => LayoutPartData::build()
-                        ->asNative()
-                        ->key('reader')
-                        ->native(
-                            PlanWindow::from(['key' => 'plan-window', 'props' => $reader()]),
-                        )
-                        ->finish(),
+                    fn () => PlanWindow::from(['key' => 'reader', 'props' => $reader()]),
                 ),
                 PublicationTab::deferred(
                     'graph',
                     'Graph',
-                    fn () => LayoutPartData::build()
-                        ->asNative()
-                        ->key('graph')
-                        ->native(
-                            TaskGraphPart::from(['key' => 'task-graph', 'props' => $graph()]),
-                        )
-                        ->finish(),
+                    fn () => TaskGraphPart::from(['key' => 'graph', 'props' => $graph()]),
                 ),
             );
 

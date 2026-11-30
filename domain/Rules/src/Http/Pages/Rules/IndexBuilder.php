@@ -4,12 +4,26 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http\Pages\Rules;
 
+use App\Http\Components\Action\Enums\ActionStyle;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Collection\Enums\CollectionStyle;
+use App\Http\Components\Collection\LayoutCollection;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
+use App\Http\Components\Field\LayoutField;
 use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\Enums\FormStyle;
+use App\Http\Components\Form\LayoutForm;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Notice\Enums\NoticeStyle;
+use App\Http\Components\Notice\LayoutNotice;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
+use App\Http\Pages\Page;
 use App\Reads\PageFormRequests;
 use App\Settings\Enums\ActionMethod;
 use App\Web\Creation\Contracts\ContextPageBuilder;
@@ -26,7 +40,7 @@ use Illuminate\Http\Request;
  * The rules window, on Home and on its own page, declared as a layout: the search, one page of rules beside the
  * selected rule's reader with its review, and the pager. Every link changes only its own keys of the window's query.
  */
-final readonly class IndexBuilder implements ContextPageBuilder
+final readonly class IndexBuilder extends Page implements ContextPageBuilder
 {
     public function __construct(
         private PageFormRequests $requests,
@@ -50,24 +64,20 @@ final readonly class IndexBuilder implements ContextPageBuilder
 
         return LayoutTree::build()
             ->root(
-                LayoutPartData::build()
-                    ->asBox()
+                LayoutBox::build()
                     ->key('rules')
-                    ->style('stack')
+                    ->style(BoxStyle::Stack)
                     ->children(
-                        LayoutPartData::build()
-                            ->asBox()
+                        LayoutBox::build()
                             ->key('top')
-                            ->style('header')
+                            ->style(BoxStyle::Header)
                             ->children(
-                                LayoutPartData::build()
-                                    ->asText()
+                                LayoutText::build()
                                     ->key('title')
-                                    ->value("Rules ({$page->total})")
-                                    ->style('heading')
+                                    ->text("Rules ({$page->total})")
+                                    ->style(TextStyle::Heading)
                                     ->finish(),
-                                LayoutPartData::build()
-                                    ->asField()
+                                LayoutField::build()
                                     ->key('search')
                                     ->label('Search rules')
                                     ->field(
@@ -80,10 +90,9 @@ final readonly class IndexBuilder implements ContextPageBuilder
                                     ->finish(),
                             )
                             ->finish(),
-                        LayoutPartData::build()
-                            ->asBox()
+                        LayoutBox::build()
                             ->key('split')
-                            ->style('split')
+                            ->style(BoxStyle::Split)
                             ->children(
                                 $this->listOf($page, is_string($selected) ? $selected : '', $filters->search),
                                 $this->readerOf($page),
@@ -99,31 +108,27 @@ final readonly class IndexBuilder implements ContextPageBuilder
      * The page of rules; an empty one says why: no rule exists yet, or the search matches none, which it offers to
      * clear. Neither is a failure, so neither offers Retry, and the search stays above it.
      */
-    private function listOf(RuleList $page, string $selected, string $search): LayoutPartData
+    private function listOf(RuleList $page, string $selected, string $search): Component
     {
         if ($page->rules === [] && trim($search) === '') {
-            return LayoutPartData::build()
-                ->asNotice()
+            return LayoutNotice::build()
                 ->key('list')
-                ->style('empty')
+                ->style(NoticeStyle::Empty)
                 ->title('No rules yet.')
                 ->finish();
         }
 
         if ($page->rules === []) {
-            return LayoutPartData::build()
-                ->asBox()
+            return LayoutBox::build()
                 ->key('list')
-                ->style('stack')
+                ->style(BoxStyle::Stack)
                 ->children(
-                    LayoutPartData::build()
-                        ->asNotice()
+                    LayoutNotice::build()
                         ->key('notice')
-                        ->style('empty')
+                        ->style(NoticeStyle::Empty)
                         ->title("No rules match \"{$search}\".")
                         ->finish(),
-                    LayoutPartData::build()
-                        ->asAction()
+                    LayoutAction::build()
                         ->key('clear')
                         ->label('Clear search')
                         ->action(
@@ -149,39 +154,35 @@ final readonly class IndexBuilder implements ContextPageBuilder
 
         $review = $isAwaitingReview
             ? []
-            : [LayoutPartData::build()
-                ->asText()
+            : [LayoutText::build()
                 ->key('review')
-                ->value('No rules awaiting review')
-                ->style('muted')
+                ->text('No rules awaiting review')
+                ->style(TextStyle::Muted)
                 ->finish()];
 
-        return LayoutPartData::build()
-            ->asBox()
+        return LayoutBox::build()
             ->key('list')
-            ->style('stack')
+            ->style(BoxStyle::Stack)
             ->children(
                 ...$review,
                 ...[
-                    LayoutPartData::build()->asCollection()->key('rows')->style('list')->rows($rows)->finish(),
+                    LayoutCollection::build()->key('rows')->style(CollectionStyle::List)->rows($rows)->finish(),
                     $this->pagerOf($page),
                 ],
             )
             ->finish();
     }
 
-    private function pagerOf(RuleList $page): LayoutPartData
+    private function pagerOf(RuleList $page): Component
     {
-        $controls = [LayoutPartData::build()
-            ->asText()
+        $controls = [LayoutText::build()
             ->key('page')
-            ->value("Page {$page->page} of {$page->lastPage}")
-            ->style('muted')
+            ->text("Page {$page->page} of {$page->lastPage}")
+            ->style(TextStyle::Muted)
             ->finish()];
 
         if ($page->page > 1) {
-            $controls[] = LayoutPartData::build()
-                ->asAction()
+            $controls[] = LayoutAction::build()
                 ->key('previous')
                 ->label('Previous')
                 ->action(LayoutActionData::build()->query(['page' => (string) ($page->page - 1)])->finish())
@@ -189,35 +190,32 @@ final readonly class IndexBuilder implements ContextPageBuilder
         }
 
         if ($page->page < $page->lastPage) {
-            $controls[] = LayoutPartData::build()
-                ->asAction()
+            $controls[] = LayoutAction::build()
                 ->key('next')
                 ->label('Next')
                 ->action(LayoutActionData::build()->query(['page' => (string) ($page->page + 1)])->finish())
                 ->finish();
         }
 
-        return LayoutPartData::build()->asBox()->key('pager')->style('row')->children(...$controls)->finish();
+        return LayoutBox::build()->key('pager')->style(BoxStyle::Row)->children(...$controls)->finish();
     }
 
-    private function readerOf(RuleList $page): LayoutPartData
+    private function readerOf(RuleList $page): Component
     {
         $rule = $page->selection();
 
         if ($rule->isEmpty()) {
             if ($page->isSelectionMissing) {
-                return LayoutPartData::build()
-                    ->asNotice()
+                return LayoutNotice::build()
                     ->key('reader')
-                    ->style('empty')
+                    ->style(NoticeStyle::Empty)
                     ->title('This rule does not exist.')
                     ->finish();
             }
 
-            return LayoutPartData::build()
-                ->asNotice()
+            return LayoutNotice::build()
                 ->key('reader')
-                ->style('empty')
+                ->style(NoticeStyle::Empty)
                 ->title('Choose a rule to read it.')
                 ->finish();
         }
@@ -225,18 +223,16 @@ final readonly class IndexBuilder implements ContextPageBuilder
         $shown = $rule->get();
 
         $parts = [
-            LayoutPartData::build()
-                ->asBox()
+            LayoutBox::build()
                 ->key('meta')
-                ->style('row')
+                ->style(BoxStyle::Row)
                 ->children(
-                    LayoutPartData::build()
-                        ->asText()
+                    LayoutText::build()
                         ->key('title')
-                        ->value("Rule {$shown->number}")
-                        ->style('heading')
+                        ->text("Rule {$shown->number}")
+                        ->style(TextStyle::Heading)
                         ->finish(),
-                    LayoutPartData::build()
+                    LayoutText::build()
                         ->asBadge()
                         ->key('state')
                         ->text($shown->status->label())
@@ -244,24 +240,23 @@ final readonly class IndexBuilder implements ContextPageBuilder
                         ->finish(),
                 )
                 ->finish(),
-            LayoutPartData::build()->asText()->key('text')->value($shown->text)->style('paragraph')->finish(),
+            LayoutText::build()->key('text')->text($shown->text)->style(TextStyle::Paragraph)->finish(),
         ];
 
         if ($shown->canReview) {
             $parts[] = $this->reviewOf($shown);
         }
 
-        return LayoutPartData::build()->asBox()->key('reader')->style('section')->children(...$parts)->finish();
+        return LayoutBox::build()->key('reader')->style(BoxStyle::Section)->children(...$parts)->finish();
     }
 
     /**
      * Approve and deny, each its own form on the rule's registered PATCH route; the server decides at write time
      * whether the rule may still be reviewed, and a rule settled meanwhile comes back as a refusal in place.
      */
-    private function reviewOf(RuleView $rule): LayoutPartData
+    private function reviewOf(RuleView $rule): Component
     {
-        $review = fn (string $key, string $route, string $label, string $style) => LayoutPartData::build()
-            ->asForm()
+        $review = fn (string $key, string $route, string $label, ActionStyle $style) => LayoutForm::build()
             ->key($key)
             ->form(
                 LayoutFormData::build()
@@ -269,10 +264,9 @@ final readonly class IndexBuilder implements ContextPageBuilder
                     ->href(route($route, ['rule' => $rule->number], false))
                     ->finish(),
             )
-            ->style('inline')
+            ->style(FormStyle::Inline)
             ->children(
-                LayoutPartData::build()
-                    ->asAction()
+                LayoutAction::build()
                     ->key('send')
                     ->label($label)
                     ->action(LayoutActionData::build()->submits(true)->finish())
@@ -281,13 +275,12 @@ final readonly class IndexBuilder implements ContextPageBuilder
             )
             ->finish();
 
-        return LayoutPartData::build()
-            ->asBox()
+        return LayoutBox::build()
             ->key('review')
-            ->style('row')
+            ->style(BoxStyle::Row)
             ->children(
-                $review('deny', 'rules.deny', 'Deny', 'bordered'),
-                $review('approve', 'rules.approve', 'Approve', 'primary'),
+                $review('deny', 'rules.deny', 'Deny', ActionStyle::Bordered),
+                $review('approve', 'rules.approve', 'Approve', ActionStyle::Primary),
             )
             ->finish();
     }

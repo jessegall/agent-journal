@@ -3,7 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 import type { ChatData } from "@generated/types/chat";
-import type { LayoutPartData } from "@library/CoreTypes";
+import type { LayoutBox } from "@library/CoreTypes";
 import { notifyRunningCommand, type RunningCommandData } from "@library/runningCommands";
 import { chatAgent, chatAgentStatus } from "../../../testing/chatAgent";
 
@@ -162,39 +162,32 @@ function runningLine(line: string, changedAt: string): RunningCommandData {
 }
 
 // The state the chat window sends while no account is signed in, as NoAccountsYet builds it.
-function noAccountsYet(): LayoutPartData {
-  const part = (fields: Partial<LayoutPartData> & Pick<LayoutPartData, "tag" | "key" | "style">): LayoutPartData => ({
-    size: null,
-    text: null,
-    detail: null,
-    rows: [],
-    children: [],
-    tabs: [],
-    ...fields,
-  });
-
-  return part({
-    tag: "box", renderer: "core:components/Box/LayoutBox",
+function noAccountsYet(): LayoutBox {
+  return {
+    renderer: "core:components/Box/LayoutBox",
     key: "empty-page",
     style: "page-empty",
     children: [
-      part({ tag: "text", renderer: "core:components/Text/LayoutText", key: "icon", style: "icon", text: "account" }),
-      part({
-        tag: "notice", renderer: "core:components/Notice/LayoutNotice",
+      { renderer: "core:components/Text/LayoutText", key: "icon", style: "icon", text: "account", detail: null },
+      {
+        renderer: "core:components/Notice/LayoutNotice",
         key: "empty",
         style: "first",
         text: "No accounts yet",
         detail: "Agents run on an account. Add a Claude Code or Codex account so they can start work.",
-      }),
-      part({
-        tag: "action", renderer: "core:components/Action/LayoutAction",
+        children: [],
+      },
+      {
+        renderer: "core:components/Action/LayoutAction",
         key: "add",
         style: "primary",
+        size: "normal",
         text: "Add account",
+        detail: null,
         action: { query: {}, submits: false, href: "/accounts?add=1" },
-      }),
+      },
     ],
-  });
+  };
 }
 
 // A pane left mounted would answer the next test's reveal too.

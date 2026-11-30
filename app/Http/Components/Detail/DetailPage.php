@@ -4,12 +4,21 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Detail;
 
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Collection\Enums\CollectionStyle;
+use App\Http\Components\Collection\LayoutCollection;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Heading\HeadedPage;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Notice\Enums\NoticeStyle;
+use App\Http\Components\Notice\LayoutNotice;
 use App\Http\Components\Publication\PublicationTab;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Web\Creation\Buildable;
 
 /**
@@ -25,10 +34,10 @@ final readonly class DetailPage
     protected const string FIELDS = DetailPageFields::class;
 
     /**
-     * @param  list<LayoutPartData>  $metadata
-     * @param  list<LayoutPartData>  $actions
+     * @param  list<Component>  $metadata
+     * @param  list<Component>  $actions
      * @param  list<LayoutRowData>  $facts
-     * @param  list<LayoutPartData>  $standing
+     * @param  list<Component>  $standing
      * @param  list<PublicationTab>  $tabs
      */
     public function __construct(
@@ -39,13 +48,13 @@ final readonly class DetailPage
         public array $facts = [],
         public array $standing = [],
         public array $tabs = [],
-        public LayoutPartData|null $mark = null,
+        public Component|null $mark = null,
     ) {}
 
     /**
      * The line above the title, such as the link to the plan a task belongs to.
      */
-    public function above(LayoutPartData ...$metadata): self
+    public function above(Component ...$metadata): self
     {
         return clone ($this, ['metadata' => array_values($metadata)]);
     }
@@ -53,7 +62,7 @@ final readonly class DetailPage
     /**
      * The record's own mark beside its title and summary, such as a service's logo.
      */
-    public function markedBy(LayoutPartData $mark): self
+    public function markedBy(Component $mark): self
     {
         return clone ($this, ['mark' => $mark]);
     }
@@ -66,7 +75,7 @@ final readonly class DetailPage
     /**
      * The actions beside the title: action and menu parts.
      */
-    public function withActions(LayoutPartData ...$actions): self
+    public function withActions(Component ...$actions): self
     {
         return clone ($this, ['actions' => array_values($actions)]);
     }
@@ -82,7 +91,7 @@ final readonly class DetailPage
     /**
      * Parts shown under the facts on every tab, such as native parts with their serializable props.
      */
-    public function withStanding(LayoutPartData ...$parts): self
+    public function withStanding(Component ...$parts): self
     {
         return clone ($this, ['standing' => array_values($parts)]);
     }
@@ -105,17 +114,16 @@ final readonly class DetailPage
      */
     public function headed(string $chosen = ''): LayoutTree
     {
-        $isInBar = fn (LayoutPartData $part) => in_array($part->key, ['title', 'actions'], true);
+        $isInBar = fn (Component $part) => in_array($part->key, ['title', 'actions'], true);
         $head = $this->head();
-        $lead = array_filter($head, fn (LayoutPartData $part) => ! $isInBar($part));
+        $lead = array_filter($head, fn (Component $part) => ! $isInBar($part));
 
         return HeadedPage::of(
             'detail',
             array_values(array_filter($head, $isInBar)),
-            LayoutPartData::build()
-                ->asBox()
+            LayoutBox::build()
                 ->key('body')
-                ->style('page-body')
+                ->style(BoxStyle::PageBody)
                 ->children(...[...$lead, ...$this->body($chosen)])
                 ->finish(),
         );
@@ -124,12 +132,11 @@ final readonly class DetailPage
     /**
      * The page as one part, to stand in the reader of a split beside its list.
      */
-    public function part(string $chosen = ''): LayoutPartData
+    public function part(string $chosen = ''): Component
     {
-        return LayoutPartData::build()
-            ->asBox()
+        return LayoutBox::build()
             ->key('detail')
-            ->style('reader')
+            ->style(BoxStyle::Reader)
             ->children(...[...$this->head(), ...$this->body($chosen)])
             ->finish();
     }
@@ -141,19 +148,16 @@ final readonly class DetailPage
     {
         return LayoutTree::build()
             ->root(
-                LayoutPartData::build()
-                    ->asBox()
+                LayoutBox::build()
                     ->key('removed')
-                    ->style('stack')
+                    ->style(BoxStyle::Stack)
                     ->children(
-                        LayoutPartData::build()
-                            ->asNotice()
+                        LayoutNotice::build()
                             ->key('removed')
-                            ->style('empty')
+                            ->style(NoticeStyle::Empty)
                             ->title("This {$noun} was removed.")
                             ->finish(),
-                        LayoutPartData::build()
-                            ->asAction()
+                        LayoutAction::build()
                             ->key('back')
                             ->label($back->label)
                             ->action(LayoutActionData::build()->href($back->href)->finish())
@@ -165,44 +169,40 @@ final readonly class DetailPage
     }
 
     /**
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     private function head(): array
     {
-        $parts = [LayoutPartData::build()
-            ->asText()
+        $parts = [LayoutText::build()
             ->key('title')
-            ->value($this->title)
-            ->style('heading')
+            ->text($this->title)
+            ->style(TextStyle::Heading)
             ->finish()];
 
-        if ($this->mark instanceof LayoutPartData) {
-            $parts[] = LayoutPartData::build()->asBox()->key('mark')->style('row')->children($this->mark)->finish();
+        if ($this->mark instanceof Component) {
+            $parts[] = LayoutBox::build()->key('mark')->style(BoxStyle::Row)->children($this->mark)->finish();
         }
 
         if ($this->metadata !== []) {
-            $parts[] = LayoutPartData::build()
-                ->asBox()
+            $parts[] = LayoutBox::build()
                 ->key('metadata')
-                ->style('row')
+                ->style(BoxStyle::Row)
                 ->children(...$this->metadata)
                 ->finish();
         }
 
         if ($this->abstract !== null) {
-            $parts[] = LayoutPartData::build()
-                ->asText()
+            $parts[] = LayoutText::build()
                 ->key('abstract')
-                ->value($this->abstract)
-                ->style('muted')
+                ->text($this->abstract)
+                ->style(TextStyle::Muted)
                 ->finish();
         }
 
         if ($this->actions !== []) {
-            $parts[] = LayoutPartData::build()
-                ->asBox()
+            $parts[] = LayoutBox::build()
                 ->key('actions')
-                ->style('row')
+                ->style(BoxStyle::Row)
                 ->children(...$this->actions)
                 ->finish();
         }
@@ -211,17 +211,16 @@ final readonly class DetailPage
     }
 
     /**
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     private function body(string $chosen): array
     {
         $parts = [];
 
         if ($this->facts !== []) {
-            $parts[] = LayoutPartData::build()
-                ->asCollection()
+            $parts[] = LayoutCollection::build()
                 ->key('facts')
-                ->style('facts')
+                ->style(CollectionStyle::Facts)
                 ->rows($this->facts)
                 ->finish();
         }

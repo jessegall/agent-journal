@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences;
 
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Pages\Page;
 use App\Reads\PageFormRequests;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 use App\Web\Creation\SurfaceContext;
@@ -21,7 +21,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * The sequence editor beside the list: Edit steps of a stored sequence, saved as its next version.
  */
-final readonly class EditBuilder implements ContextPageBuilder
+final readonly class EditBuilder extends Page implements ContextPageBuilder
 {
     public function __construct(
         private PageFormRequests $requests,
@@ -56,13 +56,7 @@ final readonly class EditBuilder implements ContextPageBuilder
 
         return $this->index->of(
             $sequence->id,
-            [LayoutPartData::build()
-                ->asNative()
-                ->key('editor')
-                ->native(
-                    SequenceEditor::from(['key' => 'sequence-editor', 'props' => $editor]),
-                )
-                ->finish()],
+            [SequenceEditor::from(['key' => 'editor', 'props' => $editor])],
         );
     }
 }

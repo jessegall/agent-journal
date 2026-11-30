@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Pages\Requests;
 
 use App\Data\Pages\RequestWindowData;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
+use App\Http\Pages\Page;
 use App\Http\Pages\Requests\Partials\RequestWindow;
 use App\Http\Pages\Requests\Show as RequestPageData;
 use App\Http\Requests\Processes\RequestPageRequest;
@@ -36,7 +40,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * One command request of the current project with everything an approval binds; a request of another project is not
  * found.
  */
-final readonly class ShowBuilder implements ContextPageBuilder
+final readonly class ShowBuilder extends Page implements ContextPageBuilder
 {
     public function __construct(private PageFormRequests $requests) {}
 
@@ -85,31 +89,22 @@ final readonly class ShowBuilder implements ContextPageBuilder
 
         return LayoutTree::build()
             ->root(
-                LayoutPartData::build()
-                    ->asBox()
+                LayoutBox::build()
                     ->key('request')
-                    ->style('stack')
+                    ->style(BoxStyle::Stack)
                     ->children(
-                        LayoutPartData::build()
-                            ->asBox()
+                        LayoutBox::build()
                             ->key('header')
-                            ->style('header')
+                            ->style(BoxStyle::Header)
                             ->children(
-                                LayoutPartData::build()
-                                    ->asText()
+                                LayoutText::build()
                                     ->key('title')
-                                    ->value("Request: {$request->operation}")
-                                    ->style('heading')
+                                    ->text("Request: {$request->operation}")
+                                    ->style(TextStyle::Heading)
                                     ->finish(),
                             )
                             ->finish(),
-                        LayoutPartData::build()
-                            ->asNative()
-                            ->key('detail')
-                            ->native(
-                                RequestWindow::from(['key' => 'request-window', 'props' => $detail]),
-                            )
-                            ->finish(),
+                        RequestWindow::from(['key' => 'detail', 'props' => $detail]),
                     )
                     ->finish(),
             )

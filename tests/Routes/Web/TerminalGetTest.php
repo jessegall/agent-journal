@@ -35,7 +35,7 @@ final class TerminalGetTest extends GuardedRouteEntryTestCase
         $route->bind($visit);
         $visit->setRouteResolver(static fn () => $route);
 
-        $part = $factory->create(TerminalPageData::class, $visit)->root->children[0]->toArray()['native'];
+        $part = $factory->create(TerminalPageData::class, $visit)->root->children[0]->toArray();
 
         $this->assertSame('web:web/pages/web/AgentTerminalPart', $part['renderer']);
         $this->assertSame('target', $part['props']['agentId']);

@@ -7,9 +7,14 @@ namespace App\Http\Pages\Connections;
 use App\Connections\Data\FileWindowData;
 use App\Connections\Enums\FileWindowStatus;
 use App\Connections\Layout\LayoutBodyData;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Body\LayoutBody;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Native\NativePage;
+use App\Http\Components\Notice\Enums\NoticeStyle;
+use App\Http\Components\Notice\LayoutNotice;
 use App\Http\Pages\Connections\Partials\FileLinesPart;
 use App\Http\Pages\Page;
 
@@ -34,18 +39,16 @@ final readonly class FilesShow extends Page
                 "{$file->name} is not a text file",
                 'Only text files can be shown here.',
             ),
-            $file->status === FileWindowStatus::Offline => $this->boxOf(LayoutPartData::build()
-                ->asNotice()
+            $file->status === FileWindowStatus::Offline => $this->boxOf(LayoutNotice::build()
                 ->key('offline')
-                ->style('retry')
-                ->text("The project's machine is not connected, so {$file->name} cannot be read.")
+                ->style(NoticeStyle::Retry)
+                ->title("The project's machine is not connected, so {$file->name} cannot be read.")
                 ->finish()),
             $file->status === FileWindowStatus::Ready && $file->markdown instanceof LayoutBodyData => $this->boxOf(
-                LayoutPartData::build()
-                    ->asBox()
+                LayoutBox::build()
                     ->key('body')
-                    ->style('page-body')
-                    ->children(LayoutPartData::build()->asBody()->key('markdown')->body($file->markdown)->finish())
+                    ->style(BoxStyle::PageBody)
+                    ->children(LayoutBody::from(['key' => 'markdown', 'body' => $file->markdown]))
                     ->finish(),
             ),
             default => NativePage::of('file', FileLinesPart::from(['key' => 'file-lines-part', 'props' => $file])),
@@ -54,19 +57,18 @@ final readonly class FilesShow extends Page
 
     private function noticeOf(string $key, string $title, string|null $detail): LayoutTree
     {
-        return $this->boxOf(LayoutPartData::build()
-            ->asNotice()
+        return $this->boxOf(LayoutNotice::build()
             ->key($key)
-            ->style('empty')
+            ->style(NoticeStyle::Empty)
             ->title($title)
             ->detail($detail)
             ->finish());
     }
 
-    private function boxOf(LayoutPartData $part): LayoutTree
+    private function boxOf(Component $part): LayoutTree
     {
         return LayoutTree::build()
-            ->root(LayoutPartData::build()->asBox()->key('file')->style('stack')->children($part)->finish())
+            ->root(LayoutBox::build()->key('file')->style(BoxStyle::Stack)->children($part)->finish())
             ->finish();
     }
 }

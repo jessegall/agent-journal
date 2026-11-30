@@ -6,7 +6,6 @@ namespace App\Http\Pages\ProcessRuns;
 
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Detail\LayoutBackData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Pages\Page;
 use App\Http\Pages\ProcessRuns\Partials\RunView;
@@ -21,11 +20,7 @@ final readonly class ProcessRunsShow extends Page
     public function of(RunWindowData $detail): LayoutTree
     {
         return DetailPage::build()->title("Run {$detail->snapshot->runId}")->finish()
-            ->withStanding(LayoutPartData::build()
-                ->asNative()
-                ->key('detail')
-                ->native(RunView::from(['key' => 'run-view', 'props' => $detail]))
-                ->finish())
+            ->withStanding(RunView::from(['key' => 'detail', 'props' => $detail]))
             ->layout();
     }
 

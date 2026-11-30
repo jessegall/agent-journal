@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences;
 
+use App\Http\Components\Action\Enums\ActionStyle;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Field\Enums\FieldStyle;
+use App\Http\Components\Field\LayoutField;
 use App\Http\Components\Field\LayoutFieldData;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\List\ListPage;
@@ -30,7 +34,7 @@ final readonly class SequencesIndex extends Page
     public function __construct(private DraftProducers $producers) {}
 
     /**
-     * @param  list<LayoutPartData>  $reader  the chosen sequence's reader, none for the index address
+     * @param  list<Component>  $reader  the chosen sequence's reader, none for the index address
      */
     public function of(string $chosenId, array $reader): LayoutTree
     {
@@ -54,12 +58,11 @@ final readonly class SequencesIndex extends Page
                     ->detail('A sequence is a list of steps an agent follows the same way each time.')
                     ->icon('sequence')
                     ->actions(
-                        [LayoutPartData::build()
-                            ->asAction()
+                        [LayoutAction::build()
                             ->key('first')
                             ->label('New sequence')
                             ->action(LayoutActionData::build()->href(route('sequences.new', [], false))->finish())
-                            ->style('primary')
+                            ->style(ActionStyle::Primary)
                             ->finish()],
                     )
                     ->fillsPage(true)
@@ -93,14 +96,13 @@ final readonly class SequencesIndex extends Page
      * New sequence opens the editor; when a draft producer is registered for sequences, its chevron menu offers the
      * plain way and Build it with an agent, which asks three questions and opens the editor with the drafted steps.
      */
-    private function creation(): LayoutPartData
+    private function creation(): Component
     {
-        $plain = LayoutPartData::build()
-            ->asAction()
+        $plain = LayoutAction::build()
             ->key('creation')
             ->label('New sequence')
             ->action(LayoutActionData::build()->href(route('sequences.new', [], false))->finish())
-            ->style('primary')
+            ->style(ActionStyle::Primary)
             ->finish();
 
         if (! $this->producers->offersGuided('sequence')) {
@@ -126,33 +128,29 @@ final readonly class SequencesIndex extends Page
                 ->href(route('sequences.new', [], false))
                 ->finish(),
             [
-                LayoutPartData::build()
-                    ->asField()
+                LayoutField::build()
                     ->key('name')
                     ->label('Name')
                     ->field(LayoutFieldData::build()->name('name')->finish())
-                    ->style('text')
+                    ->style(FieldStyle::Text)
                     ->finish(),
-                LayoutPartData::build()
-                    ->asField()
+                LayoutField::build()
                     ->key('steps')
                     ->label('Steps, one per line')
                     ->field(LayoutFieldData::build()->name('steps')->finish())
-                    ->style('area')
+                    ->style(FieldStyle::Area)
                     ->finish(),
-                LayoutPartData::build()
-                    ->asField()
+                LayoutField::build()
                     ->key('doneWhen')
                     ->label('Done when')
                     ->field(LayoutFieldData::build()->name('doneWhen')->finish())
-                    ->style('text')
+                    ->style(FieldStyle::Text)
                     ->finish(),
-                LayoutPartData::build()
-                    ->asField()
+                LayoutField::build()
                     ->key('draftedBy')
                     ->label('Drafted by')
                     ->field(LayoutFieldData::build()->name('draftedBy')->finish())
-                    ->style('text')
+                    ->style(FieldStyle::Text)
                     ->finish(),
             ],
         );

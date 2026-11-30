@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Settings;
 
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Component\Component;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Web\Creation\Buildable;
 
 /**
@@ -22,7 +26,7 @@ final readonly class SettingsRow
         private string $key,
         private string $label,
         private string|null $help,
-        private LayoutPartData $control,
+        private Component $control,
         private bool $isBlock = false,
         private bool $isChanged = false,
     ) {}
@@ -37,29 +41,27 @@ final readonly class SettingsRow
         return clone ($this, ['isChanged' => true]);
     }
 
-    public function part(): LayoutPartData
+    public function part(): Component
     {
-        $parts = [LayoutPartData::build()->asText()->key('title')->value($this->label)->finish()];
+        $parts = [LayoutText::build()->key('title')->text($this->label)->finish()];
 
         if ($this->help !== null) {
-            $parts[] = LayoutPartData::build()
-                ->asText()
+            $parts[] = LayoutText::build()
                 ->key('hint')
-                ->value($this->help)
-                ->style('muted')
+                ->text($this->help)
+                ->style(TextStyle::Muted)
                 ->finish();
         }
 
         $parts[] = $this->control;
 
         if ($this->isChanged) {
-            $parts[] = LayoutPartData::build()->asBadge()->key('changed')->text('Not the default')->finish();
+            $parts[] = LayoutText::build()->asBadge()->key('changed')->text('Not the default')->finish();
         }
 
-        return LayoutPartData::build()
-            ->asBox()
+        return LayoutBox::build()
             ->key("row-{$this->key}")
-            ->style($this->isBlock ? 'setting-block' : 'setting')
+            ->style($this->isBlock ? BoxStyle::SettingBlock : BoxStyle::Setting)
             ->children(...$parts)
             ->finish();
     }

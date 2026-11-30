@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Ui;
 
+use App\Http\Components\Action\Enums\ActionStyle;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\LayoutBackData;
 use App\Http\Components\Field\LayoutFieldData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\List\ListPage;
 use App\Http\Components\List\ListPaging;
 use App\Http\Components\Tabs\LayoutTabData;
-use App\Terminals\Enums\LayoutTag;
+use App\Http\Components\Tabs\Tabs;
+use App\Http\Components\Text\LayoutText;
 use App\Web\Enums\NarrowView;
 use App\Web\Enums\ReaderWidth;
 use Spatie\LaravelData\Optional;
@@ -36,7 +39,7 @@ final class ListPageTest extends TestCase
                 ->root;
             $parts = $root->children[1]->children;
 
-            $this->assertSame($chunks, array_map(static fn (LayoutPartData $part) => count($part->rows), $parts));
+            $this->assertSame($chunks, array_map(static fn (Component $part) => count($part->rows), $parts));
             $this->assertSame($size === 100 ? ['rows'] : ['rows', 'rows-1'], $this->keysOf($parts));
         }
     }
@@ -70,7 +73,7 @@ final class ListPageTest extends TestCase
             ->withReader(LayoutBackData::build()->href('/tasks')->label('Tasks')->finish())
             ->finish()->root;
 
-        $this->assertSame(['page', 'page', 'page-list'], [$alone->style, $split->style, $split->children[1]->children[0]->style]);
+        $this->assertSame(['page', 'page', 'page-list'], [$alone->style->value, $split->style->value, $split->children[1]->children[0]->style->value]);
     }
 
     public function test_a_page_announces_a_total_only_when_it_is_supplied(): void
@@ -96,7 +99,11 @@ final class ListPageTest extends TestCase
             ->rows($this->rows(1), static fn (LayoutRowData $row): LayoutRowData => $row)
             ->empty(EmptyListState::build()->title('Empty')->finish())
             ->creating('Create', LayoutActionData::build()->href('/tasks/new')->finish())
-            ->withTabs(LayoutTabData::build()->key('open')->label('Open')->isChosen(true)->finish(), LayoutTabData::build()
+            ->withTabs(LayoutTabData::build()
+                ->key('open')
+                ->label('Open')
+                ->isChosen(true)
+                ->finish(), LayoutTabData::build()
                 ->key('all')
                 ->label('All')
                 ->isChosen(false)
@@ -106,9 +113,9 @@ final class ListPageTest extends TestCase
         $creation = $root->children[0]->children[1];
 
         $this->assertSame('creation', $creation->key);
-        $this->assertSame(['small', 'bordered', 'plus'], [$creation->size, $creation->style, $creation->detail]);
-        $this->assertSame(LayoutTag::Tabs, $root->children[1]->tag);
-        $this->assertSame('rows', $root->children[1]->children[0]->children[0]->key);
+        $this->assertSame(['small', 'bordered', 'plus'], [$creation->size->value, $creation->style->value, $creation->detail]);
+        $this->assertInstanceOf(Tabs::class, $root->children[1]);
+        $this->assertSame('rows', $root->children[1]->shown->children[0]->key);
     }
 
     public function test_a_numbered_list_disables_the_end_controls(): void
@@ -166,8 +173,7 @@ final class ListPageTest extends TestCase
 
     public function test_an_empty_list_offers_its_action_or_only_informs(): void
     {
-        $clear = LayoutPartData::build()
-            ->asAction()
+        $clear = LayoutAction::build()
             ->key('clear')
             ->label('Show all')
             ->action(LayoutActionData::build()->query(['state' => ''])->finish())
@@ -185,18 +191,17 @@ final class ListPageTest extends TestCase
         $this->assertSame(['empty', 'empty-actions'], $this->keysOf($offered->children));
         $this->assertSame('clear', $offered->children[1]->children[0]->key);
         $this->assertSame(['empty'], $this->keysOf($informed->children));
-        $this->assertSame('empty', $informed->children[0]->style);
+        $this->assertSame('empty', $informed->children[0]->style->value);
     }
 
     public function test_a_list_with_nothing_yet_fills_the_page_under_its_header_with_no_split(): void
     {
         $back = LayoutBackData::build()->href('/tasks')->label('Tasks')->finish();
-        $first = LayoutPartData::build()
-            ->asAction()
+        $first = LayoutAction::build()
             ->key('first')
             ->label('New task')
             ->action(LayoutActionData::build()->href('/tasks/new')->finish())
-            ->style('primary')
+            ->style(ActionStyle::Primary)
             ->finish();
 
         $root = ListPage::build()
@@ -216,10 +221,10 @@ final class ListPageTest extends TestCase
             ->finish()->root;
 
         $this->assertSame(['header', 'empty-page'], $this->keysOf($root->children));
-        $this->assertSame('page-empty', $root->children[1]->style);
+        $this->assertSame('page-empty', $root->children[1]->style->value);
         $this->assertSame(['icon', 'empty', 'first'], $this->keysOf($root->children[1]->children));
         $this->assertSame('todos', $root->children[1]->children[0]->text);
-        $this->assertSame('first', $root->children[1]->children[1]->style);
+        $this->assertSame('first', $root->children[1]->children[1]->style->value);
     }
 
     public function test_the_header_puts_the_views_beside_the_title_and_the_search_and_creation_apart(): void
@@ -243,14 +248,14 @@ final class ListPageTest extends TestCase
             ->creating('Create task', LayoutActionData::build()->href('/tasks/new')->finish())
             ->finish()->root->children[0];
 
-        $this->assertSame('page-head', $header->style);
+        $this->assertSame('page-head', $header->style->value);
 
         $this->assertSame(
             ['title', 'count', 'views', 'search', 'creation'],
             $this->keysOf($header->children),
         );
 
-        $this->assertSame('choices', $header->children[2]->style);
+        $this->assertSame('choices', $header->children[2]->style->value);
     }
 
     public function test_a_populated_index_without_a_selection_shows_nothing_selected_in_the_reader(): void
@@ -271,7 +276,7 @@ final class ListPageTest extends TestCase
             ->withReader($back)
             ->finish()->root->children[1];
 
-        $this->assertSame('split', $split->style);
+        $this->assertSame('split', $split->style->value);
         $this->assertSame(['list', 'nothing-selected'], $this->keysOf($split->children));
         $this->assertSame(['list'], $this->keysOf($empty->children));
     }
@@ -291,7 +296,7 @@ final class ListPageTest extends TestCase
             ->title('Tasks')
             ->rows($this->rows(1), static fn (LayoutRowData $row): LayoutRowData => $row)
             ->empty(EmptyListState::build()->title('Empty')->finish())
-            ->withReader($back, LayoutPartData::build()->asText()->key('facts')->value('x')->finish())
+            ->withReader($back, LayoutText::build()->key('facts')->text('x')->finish())
             ->withReaderWidth(ReaderWidth::Settings)
             ->finish()->root->children[1];
 
@@ -306,15 +311,15 @@ final class ListPageTest extends TestCase
     }
 
     /**
-     * @param  list<LayoutPartData>  $parts
+     * @param  list<Component>  $parts
      * @return list<string>
      */
     private function keysOf(array $parts): array
     {
-        return array_map(fn (LayoutPartData $part) => $part->key, $parts);
+        return array_map(fn (Component $part) => $part->key, $parts);
     }
 
-    private function pagingOf(ListPaging $paging): LayoutPartData
+    private function pagingOf(ListPaging $paging): Component
     {
         return ListPage::build()
             ->title('Tasks')

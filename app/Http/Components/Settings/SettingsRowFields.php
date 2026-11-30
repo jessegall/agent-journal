@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Settings;
 
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Component\Component;
+use App\Http\Components\Field\Enums\FieldStyle;
+use App\Http\Components\Field\LayoutField;
 use App\Http\Components\Field\LayoutFieldData;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Web\Creation\Exceptions\MissingFields;
 use Closure;
 
@@ -17,8 +23,8 @@ final class SettingsRowFields
 
     private string|null $help = null;
 
-    /** @var LayoutPartData|(Closure(string, string): LayoutPartData) */
-    private LayoutPartData|Closure $control;
+    /** @var Component|(Closure(string, string): Component) */
+    private Component|Closure $control;
 
     private bool $isBlock = false;
 
@@ -45,17 +51,16 @@ final class SettingsRowFields
         return $this;
     }
 
-    public function control(LayoutPartData $control): self
+    public function control(Component $control): self
     {
         $this->control = $control;
 
         return $this;
     }
 
-    public function field(LayoutFieldData $field, string $style = 'text'): self
+    public function field(LayoutFieldData $field, FieldStyle $style = FieldStyle::Text): self
     {
-        $this->control = static fn (string $key, string $label): LayoutPartData => LayoutPartData::build()
-            ->asField()
+        $this->control = static fn (string $key, string $label): Component => LayoutField::build()
             ->key($key)
             ->label($label)
             ->field($field)
@@ -67,10 +72,9 @@ final class SettingsRowFields
 
     public function value(string $value): self
     {
-        $this->control = static fn (string $key): LayoutPartData => LayoutPartData::build()
-            ->asText()
+        $this->control = static fn (string $key): Component => LayoutText::build()
             ->key($key)
-            ->value($value)
+            ->text($value)
             ->finish();
 
         return $this;
@@ -78,11 +82,10 @@ final class SettingsRowFields
 
     public function code(string $code): self
     {
-        $this->control = static fn (string $key): LayoutPartData => LayoutPartData::build()
-            ->asText()
+        $this->control = static fn (string $key): Component => LayoutText::build()
             ->key($key)
-            ->value($code)
-            ->style('code')
+            ->text($code)
+            ->style(TextStyle::Code)
             ->finish();
 
         return $this->isBlock(true);
@@ -91,14 +94,14 @@ final class SettingsRowFields
     /** @param list<string> $chips */
     public function chips(array $chips): self
     {
-        $this->control = static function (string $key) use ($chips): LayoutPartData {
+        $this->control = static function (string $key) use ($chips): Component {
             $parts = [];
 
             foreach ($chips as $index => $chip) {
-                $parts[] = LayoutPartData::build()->asText()->key("chip-{$index}")->value($chip)->style('chip')->finish();
+                $parts[] = LayoutText::build()->key("chip-{$index}")->text($chip)->style(TextStyle::Chip)->finish();
             }
 
-            return LayoutPartData::build()->asBox()->key($key)->style('row')->children(...$parts)->finish();
+            return LayoutBox::build()->key($key)->style(BoxStyle::Row)->children(...$parts)->finish();
         };
 
         return $this->isBlock(true);

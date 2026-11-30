@@ -4,9 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Runtimes;
 
+use App\Http\Components\Action\Enums\ActionStyle;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Notice\Enums\NoticeStyle;
+use App\Http\Components\Notice\LayoutNotice;
+use App\Http\Components\Text\Enums\BadgeTone;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
+use App\Http\Pages\Page;
 use App\Http\Pages\Runtimes\Index as RuntimeStatusPageData;
 use App\Http\Pages\Runtimes\Partials\RuntimeCard;
 use App\Http\Pages\Runtimes\Partials\RuntimeRefusal;
@@ -22,7 +32,7 @@ use App\Web\Creation\SurfaceContext;
  * runtime's live link, and under them the owner's recovery controls, settings and latest requests. A refused recovery
  * shows above the runtimes; with none running the page says so.
  */
-final readonly class IndexBuilder implements ContextPageBuilder
+final readonly class IndexBuilder extends Page implements ContextPageBuilder
 {
     private const int RUNTIMES = 50;
 
@@ -43,31 +53,23 @@ final readonly class IndexBuilder implements ContextPageBuilder
         ]), $this->runtimes->page(1, self::RUNTIMES));
 
         $parts = [
-            LayoutPartData::build()
-                ->asBox()
+            LayoutBox::build()
                 ->key('header')
-                ->style('header')
+                ->style(BoxStyle::Header)
                 ->children(
-                    LayoutPartData::build()->asText()->key('title')->value('Runtimes')->style('heading')->finish(),
+                    LayoutText::build()->key('title')->text('Runtimes')->style(TextStyle::Heading)->finish(),
                 )
                 ->finish(),
-            LayoutPartData::build()
-                ->asNative()
-                ->key('refusal')
-                ->native(
-                    RuntimeRefusal::from([
-                        'key' => 'runtime-refusal',
-                        'props' => RecoveryRefusalPartData::from(['errorKey' => 'review']),
-                    ]),
-                )
-                ->finish(),
+            RuntimeRefusal::from([
+                'key' => 'refusal',
+                'props' => RecoveryRefusalPartData::from(['errorKey' => 'review']),
+            ]),
         ];
 
         if ($runtimeEntries === []) {
-            $parts[] = LayoutPartData::build()
-                ->asNotice()
+            $parts[] = LayoutNotice::build()
                 ->key('empty')
-                ->style('empty')
+                ->style(NoticeStyle::Empty)
                 ->title('No active runtimes.')
                 ->finish();
         }
@@ -78,12 +80,12 @@ final readonly class IndexBuilder implements ContextPageBuilder
 
         return LayoutTree::build()
             ->root(
-                LayoutPartData::build()->asBox()->key('runtimes')->style('stack')->children(...$parts)->finish(),
+                LayoutBox::build()->key('runtimes')->style(BoxStyle::Stack)->children(...$parts)->finish(),
             )
             ->finish();
     }
 
-    private function cardOf(RuntimeEntryData $entry): LayoutPartData
+    private function cardOf(RuntimeEntryData $entry): Component
     {
         $status = $entry->status;
 
@@ -92,24 +94,22 @@ final readonly class IndexBuilder implements ContextPageBuilder
             : "observed {$status->observationAgeSeconds}s ago";
 
         $summary = [
-            LayoutPartData::build()->asText()->key('driver')->value($status->driver)->style('code')->finish(),
-            LayoutPartData::build()->asText()->key('activity')->value($status->activity->value)->finish(),
-            LayoutPartData::build()
-                ->asText()
+            LayoutText::build()->key('driver')->text($status->driver)->style(TextStyle::Code)->finish(),
+            LayoutText::build()->key('activity')->text($status->activity->value)->finish(),
+            LayoutText::build()
                 ->key('hold')
-                ->value("hold: {$status->hold->value}")
-                ->style('muted')
+                ->text("hold: {$status->hold->value}")
+                ->style(TextStyle::Muted)
                 ->finish(),
-            $status->isStale ? LayoutPartData::build()
+            $status->isStale ? LayoutText::build()
                 ->asBadge()
                 ->key('observed')
                 ->text("{$age}, stale")
-                ->tone('warn')
-                ->finish() : LayoutPartData::build()
-                ->asText()
+                ->tone(BadgeTone::Warn)
+                ->finish() : LayoutText::build()
                 ->key('observed')
-                ->value($age)
-                ->style('muted')
+                ->text($age)
+                ->style(TextStyle::Muted)
                 ->finish(),
         ];
 
@@ -118,35 +118,28 @@ final readonly class IndexBuilder implements ContextPageBuilder
                 ->href(route('web.terminal', ['agent' => $status->agentId], false))
                 ->finish();
 
-            $summary[] = LayoutPartData::build()
-                ->asAction()
+            $summary[] = LayoutAction::build()
                 ->key('terminal')
                 ->label('Watch terminal')
                 ->action($terminal)
-                ->style('ghost')
+                ->style(ActionStyle::Ghost)
                 ->finish();
         }
 
         if ($status->watchers > 0) {
-            $summary[] = LayoutPartData::build()
-                ->asText()
+            $summary[] = LayoutText::build()
                 ->key('watchers')
-                ->value("{$status->watchers} watching")
-                ->style('muted')
+                ->text("{$status->watchers} watching")
+                ->style(TextStyle::Muted)
                 ->finish();
         }
 
-        return LayoutPartData::build()
-            ->asBox()
+        return LayoutBox::build()
             ->key($status->runtimeId)
-            ->style('card')
+            ->style(BoxStyle::Card)
             ->children(
-                LayoutPartData::build()->asBox()->key('summary')->style('row')->children(...$summary)->finish(),
-                LayoutPartData::build()
-                    ->asNative()
-                    ->key('live')
-                    ->native(RuntimeCard::from(['key' => 'runtime-card', 'props' => $entry]))
-                    ->finish(),
+                LayoutBox::build()->key('summary')->style(BoxStyle::Row)->children(...$summary)->finish(),
+                RuntimeCard::from(['key' => 'live', 'props' => $entry]),
             )
             ->finish();
     }

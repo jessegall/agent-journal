@@ -6,7 +6,7 @@ import Select from "@/components/library/Select.vue";
 import SwitchCase from "@/components/library/SwitchCase.vue";
 import Toggle from "@/components/library/Toggle.vue";
 import type { InertiaForm } from "@inertiajs/vue3";
-import type { LayoutFieldData, LayoutPartData } from "@/generated/types/core";
+import type { LayoutField, LayoutFieldData } from "@/generated/types/core";
 import type { LayoutFormValues } from "./layoutForm";
 
 // A field inside a layout form: it edits its own value, shows the server's error for its name and keeps what was typed
@@ -15,7 +15,7 @@ import type { LayoutFormValues } from "./layoutForm";
 const props = defineProps<{
   field: LayoutFieldData;
   form: InertiaForm<LayoutFormValues>;
-  part: LayoutPartData;
+  part: LayoutField;
 }>();
 const fieldId = `layout-form-field-${useId()}`;
 const isOn = computed({

@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Domain\Plans\Http\Pages\Resolvers;
 
 use App\Declarations\SlotContext;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Collection\Enums\CollectionStyle;
+use App\Http\Components\Collection\LayoutCollection;
 use App\Http\Components\Collection\LayoutRowData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Navigation\Contracts\SectionResolver;
 use App\Sessions\Contracts\SessionResolver;
 use App\Support\AssignmentData;
@@ -34,14 +37,13 @@ final readonly class WaitingPlansSection implements SectionResolver
         $filters = new PlanFilters(states: PlanStateGroup::Waiting->states());
         $cards = array_map(PlanCardData::fromPlanCard(...), $this->records->list($filters)->cards);
 
-        $root = LayoutPartData::build()->asBox()->key('waiting')->style('stack');
+        $root = LayoutBox::build()->key('waiting')->style(BoxStyle::Stack);
 
         if ($cards !== []) {
             $root->children(
-                LayoutPartData::build()
-                    ->asCollection()
+                LayoutCollection::build()
                     ->key('plans')
-                    ->style('list')
+                    ->style(CollectionStyle::List)
                     ->rows(
                         array_map(fn (
                             PlanCardData $card,

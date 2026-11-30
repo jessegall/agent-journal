@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Settings;
 
+use App\Http\Components\Component\Component;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class SettingsGroupFields
@@ -23,7 +23,7 @@ final class SettingsGroupFields
 
     private LayoutFormData|null $reset = null;
 
-    private LayoutPartData|null $switch = null;
+    private Component|null $switch = null;
 
     private bool $isLeading = false;
 
@@ -70,7 +70,7 @@ final class SettingsGroupFields
         return $this;
     }
 
-    public function switch(LayoutPartData|null $switch): self
+    public function switch(Component|null $switch): self
     {
         $this->switch = $switch;
 

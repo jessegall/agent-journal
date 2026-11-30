@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Components\List;
 
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Component\Component;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class EmptyListStateFields
@@ -13,7 +13,7 @@ final class EmptyListStateFields
 
     private string|null $detail = null;
 
-    /** @var list<LayoutPartData> */
+    /** @var list<Component> */
     private array $actions = [];
 
     private bool $fillsPage = false;
@@ -34,7 +34,7 @@ final class EmptyListStateFields
         return $this;
     }
 
-    /** @param list<LayoutPartData> $actions */
+    /** @param list<Component> $actions */
     public function actions(array $actions): self
     {
         $this->actions = $actions;

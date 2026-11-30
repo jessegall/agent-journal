@@ -4,13 +4,20 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Projects;
 
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Field\Enums\FieldStyle;
+use App\Http\Components\Field\LayoutField;
 use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\Enums\FormStyle;
+use App\Http\Components\Form\LayoutForm;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\List\ListPage;
@@ -71,7 +78,7 @@ final readonly class ProjectsIndex extends Page
             ->finish();
     }
 
-    private function readerOf(ProjectData $project, int $assignedPage, int $otherPage): LayoutPartData
+    private function readerOf(ProjectData $project, int $assignedPage, int $otherPage): Component
     {
         $places = $this->projects->locationsOfProject($project->id);
         $place = $this->placeField($places->locations);
@@ -144,7 +151,7 @@ final readonly class ProjectsIndex extends Page
 
     /**
      * @param  LengthAwarePaginator<int, Agent>  $page
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     private function paging(LengthAwarePaginator $page, string $parameter): array
     {
@@ -156,10 +163,9 @@ final readonly class ProjectsIndex extends Page
             return [];
         }
 
-        return [LayoutPartData::build()
-            ->asBox()
+        return [LayoutBox::build()
             ->key($parameter)
-            ->style('row')
+            ->style(BoxStyle::Row)
             ->children(...$parts)
             ->finish()];
     }
@@ -167,7 +173,7 @@ final readonly class ProjectsIndex extends Page
     /**
      * @param  list<ProjectLocationData>  $places
      */
-    private function placeField(array $places): LayoutPartData|null
+    private function placeField(array $places): Component|null
     {
         $keys = [''];
         $labels = ['Choose a place'];
@@ -189,16 +195,15 @@ final readonly class ProjectsIndex extends Page
 
         $field = LayoutFieldData::build()->name('place')->options($keys)->optionLabels($labels)->finish();
 
-        return LayoutPartData::build()
-            ->asField()->key('place')->label('Place')->style('choice')->field($field)->finish();
+        return LayoutField::build()->key('place')->label('Place')->style(FieldStyle::Choice)->field($field)->finish();
     }
 
     private function form(
         Agent $agent,
         AgentProjectChange|null $change,
         ProjectData $project,
-        LayoutPartData|null $place = null,
-    ): LayoutPartData {
+        Component|null $place = null,
+    ): Component {
         $assigning = $place !== null;
         $action = $assigning ? 'assign' : 'unassign';
 
@@ -223,29 +228,26 @@ final readonly class ProjectsIndex extends Page
             $this->allowWrites(),
         ];
 
-        $submit = LayoutPartData::build()
-            ->asAction()
+        $submit = LayoutAction::build()
             ->key('submit')
             ->label(ucfirst($action))
             ->action(LayoutActionData::build()->submits(true)->finish())
             ->finish();
 
-        return LayoutPartData::build()
-            ->asForm()
+        return LayoutForm::build()
             ->key("{$action}-{$agent->id}")
             ->form($form)
-            ->style('inline')
+            ->style(FormStyle::Inline)
             ->children(...[...$fields, $submit])
             ->finish();
     }
 
-    private function allowWrites(): LayoutPartData
+    private function allowWrites(): Component
     {
-        return LayoutPartData::build()
-            ->asField()
+        return LayoutField::build()
             ->key('allow-writes')
             ->label('Allow writes')
-            ->style('toggle')
+            ->style(FieldStyle::Toggle)
             ->field(LayoutFieldData::build()->name('allowsDirectWrites')->value('0')->finish())
             ->finish();
     }

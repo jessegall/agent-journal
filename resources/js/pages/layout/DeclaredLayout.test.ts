@@ -5,7 +5,7 @@ import { defineComponent, h } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 import { provideHostProp } from '@/framework/hostProp';
 import RecipePage from '@/components/Page/RecipePage.vue';
-import type { LayoutPartData } from '@/generated/types/core';
+import type { ComponentNode } from '@/generated/types/component-nodes';
 
 // A visit's page as the shell gives it: the list identity reads its address and its viewer.
 vi.mock('@inertiajs/vue3', async (actual) => ({
@@ -13,19 +13,16 @@ vi.mock('@inertiajs/vue3', async (actual) => ({
     usePage: () => ({ props: { viewer: { id: 'owner' } }, url: '/' }),
 }));
 
-function part(
-    fields: Partial<LayoutPartData> &
-        Pick<LayoutPartData, 'tag' | 'key' | 'style' | 'renderer'>,
-): LayoutPartData {
+// A part as the server sends it: the fields its family draws, with the ones a test leaves out at their defaults.
+function part(fields: Record<string, unknown> & { key: string; renderer: string }): ComponentNode {
     return {
-        size: null,
+        size: 'normal',
         text: null,
         detail: null,
         rows: [],
         children: [],
-        tabs: [],
         ...fields,
-    };
+    } as unknown as ComponentNode;
 }
 
 describe('a declared layout', () => {
@@ -37,18 +34,18 @@ describe('a declared layout', () => {
                     title: '',
                     renderer: 'core:components/Page/RecipePage',
                     root: part({
-                        tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                        renderer: 'core:components/Box/LayoutBox',
                         key: 'root',
                         style: 'stack',
                         children: [
                             part({
-                                tag: 'text', renderer: 'core:components/Text/LayoutText',
+                                renderer: 'core:components/Text/LayoutText',
                                 key: 'title',
                                 style: 'heading',
                                 text: 'Shelf',
                             }),
                             part({
-                                tag: 'collection', renderer: 'core:components/Collection/LayoutCollection',
+                                renderer: 'core:components/Collection/LayoutCollection',
                                 key: 'facts',
                                 style: 'facts',
                                 rows: [
@@ -63,7 +60,7 @@ describe('a declared layout', () => {
                                 ],
                             }),
                             part({
-                                tag: 'notice', renderer: 'core:components/Notice/LayoutNotice',
+                                renderer: 'core:components/Notice/LayoutNotice',
                                 key: 'failed',
                                 style: 'error',
                                 text: 'Not read',
@@ -88,12 +85,12 @@ describe('a declared layout', () => {
                     title: '',
                     renderer: 'core:components/Page/RecipePage',
                     root: part({
-                        tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                        renderer: 'core:components/Box/LayoutBox',
                         key: 'root',
                         style: 'stack',
                         children: [
                             part({
-                                tag: 'action', renderer: 'core:components/Action/LayoutAction',
+                                renderer: 'core:components/Action/LayoutAction',
                                 key: 'approve',
                                 style: 'primary',
                                 size: 'normal',
@@ -105,7 +102,7 @@ describe('a declared layout', () => {
                                 },
                             }),
                             part({
-                                tag: 'action', renderer: 'core:components/Action/LayoutAction',
+                                renderer: 'core:components/Action/LayoutAction',
                                 key: 'next',
                                 style: 'bordered',
                                 size: 'normal',
@@ -116,7 +113,7 @@ describe('a declared layout', () => {
                                 },
                             }),
                             part({
-                                tag: 'text', renderer: 'core:components/Text/LayoutText',
+                                renderer: 'core:components/Text/LayoutText',
                                 key: 'state',
                                 style: 'badge',
                                 text: 'Open',
@@ -163,7 +160,7 @@ describe('a declared layout', () => {
                                 title: '',
                                 renderer: 'core:components/Page/RecipePage',
                                 root: part({
-                                    tag: 'form', renderer: 'core:components/Form/LayoutForm',
+                                    renderer: 'core:components/Form/LayoutForm',
                                     key: 'settle',
                                     style: 'inline',
                                     form: {
@@ -174,7 +171,7 @@ describe('a declared layout', () => {
                                     },
                                     children: [
                                         part({
-                                            tag: 'field', renderer: 'core:components/Field/LayoutField',
+                                            renderer: 'core:components/Field/LayoutField',
                                             key: 'reason',
                                             style: 'text',
                                             size: 'normal',
@@ -188,7 +185,7 @@ describe('a declared layout', () => {
                                             },
                                         }),
                                         part({
-                                            tag: 'action', renderer: 'core:components/Action/LayoutAction',
+                                            renderer: 'core:components/Action/LayoutAction',
                                             key: 'save',
                                             style: 'primary',
                                             size: 'normal',
@@ -243,10 +240,9 @@ describe('a declared layout', () => {
                                 title: '',
                                 renderer: 'core:components/Page/RecipePage',
                                 root: part({
-                                    tag: 'tabs', renderer: 'core:components/Tabs/LayoutTabs',
+                                    renderer: 'core:components/Tabs/Tabs',
                                     key: 'tabs',
-                                    style: 'tabs',
-                                    tabs: [
+                                    choices: [
                                         {
                                             key: 'text',
                                             label: 'Text',
@@ -258,14 +254,11 @@ describe('a declared layout', () => {
                                             isChosen: false,
                                         },
                                     ],
-                                    children: [
-                                        part({
-                                            tag: 'body', renderer: 'core:components/Body/LayoutBody',
-                                            key: 'text',
-                                            style: 'prose',
-                                            body: { html: '<p>Entry text</p>' },
-                                        }),
-                                    ],
+                                    shown: part({
+                                        renderer: 'core:components/Body/LayoutBody',
+                                        key: 'text',
+                                        body: { html: '<p>Entry text</p>' },
+                                    }),
                                 }),
                             },
                         });
@@ -309,7 +302,7 @@ describe('a declared layout', () => {
         const layout = (rows: string[], more: boolean) => {
             const children = [
                 part({
-                    tag: 'collection', renderer: 'core:components/Collection/LayoutCollection',
+                    renderer: 'core:components/Collection/LayoutCollection',
                     key: 'rows',
                     style: 'list',
                     rows: rows.map(row),
@@ -319,7 +312,7 @@ describe('a declared layout', () => {
             if (more) {
                 children.push(
                     part({
-                        tag: 'action', renderer: 'core:components/Action/LayoutAction',
+                        renderer: 'core:components/Action/LayoutAction',
                         key: 'more',
                         style: 'bordered',
                         size: 'normal',
@@ -333,7 +326,7 @@ describe('a declared layout', () => {
                 );
             }
 
-            return { renderer: 'core:components/Page/RecipePage' as const, key: 'recipe', title: '', root: part({ tag: 'box', renderer: 'core:components/Box/LayoutBox', key: 'root', style: 'stack', children }) };
+            return { renderer: 'core:components/Page/RecipePage' as const, key: 'recipe', title: '', root: part({ renderer: 'core:components/Box/LayoutBox', key: 'root', style: 'stack', children }) };
         };
         const view = mount(RecipePage, {
             props: { node: layout(['a', 'b'], true) },
@@ -378,19 +371,19 @@ describe('a declared layout', () => {
                     title: '',
                     renderer: 'core:components/Page/RecipePage',
                     root: part({
-                        tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                        renderer: 'core:components/Box/LayoutBox',
                         key: 'root',
                         style: 'stack',
                         children: [
                             part({
-                                tag: 'notice', renderer: 'core:components/Notice/LayoutNotice',
+                                renderer: 'core:components/Notice/LayoutNotice',
                                 key: 'loading',
                                 style: 'skeleton',
                                 text: 'Loading tasks',
                                 placeholders: 4,
                             }),
                             part({
-                                tag: 'notice', renderer: 'core:components/Notice/LayoutNotice',
+                                renderer: 'core:components/Notice/LayoutNotice',
                                 key: 'stale',
                                 style: 'stale',
                                 text: 'Offline',
@@ -419,18 +412,18 @@ describe('a declared layout', () => {
                     title: '',
                     renderer: 'core:components/Page/RecipePage',
                     root: part({
-                        tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                        renderer: 'core:components/Box/LayoutBox',
                         key: 'root',
                         style: 'stack',
                         children: [
                             part({
-                                tag: 'progress', renderer: 'core:components/Progress/LayoutProgress',
+                                renderer: 'core:components/Progress/LayoutProgress',
                                 key: 'week',
                                 style: 'meter',
                                 progress: { value: 72, max: 100, label: 'Weekly allowance', unit: 'percent' },
                             }),
                             part({
-                                tag: 'progress', renderer: 'core:components/Progress/LayoutProgress',
+                                renderer: 'core:components/Progress/LayoutProgress',
                                 key: 'tasks',
                                 style: 'counted',
                                 progress: { value: 3, max: 8, label: 'Plan 4', unit: 'tasks' },
@@ -458,18 +451,18 @@ describe('a declared layout', () => {
                     title: '',
                     renderer: 'core:components/Page/RecipePage',
                     root: part({
-                        tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                        renderer: 'core:components/Box/LayoutBox',
                         key: 'root',
                         style: 'stack',
                         children: [
                             part({
-                                tag: 'progress', renderer: 'core:components/Progress/LayoutProgress',
+                                renderer: 'core:components/Progress/LayoutProgress',
                                 key: 'week',
                                 style: 'usage',
                                 progress: { value: 72, max: 100, label: 'This week used', unit: 'percent' },
                             }),
                             part({
-                                tag: 'progress', renderer: 'core:components/Progress/LayoutProgress',
+                                renderer: 'core:components/Progress/LayoutProgress',
                                 key: 'row',
                                 style: 'usage-row',
                                 detail: 'This week 72% used',
@@ -494,7 +487,7 @@ describe('a declared layout', () => {
                     title: '',
                     renderer: 'core:components/Page/RecipePage',
                     root: part({
-                        tag: 'progress', renderer: 'core:components/Progress/LayoutProgress',
+                        renderer: 'core:components/Progress/LayoutProgress',
                         key: 'plan',
                         style: 'share',
                         progress: { value: 3, max: 8, label: 'Plan 4', unit: 'tasks' },
@@ -515,12 +508,12 @@ describe('a declared layout', () => {
                     title: '',
                     renderer: 'core:components/Page/RecipePage',
                     root: part({
-                        tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                        renderer: 'core:components/Box/LayoutBox',
                         key: 'root',
                         style: 'stack',
                         children: [
                             part({
-                                tag: 'collection', renderer: 'core:components/Collection/LayoutCollection',
+                                renderer: 'core:components/Collection/LayoutCollection',
                                 key: 'rows',
                                 style: 'list',
                                 rows: [
@@ -532,13 +525,13 @@ describe('a declared layout', () => {
                                         isCurrent: true,
                                         hasColumns: false,
                                         href: '/runs/1',
-                                        leading: [part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'driver', style: 'plain', text: 'Claude' })],
-                                        trailing: [part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'state', style: 'plain', text: 'Running' })],
+                                        leading: [part({ renderer: 'core:components/Text/LayoutText', key: 'driver', style: 'plain', text: 'Claude' })],
+                                        trailing: [part({ renderer: 'core:components/Text/LayoutText', key: 'state', style: 'plain', text: 'Running' })],
                                     },
                                 ],
                             }),
                             part({
-                                tag: 'collection', renderer: 'core:components/Collection/LayoutCollection',
+                                renderer: 'core:components/Collection/LayoutCollection',
                                 key: 'facts',
                                 style: 'facts',
                                 rows: [
@@ -589,7 +582,7 @@ describe('a declared layout', () => {
                     title: '',
                     renderer: 'core:components/Page/RecipePage',
                     root: part({
-                        tag: 'collection', renderer: 'core:components/Collection/LayoutCollection',
+                        renderer: 'core:components/Collection/LayoutCollection',
                         key: 'rows',
                         style: 'list',
                         rows: [
@@ -635,7 +628,7 @@ describe('a declared layout', () => {
     });
 
     it('draws a row in columns as a grid whose state stands in the last column, with or without a meter before it', () => {
-        const state = part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'state', style: 'badge', text: 'Signed in' });
+        const state = part({ renderer: 'core:components/Text/LayoutText', key: 'state', style: 'badge', text: 'Signed in' });
         const view = mount(RecipePage, {
             props: {
                 node: {
@@ -643,7 +636,7 @@ describe('a declared layout', () => {
                     title: '',
                     renderer: 'core:components/Page/RecipePage',
                     root: part({
-                        tag: 'collection', renderer: 'core:components/Collection/LayoutCollection',
+                        renderer: 'core:components/Collection/LayoutCollection',
                         key: 'rows',
                         style: 'list',
                         rows: [
@@ -654,7 +647,7 @@ describe('a declared layout', () => {
                                 query: {},
                                 isCurrent: false,
                                 hasColumns: true,
-                                trailing: [part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'usage', style: 'plain', text: '72' }), state],
+                                trailing: [part({ renderer: 'core:components/Text/LayoutText', key: 'usage', style: 'plain', text: '72' }), state],
                             },
                             {
                                 key: 'unmeasured',
@@ -690,28 +683,28 @@ describe('a declared layout', () => {
                     title: '',
                     renderer: 'core:components/Page/RecipePage',
                     root: part({
-                        tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                        renderer: 'core:components/Box/LayoutBox',
                         key: 'settings',
                         style: 'settings',
                         children: [
-                            part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'title', style: 'heading', text: 'Profile' }),
-                            part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'help', style: 'muted', text: 'Who it works as' }),
+                            part({ renderer: 'core:components/Text/LayoutText', key: 'title', style: 'heading', text: 'Profile' }),
+                            part({ renderer: 'core:components/Text/LayoutText', key: 'help', style: 'muted', text: 'Who it works as' }),
                             part({
-                                tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                                renderer: 'core:components/Box/LayoutBox',
                                 key: 'rows',
                                 style: 'settings-group',
                                 children: [
                                     part({
-                                        tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                                        renderer: 'core:components/Box/LayoutBox',
                                         key: 'row-models',
                                         style: 'setting-block',
                                         children: [
-                                            part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'title', style: 'plain', text: 'Models' }),
+                                            part({ renderer: 'core:components/Text/LayoutText', key: 'title', style: 'plain', text: 'Models' }),
                                             part({
-                                                tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                                                renderer: 'core:components/Box/LayoutBox',
                                                 key: 'models',
                                                 style: 'row',
-                                                children: [part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'chip-0', style: 'chip', text: 'fast' })],
+                                                children: [part({ renderer: 'core:components/Text/LayoutText', key: 'chip-0', style: 'chip', text: 'fast' })],
                                             }),
                                         ],
                                     }),
@@ -739,7 +732,7 @@ describe('a declared layout', () => {
                     title: '',
                     renderer: 'core:components/Page/RecipePage',
                     root: part({
-                        tag: 'collection', renderer: 'core:components/Collection/LayoutCollection',
+                        renderer: 'core:components/Collection/LayoutCollection',
                         key: 'rows',
                         style: 'list',
                         rows: [
@@ -784,27 +777,27 @@ describe('a declared layout', () => {
                     title: '',
                     renderer: 'core:components/Page/RecipePage',
                     root: part({
-                        tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                        renderer: 'core:components/Box/LayoutBox',
                         key: 'question-4',
                         style: 'card',
                         children: [
                             part({
-                                tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                                renderer: 'core:components/Box/LayoutBox',
                                 key: 'head',
                                 style: 'row',
                                 children: [
-                                    part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'icon', style: 'icon', text: 'speech' }),
-                                    part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'title', style: 'plain', text: 'Which branch?' }),
-                                    part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'badge', style: 'badge', text: 'Waiting', tone: 'warn' }),
+                                    part({ renderer: 'core:components/Text/LayoutText', key: 'icon', style: 'icon', text: 'speech' }),
+                                    part({ renderer: 'core:components/Text/LayoutText', key: 'title', style: 'plain', text: 'Which branch?' }),
+                                    part({ renderer: 'core:components/Text/LayoutText', key: 'badge', style: 'badge', text: 'Waiting', tone: 'warn' }),
                                 ],
                             }),
                             part({
-                                tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                                renderer: 'core:components/Box/LayoutBox',
                                 key: 'actions',
                                 style: 'row',
                                 children: [
                                     part({
-                                        tag: 'action', renderer: 'core:components/Action/LayoutAction',
+                                        renderer: 'core:components/Action/LayoutAction',
                                         key: 'answer',
                                         style: 'bordered',
                                         size: 'normal',
@@ -834,7 +827,7 @@ describe('a declared layout', () => {
                     title: '',
                     renderer: 'core:components/Page/RecipePage',
                     root: part({
-                        tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                        renderer: 'core:components/Box/LayoutBox',
                         key: 'split',
                         style: 'split',
                         split: {
@@ -844,8 +837,8 @@ describe('a declared layout', () => {
                             back: { href: '/tasks?state=open&page=2', label: 'Tasks' },
                         },
                         children: [
-                            part({ tag: 'box', renderer: 'core:components/Box/LayoutBox', key: 'list', style: 'stack' }),
-                            part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'facts', style: 'plain', text: 'Facts' }),
+                            part({ renderer: 'core:components/Box/LayoutBox', key: 'list', style: 'stack' }),
+                            part({ renderer: 'core:components/Text/LayoutText', key: 'facts', style: 'plain', text: 'Facts' }),
                         ],
                     }),
                 },
@@ -866,11 +859,11 @@ describe('a declared layout', () => {
                     title: '',
                     renderer: 'core:components/Page/RecipePage',
                     root: part({
-                        tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                        renderer: 'core:components/Box/LayoutBox',
                         key: 'header',
                         style: 'bar',
                         children: ['title', 'views', 'search', 'creation'].map((key) =>
-                            part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key, style: 'plain', text: key }),
+                            part({ renderer: 'core:components/Text/LayoutText', key, style: 'plain', text: key }),
                         ),
                     }),
                 },
@@ -891,24 +884,24 @@ describe('a declared layout', () => {
                     title: '',
                     renderer: 'core:components/Page/RecipePage',
                     root: part({
-                        tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                        renderer: 'core:components/Box/LayoutBox',
                         key: 'detail',
                         style: 'reader',
                         children: [
-                            part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'title', style: 'heading', text: 'A long title' }),
+                            part({ renderer: 'core:components/Text/LayoutText', key: 'title', style: 'heading', text: 'A long title' }),
                             part({
-                                tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                                renderer: 'core:components/Box/LayoutBox',
                                 key: 'metadata',
                                 style: 'row',
-                                children: [part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'plan', style: 'plain', text: 'Plan 2' })],
+                                children: [part({ renderer: 'core:components/Text/LayoutText', key: 'plan', style: 'plain', text: 'Plan 2' })],
                             }),
                             part({
-                                tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                                renderer: 'core:components/Box/LayoutBox',
                                 key: 'actions',
                                 style: 'row',
-                                children: [part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'open', style: 'plain', text: 'Open' })],
+                                children: [part({ renderer: 'core:components/Text/LayoutText', key: 'open', style: 'plain', text: 'Open' })],
                             }),
-                            part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'body', style: 'plain', text: 'Body text' }),
+                            part({ renderer: 'core:components/Text/LayoutText', key: 'body', style: 'plain', text: 'Body text' }),
                         ],
                     }),
                 },
@@ -930,27 +923,24 @@ describe('a declared layout', () => {
                     title: '',
                     renderer: 'core:components/Page/RecipePage',
                     root: part({
-                        tag: 'dialog', renderer: 'core:components/Dialog/LayoutDialog',
+                        renderer: 'core:components/Dialog/LayoutDialog',
                         key: 'create',
-                        style: 'dialog',
                         dialog: { title: 'Create task', confirmation: 'Task created' },
-                        children: [
-                            part({
-                                tag: 'action', renderer: 'core:components/Action/LayoutAction',
-                                key: 'open',
-                                style: 'bordered',
-                                size: 'normal',
-                                text: 'Create task',
-                                action: { query: {}, submits: false },
-                            }),
-                            part({
-                                tag: 'form', renderer: 'core:components/Form/LayoutForm',
-                                key: 'form',
-                                style: 'stack',
-                                form: { method: 'POST', href: '/tasks', fixed: {}, isKeyed: true, holdsSeen: false },
-                                children: [],
-                            }),
-                        ],
+                        opener: part({
+                            renderer: 'core:components/Action/LayoutAction',
+                            key: 'open',
+                            style: 'bordered',
+                            size: 'normal',
+                            text: 'Create task',
+                            action: { query: {}, submits: false },
+                        }),
+                        form: part({
+                            renderer: 'core:components/Form/LayoutForm',
+                            key: 'form',
+                            style: 'stack',
+                            form: { method: 'POST', href: '/tasks', fixed: {}, isKeyed: true, holdsSeen: false },
+                            children: [],
+                        }),
                     }),
                 },
             },
@@ -982,10 +972,10 @@ describe('a declared layout', () => {
                     title: '',
                     renderer: 'core:components/Page/RecipePage',
                     root: part({
-                        tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                        renderer: 'core:components/Box/LayoutBox',
                         key: 'home',
                         style: 'full',
-                        children: [part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'home-part', style: 'plain', text: 'Home' })],
+                        children: [part({ renderer: 'core:components/Text/LayoutText', key: 'home-part', style: 'plain', text: 'Home' })],
                     }),
                 },
             },
@@ -1007,21 +997,21 @@ describe('a declared layout', () => {
                     title: '',
                     renderer: 'core:components/Page/RecipePage',
                     root: part({
-                        tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                        renderer: 'core:components/Box/LayoutBox',
                         key: 'detail',
                         style: 'page',
                         children: [
                             part({
-                                tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                                renderer: 'core:components/Box/LayoutBox',
                                 key: 'header',
                                 style: 'page-head',
-                                children: [part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'title', style: 'heading', text: 'Run 7' })],
+                                children: [part({ renderer: 'core:components/Text/LayoutText', key: 'title', style: 'heading', text: 'Run 7' })],
                             }),
                             part({
-                                tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                                renderer: 'core:components/Box/LayoutBox',
                                 key: 'body',
                                 style: 'page-body',
-                                children: [part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'abstract', style: 'muted', text: 'Ended' })],
+                                children: [part({ renderer: 'core:components/Text/LayoutText', key: 'abstract', style: 'muted', text: 'Ended' })],
                             }),
                         ],
                     }),
@@ -1042,15 +1032,15 @@ describe('a declared layout', () => {
                     title: '',
                     renderer: 'core:components/Page/RecipePage',
                     root: part({
-                        tag: 'box', renderer: 'core:components/Box/LayoutBox',
+                        renderer: 'core:components/Box/LayoutBox',
                         key: 'root',
                         style: 'stack',
                         children: [
-                            part({ tag: 'notice', renderer: 'core:components/Notice/LayoutNotice', key: 'status', style: 'status', text: '' }),
-                            part({ tag: 'notice', renderer: 'core:components/Notice/LayoutNotice', key: 'retry', style: 'retry', text: 'The receipt could not be read' }),
-                            part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'ended', style: 'zoned-time', text: 'Ended', detail: '2026-11-29T20:00:00Z' }),
+                            part({ renderer: 'core:components/Notice/LayoutNotice', key: 'status', style: 'status', text: '' }),
+                            part({ renderer: 'core:components/Notice/LayoutNotice', key: 'retry', style: 'retry', text: 'The receipt could not be read' }),
+                            part({ renderer: 'core:components/Text/LayoutText', key: 'ended', style: 'zoned-time', text: 'Ended', detail: '2026-11-29T20:00:00Z' }),
                             part({
-                                tag: 'collection', renderer: 'core:components/Collection/LayoutCollection',
+                                renderer: 'core:components/Collection/LayoutCollection',
                                 key: 'facts',
                                 style: 'facts',
                                 rows: [
@@ -1061,12 +1051,12 @@ describe('a declared layout', () => {
                                         query: {},
                                         isCurrent: false,
                                         hasColumns: false,
-                                        trailing: [part({ tag: 'text', renderer: 'core:components/Text/LayoutText', key: 'badge', style: 'badge', text: 'Passed' })],
+                                        trailing: [part({ renderer: 'core:components/Text/LayoutText', key: 'badge', style: 'badge', text: 'Passed' })],
                                     },
                                 ],
                             }),
                             part({
-                                tag: 'progress', renderer: 'core:components/Progress/LayoutProgress',
+                                renderer: 'core:components/Progress/LayoutProgress',
                                 key: 'phases',
                                 style: 'counted',
                                 text: '3 of 5 phases done',

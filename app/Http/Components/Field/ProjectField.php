@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Field;
 
+use App\Http\Components\Component\Component;
+use App\Http\Components\Field\Enums\FieldStyle;
 use App\Http\Components\Layout\Contracts\ProjectField as ProjectFieldContract;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDestination;
 use App\Projects\Contracts\ProjectDirectory;
@@ -35,7 +36,7 @@ final readonly class ProjectField implements ProjectFieldContract
     /**
      * The field of a dialog whose record belongs to one project; none within a selection of one.
      *
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     public function forProject(): array
     {
@@ -45,7 +46,7 @@ final readonly class ProjectField implements ProjectFieldContract
     /**
      * The field of a dialog whose record may also be Global, which is offered after the projects.
      *
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     public function forProjectOrGlobal(): array
     {
@@ -57,7 +58,7 @@ final readonly class ProjectField implements ProjectFieldContract
      *
      * @param  list<string>  $extraOptions
      * @param  list<string>  $labels
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     private function fieldsWith(array $extraOptions, array $labels): array
     {
@@ -72,8 +73,7 @@ final readonly class ProjectField implements ProjectFieldContract
             ...$extraOptions,
         ];
 
-        return [LayoutPartData::build()
-            ->asField()
+        return [LayoutField::build()
             ->key(self::NAME)
             ->label(self::LABEL)
             ->field(
@@ -83,7 +83,7 @@ final readonly class ProjectField implements ProjectFieldContract
                     ->optionLabels([...$this->labelsOf($listed), ...$labels])
                     ->finish(),
             )
-            ->style('choice')
+            ->style(FieldStyle::Choice)
             ->finish()];
     }
 

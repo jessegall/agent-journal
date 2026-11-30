@@ -2,7 +2,9 @@ import type { Method } from "@inertiajs/core";
 import type { InertiaForm } from "@inertiajs/vue3";
 import { inject, provide } from "vue";
 import type { InjectionKey, Ref } from "vue";
-import type { ActionMethod, LayoutPartData } from "@/generated/types/core";
+import { childrenOf } from "@/components/ComponentView/componentNode";
+import type { ComponentNode } from "@/generated/types/component-nodes";
+import type { ActionMethod, LayoutForm } from "@/generated/types/core";
 
 /**
  * The method Inertia sends for each method a registered action answers.
@@ -37,18 +39,18 @@ export function useLayoutForm(): InertiaForm<LayoutFormValues> | null {
 /**
  * The values each editable field in a form starts with.
  */
-export function startingValues(form: LayoutPartData): LayoutFormValues {
+export function startingValues(form: LayoutForm): LayoutFormValues {
   const values: LayoutFormValues = {};
-  const pending = [...form.children];
+  const pending: ComponentNode[] = [...form.children];
 
   while (pending.length > 0) {
     const part = pending.shift()!;
 
-    if (part.field !== undefined) {
+    if ("field" in part) {
       values[part.field.name] = part.field.value;
     }
 
-    pending.push(...part.children);
+    pending.push(...childrenOf(part));
   }
 
   return values;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Collection;
 
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Component\Component;
 use App\Navigation\Layout\LayoutMenuData;
 use App\Web\Creation\Exceptions\MissingFields;
 use Spatie\LaravelData\Optional;
@@ -28,10 +28,10 @@ final class LayoutRowDataFields
 
     private LayoutMenuData|Optional $menu;
 
-    /** @var list<LayoutPartData>|Optional */
+    /** @var list<Component>|Optional */
     private array|Optional $leading;
 
-    /** @var list<LayoutPartData>|Optional */
+    /** @var list<Component>|Optional */
     private array|Optional $trailing;
 
     private LayoutFactValueData|Optional $fact;
@@ -105,7 +105,7 @@ final class LayoutRowDataFields
         return $this;
     }
 
-    /** @param list<LayoutPartData>|Optional $leading */
+    /** @param list<Component>|Optional $leading */
     public function leading(array|Optional $leading): self
     {
         $this->leading = $leading;
@@ -113,7 +113,7 @@ final class LayoutRowDataFields
         return $this;
     }
 
-    /** @param list<LayoutPartData>|Optional $trailing */
+    /** @param list<Component>|Optional $trailing */
     public function trailing(array|Optional $trailing): self
     {
         $this->trailing = $trailing;

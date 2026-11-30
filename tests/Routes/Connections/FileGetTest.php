@@ -7,7 +7,7 @@ namespace Tests\Routes\Connections;
 use App\Connections\Data\FileWindowData;
 use App\Connections\Enums\FileWindowStatus;
 use App\Connections\Layout\LayoutBodyData;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Component\Component;
 use App\Http\Pages\Connections\File as FilePageData;
 use App\Http\Pages\Connections\FileBuilder as FilePageBuilder;
 use App\Http\Pages\Connections\FilesShow;
@@ -37,8 +37,8 @@ final class FileGetTest extends GuardedRouteEntryTestCase
 
         $root = $factory->create(FilePageData::class, Request::create('/connections/file?path=notes%2Fentry.md'))->root;
 
-        $this->assertSame(['none'], array_map(fn (LayoutPartData $part) => $part->key, $root->children));
-        $this->assertSame('empty', $root->children[0]->style);
+        $this->assertSame(['none'], array_map(fn (Component $part) => $part->key, $root->children));
+        $this->assertSame('empty', $root->children[0]->style->value);
     }
 
     public function test_a_markdown_file_is_a_document_and_a_code_file_is_its_lines_part(): void
@@ -49,8 +49,8 @@ final class FileGetTest extends GuardedRouteEntryTestCase
         $offline = $layout->of($this->file(FileWindowStatus::Offline, Optional::create()))->root;
 
         $this->assertSame('markdown', $markdown->children[0]->children[0]->key);
-        $this->assertSame('connections:connections/pages/connections/FileLinesPart', $code->children[0]->toArray()['native']['renderer']);
-        $this->assertSame('retry', $offline->children[0]->style);
+        $this->assertSame('connections:connections/pages/connections/FileLinesPart', $code->children[0]->toArray()['renderer']);
+        $this->assertSame('retry', $offline->children[0]->style->value);
     }
 
     public function test_the_file_pane_preserves_its_selected_path_in_the_full_link(): void

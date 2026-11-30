@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Components\List;
 
+use App\Http\Components\Collection\Enums\CollectionStyle;
+use App\Http\Components\Collection\LayoutCollection;
 use App\Http\Components\Collection\LayoutRowData;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Component\Component;
 use App\Web\Creation\Buildable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
@@ -25,14 +27,14 @@ final class LayoutTableData extends Data
         public readonly array $rows,
     ) {}
 
-    /** @return list<LayoutPartData> */
+    /** @return list<Component> */
     public function parts(): array
     {
         $parts = [];
 
-        foreach (array_chunk($this->rows, LayoutPartData::ROW_LIMIT) as $index => $rows) {
+        foreach (array_chunk($this->rows, Component::ROW_LIMIT) as $index => $rows) {
             $key = $index === 0 ? self::ROWS_KEY : "rows-{$index}";
-            $parts[] = LayoutPartData::build()->asCollection()->key($key)->style('list')->rows($rows)->finish();
+            $parts[] = LayoutCollection::build()->key($key)->style(CollectionStyle::List)->rows($rows)->finish();
         }
 
         return $parts;

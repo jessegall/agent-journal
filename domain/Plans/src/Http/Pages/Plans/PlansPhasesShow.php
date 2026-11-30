@@ -4,12 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans;
 
+use App\Http\Components\Action\Enums\ActionStyle;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\DetailPage;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Progress\Enums\ProgressStyle;
+use App\Http\Components\Progress\LayoutProgress;
 use App\Http\Components\Progress\LayoutProgressData;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use Domain\Plans\Data\PhaseCheckData;
 use Domain\Plans\Data\PhaseReaderData;
 use Domain\Plans\Data\PhaseTasksPartData;
@@ -33,18 +39,16 @@ final readonly class PlansPhasesShow extends PlansPage
 
         $reader = DetailPage::build()->title($phase->title)->finish()
             ->above(
-                LayoutPartData::build()
-                    ->asText()
+                LayoutText::build()
                     ->key('place')
-                    ->value("Plan {$phase->planNumber}, phase {$phase->number}")
-                    ->style('muted')
+                    ->text("Plan {$phase->planNumber}, phase {$phase->number}")
+                    ->style(TextStyle::Muted)
                     ->finish(),
-                LayoutPartData::build()
-                    ->asAction()
+                LayoutAction::build()
                     ->key('plan')
                     ->label($phase->planTitle)
                     ->action(LayoutActionData::build()->href($plan)->finish())
-                    ->style('ghost')
+                    ->style(ActionStyle::Ghost)
                     ->finish(),
             )
             ->withFacts(LayoutRowData::build()
@@ -56,14 +60,10 @@ final readonly class PlansPhasesShow extends PlansPage
                 ...$this->currentOf($phase),
                 $this->progressOf($phase),
                 $this->receiptOf($phase),
-                LayoutPartData::build()
-                    ->asNative()
-                    ->key('tasks')
-                    ->native(PhaseTasksPart::from([
-                        'key' => 'phase-tasks-part',
-                        'props' => new PhaseTasksPartData($phase->number, $phase->tasks),
-                    ]))
-                    ->finish(),
+                PhaseTasksPart::from([
+                'key' => 'tasks',
+                'props' => new PhaseTasksPartData($phase->number, $phase->tasks),
+            ]),
                 ...$this->backOf($phase, $plan),
             ]);
 
@@ -71,7 +71,7 @@ final readonly class PlansPhasesShow extends PlansPage
     }
 
     /**
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     private function currentOf(PhaseReaderData $phase): array
     {
@@ -80,17 +80,16 @@ final readonly class PlansPhasesShow extends PlansPage
         }
 
         return [
-            LayoutPartData::build()->asText()->key('current')->value('Current phase')->style('plain')->finish(),
-            LayoutPartData::build()->asText()->key('current-rule')->value(self::CURRENT_RULE)->style('muted')->finish(),
+            LayoutText::build()->key('current')->text('Current phase')->style(TextStyle::Plain)->finish(),
+            LayoutText::build()->key('current-rule')->text(self::CURRENT_RULE)->style(TextStyle::Muted)->finish(),
         ];
     }
 
-    private function progressOf(PhaseReaderData $phase): LayoutPartData
+    private function progressOf(PhaseReaderData $phase): Component
     {
-        return LayoutPartData::build()
-            ->asProgress()
+        return LayoutProgress::build()
             ->key('progress')
-            ->style('counted')
+            ->style(ProgressStyle::Counted)
             ->text($this->progressText($phase->finishedTasks, $phase->cancelledTasks, $phase->totalTasks))
             ->progress(LayoutProgressData::build()
                 ->value($phase->finishedTasks)
@@ -101,31 +100,30 @@ final readonly class PlansPhasesShow extends PlansPage
             ->finish();
     }
 
-    private function receiptOf(PhaseReaderData $phase): LayoutPartData
+    private function receiptOf(PhaseReaderData $phase): Component
     {
         $receipt = $phase->checkReceipt;
 
         if (! $receipt instanceof PhaseCheckData) {
-            return LayoutPartData::build()
-                ->asText()
+            return LayoutText::build()
                 ->key('receipt')
-                ->value('Check receipt: None yet')
-                ->style('muted')
+                ->text('Check receipt: None yet')
+                ->style(TextStyle::Muted)
                 ->finish();
         }
 
         $when = $receipt->isAfterLastChange ? 'after the last task change' : 'before a later task change';
 
-        return LayoutPartData::build()
+        return LayoutText::build()
             ->asTime()
             ->key('receipt')
-            ->label("Check receipt: {$receipt->operation}, {$receipt->outcome}, {$when}")
+            ->text("Check receipt: {$receipt->operation}, {$receipt->outcome}, {$when}")
             ->detail($receipt->recordedAt)
             ->finish();
     }
 
     /**
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     private function backOf(PhaseReaderData $phase, string $plan): array
     {
@@ -133,8 +131,7 @@ final readonly class PlansPhasesShow extends PlansPage
             return [];
         }
 
-        return [LayoutPartData::build()
-            ->asAction()
+        return [LayoutAction::build()
             ->key('back')
             ->label('Back to its plan')
             ->action(LayoutActionData::build()->href($plan)->finish())

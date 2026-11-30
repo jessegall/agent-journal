@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Box\LayoutBox;
 use App\Navigation\Data\Pages\SlotSectionData;
 use App\Web\Creation\Exceptions\MissingFields;
 use Spatie\LaravelData\Optional;
@@ -36,7 +36,7 @@ abstract class ChatFields
 
     private string|Optional $selectedInboxId;
 
-    private LayoutPartData|Optional $noAccounts;
+    private LayoutBox|Optional $noAccounts;
 
     private AgentPageCursorData|null $nextAgents = null;
 
@@ -141,7 +141,7 @@ abstract class ChatFields
     }
 
     /** The setup action shown while no account can start a session. */
-    public function noAccounts(LayoutPartData|Optional $notice): static
+    public function noAccounts(LayoutBox|Optional $notice): static
     {
         $this->noAccounts = $notice;
 

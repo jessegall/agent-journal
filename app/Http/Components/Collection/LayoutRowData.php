@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Collection;
 
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Component\Component;
 use App\Navigation\Layout\LayoutMenuData;
 use App\Web\Attributes\RowIdentity;
 use App\Web\Creation\Buildable;
@@ -28,8 +28,8 @@ final class LayoutRowData extends Data
 
     /**
      * @param  array<string, string>  $query
-     * @param  list<LayoutPartData>|Optional  $leading
-     * @param  list<LayoutPartData>|Optional  $trailing
+     * @param  list<Component>|Optional  $leading
+     * @param  list<Component>|Optional  $trailing
      */
     public function __construct(
         #[RowIdentity]
@@ -41,9 +41,9 @@ final class LayoutRowData extends Data
         public readonly string|Optional $detail = new Optional(),
         public readonly string|Optional $href = new Optional(),
         public readonly LayoutMenuData|Optional $menu = new Optional(),
-        #[DataCollectionOf(LayoutPartData::class)]
+        #[DataCollectionOf(Component::class)]
         public readonly array|Optional $leading = new Optional(),
-        #[DataCollectionOf(LayoutPartData::class)]
+        #[DataCollectionOf(Component::class)]
         public readonly array|Optional $trailing = new Optional(),
         public readonly LayoutFactValueData|Optional $fact = new Optional(),
         public readonly bool $hasColumns = false,
@@ -52,7 +52,7 @@ final class LayoutRowData extends Data
     /**
      * The parts that lead and trail this row, in the order they are drawn.
      *
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     public function parts(): array
     {

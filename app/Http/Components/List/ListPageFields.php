@@ -5,14 +5,26 @@ declare(strict_types=1);
 namespace App\Http\Components\List;
 
 use App\Exceptions\LayoutRefused;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
 use App\Http\Components\Box\LayoutSplitData;
+use App\Http\Components\Collection\Enums\CollectionStyle;
+use App\Http\Components\Collection\LayoutCollection;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Field\LayoutField;
 use App\Http\Components\Field\LayoutFieldData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Menu\LayoutMenu;
+use App\Http\Components\Notice\Enums\NoticeStyle;
+use App\Http\Components\Notice\LayoutNotice;
 use App\Http\Components\Tabs\LayoutTabData;
+use App\Http\Components\Tabs\Tabs;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Navigation\Layout\LayoutMenuData;
 use App\Web\Creation\Exceptions\MissingFields;
 use App\Web\Enums\ReaderWidth;
@@ -29,7 +41,7 @@ final class ListPageFields
 
     private bool $isTotalDerived = false;
 
-    /** @var list<LayoutPartData> */
+    /** @var list<Component> */
     private array $filters = [];
 
     /** @var list<LayoutTabData> */
@@ -38,9 +50,9 @@ final class ListPageFields
     /** @var list<LayoutRowData> */
     private array $views = [];
 
-    private LayoutPartData|null $search = null;
+    private Component|null $search = null;
 
-    private LayoutPartData|null $creation = null;
+    private Component|null $creation = null;
 
     private ListPaging|null $paging = null;
 
@@ -48,7 +60,7 @@ final class ListPageFields
 
     private ReaderWidth $readerWidth = ReaderWidth::Standard;
 
-    /** @var list<LayoutPartData> */
+    /** @var list<Component> */
     private array $reader = [];
 
     public function title(string $title): self
@@ -88,7 +100,7 @@ final class ListPageFields
         return clone ($this, ['isTotalDerived' => true]);
     }
 
-    public function filteredBy(LayoutPartData ...$filters): self
+    public function filteredBy(Component ...$filters): self
     {
         return clone ($this, ['filters' => array_values($filters)]);
     }
@@ -114,8 +126,7 @@ final class ListPageFields
      */
     public function searching(string $label, LayoutFieldData $field): self
     {
-        return clone ($this, ['search' => LayoutPartData::build()
-            ->asField()
+        return clone ($this, ['search' => LayoutField::build()
             ->key('search')
             ->label($label)
             ->field($field)
@@ -127,7 +138,7 @@ final class ListPageFields
      */
     public function creating(string $label, LayoutActionData $action): self
     {
-        return clone ($this, ['creation' => LayoutPartData::build()
+        return clone ($this, ['creation' => LayoutAction::build()
             ->asCreation()
             ->key('creation')
             ->label($label)
@@ -139,11 +150,11 @@ final class ListPageFields
      * The creation the viewer may use when it opens a dialog: the dialog part, whose opener stands in the header; with
      * several, such as one for each kind of record, they stand side by side.
      */
-    public function creatingWith(LayoutPartData ...$creations): self
+    public function creatingWith(Component ...$creations): self
     {
         return clone ($this, ['creation' => count($creations) === 1
             ? $creations[0]
-            : LayoutPartData::build()->asBox()->key('creation')->style('row')->children(...$creations)->finish()]);
+            : LayoutBox::build()->key('creation')->style(BoxStyle::Row)->children(...$creations)->finish()]);
     }
 
     /**
@@ -151,11 +162,7 @@ final class ListPageFields
      */
     public function creatingFromMenu(LayoutMenuData $menu): self
     {
-        return clone ($this, ['creation' => LayoutPartData::build()
-            ->asMenu()
-            ->key('creation')
-            ->menu($menu)
-            ->finish()]);
+        return clone ($this, ['creation' => LayoutMenu::from(['key' => 'creation', 'menu' => $menu])]);
     }
 
     public function paged(ListPaging $paging): self
@@ -167,7 +174,7 @@ final class ListPageFields
      * Splits the page into the index and its reader. An address that names a record gives its parts, shown alone in a
      * narrow container with Back to the list; an index address gives none, shows the list, and has Nothing selected.
      */
-    public function withReader(LayoutBackData $back, LayoutPartData ...$parts): self
+    public function withReader(LayoutBackData $back, Component ...$parts): self
     {
         return clone ($this, ['back' => $back, 'reader' => array_values($parts)]);
     }
@@ -183,17 +190,16 @@ final class ListPageFields
             throw MissingFields::forType(ListPage::class, 'title', 'rows', 'empty');
         }
 
-        if ($this->paging?->isCursor && count($this->table->rows) > LayoutPartData::ROW_LIMIT) {
-            throw LayoutRefused::tooManyRows('rows', count($this->table->rows), LayoutPartData::ROW_LIMIT);
+        if ($this->paging?->isCursor && count($this->table->rows) > LayoutCollection::ROW_LIMIT) {
+            throw LayoutRefused::tooManyRows('rows', count($this->table->rows), LayoutCollection::ROW_LIMIT);
         }
 
         if ($this->table->rows === [] && $this->reader === [] && $this->empty->fillsPage && ! $this->paging?->isAppend) {
             return LayoutTree::build()
                 ->root(
-                    LayoutPartData::build()
-                        ->asBox()
+                    LayoutBox::build()
                         ->key('index')
-                        ->style('page')
+                        ->style(BoxStyle::Page)
                         ->children($this->header(), $this->empty->page())
                         ->finish(),
                 )
@@ -208,10 +214,9 @@ final class ListPageFields
         if (! $this->back instanceof LayoutBackData) {
             return LayoutTree::build()
                 ->root(
-                    LayoutPartData::build()
-                        ->asBox()
+                    LayoutBox::build()
                         ->key('list')
-                        ->style('page')
+                        ->style(BoxStyle::Page)
                         ->children($this->header(), ...$parts)
                         ->finish(),
                 )
@@ -228,21 +233,19 @@ final class ListPageFields
 
         return LayoutTree::build()
             ->root(
-                LayoutPartData::build()
-                    ->asBox()
+                LayoutBox::build()
                     ->key('index')
-                    ->style('page')
+                    ->style(BoxStyle::Page)
                     ->children(
                         $this->header(),
-                        LayoutPartData::build()
+                        LayoutBox::build()
                             ->asSplit()
                             ->key('split')
                             ->split($split)
                             ->list(
-                                LayoutPartData::build()
-                                    ->asBox()
+                                LayoutBox::build()
                                     ->key('list')
-                                    ->style('page-list')
+                                    ->style(BoxStyle::PageList)
                                     ->children(...$parts)
                                     ->finish(),
                             )
@@ -254,31 +257,28 @@ final class ListPageFields
             ->finish();
     }
 
-    private function header(): LayoutPartData
+    private function header(): Component
     {
-        $parts = [LayoutPartData::build()
-            ->asText()
+        $parts = [LayoutText::build()
             ->key('title')
-            ->value($this->title)
-            ->style('heading')
+            ->text($this->title)
+            ->style(TextStyle::Heading)
             ->finish()];
 
         $total = $this->isTotalDerived ? count($this->table->rows) : $this->total;
 
         if ($total !== null) {
-            $parts[] = LayoutPartData::build()
-                ->asText()
+            $parts[] = LayoutText::build()
                 ->key('count')
-                ->value((string) $total)
-                ->style('muted')
+                ->text((string) $total)
+                ->style(TextStyle::Muted)
                 ->finish();
         }
 
         if ($this->views !== []) {
-            $parts[] = LayoutPartData::build()
-                ->asCollection()
+            $parts[] = LayoutCollection::build()
                 ->key('views')
-                ->style('choices')
+                ->style(CollectionStyle::Choices)
                 ->rows($this->views)
                 ->finish();
         }
@@ -287,20 +287,19 @@ final class ListPageFields
             $this->search,
             $this->creation,
         ] as $part) {
-            if ($part instanceof LayoutPartData) {
+            if ($part instanceof Component) {
                 $parts[] = $part;
             }
         }
 
-        return LayoutPartData::build()->asBox()->key('header')->style('page-head')->children(...$parts)->finish();
+        return LayoutBox::build()->key('header')->style(BoxStyle::PageHead)->children(...$parts)->finish();
     }
 
-    private function content(): LayoutPartData
+    private function content(): Component
     {
-        $shown = LayoutPartData::build()
-            ->asBox()
+        $shown = LayoutBox::build()
             ->key('content')
-            ->style('stack')
+            ->style(BoxStyle::Stack)
             ->children(...$this->shownParts())
             ->finish();
 
@@ -308,17 +307,21 @@ final class ListPageFields
             return $shown;
         }
 
-        return LayoutPartData::build()->asTabs()->key('tabs')->tabs($this->tabs)->shown($shown)->finish();
+        return Tabs::from(['key' => 'tabs', 'choices' => $this->tabs, 'shown' => $shown]);
     }
 
     /**
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     private function shownParts(): array
     {
         if ($this->table->rows === []) {
             if ($this->paging?->isAppend) {
-                return [LayoutPartData::build()->asCollection()->key(LayoutTableData::ROWS_KEY)->style('list')->rows([])->finish()];
+                return [LayoutCollection::build()
+                    ->key(LayoutTableData::ROWS_KEY)
+                    ->style(CollectionStyle::List)
+                    ->rows([])
+                    ->finish()];
             }
 
             return $this->empty->parts();
@@ -337,7 +340,7 @@ final class ListPageFields
     }
 
     /**
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     private function readerParts(): array
     {
@@ -345,10 +348,9 @@ final class ListPageFields
             return $this->reader;
         }
 
-        return [LayoutPartData::build()
-            ->asNotice()
+        return [LayoutNotice::build()
             ->key('nothing-selected')
-            ->style('empty')
+            ->style(NoticeStyle::Empty)
             ->title('Nothing selected')
             ->finish()];
     }

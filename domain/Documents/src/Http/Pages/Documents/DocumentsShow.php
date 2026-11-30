@@ -5,13 +5,27 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Pages\Documents;
 
 use App\Data\Pages\RecordCard;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Collection\Enums\CollectionStyle;
+use App\Http\Components\Collection\LayoutCollection;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Field\Enums\FieldStyle;
+use App\Http\Components\Field\LayoutField;
 use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\Enums\FormStyle;
+use App\Http\Components\Form\LayoutForm;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Menu\LayoutMenu;
+use App\Http\Components\Notice\Enums\NoticeStyle;
+use App\Http\Components\Notice\LayoutNotice;
 use App\Http\Components\Publication\PublicationTab;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Http\Pages\Page;
 use App\Navigation\Contracts\RecordMenus;
 use App\Sessions\Contracts\AgentDirectory;
@@ -79,7 +93,7 @@ final readonly class DocumentsShow extends Page
         Closure $links,
         Closure $inspection,
         Closure $revisions,
-    ): LayoutPartData {
+    ): Component {
         $number = (int) $document->number;
         $label = "doc {$number}";
 
@@ -92,18 +106,16 @@ final readonly class DocumentsShow extends Page
         ]);
 
         return DetailPage::build()->title($document->title)->finish()
-            ->above(LayoutPartData::build()
-                ->asText()
+            ->above(LayoutText::build()
                 ->key('label')
-                ->value("Doc {$number} · revision {$document->revision}")
-                ->style('muted')
+                ->text("Doc {$number} · revision {$document->revision}")
+                ->style(TextStyle::Muted)
                 ->finish())
             ->summarising($document->abstract)
-            ->withActions(LayoutPartData::build()
-                ->asMenu()
-                ->key('actions')
-                ->menu($this->menus->onRecord(DocumentsDomain::DOCUMENT_ACTIONS, (string) $number))
-                ->finish())
+            ->withActions(LayoutMenu::from([
+                'key' => 'actions',
+                'menu' => $this->menus->onRecord(DocumentsDomain::DOCUMENT_ACTIONS, (string) $number),
+            ]))
             ->withStanding(...$this->feedbackOf($feedback), ...$this->editingOf($document, $editing))
             ->withTabs(
                 PublicationTab::deferred(
@@ -112,16 +124,10 @@ final readonly class DocumentsShow extends Page
                     fn () => $this->textOf($document, $label, $feedback, $isPublic(), $comments(), $reads()),
                 ),
                 PublicationTab::deferred('history', 'History', fn () => $this->historyOf($number, $revisions())),
-                PublicationTab::deferred('links', 'Links', fn () => LayoutPartData::build()
-                    ->asNative()
-                    ->key('links')
-                    ->native(
-                        RecordLinks::from([
-                            'key' => 'record-links',
-                            'props' => RecordLinksPartData::from(['source' => $label, 'links' => $links()]),
-                        ]),
-                    )
-                    ->finish()),
+                PublicationTab::deferred('links', 'Links', fn () => RecordLinks::from([
+                    'key' => 'links',
+                    'props' => RecordLinksPartData::from(['source' => $label, 'links' => $links()]),
+                ])),
                 PublicationTab::deferred(
                     'details',
                     'Details',
@@ -138,14 +144,13 @@ final readonly class DocumentsShow extends Page
         bool $isPublic,
         CommentList $commentList,
         RecordReadsData $reads,
-    ): LayoutPartData {
+    ): Component {
         $parts = [];
 
         if ($isPublic) {
-            $parts[] = LayoutPartData::build()
-                ->asNotice()
+            $parts[] = LayoutNotice::build()
                 ->key('public')
-                ->style('info')
+                ->style(NoticeStyle::Info)
                 ->title('This document is shared publicly: a comment you leave here will be public.')
                 ->finish();
         }
@@ -160,13 +165,7 @@ final readonly class DocumentsShow extends Page
             $feedback->address,
         );
 
-        $parts[] = LayoutPartData::build()
-            ->asNative()
-            ->key('lines')
-            ->native(
-                DocumentComments::from(['key' => 'document-comments', 'props' => $lines]),
-            )
-            ->finish();
+        $parts[] = DocumentComments::from(['key' => 'lines', 'props' => $lines]);
 
         $comments = RecordCommentsPartData::from([
             'comments' => $commentList,
@@ -175,21 +174,15 @@ final readonly class DocumentsShow extends Page
             'version' => $document->revision,
         ]);
 
-        $parts[] = LayoutPartData::build()
-            ->asNative()
-            ->key('comments')
-            ->native(
-                RecordComments::from(['key' => 'record-comments', 'props' => $comments]),
-            )
-            ->finish();
+        $parts[] = RecordComments::from(['key' => 'comments', 'props' => $comments]);
 
-        return LayoutPartData::build()->asBox()->key('text')->style('stack')->children(...$parts)->finish();
+        return LayoutBox::build()->key('text')->style(BoxStyle::Stack)->children(...$parts)->finish();
     }
 
     /**
      * Ask for feedback, while there is an agent to ask.
      *
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     private function feedbackOf(DocumentFeedbackPartData $feedback): array
     {
@@ -197,33 +190,21 @@ final readonly class DocumentsShow extends Page
             return [];
         }
 
-        return [LayoutPartData::build()
-            ->asNative()
-            ->key('feedback')
-            ->native(
-                DocumentFeedback::from(['key' => 'document-feedback', 'props' => $feedback]),
-            )
-            ->finish()];
+        return [DocumentFeedback::from(['key' => 'feedback', 'props' => $feedback])];
     }
 
     /**
      * What the viewer may do with the draft: edit their own in the native editor, recover someone else's they may
      * recover, or see who else edits it; while nobody holds it, Edit in the actions menu opens it.
      *
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     private function editingOf(DocumentView $document, DraftState $editing): array
     {
         if ($editing->status === EditingStatus::HeldByViewer && ! $editing->draft instanceof Optional) {
             $editor = DraftEditorPartData::from(['number' => $document->number, 'draft' => $editing->draft]);
 
-            return [LayoutPartData::build()
-                ->asNative()
-                ->key('editing')
-                ->native(
-                    DraftEditor::from(['key' => 'draft-editor', 'props' => $editor]),
-                )
-                ->finish()];
+            return [DraftEditor::from(['key' => 'editing', 'props' => $editor])];
         }
 
         if ($editing->status === EditingStatus::Held && ! $editing->held instanceof Optional) {
@@ -233,20 +214,13 @@ final readonly class DocumentsShow extends Page
                 'held' => $editing->held,
             ]);
 
-            return [LayoutPartData::build()
-                ->asNative()
-                ->key('editing')
-                ->native(
-                    RecoverForm::from(['key' => 'recover-form', 'props' => $recovery]),
-                )
-                ->finish()];
+            return [RecoverForm::from(['key' => 'editing', 'props' => $recovery])];
         }
 
         if ($editing->status === EditingStatus::Held) {
-            return [LayoutPartData::build()
-                ->asNotice()
+            return [LayoutNotice::build()
                 ->key('editing')
-                ->style('info')
+                ->style(NoticeStyle::Info)
                 ->title("{$this->holderOf($editing)} is editing this document.")
                 ->finish()];
         }
@@ -263,7 +237,7 @@ final readonly class DocumentsShow extends Page
         DraftState $editing,
         string $label,
         RecordInspection $inspection,
-    ): LayoutPartData {
+    ): Component {
         $settlements = array_map(
             fn (SettlementCard $settlement) => LayoutRowData::build()
                 ->key($settlement->settledAt)
@@ -274,10 +248,9 @@ final readonly class DocumentsShow extends Page
         );
 
         $parts = [
-            LayoutPartData::build()
-                ->asCollection()
+            LayoutCollection::build()
                 ->key('facts')
-                ->style('facts')
+                ->style(CollectionStyle::Facts)
                 ->rows(
                     [
                         LayoutRowData::build()
@@ -296,17 +269,15 @@ final readonly class DocumentsShow extends Page
         ];
 
         if ($settlements !== []) {
-            $parts[] = LayoutPartData::build()
-                ->asCollection()
+            $parts[] = LayoutCollection::build()
                 ->key('settlements')
-                ->style('list')
+                ->style(CollectionStyle::List)
                 ->rows($settlements)
                 ->finish();
         }
 
         if ($document->attention === AttentionStatus::Active) {
-            $parts[] = LayoutPartData::build()
-                ->asForm()
+            $parts[] = LayoutForm::build()
                 ->key('settle')
                 ->form(
                     LayoutFormData::build()
@@ -315,17 +286,15 @@ final readonly class DocumentsShow extends Page
                         ->fixed(['revision' => (int) $document->revision])
                         ->finish(),
                 )
-                ->style('inline')
+                ->style(FormStyle::Inline)
                 ->children(
-                    LayoutPartData::build()
-                        ->asField()
+                    LayoutField::build()
                         ->key('reason')
                         ->label('Reason')
                         ->field(LayoutFieldData::build()->name('reason')->finish())
-                        ->style('text')
+                        ->style(FieldStyle::Text)
                         ->finish(),
-                    LayoutPartData::build()
-                        ->asAction()
+                    LayoutAction::build()
                         ->key('send')
                         ->label('Settle')
                         ->action(LayoutActionData::build()->submits(true)->finish())
@@ -336,24 +305,19 @@ final readonly class DocumentsShow extends Page
 
         $share = RecordSharePartData::from(['reference' => $label]);
 
-        $parts[] = LayoutPartData::build()
-            ->asNative()
-            ->key('share')
-            ->native(RecordShare::from(['key' => 'record-share', 'props' => $share]))
-            ->finish();
+        $parts[] = RecordShare::from(['key' => 'share', 'props' => $share]);
 
-        return LayoutPartData::build()->asBox()->key('details')->style('stack')->children(...$parts)->finish();
+        return LayoutBox::build()->key('details')->style(BoxStyle::Stack)->children(...$parts)->finish();
     }
 
     /**
      * @param  list<RevisionCard>  $revisions
      */
-    private function historyOf(int $number, array $revisions): LayoutPartData
+    private function historyOf(int $number, array $revisions): Component
     {
-        return LayoutPartData::build()
-            ->asCollection()
+        return LayoutCollection::build()
             ->key('history')
-            ->style('list')
+            ->style(CollectionStyle::List)
             ->rows(
                 array_map(
                     fn (RevisionCard $revision) => LayoutRowData::build()

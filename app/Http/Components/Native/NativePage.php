@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Native;
 
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
 use App\Http\Components\Component\Component;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
 
 /**
@@ -17,11 +18,10 @@ final readonly class NativePage
     {
         return LayoutTree::build()
             ->root(
-                LayoutPartData::build()
-                    ->asBox()
+                LayoutBox::build()
                     ->key($key)
-                    ->style('full')
-                    ->children(LayoutPartData::build()->asNative()->key("{$key}-part")->native($native)->finish())
+                    ->style(BoxStyle::Full)
+                    ->children($native)
                     ->finish(),
             )
             ->finish();

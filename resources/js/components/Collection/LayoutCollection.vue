@@ -9,17 +9,17 @@ import {
   useWindowQueryChange,
   useWindowQueryClick,
 } from "@/framework/useWindowQuery";
-import type { LayoutPartData, LayoutRowData } from "@/generated/types/core";
+import type { LayoutCollection, LayoutRowData } from "@/generated/types/core";
 import LayoutChoices from "@/components/layout/LayoutChoices.vue";
 import LayoutFacts from "@/components/layout/LayoutFacts.vue";
-import LayoutPart from "@/components/layout/LayoutPart.vue";
+import ComponentView from "@/components/ComponentView/ComponentView.vue";
 import { useAppendTarget, useListIdentity } from "@/components/List/listPaging";
 import { rememberRow, restoreRow } from "@/components/layout/listReturn";
 
 // The keyed rows of a declared layout: facts as term and value pairs, choices that set the window's query or open a
 // page, or a list of rows drawn in ListRow with their parts and a linking title. A row's actions menu opens from its
 // button or a right click, and Show more adds rows.
-const props = defineProps<{ part: LayoutPartData }>();
+const props = defineProps<{ node: LayoutCollection }>();
 const windowQuery = useWindowQueryChange();
 const choose = useWindowQueryClick();
 const appendTarget = useAppendTarget();
@@ -27,15 +27,15 @@ const choosing = useLayoutChoosing();
 const identity = useListIdentity();
 const page = usePage();
 const list = useTemplateRef<HTMLElement>("list");
-const shown = ref<LayoutRowData[]>(props.part.rows);
+const shown = ref<LayoutRowData[]>(props.node.rows);
 
 watch(
-  [() => props.part.rows, identity],
+  [() => props.node.rows, identity],
   ([rows, filter], [, previousFilter]) => {
     if (
-      props.part.style !== "list" ||
+      props.node.style !== "list" ||
       filter !== previousFilter ||
-      appendTarget.value !== props.part.key
+      appendTarget.value !== props.node.key
     ) {
       shown.value = rows;
 
@@ -56,7 +56,7 @@ watch(
 const rowMenus = new Map<string, InstanceType<typeof RecordMenu>>();
 
 onMounted(() => {
-  if (list.value !== null && props.part.style === "list") {
+  if (list.value !== null && props.node.style === "list") {
     restoreRow(list.value, page.url);
   }
 });
@@ -177,7 +177,7 @@ function isCurrent(row: LayoutRowData): boolean {
 </script>
 
 <template>
-  <SwitchCase :value="part.style">
+  <SwitchCase :value="node.style">
     <template #facts>
       <LayoutFacts :rows="shown" />
     </template>
@@ -202,7 +202,7 @@ function isCurrent(row: LayoutRowData): boolean {
             >
               <template #lead>
                 <template v-for="lead in row.leading ?? []" :key="lead.key">
-                  <LayoutPart :part="lead" />
+                  <ComponentView :node="lead" />
                 </template>
               </template>
               <template #title>
@@ -233,7 +233,7 @@ function isCurrent(row: LayoutRowData): boolean {
                     :key="trail.key"
                   >
                     <span class="flex min-w-0 items-center">
-                      <LayoutPart :part="trail" />
+                      <ComponentView :node="trail" />
                     </span>
                   </template>
                 </template>
@@ -242,7 +242,7 @@ function isCurrent(row: LayoutRowData): boolean {
                     v-for="trail in row.trailing ?? []"
                     :key="trail.key"
                   >
-                    <LayoutPart :part="trail" />
+                    <ComponentView :node="trail" />
                   </template>
                 </template>
                 <template v-if="row.value !== ''">

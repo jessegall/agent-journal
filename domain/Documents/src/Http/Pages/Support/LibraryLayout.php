@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Support;
 
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Layout\LayoutTree;
 use Domain\Documents\Contracts\Documents\DocumentResolver;
 use Domain\Documents\Contracts\Reports\ReportResolver;
@@ -27,7 +27,7 @@ final readonly class LibraryLayout
     public function layout(
         DocumentFilters $filters,
         LibraryTypeFilter $type,
-        LayoutPartData ...$reader,
+        Component ...$reader,
     ): LayoutTree {
         $documents = $type->isForDocuments() ? $this->documents->list($filters) : null;
         $reports = $type->isForReports() ? $this->reports->list($filters) : null;

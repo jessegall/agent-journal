@@ -4,12 +4,21 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Settings;
 
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Component\Component;
+use App\Http\Components\Field\Enums\FieldStyle;
+use App\Http\Components\Field\LayoutField;
 use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\Enums\FormStyle;
+use App\Http\Components\Form\LayoutForm;
 use App\Http\Components\Form\LayoutFormData;
 use App\Http\Components\Heading\HeadedPage;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Web\Creation\Buildable;
 
 /**
@@ -34,7 +43,7 @@ final readonly class SettingsGroup
         private array $rows,
         private LayoutFormData|null $save,
         private LayoutFormData|null $reset,
-        private LayoutPartData|null $switch,
+        private Component|null $switch,
         private bool $isLeading = false,
     ) {}
 
@@ -42,11 +51,10 @@ final readonly class SettingsGroup
     {
         return HeadedPage::of(
             'settings',
-            [LayoutPartData::build()->asText()->key('title')->value('Settings')->style('heading')->finish()],
-            LayoutPartData::build()
-                ->asBox()
+            [LayoutText::build()->key('title')->text('Settings')->style(TextStyle::Heading)->finish()],
+            LayoutBox::build()
                 ->key('settings-page')
-                ->style('settings-page')
+                ->style(BoxStyle::SettingsPage)
                 ->children(...array_map(fn (self $group) => $group->part(), $groups))
                 ->finish(),
         );
@@ -88,50 +96,44 @@ final readonly class SettingsGroup
      */
     public function switchedBy(LayoutFormData $form, LayoutFieldData $field): self
     {
-        $toggle = LayoutPartData::build()
-            ->asField()
+        $toggle = LayoutField::build()
             ->key($field->name)
             ->label($this->title)
             ->field($field)
-            ->style('toggle')
+            ->style(FieldStyle::Toggle)
             ->finish();
 
-        return clone ($this, ['switch' => LayoutPartData::build()
-            ->asForm()
+        return clone ($this, ['switch' => LayoutForm::build()
             ->key('switch')
             ->form($form)
-            ->style('live')
+            ->style(FormStyle::Live)
             ->children($toggle)
             ->finish()]);
     }
 
-    public function part(): LayoutPartData
+    public function part(): Component
     {
-        $parts = [LayoutPartData::build()
-            ->asText()
+        $parts = [LayoutText::build()
             ->key('title')
-            ->value($this->title)
-            ->style($this->isLeading ? 'spoken' : 'heading')
+            ->text($this->title)
+            ->style($this->isLeading ? TextStyle::Spoken : TextStyle::Heading)
             ->finish()];
 
         if ($this->help !== null) {
-            $parts[] = LayoutPartData::build()
-                ->asText()
+            $parts[] = LayoutText::build()
                 ->key('help')
-                ->value($this->help)
-                ->style('muted')
+                ->text($this->help)
+                ->style(TextStyle::Muted)
                 ->finish();
         }
 
         if ($this->reset instanceof LayoutFormData) {
-            $parts[] = LayoutPartData::build()
-                ->asForm()
+            $parts[] = LayoutForm::build()
                 ->key('reset')
                 ->form($this->reset)
-                ->style('inline')
+                ->style(FormStyle::Inline)
                 ->children(
-                    LayoutPartData::build()
-                        ->asAction()
+                    LayoutAction::build()
                         ->key('reset-send')
                         ->label('Reset')
                         ->action(LayoutActionData::build()->submits(true)->finish())
@@ -140,32 +142,30 @@ final readonly class SettingsGroup
                 ->finish();
         }
 
-        if ($this->switch instanceof LayoutPartData) {
+        if ($this->switch instanceof Component) {
             $parts[] = $this->switch;
         }
 
         if ($this->rows !== []) {
             $rows = array_map(fn (SettingsRow $row) => $row->part(), $this->rows);
 
-            $parts[] = LayoutPartData::build()
-                ->asBox()
+            $parts[] = LayoutBox::build()
                 ->key('rows')
-                ->style('settings-group')
+                ->style(BoxStyle::SettingsGroup)
                 ->children(...$this->editable($rows))
                 ->finish();
         }
 
-        return LayoutPartData::build()
-            ->asBox()
+        return LayoutBox::build()
             ->key($this->key)
-            ->style('settings')
+            ->style(BoxStyle::Settings)
             ->children(...$parts)
             ->finish();
     }
 
     /**
-     * @param  list<LayoutPartData>  $rows
-     * @return list<LayoutPartData>
+     * @param  list<Component>  $rows
+     * @return list<Component>
      */
     private function editable(array $rows): array
     {
@@ -173,11 +173,10 @@ final readonly class SettingsGroup
             return $rows;
         }
 
-        return [LayoutPartData::build()
-            ->asForm()
+        return [LayoutForm::build()
             ->key('form')
             ->form($this->save)
-            ->style('live')
+            ->style(FormStyle::Live)
             ->children(...$rows)
             ->finish()];
     }

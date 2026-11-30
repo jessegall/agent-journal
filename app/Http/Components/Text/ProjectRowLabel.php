@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Text;
 
+use App\Http\Components\Component\Component;
 use App\Http\Components\Field\ProjectField;
 use App\Http\Components\Layout\Contracts\ProjectRowLabel as ProjectRowLabelContract;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Enums\ProjectSelectionType;
@@ -35,19 +35,19 @@ final class ProjectRowLabel implements ProjectRowLabelContract
     ) {}
 
     /**
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     public function partsFor(ProjectOwner $owner): array
     {
         if ($owner->isGlobal()) {
-            return [LayoutPartData::build()->asBadge()->key(self::KEY)->text(self::GLOBAL_LABEL)->finish()];
+            return [LayoutText::build()->asBadge()->key(self::KEY)->text(self::GLOBAL_LABEL)->finish()];
         }
 
         if ($this->projects->selection()->type !== ProjectSelectionType::All) {
             return [];
         }
 
-        return [LayoutPartData::build()
+        return [LayoutText::build()
             ->asBadge()
             ->key(self::KEY)
             ->text($this->labels()[$owner->projectId()])

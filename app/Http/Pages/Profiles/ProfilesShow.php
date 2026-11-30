@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Profiles;
 
+use App\Http\Components\Collection\Enums\CollectionStyle;
+use App\Http\Components\Collection\LayoutCollection;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\DetailPage;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Notice\Enums\NoticeStyle;
+use App\Http\Components\Notice\LayoutNotice;
 use App\Http\Components\Settings\SettingsGroup;
 use App\Http\Components\Settings\SettingsRow;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Http\Pages\Page;
 use App\Models\Profiles\Profile;
 use App\Models\Profiles\ProfileRevision;
@@ -35,7 +41,7 @@ final readonly class ProfilesShow extends Page
 
     public function __construct(private ProfileResolver $profiles, private ProfileRules $rules) {}
 
-    public function part(ProfileKey $key): LayoutPartData
+    public function part(ProfileKey $key): Component
     {
         $profile = Profile::findByKey($key);
 
@@ -46,10 +52,9 @@ final readonly class ProfilesShow extends Page
         }
 
         if ($profile->isRetired()) {
-            return $page->withStanding(LayoutPartData::build()
-                ->asNotice()
+            return $page->withStanding(LayoutNotice::build()
                 ->key('retired')
-                ->style('info')
+                ->style(NoticeStyle::Info)
                 ->title('This profile is retired.')
                 ->finish())->part();
         }
@@ -160,22 +165,20 @@ final readonly class ProfilesShow extends Page
             ->label($group->label)
             ->control(
                 $group->rules === []
-                ? LayoutPartData::build()->asText()->key('none')->value('No rules')->style('muted')->finish()
-                : LayoutPartData::build()
-                    ->asCollection()
+                ? LayoutText::build()->key('none')->text('No rules')->style(TextStyle::Muted)->finish()
+                : LayoutCollection::build()
                     ->key('rules')
-                    ->style('list')
+                    ->style(CollectionStyle::List)
                     ->rows(
                         array_map(
                             fn (ProfileRule $rule) => LayoutRowData::build()
                                 ->key((string) $rule->number)
                                 ->label($rule->text)
                                 ->leading(
-                                    [LayoutPartData::build()
-                                        ->asText()
+                                    [LayoutText::build()
                                         ->key('number')
-                                        ->value((string) $rule->number)
-                                        ->style('muted')
+                                        ->text((string) $rule->number)
+                                        ->style(TextStyle::Muted)
                                         ->finish()],
                                 )
                                 ->finish(),

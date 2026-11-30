@@ -6,20 +6,38 @@ namespace Tests\Unit\Ui;
 
 use App\Declarations\Page;
 use App\Exceptions\LayoutRefused;
+use App\Http\Components\Action\Enums\ActionStyle;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Collection\Enums\CollectionStyle;
+use App\Http\Components\Collection\LayoutCollection;
 use App\Http\Components\Collection\LayoutFactValueData;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
+use App\Http\Components\Component\ComponentTree;
+use App\Http\Components\Dialog\LayoutDialog;
 use App\Http\Components\Dialog\LayoutDialogData;
+use App\Http\Components\Field\Enums\FieldStyle;
+use App\Http\Components\Field\LayoutField;
 use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\Enums\FormStyle;
+use App\Http\Components\Form\LayoutForm;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Notice\Enums\NoticeStyle;
+use App\Http\Components\Notice\LayoutNotice;
+use App\Http\Components\Progress\Enums\ProgressStyle;
+use App\Http\Components\Progress\LayoutProgress;
 use App\Http\Components\Progress\LayoutProgressData;
+use App\Http\Components\Text\Enums\BadgeTone;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Enums\Icon;
 use App\Profiles\Enums\SlotContextType;
 use App\Settings\Enums\ActionMethod;
-use App\Terminals\Enums\LayoutTag;
 use App\Text\Declarations\Section;
 use App\Text\Exceptions\InvalidSectionDeclaration;
 use App\Web\Creation\Exceptions\MissingFields;
@@ -44,22 +62,20 @@ final class DeclaredLayoutTest extends TestCase
 {
     private const string OWNER_ONLY_REASON = 'Only the owner approves';
 
-    private const array BADGE_TONES = ['quiet', 'good', 'warn', 'danger', 'busy', 'waiting'];
-
     public function test_a_part_requires_a_key_before_it_finishes(): void
     {
-        $this->expectExceptionObject(MissingFields::forType(LayoutPartData::class, 'key'));
+        $this->expectExceptionObject(MissingFields::forType(LayoutText::class, 'key'));
 
-        LayoutPartData::build()->asText()->value('Title')->finish();
+        LayoutText::build()->text('Title')->finish();
     }
 
     public function test_nullable_part_fields_preserve_explicit_null_and_the_shape_defaults(): void
     {
-        $notice = LayoutPartData::build()->asNotice()->key('empty')->style('info')->title('Empty')->detail(null)->finish();
+        $notice = LayoutNotice::build()->key('empty')->style(NoticeStyle::Info)->title('Empty')->detail(null)->finish();
 
         $this->assertNull($notice->detail);
-        $this->assertNull($notice->size);
-        $this->assertInstanceOf(Optional::class, $notice->action);
+        $this->assertSame([], $notice->children);
+        $this->assertInstanceOf(Optional::class, $notice->placeholders);
     }
 
     public function test_a_layout_page_is_drawn_by_the_shared_renderer_from_its_readers_layout(): void
@@ -81,7 +97,7 @@ final class DeclaredLayoutTest extends TestCase
 
         $this->assertSame(
             ['title', 'books', 'none-lent'],
-            array_map(fn (LayoutPartData $part) => $part->key, $layout->root->children),
+            array_map(fn (Component $part) => $part->key, $layout->root->children),
         );
     }
 
@@ -135,18 +151,16 @@ final class DeclaredLayoutTest extends TestCase
 
         LayoutTree::build()
             ->root(
-                LayoutPartData::build()
-                    ->asBox()
+                LayoutBox::build()
                     ->key('root')
-                    ->style('stack')
+                    ->style(BoxStyle::Stack)
                     ->children(
-                        LayoutPartData::build()
-                            ->asBox()
+                        LayoutBox::build()
                             ->key('list')
-                            ->style('stack')
+                            ->style(BoxStyle::Stack)
                             ->children(
-                                LayoutPartData::build()->asText()->key('same')->value('a')->finish(),
-                                LayoutPartData::build()->asText()->key('same')->value('b')->finish(),
+                                LayoutText::build()->key('same')->text('a')->finish(),
+                                LayoutText::build()->key('same')->text('b')->finish(),
                             )
                             ->finish(),
                     )
@@ -159,16 +173,15 @@ final class DeclaredLayoutTest extends TestCase
     {
         $layout = LayoutTree::build()
             ->root(
-                LayoutPartData::build()
-                    ->asBox()
+                LayoutBox::build()
                     ->key('root')
-                    ->style('stack')
+                    ->style(BoxStyle::Stack)
                     ->children(
-                        LayoutPartData::build()->asNotice()->key('status')->style('status')->title('')->finish(),
-                        LayoutPartData::build()->asNotice()->key('retry')->style('retry')->title('Not read')->finish(),
-                        LayoutPartData::build()->asText()->key('ended')->value('Ended')->style('zoned-time')->finish(),
-                        LayoutPartData::build()->asBox()->key('body')->style('page-body')->finish(),
-                        LayoutPartData::build()->asBox()->key('home')->style('full')->finish(),
+                        LayoutNotice::build()->key('status')->style(NoticeStyle::Status)->title('')->finish(),
+                        LayoutNotice::build()->key('retry')->style(NoticeStyle::Retry)->title('Not read')->finish(),
+                        LayoutText::build()->key('ended')->text('Ended')->style(TextStyle::ZonedTime)->finish(),
+                        LayoutBox::build()->key('body')->style(BoxStyle::PageBody)->finish(),
+                        LayoutBox::build()->key('home')->style(BoxStyle::Full)->finish(),
                     )
                     ->finish(),
             )
@@ -176,67 +189,40 @@ final class DeclaredLayoutTest extends TestCase
 
         $this->assertSame(
             ['status', 'retry', 'zoned-time', 'page-body', 'full'],
-            array_map(fn (LayoutPartData $part) => $part->style, $layout->root->children),
+            array_map(fn (Component $part) => $part->style->value, $layout->root->children),
         );
-    }
-
-    public function test_a_driver_type_outside_the_catalogue_is_refused(): void
-    {
-        $this->expectException(LayoutRefused::class);
-
-        $this->expectExceptionMessage(
-            LayoutRefused::unknownStyle('root.title', LayoutTag::Text, 'shout')->getMessage(),
-        );
-
-        LayoutTree::build()
-            ->root(
-                LayoutPartData::build()
-                    ->asBox()
-                    ->key('root')
-                    ->style('stack')
-                    ->children(
-                        LayoutPartData::build()->asText()->key('title')->value('Hi')->style('shout')->finish(),
-                    )
-                    ->finish(),
-            )
-            ->finish();
     }
 
     public function test_actions_fields_and_badges_carry_their_own_bindings(): void
     {
         $layout = LayoutTree::build()
             ->root(
-                LayoutPartData::build()
-                    ->asBox()
+                LayoutBox::build()
                     ->key('root')
-                    ->style('stack')
+                    ->style(BoxStyle::Stack)
                     ->children(
-                        LayoutPartData::build()
-                            ->asAction()
+                        LayoutAction::build()
                             ->key('open')
                             ->label('Open')
                             ->action(LayoutActionData::build()->href('/plans/1')->finish())
                             ->finish(),
-                        LayoutPartData::build()
-                            ->asAction()
+                        LayoutAction::build()
                             ->key('next')
                             ->label('Next page')
                             ->action(LayoutActionData::build()->query(['cursor' => 'abc'])->finish())
                             ->finish(),
-                        LayoutPartData::build()
-                            ->asAction()
+                        LayoutAction::build()
                             ->key('approve')
                             ->label('Approve')
                             ->action(LayoutActionData::build()->reason(self::OWNER_ONLY_REASON)->finish())
-                            ->style('primary')
+                            ->style(ActionStyle::Primary)
                             ->finish(),
-                        LayoutPartData::build()
-                            ->asField()
+                        LayoutField::build()
                             ->key('filter')
                             ->label('Filter')
                             ->field(LayoutFieldData::build()->name('q')->value('oak')->finish())
                             ->finish(),
-                        LayoutPartData::build()->asBadge()->key('state')->text('Open')->tone('good')->finish(),
+                        LayoutText::build()->asBadge()->key('state')->text('Open')->tone(BadgeTone::Good)->finish(),
                     )
                     ->finish(),
             )
@@ -251,7 +237,7 @@ final class DeclaredLayoutTest extends TestCase
         $this->assertSame(['cursor' => 'abc'], $next->action->query);
         $this->assertSame(self::OWNER_ONLY_REASON, $approve->action->reason);
         $this->assertSame(['q', 'oak'], [$filter->field->name, $filter->field->value]);
-        $this->assertSame('good', $state->tone);
+        $this->assertSame('good', $state->tone->value);
     }
 
     public function test_a_submitting_action_outside_a_form_is_refused(): void
@@ -261,13 +247,11 @@ final class DeclaredLayoutTest extends TestCase
 
         LayoutTree::build()
             ->root(
-                LayoutPartData::build()
-                    ->asBox()
+                LayoutBox::build()
                     ->key('root')
-                    ->style('stack')
+                    ->style(BoxStyle::Stack)
                     ->children(
-                        LayoutPartData::build()
-                            ->asAction()
+                        LayoutAction::build()
                             ->key('save')
                             ->label('Save')
                             ->action(LayoutActionData::build()->submits(true)->finish())
@@ -282,8 +266,7 @@ final class DeclaredLayoutTest extends TestCase
     {
         $layout = LayoutTree::build()
             ->root(
-                LayoutPartData::build()
-                    ->asForm()
+                LayoutForm::build()
                     ->key('settle')
                     ->form(
                         LayoutFormData::build()
@@ -292,21 +275,19 @@ final class DeclaredLayoutTest extends TestCase
                             ->fixed(['revision' => 1])
                             ->finish(),
                     )
-                    ->style('inline')
+                    ->style(FormStyle::Inline)
                     ->children(
-                        LayoutPartData::build()
-                            ->asField()
+                        LayoutField::build()
                             ->key('reason')
                             ->label('Reason')
                             ->field(LayoutFieldData::build()->name('reason')->value('')->finish())
-                            ->style('text')
+                            ->style(FieldStyle::Text)
                             ->finish(),
-                        LayoutPartData::build()
-                            ->asAction()
+                        LayoutAction::build()
                             ->key('save')
                             ->label('Settle')
                             ->action(LayoutActionData::build()->submits(true)->finish())
-                            ->style('primary')
+                            ->style(ActionStyle::Primary)
                             ->finish(),
                     )
                     ->finish(),
@@ -315,31 +296,30 @@ final class DeclaredLayoutTest extends TestCase
 
         $this->assertInstanceOf(LayoutFormData::class, $layout->root->form);
         $this->assertSame(['revision' => 1], $layout->root->form->fixed);
-        $this->assertSame(['reason', 'save'], array_map(fn (LayoutPartData $part) => $part->key, $layout->root->children));
+        $this->assertSame(['reason', 'save'], array_map(fn (Component $part) => $part->key, $layout->root->children));
     }
 
-    public function test_a_tone_outside_the_badges_tones_is_refused(): void
+    public function test_a_tone_on_text_that_is_no_badge_is_refused(): void
     {
         $this->expectException(LayoutRefused::class);
-        $this->expectExceptionMessage(LayoutRefused::toneNotAllowed('root', 'loud', self::BADGE_TONES)->getMessage());
+        $this->expectExceptionMessage(LayoutRefused::toneNotAllowed('root')->getMessage());
 
         LayoutTree::build()
-            ->root(LayoutPartData::build()->asBadge()->key('state')->text('Open')->tone('loud')->finish())
+            ->root(LayoutText::build()->key('state')->text('Open')->tone(BadgeTone::Good)->finish())
             ->finish();
     }
 
     public function test_a_divider_holding_children_is_refused(): void
     {
         $this->expectException(LayoutRefused::class);
-        $this->expectExceptionMessage(LayoutRefused::childrenNotAllowed('root', LayoutTag::Box)->getMessage());
+        $this->expectExceptionMessage(LayoutRefused::childrenNotAllowed('root', LayoutBox::class)->getMessage());
 
         LayoutTree::build()
             ->root(
-                LayoutPartData::build()
-                    ->asBox()
+                LayoutBox::build()
                     ->key('root')
-                    ->style('divider')
-                    ->children(LayoutPartData::build()->asText()->key('title')->value('Hi')->finish())
+                    ->style(BoxStyle::Divider)
+                    ->children(LayoutText::build()->key('title')->text('Hi')->finish())
                     ->finish(),
             )
             ->finish();
@@ -347,23 +327,22 @@ final class DeclaredLayoutTest extends TestCase
 
     public function test_a_layout_deeper_than_the_limit_is_refused(): void
     {
-        $part = LayoutPartData::build()->asText()->key('leaf')->value('deep')->finish();
+        $part = LayoutText::build()->key('leaf')->text('deep')->finish();
 
-        foreach (range(0, LayoutPartData::DEPTH_LIMIT) as $level) {
-            $part = LayoutPartData::build()
-                ->asBox()
+        foreach (range(0, ComponentTree::DEPTH_LIMIT) as $level) {
+            $part = LayoutBox::build()
                 ->key("level-{$level}")
-                ->style('stack')
+                ->style(BoxStyle::Stack)
                 ->children($part)
                 ->finish();
         }
 
-        $levels = array_map(fn (int $level) => "level-{$level}", range(LayoutPartData::DEPTH_LIMIT - 1, 0));
+        $levels = array_map(fn (int $level) => "level-{$level}", range(ComponentTree::DEPTH_LIMIT - 1, 0));
 
         $this->expectException(LayoutRefused::class);
 
         $this->expectExceptionMessage(
-            LayoutRefused::tooDeep('root.'.implode('.', $levels).'.leaf', LayoutPartData::DEPTH_LIMIT)->getMessage(),
+            LayoutRefused::tooDeep('root.'.implode('.', $levels).'.leaf', ComponentTree::DEPTH_LIMIT)->getMessage(),
         );
 
         LayoutTree::build()->root($part)->finish();
@@ -373,41 +352,40 @@ final class DeclaredLayoutTest extends TestCase
     {
         $rows = array_map(
             fn (int $row) => LayoutRowData::build()->key("row-{$row}")->label("Row {$row}")->value('')->finish(),
-            range(0, LayoutPartData::ROW_LIMIT),
+            range(0, LayoutCollection::ROW_LIMIT),
         );
 
         $this->expectException(LayoutRefused::class);
 
         $this->expectExceptionMessage(
-            LayoutRefused::tooManyRows('root', count($rows), LayoutPartData::ROW_LIMIT)->getMessage(),
+            LayoutRefused::tooManyRows('root', count($rows), LayoutCollection::ROW_LIMIT)->getMessage(),
         );
 
         LayoutTree::build()
-            ->root(LayoutPartData::build()->asCollection()->key('rows')->style('list')->rows($rows)->finish())
+            ->root(LayoutCollection::build()->key('rows')->style(CollectionStyle::List)->rows($rows)->finish())
             ->finish();
     }
 
     public function test_a_skeleton_carries_its_placeholder_rows_and_a_plain_notice_can_not_claim_that_style(): void
     {
-        $skeleton = LayoutPartData::build()
+        $skeleton = LayoutNotice::build()
             ->asSkeleton()
             ->key('loading')
             ->placeholders(3)
-            ->label('Loading tasks')
+            ->title('Loading tasks')
             ->finish();
 
-        $this->assertSame(1, $skeleton->assertWithinCatalogue());
+        $this->assertSame(1, new ComponentTree()->total($skeleton, 'root'));
         $this->assertSame(3, $skeleton->placeholders);
-        $this->assertSame('skeleton', $skeleton->style);
+        $this->assertSame('skeleton', $skeleton->style->value);
 
         $this->expectException(LayoutRefused::class);
 
         LayoutTree::build()
             ->root(
-                LayoutPartData::build()
-                    ->asNotice()
+                LayoutNotice::build()
                     ->key('loading')
-                    ->style('skeleton')
+                    ->style(NoticeStyle::Skeleton)
                     ->title('Loading tasks')
                     ->finish(),
             )
@@ -416,10 +394,10 @@ final class DeclaredLayoutTest extends TestCase
 
     public function test_a_stale_notice_holds_its_reason_in_the_notice_style_of_that_name(): void
     {
-        $stale = LayoutPartData::build()->asStale()->key('stale')->text('Offline')->finish();
+        $stale = LayoutNotice::build()->asStale()->key('stale')->title('Offline')->finish();
 
-        $this->assertSame(1, $stale->assertWithinCatalogue());
-        $this->assertSame('stale', $stale->style);
+        $this->assertSame(1, new ComponentTree()->total($stale, 'root'));
+        $this->assertSame('stale', $stale->style->value);
         $this->assertSame('Offline', $stale->text);
     }
 
@@ -429,41 +407,42 @@ final class DeclaredLayoutTest extends TestCase
             ->key('run-1')
             ->label('Run 1')
             ->leading(
-                [LayoutPartData::build()
-                    ->asText()
+                [LayoutText::build()
                     ->key('driver')
-                    ->value('Claude')
-                    ->style('driver')
+                    ->text('Claude')
+                    ->style(TextStyle::Driver)
                     ->finish()],
             )
             ->trailing(
-                [LayoutPartData::build()->asBadge()->key('state')->text('Running')->tone('busy')->finish()],
+                [LayoutText::build()->asBadge()->key('state')->text('Running')->tone(BadgeTone::Busy)->finish()],
             )
             ->finish();
 
-        $this->assertSame(3, LayoutPartData::build()
-            ->asCollection()
-            ->key('rows')
-            ->style('list')
-            ->rows([$row])
-            ->finish()->assertWithinCatalogue());
+        $collection = LayoutCollection::build()->key('rows')->style(CollectionStyle::List)->rows([$row])->finish();
+
+        $this->assertSame(3, new ComponentTree()->total($collection, 'root'));
 
         $this->expectException(LayoutRefused::class);
 
-        $unknown = LayoutRowData::build()
+        $toned = LayoutRowData::build()
             ->key('run-2')
             ->label('Run 2')
             ->trailing(
-                [LayoutPartData::build()
-                    ->asText()
+                [LayoutText::build()
                     ->key('state')
-                    ->value('Running')
-                    ->style('unheard')
+                    ->text('Running')
+                    ->tone(BadgeTone::Busy)
                     ->finish()],
             )
             ->finish();
 
-        LayoutPartData::build()->asCollection()->key('rows')->style('list')->rows([$unknown])->finish()->assertWithinCatalogue();
+        $refused = LayoutCollection::build()
+            ->key('rows')
+            ->style(CollectionStyle::List)
+            ->rows([$toned])
+            ->finish();
+
+        new ComponentTree()->total($refused, 'root');
     }
 
     public function test_a_fact_value_holds_pieces_that_link_only_when_they_have_an_address(): void
@@ -476,13 +455,11 @@ final class DeclaredLayoutTest extends TestCase
 
     public function test_a_dialog_holds_its_opener_then_its_form_with_the_footer_that_sends_it(): void
     {
-        $dialog = LayoutPartData::build()
-            ->asDialog()
+        $dialog = LayoutDialog::build()
             ->key('create')
             ->dialog(LayoutDialogData::build()->title('Create task')->confirmation('Task created')->finish())
             ->opener(
-                LayoutPartData::build()
-                    ->asAction()
+                LayoutAction::build()
                     ->key('open')
                     ->label('Create task')
                     ->action(LayoutActionData::build()->query([])->finish())
@@ -490,38 +467,35 @@ final class DeclaredLayoutTest extends TestCase
             )
             ->sheet(
                 LayoutFormData::build()->method(ActionMethod::Post)->href('/tasks')->isKeyed(true)->finish(),
-                [LayoutPartData::build()
-                    ->asField()
+                [LayoutField::build()
                     ->key('title')
                     ->label('Title')
                     ->field(LayoutFieldData::build()->name('title')->finish())
-                    ->style('text')
+                    ->style(FieldStyle::Text)
                     ->finish()],
-                [LayoutPartData::build()
-                    ->asAction()
+                [LayoutAction::build()
                     ->key('send')
                     ->label('Create')
                     ->action(LayoutActionData::build()->submits(true)->finish())
-                    ->style('primary')
+                    ->style(ActionStyle::Primary)
                     ->finish()],
             )
             ->finish();
 
-        $this->assertSame(['open', 'form'], array_map(fn (LayoutPartData $part) => $part->key, $dialog->children));
+        $this->assertSame(['open', 'form'], [$dialog->opener->key, $dialog->form->key]);
 
         $this->assertSame(['title', 'footer'], array_map(
-            fn (LayoutPartData $part) => $part->key,
-            $dialog->children[1]->children,
+            fn (Component $part) => $part->key,
+            $dialog->form->children,
         ));
 
-        $this->assertGreaterThan(1, $dialog->assertWithinCatalogue());
+        $this->assertGreaterThan(1, new ComponentTree()->total($dialog, 'root'));
         $this->assertInstanceOf(Optional::class, $dialog->dialog->undo);
     }
 
     public function test_a_progress_part_carries_its_reading_and_picks_its_style_by_whether_it_counts(): void
     {
-        $meter = LayoutPartData::build()
-            ->asProgress()
+        $meter = LayoutProgress::build()
             ->key('week')
             ->progress(
                 LayoutProgressData::build()
@@ -532,23 +506,22 @@ final class DeclaredLayoutTest extends TestCase
                     ->finish(),
             )
             ->finish();
-        $counted = LayoutPartData::build()
-            ->asProgress()
+        $counted = LayoutProgress::build()
             ->key('tasks')
             ->progress(LayoutProgressData::build()->value(3)->max(8)->label('Plan 4')->unit('tasks')->finish())
-            ->style('counted')
+            ->style(ProgressStyle::Counted)
             ->finish();
 
-        $this->assertSame(1, $meter->assertWithinCatalogue());
-        $this->assertSame('meter', $meter->style);
-        $this->assertSame('counted', $counted->style);
+        $this->assertSame(1, new ComponentTree()->total($meter, 'root'));
+        $this->assertSame('meter', $meter->style->value);
+        $this->assertSame('counted', $counted->style->value);
         $this->assertSame(72.0, $meter->progress->value);
         $this->assertSame(8.0, $counted->progress->max);
     }
 
     public function test_a_usage_part_is_a_meter_with_its_percent_and_in_a_row_carries_its_tip(): void
     {
-        $reader = LayoutPartData::build()
+        $reader = LayoutProgress::build()
             ->asUsage()
             ->key('week')
             ->progress(
@@ -560,7 +533,7 @@ final class DeclaredLayoutTest extends TestCase
                     ->finish(),
             )
             ->finish();
-        $row = LayoutPartData::build()
+        $row = LayoutProgress::build()
             ->asUsage()
             ->key('usage')
             ->progress(
@@ -574,22 +547,22 @@ final class DeclaredLayoutTest extends TestCase
             ->tip('This week 72% used')
             ->finish();
 
-        $this->assertSame(1, $reader->assertWithinCatalogue());
-        $this->assertSame(['usage', null], [$reader->style, $reader->detail]);
-        $this->assertSame(['usage-row', 'This week 72% used'], [$row->style, $row->detail]);
+        $this->assertSame(1, new ComponentTree()->total($reader, 'root'));
+        $this->assertSame(['usage', null], [$reader->style->value, $reader->detail]);
+        $this->assertSame(['usage-row', 'This week 72% used'], [$row->style->value, $row->detail]);
         $this->assertSame(100.0, $row->progress->max);
     }
 
     public function test_a_share_part_is_a_short_meter_of_the_pieces_finished(): void
     {
-        $share = LayoutPartData::build()
+        $share = LayoutProgress::build()
             ->asShare()
             ->key('progress')
             ->progress(LayoutProgressData::build()->value(3)->max(8)->label('Plan 4')->unit('tasks')->finish())
             ->finish();
 
-        $this->assertSame(1, $share->assertWithinCatalogue());
-        $this->assertSame('share', $share->style);
+        $this->assertSame(1, new ComponentTree()->total($share, 'root'));
+        $this->assertSame('share', $share->style->value);
         $this->assertSame([3.0, 8.0], [$share->progress->value, $share->progress->max]);
     }
 }

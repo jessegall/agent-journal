@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Ui;
 
+use App\Http\Components\Component\Component;
+use App\Http\Components\Field\Enums\FieldStyle;
 use App\Http\Components\Field\LayoutFieldData;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Settings\SettingsGroup;
 use App\Http\Components\Settings\SettingsRow;
 use App\Settings\Enums\ActionMethod;
@@ -57,7 +58,7 @@ final class SettingsPageTest extends TestCase
                                 ->name('on')
                                 ->value('1')
                                 ->finish(),
-                            'toggle',
+                            FieldStyle::Toggle,
                         )
                         ->finish(),
                     SettingsRow::build()->key('version')->label('Version')->value('6')->finish(),
@@ -86,17 +87,17 @@ final class SettingsPageTest extends TestCase
         $form = $groups[0]->children[2]->children[0];
 
         $this->assertSame('form', $form->key);
-        $this->assertSame('live', $form->style);
+        $this->assertSame('live', $form->style->value);
         $this->assertSame(['row-name', 'row-on', 'row-version'], $this->keysOf($form->children));
-        $this->assertSame('toggle', $form->children[1]->children[1]->style);
+        $this->assertSame('toggle', $form->children[1]->children[1]->style->value);
         $this->assertSame('changed', $form->children[0]->children[2]->key);
 
         $blocks = $groups[1]->children[1]->children;
 
-        $this->assertSame('setting-block', $blocks[0]->style);
-        $this->assertSame('setting-block', $blocks[1]->style);
-        $this->assertSame('chip', $blocks[0]->children[1]->children[0]->style);
-        $this->assertSame('code', $blocks[1]->children[1]->style);
+        $this->assertSame('setting-block', $blocks[0]->style->value);
+        $this->assertSame('setting-block', $blocks[1]->style->value);
+        $this->assertSame('chip', $blocks[0]->children[1]->children[0]->style->value);
+        $this->assertSame('code', $blocks[1]->children[1]->style->value);
     }
 
     public function test_reset_is_there_only_when_the_declaration_permits_it_and_carries_its_revision_and_undo(): void
@@ -142,17 +143,17 @@ final class SettingsPageTest extends TestCase
             ->part();
 
         $this->assertSame(['title', 'help', 'switch'], $this->keysOf($group->children));
-        $this->assertSame('live', $group->children[2]->style);
-        $this->assertSame('toggle', $group->children[2]->children[0]->style);
+        $this->assertSame('live', $group->children[2]->style->value);
+        $this->assertSame('toggle', $group->children[2]->children[0]->style->value);
         $this->assertSame('domain_tasks', $group->children[2]->form->fixed['group']);
     }
 
     /**
-     * @param  list<LayoutPartData>  $parts
+     * @param  list<Component>  $parts
      * @return list<string>
      */
     private function keysOf(array $parts): array
     {
-        return array_map(fn (LayoutPartData $part) => $part->key, $parts);
+        return array_map(fn (Component $part) => $part->key, $parts);
     }
 }

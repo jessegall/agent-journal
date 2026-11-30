@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
-use App\Terminals\Enums\LayoutTag;
 use RuntimeException;
 
 /**
@@ -13,58 +12,28 @@ use RuntimeException;
  */
 final class LayoutRefused extends RuntimeException
 {
-    public static function unknownSize(string $path, LayoutTag $tag, string $size): self
+    /** @param class-string $part */
+    public static function childrenNotAllowed(string $path, string $part): self
     {
-        $allowed = $tag->sizes() === [] ? 'none' : implode(', ', $tag->sizes());
-
         return new self(sprintf(
-            'Layout part %s (%s) has the size %s, which it does not take. Sizes allowed: %s.',
+            'Layout part %s (%s) holds children, which it does not take.',
             $path,
-            $tag->value,
-            $size,
-            $allowed,
+            class_basename($part),
         ));
     }
 
-    public static function unknownStyle(string $path, LayoutTag $tag, string $style): self
+    public static function toneNotAllowed(string $path): self
     {
-        $allowed = implode(', ', $tag->styles());
-
-        return new self(sprintf(
-            'Layout part %s (%s) has the style %s, which it does not take. Styles allowed: %s.',
-            $path,
-            $tag->value,
-            $style,
-            $allowed,
-        ));
+        return new self("Layout part {$path} breaks the tone rule: a badge takes a tone, and nothing else does.");
     }
 
-    public static function childrenNotAllowed(string $path, LayoutTag $tag): self
-    {
-        return new self("Layout part {$path} ({$tag->value}) holds children, which it does not take.");
-    }
-
-    /**
-     * @param  list<string>  $allowed
-     */
-    public static function toneNotAllowed(string $path, string $tone, array $allowed): self
-    {
-        $known = implode(', ', $allowed);
-
-        return new self(sprintf(
-            'Layout part %s has the tone %s; only a badge takes a tone, and only a known one. Tones allowed: %s.',
-            $path,
-            $tone,
-            $known,
-        ));
-    }
-
-    public static function bindingMismatch(string $path, LayoutTag $tag): self
+    /** @param class-string $part */
+    public static function bindingMismatch(string $path, string $part): self
     {
         return new self(sprintf(
-            'Layout part %s (%s) takes an action binding only as an action, a field binding only as a field.',
+            'Layout part %s (%s) holds a binding its style does not take, or lacks the one it needs.',
             $path,
-            $tag->value,
+            class_basename($part),
         ));
     }
 

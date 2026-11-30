@@ -11,7 +11,7 @@ use App\Exceptions\InboxUnavailable;
 use App\Exceptions\PrivateRecordMissing;
 use App\Exceptions\StackTargetRefused;
 use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Box\LayoutBox;
 use App\Inboxes\Contracts\InboxLookup;
 use App\Inboxes\Values\InboxMembers;
 use App\Models\Agents\Agent;
@@ -113,7 +113,7 @@ final readonly class ChatReader
     /**
      * The No accounts yet state while no account is signed in, its action opening the account wizard.
      */
-    private function noAccounts(): LayoutPartData|Optional
+    private function noAccounts(): LayoutBox|Optional
     {
         if ($this->startAccounts->hasSignedInAccount()) {
             return Optional::create();

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Layout;
 
+use App\Http\Components\Component\Component;
 use App\Http\Components\Field\LayoutFieldData;
 use App\Http\Components\Field\ProjectField;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDestination;
 use App\Projects\Contracts\ProjectDirectory;
@@ -46,7 +46,7 @@ final class ProjectFieldTest extends TestCase
     }
 
     /**
-     * @param  list<LayoutPartData>  $parts
+     * @param  list<Component>  $parts
      */
     private function onlyFieldOf(array $parts): LayoutFieldData
     {

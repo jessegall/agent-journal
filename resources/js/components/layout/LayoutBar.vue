@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import LayoutPart from "@/components/layout/LayoutPart.vue";
-import type { LayoutPartData } from "@/generated/types/core";
+import ComponentView from "@/components/ComponentView/ComponentView.vue";
+import type { LayoutBox } from "@/generated/types/core";
 
 // A bar of a declared layout: the title, count and views together on the left, the search and creation at the other
 // edge; on a phone the title and creation share the first line, and the views and search wrap below.
-const props = defineProps<{ part: LayoutPartData }>();
+const props = defineProps<{ part: LayoutBox }>();
 const slotClasses: Record<string, string> = {
   creation: "order-3 ml-auto @2xl:order-none @2xl:ml-0",
   views: "order-4 w-full @2xl:order-none @2xl:w-auto",
@@ -29,7 +29,7 @@ const firstTool = computed(
         <span class="hidden flex-1 @2xl:block"></span>
       </template>
       <div :class="slotClasses[child.key]">
-        <LayoutPart :part="child" />
+        <ComponentView :node="child" />
       </div>
     </template>
   </div>

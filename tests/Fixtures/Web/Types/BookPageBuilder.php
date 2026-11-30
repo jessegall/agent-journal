@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Web\Types;
 
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Text\LayoutText;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 use App\Web\Creation\SurfaceContext;
 
@@ -19,7 +19,7 @@ final class BookPageBuilder implements ContextPageBuilder
         return BookBuiltPage::from([
             'key' => 'book',
             'title' => $context->visit()->getPathInfo().' #'.$this->buildCount,
-            'root' => LayoutPartData::build()->asText()->key('title')->value('Book')->finish(),
+            'root' => LayoutText::build()->key('title')->text('Book')->finish(),
         ]);
     }
 }

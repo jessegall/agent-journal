@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Components\Publication;
 
 use App\Connections\Layout\LayoutBodyData;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Component\Component;
 use App\Web\Creation\Exceptions\MissingFields;
 use Closure;
 
@@ -13,7 +13,7 @@ final class PublicationPageFields
 {
     private string $title;
 
-    /** @var list<LayoutPartData> */
+    /** @var list<Component> */
     private array $metadata;
 
     private string $summary;
@@ -24,7 +24,7 @@ final class PublicationPageFields
     /** @var list<PublicationTab> */
     private array $tabs;
 
-    /** @var list<LayoutPartData> */
+    /** @var list<Component> */
     private array $standing = [];
 
     public function title(string $title): self
@@ -34,7 +34,7 @@ final class PublicationPageFields
         return $this;
     }
 
-    /** @param list<LayoutPartData> $metadata */
+    /** @param list<Component> $metadata */
     public function metadata(array $metadata): self
     {
         $this->metadata = $metadata;
@@ -65,7 +65,7 @@ final class PublicationPageFields
         return $this;
     }
 
-    /** @param list<LayoutPartData> $standing */
+    /** @param list<Component> $standing */
     public function standing(array $standing): self
     {
         $this->standing = $standing;

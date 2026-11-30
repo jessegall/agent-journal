@@ -6,14 +6,28 @@ namespace Domain\Documents\Http\Pages\Reports;
 
 use App\Connections\Layout\LayoutBodyData;
 use App\Data\Pages\RecordCard;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Body\LayoutBody;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Collection\Enums\CollectionStyle;
+use App\Http\Components\Collection\LayoutCollection;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
+use App\Http\Components\Field\Enums\FieldStyle;
+use App\Http\Components\Field\LayoutField;
 use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\Enums\FormStyle;
+use App\Http\Components\Form\LayoutForm;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Notice\Enums\NoticeStyle;
+use App\Http\Components\Notice\LayoutNotice;
 use App\Http\Components\Publication\PublicationPage;
 use App\Http\Components\Publication\PublicationTab;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Http\Pages\Page;
 use App\Http\Pages\Records\Partials\ReadReceipt;
 use App\Notifications\Data\ReadReceiptPartData;
@@ -60,17 +74,11 @@ final readonly class ReportsShow extends Page
             ->title($report->title)
             ->metadata(
                 [
-                    LayoutPartData::build()->asText()->key('label')->value($label)->style('code')->finish(),
-                    LayoutPartData::build()
-                        ->asNative()
-                        ->key('receipt')
-                        ->native(
-                            ReadReceipt::from([
-                                'key' => 'read-receipt',
-                                'props' => new ReadReceiptPartData('report', (string) $number),
-                            ]),
-                        )
-                        ->finish(),
+                    LayoutText::build()->key('label')->text($label)->style(TextStyle::Code)->finish(),
+                    ReadReceipt::from([
+                        'key' => 'receipt',
+                        'props' => new ReadReceiptPartData('report', (string) $number),
+                    ]),
                 ],
             )
             ->summary($report->abstract)
@@ -78,16 +86,10 @@ final readonly class ReportsShow extends Page
             ->tabs(
                 [
                     PublicationTab::deferred('text', 'Text', fn () => $this->textOf($report, $isPublic(), $comments())),
-                    PublicationTab::deferred('links', 'Links', fn () => LayoutPartData::build()
-                        ->asNative()
-                        ->key('links')
-                        ->native(
-                            RecordLinks::from([
-                                'key' => 'record-links',
-                                'props' => RecordLinksPartData::from(['source' => $label, 'links' => $links()]),
-                            ]),
-                        )
-                        ->finish()),
+                    PublicationTab::deferred('links', 'Links', fn () => RecordLinks::from([
+                        'key' => 'links',
+                        'props' => RecordLinksPartData::from(['source' => $label, 'links' => $links()]),
+                    ])),
                     PublicationTab::deferred(
                         'details',
                         'Details',
@@ -98,32 +100,21 @@ final readonly class ReportsShow extends Page
             ->finish()->layout($tab);
     }
 
-    private function textOf(ReportView $report, bool $isPublic, RecordCommentsPartData $comments): LayoutPartData
+    private function textOf(ReportView $report, bool $isPublic, RecordCommentsPartData $comments): Component
     {
-        $parts = [LayoutPartData::build()
-            ->asBody()
-            ->key('body')
-            ->body(LayoutBodyData::fromMarkdown($report->body))
-            ->finish()];
+        $parts = [LayoutBody::from(['key' => 'body', 'body' => LayoutBodyData::fromMarkdown($report->body)])];
 
         if ($isPublic) {
-            $parts[] = LayoutPartData::build()
-                ->asNotice()
+            $parts[] = LayoutNotice::build()
                 ->key('public')
-                ->style('info')
+                ->style(NoticeStyle::Info)
                 ->title('This report is shared publicly: a comment you leave here will be public.')
                 ->finish();
         }
 
-        $parts[] = LayoutPartData::build()
-            ->asNative()
-            ->key('comments')
-            ->native(
-                RecordComments::from(['key' => 'record-comments', 'props' => $comments]),
-            )
-            ->finish();
+        $parts[] = RecordComments::from(['key' => 'comments', 'props' => $comments]);
 
-        return LayoutPartData::build()->asBox()->key('text')->style('stack')->children(...$parts)->finish();
+        return LayoutBox::build()->key('text')->style(BoxStyle::Stack)->children(...$parts)->finish();
     }
 
     /**
@@ -135,7 +126,7 @@ final readonly class ReportsShow extends Page
         int $number,
         string $label,
         RecordInspection $inspection,
-    ): LayoutPartData {
+    ): Component {
         $settlements = array_map(
             fn (SettlementCard $settlement) => LayoutRowData::build()
                 ->key($settlement->settledAt)
@@ -146,10 +137,9 @@ final readonly class ReportsShow extends Page
         );
 
         $parts = [
-            LayoutPartData::build()
-                ->asCollection()
+            LayoutCollection::build()
                 ->key('facts')
-                ->style('facts')
+                ->style(CollectionStyle::Facts)
                 ->rows(
                     [
                         LayoutRowData::build()->key('editing')->label('Editing')->value('free')->finish(),
@@ -164,17 +154,15 @@ final readonly class ReportsShow extends Page
         ];
 
         if ($settlements !== []) {
-            $parts[] = LayoutPartData::build()
-                ->asCollection()
+            $parts[] = LayoutCollection::build()
                 ->key('settlements')
-                ->style('list')
+                ->style(CollectionStyle::List)
                 ->rows($settlements)
                 ->finish();
         }
 
         if ($report->attention === AttentionStatus::Active) {
-            $parts[] = LayoutPartData::build()
-                ->asForm()
+            $parts[] = LayoutForm::build()
                 ->key('settle')
                 ->form(
                     LayoutFormData::build()
@@ -183,17 +171,15 @@ final readonly class ReportsShow extends Page
                         ->fixed(['revision' => 1])
                         ->finish(),
                 )
-                ->style('inline')
+                ->style(FormStyle::Inline)
                 ->children(
-                    LayoutPartData::build()
-                        ->asField()
+                    LayoutField::build()
                         ->key('reason')
                         ->label('Reason')
                         ->field(LayoutFieldData::build()->name('reason')->finish())
-                        ->style('text')
+                        ->style(FieldStyle::Text)
                         ->finish(),
-                    LayoutPartData::build()
-                        ->asAction()
+                    LayoutAction::build()
                         ->key('send')
                         ->label('Settle')
                         ->action(LayoutActionData::build()->submits(true)->finish())
@@ -204,12 +190,8 @@ final readonly class ReportsShow extends Page
 
         $share = RecordSharePartData::from(['reference' => $label]);
 
-        $parts[] = LayoutPartData::build()
-            ->asNative()
-            ->key('share')
-            ->native(RecordShare::from(['key' => 'record-share', 'props' => $share]))
-            ->finish();
+        $parts[] = RecordShare::from(['key' => 'share', 'props' => $share]);
 
-        return LayoutPartData::build()->asBox()->key('details')->style('stack')->children(...$parts)->finish();
+        return LayoutBox::build()->key('details')->style(BoxStyle::Stack)->children(...$parts)->finish();
     }
 }

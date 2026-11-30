@@ -5,13 +5,18 @@ declare(strict_types=1);
 namespace Domain\Sequences\Http\Pages\SequenceRuns;
 
 use App\Actors\Contracts\ActorLabels;
+use App\Http\Components\Collection\Enums\CollectionStyle;
+use App\Http\Components\Collection\LayoutCollection;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\LayoutBackData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\List\ListPage;
 use App\Http\Components\List\ListPaging;
+use App\Http\Components\Text\Enums\BadgeTone;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Http\Pages\Page;
 use App\Support\ActorReference;
 use Domain\Sequences\Enums\SequenceRunStatus;
@@ -31,7 +36,7 @@ final readonly class SequenceRunsIndex extends Page
 
     /**
      * @param  list<ActorReference>  $followers
-     * @param  list<LayoutPartData>  $reader  the chosen run's reader, none for the list address
+     * @param  list<Component>  $reader  the chosen run's reader, none for the list address
      */
     public function of(
         array $followers,
@@ -84,17 +89,16 @@ final readonly class SequenceRunsIndex extends Page
     private function rowOf(SequenceRun $run, array $query, string $chosenRunId): LayoutRowData
     {
         $mark = $run->status === SequenceRunStatus::Running
-            ? LayoutPartData::build()
-                ->asText()
+            ? LayoutText::build()
                 ->key('step')
-                ->value($run->stepLine($run->current_step))
-                ->style('chip')
+                ->text($run->stepLine($run->current_step))
+                ->style(TextStyle::Chip)
                 ->finish()
-            : LayoutPartData::build()
+            : LayoutText::build()
                 ->asBadge()
                 ->key('state')
                 ->text(ucfirst($run->status->value))
-                ->tone('quiet')
+                ->tone(BadgeTone::Quiet)
                 ->finish();
 
         return LayoutRowData::build()
@@ -110,14 +114,13 @@ final readonly class SequenceRunsIndex extends Page
     /**
      * @param  list<ActorReference>  $followers
      */
-    private function choicesOf(array $followers, ActorReference $chosen): LayoutPartData
+    private function choicesOf(array $followers, ActorReference $chosen): Component
     {
         $labels = $this->labels->labelsFor($followers);
 
-        return LayoutPartData::build()
-            ->asCollection()
+        return LayoutCollection::build()
             ->key('actors')
-            ->style('choices')
+            ->style(CollectionStyle::Choices)
             ->rows(
                 array_map(
                     fn (ActorReference $follower) => LayoutRowData::build()

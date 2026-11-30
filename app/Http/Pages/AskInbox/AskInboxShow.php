@@ -8,9 +8,11 @@ use App\Asks\Data\AskCard;
 use App\Asks\Data\AskDetail;
 use App\Asks\Data\AskInbox;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\DetailPage;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 
 /**
  * One ask opened from a notification, read inside the asks list: what it asks, where it stands, who holds it, the
@@ -25,7 +27,7 @@ final readonly class AskInboxShow extends AskInboxPage
         $card = $ask->card;
 
         $reader = DetailPage::build()->title('Ask')->finish()
-            ->above(LayoutPartData::build()->asText()->key('type')->value($card->type)->style('muted')->finish())
+            ->above(LayoutText::build()->key('type')->text($card->type)->style(TextStyle::Muted)->finish())
             ->withFacts(
                 LayoutRowData::build()->key('state')->label('State')->value($ask->resultLabel)->finish(),
                 LayoutRowData::build()
@@ -36,7 +38,7 @@ final readonly class AskInboxShow extends AskInboxPage
                 LayoutRowData::build()->key('version')->label('Version')->value((string) $ask->version)->finish(),
             )
             ->withStanding(
-                LayoutPartData::build()->asText()->key('body')->value($card->body)->style('paragraph')->finish(),
+                LayoutText::build()->key('body')->text($card->body)->style(TextStyle::Paragraph)->finish(),
                 ...$this->replyOf($card),
             );
 
@@ -46,7 +48,7 @@ final readonly class AskInboxShow extends AskInboxPage
     /**
      * The reply under its heading, kept with its line breaks; nothing while the ask has none.
      *
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     private function replyOf(AskCard $card): array
     {
@@ -55,8 +57,8 @@ final readonly class AskInboxShow extends AskInboxPage
         }
 
         return [
-            LayoutPartData::build()->asText()->key('reply-heading')->value('Reply')->style('heading')->finish(),
-            LayoutPartData::build()->asText()->key('reply')->value($card->reply)->style('paragraph')->finish(),
+            LayoutText::build()->key('reply-heading')->text('Reply')->style(TextStyle::Heading)->finish(),
+            LayoutText::build()->key('reply')->text($card->reply)->style(TextStyle::Paragraph)->finish(),
         ];
     }
 }
