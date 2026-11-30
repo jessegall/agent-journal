@@ -32,13 +32,13 @@ final readonly class PagePropTypes
         $inspectors = $this->resultOf(
             array_values(
                 array_filter(
-                    $this->declarations->pages(),
+                    $this->declarations->drawnPages(),
                     fn (RegisteredPage $page) => $page->page->opensIn === PageDestination::Inspector,
                 ),
             ),
         );
 
-        foreach ($this->declarations->pages() as $page) {
+        foreach ($this->declarations->drawnPages() as $page) {
             $members = ['page: WindowResult<'.$this->dataName($page->surface->type).'>'];
 
             foreach ($page->page->componentSlots as $slot) {
@@ -95,7 +95,9 @@ final readonly class PagePropTypes
         $types = [];
 
         foreach ($this->declarations->pages() as $page) {
-            $types[] = $page->surface->type;
+            if ($page->surface !== null) {
+                $types[] = $page->surface->type;
+            }
 
             array_push($types, ...array_column($page->page->componentSlots, 'type'));
 

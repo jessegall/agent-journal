@@ -8,10 +8,10 @@ use App\Access\Contracts\CurrentAuthorizer;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Exceptions\ActorNotAllowed;
+use Domain\Reminders\Data\ReminderCard;
+use Domain\Reminders\Data\ReminderList;
 use Domain\Reminders\Models\Reminder;
 use Domain\Reminders\Policies\ReminderPolicy;
-use Domain\Reminders\Values\ReminderCard;
-use Domain\Reminders\Values\ReminderPage;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -27,13 +27,13 @@ final readonly class ReminderReader
     /**
      * @throws ActorNotAllowed
      */
-    public function own(int $page): ReminderPage
+    public function own(int $page): ReminderList
     {
         $query = $this->ordered();
         $total = $query->clone()->count();
         $cards = $query->forPage($page, self::PER_PAGE)->get()->map(self::card(...));
 
-        return new ReminderPage(array_values($cards->all()), $page, self::PER_PAGE, $total);
+        return new ReminderList(array_values($cards->all()), $page, self::PER_PAGE, $total);
     }
 
     /** @return list<ReminderCard> */

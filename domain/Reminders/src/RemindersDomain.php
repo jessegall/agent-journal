@@ -14,8 +14,7 @@ use App\Navigation\Enums\Icon;
 use App\Skills\Contracts\SkillProvider;
 use App\Support\Domain;
 use App\Support\Exports;
-use Domain\Reminders\Http\Pages\Reminders\Index as RemindersPageData;
-use Domain\Reminders\Http\Pages\Reminders\IndexBuilder as RemindersPageBuilder;
+use Domain\Reminders\Http\Controllers\RemindersController;
 use Domain\Reminders\Http\Windows\RemindersWindow;
 use Domain\Reminders\Http\Windows\RemindersWindowBuilder;
 use Domain\Reminders\Policies\ReminderPolicy;
@@ -56,9 +55,7 @@ final class RemindersDomain extends Domain implements
                 ->key('list')
                 ->title('Reminders')
                 ->icon(Icon::Activity)
-                ->pageType(RemindersPageData::class)
-                ->pageBuilder(RemindersPageBuilder::class)
-                ->declaredLayout()
+                ->controller(RemindersController::class)
                 ->withWindow(RemindersWindow::class, RemindersWindowBuilder::class, 'RemindersPane.vue')
                 ->finish()->onHome(30)->withWindowFields('page'),
         ];

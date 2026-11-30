@@ -33,6 +33,9 @@ final class PageFields
 
     private SurfaceDefinition|null $window = null;
 
+    /** @var class-string|null */
+    private string|null $controller = null;
+
     public function key(string $key): self
     {
         $this->key = $key;
@@ -71,6 +74,18 @@ final class PageFields
     }
 
     /**
+     * The page is a controller that renders its page object; its Vue page decides what is shown (doc 183).
+     *
+     * @param  class-string  $controller
+     */
+    public function controller(string $controller): self
+    {
+        $this->controller = $controller;
+
+        return $this;
+    }
+
+    /**
      * The page is drawn by the shared renderer from the layout its type presents; every page is.
      */
     public function declaredLayout(): self
@@ -93,6 +108,10 @@ final class PageFields
 
     public function finish(): Page
     {
+        if ($this->controller !== null) {
+            return $this->controllerPage();
+        }
+
         foreach ([
             'key',
             'title',
@@ -120,6 +139,26 @@ final class PageFields
             surface: new SurfaceDefinition($this->pageType, $this->pageBuilder, $this->component),
             floatSize: FloatSize::standard(),
             window: $this->window,
+        );
+    }
+
+    private function controllerPage(): Page
+    {
+        foreach (['key', 'title', 'icon'] as $field) {
+            if (! isset($this->{$field})) {
+                throw MissingFields::forType(Page::class, $field);
+            }
+        }
+
+        return new Page(
+            key: $this->key,
+            title: $this->title,
+            icon: $this->icon,
+            path: '',
+            surface: null,
+            floatSize: FloatSize::standard(),
+            window: $this->window,
+            controller: $this->controller,
         );
     }
 }

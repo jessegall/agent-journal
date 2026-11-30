@@ -7,13 +7,14 @@ namespace Tests\Architecture;
 use App\Http\Components\Page\Page;
 use App\Navigation\Declarations\DomainClient;
 use App\Support\ClientDeclarations;
+use ReflectionClass;
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\PageDeclarationScan;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * Every page declares its layout in PHP: a page names no component of its own, and nothing
+ * Every page is declared: drawn from its declared layout, or rendered by the controller its declaration names; nothing
  * registers or renders a page past the declarations.
  */
 #[TimeLimit(seconds: 20, reason: 'It parses every PHP file of the app and the domains.')]
@@ -73,7 +74,7 @@ final class DeclaredPagesTest extends TestCase
         $declarations = $this->app->make(ClientDeclarations::class);
         $renderers = $declarations->renderers()->bindings;
 
-        foreach ($declarations->pages() as $page) {
+        foreach ($declarations->drawnPages() as $page) {
             $this->assertSame(DomainClient::DECLARED_LAYOUT, $page->surface->component, $page->key);
             $this->assertTrue(is_subclass_of($page->surface->type, Page::class), $page->key);
             $this->assertArrayHasKey($page->surface->type, $renderers, $page->key);
@@ -89,6 +90,7 @@ final class DeclaredPagesTest extends TestCase
     {
         $entries = [];
         $folders = [app_path(), ...DomainFiles::domainCode()];
+        $allowed = [...self::ALLOWED, ...$this->declaredControllerRenders()];
 
         foreach (ScanCache::findingsInFolders(new PageDeclarationScan(), $folders) as $path => $findings) {
             $relative = substr($path, strlen(base_path()) + 1);
@@ -96,7 +98,7 @@ final class DeclaredPagesTest extends TestCase
             foreach ($findings as $finding) {
                 $entry = "{$relative} ".($finding['type'] === 'page' ? $finding['detail'] : $finding['type']);
 
-                if (! in_array($entry, self::ALLOWED, true)) {
+                if (! in_array($entry, $allowed, true)) {
                     $entries[] = $entry;
                 }
             }
@@ -105,5 +107,24 @@ final class DeclaredPagesTest extends TestCase
         sort($entries);
 
         return $entries;
+    }
+
+    /**
+     * The render of each controller a page declares, as "path render": a controller page renders its own page object.
+     *
+     * @return list<string>
+     */
+    private function declaredControllerRenders(): array
+    {
+        $renders = [];
+
+        foreach ($this->app->make(ClientDeclarations::class)->pages() as $page) {
+            if ($page->page->controller !== null) {
+                $file = (string) new ReflectionClass($page->page->controller)->getFileName();
+                $renders[] = substr($file, strlen(base_path()) + 1).' render';
+            }
+        }
+
+        return $renders;
     }
 }

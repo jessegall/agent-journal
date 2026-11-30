@@ -91,7 +91,7 @@ final class PageOwnersTest extends TestCase
     {
         $declarations = $this->app->make(ClientDeclarations::class);
         $files = [
-            ...array_map(fn (RegisteredPage $page) => $page->componentFile, $declarations->pages()),
+            ...array_map(fn (RegisteredPage $page) => (string) $page->componentFile, $declarations->drawnPages()),
             ...array_filter(array_map(fn (RegisteredPage $page) => $page->windowFile, $declarations->pages())),
             ...array_map(fn (RegisteredSection $section) => $section->componentFile, $declarations->sections()),
             ...$this->controllerPageFiles(),
@@ -114,9 +114,11 @@ final class PageOwnersTest extends TestCase
         $finder = $this->app->make('inertia.view-finder');
         $files = [];
 
-        foreach (ScanCache::findingsInFolders(new ClassesDeclared(), [app_path('Http/Controllers')]) as $classes) {
+        $folders = [app_path('Http/Controllers'), ...DomainFiles::domainCode()];
+
+        foreach (ScanCache::findingsInFolders(new ClassesDeclared(), $folders) as $classes) {
             foreach ($classes as $class) {
-                if (defined("{$class}::PAGE")) {
+                if (str_ends_with($class, 'Controller') && defined("{$class}::PAGE")) {
                     $files[] = $finder->entry(constant("{$class}::PAGE"));
                 }
             }

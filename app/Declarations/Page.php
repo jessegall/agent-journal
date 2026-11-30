@@ -39,13 +39,14 @@ final class Page
      * @param  list<string>  $windowFields
      * @param  class-string<VisibilityCheck>|null  $visibility  null when everyone signed in sees the page
      * @param  WindowPlace|Optional  $place  absent when a work layout has no place for the window
+     * @param  class-string|null  $controller  the controller that renders the page's own data; null for a drawn page
      */
     public function __construct(
         public readonly string $key,
         public readonly string $title,
         public readonly Icon $icon,
         public readonly string $path,
-        public readonly SurfaceDefinition $surface,
+        public readonly SurfaceDefinition|null $surface,
         public readonly FloatSize $floatSize,
         public readonly SurfaceDefinition|null $window = null,
         public readonly PageDestination $opensIn = PageDestination::Page,
@@ -59,6 +60,7 @@ final class Page
         public readonly WindowPlace|Optional $place = new Optional(),
         public readonly array $componentSlots = [],
         public readonly array $windowFields = [],
+        public readonly string|null $controller = null,
     ) {}
 
     /**

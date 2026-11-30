@@ -224,6 +224,16 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
     }
 
     /**
+     * The pages the shared renderer draws from their declared surface; a controller page renders its own.
+     *
+     * @return list<RegisteredPage>
+     */
+    public function drawnPages(): array
+    {
+        return array_values(array_filter($this->pages, fn (RegisteredPage $page) => $page->isDrawn()));
+    }
+
+    /**
      * @return list<RegisteredSection>
      */
     public function sections(): array

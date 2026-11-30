@@ -35,9 +35,9 @@ final readonly class RegisteredPage
         public string $key,
         public RoutePath $path,
         public string $uri,
-        public SurfaceDefinition $surface,
+        public SurfaceDefinition|null $surface,
         public SurfaceDefinition|null $window,
-        public string $componentFile,
+        public string|null $componentFile,
         public string|null $windowFile,
         public string $propName,
         public array $slots,
@@ -57,7 +57,7 @@ final readonly class RegisteredPage
             throw InvalidPageDeclaration::missingWindow($key);
         }
 
-        $policy = $policies?->forPage($page->surface->type);
+        $policy = $page->surface === null ? null : $policies?->forPage($page->surface->type);
         $record = $policy?->recordScope;
 
         if ($record !== null && ! $path->hasParameter($record->parameter)) {
@@ -78,7 +78,9 @@ final readonly class RegisteredPage
             uri: $owner->uri($path),
             surface: $page->surface,
             window: $page->window,
-            componentFile: $owner->presentationFile($key, $page->surface->component, true),
+            componentFile: $page->surface === null
+                ? null
+                : $owner->presentationFile($key, $page->surface->component, true),
             windowFile: $page->window === null ? null : $owner->componentFile($key, $page->window->component),
             propName: 'window_'.str_replace(['.', '-'], '_', $key),
             slots: self::checkedSlots($owner, $key, $path, $page->slots),
@@ -126,12 +128,22 @@ final readonly class RegisteredPage
     }
 
     /**
+     * Whether the shared renderer draws the page from its declared surface, rather than its own controller.
+     */
+    public function isDrawn(): bool
+    {
+        return $this->surface !== null;
+    }
+
+    /**
      * The name the browser loads its component by: the domain's key and the component's path without .vue, so two
      * domains' Index.vue never share one.
      */
     public function componentName(): string
     {
-        return $this->owner->presentationName($this->surface->component, true);
+        $surface = $this->surface ?? throw InvalidPageDeclaration::notDrawn($this->key);
+
+        return $this->owner->presentationName($surface->component, true);
     }
 
     public function windowComponentName(): string|null

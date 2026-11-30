@@ -28,7 +28,9 @@ final class DeclaredSurfaceCheck
     public function registerDeclarations(ClientDeclarations $declarations, SurfaceAttributeMap $policies): void
     {
         foreach ($declarations->pages() as $page) {
-            $this->registerPage($page->owner, $page->key, $page->surface);
+            if ($page->surface !== null) {
+                $this->registerPage($page->owner, $page->key, $page->surface);
+            }
 
             if ($page->window !== null) {
                 $policies->forType($page->window->type);

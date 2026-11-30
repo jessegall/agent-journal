@@ -72,7 +72,7 @@ final readonly class ComponentRenderers
             $types = [
                 ...$owner->types,
                 ...$owner->nativeParts,
-                ...array_map(fn ($page) => $page->surface->type, $owner->pages),
+                ...$owner->drawnPageTypes(),
                 ...array_column($owner->sections, 'dataClass'),
             ];
 

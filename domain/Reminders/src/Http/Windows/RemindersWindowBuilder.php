@@ -9,10 +9,10 @@ use App\Reads\PageFormRequests;
 use App\Web\Creation\Contracts\ContextWindowBuilder;
 use App\Web\Creation\SurfaceAttributeMap;
 use App\Web\Creation\SurfaceContext;
+use Domain\Reminders\Data\ReminderCard;
 use Domain\Reminders\Data\RemindersPaneData;
 use Domain\Reminders\Http\Requests\RemindersRequest;
 use Domain\Reminders\Resolvers\Support\ReminderReader;
-use Domain\Reminders\Values\ReminderCard;
 use Illuminate\Http\Request;
 
 final readonly class RemindersWindowBuilder implements ContextWindowBuilder

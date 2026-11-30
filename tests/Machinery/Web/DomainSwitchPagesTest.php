@@ -69,8 +69,11 @@ final class DomainSwitchPagesTest extends TestCase
             foreach ($owner->pages as $definition) {
                 $registered = $declarations->page($owner->fullKey('page', $definition->key));
                 $this->assertSame($definition->surface, $registered->surface);
-                $this->assertSame($definition->surface->builder, $pages->builderFor($definition->surface->type));
-                $this->assertFalse($windows->hasBuilderFor($definition->surface->type));
+
+                if ($definition->surface !== null) {
+                    $this->assertSame($definition->surface->builder, $pages->builderFor($definition->surface->type));
+                    $this->assertFalse($windows->hasBuilderFor($definition->surface->type));
+                }
 
                 if ($definition->window === null) {
                     continue;

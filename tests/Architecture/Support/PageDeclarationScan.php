@@ -17,7 +17,7 @@ use Tests\Support\ScanCache\FileScan;
 
 /**
  * Every way a file registers or renders a page outside a declared layout: a Page::build() chain that names a component
- * or never calls declaredLayout() (detail: its key), a new Page, a new SurfaceDefinition, and each Inertia render entry
+ * or calls neither declaredLayout() nor controller() (detail: its key), a new Page, a new SurfaceDefinition, and each Inertia render entry
  * point.
  *
  * @implements FileScan<array{line: int, type: string, detail: string}>
@@ -26,7 +26,7 @@ final readonly class PageDeclarationScan implements FileScan
 {
     public function key(): string
     {
-        return 'page-declarations-2';
+        return 'page-declarations-3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -98,7 +98,7 @@ final readonly class PageDeclarationScan implements FileScan
             $method = self::nameOf($call);
             $key = $method === 'key' && $argument instanceof String_ ? $argument->value : $key;
             $component = $method === 'component' ? $component ?? $call->name : $component;
-            $isDeclared = $isDeclared || $method === 'declaredLayout';
+            $isDeclared = $isDeclared || in_array($method, ['declaredLayout', 'controller'], true);
         }
 
         if ($component instanceof Node) {

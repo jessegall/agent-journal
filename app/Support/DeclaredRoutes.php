@@ -26,7 +26,7 @@ final readonly class DeclaredRoutes
         $router->middleware(['web', 'auth', 'journal.user'])->group(function () use ($router): void {
             foreach ($this->declarations->pages() as $page) {
                 $this->requireVisibility(
-                    $router->get($page->address(), PageController::class)->name($page->routeName()),
+                    $router->get($page->address(), $page->page->controller ?? PageController::class)->name($page->routeName()),
                     $page->key,
                 );
             }

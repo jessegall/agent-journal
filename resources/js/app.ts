@@ -15,8 +15,15 @@ const appName = import.meta.env.VITE_APP_NAME || 'Journal';
  */
 const pagesWithoutShell = new Set(['login/Index']);
 
-// A page whose controller sends its data and leaves the layout to it: a plain Vue file under pages, found by its name.
-const plainPages = import.meta.glob<{ default: DefineComponent }>('./pages/**/*.vue');
+// A page whose controller sends its page object and leaves the layout to it: a Vue file under a pages folder, core's or
+// a domain's, found by its path under that folder.
+const plainPages = Object.fromEntries(
+    Object.entries({
+        ...import.meta.glob<{ default: DefineComponent }>('./pages/**/*.vue'),
+        ...import.meta.glob<{ default: DefineComponent }>('./*/pages/**/*.vue'),
+        ...import.meta.glob<{ default: DefineComponent }>('../../domain/*/resources/js/pages/**/*.vue'),
+    }).map(([file, load]) => [file.replace(/^.*?\/pages\//, '').replace(/\.vue$/, ''), load]),
+);
 
 pressedButtons.watch();
 followProjectChoice();
@@ -26,7 +33,7 @@ void createInertiaApp({
     // Pages come from the generated manifest, so two domains' components of one name never collide. The manifest
     // knows only that each module exports a component, so it is named a component here, where Inertia takes it.
     resolve: async (name) => {
-        const plainPage = plainPages[`./pages/${name}.vue`];
+        const plainPage = declaredPages.has(name) ? undefined : plainPages[name];
 
         if (plainPage !== undefined) {
             return (await plainPage()).default;

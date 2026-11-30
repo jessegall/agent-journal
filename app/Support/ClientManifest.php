@@ -61,7 +61,7 @@ final readonly class ClientManifest
                 'components' => array_map(fn (string $path) => '../../../'.$path, $components),
                 'declaredPages' => array_values(array_unique(array_map(
                     fn (RegisteredPage $page) => $page->componentName(),
-                    $this->declarations->pages(),
+                    $this->declarations->drawnPages(),
                 ))),
             ]),
             'tsconfig.domains.json' => $this->typeScriptConfig($digest, $folders),
@@ -156,7 +156,7 @@ final readonly class ClientManifest
     {
         $components = [];
 
-        foreach ($this->declarations->pages() as $page) {
+        foreach ($this->declarations->drawnPages() as $page) {
             $components[$page->componentName()] = $this->fromRoot($root, $page->componentFile);
             $window = $page->windowComponentName();
 
@@ -183,7 +183,7 @@ final readonly class ClientManifest
     {
         $checks = [];
 
-        foreach ($this->declarations->pages() as $page) {
+        foreach ($this->declarations->drawnPages() as $page) {
             $name = str_replace(['.', '-'], '_', $page->key);
             $dataType = $this->propTypes->dataTypeOf($page);
 

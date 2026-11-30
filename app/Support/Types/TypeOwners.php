@@ -94,7 +94,7 @@ final readonly class TypeOwners
 
         foreach ($declarations->owners() as $owner) {
             $symbols = [];
-            $pageTypes = array_map(fn ($page) => $page->surface->type, $owner->pages);
+            $pageTypes = $owner->drawnPageTypes();
 
             $drawables = array_filter(
                 [...$pageTypes, ...array_column($owner->sections, 'dataClass')],
