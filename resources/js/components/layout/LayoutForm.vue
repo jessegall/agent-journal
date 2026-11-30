@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
-import { nextTick, ref, useTemplateRef, watch } from "vue";
+import { nextTick, onScopeDispose, ref, useTemplateRef, watch } from "vue";
 import FormErrors from "@/components/library/FormErrors.vue";
 import LayoutConfirmation from "@/components/layout/LayoutConfirmation.vue";
 import LayoutPart from "@/components/layout/LayoutPart.vue";
@@ -46,6 +46,8 @@ provideLayoutForm(form);
 const LIVE_PAUSE_MS = 600;
 const livePause = ref<ReturnType<typeof setTimeout>>();
 const isTakingServerValues = ref(false);
+const pendingKey = ref<{ fingerprint: string; id: string }>();
+onScopeDispose(() => clearTimeout(livePause.value));
 
 // Values the server changed, such as a field Reset took back to its default, replace what the form holds; a value
 // the viewer typed and the server refused is kept, since the server's value did not change.
@@ -90,18 +92,27 @@ function send(): void {
 
   // The fixed values are the server's, such as the revision the page was read at, so they are sent as the latest
   // declaration holds them, never as they stood when the form was drawn.
-  form.transform((values) => ({ ...values, ...(target.fixed ?? {}) }));
+  const values = { ...form.data(), ...(target.fixed ?? {}) };
+  const fingerprint = JSON.stringify([target.href, values]);
+
+  if (target.isKeyed && pendingKey.value?.fingerprint !== fingerprint) {
+    pendingKey.value = { fingerprint, id: crypto.randomUUID() };
+  }
+
+  form.transform(() => values);
   form.submit(inertiaMethods[target.method], target.href, {
     only: [hostProp],
     preserveState: true,
     preserveScroll: true,
-    headers: target.isKeyed ? { "Idempotency-Key": crypto.randomUUID() } : {},
+    headers: target.isKeyed && pendingKey.value !== undefined ? { "Idempotency-Key": pendingKey.value.id } : {},
     ...formSendingHooks(),
     onSuccess: () => {
+      pendingKey.value = undefined;
       sentToDialog();
       isConfirmed.value = target.confirmed !== undefined;
     },
     onError: () => {
+      pendingKey.value = undefined;
       void nextTick(() =>
         element.value
           ?.querySelector<HTMLElement>('[aria-invalid="true"]')

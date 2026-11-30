@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { HttpCancelledError, interceptors } from '@inertiajs/core';
+import type { HttpResponse, InternalActiveVisit } from '@inertiajs/core';
 import { reactive } from 'vue';
 
 const listeners = new Map<string, Array<(event: CustomEvent) => void>>();
@@ -15,7 +17,8 @@ vi.mock('@inertiajs/vue3', () => ({
     },
 }));
 
-const { clearProtectedViews, isRevealed, onPurge, pageAddressOf, purge, trackProtectedRead } = await import('./protectedView');
+const { clearProtectedViews, isRevealed, onPurge, pageAddressOf, protectVisitResponses, purge, trackProtectedRead } =
+    await import('./protectedView');
 
 let visitCount = 0;
 
@@ -89,6 +92,21 @@ describe('protected views', () => {
         expect(isRevealed('page')).toBe(false);
         expect(purger).toHaveBeenCalledOnce();
         stop();
+    });
+
+    it('rejects an old response before Inertia merges it after returning to the same selection', async () => {
+        let selection = 'a';
+        protectVisitResponses(() => selection);
+        const old = { id: 'a-first', only: ['review_requests'], onBeforeUpdate: () => {} } as InternalActiveVisit;
+        const response = {} as HttpResponse;
+        fire('start', old);
+
+        selection = 'b';
+        visit(['review_requests']);
+        selection = 'a';
+        visit(['review_requests']);
+
+        await expect(interceptors.processResponse(old, response)).rejects.toBeInstanceOf(HttpCancelledError);
     });
 });
 

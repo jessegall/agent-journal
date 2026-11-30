@@ -7,6 +7,7 @@ import { showWindow } from '@/components/panes/arrangement';
 import { copyIdOf, openCopy, originalKeyOf, windowsIn } from '@/components/panes/paneLayout';
 import { provideFileOpener } from '@/framework/fileOpener';
 import { reloadWindow } from '@/framework/useWindowQuery';
+import { windowFields } from '@/framework/windowState';
 import type { PaneWindow } from '@/components/panes/paneLayout';
 import { providePaneLayout } from '@/components/panes/usePaneLayout';
 import { useWindowKeys } from '@/components/panes/useWindowKeys';
@@ -98,12 +99,11 @@ provideFileOpener((path) => {
         return;
     }
 
-    const url = new URL(window.location.href);
     const grid = layout.layout.value;
     const showing = windowsIn(grid).find(
         (key) =>
             originalKeyOf(key) === fileWindow.paneKey &&
-            url.searchParams.get(`window[${hostedWindow(key)?.queryKey}][path]`) === path,
+            windowFields(hostedWindow(key)?.queryKey ?? '').path === path,
     );
 
     if (showing !== undefined) {
@@ -115,7 +115,7 @@ provideFileOpener((path) => {
     const unused = windowsIn(grid)
         .filter((key) => originalKeyOf(key) === fileWindow.paneKey)
         .map((key) => ({ key, hosted: hostedWindow(key) }))
-        .find(({ hosted }) => hosted !== undefined && !url.searchParams.get(`window[${hosted.queryKey}][path]`));
+        .find(({ hosted }) => hosted !== undefined && !windowFields(hosted.queryKey).path);
 
     if (unused?.hosted !== undefined) {
         layout.apply(showWindow(layout.arrangement.value, unused.key));

@@ -119,6 +119,7 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
                 ->at('project')
                 ->onHome(60)
                 ->placedAs(WindowPlace::Tree)
+                ->withWindowFields('open')
                 ->visibleWhen(ConnectionsOwnerCheck::class),
             Page::build()
                 ->key('file')
@@ -132,6 +133,7 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
                 ->at('file')
                 ->onHome(61)
                 ->placedAs(WindowPlace::Editor)
+                ->withWindowFields('path')
                 ->visibleWhen(ConnectionsOwnerCheck::class),
         ];
     }

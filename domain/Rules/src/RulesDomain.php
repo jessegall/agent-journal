@@ -115,6 +115,7 @@ final class RulesDomain extends Domain implements
                 ->withWindow(RulesPaneData::class, RulesWindowBuilder::class, 'RulesPane.vue')
                 ->finish()
                 ->onHome(30)
+                ->withWindowFields('q', 'page', 'rule', 'state', 'status')
                 ->actions(fn (PageActions $actions) => $actions
                     ->patch('{rule}/approve', ApproveRuleController::class, 'approve')
                     ->patch('{rule}/deny', DenyRuleController::class, 'deny')),

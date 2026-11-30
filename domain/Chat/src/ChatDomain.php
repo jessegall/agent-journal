@@ -133,6 +133,7 @@ final class ChatDomain extends Domain implements
                 ->withWindow(ChatWindowData::class, ChatWindowBuilder::class, 'HomeChatWindow.vue')
                 ->finish()
                 ->onHome(10)
+                ->withWindowFields('agent', 'session', 'inbox', 'read', 'dock')
                 ->slots(fn (PageSlots $slots) => $slots->add('dock', SlotContextType::Session))
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('messages', SendMessageController::class, 'send')

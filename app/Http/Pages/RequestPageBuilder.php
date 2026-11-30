@@ -63,7 +63,10 @@ final readonly class RequestPageBuilder implements PageBuilder
         $active = $this->activeRule($request, $latest);
 
         $detail = RequestWindowData::from([
-            'request' => RequestRowData::fromRequest($request),
+            'request' => RequestRowData::fromRequest(
+                $request,
+                route('processes.command-request', ['request' => $request->id], absolute: false),
+            ),
             'steps' => $request->nextStep->steps,
             'proposals' => array_values(
                 $proposals->map(fn (RuleProposal $proposal) => $this->proposalOf($proposal, $active))->all(),

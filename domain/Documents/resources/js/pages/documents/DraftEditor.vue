@@ -8,7 +8,6 @@ import { useHostProp } from '@library/hostProp';
 import Button from '@library/Button';
 import FormErrors from '@library/FormErrors';
 import { formSendingHooks } from '@library/usePageChanges';
-import { useWindowParam } from '@library/useWindowQuery';
 
 /**
  * The editor of the viewer's own draft, mounted across the document's tabs. A refused save keeps the unsent text and
@@ -28,7 +27,6 @@ const form = useForm({
 const isConflicted = ref(false);
 const takesNextDraft = ref(false);
 const hostProp = useHostProp();
-const windowParam = useWindowParam();
 const base = `/documents/docs/${props.number}`;
 
 watch(
@@ -78,16 +76,6 @@ function copy(): void {
     void navigator.clipboard.writeText(form.body);
 }
 
-/**
- * The address without this window's tab, so a tab change compares equal to staying.
- */
-function withoutTab(address: URL): string {
-    const kept = new URL(address.href);
-    kept.searchParams.delete(windowParam('tab'));
-
-    return `${kept.pathname}?${kept.searchParams.toString()}`;
-}
-
 function disposesThisEditor(visit: { method: string; url: URL; only: string[] }): boolean {
     if (visit.method !== 'get') {
         return false;
@@ -97,7 +85,7 @@ function disposesThisEditor(visit: { method: string; url: URL; only: string[] })
         return false;
     }
 
-    return withoutTab(visit.url) !== withoutTab(new URL(window.location.href));
+    return visit.url.pathname !== window.location.pathname;
 }
 
 function warnBeforeUnload(event: BeforeUnloadEvent): void {

@@ -9,5 +9,5 @@ const view = computed<Component>(() => renderers[props.node.renderer]);
 </script>
 
 <template>
-    <component :is="view" :node="node" />
+    <component :is="view" :key="node.key" :node="node" />
 </template>

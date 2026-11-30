@@ -3,6 +3,8 @@ import { computed, inject, provide, ref, watch } from "vue";
 import { useAppContext } from "@/framework/appContext";
 import { useHostProp } from "@/framework/hostProp";
 import { useWindowInstanceKey } from "@/framework/useWindowQuery";
+import { useSlotPath } from "@/framework/slotPath";
+import { windowIdentity } from "@/framework/windowState";
 import type { InjectionKey, Ref } from "vue";
 
 const APPENDING: InjectionKey<Ref<boolean>> = Symbol("journal.layout-append");
@@ -33,20 +35,16 @@ export function useLayoutListIdentity() {
   const { viewer } = useAppContext();
   const host = useHostProp();
   const windowKey = useWindowInstanceKey();
-  const prefix = windowKey === null ? null : `window[${windowKey}]`;
+  const slot = useSlotPath();
 
   return computed(() => {
     const url = new URL(page.url ?? "/", "http://journal.local");
-    const filters = [...url.searchParams].filter(([name]) =>
-      prefix === null
-        ? name !== "after" && !name.startsWith("window[")
-        : name.startsWith(`${prefix}[`) && name !== `${prefix}[after]`,
-    );
+    const filters = [...url.searchParams].filter(([name]) => name !== "after");
 
     return JSON.stringify([
       viewer.value?.id,
       host,
-      windowKey,
+      windowKey === null ? null : windowIdentity(windowKey, slot),
       url.pathname,
       filters.sort(),
     ]);

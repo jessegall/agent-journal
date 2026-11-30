@@ -203,7 +203,7 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
                 ->pageBuilder(AskInboxPageBuilder::class)
                 ->declaredLayout()
                 ->withWindow(AskInboxPaneData::class, AskInboxWindowBuilder::class, 'AskInboxPane.vue')
-                ->finish()->at('asks')->onHome(26),
+                ->finish()->at('asks')->onHome(26)->withWindowFields('ask', 'page', 'stage'),
             Page::build()
                 ->key('ask')
                 ->title('Ask')
@@ -269,6 +269,7 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
                 ->at('activity')
                 ->onHome(62)
                 ->placedAs(WindowPlace::Feed)
+                ->withWindowFields('agent', 'before')
                 ->visibleWhen(ActivityOwnerCheck::class),
             Page::build()
                 ->key('terminal')

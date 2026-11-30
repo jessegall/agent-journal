@@ -10,6 +10,7 @@ use App\Navigation\Declarations\Loader;
 use App\Navigation\Enums\Icon;
 use App\Web\Creation\Buildable;
 use App\Web\Creation\SurfaceDefinition;
+use App\Web\Declarations\ComponentSlot;
 use App\Web\Declarations\Slot;
 use App\Web\Enums\PageDestination;
 use App\Web\Enums\PageSkeleton;
@@ -34,6 +35,8 @@ final class Page
      * @param  list<Slot>  $slots
      * @param  list<ActionRoute>  $actions
      * @param  list<Loader>  $loaders
+     * @param  list<ComponentSlot>  $componentSlots
+     * @param  list<string>  $windowFields
      * @param  class-string<VisibilityCheck>|null  $visibility  null when everyone signed in sees the page
      * @param  WindowPlace|Optional  $place  absent when a work layout has no place for the window
      */
@@ -54,6 +57,8 @@ final class Page
         public readonly array $loaders = [],
         public readonly string|null $visibility = null,
         public readonly WindowPlace|Optional $place = new Optional(),
+        public readonly array $componentSlots = [],
+        public readonly array $windowFields = [],
     ) {}
 
     /**
@@ -105,6 +110,16 @@ final class Page
         $scope($slots);
 
         return clone ($this, ['slots' => $slots->slots()]);
+    }
+
+    public function withComponentSlots(ComponentSlot ...$slots): self
+    {
+        return clone ($this, ['componentSlots' => [...$this->componentSlots, ...$slots]]);
+    }
+
+    public function withWindowFields(string ...$fields): self
+    {
+        return clone ($this, ['windowFields' => $fields]);
     }
 
     /**

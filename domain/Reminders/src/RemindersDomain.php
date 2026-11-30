@@ -60,7 +60,7 @@ final class RemindersDomain extends Domain implements
                 ->pageBuilder(RemindersPageBuilder::class)
                 ->declaredLayout()
                 ->withWindow(RemindersPaneData::class, RemindersWindowBuilder::class, 'RemindersPane.vue')
-                ->finish()->onHome(30),
+                ->finish()->onHome(30)->withWindowFields('page'),
         ];
     }
 

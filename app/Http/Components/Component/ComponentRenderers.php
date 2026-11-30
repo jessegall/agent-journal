@@ -7,6 +7,7 @@ namespace App\Http\Components\Component;
 use App\CorePages;
 use App\Exceptions\ClientKeyRepeated;
 use App\Http\Components\Stack\Stack;
+use App\Http\Components\Slot\SlotReference;
 use App\Navigation\Declarations\DomainClient;
 use App\Support\ClientDeclarations;
 use App\Web\Creation\Exceptions\InvalidSurfacePolicy;
@@ -28,7 +29,12 @@ final readonly class ComponentRenderers
     public static function of(array $owners): self
     {
         $guest = CorePages::loginOwner();
-        $core = DomainClient::declaring('Core', $guest->namespace, $guest->scriptFolder, types: [Stack::class]);
+        $core = DomainClient::declaring(
+            'Core',
+            $guest->namespace,
+            $guest->scriptFolder,
+            types: [Stack::class, SlotReference::class],
+        );
         $classes = [];
 
         foreach ([$core, $guest, ...$owners] as $owner) {
@@ -36,6 +42,10 @@ final readonly class ComponentRenderers
                 ...$owner->types,
                 ...array_map(fn ($page) => $page->surface->type, $owner->pages),
             ];
+
+            foreach ($owner->pages as $page) {
+                array_push($types, ...array_column($page->componentSlots, 'type'));
+            }
 
             foreach (array_unique($types) as $type) {
                 if (! is_subclass_of($type, Component::class)) {

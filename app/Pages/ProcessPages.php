@@ -52,8 +52,18 @@ use App\Http\Controllers\RetireRulePageController;
 use App\Http\Controllers\StopRunPageController;
 use App\Http\Controllers\VerifyRestoredOutputPageController;
 use App\Http\Pages\ProcessRuns\RunOutcomePageData;
-use App\Http\Pages\RequestListPageBuilder;
-use App\Http\Pages\RequestListPageData;
+use App\Http\Pages\Requests\Index;
+use App\Http\Pages\Requests\IndexBuilder;
+use App\Http\Pages\Requests\Partials\BundleApprovals;
+use App\Http\Pages\Requests\Partials\RequestTable;
+use App\Http\Pages\Requests\Partials\RequestTableViewData;
+use App\Http\Pages\Requests\Partials\Rules;
+use App\Http\Pages\Requests\Partials\TableKeys;
+use App\Http\Pages\Requests\Resolvers\BundleApprovalsReader;
+use App\Http\Pages\Requests\Resolvers\RequestSort;
+use App\Http\Pages\Requests\Resolvers\RequestTableInput;
+use App\Http\Pages\Requests\Resolvers\RequestTableSlotReader;
+use App\Http\Pages\Requests\Resolvers\RulesReader;
 use App\Http\Pages\RequestPageBuilder;
 use App\Http\Pages\RequestPageData;
 use App\Http\Pages\RunListPageBuilder;
@@ -105,6 +115,8 @@ use App\Profiles\Data\Pages\DeclarationData;
 use App\Profiles\Data\ProposalData;
 use App\Records\Contracts\TypeProvider;
 use App\Records\Enums\RecordRole;
+use App\Web\Declarations\ComponentSlot;
+use App\Web\Declarations\TableSlot;
 
 /**
  * The project owner's review of command classification: the requests by
@@ -122,7 +134,6 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
     public function nativeParts(): array
     {
         return [
-            'BundleApprovals.vue',
             'RequestWindow.vue',
             'RunView.vue',
         ];
@@ -160,6 +171,10 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
             ProposalData::class,
             ReaderProofData::class,
             RequestRowData::class,
+            RequestTableViewData::class,
+            RequestTableInput::class,
+            TableKeys::class,
+            RequestSort::class,
             RequestWindowData::class,
             RunOutcomeSummaryData::class,
             RunRowData::class,
@@ -237,10 +252,21 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
             ->key('command-requests')
             ->title('Command review')
             ->icon(Icon::Rules)
-            ->pageType(RequestListPageData::class)
-            ->pageBuilder(RequestListPageBuilder::class)
+            ->pageType(Index::class)
+            ->pageBuilder(IndexBuilder::class)
             ->declaredLayout()
             ->finish()
+            ->withComponentSlots(
+                new ComponentSlot(
+                    'requests',
+                    'review_requests',
+                    RequestTable::class,
+                    RequestTableSlotReader::class,
+                    new TableSlot(25, 10_000, 'requests_search', 'requests_status', 'requests_sort', 'requests_page'),
+                ),
+                new ComponentSlot('rules', 'review_rules', Rules::class, RulesReader::class),
+                new ComponentSlot('bundles', 'review_bundles', BundleApprovals::class, BundleApprovalsReader::class),
+            )
             ->actions(fn (PageActions $actions) => $actions
                 ->post('bundles/approval', ApproveBundlePageController::class, 'approve-rule-bundle'));
     }

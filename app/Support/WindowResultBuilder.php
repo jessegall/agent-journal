@@ -23,6 +23,8 @@ use App\Reads\ReadMeter;
 use App\Reflection\Contracts\ReflectorFactory;
 use App\Web\Creation\Exceptions\MissingBuilder;
 use App\Web\Creation\SurfaceDefinition;
+use App\Web\Declarations\ComponentSlot;
+use App\Web\Creation\Exceptions\InvalidBuilder;
 use App\Web\Data\Pages\UnavailableWindow;
 use Closure;
 use Illuminate\Auth\AuthenticationException;
@@ -69,6 +71,19 @@ final readonly class WindowResultBuilder implements WindowResultsContract
     public function surface(string $key, string $part, array $checks, SurfaceDefinition $surface, Closure $read): Data
     {
         return $this->read($key, $part, $checks, $surface->type, $surface->builder, $read);
+    }
+
+    public function slot(string $prop, ComponentSlot $slot, array $checks, Closure $read): Data
+    {
+        return $this->read($prop, "slot {$prop}", $checks, $slot->type, $slot->reader, function () use ($slot, $read) {
+            $component = $read();
+
+            if ($component::class !== $slot->type) {
+                throw InvalidBuilder::result($slot->reader, $component::class, $slot->type);
+            }
+
+            return $component;
+        });
     }
 
     /**

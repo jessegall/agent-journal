@@ -5,8 +5,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 import { provideHostProp } from './hostProp';
 import { provideWindowKey, useWindowReload } from './useWindowQuery';
+import { windowFields } from './windowState';
 
-vi.mock('@inertiajs/vue3', () => ({ router: { reload: vi.fn() }, usePage: () => ({ url: '/' }) }));
+vi.mock('@inertiajs/vue3', () => ({
+    router: { on: vi.fn(), reload: vi.fn() },
+    usePage: () => ({ url: '/', props: {} }),
+}));
 
 function reloadIn(key: string): ReturnType<typeof useWindowReload> {
     let reload: ReturnType<typeof useWindowReload> | undefined;
@@ -26,24 +30,15 @@ function reloadIn(key: string): ReturnType<typeof useWindowReload> {
 describe('reloading one Home window', () => {
     afterEach(() => vi.mocked(router.reload).mockClear());
 
-    it('replaces the selected copy query and leaves siblings intact when a filter is cleared', () => {
-        window.history.replaceState(
-            null,
-            '',
-            '/?window[project][open][0]=src&window[files][path]=a.go&window[files~abcdef123456][q]=x',
-        );
+    it('changes the selected copy without adding the choice to the address', () => {
+        window.history.replaceState(null, '', '/');
+        reloadIn('connections.file')({ path: 'a.go' });
 
-        reloadIn('files~abcdef123456')({ path: 'b.go', q: undefined });
+        reloadIn('connections.file~abcdef123456')({ path: 'b.go', q: undefined });
 
-        expect(vi.mocked(router.reload).mock.calls[0][0]).toMatchObject({
-            only: ['window_files'],
-            data: {
-                window: {
-                    project: { open: { 0: 'src' } },
-                    files: { path: 'a.go' },
-                    'files~abcdef123456': { path: 'b.go', q: undefined },
-                },
-            },
-        });
+        expect(vi.mocked(router.reload).mock.calls[1][0]).toEqual({ only: ['window_files'] });
+        expect(windowFields('connections.file').path).toBe('a.go');
+        expect(windowFields('connections.file~abcdef123456').path).toBe('b.go');
+        expect(window.location.search).toBe('');
     });
 });

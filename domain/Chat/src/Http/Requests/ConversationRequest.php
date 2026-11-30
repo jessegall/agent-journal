@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
-use App\Http\Requests\Concerns\ReadsOptionalText;
+use App\Web\Values\WindowInstance;
+use App\Web\Values\WindowVisitState;
 use Illuminate\Foundation\Http\FormRequest;
 use PhpOption\None;
 use PhpOption\Option;
@@ -16,55 +17,12 @@ use PhpOption\Some;
  */
 final class ConversationRequest extends FormRequest
 {
-    use ReadsOptionalText;
-
     /**
      * @return array<string, list<string>>
      */
     public function rules(): array
     {
-        return [
-            'agent' => [
-                'nullable',
-                'string',
-                'ulid',
-            ],
-            'inbox' => [
-                'nullable',
-                'string',
-                'ulid',
-            ],
-            'dock' => [
-                'nullable',
-                'string',
-                'max:2048',
-            ],
-            'read' => [
-                'nullable',
-                'string',
-                'ulid',
-            ],
-        ];
-    }
-
-    /**
-     * The query that opens Home with this agent chosen in the chat window.
-     *
-     * @return array<string, array<string, array<string, string>>>
-     */
-    public static function queryFor(string $agentId): array
-    {
-        return ['window' => ['chat.conversation' => ['agent' => $agentId]]];
-    }
-
-    /**
-     * The query that opens Home with this chat chosen in the chat window, by its inbox, whether or not it has an agent.
-     *
-     * @return array<string, array<string, array<string, string>>>
-     */
-    public static function queryForInbox(string $inboxId): array
-    {
-        return ['window' => ['chat.conversation' => ['inbox' => $inboxId]]];
+        return ['conversation' => ['nullable', 'string', 'ulid']];
     }
 
     /**
@@ -74,7 +32,8 @@ final class ConversationRequest extends FormRequest
      */
     public function chosenInbox(): Option
     {
-        $chosen = $this->optionalText('inbox');
+        $addressed = $this->string('conversation')->toString();
+        $chosen = $addressed === '' ? $this->viewText('inbox') : $addressed;
 
         if ($chosen === null) {
             return None::create();
@@ -88,7 +47,7 @@ final class ConversationRequest extends FormRequest
      */
     public function dockToken(): string|null
     {
-        return $this->optionalText('dock');
+        return $this->viewText('dock');
     }
 
     /**
@@ -99,7 +58,7 @@ final class ConversationRequest extends FormRequest
      */
     public function columnAgent(): Option
     {
-        $read = $this->optionalText('read');
+        $read = $this->viewText('read');
 
         if ($read === null) {
             return None::create();
@@ -113,12 +72,20 @@ final class ConversationRequest extends FormRequest
      */
     public function chosenAgent(): Option
     {
-        $chosen = $this->optionalText('agent');
+        $chosen = $this->viewText('agent');
 
         if ($chosen === null) {
             return None::create();
         }
 
         return new Some(strtolower($chosen));
+    }
+
+    private function viewText(string $key): string|null
+    {
+        $instance = WindowInstance::ofVisit($this)?->name() ?? 'chat.conversation';
+        $field = WindowVisitState::ofVisit($this)->stateFor($instance)->fields[$key] ?? null;
+
+        return is_string($field) ? $field : null;
     }
 }

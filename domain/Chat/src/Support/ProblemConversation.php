@@ -11,7 +11,6 @@ use App\Problems\Contracts\ProblemConversation as ProblemConversationContract;
 use App\Problems\Values\ProblemHandoffConversation;
 use App\Support\ActorReference;
 use Domain\Chat\Exceptions\ChatUnavailable;
-use Domain\Chat\Http\Requests\ConversationRequest;
 use Illuminate\Contracts\Routing\UrlGenerator;
 
 /**
@@ -54,6 +53,6 @@ final readonly class ProblemConversation implements ProblemConversationContract
     {
         $inbox = $this->chats->attached($inboxId);
 
-        return $this->urls->route('home', ConversationRequest::queryForInbox($inbox->id), false);
+        return $this->urls->route('chat.conversation', ['conversation' => $inbox->id], absolute: false);
     }
 }

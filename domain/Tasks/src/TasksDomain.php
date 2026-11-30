@@ -186,6 +186,7 @@ final class TasksDomain extends Domain implements
                 ->withWindow(TasksPaneData::class, TasksWindowBuilder::class, 'TasksPane.vue')
                 ->finish()
                 ->onHome(25)
+                ->withWindowFields('q', 'page', 'state', 'task', 'sort', 'after')
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('create', CreateTaskPageController::class, 'create-task')),
             Page::build()
@@ -198,6 +199,7 @@ final class TasksDomain extends Domain implements
                 ->finish()
                 ->at('{task}')
                 ->inInspector()
+                ->withWindowFields('tab', 'section', 'prerequisite_q', 'logs_before', 'proofs_after', 'passage', 'entry')
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('{task}/start', StartTaskPageController::class, 'start')
                     ->post('{task}/block', BlockTaskPageController::class, 'block')

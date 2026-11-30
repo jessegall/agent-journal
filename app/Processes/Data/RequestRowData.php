@@ -21,9 +21,10 @@ final class RequestRowData extends Data
         public readonly string $pauseReason,
         public readonly string $state,
         public readonly string $next,
+        public readonly string $href,
     ) {}
 
-    public static function fromRequest(CommandRequest $request): self
+    public static function fromRequest(CommandRequest $request, string $href): self
     {
         return new self(
             $request->id,
@@ -32,6 +33,7 @@ final class RequestRowData extends Data
             $request->pause_reason->value,
             $request->status->value,
             $request->next_step->command,
+            $href,
         );
     }
 }

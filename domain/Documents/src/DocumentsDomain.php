@@ -346,6 +346,7 @@ final class DocumentsDomain extends Domain implements
                 ->withWindow(DocumentsPaneData::class, DocumentsWindowBuilder::class, 'DocumentsPane.vue')
                 ->finish()
                 ->onHome(27)
+                ->withWindowFields('page', 'query', 'state', 'after', 'type')
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('docs', CreateDocumentPageController::class, 'create-document')
                     ->post('reports', CreateReportPageController::class, 'create-report')),
@@ -359,6 +360,7 @@ final class DocumentsDomain extends Domain implements
                 ->finish()
                 ->at('docs/{document}')
                 ->inInspector()
+                ->withWindowFields('tab', 'commentLocation', 'sectionsVersion', 'textVersion', 'firstLine', 'lastLine')
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('docs/{document}/open', OpenDocumentPageController::class, 'open-document')
                     ->post('docs/{document}/save', SaveDraftPageController::class, 'save-draft')

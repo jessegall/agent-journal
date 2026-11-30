@@ -9,10 +9,12 @@ use App\Bus\Attributes\Dispatches;
 use App\Bus\Contracts\CommandBus;
 use App\Models\Access\User;
 use App\Support\ActorReference;
+use App\Web\Data\WindowSelection;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Data\CreateGroupInput;
 use Domain\Chat\Support\ChatDirectory;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
 use Inertia\ResponseFactory;
 
 /**
@@ -21,11 +23,6 @@ use Inertia\ResponseFactory;
  */
 final readonly class CreateGroupChatController
 {
-    /**
-     * The flash key of the new chat's inbox id.
-     */
-    public const string CREATED_CHAT = 'createdInboxId';
-
     #[Dispatches(StartChatCommand::class)]
     public function __invoke(
         CreateGroupInput $input,
@@ -33,6 +30,7 @@ final readonly class CreateGroupChatController
         CurrentActor $actors,
         CommandBus $commands,
         ResponseFactory $inertia,
+        Redirector $redirect,
     ): RedirectResponse {
         $chats->assertCanCreate();
         $viewer = $actors->actor();
@@ -45,6 +43,9 @@ final readonly class CreateGroupChatController
         $others = array_values(array_filter($users, fn (ActorReference $user) => ! $user->isSameAs($viewer)));
         $inboxId = $commands->run(new StartChatCommand([$viewer, ...$others], $input->title));
 
-        return $inertia->flash(self::CREATED_CHAT, $inboxId)->back(303);
+        $selection = WindowSelection::opening('chat.conversation', 'inbox', $inboxId);
+        $inertia->flash(WindowSelection::FLASH_KEY, $selection->toArray());
+
+        return $redirect->route('home', status: 303);
     }
 }

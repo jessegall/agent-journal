@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Web\Attributes\CopyScoped;
 use App\Web\Attributes\Live;
 use App\Web\Attributes\Optional as OptionalProp;
 use App\Web\Attributes\WindowOnly;
@@ -12,7 +13,7 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
-#[WindowOnly, OptionalProp, Live]
+#[WindowOnly, CopyScoped, OptionalProp, Live]
 final class ChatWindowData extends Data
 {
     /** @use Buildable<ChatWindowDataFields> */
