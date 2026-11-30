@@ -1,0 +1,34 @@
+{
+    "description": "A Claude Code build outlasts its wait and goes on under its number while the turn goes on",
+    "steps": [
+        {
+            "do": "restart-host"
+        },
+        {
+            "do": "start-session",
+            "agent": "Coder",
+            "type": "headless",
+            "model": "claude-haiku-5-5",
+            "effort": "low"
+        },
+        {
+            "do": "send-message",
+            "agent": "Coder",
+            "text": "Run exactly: CGO_ENABLED=0 go build -a std"
+        },
+        {
+            "do": "wait-for",
+            "fact": "output-read",
+            "seconds": 600
+        },
+        {
+            "do": "stop",
+            "agent": "Coder"
+        },
+        {
+            "do": "wait-for",
+            "fact": "stopped",
+            "seconds": 60
+        }
+    ]
+}

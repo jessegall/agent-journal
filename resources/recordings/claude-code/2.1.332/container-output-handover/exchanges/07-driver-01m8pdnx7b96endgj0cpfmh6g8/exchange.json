@@ -1,0 +1,32 @@
+{
+    "opening": {
+        "wire": "driver",
+        "exchange": "01m8pdnx7b96endgj0cpfmh6g8",
+        "mode": "process",
+        "argv": [
+            "claude",
+            "--version"
+        ],
+        "environment": {},
+        "inherited": [],
+        "folder": "/",
+        "columns": 0,
+        "rows": 0,
+        "image": "sha256:651b96eda9aa519d0bc7d97973c2ff3aff06ebf7426347ed57859b73bd0f8486",
+        "openedAt": 1796048876824977,
+        "ownTerminal": false
+    },
+    "events": [
+        {
+            "type": "printed",
+            "at": 1796048876929019,
+            "bytes": "Mi4xLjMzMiAoQ2xhdWRlIENvZGUpCg==",
+            "stream": "stdout",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": null
+        }
+    ],
+    "exit_code": 0
+}
