@@ -139,7 +139,7 @@ final class Agent extends JournalModel implements
             $this->id,
             $grant->project_id,
             $earlier->key(),
-            Project::findForId($grant->project_id)->containerFolder(),
+            Project::resolveContainerFolderOf($grant->project_id),
         ));
     }
 

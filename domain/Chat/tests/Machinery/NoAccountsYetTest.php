@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
-use App\Accounts\NoAccountsYet;
 use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Box\LayoutBox;
@@ -13,6 +12,7 @@ use App\Web\Creation\SurfaceContexts;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Http\Pages\Chats\Partials\ChatPart;
 use Domain\Chat\Http\Pages\Chats\ShowBuilder as ChatPageBuilder;
+use Domain\Chat\Support\NoAccountsYet;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Http\Request;
 use Spatie\LaravelData\Optional;

@@ -18,7 +18,7 @@ enum ProjectAccess: string
     }
 
     /**
-     * The words a person reads for it beside the agent that holds it, as the Assign choice names it.
+     * The words the user reads for it beside the agent that holds it, as the Assign choice names it.
      */
     public function label(): string
     {

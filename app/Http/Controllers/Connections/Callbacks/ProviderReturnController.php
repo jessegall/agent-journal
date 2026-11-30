@@ -28,7 +28,7 @@ final readonly class ProviderReturnController
         AttemptPhase::Refused->value => 'Access was not granted. You can close this tab.',
     ];
 
-    private const string OTHER_PAGE = 'The connection could not be completed. Go back to the journal for the reason.';
+    private const string OTHER_PHASE_TEXT = 'The connection could not be completed. Go back to the journal for the reason.';
 
     #[Dispatches(ReceiveIntegrationReturnCommand::class)]
     public function __invoke(string $module, string $stage, Request $request, JournalCommands $dispatchers): Response
@@ -44,6 +44,6 @@ final readonly class ProviderReturnController
             return SecureCallbackResponse::notFound();
         }
 
-        return SecureCallbackResponse::page(self::PAGES[$phase->value] ?? self::OTHER_PAGE);
+        return SecureCallbackResponse::page(self::PAGES[$phase->value] ?? self::OTHER_PHASE_TEXT);
     }
 }

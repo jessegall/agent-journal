@@ -17,7 +17,7 @@ use Tests\Support\Seeding\StateHandle;
 use Tests\TestCase;
 
 /**
- * The hold a Stop puts on a session, on the real engine: it ends on a person's message in a chat the agent is in, but
+ * The hold a Stop puts on a session, on the real engine: it ends on a user's message in a conversation the agent is in, but
  * not on an agent's message nor on one in another chat.
  */
 #[TestsState(StopHoldState::class)]
@@ -37,7 +37,7 @@ final class StopHoldStateTest extends TestCase
         $this->journal->owner()->agent('Writer')->agent('Other')->sharedInbox('Owner', 'Writer');
     }
 
-    public function test_a_persons_message_in_its_agents_chat_ends_the_hold(): void
+    public function test_a_users_message_in_its_agents_conversation_ends_the_hold(): void
     {
         $inbox = $this->journal->sharedInboxOf('Owner', 'Writer');
 

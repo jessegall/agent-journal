@@ -34,14 +34,14 @@ final readonly class StopHolds
     /**
      * The sessions of these that a live state holds from new work.
      *
-     * @param  list<string>  $sessionIds
+     * @param  list<string>  $ids
      * @return list<string>
      */
-    public function sessionsHeld(array $sessionIds): array
+    public function sessionsHeld(array $ids): array
     {
         $held = [];
 
-        foreach (AgentStackRow::findActiveOfSessionsHolding($sessionIds, StopHoldState::TYPE) as $row) {
+        foreach (AgentStackRow::findActiveOfSessionsHolding($ids, StopHoldState::TYPE) as $row) {
             if ($this->restorer->restore($row->frames, $row->target)->isHeldFromWork()) {
                 $held[] = $row->session_id;
             }

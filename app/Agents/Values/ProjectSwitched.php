@@ -15,6 +15,6 @@ final readonly class ProjectSwitched
 
     public static function of(Project $project, int $revision): self
     {
-        return new self($project->id, $project->containerFolder(), $revision);
+        return new self($project->id, $project->container_folder, $revision);
     }
 }

@@ -7,6 +7,7 @@ import Input from "@/components/library/Input.vue";
 import ListBox from "@/components/library/ListBox.vue";
 import MenuGroup from "@/components/library/MenuGroup.vue";
 import MenuItem from "@/components/library/MenuItem.vue";
+import Popover from "@/components/library/Popover.vue";
 import SearchField from "@/components/library/SearchField.vue";
 import { useShellOverlays } from "@/composables/useShellOverlays";
 import type { PaletteHitData, PaletteSourceData } from "@/types/generated";
@@ -24,6 +25,7 @@ const pickingScope = ref(false);
 const scopeFilter = ref("");
 const activeScope = ref<string | null>(null);
 const box = useTemplateRef<InstanceType<typeof Input>>("box");
+const field = useTemplateRef<HTMLElement>("field");
 const scopeList = useTemplateRef<InstanceType<typeof ListBox>>("scopeList");
 const scopeListId = `search-scope-${useId()}`;
 const panelId = `search-panel-${useId()}`;
@@ -149,7 +151,7 @@ watch(isSearchOpen, (isOpen) => {
 
 <template>
   <div class="relative w-56" @focusout="closeWhenFocusLeaves">
-    <label class="relative flex items-center">
+    <label ref="field" class="relative flex items-center">
       <Icon
         name="search"
         :size="13"
@@ -172,13 +174,8 @@ watch(isSearchOpen, (isOpen) => {
         @keydown="press"
       />
     </label>
-    <div
-      v-show="isSearchOpen"
-      :id="panelId"
-      role="region"
-      aria-label="Search results"
-      class="absolute top-full right-0 z-(--z-menu) mt-1 flex max-h-[70dvh] w-[32rem] max-w-[90vw] flex-col rounded-menu border border-border-2 bg-raised p-1.5 shadow-(--shadow-pop)"
-    >
+    <Popover v-model:open="isSearchOpen" label="Search results" :anchor="field" align="right" :width="512" keeps-focus>
+      <div :id="panelId" role="region" aria-label="Search results" class="flex max-h-[70dvh] flex-col p-1.5">
       <div class="flex justify-end">
         <Button
           variant="bordered"
@@ -248,6 +245,7 @@ watch(isSearchOpen, (isOpen) => {
           @open="visit"
         />
       </template>
-    </div>
+      </div>
+    </Popover>
   </div>
 </template>

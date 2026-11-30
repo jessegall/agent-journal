@@ -15,8 +15,8 @@ use App\States\StartPayloads\StopHoldStart;
 use App\Support\ActorReference;
 
 /**
- * The hold a Stop puts on an agent's session: while it is live no turn opens and no retry runs. A person's message
- * into a chat the agent is in is their word to carry on, so the hold ends itself on it; a Resume takes it off.
+ * The hold a Stop puts on an agent's session: while it is live no turn opens and no retry runs. A user's message in a
+ * conversation the agent is in is their word to carry on, so the hold ends itself on it; a Resume takes it off.
  */
 #[StateType(self::TYPE, schemaVersion: 1)]
 final class StopHoldState extends AgentState implements UniqueState, WorkHold
@@ -53,7 +53,7 @@ final class StopHoldState extends AgentState implements UniqueState, WorkHold
     // ----------[ Events ]----------
 
     /**
-     * A person wrote in a chat the agent is in: the hold ends, so the turn the message asks for opens.
+     * A user wrote in a conversation the agent is in: the hold ends, so the turn the message asks for opens.
      */
     public function onMessageSent(MessageSent $event): void
     {

@@ -62,7 +62,7 @@ final class CommandRequestPage extends Data
     {
         $request = CommandRequest::query()->whereKey($this->requestId)->firstOr(fn () => throw new NotFoundHttpException());
         $proposals = RuleProposal::query()->ofCommandRequest($request->id)->limit(self::PROPOSALS)->get();
-        $latest = $proposals->first()?->revisions()->newestRevisionFirst()->first()?->payload;
+        $latest = $this->latestRuleOf($proposals->first());
         $active = $this->activeRule($request, $latest);
 
         return RequestWindowData::from([
@@ -84,6 +84,24 @@ final class CommandRequestPage extends Data
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The rule the newest revision of the newest proposal declares, or none while there is no proposal or revision.
+     */
+    private function latestRuleOf(RuleProposal|null $proposal): CommandRule|null
+    {
+        if ($proposal === null) {
+            return null;
+        }
+
+        $revision = $proposal->revisions()->newestRevisionFirst()->first();
+
+        if ($revision === null) {
+            return null;
+        }
+
+        return $revision->payload;
+    }
 
     private function activeRule(CommandRequest $request, CommandRule|null $declared): ClassificationRule|null
     {

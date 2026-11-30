@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Accounts\Contracts\StartAccounts;
-use App\Accounts\NoAccountsYet;
 use App\Actors\Contracts\CurrentActor;
 use App\Exceptions\InboxUnavailable;
 use App\Exceptions\PrivateRecordMissing;

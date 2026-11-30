@@ -10,6 +10,7 @@ use App\Support\ClientDeclarations;
 use App\Support\Reflector;
 use App\Web\Declarations\RegisteredPage;
 use App\Web\Declarations\RegisteredSection;
+use ReflectionClass;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\FrontendLayout;
@@ -118,8 +119,15 @@ final class PageOwnersTest extends TestCase
 
         foreach (ScanCache::findingsInFolders(new ClassesDeclared(), $folders) as $classes) {
             foreach ($classes as $class) {
-                if (str_ends_with($class, 'Controller') && defined("{$class}::PAGE")) {
-                    $files[] = $finder->entry(constant("{$class}::PAGE"));
+                if (! str_ends_with($class, 'Controller')) {
+                    continue;
+                }
+
+                // A controller names each page it renders in a constant, PAGE or one ending in _PAGE.
+                foreach (new ReflectionClass($class)->getReflectionConstants() as $constant) {
+                    if ($constant->getName() === 'PAGE' || str_ends_with($constant->getName(), '_PAGE')) {
+                        $files[] = $finder->entry((string) $constant->getValue());
+                    }
                 }
             }
         }

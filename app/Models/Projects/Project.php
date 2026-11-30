@@ -23,6 +23,7 @@ use PhpOption\Option;
  * @property string $key
  * @property string $label
  * @property string $folder_name
+ * @property-read string $container_folder
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  *
@@ -79,10 +80,12 @@ final class Project extends JournalModel implements ReadableModel
 
     /**
      * The folder the project is mounted at in a start's container, named once when it was made.
+     *
+     * @return Attribute<string, never>
      */
-    public function containerFolder(): string
+    protected function containerFolder(): Attribute
     {
-        return FrozenGrant::mountedAt($this->folder_name);
+        return Accessor::get(fn () => FrozenGrant::mountedAt($this->folder_name));
     }
 
     // ----------[ Internals ]----------
@@ -116,6 +119,16 @@ final class Project extends JournalModel implements ReadableModel
     public static function findForId(string $id): self
     {
         return self::query()->whereKey($id)->firstOr(ModelMissing::throwing()->for(self::class, $id));
+    }
+
+    /**
+     * The folder the project of this id is mounted at in a start's container.
+     *
+     * @throws ModelMissing when there is no project of this id
+     */
+    public static function resolveContainerFolderOf(string $id): string
+    {
+        return self::findForId($id)->container_folder;
     }
 
     /**

@@ -57,7 +57,7 @@ final class RequestTurnsForMessageTest extends TestCase
         $this->journal->assertResult([true, $opened->sessionId], [$this->wakesAsked() > $before, $opened->sessionId]);
     }
 
-    public function test_a_persons_message_ends_a_stop_on_the_stack_but_not_a_hold_that_needs_attention(): void
+    public function test_a_users_message_ends_a_stop_on_the_stack_but_not_a_hold_that_needs_attention(): void
     {
         [, $stopped] = $this->openRuntime();
         [, $needingAttention] = $this->openRuntime();

@@ -17,7 +17,7 @@ use App\Values\DriverRequestPayload;
 
 /**
  * Stops the agent's turn: the interrupt goes to its runtime, and the hold a Stop puts on the session goes onto its
- * stack at once, so no new turn opens until a person writes to it again or a Resume takes the hold off.
+ * stack at once, so no new turn opens until a user writes to it again or a Resume takes the hold off.
  */
 final readonly class InterruptAgentHandler implements CommandHandler
 {

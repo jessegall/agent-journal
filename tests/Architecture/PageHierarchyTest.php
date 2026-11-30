@@ -12,7 +12,7 @@ final class PageHierarchyTest extends TestCase
 {
     public function test_every_registered_page_is_concrete_and_lives_in_its_owners_http_pages(): void
     {
-        foreach ($this->app->make(ClientDeclarations::class)->pages() as $page) {
+        foreach ($this->app->make(ClientDeclarations::class)->drawnPages() as $page) {
             $type = new ReflectionClass($page->surface->type);
             $this->assertTrue($type->isFinal(), $page->key);
             $this->assertTrue($type->isSubclassOf(Page::class), $page->key);

@@ -35,7 +35,7 @@ final readonly class StopHoldWriteScan implements FileScan
     {
         $results = [];
 
-        foreach ((new NodeFinder())->find($file->statements, self::writesStopHold(...)) as $node) {
+        foreach (new NodeFinder()->find($file->statements, self::writesStopHold(...)) as $node) {
             /** @var Expr\MethodCall|Expr\NullsafeMethodCall $node */
             $results[] = $node->getStartLine().' calls '.self::nameOf($node);
         }

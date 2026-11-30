@@ -26,7 +26,7 @@ const general = {
   rows: [{ key: "display_name", label: "Name", description: null, text: "Journal", isEditable: true, editor: "text", options: [], isChanged: true }],
 };
 const tasks = { ...general, key: "domain_tasks", label: "Tasks", isSwitched: true, isOn: true, rows: [] };
-const tunnel = { address: "", hasGateway: false, isGatewayRunning: false };
+const tunnel = { address: "", hasGateway: false, isGatewayRunning: false, gatewayKeys: [] };
 
 describe("the Settings page", () => {
   beforeEach(() => (posts.length = 0));

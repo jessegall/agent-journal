@@ -142,6 +142,7 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                                 </SettingRow>
                             </template>
                             <SettingRow
+                                v-if="tunnel"
                                 title="Gateway"
                                 hint="The gateway that opens the tunnel and its secrets, such as Tunler's master password. A secret is kept and never shown again."
                                 block

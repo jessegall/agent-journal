@@ -3,11 +3,8 @@ import { computed, ref } from 'vue';
 import Button from '@library/Button';
 
 /**
- * The ways to link a project, in one row: by cloning a Git repository (the import form, a public address needs no
- * account and no tunnel), by choosing its folder on this computer, or with the line in a terminal. The folder and the
- * terminal need an install line, so they wait while this server cannot issue one, and the repository is chosen first.
- * Choosing a folder keeps only its name, shown literally, as a hint of where to run the line: no handle and no file
- * reaches the form. Cancelling the picker issues nothing.
+ * The ways to link a project: clone a Git repository (a public address needs no account or tunnel), choose its folder
+ * here, or run the line in a terminal; the folder and terminal wait for an install line. A chosen folder gives its name.
  */
 const props = defineProps<{ canIssueLine: boolean }>();
 

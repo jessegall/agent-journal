@@ -10,7 +10,8 @@ import {
 
 /**
  * A labelled, non-modal dialog anchored below or above its anchor, kept inside the window with its own scroll, so
- * nothing around it moves; Escape or a press outside closes it. Measures: docs/designs/kit-components.md.
+ * nothing around it moves; Escape or a press outside closes it. It is a dialog that takes the focus, or, keeping the
+ * focus on its anchor as a combobox's list does, a plain panel. Measures: docs/designs/kit-components.md.
  */
 const props = withDefaults(
   defineProps<{
@@ -20,6 +21,7 @@ const props = withDefaults(
     align?: "left" | "right";
     width?: number;
     placement?: "below" | "above";
+    keepsFocus?: boolean;
   }>(),
   {
     anchor: null,
@@ -27,6 +29,7 @@ const props = withDefaults(
     align: "left",
     width: undefined,
     placement: "below",
+    keepsFocus: false,
   },
 );
 const open = defineModel<boolean>("open", { default: false });
@@ -67,7 +70,7 @@ async function position(): Promise<void> {
   if (props.placement === "above" && anchorBox) {
     positionAbove(element, anchorBox);
 
-    if (!element.contains(document.activeElement)) {
+    if (!props.keepsFocus && !element.contains(document.activeElement)) {
       element.focus();
     }
 
@@ -101,7 +104,7 @@ async function position(): Promise<void> {
     top: Math.max(EDGE, Math.min(top, frame.height - height - EDGE)),
   };
 
-  if (!element.contains(document.activeElement)) {
+  if (!props.keepsFocus && !element.contains(document.activeElement)) {
     element.focus();
   }
 }
@@ -151,9 +154,9 @@ onBeforeUnmount(() =>
     <template v-if="placement === 'above'">
       <div
         ref="panel"
-        role="dialog"
+        :role="keepsFocus ? undefined : 'dialog'"
         tabindex="-1"
-        :aria-label="label"
+        :aria-label="keepsFocus ? undefined : label"
         class="fixed z-(--z-menu) overflow-y-auto rounded-menu border border-border-2 bg-raised shadow-pop outline-none"
         :style="{
           left: `${above.left}px`,
@@ -170,9 +173,9 @@ onBeforeUnmount(() =>
     <template v-else>
       <div
         ref="panel"
-        role="dialog"
+        :role="keepsFocus ? undefined : 'dialog'"
         tabindex="-1"
-        :aria-label="label"
+        :aria-label="keepsFocus ? undefined : label"
         class="z-(--z-menu) overflow-hidden rounded-menu border border-border-2 bg-raised shadow-pop outline-none"
         :class="anchor ? 'fixed' : 'absolute'"
         :style="{

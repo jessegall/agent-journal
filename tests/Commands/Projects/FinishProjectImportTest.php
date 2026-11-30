@@ -50,7 +50,7 @@ final class FinishProjectImportTest extends TestCase
         $later = Project::findForId((string) $second);
         $this->assertSame(
             ['/projects/shop', '/projects/shop-'.strtolower(substr($later->id, -6))],
-            [Project::findForId((string) $first)->containerFolder(), $later->containerFolder()],
+            [Project::findForId((string) $first)->container_folder, $later->container_folder],
         );
     }
 
