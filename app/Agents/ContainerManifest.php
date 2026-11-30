@@ -401,8 +401,8 @@ final readonly class ContainerManifest
     }
 
     /**
-     * The memory folders every container writes to: /tmp and the home sized by the budgets, and the journal's run
-     * folder.
+     * The memory folders every container writes to: /tmp, the program's home and the tools user's home, whose caches a
+     * compile or a package install writes, sized by the budgets, and the journal's run folder.
      *
      * @return list<HostContainerTmpfsPayload>
      */
@@ -415,6 +415,10 @@ final readonly class ContainerManifest
             HostContainerTmpfsPayload::from(['target' => '/tmp', 'options' => "size={$tmp}"]),
             HostContainerTmpfsPayload::from(['target' => '/run/journal', 'options' => 'size='.self::RUN_JOURNAL_BYTES]),
             HostContainerTmpfsPayload::from(['target' => '/home/journal', 'options' => "size={$home}"]),
+            HostContainerTmpfsPayload::from([
+                'target' => '/home/journal-tools',
+                'options' => "uid=10002,gid=10002,mode=0700,size={$home}",
+            ]),
         ];
     }
 }

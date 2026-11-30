@@ -72,7 +72,7 @@ final class ContainerManifestTest extends TestCase
         $sent = $manifest->protocolData()->toArray();
 
         $this->assertSame(
-            [self::IMAGE, '10001:10001', '/', [], true, [], true, '', 'journal-start-1', 'no', ['/tmp', '/run/journal', '/home/journal', '/run/journal-selection']],
+            [self::IMAGE, '10001:10001', '/', [], true, [], true, '', 'journal-start-1', 'no', ['/tmp', '/run/journal', '/home/journal', '/home/journal-tools', '/run/journal-selection']],
             [
                 $sent['image'],
                 $sent['user'],
@@ -197,7 +197,7 @@ final class ContainerManifestTest extends TestCase
             array_map(fn (ManifestMount $mount) => $mount->target, $manifest->mounts),
         );
         $this->assertSame(
-            [[['acme-history-writer-1', false]], ['/tmp', '/run/journal', '/home/journal', '/run/journal-selection']],
+            [[['acme-history-writer-1', false]], ['/tmp', '/run/journal', '/home/journal', '/home/journal-tools', '/run/journal-selection']],
             [
                 array_map(fn (array $volume) => [$volume['name'], $volume['isAlreadyMade']], $wire['volumes']),
                 array_column($wire['tmpfs'], 'target'),
