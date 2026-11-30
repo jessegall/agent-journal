@@ -16,6 +16,7 @@ A new agent for it
 A note for it (optional)
 A private repository needs a connected account:
 A sample run: it shows what the command does and gives no result.
+Access
 Account
 Accounts
 Activate this bundle
@@ -25,35 +26,34 @@ Add
 Add a secret
 Add a window
 Add a window…
-Add account
 Add an account
 Add another
 Add as tab
 Add it as a new account
-Add it yourself
 Agent pages
 Agent terminal, read only
+Agents in this project
 Alias
 All caught up
 All projects
 All sources
+All states
 All {{ total }}
 Allow one sample run of this exact line
 An agent asks a few questions, then drafts it.
-An agent asks three short questions and drafts it.
 Answered
 Anywhere
 Approve proposal {{ proposal.number }}
 Approve revision {{ proposal.currentRevision }}
-Ask
 Ask for help
+Assign
+Assign an agent
 Audit
 Auto-fix
 Auto-fix from now on
 Back
 Back to Accounts
 Back to agent chat
-Before you share
 Breadcrumb
 Build
 Cancel
@@ -78,6 +78,9 @@ Choose a GitHub repo
 Choose a chat
 Choose a file from Project.
 Choose a folder
+Choose a place
+Choose a profile to read it.
+Choose a project to see its agents.
 Choose a source
 Choose a source:
 Choose a way to sign in to continue.
@@ -86,6 +89,7 @@ Choose another
 Choose another way
 Choose one
 Chosen: {{ describeRange(chosen) }}.
+Classifying a command does not allow it to run.
 Claude Code
 Cleared
 Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRows }} others.
@@ -93,6 +97,7 @@ Clone
 Clone through
 Close
 Close all
+Close inspector
 Close others
 Close reader
 Close to the right
@@ -101,6 +106,7 @@ Code theme
 Codex
 Coding where the way is clear.
 Color scheme
+Command
 Command output
 Command palette
 Commands and sessions of {{ binding.projectLabel }} on {{ binding.machineLabel }} stop being accepted at once. The files on that computer stay as they are. A device that is offline now stops when its lease ends.
@@ -170,15 +176,17 @@ Errors {{ summary.errors }}
 Estimated USD value observed by the journal. It covers only the sessions the journal ran.
 Every host reaches the journal and runs its release, and nothing else needs your attention.
 Everything
+Exact operation
 Examples
 Exceptional work
 Exit codes not seen in a sample yet: {{ data.unsampledStatuses.join(", ") }}
+Expires
 Expires {{ dateOnly(account.expiresAt) }}
 Failed
 Find
 Find a repository
 Find an agent
-Finish signing in
+First
 Fix
 Fix all {{ summary.fixable }}
 Fix known problems myself
@@ -200,11 +208,10 @@ General work
 Generate install line
 Give back
 Go back
-Held by
 Hide it until it changes
 Hide pop-ups for now
-Home
 Hosted addresses:
+How many run
 How to link a project
 How to sign in
 Idle
@@ -238,6 +245,7 @@ Kept on the host only and never shown again.
 Keyboard help
 Keyboard shortcuts
 KiB
+Last
 Last contact
 Layout file to import
 Layout name
@@ -278,24 +286,26 @@ New compared with the rule in use: {{ revision.addedClasses.join(", ") || "none"
 New notifications
 Next
 Next option
+Next step
 No account: a public repository
+No agent works in this project.
 No connected host runs agents in this place.
 No endpoint is serving this share.
-No file is open
 No install line was issued in the last 30 days.
 No linked record can be shared with it.
+No linked record is shared with it.
 No matches
 No matches in {{ search.within.value.label }}
 No memories yet
 No module bundle is waiting.
 No output yet. Status {{ part.lifecycle }}, ended by {{ part.end }}.
-No project is connected
+No profiles yet
 No project is connected yet, so there is nothing to join.
 No project is connected.
-No project is linked
+No projects
 No projects linked yet
+No rules
 No samples
-No saved accounts yet
 No sign-in service has picked this up yet. The journal's sign-in service is not running or cannot reach the journal; start it again and this sign-in continues.
 No sources are available to search.
 No terminal signed in to this folder yet.
@@ -320,10 +330,10 @@ Older entries
 One piece of text, without spaces.
 Only one new {{ driverLabel(shownDriver) }} account signs in at a time. Resume this one, or cancel it and choose again.
 Only text files can be previewed.
+Only the first 100 places are shown. Use the agent’s Project menu to search all places.
 Only when you ask for it.
 Open
 Open ${item.label}
-Open Asks
 Open Hosts
 Open a copy
 Open a terminal in
@@ -340,6 +350,7 @@ Open the draft
 Open the {{ label }} sign-in page and sign in.
 Open windows
 Open ↗
+Operation
 Ordinary
 Other ways to write it: {{ revision.spellings.join(", ") || "none" }}
 Outcome unknown: {{ unknown }}
@@ -348,6 +359,7 @@ Output removed
 Output {{ part.capture }}, after {{ part.elapsedSeconds }} seconds: {{ JSON.stringify(part.bytes) }} bytes
 Over capacity
 Package install
+Page {{ page }} of {{ lastPage }}
 Pages
 Password
 Paste it
@@ -357,9 +369,10 @@ Paste preview
 Period
 Pool empty
 Pool too large
+Preferred driver
 Presets
-Preview saved; it can be confirmed until {{ data.savedPreview.expiresAt }}.
 Preview shortened.
+Previous
 Previous option
 Private
 Private input
@@ -368,9 +381,12 @@ Private input; it is sent once and kept nowhere
 Privilege change
 Problems
 Process control
+Profile
+Profiles
 Progress report
 Project
 Project files
+Projects
 Proposal by {{ proposal.author }}: {{ proposal.state }}, revision {{ proposal.currentRevision }}
 Provider host
 Public address
@@ -400,6 +416,8 @@ Recheck
 Reconnect
 Reconnecting to the sign-in…
 Reconnecting…
+Record
+Record inspector
 Redacting the screen before private input…
 Refresh
 Refresh visible windows
@@ -416,7 +434,9 @@ Replace
 Reply
 Repositories
 Repository address
+Request pages
 Requesting control…
+Requests
 Reset
 Reset layout
 Resize panes
@@ -442,6 +462,9 @@ Revoke terminal access
 Revoked
 Revoked on the server
 Rule in use: {{ data.activeRevision === 0 ? 'none yet' : `revision ${data.activeRevision}` }}
+Rules
+Rules it works under
+Rules not available
 Run {{ sample.runId }}: {{ sample.parts.join("; ") }}
 Samples
 Save
@@ -454,6 +477,7 @@ Save the current layout to it
 Saved
 Saved draft
 Saved, but {{ recipientName }} was not told.
+Scripts
 Search
 Search again
 Search all
@@ -472,11 +496,10 @@ Send presses Enter on the line; Save and clear keeps it in this tab only and emp
 Send privately
 Sent
 Session not verified
-Set it up with an agent
 Setting up
-Settled
 Severity
 Share
+Share details
 Share for
 Shell actions
 Show again
@@ -512,6 +535,7 @@ Start choices
 Start refused
 Starting
 Starting the new session
+State
 Status
 Status unknown
 Status: {{ part.lifecycle }}, ended by {{ part.end }}
@@ -531,7 +555,6 @@ Switched
 Switching
 System
 Take control
-Terminal
 Terminal access
 Terminal access ({{ signIns.length }})
 Terminal controls
@@ -553,24 +576,27 @@ The chosen option cannot be read from the screen; refresh or go back.
 The comment was not sent. Your text is kept.
 The desk
 The draft is ready. Drafted by {{ draft.agent }}.
+The driver a start chooses first; you can still choose another.
 The driver's own
-The gateway provider can see the public address and everything this share shows.
 The journal cannot be reached to check this line is still valid, so it cannot be copied now.
+The kind of agent it is.
 The new session failed to start
+The project has no rule of its own yet.
 The project's files could not be read.
-The project's machine is not connected, so {{ data.name }} cannot be read.
 The rule in use
 The search could not be completed.
 The source holds Markdown marks (such as ** or a link) that the page shows as formatting.
 The terminal still has an unfinished line: {{ view.unsentLine }}
 The unfinished line
+There are no other agents to assign.
 This account must sign in again.
 This browser did not let the journal copy the line. Select the line above and copy it with your keyboard.
 This driver cannot run in a container.
 This file is too large to preview.
 This item is unavailable
-This machine and the share service must keep running for the link to work.
 This paste has {{ preview.lines }} lines; each line break may run a command in the terminal.
+This profile is retired.
+This project has no place an agent can work in now.
 This project is empty
 This release cannot do {{ release.missingCapabilities.join(', ') }} yet.
 This search expired.
@@ -581,13 +607,14 @@ To renew it, choose Sign in again on the account.
 Try again
 Turn open
 Turn request
-Turning off traffic inspection does not hide the content from the provider.
+Type
 Type a command, a page, a task, a document or a file
 Type a source's name
 Type at least two characters
 Type at least {{ MINIMUM_CHARACTERS }} characters to search.
 Type into the terminal; Enter sends the line
 Type without Enter
+Unassign
 Undo
 Unfinished input
 Unfinished sign-ins
@@ -603,7 +630,6 @@ Use these lines
 Used for {{ revision.purpose }}; its output is {{ revision.outputRequirement }}
 Verification pending
 Verifying session
-Version
 Version control
 Version {{ version }}, lines {{ firstLine }}–{{ lastLine }}
 Waiting
@@ -620,11 +646,13 @@ What the line connects
 When
 Where the request stands
 Where to get it.
+Whether one is reused or a new one starts for each job.
 Who
 Who helps
 Why
 Window menu
 Windows to add
+Work it does
 Working
 Write
 You can approve once the request is ready for review; a check first needs a checked reader.
@@ -704,7 +732,6 @@ until {{ dateTime(signIn.expiresAt) }}
 warnings
 {{ completed }} of {{ total }}
 {{ counted(memories.length, "memory", "memories") }} · the number is its weight, heaviest first
-{{ data.machineLabel }} is not connected, so {{ data.projectLabel }} cannot be read.
 {{ data.name }} is too large to show whole; this is its start.
 {{ data.request.state }}: waiting because {{ data.request.pauseReason }}
 {{ failure }} Choose fewer lines, or comment on the lines instead of a quote.
@@ -716,12 +743,14 @@ warnings
 {{ provider.label }}: start it with
 {{ request.script }} step {{ request.scriptStep ?? 0 }}: {{ request.scriptEvidence ?? '' }}
 {{ row.entry.name }} could not be read
+{{ row.ruleId }} ({{ row.owner }}) revision {{ row.revision }}
 {{ runtime.isHealthy ? 'Running' : 'Not answering: no sign of life in the last 45 seconds' }}. Version {{ runtime.endpointVersion }}, last seen {{ runtime.lastHealthAt ?? 'never' }}.
 {{ summary.length }} more outcomes
 {{ target.name }} is not offered yet: its size was not measured.
 {{ target.name }} is not offered yet: the release does not say what it needs installed first.
 {{ target.name }}: {{ size(target.bytes) }} to download and install. Needs {{ target.prerequisites.join(', ') }}.
 {{ title }} can sit beside this pane or join its tabs.
+{{ view.total }} requests · Page {{ paging.page }} of {{ paging.lastPage }}
 {{ window.value }}% used
 · Drag onto an agent
 · device sign-in
@@ -734,26 +763,3 @@ warnings
 ↑ ↓ move · Esc closes
 ✓ Saved
 ✓ {{ method.title }} works.
-Record inspector
-Close inspector
-Classifying a command does not allow it to run.
-All states
-Requests
-Exact operation
-State
-Operation
-Command
-Next step
-Request pages
-{{ view.total }} requests · Page {{ paging.page }} of {{ paging.lastPage }}
-Previous
-Last
-Rules
-The project has no rule of its own yet.
-{{ row.ruleId }} ({{ row.owner }}) revision {{ row.revision }}
-Share details
-Record
-Expires
-No linked record is shared with it.
-The output disk does not say how much room it has, so a command that can outlast your wait does not start.
-Output {number} has ended with the result {result}: read its output to take the result in.
