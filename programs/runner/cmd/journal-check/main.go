@@ -1,6 +1,7 @@
-// Command journal-check runs the protected stop checks a helper's work must pass before it may finish, installed at
-// /opt/journal/bin/journal-check. "journal-check worktree-clean" exits 0 only when the assigned workspace, /workspace
-// or the one JOURNAL_CHECK_WORKSPACE names, has nothing uncommitted; otherwise 1 with a short summary.
+// Command journal-check runs the protected checks of an agent's container, installed at /opt/journal/bin/journal-check.
+// "journal-check worktree-clean" exits 0 only when the assigned workspace, /workspace or the one
+// JOURNAL_CHECK_WORKSPACE names, has nothing uncommitted; otherwise 1 with a short summary. "journal-check mounts"
+// prints each project mounted under /projects with rw or ro, one to a line, as the kernel mounted it.
 package main
 
 import (
@@ -8,6 +9,7 @@ import (
 	"os"
 	"strings"
 
+	"journal-runner/mountcheck"
 	"journal-runner/worktreecheck"
 )
 
@@ -18,8 +20,13 @@ const workspace = "/workspace"
 const mostProblems = 8
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "mounts" {
+		printMounts()
+		return
+	}
+
 	if len(os.Args) < 2 || len(os.Args) > 4 || os.Args[1] != "worktree-clean" {
-		fmt.Fprintln(os.Stderr, "Usage: journal-check worktree-clean [<checkout> [<branch>]]")
+		fmt.Fprintln(os.Stderr, "Usage: journal-check worktree-clean [<checkout> [<branch>]] | journal-check mounts")
 		fmt.Fprintln(os.Stderr, "Checks that the assigned workspace has nothing uncommitted. A clean worktree does not prove the committed code is safe.")
 		os.Exit(2)
 	}
@@ -56,4 +63,18 @@ func assignedBranch() string {
 	}
 
 	return os.Getenv("JOURNAL_CHECK_BRANCH")
+}
+
+// printMounts prints the project mounts of this container from the kernel's mount table.
+func printMounts() {
+	table, err := os.Open("/proc/self/mountinfo")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "The mount table cannot be read:", err)
+		os.Exit(1)
+	}
+	defer table.Close()
+
+	for _, mount := range mountcheck.ProjectMounts(table) {
+		fmt.Println(mount.Line())
+	}
 }
