@@ -8,6 +8,7 @@ use App\Agents\Drivers\Enums\RetriedAction;
 use App\Agents\Drivers\Enums\RetryOutcome;
 use App\Events\Sessions\RetryAttemptScheduled;
 use App\Events\Sessions\RetryAttemptSettled;
+use App\Events\Web\AgentActivityChanged;
 use App\Events\Web\PageChanged;
 use App\Exceptions\StackTargetRefused;
 use App\Models\Drivers\DriverRequest;
@@ -213,7 +214,7 @@ final class AgentLogLoaderTest extends TestCase
     {
         [, $opened] = $this->openRuntime(firstMessage: 'Start.');
         [, $other] = $this->openRuntime(firstMessage: 'Other.');
-        Event::fake([PageChanged::class]);
+        Event::fake([PageChanged::class, AgentActivityChanged::class]);
         $facts = [];
 
         $this->app->make(Dispatcher::class)->listen(
@@ -238,7 +239,8 @@ final class AgentLogLoaderTest extends TestCase
         );
 
         $this->assertNotSame($other->sessionId, $opened->sessionId);
-        Event::assertDispatchedTimes(PageChanged::class, 2);
+        Event::assertDispatchedTimes(AgentActivityChanged::class, 2);
+        Event::assertNotDispatched(PageChanged::class);
     }
 
     /**

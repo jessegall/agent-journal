@@ -108,6 +108,28 @@ describe('usePageChanges', () => {
         expect(reloads).toHaveLength(0);
     });
 
+    it('refreshes an activity window without reading Home or the other open window', async () => {
+        const chat = 'window_chat_conversation';
+        const plans = 'window_plans_plans';
+        page.props[chat] = { status: 'ready' };
+        page.props[plans] = { status: 'ready' };
+        page.liveProps[chat] = {};
+        page.liveProps[plans] = {};
+
+        try {
+            await changes();
+            fireBefore(liveVisit([chat]));
+
+            expect(reloads.map((read) => read.only)).toEqual([[chat]]);
+            answer(reloads[0], 'applied');
+        } finally {
+            delete page.props[chat];
+            delete page.props[plans];
+            delete page.liveProps[chat];
+            delete page.liveProps[plans];
+        }
+    });
+
     it('lets a reload that changes the address through with its data, as choosing a chat does', async () => {
         await changes();
 

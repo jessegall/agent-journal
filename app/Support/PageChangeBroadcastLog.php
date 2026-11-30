@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Events\Web\AgentActivityChanged;
 use App\Events\Web\PageChanged;
 use Carbon\CarbonImmutable;
 use Illuminate\Queue\Events\JobProcessing;
@@ -19,7 +20,7 @@ final readonly class PageChangeBroadcastLog
 
     public function record(JobProcessing $processing): void
     {
-        if ($processing->job->resolveName() !== PageChanged::class) {
+        if (! in_array($processing->job->resolveName(), [PageChanged::class, AgentActivityChanged::class], true)) {
             return;
         }
 

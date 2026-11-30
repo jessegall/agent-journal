@@ -6,6 +6,7 @@ namespace Tests\Reads;
 
 use App\Actors\ActorStore;
 use App\Bus\RequestKey;
+use App\Events\Web\AgentActivityChanged;
 use App\Events\Web\InboxAccessEnded;
 use App\Events\Web\PageChanged;
 use App\Events\Web\ProtectedViewInvalidated;
@@ -81,7 +82,8 @@ final class PagePropsTest extends TestCase
                 ->where('page.data.root.children.0.props.windows.0.key', 'chat.conversation')
                 ->missing($prop),
         );
-        $this->get(route('home'), $this->partial($prop, ['agent' => $selected, 'read' => $column]))->assertInertia(
+        $response = $this->get(route('home'), $this->partial($prop, ['agent' => $selected, 'read' => $column]));
+        $response->assertInertia(
             fn (AssertableInertia $window) => $window
                 ->where("{$prop}.status", 'ready')
                 ->where("{$prop}.data.renderer", 'chat:pages/chat/HomeChatWindow')
@@ -90,6 +92,10 @@ final class PagePropsTest extends TestCase
                 ->has("{$prop}.data.props.conversation.entries")
                 ->missing('section_web_bar_chat_agent')
                 ->missing('page'),
+        );
+        $this->assertSame(
+            [...self::EVENTS, AgentActivityChanged::NAME],
+            $this->pageObject($response)['liveProps'][$prop]['listeners'][0]['events'],
         );
     }
 
@@ -104,9 +110,13 @@ final class PagePropsTest extends TestCase
         $this->assertArrayNotHasKey('inspector', $live);
         $this->assertEmpty(array_filter(array_keys($live), fn (string $prop) => str_starts_with($prop, 'window_')));
 
-        foreach ($live as $prop) {
+        foreach ($live as $name => $prop) {
+            $events = $name === 'section_web_bar_chat_agent'
+                ? [...self::EVENTS, AgentActivityChanged::NAME]
+                : self::EVENTS;
+
             $this->assertSame(
-                [['channel' => ['name' => $channel, 'type' => 'private'], 'events' => self::EVENTS]],
+                [['channel' => ['name' => $channel, 'type' => 'private'], 'events' => $events]],
                 $prop['listeners'],
             );
         }
