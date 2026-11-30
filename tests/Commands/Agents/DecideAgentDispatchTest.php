@@ -53,7 +53,7 @@ final class DecideAgentDispatchTest extends TestCase
 
     public function test_an_approved_subagent_cannot_send_to_its_unassigned_parents_inbox(): void
     {
-        $journal = $this->journal->owner()->installProfiles();
+        $journal = $this->journal->owner()->installProfiles()->enrollContainedHost('Box', [base_path()]);
         $parent = $journal->signedStart('Main', project: new NoProject());
         $inbox = $journal->inboxes()->personal($journal->actorCalled('Main'));
         $members = $inbox->members()->count();
