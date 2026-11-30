@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Routes\Connections;
 
 use App\Connections\IntegrationsEnabledCheck;
+use App\Http\Controllers\Connections\IntegrationsController;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -26,10 +28,23 @@ final class IntegrationsGetTest extends GuardedRouteEntryTestCase
         $this->assertFalse($this->app->make(IntegrationsEnabledCheck::class)->allows($owner));
     }
 
+    public function test_the_page_sends_the_service_asked_for_and_the_catalogue(): void
+    {
+        config(['journal.integrations.enabled' => true]);
+        $journal = $this->journal->owner()->installProfiles();
+
+        $this->actingAs($journal->ownerUser())->get(route('connections.integrations', ['service' => 'github']))
+            ->assertInertia(fn (AssertableInertia $page) => $page->component(IntegrationsController::PAGE)
+                ->where('service', 'github')
+                ->has('catalogue.services')
+                ->has('catalogue.accounts.rows')
+                ->has('catalogue.attempts'));
+    }
+
     protected function arrange(TestJournal $journal): RouteCall
     {
         config(['journal.integrations.enabled' => true]);
-        $journal->owner()->user('Member');
+        $journal->owner()->installProfiles()->user('Member');
 
         return RouteCall::as(Caller::User)
             ->hiddenFrom('Member');

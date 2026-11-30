@@ -2,7 +2,8 @@
 import { Link } from "@inertiajs/vue3";
 
 /**
- * First, Previous, the page it is on, Next and Last under a paged list; it shows nothing for a list of one page.
+ * The pager under a paged list: the way to the first, previous, next and last page around the page it is on; a list of
+ * one page has none.
  */
 const props = withDefaults(defineProps<{ page: number; lastPage: number; parameter?: string }>(), {
   parameter: "page",

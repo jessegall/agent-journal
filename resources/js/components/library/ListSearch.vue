@@ -4,8 +4,8 @@ import Icon from "./Icon.vue";
 import Input from "./Input.vue";
 
 /**
- * A list's search field: it starts with the words the page was read with and tells its page the new words a moment
- * after typing stops.
+ * A list's search field: it starts with the words the page was read with and notifies its page of the new words a
+ * moment after typing stops.
  */
 const props = defineProps<{ label: string; words: string }>();
 const emit = defineEmits<{ search: [words: string] }>();

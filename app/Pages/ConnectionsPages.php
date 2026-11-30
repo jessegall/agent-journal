@@ -16,7 +16,6 @@ use App\Connections\Data\FileThreadData;
 use App\Connections\Data\FileWindowData;
 use App\Connections\Data\InstallAttemptListData;
 use App\Connections\Data\InstallAttemptRowData;
-use App\Connections\Data\IntegrationConnectPartData;
 use App\Connections\Data\IntegrationServiceData;
 use App\Connections\Data\JoinTargetData;
 use App\Connections\Data\ProjectBindingRowData;
@@ -35,6 +34,7 @@ use App\Connections\Enums\FileWindowStatus;
 use App\Connections\IntegrationsEnabledCheck;
 use App\Declarations\Page;
 use App\Http\Components\Component\Component;
+use App\Http\Controllers\Connections\IntegrationsController;
 use App\Http\Controllers\Connections\ProjectsController;
 use App\Http\Pages\Connections\Device as DeviceApprovalPageData;
 use App\Http\Pages\Connections\DeviceBuilder as DeviceApprovalPageBuilder;
@@ -47,9 +47,6 @@ use App\Http\Pages\Connections\Partials\FileLinesPart;
 use App\Http\Pages\Connections\Partials\ProjectTreePart;
 use App\Http\Pages\Connections\Project as ProjectPageData;
 use App\Http\Pages\Connections\ProjectBuilder as ProjectPageBuilder;
-use App\Http\Pages\Integrations\Index as IntegrationsPageData;
-use App\Http\Pages\Integrations\IndexBuilder as IntegrationPageBuilder;
-use App\Http\Pages\Integrations\Partials\IntegrationConnectPart;
 use App\Http\Windows\FileWindow;
 use App\Http\Windows\FileWindowBuilder;
 use App\Http\Windows\ProjectWindow;
@@ -72,8 +69,7 @@ use App\Web\Enums\WindowPlace;
 final class ConnectionsPages implements NativePartProvider, NavigationProvider, PageProvider, TypeProvider
 {
     /**
-     * The Connected projects part its page and Settings draw, the Integrations reader's Connect, the project's file
-     * tree and a file's lines.
+     * The Connected projects part its page and Settings draw, the project's file tree and a file's lines.
      *
      * @return list<class-string<Component>>
      */
@@ -82,7 +78,6 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
         return [
             ConnectedProjectsPart::class,
             FileLinesPart::class,
-            IntegrationConnectPart::class,
             ProjectTreePart::class,
         ];
     }
@@ -122,9 +117,7 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
                 ->key('integrations')
                 ->title('Integrations')
                 ->icon(Icon::Connections)
-                ->pageType(IntegrationsPageData::class)
-                ->pageBuilder(IntegrationPageBuilder::class)
-                ->declaredLayout()
+                ->controller(IntegrationsController::class)
                 ->finish()
                 ->at('integrations')
                 ->visibleWhen(IntegrationsEnabledCheck::class),
@@ -180,7 +173,6 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
         return [
             FilePaneData::class,
             ProjectPaneData::class,
-            IntegrationConnectPartData::class,
             IntegrationServiceData::class,
             BindingListData::class,
             BindingProviderData::class,

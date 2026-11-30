@@ -30,6 +30,7 @@ Add an account
 Add another
 Add as tab
 Add it as a new account
+After you authorize {{ chosen.label }}, it sends you back to this journal at a public https address, and this journal has none yet. Set up a tunnel, and Connect comes back here.
 Agent pages
 Agent terminal, read only
 Agents in this project
@@ -91,6 +92,7 @@ Choose one
 Chosen: {{ describeRange(chosen) }}.
 Classifying a command does not allow it to run.
 Claude Code
+Cleanup at the service
 Cleared
 Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRows }} others.
 Clone
@@ -122,6 +124,7 @@ Confirm
 Confirm {{ canConfirm ? highlightedLabel : "" }}
 Connect
 Connect a self-hosted {{ service.label }}
+Connected
 Connected projects
 Connection recovered
 Connection revoked
@@ -144,6 +147,7 @@ Delete
 Detach
 Detail
 Device
+Disconnect
 Disconnected. The events below are kept.
 Dismiss
 Dismissed
@@ -226,12 +230,15 @@ Install line
 Install line issued
 Install line replaced
 Install line revoked
+Instance
+Integrations
 Interrupt
 Interrupting
 Invalid settings
 It arrived
 It has no email, so give it a name you'll recognise.
 It is
+It lets the journal
 It never arrived
 It waits on the host until it expires. Resume it from the Accounts header, or cancel it now.
 Its web address
@@ -284,6 +291,7 @@ Needs sign-in
 Network
 New compared with the rule in use: {{ revision.addedClasses.join(", ") || "none" }}
 New notifications
+New uses stop at once; the service is told afterwards.
 Next
 Next option
 Next step
@@ -292,6 +300,7 @@ No agent works in this project.
 No connected host runs agents in this place.
 No endpoint is serving this share.
 No install line was issued in the last 30 days.
+No integrations installed
 No linked record can be shared with it.
 No linked record is shared with it.
 No matches
@@ -309,6 +318,7 @@ No samples
 No sign-in service has picked this up yet. The journal's sign-in service is not running or cannot reach the journal; start it again and this sign-in continues.
 No sources are available to search.
 No terminal signed in to this folder yet.
+No tunnel is set up
 No window matches
 No {{ open.severity === "error" ? "errors" : "warnings" }}. All shows the {{ total }} open.
 Normal and up
@@ -496,6 +506,7 @@ Send presses Enter on the line; Save and clear keeps it in this tab only and emp
 Send privately
 Sent
 Session not verified
+Set up the tunnel
 Setting up
 Severity
 Share
@@ -585,6 +596,7 @@ The project has no rule of its own yet.
 The project's files could not be read.
 The rule in use
 The search could not be completed.
+The service has not confirmed the disconnect yet.
 The source holds Markdown marks (such as ** or a link) that the page shows as formatting.
 The terminal still has an unfinished line: {{ view.unsentLine }}
 The unfinished line
@@ -605,6 +617,7 @@ This usually takes a few seconds. You can close this window: the account appears
 To
 To renew it, choose Sign in again on the account.
 Try again
+Try the cleanup again
 Turn open
 Turn request
 Type
