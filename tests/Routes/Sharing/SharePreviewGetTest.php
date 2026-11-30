@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Sharing;
 
+use App\Http\Controllers\Sharing\SharingPagesController;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsDomain;
 use Inertia\Testing\AssertableInertia;
@@ -21,23 +22,18 @@ use Tests\Support\TestProjects;
 #[TestsRoute('GET', 'sharing.share-preview')]
 final class SharePreviewGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_preview_is_headed_with_before_you_share_above_its_choices(): void
+    public function test_the_preview_of_the_record_named_is_sent(): void
     {
         $call = $this->arrangedCall();
-        $this->journal->installProfiles();
 
         $visit = $this->actingAs($this->journal->ownerUser())->get(route($this->entry()->name, $call->parameters));
 
         $visit->assertOk()->assertInertia(
             fn (AssertableInertia $page) => $page
-                ->component('layout/DeclaredLayout')
-                ->where('page.status', 'ready')
-                ->where('page.data.root.children.0.style', 'page-head')
-                ->where('page.data.root.children.1.children.0.key', 'before-you-share')
-                ->where('page.data.root.children.1.children.0.style', 'card')
-                ->where('page.data.root.children.1.children.0.children.0.key', 'head')
-                ->where('page.data.root.children.1.children.1.renderer', 'sharing:sharing/pages/sharing/SharePreviewPart')
-                ->missing('page.data.shown'),
+                ->component(SharingPagesController::PREVIEW_PAGE)
+                ->where('preview.rootTitle', 'Design')
+                ->has('preview.candidates')
+                ->etc(),
         );
     }
 
@@ -48,7 +44,7 @@ final class SharePreviewGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $document = $journal->owner()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id));
+        $document = $journal->owner()->installProfiles()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id));
 
         return RouteCall::as(Caller::User)
             ->parameters(['reference' => "doc {$document->number}"]);

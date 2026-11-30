@@ -45,6 +45,7 @@ All {{ total }}
 Allow one sample run of this exact line
 An agent asks a few questions, then drafts it.
 Answered
+Any
 Anywhere
 Approve proposal {{ proposal.number }}
 Approve revision {{ proposal.currentRevision }}
@@ -59,6 +60,7 @@ Back
 Back to Accounts
 Back to Integrations
 Back to agent chat
+Before you share
 Breadcrumb
 Build
 Cancel
@@ -193,6 +195,7 @@ Examples
 Exceptional work
 Exit codes not seen in a sample yet: {{ data.unsampledStatuses.join(", ") }}
 Expires
+Expires before
 Expires {{ dateOnly(account.expiresAt) }}
 Failed
 Find
@@ -328,6 +331,8 @@ No rules
 No run yet.
 No samples
 No settings
+No share matches these filters.
+No shares yet.
 No sign-in service has picked this up yet. The journal's sign-in service is not running or cannot reach the journal; start it again and this sign-in continues.
 No sources are available to search.
 No terminal signed in to this folder yet.
@@ -396,6 +401,7 @@ Pool empty
 Pool too large
 Preferred driver
 Presets
+Preview saved; it can be confirmed until
 Preview shortened.
 Previous
 Previous option
@@ -443,6 +449,7 @@ Reconnecting to the sign-in…
 Reconnecting…
 Record
 Record inspector
+Record type
 Recorded
 Redacting the screen before private input…
 Refresh
@@ -534,13 +541,17 @@ Setting up
 Settings
 Severity
 Share
+Share ${props.preview.rootTitle}
 Share details
 Share for
+Shares
 Shell actions
 Show again
+Show all shares
 Show everything
 Show in notifications
 Show its connection
+Show more
 Show more folders
 Show older attempts
 Show or hide the sidebar

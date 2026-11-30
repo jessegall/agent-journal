@@ -18,19 +18,15 @@ use App\Http\Controllers\Sharing\RetryShareController;
 use App\Http\Controllers\Sharing\RevealShareLinkController;
 use App\Http\Controllers\Sharing\RevokeShareController;
 use App\Http\Controllers\Sharing\SharePreviewController;
+use App\Http\Controllers\Sharing\SharingPagesController;
 use App\Http\Pages\Sharing\Gateways as GatewaySettingsPageData;
 use App\Http\Pages\Sharing\GatewaysBuilder as GatewaySettingsPageBuilder;
-use App\Http\Pages\Sharing\Index as ShareListPageData;
-use App\Http\Pages\Sharing\IndexBuilder as ShareListPageBuilder;
 use App\Http\Pages\Sharing\Partials\Audit;
 use App\Http\Pages\Sharing\Partials\Body;
 use App\Http\Pages\Sharing\Partials\Controls;
 use App\Http\Pages\Sharing\Partials\Details;
 use App\Http\Pages\Sharing\Partials\GatewayConfigureForm;
 use App\Http\Pages\Sharing\Partials\Runtime;
-use App\Http\Pages\Sharing\Partials\SharePreviewPart;
-use App\Http\Pages\Sharing\Preview as SharePreviewPageData;
-use App\Http\Pages\Sharing\PreviewBuilder as SharePreviewPageBuilder;
 use App\Http\Pages\Sharing\Resolvers\ShareBodySlotReader;
 use App\Http\Pages\Sharing\Show;
 use App\Http\Pages\Sharing\ShowBuilder;
@@ -115,7 +111,6 @@ final class SharingPages implements NativePartProvider, PageProvider, TypeProvid
     {
         return [
             GatewayConfigureForm::class,
-            SharePreviewPart::class,
         ];
     }
 
@@ -126,9 +121,7 @@ final class SharingPages implements NativePartProvider, PageProvider, TypeProvid
                 ->key('shares')
                 ->title('Shares')
                 ->icon(Icon::Docs)
-                ->pageType(ShareListPageData::class)
-                ->pageBuilder(ShareListPageBuilder::class)
-                ->declaredLayout()
+                ->controller([SharingPagesController::class, 'shares'])
                 ->finish()
                 ->visibleWhen(SharingOwnerCheck::class),
             Page::build()
@@ -173,9 +166,7 @@ final class SharingPages implements NativePartProvider, PageProvider, TypeProvid
                 ->key('share-preview')
                 ->title('Share')
                 ->icon(Icon::Docs)
-                ->pageType(SharePreviewPageData::class)
-                ->pageBuilder(SharePreviewPageBuilder::class)
-                ->declaredLayout()
+                ->controller([SharingPagesController::class, 'preview'])
                 ->finish()
                 ->at('{reference}')
                 ->visibleWhen(SharingOwnerCheck::class)
