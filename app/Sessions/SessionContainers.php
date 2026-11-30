@@ -81,15 +81,7 @@ final readonly class SessionContainers
             $policy->access->changesFiles(),
         ));
 
-        $needsWritableWorktree = $workspace->filter(
-            fn (SessionWorkspace $workspace) => $workspace->isWorktree() && $workspace->isWritable,
-        )->isDefined();
-
-        if ($needsWritableWorktree && ! $runtime->host->provesWritableWorktrees()) {
-            throw ManifestRefused::because(
-                'a writer works in its own worktree only on a host that proved its scoped Git view',
-            );
-        }
+        $workspace->forAll(fn (SessionWorkspace $workspace) => $this->assertWorktreeProved($workspace, $runtime));
 
         $rules = $this->arrangement->mountRules(
             $account,
@@ -138,9 +130,24 @@ final readonly class SessionContainers
     }
 
     /**
+     * A writer works in its own worktree only on a host that proved its scoped Git view.
+     *
+     * @throws ManifestRefused
+     */
+    private function assertWorktreeProved(SessionWorkspace $workspace, AgentRuntime $runtime): void
+    {
+        if ($workspace->isWorktree() && $workspace->isWritable && ! $runtime->host->provesWritableWorktrees()) {
+            throw ManifestRefused::because(
+                'a writer works in its own worktree only on a host that proved its scoped Git view',
+            );
+        }
+    }
+
+    /**
      * A project the start may reach, prepared and mounted like the workspace by its own source's rules, in its own
      * folder under /projects; the start writes there only where its grant and its access both allow it.
      *
+     * @throws ManifestRefused
      * @throws WorkspaceSourceMissing
      * @throws AccountFolderInvalid
      */
@@ -153,6 +160,8 @@ final readonly class SessionContainers
     ): GrantedProject {
         $isWritable = $grant->access->permitsWrites() && $policy->access->changesFiles();
         $workspace = SessionWorkspace::ofFrozen($grant->workspace, $start->agent_id, $isWritable);
+
+        $this->assertWorktreeProved($workspace, $runtime);
         $rules = $this->arrangement->mountRules(
             $account,
             Some::create($grant->workspace->chosen()),
