@@ -28,11 +28,21 @@ final readonly class AttentionOrigin
 
     public const string SESSION_PROCESS = 'session_process';
 
+    public const string OUTPUT = 'output';
+
     public function __construct(
         public string $type,
         public string $id,
         public string $sourceId,
     ) {}
+
+    /**
+     * A command that went on past its agent's wait under an output number ended, with this outcome.
+     */
+    public static function output(string $runId, string $attemptId): self
+    {
+        return new self(self::OUTPUT, $attemptId, $runId);
+    }
 
     /**
      * A message sent into an inbox the agent is attached to.

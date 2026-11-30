@@ -103,11 +103,6 @@ final class RunOutcome extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /**
-     * The result of the run's current attempt, when one was recorded.
-     *
-     * @return Option<self>
-     */
-    /**
      * When the newest outcome of the actor's runs that went on under an output number was recorded, if one was.
      */
     public static function resolveNewestNumberedOfActor(string $actorId): CarbonImmutable|null
@@ -117,6 +112,11 @@ final class RunOutcome extends JournalModel implements ReadableModel
         return $newest === null ? null : CarbonImmutable::parse((string) $newest);
     }
 
+    /**
+     * The result of the run's current attempt, when one was recorded.
+     *
+     * @return Option<self>
+     */
     public static function findForRun(ProcessRun $run): Option
     {
         $runOutcome = self::query()->ofAttempt($run->attempt_id)->first();
@@ -139,11 +139,6 @@ final class RunOutcome extends JournalModel implements ReadableModel
     // ----------[ Scopes ]----------
 
     /**
-     * The attempt's outcome.
-     *
-     * @param  Builder<self>  $query
-     */
-    /**
      * The outcomes of the actor's runs that took an output number.
      *
      * @param  Builder<self>  $query
@@ -155,6 +150,11 @@ final class RunOutcome extends JournalModel implements ReadableModel
             ->whereIn('run_id', ProcessRun::query()->withoutGlobalScopes()->where('actor_id', $actorId)->select('id'));
     }
 
+    /**
+     * The attempt's outcome.
+     *
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function ofAttempt(Builder $query, string $attemptId): void
     {
