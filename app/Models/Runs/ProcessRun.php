@@ -304,6 +304,14 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     }
 
     /**
+     * Whether it went on past its agent's wait under an output number, so its own reply reaches no one.
+     */
+    public function hasOutputNumber(): bool
+    {
+        return ProcessOutput::findOfRun($this->id) !== null;
+    }
+
+    /**
      * Whether it was admitted to go on past its agent's foreground wait, as a one-shot check or build is.
      */
     public function isTimed(): bool

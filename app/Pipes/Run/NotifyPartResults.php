@@ -19,8 +19,15 @@ final readonly class NotifyPartResults implements Pipe
 
     public function handle(SupervisedRun $run): CommandReport
     {
-        $summary = $this->processes->readOutputSummary($run->runId);
         $report = $run->report;
+
+        // A run that went on under a number answers no one here: reading its summary would count as its agent's read
+        // and settle the notice that its output ended before the agent saw it.
+        if ($this->processes->readRunProgress($run->runId)->hasMovedOn) {
+            return $report;
+        }
+
+        $summary = $this->processes->readOutputSummary($run->runId);
 
         foreach ($summary->parts as $part) {
             $result = PartResult::fromAnswer($part->partSummary)->describe();

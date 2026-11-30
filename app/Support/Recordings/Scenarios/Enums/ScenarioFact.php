@@ -11,6 +11,7 @@ use App\Models\CommandRules\CommandReceipt;
 use App\Models\Drivers\DriverRequest;
 use App\Models\Hosts\HostInstruction;
 use App\Models\Projects\Host;
+use App\Models\Runs\RunOutcome;
 use App\Models\Sessions\SessionProcess;
 use App\Models\Sessions\SessionRequest;
 use App\Processes\Commands\ReadNumberedOutput\ReadNumberedOutputCommand;
@@ -72,9 +73,18 @@ enum ScenarioFact: string
             self::Connected => $run->isConnected(),
             self::RelayHeartbeat => $run->hasRelayHeartbeat(),
             self::InstructionsAnswered => HostInstruction::hasAnsweredAllSince($run->startedAt),
-            // The agent read a command that went on past its wait under its number: the hand-over came round to it.
-            self::OutputRead => CommandReceipt::hasCommandBy(ReadNumberedOutputCommand::class, $run->lastAgent()->id),
+            self::OutputRead => $this->hasReadEndedOutput($run->lastAgent()->id),
         };
+    }
+
+    /**
+     * Whether the agent itself read a numbered output after that command ended: the hand-over came round to it.
+     */
+    private function hasReadEndedOutput(string $agentId): bool
+    {
+        $ended = RunOutcome::resolveNewestNumberedOfActor($agentId);
+
+        return $ended !== null && CommandReceipt::hasCommandBySince(ReadNumberedOutputCommand::class, $agentId, $ended);
     }
 
     private function hasStopped(ScenarioRun $run): bool

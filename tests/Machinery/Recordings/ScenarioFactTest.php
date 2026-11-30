@@ -7,6 +7,9 @@ namespace Tests\Machinery\Recordings;
 use App\Hosts\Commands\MakeHostFolder\MakeHostFolderCommand;
 use App\Models\Accounts\SignInAttempt;
 use App\Models\Runs\ProcessOutput;
+use App\Processes\Enums\RunLogicalResult;
+use App\Processes\Enums\RunResultSource;
+use App\Processes\RunOutcomes;
 use App\Processes\Values\PartKey;
 use App\Sessions\Commands\EndStoppedSession\EndStoppedSessionCommand;
 use App\Support\Recordings\Scenarios\Enums\ScenarioFact;
@@ -90,7 +93,7 @@ final class ScenarioFactTest extends TestCase
         );
     }
 
-    public function test_output_read_waits_until_the_agent_reads_its_numbered_output(): void
+    public function test_output_read_waits_until_the_agent_reads_its_numbered_output_after_it_ended(): void
     {
         $start = $this->journal->signedStart('Coder');
         $this->journal->actAs('Coder')
@@ -100,15 +103,23 @@ final class ScenarioFactTest extends TestCase
         $run = $this->runOf(['Coder' => $start->agent->id]);
         $run->agentNamed('Coder');
         $number = (int) ProcessOutput::findOfRun($this->journal->processRunCalled('Build')->id)?->number;
-        $before = ScenarioFact::OutputRead->isReached($run);
-
-        $this->journal->mcpTool($start, 'outputs_read', [
+        $read = fn (string $key) => $this->journal->mcpTool($start, 'outputs_read', [
             'output' => $number,
             'stream' => 'stdout',
-            'request_key' => 'read-build-1',
+            'request_key' => $key,
         ]);
+        $read('read-build-1');
+        $readWhileRunning = ScenarioFact::OutputRead->isReached($run);
 
-        $this->assertSame([false, true], [$before, ScenarioFact::OutputRead->isReached($run)]);
+        $this->app->make(RunOutcomes::class)->record(
+            $this->journal->processRunCalled('Build'),
+            RunLogicalResult::Succeeded,
+            RunResultSource::Signed,
+        );
+        $this->travel(1)->seconds();
+        $read('read-build-2');
+
+        $this->assertSame([false, true], [$readWhileRunning, ScenarioFact::OutputRead->isReached($run)]);
     }
 
     public function test_an_ended_session_gives_the_journal_s_own_reason_and_a_running_one_none(): void
