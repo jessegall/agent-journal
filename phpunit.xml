@@ -47,6 +47,10 @@
             <group>end-to-end</group>
         </exclude>
     </groups>
+    <!-- Every run leaves each test's duration behind, so the slowest tests are seen at once (user 37091). -->
+    <logging>
+        <junit outputFile="storage/logs/test-durations.xml"/>
+    </logging>
     <source>
         <include>
             <directory>app</directory>

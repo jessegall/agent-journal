@@ -67,6 +67,7 @@ function configurationFor(string $root, array $paths): string
     $configuration = str_replace(
         [
             '"vendor/',
+            '"storage/',
             '"tests/bootstrap.php"',
             '<directory>app</directory>',
             '<directory>domain</directory>',
@@ -74,6 +75,7 @@ function configurationFor(string $root, array $paths): string
         ],
         [
             "\"{$root}/vendor/",
+            "\"{$root}/storage/",
             "\"{$root}/tests/bootstrap.php\"",
             "<directory>{$root}/app</directory>",
             "<directory>{$root}/domain</directory>",
