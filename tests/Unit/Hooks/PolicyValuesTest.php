@@ -29,6 +29,16 @@ use Tests\TestCase;
  */
 final class PolicyValuesTest extends TestCase
 {
+    /**
+     * A contained start mounts a writable project writable only for processes that may change files, whatever host
+     * paths its profile names.
+     */
+    public function test_only_processes_allowed_to_change_files_allow_file_changes(): void
+    {
+        $this->assertTrue(ProcessGrants::everything()->allowsFileChanges());
+        $this->assertFalse(ProcessGrants::readingOnly()->allowsFileChanges());
+    }
+
     public function test_each_role_gets_its_section_51_grants(): void
     {
         $main = ProfileBase::mainAgent()->defaultAccess()->paths[0];

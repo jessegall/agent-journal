@@ -132,7 +132,8 @@ final readonly class SessionContainers
 
     /**
      * A project the start may reach, prepared and mounted like the workspace by its own source's rules, in its own
-     * folder under /projects; the start writes there only where its grant and its access both allow it.
+     * folder under /projects; the start writes there only where its grant allows writes and its processes may change
+     * files, since host paths say nothing of a folder in a container.
      *
      * @throws ManifestRefused
      * @throws WorkspaceSourceMissing
@@ -145,7 +146,7 @@ final readonly class SessionContainers
         SessionProcess $start,
         StartPolicy $policy,
     ): GrantedProject {
-        $isWritable = $grant->access->permitsWrites() && $policy->access->changesFiles();
+        $isWritable = $grant->access->permitsWrites() && $policy->access->processes->allowsFileChanges();
         $workspace = SessionWorkspace::ofFrozen($grant->workspace, $start->agent_id, $isWritable);
 
         $this->assertWorktreeProved($workspace, $runtime);
