@@ -18,19 +18,15 @@ import PlanReviewPanel from './PlanReviewPanel.vue';
 import StartPlanForm from '../../../components/plans/StartPlanForm.vue';
 
 /**
- * The selected plan, or why there is none: nothing chosen, or a choice that cannot be read (no title is shown). The
- * plan's number, type and title come first, its state and holder below, then its whole brief as plain paragraphs and
+ * The plan open in the reader on its Tasks tab: its number, type and title come first, its state and holder below, then its whole brief as plain paragraphs and
  * its progress and its phases, or No phases yet. Start, when offered, is the visible primary action.
  */
-const props = defineProps<{
-    reader?: PlanReaderData;
-    selectionMissing: boolean;
-}>();
-const card = computed(() => props.reader?.card);
-const holder = computed(() => card.value?.holder);
+const props = defineProps<{ reader: PlanReaderData }>();
+const card = computed(() => props.reader.card);
+const holder = computed(() => card.value.holder);
 
 const paragraphs = computed(() =>
-    (props.reader?.brief ?? '')
+    props.reader.brief
         .split(/\n\s*\n/)
         .map((paragraph) => paragraph.trim())
         .filter((paragraph) => paragraph !== ''),
@@ -38,8 +34,7 @@ const paragraphs = computed(() =>
 </script>
 
 <template>
-    <template v-if="reader !== undefined && card !== undefined">
-        <Reader :title="card.title">
+    <Reader :title="card.title">
             <template #meta>
                 <Icon :name="typeIcon[card.type]" :size="12" />
                 <span class="tabular-nums">{{ planHeading(reader.card) }}</span>
@@ -114,14 +109,4 @@ const paragraphs = computed(() =>
                 <PhaseOutline :outline="reader.outline" />
             </template>
         </Reader>
-    </template>
-    <template v-else-if="selectionMissing">
-        <p class="p-6 text-empty text-text-3">
-            This plan cannot be shown. It may not exist, or you may not have
-            access.
-        </p>
-    </template>
-    <template v-else>
-        <p class="p-6 text-empty text-text-3">Choose a plan to read it.</p>
-    </template>
 </template>

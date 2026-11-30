@@ -30,6 +30,7 @@ describe("the Plans page", () => {
         filters: { q: null, page: 1 },
         plans: { rows: [{ card, project: null }], total: 1, page: 1, lastPage: 1 },
         canDraft: false,
+        reader: null,
         types: ["build", "fix", "research", "cleanup"] as const,
       },
     });

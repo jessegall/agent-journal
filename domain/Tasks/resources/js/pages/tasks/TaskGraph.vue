@@ -8,7 +8,7 @@ import FactList from '@library/FactList';
 import StateBadge from '@library/StateBadge';
 import TextLink from '@library/TextLink';
 import Toggle from '@library/Toggle';
-import { useHostProp } from '@library/hostProp';
+import { useRecordProps } from '@library/useRecordQuery';
 import type { TaskGraph } from '@generated/types/tasks';
 import Toast from '@library/Toast';
 import { overlayTarget } from '@library/overlayLayer';
@@ -23,7 +23,7 @@ import { taskStateLook } from '../../taskLooks';
  */
 const props = defineProps<TaskGraph>();
 
-const hostProp = useHostProp();
+const recordProps = useRecordProps();
 const selectedId = ref<string | null>(props.selectedId ?? null);
 const showsBottlenecks = ref(false);
 const root = useTemplateRef<HTMLElement>('root');
@@ -108,7 +108,7 @@ function suggest(): void {
         address,
         { planId: props.planId, version: props.version },
         {
-            only: [hostProp],
+            only: recordProps,
             preserveState: true,
             preserveScroll: true,
             onSuccess: () => (step.value = 'comparing'),
@@ -139,7 +139,7 @@ function apply(): void {
         address,
         { planId: props.planId, baseVersion: props.suggestion.baseVersion },
         {
-            only: [hostProp, 'refusalCode'],
+            only: [...recordProps, 'refusalCode'],
             preserveState: true,
             preserveScroll: true,
             onSuccess: () => {
@@ -166,7 +166,7 @@ function apply(): void {
 
 function recompute(): void {
     router.reload({
-        only: [hostProp],
+        only: recordProps,
         onSuccess: suggest,
     });
 }
@@ -175,7 +175,7 @@ function undo(): void {
     const address = props.destinations?.undo;
 
     if (address !== undefined) {
-        router.post(address, { planId: props.planId, version: props.version }, { only: [hostProp], preserveScroll: true });
+        router.post(address, { planId: props.planId, version: props.version }, { only: recordProps, preserveScroll: true });
     }
 }
 </script>

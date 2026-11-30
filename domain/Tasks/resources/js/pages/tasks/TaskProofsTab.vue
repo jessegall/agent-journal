@@ -3,7 +3,7 @@ import { onMounted, reactive, watch } from 'vue';
 import Button from '@library/Button';
 import SwitchCase from '@library/SwitchCase';
 import type { TaskProofData, TaskProofsData } from '@generated/types/tasks';
-import { useWindowReload } from '@library/useWindowQuery';
+import { useRecordQuery } from '@library/useRecordQuery';
 
 /**
  * A task's Proofs tab: each check with what it checked, its outcome or that it waits for its result, its run, who
@@ -12,7 +12,7 @@ import { useWindowReload } from '@library/useWindowQuery';
  */
 const props = defineProps<{ proofs: TaskProofsData | undefined }>();
 
-const reload = useWindowReload();
+const reload = useRecordQuery();
 const state = reactive({
     proofs: [] as TaskProofData[],
     nextAfter: undefined as string | undefined,

@@ -1,7 +1,7 @@
 import { reactive, watch } from 'vue';
 import type { TaskLogsData, TaskStreamEntryData } from '@generated/types/tasks';
 import { onReconnected } from '@library/retainedPages';
-import { useWindowReload } from '@library/useWindowQuery';
+import { useRecordQuery } from '@library/useRecordQuery';
 
 /**
  * A task's Logs as the reader holds them: the entries oldest first, the older page's cursor and the last read's
@@ -9,7 +9,7 @@ import { useWindowReload } from '@library/useWindowQuery';
  * refused read clears the rows.
  */
 export function useTaskLogs(incoming: () => TaskLogsData | undefined) {
-    const reload = useWindowReload();
+    const reload = useRecordQuery();
     const logs = reactive({
         entries: [] as TaskStreamEntryData[],
         waiting: [] as TaskStreamEntryData[],

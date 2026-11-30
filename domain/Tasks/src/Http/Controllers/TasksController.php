@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Controllers;
 
+use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Http\View\TasksPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;
@@ -17,8 +18,13 @@ final readonly class TasksController
 
     public function __construct(private ResponseFactory $inertia) {}
 
-    public function __invoke(): Response
+    public function index(): Response
     {
         return $this->inertia->render(self::PAGE, TasksPage::from());
+    }
+
+    public function task(TaskRequest $request): Response
+    {
+        return $this->inertia->render(self::PAGE, TasksPage::from(['taskId' => $request->taskId()]));
     }
 }

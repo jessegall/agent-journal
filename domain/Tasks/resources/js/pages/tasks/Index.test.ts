@@ -15,7 +15,7 @@ const row = { id: "t1", number: 12, title: "Ship it", status: "started" as const
 describe("the Tasks page", () => {
   it("lists the tasks with their state and the agent whose focus they are in", () => {
     const view = mount(Index, {
-      props: { filters: { q: null, page: 1, holder: "any" as const }, tasks: { rows: [row], total: 1, page: 1, lastPage: 1 }, canDraft: false },
+      props: { filters: { q: null, page: 1, holder: "any" as const }, tasks: { rows: [row], total: 1, page: 1, lastPage: 1 }, canDraft: false, reader: null },
     });
 
     expect(view.get("[data-task-row='12']").text()).toContain("Working");
@@ -25,7 +25,7 @@ describe("the Tasks page", () => {
 
   it("offers to show every task when the filters match none", () => {
     const view = mount(Index, {
-      props: { filters: { q: "zebra", page: 1, holder: "any" as const }, tasks: { rows: [], total: 0, page: 1, lastPage: 1 }, canDraft: false },
+      props: { filters: { q: "zebra", page: 1, holder: "any" as const }, tasks: { rows: [], total: 0, page: 1, lastPage: 1 }, canDraft: false, reader: null },
     });
 
     expect(view.text()).toContain("No task matches these filters.");

@@ -10,19 +10,24 @@ import ListSearch from '@library/ListSearch';
 import PageHeader from '@library/PageHeader';
 import StateBadge from '@library/StateBadge';
 import { useListQuery } from '@library/useListQuery';
-import { createTask, task as taskRoute } from '@generated/routes/tasks';
+import { provideRecordQuery } from '@library/useRecordQuery';
+import { createTask, list, task as taskRoute } from '@generated/routes/tasks';
 import type { TaskFiltersData, TasksPage } from '@generated/types/tasks';
+import TaskReader from './partials/TaskReader.vue';
 import { TASK_STATUS } from './partials/taskStatus';
 
 /**
- * The tasks a page at a time, by search, state and holder; a task opens on its own page with the list beside it.
+ * The tasks a page at a time, by search, state and holder; a task opens in the reader beside the list, on its own
+ * address.
  */
 const props = defineProps<{
     filters: TasksPage['filters'];
     tasks: NonNullable<TasksPage['tasks']>;
     canDraft: TasksPage['canDraft'];
+    reader: TasksPage['reader'];
 }>();
 const { visit } = useListQuery();
+provideRecordQuery(['reader']);
 
 setLayoutProps({ title: 'Tasks' });
 
@@ -51,7 +56,7 @@ const isFiltered = () => props.filters.state !== undefined || (props.filters.q ?
 </script>
 
 <template>
-    <ListReaderLayout narrow-shows="list">
+    <ListReaderLayout :narrow-shows="reader ? 'reader' : 'list'" :back="reader ? { href: list.url({ query: queryOf(filters) }), label: 'Tasks' } : undefined">
         <template #top>
             <PageHeader title="Tasks" :count="tasks.total">
                 <template #actions>
@@ -99,7 +104,7 @@ const isFiltered = () => props.filters.state !== undefined || (props.filters.q ?
                     <template v-for="row in tasks.rows" :key="row.id">
                         <li>
                             <Link :href="taskRoute.url(row.number, { query: queryOf(filters) })" class="block" preserve-scroll>
-                                <ListRow opens :data-task-row="row.number">
+                                <ListRow opens :selected="String(row.number) === reader?.task.number" :data-task-row="row.number">
                                     <template #lead><span class="text-text-3">{{ row.number }}</span></template>
                                     <template #title>{{ row.title }}</template>
                                     <template #trail>
@@ -118,7 +123,8 @@ const isFiltered = () => props.filters.state !== undefined || (props.filters.q ?
             </template>
         </template>
         <template #reader>
-            <EmptyState title="Nothing selected" />
+            <template v-if="reader"><TaskReader :key="reader.task.number" :view="reader" /></template>
+            <template v-else><EmptyState title="Nothing selected" /></template>
         </template>
     </ListReaderLayout>
 </template>

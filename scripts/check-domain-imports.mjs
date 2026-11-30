@@ -1,6 +1,6 @@
-// Checks that each domain's browser code imports only what it may: its own files, @domain/<itself>, @kit, its own
-// generated types and routes, and packages. Web, the shell, may also use @/. The owners and their folders come from
-// resources/js/generated/domain-roots.json, written by php artisan journal:client-manifest from the same registry.
+// Checks that each domain's browser code imports only what it may: its own files, @domain/<itself>, another domain's
+// exports folder, @kit, its own generated types and routes, and packages. Web, the shell, may also use @/. The owners
+// and their folders come from resources/js/generated/domain-roots.json, written by journal:client-manifest.
 // Usage: node scripts/check-domain-imports.mjs [roots.json] [project root]
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -85,8 +85,9 @@ function refusalOf(owner, ownFolder, file, specifier) {
 
     const [first, second, third] = specifier.split('/');
 
+    // A domain's exports folder is what it offers other domains; the rest of it is its own.
     if (first === '@domain') {
-        return second === owner ? null : `another domain's component (@domain/${second})`;
+        return second === owner || third === 'exports' ? null : `another domain's component (@domain/${second})`;
     }
 
     if (first === '@generated') {

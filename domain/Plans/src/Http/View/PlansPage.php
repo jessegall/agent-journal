@@ -9,17 +9,27 @@ use App\Navigation\Contracts\DraftProducers;
 use Domain\Plans\Contracts\PlanResolver;
 use Domain\Plans\Data\PlanCardData;
 use Domain\Plans\Data\PlanFiltersData;
+use Domain\Plans\Data\PlanReaderData;
 use Domain\Plans\Enums\PlanType;
+use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Http\Requests\PlansRequest;
+use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PlanResolver as PlanCardResolver;
+use Domain\Plans\Support\PlanGraphEditor;
+use Domain\Plans\Support\PlanOutline;
+use Domain\Plans\Support\PlanReviewView;
 use Domain\Plans\Values\PlanCard;
+use Domain\Tasks\Contracts\TaskGraphResolver;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Lazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * The Plans page: the filters it was asked with, the page of plans they find, and what a new plan may be.
+ * The Plans page: the filters it was asked with, the page of plans they find, what a new plan may be, and the plan open
+ * beside them when one is.
  */
 #[TypeScript]
 final class PlansPage extends Data
@@ -34,6 +44,8 @@ final class PlansPage extends Data
     /** @var list<PlanType> */
     public readonly array $types;
 
+    public readonly Lazy|PlanReaderView|null $reader;
+
     public function __construct(
         // ----------[ Dependencies ]----------
 
@@ -45,11 +57,26 @@ final class PlansPage extends Data
         public readonly DraftProducers $producers,
         #[Hidden, FromContainer(PlansRequest::class)]
         public readonly PlansRequest $request,
+        #[Hidden, FromContainer(PlanRequest::class)]
+        public readonly PlanRequest $planRequest,
+        #[Hidden, FromContainer(PlanCardResolver::class)]
+        public readonly PlanCardResolver $cards,
+        #[Hidden, FromContainer(PlanOutline::class)]
+        public readonly PlanOutline $outline,
+        #[Hidden, FromContainer(PlanReviewView::class)]
+        public readonly PlanReviewView $review,
+        #[Hidden, FromContainer(TaskGraphResolver::class)]
+        public readonly TaskGraphResolver $graphs,
+        #[Hidden, FromContainer(PlanGraphEditor::class)]
+        public readonly PlanGraphEditor $editing,
+        #[Hidden]
+        public readonly string|null $planId = null,
     ) {
         $this->filters = $this->request->filters();
         $this->canDraft = $this->producers->offersGuided('plan');
         $this->types = PlanType::cases();
         $this->plans = Lazy::closure(fn () => $this->resolvePlans());
+        $this->reader = Lazy::closure(fn () => $this->resolveReader());
     }
 
     // ----------[ Resolvers ]----------
@@ -66,6 +93,35 @@ final class PlansPage extends Data
             $page->total,
             $page->page,
             max(1, $page->lastPage),
+        );
+    }
+
+    private function resolveReader(): PlanReaderView|null
+    {
+        if ($this->planId === null) {
+            return null;
+        }
+
+        $plan = Plan::query()->findOr($this->planId, fn () => throw new NotFoundHttpException());
+        $card = $this->cards->cardOf($plan);
+        $tab = $this->planRequest->chosenTab();
+        $number = (string) $card->number;
+
+        return new PlanReaderView(
+            PlanCardData::fromPlanCard($card),
+            $tab,
+            $tab === 'tasks' ? PlanReaderData::forPlan(
+                $card,
+                $plan->brief,
+                $this->outline->of($plan->id, $card->currentPhase, $this->planRequest->outlinePageAsk()),
+                $this->review->of($plan->id),
+            ) : null,
+            $tab === 'graph' ? $this->editing->offered($this->graphs->graphOf(
+                $plan->id,
+                $plan->taskIds(),
+                $this->planRequest->selectedNode(),
+                route('plans.plan', ['plan' => $number, 'tab' => 'graph'], false),
+            ), $number) : null,
         );
     }
 }

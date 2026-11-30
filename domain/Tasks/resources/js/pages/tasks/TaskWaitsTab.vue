@@ -3,7 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import { nextTick, onMounted, ref, useTemplateRef, watch } from 'vue';
 import Button from '@library/Button';
 import SwitchCase from '@library/SwitchCase';
-import { useWindowReload } from '@library/useWindowQuery';
+import { useRecordQuery } from '@library/useRecordQuery';
 import { task as taskRoute } from '@generated/routes/tasks';
 import type { TaskWaitActionsData, TaskWaitItemData, TaskWaitsData } from '@generated/types/tasks';
 import TaskWaitDialog from './partials/TaskWaitDialog.vue';
@@ -23,7 +23,7 @@ const props = defineProps<{
 
 const dialog = ref<{ change: 'add' | 'remove' | 'waive'; prerequisite: string | undefined } | null>(null);
 
-const reload = useWindowReload();
+const reload = useRecordQuery();
 const list = useTemplateRef<HTMLElement>('list');
 const status = ref<'loading' | 'shown' | 'failed'>(props.waits === undefined ? 'loading' : 'shown');
 const shown = ref<TaskWaitsData | undefined>(props.waits);

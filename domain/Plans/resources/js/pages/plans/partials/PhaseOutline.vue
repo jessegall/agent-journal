@@ -3,7 +3,7 @@ import { nextTick, reactive, ref, useId, watch } from 'vue';
 import Button from '@library/Button';
 import CountedProgress from '@library/CountedProgress';
 import Disclosure from '@library/Disclosure';
-import { useWindowReload } from '@library/useWindowQuery';
+import { useRecordQuery } from '@library/useRecordQuery';
 import type { PhaseHeadingData, PlanOutlineData } from '@generated/types/plans';
 import PhaseTaskList from './PhaseTaskList.vue';
 import { currentPhaseRule, progressText } from '../../../planLooks';
@@ -16,7 +16,7 @@ import { usePhasePages } from '../../../usePhasePages';
 const props = defineProps<{ outline: PlanOutlineData }>();
 
 const idPrefix = useId();
-const reload = useWindowReload();
+const reload = useRecordQuery();
 const { phases: pages, open, loadMore, retry, announcement } = usePhasePages(
     () => props.outline.phaseTasks,
     true,

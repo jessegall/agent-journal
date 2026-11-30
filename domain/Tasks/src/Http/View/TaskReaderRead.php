@@ -2,25 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Domain\Tasks\Http\Pages\Tasks;
+namespace Domain\Tasks\Http\View;
 
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
 use App\CommandRules\Enums\ReadView;
-use App\Http\Components\Detail\DetailPage;
-use App\Http\Components\Layout\LayoutTree;
 use App\Navigation\Contracts\SlotSections;
-use App\Reads\PageFormRequests;
 use App\Support\NumberedPage;
 use App\Support\RecordIdentity;
-use App\Web\Creation\Contracts\ContextPageBuilder;
-use App\Web\Creation\SurfaceContext;
 use Domain\Comments\Contracts\CommentResolver;
 use Domain\Tasks\Contracts\TaskActivityResolver;
 use Domain\Tasks\Contracts\TaskResolver;
 use Domain\Tasks\Contracts\TaskWaitResolver;
 use Domain\Tasks\Data\TaskActionsData;
-use Domain\Tasks\Data\TaskFiltersData;
 use Domain\Tasks\Data\TaskLogsData;
 use Domain\Tasks\Data\TaskProofsData;
 use Domain\Tasks\Data\TaskReaderData;
@@ -29,9 +23,6 @@ use Domain\Tasks\Data\TaskWaitActionsData;
 use Domain\Tasks\Data\TaskWaitChoiceData;
 use Domain\Tasks\Data\TaskWaitsData;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Exceptions\TaskLocationUnavailable;
-use Domain\Tasks\Exceptions\TaskMissing;
-use Domain\Tasks\Http\Pages\Tasks\Show as TaskPageData;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
@@ -40,23 +31,19 @@ use Domain\Tasks\Policies\TaskRunPolicy;
 use Domain\Tasks\Support\TaskStream;
 use Domain\Tasks\Values\TaskCard;
 use Domain\Tasks\Values\TaskFilters;
-use Illuminate\Http\Request;
 use Spatie\LaravelData\Optional;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * One task's record page, on its route or in the inspector: the tasks list with the task open in its reader, its texts,
- * holder and run, and its Waits, Logs and Proofs only when their tab is open. A task the caller may not read answers as
- * not found.
+ * One task read for its reader, on its own page or in the inspector: its texts, holder and run, the start, block and
+ * cancel the caller may use, its comments, and its Waits, Logs and Proofs only when their tab is open.
  */
-final readonly class ShowBuilder implements ContextPageBuilder
+final readonly class TaskReaderRead
 {
     public const int PROOFS_PER_PAGE = 30;
 
     private const int CHOICES = 10;
 
     public function __construct(
-        private PageFormRequests $requests,
         private TaskResolver $tasks,
         private SlotSections $slots,
         private TaskStream $stream,
@@ -64,56 +51,20 @@ final readonly class ShowBuilder implements ContextPageBuilder
         private CommentResolver $comments,
         private TaskWaitResolver $waits,
         private CurrentAuthorizer $authorizer,
-        private TasksIndex $index,
-        private TasksShow $layout,
     ) {}
 
-    public function build(SurfaceContext $context): TaskPageData
+    public function read(string $taskId, TaskRequest $input): TaskReaderData
     {
-        $visit = $context->visit();
-
-        return TaskPageData::build()->shown($this->content($visit))->finish();
-    }
-
-    private function content(Request $visit): LayoutTree
-    {
-        $input = $this->requests->forVisit(TaskRequest::class, $visit);
-
-        try {
-            $taskId = $input->taskId();
-
-            $reader = TaskReaderData::fromDetails(
-                $this->tasks->details($taskId, ReadView::Context),
-                $this->actionsOf($taskId),
-                $this->comments->list(new RecordIdentity(Task::linkType(), $taskId), $input->commentsPage()),
-                $this->slots->sectionsIn('tasks.task', 'inspector'),
-                $this->logsOf($input, $taskId),
-                $this->proofsOf($input, $taskId),
-                TaskWaitsData::ofWaits($this->waits->waitsOf($taskId)),
-                $input->isAskingForWaits() ? $this->waitActionsOf($input, $taskId) : Optional::create(),
-            );
-
-            return $this->index->of(
-                TaskFiltersData::from([...$input->filters()->toArray(), 'task' => $reader->number]),
-                [$this->readerPage($input, $reader)->part($input->chosenTab())],
-            );
-        } catch (TaskMissing|TaskLocationUnavailable $missing) {
-            throw new NotFoundHttpException(previous: $missing);
-        }
-    }
-
-    /**
-     * The reader, opened at the brief excerpt a search found when the window names one.
-     *
-     * @throws TaskLocationUnavailable
-     */
-    private function readerPage(TaskRequest $input, TaskReaderData $reader): DetailPage
-    {
-        if (! $input->isAskingForExcerpt()) {
-            return $this->layout->page($reader);
-        }
-
-        return $this->layout->pageAtExcerpt($reader, $input->excerpt());
+        return TaskReaderData::fromDetails(
+            $this->tasks->details($taskId, ReadView::Context),
+            $this->actionsOf($taskId),
+            $this->comments->list(new RecordIdentity(Task::linkType(), $taskId), $input->commentsPage()),
+            $this->slots->sectionsIn('tasks.task', 'inspector'),
+            $this->logsOf($input, $taskId),
+            $this->proofsOf($input, $taskId),
+            TaskWaitsData::ofWaits($this->waits->waitsOf($taskId)),
+            $input->isAskingForWaits() ? $this->waitActionsOf($input, $taskId) : Optional::create(),
+        );
     }
 
     private function logsOf(TaskRequest $input, string $taskId): TaskLogsData|Optional

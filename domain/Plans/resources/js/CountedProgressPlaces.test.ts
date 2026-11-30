@@ -47,7 +47,7 @@ describe('counted progress', () => {
         const places = [
             mount(PlanCard, { props: { card, href: '/plans?plan=12' } }),
             mount(PlanReader, {
-                props: { reader: { card, isInsideResults: true, brief: '', outline: { phases: [], phasesAfter: '0' } } as PlanReaderData, selectionMissing: false },
+                props: { reader: { card, isInsideResults: true, brief: '', outline: { phases: [], phasesAfter: '0' } } as PlanReaderData },
             }),
         ];
 
@@ -62,7 +62,7 @@ describe('counted progress', () => {
 
     it('names a started plan with nothing unfinished as ready to finish', () => {
         const reader = mount(PlanReader, {
-            props: { reader: { card, isInsideResults: true, brief: '', outline: { phases: [], phasesAfter: '0' } } as PlanReaderData, selectionMissing: false },
+            props: { reader: { card, isInsideResults: true, brief: '', outline: { phases: [], phasesAfter: '0' } } as PlanReaderData },
         });
 
         expect(reader.text()).toContain('Ready to finish');

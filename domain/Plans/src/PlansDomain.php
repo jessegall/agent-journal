@@ -68,11 +68,8 @@ use Domain\Plans\Http\Controllers\StartPlanController;
 use Domain\Plans\Http\Controllers\SuggestPlanGraphPageController;
 use Domain\Plans\Http\Controllers\UndoPlanGraphPageController;
 use Domain\Plans\Http\Pages\Plans\Partials\PhaseTasksPart;
-use Domain\Plans\Http\Pages\Plans\Partials\PlanWindow;
 use Domain\Plans\Http\Pages\Plans\Phase as PhasePageData;
 use Domain\Plans\Http\Pages\Plans\PhaseBuilder as PhasePageBuilder;
-use Domain\Plans\Http\Pages\Plans\Show as PlanPageData;
-use Domain\Plans\Http\Pages\Plans\ShowBuilder as PlanPageBuilder;
 use Domain\Plans\Http\Pages\Plans\Task as PlanTaskPageData;
 use Domain\Plans\Http\Pages\Plans\TaskBuilder as PlanTaskPageBuilder;
 use Domain\Plans\Http\Pages\Resolvers\TaskPlanSection;
@@ -253,7 +250,6 @@ final class PlansDomain extends Domain implements
     {
         return [
             PhaseTasksPart::class,
-            PlanWindow::class,
         ];
     }
 
@@ -264,7 +260,7 @@ final class PlansDomain extends Domain implements
                 ->key('list')
                 ->title('Plans')
                 ->icon(Icon::Plan)
-                ->controller(PlansController::class)
+                ->controller([PlansController::class, 'index'])
                 ->withWindow(PlansWindow::class, PlansWindowBuilder::class, 'PlansPane.vue')
                 ->finish()
                 ->onHome(20)
@@ -285,12 +281,9 @@ final class PlansDomain extends Domain implements
                 ->key('plan')
                 ->title('Plan')
                 ->icon(Icon::Plan)
-                ->pageType(PlanPageData::class)
-                ->pageBuilder(PlanPageBuilder::class)
-                ->declaredLayout()
+                ->controller([PlansController::class, 'plan'])
                 ->finish()
                 ->at('{plan}')
-                ->inInspector()
                 ->withWindowFields('tab', 'node', 'phase', 'phases_after', 'tasks_after', 'revision')
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('{plan}/cancel', CancelPlanPageController::class, 'cancel-plan')

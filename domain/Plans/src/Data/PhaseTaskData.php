@@ -22,6 +22,7 @@ final class PhaseTaskData extends Data
         public readonly TaskStatus $status,
         public readonly string $stateLabel,
         public readonly bool $hasWaits,
+        public readonly string $url,
     ) {}
 
     public static function ofSummary(TaskSummary $summary, bool $waits): self
@@ -32,6 +33,7 @@ final class PhaseTaskData extends Data
             $summary->status,
             $summary->status->standingWord(),
             $waits,
+            route('tasks.task', ['task' => $summary->number], false),
         );
     }
 }

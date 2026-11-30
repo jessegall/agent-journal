@@ -6,7 +6,6 @@ namespace Domain\Tasks;
 
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
-use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AutoAssignerDefinition;
 use App\Assignments\CandidatesDefinition;
@@ -19,7 +18,6 @@ use App\Concerns\HasStates;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Declarations\PageSlots;
-use App\Http\Components\Component\Component;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Navigation\Contracts\DraftProducerProvider;
 use App\Navigation\Contracts\NavigationProvider;
@@ -73,12 +71,6 @@ use Domain\Tasks\Http\Controllers\RemoveTaskWaitPageController;
 use Domain\Tasks\Http\Controllers\SkipTaskWaitPageController;
 use Domain\Tasks\Http\Controllers\StartTaskPageController;
 use Domain\Tasks\Http\Controllers\TasksController;
-use Domain\Tasks\Http\Pages\Tasks\Partials\TaskGraphPart;
-use Domain\Tasks\Http\Pages\Tasks\Partials\TaskLogsTab;
-use Domain\Tasks\Http\Pages\Tasks\Partials\TaskProofsTab;
-use Domain\Tasks\Http\Pages\Tasks\Partials\TaskWaitsTab;
-use Domain\Tasks\Http\Pages\Tasks\Show as TaskPageData;
-use Domain\Tasks\Http\Pages\Tasks\ShowBuilder as TaskPageBuilder;
 use Domain\Tasks\Http\Windows\TasksWindow;
 use Domain\Tasks\Http\Windows\TasksWindowBuilder;
 use Domain\Tasks\Mcp\Resources\TaskResource;
@@ -128,7 +120,6 @@ final class TasksDomain extends Domain implements
     InternalAssignableContributor,
     LinkRecordProvider,
     McpToolProvider,
-    NativePartProvider,
     NavigationProvider,
     PageProvider,
     PolicyProvider,
@@ -157,21 +148,6 @@ final class TasksDomain extends Domain implements
         return [CommentsDomain::class];
     }
 
-    /**
-     * The native parts a declared page mounts: a plan's task graph, and a task's Waits, Logs and Proofs tabs.
-     *
-     * @return list<class-string<Component>>
-     */
-    public function nativeParts(): array
-    {
-        return [
-            TaskGraphPart::class,
-            TaskLogsTab::class,
-            TaskProofsTab::class,
-            TaskWaitsTab::class,
-        ];
-    }
-
     public function navigation(): array
     {
         return [NavigationItem::page('list', 'Tasks', Icon::Tasks, position: 10)];
@@ -184,7 +160,7 @@ final class TasksDomain extends Domain implements
                 ->key('list')
                 ->title('Tasks')
                 ->icon(Icon::Tasks)
-                ->controller(TasksController::class)
+                ->controller([TasksController::class, 'index'])
                 ->withWindow(TasksWindow::class, TasksWindowBuilder::class, 'TasksPane.vue')
                 ->finish()
                 ->onHome(25)
@@ -195,12 +171,9 @@ final class TasksDomain extends Domain implements
                 ->key('task')
                 ->title('Task')
                 ->icon(Icon::Tasks)
-                ->pageType(TaskPageData::class)
-                ->pageBuilder(TaskPageBuilder::class)
-                ->declaredLayout()
+                ->controller([TasksController::class, 'task'])
                 ->finish()
                 ->at('{task}')
-                ->inInspector()
                 ->withWindowFields('tab', 'section', 'prerequisite_q', 'logs_before', 'proofs_after', 'passage', 'entry')
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('{task}/start', StartTaskPageController::class, 'start')
@@ -239,7 +212,6 @@ final class TasksDomain extends Domain implements
                 TaskResolver::class,
             )
             ->values(
-                TaskGraphPart::class,
                 TaskProgress::class,
                 TaskHistoryPage::class,
                 TaskTransition::class,

@@ -6,7 +6,7 @@ import Dialog from '@library/Dialog';
 import SendNotices from '@library/SendNotices';
 import UnknownOutcomeActions from '@library/UnknownOutcomeActions';
 import OptionCards from '@library/OptionCards';
-import { useWindowReload } from '@library/useWindowQuery';
+import { useRecordQuery } from '@library/useRecordQuery';
 import { assignWork, reassignWork } from '@generated/routes/plans';
 import type { PlanWorkPreviewData } from '@generated/types/plans';
 import { useHostProp } from '@library/hostProp';
@@ -24,7 +24,7 @@ const props = defineProps<{
 const emit = defineEmits<{ close: [] }>();
 
 const pane = useHostProp();
-const reload = useWindowReload();
+const reload = useRecordQuery();
 const chosen = ref<string | null>(null);
 const recipientOptions = computed(() =>
     props.work.recipients.map((option) => ({

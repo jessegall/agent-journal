@@ -6,7 +6,7 @@ import { keyedPost } from '@library/keyedPost';
 import Dialog from '@library/Dialog';
 import SendNotices from '@library/SendNotices';
 import UnknownOutcomeActions from '@library/UnknownOutcomeActions';
-import { useWindowReload } from '@library/useWindowQuery';
+import { useRecordQuery } from '@library/useRecordQuery';
 import { cancelPlan as cancelRoute, finishPlan as finishRoute } from '@generated/routes/plans';
 import type { PlanStatus } from '@generated/types/plans';
 import { useHostProp } from '@library/hostProp';
@@ -25,7 +25,7 @@ const props = defineProps<{
 const emit = defineEmits<{ close: []; refused: [message: string] }>();
 
 const pane = useHostProp();
-const reload = useWindowReload();
+const reload = useRecordQuery();
 const textField = useTemplateRef<InstanceType<typeof Textarea>>('textField');
 const text = ref('');
 const refusal = ref('');

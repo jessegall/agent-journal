@@ -38,7 +38,7 @@ function reader(card: Partial<PlanCardData>, brief: string): PlanReaderData {
 }
 
 function shown(card: Partial<PlanCardData>, brief = 'One line.') {
-    return mount(PlanReader, { props: { reader: reader(card, brief), selectionMissing: false } });
+    return mount(PlanReader, { props: { reader: reader(card, brief) } });
 }
 
 describe('PlanReader', () => {
@@ -68,12 +68,5 @@ describe('PlanReader', () => {
 
     it('says No brief yet for an empty brief', () => {
         expect(shown({ phase: '1' }, '').text()).toContain('No brief yet');
-    });
-
-    it('keeps the missing message without a title', () => {
-        const view = mount(PlanReader, { props: { selectionMissing: true } });
-
-        expect(view.text()).toContain('This plan cannot be shown');
-        expect(view.find('h2').exists()).toBe(false);
     });
 });

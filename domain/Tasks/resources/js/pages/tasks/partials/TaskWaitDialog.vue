@@ -7,7 +7,7 @@ import { keyedPost } from '@library/keyedPost';
 import Dialog from '@library/Dialog';
 import SendNotices from '@library/SendNotices';
 import OptionCards from '@library/OptionCards';
-import { useWindowReload } from '@library/useWindowQuery';
+import { useRecordQuery } from '@library/useRecordQuery';
 import { addWait, removeWait, waiveWait } from '@generated/routes/tasks';
 import type { TaskWaitChoiceData } from '@generated/types/tasks';
 import { useHostProp } from '@library/hostProp';
@@ -25,7 +25,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ close: [] }>();
 
-const reload = useWindowReload();
+const reload = useRecordQuery();
 const pane = useHostProp();
 const reasonField = useTemplateRef<InstanceType<typeof Textarea>>('reasonField');
 const key = ref(crypto.randomUUID());

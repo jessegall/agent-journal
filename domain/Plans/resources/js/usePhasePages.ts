@@ -1,7 +1,7 @@
 import { reactive, watch } from 'vue';
 import type { PhaseTaskData, PhaseTaskPageData } from '@generated/types/plans';
 import { onReconnected } from '@library/retainedPages';
-import { useWindowReload } from '@library/useWindowQuery';
+import { useRecordQuery } from '@library/useRecordQuery';
 
 /**
  * What one phase has shown so far: its rows in order, the cursor of its next page while more follow, the revision
@@ -26,7 +26,7 @@ export function usePhasePages(
     incoming: () => PhaseTaskPageData | undefined,
     namesPhase: boolean,
 ) {
-    const reload = useWindowReload();
+    const reload = useRecordQuery();
     const phases = reactive(new Map<string, PhasePages>());
     const announcement = reactive({ text: '' });
 

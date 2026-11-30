@@ -1,9 +1,14 @@
 ${account.label} · ${account.instance}
+${choice.label} · needs sign-in
 ${diagnostic.code}: ${diagnostic.message}
 ${gathered.length} new outcomes
 ${hit.title}, ${hit.locationLabel}
 ${node.line}: ${node.label}
 ${option.description} ${option.billingNote}
+${shown.label}. ${shown.reason}
+(on an older version): open where it was
+0 ? 'Showing the entries read before the connection was lost.' : 'The logs could not be read.' }}
+0 ? `${logs.waiting.length} new log entries` : '' }}
 01JPAGEREQUESTMESSAGE00000
 1 day
 1 hour
@@ -12,19 +17,29 @@ ${option.description} ${option.billingNote}
 : {{ step.action }} by {{ step.actor }}, project {{ step.projectId ?? 'not recorded' }}
 = range.from && line
 A GitHub repository the journal keeps, or a project folder on a computer, linked to this journal.
+A goal with phases and the tasks in each phase.
 A new agent for it
+A newer version of this draft was saved elsewhere. Your text here is kept: copy it, then refresh to see the newer one.
 A note for it (optional)
+A prerequisite you cannot see
 A private repository needs a connected account:
 A sample run: it shows what the command does and gives no result.
+A task, its state, its log and what it waits on.
+Abandoned
+About the whole record
+About {{ describeRange(text.range) }}
+Abstract
 Access
 Account
 Account of a start
 Accounts
 Activate this bundle
+Active
 Activity
 Activity levels
 Add
 Add a secret
+Add a step
 Add a window
 Add a window…
 Add account
@@ -32,29 +47,44 @@ Add an account
 Add another
 Add as tab
 Add it as a new account
+Add link
+Add one on Accounts
+Add prerequisite
+Add users
 After you authorize {{ chosen.label }}, it sends you back to this journal at a public https address, and this journal has none yet. Set up a tunnel, and Connect comes back here.
+Agent
 Agent pages
 Agent terminal, read only
 Agents in this project
 Alias
+All
 All caught up
+All phases complete
 All projects
 All sources
 All states
 All {{ total }}
 Allow one sample run of this exact line
+Allow writes
 An agent asks a few questions, then drafts it.
+Another driver or account
+Answer
 Answered
 Any
 Anywhere
+Apply
+Approval for another project
 Approve
 Approve a terminal
 Approve only when the terminal shows this same code.
 Approve proposal {{ proposal.number }}
 Approve revision {{ proposal.currentRevision }}
+Approved by {{ decidedText(receipt.decidedById, receipt.decidedByType, receipt.decidedAt) }} (review {{ receipt.editionNumber }})
+Ask for feedback
 Ask for help
 Assign
 Assign an agent
+Attaching files is not available yet
 Attempt
 Audit
 Auto-fix
@@ -63,21 +93,38 @@ Back
 Back to Accounts
 Back to Integrations
 Back to agent chat
+Back to chat
 Before you share
+Block
+Blocked
+Bottleneck
 Breadcrumb
+Brief
 Build
 Cancel
+Cancel plan
 Cancel script
 Cancel sign-in
 Cancel start
 Cancelled
 Cancelling the sign-in…
+Carry the conversation over: the new session first reads this chat and the memories.
+Change the defaults
 Change the last answer
+Change waits
+Changes requested in review {{ changesRequested.editionNumber }}:
+Chat
+Chat layout
 Chats
+Check again
 Check and switch
+Check comment
+Check for more
 Check output restored to the disk
+Check plan
 Check screen
 Check status
+Check task
 Checked reader revision
 Checking
 Checking the new session
@@ -92,23 +139,30 @@ Choose a place
 Choose a profile to read it.
 Choose a project
 Choose a project to see its agents.
+Choose a reaction
+Choose a rule to read it.
 Choose a source
 Choose a source:
 Choose a way to sign in to continue.
 Choose all on {{ machine }}
+Choose an agent to talk to.
 Choose another
 Choose another way
+Choose exact text in the source
 Choose one
 Chosen: {{ describeRange(chosen) }}.
 Classifying a command does not allow it to run.
 Claude Code
 Cleanup at the service
+Clear search
 Cleared
 Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRows }} others.
 Clone
 Clone through
 Close
+Close Log
 Close all
+Close chat
 Close inspector
 Close others
 Close reader
@@ -125,12 +179,17 @@ Command review
 Commands and sessions of {{ binding.projectLabel }} on {{ binding.machineLabel }} stop being accepted at once. The files on that computer stay as they are. A device that is offline now stops when its lease ends.
 Commands, pages and records
 Comment
+Comment on a section
 Comment on the selected lines
+Comment on the selected paragraphs
 Comment on this
 Comment on {{ range }} · “{{ quote }}”
+Comments
+Comments on a record, on the whole of it or on lines of one version of its text, and their public pages.
 Compare code
 Complex coding that needs invention.
 Complex work
+Composer
 Configure a gateway
 Confirm
 Confirm {{ canConfirm ? highlightedLabel : "" }}
@@ -144,28 +203,38 @@ Continue
 Continues on its own
 Contract
 Copy
+Copy all
 Copy code
 Copy failed. Select the link below and copy it yourself.
 Copy link
+Copy my text
 Copy the code the page shows when you are done.
 Copy the command
+Copy the evidence
 Could not load {{ subject }}
 Could not reach the journal for this sign-in. It keeps waiting on the host.
 Couldn't load notifications
 Couldn't refresh notifications
+Current phase
+Current phase {{ card.phase }}
 Dark
+Decline
 Default
 Default for new chats
 Default for new starts
 Delete
+Denied
+Deny
 Detach
 Detail
 Device
 Disable
 Disabled
 Disabling revokes these shares:
+Discard
 Disconnect
 Disconnected. The events below are kept.
+Disconnected. The messages, your place and your draft are kept.
 Dismiss
 Dismissed
 Doc {{ number }} · {{ title }}
@@ -174,9 +243,15 @@ Dock above
 Dock below
 Dock left
 Dock right
+Docked to this chat
+Document actions
+Document text
 Documents
+Documents and reports
+Documents that keep every revision of their text, and reports filed once.
 Domain off
 Done
+Done when
 Download it as a file
 Drafted by {{ agent }}. Nothing is saved until you submit.
 Drafting
@@ -184,8 +259,13 @@ Driver
 Driver menu
 Driver version
 Dropped compared with the rule in use: {{ revision.removedClasses.join(", ") || "none" }}
+Dump files
+Each project changes on its own; the others keep their access.
 Earlier fixes
+Earlier lines are left out.
 Edit
+Edit steps
+Effort
 Effort for new starts
 Email
 End session
@@ -198,6 +278,7 @@ Errors {{ summary.errors }}
 Estimated USD value observed by the journal. It covers only the sessions the journal ran.
 Every host reaches the journal and runs its release, and nothing else needs your attention.
 Everything
+Evidence
 Exact operation
 Examples
 Exceptional work
@@ -206,9 +287,18 @@ Expires
 Expires before
 Expires {{ dateOnly(account.expiresAt) }}
 Failed
+Failures
+Files
 Find
+Find a chat
+Find a chat or an agent
+Find a chat or an agent · ⌥F
+Find a project
 Find a repository
+Find a task
 Find an agent
+Finish plan
+Finished
 First
 Fix
 Fix all {{ summary.fixable }}
@@ -219,8 +309,10 @@ Fixing…
 Float this window
 Floating
 Floating windows
+Focused plan
 Folder connected
 Follow the system color scheme
+Found by search
 From line
 From now on the journal fixes this type of problem without asking and lists it under Fixed for you. It fixes this one now too.
 Full
@@ -231,8 +323,17 @@ General work
 Generate install line
 Give back
 Go back
+Goal
+Goes to
+Graph
+Hand over
+Held by
+Held by {{ holder.name }} ({{ holder.type }}), assignment {{ holder.reference }}
+Helpers
 Hide it until it changes
 Hide pop-ups for now
+Historical approval: the plan changed after review {{ receipt.editionNumber }} approved it.
+History
 Hosted addresses:
 How many run
 How to link a project
@@ -256,15 +357,19 @@ Interrupting
 Invalid settings
 It arrived
 It has no email, so give it a name you'll recognise.
+It has no project. Add one below.
 It is
 It lets the journal
 It never arrived
 It waits on the host until it expires. Resume it from the Accounts header, or cancel it now.
+Its own branch, {{ branch }}, in the project's .journal folder.
 Its web address
 Join ${titleOf(other)}
 Journal
 Journal operation
+Keep it as it is
 Keep me signed in
+Keep the plan as it is
 Keep the sign-in waiting?
 Keep typing
 Keep waiting
@@ -277,6 +382,7 @@ Last contact
 Layout file to import
 Layout name
 Layouts
+Leave
 Leave blank to keep the stored one
 Leave terminal
 Left to spend
@@ -284,19 +390,41 @@ Light
 Link a local project
 Link a project
 Link copied.
+Link to, such as task 7 or plan 3
 Linked
 Linked records
+Links
 Listener port
+Load more
 Load older
 Loading
 Loading notifications…
+Loading projects…
+Loading the conversation…
+Loading the logs
+Loading the proofs
+Loading the technical details
+Loading the waits
+Loading this chat
+Log
+Log entries
+Log line found by search
+Log · {{ agentName }} · newest first
+Logs
+Looking for a better order. Now stays as it is.
+Main agents
 Make default
 Make it the default once it is ready
 Manage agents
 Mark all read
 Mark read
+Members
+Members of this chat
 Menus and lists
 Mermaid
+Message options
+Messages
+Messages you send now wait and go out once the session is verified.
 Model
 Model for new starts
 Module bundles waiting
@@ -304,55 +432,93 @@ More
 More agents
 More could not be read. The rows above are kept.
 More pages
+More phases
+Moves
 Name
 Name of the layout
 Name of the new layout
 Name this account
 Needs sign-in
 Network
+New chat
+New chat · ⌥N
 New compared with the rule in use: {{ revision.addedClasses.join(", ") || "none" }}
+New document
+New entries ({{ logs.waiting.length }})
 New notifications
+New plan
+New report
+New sequence
+New task
 New uses stop at once; the service is told afterwards.
 Next
 Next option
 Next step
+No account is signed in
 No account selected.
 No account: a public repository
 No accounts yet
 No active runtimes.
 No agent works in this project.
+No brief yet
+No chat matches “{{ search.trim() }}”
+No chats here yet
 No connected host runs agents in this place.
+No documents yet
 No endpoint is serving this share.
 No gateway is configured yet.
 No install line was issued in the last 30 days.
 No integrations installed
 No linked record can be shared with it.
 No linked record is shared with it.
+No log entries yet
+No main agent yet: run
 No matches
 No matches in {{ search.within.value.label }}
 No memories yet
+No messages yet
 No module bundle is waiting.
 No output yet. Status {{ part.lifecycle }}, ended by {{ part.end }}.
+No phases yet
+No plan matches these filters.
+No plans yet
 No profiles yet
+No project
 No project is connected yet, so there is nothing to join.
 No project is connected.
+No project matches.
 No projects
 No projects linked yet
+No proofs yet
 No rules
+No rules awaiting review
+No rules yet.
 No run yet.
 No samples
+No sequence runs for this actor.
+No sequences yet
 No settings
 No share matches these filters.
 No share uses this gateway.
 No shares yet.
 No sign-in service has picked this up yet. The journal's sign-in service is not running or cannot reach the journal; start it again and this sign-in continues.
 No sources are available to search.
+No start yet.
+No task matches these filters.
+No task waits for another yet.
+No tasks
+No tasks yet
 No terminal signed in to this folder yet.
 No tunnel is set up
 No window matches
+No worker can take this work now.
 No {{ open.severity === "error" ? "errors" : "warnings" }}. All shows the {{ total }} open.
+No {{ picker.driverLabel.value }} account is connected.
+None
 Normal and up
+Not delivered
 Not filled in yet: {{ revision.missingFields.join(", ") }}
+Not in a plan
 Not in contact yet
 Not run yet.
 Not shared yet
@@ -362,11 +528,19 @@ Nothing is open in this pane.
 Nothing is open. Add a window from the bar above.
 Nothing matches
 Nothing needs you
+Nothing selected
+Nothing waits on you
 Notifications
+Now
 Off
 Offline
 Offline: start the sharing service.
 Older entries
+On Home
+On the whole record: open record
+On {{ text.anchor.versionLabel }}, lines {{ text.anchor.firstLine }}–{{ text.anchor.lastLine }}
+One line about it
+One line saying what it is
 One piece of text, without spaces.
 Only one new {{ driverLabel(shownDriver) }} account signs in at a time. Resume this one, or cancel it and choose again.
 Only text files can be previewed.
@@ -379,22 +553,33 @@ Open a copy
 Open a terminal in
 Open a terminal in the project's folder and run this line.
 Open a window
+Open chats
 Open commands
 Open full file
 Open full run
 Open in the document reader
 Open keyboard help
+Open plan
 Open project
+Open task
 Open terminal
 Open the chat
+Open the conversation
 Open the draft
+Open the output
 Open the {{ label }} sign-in page and sign in.
 Open windows
+Open {{ record.target.label }}
 Open ↗
+Opening the comment's place…
 Operation
 Ordinary
 Other ways to write it: {{ revision.spellings.join(", ") || "none" }}
 Outcome
+Outcome unknown
+Outcome unknown. Check the plan to see whether it started.
+Outcome unknown: the review may or may not have changed.
+Outcome unknown: your comment may or may not have been posted.
 Outcome unknown: {{ unknown }}
 Outcomes
 Output removed
@@ -408,10 +593,20 @@ Paste it
 Paste it below and send it.
 Paste it in a terminal in the project folder. It works once, until {{ timeOfDay(expiresAt) }}.
 Paste preview
+Paused
 Period
+Phase {{ heading.number }}
+Phase {{ phaseNumber }}
+Phases
+Plan
+Plan {{ planNumber }}
+Planned
+Plans
 Pool empty
 Pool too large
 Preferred driver
+Preparing
+Prerequisite
 Presets
 Preview saved; it can be confirmed until
 Preview shortened.
@@ -424,21 +619,38 @@ Private input; it is sent once and kept nowhere
 Privilege change
 Problems
 Process control
+Process ended
+Process failed
+Process started
 Profile
 Profiles
 Progress report
 Project
 Project files
 Projects
+Proofs
 Proposal by {{ proposal.author }}: {{ proposal.state }}, revision {{ proposal.currentRevision }}
+Proposed
 Provider host
 Public address
+Question from {{ askedBy }} · {{ time }}
 Question {{ step + 1 }} of {{ questions.length }}
+Questions an actor asks another in an inbox, open or with options, and their answers.
+React
+Reactions
 Read
 Read before acting on who may use the journal.
+Read before following a sequence.
+Read before keeping memories.
+Read before promising a reminder.
+Read before reading or answering messages.
 Read before running shell commands or reading their output.
 Read before working with agent profiles.
+Read before working with plans.
+Read before working with project rules.
 Read before working with skills.
+Read before working with tasks.
+Read only
 Read screen
 Reader proof
 Reader {{ reader.readerRevisionId }} for revision {{ reader.declarationRevision }}: {{ reader.proofs.length === 0 ? "not checked yet" : reader.proofs.join("; ") }}
@@ -453,8 +665,10 @@ Reading {{ group.label }}
 Reading {{ row.entry.name }}
 Reading, sorting and small chores.
 Ready
+Ready to finish
 Reason
 Reason to retire it
+Recent
 Recheck
 Reconnect
 Reconnecting to the sign-in…
@@ -463,6 +677,7 @@ Record
 Record inspector
 Record type
 Recorded
+Recover
 Redacting the screen before private input…
 Refresh
 Refresh visible windows
@@ -470,15 +685,24 @@ Refused
 Reject
 Release hold
 Releasing control…
+Reload and recompute
+Reminders
+Remove
 Remove account
 Remove stored output ({{ storedBytes }} bytes)
 Removed
+Removed task
 Removing
 Rename
 Replace
 Reply
+Reply to message {{ targetNumber }}
+Replying to “{{ replyingTo.body.slice(0, 80) }}”
+Reports
 Repositories
 Repository address
+Request changes
+Request review
 Request: ${props.detail.request.operation}
 Requesting control…
 Requests
@@ -494,13 +718,18 @@ Retire revision {{ data.activeRevision }}
 Retired
 Retry
 Retry cleanup
+Retry conversation
 Retry file read
 Retry project read
 Retry revoke
 Retry stop
+Retrying
 Return to Settings
 Reveal address
+Review
 Review this proposal
+Review {{ review.reviewNumber }} is open. The plan can't change until it is decided or withdrawn.
+Reviewing
 Revision {{ revision.revision }}: {{ revision.operation }} ({{ revision.owner }})
 Revoke
 Revoke chosen ({{ chosen.size }})
@@ -509,15 +738,20 @@ Revoke terminal access
 Revoked
 Revoked on the server
 Rule in use: {{ data.activeRevision === 0 ? 'none yet' : `revision ${data.activeRevision}` }}
+Rule {{ rule.number }}
 Rules
 Rules it works under
 Rules not available
 Run ${props.runId}
 Run outcome
 Run permitted commands as you in {{ request.projectLabel }} for up to 12 hours
+Run {{ proof.runNumber }}
+Run {{ row.number }}
 Run {{ run.id }}
 Run {{ sample.runId }}: {{ sample.parts.join("; ") }}
 Runs
+Runs when
+Runs when {{ step.runsWhen }} · done when {{ step.doneWhen }}
 Runtimes
 Samples
 Save
@@ -530,29 +764,45 @@ Save the current layout to it
 Saved
 Saved draft
 Saved, but {{ recipientName }} was not told.
+Scope
 Script of ${props.profile}
 Scripts
 Search
 Search again
 Search all
 Search commands, pages and records
+Search documents
+Search for the task to wait for.
+Search plans
 Search results
+Search rules
+Search tasks
 Search windows
 Search {{ key }}
 Searching
 Secrets
+Select text to comment on it.
+Selected task
 Send
 Send Shift+Tab to the agent
+Send a message below to start a conversation, or start a session from the bar.
 Send again
 Send code
+Send feedback to
 Send it
 Send presses Enter on the line; Save and clear keeps it in this tab only and empties the prompt.
 Send privately
 Sent
+Sequences
+Sequences views
+Session
+Session actions
+Session controls for {{ selected.name }}
 Session not verified
 Set up the tunnel
 Setting up
 Settings
+Settled
 Severity
 Share
 Share ${props.preview.rootTitle}
@@ -562,17 +812,26 @@ Share gateways
 Share {{ share.number }} · {{ share.status }}
 Shares
 Shell actions
+Show
 Show again
+Show all plans
 Show all shares
+Show all tasks
+Show bottlenecks
+Show earlier messages
 Show everything
 Show in notifications
 Show its connection
 Show more
+Show more comments
 Show more folders
+Show older
 Show older attempts
+Show older proofs
 Show or hide the sidebar
 Show pop-ups again
 Show problems
+Show retired agents
 Show the account
 Show them again
 Showing earlier results. {{ reason }}
@@ -587,6 +846,7 @@ Signed in
 Signed in as {{ accountIdentity }}.
 Simplest work
 Since {{ clock.format(new Date(problem.since)) }}
+Something to do at a time.
 Sorting a command into kinds does not allow it to run, and a sample run only shows what the command does.
 Source text
 Sources
@@ -595,32 +855,55 @@ Split this pane in two?
 Stacked
 Start
 Start again
+Start asked
+Start chat
 Start choices
+Start clean: the new session reads only the memories, and the chat stays here to read.
+Start of the history
+Start plan
 Start refused
 Started
 Starting
+Starting the agent
+Starting the chat
 Starting the new session
+Starting {{ agent.name }}
+Starts another main agent
 State
 Status
 Status unknown
 Status: {{ part.lifecycle }}, ended by {{ part.end }}
+Step title
+Steps an agent follows one at a time.
 Still running
 Still to do: {{ data.steps.join('; ') }}
 Stop
 Stop failed{{ reason ? `: ${reason}` : "" }}
+Stop replying
 Stop the agent
 Stop this agent? Its unfinished line is not sent.
 Stopping
 Stopping the old session
 Stopping…
 Stops after {{ sample.byteCap }} bytes or {{ sample.secondsCap }} seconds
+Suggest
+Suggested
 Support record
 Support record of {{ binding.projectLabel }} on {{ binding.machineLabel }}
 Switch
+Switch driver
 Switched
 Switching
 System
 Take control
+Taking access away interrupts its turn and stops its session; added access applies once the session ends.
+Task
+Task ${choice.number}
+Task graph
+Task {{ item.number }} · {{ item.title }}
+Task {{ selected.number }}: {{ selected.title }}
+Task {{ task.number }}
+Tasks
 Terminal
 Terminal access
 Terminal access ({{ signIns.length }})
@@ -631,19 +914,26 @@ Terminal sign-in approved
 Terminal sign-in revoked
 Terminal size: {{ view.geometry }}
 Tests and checks
+Text
 That conversation belongs to another agent.
 That conversation is not one this agent can continue.
 That conversation ran in a different workspace. Start a new conversation.
 That conversation ran on another driver; start a new conversation instead.
 That conversation was for other work; start a new conversation instead.
 That item is no longer available.
+That log line is no longer available.
+That passage of the brief is no longer there; search again.
 The address is not available.
 The agent gets the problem, what happened and what was tried in its chat.
+The chat never changes: every message stays, and one line marks the switch.
 The chosen option cannot be read from the screen; refresh or go back.
 The comment was not sent. Your text is kept.
+The conversation
+The conversation product: the chat window, composer, chosen agent and the sources docked in a conversation, built on Core messaging.
 The desk
 The draft is ready. Drafted by {{ draft.agent }}.
 The driver a start chooses first; you can still choose another.
+The driver needs your attention
 The driver's own
 The effort new starts run on this account; the driver's own when none is chosen.
 The gateway provider can see the public address and everything a share shows.
@@ -651,36 +941,60 @@ The journal cannot be reached to check this line is still valid, so it cannot be
 The kind of agent it is.
 The model new starts run on this account; the driver's own when none is chosen.
 The new session failed to start
+The place this comment points at is not available: {{ unavailable.message }}
 The project has no rule of its own yet.
 The project's files could not be read.
+The proofs could not be read.
 The rule in use
 The search could not be completed.
 The service has not confirmed the disconnect yet.
 The source holds Markdown marks (such as ** or a link) that the page shows as formatting.
+The standing project rules every agent is told.
+The suggestion could not be applied. Nothing changed.
+The suggestion could not be made.
 The terminal still has an unfinished line: {{ view.unsentLine }}
 The unfinished line
+The waits could not be read.
+The weighted memories each agent keeps past its context window.
 There are no other agents to assign.
+There is no project yet.
+These tasks could not be read.
 This account must sign in again.
 This browser did not let the journal copy the line. Select the line above and copy it with your keyboard.
+This chat
 This driver cannot run in a container.
 This file is too large to preview.
+This installation has no main agent yet. Run
 This item is unavailable
 This paste has {{ preview.lines }} lines; each line break may run a command in the terminal.
+This phase has no tasks yet.
+This plan has no tasks
+This plan is not among the current results; it stays open until you choose another.
 This profile is retired.
 This project has no place an agent can work in now.
 This project is empty
 This release cannot do {{ release.missingCapabilities.join(', ') }} yet.
+This rule does not exist.
 This run was removed.
 This search expired.
+This sequence has no steps yet.
+This session changed.
 This sign-in is already running
 This terminal request is not available.
 This usually takes a few seconds. You can close this window: the account appears in the list when it is ready.
+This work unit exceeds the 1,000-record limit.
+Title
 To
 To renew it, choose Sign in again on the account.
 Try again
 Try the cleanup again
+Turn failed
 Turn open
+Turn opened
 Turn request
+Turn request failed
+Turn requested
+Turning off the project it works in releases the tasks and plans it holds there.
 Turning off traffic inspection does not hide the content from the provider.
 Type
 Type a command, a page, a task, a document or a file
@@ -699,6 +1013,7 @@ Usage
 Usage unavailable
 Use
 Use the dark color scheme
+Use the defaults
 Use the light color scheme
 Use the terminal
 Use these lines
@@ -706,7 +1021,10 @@ Used for {{ revision.purpose }}; its output is {{ revision.outputRequirement }}
 Verification pending
 Verifying session
 Version control
+Version {{ location.anchor.versionLabel }}, lines {{ location.anchor.firstLine }}–{{ location.anchor.lastLine }}
 Version {{ version }}, lines {{ firstLine }}–{{ lastLine }}
+View prerequisites for task {{ task.number }}
+Wait until {{ agent.name }} finishes its current turn
 Waiting
 Waiting for activity
 Waiting for an answer
@@ -714,98 +1032,151 @@ Waiting for sign-in
 Waiting for the host to confirm the start
 Waiting for the host to confirm the stop
 Waiting for you to finish on the {{ label }} sign-in page…
+Waiting for your choice
+Waits
+Waits changed since this suggestion was made. The comparison is kept.
+Waits on you
+Waive
 Warnings {{ summary.warnings }}
 Watch terminal
 What
+What has to change
+What the added project allows
 What the journal is and how to read and write its records.
 What the line connects
+What you type here goes to {{ agent.name }}. Ctrl+C stops it. To close, press × or click outside.
 When
+When an agent asks you something, its chat shows here.
 Where the request stands
 Where to get it.
 Whether one is reused or a new one starts for each job.
 Who
 Who helps
 Why
+Why you close this draft
 Window menu
 Windows to add
+Withdraw review
 Work it does
+Worker
 Working
+Working on it
+Works in {{ project.label }} itself: its edits and yours are the same files.
+Worktree
 Write
+Write a comment
+Writes
 You can approve once the request is ready for review; a check first needs a checked reader.
 You can change it later from the list.
 You can close this window: the sign-in keeps waiting on the host. Resume it from the Accounts header.
 You can watch this terminal.
+You can't read this task's logs.
+You can't read this task's proofs.
+You have no chat with {{ selected?.name ?? "this agent" }} yet.
+You may not change the waits of this plan.
+Your answer
 Your comment
+Your draft, version {{ draft.version }}, from revision {{ draft.baseRevisionNumber }}.
 Your last answer did not arrive. Paste it again.
 Your last code did not arrive. Paste it again.
 a file the user names on the command line, wherever it lies
 a sharing gateway's program in the host's tool folders
 abandoned
+abstract
 agent terminal
 agent turn
 and run this line.
 approved by {{ signIn.approvedBy }}
 as {{ sample.approvedClasses.join(", ") }}
 at the address an owner enters
+blocked
 build probe
 cancelled
 characters
 classes
 cleared
 connect one in Integrations
+creator
+current" :aria-current="index === current ? 'step' : undefined" :aria-expanded="index
 default for new starts
 depth
+document
 effort
 errors
 executable parts
+execution
 exit %s: %s when %s
 expected
 failed
+finished
 fixable
 fixed
 fixing
+holder
+id
 ignored
+in effect: {{ SETTING_WORDS[row.effective] }}
 in the folder
 in the list.
 in {{ problem.stream }} bytes {{ problem.start }} to {{ problem.end }}:
 is saved as a {{ driverLabel(driver) }} account.
 label
+main
 model
+most recent first
 ms
 no
 no exit code checked yet: every exit counts as a failure
 no grant
 none
 none: the shared provider runs its manifest
+nothing
 now {{ setting.observed ?? 'unknown' }}, next {{ setting.staged ?? 'nothing' }}, asked for {{ setting.requested ?? 'nothing' }}
+number
 open
 open its chat
 operation
+outline
 parts
+phase
+php artisan agents:install
+plan
 probe
 program
 progress
 purpose
+read only
 reader required
 recover
 refused
+report
 revision
 script
 selected
+sequence run {{ run.number }}
 sha256
 shapes
 sign-in probe
 since {{ dateTime(signIn.issuedAt) }}
+started
+state
 succeeded
 the classified command's own file system: its folder, tools and worktree
 the host's own account folders, written by the host tools without the application
 the host's secret file the sign-in runner is given
+the tabs
 title
 to
+to create it.
 tools
+total
+type
 unresolved
 until {{ dateTime(signIn.expiresAt) }}
 warnings
+{{ agent.name }} is idle.
+{{ agent.name }} keeps its session and conversation; its next turn runs on the new model or account.
+{{ agentName }} is working; this stops it.
 {{ completed }} of {{ total }}
 {{ counted(memories.length, "memory", "memories") }} · the number is its weight, heaviest first
 {{ data.name }} is too large to show whole; this is its start.
@@ -813,13 +1184,18 @@ warnings
 {{ entry.status.watchers }} watching
 {{ failure }} Choose fewer lines, or comment on the lines instead of a quote.
 {{ guidedWay }} instead
+{{ holder }} holds a draft at version {{ held.version }}, last saved {{ held.savedAt }}. Recovering keeps this text:
 {{ list.total }} requests
+{{ loaded.length }} docked
 {{ name }} could not be read.
 {{ name }} is a Markdown file.
 {{ name }}'s chat
+{{ onCount }} of {{ projects.length }} on
 {{ output.stream }}: bytes {{ output.startsAt }} to {{ output.size }} of {{ output.size }}
+{{ picker.driverLabel.value }} cannot take this session over, so a new session starts.
 {{ progress.value }}% used
 {{ provider.label }}: start it with
+{{ request.helperName }} · {{ request.project }} on {{ request.machine }} · {{ request.mode === "worktree" ? "its own Git worktree" : "the files directly" }} · {{ request.access }}
 {{ request.script }} step {{ request.scriptStep ?? 0 }}: {{ request.scriptEvidence ?? '' }}
 {{ revision.gatewayKey }} version {{ revision.version }}
 {{ revision.publicOrigin }} through {{ revision.providerHost }}, version {{ revision.executableVersion }}

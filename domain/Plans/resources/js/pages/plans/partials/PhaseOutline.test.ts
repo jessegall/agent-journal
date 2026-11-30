@@ -32,6 +32,7 @@ function tasks(phase: string, from: number, count: number): PhaseTaskPageData['r
         status: 'open',
         stateLabel: 'Open',
         hasWaits: false,
+        url: `/tasks/${phase}${from + index}`,
     })) as PhaseTaskPageData['rows'];
 }
 
@@ -71,7 +72,7 @@ describe('PhaseOutline', () => {
         const rows = view.findAll('ol[aria-label="Tasks of phase 1"] li');
         expect(rows).toHaveLength(60);
         expect(document.activeElement).toBe(rows[50].get('a').element);
-        expect(rows[50].get('a').attributes('href')).toBe('/plans/12?inspect=tasks.task&task=151');
+        expect(rows[50].get('a').attributes('href')).toBe('/tasks/151');
         expect(rows[50].text()).toContain('Task 151 · Task 51 of phase 1');
         expect(view.findAll('ol[aria-label="Tasks of phase 2"] li')).toHaveLength(10);
     });
