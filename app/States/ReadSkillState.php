@@ -19,7 +19,6 @@ use App\Support\Inputs\StopRequested;
 use App\Support\Inputs\ToolFinished;
 use App\Values\AgentText;
 use App\Values\ProvenSkillRead;
-use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -77,10 +76,6 @@ final class ReadSkillState extends AgentState implements UniqueState
      */
     public function instruction(): Option
     {
-        if (! $this->isWaiting()) {
-            return None::create();
-        }
-
         return new Some($this->mustActNow() ? $this->actNowText() : $this->readText());
     }
 
@@ -102,7 +97,7 @@ final class ReadSkillState extends AgentState implements UniqueState
 
     public function onStop(StopRequested $input): Decision
     {
-        if (! $this->isWaiting() || $input->stop->isAfterRefusedStop) {
+        if (! $this->isWaitingOnAgent() || $input->stop->isAfterRefusedStop) {
             return Decision::delegate();
         }
 
@@ -157,14 +152,9 @@ final class ReadSkillState extends AgentState implements UniqueState
         return preg_match(ProvenSkillRead::SKILL_SHOW, trim($input->command->source)) === 1;
     }
 
-    private function isWaiting(): bool
-    {
-        return $this->skillKeys !== [];
-    }
-
     private function mustActNow(): bool
     {
-        return $this->isWaiting() && $this->toolUses >= self::MOST_TOOL_USES;
+        return $this->isWaitingOnAgent() && $this->toolUses >= self::MOST_TOOL_USES;
     }
 
     private function readText(): AgentText

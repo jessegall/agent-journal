@@ -7,6 +7,7 @@ namespace App\Models\Runs;
 use App\CommandRules\Enums\WaitPolicy;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
+use App\Events\Processes\OutputReadAcknowledged;
 use App\Events\Processes\ProcessRunConsumed;
 use App\Events\Processes\ProcessRunLost;
 use App\Events\Processes\ProcessRunMarkedStale;
@@ -286,6 +287,17 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
         $this->stop_reason = $reason;
         $this->stop_requested_at = CarbonImmutable::now();
         $this->markStale("stopped: {$reason}");
+    }
+
+    /**
+     * Notes that someone read the run's output; when it is the actor who runs it, the result it was told of has
+     * reached it.
+     */
+    public function noteReadBy(ActorReference $reader): void
+    {
+        if ($this->isByActor($reader)) {
+            $this->raise(new OutputReadAcknowledged($this->id));
+        }
     }
 
     /**

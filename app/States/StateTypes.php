@@ -39,6 +39,7 @@ final class StateTypes implements StateTypesContract
         ReadSkillState::class,
         ChangeEffortState::class,
         ChangeModelState::class,
+        OutputState::class,
     ];
 
     private StateTypeRegistry|null $registry = null;

@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\States;
+
+use App\Events\Processes\OutputReadAcknowledged;
+use App\Events\Processes\ProcessOutputNumbered;
+use App\Events\Processes\RunOutcomeRecorded;
+use App\Models\Runs\ProcessRun;
+use App\States\Attributes\StateType;
+use App\States\Contracts\Work\DurableState;
+use App\States\Contracts\Work\UniqueSubjectState;
+use App\States\References\SubjectReference;
+use App\States\StartPayloads\OutputStart;
+use App\Support\RecordIdentity;
+use App\Values\AgentText;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * An agent's numbered output that went on past its wait. While it runs the state delegates; once a result is
+ * recorded, or corrected, the agent is told of that revision until it reads the output, and then the state finishes.
+ */
+#[StateType('core.processes.output', schemaVersion: 1)]
+final class OutputState extends AgentState implements DurableState, UniqueSubjectState
+{
+    private int $number = 0;
+
+    /**
+     * The revision of the run's result: 0 while it runs, raised by the first result and by each correction.
+     */
+    private int $revision = 0;
+
+    /**
+     * The revision the agent had been told of when it last read the output.
+     */
+    private int $readRevision = 0;
+
+    private string $result = '';
+
+    private readonly string $runId;
+
+    public function __construct(OutputStart $start)
+    {
+        $this->runId = $start->runId;
+    }
+
+    public function subject(): SubjectReference
+    {
+        return new SubjectReference($this->runId, 0);
+    }
+
+    public function stateSubject(): RecordIdentity
+    {
+        return new RecordIdentity(ProcessRun::linkType(), $this->runId);
+    }
+
+    public function isFinished(): bool
+    {
+        return $this->revision > 0 && $this->readRevision >= $this->revision;
+    }
+
+    public function isWaitingOnAgent(): bool
+    {
+        return $this->revision > $this->readRevision;
+    }
+
+    /**
+     * @return Option<AgentText>
+     */
+    public function instruction(): Option
+    {
+        return new Some(AgentText::of('core.processes.output_ended', [
+            'number' => $this->number,
+            'result' => $this->result,
+        ]));
+    }
+
+    // ----------[ Events ]----------
+
+    public function onProcessOutputNumbered(ProcessOutputNumbered $event): void
+    {
+        if ($event->runId === $this->runId) {
+            $this->number = $event->number;
+        }
+    }
+
+    /**
+     * A result or a correction of it was recorded: the agent is told of this revision, even if it read an earlier.
+     */
+    public function onRunOutcomeRecorded(RunOutcomeRecorded $event): void
+    {
+        if ($event->runId === $this->runId) {
+            $this->revision++;
+            $this->result = $event->result->value;
+        }
+    }
+
+    /**
+     * The agent read the output: the revision it was told of has reached it; a later correction is told again.
+     */
+    public function onOutputReadAcknowledged(OutputReadAcknowledged $event): void
+    {
+        if ($event->runId === $this->runId) {
+            $this->readRevision = $this->revision;
+        }
+    }
+}

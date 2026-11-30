@@ -43,6 +43,7 @@ use ReflectionMethod;
 use Tests\Fixtures\Boundary\Events\Tasks\Events\TaskClosed;
 use Tests\Fixtures\Hooks\AnswerStates;
 use Tests\Fixtures\Hooks\FixedOperationPolicy;
+use Tests\Fixtures\Hooks\FollowInstructionState;
 use Tests\Fixtures\Hooks\HookInputs;
 use Tests\Fixtures\Hooks\InMemoryFrameFactory;
 use Tests\Fixtures\Hooks\InMemoryTasks;
@@ -335,6 +336,17 @@ final class AgentStackTest extends TestCase
         $this->expectException(HandlerAnswerRefused::class);
 
         $stack->answer($this->stop(), TestText::renderer());
+    }
+
+    public function test_only_a_state_that_waits_on_its_agent_is_asked_for_its_instruction(): void
+    {
+        $waiting = new FollowInstructionState(true, 'below');
+        $resting = new FollowInstructionState(false, 'above');
+        $stack = $this->stack($this->ready(), $this->frame('waiting', $waiting), $this->frame('resting', $resting));
+
+        $stack->instruction();
+
+        $this->assertSame([0, 1], [$resting->instructionAsks, $waiting->instructionAsks]);
     }
 
     public function test_the_bottom_state_cannot_finish(): void

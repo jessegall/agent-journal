@@ -81,7 +81,10 @@ final class EvidenceRead extends JournalModel implements ProjectOwned, ReadableM
             return $read;
         }, $ranges);
 
-        return self::insertRows($reads);
+        $inserted = self::insertRows($reads);
+        $run->noteReadBy($reader);
+
+        return $inserted;
     }
 
     // ----------[ Queries ]----------

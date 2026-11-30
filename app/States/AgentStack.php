@@ -146,14 +146,15 @@ final readonly class AgentStack implements HookDecider
     }
 
     /**
-     * The instruction of the top live state that has one.
+     * The instruction of the top live state that waits on its agent; a state that does not wait is never asked.
      *
      * @return Option<AgentText>
      */
     public function instruction(): Option
     {
         foreach (array_reverse($this->frames) as $frame) {
-            $instruction = $frame->isLive() ? $frame->state->instruction() : None::create();
+            $isAsked = $frame->isLive() && $frame->state->isWaitingOnAgent();
+            $instruction = $isAsked ? $frame->state->instruction() : None::create();
 
             if ($instruction->isDefined()) {
                 return $instruction;

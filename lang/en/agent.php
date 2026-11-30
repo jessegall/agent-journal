@@ -137,6 +137,10 @@ return [
     'questions' => [
         'answered' => 'Your question {question} was answered: read the answer with questions_read',
     ],
+    'processes' => [
+        'output_ended' => 'Output {number} has ended with the result {result}: read its output to take the result in.',
+    ],
+
     'messages' => [
         'unread' => 'You have {count} new message(s): read them with messages_read_unread within {left} tool uses',
         'read_now' => 'You have {count} new message(s) and your tool uses are spent: read them now with '

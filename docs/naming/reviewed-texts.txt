@@ -756,3 +756,4 @@ Record
 Expires
 No linked record is shared with it.
 The output disk does not say how much room it has, so a command that can outlast your wait does not start.
+Output {number} has ended with the result {result}: read its output to take the result in.

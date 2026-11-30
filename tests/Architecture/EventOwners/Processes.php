@@ -11,6 +11,7 @@ use App\Events\Processes\EvidenceFoundInvalid;
 use App\Events\Processes\EvidencePermitConsumed;
 use App\Events\Processes\EvidencePermitExpired;
 use App\Events\Processes\OutputChunkCommitted;
+use App\Events\Processes\OutputReadAcknowledged;
 use App\Events\Processes\PartRunCaptured;
 use App\Events\Processes\PartRunCaptureMarked;
 use App\Events\Processes\PartRunDrained;
@@ -150,6 +151,13 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProcessRunStopped('run', 'the user stopped it'),
+    ],
+    OutputReadAcknowledged::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ProcessRun::noteReadBy',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new OutputReadAcknowledged('run'),
     ],
     ProcessOutputNumbered::class => [
         'role' => EventRole::RowFact,
