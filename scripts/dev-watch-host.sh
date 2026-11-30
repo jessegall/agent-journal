@@ -26,7 +26,7 @@ build_binaries() {
     mkdir -p .build/dev/protected
     (cd programs/runner &&
         env CGO_ENABLED=0 GOOS=linux GOARCH="$1" go build -o ../../.build/dev/protected/ \
-            ./cmd/journal-init ./cmd/journal-exec ./cmd/journal-shell ./cmd/journal-hook ./cmd/journal-mcp ./cmd/journal-check ./cmd/journal-runworker)
+            ./cmd/journal-init ./cmd/journal-exec ./cmd/journal-shell ./cmd/journal-hook ./cmd/journal-mcp ./cmd/journal-check)
     touch "$3"
 }
 

@@ -18,8 +18,7 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
     && CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -o /out/journal-shell ./cmd/journal-shell \
     && CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -o /out/journal-hook ./cmd/journal-hook \
     && CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -o /out/journal-mcp ./cmd/journal-mcp \
-    && CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -o /out/journal-check ./cmd/journal-check \
-    && CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -o /out/journal-runworker ./cmd/journal-runworker
+    && CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -o /out/journal-check ./cmd/journal-check
 
 # The agent base every driver image of .docker/drivers builds on: the journal's programs, users and folders, no driver
 # and nothing only one driver reads.
@@ -36,8 +35,6 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,t
 # the start's grant; the image holds no application console.
 COPY --from=protected-start --chown=root:root /out/journal-hook /out/journal-mcp /out/journal-check /opt/journal/bin/
 COPY --from=protected-start --chown=root:root /out/journal-init /out/journal-exec /out/journal-shell /opt/journal/bin/
-# The run custodian, installed switched off: nothing starts it until the container's supervised path is switched on.
-COPY --from=protected-start --chown=root:root /out/journal-runworker /opt/journal/bin/
 # Claude Code takes a shell only by the name bash: the shell bridge under that name hands every command to the executor.
 COPY --from=protected-start --chown=root:root /out/journal-shell /opt/journal/shell/bash
 # Root owns the start programs and the shell bridge, and a session can only run them. Claude Code's managed policy is
@@ -56,13 +53,7 @@ RUN groupadd --gid 10001 journal \
     && groupadd --gid 10003 journal-init \
     && useradd --uid 10003 --gid 10003 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin journal-init \
     && groupadd --gid 10010 journal-work \
-    && usermod --append --groups journal-work journal && usermod --append --groups journal-work journal-tools \
-    && groupadd --gid 10004 journal-run \
-    && useradd --uid 10004 --gid 10004 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin journal-run
-# The run custodian's private socket folder and its spool: its own user alone reaches them.
-RUN mkdir -p /run/journal-runworker /var/lib/journal-runworker \
-    && chown 10004:10004 /run/journal-runworker /var/lib/journal-runworker \
-    && chmod 0700 /run/journal-runworker /var/lib/journal-runworker
+    && usermod --append --groups journal-work journal && usermod --append --groups journal-work journal-tools
 # A new workspace volume takes this folder's owner and mode: the program's user, the shared group, and new files
 # keeping the group.
 RUN mkdir -p /workspace && chown 10001:10010 /workspace && chmod 2770 /workspace

@@ -132,7 +132,6 @@ final readonly class ContainerManifest
             'journal-hook',
             'journal-mcp',
             'journal-check',
-            'journal-runworker',
         ];
 
         $mounts = array_map(
