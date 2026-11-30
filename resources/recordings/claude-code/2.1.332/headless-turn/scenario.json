@@ -5,17 +5,17 @@
     "driver": "claude-code",
     "build": "2.1.332",
     "protocol_digest": "f5ff47fa3e8f07e730c855e48c0da48a0aac9c2e5bd3df71dd0631d7f5c89169",
-    "recorded_at": "2026-11-30T12:18:53+00:00",
+    "recorded_at": "2026-11-30T12:39:25+00:00",
     "exchanges": [
         "01-host-caller-943136f4b29d3eb0",
-        "02-hooks-caller-43eff3e4c8b30c43",
-        "03-hooks-caller-807fb6d249f3178c",
-        "04-agent-caller-43eff3e4c8b30c43",
-        "05-agent-caller-807fb6d249f3178c",
+        "02-hooks-caller-4a123a61ef78d25f",
+        "03-hooks-caller-d3ca9b3da6bfd7a4",
+        "04-agent-caller-4a123a61ef78d25f",
+        "05-agent-caller-d3ca9b3da6bfd7a4",
         "06-docker-daemon",
-        "07-driver-01m8p68qchhvzsyervg22w3wqr",
-        "08-driver-01m8p68qz7wys24r9ffd1drvm7",
-        "09-driver-01m8p68s4s6a4z4qxhneh4jdwp",
-        "10-driver-01m8p6921wsjvf08h72ztwh27x"
+        "07-driver-01m8p7eedsvffq18g8tb8ybszz",
+        "08-driver-01m8p7ef1z4y1dyardy97emjpw",
+        "09-driver-01m8p7egpkhqkxxrwd2dsrhp1z",
+        "10-driver-01m8p7es1046jhayz100km6xsc"
     ]
 }

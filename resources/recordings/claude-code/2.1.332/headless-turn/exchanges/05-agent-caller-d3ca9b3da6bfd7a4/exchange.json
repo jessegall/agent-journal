@@ -1,7 +1,7 @@
 {
     "opening": {
         "wire": "agent",
-        "exchange": "caller-807fb6d249f3178c",
+        "exchange": "caller-d3ca9b3da6bfd7a4",
         "mode": "calls",
         "argv": [],
         "environment": {},
@@ -10,13 +10,13 @@
         "columns": 0,
         "rows": 0,
         "image": null,
-        "openedAt": 1796041116765189,
+        "openedAt": 1796042344261368,
         "ownTerminal": false
     },
     "events": [
         {
             "type": "asked",
-            "at": 1796041116765170,
+            "at": 1796042344261356,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -39,7 +39,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041116770605,
+            "at": 1796042344276722,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -61,7 +61,7 @@
         },
         {
             "type": "asked",
-            "at": 1796041116786190,
+            "at": 1796042344289073,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -84,7 +84,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041116790391,
+            "at": 1796042344291653,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -106,7 +106,7 @@
         },
         {
             "type": "asked",
-            "at": 1796041116801901,
+            "at": 1796042344298001,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -129,7 +129,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041116812391,
+            "at": 1796042344335531,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -151,7 +151,7 @@
         },
         {
             "type": "asked",
-            "at": 1796041116820492,
+            "at": 1796042344346763,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -174,7 +174,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041116823057,
+            "at": 1796042344350757,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -196,7 +196,7 @@
         },
         {
             "type": "asked",
-            "at": 1796041116830025,
+            "at": 1796042344359800,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -219,7 +219,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041116838249,
+            "at": 1796042344369519,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -241,7 +241,7 @@
         },
         {
             "type": "asked",
-            "at": 1796041116845697,
+            "at": 1796042344377474,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -264,7 +264,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041116855139,
+            "at": 1796042344385331,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -286,367 +286,7 @@
         },
         {
             "type": "asked",
-            "at": 1796041119022712,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000029/progress",
-                "query": {},
-                "status": null,
-                "headers": {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                "body": "e30=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "answered",
-            "at": 1796041119031305,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000029/progress",
-                "query": {},
-                "status": 200,
-                "headers": {
-                    "Content-Type": "application/json"
-                },
-                "body": "eyJoYXNfZW5kZWQiOmZhbHNlLCJpc190aW1lZCI6ZmFsc2UsImZvcmVncm91bmRfc2Vjb25kc19sZWZ0IjoxMH0=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "asked",
-            "at": 1796041119497441,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/admissions/00000000000000000000000029",
-                "query": {},
-                "status": null,
-                "headers": {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                "body": "eyJyZXF1ZXN0X2tleSI6IjAxTThQNjk1UUs0NVpEUTQwUzEwU1JOMjhTIn0=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "answered",
-            "at": 1796041119507195,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/admissions/00000000000000000000000029",
-                "query": {},
-                "status": 200,
-                "headers": {
-                    "Content-Type": "application/json"
-                },
-                "body": "eyJydW5faWQiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAyOSIsImV2ZW50X2tleSI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwODgiLCJkaWFsZWN0IjoiYmFzaCIsIndvcmtpbmdfZm9sZGVyIjoiXC93b3Jrc3BhY2UiLCJwbGFuX2RpZ2VzdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwODkiLCJwbGFuIjp7InJvb3QiOnsidHlwZSI6ImNvbW1hbmQiLCJub2RlIjoxLCJjb250ZXh0IjowLCJhcmd2IjpbeyJwaWVjZXMiOlsibHMiXX1dLCJyZWRpcmVjdHMiOltdLCJhc3NpZ25tZW50cyI6W10sImNoaWxkcmVuIjpbXSwiemVybyI6IiIsInBvc2l0aW9uYWwiOltdfSwidHJlZV9kaWdlc3QiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDkwIn0sInN0YXR1cyI6InRvX3J1biJ9",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "asked",
-            "at": 1796041119532383,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000029/events",
-                "query": {},
-                "status": null,
-                "headers": {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDg4IiwiZXZlbnRzIjpbeyJzZXF1ZW5jZSI6MSwidHlwZSI6InBhcnRfcXVldWVkIiwicGFydCI6eyJub2RlIjoxLCJhdHRlbXB0IjoxLCJvcGVyYXRpb24iOiJscyJ9LCJwaWQiOm51bGwsImhvc3QiOm51bGwsImVuZCI6bnVsbCwiY29kZSI6bnVsbCwicmVhc29uIjpudWxsLCJkcmFpbmVkIjpudWxsLCJiZWNhdXNlIjpudWxsfV19",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "answered",
-            "at": 1796041119550162,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000029/events",
-                "query": {},
-                "status": 200,
-                "headers": {
-                    "Content-Type": "application/json"
-                },
-                "body": "eyJhY2NlcHRlZCI6MX0=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "asked",
-            "at": 1796041119559267,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000029/staleness",
-                "query": {},
-                "status": null,
-                "headers": {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDg4In0=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "answered",
-            "at": 1796041119566685,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000029/staleness",
-                "query": {},
-                "status": 200,
-                "headers": {
-                    "Content-Type": "application/json"
-                },
-                "body": "eyJzdGFsZV9yZWFzb24iOiIifQ==",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "asked",
-            "at": 1796041119579589,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000029/events",
-                "query": {},
-                "status": null,
-                "headers": {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDg4IiwiZXZlbnRzIjpbeyJzZXF1ZW5jZSI6MiwidHlwZSI6InBhcnRfc3RhcnRlZCIsInBhcnQiOnsibm9kZSI6MSwiYXR0ZW1wdCI6MSwib3BlcmF0aW9uIjoibHMifSwicGlkIjoyNiwiaG9zdCI6ImNiZjE5M2FlN2VjYiIsImVuZCI6bnVsbCwiY29kZSI6bnVsbCwicmVhc29uIjpudWxsLCJkcmFpbmVkIjpudWxsLCJiZWNhdXNlIjpudWxsfV19",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "answered",
-            "at": 1796041119590701,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000029/events",
-                "query": {},
-                "status": 200,
-                "headers": {
-                    "Content-Type": "application/json"
-                },
-                "body": "eyJhY2NlcHRlZCI6MX0=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "asked",
-            "at": 1796041119600131,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000029/events",
-                "query": {},
-                "status": null,
-                "headers": {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDg4IiwiZXZlbnRzIjpbeyJzZXF1ZW5jZSI6MywidHlwZSI6InBhcnRfZW5kZWQiLCJwYXJ0Ijp7Im5vZGUiOjEsImF0dGVtcHQiOjEsIm9wZXJhdGlvbiI6ImxzIn0sInBpZCI6bnVsbCwiaG9zdCI6bnVsbCwiZW5kIjoiZXhpdGVkIiwiY29kZSI6MCwicmVhc29uIjoiIiwiZHJhaW5lZCI6dHJ1ZSwiYmVjYXVzZSI6bnVsbH1dfQ==",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "answered",
-            "at": 1796041119626208,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000029/events",
-                "query": {},
-                "status": 200,
-                "headers": {
-                    "Content-Type": "application/json"
-                },
-                "body": "eyJhY2NlcHRlZCI6MX0=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "asked",
-            "at": 1796041119636365,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000029/events",
-                "query": {},
-                "status": null,
-                "headers": {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDg4IiwiZXZlbnRzIjpbeyJzZXF1ZW5jZSI6NCwidHlwZSI6InJ1bl9maW5pc2hlZCIsInBhcnQiOm51bGwsInBpZCI6bnVsbCwiaG9zdCI6bnVsbCwiZW5kIjpudWxsLCJjb2RlIjowLCJyZWFzb24iOm51bGwsImRyYWluZWQiOm51bGwsImJlY2F1c2UiOm51bGx9XX0=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "answered",
-            "at": 1796041119670842,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000029/events",
-                "query": {},
-                "status": 200,
-                "headers": {
-                    "Content-Type": "application/json"
-                },
-                "body": "eyJhY2NlcHRlZCI6MX0=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "asked",
-            "at": 1796041119680518,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000029/output/summary",
-                "query": {},
-                "status": null,
-                "headers": {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                "body": "e30=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "answered",
-            "at": 1796041119692107,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000029/output/summary",
-                "query": {},
-                "status": 200,
-                "headers": {
-                    "Content-Type": "application/json"
-                },
-                "body": "eyJsYWJlbCI6ImRpYWdub3N0aWMgb3V0cHV0IiwibW9kZSI6Im5vcm1hbCIsImxpZmVjeWNsZSI6InJ1bm5pbmciLCJwYXJ0cyI6W3sibm9kZSI6MSwiYXR0ZW1wdCI6MSwib3BlcmF0aW9uIjoibHMiLCJsaWZlY3ljbGUiOiJlbmRlZCIsImVuZCI6ImV4aXRlZCIsImNvZGUiOjAsImNhcHR1cmUiOiJjb21wbGV0ZSIsImJ5dGVzIjpbXSwicmVzdWx0Ijp7InR5cGUiOiJ1bmF2YWlsYWJsZSIsIm91dGNvbWUiOm51bGwsInJlY2VpcHRfaWQiOm51bGwsInByb2JsZW1zIjpbIm5vIGFzc2Vzc21lbnQiXX19XX0=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "asked",
-            "at": 1796041123594262,
+            "at": 1796042345915585,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -661,7 +301,7 @@
                     "Content-Type": "application/json",
                     "Accept": "application/json"
                 },
-                "body": "eyJtZXRob2QiOiJ0b29scy9jYWxsIiwicGFyYW1zIjp7Im5hbWUiOiJvdXRwdXRzX3JlYWQiLCJhcmd1bWVudHMiOnsicnVuIjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMjkiLCJwYXJ0IjowLCJzdHJlYW0iOiJtZXJnZWQiLCJyZXF1ZXN0X2tleSI6ImxzLW91dHB1dC1yZWFkLTIwMjYtMTEtMzAtYSJ9LCJfbWV0YSI6eyJjbGF1ZGVjb2RlL3Rvb2xVc2VJZCI6InRvb2x1XzAxVXRhajFFMkhXWWpnQTlhREdNWHB0SCIsInByb2dyZXNzVG9rZW4iOjV9fSwianNvbnJwYyI6IjIuMCIsImlkIjo1fQ==",
+                "body": "eyJtZXRob2QiOiJ0b29scy9jYWxsIiwicGFyYW1zIjp7Im5hbWUiOiJvdmVydmlld19yZWFkIiwiYXJndW1lbnRzIjp7fSwiX21ldGEiOnsiY2xhdWRlY29kZS90b29sVXNlSWQiOiJ0b29sdV8wMVlaNXc4VFhlemJYck1nQVk1SFFYV0QiLCJwcm9ncmVzc1Rva2VuIjo1fX0sImpzb25ycGMiOiIyLjAiLCJpZCI6NX0=",
                 "upgraded": false,
                 "cut": false,
                 "withheld": false
@@ -669,7 +309,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041123609424,
+            "at": 1796042345945806,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -683,7 +323,7 @@
                 "headers": {
                     "Content-Type": "application/json"
                 },
-                "body": "eyJqc29ucnBjIjoiMi4wIiwiaWQiOjUsInJlc3VsdCI6eyJyZXN1bHRUeXBlIjoiY29tcGxldGUiLCJjb250ZW50IjpbeyJ0eXBlIjoidGV4dCIsInRleHQiOiJ7XCJjb2RlXCI6XCJyZWNvcmRfdW5hdmFpbGFibGVcIixcIm1lc3NhZ2VcIjpcIlRoZSByZWNvcmQgZG9lcyBub3QgZXhpc3Qgb3IgaXMgbm90IGF2YWlsYWJsZSB0byB5b3UuXCIsXCJyZXRyeWFibGVcIjpmYWxzZX0ifV0sImlzRXJyb3IiOnRydWUsInN0cnVjdHVyZWRDb250ZW50Ijp7ImNvZGUiOiJyZWNvcmRfdW5hdmFpbGFibGUiLCJtZXNzYWdlIjoiVGhlIHJlY29yZCBkb2VzIG5vdCBleGlzdCBvciBpcyBub3QgYXZhaWxhYmxlIHRvIHlvdS4iLCJyZXRyeWFibGUiOmZhbHNlfSwiX21ldGEiOnsiaW8ubW9kZWxjb250ZXh0cHJvdG9jb2xcL3NlcnZlckluZm8iOnsibmFtZSI6ImpvdXJuYWwiLCJ2ZXJzaW9uIjoiMS4wLjAifX19fQ==",
+                "body": "eyJqc29ucnBjIjoiMi4wIiwiaWQiOjUsInJlc3VsdCI6eyJyZXN1bHRUeXBlIjoiY29tcGxldGUiLCJjb250ZW50IjpbeyJ0eXBlIjoidGV4dCIsInRleHQiOiJ7XCJzdGF0dXNcIjpcIm9rXCIsXCJhZ2VudF9pZFwiOlwiMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMTBcIixcInNlc3Npb25faWRcIjpcIjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDExXCIsXCJzdGFja19zdGF0ZVwiOlwiY29yZS5jbG9zaW5nX3dvcmRzXCIsXCJzZWN0aW9uc1wiOntcInRhc2tzXCI6e1widGl0bGVcIjpcIlRhc2tzIHlvdSBob2xkXCIsXCJjb3VudHNcIjp7XCJoZWxkXCI6MH0sXCJuZXh0X2FjdGlvblwiOntcInRvb2xcIjpcInRhc2tzX2Fzc2lnbmVkXCIsXCJhcmd1bWVudHNcIjp7XCJzdGF0ZXNcIjpbXCJvcGVuXCIsXCJzdGFydGVkXCIsXCJibG9ja2VkXCJdfX19LFwicGxhbnNcIjp7XCJ0aXRsZVwiOlwiUGxhbnMgeW91IGhvbGRcIixcImNvdW50c1wiOntcImhlbGRcIjowfSxcIm5leHRfYWN0aW9uXCI6e1widG9vbFwiOlwicGxhbnNfYXNzaWduZWRcIixcImFyZ3VtZW50c1wiOntcInN0YXRlc1wiOltcInBsYW5uZWRcIixcInJldmlld2luZ1wiLFwic3RhcnRlZFwiLFwicGF1c2VkXCJdfX19LFwicmVwb3J0c1wiOntcInRpdGxlXCI6XCJPcGVuIHJlcG9ydHNcIixcImNvdW50c1wiOntcIm9wZW5cIjowfSxcIm5leHRfYWN0aW9uXCI6e1widG9vbFwiOlwicmVwb3J0c19saXN0XCIsXCJhcmd1bWVudHNcIjp7XCJzdGF0ZVwiOlwiYWN0aXZlXCJ9fX0sXCJydWxlc1wiOntcInRpdGxlXCI6XCJSdWxlcyB0aGF0IGhvbGRcIixcImNvdW50c1wiOntcImFjdGl2ZVwiOjB9LFwibmV4dF9hY3Rpb25cIjp7XCJ0b29sXCI6XCJydWxlc19saXN0XCIsXCJhcmd1bWVudHNcIjp7XCJzdGF0ZVwiOlwiYWN0aXZlXCJ9fX19LFwibmV4dF9hY3Rpb25zXCI6W119In1dLCJpc0Vycm9yIjpmYWxzZSwic3RydWN0dXJlZENvbnRlbnQiOnsic3RhdHVzIjoib2siLCJhZ2VudF9pZCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDEwIiwic2Vzc2lvbl9pZCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDExIiwic3RhY2tfc3RhdGUiOiJjb3JlLmNsb3Npbmdfd29yZHMiLCJzZWN0aW9ucyI6eyJ0YXNrcyI6eyJ0aXRsZSI6IlRhc2tzIHlvdSBob2xkIiwiY291bnRzIjp7ImhlbGQiOjB9LCJuZXh0X2FjdGlvbiI6eyJ0b29sIjoidGFza3NfYXNzaWduZWQiLCJhcmd1bWVudHMiOnsic3RhdGVzIjpbIm9wZW4iLCJzdGFydGVkIiwiYmxvY2tlZCJdfX19LCJwbGFucyI6eyJ0aXRsZSI6IlBsYW5zIHlvdSBob2xkIiwiY291bnRzIjp7ImhlbGQiOjB9LCJuZXh0X2FjdGlvbiI6eyJ0b29sIjoicGxhbnNfYXNzaWduZWQiLCJhcmd1bWVudHMiOnsic3RhdGVzIjpbInBsYW5uZWQiLCJyZXZpZXdpbmciLCJzdGFydGVkIiwicGF1c2VkIl19fX0sInJlcG9ydHMiOnsidGl0bGUiOiJPcGVuIHJlcG9ydHMiLCJjb3VudHMiOnsib3BlbiI6MH0sIm5leHRfYWN0aW9uIjp7InRvb2wiOiJyZXBvcnRzX2xpc3QiLCJhcmd1bWVudHMiOnsic3RhdGUiOiJhY3RpdmUifX19LCJydWxlcyI6eyJ0aXRsZSI6IlJ1bGVzIHRoYXQgaG9sZCIsImNvdW50cyI6eyJhY3RpdmUiOjB9LCJuZXh0X2FjdGlvbiI6eyJ0b29sIjoicnVsZXNfbGlzdCIsImFyZ3VtZW50cyI6eyJzdGF0ZSI6ImFjdGl2ZSJ9fX19LCJuZXh0X2FjdGlvbnMiOltdfSwiX21ldGEiOnsiaW8ubW9kZWxjb250ZXh0cHJvdG9jb2xcL3NlcnZlckluZm8iOnsibmFtZSI6ImpvdXJuYWwiLCJ2ZXJzaW9uIjoiMS4wLjAifX19fQ==",
                 "upgraded": false,
                 "cut": false,
                 "withheld": false
@@ -691,7 +331,7 @@
         },
         {
             "type": "asked",
-            "at": 1796041125650875,
+            "at": 1796042347812558,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -699,14 +339,14 @@
             "rows": 0,
             "call": {
                 "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000041/progress",
+                "path": "/agent/mcp/v1",
                 "query": {},
                 "status": null,
                 "headers": {
                     "Content-Type": "application/json",
                     "Accept": "application/json"
                 },
-                "body": "e30=",
+                "body": "eyJtZXRob2QiOiJ0b29scy9jYWxsIiwicGFyYW1zIjp7Im5hbWUiOiJtZXNzYWdlc19yZWFkX3VucmVhZCIsImFyZ3VtZW50cyI6e30sIl9tZXRhIjp7ImNsYXVkZWNvZGUvdG9vbFVzZUlkIjoidG9vbHVfMDE0dlZGdG9ZUU41MVhMQ3pzcGI1eExxIiwicHJvZ3Jlc3NUb2tlbiI6Nn19LCJqc29ucnBjIjoiMi4wIiwiaWQiOjZ9",
                 "upgraded": false,
                 "cut": false,
                 "withheld": false
@@ -714,7 +354,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041125653896,
+            "at": 1796042347822153,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -722,13 +362,13 @@
             "rows": 0,
             "call": {
                 "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000041/progress",
+                "path": "/agent/mcp/v1",
                 "query": {},
                 "status": 200,
                 "headers": {
                     "Content-Type": "application/json"
                 },
-                "body": "eyJoYXNfZW5kZWQiOmZhbHNlLCJpc190aW1lZCI6ZmFsc2UsImZvcmVncm91bmRfc2Vjb25kc19sZWZ0IjoxMH0=",
+                "body": "eyJqc29ucnBjIjoiMi4wIiwiaWQiOjYsInJlc3VsdCI6eyJyZXN1bHRUeXBlIjoiY29tcGxldGUiLCJjb250ZW50IjpbeyJ0eXBlIjoidGV4dCIsInRleHQiOiJ7XCJjb2RlXCI6XCJpbnZhbGlkX2lucHV0XCIsXCJtZXNzYWdlXCI6XCJUaGUgYXJndW1lbnQgcmVxdWVzdF9rZXkgbXVzdCBiZSB0ZXh0LlwiLFwicmV0cnlhYmxlXCI6ZmFsc2V9In1dLCJpc0Vycm9yIjp0cnVlLCJzdHJ1Y3R1cmVkQ29udGVudCI6eyJjb2RlIjoiaW52YWxpZF9pbnB1dCIsIm1lc3NhZ2UiOiJUaGUgYXJndW1lbnQgcmVxdWVzdF9rZXkgbXVzdCBiZSB0ZXh0LiIsInJldHJ5YWJsZSI6ZmFsc2V9LCJfbWV0YSI6eyJpby5tb2RlbGNvbnRleHRwcm90b2NvbFwvc2VydmVySW5mbyI6eyJuYW1lIjoiam91cm5hbCIsInZlcnNpb24iOiIxLjAuMCJ9fX19",
                 "upgraded": false,
                 "cut": false,
                 "withheld": false
@@ -736,7 +376,7 @@
         },
         {
             "type": "asked",
-            "at": 1796041126101849,
+            "at": 1796042349329556,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -744,14 +384,14 @@
             "rows": 0,
             "call": {
                 "method": "POST",
-                "path": "/agent/processes/admissions/00000000000000000000000041",
+                "path": "/agent/mcp/v1",
                 "query": {},
                 "status": null,
                 "headers": {
                     "Content-Type": "application/json",
                     "Accept": "application/json"
                 },
-                "body": "eyJyZXF1ZXN0X2tleSI6IjAxTThQNjlDNjJWS0VHTjlEQlJNWEVBWkcwIn0=",
+                "body": "eyJtZXRob2QiOiJ0b29scy9jYWxsIiwicGFyYW1zIjp7Im5hbWUiOiJtZXNzYWdlc19yZWFkX3VucmVhZCIsImFyZ3VtZW50cyI6eyJyZXF1ZXN0X2tleSI6InBlbmRpbmctY2hlY2stMjAyNi0xMS0zMC0xIn0sIl9tZXRhIjp7ImNsYXVkZWNvZGUvdG9vbFVzZUlkIjoidG9vbHVfMDE5cTlmenZHTm80bTJYa2pLUk03YU4zIiwicHJvZ3Jlc3NUb2tlbiI6N319LCJqc29ucnBjIjoiMi4wIiwiaWQiOjd9",
                 "upgraded": false,
                 "cut": false,
                 "withheld": false
@@ -759,7 +399,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041126107141,
+            "at": 1796042349355241,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -767,328 +407,13 @@
             "rows": 0,
             "call": {
                 "method": "POST",
-                "path": "/agent/processes/admissions/00000000000000000000000041",
+                "path": "/agent/mcp/v1",
                 "query": {},
                 "status": 200,
                 "headers": {
                     "Content-Type": "application/json"
                 },
-                "body": "eyJydW5faWQiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA0MSIsImV2ZW50X2tleSI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwOTEiLCJkaWFsZWN0IjoiYmFzaCIsIndvcmtpbmdfZm9sZGVyIjoiXC93b3Jrc3BhY2UiLCJwbGFuX2RpZ2VzdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwOTIiLCJwbGFuIjp7InJvb3QiOnsidHlwZSI6ImNvbW1hbmQiLCJub2RlIjoxLCJjb250ZXh0IjowLCJhcmd2IjpbeyJwaWVjZXMiOlsibHMiXX0seyJwaWVjZXMiOlsiLWxhIl19LHsicGllY2VzIjpbIlwvd29ya3NwYWNlIl19XSwicmVkaXJlY3RzIjpbXSwiYXNzaWdubWVudHMiOltdLCJjaGlsZHJlbiI6W10sInplcm8iOiIiLCJwb3NpdGlvbmFsIjpbXX0sInRyZWVfZGlnZXN0IjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA5MyJ9LCJzdGF0dXMiOiJ0b19ydW4ifQ==",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "asked",
-            "at": 1796041126122070,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000041/events",
-                "query": {},
-                "status": null,
-                "headers": {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDkxIiwiZXZlbnRzIjpbeyJzZXF1ZW5jZSI6MSwidHlwZSI6InBhcnRfcXVldWVkIiwicGFydCI6eyJub2RlIjoxLCJhdHRlbXB0IjoxLCJvcGVyYXRpb24iOiJscyJ9LCJwaWQiOm51bGwsImhvc3QiOm51bGwsImVuZCI6bnVsbCwiY29kZSI6bnVsbCwicmVhc29uIjpudWxsLCJkcmFpbmVkIjpudWxsLCJiZWNhdXNlIjpudWxsfV19",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "answered",
-            "at": 1796041126129628,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000041/events",
-                "query": {},
-                "status": 200,
-                "headers": {
-                    "Content-Type": "application/json"
-                },
-                "body": "eyJhY2NlcHRlZCI6MX0=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "asked",
-            "at": 1796041126137117,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000041/staleness",
-                "query": {},
-                "status": null,
-                "headers": {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDkxIn0=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "answered",
-            "at": 1796041126139267,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000041/staleness",
-                "query": {},
-                "status": 200,
-                "headers": {
-                    "Content-Type": "application/json"
-                },
-                "body": "eyJzdGFsZV9yZWFzb24iOiIifQ==",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "asked",
-            "at": 1796041126146470,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000041/events",
-                "query": {},
-                "status": null,
-                "headers": {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDkxIiwiZXZlbnRzIjpbeyJzZXF1ZW5jZSI6MiwidHlwZSI6InBhcnRfc3RhcnRlZCIsInBhcnQiOnsibm9kZSI6MSwiYXR0ZW1wdCI6MSwib3BlcmF0aW9uIjoibHMifSwicGlkIjo0NSwiaG9zdCI6ImNiZjE5M2FlN2VjYiIsImVuZCI6bnVsbCwiY29kZSI6bnVsbCwicmVhc29uIjpudWxsLCJkcmFpbmVkIjpudWxsLCJiZWNhdXNlIjpudWxsfV19",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "answered",
-            "at": 1796041126155446,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000041/events",
-                "query": {},
-                "status": 200,
-                "headers": {
-                    "Content-Type": "application/json"
-                },
-                "body": "eyJhY2NlcHRlZCI6MX0=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "asked",
-            "at": 1796041126163154,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000041/chunks",
-                "query": {},
-                "status": null,
-                "headers": {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDkxIiwiY2h1bmsiOnsicGFydCI6eyJub2RlIjoxLCJhdHRlbXB0IjoxLCJvcGVyYXRpb24iOiJscyJ9LCJzdHJlYW0iOiJzdGRvdXQiLCJvZmZzZXQiOjAsImJ5dGVzIjoiZEc5MFlXd2dOQXBrY25kNGNpMTRjaTE0SURFZ2FtOTFjbTVoYkMxMGIyOXNjeUJxYjNWeWJtRnNMWFJ2YjJ4eklERTJNQ0JPYjNZZ01qa2dNREU2TkRNZ0xncGtjbmQ0Y2kxNGNpMTRJREVnY205dmRDQWdJQ0FnSUNBZ0lDQnliMjkwSUNBZ0lDQWdJQ0FnSUNBZ05pQk9iM1lnTXpBZ01USTZNVGdnTGk0S1pISjNlSEl0ZUhJdGVDQXhJR3B2ZFhKdVlXd3RkRzl2YkhNZ2FtOTFjbTVoYkMxMGIyOXNjeUFnT1RZZ1RtOTJJREl6SURFME9qTXlJQzVqYkdGMVpHVUtMWEozTFhKM0xTMHRMU0F4SUdwdmRYSnVZV3d0ZEc5dmJITWdhbTkxY201aGJDMTBiMjlzY3lBZ016SWdUbTkySURJMElERTVPalV6SUM1cGMyOXNZWFJwYjI0dGJXRnlhMlZ5Q21SeWQzaHlMWGh5TFhnZ01TQnFiM1Z5Ym1Gc0xYUnZiMnh6SUdwdmRYSnVZV3d0ZEc5dmJITWdJRFkwSUU1dmRpQXlPU0F3TVRvME15QXVhbTkxY201aGJBbz0ifX0=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "answered",
-            "at": 1796041126183655,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000041/chunks",
-                "query": {},
-                "status": 200,
-                "headers": {
-                    "Content-Type": "application/json"
-                },
-                "body": "eyJzdG9yZWQiOjMzOH0=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "asked",
-            "at": 1796041126194134,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000041/events",
-                "query": {},
-                "status": null,
-                "headers": {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDkxIiwiZXZlbnRzIjpbeyJzZXF1ZW5jZSI6MywidHlwZSI6InBhcnRfZW5kZWQiLCJwYXJ0Ijp7Im5vZGUiOjEsImF0dGVtcHQiOjEsIm9wZXJhdGlvbiI6ImxzIn0sInBpZCI6bnVsbCwiaG9zdCI6bnVsbCwiZW5kIjoiZXhpdGVkIiwiY29kZSI6MCwicmVhc29uIjoiIiwiZHJhaW5lZCI6dHJ1ZSwiYmVjYXVzZSI6bnVsbH1dfQ==",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "answered",
-            "at": 1796041126212857,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000041/events",
-                "query": {},
-                "status": 200,
-                "headers": {
-                    "Content-Type": "application/json"
-                },
-                "body": "eyJhY2NlcHRlZCI6MX0=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "asked",
-            "at": 1796041126220531,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000041/events",
-                "query": {},
-                "status": null,
-                "headers": {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDkxIiwiZXZlbnRzIjpbeyJzZXF1ZW5jZSI6NCwidHlwZSI6InJ1bl9maW5pc2hlZCIsInBhcnQiOm51bGwsInBpZCI6bnVsbCwiaG9zdCI6bnVsbCwiZW5kIjpudWxsLCJjb2RlIjowLCJyZWFzb24iOm51bGwsImRyYWluZWQiOm51bGwsImJlY2F1c2UiOm51bGx9XX0=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "answered",
-            "at": 1796041126247164,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000041/events",
-                "query": {},
-                "status": 200,
-                "headers": {
-                    "Content-Type": "application/json"
-                },
-                "body": "eyJhY2NlcHRlZCI6MX0=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "asked",
-            "at": 1796041126256092,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000041/output/summary",
-                "query": {},
-                "status": null,
-                "headers": {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                "body": "e30=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "answered",
-            "at": 1796041126262786,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000041/output/summary",
-                "query": {},
-                "status": 200,
-                "headers": {
-                    "Content-Type": "application/json"
-                },
-                "body": "eyJsYWJlbCI6ImRpYWdub3N0aWMgb3V0cHV0IiwibW9kZSI6Im5vcm1hbCIsImxpZmVjeWNsZSI6InJ1bm5pbmciLCJwYXJ0cyI6W3sibm9kZSI6MSwiYXR0ZW1wdCI6MSwib3BlcmF0aW9uIjoibHMiLCJsaWZlY3ljbGUiOiJlbmRlZCIsImVuZCI6ImV4aXRlZCIsImNvZGUiOjAsImNhcHR1cmUiOiJjb21wbGV0ZSIsImJ5dGVzIjp7InN0ZG91dCI6MzM4fSwicmVzdWx0Ijp7InR5cGUiOiJ1bmF2YWlsYWJsZSIsIm91dGNvbWUiOm51bGwsInJlY2VpcHRfaWQiOm51bGwsInByb2JsZW1zIjpbIm5vIGFzc2Vzc21lbnQiXX19XX0=",
+                "body": "eyJqc29ucnBjIjoiMi4wIiwiaWQiOjcsInJlc3VsdCI6eyJyZXN1bHRUeXBlIjoiY29tcGxldGUiLCJjb250ZW50IjpbeyJ0eXBlIjoidGV4dCIsInRleHQiOiJ7XCJzdGF0dXNcIjpcIm9rXCIsXCJtZXNzYWdlc1wiOntcIm1lc3NhZ2VzXCI6W119LFwibmV4dF9hY3Rpb25zXCI6W119In1dLCJpc0Vycm9yIjpmYWxzZSwic3RydWN0dXJlZENvbnRlbnQiOnsic3RhdHVzIjoib2siLCJtZXNzYWdlcyI6eyJtZXNzYWdlcyI6W119LCJuZXh0X2FjdGlvbnMiOltdfSwiX21ldGEiOnsiaW8ubW9kZWxjb250ZXh0cHJvdG9jb2xcL3NlcnZlckluZm8iOnsibmFtZSI6ImpvdXJuYWwiLCJ2ZXJzaW9uIjoiMS4wLjAifX19fQ==",
                 "upgraded": false,
                 "cut": false,
                 "withheld": false
