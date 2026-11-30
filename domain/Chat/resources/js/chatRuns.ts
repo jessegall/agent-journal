@@ -5,6 +5,7 @@ const labels = {
   start: { active: "Starting the agent", done: "Started the agent", failed: "The agent did not start" },
   turn: { active: "Opening a turn", done: "Opened a turn", failed: "The turn did not open" },
   end: { active: "Ending the session", done: "Ended the session", failed: "The session did not end" },
+  interrupt: { active: "Stopping the turn", done: "Stopped the turn", failed: "The turn did not stop" },
 };
 
 type RunType = keyof typeof labels;
@@ -22,6 +23,10 @@ export type ChatRun = {
 function typeOf(line: AgentLogLineData, previous: RunType): RunType {
   if (line.type === "start-ended") {
     return "end";
+  }
+
+  if (line.type === "turn-interrupted") {
+    return "interrupt";
   }
 
   if (line.type.startsWith("turn-")) {
@@ -54,6 +59,10 @@ function stateOf(type: RunType, line: AgentLogLineData, session: SessionActivity
   return line.isFailure && (type !== "start" || line.type === "abandoned") ? "failed" : "done";
 }
 
+export function isSessionMark(run: ChatRun): boolean {
+  return run.type === "end" || run.type === "interrupt";
+}
+
 export function chatRuns(lines: AgentLogLineData[], session: SessionActivityStatus): ChatRun[] {
   const groups: { type: RunType; lines: AgentLogLineData[] }[] = [];
 
@@ -62,7 +71,7 @@ export function chatRuns(lines: AgentLogLineData[], session: SessionActivityStat
     const type = typeOf(line, previous?.type ?? "start");
     const opensTurn = line.type === "turn-requested" && previous?.lines.at(-1)?.type === "turn-opened";
 
-    if (previous?.type === type && !opensTurn) {
+    if (previous?.type === type && !opensTurn && type !== "interrupt") {
       previous.lines.push(line);
     } else {
       groups.push({ type, lines: [line] });

@@ -33,6 +33,8 @@ use App\Processes\RunnerCapability;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\SelectedProject;
 use App\Projects\ServedEnvironment;
+use App\Sessions\Contracts\SessionPolicyReader;
+use App\States\StackAccess;
 use App\Support\ActorReference;
 use App\Support\StackTransaction;
 use App\Support\Syntax\TreeParser;
@@ -76,6 +78,8 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         private StackTransaction $transaction,
         private CurrentProject $currentProject,
         private ForegroundDeadline $deadline,
+        private StackAccess $stack,
+        private SessionPolicyReader $sessionPolicies,
     ) {}
 
     public function admit(
@@ -87,12 +91,20 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         $tree = $this->syntax->parse($line, $dialect);
 
         if ($this->currentProject->selection()->isForUnassignedAgent()) {
-            return $this->refused(
-                AdmissionRefusalCode::RunnerUnavailable,
-                $tree,
-                AgentText::of('core.shell.no_project_on_host'),
-                AgentText::of('core.shell.choose_project'),
-            );
+            $sessionId = $this->stack->target()->sessionId;
+
+            if (! $this->sessionPolicies->isFrozenFor($sessionId)
+                || ! $this->sessionPolicies->policyFor($sessionId)->runsInOwnContainer()) {
+                return $this->refused(
+                    AdmissionRefusalCode::RunnerUnavailable,
+                    $tree,
+                    AgentText::of('core.shell.no_project_on_host'),
+                    AgentText::of('core.shell.choose_project'),
+                );
+            }
+
+            $scratch = $this->sessionPolicies->policyFor($sessionId)->execution->folderOf(null);
+            $context = $context->inScratch($scratch);
         }
 
         $this->projects->assertFolderAllowed($context->workingFolder);
@@ -206,6 +218,11 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         ExecutionContext $context,
     ): AdmissionRefusal|null {
         foreach ($classification->parts as $part) {
+            if ($part->outputRequirement() === OutputRequirement::Full
+                && $this->currentProject->selection()->isForUnassignedAgent()) {
+                return $this->needsProject(AdmissionRefusalCode::CommandRefused, $tree, $part);
+            }
+
             if (! $part->isKnown()) {
                 if ($this->currentProject->selection()->isForUnassignedAgent()) {
                     return $this->needsProject(AdmissionRefusalCode::CommandUnknown, $tree, $part);
@@ -374,7 +391,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             $stored = $this->transaction->run(fn () => ProcessRun::create($actor, new RunAdmission(
                 $requestKey,
                 RunMode::Normal,
-                $this->selected->find()->id,
+                $this->currentProject->selection()->isForUnassignedAgent() ? null : $this->selected->find()->id,
                 hash('sha256', $tree->source),
                 $tree->dialect,
                 $this->rules->registry()->revision(),

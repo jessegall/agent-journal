@@ -6,17 +6,15 @@ import CreationDialog from '@library/CreationDialog';
 import EmptyState from '@library/EmptyState';
 import ListReaderLayout from '@library/ListReaderLayout';
 import ListRow from '@library/ListRow';
-import ListSearch from '@library/ListSearch';
 import PageHeader from '@library/PageHeader';
 import StateBadge from '@library/StateBadge';
 import { useListQuery } from '@library/useListQuery';
-import { createDocument, createReport, document as documentRoute, report as reportRoute } from '@generated/routes/documents';
+import { createDocument, createReport, document as documentRoute, library, report as reportRoute } from '@generated/routes/documents';
 import type { DocumentsPage, LibraryList, LibraryRow, PublicationCard } from '@generated/types/documents';
 import DocumentActions from './partials/DocumentActions.vue';
 
 /**
- * The library: documents and reports by search, a document or report opening on its own page. Show more adds the next
- * rows below the ones shown.
+ * The library lists documents and reports, with the selected record beside the list.
  */
 const props = defineProps<{
     filters: DocumentsPage['filters'];
@@ -24,6 +22,7 @@ const props = defineProps<{
     documents: DocumentsPage['documents'];
     reports: DocumentsPage['reports'];
     canDraft: DocumentsPage['canDraft'];
+    shown: DocumentsPage['shown'];
 }>();
 const { visit } = useListQuery();
 
@@ -42,12 +41,12 @@ function rowsOf(list: LibraryList | null | undefined, kind: Shown['kind']): Show
 }
 
 // A read that went on from a cursor adds its rows to the ones shown; any other read shows its own.
-const shown = ref<Shown[]>([...rowsOf(props.documents, 'doc'), ...rowsOf(props.reports, 'report')]);
+const rows = ref<Shown[]>([...rowsOf(props.documents, 'doc'), ...rowsOf(props.reports, 'report')]);
 watch(
     () => [props.documents, props.reports] as const,
     ([documents, reports]) => {
         const read = [...rowsOf(documents, 'doc'), ...rowsOf(reports, 'report')];
-        shown.value = props.filters.after === null ? read : [...shown.value, ...read];
+        rows.value = props.filters.after === null ? read : [...rows.value, ...read];
     },
 );
 
@@ -63,15 +62,31 @@ function summaryOf(card: PublicationCard): string {
     return card.excerpt !== undefined && card.foundIn !== undefined ? `${card.foundIn}: ${card.excerpt}` : card.abstract;
 }
 
-function hrefOf(item: Shown): string {
-    return item.kind === 'doc' ? documentRoute.url(item.row.card.number) : reportRoute.url(item.row.card.number);
+function libraryQuery() {
+    return {
+        type: props.type,
+        attention: props.filters.attention,
+        query: props.filters.query,
+        page: props.filters.page,
+        revisions: Number(props.filters.revisions),
+    };
+}
+
+function readUrl(item: Shown): string {
+    return library.url({ query: {
+        ...libraryQuery(),
+        [item.kind === 'doc' ? 'document' : 'report']: item.row.card.number,
+    } });
 }
 </script>
 
 <template>
-    <ListReaderLayout narrow-shows="list">
+    <ListReaderLayout
+        :narrow-shows="shown ? 'reader' : 'list'"
+        :back="{ href: library.url({ query: libraryQuery() }), label: 'Documents' }"
+    >
         <template #top>
-            <PageHeader title="Documents">
+            <PageHeader title="Documents" :count="(documents?.total ?? 0) + (reports?.total ?? 0)">
                 <template #actions>
                     <CreationDialog
                         label="New document"
@@ -93,27 +108,22 @@ function hrefOf(item: Shown): string {
                     />
                 </template>
             </PageHeader>
-            <ListSearch
-                label="Search documents"
-                :words="filters.query ?? ''"
-                @search="(words) => visit({ query: words, after: null, page: null })"
-            />
         </template>
         <template #list>
-            <template v-if="shown.length === 0 && (filters.query ?? '') !== ''">
+            <template v-if="rows.length === 0 && (filters.query ?? '') !== ''">
                 <EmptyState :title="`Nothing matches &quot;${filters.query}&quot;.`">
                     <Button size="small" @click="visit({ query: null, after: null })">Clear search</Button>
                 </EmptyState>
             </template>
-            <template v-else-if="shown.length === 0">
+            <template v-else-if="rows.length === 0">
                 <EmptyState title="No documents yet" text="Designs, plans and notes that you and the agents write are kept here." icon="docs" />
             </template>
             <template v-else>
                 <ul role="list" data-library>
-                    <template v-for="item in shown" :key="item.row.card.id">
+                    <template v-for="item in rows" :key="item.row.card.id">
                         <li class="flex items-center">
-                            <Link :href="hrefOf(item)" class="block flex-1" preserve-scroll>
-                                <ListRow variant="two" opens :data-library-row="`${item.kind}-${item.row.card.number}`">
+                            <Link :href="readUrl(item)" class="block flex-1" :only="['shown']" preserve-scroll preserve-state>
+                                <ListRow variant="two" opens :selected="shown?.id === item.row.card.id" :data-library-row="`${item.kind}-${item.row.card.number}`">
                                     <template #title>{{ item.kind }} {{ item.row.card.number }} · {{ item.row.card.title }}</template>
                                     <template #subline>{{ summaryOf(item.row.card) }}</template>
                                     <template #trail>
@@ -131,7 +141,19 @@ function hrefOf(item: Shown): string {
             </template>
         </template>
         <template #reader>
-            <EmptyState title="Nothing selected" />
+            <article v-if="shown" class="flex flex-col gap-3 p-4" data-library-reader>
+                <PageHeader :title="shown.title">
+                    <template #actions>
+                        <Button
+                            :href="'revision' in shown ? documentRoute.url(shown.number) : reportRoute.url(shown.number)"
+                            size="small"
+                        >Open full record</Button>
+                    </template>
+                </PageHeader>
+                <p>{{ shown.abstract }}</p>
+                <div class="whitespace-pre-wrap [overflow-wrap:anywhere]">{{ shown.body }}</div>
+            </article>
+            <EmptyState v-else title="Nothing selected" />
         </template>
     </ListReaderLayout>
 </template>

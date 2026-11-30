@@ -27,6 +27,8 @@ const props = defineProps<{
     fresh: boolean;
 }>();
 
+const emit = defineEmits<{ issued: [] }>();
+
 type IssuedLine = {
     installLine: string;
     expiresAt: string;
@@ -130,9 +132,13 @@ function generate(): void {
         { issuanceKey, ...targetBody(), ...replacing },
         crypto.randomUUID(),
         {
-            onAccepted: (flash) =>
-                (issued.value =
-                    (flash.issuedLine as IssuedLine | undefined) ?? null),
+            onAccepted: (flash) => {
+                issued.value = (flash.issuedLine as IssuedLine | undefined) ?? null;
+
+                if (issued.value !== null) {
+                    emit('issued');
+                }
+            },
             onRefused: (reason) => (refusal.value = reason),
             onUncertain: () =>
                 (refusal.value =

@@ -14,7 +14,10 @@ use App\Models\Accounts\ActiveAccount;
 use App\Models\Profiles\Profile;
 use App\Policies\ProfileAdministrationPolicy;
 use App\Sessions\Contracts\ProfileResolver;
+use App\Values\DriverFamily;
+use App\Values\ProfileBase;
 use App\Values\ProfileKey;
+use App\Values\ProfileSnapshot;
 
 /**
  * The accounts the owner may choose for a start of one driver, read under the authority the start itself needs, so
@@ -30,9 +33,39 @@ final readonly class StartAccounts implements StartAccountsContract
 
     public function forProfileStart(string $driver, string $profileKey): EligibleAccountsData
     {
-        $accounts = $this->forDriver($driver);
-        $profile = $this->profiles->snapshotFor(ProfileKey::from($profileKey));
-        $family = $this->drivers->family($driver);
+        return $this->forFamilyAndProfile(
+            $this->drivers->family($driver),
+            $this->profiles->snapshotFor(ProfileKey::from($profileKey)),
+        );
+    }
+
+    public function forNewChat(): array
+    {
+        if (! $this->isNewChatReady()) {
+            return [];
+        }
+
+        $profile = $this->profiles->snapshotFor($this->mainAgentKey());
+
+        return array_map(
+            fn (DriverFamily $family) => $this->forFamilyAndProfile($family, $profile),
+            $this->drivers->families(),
+        );
+    }
+
+    public function isNewChatReady(): bool
+    {
+        return $this->profiles->has($this->mainAgentKey());
+    }
+
+    private function mainAgentKey(): ProfileKey
+    {
+        return ProfileKey::from(ProfileBase::mainAgent()->key);
+    }
+
+    private function forFamilyAndProfile(DriverFamily $family, ProfileSnapshot $profile): EligibleAccountsData
+    {
+        $accounts = $this->forDriver($family->key);
 
         return EligibleAccountsData::from([
             'driver' => $accounts->driver,

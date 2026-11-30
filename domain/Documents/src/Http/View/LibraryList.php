@@ -21,5 +21,6 @@ final class LibraryList extends Data
         #[DataCollectionOf(LibraryRow::class)]
         public readonly array $rows,
         public readonly string|null $next,
+        public readonly int $total,
     ) {}
 }

@@ -10,8 +10,12 @@ use App\CommandRules\Enums\AdmissionRefusalCode;
 use App\Models\CommandRules\CommandRequest;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
+use App\Models\Sessions\SessionPolicy;
 use App\Processes\Enums\ShellDialect;
 use App\Projects\Values\NoProject;
+use App\Sessions\Values\FrozenWorkspace;
+use App\Sessions\Values\StartPolicy;
+use App\Support\HelperMounts;
 use App\Values\AdmissionRefusal;
 use App\Values\ExecutionContext;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -65,6 +69,8 @@ final class RunnerCapabilityTest extends TestCase
         yield 'a lowered sh -c' => ["sh -c 'echo a; echo b'", 2];
 
         yield 'a command substitution' => ['echo $(echo inner)', 2];
+
+        yield 'describe the working folder and user' => ['pwd && ls . && whoami', 3];
     }
 
     #[DataProvider('demonstrations')]
@@ -92,6 +98,30 @@ final class RunnerCapabilityTest extends TestCase
         $this->assertSame('core.shell.no_project_on_host', $host->reason->key);
         $this->assertSame(0, ProcessRun::query()->withoutGlobalScopes()->count());
         $this->assertSame(0, CommandRequest::query()->withoutGlobalScopes()->count());
+    }
+
+    public function test_a_contained_agent_with_no_project_has_global_runs_in_scratch(): void
+    {
+        config(['journal.processes.runner' => true]);
+        $start = $this->journal->signedStart('Scratch', project: new NoProject());
+        SessionPolicy::create(
+            $start->session,
+            FrozenWorkspace::ofAgent($start->agent),
+            StartPolicy::mainInContainer('scratch-image'),
+        );
+        $start->startRequest($this->app);
+        $admissions = $this->journal->service(ShellAdmission::class);
+        $context = ExecutionContext::inFolder('/workspace');
+        $line = 'pwd && ls -la';
+
+        $first = $admissions->admit($line, ShellDialect::Bash, $context, 'scratch-line');
+        $this->assertTrue($first->isAllowed());
+        $run = ProcessRun::query()->findOrFail($first->runId());
+        $this->assertTrue($run->projectOwner()->isGlobal());
+        $this->assertSame(HelperMounts::SCRATCH_FOLDER, $run->working_folder);
+
+        $repeat = $admissions->admit($line, ShellDialect::Bash, $context, 'scratch-line');
+        $this->assertSame($run->id, $repeat->runId());
     }
 
     private function admit(string $line): Admission

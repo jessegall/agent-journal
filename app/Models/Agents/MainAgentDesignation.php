@@ -73,6 +73,11 @@ final class MainAgentDesignation extends JournalModel implements ReadableModel
         return Option::fromValue($agentId);
     }
 
+    public static function resolveDesignatedProfileKey(): string|null
+    {
+        return self::query()->with('agent')->first()?->agent->profile_key;
+    }
+
     public static function isDesignated(): bool
     {
         return self::query()->exists();

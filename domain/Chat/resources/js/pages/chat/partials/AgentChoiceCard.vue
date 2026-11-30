@@ -164,9 +164,9 @@ function changeDefaults(): void {
         </ListBox>
         <template v-if="entry !== undefined">
           <div class="space-y-2 border-t border-line px-3 py-2.5">
-            <div class="flex items-center gap-2">
-              <span class="w-12 text-meta text-text-3">Model</span>
-              <SegmentedControl v-model="model" label="Model" :items="models" data-agent-model />
+            <div class="flex items-start gap-2">
+              <span class="w-12 flex-none pt-1.5 text-meta text-text-3">Model</span>
+              <SegmentedControl v-model="model" label="Model" :items="models" class="min-w-0 flex-wrap" data-agent-model />
             </div>
             <div class="flex items-center gap-2">
               <span class="w-12 text-meta text-text-3">Effort</span>

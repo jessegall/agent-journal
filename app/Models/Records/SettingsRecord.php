@@ -75,6 +75,13 @@ final class SettingsRecord extends JournalModel implements ReadableModel
 
     // ----------[ Queries ]----------
 
+    public static function storageIsReady(): bool
+    {
+        $record = new self();
+
+        return $record->getConnection()->getSchemaBuilder()->hasTable($record->getTable());
+    }
+
     /**
      * The owner's record, read for the runtime of the whole installation and not for any one actor; none while the
      * owner has never stored an override.

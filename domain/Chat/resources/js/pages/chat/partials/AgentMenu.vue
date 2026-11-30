@@ -113,12 +113,12 @@ function endSession(): void {
 </script>
 
 <template>
-<div class="relative">
+<div class="relative min-w-0 max-w-full">
   <Button
     variant="bare"
     ref="trigger"
     type="button"
-    class="flex items-center gap-2.5 rounded-field py-[3px] pr-1.5 pl-[3px] text-left hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
+    class="flex max-w-full items-center gap-2.5 rounded-field py-[3px] pr-1.5 pl-[3px] text-left hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
     aria-haspopup="dialog"
     :aria-expanded="isOpen"
     data-agent-menu-trigger

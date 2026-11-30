@@ -22,7 +22,7 @@ const emit = defineEmits<{ close: []; started: [agentId: string] }>();
 
 const TITLE_MAXIMUM = 120;
 
-const { viewer } = useAppContext();
+const { viewer, startAccounts } = useAppContext();
 const viewerId = viewer.value.id ?? "guest";
 const choice = useStartDriverChoice(() => takeNewChatDraft(viewerId));
 const title = ref("");
@@ -37,6 +37,7 @@ let requestId = newRequestId();
  * Why Start cannot run yet, the one guard Start, every shortcut and its tooltip read; none when it can.
  */
 const notReady = computed<string | null>(() => {
+  if (startAccounts.value.length === 0) return "The host is still setting up the main agent profile.";
   if (choice.choice() === null) return "Choose a signed-in account, a model and an effort.";
   if (location.value === null) return null;
   if (location.value.refusal !== null) return location.value.refusal;
@@ -164,7 +165,12 @@ function startFromAnywhere(event: KeyboardEvent): void {
         <div class="flex items-start gap-3 py-2.5" data-new-chat-row="agent">
           <span class="w-16 flex-none pt-1.5 text-small text-text-3">Agent</span>
           <div class="min-w-0 flex-1">
-            <template v-if="choice.startable.value.length === 0">
+            <template v-if="startAccounts.length === 0">
+              <p role="status" class="text-small text-text-3" data-profile-setup>
+                The host is still setting up the main agent profile.
+              </p>
+            </template>
+            <template v-else-if="choice.startable.value.length === 0">
               <div class="flex items-center gap-2.5" data-no-account>
                 <Icon name="users" :size="14" />
                 <b class="text-title font-medium text-text">No account is signed in</b>

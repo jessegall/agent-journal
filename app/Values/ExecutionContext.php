@@ -47,6 +47,17 @@ final readonly class ExecutionContext
         return clone ($this, ['workingFolder' => $folder]);
     }
 
+    public function inScratch(string $root): self
+    {
+        $insideScratch = str_starts_with($this->workingFolder, $root.'/')
+            && ! in_array('..', explode('/', $this->workingFolder), true);
+
+        return clone ($this, [
+            'projectRoot' => $root,
+            'workingFolder' => $insideScratch ? $this->workingFolder : $root,
+        ]);
+    }
+
     /**
      * @param  array<string, string>  $environment
      */

@@ -12,6 +12,7 @@ type Outcome = {
 
 const posts: Array<{ url: string; body: Record<string, unknown>; key: string; outcome: Outcome }> = [];
 let signedIn = true;
+let profileReady = true;
 const visits: string[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
@@ -26,7 +27,7 @@ vi.mock("@inertiajs/vue3", () => ({
           { family: "claude-code", label: "Claude Code", models: ["sonnet", "opus"], efforts: ["low", "medium"], defaultEffort: "medium" },
           { family: "codex", label: "Codex", models: ["gpt"], efforts: ["medium"], defaultEffort: "medium" },
         ],
-        startAccounts: [
+        startAccounts: profileReady ? [
           {
             driver: "claude-code",
             defaultModel: "sonnet",
@@ -38,7 +39,7 @@ vi.mock("@inertiajs/vue3", () => ({
                 ]
               : [],
           },
-        ],
+        ] : [],
       };
     },
   }),
@@ -127,6 +128,7 @@ describe("the New chat dialog", () => {
   beforeEach(() => {
     posts.length = 0;
     signedIn = true;
+    profileReady = true;
     localStorage.clear();
     sessionStorage.clear();
   });
@@ -324,6 +326,15 @@ describe("the New chat dialog", () => {
     await flushPromises();
 
     expect(view.find("[data-no-account]").exists()).toBe(true);
+    expect(view.get("[data-new-chat-start]").attributes("disabled")).toBeDefined();
+  });
+
+  it("explains why the chat cannot start before the main profile is installed", async () => {
+    profileReady = false;
+    const view = dialog();
+    await flushPromises();
+
+    expect(view.get("[data-profile-setup]").attributes("role")).toBe("status");
     expect(view.get("[data-new-chat-start]").attributes("disabled")).toBeDefined();
   });
 });

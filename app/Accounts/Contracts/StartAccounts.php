@@ -23,6 +23,11 @@ interface StartAccounts
      */
     public function forProfileStart(string $driver, string $profileKey): EligibleAccountsData;
 
+    /** @return list<EligibleAccountsData> */
+    public function forNewChat(): array;
+
+    public function isNewChatReady(): bool;
+
     /**
      * The driver families at least one account of the journal can run; it names no account.
      *

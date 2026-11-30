@@ -34,7 +34,8 @@ final readonly class ReportResolver implements ReportResolverContract
         $size = $filters->pageSize()->rows;
         $words = $filters->searchWords();
 
-        $reports = $this->matching($filters)
+        $matches = $this->matching($filters);
+        $reports = (clone $matches)
             ->when(
                 $filters->after !== null,
                 fn (Builder $query) => $query->where('id', '<', $filters->after),
@@ -55,6 +56,7 @@ final readonly class ReportResolver implements ReportResolverContract
             'page' => $filters->page,
             'hasNextPage' => $reports->count() > $size,
             'next' => $reports->count() > $size ? $page->last()?->id : null,
+            'total' => $matches->count(),
         ]);
     }
 

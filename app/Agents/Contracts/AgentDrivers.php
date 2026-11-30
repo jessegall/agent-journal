@@ -7,15 +7,15 @@ namespace App\Agents\Contracts;
 use App\Support\ActorReference;
 
 /**
- * The driver each agent among some actors runs now, so a roster or a candidate list names it beside the agent.
+ * The last driver each agent ran, as the chat roster shows it.
  */
 interface AgentDrivers
 {
     /**
-     * The driver each running agent among the actors runs now.
+     * The most recent session's driver for each agent.
      *
      * @param  list<ActorReference>  $actors
-     * @return array<string, string> the driver of each running agent, keyed by its actor key
+     * @return array<string, string> the last driver of each agent, keyed by its actor key
      */
     public function driversOf(array $actors): array;
 }

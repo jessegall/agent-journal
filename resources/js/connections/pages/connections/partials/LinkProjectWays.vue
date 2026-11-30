@@ -16,8 +16,12 @@ const pickedFolder = ref('');
 const notice = ref<string | null>(null);
 const canPickFolders = computed(() => typeof window !== 'undefined' && 'showDirectoryPicker' in window);
 
-async function chooseFolder(): Promise<void> {
+function clearNotice(): void {
     notice.value = null;
+}
+
+async function chooseFolder(): Promise<void> {
+    clearNotice();
 
     try {
         const picker = (window as unknown as { showDirectoryPicker: (options: { mode: 'read' }) => Promise<{ name: string }> })
@@ -67,11 +71,11 @@ async function chooseFolder(): Promise<void> {
                 Open a terminal in <b>{{ pickedFolder }}</b> and run this line.
                 <Button size="small" variant="ghost" data-choose-another @click="chooseFolder">Choose another</Button>
             </p>
-            <slot name="line" />
+            <slot name="line" :clearNotice="clearNotice" />
         </template>
         <template v-if="way === 'terminal'">
             <p class="text-small">Open a terminal in the project's folder and run this line.</p>
-            <slot name="line" />
+            <slot name="line" :clearNotice="clearNotice" />
         </template>
     </div>
 </template>

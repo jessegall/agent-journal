@@ -23,5 +23,6 @@ final class PublicationList extends Data
         public readonly int $page,
         public readonly bool $hasNextPage,
         public readonly string|null $next,
+        public readonly int $total,
     ) {}
 }

@@ -557,23 +557,6 @@ final class AgentSession extends JournalModel implements ReadableModel
     }
 
     /**
-     * The driver of each agent's newest running session, keyed by agent id; an agent with none running is left out.
-     *
-     * @param  list<string>  $ids
-     * @return array<string, string>
-     */
-    public static function resolveRunningDriversOf(array $ids): array
-    {
-        return self::query()
-            ->ofAgents($ids)
-            ->running()
-            ->oldestFirst()
-            ->get(['agent_id', 'driver_key'])
-            ->pluck('driver_key', 'agent_id')
-            ->all();
-    }
-
-    /**
      * The agent's most recent session, or null when it never started.
      */
     public static function findLatestOf(string $agentId): self|null

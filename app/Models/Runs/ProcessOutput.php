@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @property string $id
  * @property int $number
- * @property string $project_id
+ * @property string|null $project_id
  * @property string $process_run_id
  * @property string|null $actor_type
  * @property string|null $actor_id
@@ -73,6 +73,11 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, Readable
     }
 
     // ----------[ Queries ]----------
+
+    protected static function showsGlobalRows(): bool
+    {
+        return true;
+    }
 
     /**
      * The number the run already goes on under, so a move asked again answers the same one.

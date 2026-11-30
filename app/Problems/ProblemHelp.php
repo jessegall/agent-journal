@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Problems;
 
 use App\Accounts\Contracts\StartAccounts;
-use App\Accounts\Data\EligibleAccountsData;
 use App\Agents\Commands\CreateMainAgent\CreateMainAgentCommand;
-use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Bus\Contracts\CommandBus;
 use App\Models\Problems\Problem;
 use App\Models\Projects\Environment;
@@ -25,8 +23,6 @@ use App\Problems\Values\ProblemRecipient;
 use App\Sessions\Contracts\AgentDirectory;
 use App\Support\ActorReference;
 use App\Support\HomeAgent;
-use App\Values\DriverFamily;
-use App\Values\ProfileBase;
 
 /**
  * Who helps with a problem and what they are told: an agent the owner may see, or a new main agent in the local
@@ -40,7 +36,6 @@ final readonly class ProblemHelp
         private ProblemAccess $access,
         private ProblemConversation $conversation,
         private StartAccounts $starts,
-        private DriverCatalogue $drivers,
     ) {}
 
     /**
@@ -73,7 +68,7 @@ final readonly class ProblemHelp
                 'state' => $agent->presence->label(),
                 'expectedSessionId' => $agent->sessionId,
             ]), $shown),
-            'startAccounts' => $picker->isChoosingStart ? $this->startAccounts() : [],
+            'startAccounts' => $picker->isChoosingStart ? $this->starts->forNewChat() : [],
             'next' => count($matching) > $picker->page->offset + ProblemPage::SIZE ? $picker->page->next($owner) : null,
             'previous' => $picker->page->previous($owner),
         ]);
@@ -151,19 +146,6 @@ final readonly class ProblemHelp
         return $query === ''
             || mb_stripos($agent->name, $query) !== false
             || str_starts_with($agent->agentId, strtolower($query));
-    }
-
-    /**
-     * For each driver family, the accounts a new main agent may start on, as the start picker reads them.
-     *
-     * @return list<EligibleAccountsData>
-     */
-    private function startAccounts(): array
-    {
-        return array_map(
-            fn (DriverFamily $family) => $this->starts->forProfileStart($family->key, ProfileBase::mainAgent()->key),
-            $this->drivers->families(),
-        );
     }
 
     private function attemptOf(Problem $problem): string

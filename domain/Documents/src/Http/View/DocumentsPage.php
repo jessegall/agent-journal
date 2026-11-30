@@ -10,8 +10,10 @@ use App\Values\ProjectOwner;
 use Domain\Documents\Contracts\Documents\DocumentResolver;
 use Domain\Documents\Contracts\Reports\ReportResolver;
 use Domain\Documents\Data\DocumentFilters;
+use Domain\Documents\Data\DocumentView;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Data\PublicationList;
+use Domain\Documents\Data\ReportView;
 use Domain\Documents\Enums\LibraryTypeFilter;
 use Domain\Documents\Http\Requests\ListRecordsRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -33,6 +35,8 @@ final class DocumentsPage extends Data
     public readonly Lazy|LibraryList|null $documents;
 
     public readonly Lazy|LibraryList|null $reports;
+
+    public readonly Lazy|DocumentView|ReportView|null $shown;
 
     /** Whether an agent can draft a new document after asking a few questions. */
     public readonly bool $canDraft;
@@ -56,6 +60,7 @@ final class DocumentsPage extends Data
         $this->canDraft = $this->producers->offersGuided('document');
         $this->documents = Lazy::closure(fn () => $this->resolveDocuments());
         $this->reports = Lazy::closure(fn () => $this->resolveReports());
+        $this->shown = Lazy::closure(fn () => $this->resolveShown());
     }
 
     // ----------[ Resolvers ]----------
@@ -70,14 +75,28 @@ final class DocumentsPage extends Data
         return $this->type->isForReports() ? $this->listOf($this->reportResolver->list($this->filters)) : null;
     }
 
+    private function resolveShown(): DocumentView|ReportView|null
+    {
+        $document = $this->request->documentNumber();
+
+        if ($document !== null) {
+            return $this->documentResolver->show($document);
+        }
+
+        $report = $this->request->reportNumber();
+
+        return $report === null ? null : $this->reportResolver->show($report);
+    }
+
     private function listOf(PublicationList $list): LibraryList
     {
-        return new LibraryList(
-            array_map(fn (PublicationCard $card) => new LibraryRow(
-                $card,
-                $this->projectLabels->labelFor(ProjectOwner::fromKey($card->ownerKey)),
-            ), $list->rows),
-            $list->next,
-        );
+        return LibraryList::from([
+            'rows' => array_map(fn (PublicationCard $card) => [
+                'card' => $card,
+                'project' => $this->projectLabels->labelFor(ProjectOwner::fromKey($card->ownerKey)),
+            ], $list->rows),
+            'next' => $list->next,
+            'total' => $list->total,
+        ]);
     }
 }

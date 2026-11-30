@@ -108,6 +108,7 @@ describe("the Agent card", () => {
     const { view, choice } = card();
     await openList(view);
 
+    expect(view.get("[data-agent-model]").classes()).toContain("flex-wrap");
     await view.get('[data-agent-model] [data-segment="sonnet"]').trigger("click");
     expect(choice.choice()?.model).toBe("sonnet");
 

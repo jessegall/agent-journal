@@ -17,7 +17,7 @@ main() {
     connect_folder "$root" "$invitation_code" "$origin" "$installation"
     connected=$?
     place_command "$placement" "$installation/bin/journal" "$root"
-    notify_connected "$connected" "$installation/bin/journal"
+    notify_connected "$connected" "$installation/bin/journal" "$placement"
     exit "$connected"
 }
 
@@ -88,7 +88,7 @@ check_project_folder() {
 }
 
 # Where journal comes from: this journal's dispatcher already wins, the agent-journal launcher wins and runs the
-# folder's .journal/journal, a writable home folder on PATH, or ~/.local/bin with a PATH line in the startup file.
+# folder's .journal/journal, the folder's command by path when another command wins, or a new command on PATH.
 find_command_placement() {
     local winner
     winner=$(command -v journal 2>/dev/null || true)
@@ -118,7 +118,7 @@ find_existing_command_placement() {
         "$HOME"/.journal-runner/releases/*/bin/journal) echo dispatcher; return ;;
     esac
     grep -q '^# agent-journal: the journal command' "$1" 2>/dev/null && { echo launcher; return; }
-    refuse "another journal command wins on PATH at $1. Remove it or put it later on PATH, then run the install line again."
+    echo project
 }
 
 # journal-runner is checked against the manifest before it runs; it verifies the manifest's signature and the program list,
@@ -158,7 +158,7 @@ place_command() {
     local changes="$HOME/.journal-runner/machine-changes"
     mkdir -p "$HOME/.journal-runner" && chmod 700 "$HOME/.journal-runner"
     case "$1" in
-        launcher) ln -sf "$2" "$3/.journal/journal" ||
+        launcher | project) ln -sf "$2" "$3/.journal/journal" ||
             refuse "the link step failed: the journal command could not be linked into $3/.journal." ;;
         folder\ *) link_command "${1#folder }" "$2" "$changes" ;;
         local\ *) link_command "$HOME/.local/bin" "$2" "$changes" && add_path_line "${1#local }" "$changes" ;;
@@ -180,6 +180,11 @@ add_path_line() {
 
 notify_connected() {
     [ "$1" = 0 ] && echo "journal: connected."
+    if [ "$3" = project ]; then
+        echo "journal: from the project root run: ./.journal/journal status"
+        return
+    fi
+
     echo "journal: in this terminal run: \"$2\" status"
     echo "journal: in a new terminal run: journal status"
 }
