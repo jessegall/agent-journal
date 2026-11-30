@@ -6,7 +6,8 @@ import Input from '@library/Input';
 import ListPager from '@library/ListPager';
 import Select from '@library/Select';
 import { useListQuery } from '@library/useListQuery';
-import type { RequestList, RequestSort, CommandRequestsPage } from '@library/CoreTypes';
+import type { CommandRequestsPage } from '@library/CoreTypes';
+import type { RequestList, RequestSort } from '@generated/types/processes';
 
 /**
  * The requests waiting for review: searched by exact operation, filtered by state, ordered by newest or by

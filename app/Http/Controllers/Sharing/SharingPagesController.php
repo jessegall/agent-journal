@@ -4,19 +4,23 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sharing;
 
+use App\Http\View\Sharing\GatewaysPage;
 use App\Http\View\Sharing\SharePreviewPage;
 use App\Http\View\Sharing\SharesPage;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 
 /**
- * The Sharing pages, rendered from their page objects: the shares, and the owner's preview of sharing a record.
+ * The Sharing pages, rendered from their page objects: the shares, the owner's preview of sharing a record, and the
+ * share gateways.
  */
 final readonly class SharingPagesController
 {
     public const string SHARES_PAGE = 'sharing/Shares';
 
     public const string PREVIEW_PAGE = 'sharing/SharePreview';
+
+    public const string GATEWAYS_PAGE = 'sharing/Gateways';
 
     public function __construct(private ResponseFactory $inertia) {}
 
@@ -28,5 +32,10 @@ final readonly class SharingPagesController
     public function preview(): Response
     {
         return $this->inertia->render(self::PREVIEW_PAGE, SharePreviewPage::from());
+    }
+
+    public function gateways(): Response
+    {
+        return $this->inertia->render(self::GATEWAYS_PAGE, GatewaysPage::from());
     }
 }

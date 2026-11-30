@@ -34,14 +34,11 @@ use App\Connections\Enums\FileWindowStatus;
 use App\Connections\IntegrationsEnabledCheck;
 use App\Declarations\Page;
 use App\Http\Components\Component\Component;
+use App\Http\Controllers\Connections\ConnectPagesController;
 use App\Http\Controllers\Connections\IntegrationsController;
 use App\Http\Controllers\Connections\ProjectsController;
-use App\Http\Pages\Connections\Device as DeviceApprovalPageData;
-use App\Http\Pages\Connections\DeviceBuilder as DeviceApprovalPageBuilder;
 use App\Http\Pages\Connections\File as FilePageData;
 use App\Http\Pages\Connections\FileBuilder as FilePageBuilder;
-use App\Http\Pages\Connections\Index as ConnectedProjectsPageData;
-use App\Http\Pages\Connections\IndexBuilder as ConnectProjectPageBuilder;
 use App\Http\Pages\Connections\Partials\ConnectedProjectsPart;
 use App\Http\Pages\Connections\Partials\FileLinesPart;
 use App\Http\Pages\Connections\Partials\ProjectTreePart;
@@ -89,18 +86,14 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
                 ->key('connect')
                 ->title('Connected projects')
                 ->icon(Icon::Connections)
-                ->pageType(ConnectedProjectsPageData::class)
-                ->pageBuilder(ConnectProjectPageBuilder::class)
-                ->declaredLayout()
+                ->controller([ConnectPagesController::class, 'connect'])
                 ->finish()
                 ->visibleWhen(ConnectionsOwnerCheck::class),
             Page::build()
                 ->key('device')
                 ->title('Approve a terminal')
                 ->icon(Icon::Connections)
-                ->pageType(DeviceApprovalPageData::class)
-                ->pageBuilder(DeviceApprovalPageBuilder::class)
-                ->declaredLayout()
+                ->controller([ConnectPagesController::class, 'device'])
                 ->finish()
                 ->at('devices/{code}')
                 ->visibleWhen(ConnectionsOwnerCheck::class),

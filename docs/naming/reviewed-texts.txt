@@ -47,6 +47,9 @@ An agent asks a few questions, then drafts it.
 Answered
 Any
 Anywhere
+Approve
+Approve a terminal
+Approve only when the terminal shows this same code.
 Approve proposal {{ proposal.number }}
 Approve revision {{ proposal.currentRevision }}
 Ask for help
@@ -125,6 +128,7 @@ Comment
 Comment on the selected lines
 Comment on this
 Comment on {{ range }} · “{{ quote }}”
+Compare code
 Complex coding that needs invention.
 Complex work
 Configure a gateway
@@ -150,12 +154,16 @@ Could not reach the journal for this sign-in. It keeps waiting on the host.
 Couldn't load notifications
 Couldn't refresh notifications
 Dark
+Default
 Default for new chats
 Default for new starts
 Delete
 Detach
 Detail
 Device
+Disable
+Disabled
+Disabling revokes these shares:
 Disconnect
 Disconnected. The events below are kept.
 Dismiss
@@ -254,6 +262,7 @@ It never arrived
 It waits on the host until it expires. Resume it from the Accounts header, or cancel it now.
 Its web address
 Join ${titleOf(other)}
+Journal
 Journal operation
 Keep me signed in
 Keep the sign-in waiting?
@@ -281,6 +290,7 @@ Listener port
 Load older
 Loading
 Loading notifications…
+Make default
 Make it the default once it is ready
 Manage agents
 Mark all read
@@ -313,6 +323,7 @@ No active runtimes.
 No agent works in this project.
 No connected host runs agents in this place.
 No endpoint is serving this share.
+No gateway is configured yet.
 No install line was issued in the last 30 days.
 No integrations installed
 No linked record can be shared with it.
@@ -332,6 +343,7 @@ No run yet.
 No samples
 No settings
 No share matches these filters.
+No share uses this gateway.
 No shares yet.
 No sign-in service has picked this up yet. The journal's sign-in service is not running or cannot reach the journal; start it again and this sign-in continues.
 No sources are available to search.
@@ -486,6 +498,7 @@ Retry file read
 Retry project read
 Retry revoke
 Retry stop
+Return to Settings
 Reveal address
 Review this proposal
 Revision {{ revision.revision }}: {{ revision.operation }} ({{ revision.owner }})
@@ -501,6 +514,7 @@ Rules it works under
 Rules not available
 Run ${props.runId}
 Run outcome
+Run permitted commands as you in {{ request.projectLabel }} for up to 12 hours
 Run {{ run.id }}
 Run {{ sample.runId }}: {{ sample.parts.join("; ") }}
 Runs
@@ -544,6 +558,8 @@ Share
 Share ${props.preview.rootTitle}
 Share details
 Share for
+Share gateways
+Share {{ share.number }} · {{ share.status }}
 Shares
 Shell actions
 Show again
@@ -630,6 +646,7 @@ The draft is ready. Drafted by {{ draft.agent }}.
 The driver a start chooses first; you can still choose another.
 The driver's own
 The effort new starts run on this account; the driver's own when none is chosen.
+The gateway provider can see the public address and everything a share shows.
 The journal cannot be reached to check this line is still valid, so it cannot be copied now.
 The kind of agent it is.
 The model new starts run on this account; the driver's own when none is chosen.
@@ -656,6 +673,7 @@ This release cannot do {{ release.missingCapabilities.join(', ') }} yet.
 This run was removed.
 This search expired.
 This sign-in is already running
+This terminal request is not available.
 This usually takes a few seconds. You can close this window: the account appears in the list when it is ready.
 To
 To renew it, choose Sign in again on the account.
@@ -663,6 +681,7 @@ Try again
 Try the cleanup again
 Turn open
 Turn request
+Turning off traffic inspection does not hide the content from the provider.
 Type
 Type a command, a page, a task, a document or a file
 Type a source's name
@@ -802,6 +821,8 @@ warnings
 {{ progress.value }}% used
 {{ provider.label }}: start it with
 {{ request.script }} step {{ request.scriptStep ?? 0 }}: {{ request.scriptEvidence ?? '' }}
+{{ revision.gatewayKey }} version {{ revision.version }}
+{{ revision.publicOrigin }} through {{ revision.providerHost }}, version {{ revision.executableVersion }}
 {{ row.entry.name }} could not be read
 {{ row.ruleId }} ({{ row.owner }}) revision {{ row.revision }}
 {{ run.operations.join(', ') }} · {{ run.mode === 'evidence' ? 'evidence only' : 'normal' }} · started {{ run.startedAt }}

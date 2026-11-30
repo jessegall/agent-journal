@@ -8,7 +8,8 @@ import ListRow from '@library/ListRow';
 import PageHeader from '@library/PageHeader';
 import { useListQuery } from '@library/useListQuery';
 import { share as shareRoute } from '@generated/routes/sharing';
-import type { ShareRowData, SharesPage } from '@library/CoreTypes';
+import type { SharesPage } from '@library/CoreTypes';
+import type { ShareRowData } from '@generated/types/sharing';
 
 /**
  * The owner's shares and proposals, newest first, by state, record type, gateway and expiry; Show more adds the older

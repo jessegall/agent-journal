@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
-use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
-use App\Http\Components\Component\Component;
 use App\Http\Controllers\Sharing\ApproveShareRequestController;
 use App\Http\Controllers\Sharing\ConfigureShareGatewayController;
 use App\Http\Controllers\Sharing\CreateShareController;
@@ -19,13 +17,10 @@ use App\Http\Controllers\Sharing\RevealShareLinkController;
 use App\Http\Controllers\Sharing\RevokeShareController;
 use App\Http\Controllers\Sharing\SharePreviewController;
 use App\Http\Controllers\Sharing\SharingPagesController;
-use App\Http\Pages\Sharing\Gateways as GatewaySettingsPageData;
-use App\Http\Pages\Sharing\GatewaysBuilder as GatewaySettingsPageBuilder;
 use App\Http\Pages\Sharing\Partials\Audit;
 use App\Http\Pages\Sharing\Partials\Body;
 use App\Http\Pages\Sharing\Partials\Controls;
 use App\Http\Pages\Sharing\Partials\Details;
-use App\Http\Pages\Sharing\Partials\GatewayConfigureForm;
 use App\Http\Pages\Sharing\Partials\Runtime;
 use App\Http\Pages\Sharing\Resolvers\ShareBodySlotReader;
 use App\Http\Pages\Sharing\Show;
@@ -64,7 +59,7 @@ use App\Web\Declarations\ComponentSlot;
  * its reveal, retry and revoke, the gateway settings with configure, default and disable, and the preview of sharing
  * one record, which confirms, approves or refreshes.
  */
-final class SharingPages implements NativePartProvider, PageProvider, TypeProvider
+final class SharingPages implements PageProvider, TypeProvider
 {
     /**
      * The data classes and enums these pages own, generated in the sharing module.
@@ -101,19 +96,6 @@ final class SharingPages implements NativePartProvider, PageProvider, TypeProvid
         ];
     }
 
-    /**
-     * The native parts the share layouts mount: a share's direct controls, its gateway's runtime and its audit, the
-     * form that configures a gateway, and the share preview's choices and confirmations.
-     *
-     * @return list<class-string<Component>>
-     */
-    public function nativeParts(): array
-    {
-        return [
-            GatewayConfigureForm::class,
-        ];
-    }
-
     public function pages(): array
     {
         return [
@@ -144,9 +126,7 @@ final class SharingPages implements NativePartProvider, PageProvider, TypeProvid
                 ->key('gateways')
                 ->title('Share gateways')
                 ->icon(Icon::Docs)
-                ->pageType(GatewaySettingsPageData::class)
-                ->pageBuilder(GatewaySettingsPageBuilder::class)
-                ->declaredLayout()
+                ->controller([SharingPagesController::class, 'gateways'])
                 ->finish()
                 ->at('gateways')
                 ->visibleWhen(SharingOwnerCheck::class)
