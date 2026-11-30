@@ -7,6 +7,7 @@ namespace App\Agents\Commands\SwitchAgentProject;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Values\ProjectSwitched;
 use App\Bus\Contracts\CommandHandler;
+use App\Contracts\Work\StackTransactionRunner;
 use App\Hosts\Protocol\HostInstructions;
 use App\Hosts\Protocol\Payloads\HostSelectFolderPlanPayload;
 use App\Models\Agents\Agent;
@@ -14,7 +15,12 @@ use App\Models\Agents\AgentProjectGrant;
 use App\Models\Hosts\HostProcess;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionPolicyReader;
+use App\States\AgentStacks;
+use App\States\ProjectFolderState;
+use App\States\StartPayloads\ProjectFolderStart;
+use App\States\States;
 use App\Values\HostInstructionSource;
+use App\Values\StackTarget;
 
 /**
  * Moves the calling agent to the project it chose; choosing the project it already works in changes nothing.
@@ -25,6 +31,9 @@ final readonly class SwitchAgentProjectHandler implements CommandHandler
         private CurrentSession $session,
         private SessionPolicyReader $policies,
         private HostInstructions $instructions,
+        private AgentStacks $stacks,
+        private States $states,
+        private StackTransactionRunner $transactions,
     ) {}
 
     /**
@@ -39,7 +48,7 @@ final readonly class SwitchAgentProjectHandler implements CommandHandler
         if ($agent->current_grant_id !== $grant->id) {
             $agent->assertRevisionSeen($command->seenRevision);
             $agent->assignWorkspace($grant);
-            $this->repointWorkspace($grant->project_id, $agent->project_revision);
+            $this->repointWorkspace($agent->id, $grant->project_id, $agent->project_revision);
         }
 
         return ProjectSwitched::of($grant->project_id, $agent->project_revision);
@@ -49,7 +58,7 @@ final readonly class SwitchAgentProjectHandler implements CommandHandler
      * Points the calling session's container /workspace at the project's folder its start mounted, or its scratch
      * folder; a session with no container of its own has no link to move.
      */
-    private function repointWorkspace(string $projectId, int $revision): void
+    private function repointWorkspace(string $agentId, string $projectId, int $revision): void
     {
         $sessionId = $this->session->sessionId();
         $process = HostProcess::findNewestOfSession($sessionId);
@@ -65,5 +74,12 @@ final readonly class SwitchAgentProjectHandler implements CommandHandler
             HostInstructionSource::keyed("select-folder:{$sessionId}:{$revision}"),
             HostSelectFolderPlanPayload::from(['folder' => $folder]),
         );
+
+        // The agent is told its new folder on its next hook; its driver may still report the folder it started in.
+        $target = new StackTarget($agentId, $sessionId);
+        $this->transactions->run(fn () => $this->stacks->push(
+            $target,
+            $this->states->makeAs(ProjectFolderState::class, new ProjectFolderStart($target, $folder)),
+        ));
     }
 }

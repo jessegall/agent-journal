@@ -136,6 +136,9 @@ return [
     'questions' => [
         'answered' => 'Your question {question} was answered: read the answer with questions_read',
     ],
+    'projects' => [
+        'folder' => 'Your commands run in {folder} now: use absolute paths with your file tools.',
+    ],
     'processes' => [
         'output_ended' => 'Output {number} has ended with the result {result}: read its output to take the result in.',
     ],
