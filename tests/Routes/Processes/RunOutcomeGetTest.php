@@ -46,7 +46,7 @@ final class RunOutcomeGetTest extends GuardedRouteEntryTestCase
 
         $root = $factory->create(RunOutcomePageData::class, $visit)->root;
 
-        $receipt = $root->children[1]->children[2]->toArray()['native'];
+        $receipt = $root->children[1]->children[2]->toArray();
 
         $this->assertSame('web/ReadReceipt', $receipt['component']);
         $this->assertSame(['targetKey' => 'run', 'targetId' => $run], $receipt['props']);

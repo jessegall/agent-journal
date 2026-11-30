@@ -8,11 +8,13 @@ use App\Actors\ActorStore;
 use App\Data\Pages\FailedWindow;
 use App\Exceptions\LayoutRefused;
 use App\Exceptions\PrivateRecordMissing;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\Enums\CollectionStyle;
+use App\Http\Components\Collection\LayoutCollection;
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Text\Enums\BadgeTone;
+use App\Http\Components\Text\LayoutText;
 use App\Navigation\Declarations\DomainClient;
 use App\Support\WindowResultBuilder;
-use App\Terminals\Enums\LayoutTag;
 use App\Web\Creation\SurfaceDefinition;
 use Closure;
 use Psr\Log\LoggerInterface;
@@ -40,7 +42,7 @@ final class WindowResultKindsTest extends TestCase
     public function test_an_authorized_empty_read_is_ready(): void
     {
         $result = $this->resultOf(fn () => LayoutTree::build()
-            ->root(LayoutPartData::build()->asCollection()->key('loans')->style('list')->rows([])->finish())
+            ->root(LayoutCollection::build()->key('loans')->style(CollectionStyle::List)->rows([])->finish())
             ->finish());
 
         $this->assertSame('ready', $result->toArray()['status']);
@@ -80,18 +82,18 @@ final class WindowResultKindsTest extends TestCase
         $this->resultOf(fn () => throw new RuntimeException('the table is gone'));
     }
 
-    public function test_a_part_with_an_unknown_style_names_the_styles_allowed(): void
+    public function test_a_refused_layout_names_the_part_and_its_fault(): void
     {
         $result = $this->resultOf(
             fn () => LayoutTree::build()
-                ->root(LayoutPartData::build()->asText()->key('when')->value('Now')->style('clock')->finish())
+                ->root(LayoutText::build()->key('when')->text('Now')->tone(BadgeTone::Good)->finish())
                 ->finish(),
         );
 
         $this->assertSame('failed', $result->toArray()['status']);
         $this->assertStringContainsString('LayoutRefused', $result->toArray()['reason']);
         $this->assertStringContainsString(
-            LayoutRefused::unknownStyle('root', LayoutTag::Text, 'clock')->getMessage(),
+            LayoutRefused::toneNotAllowed('root')->getMessage(),
             $result->toArray()['reason'],
         );
     }

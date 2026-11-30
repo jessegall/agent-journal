@@ -127,7 +127,7 @@ final readonly class ClientManifest
         return $digest;
     }
 
-    /** @return array<string, array{path: string, types: list<string>, native: bool, layoutPart: bool}> */
+    /** @return array<string, array{path: string, types: list<string>, native: bool}> */
     private function renderers(string $root): array
     {
         $renderers = [];
@@ -140,7 +140,6 @@ final readonly class ClientManifest
             $renderers[$key]['path'] = '../../../../'.$this->fromRoot($root, $binding->file);
             $renderers[$key]['types'][] = "import('./{$owner}').{$symbol}";
             $renderers[$key]['native'] = $binding->isNative;
-            $renderers[$key]['layoutPart'] = $binding->isLayoutPart;
         }
 
         ksort($renderers);

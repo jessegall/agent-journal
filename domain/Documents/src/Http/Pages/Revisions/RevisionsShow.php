@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Pages\Revisions;
 
 use App\Connections\Layout\LayoutBodyData;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Publication\PublicationPage;
+use App\Http\Components\Text\Enums\BadgeTone;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Http\Pages\Page;
 use Domain\Documents\Data\RevisionView;
 
@@ -24,32 +27,30 @@ final readonly class RevisionsShow extends Page
     public function of(RevisionView $revision): LayoutTree
     {
         $metadata = [
-            LayoutPartData::build()
-                ->asText()
+            LayoutText::build()
                 ->key('label')
-                ->value("doc {$revision->documentNumber}, revision {$revision->number}")
-                ->style('code')
+                ->text("doc {$revision->documentNumber}, revision {$revision->number}")
+                ->style(TextStyle::Code)
                 ->finish(),
-            LayoutPartData::build()
+            LayoutText::build()
                 ->asTime()
                 ->key('saved')
-                ->label('Saved')
+                ->text('Saved')
                 ->detail($revision->closedAt)
                 ->finish(),
         ];
 
         if ($revision->isHistorical) {
-            $metadata[] = LayoutPartData::build()
+            $metadata[] = LayoutText::build()
                 ->asBadge()
                 ->key('historical')
                 ->text('Historical')
-                ->tone('warn')
+                ->tone(BadgeTone::Warn)
                 ->finish();
 
             $current = LayoutActionData::build()->href("/documents/docs/{$revision->documentNumber}")->finish();
 
-            $metadata[] = LayoutPartData::build()
-                ->asAction()
+            $metadata[] = LayoutAction::build()
                 ->key('current')
                 ->label('Current text')
                 ->action($current)

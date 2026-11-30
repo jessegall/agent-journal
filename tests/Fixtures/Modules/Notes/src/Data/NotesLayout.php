@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Data;
 
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
 use App\Http\Components\Layout\LayoutTree;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Text\LayoutText;
 
 /**
  * A notes page's layout: each of its texts as a plain line.
@@ -18,13 +20,13 @@ final readonly class NotesLayout
     public static function of(string $key, array $texts): LayoutTree
     {
         $lines = array_map(
-            fn (string $text, int $index) => LayoutPartData::build()->asText()->key("text-{$index}")->value($text)->finish(),
+            fn (string $text, int $index) => LayoutText::build()->key("text-{$index}")->text($text)->finish(),
             $texts,
             array_keys($texts),
         );
 
         return LayoutTree::build()
-            ->root(LayoutPartData::build()->asBox()->key($key)->style('stack')->children(...$lines)->finish())
+            ->root(LayoutBox::build()->key($key)->style(BoxStyle::Stack)->children(...$lines)->finish())
             ->finish();
     }
 }

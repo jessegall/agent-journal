@@ -12,17 +12,24 @@ use App\Connections\Exceptions\ServerOriginInvalid;
 use App\Connections\Integrations\CallbackIngress;
 use App\Connections\Integrations\CallbackTunnel;
 use App\Connections\Values\RepositoryQuery;
+use App\Http\Components\Action\Enums\ActionStyle;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Field\Enums\FieldStyle;
 use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\Enums\FormStyle;
+use App\Http\Components\Form\LayoutForm;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\List\ListPage;
 use App\Http\Components\Settings\SettingsGroup;
 use App\Http\Components\Settings\SettingsRow;
+use App\Http\Components\Text\Enums\BadgeTone;
+use App\Http\Components\Text\LayoutText;
 use App\Http\Pages\Connections\ConnectedProjectsGroup;
 use App\Http\Pages\Page;
 use App\Settings\Contracts\SettingsCatalogue;
@@ -161,14 +168,16 @@ final readonly class SettingsIndex extends Page
         $isRunning = $this->ingress->isGatewayRunning();
         $route = $isRunning ? 'settings.tunnel-stop' : 'settings.tunnel-start';
 
-        $form = LayoutPartData::build()
-            ->asForm()
+        $form = LayoutForm::build()
             ->key('tunnel-action')
-            ->form(LayoutFormData::build()->method(ActionMethod::Post)->href(route($route, [], false))->fixed($fixed)->finish())
-            ->style('inline')
+            ->form(LayoutFormData::build()
+                ->method(ActionMethod::Post)
+                ->href(route($route, [], false))
+                ->fixed($fixed)
+                ->finish())
+            ->style(FormStyle::Inline)
             ->children(
-                LayoutPartData::build()
-                    ->asAction()
+                LayoutAction::build()
                     ->key('tunnel-action-send')
                     ->label($isRunning ? 'Stop the tunnel' : 'Start the tunnel')
                     ->action(LayoutActionData::build()->submits(true)->finish())
@@ -187,14 +196,13 @@ final readonly class SettingsIndex extends Page
         ];
     }
 
-    private function backToIntegrations(): LayoutPartData
+    private function backToIntegrations(): Component
     {
-        return LayoutPartData::build()
-            ->asAction()
+        return LayoutAction::build()
             ->key('back-to-integrations')
             ->label('Back to Integrations')
             ->action(LayoutActionData::build()->href(route('connections.integrations', [], false))->finish())
-            ->style('ghost')
+            ->style(ActionStyle::Ghost)
             ->finish();
     }
 
@@ -212,11 +220,11 @@ final readonly class SettingsIndex extends Page
 
         if ($this->isSwitched($group)) {
             $row = $row->trailing([
-                LayoutPartData::build()
+                LayoutText::build()
                     ->asBadge()
                     ->key('state')
                     ->text($this->isOn($group) ? 'On' : 'Off')
-                    ->tone($this->isOn($group) ? 'good' : 'quiet')
+                    ->tone($this->isOn($group) ? BadgeTone::Good : BadgeTone::Quiet)
                     ->finish(),
             ]);
         }
@@ -431,20 +439,20 @@ final readonly class SettingsIndex extends Page
                         ->clears([])
                         ->options($this->optionsOf($setting))
                         ->finish(),
-                    'choice',
+                    FieldStyle::Choice,
                 )
                 ->finish(),
             $setting->type === SettingType::Boolean => SettingsRow::build()
                 ->key($key)
                 ->label($setting->label)
                 ->help($setting->description)
-                ->field(LayoutFieldData::build()->name($key)->value($text)->finish(), 'toggle')
+                ->field(LayoutFieldData::build()->name($key)->value($text)->finish(), FieldStyle::Toggle)
                 ->finish(),
             default => SettingsRow::build()
                 ->key($key)
                 ->label($setting->label)
                 ->help($setting->description)
-                ->field(LayoutFieldData::build()->name($key)->value($text)->finish(), 'text')
+                ->field(LayoutFieldData::build()->name($key)->value($text)->finish(), FieldStyle::Text)
                 ->finish(),
         };
 

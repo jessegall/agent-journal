@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Layout;
 
+use App\Http\Components\Component\Component;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class LayoutTreeFields
 {
-    private LayoutPartData $root;
+    private Component $root;
 
-    public function root(LayoutPartData $root): self
+    public function root(Component $root): self
     {
         $this->root = $root;
 

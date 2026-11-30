@@ -31,7 +31,7 @@ final class RemindersWindowTest extends TestCase
         $empty = $window->children[1];
 
         $this->assertSame(['title', 'empty-page'], array_map(fn ($part) => $part->key, $window->children));
-        $this->assertSame('page-empty', $empty->style);
+        $this->assertSame('page-empty', $empty->style->value);
         $this->assertSame('bell', $empty->children[0]->text);
         $this->assertSame(RemindersPageBuilder::EMPTY_TITLE, $empty->children[1]->text);
 

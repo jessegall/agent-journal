@@ -5,11 +5,17 @@ declare(strict_types=1);
 namespace App\Http\Pages\Connections;
 
 use App\Connections\Data\ConnectProjectWindowData;
+use App\Http\Components\Action\Enums\ActionStyle;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Heading\HeadedPage;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Settings\SettingsGroup;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Http\Pages\Page;
 
 /**
@@ -26,12 +32,11 @@ final readonly class ConnectionsIndex extends Page
     public function of(ConnectProjectWindowData $connections, string $returnAddress): LayoutTree
     {
         $head = [
-            LayoutPartData::build()->asText()->key('title')->value('Connected projects')->style('heading')->finish(),
-            LayoutPartData::build()
-                ->asText()
+            LayoutText::build()->key('title')->text('Connected projects')->style(TextStyle::Heading)->finish(),
+            LayoutText::build()
                 ->key('count')
-                ->value((string) count($connections->bindings->rows))
-                ->style('muted')
+                ->text((string) count($connections->bindings->rows))
+                ->style(TextStyle::Muted)
                 ->finish(),
             ...$this->backTo($returnAddress),
         ];
@@ -43,17 +48,16 @@ final readonly class ConnectionsIndex extends Page
         return HeadedPage::of(
             'connections',
             $head,
-            LayoutPartData::build()
-                ->asBox()
+            LayoutBox::build()
                 ->key('settings-page')
-                ->style('settings-page')
+                ->style(BoxStyle::SettingsPage)
                 ->children($group->part())
                 ->finish(),
         );
     }
 
     /**
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     private function backTo(string $returnAddress): array
     {
@@ -61,12 +65,11 @@ final readonly class ConnectionsIndex extends Page
             return [];
         }
 
-        return [LayoutPartData::build()
-            ->asAction()
+        return [LayoutAction::build()
             ->key('back')
             ->label('Back')
             ->action(LayoutActionData::build()->href($returnAddress)->finish())
-            ->style('ghost')
+            ->style(ActionStyle::Ghost)
             ->finish()];
     }
 }

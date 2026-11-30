@@ -4,14 +4,24 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks;
 
+use App\Http\Components\Action\Enums\ActionStyle;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Collection\LayoutFactValueData;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Field\Enums\FieldStyle;
+use App\Http\Components\Field\LayoutField;
 use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\Enums\FormStyle;
+use App\Http\Components\Form\LayoutForm;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Notice\Enums\NoticeStyle;
+use App\Http\Components\Notice\LayoutNotice;
 use App\Http\Components\Publication\PublicationTab;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Http\Pages\Page;
 use App\Settings\Enums\ActionMethod;
 use Domain\Comments\Data\RecordCommentsPartData;
@@ -40,10 +50,9 @@ final readonly class TasksShow extends Page
 
     public function page(TaskReaderData $reader): DetailPage
     {
-        return $this->pageWithBrief($reader, LayoutPartData::build()
-            ->asText()
+        return $this->pageWithBrief($reader, LayoutText::build()
             ->key('brief')
-            ->value($reader->brief)
+            ->text($reader->brief)
             ->finish());
     }
 
@@ -54,31 +63,28 @@ final readonly class TasksShow extends Page
     public function pageAtExcerpt(TaskReaderData $reader, TaskBriefLocation $excerpt): DetailPage
     {
         if (! $excerpt->isOpenIn($reader->brief, $reader->revision)) {
-            return $this->pageWithBrief($reader, LayoutPartData::build()
-                ->asText()
+            return $this->pageWithBrief($reader, LayoutText::build()
                 ->key('brief')
-                ->value(self::EXCERPT_GONE)
-                ->style('muted')
+                ->text(self::EXCERPT_GONE)
+                ->style(TextStyle::Muted)
                 ->finish());
         }
 
         $excerpt = $excerpt->excerptOf($reader->brief, $reader->revision, self::EXCERPT_CHARACTERS);
 
-        return $this->pageWithBrief($reader, LayoutPartData::build()
-            ->asText()
+        return $this->pageWithBrief($reader, LayoutText::build()
             ->key('brief')
-            ->value($excerpt)
+            ->text($excerpt)
             ->finish());
     }
 
-    private function pageWithBrief(TaskReaderData $reader, LayoutPartData $brief): DetailPage
+    private function pageWithBrief(TaskReaderData $reader, Component $brief): DetailPage
     {
         return DetailPage::build()->title($reader->title)->finish()
-            ->above(LayoutPartData::build()
-                ->asText()
+            ->above(LayoutText::build()
                 ->key('number')
-                ->value("Task {$reader->number}")
-                ->style('code')
+                ->text("Task {$reader->number}")
+                ->style(TextStyle::Code)
                 ->finish())
             ->summarising($reader->brief)
             ->withActions(...$this->actionsOf($reader))
@@ -87,25 +93,19 @@ final readonly class TasksShow extends Page
                 PublicationTab::deferred('waits', 'Waits', fn () => $this->waitsOf($reader)),
                 PublicationTab::deferred('logs', 'Logs', fn () => $this->logsOf($reader)),
                 PublicationTab::deferred('proofs', 'Proofs', fn () => $this->proofsOf($reader)),
-                PublicationTab::deferred('comments', 'Comments', fn () => LayoutPartData::build()
-                    ->asNative()
-                    ->key('comments')
-                    ->native(
-                        RecordComments::from([
-                            'key' => 'record-comments',
-                            'props' => RecordCommentsPartData::from([
-                                'comments' => $reader->comments,
-                                'target' => $reader->label,
-                            ]),
-                        ]),
-                    )
-                    ->finish()),
+                PublicationTab::deferred('comments', 'Comments', fn () => RecordComments::from([
+                    'key' => 'comments',
+                    'props' => RecordCommentsPartData::from([
+                        'comments' => $reader->comments,
+                        'target' => $reader->label,
+                    ]),
+                ])),
                 PublicationTab::deferred('brief', 'Brief', fn () => $brief),
             );
     }
 
     /**
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     private function actionsOf(TaskReaderData $reader): array
     {
@@ -129,23 +129,20 @@ final readonly class TasksShow extends Page
 
         $parts = [
             $reader->actions->canStart
-                ? LayoutPartData::build()
-                    ->asForm()
+                ? LayoutForm::build()
                     ->key('start')
                     ->form($post('start'))
-                    ->style('inline')
+                    ->style(FormStyle::Inline)
                     ->children(
-                        LayoutPartData::build()
-                            ->asAction()
+                        LayoutAction::build()
                             ->key('start-send')
                             ->label('Start')
                             ->action(LayoutActionData::build()->submits(true)->finish())
-                            ->style('primary')
+                            ->style(ActionStyle::Primary)
                             ->finish(),
                     )
                     ->finish()
-                : LayoutPartData::build()
-                    ->asAction()
+                : LayoutAction::build()
                     ->key('start')
                     ->label('Start')
                     ->action(LayoutActionData::build()->reason($startRefusal)->finish())
@@ -157,21 +154,18 @@ final readonly class TasksShow extends Page
             'cancel' => $reader->actions->canCancel,
         ] as $name => $can) {
             if ($can) {
-                $parts[] = LayoutPartData::build()
-                    ->asForm()
+                $parts[] = LayoutForm::build()
                     ->key($name)
                     ->form($post($name))
-                    ->style('inline')
+                    ->style(FormStyle::Inline)
                     ->children(
-                        LayoutPartData::build()
-                            ->asField()
+                        LayoutField::build()
                             ->key('reason')
                             ->label('Reason')
                             ->field(LayoutFieldData::build()->name('reason')->finish())
-                            ->style('text')
+                            ->style(FieldStyle::Text)
                             ->finish(),
-                        LayoutPartData::build()
-                            ->asAction()
+                        LayoutAction::build()
                             ->key("{$name}-send")
                             ->label(ucfirst($name))
                             ->action(LayoutActionData::build()->submits(true)->finish())
@@ -229,77 +223,56 @@ final readonly class TasksShow extends Page
         return $facts;
     }
 
-    private function waitsOf(TaskReaderData $reader): LayoutPartData
+    private function waitsOf(TaskReaderData $reader): Component
     {
         if ($reader->waits instanceof Optional || $reader->waitActions instanceof Optional) {
-            return LayoutPartData::build()
-                ->asNotice()
+            return LayoutNotice::build()
                 ->key('waits')
-                ->style('empty')
+                ->style(NoticeStyle::Empty)
                 ->title('The waits could not be read.')
                 ->finish();
         }
 
-        return LayoutPartData::build()
-            ->asNative()
-            ->key('waits')
-            ->native(
-                TaskWaitsTab::from([
-                    'key' => 'task-waits-tab',
-                    'props' => TaskWaitsPartData::from([
-                        'waits' => $reader->waits,
-                        'actions' => $reader->waitActions,
-                        'number' => $reader->number,
-                    ]),
-                ]),
-            )
-            ->finish();
+        return TaskWaitsTab::from([
+            'key' => 'waits',
+            'props' => TaskWaitsPartData::from([
+                'waits' => $reader->waits,
+                'actions' => $reader->waitActions,
+                'number' => $reader->number,
+            ]),
+        ]);
     }
 
-    private function logsOf(TaskReaderData $reader): LayoutPartData
+    private function logsOf(TaskReaderData $reader): Component
     {
         if ($reader->logs instanceof Optional) {
-            return LayoutPartData::build()
-                ->asNotice()
+            return LayoutNotice::build()
                 ->key('logs')
-                ->style('empty')
+                ->style(NoticeStyle::Empty)
                 ->title('The logs could not be read.')
                 ->finish();
         }
 
-        return LayoutPartData::build()
-            ->asNative()
-            ->key('logs')
-            ->native(
-                TaskLogsTab::from([
-                    'key' => 'task-logs-tab',
-                    'props' => TaskLogsPartData::from(['logs' => $reader->logs]),
-                ]),
-            )
-            ->finish();
+        return TaskLogsTab::from([
+            'key' => 'logs',
+            'props' => TaskLogsPartData::from(['logs' => $reader->logs]),
+        ]);
     }
 
-    private function proofsOf(TaskReaderData $reader): LayoutPartData
+    private function proofsOf(TaskReaderData $reader): Component
     {
         if ($reader->proofs instanceof Optional) {
-            return LayoutPartData::build()
-                ->asNotice()
+            return LayoutNotice::build()
                 ->key('proofs')
-                ->style('empty')
+                ->style(NoticeStyle::Empty)
                 ->title('The proofs could not be read.')
                 ->finish();
         }
 
-        return LayoutPartData::build()
-            ->asNative()
-            ->key('proofs')
-            ->native(
-                TaskProofsTab::from([
-                    'key' => 'task-proofs-tab',
-                    'props' => TaskProofsPartData::from(['proofs' => $reader->proofs]),
-                ]),
-            )
-            ->finish();
+        return TaskProofsTab::from([
+            'key' => 'proofs',
+            'props' => TaskProofsPartData::from(['proofs' => $reader->proofs]),
+        ]);
     }
 
     /**

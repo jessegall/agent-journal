@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Pages\Profiles;
 
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\LayoutBackData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\List\ListPage;
@@ -24,7 +24,7 @@ final readonly class ProfilesIndex extends Page
     private const int ROWS = 100;
 
     /**
-     * @param  list<LayoutPartData>  $reader  the opened profile's reader, none for the index address
+     * @param  list<Component>  $reader  the opened profile's reader, none for the index address
      */
     public function of(string $selectedKey, array $reader): LayoutTree
     {

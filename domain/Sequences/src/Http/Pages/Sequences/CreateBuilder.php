@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences;
 
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Pages\Page;
 use App\Reads\PageFormRequests;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 use App\Web\Creation\SurfaceContext;
@@ -20,7 +20,7 @@ use Illuminate\Support\Str;
 /**
  * The sequence editor beside the list for a new sequence: no name and no steps yet, stored on its first save.
  */
-final readonly class CreateBuilder implements ContextPageBuilder
+final readonly class CreateBuilder extends Page implements ContextPageBuilder
 {
     public function __construct(private SequencesIndex $index, private PageFormRequests $requests) {}
 
@@ -51,13 +51,7 @@ final readonly class CreateBuilder implements ContextPageBuilder
 
         return $this->index->of(
             '',
-            [LayoutPartData::build()
-                ->asNative()
-                ->key('editor')
-                ->native(
-                    SequenceEditor::from(['key' => 'sequence-editor', 'props' => $editor]),
-                )
-                ->finish()],
+            [SequenceEditor::from(['key' => 'editor', 'props' => $editor])],
         );
     }
 }

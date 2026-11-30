@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Layout\Contracts;
 
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Component\Component;
 use App\Values\ProjectOwner;
 
 /**
@@ -15,7 +15,7 @@ interface ProjectRowLabel
     /**
      * The label parts that name the project owning a row.
      *
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     public function partsFor(ProjectOwner $owner): array;
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Pages\Scripts;
 
 use App\Http\Components\Detail\DetailPage;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Pages\Page;
 use App\Http\Pages\Scripts\Partials\ScriptEditorPart;
@@ -20,11 +19,7 @@ final readonly class ProfileScriptsShow extends Page
     public function of(ProfileScriptData $script): LayoutTree
     {
         return DetailPage::build()->title("Script of {$script->draft->profile}")->finish()
-            ->withStanding(LayoutPartData::build()
-                ->asNative()
-                ->key('editor')
-                ->native(ScriptEditorPart::from(['key' => 'script-editor-part', 'props' => $script]))
-                ->finish())
+            ->withStanding(ScriptEditorPart::from(['key' => 'editor', 'props' => $script]))
             ->headed();
     }
 }

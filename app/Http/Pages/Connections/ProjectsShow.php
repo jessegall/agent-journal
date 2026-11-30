@@ -5,10 +5,16 @@ declare(strict_types=1);
 namespace App\Http\Pages\Connections;
 
 use App\Connections\Data\ProjectWindowData;
+use App\Http\Components\Action\Enums\ActionStyle;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Native\NativePage;
+use App\Http\Components\Notice\Enums\NoticeStyle;
+use App\Http\Components\Notice\LayoutNotice;
 use App\Http\Pages\Connections\Partials\ProjectTreePart;
 use App\Http\Pages\Page;
 use App\Projects\Enums\ProjectWindowStatus;
@@ -24,25 +30,22 @@ final readonly class ProjectsShow extends Page
     {
         return match ($project->status) {
             ProjectWindowStatus::None => $this->boxOf(
-                LayoutPartData::build()
-                    ->asNotice()
+                LayoutNotice::build()
                     ->key('none')
-                    ->style('empty')
+                    ->style(NoticeStyle::Empty)
                     ->title('No project is linked')
                     ->finish(),
-                LayoutPartData::build()
-                    ->asAction()
+                LayoutAction::build()
                     ->key('link')
                     ->label('Link a local project')
                     ->action(LayoutActionData::build()->href($project->connectAddress)->finish())
-                    ->style('bordered')
+                    ->style(ActionStyle::Bordered)
                     ->finish(),
             ),
-            ProjectWindowStatus::Offline => $this->boxOf(LayoutPartData::build()
-                ->asNotice()
+            ProjectWindowStatus::Offline => $this->boxOf(LayoutNotice::build()
                 ->key('offline')
-                ->style('retry')
-                ->text("{$project->machineLabel} is not connected, so {$project->projectLabel} cannot be read.")
+                ->style(NoticeStyle::Retry)
+                ->title("{$project->machineLabel} is not connected, so {$project->projectLabel} cannot be read.")
                 ->finish()),
             default => NativePage::of('project', ProjectTreePart::from([
                 'key' => 'project-tree-part',
@@ -51,10 +54,10 @@ final readonly class ProjectsShow extends Page
         };
     }
 
-    private function boxOf(LayoutPartData ...$parts): LayoutTree
+    private function boxOf(Component ...$parts): LayoutTree
     {
         return LayoutTree::build()
-            ->root(LayoutPartData::build()->asBox()->key('project')->style('stack')->children(...$parts)->finish())
+            ->root(LayoutBox::build()->key('project')->style(BoxStyle::Stack)->children(...$parts)->finish())
             ->finish();
     }
 }

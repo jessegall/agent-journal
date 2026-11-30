@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import type { LayoutPartData } from "@/generated/types/core";
+import type { LayoutField } from "@/generated/types/core";
 
 vi.mock("@inertiajs/vue3", () => ({
   useForm: (values: Record<string, unknown>) => ({ ...values, errors: {} }),
@@ -11,21 +11,22 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { default: LayoutFormField } = await import("./LayoutFormField.vue");
 
-function choicePart(): LayoutPartData {
+function choicePart(): LayoutField {
   return {
+    renderer: "core:components/Field/LayoutField",
     key: "model",
     style: "choice",
     text: "Model for new starts",
-    children: [],
+    detail: null,
     field: { name: "model", value: "", options: ["", "opus"], optionLabels: ["The driver's own", "opus"] },
-  } as unknown as LayoutPartData;
+  } as unknown as LayoutField;
 }
 
 describe("a choice in a settings row", () => {
   it("marks its label as the field's label, which the row keeps for screen readers only", () => {
     const part = choicePart();
     const field = mount(LayoutFormField, {
-      props: { part, field: part.field!, form: { model: "", errors: {} } as never },
+      props: { part, field: part.field, form: { model: "", errors: {} } as never },
     });
     const label = field.get("[data-field-label]");
 

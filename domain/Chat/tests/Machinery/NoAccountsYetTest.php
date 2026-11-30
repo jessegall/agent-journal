@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Machinery;
 
 use App\Accounts\NoAccountsYet;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Notice\LayoutNotice;
 use App\Web\Creation\SurfaceContexts;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Http\Pages\Chats\Partials\ChatPart;
@@ -32,9 +34,11 @@ final class NoAccountsYetTest extends TestCase
 
         $empty = $this->window()->noAccounts;
 
-        $this->assertInstanceOf(LayoutPartData::class, $empty);
+        $this->assertInstanceOf(LayoutBox::class, $empty);
         $notice = $empty->children[1];
         $action = $empty->children[2];
+        $this->assertInstanceOf(LayoutNotice::class, $notice);
+        $this->assertInstanceOf(LayoutAction::class, $action);
 
         $this->assertSame(
             [NoAccountsYet::TITLE, NoAccountsYet::SENTENCE, 'Add account'],
@@ -57,7 +61,9 @@ final class NoAccountsYetTest extends TestCase
     private function window(): ChatData
     {
         $context = $this->app->make(SurfaceContexts::class)->forVisit(Request::create('/'));
-        $native = $this->app->make(ChatPageBuilder::class)->build($context)->root->children[0]->native;
+        $root = $this->app->make(ChatPageBuilder::class)->build($context)->root;
+        $this->assertInstanceOf(LayoutBox::class, $root);
+        $native = $root->children[0];
         $this->assertInstanceOf(ChatPart::class, $native);
 
         return $native->props;

@@ -3,17 +3,17 @@ import { router } from "@inertiajs/vue3";
 import Button from "@/components/library/Button.vue";
 import EmptyState from "@/components/library/EmptyState.vue";
 import Icon from "@/components/library/Icon.vue";
-import LayoutPart from "@/components/layout/LayoutPart.vue";
+import ComponentView from "@/components/ComponentView/ComponentView.vue";
 import RowSkeleton from "@/components/library/RowSkeleton.vue";
 import StaleListNotice from "@/components/library/StaleListNotice.vue";
 import SwitchCase from "@/components/library/SwitchCase.vue";
 import { useHostProp } from "@/framework/hostProp";
-import type { LayoutPartData } from "@/generated/types/core";
+import type { LayoutNotice } from "@/generated/types/core";
 
 // A notice of a declared layout: an empty state, placeholder rows while a read is pending, a stale notice or a failure
 // whose Retry reads only this window's prop again, a polite status line, an error naming what could not be read, a
 // callout card with its actions, or a titled message that alerts on a refusal.
-defineProps<{ part: LayoutPartData }>();
+defineProps<{ node: LayoutNotice }>();
 const hostProp = useHostProp();
 
 function retry(): void {
@@ -22,38 +22,38 @@ function retry(): void {
 </script>
 
 <template>
-  <SwitchCase :value="part.style">
+  <SwitchCase :value="node.style">
     <template #empty>
       <EmptyState
         icon="info"
-        :title="part.text ?? ''"
-        :text="part.detail ?? undefined"
+        :title="node.text ?? ''"
+        :text="node.detail ?? undefined"
       />
     </template>
     <template #skeleton>
-      <RowSkeleton :rows="part.placeholders" :label="part.text ?? ''" />
+      <RowSkeleton :rows="node.placeholders" :label="node.text ?? ''" />
     </template>
     <template #stale>
-      <StaleListNotice :reason="part.text ?? ''" @retry="retry" />
+      <StaleListNotice :reason="node.text ?? ''" @retry="retry" />
     </template>
     <template #error>
       <div role="alert" data-layout-notice="error">
         <EmptyState
           icon="alert"
-          :title="part.text ?? ''"
-          :text="part.detail ?? undefined"
+          :title="node.text ?? ''"
+          :text="node.detail ?? undefined"
         />
       </div>
     </template>
     <template #status>
       <!-- The region stays while its text is empty, so the words that come later are announced. -->
       <p role="status" aria-live="polite" data-layout-notice="status" class="text-text-2">
-        {{ part.text }}
+        {{ node.text }}
       </p>
     </template>
     <template #retry>
       <div role="alert" data-layout-notice="retry" class="flex items-center gap-3">
-        <p class="text-text-2">{{ part.text }}</p>
+        <p class="text-text-2">{{ node.text }}</p>
         <Button variant="bordered" size="sm" @click="retry">Retry</Button>
       </div>
     </template>
@@ -65,13 +65,13 @@ function retry(): void {
       >
         <Icon name="alert" :size="14" class="mt-0.5 text-text-2" />
         <div class="flex min-w-0 flex-col">
-          <b class="font-medium text-text">{{ part.text }}</b>
-          <template v-if="part.detail !== null">
-            <p class="mt-0.75 mb-2.5 text-small leading-normal text-text-3">{{ part.detail }}</p>
+          <b class="font-medium text-text">{{ node.text }}</b>
+          <template v-if="node.detail !== null">
+            <p class="mt-0.75 mb-2.5 text-small leading-normal text-text-3">{{ node.detail }}</p>
           </template>
           <div class="flex gap-2">
-            <template v-for="child in part.children" :key="child.key">
-              <LayoutPart :part="child" />
+            <template v-for="child in node.children" :key="child.key">
+              <ComponentView :node="child" />
             </template>
           </div>
         </div>
@@ -79,13 +79,13 @@ function retry(): void {
     </template>
     <template #default>
       <div
-        :role="part.style === 'refusal' ? 'alert' : undefined"
-        :data-layout-notice="part.style"
+        :role="node.style === 'refusal' ? 'alert' : undefined"
+        :data-layout-notice="node.style"
         class="rounded border border-line px-3 py-2"
       >
-        <p class="font-semibold text-text">{{ part.text }}</p>
-        <template v-if="part.detail !== null">
-          <p class="text-text-2">{{ part.detail }}</p>
+        <p class="font-semibold text-text">{{ node.text }}</p>
+        <template v-if="node.detail !== null">
+          <p class="text-text-2">{{ node.detail }}</p>
         </template>
       </div>
     </template>

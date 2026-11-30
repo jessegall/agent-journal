@@ -4,18 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks;
 
+use App\Http\Components\Action\Enums\ActionStyle;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Collection\Enums\CollectionStyle;
+use App\Http\Components\Collection\LayoutCollection;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Field\Enums\FieldStyle;
+use App\Http\Components\Field\LayoutField;
 use App\Http\Components\Field\LayoutFieldData;
 use App\Http\Components\Form\LayoutFormData;
 use App\Http\Components\Layout\Contracts\ProjectField;
 use App\Http\Components\Layout\Contracts\ProjectRowLabel;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\List\ListPage;
 use App\Http\Components\List\ListPaging;
+use App\Http\Components\Text\Enums\BadgeTone;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Http\Pages\CreationDialog;
 use App\Http\Pages\Page;
 use App\Navigation\Contracts\DraftProducers;
@@ -42,7 +51,7 @@ final readonly class TasksIndex extends Page
     ) {}
 
     /**
-     * @param  list<LayoutPartData>  $reader  the opened task's reader, none for the index address
+     * @param  list<Component>  $reader  the opened task's reader, none for the index address
      */
     public function of(TaskFiltersData $filters, array $reader): LayoutTree
     {
@@ -60,7 +69,10 @@ final readonly class TasksIndex extends Page
                 ->page($page->page->number)
                 ->lastPage(max(1, (int) ceil($page->total / $page->page->size)))
                 ->finish())
-            ->withReader(LayoutBackData::build()->href($this->addressOf($settled))->label('Tasks')->finish(), ...$reader);
+            ->withReader(LayoutBackData::build()
+                ->href($this->addressOf($settled))
+                ->label('Tasks')
+                ->finish(), ...$reader);
 
         return $list->finish();
     }
@@ -75,18 +87,17 @@ final readonly class TasksIndex extends Page
             ->href(route('tasks.task', ['task' => $card->number, ...$this->queryOf($filters)], false))
             ->isCurrent($filters->task === (string) $card->number)
             ->leading(
-                [LayoutPartData::build()
-                    ->asText()
+                [LayoutText::build()
                     ->key('number')
-                    ->value((string) $card->number)
-                    ->style('muted')
+                    ->text((string) $card->number)
+                    ->style(TextStyle::Muted)
                     ->finish()],
             )
             ->trailing(
                 [
                     ...$this->focusBadgeOf($card),
                     ...$this->projectLabel->partsFor($card->owner),
-                    LayoutPartData::build()->asBadge()->key('state')->text($word)->tone($tone)->finish(),
+                    LayoutText::build()->asBadge()->key('state')->text($word)->tone($tone)->finish(),
                 ],
             )
             ->finish();
@@ -95,7 +106,7 @@ final readonly class TasksIndex extends Page
     /**
      * The badge naming the agent whose focus the task is in; none when no agent has it in focus.
      *
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     private function focusBadgeOf(TaskCard $card): array
     {
@@ -104,16 +115,16 @@ final readonly class TasksIndex extends Page
         }
 
         return $card->execution->focusedBy
-            ->map(fn (string $agent) => [LayoutPartData::build()
+            ->map(fn (string $agent) => [LayoutText::build()
                 ->asBadge()
                 ->key('focus')
                 ->text("In focus of {$agent}")
-                ->tone('quiet')
+                ->tone(BadgeTone::Quiet)
                 ->finish()])
             ->getOrElse([]);
     }
 
-    private function choicesOf(TaskFiltersData $filters): LayoutPartData
+    private function choicesOf(TaskFiltersData $filters): Component
     {
         $chosen = $filters->state instanceof TaskStateGroup ? $filters->state->value : '';
 
@@ -135,7 +146,7 @@ final readonly class TasksIndex extends Page
                 ->finish(),
         ];
 
-        return LayoutPartData::build()->asCollection()->key('states')->style('choices')->rows($rows)->finish();
+        return LayoutCollection::build()->key('states')->style(CollectionStyle::Choices)->rows($rows)->finish();
     }
 
     private function emptyFor(TaskFiltersData $filters): EmptyListState
@@ -152,7 +163,7 @@ final readonly class TasksIndex extends Page
             ->title('No tasks yet')
             ->detail('A task is one piece of work an agent takes on, from start until it is tested.')
             ->icon('todos')
-            ->actions([$this->creation('first', 'primary')])
+            ->actions([$this->creation('first', ActionStyle::Primary)])
             ->fillsPage(true)
             ->finish();
     }
@@ -161,7 +172,7 @@ final readonly class TasksIndex extends Page
      * Create task: a dialog with Title and Done when, sent to the registered task creation, offering the guided entry
      * only when a draft producer is registered for tasks.
      */
-    private function creation(string $key = 'creation', string $openerStyle = 'bordered'): LayoutPartData
+    private function creation(string $key = 'creation', ActionStyle $openerStyle = ActionStyle::Bordered): Component
     {
         $creation = CreationDialog::build()
             ->key($key)
@@ -175,8 +186,7 @@ final readonly class TasksIndex extends Page
 
         return $this->creationDialog(
             $creation,
-            LayoutPartData::build()
-                ->asAction()
+            LayoutAction::build()
                 ->key('open')
                 ->label('New task')
                 ->action(LayoutActionData::build()->query([])->finish())
@@ -188,19 +198,17 @@ final readonly class TasksIndex extends Page
                 ->isKeyed(true)
                 ->finish(),
             [
-                LayoutPartData::build()
-                    ->asField()
+                LayoutField::build()
                     ->key('title')
                     ->label('Title')
                     ->field(LayoutFieldData::build()->name('title')->finish())
-                    ->style('text')
+                    ->style(FieldStyle::Text)
                     ->finish(),
-                LayoutPartData::build()
-                    ->asField()
+                LayoutField::build()
                     ->key('brief')
                     ->label('Done when')
                     ->field(LayoutFieldData::build()->name('brief')->finish())
-                    ->style('area')
+                    ->style(FieldStyle::Area)
                     ->finish(),
                 ...$this->projectField->forProject(),
             ],

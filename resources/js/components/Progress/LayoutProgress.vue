@@ -4,13 +4,13 @@ import CountedProgress from "@/components/library/CountedProgress.vue";
 import Meter from "@/components/library/Meter.vue";
 import UsageMeter from "@/components/library/UsageMeter.vue";
 import SwitchCase from "@/components/library/SwitchCase.vue";
-import type { LayoutPartData } from "@/generated/types/core";
+import type { LayoutProgress } from "@/generated/types/core";
 
 // A measured reading of a declared layout: a counted progress for pieces, otherwise a meter that reads its value aloud
 // with the number beside the bar. An allowance in use is the kit's UsageMeter, alone with its readings as a tip in a
 // list row, or with its percent in a reader.
-const props = defineProps<{ part: LayoutPartData }>();
-const progress = computed(() => props.part.progress);
+const props = defineProps<{ node: LayoutProgress }>();
+const progress = computed(() => props.node.progress);
 const share = computed(() =>
   progress.value === undefined || progress.value.max === 0
     ? 0
@@ -20,14 +20,14 @@ const share = computed(() =>
 const words = computed(() =>
   progress.value === undefined
     ? ""
-    : (props.part.text ??
+    : (props.node.text ??
       `${progress.value.value} of ${progress.value.max} ${progress.value.unit}`),
 );
 </script>
 
 <template>
   <template v-if="progress !== undefined">
-    <SwitchCase :value="part.style">
+    <SwitchCase :value="node.style">
       <template #counted>
         <CountedProgress
           :owner="progress.label"
@@ -53,7 +53,7 @@ const words = computed(() =>
         <UsageMeter
           variant="row"
           :value="progress.value"
-          :tip="part.detail ?? ''"
+          :tip="node.detail ?? ''"
         />
       </template>
       <template #usage>

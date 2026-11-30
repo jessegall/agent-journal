@@ -6,7 +6,7 @@ import Icon from "@/components/library/Icon.vue";
 import type { IconName } from "@/components/library/Icon.vue";
 import { useHostProp } from "@/framework/hostProp";
 import { useWindowReload } from "@/framework/useWindowQuery";
-import type { LayoutPartData } from "@/generated/types/core";
+import type { LayoutAction } from "@/generated/types/core";
 import type { WindowResult } from "@/generated/types/page-props";
 import { useAppendTarget } from "@/components/List/listPaging";
 import { useLayoutForm } from "@/components/layout/layoutForm";
@@ -14,7 +14,7 @@ import { useLayoutForm } from "@/components/layout/layoutForm";
 // An action of a declared layout: a link to a page, led by its icon, a link that changes only its own window's query,
 // or a disabled button whose reason stays readable beside it. An appending action reads the next rows into its window
 // and can be pressed again after a failure.
-const props = defineProps<{ part: LayoutPartData }>();
+const props = defineProps<{ node: LayoutAction }>();
 const reload = useWindowReload();
 const page = usePage();
 const form = useLayoutForm();
@@ -23,24 +23,20 @@ const appendTarget = useAppendTarget();
 const isReading = ref(false);
 const failed = ref(false);
 const reasonId = `layout-reason-${useId()}`;
-const style = props.part.style as "bordered" | "ghost" | "primary" | "danger";
-const size = (props.part.size ?? "normal") as "small" | "normal" | "large";
+const style = props.node.style;
+const size = props.node.size;
 
 function act(): void {
-  const action = props.part.action;
+  const action = props.node.action;
 
-  if (
-    action !== undefined &&
-    action.href === undefined &&
-    Object.keys(action.query).length > 0
-  ) {
+  if (action.href === undefined && Object.keys(action.query).length > 0) {
     reload(action.query);
   }
 }
 
 function showMore(): void {
-  const action = props.part.action;
-  if (isReading.value || action?.appendTo === undefined) {
+  const action = props.node.action;
+  if (isReading.value || action.appendTo === undefined) {
     return;
   }
 
@@ -73,37 +69,37 @@ function showMore(): void {
 </script>
 
 <template>
-  <template v-if="part.action?.reason">
+  <template v-if="node.action.reason">
     <span class="inline-flex items-center gap-2">
       <Button
         :variant="style"
         :size="size"
         disabled
         :aria-describedby="reasonId"
-        >{{ part.text }}</Button
+        >{{ node.text }}</Button
       >
       <span :id="reasonId" class="text-small text-text-3">{{
-        part.action.reason
+        node.action.reason
       }}</span>
     </span>
   </template>
-  <template v-else-if="part.action?.submits">
+  <template v-else-if="node.action.submits">
     <Button
       type="submit"
       :variant="style"
       :size="size"
       :pending="form?.processing ?? false"
-      >{{ part.text }}</Button
+      >{{ node.text }}</Button
     >
   </template>
-  <template v-else-if="part.action?.appendTo">
+  <template v-else-if="node.action.appendTo">
     <span class="inline-flex items-center gap-2">
       <Button
         :variant="style"
         :size="size"
         :pending="isReading"
         @click="showMore"
-        >{{ part.text }}</Button
+        >{{ node.text }}</Button
       >
       <template v-if="failed">
         <span role="alert" class="text-small text-danger"
@@ -116,13 +112,13 @@ function showMore(): void {
     <Button
       :variant="style"
       :size="size"
-      :href="part.action?.href"
+      :href="node.action.href"
       @click="act"
     >
-      <template v-if="part.detail" #icon>
-        <Icon :name="part.detail as IconName" :size="14" />
+      <template v-if="node.detail" #icon>
+        <Icon :name="node.detail as IconName" :size="14" />
       </template>
-      {{ part.text }}
+      {{ node.text }}
     </Button>
   </template>
 </template>

@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents;
 
+use App\Http\Components\Action\Enums\ActionStyle;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Field\Enums\FieldStyle;
+use App\Http\Components\Field\LayoutField;
 use App\Http\Components\Field\LayoutFieldData;
 use App\Http\Components\Form\LayoutFormData;
 use App\Http\Components\Layout\Contracts\ProjectField;
 use App\Http\Components\Layout\Contracts\ProjectRowLabel;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\List\ListPage;
@@ -49,7 +53,7 @@ final readonly class DocumentsIndex extends Page
         LibraryTypeFilter $type,
         PublicationList|null $documents,
         PublicationList|null $reports,
-        LayoutPartData ...$reader,
+        Component ...$reader,
     ): LayoutTree {
         $rows = [];
 
@@ -133,7 +137,7 @@ final readonly class DocumentsIndex extends Page
             ->title('No documents yet')
             ->detail('Designs, plans and notes that you and the agents write are kept here.')
             ->icon('docs')
-            ->actions([$this->creation('doc', 'New document', 'first', 'primary')])
+            ->actions([$this->creation('doc', 'New document', 'first', ActionStyle::Primary)])
             ->fillsPage(true)
             ->finish();
     }
@@ -146,8 +150,8 @@ final readonly class DocumentsIndex extends Page
         string $type,
         string $label,
         string $key = 'create',
-        string $openerStyle = 'bordered',
-    ): LayoutPartData {
+        ActionStyle $openerStyle = ActionStyle::Bordered,
+    ): Component {
         $route = $type === 'doc' ? 'documents.create-document' : 'documents.create-report';
         $guidedNoun = $this->guidedNounOf($type);
 
@@ -162,8 +166,7 @@ final readonly class DocumentsIndex extends Page
 
         return $this->creationDialog(
             $creation,
-            LayoutPartData::build()
-                ->asAction()
+            LayoutAction::build()
                 ->key('open')
                 ->label($label)
                 ->action(LayoutActionData::build()->query([])->finish())
@@ -171,26 +174,23 @@ final readonly class DocumentsIndex extends Page
                 ->finish(),
             LayoutFormData::build()->method(ActionMethod::Post)->href(route($route, [], false))->finish(),
             [
-                LayoutPartData::build()
-                    ->asField()
+                LayoutField::build()
                     ->key('title')
                     ->label('Title')
                     ->field(LayoutFieldData::build()->name('title')->finish())
-                    ->style('text')
+                    ->style(FieldStyle::Text)
                     ->finish(),
-                LayoutPartData::build()
-                    ->asField()
+                LayoutField::build()
                     ->key('abstract')
                     ->label('One line about it')
                     ->field(LayoutFieldData::build()->name('abstract')->finish())
-                    ->style('text')
+                    ->style(FieldStyle::Text)
                     ->finish(),
-                LayoutPartData::build()
-                    ->asField()
+                LayoutField::build()
                     ->key('body')
                     ->label('Text')
                     ->field(LayoutFieldData::build()->name('body')->finish())
-                    ->style('area')
+                    ->style(FieldStyle::Area)
                     ->finish(),
                 ...($type === 'doc' ? $this->projectField->forProjectOrGlobal() : $this->projectField->forProject()),
             ],

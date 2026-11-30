@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Record;
 
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Page\RecipePage;
 use App\Navigation\Contracts\RecordWindow;
 use App\Support\RecordIdentity;
@@ -17,7 +17,7 @@ abstract class RecordPage extends RecipePage implements RecordWindow
     public function __construct(
         string $key,
         string $title,
-        LayoutPartData $root,
+        Component $root,
         #[Hidden]
         public readonly RecordIdentity $record,
     ) {

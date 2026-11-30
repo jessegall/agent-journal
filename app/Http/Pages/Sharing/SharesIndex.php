@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Sharing;
 
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Collection\Enums\CollectionStyle;
+use App\Http\Components\Collection\LayoutCollection;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Field\Enums\FieldStyle;
+use App\Http\Components\Field\LayoutField;
 use App\Http\Components\Field\LayoutFieldData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\List\ListPage;
@@ -46,7 +52,7 @@ final readonly class SharesIndex extends Page
         return $page->finish();
     }
 
-    private function filtersOf(ShareFiltersData $filters): LayoutPartData
+    private function filtersOf(ShareFiltersData $filters): Component
     {
         $chosen = $filters->status instanceof ShareStatus ? $filters->status->value : '';
 
@@ -68,14 +74,12 @@ final readonly class SharesIndex extends Page
             ),
         ];
 
-        return LayoutPartData::build()
-            ->asBox()
+        return LayoutBox::build()
             ->key('filters')
-            ->style('row')
+            ->style(BoxStyle::Row)
             ->children(
-                LayoutPartData::build()->asCollection()->key('state')->style('choices')->rows($states)->finish(),
-                LayoutPartData::build()
-                    ->asField()
+                LayoutCollection::build()->key('state')->style(CollectionStyle::Choices)->rows($states)->finish(),
+                LayoutField::build()
                     ->key('root-type')
                     ->label('Record type')
                     ->field(
@@ -85,10 +89,9 @@ final readonly class SharesIndex extends Page
                             ->clears(['after'])
                             ->finish(),
                     )
-                    ->style('text')
+                    ->style(FieldStyle::Text)
                     ->finish(),
-                LayoutPartData::build()
-                    ->asField()
+                LayoutField::build()
                     ->key('gateway')
                     ->label('Gateway')
                     ->field(
@@ -98,10 +101,9 @@ final readonly class SharesIndex extends Page
                             ->clears(['after'])
                             ->finish(),
                     )
-                    ->style('text')
+                    ->style(FieldStyle::Text)
                     ->finish(),
-                LayoutPartData::build()
-                    ->asField()
+                LayoutField::build()
                     ->key('expires-before')
                     ->label('Expires before')
                     ->field(
@@ -111,7 +113,7 @@ final readonly class SharesIndex extends Page
                             ->clears(['after'])
                             ->finish(),
                     )
-                    ->style('text')
+                    ->style(FieldStyle::Text)
                     ->finish(),
             )
             ->finish();

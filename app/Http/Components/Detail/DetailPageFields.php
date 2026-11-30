@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Components\Detail;
 
 use App\Http\Components\Collection\LayoutRowData;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Publication\PublicationTab;
 use App\Web\Creation\Exceptions\MissingFields;
 
@@ -13,18 +13,18 @@ final class DetailPageFields
 {
     private string $title;
 
-    /** @var list<LayoutPartData> */
+    /** @var list<Component> */
     private array $metadata = [];
 
     private string|null $abstract = null;
 
-    /** @var list<LayoutPartData> */
+    /** @var list<Component> */
     private array $actions = [];
 
     /** @var list<LayoutRowData> */
     private array $facts = [];
 
-    /** @var list<LayoutPartData> */
+    /** @var list<Component> */
     private array $standing = [];
 
     /** @var list<PublicationTab> */
@@ -37,7 +37,7 @@ final class DetailPageFields
         return $this;
     }
 
-    /** @param list<LayoutPartData> $metadata */
+    /** @param list<Component> $metadata */
     public function metadata(array $metadata): self
     {
         $this->metadata = $metadata;
@@ -52,7 +52,7 @@ final class DetailPageFields
         return $this;
     }
 
-    /** @param list<LayoutPartData> $actions */
+    /** @param list<Component> $actions */
     public function actions(array $actions): self
     {
         $this->actions = $actions;
@@ -68,7 +68,7 @@ final class DetailPageFields
         return $this;
     }
 
-    /** @param list<LayoutPartData> $standing */
+    /** @param list<Component> $standing */
     public function standing(array $standing): self
     {
         $this->standing = $standing;

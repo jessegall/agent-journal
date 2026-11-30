@@ -3,13 +3,13 @@ import { ref, useId } from "vue";
 import Field from "@/components/library/Field.vue";
 import Input from "@/components/library/Input.vue";
 import { useWindowReload } from "@/framework/useWindowQuery";
-import type { LayoutFieldData, LayoutPartData } from "@/generated/types/core";
+import type { LayoutField, LayoutFieldData } from "@/generated/types/core";
 
 // A filter field's form: submitting writes its one key into its own window's query and clears the keys the server
 // names, such as the page and the chosen row, keeping every other key; its id comes from this mount.
 const props = defineProps<{
   field: LayoutFieldData;
-  part: LayoutPartData;
+  part: LayoutField;
 }>();
 const reload = useWindowReload();
 const fieldId = `layout-field-${useId()}`;

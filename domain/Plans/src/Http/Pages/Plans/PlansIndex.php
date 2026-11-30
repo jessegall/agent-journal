@@ -4,19 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans;
 
+use App\Http\Components\Action\Enums\ActionStyle;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Field\Enums\FieldStyle;
+use App\Http\Components\Field\LayoutField;
 use App\Http\Components\Field\LayoutFieldData;
 use App\Http\Components\Form\LayoutFormData;
 use App\Http\Components\Layout\Contracts\ProjectField;
 use App\Http\Components\Layout\Contracts\ProjectRowLabel;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\List\ListPage;
 use App\Http\Components\List\ListPaging;
+use App\Http\Components\Progress\LayoutProgress;
 use App\Http\Components\Progress\LayoutProgressData;
+use App\Http\Components\Text\Enums\BadgeTone;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Http\Pages\CreationDialog;
 use App\Navigation\Contracts\DraftProducers;
 use App\Settings\Enums\ActionMethod;
@@ -45,7 +53,7 @@ final readonly class PlansIndex extends PlansPage
     ) {}
 
     /**
-     * @param  list<LayoutPartData>  $reader  the opened plan or task, none for the index address
+     * @param  list<Component>  $reader  the opened plan or task, none for the index address
      */
     public function of(PlanFiltersData $filters, array $reader): LayoutTree
     {
@@ -73,17 +81,17 @@ final readonly class PlansIndex extends PlansPage
         $trailing = $this->projectLabel->partsFor($plan->owner);
 
         if ($card->status === PlanStatus::Cancelled) {
-            $trailing[] = LayoutPartData::build()
+            $trailing[] = LayoutText::build()
                 ->asBadge()
                 ->key('state')
                 ->text('Cancelled')
-                ->tone('quiet')
+                ->tone(BadgeTone::Quiet)
                 ->finish();
         }
 
         $trailing[] = $card->totalTasks === 0
-            ? LayoutPartData::build()->asText()->key('progress')->value('No tasks')->style('muted')->finish()
-            : LayoutPartData::build()
+            ? LayoutText::build()->key('progress')->text('No tasks')->style(TextStyle::Muted)->finish()
+            : LayoutProgress::build()
                 ->asShare()
                 ->key('progress')
                 ->progress(
@@ -102,11 +110,10 @@ final readonly class PlansIndex extends PlansPage
             ->href(route('plans.plan', ['plan' => $card->number, ...$filters->toQuery()], false))
             ->isCurrent($filters->plan === $card->number)
             ->leading(
-                [LayoutPartData::build()
-                    ->asText()
+                [LayoutText::build()
                     ->key('number')
-                    ->value($card->number)
-                    ->style('muted')
+                    ->text($card->number)
+                    ->style(TextStyle::Muted)
                     ->finish()],
             )
             ->trailing($trailing)
@@ -127,7 +134,7 @@ final readonly class PlansIndex extends PlansPage
             ->title('No plans yet')
             ->detail('A plan breaks bigger work into phases and tasks that agents can pick up.')
             ->icon('plan')
-            ->actions([$this->creation('first', 'primary')])
+            ->actions([$this->creation('first', ActionStyle::Primary)])
             ->fillsPage(true)
             ->finish();
     }
@@ -144,7 +151,7 @@ final readonly class PlansIndex extends PlansPage
      * Create plan: a dialog with Title, Goal and a required Type from the permitted types, sent to the registered plan
      * creation; plan assignment, dependencies and phases are left out until authorized operations exist.
      */
-    private function creation(string $key = 'creation', string $openerStyle = 'bordered'): LayoutPartData
+    private function creation(string $key = 'creation', ActionStyle $openerStyle = ActionStyle::Bordered): Component
     {
         $creation = CreationDialog::build()
             ->key($key)
@@ -158,8 +165,7 @@ final readonly class PlansIndex extends PlansPage
 
         return $this->creationDialog(
             $creation,
-            LayoutPartData::build()
-                ->asAction()
+            LayoutAction::build()
                 ->key('open')
                 ->label('New plan')
                 ->action(LayoutActionData::build()->query([])->finish())
@@ -171,26 +177,23 @@ final readonly class PlansIndex extends PlansPage
                 ->isKeyed(true)
                 ->finish(),
             [
-                LayoutPartData::build()
-                    ->asField()
+                LayoutField::build()
                     ->key('title')
                     ->label('Title')
                     ->field(LayoutFieldData::build()->name('title')->finish())
-                    ->style('text')
+                    ->style(FieldStyle::Text)
                     ->finish(),
-                LayoutPartData::build()
-                    ->asField()
+                LayoutField::build()
                     ->key('brief')
                     ->label('Goal')
                     ->field(LayoutFieldData::build()->name('brief')->finish())
-                    ->style('text')
+                    ->style(FieldStyle::Text)
                     ->finish(),
-                LayoutPartData::build()
-                    ->asField()
+                LayoutField::build()
                     ->key('type')
                     ->label('Type')
                     ->field(LayoutFieldData::build()->name('type')->options($this->typeNames())->finish())
-                    ->style('choice')
+                    ->style(FieldStyle::Choice)
                     ->finish(),
                 ...$this->projectField->forProject(),
             ],

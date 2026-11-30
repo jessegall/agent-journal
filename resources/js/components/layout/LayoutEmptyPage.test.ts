@@ -1,42 +1,29 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
-import type { LayoutPartData } from "@/generated/types/core";
+import type { ComponentNode } from "@/generated/types/component-nodes";
+import type { LayoutBox } from "@/generated/types/core";
 import LayoutEmptyPage from "./LayoutEmptyPage.vue";
 
-function part(
-  fields: Partial<LayoutPartData> &
-    Pick<LayoutPartData, "tag" | "key" | "style">,
-): LayoutPartData {
+function emptyPage(children: ComponentNode[] = []): LayoutBox {
   return {
-    size: null,
-    text: null,
-    detail: null,
-    rows: [],
-    children: [],
-    tabs: [],
-    ...fields,
-  };
-}
-
-function emptyPage(children: LayoutPartData[] = []): LayoutPartData {
-  return part({
-    tag: "box", renderer: "core:components/Box/LayoutBox",
+    renderer: "core:components/Box/LayoutBox",
     key: "empty-page",
     style: "page-empty",
     children: [
-      part({ tag: "text", renderer: "core:components/Text/LayoutText", key: "icon", style: "icon", text: "account" }),
-      part({
-        tag: "notice", renderer: "core:components/Notice/LayoutNotice",
+      { renderer: "core:components/Text/LayoutText", key: "icon", style: "icon", text: "account", detail: null },
+      {
+        renderer: "core:components/Notice/LayoutNotice",
         key: "empty",
         style: "first",
         text: "No accounts yet",
         detail:
           "Agents run on an account. Add a Claude Code or Codex account so they can start work.",
-      }),
+        children: [],
+      },
       ...children,
     ],
-  });
+  };
 }
 
 describe("LayoutEmptyPage", () => {

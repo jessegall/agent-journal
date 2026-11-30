@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Components\List;
 
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Component\Component;
+use App\Http\Components\Notice\Enums\NoticeStyle;
+use App\Http\Components\Notice\LayoutNotice;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Web\Creation\Buildable;
 
 /**
@@ -20,7 +26,7 @@ final readonly class EmptyListState
     protected const string FIELDS = EmptyListStateFields::class;
 
     /**
-     * @param  list<LayoutPartData>  $actions
+     * @param  list<Component>  $actions
      */
     public function __construct(
         public string $title,
@@ -33,18 +39,16 @@ final readonly class EmptyListState
     /**
      * The empty state that stands in place of the list and its reader.
      */
-    public function page(): LayoutPartData
+    public function page(): LayoutBox
     {
-        return LayoutPartData::build()
-            ->asBox()
+        return LayoutBox::build()
             ->key('empty-page')
-            ->style('page-empty')
+            ->style(BoxStyle::PageEmpty)
             ->children(
-                LayoutPartData::build()->asText()->key('icon')->value($this->icon)->style('icon')->finish(),
-                LayoutPartData::build()
-                    ->asNotice()
+                LayoutText::build()->key('icon')->text($this->icon)->style(TextStyle::Icon)->finish(),
+                LayoutNotice::build()
                     ->key('empty')
-                    ->style('first')
+                    ->style(NoticeStyle::First)
                     ->title($this->title)
                     ->detail($this->detail)
                     ->finish(),
@@ -54,14 +58,13 @@ final readonly class EmptyListState
     }
 
     /**
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     public function parts(): array
     {
-        $notice = LayoutPartData::build()
-            ->asNotice()
+        $notice = LayoutNotice::build()
             ->key('empty')
-            ->style('empty')
+            ->style(NoticeStyle::Empty)
             ->title($this->title)
             ->detail($this->detail)
             ->finish();
@@ -72,10 +75,9 @@ final readonly class EmptyListState
 
         return [
             $notice,
-            LayoutPartData::build()
-                ->asBox()
+            LayoutBox::build()
                 ->key('empty-actions')
-                ->style('row')
+                ->style(BoxStyle::Row)
                 ->children(...$this->actions)
                 ->finish(),
         ];

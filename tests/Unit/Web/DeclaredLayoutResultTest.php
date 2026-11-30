@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Web;
 
 use App\Actors\ActorStore;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Record\RecordLayoutData;
+use App\Http\Components\Text\LayoutText;
 use App\Navigation\Declarations\DomainClient;
 use App\Support\RecordIdentity;
 use App\Support\WindowResultBuilder;
@@ -27,7 +27,7 @@ final class DeclaredLayoutResultTest extends TestCase
     public function test_a_record_projection_exposes_the_layout_and_keeps_its_identity_on_the_server(): void
     {
         $layout = LayoutTree::build()
-            ->root(LayoutPartData::build()->asText()->key('title')->value('Book')->finish())
+            ->root(LayoutText::build()->key('title')->text('Book')->finish())
             ->finish();
         $record = RecordIdentity::from(['type' => 'library.book', 'id' => '01j00000000000000000000001']);
         $shown = RecordLayoutData::build()->shown($layout)->record($record)->finish();
@@ -42,7 +42,7 @@ final class DeclaredLayoutResultTest extends TestCase
     public function test_a_layout_that_does_not_dock_asks_for_no_offer(): void
     {
         $result = $this->resultOf(fn () => LayoutTree::build()
-            ->root(LayoutPartData::build()->asText()->key('title')->value('Shelf')->finish())
+            ->root(LayoutText::build()->key('title')->text('Shelf')->finish())
             ->finish());
 
         $this->assertArrayNotHasKey('offer', $result->toArray());

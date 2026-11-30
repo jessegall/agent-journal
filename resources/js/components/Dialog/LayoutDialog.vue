@@ -11,15 +11,16 @@ import MenuItem from "@/components/library/MenuItem.vue";
 import MenuItemLabel from "@/components/library/MenuItemLabel.vue";
 import MenuItemSub from "@/components/library/MenuItemSub.vue";
 import SplitButton from "@/components/library/SplitButton.vue";
-import type { LayoutPartData } from "@/generated/types/core";
+import { textOf } from "@/components/ComponentView/componentNode";
+import type { LayoutDialog } from "@/generated/types/core";
 import LayoutConfirmation from "@/components/layout/LayoutConfirmation.vue";
-import LayoutPart from "@/components/layout/LayoutPart.vue";
+import ComponentView from "@/components/ComponentView/ComponentView.vue";
 import { provideFormDraft, provideFormSent } from "@/components/layout/layoutForm";
 
 // A dialog of a declared layout: its opener opens it, its form sends through its own submission and keeps its draft,
 // and an accepted form closes it with a toast that may offer Undo. A noun with a draft producer adds the guided entry,
 // shown in a page header as a split button.
-const props = defineProps<{ part: LayoutPartData }>();
+const props = defineProps<{ node: LayoutDialog }>();
 const page = usePage();
 const isOpen = ref(false);
 const isConfirmed = ref(false);
@@ -28,9 +29,9 @@ const drafted = ref<{ agent: string; fields: Record<string, string> } | null>(
   null,
 );
 const draftedFields = ref<Record<string, string> | null>(null);
-const opener = computed(() => props.part.children[0]);
-const form = computed(() => props.part.children[1]);
-const ways = computed(() => props.part.dialog?.ways);
+const opener = computed(() => props.node.opener);
+const form = computed(() => props.node.form);
+const ways = computed(() => props.node.dialog.ways);
 const guidedFooter = computed(() =>
   ways.value === undefined
     ? "Answer questions instead"
@@ -41,13 +42,13 @@ function openFromOpener(event: MouseEvent): void {
   const isItem =
     (event.target as Element).closest('[role^="menuitem"]') !== null;
 
-  if (opener.value.tag === "action" || isItem) {
+  if ("action" in opener.value || isItem) {
     isOpen.value = true;
   }
 }
 
 function openPlain(): void {
-  const href = opener.value.action?.href;
+  const href = "action" in opener.value ? opener.value.action.href : undefined;
 
   if (href !== undefined) {
     router.visit(href);
@@ -68,7 +69,7 @@ function confirmed(): void {
 }
 
 function startGuided(): void {
-  const noun = props.part.dialog?.guidedNoun;
+  const noun = props.node.dialog.guidedNoun;
 
   if (noun === undefined) {
     return;
@@ -93,13 +94,13 @@ watch(() => page.url, close);
 <template>
   <template v-if="ways?.isInHeader">
     <SplitButton
-      :label="opener.text ?? ''"
+      :label="textOf(opener) ?? ''"
       icon="plus"
       :hint="ways.plain"
-      :noun="part.dialog?.guidedNoun ?? ''"
+      :noun="node.dialog.guidedNoun ?? ''"
       @create="openPlain"
     >
-      <MenuGroup :label="part.dialog?.title ?? ''">
+      <MenuGroup :label="node.dialog.title ?? ''">
         <MenuItem @click="openPlain">
           <template #leading>
             <Icon name="plus" :size="14" />
@@ -120,18 +121,18 @@ watch(() => page.url, close);
   </template>
   <template v-else>
     <span @click="openFromOpener">
-      <LayoutPart :part="opener" />
+      <ComponentView :node="opener" />
     </span>
   </template>
-  <Dialog :open="isOpen" :title="part.dialog?.title ?? ''" @close="close">
+  <Dialog :open="isOpen" :title="node.dialog.title ?? ''" @close="close">
     <div class="flex flex-col gap-3">
       <template v-if="drafted !== null">
         <DraftedBanner :agent="drafted.agent" />
       </template>
-      <LayoutPart :part="form" />
+      <ComponentView :node="form" />
     </div>
     <template #footer>
-      <template v-if="part.dialog?.guidedNoun !== undefined">
+      <template v-if="node.dialog.guidedNoun !== undefined">
         <Button variant="ghost" @click="startGuided">{{ guidedFooter }}</Button>
       </template>
       <Button variant="ghost" @click="close">Cancel</Button>
@@ -139,8 +140,8 @@ watch(() => page.url, close);
   </Dialog>
   <template v-if="isConfirmed">
     <LayoutConfirmation
-      :text="part.dialog?.confirmation ?? ''"
-      :undo="part.dialog?.undo"
+      :text="node.dialog.confirmation ?? ''"
+      :undo="node.dialog.undo"
       @close="isConfirmed = false"
     />
   </template>

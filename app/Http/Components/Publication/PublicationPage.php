@@ -5,8 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Components\Publication;
 
 use App\Connections\Layout\LayoutBodyData;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Body\LayoutBody;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Web\Creation\Buildable;
 use Closure;
 
@@ -23,10 +28,10 @@ final readonly class PublicationPage
     protected const string FIELDS = PublicationPageFields::class;
 
     /**
-     * @param  list<LayoutPartData>  $metadata
+     * @param  list<Component>  $metadata
      * @param  Closure(): LayoutBodyData  $body
      * @param  list<PublicationTab>  $tabs
-     * @param  list<LayoutPartData>  $standing  shown on every tab under the header, so a tab change keeps them mounted
+     * @param  list<Component>  $standing  shown on every tab under the header, so a tab change keeps them mounted
      */
     public function __construct(
         public string $title,
@@ -40,7 +45,7 @@ final readonly class PublicationPage
     /**
      * The page with parts that stay under its header whichever tab is shown, such as the editor of a held draft.
      */
-    public function withStanding(LayoutPartData ...$parts): self
+    public function withStanding(Component ...$parts): self
     {
         return clone ($this, ['standing' => array_values($parts)]);
     }
@@ -50,38 +55,35 @@ final readonly class PublicationPage
      */
     public function layout(string $chosen): LayoutTree
     {
-        $header = LayoutPartData::build()
-            ->asBox()
+        $header = LayoutBox::build()
             ->key('header')
-            ->style('header')
+            ->style(BoxStyle::Header)
             ->children(
-                LayoutPartData::build()->asText()->key('title')->value($this->title)->style('heading')->finish(),
-                LayoutPartData::build()
-                    ->asBox()
+                LayoutText::build()->key('title')->text($this->title)->style(TextStyle::Heading)->finish(),
+                LayoutBox::build()
                     ->key('metadata')
-                    ->style('row')
+                    ->style(BoxStyle::Row)
                     ->children(...$this->metadata)
                     ->finish(),
-                LayoutPartData::build()->asText()->key('summary')->value($this->summary)->style('muted')->finish(),
+                LayoutText::build()->key('summary')->text($this->summary)->style(TextStyle::Muted)->finish(),
             )
             ->finish();
 
         return LayoutTree::build()
             ->root(
-                LayoutPartData::build()
-                    ->asBox()
+                LayoutBox::build()
                     ->key('publication')
-                    ->style('stack')
+                    ->style(BoxStyle::Stack)
                     ->children($header, ...[...$this->standing, $this->content($chosen)])
                     ->finish(),
             )
             ->finish();
     }
 
-    private function content(string $chosen): LayoutPartData
+    private function content(string $chosen): Component
     {
         if ($this->tabs === []) {
-            return LayoutPartData::build()->asBody()->key('body')->body(($this->body)())->finish();
+            return LayoutBody::from(['key' => 'body', 'body' => ($this->body)()]);
         }
 
         return PublicationTab::setOf($this->tabs, $chosen);

@@ -11,17 +11,28 @@ use App\Connections\Data\IntegrationConnectPartData;
 use App\Connections\Data\IntegrationServiceData;
 use App\Connections\Integrations\Enums\IntegrationAccountAction;
 use App\Connections\Integrations\Enums\IntegrationAccountStatus;
+use App\Http\Components\Action\Enums\ActionStyle;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Form\Enums\FormStyle;
+use App\Http\Components\Form\LayoutForm;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\List\ListPage;
+use App\Http\Components\Notice\Enums\NoticeStyle;
+use App\Http\Components\Notice\LayoutNotice;
 use App\Http\Components\Settings\SettingsGroup;
 use App\Http\Components\Settings\SettingsRow;
+use App\Http\Components\Text\Enums\BadgeTone;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Http\Pages\Integrations\Partials\IntegrationConnectPart;
 use App\Http\Pages\Page;
 use App\Settings\Enums\ActionMethod;
@@ -74,7 +85,10 @@ final readonly class IntegrationsIndex extends Page
             )
             ->counting(count($connected))
             ->withReader(
-                LayoutBackData::build()->href(route('connections.integrations', [], false))->label('Integrations')->finish(),
+                LayoutBackData::build()
+                    ->href(route('connections.integrations', [], false))
+                    ->label('Integrations')
+                    ->finish(),
                 ...$this->readerOf($catalogue, $chosenKey),
             )
             ->finish();
@@ -90,11 +104,11 @@ final readonly class IntegrationsIndex extends Page
             ->detail($connected === null ? ($service->abilities[0] ?? $service->defaultBase) : "Connected as {$connected->label}")
             ->query(['service' => $service->key])
             ->isCurrent($service->key === $chosenKey)
-            ->leading([$this->markOf($service, 'service')]);
+            ->leading([$this->markOf($service, TextStyle::Service)]);
 
         if ($connected !== null) {
             $row = $row->trailing([
-                LayoutPartData::build()->asBadge()->key('state')->text('Connected')->tone('good')->finish(),
+                LayoutText::build()->asBadge()->key('state')->text('Connected')->tone(BadgeTone::Good)->finish(),
             ]);
         }
 
@@ -102,7 +116,7 @@ final readonly class IntegrationsIndex extends Page
     }
 
     /**
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     private function readerOf(IntegrationCatalogueData $catalogue, string $chosenKey): array
     {
@@ -135,31 +149,33 @@ final readonly class IntegrationsIndex extends Page
         }
 
         return [DetailPage::build()->title($service->label)->finish()
-            ->markedBy($this->markOf($service, 'service-large'))
+            ->markedBy($this->markOf($service, TextStyle::ServiceLarge))
             ->summarising($connected === null ? 'Not connected' : "Connected as {$connected->label} on {$connected->instance}")
             ->withStanding(...$standing)
             ->part()];
     }
 
-    private function abilitiesOf(IntegrationServiceData $service): LayoutPartData
+    private function abilitiesOf(IntegrationServiceData $service): Component
     {
         $bullets = array_map(
-            fn (string $ability, int $index) => LayoutPartData::build()
-                ->asText()
+            fn (string $ability, int $index) => LayoutText::build()
                 ->key("ability-{$index}")
-                ->value($ability)
-                ->style('bullet')
+                ->text($ability)
+                ->style(TextStyle::Bullet)
                 ->finish(),
             $service->abilities,
             array_keys($service->abilities),
         );
 
-        return LayoutPartData::build()
-            ->asBox()
+        return LayoutBox::build()
             ->key('abilities')
-            ->style('bullets')
+            ->style(BoxStyle::Bullets)
             ->children(
-                LayoutPartData::build()->asText()->key('abilities-title')->value('It lets the journal')->style('muted')->finish(),
+                LayoutText::build()
+                    ->key('abilities-title')
+                    ->text('It lets the journal')
+                    ->style(TextStyle::Muted)
+                    ->finish(),
                 ...$bullets,
             )
             ->finish();
@@ -178,11 +194,13 @@ final readonly class IntegrationsIndex extends Page
                 ->label('Status')
                 ->help($account->reason === '' ? null : $account->reason)
                 ->control(
-                    LayoutPartData::build()
+                    LayoutText::build()
                         ->asBadge()
                         ->key('status')
                         ->text(self::STATUS_WORDS[$account->status->value])
-                        ->tone($account->status === IntegrationAccountStatus::Active ? 'good' : 'quiet')
+                        ->tone(
+                            $account->status === IntegrationAccountStatus::Active ? BadgeTone::Good : BadgeTone::Quiet,
+                        )
                         ->finish(),
                 )
                 ->finish(),
@@ -213,7 +231,7 @@ final readonly class IntegrationsIndex extends Page
             ->withRows(...$rows);
     }
 
-    private function disconnectForm(IntegrationAccountData $account): LayoutPartData
+    private function disconnectForm(IntegrationAccountData $account): Component
     {
         return $this->actionForm(
             'disconnect',
@@ -227,7 +245,7 @@ final readonly class IntegrationsIndex extends Page
         );
     }
 
-    private function retryForm(IntegrationAccountData $account): LayoutPartData
+    private function retryForm(IntegrationAccountData $account): Component
     {
         return $this->actionForm(
             'retry-cleanup',
@@ -240,16 +258,14 @@ final readonly class IntegrationsIndex extends Page
         );
     }
 
-    private function actionForm(string $key, LayoutFormData $form, string $label): LayoutPartData
+    private function actionForm(string $key, LayoutFormData $form, string $label): Component
     {
-        return LayoutPartData::build()
-            ->asForm()
+        return LayoutForm::build()
             ->key($key)
             ->form($form)
-            ->style('inline')
+            ->style(FormStyle::Inline)
             ->children(
-                LayoutPartData::build()
-                    ->asAction()
+                LayoutAction::build()
                     ->key("{$key}-send")
                     ->label($label)
                     ->action(LayoutActionData::build()->submits(true)->finish())
@@ -262,43 +278,40 @@ final readonly class IntegrationsIndex extends Page
      * In place of Connect while the journal has no way back from the service: what is missing, and the way to the tunnel
      * settings, which lead back here (Home v6 step 41).
      */
-    private function noTunnel(IntegrationServiceData $service): LayoutPartData
+    private function noTunnel(IntegrationServiceData $service): Component
     {
         $settings = route('settings.settings', ['section' => 'tunnel', 'back' => 'integrations'], false);
 
-        return LayoutPartData::build()
-            ->asNotice()
+        return LayoutNotice::build()
             ->key('no-tunnel')
-            ->style('callout')
+            ->style(NoticeStyle::Callout)
             ->title('No tunnel is set up')
             ->detail("After you authorize {$service->label}, it sends you back to this journal at a public https "
                 .'address, and this journal has none yet. Set up a tunnel, and Connect comes back here.')
             ->children(
-                LayoutPartData::build()
-                    ->asAction()
+                LayoutAction::build()
                     ->key('set-up-tunnel')
                     ->label('Set up the tunnel')
                     ->action(LayoutActionData::build()->href($settings)->finish())
-                    ->style('bordered')
+                    ->style(ActionStyle::Bordered)
                     ->finish(),
             )
             ->finish();
     }
 
-    private function attemptLine(IntegrationAttemptData $attempt): LayoutPartData
+    private function attemptLine(IntegrationAttemptData $attempt): Component
     {
-        return LayoutPartData::build()
-            ->asText()
+        return LayoutText::build()
             ->key("attempt-{$attempt->id}")
-            ->value(self::ATTEMPT_WORDS[$attempt->phase->value] ?? $attempt->reason)
-            ->style('muted')
+            ->text(self::ATTEMPT_WORDS[$attempt->phase->value] ?? $attempt->reason)
+            ->style(TextStyle::Muted)
             ->finish();
     }
 
     /**
      * @param  list<IntegrationAccountData>  $accounts
      */
-    private function connectPart(IntegrationServiceData $service, array $accounts): LayoutPartData
+    private function connectPart(IntegrationServiceData $service, array $accounts): Component
     {
         $again = array_values(array_filter(
             $accounts,
@@ -311,16 +324,12 @@ final readonly class IntegrationsIndex extends Page
             $again === [] ? '' : $again[0]->id,
         );
 
-        return LayoutPartData::build()
-            ->asNative()
-            ->key('connect')
-            ->native(IntegrationConnectPart::from(['key' => 'integration-connect-part', 'props' => $props]))
-            ->finish();
+        return IntegrationConnectPart::from(['key' => 'connect', 'props' => $props]);
     }
 
-    private function markOf(IntegrationServiceData $service, string $style): LayoutPartData
+    private function markOf(IntegrationServiceData $service, TextStyle $style): Component
     {
-        return LayoutPartData::build()->asText()->key('mark')->value($service->key)->style($style)->finish();
+        return LayoutText::build()->key('mark')->text($service->key)->style($style)->finish();
     }
 
     /**

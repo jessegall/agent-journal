@@ -4,9 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ProcessRuns;
 
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Collection\Enums\CollectionStyle;
+use App\Http\Components\Collection\LayoutCollection;
 use App\Http\Components\Collection\LayoutRowData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Notice\Enums\NoticeStyle;
+use App\Http\Components\Notice\LayoutNotice;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
+use App\Http\Pages\Page;
 use App\Http\Pages\ProcessRuns\Index as RunListPageData;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
@@ -19,7 +27,7 @@ use Illuminate\Support\Collection;
  * The selected project's newest runs the viewer may see as a list layout: what each ran, whether it was a
  * normal run or evidence only, its lifecycle and start, each opening its own run; a notice when there is none.
  */
-final readonly class IndexBuilder implements ContextPageBuilder
+final readonly class IndexBuilder extends Page implements ContextPageBuilder
 {
     public function build(SurfaceContext $context): RunListPageData
     {
@@ -42,11 +50,10 @@ final readonly class IndexBuilder implements ContextPageBuilder
         ))->all());
 
         $list = $rows === []
-            ? LayoutPartData::build()->asNotice()->key('empty')->style('empty')->title('No run yet.')->finish()
-            : LayoutPartData::build()
-                ->asCollection()
+            ? LayoutNotice::build()->key('empty')->style(NoticeStyle::Empty)->title('No run yet.')->finish()
+            : LayoutCollection::build()
                 ->key('runs')
-                ->style('list')
+                ->style(CollectionStyle::List)
                 ->rows(
                     array_map(fn (RunRowData $run) => LayoutRowData::build()
                         ->key($run->id)
@@ -66,17 +73,15 @@ final readonly class IndexBuilder implements ContextPageBuilder
 
         return LayoutTree::build()
             ->root(
-                LayoutPartData::build()
-                    ->asBox()
+                LayoutBox::build()
                     ->key('runs-page')
-                    ->style('stack')
+                    ->style(BoxStyle::Stack)
                     ->children(
-                        LayoutPartData::build()
-                            ->asBox()
+                        LayoutBox::build()
                             ->key('header')
-                            ->style('header')
+                            ->style(BoxStyle::Header)
                             ->children(
-                                LayoutPartData::build()->asText()->key('title')->value('Runs')->style('heading')->finish(),
+                                LayoutText::build()->key('title')->text('Runs')->style(TextStyle::Heading)->finish(),
                             )
                             ->finish(),
                         $list,

@@ -4,11 +4,25 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Sharing;
 
+use App\Http\Components\Action\Enums\ActionStyle;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Collection\Enums\CollectionStyle;
+use App\Http\Components\Collection\LayoutCollection;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
+use App\Http\Components\Form\Enums\FormStyle;
+use App\Http\Components\Form\LayoutForm;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Notice\Enums\NoticeStyle;
+use App\Http\Components\Notice\LayoutNotice;
+use App\Http\Components\Text\Enums\BadgeTone;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
+use App\Http\Pages\Page;
 use App\Http\Pages\Sharing\Gateways as GatewaySettingsPageData;
 use App\Http\Pages\Sharing\Partials\GatewayConfigureForm;
 use App\Models\Sharing\ShareGatewayConfiguration;
@@ -26,7 +40,7 @@ use App\Web\Creation\SurfaceContext;
  * label, target, secrets by name, readiness, endpoint, the shares disabling it would revoke, and Make default and
  * Disable; and the native form that configures a gateway with password fields.
  */
-final readonly class GatewaysBuilder implements ContextPageBuilder
+final readonly class GatewaysBuilder extends Page implements ContextPageBuilder
 {
     public function __construct(private ShareGatewayRegistry $gateways) {}
 
@@ -45,55 +59,48 @@ final readonly class GatewaysBuilder implements ContextPageBuilder
             ShareGatewayConfiguration::findAllRevisions(),
         );
 
-        $parts = [LayoutPartData::build()
-            ->asBox()
+        $parts = [LayoutBox::build()
             ->key('header')
-            ->style('header')
+            ->style(BoxStyle::Header)
             ->children(
-                LayoutPartData::build()->asText()->key('title')->value('Share gateways')->style('heading')->finish(),
+                LayoutText::build()->key('title')->text('Share gateways')->style(TextStyle::Heading)->finish(),
             )
             ->finish()];
 
         if (! ShareInstallation::hasLiveRun()) {
-            $parts[] = LayoutPartData::build()
-                ->asNotice()
+            $parts[] = LayoutNotice::build()
                 ->key('offline')
-                ->style('warning')
+                ->style(NoticeStyle::Warning)
                 ->title('Offline: start the sharing service.')
                 ->finish();
         }
 
-        $parts[] = LayoutPartData::build()
-            ->asBox()
+        $parts[] = LayoutBox::build()
             ->key('provider')
-            ->style('section')
+            ->style(BoxStyle::Section)
             ->children(
-                LayoutPartData::build()
-                    ->asText()
+                LayoutText::build()
                     ->key('sees')
-                    ->value('The gateway provider can see the public address and everything a share shows.')
-                    ->style('paragraph')
+                    ->text('The gateway provider can see the public address and everything a share shows.')
+                    ->style(TextStyle::Paragraph)
                     ->finish(),
-                LayoutPartData::build()
-                    ->asText()
+                LayoutText::build()
                     ->key('inspection')
-                    ->value('Turning off traffic inspection does not hide the content from the provider.')
-                    ->style('paragraph')
+                    ->text('Turning off traffic inspection does not hide the content from the provider.')
+                    ->style(TextStyle::Paragraph)
                     ->finish(),
             )
             ->finish();
 
         $parts[] = $revisions === []
-            ? LayoutPartData::build()
-                ->asNotice()
+            ? LayoutNotice::build()
                 ->key('revisions')
-                ->style('empty')
+                ->style(NoticeStyle::Empty)
                 ->title('No gateway is configured yet.')
                 ->finish()
-            : LayoutPartData::build()
-                ->asBox()
+            : LayoutBox::build()
                 ->key('revisions')
-                ->style('stack')
+                ->style(BoxStyle::Stack)
                 ->children(
                     ...array_map(fn (GatewayRevisionData $revision) => $this->rowOf($revision), $revisions),
                 )
@@ -101,76 +108,66 @@ final readonly class GatewaysBuilder implements ContextPageBuilder
 
         $configure = GatewayConfigurePartData::from(['gatewayKeys' => $this->gateways->keys()]);
 
-        $parts[] = LayoutPartData::build()
-            ->asNative()
-            ->key('configure')
-            ->native(
-                GatewayConfigureForm::from(['key' => 'gateway-configure-form', 'props' => $configure]),
-            )
-            ->finish();
+        $parts[] = GatewayConfigureForm::from(['key' => 'configure', 'props' => $configure]);
 
         return LayoutTree::build()
             ->root(
-                LayoutPartData::build()->asBox()->key('gateways')->style('stack')->children(...$parts)->finish(),
+                LayoutBox::build()->key('gateways')->style(BoxStyle::Stack)->children(...$parts)->finish(),
             )
             ->finish();
     }
 
-    private function rowOf(GatewayRevisionData $revision): LayoutPartData
+    private function rowOf(GatewayRevisionData $revision): Component
     {
-        $heading = [LayoutPartData::build()
-            ->asText()
+        $heading = [LayoutText::build()
             ->key('label')
-            ->value("{$revision->gatewayKey} version {$revision->version}")
-            ->style('heading')
+            ->text("{$revision->gatewayKey} version {$revision->version}")
+            ->style(TextStyle::Heading)
             ->finish()];
 
         if ($revision->isDefault) {
-            $heading[] = LayoutPartData::build()
+            $heading[] = LayoutText::build()
                 ->asBadge()
                 ->key('default')
                 ->text('Default')
-                ->tone('good')
+                ->tone(BadgeTone::Good)
                 ->finish();
         }
 
         if ($revision->isDisabled) {
-            $heading[] = LayoutPartData::build()
+            $heading[] = LayoutText::build()
                 ->asBadge()
                 ->key('disabled')
                 ->text('Disabled')
-                ->tone('quiet')
+                ->tone(BadgeTone::Quiet)
                 ->finish();
         }
 
         $parts = [
-            LayoutPartData::build()->asBox()->key('heading')->style('row')->children(...$heading)->finish(),
-            LayoutPartData::build()
-                ->asText()
+            LayoutBox::build()->key('heading')->style(BoxStyle::Row)->children(...$heading)->finish(),
+            LayoutText::build()
                 ->key('source')
-                ->value(
+                ->text(
                     "{$revision->publicOrigin} through {$revision->providerHost}, version {$revision->executableVersion}",
                 )
-                ->style('muted')
+                ->style(TextStyle::Muted)
                 ->finish(),
         ];
 
         if ($revision->secretReferences !== []) {
-            $parts[] = LayoutPartData::build()
-                ->asText()
+            $parts[] = LayoutText::build()
                 ->key('secrets')
-                ->value('Secrets: '.implode(', ', $revision->secretReferences))
-                ->style('muted')
+                ->text('Secrets: '.implode(', ', $revision->secretReferences))
+                ->style(TextStyle::Muted)
                 ->finish();
         }
 
         $parts[] = $this->readinessOf($revision);
 
         if ($revision->isHealthy !== null) {
-            $parts[] = LayoutPartData::build()
-                ->asText()
+            $parts[] = LayoutText::build()
                 ->key('health')
-                ->value($revision->isHealthy ? 'Answering.' : 'Not answering health checks.')
+                ->text($revision->isHealthy ? 'Answering.' : 'Not answering health checks.')
                 ->finish();
         }
 
@@ -180,16 +177,15 @@ final readonly class GatewaysBuilder implements ContextPageBuilder
             $parts[] = $this->actionsOf($revision);
         }
 
-        return LayoutPartData::build()->asBox()->key($revision->id)->style('card')->children(...$parts)->finish();
+        return LayoutBox::build()->key($revision->id)->style(BoxStyle::Card)->children(...$parts)->finish();
     }
 
-    private function readinessOf(GatewayRevisionData $revision): LayoutPartData
+    private function readinessOf(GatewayRevisionData $revision): Component
     {
         if ($revision->setupProblems !== []) {
-            return LayoutPartData::build()
-                ->asCollection()
+            return LayoutCollection::build()
                 ->key('needed')
-                ->style('list')
+                ->style(CollectionStyle::List)
                 ->rows(
                     array_map(
                         fn (string $problem) => LayoutRowData::build()
@@ -202,39 +198,34 @@ final readonly class GatewaysBuilder implements ContextPageBuilder
                 ->finish();
         }
 
-        return LayoutPartData::build()
-            ->asText()
+        return LayoutText::build()
             ->key('ready')
-            ->value($revision->isDisabled ? 'Disabled.' : 'Ready.')
+            ->text($revision->isDisabled ? 'Disabled.' : 'Ready.')
             ->finish();
     }
 
-    private function dependentsOf(GatewayRevisionData $revision): LayoutPartData
+    private function dependentsOf(GatewayRevisionData $revision): Component
     {
         if ($revision->dependentShares === []) {
-            return LayoutPartData::build()
-                ->asText()
+            return LayoutText::build()
                 ->key('dependents')
-                ->value('No share uses this gateway.')
-                ->style('muted')
+                ->text('No share uses this gateway.')
+                ->style(TextStyle::Muted)
                 ->finish();
         }
 
-        return LayoutPartData::build()
-            ->asBox()
+        return LayoutBox::build()
             ->key('dependents')
-            ->style('section')
+            ->style(BoxStyle::Section)
             ->children(
-                LayoutPartData::build()
-                    ->asText()
+                LayoutText::build()
                     ->key('heading')
-                    ->value('Disabling revokes these shares:')
-                    ->style('muted')
+                    ->text('Disabling revokes these shares:')
+                    ->style(TextStyle::Muted)
                     ->finish(),
-                LayoutPartData::build()
-                    ->asCollection()
+                LayoutCollection::build()
                     ->key('shares')
-                    ->style('list')
+                    ->style(CollectionStyle::List)
                     ->rows(
                         array_map(
                             fn (RootShareData $share) => LayoutRowData::build()
@@ -254,13 +245,12 @@ final readonly class GatewaysBuilder implements ContextPageBuilder
      * Make default while it is not, and Disable, each a form with its own Idempotency-Key; Disable names the shares it
      * revokes in its question.
      */
-    private function actionsOf(GatewayRevisionData $revision): LayoutPartData
+    private function actionsOf(GatewayRevisionData $revision): Component
     {
         $actions = [];
 
         if (! $revision->isDefault) {
-            $actions[] = LayoutPartData::build()
-                ->asForm()
+            $actions[] = LayoutForm::build()
                 ->key('make-default')
                 ->form(
                     LayoutFormData::build()
@@ -271,10 +261,9 @@ final readonly class GatewaysBuilder implements ContextPageBuilder
                         ->isKeyed(true)
                         ->finish(),
                 )
-                ->style('inline')
+                ->style(FormStyle::Inline)
                 ->children(
-                    LayoutPartData::build()
-                        ->asAction()
+                    LayoutAction::build()
                         ->key('send')
                         ->label('Make default')
                         ->action(LayoutActionData::build()->submits(true)->finish())
@@ -289,8 +278,7 @@ final readonly class GatewaysBuilder implements ContextPageBuilder
             ? 'Disable this gateway? No share uses it.'
             : "Disable this gateway and revoke the {$revoked} shares that use it?";
 
-        $actions[] = LayoutPartData::build()
-            ->asForm()
+        $actions[] = LayoutForm::build()
             ->key('disable')
             ->form(
                 LayoutFormData::build()
@@ -300,18 +288,17 @@ final readonly class GatewaysBuilder implements ContextPageBuilder
                     ->confirmation($question)
                     ->finish(),
             )
-            ->style('inline')
+            ->style(FormStyle::Inline)
             ->children(
-                LayoutPartData::build()
-                    ->asAction()
+                LayoutAction::build()
                     ->key('send')
                     ->label('Disable')
                     ->action(LayoutActionData::build()->submits(true)->finish())
-                    ->style('danger')
+                    ->style(ActionStyle::Danger)
                     ->finish(),
             )
             ->finish();
 
-        return LayoutPartData::build()->asBox()->key('actions')->style('row')->children(...$actions)->finish();
+        return LayoutBox::build()->key('actions')->style(BoxStyle::Row)->children(...$actions)->finish();
     }
 }

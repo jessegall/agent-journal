@@ -7,11 +7,13 @@ namespace App\Http\Pages\AskInbox;
 use App\Asks\Data\AskCard;
 use App\Asks\Data\AskInbox;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\LayoutBackData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\EmptyListState;
 use App\Http\Components\List\ListPage;
+use App\Http\Components\Text\Enums\BadgeTone;
+use App\Http\Components\Text\LayoutText;
 use App\Web\Values\PaneExcerpt;
 
 /**
@@ -22,7 +24,7 @@ final readonly class AskInboxIndex extends AskInboxPage
 {
     /**
      * @param  string  $chosen  the id of the ask to read, or '' for none
-     * @param  list<LayoutPartData>  $reader
+     * @param  list<Component>  $reader
      */
     public function of(AskInbox $inbox, string $chosen, array $reader): LayoutTree
     {
@@ -34,11 +36,11 @@ final readonly class AskInboxIndex extends AskInboxPage
                 ->detail($card->type)
                 ->href(route('web.ask', ['ask' => $card->id], false))
                 ->isCurrent($card->id === $chosen)
-                ->trailing([LayoutPartData::build()
+                ->trailing([LayoutText::build()
                     ->asBadge()
                     ->key('state')
                     ->text($this->statusOf($card))
-                    ->tone($card->isObligation ? 'waiting' : 'quiet')
+                    ->tone($card->isObligation ? BadgeTone::Waiting : BadgeTone::Quiet)
                     ->finish()])
                 ->finish())
             ->empty(EmptyListState::build()->title('No questions waiting.')->actions([])->finish())

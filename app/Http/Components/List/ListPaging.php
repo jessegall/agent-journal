@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Components\List;
 
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Component\Component;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Web\Creation\Buildable;
 
 /**
@@ -30,7 +35,7 @@ final readonly class ListPaging
     ) {}
 
     /**
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     public function parts(): array
     {
@@ -40,8 +45,7 @@ final readonly class ListPaging
                 ->appendTo(LayoutTableData::ROWS_KEY)
                 ->finish();
 
-            return [LayoutPartData::build()
-                ->asAction()
+            return [LayoutAction::build()
                 ->key('more')
                 ->label('Show more')
                 ->action($more)
@@ -53,18 +57,16 @@ final readonly class ListPaging
         }
 
         return [
-            LayoutPartData::build()
-                ->asBox()
+            LayoutBox::build()
                 ->key('paging')
-                ->style('row')
+                ->style(BoxStyle::Row)
                 ->children(
                     $this->control('first', 'First', 1, 'You are on the first page.'),
                     $this->control('previous', 'Previous', $this->page - 1, 'You are on the first page.'),
-                    LayoutPartData::build()
-                        ->asText()
+                    LayoutText::build()
                         ->key('position')
-                        ->value("Page {$this->page} of {$this->lastPage}")
-                        ->style('muted')
+                        ->text("Page {$this->page} of {$this->lastPage}")
+                        ->style(TextStyle::Muted)
                         ->finish(),
                     $this->control('next', 'Next', $this->page + 1, 'You are on the last page.'),
                     $this->control('last', 'Last', $this->lastPage, 'You are on the last page.'),
@@ -73,7 +75,7 @@ final readonly class ListPaging
         ];
     }
 
-    private function control(string $key, string $label, int $target, string $reason): LayoutPartData
+    private function control(string $key, string $label, int $target, string $reason): Component
     {
         $isOutside = $target < 1 || $target > $this->lastPage || $target === $this->page;
 
@@ -81,6 +83,6 @@ final readonly class ListPaging
             ? LayoutActionData::build()->reason($reason)->finish()
             : LayoutActionData::build()->query([$this->parameter => (string) $target])->finish();
 
-        return LayoutPartData::build()->asAction()->key($key)->label($label)->action($action)->finish();
+        return LayoutAction::build()->key($key)->label($label)->action($action)->finish();
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Layout;
 
+use App\Http\Components\Component\Component;
 use App\Http\Components\Component\ComponentTree;
 use App\Web\Creation\Buildable;
 
@@ -20,8 +21,8 @@ final class LayoutTree
 
     protected const string FIELDS = LayoutTreeFields::class;
 
-    public function __construct(public readonly LayoutPartData $root)
+    public function __construct(public readonly Component $root)
     {
-        $root->assertWithinCatalogue();
+        new ComponentTree()->total($root, 'root');
     }
 }

@@ -13,22 +13,30 @@ use App\Accounts\Enums\AccountStatus;
 use App\Accounts\Enums\UsageWindowSlot;
 use App\Accounts\NoAccountsYet;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Field\Enums\FieldStyle;
+use App\Http\Components\Field\LayoutField;
 use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\Enums\FormStyle;
+use App\Http\Components\Form\LayoutForm;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\ListPage;
 use App\Http\Components\List\ListPaging;
+use App\Http\Components\Progress\LayoutProgress;
 use App\Http\Components\Progress\LayoutProgressData;
 use App\Http\Components\Settings\SettingsGroup;
 use App\Http\Components\Settings\SettingsRow;
 use App\Http\Components\Settings\SettingsRowFields;
-use App\Http\Components\Slot\LayoutSlot;
 use App\Http\Components\Slot\SlotReference;
+use App\Http\Components\Text\Enums\BadgeTone;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
 use App\Http\Pages\Accounts\Partials\AddAccountPart;
 use App\Http\Pages\Page;
 use App\Http\Requests\Profiles\AccountsInput;
@@ -55,14 +63,8 @@ final readonly class AccountsIndex extends Page
     public function of(AccountListPageData $accounts, AccountsInput $input, SlotReference|null $selection): LayoutTree
     {
         $reader = $accounts->addForm !== null
-            ? [LayoutPartData::build()
-                ->asNative()
-                ->key('sign-in')
-                ->native(
-                    AddAccountPart::from(['key' => 'add-account-part', 'props' => $accounts->addForm]),
-                )
-                ->finish()]
-            : ($selection === null ? [] : [LayoutSlot::from(['reference' => $selection])]);
+            ? [AddAccountPart::from(['key' => 'sign-in', 'props' => $accounts->addForm])]
+            : ($selection === null ? [] : [$selection]);
 
         $adding = LayoutActionData::build()->query(['add' => '1', 'account' => ''])->finish();
 
@@ -82,8 +84,8 @@ final readonly class AccountsIndex extends Page
             $back = LayoutActionData::build()->href($input->back)->finish();
 
             $list = $list->creatingWith(
-                LayoutPartData::build()->asAction()->key('back')->label('Back')->action($back)->finish(),
-                LayoutPartData::build()->asCreation()->key('add')->label('Add account')->action($adding)->finish(),
+                LayoutAction::build()->key('back')->label('Back')->action($back)->finish(),
+                LayoutAction::build()->asCreation()->key('add')->label('Add account')->action($adding)->finish(),
             );
         }
 
@@ -100,17 +102,16 @@ final readonly class AccountsIndex extends Page
             ->isCurrent($row->id === $chosen)
             ->hasColumns(true)
             ->leading(
-                [LayoutPartData::build()
-                    ->asText()
+                [LayoutText::build()
                     ->key('driver')
-                    ->value($row->driver)
-                    ->style('driver')
+                    ->text($row->driver)
+                    ->style(TextStyle::Driver)
                     ->finish()],
             )
             ->trailing(
                 [
                     ...$this->usageMeterOf($row),
-                    LayoutPartData::build()
+                    LayoutText::build()
                         ->asBadge()
                         ->key('state')
                         ->text($this->stateWordOf($row))
@@ -167,7 +168,7 @@ final readonly class AccountsIndex extends Page
      * The row's usage as the design draws it beside the state: the meter alone, at the most used of the windows a
      * driver measured, with every window's reading as its tip; none when nothing was measured.
      *
-     * @return list<LayoutPartData>
+     * @return list<Component>
      */
     private function usageMeterOf(AccountRowData $row): array
     {
@@ -190,7 +191,7 @@ final readonly class AccountsIndex extends Page
         ));
 
         return [
-            LayoutPartData::build()
+            LayoutProgress::build()
                 ->asUsage()
                 ->key('usage')
                 ->progress(
@@ -208,7 +209,7 @@ final readonly class AccountsIndex extends Page
         ];
     }
 
-    public function readerOf(SelectedAccount $account): LayoutPartData
+    public function readerOf(SelectedAccount $account): Component
     {
         $row = $account->row;
 
@@ -251,7 +252,7 @@ final readonly class AccountsIndex extends Page
             ->control(
                 $row->status === AccountStatus::Unauthenticated
                 ? $this->form('sign-in-again', 'accounts.sign-in-again', $row->id, 'Sign in again')
-                : LayoutPartData::build()
+                : LayoutText::build()
                     ->asBadge()
                     ->key('state')
                     ->text($this->stateWordOf($row))
@@ -277,18 +278,16 @@ final readonly class AccountsIndex extends Page
             ->key('name')
             ->label('Name')
             ->control(
-                LayoutPartData::build()
-                    ->asForm()
+                LayoutForm::build()
                     ->key('rename')
                     ->form($rename)
-                    ->style('live')
+                    ->style(FormStyle::Live)
                     ->children(
-                        LayoutPartData::build()
-                            ->asField()
+                        LayoutField::build()
                             ->key('label')
                             ->label('Name')
                             ->field(LayoutFieldData::build()->name('label')->value($row->label)->finish())
-                            ->style('text')
+                            ->style(FieldStyle::Text)
                             ->finish(),
                     )
                     ->finish(),
@@ -319,7 +318,7 @@ final readonly class AccountsIndex extends Page
                 $standing,
                 'Default for new starts',
                 LayoutFieldData::build()->name('isDefault')->value($standing['isDefault'])->finish(),
-                'toggle',
+                FieldStyle::Toggle,
             )->help($row->isStartDefault ? 'New starts run on this account.' : 'New starts run on another account.')
                 ->finish(),
             $this->startDefaultRow(
@@ -327,7 +326,7 @@ final readonly class AccountsIndex extends Page
                 $standing,
                 'Model for new starts',
                 $this->startChoice('model', $standing['model'], $family->models),
-                'choice',
+                FieldStyle::Choice,
             )->help("The model new starts run on this account; the driver's own when none is chosen.")
                 ->finish(),
             $this->startDefaultRow(
@@ -335,7 +334,7 @@ final readonly class AccountsIndex extends Page
                 $standing,
                 'Effort for new starts',
                 $this->startChoice('effort', $standing['effort'], $family->effortChoices()),
-                'choice',
+                FieldStyle::Choice,
             )->help("The effort new starts run on this account; the driver's own when none is chosen.")
                 ->finish(),
         ];
@@ -351,7 +350,7 @@ final readonly class AccountsIndex extends Page
         array $standing,
         string $label,
         LayoutFieldData $field,
-        string $style,
+        FieldStyle $style,
     ): SettingsRowFields {
         $form = LayoutFormData::build()
             ->method(ActionMethod::Post)
@@ -364,13 +363,12 @@ final readonly class AccountsIndex extends Page
             ->key("start-{$field->name}")
             ->label($label)
             ->control(
-                LayoutPartData::build()
-                    ->asForm()
+                LayoutForm::build()
                     ->key("start-defaults-{$field->name}")
                     ->form($form)
-                    ->style('live')
+                    ->style(FormStyle::Live)
                     ->children(
-                        LayoutPartData::build()->asField()->key($field->name)->label($label)->field($field)->style($style)->finish(),
+                        LayoutField::build()->key($field->name)->label($label)->field($field)->style($style)->finish(),
                     )
                     ->finish(),
             );
@@ -434,7 +432,7 @@ final readonly class AccountsIndex extends Page
             ->key($key)
             ->label($label)
             ->control(
-                LayoutPartData::build()
+                LayoutProgress::build()
                     ->asUsage()
                     ->key('meter')
                     ->progress(
@@ -488,10 +486,9 @@ final readonly class AccountsIndex extends Page
         return ((int) round((float) $window->usedPercent)).'% used';
     }
 
-    private function form(string $key, string $route, string $account, string $label): LayoutPartData
+    private function form(string $key, string $route, string $account, string $label): Component
     {
-        return LayoutPartData::build()
-            ->asForm()
+        return LayoutForm::build()
             ->key($key)
             ->form(
                 LayoutFormData::build()
@@ -500,10 +497,9 @@ final readonly class AccountsIndex extends Page
                     ->isKeyed(true)
                     ->finish(),
             )
-            ->style('inline')
+            ->style(FormStyle::Inline)
             ->children(
-                LayoutPartData::build()
-                    ->asAction()
+                LayoutAction::build()
                     ->key("{$key}-send")
                     ->label($label)
                     ->action(LayoutActionData::build()->submits(true)->finish())
@@ -515,13 +511,13 @@ final readonly class AccountsIndex extends Page
     /**
      * Not signed in and expired are states that have not started, drawn with a hollow dot; the rest are quiet.
      */
-    private function stateToneOf(AccountRowData $row): string
+    private function stateToneOf(AccountRowData $row): BadgeTone
     {
         if ($row->status === AccountStatus::Unauthenticated) {
-            return 'waiting';
+            return BadgeTone::Waiting;
         }
 
-        return 'quiet';
+        return BadgeTone::Quiet;
     }
 
     private function stateWordOf(AccountRowData $row): string

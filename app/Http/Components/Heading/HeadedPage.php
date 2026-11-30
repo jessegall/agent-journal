@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Heading;
 
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Layout\LayoutTree;
 
 /**
@@ -14,21 +16,19 @@ use App\Http\Components\Layout\LayoutTree;
 final readonly class HeadedPage
 {
     /**
-     * @param  list<LayoutPartData>  $parts
+     * @param  list<Component>  $parts
      */
-    public static function of(string $key, array $parts, LayoutPartData $body): LayoutTree
+    public static function of(string $key, array $parts, Component $body): LayoutTree
     {
         return LayoutTree::build()
             ->root(
-                LayoutPartData::build()
-                    ->asBox()
+                LayoutBox::build()
                     ->key($key)
-                    ->style('page')
+                    ->style(BoxStyle::Page)
                     ->children(
-                        LayoutPartData::build()
-                            ->asBox()
+                        LayoutBox::build()
                             ->key('header')
-                            ->style('page-head')
+                            ->style(BoxStyle::PageHead)
                             ->children(...$parts)
                             ->finish(),
                         $body,

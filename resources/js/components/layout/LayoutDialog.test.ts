@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { LayoutPartData } from "@/generated/types/core";
+import type { LayoutAction, LayoutDialog as LayoutDialogNode } from "@/generated/types/core";
 
 const visit = vi.fn();
 
@@ -24,56 +24,46 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { default: LayoutDialog } = await import("@/components/Dialog/LayoutDialog.vue");
 
-function part(
-  fields: Partial<LayoutPartData> &
-    Pick<LayoutPartData, "tag" | "key" | "style">,
-): LayoutPartData {
-  return {
-    size: null,
-    text: null,
-    detail: null,
-    rows: [],
-    children: [],
-    tabs: [],
-    ...fields,
-  };
-}
-
 function dialog(
   dialogFields: Record<string, unknown>,
   href?: string,
-): LayoutPartData {
-  const action: NonNullable<LayoutPartData["action"]> =
+): LayoutDialogNode {
+  const action: LayoutAction["action"] =
     href === undefined
       ? { query: {}, submits: false }
       : { query: {}, submits: false, href };
 
-  return part({
-    tag: "dialog", renderer: "core:components/Dialog/LayoutDialog",
+  return {
+    renderer: "core:components/Dialog/LayoutDialog",
     key: "creation",
-    style: "dialog",
     dialog: {
       title: "New plan",
       confirmation: "Plan created",
       ...dialogFields,
     },
-    children: [
-      part({
-        tag: "action", renderer: "core:components/Action/LayoutAction",
-        key: "open",
-        style: "bordered",
-        text: "New plan",
-        action,
-      }),
-      part({ tag: "form", renderer: "core:components/Form/LayoutForm", key: "form", style: "stack" }),
-    ],
-  });
+    opener: {
+      renderer: "core:components/Action/LayoutAction",
+      key: "open",
+      style: "bordered",
+      size: "normal",
+      text: "New plan",
+      detail: null,
+      action,
+    },
+    form: {
+      renderer: "core:components/Form/LayoutForm",
+      key: "form",
+      style: "stack",
+      form: { method: "POST", href: "/plans", fixed: {}, isKeyed: false, holdsSeen: false },
+      children: [],
+    },
+  } as LayoutDialogNode;
 }
 
-function view(layoutPart: LayoutPartData) {
+function view(node: LayoutDialogNode) {
   return mount(LayoutDialog, {
     attachTo: document.body,
-    props: { part: layoutPart },
+    props: { node },
   });
 }
 

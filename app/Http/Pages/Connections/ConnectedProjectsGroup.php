@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Pages\Connections;
 
 use App\Connections\Data\ConnectProjectWindowData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Settings\SettingsRow;
 use App\Http\Pages\Connections\Partials\ConnectedProjectsPart;
 use App\Http\Pages\Page;
@@ -18,13 +17,7 @@ final readonly class ConnectedProjectsGroup extends Page
 {
     public function rowOf(ConnectProjectWindowData $connections): SettingsRow
     {
-        $panel = LayoutPartData::build()
-            ->asNative()
-            ->key('projects')
-            ->native(
-                ConnectedProjectsPart::from(['key' => 'connected-projects-part', 'props' => $connections]),
-            )
-            ->finish();
+        $panel = ConnectedProjectsPart::from(['key' => 'projects', 'props' => $connections]);
 
         return SettingsRow::build()
             ->key('projects')

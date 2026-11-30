@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Connections;
 
 use App\Connections\Data\DeviceApprovalData;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Component\Component;
 use App\Http\Pages\Connections\DevicesShow;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -24,8 +24,8 @@ final class DeviceGetTest extends GuardedRouteEntryTestCase
         $layout = $this->app->make(DevicesShow::class)->of($this->request('pending', false));
         $body = $layout->root->children[1];
 
-        $this->assertSame('page-head', $layout->root->children[0]->style);
-        $this->assertSame('zoned-time', $body->children[0]->children[0]->style);
+        $this->assertSame('page-head', $layout->root->children[0]->style->value);
+        $this->assertSame('zoned-time', $body->children[0]->children[0]->style->value);
         $this->assertSame(['metadata', 'facts', 'compare', 'approve', 'outcome'], $this->keysOf($body->children));
         $this->assertSame('', $body->children[4]->text);
         $this->assertSame(
@@ -84,11 +84,11 @@ final class DeviceGetTest extends GuardedRouteEntryTestCase
     }
 
     /**
-     * @param  list<LayoutPartData>  $parts
+     * @param  list<Component>  $parts
      * @return list<string>
      */
     private function keysOf(array $parts): array
     {
-        return array_map(fn (LayoutPartData $part) => $part->key, $parts);
+        return array_map(fn (Component $part) => $part->key, $parts);
     }
 }

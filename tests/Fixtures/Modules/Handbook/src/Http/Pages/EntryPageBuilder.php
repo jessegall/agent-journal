@@ -5,16 +5,26 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Handbook\Http\Pages;
 
 use App\Connections\Layout\LayoutBodyData;
-use App\Reads\PageFormRequests;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Body\LayoutBody;
+use App\Http\Components\Box\Enums\BoxStyle;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Collection\Enums\CollectionStyle;
+use App\Http\Components\Collection\LayoutCollection;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
+use App\Http\Components\Notice\Enums\NoticeStyle;
+use App\Http\Components\Notice\LayoutNotice;
 use App\Http\Components\Publication\PublicationPage;
 use App\Http\Components\Publication\PublicationTab;
+use App\Http\Components\Text\Enums\TextStyle;
+use App\Http\Components\Text\LayoutText;
+use App\Reads\PageFormRequests;
 use App\Web\Creation\Contracts\ContextPageBuilder;
+use App\Web\Creation\SurfaceContext;
 use Closure;
 use Illuminate\Contracts\Auth\Guard;
-use App\Web\Creation\SurfaceContext;
 use Tests\Fixtures\Modules\Handbook\Http\Requests\EntryRequest;
 use Tests\Fixtures\Modules\Handbook\Support\HandbookEntries;
 use Tests\Fixtures\Modules\Handbook\Values\HandbookEntry;
@@ -47,7 +57,7 @@ final readonly class EntryPageBuilder implements ContextPageBuilder
         $layout = PublicationPage::build()
             ->title($entry->title)
             ->metadata(
-                [LayoutPartData::build()->asText()->key('edition')->value($entry->edition)->style('muted')->finish()],
+                [LayoutText::build()->key('edition')->text($entry->edition)->style(TextStyle::Muted)->finish()],
             )
             ->summary($entry->summary)
             ->body($text)
@@ -67,11 +77,9 @@ final readonly class EntryPageBuilder implements ContextPageBuilder
             return [];
         }
 
-        $tabs = [PublicationTab::deferred('text', 'Text', fn () => LayoutPartData::build()
-            ->asBody()
-            ->key('text')
-            ->body($text())
-            ->finish())];
+        $tabs = [
+            PublicationTab::deferred('text', 'Text', fn () => LayoutBody::from(['key' => 'text', 'body' => $text()])),
+        ];
 
         if ($entry->sharesReferences) {
             $tabs[] = PublicationTab::deferred('references', 'References', fn () => $this->referencesOf($entry, $request));
@@ -84,24 +92,22 @@ final readonly class EntryPageBuilder implements ContextPageBuilder
      * One page of the entry's references from the window's cursor, each linking to its own entry, and a link to the
      * next page while there is one; a notice when there are none.
      */
-    private function referencesOf(HandbookEntry $entry, EntryRequest $request): LayoutPartData
+    private function referencesOf(HandbookEntry $entry, EntryRequest $request): Component
     {
         $cursor = $request->cursor();
         $page = $this->entries->referencePage($entry, $cursor, self::REFERENCE_PAGE_SIZE);
 
         if ($page === [] && $cursor === 0) {
-            return LayoutPartData::build()
-                ->asNotice()
+            return LayoutNotice::build()
                 ->key('references')
-                ->style('info')
+                ->style(NoticeStyle::Info)
                 ->title('No references.')
                 ->finish();
         }
 
-        $parts = [LayoutPartData::build()
-            ->asCollection()
+        $parts = [LayoutCollection::build()
             ->key('references')
-            ->style('list')
+            ->style(CollectionStyle::List)
             ->rows(
                 array_map(
                     fn (HandbookEntry $reference) => LayoutRowData::build()
@@ -119,18 +125,16 @@ final readonly class EntryPageBuilder implements ContextPageBuilder
 
         if ($next < $this->entries->referenceCount($entry)) {
             $nextPage = LayoutActionData::build()->query(['cursor' => (string) $next])->finish();
-            $parts[] = LayoutPartData::build()
-                ->asAction()
+            $parts[] = LayoutAction::build()
                 ->key('next')
                 ->label('Next page')
                 ->action($nextPage)
                 ->finish();
         }
 
-        return LayoutPartData::build()
-            ->asBox()
+        return LayoutBox::build()
             ->key('references-page')
-            ->style('stack')
+            ->style(BoxStyle::Stack)
             ->children(...$parts)
             ->finish();
     }

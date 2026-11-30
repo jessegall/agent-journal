@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Accounts;
 
+use App\Http\Components\Action\Enums\ActionStyle;
+use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\List\EmptyListState;
 
 /**
@@ -26,12 +27,11 @@ final readonly class NoAccountsYet
             ->detail(self::SENTENCE)
             ->icon('account')
             ->actions(
-                [LayoutPartData::build()
-                    ->asAction()
+                [LayoutAction::build()
                     ->key('add')
                     ->label('Add account')
                     ->action($adding)
-                    ->style('primary')
+                    ->style(ActionStyle::Primary)
                     ->finish()],
             )
             ->fillsPage(true)
