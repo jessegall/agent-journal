@@ -55,6 +55,7 @@ Auto-fix
 Auto-fix from now on
 Back
 Back to Accounts
+Back to Integrations
 Back to agent chat
 Breadcrumb
 Build
@@ -320,6 +321,7 @@ No projects
 No projects linked yet
 No rules
 No samples
+No settings
 No sign-in service has picked this up yet. The journal's sign-in service is not running or cannot reach the journal; start it again and this sign-in continues.
 No sources are available to search.
 No terminal signed in to this folder yet.
@@ -454,6 +456,7 @@ Requesting control…
 Requests
 Reset
 Reset layout
+Reset to defaults
 Resize panes
 Resolve
 Restarted
@@ -513,6 +516,7 @@ Sent
 Session not verified
 Set up the tunnel
 Setting up
+Settings
 Severity
 Share
 Share details

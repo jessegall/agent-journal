@@ -8,11 +8,10 @@ use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Http\Controllers\ResetSettingsPageController;
 use App\Http\Controllers\SaveSettingsPageController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StartTunnelPageController;
 use App\Http\Controllers\StopTunnelPageController;
 use App\Http\Controllers\SwitchSettingsGroupPageController;
-use App\Http\Pages\Settings\Index as SettingsPageData;
-use App\Http\Pages\Settings\IndexBuilder as SettingsPageBuilder;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\DomainClient;
@@ -60,9 +59,7 @@ final class SettingsPages implements NavigationProvider, PageProvider, TypeProvi
                 ->key('settings')
                 ->title('Settings')
                 ->icon(Icon::Rules)
-                ->pageType(SettingsPageData::class)
-                ->pageBuilder(SettingsPageBuilder::class)
-                ->declaredLayout()
+                ->controller(SettingsController::class)
                 ->finish()
                 ->visibleWhen(SettingsOwnerCheck::class)
                 ->actions(fn (PageActions $actions) => $actions
