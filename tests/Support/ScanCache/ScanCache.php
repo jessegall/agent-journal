@@ -104,6 +104,21 @@ final class ScanCache
     }
 
     /**
+     * The existing files a scan's findings in this file also depend on.
+     *
+     * @param  FileScan<mixed>  $scan
+     * @return list<string>
+     */
+    private static function dependenciesOf(FileScan $scan, string $path): array
+    {
+        if (! $scan instanceof DependentFileScan) {
+            return [];
+        }
+
+        return array_values(array_filter($scan->dependenciesOf($path), is_file(...)));
+    }
+
+    /**
      * @template TFinding
      *
      * @param  FileScan<TFinding>  $scan
@@ -117,12 +132,13 @@ final class ScanCache
         $changed = false;
 
         foreach ($paths as $path) {
-            $modified = (int) filemtime($path);
-            $stamp = $modified.':'.filesize($path);
+            $judged = [$path, ...self::dependenciesOf($scan, $path)];
+            $modified = max(array_map(fn (string $file) => (int) filemtime($file), $judged));
+            $stamp = implode(',', array_map(fn (string $file) => filemtime($file).':'.filesize($file), $judged));
 
             if (($stored[$path]['stamp'] ?? null) !== $stamp) {
                 $content = (string) file_get_contents($path);
-                $hash = sha1($content);
+                $hash = sha1(implode("\0", array_map(fn (string $file) => (string) file_get_contents($file), $judged)));
 
                 if (($stored[$path]['hash'] ?? null) !== $hash) {
                     self::$parsedFiles++;

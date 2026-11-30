@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
+use App\Api\Processes\NumberedOutputRead;
 use App\Api\Processes\OutputTail;
 use App\Mcp\Tools\OutputsReadTool;
 use App\Models\Runs\ProcessOutput;
@@ -33,7 +34,11 @@ final class OutputsReadToolTest extends McpToolEntryTestCase
 
         return ToolCall::by($start)
             ->arguments(['output' => $number, 'stream' => 'stdout', 'request_key' => 'read-1'])
-            ->reply(ReadNumberedOutputCommand::class, new OutputTail('diagnostic output', 'stdout', "done\n", 0, 5))
+            ->reply(ReadNumberedOutputCommand::class, new NumberedOutputRead(
+                'run-1',
+                ['make exited with code 0'],
+                new OutputTail('diagnostic output', 'stdout', "done\n", 0, 5),
+            ))
             ->expects(ReadNumberedOutputCommand::class, [
                 'number' => $number,
                 'stream' => OutputStream::Stdout,

@@ -88,6 +88,13 @@ final readonly class ProcessApi
         return $this->sender->send(ListProposalsPayload::from(['states' => $states]));
     }
 
+    public function moveOutput(
+        string $processRun,
+        CallKey $requestKey = new CallKey(),
+    ): MovedOutput {
+        return $this->sender->send(MoveOutputPayload::from(['processRun' => $processRun, 'requestKey' => $requestKey]));
+    }
+
     public function proposeReader(
         string $commandRequest,
         int $declarationRevision,
@@ -137,25 +144,14 @@ final readonly class ProcessApi
         int $part = 0,
         OutputStream $stream = OutputStream::Stdout,
         int $from = 0,
+        int $length = self::MOST_BYTES,
     ): OutputBytes {
         return $this->sender->send(ReadOutputBytesPayload::from([
             'processRun' => $processRun,
             'part' => $part,
             'stream' => $stream,
             'from' => $from,
-        ]));
-    }
-
-    public function readRunProgress(string $processRun): RunProgress
-    {
-        return $this->sender->send(ReadRunProgressPayload::from(['processRun' => $processRun]));
-    }
-
-    public function moveOutput(string $processRun): MovedOutput
-    {
-        return $this->sender->send(MoveOutputPayload::from([
-            'processRun' => $processRun,
-            'requestKey' => new CallKey("move-{$processRun}"),
+            'length' => $length,
         ]));
     }
 
@@ -177,6 +173,12 @@ final readonly class ProcessApi
             'stream' => $stream,
             'lines' => $lines,
         ]));
+    }
+
+    public function readRunProgress(
+        string $processRun,
+    ): RunProgress {
+        return $this->sender->send(ReadRunProgressPayload::from(['processRun' => $processRun]));
     }
 
     public function recordRunChunk(
@@ -204,6 +206,12 @@ final readonly class ProcessApi
             'eventKey' => $eventKey,
             'events' => $events,
         ]));
+    }
+
+    public function recordShownOutput(
+        string $processRun,
+    ): ShownOutputRecorded {
+        return $this->sender->send(RecordShownOutputPayload::from(['processRun' => $processRun]));
     }
 
     /**

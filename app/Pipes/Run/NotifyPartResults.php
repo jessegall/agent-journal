@@ -28,12 +28,14 @@ final readonly class NotifyPartResults implements Pipe
         }
 
         $summary = $this->processes->readOutputSummary($run->runId);
+        // The agent's shell printed every byte of a run that ended within its wait.
+        $this->processes->recordShownOutput($run->runId);
 
         foreach ($summary->parts as $part) {
             $result = PartResult::fromAnswer($part->partSummary)->describe();
 
             if ($result !== '') {
-                $report = $report->line("{$part->operation}: {$result}");
+                $report = $report->line("{$part->operation} (run {$run->runId}): {$result}");
             }
         }
 

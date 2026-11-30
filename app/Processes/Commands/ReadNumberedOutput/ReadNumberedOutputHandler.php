@@ -4,30 +4,55 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\ReadNumberedOutput;
 
-use App\Api\Processes\OutputTail;
+use App\Api\Processes\NumberedOutputRead;
+use App\Api\Processes\PartSummary;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Runs\PartRun;
 use App\Processes\Commands\ReadOutputTail\ReadOutputTailCommand;
 use App\Processes\Exceptions\OutputNumberUnknown;
+use App\Processes\OutputSummaries;
 use App\Processes\ProcessOutputAccess;
+use App\Processes\Run\PartResult;
 
+/**
+ * Reads a numbered output for its agent: the run's summary, which records every part's envelope as read, and the
+ * last lines of one stream of the part that started last.
+ */
 final readonly class ReadNumberedOutputHandler implements CommandHandler
 {
-    public function __construct(private ProcessOutputAccess $outputs, private CommandBus $commands) {}
+    public function __construct(
+        private ProcessOutputAccess $outputs,
+        private OutputSummaries $summaries,
+        private CommandBus $commands,
+    ) {}
 
     /**
      * @throws OutputNumberUnknown
      */
-    public function handle(ReadNumberedOutputCommand $command): OutputTail
+    public function handle(ReadNumberedOutputCommand $command): NumberedOutputRead
     {
         $run = $this->outputs->runOf($command->number);
-
-        return $this->commands->run(new ReadOutputTailCommand(
+        $tail = $this->commands->run(new ReadOutputTailCommand(
             $run->id,
             PartRun::resolveNewestNodeOf($run->id),
             $command->stream,
             $command->lines,
         ));
+
+        $parts = array_map(
+            fn (PartSummary $part) => $this->describe($part),
+            $this->summaries->of($run)->parts,
+        );
+
+        return new NumberedOutputRead($run->id, $parts, $tail);
+    }
+
+    private function describe(PartSummary $part): string
+    {
+        $code = $part->code === null ? '' : " with code {$part->code}";
+        $result = PartResult::fromAnswer($part->partSummary)->describe();
+
+        return "{$part->operation} {$part->end}{$code}".($result === '' ? '' : ": {$result}");
     }
 }

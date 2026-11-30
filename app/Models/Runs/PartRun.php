@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Runs;
 
+use App\CommandRules\Enums\EvidenceSource;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Processes\PartRunCaptured;
@@ -24,6 +25,7 @@ use App\Processes\Enums\PartEndType;
 use App\Processes\Exceptions\PartTransitionRefused;
 use App\Processes\Values\PartKey;
 use App\Records\Contracts\ReadableModel;
+use App\Values\EvidenceRange;
 use App\Values\PartEnd;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -259,6 +261,24 @@ final class PartRun extends JournalModel implements ReadableModel
         $written = array_keys(array_filter($this->stream_offsets, fn (int $end) => $end > 0));
 
         return array_map(fn (string $stream) => OutputStream::from($stream), $written);
+    }
+
+    /**
+     * One range of every byte for each stream the part wrote.
+     *
+     * @return list<EvidenceRange>
+     */
+    public function shownRanges(): array
+    {
+        return array_map(
+            fn (OutputStream $stream) => EvidenceRange::bytes(
+                $this->id,
+                EvidenceSource::of($stream),
+                0,
+                $this->stream_offsets[$stream->value],
+            ),
+            $this->recordedStreams(),
+        );
     }
 
     // ----------[ Accessors ]----------

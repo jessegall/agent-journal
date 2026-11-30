@@ -95,7 +95,7 @@ final readonly class PartResult
             PartResultType::EvidenceOnly => 'evidence only',
             PartResultType::Unavailable => 'result unavailable: '.implode(', ', $this->problems),
             PartResultType::NoReader => "no reader reads this command's output: propose one for request {$this->requestId} "
-                .'with command_requests_propose_reader, then prove it on this run with command_requests_prove',
+                .'with command_requests_propose_reader and prove it on this run with command_requests_prove',
             PartResultType::Unread => '',
         };
     }

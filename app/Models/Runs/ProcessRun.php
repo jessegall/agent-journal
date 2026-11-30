@@ -31,6 +31,7 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Reads\Values\RelationRead;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
+use App\Values\EvidenceRange;
 use App\Values\ExecutionPlan;
 use App\Values\RunAdmission;
 use Carbon\CarbonImmutable;
@@ -467,6 +468,18 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
         }
 
         return [];
+    }
+
+    /**
+     * Every byte each part of the run printed, one range for each stream it wrote, as a shell that showed it whole.
+     *
+     * @return list<EvidenceRange>
+     */
+    public function shownRanges(): array
+    {
+        $parts = $this->parts()->limit(self::PART_LIMIT)->get();
+
+        return array_merge([], ...$parts->map(fn (PartRun $part) => $part->shownRanges())->all());
     }
 
     // ----------[ Accessors ]----------

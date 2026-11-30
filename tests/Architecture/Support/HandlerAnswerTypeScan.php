@@ -20,16 +20,16 @@ use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
 use ReflectionClass;
-use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\DependentFileScan;
 
 /**
  * A command handler's result matches its command's declared result: a returned command answers by its own result,
  * a HandlerAnswer by the value it carries, and no protocol part, such as an AfterCommit or a decision, stands in the
  * business slot. A void command may discard what it returns. Types are read from what the code declares.
  *
- * @implements FileScan<array{line: int, message: string}>
+ * @implements DependentFileScan<array{line: int, message: string}>
  */
-final readonly class HandlerAnswerTypeScan implements FileScan
+final readonly class HandlerAnswerTypeScan implements DependentFileScan
 {
     public const string MESSAGE = "%s's result %s does not match its command's declared result %s.";
 
@@ -56,7 +56,15 @@ final readonly class HandlerAnswerTypeScan implements FileScan
 
     public function key(): string
     {
-        return 'handler-answer-types-1';
+        return 'handler-answer-types-2';
+    }
+
+    /**
+     * A handler's findings depend on the result its command beside it declares.
+     */
+    public function dependenciesOf(string $path): array
+    {
+        return str_ends_with($path, 'Handler.php') ? [substr($path, 0, -strlen('Handler.php')).'Command.php'] : [];
     }
 
     public function resultsIn(ParsedFile $file): array

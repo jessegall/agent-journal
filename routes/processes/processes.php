@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\ReadOutputTailController;
 use App\Http\Controllers\Api\ReadRunProgressController;
 use App\Http\Controllers\Api\RecordRunChunkController;
 use App\Http\Controllers\Api\RecordRunEventsController;
+use App\Http\Controllers\Api\RecordShownOutputController;
 use App\Http\Controllers\Api\ReviseProposalController;
 use App\Http\Controllers\Api\SearchOutputController;
 use App\Http\Controllers\Api\SettleSampleController;
@@ -42,6 +43,7 @@ Route::middleware(['journal.agent', SubstituteBindings::class])
         $calls->register(ReadRunProgressController::class)->name('progress');
         $calls->register(MoveOutputController::class)->name('move');
         $calls->register(ReadOutputSummaryController::class)->name('output.summary');
+        $calls->register(RecordShownOutputController::class)->name('output.shown');
         $calls->register(ReadOutputTailController::class)->name('output.tail');
         $calls->register(SearchOutputController::class)->name('output.search');
         $calls->register(ReadOutputBytesController::class)->name('output.bytes');
