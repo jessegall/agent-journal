@@ -52,11 +52,11 @@ describe("AgentRow", () => {
   it("names the project, machine and worktree the next session starts in, and No project without a workspace", () => {
     const worktree = rowOf(
       agentWith({
-        workspace: { project: "agent-journal", projectId: "journal", sourceType: "installation", sourceId: "local", environment: "Main", machine: "MacBook Pro", mode: "worktree", branch: "journal/env/agent-1" },
+        workspace: { project: "agent-journal", projectId: "journal", sourceType: "installation", sourceId: "local", environment: "Main", machine: "MacBook Pro", mode: "worktree", branch: "journal/env/agent-1", grantCount: 1 },
       }),
     );
     const direct = rowOf(
-      agentWith({ workspace: { project: "Shop", projectId: "shop", sourceType: "binding", sourceId: "shop-binding", environment: "Main", machine: "Owner laptop", mode: "direct", branch: null } }),
+      agentWith({ workspace: { project: "Shop", projectId: "shop", sourceType: "binding", sourceId: "shop-binding", environment: "Main", machine: "Owner laptop", mode: "direct", branch: null, grantCount: 1 } }),
     );
 
     expect(worktree.get("[data-agent-workspace]").text()).toBe("agent-journal on MacBook Pro · Git worktree journal/env/agent-1");

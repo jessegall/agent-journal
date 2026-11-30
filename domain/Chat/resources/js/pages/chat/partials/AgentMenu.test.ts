@@ -146,7 +146,7 @@ describe("AgentMenu", () => {
       waitingProjectLine: "In Docs until its session ends, then moves to Shop",
       workspace: {
         project: "Docs", projectId: "docs", sourceType: "binding", sourceId: "offline",
-        environment: "Main", machine: "Laptop", mode: "direct", branch: null,
+        environment: "Main", machine: "Laptop", mode: "direct", branch: null, grantCount: 1,
       },
     });
     const menu = await openMenu(agent);
