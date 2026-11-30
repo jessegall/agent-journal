@@ -13,12 +13,9 @@ use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Enums\AccessType;
 use App\Agents\Enums\ConversationModeType;
 use App\Agents\Enums\ExecutionModeType;
-use App\Asks\Enums\SupervisorCoverageType;
-use App\Asks\Exceptions\SupervisorRouteRefused;
 use App\Bus\Contracts\CommandBus;
 use App\Console\Commands\ProfileActivateCommand;
 use App\Exceptions\ActorNotAllowed;
-use App\Exceptions\SupervisorRouteInvalid;
 use App\Hosts\ArrangementSetting;
 use App\Hosts\Contracts\DockerImageVerifier;
 use App\Hosts\Contracts\HostCapabilities;
@@ -36,7 +33,6 @@ use App\Profiles\Exceptions\ProfilePolicyRefused;
 use App\Profiles\Exceptions\ProfileProposalRefused;
 use App\Profiles\ProfileProposal;
 use App\Profiles\ProposedProfile;
-use App\Profiles\Values\ActivatedProfile;
 use App\Profiles\Values\DraftExpectations;
 use App\Profiles\Values\ProfileActivation;
 use App\Profiles\Values\RefusedGrant;
@@ -50,7 +46,6 @@ use App\Sessions\Values\StartPolicy;
 use App\Support\ActorReference;
 use App\Support\AgentImage;
 use App\Support\RecordIdentity;
-use App\Values\AskTypeKey;
 use App\Values\ExecutionBudgets;
 use App\Values\Operation;
 use App\Values\ProfileBase;
@@ -121,13 +116,6 @@ final class ActivateProfilesTest extends TestCase
             ['name' => 'shell:git.push'],
         ],
     ];
-
-    private const array ROUTE_PROFILE = [
-        'base' => 'writing-helper',
-        'tier' => 2,
-    ];
-
-    private const string ROUTE_CYCLE = 'The question supervisor route has a cycle:';
 
     private const string DESCRIPTION = 'Reads every change and says what is wrong with it.';
 
@@ -236,68 +224,6 @@ final class ActivateProfilesTest extends TestCase
         $this->assertSame('line-2', $script->compiled->handlers['STOP']->entry);
         $this->assertSame(['STOP'], array_keys($script->compiled->handlers));
         $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/D', $script->compiled->definitionDigest);
-    }
-
-    public function test_shipped_routes_are_stored_and_their_supervisors_admit_every_required_command(): void
-    {
-        $activation = $this->activateConfiguration((array) config('journal.profiles'));
-        $profiles = $this->app->make(ProfileResolver::class);
-        $reviewer = $profiles->snapshotFor(ProfileKey::from('journal-code-reviewer'));
-        $worker = $profiles->snapshotFor(ProfileKey::from('journal-worker'));
-
-        $this->assertSame('profile:journal-code-reviewer', $worker->supervisor->default->key);
-        $this->assertSame('profile:journal-main', $reviewer->supervisor->targetFor(AskTypeKey::of('question'))->key);
-
-        $byKey = collect($activation->profiles)->keyBy(fn (ActivatedProfile $profile) => $profile->key->key);
-        $coverage = $byKey['journal-worker']->supervisorCoverage;
-        $this->assertNotContains(SupervisorCoverageType::Unsupported, array_column($coverage, 'status'));
-    }
-
-    public function test_mixed_type_routes_are_valid_but_a_reachable_cycle_saves_nothing(): void
-    {
-        $routes = [
-            'route-a' => [
-                ...self::ROUTE_PROFILE,
-                'supervisor' => ['default' => 'owner', 'question' => 'profile:route-b'],
-            ],
-            'route-b' => [...self::ROUTE_PROFILE, 'supervisor' => ['default' => 'owner', 'stuck' => 'profile:route-a']],
-        ];
-        $this->activateConfiguration(['profiles' => $routes]);
-        $routes['route-b']['supervisor']['question'] = 'profile:route-a';
-
-        $this->assertThrows(
-            fn () => $this->activateConfiguration(['profiles' => $routes]),
-            SupervisorRouteRefused::class,
-            self::ROUTE_CYCLE,
-        );
-
-        $saved = $this->app->make(ProfileResolver::class)->snapshotFor(ProfileKey::from('route-b'));
-        $this->assertSame(1, $saved->revision);
-        $this->assertSame('owner', $saved->supervisor->targetFor(AskTypeKey::of('question'))->key);
-        $this->assertSame('profile:route-a', $saved->supervisor->targetFor(AskTypeKey::of('stuck'))->key);
-    }
-
-    public function test_unknown_targets_and_missing_defaults_are_refused(): void
-    {
-        foreach ([
-            ['question' => 'owner'],
-            ['default' => null],
-            ['default' => 'profile:missing'],
-            [
-                'default' => 'owner',
-                'unknown' => 'owner',
-            ],
-        ] as $supervisor) {
-            $this->assertThrows(
-                fn () => $this->activateConfiguration(
-                    ['profiles' => ['route-a' => [
-                        ...self::ROUTE_PROFILE,
-                        'supervisor' => $supervisor,
-                    ]]],
-                ),
-                SupervisorRouteInvalid::class,
-            );
-        }
     }
 
     public function test_a_proposed_description_reaches_the_row_and_a_profile_without_one_keeps_it_empty(): void
@@ -618,12 +544,10 @@ final class ActivateProfilesTest extends TestCase
                     'base' => 'read-only-helper',
                     'tier' => 2,
                     'description' => self::DESCRIPTION,
-                    'supervisor' => ['default' => 'owner'],
                 ],
                 'worker' => [
                     'base' => 'writing-helper',
                     'tier' => 2,
-                    'supervisor' => ['default' => 'owner'],
                 ],
             ],
         ])));

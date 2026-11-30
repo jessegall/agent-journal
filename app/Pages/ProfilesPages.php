@@ -35,7 +35,6 @@ use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Enums\SignInType;
 use App\Accounts\Enums\UsageWindowSlot;
 use App\Agents\Drivers\Contracts\NativePartProvider;
-use App\Asks\Enums\SupervisorCoverageType;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Declarations\PageLoaders;
@@ -231,7 +230,6 @@ final class ProfilesPages implements NativePartProvider, NavigationProvider, Pag
             SignInRefusal::class,
             SignInStatus::class,
             SignInType::class,
-            SupervisorCoverageType::class,
             UsageWindowSlot::class,
         ];
     }

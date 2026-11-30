@@ -28,7 +28,6 @@ final readonly class ProfileSnapshots
             'requiredSkills' => $revision->required_skills,
             'start' => $revision->start_policy,
             'authorization' => $revision->authorization,
-            'supervisor' => $revision->supervisor,
             'instances' => $revision->instances,
         ]);
     }

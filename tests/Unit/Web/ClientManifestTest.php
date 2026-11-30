@@ -126,14 +126,14 @@ final class ClientManifestTest extends TestCase
         $props = File::get("{$this->root}/resources/js/generated/types/page-props.ts");
         $renderers = File::get("{$this->root}/resources/js/generated/types/component-nodes.ts");
 
-        $this->assertMatchesRegularExpression("~'web/AskInboxPane':\s*\(\)\s*=>\s*import\(~", $components);
-        $this->assertStringNotContainsString("'web/AskInboxPane',", $components);
-        $this->assertMatchesRegularExpression('/window_web_asks\?\:\s*WindowResult<AskInboxWindow>/', $props);
+        $this->assertMatchesRegularExpression("~'web/ActivityPane':\s*\(\)\s*=>\s*import\(~", $components);
+        $this->assertStringNotContainsString("'web/ActivityPane',", $components);
+        $this->assertMatchesRegularExpression('/window_web_activity\?\:\s*WindowResult<ActivityWindow>/', $props);
         $this->assertStringContainsString(
-            "NativeProps<NodeFor<'web:web/pages/web/AskInboxPane'>>",
+            "NativeProps<NodeFor<'web:web/pages/web/ActivityPane'>>",
             $renderers,
         );
-        $this->assertStringContainsString("import('./web').AskInboxWindow", $renderers);
+        $this->assertStringContainsString("import('./web').ActivityWindow", $renderers);
         $this->assertStringNotContainsString('window_web_terminal?:', $props);
     }
 

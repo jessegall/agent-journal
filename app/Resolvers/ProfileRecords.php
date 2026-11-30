@@ -49,11 +49,6 @@ final readonly class ProfileRecords implements ProfileResolver, ProfileScripts
         return Profile::hasCurrent($key);
     }
 
-    public function supervisorProfiles(): array
-    {
-        return ProfileRevision::resolveCurrentSupervisorProfiles();
-    }
-
     /**
      * @throws ProfileRetired
      */

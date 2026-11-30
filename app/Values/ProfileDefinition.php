@@ -39,7 +39,6 @@ final readonly class ProfileDefinition
         public array $requiredSkills,
         public ProfileStartPolicy $start,
         public ProfileAuthorization $authorization,
-        public SupervisorRoutes $supervisor = new SupervisorRoutes(),
         public InstancePolicy $instances = InstancePolicy::Reusable,
         public string $description = '',
     ) {}
@@ -51,10 +50,5 @@ final readonly class ProfileDefinition
     public function differsFrom(ProfileSnapshot $active): bool
     {
         return ! Reflector::propertiesMatch($this, $active, self::NOT_CONFIGURATION);
-    }
-
-    public function supervisorProfile(): SupervisorProfile
-    {
-        return new SupervisorProfile($this->key, $this->supervisor, $this->authorization);
     }
 }

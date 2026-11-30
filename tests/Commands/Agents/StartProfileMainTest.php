@@ -16,6 +16,7 @@ use App\Agents\Exceptions\ProfileCannotCoordinate;
 use App\Bus\Contracts\CommandBus;
 use App\Models\Accounts\Account;
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentProjectGrant;
 use App\Models\Agents\AgentSession;
 use App\Models\Drivers\DriverConversation;
 use App\Models\Projects\Host;
@@ -188,9 +189,9 @@ final class StartProfileMainTest extends TestCase
         $conversation = DriverConversation::create($session, 'settings', 'original-thread', null);
         $this->endSession($session);
         $agent = Agent::query()->findOrFail($session->agent_id);
-        $workspace = $agent->currentWorkspace()->get();
+        $grant = AgentProjectGrant::findOneOfAgentIn($agent->id, $agent->project_id);
         $agent->unassignProject();
-        $agent->assignWorkspace($workspace);
+        $agent->assignWorkspace($grant);
 
         $this->journal->assertRefused(
             ResumeRefused::class,

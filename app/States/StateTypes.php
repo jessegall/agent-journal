@@ -33,7 +33,6 @@ final class StateTypes implements StateTypesContract
         ReadyState::class,
         ProfileState::class,
         ClosingWordsState::class,
-        AnswerAskState::class,
         ReadMessageState::class,
         AnswerMessageState::class,
         ReadSkillState::class,

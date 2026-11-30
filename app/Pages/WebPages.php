@@ -15,8 +15,6 @@ use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Agents\Drivers\Data\DriverLookData;
 use App\Agents\Drivers\Enums\MarkTone;
 use App\Agents\Drivers\Enums\SignInCodeDirection;
-use App\Asks\Data\AskInboxPaneData;
-use App\Asks\Data\AskPreviewData;
 use App\Data\Pages\DraftedRecordData;
 use App\Data\Pages\FailedWindow;
 use App\Data\Pages\HomeData;
@@ -58,10 +56,6 @@ use App\Http\Loaders\Profiles\StartReceiptLoader;
 use App\Http\Pages\Activity\Partials\ActivityFeedPart;
 use App\Http\Pages\Activity\Show as ActivityPageData;
 use App\Http\Pages\Activity\ShowBuilder as ActivityPageBuilder;
-use App\Http\Pages\AskInbox\Index as AskInboxPageData;
-use App\Http\Pages\AskInbox\IndexBuilder as AskInboxPageBuilder;
-use App\Http\Pages\AskInbox\Show as AskPageData;
-use App\Http\Pages\AskInbox\ShowBuilder as AskDetailPageBuilder;
 use App\Http\Pages\Home\Partials\HomeDeskPart;
 use App\Http\Pages\Home\Show as HomePageData;
 use App\Http\Pages\Home\ShowBuilder as HomePageBuilder;
@@ -75,8 +69,6 @@ use App\Http\Pages\Terminals\Show as TerminalPageData;
 use App\Http\Pages\Terminals\ShowBuilder as TerminalPageBuilder;
 use App\Http\Windows\ActivityWindow;
 use App\Http\Windows\ActivityWindowBuilder;
-use App\Http\Windows\AskInboxWindow;
-use App\Http\Windows\AskInboxWindowBuilder;
 use App\Messages\Data\DraftQuestionsData;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
@@ -122,8 +114,6 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
         return [
             ReadReceiptPartData::class,
             ActivityPaneData::class,
-            AskInboxPaneData::class,
-            AskPreviewData::class,
             ActivityEventData::class,
             ActivityWindowData::class,
             AppContextData::class,
@@ -202,23 +192,6 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
                     ->add('draft-record', DraftRecordLoader::class)
                     ->add('start-receipt', StartReceiptLoader::class)
                     ->add('start-preview', StartPreviewLoader::class)),
-            Page::build()
-                ->key('asks')
-                ->title('Asks')
-                ->icon(Icon::Speech)
-                ->pageType(AskInboxPageData::class)
-                ->pageBuilder(AskInboxPageBuilder::class)
-                ->declaredLayout()
-                ->withWindow(AskInboxWindow::class, AskInboxWindowBuilder::class, 'AskInboxPane.vue')
-                ->finish()->at('asks')->onHome(26)->withWindowFields('ask', 'page', 'stage'),
-            Page::build()
-                ->key('ask')
-                ->title('Ask')
-                ->icon(Icon::Speech)
-                ->pageType(AskPageData::class)
-                ->pageBuilder(AskDetailPageBuilder::class)
-                ->declaredLayout()
-                ->finish()->at('asks/{ask}'),
             Page::build()
                 ->key('runtimes')
                 ->title('Runtimes')

@@ -11,7 +11,6 @@ use App\Profiles\Values\RefusedGrant;
 use App\Values\ProfileBase;
 use App\Values\ProfileKey;
 use App\Values\StopCondition;
-use App\Values\SupervisorRoutes;
 
 /**
  * One profile as a proposal describes it, before its policy is resolved: its key, label, type, instructions, model
@@ -41,7 +40,6 @@ final readonly class ProposedProfile
         public array $stopConditions,
         public array $refusedGrants = [],
         public array $refusedCommands = [],
-        public SupervisorRoutes $supervisor = new SupervisorRoutes(),
         public InstancePolicy $instances = InstancePolicy::Reusable,
         public string $description = '',
     ) {}

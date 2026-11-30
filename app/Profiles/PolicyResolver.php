@@ -89,7 +89,6 @@ final readonly class PolicyResolver
             BuiltInAuthorizations::for($profile->base, $this->policies->grantable())
                 ->without($profile->refusedGrants)
                 ->denying($this->applicationCommands($profile->key, $profile->refusedCommands)),
-            $profile->supervisor,
             $profile->instances,
             $profile->description,
         );

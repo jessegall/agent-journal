@@ -20,10 +20,6 @@ final readonly class AttentionOrigin
 
     public const string NAVIGATION = 'navigation';
 
-    public const string ASK = 'ask';
-
-    public const string ASK_REPLY = 'ask_reply';
-
     public const string GUIDANCE = 'guidance';
 
     public const string SESSION_PROCESS = 'session_process';
@@ -67,16 +63,6 @@ final readonly class AttentionOrigin
     public static function navigation(string $requestId, int $round, string $raiseKey): self
     {
         return new self(self::NAVIGATION, "{$requestId}:{$round}", $raiseKey);
-    }
-
-    public static function ask(string $askId, int $version): self
-    {
-        return new self(self::ASK, "{$askId}:{$version}", $askId);
-    }
-
-    public static function askReply(string $askId): self
-    {
-        return new self(self::ASK_REPLY, $askId, $askId);
     }
 
     /**

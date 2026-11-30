@@ -8,7 +8,6 @@ use App\Actors\Contracts\RecipientActor;
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Values\RunningRuntime;
-use App\Asks\Contracts\QuestionRecipient;
 use App\Assignments\Contracts\Assignee;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
@@ -78,7 +77,6 @@ final class Agent extends JournalModel implements
     MessageReceiver,
     MessageSender,
     ProjectOwned,
-    QuestionRecipient,
     ReadableModel,
     RecipientActor
 {

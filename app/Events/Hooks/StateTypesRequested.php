@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Events\Hooks;
 
-use App\Asks\Contracts\AnsweredAtOnce;
+use App\Contracts\Events\AnsweredAtOnce;
 use App\Support\StateCatalog\Registration\Contracts\StateRegistration;
 
 /**

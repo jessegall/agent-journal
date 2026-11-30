@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Asks\Contracts;
+namespace App\Support\Decisions\Contracts;
 
 use App\Hooks\Enums\AnswerType;
 

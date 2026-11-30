@@ -36,6 +36,6 @@ final class FollowInstructionState extends AgentState
     {
         $this->instructionAsks++;
 
-        return new Some(AgentText::of('core.asks.waiting', ['words' => $this->words]));
+        return new Some(AgentText::of('core.skills.read_now', ['skills' => $this->words]));
     }
 }

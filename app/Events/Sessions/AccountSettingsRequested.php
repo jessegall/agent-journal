@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Events\Sessions;
 
 use App\Accounts\AccountStartSettings;
-use App\Asks\Contracts\AnsweredAtOnce;
+use App\Contracts\Events\AnsweredAtOnce;
 use App\Support\RecordIdentity;
 
 /**

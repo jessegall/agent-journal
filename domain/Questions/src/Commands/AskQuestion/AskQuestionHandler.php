@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\AskQuestion;
 
 use App\Actors\Contracts\ActorResolver;
-use App\Asks\Contracts\QuestionRecipient;
+use App\Actors\Contracts\RecipientActor;
 use App\Exceptions\InboxUnavailable;
 use App\Models\Inboxes\InboxMember;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
@@ -33,7 +33,7 @@ final readonly class AskQuestionHandler extends QuestionCommandHandler
             throw InboxUnavailable::forActor($command->inboxId);
         }
 
-        if (! $this->actors->get($command->target) instanceof QuestionRecipient) {
+        if (! $this->actors->get($command->target) instanceof RecipientActor) {
             throw QuestionRefused::targetCannotAnswer($command->target);
         }
 

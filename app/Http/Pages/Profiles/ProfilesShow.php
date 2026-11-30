@@ -23,7 +23,6 @@ use App\Sessions\Contracts\ProfileRules;
 use App\Sessions\Values\ProfileRule;
 use App\Sessions\Values\ProfileRuleGroup;
 use App\Values\ProfileKey;
-use App\Values\SupervisorRoutes;
 
 /**
  * One profile as a read-only reader: its label and description, then Type, Work it does, Preferred driver, Answers to
@@ -36,8 +35,6 @@ final readonly class ProfilesShow extends Page
      * What the tier decides, after what the tier is for.
      */
     private const string TIER_HELP = 'A start runs the model of this tier, and any other model can be chosen.';
-
-    private const string ANSWERS_HELP = 'Its supervisor, who gets its reports and questions.';
 
     public function __construct(private ProfileResolver $profiles, private ProfileRules $rules) {}
 
@@ -87,8 +84,6 @@ final readonly class ProfilesShow extends Page
                 ->finish();
         }
 
-        array_push($rows, ...$this->answersTo($snapshot->supervisor));
-
         $rows[] = SettingsRow::build()
             ->key('instances')
             ->label('How many run')
@@ -106,40 +101,6 @@ final readonly class ProfilesShow extends Page
             SettingsGroup::build()->key('profile')->title('Profile')->finish()->withRows(...$rows)->part(),
             SettingsGroup::build()->key('rules')->title('Rules it works under')->finish()->withRows(...$rules)->part(),
         )->part();
-    }
-
-    /**
-     * Who the profile's questions go to, when one target takes them all and it has a name a reader knows.
-     *
-     * @return list<SettingsRow>
-     */
-    private function answersTo(SupervisorRoutes $routes): array
-    {
-        if ($routes->overrides !== []) {
-            return [];
-        }
-
-        if ($routes->default->isOwner()) {
-            return [SettingsRow::build()
-                ->key('answers-to')
-                ->label('Answers to')
-                ->value('You')
-                ->help(self::ANSWERS_HELP)
-                ->finish()];
-        }
-
-        if ($routes->default->isProfile()) {
-            return [
-                SettingsRow::build()
-                    ->key('answers-to')
-                    ->label('Answers to')
-                    ->value($routes->default->profileKey()->key)
-                    ->help(self::ANSWERS_HELP)
-                    ->finish(),
-            ];
-        }
-
-        return [];
     }
 
     /**

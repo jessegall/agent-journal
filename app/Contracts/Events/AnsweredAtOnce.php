@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace App\Asks\Contracts;
+namespace App\Contracts\Events;
 
-use App\Contracts\Events\Event;
 
 /**
  * An event that asks its listeners to fill in an answer while it is dispatched, such as the folders a start needs or

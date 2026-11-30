@@ -26,8 +26,6 @@ use App\Values\ProfileScript;
 use App\Values\ProfileSnapshot;
 use App\Values\ProfileStartPolicy;
 use App\Values\ScriptSource;
-use App\Values\SupervisorProfile;
-use App\Values\SupervisorRoutes;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -44,7 +42,6 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property list<string> $required_skills
  * @property ProfileStartPolicy $start_policy
  * @property ProfileAuthorization $authorization
- * @property SupervisorRoutes $supervisor
  * @property InstancePolicy $instances
  * @property ScriptSource $script_source
  * @property CompiledScript|null $compiled_script
@@ -80,7 +77,6 @@ final class ProfileRevision extends JournalModel implements ReadableModel
             'required_skills' => 'array',
             'start_policy' => ProfileStartPolicy::class,
             'authorization' => ProfileAuthorization::class,
-            'supervisor' => SupervisorRoutes::class,
             'instances' => InstancePolicy::class,
             'script_source' => ScriptSource::class,
             'compiled_script' => CompiledScript::class,
@@ -111,7 +107,6 @@ final class ProfileRevision extends JournalModel implements ReadableModel
         $profileRevision->required_skills = $definition->requiredSkills;
         $profileRevision->start_policy = $definition->start;
         $profileRevision->authorization = $definition->authorization;
-        $profileRevision->supervisor = $definition->supervisor;
         $profileRevision->instances = $definition->instances;
         $profileRevision->script_source = $source;
         $profileRevision->compiled_script = $compiled;
@@ -186,29 +181,6 @@ final class ProfileRevision extends JournalModel implements ReadableModel
             ->mapWithKeys(fn (self $revision) => [
                 (string) $revision->getAttribute('profile_key') => $revision->script_source,
             ])->all();
-    }
-
-    /**
-     * @return list<SupervisorProfile>
-     */
-    public static function resolveCurrentSupervisorProfiles(): array
-    {
-        $profiles = [];
-
-        self::query()
-            ->currentOfUnretiredProfiles()
-            ->select(['profile_revisions.*', 'profiles.key as profile_key'])
-            ->chunkById(50, function ($revisions) use (&$profiles): void {
-                foreach ($revisions as $revision) {
-                    $profiles[] = new SupervisorProfile(
-                        ProfileKey::from((string) $revision->getAttribute('profile_key')),
-                        $revision->supervisor,
-                        $revision->authorization,
-                    );
-                }
-            }, 'profile_revisions.id', 'id');
-
-        return $profiles;
     }
 
     /**

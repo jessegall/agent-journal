@@ -11,7 +11,6 @@ use App\Exceptions\GrantNotRegistered;
 use App\Models\Profiles\Profile;
 use App\Models\Profiles\ProfileDraft;
 use App\Models\Profiles\ProfileRevision;
-use App\Processes\Contracts\SupervisorDefinitions;
 use App\Profiles\Enums\ProfileChangeType;
 use App\Profiles\Exceptions\ProfilePolicyRefused;
 use App\Profiles\PolicyResolver;
@@ -28,7 +27,6 @@ use App\Support\ContainerAdmission;
 use App\Values\CompiledScript;
 use App\Values\ProfileDefinition;
 use App\Values\ScriptSource;
-use App\Values\SupervisorCoverage;
 
 /**
  * Resolves and checks the whole proposal before writing anything, then appends one revision per profile, every one
@@ -40,7 +38,6 @@ final readonly class ActivateProfilesHandler implements CommandHandler
         private PolicyResolver $resolver,
         private ProfileResolver $profiles,
         private PolicyCatalogue $catalogue,
-        private SupervisorDefinitions $supervisors,
         private ContainerAdmission $containers,
         private ScriptCompilation $scripts,
     ) {}
@@ -85,10 +82,6 @@ final readonly class ActivateProfilesHandler implements CommandHandler
             $this->assertContainerSupport($definition);
         }
 
-        $coverage = $this->supervisors->validate(
-            array_map(fn (ProfileDefinition $definition) => $definition->supervisorProfile(), $definitions),
-        );
-
         $changes = array_map($this->changeOf(...), $definitions);
         $author = $actor;
         $current = ProfileRevision::resolveCurrentSources($keys);
@@ -114,7 +107,6 @@ final readonly class ActivateProfilesHandler implements CommandHandler
                 $change,
                 new ScriptDiff($current[$definition->key->key] ?? ScriptSource::none(), $source),
                 $script,
-                $coverage[$definition->key->key],
             ),
             $definitions,
             $changes,
@@ -139,16 +131,12 @@ final readonly class ActivateProfilesHandler implements CommandHandler
         return $sources;
     }
 
-    /**
-     * @param  list<SupervisorCoverage>  $coverage
-     */
     private function publish(
         ProfileDefinition $definition,
         ActorReference $author,
         ProfileChangeType $change,
         ScriptDiff $diff,
         CompiledScript $script,
-        array $coverage,
     ): ActivatedProfile {
         $revision = $this->activateDefinition($definition, $author, $diff->after, $script)->revision;
 
@@ -156,7 +144,7 @@ final readonly class ActivateProfilesHandler implements CommandHandler
             ? ProfileChangeType::Changed
             : $change;
 
-        return new ActivatedProfile($definition->key, $revision, $publishedChange, $coverage, $diff);
+        return new ActivatedProfile($definition->key, $revision, $publishedChange, $diff);
     }
 
     private function changeOf(ProfileDefinition $definition): ProfileChangeType

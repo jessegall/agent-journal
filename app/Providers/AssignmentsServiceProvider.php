@@ -27,7 +27,6 @@ use App\Assignments\Contracts\AutoAssignmentResolver;
 use App\Assignments\Contracts\AutoAssignmentTrigger as AutoAssignmentTriggerContract;
 use App\Assignments\Contracts\AutoAssignmentWriter;
 use App\Assignments\Contracts\CleanupAssignmentWriter;
-use App\Assignments\Contracts\JournalAssignmentWriter;
 use App\Assignments\Contracts\ResponsibilityWriter as ResponsibilityWriterContract;
 use App\Assignments\ResponsibilityWriter;
 use App\Assignments\Storage\AssignmentStorage;
@@ -65,7 +64,6 @@ final class AssignmentsServiceProvider extends ServiceProvider
         $this->app->bind(AssignmentTransactionContract::class, AssignmentTransaction::class);
         $this->app->bind(AssignmentStorageContract::class, AssignmentStorage::class);
         $this->app->scoped(AssignmentWriter::class, WriteAssignments::class);
-        $this->app->scoped(JournalAssignmentWriter::class, WriteAssignments::class);
         $this->app->scoped(CleanupAssignmentWriter::class, WriteAssignments::class);
         $this->app->scoped(ResponsibilityWriterContract::class, ResponsibilityWriter::class);
         $this->app->scoped(AssigneeLocksContract::class, AssigneeLocks::class);

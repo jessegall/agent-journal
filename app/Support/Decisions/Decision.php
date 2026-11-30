@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Support\Decisions;
 
-use App\Asks\Contracts\Answer;
 use App\Exceptions\NoRefusalReason;
 use App\Exceptions\NoReplacementLine;
 use App\Hooks\Enums\AnswerType;
 use App\States\Decisions\Contracts\AnswerPart;
+use App\Support\Decisions\Contracts\Answer;
 use App\Support\Decisions\Enums\SimpleAnswer;
 use App\Values\AgentText;
 

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Models\Access;
 
 use App\Actors\Contracts\RecipientActor;
-use App\Asks\Contracts\QuestionRecipient;
 use App\Assignments\Contracts\Assignee;
 use App\Concerns\BoundedReads;
 use App\Concerns\InsertsAbsentRows;
@@ -67,7 +66,6 @@ class User extends Authenticatable implements
     MessageSender,
     MustVerifyEmail,
     PasskeyUser,
-    QuestionRecipient,
     ReadableModel,
     RecipientActor
 {

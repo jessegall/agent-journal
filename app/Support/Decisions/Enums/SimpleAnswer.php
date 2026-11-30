@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Decisions\Enums;
 
-use App\Asks\Contracts\Answer;
 use App\Hooks\Enums\AnswerType;
+use App\Support\Decisions\Contracts\Answer;
 
 enum SimpleAnswer: string implements Answer
 {
