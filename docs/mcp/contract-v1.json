@@ -357,7 +357,7 @@
                             "type": "integer"
                         },
                         "definition": {
-                            "type": "string"
+                            "type": "object"
                         },
                         "request": {
                             "maxLength": 26,
@@ -4061,7 +4061,7 @@
                             "type": "integer"
                         },
                         "definition": {
-                            "type": "string"
+                            "type": "object"
                         },
                         "request": {
                             "maxLength": 26,

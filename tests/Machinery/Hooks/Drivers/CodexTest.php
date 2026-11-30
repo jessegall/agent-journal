@@ -149,7 +149,7 @@ final class CodexTest extends TestCase
         $this->assertSame([], $settled->stack->frameIds());
         $this->assertSame('deny', $reply['hookSpecificOutput']['permissionDecision']);
         $this->assertSame(
-            TestText::words(AgentText::of('core.drivers.rewrite_refused')),
+            TestText::words(AgentText::of('core.drivers.rewrite_refused', ['line' => 'journal run tests'])),
             $reply['hookSpecificOutput']['permissionDecisionReason'],
         );
         $this->assertArrayNotHasKey('updatedInput', $reply['hookSpecificOutput']);

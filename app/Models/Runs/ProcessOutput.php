@@ -92,7 +92,7 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, Readable
      *
      * @return Builder<self>
      */
-    public static function numberedRunIds(): Builder
+    public static function findNumberedRunIds(): Builder
     {
         return self::query()->withoutGlobalScopes()->select('process_run_id');
     }

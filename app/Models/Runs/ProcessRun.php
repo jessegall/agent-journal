@@ -569,9 +569,9 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
      *
      * @return Builder<self>
      */
-    public static function idsOfActor(string $actorId): Builder
+    public static function findIdsOfActor(string $actorId): Builder
     {
-        return self::query()->withoutGlobalScopes()->where('actor_id', $actorId)->select('id');
+        return self::query()->withoutGlobalScopes()->ofActorId($actorId)->select('id');
     }
 
     /**
@@ -632,6 +632,17 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
                 ->orWhere(fn (Builder $never) => $never
                     ->whereNull('heartbeat_at')
                     ->where('consumed_at', '<', $moment)));
+    }
+
+    /**
+     * The runs the actor started.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofActorId(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', $actorId);
     }
 
     /**
