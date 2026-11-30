@@ -13,8 +13,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Codex has no skill tool and reads files through its shell, so its shell cat or sed -n of a whole delivered SKILL.md,
- * or skill:show, proves a skill read; sed -n of a range of lines, head, a Claude Code tool name or another file proves
+ * Codex has no skill tool and reads files through its shell, so its shell cat or sed -n of a whole delivered SKILL.md, proves a skill read; sed -n of a range of lines, head, a Claude Code tool name or another file proves
  * nothing.
  */
 final class CodexSkillReadsTest extends TestCase
@@ -34,7 +33,6 @@ final class CodexSkillReadsTest extends TestCase
 
         yield 'a sed that prints every line' => [self::shell('sed -n p '.self::FILE), ReadEvidence::FullFileRead];
 
-        yield 'skill show' => [self::shell('php artisan skill:show journal-plans'), ReadEvidence::SkillShow];
     }
 
     /**

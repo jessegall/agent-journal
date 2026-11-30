@@ -27,7 +27,7 @@ final class DraftMissing extends RuntimeException implements CodedRefusal, Comma
 
     public static function forDocument(int $number): self
     {
-        return new self("No draft of doc {$number} is open for you; open it first with doc:open {$number}.");
+        return new self("No draft of doc {$number} is open for you; open it first with docs_open.");
     }
 
     public function refusalCode(): RefusalCode

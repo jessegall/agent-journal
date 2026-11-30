@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
+use App\Agents\Drivers\ClaudeCode\ClaudeCodeSkills;
 use App\Hooks\Enums\ContextStartType;
 use App\Models\Agents\AgentSession;
 use App\Models\Runs\ProcessOutput;
@@ -95,7 +96,7 @@ final class JournalSkillsTest extends TestCase
 
         $this->journal->withAgent('Writer', fn (TestAgent $writer) => $writer
             ->session(fn (TestSession $session) => $session
-                ->finishToolCall('Bash', ['command' => "php artisan skill:show {$key}"])));
+                ->finishToolCall('Skill', ['skill' => ClaudeCodeSkills::PLUGIN_NAME.':'.$key])));
 
         $this->assertCount(1, SkillReadEntry::findLatestOfSession($session->id, 10));
     }

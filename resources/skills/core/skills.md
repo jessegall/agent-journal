@@ -10,14 +10,11 @@ A skill key is lowercase letters and digits in words joined by single hyphens, a
 
 ## Reading skills
 
-- `skill:list` lists every skill with its key, name, owner, source and the digest of its text.
-- `skill:show <key>` prints a skill's text exactly as it is delivered. `--json` adds its owner, source and digest.
-
-The digest changes exactly when the delivered text changes, so two equal digests mean the same text.
+Your skills arrive through your driver's own skills, as files the journal writes for your session: read them there.
 
 ## When the catalogue cannot be built
 
-When two skills declare one key, or a skill names Markdown that is missing or outside its owner's folder, `skill:list` prints that reason instead of a partial list. The same holds for a skill file whose headings are broken: no `#` title, a second `#` title, a title that differs from the skill's name, a `##` heading that gives no key, or two headings that give the same key. The owner named in the reason fixes its declaration or its file.
+When two skills declare one key, or a skill names Markdown that is missing or outside its owner's folder, the catalogue is not built and its reason is shown instead of a partial list. The same holds for a skill file whose headings are broken: no `#` title, a second `#` title, a title that differs from the skill's name, a `##` heading that gives no key, or two headings that give the same key. The owner named in the reason fixes its declaration or its file.
 
 ## What a skill does not do
 

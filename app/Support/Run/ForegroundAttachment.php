@@ -72,7 +72,7 @@ final readonly class ForegroundAttachment
         return CommandReport::ending(0)
             ->output(addcslashes($preview, "\0..\10\13..\37\177"))
             ->line("Still running as output {$number}. You are told when it ends: read it then with "
-                .OutputsReadTool::NAME." and output {$number}, and go on with other work meanwhile.");
+                .OutputsReadTool::NAME.', and go on with other work meanwhile.');
     }
 
     /**

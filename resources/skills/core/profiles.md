@@ -25,9 +25,4 @@ Every activation appends a new revision; earlier revisions stay readable and nev
 
 A profile never makes a skill apply that its own condition excludes.
 
-## Reading profiles
-
-- `profile:list` lists every profile by key, label and whether it is current or retired.
-- `profile:show <key>` shows the current revision: type, model, skill allowlist, required skills and instructions. `--revision <number>` shows an earlier one.
-
-An unknown key is refused as missing; a retired one as retired. Choose a current key from `profile:list`.
+An unknown key is refused as missing; a retired one as retired.

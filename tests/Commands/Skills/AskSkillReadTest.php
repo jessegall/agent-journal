@@ -82,7 +82,7 @@ final class AskSkillReadTest extends TestCase
         $this->ask($session, [$first]);
         $this->journal->stateOn($session, $this->app->make(States::class)->makeAs(ReadSkillState::class, new SessionStart($session->target)), fn (StateHandle $reading) => $reading
             ->event(
-                new SkillRead($session->id, $first, ReadEvidence::SkillShow),
+                new SkillRead($session->id, $first, ReadEvidence::FullFileRead),
                 fn (StateAssert $state) => $state->isFinished(),
             ));
 

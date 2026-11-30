@@ -139,7 +139,7 @@ final class AskRequiredSkillReadsTest extends TestCase
             ->session(fn (TestSession $session) => $session->startContext(ContextStartType::Start)));
         $reference = $this->app->make(States::class)->makeAs(ReadSkillState::class, new SessionStart($session->target));
         $this->journal->stateOn($session, $reference, fn (StateHandle $reading) => $reading->event(
-            new SkillRead($session->id, 'user-first', ReadEvidence::SkillShow),
+            new SkillRead($session->id, 'user-first', ReadEvidence::FullFileRead),
             fn (StateAssert $state) => $state->isFinished(),
         ));
 

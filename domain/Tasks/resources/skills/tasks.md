@@ -8,8 +8,7 @@ A task is open until someone starts it, then started; it may be blocked while it
 
 ## The tasks you hold
 
-- `task:assigned` lists the tasks you hold, each with the assignment reference it holds. `--search` narrows by words in the title, `--state` by state, and `--page` and `--per-page` page through them.
-- The MCP tool `tasks_assigned` answers the same list; send only the continuation a result gave to read the next page.
+- `tasks_assigned` lists the tasks you hold, each with the assignment reference it holds.
 - Your overview names how many unfinished tasks you hold.
 
 You see only tasks you may read; a task outside your reach answers as not found.

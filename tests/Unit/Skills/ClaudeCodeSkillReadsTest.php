@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Claude Code proves a skill read with its Skill tool loading one of the session's skills, a whole Read of a
- * delivered SKILL.md, or a Bash cat or skill:show of one; a listing, a partial read, another file or another plugin's
+ * delivered SKILL.md, or a Bash cat of one; a listing, a partial read, another file or another plugin's
  * skill proves nothing.
  */
 final class ClaudeCodeSkillReadsTest extends TestCase
@@ -36,11 +36,6 @@ final class ClaudeCodeSkillReadsTest extends TestCase
         yield 'whole read' => [self::call('Read', ['file_path' => self::FILE]), ReadEvidence::FullFileRead];
 
         yield 'shell cat' => [self::call('Bash', ['command' => 'cat '.self::FILE]), ReadEvidence::FullFileRead];
-
-        yield 'skill show' => [
-            self::call('Bash', ['command' => 'php artisan skill:show journal-plans']),
-            ReadEvidence::SkillShow,
-        ];
     }
 
     /**

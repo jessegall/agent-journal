@@ -15,7 +15,7 @@ use App\Values\SkillKey;
 
 /**
  * Claude Code finds a session's skills in the plugin folder --plugin-dir names, inside the start's settings folder, and
- * lists them at start only. Its Skill tool, a Read of a whole SKILL.md, and a Bash cat or skill:show prove a read.
+ * lists them at start only. Its Skill tool, a Read of a whole SKILL.md, and a Bash cat prove a read.
  */
 final readonly class ClaudeCodeSkills implements DriverSkills
 {

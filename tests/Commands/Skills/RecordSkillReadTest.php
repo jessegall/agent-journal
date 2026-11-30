@@ -78,24 +78,16 @@ final class RecordSkillReadTest extends TestCase
         $this->assertCount(2, SkillReadEntry::findLatestOfSession($this->session->id, 10));
     }
 
-    public function test_skill_show_of_the_key_records_a_row(): void
-    {
-        $this->read('Bash', ['command' => "php artisan skill:show {$this->key}"]);
-
-        $this->assertReadOnce(ReadEvidence::SkillShow);
-    }
-
     public function test_a_second_read_is_a_second_row(): void
     {
-        $this->read('Bash', ['command' => "php artisan skill:show {$this->key}"]);
-        $this->read('Bash', ['command' => "php artisan skill:show {$this->key}"]);
+        $this->read('Bash', ['command' => 'cat '.$this->claudeFile($this->runtimeId())]);
+        $this->read('Bash', ['command' => 'cat '.$this->claudeFile($this->runtimeId())]);
 
         $this->assertCount(2, SkillReadEntry::findLatestOfSession($this->session->id, 10));
     }
 
     public function test_a_skill_the_session_was_not_handed_records_nothing(): void
     {
-        $this->read('Bash', ['command' => 'php artisan skill:show no-such-skill']);
         $this->read('Skill', ['skill' => ClaudeCodeSkills::PLUGIN_NAME.':no-such-skill']);
 
         $this->assertSame([], SkillReadEntry::findLatestOfSession($this->session->id, 10));
@@ -124,7 +116,7 @@ final class RecordSkillReadTest extends TestCase
 
         yield 'a file outside every runtime' => ['Read', ['file_path' => '/work/project/skills/KEY/SKILL.md']];
 
-        yield 'skill show with more after it' => ['Bash', ['command' => 'php artisan skill:show KEY; echo done']];
+        yield 'a console command an agent cannot run' => ['Bash', ['command' => 'php artisan skill:show KEY']];
 
         yield 'a disguised path' => ['Bash', ['command' => 'cat "$(echo CLAUDE_FILE)"']];
     }
@@ -145,7 +137,7 @@ final class RecordSkillReadTest extends TestCase
         $this->journal->withAgent('Writer', fn (TestAgent $writer) => $writer->session(
             fn (TestSession $session) => $session->finishToolCall(
                 'Bash',
-                ['command' => "php artisan skill:show {$this->key}"],
+                ['command' => 'cat '.$this->claudeFile($this->runtimeId())],
                 ToolOutcome::Failed,
             ),
         ));

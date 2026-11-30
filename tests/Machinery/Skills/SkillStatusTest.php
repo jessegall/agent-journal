@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Skills;
 
+use App\Agents\Drivers\ClaudeCode\ClaudeCodeSkills;
 use App\Exceptions\SkillSessionHidden;
 use App\Models\Agents\AgentSession;
 use App\Models\Skills\SkillReadEntry;
@@ -96,16 +97,16 @@ final class SkillStatusTest extends TestCase
         $session = AgentSession::findById($this->journal->sessionOf('Writer')->id);
         $key = $session->skill_keys[0];
         SkillReadEntry::create($session, $key, ReadEvidence::FullFileRead);
-        SkillReadEntry::create($session, $key, ReadEvidence::SkillShow);
+        SkillReadEntry::create($session, $key, ReadEvidence::FullFileRead);
 
         $skills = $this->skillsOf($session);
 
         $read = array_values(array_filter($skills, fn (SessionSkillStatus $skill) => $skill->key === $key))[0];
-        $this->assertSame(ReadEvidence::SkillShow, $read->lastRead?->evidence);
+        $this->assertSame(ReadEvidence::FullFileRead, $read->lastRead?->evidence);
         $this->assertSame([$key], $this->keysOf($skills, fn (SessionSkillStatus $skill) => $skill->lastRead !== null));
 
         $this->artisan('skill:status', ['--session' => $session->id])
-            ->expectsOutputToContain('skill-show at')
+            ->expectsOutputToContain(ReadEvidence::FullFileRead->value.' at')
             ->assertSuccessful();
     }
 
@@ -119,7 +120,7 @@ final class SkillStatusTest extends TestCase
         $this->journal->runUnkeyed(new AskSkillReadCommand($session->id, [$first, $second]));
         $this->journal->withAgent('Writer', fn (TestAgent $writer) => $writer
             ->session(fn (TestSession $session) => $session
-                ->finishToolCall('Bash', ['command' => "php artisan skill:show {$first}"])));
+                ->finishToolCall('Skill', ['skill' => ClaudeCodeSkills::PLUGIN_NAME.':'.$first])));
         $this->journal->actAs('Owner');
 
         $skills = $this->skillsOf($session);

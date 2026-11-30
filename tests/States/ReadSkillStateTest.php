@@ -99,7 +99,7 @@ final class ReadSkillStateTest extends TestCase
         $this->journal->stateOn('Writer', $this->reading, fn (StateHandle $reading) => $reading->steps(
             [
                 new SkillReadAsked('another-session', ['alpha']),
-                new SkillRead('another-session', 'alpha', ReadEvidence::SkillShow),
+                new SkillRead('another-session', 'alpha', ReadEvidence::FullFileRead),
             ],
             fn (StateAssert $state) => $state->where('skillKeys', []),
         ));
@@ -136,11 +136,7 @@ final class ReadSkillStateTest extends TestCase
                 fn (StateAssert $state) => $state->answers(AnswerType::Delegate),
             )
             ->shell(
-                'php artisan skill:show beta',
-                fn (StateAssert $state) => $state->answers(AnswerType::Delegate),
-            )
-            ->shell(
-                'php artisan skill:show beta; rm -rf x',
+                'rm -rf x',
                 fn (StateAssert $state) => $state->answers(AnswerType::Deny),
             )
             ->steps([$this->read('beta')], fn (StateAssert $state) => $state->isFinished()));
@@ -164,6 +160,6 @@ final class ReadSkillStateTest extends TestCase
 
     private function read(string $key): SkillRead
     {
-        return new SkillRead($this->session->id, $key, ReadEvidence::SkillShow);
+        return new SkillRead($this->session->id, $key, ReadEvidence::FullFileRead);
     }
 }

@@ -8,7 +8,7 @@ use App\Skills\Enums\ReadEvidence;
 
 /**
  * A read of one skill whole that a driver's finished tool call proves: a SKILL.md of the session's runtime folder, a
- * shell line printing it whole, or a successful skill:show of the key. A listing or a partial read proves nothing.
+ * shell line printing it whole. A listing or a partial read proves nothing.
  */
 final readonly class ProvenSkillRead
 {
@@ -18,8 +18,6 @@ final readonly class ProvenSkillRead
      * A shell line that prints one file whole with cat, its path in the group path.
      */
     public const string WHOLE_CAT = '~^cat\s+(?<quote>[\'"]?)(?<path>\S+)(?P=quote)\s*$~';
-
-    public const string SKILL_SHOW = '~^php\s+artisan\s+skill:show\s+('.self::KEY.')\s*$~';
 
     private const string DOTTED_SEGMENT = '~(?:^|/)\.\.?(?:/|$)~';
 
@@ -55,18 +53,14 @@ final readonly class ProvenSkillRead
     }
 
     /**
-     * The read a shell line proves: skill:show of a key, or one of the driver's whole-file reads, each a pattern whose
-     * group path names the file, of a SKILL.md of this runtime.
+     * The read a shell line proves: one of the driver's whole-file reads, a pattern whose group path names the file,
+     * of a SKILL.md of this runtime.
      *
      * @param  list<string>  $wholeReads
      */
     public static function byShellLine(string $line, array $wholeReads, string $runtimeId): self|null
     {
         $command = trim($line);
-
-        if (preg_match(self::SKILL_SHOW, $command, $match) === 1) {
-            return new self($match[1], ReadEvidence::SkillShow);
-        }
 
         foreach ($wholeReads as $wholeRead) {
             if (preg_match($wholeRead, $command, $match) === 1) {

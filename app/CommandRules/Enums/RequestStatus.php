@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\CommandRules\Enums;
 
 use App\CommandRules\Values\NextStep;
+use App\Mcp\Tools\CommandRequestProposeReaderTool;
 use App\Mcp\Tools\CommandRequestProveTool;
 use App\Mcp\Tools\CommandRequestSampleTool;
 use App\Mcp\Tools\CommandRequestShowTool;
@@ -119,27 +120,24 @@ enum RequestStatus: string
     {
         return match ($this) {
             self::CollectingDeclaration => sprintf(
-                "the %s tool with request %s and a declaration file for '%s'",
+                "%s for request %s, which declares '%s'",
                 CommandTypeProposeTool::NAME,
                 $requestId,
                 $operation,
             ),
-            self::AwaitingSampleApproval => "waiting for the owner to approve request {$requestId}'s sample",
-            self::ReadyForSample => sprintf(
-                'the %s tool with request %s and the permit its approval gave',
-                CommandRequestSampleTool::NAME,
-                $requestId,
-            ),
-            self::CapturingSample => sprintf(
-                'waiting for the sample run; the %s tool with request %s shows when it ends',
-                CommandRequestShowTool::NAME,
-                $requestId,
-            ),
-            self::AwaitingProof => sprintf(
-                'the %s tool with request %s, its reader revision and its sample runs',
+            self::AwaitingSampleApproval => sprintf(
+                '%s and %s for request %s on your own runs of the command, or the owner allows a sample',
+                CommandRequestProposeReaderTool::NAME,
                 CommandRequestProveTool::NAME,
                 $requestId,
             ),
+            self::ReadyForSample => sprintf('%s for request %s', CommandRequestSampleTool::NAME, $requestId),
+            self::CapturingSample => sprintf(
+                'waiting for the sample run; %s for request %s shows when it ends',
+                CommandRequestShowTool::NAME,
+                $requestId,
+            ),
+            self::AwaitingProof => sprintf('%s for request %s', CommandRequestProveTool::NAME, $requestId),
             self::AwaitingApproval => "waiting for the owner to approve request {$requestId}'s declaration and proof",
             self::Active => 'none: the command is approved and runs',
             self::Refused, self::Cancelled => 'none: the request is closed; a new attempt opens a new request',

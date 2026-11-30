@@ -8,4 +8,4 @@ A reminder is something to do at one given time: a title, the moment it is due, 
 
 ## In this version
 
-Make a reminder with the reminders_create tool: a title and the date and time it is due, such as 2026-11-24 09:00; it answers the reminder's id. Finish it with the reminders_finish tool and that id, which marks an open reminder done; one already done or cancelled cannot be finished again. When the user names a time, make the reminder then, so the Reminders window on Home shows it. A reminder has one due time: it does not repeat.
+Make a reminder with `reminders_create` and finish it with `reminders_finish`; one already done or cancelled cannot be finished again. When the user names a time, make the reminder then, so the Reminders window on Home shows it. A reminder has one due time: it does not repeat.

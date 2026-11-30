@@ -15,7 +15,7 @@ final class NavigationAnswerRefused extends RuntimeException implements CommandR
     public static function staleVersion(string $navigationId, int $expected, int $current, int $generation): self
     {
         return new self("Navigation request {$navigationId} is at row version {$current} on screen generation "
-            ."{$generation}, not {$expected}; read it again with navigation show.");
+            ."{$generation}, not {$expected}; read it again with navigation_show.");
     }
 
     public static function staleScreen(string $navigationId, int $answered, int $current): self

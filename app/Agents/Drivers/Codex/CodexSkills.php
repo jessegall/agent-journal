@@ -15,7 +15,7 @@ use App\Values\SkillKey;
 
 /**
  * Codex finds a session's skills in the skills folder of its CODEX_HOME, the start's settings folder, at each turn's
- * start. It reads through its shell: a cat or sed -n of a whole SKILL.md, or skill:show, proves a read; a range does not.
+ * start. It reads through its shell: a cat or sed -n of a whole SKILL.md proves a read; a range does not.
  */
 final readonly class CodexSkills implements DriverSkills
 {
