@@ -40,7 +40,12 @@ final readonly class CreateMainAgentHandler implements CommandHandler
         // The name the owner gave the new chat names its agent; with none it is numbered.
         $name = $command->conversation?->title ?? 'Agent '.(Agent::query()->count() + 1);
 
-        $actor = yield new CreateAgentCommand($name, ProfileBase::mainAgent()->key, $command->workspace);
+        $actor = yield new CreateAgentCommand(
+            $name,
+            ProfileBase::mainAgent()->key,
+            $command->workspace,
+            $command->access,
+        );
 
         AgentStartChoice::create($actor->id, $command->driver, $command->model, $command->account);
 

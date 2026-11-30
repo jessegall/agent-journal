@@ -16,12 +16,16 @@ use App\Projects\Values\ProjectWorkspace;
  */
 final readonly class AgentCreation
 {
-    public static function create(string $name, string $profileKey, ProjectWorkspace|NoProject $workspace): Agent
-    {
+    public static function create(
+        string $name,
+        string $profileKey,
+        ProjectWorkspace|NoProject $workspace,
+        ProjectAccess $access = ProjectAccess::Writable,
+    ): Agent {
         $agent = Agent::create($name, $profileKey);
 
         if ($workspace instanceof ProjectWorkspace) {
-            $agent->workIn(AgentProjectGrant::create($agent, $workspace, ProjectAccess::Writable));
+            $agent->workIn(AgentProjectGrant::create($agent, $workspace, $access));
         }
 
         return $agent;

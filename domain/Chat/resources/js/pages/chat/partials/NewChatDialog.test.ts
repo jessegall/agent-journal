@@ -49,6 +49,7 @@ vi.mock("@library/keyedPost", () => ({
 vi.mock("@library/sessionStarts", () => ({
   createMainAgent: { url: () => "/agents/main" },
   accountsPage: { url: () => "/accounts" },
+  homePage: { url: () => "/" },
 }));
 // The start locations: the journal's own environment with a Git source, a linked folder without one, and an offline one.
 vi.mock("@library/useStartLocations", async () => {
@@ -262,20 +263,21 @@ describe("the New chat dialog", () => {
     expect(view.emitted("started")).toBeUndefined();
   });
 
-  it("waits for Allow writes when Project files is selected", async () => {
+  it("starts read only on the project's own files unless writes are allowed", async () => {
     const view = dialog();
     await flushPromises();
-    const start = () => view.get("[data-new-chat-start]");
-
-    expect(start().attributes("disabled")).toBeUndefined();
     await pickProject(view, 1);
 
     expect(view.get('[data-files-choice] [data-segment="direct"]').attributes("aria-checked")).toBe("true");
-    expect(start().attributes("title")).toBe("Allow writes to let the agent work in the project files.");
+    expect(view.get("[data-new-chat-start]").attributes("disabled")).toBeUndefined();
+    await view.get("[data-new-chat-start]").trigger("click");
+    posts[0].outcome.onRefused("A test refusal");
+    posts[0].outcome.onFinish();
+    await flushPromises();
     await view.get('[data-allow-writes] [role="switch"]').trigger("click");
+    await view.get("[data-new-chat-start]").trigger("click");
 
-    expect(start().attributes("disabled")).toBeUndefined();
-    expect(view.get('[data-files-choice] [data-segment="worktree"]').attributes("disabled")).toBeDefined();
+    expect(posts.map((post) => post.body.access)).toEqual(["read_only", "writable"]);
   });
 
   it("applies the project's own files default again when the project changes, with Allow writes off", async () => {
@@ -289,7 +291,6 @@ describe("the New chat dialog", () => {
     expect(view.get('[data-files-choice] [data-segment="worktree"]').attributes("aria-checked")).toBe("true");
     await view.get('[data-files-choice] [data-segment="direct"]').trigger("click");
     expect(view.get('[data-allow-writes] [role="switch"]').attributes("aria-checked")).toBe("false");
-    expect(view.get("[data-new-chat-start]").attributes("disabled")).toBeDefined();
   });
 
   it("keeps the same request key and body after a lost answer, so starting again finds the start", async () => {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Agents;
 
 use App\Agents\Commands\CreateMainAgent\CreateMainAgentCommand;
+use App\Agents\Enums\ProjectAccess;
 use App\Agents\Values\NewConversationStart;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Enums\ProjectSourceType;
@@ -76,6 +77,11 @@ final class CreateMainAgentRequest extends FormRequest
                 Rule::enum(WorkspaceMode::class),
                 'required_with:sourceType',
             ],
+            'access' => [
+                'nullable',
+                Rule::enum(ProjectAccess::class),
+                'required_with:sourceType',
+            ],
             'actor' => ['prohibited'],
         ];
     }
@@ -93,6 +99,7 @@ final class CreateMainAgentRequest extends FormRequest
                 ? new ChosenAccount($this->string('accountId')->lower()->toString(), $this->integer('accountRevision'))
                 : null,
             $this->filled('effort') ? $this->conversationStart() : null,
+            $this->filled('access') ? $this->enum('access', ProjectAccess::class) : ProjectAccess::Writable,
         );
     }
 

@@ -41,7 +41,6 @@ const notReady = computed<string | null>(() => {
   if (location.value === null) return null;
   if (location.value.refusal !== null) return location.value.refusal;
   if (workspaceMode.value === null) return "Choose how the agent works in the project's files.";
-  if (workspaceMode.value === "direct" && !writesDirectly.value) return "Allow writes to let the agent work in the project files.";
 
   return null;
 });
@@ -98,7 +97,15 @@ function start(): void {
       accountId: chosen.accountId,
       accountRevision: chosen.accountRevision,
       title: title.value.trim() || null,
-      ...(place === null ? {} : { sourceType: place.sourceType, sourceId: place.sourceId, workspaceMode: files }),
+      ...(place === null
+        ? {}
+        : {
+            sourceType: place.sourceType,
+            sourceId: place.sourceId,
+            workspaceMode: files,
+            // A worktree is the agent's own to write in; the project's own files only when writes are allowed.
+            access: files === "worktree" || writesDirectly.value ? "writable" : "read_only",
+          }),
     },
     key,
     {

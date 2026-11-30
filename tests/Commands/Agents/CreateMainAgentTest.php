@@ -7,10 +7,12 @@ namespace Tests\Commands\Agents;
 use App\Agents\Commands\CreateMainAgent\CreateMainAgentCommand;
 use App\Agents\Contracts\MainAgentConversations;
 use App\Agents\Drivers\DefaultDrivers;
+use App\Agents\Enums\ProjectAccess;
 use App\Agents\UnavailableMainAgentConversations;
 use App\Agents\Values\NewConversationStart;
 use App\Exceptions\AgentConversationUnavailable;
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentProjectGrant;
 use App\Models\Agents\AgentStartChoice;
 use App\Projects\Values\NoProject;
 use App\Support\ActorReference;
@@ -49,6 +51,23 @@ final class CreateMainAgentTest extends TestCase
             $choice->model,
             $choice->chosenAccount(),
         ]);
+    }
+
+    public function test_a_main_agent_made_read_only_holds_its_project_read_only(): void
+    {
+        $this->journal->owner();
+        $command = new CreateMainAgentCommand(
+            $this->localWorkspace(),
+            DefaultDrivers::CODEX,
+            'gpt-5.5',
+            null,
+            access: ProjectAccess::ReadOnly,
+        );
+
+        $actor = $this->journal->runAs('Owner', $command);
+
+        $grant = AgentProjectGrant::query()->where('agent_id', $actor->id)->sole();
+        $this->assertSame(ProjectAccess::ReadOnly, $grant->access);
     }
 
     public function test_repeating_a_main_agent_creation_without_a_project_keeps_one_agent(): void

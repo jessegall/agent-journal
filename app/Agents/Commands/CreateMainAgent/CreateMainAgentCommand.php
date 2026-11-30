@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\CreateMainAgent;
 
 use App\Agents\Enums\AccessType;
+use App\Agents\Enums\ProjectAccess;
 use App\Agents\Values\NewConversationStart;
 use App\Attributes\Commands\Authorize;
 use App\Attributes\Commands\RetainedActorRequestKey;
@@ -34,6 +35,7 @@ final readonly class CreateMainAgentCommand extends Command implements ProjectCo
         public string $model,
         public ChosenAccount|null $account,
         public NewConversationStart|null $conversation = null,
+        public ProjectAccess $access = ProjectAccess::Writable,
     ) {}
 
     public function owner(): ProjectOwner
