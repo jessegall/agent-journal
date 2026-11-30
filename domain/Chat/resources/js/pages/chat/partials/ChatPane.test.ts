@@ -33,6 +33,7 @@ vi.mock("@library/protectedView", () => ({
 }));
 vi.mock("@generated/routes/chat", () => ({
   read: () => ({ url: "/chat/messages/read" }),
+  startPair: () => ({ url: "/chat/chats/pair" }),
 }));
 vi.mock("../../../composables/useConversationIntents", () => ({
   useConversationIntents: () => ({
@@ -283,6 +284,26 @@ describe("ChatPane", () => {
     expect(pane.find("[data-running-line]").exists()).toBe(false);
     expect(pane.get("[data-running-idle]").text()).toBe("Working");
   });
+  it("offers to start a chat with an agent the viewer has none with, in the conversation's place", async () => {
+    reads.length = 0;
+    const pane = mount(ChatPane, {
+      props: {
+        chat: { ...chatWith("conversation-1"), conversation: undefined, startChatAgentId: "agent-1" },
+        loadMore: () => undefined,
+        protectedProp: "chat",
+      },
+    });
+    await flushPromises();
+
+    const offer = pane.get("[data-start-chat]");
+    expect(offer.text()).toContain("Main agent");
+    expect(pane.text()).not.toContain("Choose an agent");
+
+    await offer.get("button").trigger("click");
+
+    expect(reads).toEqual([{ agentId: "agent-1" }]);
+  });
+
   it("shows No accounts yet with the account wizard in place of the conversation while no account is signed in", async () => {
     revealedProps.value = new Set(["window_chat_conversation"]);
     const pane = mount(ChatPane, {

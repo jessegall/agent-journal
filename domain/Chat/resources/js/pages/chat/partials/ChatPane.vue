@@ -106,6 +106,8 @@ const selected = computed(() => {
 
   return props.chat.agents.find((agent) => agent.id === wanted);
 });
+// The agent the viewer has no chat with yet, whose chat the offer starts.
+const startChatAgent = computed(() => props.chat.agents.find((agent) => agent.id === props.chat.startChatAgentId));
 // The chosen agent while its status offers to stop its turn: the composer then shows Stop beside Send.
 const workingAgent = computed(
   () =>
@@ -412,12 +414,6 @@ watch(isShown, readOnOpen);
     <template v-if="chat.setupNotice">
       <p class="text-small text-text-2">{{ chat.setupNotice }}</p>
     </template>
-    <template v-if="chat.startChatAgentId">
-      <p class="text-small text-text-2">
-        You have no chat with {{ selected?.name ?? "this agent" }} yet.
-      </p>
-      <Button size="small" variant="bordered" @click="startChat()">Start chat</Button>
-    </template>
     <template v-if="chat.noAccounts">
       <LayoutEmptyPage :part="chat.noAccounts" />
     </template>
@@ -525,6 +521,13 @@ watch(isShown, readOnOpen);
           Loading the conversation…
         </p>
       </template>
+    </template>
+    <template v-else-if="chat.startChatAgentId">
+      <!-- An agent the viewer has no chat with yet: the offer stands where its conversation will be. -->
+      <div class="m-auto flex flex-col items-center gap-2 text-center" data-start-chat>
+        <p class="text-empty text-text-3">You have no chat with {{ startChatAgent?.name ?? "this agent" }} yet.</p>
+        <Button size="small" variant="bordered" @click="startChat()">Start chat</Button>
+      </div>
     </template>
     <template v-else>
       <p class="m-auto text-empty text-text-3">Choose an agent to talk to.</p>
