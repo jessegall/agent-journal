@@ -10,6 +10,7 @@ use App\Agents\Drivers\Enums\DriverSourceType;
 use App\Agents\Enums\ConversationModeType;
 use App\Agents\Values\SelectionSource;
 use App\Events\Messages\MessageSent;
+use App\Exceptions\DriverRequired;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Models\Agents\AgentSession;
 use App\Sessions\StartReceipt;
@@ -153,6 +154,56 @@ final class SendPostTest extends GuardedRouteEntryTestCase
             ]),
             ExpectedCommand::of(SendMessageCommand::class, ['inboxId' => $inbox->id, 'body' => 'Are you there?']),
         ]);
+    }
+
+    public function test_a_message_to_a_stopped_agent_starts_it_at_the_effort_it_was_given(): void
+    {
+        $agent = $this->journal->owner()->idleAgent('Chat builder')
+            ->withAgent('Chat builder', fn (TestAgent $builder) => $builder
+                ->keepStartChoice(DefaultDrivers::CODEX, 'gpt-6-luna', 'medium'))
+            ->agentCalled('Chat builder');
+
+        $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Chat builder')
+            ->pairChatOf('Owner', 'Chat builder');
+
+        $requestKey = strtolower((string) Str::ulid());
+
+        $this->journal->recordCommands()->recorderReplies([
+            StartProfileMainCommand::class => self::receiptFor($requestKey, $agent->id),
+            SendMessageCommand::class => strtolower((string) Str::ulid()),
+        ]);
+
+        $this->journal->route('POST', 'chat.send', payload: [
+            'inboxId' => $inbox->id,
+            'body' => 'Go on',
+            'agent' => $agent->id,
+            'expectedSessionId' => null,
+        ], headers: ['Idempotency-Key' => $requestKey])->assertRedirect();
+
+        $this->journal->assertDispatched(StartProfileMainCommand::class, [
+            'requested' => ModelSelection::fromInput('gpt-6-luna'),
+            'driverKey' => DefaultDrivers::CODEX,
+            'effort' => 'medium',
+        ]);
+    }
+
+    public function test_a_message_to_an_agent_with_no_driver_is_refused_on_its_driver_and_nothing_is_sent(): void
+    {
+        $agent = $this->journal->owner()->installProfiles()->idleAgent('Chat builder')->agentCalled('Chat builder');
+
+        $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Chat builder')
+            ->pairChatOf('Owner', 'Chat builder');
+
+        $this->journal->route('POST', 'chat.send', payload: [
+            'inboxId' => $inbox->id,
+            'body' => 'Reply with OK',
+            'agent' => $agent->id,
+            'expectedSessionId' => null,
+        ], headers: ['Idempotency-Key' => strtolower((string) Str::ulid())])->assertSessionHasErrors([
+            'driver' => DriverRequired::forStart()->getMessage(),
+        ]);
+
+        $this->journal->assertMessageSent($inbox, 'Owner', 'Reply with OK', 0);
     }
 
     public function test_a_message_to_an_agent_that_runs_a_session_starts_nothing(): void

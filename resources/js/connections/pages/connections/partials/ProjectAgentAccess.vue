@@ -66,14 +66,17 @@ function unassign(): void {
           :options="places.map((choice) => ({ value: choice.key, label: choice.label }))"
           placeholder="Choose a place"
         />
-        <SegmentedControl
-          v-model="setting"
-          label="Access"
-          :items="[
-            { value: 'read_only', label: 'Read only' },
-            { value: 'writable', label: 'Writes' },
-          ]"
-        />
+        <span class="inline-flex items-center gap-2" title="What the agent may do in the project">
+          <span class="text-small text-text-3" aria-hidden="true">Access</span>
+          <SegmentedControl
+            v-model="setting"
+            label="Access"
+            :items="[
+              { value: 'read_only', label: 'Read only' },
+              { value: 'writable', label: 'Writes' },
+            ]"
+          />
+        </span>
         <ConfirmAction
           label="Assign"
           :question="`Assign ${agent.name} to ${project.label}? ${ADDITION}`"

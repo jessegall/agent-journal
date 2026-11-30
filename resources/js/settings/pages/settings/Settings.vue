@@ -14,6 +14,7 @@ import SettingRow from '@library/SettingRow';
 import StateBadge from '@library/StateBadge';
 import Toggle from '@library/Toggle';
 import { useListQuery } from '@library/useListQuery';
+import GatewayConfigureForm from '@/sharing/pages/sharing/GatewayConfigureForm.vue';
 import { reset, save, settings as settingsRoute, switchMethod, tunnelStart, tunnelStop } from '@generated/routes/settings';
 import type { SettingRowView, SettingsGroupView, SettingsPage, TunnelView } from '@library/CoreTypes';
 
@@ -140,6 +141,14 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                                     </Button>
                                 </SettingRow>
                             </template>
+                            <SettingRow
+                                title="Gateway"
+                                hint="The gateway that opens the tunnel and its secrets, such as Tunler's master password. A secret is kept and never shown again."
+                                block
+                                data-tunnel-gateway
+                            >
+                                <GatewayConfigureForm :gateway-keys="tunnel.gatewayKeys" />
+                            </SettingRow>
                         </template>
                         <template v-if="chosen.isConnections && connections">
                             <SettingRow title="Connected projects" block>

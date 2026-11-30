@@ -42,6 +42,18 @@ final class FinishProjectImportTest extends TestCase
         );
     }
 
+    public function test_a_published_clone_is_mounted_under_its_name_and_a_second_of_that_name_under_its_id_end(): void
+    {
+        $first = $this->finish($this->reserved(), 1, ProjectCloneResult::Published);
+        $second = $this->finish($this->reservedAgain('key-2'), 1, ProjectCloneResult::Published);
+
+        $later = Project::findForId((string) $second);
+        $this->assertSame(
+            ['/projects/shop', '/projects/shop-'.strtolower(substr($later->id, -6))],
+            [Project::findForId((string) $first)->containerFolder(), $later->containerFolder()],
+        );
+    }
+
     public function test_an_outdated_attempt_changes_nothing_and_a_failure_keeps_its_reason(): void
     {
         $import = $this->reserved();
@@ -61,9 +73,14 @@ final class FinishProjectImportTest extends TestCase
     {
         $this->journal->owner();
 
+        return $this->reservedAgain('key-1');
+    }
+
+    private function reservedAgain(string $key): ProjectImport
+    {
         return ProjectImport::create(
             ActorReference::forUser($this->journal->ownerUser()->id),
-            'key-1',
+            $key,
             'https://github.com/acme/shop.git',
             $this->journal->enrolledHost()->hostId,
         );

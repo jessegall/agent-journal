@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Events\Sessions\AgentProjectAssigned;
-use App\Sessions\Values\FrozenGrant;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\UniqueState;
 use App\States\References\SubjectReference;
@@ -78,7 +77,7 @@ final class ProjectFolderState extends AgentState implements UniqueState
     public function onAgentProjectAssigned(AgentProjectAssigned $event): void
     {
         if ($event->agentId === $this->agentId) {
-            $this->folder = FrozenGrant::PROJECTS_FOLDER."/{$event->projectId}";
+            $this->folder = $event->containerFolder;
             $this->isTold = false;
         }
     }

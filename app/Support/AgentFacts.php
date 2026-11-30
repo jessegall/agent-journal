@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Enums\SessionProcessStatus;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
@@ -31,6 +32,8 @@ final readonly class AgentFacts
         public bool $waitsOnSubagents,
         public StartReadiness|null $readiness,
         public bool $waitsForDriverImage,
+        // Whether a Stop holds the session on its stack from new work.
+        public bool $isStopped,
     ) {}
 
     /**
@@ -51,7 +54,7 @@ final readonly class AgentFacts
             $session?->id,
             $session?->status,
             $this->start?->status,
-            $this->runtime === null ? null : RuntimeEvidence::of($this->runtime, $now),
+            $this->runtimeEvidence($now),
             $session !== null && ! $isOwnerStart,
             $this->switch === null ? null : SwitchEvidence::of($this->switch),
             $this->request?->status,
@@ -64,5 +67,32 @@ final readonly class AgentFacts
             $this->readiness,
             $this->waitsForDriverImage,
         );
+    }
+
+    /**
+     * What the host last reported of the runtime, held by a Stop when the session's stack holds one; none without a
+     * runtime.
+     */
+    private function runtimeEvidence(CarbonImmutable $now): RuntimeEvidence|null
+    {
+        if ($this->runtime === null) {
+            return null;
+        }
+
+        $evidence = RuntimeEvidence::of($this->runtime, $now);
+
+        return $this->isStopped ? $evidence->heldByStop() : $evidence;
+    }
+
+    /**
+     * The hold the agent's views show: a Stop on the session's stack, else what the host reported of the runtime.
+     */
+    public function hold(): PauseReason
+    {
+        if ($this->isStopped) {
+            return PauseReason::Interrupted;
+        }
+
+        return $this->runtime === null ? PauseReason::None : $this->runtime->pause_reason;
     }
 }

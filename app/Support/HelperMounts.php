@@ -67,7 +67,7 @@ final readonly class HelperMounts
      */
     public const string BRIDGE_TARGET = '/run/journal-bridge';
 
-    private const string PROJECT_FOLDER = '#^/projects/([0-9a-z]{26}|scratch)$#D';
+    private const string PROJECT_FOLDER = '#^/projects/[0-9a-z]+(-[0-9a-z]+)*$#D';
 
     /**
      * Where a start with no project, or before it chose one, works.
@@ -329,7 +329,7 @@ final readonly class HelperMounts
 
         $targets = array_map(static fn (ManifestMount $mount) => $mount->target, $mounts);
 
-        // Each project a start may reach sits in its own folder under /projects, named by the project's id.
+        // Each project a start may reach sits in its own folder under /projects, named by the project's folder name.
         $fixedTargets = array_filter($targets, fn (string $target) => preg_match(self::PROJECT_FOLDER, $target) !== 1);
 
         $driverTargets = array_map(fn (ManifestMount $mount) => $mount->target, $this->driverMounts);

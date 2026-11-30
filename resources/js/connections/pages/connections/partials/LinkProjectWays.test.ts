@@ -6,7 +6,7 @@ const { default: LinkProjectWays } = await import('./LinkProjectWays.vue');
 
 function ways() {
     return mount(LinkProjectWays, {
-        props: { canImport: false },
+        props: { canIssueLine: true },
         slots: { line: '<p data-line>the line</p>' },
     });
 }
@@ -45,5 +45,17 @@ describe('the ways to link a project', () => {
 
         expect(view.find('[data-way-folder]').exists()).toBe(false);
         expect(view.find('[data-line]').exists()).toBe(true);
+    });
+
+    it('offers cloning a repository first while no install line can be made, and waits on the folder and the terminal', () => {
+        const view = mount(LinkProjectWays, {
+            props: { canIssueLine: false },
+            slots: { repository: '<form data-repository-form></form>', line: '<p data-line>the line</p>' },
+        });
+
+        expect(view.find('[data-repository-form]').exists()).toBe(true);
+        expect(view.get('[data-way-repository]').attributes('disabled')).toBeUndefined();
+        expect(view.get('[data-way-terminal]').attributes('disabled')).toBeDefined();
+        expect(view.find('[data-line]').exists()).toBe(false);
     });
 });

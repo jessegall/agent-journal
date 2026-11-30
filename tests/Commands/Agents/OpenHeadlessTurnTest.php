@@ -43,9 +43,13 @@ use App\Models\Hosts\HostProcess;
 use App\Processes\Enums\RuntimeActivity;
 use App\Sessions\Commands\ResumeAgent\ResumeAgentCommand;
 use App\Sessions\OpenedRuntime;
+use App\States\StartPayloads\StopHoldStart;
+use App\States\States;
+use App\States\StopHoldState;
 use App\Support\StackTransaction;
 use App\Time\Contracts\Sleeper;
 use App\Values\RetrySchedule;
+use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Events\Dispatcher as EventDispatcher;
@@ -231,8 +235,11 @@ final class OpenHeadlessTurnTest extends TestCase
     public function test_work_that_waited_while_stop_held_the_agent_opens_once_the_hold_is_released(): void
     {
         $opened = $this->runtimeOnItsFirstTurn();
-        $runtime = AgentRuntime::query()->whereKey($opened->runtimeId)->sole();
-        $runtime->pauseFor(PauseReason::Interrupted);
+        $target = new StackTarget($this->journal->agentCalled('Driven')->id, $opened->sessionId);
+        $this->journal->pushState($target, $this->app->make(States::class)->makeAs(
+            StopHoldState::class,
+            new StopHoldStart($target),
+        ));
         $this->journal->asOwner(new DeliverAgentCommand(
             $this->journal->agentCalled('Driven')->id,
             $opened->sessionId,
@@ -540,7 +547,7 @@ final class OpenHeadlessTurnTest extends TestCase
         $attempt = $this->expiredOpenRetry();
         $request = DriverRequest::query()->findOrFail($attempt->driver_request_id);
         $runtime = AgentRuntime::query()->findOrFail($request->agent_runtime_id);
-        $this->journal->service(StackTransaction::class)->run(fn () => $runtime->pauseFor(PauseReason::Interrupted));
+        $this->journal->service(StackTransaction::class)->run(fn () => $runtime->pauseFor(PauseReason::NeedsAttention));
         $this->journal->moveServerClockTo($attempt->retry_at);
 
         $this->journal->service(RequestRetries::class)->cleanup();

@@ -35,6 +35,18 @@ final readonly class DomainRegistry
     public const string BOOTED_DOMAINS = 'JOURNAL_BOOTED_DOMAINS';
 
     /**
+     * What the switch of a domain with pages turns off.
+     */
+    public const string PAGES_SWITCH_HINT = 'When off, its pages are hidden and its commands refused. '
+        .'Nothing is deleted.';
+
+    /**
+     * What the switch of a domain with no page of its own turns off: agents reach it through their tools alone.
+     */
+    public const string TOOLS_SWITCH_HINT = 'It has no page of its own: agents use it through their tools, '
+        .'which are refused while it is off. Nothing is deleted.';
+
+    /**
      * @param  array<string, DomainEntry>  $domainsByName
      */
     private function __construct(private array $domainsByName) {}
@@ -202,7 +214,8 @@ final readonly class DomainRegistry
 
     /**
      * Every owner's settings, Core's first and then the domains in bootstrap/domains.php order, checked together, with
-     * one Core switch per domain keyed domain_<name>, on by default. Start-up stops at the first wrong declaration.
+     * one Core switch per domain keyed domain_<name>, on by default, whose hint says whether the domain has pages.
+     * Start-up stops at the first wrong declaration.
      *
      * @throws SettingDeclarationInvalid
      */
@@ -216,7 +229,7 @@ final readonly class DomainRegistry
                 $entry->name,
                 true,
                 [],
-                'When off, its pages are hidden. Nothing is deleted.',
+                $entry->client()->navigation === [] ? self::TOOLS_SWITCH_HINT : self::PAGES_SWITCH_HINT,
             );
         }
 

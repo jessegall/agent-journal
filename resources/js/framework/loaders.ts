@@ -70,16 +70,22 @@ export function loadAfter<I, O>(
     const token = nextToken();
 
     return new Promise((resolve, reject) => {
+        let isSettled = false;
         const settle = (props: Page['props']) => {
             const answer = answerFor<O>(loader, token, props);
             router.replaceProp(loader.prop, undefined);
             router.replaceProp(FAILURE, undefined);
+            isSettled = true;
 
             if (answer === undefined) {
                 reject(new LoaderFailed(null));
             } else {
                 resolve(answer);
             }
+        };
+        const fail = (error: Error) => {
+            isSettled = true;
+            reject(error);
         };
 
         send({
@@ -94,16 +100,22 @@ export function loadAfter<I, O>(
             // The page's own form errors come back with the answer; the answer is read all the same.
             onError: () => settle(usePage().props),
             onHttpException: (response) => {
-                reject(new LoaderFailed(response.status));
+                fail(new LoaderFailed(response.status));
 
                 return false;
             },
             onNetworkError: () => {
-                reject(new LoaderFailed(null));
+                fail(new LoaderFailed(null));
 
                 return false;
             },
-            onCancel: () => reject(new LoaderCancelled()),
+            onCancel: () => fail(new LoaderCancelled()),
+            // A visit whose answer was dropped on its way, such as one found stale, ends with no other callback.
+            onFinish: () => {
+                if (!isSettled) {
+                    fail(new LoaderCancelled());
+                }
+            },
         });
     });
 }

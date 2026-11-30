@@ -4,7 +4,6 @@ import { Head, usePage } from "@inertiajs/vue3";
 import { computed } from "vue";
 import GuidedChatDialog from "@/components/creation/GuidedChatDialog.vue";
 import CommandPalette from "@/components/shell/CommandPalette.vue";
-import SearchPalette from "@/components/shell/SearchPalette.vue";
 import KeyboardHelp from "@/components/shell/KeyboardHelp.vue";
 import AppSidebar from "@/components/shell/AppSidebar.vue";
 import AppTopbar from "@/components/shell/AppTopbar.vue";
@@ -77,7 +76,6 @@ const title = computed(() => tabTitle.value ?? page.component);
       :can-open-problems="canOpenProblems"
       @show-problems="isProblemsOpen = true"
     />
-    <SearchPalette />
     <KeyboardHelp :can-open-problems="canOpenProblems" />
     <div id="overlay-layer" class="contents"></div>
   </div>

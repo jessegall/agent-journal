@@ -15,7 +15,7 @@ final class DriverRequired extends InvalidArgumentException implements StartRefu
 {
     public static function forStart(): self
     {
-        return new self('Name a driver for this main-agent start, or select a profile that defines one.');
+        return new self(StartRefusalType::DriverRequired->explanation());
     }
 
     public function reason(): StartRefusalType

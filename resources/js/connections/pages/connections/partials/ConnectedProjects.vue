@@ -258,25 +258,23 @@ function revokeBinding(bindingId: string, deviceName: string): void {
             <template v-for="reason in data.pauseReasons" :key="reason">
                 <p class="text-small text-muted-foreground">{{ reason }}</p>
             </template>
-            <template v-if="data.canIssue">
-                <LinkProjectWays :can-import="true">
-                    <template #repository>
-                        <ImportRepositoryForm
-                            :imports="data.imports.rows"
-                            :accounts="data.importAccounts"
-                            :repositories="data.repositories"
-                        />
-                    </template>
-                    <template #line="{ clearNotice }">
-                        <InstallLinePanel
-                            :projects="data.projects"
-                            :attempts="attempts.rows"
-                            :fresh="fresh"
-                            @issued="clearNotice"
-                        />
-                    </template>
-                </LinkProjectWays>
-            </template>
+            <LinkProjectWays :can-issue-line="data.canIssue">
+                <template #repository>
+                    <ImportRepositoryForm
+                        :imports="data.imports.rows"
+                        :accounts="data.importAccounts"
+                        :repositories="data.repositories"
+                    />
+                </template>
+                <template #line="{ clearNotice }">
+                    <InstallLinePanel
+                        :projects="data.projects"
+                        :attempts="attempts.rows"
+                        :fresh="fresh"
+                        @issued="clearNotice"
+                    />
+                </template>
+            </LinkProjectWays>
             <ReleasePlatforms :release="data.release" />
             <template v-if="refusal !== null">
                 <p class="text-small text-danger">{{ refusal }}</p>

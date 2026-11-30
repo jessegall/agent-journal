@@ -80,6 +80,18 @@ describe('a loader call', () => {
         expect(await call).toEqual({ status: 'ok', value: 1 });
     });
 
+    it('rejects with LoaderCancelled when its visit finishes with its answer dropped, and once only after an answer', async () => {
+        const dropped = load(rows, { inboxId: 'i-1' });
+        const answered = load(rows, { inboxId: 'i-2' });
+
+        visits[0].onFinish?.({} as never);
+        answer(visits[1], { load_chat_rows: { token: loaderTokenOf(visits[1]), status: 'ok', value: 2 } });
+        visits[1].onFinish?.({} as never);
+
+        await expect(dropped).rejects.toBeInstanceOf(LoaderCancelled);
+        expect(await answered).toEqual({ status: 'ok', value: 2 });
+    });
+
     it('rejects with LoaderFailed on a server error or no answer, and with LoaderCancelled on leaving', async () => {
         const broken = load(rows, { inboxId: 'i-1' });
         const lost = load(rows, { inboxId: 'i-2' });

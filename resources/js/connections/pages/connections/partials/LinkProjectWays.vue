@@ -3,15 +3,17 @@ import { computed, ref } from 'vue';
 import Button from '@library/Button';
 
 /**
- * The ways to link a project, in one row: from a GitHub repository (the import form), by choosing its folder on this
- * computer, or with the line in a terminal. Choosing a folder keeps only its name, shown literally, as a hint of where
- * to run the line: no handle and no file reaches the form. Cancelling the picker issues nothing.
+ * The ways to link a project, in one row: by cloning a Git repository (the import form, a public address needs no
+ * account and no tunnel), by choosing its folder on this computer, or with the line in a terminal. The folder and the
+ * terminal need an install line, so they wait while this server cannot issue one, and the repository is chosen first.
+ * Choosing a folder keeps only its name, shown literally, as a hint of where to run the line: no handle and no file
+ * reaches the form. Cancelling the picker issues nothing.
  */
-defineProps<{ canImport: boolean }>();
+const props = defineProps<{ canIssueLine: boolean }>();
 
 type Way = 'repository' | 'folder' | 'terminal';
 
-const way = ref<Way>('terminal');
+const way = ref<Way>(props.canIssueLine ? 'terminal' : 'repository');
 const pickedFolder = ref('');
 const notice = ref<string | null>(null);
 const canPickFolders = computed(() => typeof window !== 'undefined' && 'showDirectoryPicker' in window);
@@ -45,18 +47,25 @@ async function chooseFolder(): Promise<void> {
     <div class="flex flex-col gap-3" data-link-project-ways>
         <div class="flex flex-wrap gap-2" role="group" aria-label="How to link a project">
             <Button
-                :disabled="!canImport"
                 :variant="way === 'repository' ? 'primary' : 'bordered'"
                 data-way-repository
                 @click="way = 'repository'"
-                >Choose a GitHub repo</Button
+                >Clone a repository</Button
             >
             <template v-if="canPickFolders">
-                <Button :variant="way === 'folder' ? 'primary' : 'bordered'" data-way-folder @click="chooseFolder"
+                <Button
+                    :disabled="!canIssueLine"
+                    :variant="way === 'folder' ? 'primary' : 'bordered'"
+                    data-way-folder
+                    @click="chooseFolder"
                     >Choose a folder</Button
                 >
             </template>
-            <Button :variant="way === 'terminal' ? 'primary' : 'bordered'" data-way-terminal @click="way = 'terminal'"
+            <Button
+                :disabled="!canIssueLine"
+                :variant="way === 'terminal' ? 'primary' : 'bordered'"
+                data-way-terminal
+                @click="way = 'terminal'"
                 >Use the terminal</Button
             >
         </div>

@@ -17,7 +17,7 @@ final readonly class ChooseNextStartHandler implements CommandHandler
         $choice = AgentStartChoice::findFor($command->agentId);
 
         if ($choice === null) {
-            AgentStartChoice::create($command->agentId, $command->driver, $command->model, $command->account);
+            AgentStartChoice::create($command->agentId, $command->driver, $command->model, $command->account, null);
 
             return;
         }

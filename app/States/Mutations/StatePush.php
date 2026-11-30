@@ -58,6 +58,25 @@ final readonly class StatePush
     }
 
     /**
+     * Takes the live frame of the state off the stack as done and answers the stack as it was saved.
+     *
+     * @throws FrameNotHeld when the stack holds no live frame of the state
+     */
+    public function release(StackTarget $target, AgentStackRow $row, AgentState $state): AgentStack
+    {
+        $before = $this->restorer->restore($row->frames, $row->target);
+
+        if (! $before->holdsLive($state)) {
+            throw FrameNotHeld::for($state, $target);
+        }
+
+        $after = $before->withLiveFrameReleased($state);
+        $this->settle($target, $row, $before, $after);
+
+        return $after;
+    }
+
+    /**
      * The stack with the state on top and finished frames gone; its moments run when it is settled.
      */
     public function prepare(AgentStack $before, AgentState $state): AgentStack

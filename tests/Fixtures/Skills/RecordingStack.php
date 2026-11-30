@@ -24,6 +24,11 @@ final class RecordingStack implements AgentStacks
      */
     public array $lifted = [];
 
+    /**
+     * @var list<AgentState>
+     */
+    public array $released = [];
+
     public function push(StackTarget $target, AgentState $state): void
     {
         $this->pushed[] = $state;
@@ -57,6 +62,11 @@ final class RecordingStack implements AgentStacks
     public function pushForSession(StackTarget $target, AgentState $state): void
     {
         $this->pushed[] = $state;
+    }
+
+    public function releaseForSession(StackTarget $target, AgentState $state): void
+    {
+        $this->released[] = $state;
     }
 
     public function offerFor(ActorReference $actor, AgentState $state): void

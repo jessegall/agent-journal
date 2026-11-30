@@ -228,7 +228,7 @@ describe('ConnectedProjects', () => {
         expect(card.get('h2').text()).toBe('Link a project');
         expect(card.text()).toContain('a project folder on a computer, linked to this journal.');
         expect(card.findAll('[data-link-project-ways] [role="group"] button').map((each) => each.text())).toEqual([
-            'Choose a GitHub repo',
+            'Clone a repository',
             'Use the terminal',
         ]);
         expect(card.findAll('button').map((each) => each.text())).toContain('Generate install line');
@@ -237,13 +237,14 @@ describe('ConnectedProjects', () => {
         expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
     });
 
-    it('offers no install action while connecting projects is switched off', () => {
+    it('offers no install action while connecting projects is switched off, and still clones a repository', () => {
         const wrapper = windowWith(false);
 
         expect(wrapper.text()).toContain(HOLD);
         expect(
             wrapper.findAll('button').map((each) => each.text()),
         ).not.toContain('Generate install line');
+        expect(wrapper.find('[data-import-repository]').exists()).toBe(true);
     });
 
     it('has no header of its own and shows the install line action in place', () => {

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Listeners;
 
+use App\Agents\Commands\InterruptAgent\InterruptAgentCommand;
 use App\Agents\Drivers\Enums\DriverOperation;
 use App\Agents\Drivers\Enums\PauseReason;
 use App\Listeners\RequestTurnsForMessage;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Drivers\DriverRequest;
+use App\Sessions\StopHolds;
+use App\Values\StackTarget;
 use Tests\Support\Agents\OpensLedgerRuntimes;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -54,20 +57,21 @@ final class RequestTurnsForMessageTest extends TestCase
         $this->journal->assertResult([true, $opened->sessionId], [$this->wakesAsked() > $before, $opened->sessionId]);
     }
 
-    public function test_a_persons_message_releases_an_interrupt_but_not_a_hold_that_needs_attention(): void
+    public function test_a_persons_message_ends_a_stop_on_the_stack_but_not_a_hold_that_needs_attention(): void
     {
-        [, $interrupted] = $this->openRuntime();
+        [, $stopped] = $this->openRuntime();
         [, $needingAttention] = $this->openRuntime();
         $this->journal->sharedInbox('Owner', 'Driven agent 1')->sharedInbox('Owner', 'Driven agent 2');
-        $this->runtimeOf($interrupted->sessionId)->pauseFor(PauseReason::Interrupted);
+        $target = new StackTarget($this->agentIdOf($stopped), $stopped->sessionId);
+        $this->journal->asOwner(new InterruptAgentCommand($target->agentId, $target->sessionId, 'stop-1'));
         $this->runtimeOf($needingAttention->sessionId)->pauseFor(PauseReason::NeedsAttention);
 
         foreach (['Driven agent 1', 'Driven agent 2'] as $agent) {
             $this->journal->asOwner(new SendMessageCommand($this->journal->sharedInboxOf('Owner', $agent)->id, 'Go on'));
         }
 
-        $this->assertSame([PauseReason::None, PauseReason::NeedsAttention], [
-            $this->runtimeOf($interrupted->sessionId)->pause_reason,
+        $this->assertSame([false, PauseReason::NeedsAttention], [
+            $this->app->make(StopHolds::class)->holds($target),
             $this->runtimeOf($needingAttention->sessionId)->pause_reason,
         ]);
     }

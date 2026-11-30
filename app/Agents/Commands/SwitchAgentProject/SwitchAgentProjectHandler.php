@@ -13,6 +13,7 @@ use App\Hosts\Protocol\Payloads\HostSelectFolderPlanPayload;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectGrant;
 use App\Models\Hosts\HostProcess;
+use App\Models\Projects\Project;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\States\AgentStacks;
@@ -51,7 +52,7 @@ final readonly class SwitchAgentProjectHandler implements CommandHandler
             $this->repointWorkspace($agent->id, $grant->project_id, $agent->project_revision);
         }
 
-        return ProjectSwitched::of($grant->project_id, $agent->project_revision);
+        return ProjectSwitched::of(Project::findForId($grant->project_id), $agent->project_revision);
     }
 
     /**

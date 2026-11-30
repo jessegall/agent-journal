@@ -10,16 +10,19 @@ use App\Events\Connections\ProjectCreated;
 use App\Exceptions\ModelMissing;
 use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
+use App\Sessions\Values\FrozenGrant;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 use PhpOption\Option;
 
 /**
  * @property string $id
  * @property string $key
  * @property string $label
+ * @property string $folder_name
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  *
@@ -30,6 +33,16 @@ final class Project extends JournalModel implements ReadableModel
     use BoundedReads;
     use Linkable;
 
+    /**
+     * The folder names under /projects no project takes: where a start with no project works.
+     */
+    private const array RESERVED_FOLDER_NAMES = ['scratch'];
+
+    /**
+     * The folder name of a project whose label has no letter or digit to name it by.
+     */
+    private const string UNNAMED_FOLDER_NAME = 'project';
+
     // ----------[ Constructors ]----------
 
     public static function create(string $key, string $label): self
@@ -37,6 +50,7 @@ final class Project extends JournalModel implements ReadableModel
         $project = new self();
         $project->key = $key;
         $project->label = $label;
+        $project->folder_name = self::freeFolderName($label, $project->getKey());
         $project->saveAndAssert();
         $project->raise(new ProjectCreated($project->id, CarbonImmutable::now()));
 
@@ -61,7 +75,33 @@ final class Project extends JournalModel implements ReadableModel
         return $this->key === self::localKey();
     }
 
+    // ----------[ Accessors ]----------
+
+    /**
+     * The folder the project is mounted at in a start's container, named once when it was made.
+     */
+    public function containerFolder(): string
+    {
+        return FrozenGrant::mountedAt($this->folder_name);
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * The label in plain letters, with the end of the id when the scratch folder or another project holds that name;
+     * a later new label leaves the name as it is.
+     */
+    private static function freeFolderName(string $label, string $id): string
+    {
+        $slug = Str::slug($label);
+        $name = $slug === '' ? self::UNNAMED_FOLDER_NAME : $slug;
+
+        if (in_array($name, self::RESERVED_FOLDER_NAMES, true) || self::query()->withFolderName($name)->exists()) {
+            return $name.'-'.strtolower(substr($id, -6));
+        }
+
+        return $name;
+    }
 
     private static function localKey(): string
     {
@@ -165,6 +205,17 @@ final class Project extends JournalModel implements ReadableModel
     protected function withKey(Builder $query, string $key): void
     {
         $query->where('key', $key);
+    }
+
+    /**
+     * The project mounted under the folder name.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withFolderName(Builder $query, string $folderName): void
+    {
+        $query->where('folder_name', $folderName);
     }
 
     /**

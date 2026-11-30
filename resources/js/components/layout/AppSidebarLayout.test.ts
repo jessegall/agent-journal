@@ -38,9 +38,6 @@ vi.mock("@/components/creation/GuidedChatDialog.vue", () => ({
 vi.mock("@/components/shell/CommandPalette.vue", () => ({
   default: stub("CommandPalette"),
 }));
-vi.mock("@/components/shell/SearchPalette.vue", () => ({
-  default: stub("SearchPalette"),
-}));
 vi.mock("@/components/shell/KeyboardHelp.vue", () => ({
   default: stub("KeyboardHelp"),
 }));

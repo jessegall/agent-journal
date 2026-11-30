@@ -450,8 +450,8 @@ final class AgentRuntime extends JournalModel implements ReadableModel
     }
 
     /**
-     * Whether a user may release the runtime's hold: an interrupt or a call for attention. A hold the driver
-     * itself shows, such as compacting or a login, ends only on the driver's own evidence.
+     * Whether a user may release the runtime's hold: a call for attention. A hold the driver itself shows, such as
+     * compacting or a login, ends only on the driver's own evidence; a Stop's hold lives on the session's stack.
      */
     public function canReleaseHold(): bool
     {
@@ -459,11 +459,11 @@ final class AgentRuntime extends JournalModel implements ReadableModel
     }
 
     /**
-     * Whether the journal holds the runtime from new work: interrupted, or needing attention, until a user releases it.
+     * Whether the journal holds the runtime from new work: needing attention, until a user releases it.
      */
     public function isHeldFromWork(): bool
     {
-        return in_array($this->pause_reason, [PauseReason::Interrupted, PauseReason::NeedsAttention], true);
+        return $this->pause_reason === PauseReason::NeedsAttention;
     }
 
     /**
@@ -475,9 +475,9 @@ final class AgentRuntime extends JournalModel implements ReadableModel
     }
 
     /**
-     * The runtime is held for nothing any more, so its work goes on.
+     * A user dealt with what needed attention: the runtime is held for nothing any more, so its work goes on.
      */
-    public function releaseHold(): void
+    public function releaseAttention(): void
     {
         $this->pauseFor(PauseReason::None);
     }

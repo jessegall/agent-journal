@@ -71,10 +71,13 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci
 
-# The journal's PHP console: the packages and the code, with no frontend build. The app and the runner image build on
-# it, so there is one PHP setup.
+# The journal's PHP console: the pinned gateway programs, the packages and the code, with no frontend build. The app,
+# the development container and the share service build on it, so each can check and open a gateway; the programs come
+# first, as they change least, and are copied from their own stages, never downloaded twice.
 FROM php AS console
 
+COPY --from=tunler /out/tunler /opt/sharing/bin/tunler
+COPY --from=ngrok /out/ngrok /opt/sharing/bin/ngrok
 COPY --from=vendor /app/vendor ./vendor
 COPY . .
 RUN composer dump-autoload --optimize
@@ -139,12 +142,9 @@ EXPOSE 8000
 
 CMD ["php", "artisan", "octane:frankenphp", "--host=0.0.0.0", "--port=8000", "--caddyfile=.docker/app/Caddyfile"]
 
-# The share service: the same application with the pinned gateway programs, run by the sharing supervisor as its first
+# The share service: the same application, with its pinned gateway programs, run by the sharing supervisor as its first
 # process. It publishes no port; a gateway reaches the share-only listener on loopback.
 FROM app AS share
-
-COPY --from=tunler /out/tunler /opt/sharing/bin/tunler
-COPY --from=ngrok /out/ngrok /opt/sharing/bin/ngrok
 
 CMD ["php", "artisan", "sharing:supervise"]
 

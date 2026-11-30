@@ -14,6 +14,7 @@ use App\Models\Drivers\DriverRequest;
 use App\Models\Sessions\SessionProcess;
 use App\Models\Sessions\SessionRequest;
 use App\Processes\Enums\RuntimeActivity;
+use App\Sessions\StopHolds;
 use App\States\PendingWorkSources;
 use App\States\StackRestorer;
 use App\Support\ActorReference;
@@ -36,6 +37,7 @@ final readonly class DriverRequestClaims
         private AgentTexts $texts,
         private ServerClock $clock,
         private StackRestorer $restorer,
+        private StopHolds $stopHolds,
     ) {}
 
     /**
@@ -132,6 +134,7 @@ final readonly class DriverRequestClaims
 
         $sessions = $this->sessionsOf($runtimes);
         $held = SessionRequest::resolveSessionsHoldingDeliveries($sessions);
+        $stopped = $this->stopHolds->sessionsHeld($sessions);
         $starts = SessionProcess::resolveLatestIdsOfSessions($sessions);
         $claimed = [];
         $bootstrapped = [];
@@ -150,14 +153,16 @@ final readonly class DriverRequestClaims
                     continue;
                 }
 
-                // A runtime the journal holds, interrupted or needing attention, gets no work until its hold is
-                // released; the host keeps no hold of its own.
-                if ($request->operation->startsWork() && $runtimes->get($runtimeId)->isHeldFromWork()) {
-                    continue;
-                }
-
                 $runtime = $runtimes->get($runtimeId);
                 $sessionId = $runtime->agent_session_id;
+
+                // A session the journal holds, stopped on its stack or its runtime needing attention, gets no work
+                // until its hold is released; the host keeps no hold of its own.
+                $isHeld = $runtime->isHeldFromWork() || in_array($sessionId, $stopped, true);
+
+                if ($request->operation->startsWork() && $isHeld) {
+                    continue;
+                }
 
                 // Until a start's driver proves its conversation, only its bootstrap goes out; the rest waits.
                 $isBootstrap = in_array($sessionId, $held, true);

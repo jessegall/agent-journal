@@ -10,11 +10,12 @@ use App\Agents\Commands\RequestTurn\RequestTurnCommand;
 use App\Agents\Drivers\Commands\NotifyRuntimeActivity\NotifyRuntimeActivityCommand;
 use App\Agents\Drivers\Enums\PauseReason;
 use App\Exceptions\DriverRequestRefused;
-use App\Models\Agents\AgentRuntime;
 use App\Processes\Enums\RuntimeActivity;
 use App\Sessions\Commands\ResumeAgent\ResumeAgentCommand;
 use App\Sessions\OpenedRuntime;
+use App\Sessions\StopHolds;
 use App\Values\DriverReceipt;
+use App\Values\StackTarget;
 use Tests\Support\Agents\OpensLedgerRuntimes;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -78,11 +79,11 @@ final class ResumeAgentTest extends TestCase
         $agentId = $this->agentIdOf($opened);
         $this->asOwner(new InterruptAgentCommand($agentId, $opened->sessionId, 'interrupt-1'));
         $this->asOwner(new RequestTurnCommand($agentId, $opened->sessionId, 'turn-request-after-interrupt'));
-        $runtime = fn () => AgentRuntime::query()->findOrFail($opened->runtimeId);
-        $this->assertSame(PauseReason::Interrupted, $runtime()->pause_reason);
+        $isStopped = fn () => $this->app->make(StopHolds::class)->holds(new StackTarget($agentId, $opened->sessionId));
+        $this->assertTrue($isStopped());
 
         $this->asOwner(new ResumeAgentCommand($agentId, $opened->sessionId, PauseReason::Interrupted, 'go on'));
-        $this->assertSame(PauseReason::None, $runtime()->pause_reason);
+        $this->assertFalse($isStopped());
 
         $this->journal->asSystem(new NotifyRuntimeActivityCommand(
             $host->hostId,

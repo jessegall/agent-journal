@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Projects;
 
+use App\Agents\Enums\ProjectAccess;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectChange;
 use Spatie\LaravelData\Data;
@@ -23,6 +24,20 @@ final class ProjectAgentRow extends Data
         public readonly int $projectRevision,
         public readonly string $accessUrl,
     ) {}
+
+    /**
+     * An agent that works in the project shown, whose line says how it holds the project: Read only or Writes.
+     */
+    public static function inProject(Agent $agent, AgentProjectChange|null $change, ProjectAccess $access): self
+    {
+        return new self(
+            $agent->id,
+            $agent->name,
+            $change?->waitingLine() ?? $access->label(),
+            $agent->project_revision,
+            route('agents.project.access', ['agent' => $agent->id], false),
+        );
+    }
 
     public static function fromAgent(Agent $agent, AgentProjectChange|null $change): self
     {

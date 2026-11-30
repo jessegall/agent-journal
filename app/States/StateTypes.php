@@ -40,6 +40,7 @@ final class StateTypes implements StateTypesContract
         ChangeModelState::class,
         OutputState::class,
         ProjectFolderState::class,
+        StopHoldState::class,
     ];
 
     private StateTypeRegistry|null $registry = null;

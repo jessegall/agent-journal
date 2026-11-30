@@ -24,7 +24,7 @@ final class ProjectSwitchToolTest extends McpToolEntryTestCase
     {
         return ToolCall::by($journal->owner()->signedStart('Planner'))
             ->arguments(['project_id' => self::PROJECT, 'seen_revision' => 3, 'request_key' => 'switch-1'])
-            ->reply(SwitchAgentProjectCommand::class, ProjectSwitched::of(self::PROJECT, 4))
+            ->reply(SwitchAgentProjectCommand::class, new ProjectSwitched(self::PROJECT, '/projects/books', 4))
             ->expects(SwitchAgentProjectCommand::class, ['projectId' => self::PROJECT, 'seenRevision' => 3]);
     }
 }

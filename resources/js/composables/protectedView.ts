@@ -1,5 +1,6 @@
 import { router, usePage } from '@inertiajs/vue3';
 import { useAppContext } from '@/framework/appContext';
+import { LOADER_HEADER } from '@/framework/loaders';
 import type { ActiveVisit, PendingVisit } from '@inertiajs/core';
 import { HttpCancelledError, interceptors } from '@inertiajs/core';
 import { ref } from 'vue';
@@ -40,8 +41,12 @@ export function protectVisitResponses(selection: (prop: string) => string): void
     interceptors.onVisitResponse((visit, response) => {
         const scope = started.get(visit.id);
         const beforeUpdate = visit.onBeforeUpdate;
+        // A loader call's answer is told apart from every other call's by its own token, so a later call, which asks
+        // for the same loaderFailure prop, never makes it stale.
+        const isLoaderCall = LOADER_HEADER in visit.headers;
         const rejectStale = () => {
-            if (scope !== undefined && !scope.props.includes(EVERY_PROP) && (!hasSameScope(scope) || !isLatest(scope))) {
+            if (scope !== undefined && !scope.props.includes(EVERY_PROP)
+                && (!hasSameScope(scope) || (!isLoaderCall && !isLatest(scope)))) {
                 discarded.add(visit.id);
                 throw new HttpCancelledError();
             }

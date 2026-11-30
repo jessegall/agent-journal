@@ -6,6 +6,7 @@ namespace App\Http\View\Projects;
 
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectChange;
+use App\Models\Agents\AgentProjectGrant;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
@@ -26,6 +27,30 @@ final class ProjectAgentList extends Data
         public readonly int $page,
         public readonly int $lastPage,
     ) {}
+
+    /**
+     * The agents that work in the project, each with the access its grant there holds.
+     *
+     * @param  LengthAwarePaginator<int, Agent>  $page
+     * @param  array<string, AgentProjectChange>  $changes
+     */
+    public static function inProject(LengthAwarePaginator $page, array $changes, string $projectId): self
+    {
+        $grants = AgentProjectGrant::findOfAgents(array_map(fn (Agent $agent) => $agent->id, $page->items()));
+
+        return new self(
+            array_map(
+                fn (Agent $agent) => ProjectAgentRow::inProject(
+                    $agent,
+                    $changes[$agent->id] ?? null,
+                    $grants[$agent->id][$projectId]->access,
+                ),
+                $page->items(),
+            ),
+            $page->currentPage(),
+            $page->lastPage(),
+        );
+    }
 
     /**
      * @param  LengthAwarePaginator<int, Agent>  $page

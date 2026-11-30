@@ -35,6 +35,20 @@ final readonly class RuntimeEvidence
     }
 
     /**
+     * The same report held by a Stop, which lives on the session's stack rather than in what the host reports.
+     */
+    public function heldByStop(): self
+    {
+        return new self(
+            $this->activity,
+            PauseReason::Interrupted,
+            $this->isStale,
+            $this->observationAgeSeconds,
+            $this->generation,
+        );
+    }
+
+    /**
      * Whether the report can be trusted to say what the process does now.
      */
     public function isFresh(): bool

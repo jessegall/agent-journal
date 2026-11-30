@@ -159,7 +159,7 @@ return [
         'owner' => 'Agent::assignWorkspace',
         'migrated' => true,
         'producers' => [],
-        'sample' => fn () => new AgentProjectAssigned('agent', 'project', 'global'),
+        'sample' => fn () => new AgentProjectAssigned('agent', 'project', 'global', '/projects/books'),
     ],
     AgentProjectAccessRevised::class => [
         'role' => EventRole::RowFact,

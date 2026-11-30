@@ -46,10 +46,11 @@ final class CreateMainAgentTest extends TestCase
         $choice = AgentStartChoice::findFor($agent->id);
         $this->assertNotNull($choice);
         $this->assertSame(ProfileBase::mainAgent()->key, $agent->profile_key);
-        $this->assertSame([DefaultDrivers::CODEX, 'gpt-5.5', null], [
+        $this->assertSame([DefaultDrivers::CODEX, 'gpt-5.5', null, null], [
             $choice->driver,
             $choice->model,
             $choice->chosenAccount(),
+            $choice->effort,
         ]);
     }
 

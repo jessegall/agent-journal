@@ -332,6 +332,24 @@ final class AgentStackRow extends JournalModel implements ReadableModel
     }
 
     /**
+     * The active stacks of these sessions that hold a frame of the state type, live or finished: the stacks worth
+     * restoring to see whether that frame is still live.
+     *
+     * @param  list<string>  $sessionIds
+     * @return list<self>
+     */
+    public static function findActiveOfSessionsHolding(array $sessionIds, string $typeKey): array
+    {
+        return array_values(self::query()->withoutGlobalScope(AgentSessionScope::class)
+            ->whereIn('session_id', $sessionIds)
+            ->where('status', StackStatus::Active->value)
+            ->limit(max(count($sessionIds), 1))
+            ->get()
+            ->filter(fn (self $row) => $row->frames->holdAnyOf([$typeKey]))
+            ->all());
+    }
+
+    /**
      * The targets of every active stack whose session runs and that holds a frame of one of the state types, of any
      * agent: the stacks a fact reaches because one of their states listens for it.
      *
