@@ -26,6 +26,21 @@ Every byte a run prints is stored. Read it with `output:read <run>` instead of r
 
 Run a command without redirecting its output to a file: a redirect hides the output from the run's record, while every part of the stored output can be read back afterwards.
 
+## Runs that outlast the wait
+
+A build or check that is still running when the foreground wait ends (10 seconds unless the journal sets another) is
+moved on under a number: the call returns at once with `Still running as output <number>.` and up to the last 20
+lines of what it printed so far. That answer exits 0, which only says the run went on; it is not the command's result.
+A run that ends within the wait answers its own output and its real exit code, as before.
+
+The run goes on without you. Do not wait, sleep or poll for it: run your next command or end your turn, and the
+journal tells you when its result is recorded. That notice stays until you read the output. Reading a running output
+with `outputs_read` or `output:read <run>` is allowed at any time and changes nothing about the notice.
+
+A stop asked on the run page is only the intent: the run counts as stopped once its end is recorded, and
+`process:show <run>` says so. Its capture state says whether every byte was kept; an incomplete capture is missing
+part of its output, so never treat it as the whole result.
+
 ## Understanding a command line
 
 `command-type:explain --line "<line>"` shows how a shell line is read, part by part, and what admission would say, without running it.
