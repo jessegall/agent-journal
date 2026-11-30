@@ -11,5 +11,7 @@
     "claude-code-container-output-handover": "claude-code/container-output-handover",
     "codex-container-output-handover": "codex/container-output-handover",
     "claude-code-numbered-output-stop": "claude-code/numbered-output-stop",
-    "codex-numbered-output-stop": "codex/numbered-output-stop"
+    "codex-numbered-output-stop": "codex/numbered-output-stop",
+    "claude-code-numbered-output-executor-lost": "claude-code/numbered-output-executor-lost",
+    "codex-numbered-output-executor-lost": "codex/numbered-output-executor-lost"
 }

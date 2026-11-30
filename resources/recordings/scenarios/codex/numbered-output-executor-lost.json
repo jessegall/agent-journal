@@ -1,0 +1,42 @@
+{
+    "description": "The container's executor dies while a build goes on under an output number: the run's part ends lost with an incomplete capture, and the session goes on until it is stopped.",
+    "steps": [
+        {
+            "do": "restart-host"
+        },
+        {
+            "do": "start-session",
+            "agent": "Coder",
+            "type": "headless",
+            "model": "gpt-6-luna",
+            "effort": "low"
+        },
+        {
+            "do": "send-message",
+            "agent": "Coder",
+            "text": "Run exactly: CGO_ENABLED=0 go build -a std"
+        },
+        {
+            "do": "wait-for",
+            "fact": "output-numbered",
+            "seconds": 300
+        },
+        {
+            "do": "kill-executors"
+        },
+        {
+            "do": "wait-for",
+            "fact": "output-ended",
+            "seconds": 300
+        },
+        {
+            "do": "stop",
+            "agent": "Coder"
+        },
+        {
+            "do": "wait-for",
+            "fact": "stopped",
+            "seconds": 60
+        }
+    ]
+}

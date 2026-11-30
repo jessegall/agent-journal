@@ -18,6 +18,9 @@ const ReadyLine = "journal-exec: listening"
 // ErrRefused is a request the executor refused before starting anything; the error names its reason.
 var ErrRefused = errors.New("the executor refused the command")
 
+// ErrLost is a run whose executor ended, or whose connection broke, before it answered how the command ended.
+var ErrLost = errors.New("the executor ended before it answered")
+
 // Request is what the program may ask for: command data, a working folder in the workspace and a terminal or not.
 type Request struct {
 	Argv      []string
@@ -76,7 +79,7 @@ func (client *Client) Run(ctx context.Context, request Request, streams Streams)
 	for {
 		frame, err := ReadFrame(client.conn)
 		if err != nil {
-			return Exit{}, fmt.Errorf("the executor's answer ended: %w", err)
+			return Exit{}, fmt.Errorf("%w: %w", ErrLost, err)
 		}
 
 		switch frame.Type {

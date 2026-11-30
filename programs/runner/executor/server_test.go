@@ -126,3 +126,32 @@ func TestADrainingExecutorFinishesTheRunningPartBeforeItCloses(t *testing.T) {
 		t.Fatalf("the executor did not close after draining: %v", err)
 	}
 }
+
+// TestARunWhoseExecutorEndsBeforeItsExitIsLost answers ErrLost when the executor's connection ends with no exit, as a
+// killed executor ends it: the part never reached an end of its own.
+func TestARunWhoseExecutorEndsBeforeItsExitIsLost(t *testing.T) {
+	socket := filepath.Join(t.TempDir(), "exec.sock")
+	listener, err := net.ListenUnix("unix", &net.UnixAddr{Name: socket, Net: "unix"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = listener.Close() })
+	go func() {
+		accepted, err := listener.Accept()
+		if err == nil {
+			_, _ = ReadFrame(accepted)
+			_ = accepted.Close()
+		}
+	}()
+
+	client, err := Dial(context.Background(), socket)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = client.Run(context.Background(), Request{Argv: []string{"sleep", "60"}, Cwd: t.TempDir()},
+		Streams{Stdout: &bytes.Buffer{}, Stderr: &bytes.Buffer{}})
+
+	if !errors.Is(err, ErrLost) {
+		t.Fatalf("a run whose executor ended answered %v, want ErrLost", err)
+	}
+}

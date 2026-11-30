@@ -51,7 +51,7 @@ final readonly class SpawnPart implements Pipe
 
         $events->started($queued->part, $process->pid, gethostname() ?: 'unknown');
 
-        return $toSpawn->spawned(new SpawnedPart($queued, $process));
+        return $toSpawn->spawned(new SpawnedPart($queued, $process, $this->runsInExecutor()));
     }
 
     /**
@@ -66,7 +66,7 @@ final readonly class SpawnPart implements Pipe
         $relay = getenv(self::RELAY_VARIABLE);
         $folder = $queued->context->workingFolder;
 
-        if ($socket === false || $relay === false) {
+        if (! $this->runsInExecutor()) {
             return [
                 'argv' => $queued->argv(),
                 'folder' => $folder,
@@ -96,6 +96,14 @@ final readonly class SpawnPart implements Pipe
             'folder' => '/',
             'descriptors' => $queued->containedDescriptors(),
         ];
+    }
+
+    /**
+     * Whether the supervisor relays its parts to a session container's executor, as its environment names one.
+     */
+    private function runsInExecutor(): bool
+    {
+        return getenv(self::EXECUTOR_VARIABLE) !== false && getenv(self::RELAY_VARIABLE) !== false;
     }
 
     /**

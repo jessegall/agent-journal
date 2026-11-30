@@ -55,6 +55,14 @@ final class ScenarioStep extends Data
     private const string KILL_SESSION_CONTAINERS = 'docker kill $(docker ps -q --filter label=journal.session)';
 
     /**
+     * Kills the executor of each session container, its journal-exec process, from the daemon's side as its crash
+     * would: the hardened container itself may kill nothing.
+     */
+    private const string KILL_SESSION_EXECUTORS = 'for c in $(docker ps -q --filter label=journal.session); do '
+        .'docker top "$c" -eo pid,args | awk \'$2 == "/opt/journal/bin/journal-exec" {print $1}\' | xargs -r kill -9; '
+        .'done';
+
+    /**
      * @param  list<string>|null  $images
      */
     public function __construct(
@@ -297,6 +305,15 @@ final class ScenarioStep extends Data
                 'sh',
                 '-c',
                 self::KILL_SESSION_CONTAINERS,
+            ],
+            ScenarioStepType::KillExecutors => [
+                ...$compose,
+                'exec',
+                '-T',
+                'agent-docker',
+                'sh',
+                '-c',
+                self::KILL_SESSION_EXECUTORS,
             ],
             ScenarioStepType::StopDaemon => [
                 ...$compose,

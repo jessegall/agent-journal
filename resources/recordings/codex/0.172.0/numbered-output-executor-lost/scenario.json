@@ -1,0 +1,21 @@
+{
+    "format": 4,
+    "protocol": 1,
+    "scenario_hash": "e51c7281cfc6b1e09e9492bb1366d3366848b2ea0bf7296e6d518a2b6668aa77",
+    "driver": "codex",
+    "build": "0.172.0",
+    "protocol_digest": "207a63560a58219a0e6b7775aea859899062c68640d985d882797532f4c475c4",
+    "recorded_at": "2026-11-30T17:21:56+00:00",
+    "exchanges": [
+        "01-host-caller-943136f4b29d3eb0",
+        "02-hooks-caller-50b66b898ecbc0e4",
+        "03-hooks-caller-c23ea75fa41231dc",
+        "04-agent-caller-50b66b898ecbc0e4",
+        "05-agent-caller-c23ea75fa41231dc",
+        "06-docker-daemon",
+        "07-driver-01m8pqkfpra6hgc8wexcnmqat2",
+        "08-driver-01m8pqkg82k1pm07m3z5f6ks0v",
+        "09-driver-01m8pqkh8h70fhcq1vz79k6w2p",
+        "10-driver-01m8pqkx7f87j8a9wtfpr19zb8"
+    ]
+}

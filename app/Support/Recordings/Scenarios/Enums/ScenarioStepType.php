@@ -23,6 +23,8 @@ enum ScenarioStepType: string
     case ChangeModel = 'change-model';
     case ChangeEffort = 'change-effort';
     case KillAgents = 'kill-agents';
+    // Kills only the executor of every session container, as its crash would, and leaves the driver running.
+    case KillExecutors = 'kill-executors';
     case SignIn = 'sign-in';
     case ConnectProject = 'connect-project';
     case MakeFolder = 'make-folder';
@@ -93,6 +95,7 @@ enum ScenarioStepType: string
         return in_array($this, [
             self::RemoveImage,
             self::KillAgents,
+            self::KillExecutors,
             self::StopDaemon,
             self::StartDaemon,
             self::Install,
@@ -147,7 +150,8 @@ enum ScenarioStepType: string
                 'fact',
                 'seconds',
             ],
-            self::KillAgents, self::StopDaemon, self::StartDaemon, self::Install, self::Update, self::Repair,
+            self::KillAgents, self::KillExecutors, self::StopDaemon, self::StartDaemon, self::Install, self::Update,
+            self::Repair,
             self::RestartHost => [],
         };
     }

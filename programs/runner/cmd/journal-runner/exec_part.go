@@ -14,6 +14,11 @@ import (
 	"journal-runner/executor"
 )
 
+// lostExecutorCode is the exit code of a part whose executor ended before it answered how the part ended: the
+// supervisor records that part as lost, never as an end of its own; 125 is the code a container runtime gives its own
+// failure.
+const lostExecutorCode = 125
+
 // relayedSignals are the signals the supervisor sends a part, passed on to the part the executor runs.
 var relayedSignals = map[os.Signal]string{syscall.SIGINT: "INT", syscall.SIGTERM: "TERM", syscall.SIGHUP: "HUP"}
 
@@ -43,6 +48,9 @@ func execPart(arguments []string) error {
 	}
 	exit, err := client.Run(context.Background(), executor.Request{Argv: flags.Args(), Cwd: *cwd, Env: set, Redirects: redirected},
 		executor.Streams{Stdin: os.Stdin, Stdout: os.Stdout, Stderr: os.Stderr, Signals: relaySignals()})
+	if errors.Is(err, executor.ErrLost) {
+		return exitCodeError{code: lostExecutorCode}
+	}
 	if err != nil {
 		return err
 	}
