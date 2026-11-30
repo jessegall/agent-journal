@@ -157,7 +157,7 @@ function loadMoreIn(agentId: string, token: string): void {
   <template v-else>
     <ChatPane
       :chat="chosenChat"
-      :offers-choice="!inWindow"
+      :offers-choice="false"
       :load-more="loadMore"
       :protected-prop="hostProp"
     />

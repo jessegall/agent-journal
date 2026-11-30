@@ -28,7 +28,8 @@ provideHostProp('chat');
                 />
             </div>
         </div>
-        <div class="min-h-0 flex-1">
+        <!-- The conversation keeps the design's reading width, 760 px, centred under the full-width tabs. -->
+        <div class="@container relative mx-auto min-h-0 w-full max-w-190 flex-1">
             <ChatPart v-bind="chat" />
         </div>
     </div>
