@@ -81,7 +81,7 @@ final class PlanGraphEditingTest extends TestCase
 
     public function test_the_graph_read_after_suggest_carries_the_suggestion_and_offers_apply(): void
     {
-        $graph = 'page.data.root.children.1.children.1.children.3.children.0.props';
+        $graph = 'page.data.root.children.1.children.1.children.3.shown.props';
 
         $this->graphAction('suggest');
 

@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Routes;
 
-use App\Http\Middleware\Web\HandleInertiaRequests;
 use App\Web\WindowStateHeader;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
-use Illuminate\Http\Request;
 use Inertia\Support\Header;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
@@ -34,11 +32,7 @@ final class TaskGetTest extends GuardedRouteEntryTestCase
             'fields' => ['page' => 'tasks.task', 'task' => (string) $task->number],
         ]], JSON_THROW_ON_ERROR);
 
-        $version = $this->app->make(HandleInertiaRequests::class)->version(Request::create(route('home', [], false)));
-
         $this->actingAs($journal->ownerUser())->get(route('home'), [
-            'X-Inertia' => 'true',
-            'X-Inertia-Version' => (string) $version,
             Header::PARTIAL_COMPONENT => 'layout/DeclaredLayout',
             Header::PARTIAL_ONLY => 'inspector',
             WindowStateHeader::STATE => rtrim(strtr(base64_encode($state), '+/', '-_'), '='),

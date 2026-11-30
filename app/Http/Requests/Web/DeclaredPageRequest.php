@@ -40,17 +40,6 @@ final class DeclaredPageRequest extends FormRequest
         return $this->parameter('page');
     }
 
-    /**
-     * The fields the inspector hands the page it shows: its state without the key that names that page, so a page
-     * whose own query has a page number never reads the key as one.
-     *
-     * @return array<string, mixed>
-     */
-    public function inspectedFields(): array
-    {
-        return array_diff_key($this->windowFields(PageProps::INSPECTOR), ['page' => true]);
-    }
-
     public function parameter(string $name): string
     {
         $value = WindowVisitState::ofVisit($this)->stateFor('inspector')->fields[$name] ?? null;
@@ -114,13 +103,16 @@ final class DeclaredPageRequest extends FormRequest
     }
 
     /**
-     * The validated header state for one window.
+     * The validated header state for one window. The inspector's key naming the page it shows is not a field of that
+     * page, so a page whose own query has a page number never reads the key as one.
      *
      * @return array<string, mixed>
      */
     public function windowFields(string $key): array
     {
-        return WindowVisitState::ofVisit($this)->stateFor($key)->fields;
+        $fields = WindowVisitState::ofVisit($this)->stateFor($key)->fields;
+
+        return $key === PageProps::INSPECTOR ? array_diff_key($fields, ['page' => true]) : $fields;
     }
 
     /** @param array<string, mixed> $query */

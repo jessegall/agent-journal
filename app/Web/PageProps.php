@@ -452,7 +452,7 @@ final readonly class PageProps
         return $this->pageResult(
             $record,
             'inspector',
-            fn () => $request->visit($request->inspectedFields(), $this->inspectedRoute($record, $request)),
+            fn () => $request->visit($request->windowFields(self::INSPECTOR), $this->inspectedRoute($record, $request)),
         );
     }
 
