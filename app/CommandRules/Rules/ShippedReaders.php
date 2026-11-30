@@ -39,6 +39,7 @@ final readonly class ShippedReaders
             $this->vueTsc(),
             $this->vpCheck(),
             $this->vpBuild(),
+            $this->goBuild(),
         ];
     }
 
@@ -233,6 +234,31 @@ final readonly class ShippedReaders
             ]),
             self::contract(),
             ExitPolicy::of(self::passed()),
+        );
+    }
+
+    /**
+     * go build prints nothing when it builds, and a package line with one line per compile error when it does not.
+     */
+    private function goBuild(): ShippedReader
+    {
+        return new ShippedReader(
+            'go-build',
+            'core.go.build',
+            '1.19',
+            'go.mod: go',
+            'go build ./...',
+            ReaderDefinition::from([
+                'rules' => [
+                    RecordRule::of(RecordRole::AllowedNoise, '# {package:rest}'),
+                    RecordRule::of(
+                        RecordRole::Outcome,
+                        '{file:text}:{line:int}:{column:int}: {failed:rest}',
+                    ),
+                ],
+            ]),
+            self::contract(EmptyRunPolicy::allowedSuccess('nothing to report')),
+            ExitPolicy::of(self::passed(), self::results(1)),
         );
     }
 

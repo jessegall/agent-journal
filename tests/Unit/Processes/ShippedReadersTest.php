@@ -38,12 +38,12 @@ final class ShippedReadersTest extends TestCase
         $this->assertNull($readers->forInstalled('phpstan', '2.3.7'));
     }
 
-    public function test_every_reader_of_a_locked_tool_is_bound_to_the_version_installed_here(): void
+    public function test_every_reader_of_a_tool_this_project_locks_is_bound_to_the_version_installed_here(): void
     {
         $installed = ToolVersions::ofProject(base_path());
 
         foreach (new ShippedReaders()->all() as $reader) {
-            if (str_ends_with($reader->versionSource, 'binary')) {
+            if (str_ends_with($reader->versionSource, 'binary') || ! $installed->names($reader->versionSource)) {
                 continue;
             }
 
