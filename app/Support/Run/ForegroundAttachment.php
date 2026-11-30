@@ -33,9 +33,24 @@ final readonly class ForegroundAttachment
             return $this->custodian->awaitEnd($runId)->report();
         }
 
-        return $this->custodian->awaitEndWithin($runId, $progress->foregroundSecondsLeft)
-            ->map(fn (CustodianEnd $end) => $end->report())
-            ->getOrCall(fn () => $this->moveOn($runId));
+        return $this->awaitDeadline($runId, $progress->foregroundSecondsLeft);
+    }
+
+    /**
+     * Waits for the run's end until its foreground deadline, which counts from its first part's start: a wait that
+     * began before that start ends early, so the seconds left are read again until none remain.
+     */
+    private function awaitDeadline(string $runId, int $secondsLeft): CommandReport
+    {
+        $ended = $this->custodian->awaitEndWithin($runId, max(1, $secondsLeft));
+
+        if ($ended->isDefined()) {
+            return $ended->get()->report();
+        }
+
+        $left = $this->processes->readRunProgress($runId)->foregroundSecondsLeft;
+
+        return $left > 0 ? $this->awaitDeadline($runId, $left) : $this->moveOn($runId);
     }
 
     private function moveOn(string $runId): CommandReport
