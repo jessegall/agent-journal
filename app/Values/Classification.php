@@ -7,7 +7,9 @@ namespace App\Values;
 use App\Access\Values\ClassFact;
 use App\CommandRules\Enums\CommandClass;
 use App\CommandRules\Enums\CommandType;
+use App\CommandRules\Enums\WaitPolicy;
 use App\Processes\Data\ClassificationSummaryData;
+use App\Processes\Values\WaitDecision;
 
 /**
  * The classification of one shell tree: every executable part with its facts, and the
@@ -55,6 +57,37 @@ final readonly class Classification
     public function factsFor(CommandClass $class): array
     {
         return array_values(array_filter($this->facts(), fn (ClassFact $fact) => $fact->class === $class));
+    }
+
+    /**
+     * Timed only when every part's rule is timed and no syntax, such as a redirect, holds the command; otherwise held
+     * by the first part or syntax in the tree that is not, so the order of the parts never changes the decision.
+     */
+    public function waitDecision(): WaitDecision
+    {
+        $holds = [];
+
+        foreach ($this->parts as $part) {
+            if ($part->wait === WaitPolicy::Foreground) {
+                $holds[$part->node] = $part->holdReason();
+            }
+        }
+
+        foreach ($this->syntaxFacts as $fact) {
+            $holds[$fact->node] ??= $fact->origin->reference();
+        }
+
+        if ($this->parts === []) {
+            return WaitDecision::heldBy(0, 'part:none');
+        }
+
+        if ($holds === []) {
+            return WaitDecision::timed();
+        }
+
+        ksort($holds);
+
+        return WaitDecision::heldBy(array_key_first($holds), $holds[array_key_first($holds)]);
     }
 
     /**

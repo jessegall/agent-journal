@@ -297,7 +297,7 @@ final readonly class ClaudeCodeAdapter implements DriverAdapter
             }
 
             return $this->files->guardShell($hook, $command, fn () => new JudgedCall(
-                new ShellCommandRequested($hook, $command),
+                new ShellCommandRequested($hook, $command, $hookInput->workFolder()),
                 fn (HookAnswer $answer, AgentTexts $texts) => $this->renderShell($answer, $original, $texts),
             ));
         }

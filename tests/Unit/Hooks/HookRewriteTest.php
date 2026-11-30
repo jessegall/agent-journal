@@ -177,6 +177,7 @@ final class HookRewriteTest extends TestCase
         return new ShellCommandRequested(
             TestActors::hookIdentity(1, 2, 'hook-1', 'digest'),
             new ListedCommandParser()->parse($line, ShellDialect::Bash),
+            '/',
         );
     }
 

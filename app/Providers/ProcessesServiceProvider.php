@@ -41,6 +41,7 @@ use App\Processes\AliasResolver;
 use App\Processes\Contracts\ProcessRunResolver as ProcessRunResolverContract;
 use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
 use App\Processes\Contracts\StoredOutput as StoredOutputContract;
+use App\Processes\ForegroundDeadline;
 use App\Processes\OutputRecorder;
 use App\Processes\ProcessRunResolver;
 use App\Processes\ReceiptPublisher;
@@ -112,7 +113,10 @@ final class ProcessesServiceProvider extends ServiceProvider
     public function boot(
         PolicyCatalogue $policies,
         NotificationTargets $notificationTargets,
+        ForegroundDeadline $deadline,
     ): void {
+        // An out-of-range foreground setting stops the journal at start, before any admission snapshots it.
+        $deadline->seconds();
         $notificationTargets->register(RunNotificationTarget::KEY, RunNotificationTarget::class);
 
         $policies->register('Core', new PolicyDefinition(

@@ -36,21 +36,33 @@ final readonly class BuildRules
                 'core.vite.build',
                 new ProgramSpellings('vite'),
                 ['build'],
-                ArgumentGrammar::none()->withOptions(
-                    $modeOption,
-                    $watchFlag,
-                ),
+                ArgumentGrammar::none()->withOptions($modeOption),
                 $build,
+                ToolType::ViteBuild,
+            ),
+            $this->foregroundBuild(
+                'core.vite.build-watch',
+                new ProgramSpellings('vite'),
+                ['build'],
+                ArgumentGrammar::none()->withOptions($modeOption, $watchFlag->required()),
+                $build,
+                ToolType::ViteBuild,
             ),
             $this->build(
                 'core.vp.build',
                 new ProgramSpellings('vp'),
                 ['build'],
-                ArgumentGrammar::none()->withOptions(
-                    $modeOption,
-                    $watchFlag,
-                ),
+                ArgumentGrammar::none()->withOptions($modeOption),
                 $build,
+                ToolType::ViteBuild,
+            ),
+            $this->foregroundBuild(
+                'core.vp.build-watch',
+                new ProgramSpellings('vp'),
+                ['build'],
+                ArgumentGrammar::none()->withOptions($modeOption, $watchFlag->required()),
+                $build,
+                ToolType::ViteBuild,
             ),
             $this->build('core.pnpm.build', new ProgramSpellings('pnpm'), ['build'], ArgumentGrammar::none(), $build),
             $this->build('core.yarn.build', new ProgramSpellings('yarn'), ['build'], ArgumentGrammar::none(), $build),
@@ -103,6 +115,24 @@ final readonly class BuildRules
         array $subcommands,
         ArgumentGrammar $arguments,
         CommandClassSet $classes,
+        ToolType $tool = ToolType::Other,
+    ): CommandRule {
+        // A one-shot build ends on its own, so its run may go on past the foreground deadline.
+        return $this->foregroundBuild($id, $program, $subcommands, $arguments, $classes, $tool)->timed();
+    }
+
+    /**
+     * A build the agent waits on in the foreground, such as one that keeps watching its files and has no natural end.
+     *
+     * @param  list<string>  $subcommands
+     */
+    private function foregroundBuild(
+        string $id,
+        ProgramSpellings $program,
+        array $subcommands,
+        ArgumentGrammar $arguments,
+        CommandClassSet $classes,
+        ToolType $tool = ToolType::Other,
     ): CommandRule {
         return CommandRule::forCheck(
             $id,
@@ -111,7 +141,7 @@ final readonly class BuildRules
             $arguments,
             $classes,
             CommandType::Build,
-            in_array($id, ['core.vite.build', 'core.vp.build'], true) ? ToolType::ViteBuild : ToolType::Other,
+            $tool,
         );
     }
 }

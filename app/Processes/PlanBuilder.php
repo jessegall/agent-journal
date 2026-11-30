@@ -55,6 +55,8 @@ final class PlanBuilder
         private readonly ShellTree $tree,
         private readonly TreeParser $syntax,
         private readonly array $positional,
+        private readonly PartNumbers $numbers,
+        private readonly int $firstNode = 0,
     ) {}
 
     /**
@@ -75,6 +77,12 @@ final class PlanBuilder
         }
 
         if (StepType::isControl($node->type)) {
+            // A redirect of a group or subshell would apply to every step inside it; until the runner scopes it so,
+            // the line is refused rather than run with the redirect dropped.
+            if ($node->redirects !== []) {
+                throw ExecutionPlanRefused::unsupportedNode('redirect of a compound command', $node->id);
+            }
+
             $control = StepType::ofControl($node->type);
 
             $children = array_map(
@@ -85,9 +93,12 @@ final class PlanBuilder
                 $runnable,
             );
 
-            return PlanStep::from(
-                ['type' => $control, 'node' => $node->id, 'context' => $context, 'children' => $children],
-            );
+            return PlanStep::from([
+                'type' => $control,
+                'node' => $this->firstNode + $node->id,
+                'context' => $context,
+                'children' => $children,
+            ]);
         }
 
         if ($node->type !== NodeType::SimpleCommand) {
@@ -110,10 +121,16 @@ final class PlanBuilder
             ),
         );
 
+        foreach ($substitutions as $substitution) {
+            if ($substitution->type === NodeType::ProcessSubstitution) {
+                throw ExecutionPlanRefused::unsupportedNode('process substitution', $substitution->id);
+            }
+        }
+
         $children = array_map(
             fn (ShellNode $substitution) => PlanStep::from([
                 'type' => StepType::Substitution,
-                'node' => $substitution->id,
+                'node' => $this->firstNode + $substitution->id,
                 'context' => ++$this->contexts,
                 'children' => array_map(
                     fn (ShellNode $inner) => $this->step($inner->id, $this->contexts),
@@ -130,7 +147,7 @@ final class PlanBuilder
                 'descriptor' => $redirect->descriptor,
                 'type' => $redirect->type,
                 'target' => $redirect->target instanceof HereDocument ? new PlanWord(
-                    [$this->hereDocumentText($redirect->target)],
+                    [$this->hereDocumentText($redirect->target, $node)],
                 ) : $this->planWord($redirect->target, $node, $substitutions),
             ]),
             $node->redirects,
@@ -147,7 +164,7 @@ final class PlanBuilder
 
         return PlanStep::from([
             'type' => $type,
-            'node' => $node->id,
+            'node' => $this->firstNode + $node->id,
             'context' => $context,
             'argv' => $argv,
             'redirects' => $redirects,
@@ -186,11 +203,12 @@ final class PlanBuilder
             throw ExecutionPlanRefused::incomplete();
         }
 
-        $child = new self($inner, $this->syntax, array_slice($arguments, 1))->root();
+        $first = $this->numbers->rangeFor(count($inner->nodes));
+        $child = new self($inner, $this->syntax, array_slice($arguments, 1), $this->numbers, $first)->root();
 
         return PlanStep::from([
             'type' => StepType::Shell,
-            'node' => $node->id,
+            'node' => $this->firstNode + $node->id,
             'context' => $context,
             'argv' => $argv,
             'redirects' => $redirects,
@@ -261,9 +279,19 @@ final class PlanBuilder
         return new PlanWord($pieces);
     }
 
-    private function hereDocumentText(HereDocument $document): string
+    /**
+     * A quoted here-document's body, as written; an unquoted one would expand its $ and backquote words, which the
+     * runner does not, so one holding them is refused rather than run unexpanded.
+     */
+    private function hereDocumentText(HereDocument $document, ShellNode $node): string
     {
-        return substr($this->tree->source, $document->body->start, $document->body->end - $document->body->start);
+        $body = substr($this->tree->source, $document->body->start, $document->body->end - $document->body->start);
+
+        if (! $document->isQuoted && preg_match('/[$`]/', $body) === 1) {
+            throw ExecutionPlanRefused::unsupportedNode('here-document that expands words', $node->id);
+        }
+
+        return $body;
     }
 
     /**

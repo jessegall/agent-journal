@@ -75,6 +75,44 @@ final class PackageScriptsTest extends TestCase
         $this->assertNotSame($before, $after);
     }
 
+    public function test_a_script_binds_to_the_package_of_the_subfolder_it_runs_in(): void
+    {
+        $root = $this->project(['check' => 'rm -rf build']);
+        $site = $this->subfolder($root, 'site', ['check' => 'vp check']);
+        $docs = $this->subfolder($root, 'docs', ['check' => 'rm -rf public']);
+
+        $this->assertSame(
+            [CommandType::Verification, CommandType::Ordinary, [CommandClass::Delete]],
+            [
+                $this->classifyIn('npm run check', $root, $site)->parts[0]->purpose,
+                $this->classifyIn('npm run check', $root, $docs)->parts[0]->purpose,
+                $this->classifyIn('npm run check', $root, "{$docs}/nested")->requiredClasses()->classes,
+            ],
+        );
+    }
+
+    /**
+     * @param  array<string, string>  $scripts
+     */
+    private function subfolder(string $root, string $name, array $scripts): string
+    {
+        $folder = "{$root}/{$name}";
+        @mkdir("{$folder}/nested", recursive: true);
+        file_put_contents("{$folder}/package.json", json_encode(['scripts' => $scripts], JSON_THROW_ON_ERROR));
+
+        return $folder;
+    }
+
+    private function classifyIn(string $line, string $root, string $folder): Classification
+    {
+        $tree = $this->app->make(TreeParser::class)->parse($line, ShellDialect::Bash);
+
+        return $this->app->make(CommandClassifier::class)->classify(
+            $tree,
+            new ExecutionContext(ShellDialect::Bash, $folder, $root),
+        );
+    }
+
     /**
      * @param  array<string, string>  $scripts
      */

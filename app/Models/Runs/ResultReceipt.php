@@ -70,7 +70,7 @@ final class ResultReceipt extends JournalModel implements ProjectOwned, Readable
         $resultReceipt->process_run_id = $verified->run->id;
         $resultReceipt->part_run_id = $verified->part->id;
         $resultReceipt->attempt = $verified->part->attempt;
-        $resultReceipt->work_fingerprint = $verified->run->tree_digest;
+        $resultReceipt->work_fingerprint = $verified->run->plan_digest;
         $resultReceipt->rule_revision_id = $verified->declaration->id;
         $resultReceipt->reader_revision_id = $verified->result->reader_revision_id;
         $resultReceipt->exit_policy_digest = $exitPolicyDigest;

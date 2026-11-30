@@ -41,6 +41,7 @@ final readonly class SessionHook
         return new self($line, 'hook-input', fn (HookIdentity $identity) => new ShellCommandRequested(
             $identity,
             new ListedCommandParser()->parse($line, ShellDialect::Bash),
+            '/',
         ));
     }
 

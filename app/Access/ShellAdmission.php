@@ -27,6 +27,7 @@ use App\Models\Runs\ProcessRun;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\ExecutionPlanner;
+use App\Processes\ForegroundDeadline;
 use App\Processes\OutputDiskCapacity;
 use App\Processes\RunnerCapability;
 use App\Projects\Contracts\CurrentProject;
@@ -46,6 +47,7 @@ use App\Values\PartClassification;
 use App\Values\RunAdmission;
 use App\Values\ShellTree;
 use Closure;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 /**
  * The one admission of a shell line: syntax, classification by the project's rules, output visibility, the actor's
@@ -73,6 +75,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         private SelectedProject $selected,
         private StackTransaction $transaction,
         private CurrentProject $currentProject,
+        private ForegroundDeadline $deadline,
     ) {}
 
     public function admit(
@@ -94,10 +97,11 @@ final readonly class ShellAdmission implements ShellAdmissionContract
 
         $this->projects->assertFolderAllowed($context->workingFolder);
         $actor = $this->actors->actor();
-        $earlier = ProcessRun::query()->acrossActors()->ofAdmission($requestKey)->first();
+        // A request key answers once for its own actor in the selected project; another's same key is its own.
+        $earlier = ProcessRun::query()->ownedBy($actor)->ofAdmission($requestKey)->first();
 
         if ($earlier !== null) {
-            return $this->repeated($earlier, $tree, $line, $actor);
+            return $this->repeated($earlier, $tree, $line, $context, $actor);
         }
 
         if ($tree->outcome !== ParseOutcome::Complete) {
@@ -387,17 +391,26 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         $references = array_map(fn (ClassFact $fact) => $fact->origin->reference(), $classification->facts());
 
         // The admitted run is written in the unit of the hook or command that asks, or in one of its own from a route.
-        $stored = $this->transaction->run(fn () => ProcessRun::create($actor, new RunAdmission(
-            $requestKey,
-            RunMode::Normal,
-            $this->selected->find()->id,
-            hash('sha256', $tree->source),
-            $tree->dialect,
-            $this->rules->registry()->revision(),
-            "{$policy->source}@{$policy->revision}",
-            $context->workingFolder,
-            $plan,
-        )));
+        // Two first admissions of one key at once write one run: the one that loses the insert answers the other's.
+        try {
+            $stored = $this->transaction->run(fn () => ProcessRun::create($actor, new RunAdmission(
+                $requestKey,
+                RunMode::Normal,
+                $this->selected->find()->id,
+                hash('sha256', $tree->source),
+                $tree->dialect,
+                $this->rules->registry()->revision(),
+                "{$policy->source}@{$policy->revision}",
+                $context->workingFolder,
+                $plan,
+                $classification->waitDecision(),
+                $this->deadline->seconds(),
+            )));
+        } catch (UniqueConstraintViolationException) {
+            $earlier = ProcessRun::query()->ownedBy($actor)->ofAdmission($requestKey)->sole();
+
+            return $this->repeated($earlier, $tree, $tree->source, $context, $actor);
+        }
 
         $run = $this->runOf($stored, $plan, $tree, $actor, array_values(array_unique($references)));
 
@@ -405,15 +418,21 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     }
 
     /**
-     * The same request key answers the admission it already made, unless the line differs or the run went stale.
+     * The same request key answers the admission it already made, unless the line, its dialect or the folder it runs
+     * in differs, or the run went stale.
      */
     private function repeated(
         ProcessRun $earlier,
         ShellTree $tree,
         string $line,
+        ExecutionContext $context,
         ActorReference $actor,
     ): Admission {
-        if (! hash_equals($earlier->source_digest, hash('sha256', $line))) {
+        $isSameCall = hash_equals($earlier->source_digest, hash('sha256', $line))
+            && $earlier->dialect === $tree->dialect
+            && $earlier->working_folder === $context->workingFolder;
+
+        if (! $isSameCall) {
             $reason = AgentText::of('core.shell.key_reused');
 
             return $this->refused(AdmissionRefusalCode::RuleRevisionChanged, $tree, $reason, $this->newKey());

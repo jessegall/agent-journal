@@ -104,7 +104,7 @@ final readonly class HookShellAdmission implements HookDecider
     ): HookAnswer {
         $dialect = $input->command->dialect;
         $line = $answer->isRewrite() ? $answer->decision->replacementLine() : $input->command->source;
-        $context = new ExecutionContext($dialect, $folder, $folder);
+        $context = new ExecutionContext($dialect, $this->workingFolderIn($folder, $input->workFolder), $folder);
         $admission = $this->admission->admit($line, $dialect, $context, $input->hook->hookId);
         $refusal = $admission->decision;
 
@@ -115,6 +115,21 @@ final readonly class HookShellAdmission implements HookDecider
         $runnerLine = "journal process run --admission {$admission->runId()}";
 
         return $answer->replacedBy($this, Decision::rewrite($runnerLine), $answer->stack);
+    }
+
+    /**
+     * The folder the driver runs the line in when it lies in the session's workspace, so a script in a subfolder binds
+     * to that subfolder's definition; the workspace itself when the driver names a folder outside it or none.
+     */
+    private function workingFolderIn(string $workspace, string $driverFolder): string
+    {
+        $root = rtrim($workspace, '/');
+
+        if ($driverFolder === $root || str_starts_with($driverFolder, "{$root}/")) {
+            return $driverFolder;
+        }
+
+        return $workspace;
     }
 
     /**

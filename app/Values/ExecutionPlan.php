@@ -23,6 +23,15 @@ final class ExecutionPlan extends Data
     ) {}
 
     /**
+     * The digest of the whole lowered plan in its canonical form, steps, words, redirects and bindings with the tree's
+     * own digest, which the journal stores at admission and a fetch computes again before anything starts.
+     */
+    public function canonicalDigest(): string
+    {
+        return hash('sha256', 'execution-plan-1'."\0".json_encode($this->toArray(), JSON_THROW_ON_ERROR));
+    }
+
+    /**
      * @return list<PlanStep>
      */
     public function steps(): array

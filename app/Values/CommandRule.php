@@ -8,6 +8,7 @@ use App\CommandRules\Enums\CommandType;
 use App\CommandRules\Enums\OutputRequirement;
 use App\CommandRules\Enums\ScopeType;
 use App\CommandRules\Enums\ToolType;
+use App\CommandRules\Enums\WaitPolicy;
 use App\CommandRules\Values\ProgramSpellings;
 use App\CommandRules\Values\RuleReference;
 use App\CommandRules\Values\RuleScope;
@@ -31,6 +32,8 @@ final class CommandRule extends Data
      * @param  list<string>  $subcommands
      * @param  list<RuleReference>  $replaces  the one rule revision this rule replaces, or none
      * @param  list<VerificationContract>  $contracts  exactly one for a check or build, none otherwise
+     * @param  WaitPolicy  $wait  whether its run may go on past the foreground deadline, which only a one-shot check
+     *                            or build does
      */
     public function __construct(
         public readonly string $id,
@@ -47,6 +50,7 @@ final class CommandRule extends Data
         public readonly array $replaces,
         #[DataCollectionOf(VerificationContract::class)]
         public readonly array $contracts = [],
+        public readonly WaitPolicy $wait = WaitPolicy::Foreground,
     ) {}
 
     /**
@@ -168,6 +172,14 @@ final class CommandRule extends Data
     public function ownedBy(RuleScope $scope, int $revision): self
     {
         return $this->changed($scope, $this->binding, $revision, $this->replaces);
+    }
+
+    /**
+     * The same rule, whose run may go on past the foreground deadline: a one-shot check or build.
+     */
+    public function timed(): self
+    {
+        return clone ($this, ['wait' => WaitPolicy::Timed]);
     }
 
     public function boundTo(ExecutableBinding $binding): self

@@ -8,6 +8,7 @@ use App\Access\Values\ClassFact;
 use App\Access\Values\ShellNode;
 use App\CommandRules\Enums\CommandType;
 use App\CommandRules\Enums\OutputRequirement;
+use App\CommandRules\Enums\WaitPolicy;
 use App\Processes\Data\PartSummaryData;
 use App\Processes\Declarations\VerificationContract;
 use App\Processes\Values\ProgramIdentity;
@@ -22,6 +23,7 @@ final readonly class PartClassification
      * @param  list<UnresolvedFact>  $unresolved
      * @param  ProgramIdentity|null  $program  null for a part with no program word, or one known only at run time
      * @param  list<VerificationContract>  $contracts  the contract of a test, check or build the part runs
+     * @param  WaitPolicy  $wait  its matched rule's, and foreground for a part no rule gave
      */
     public function __construct(
         public int $node,
@@ -30,7 +32,24 @@ final readonly class PartClassification
         public CommandType $purpose,
         public ProgramIdentity|null $program = null,
         public array $contracts = [],
+        public WaitPolicy $wait = WaitPolicy::Foreground,
     ) {}
+
+    /**
+     * Why the part keeps its command in the foreground: the rule that gave it, or the program no rule placed.
+     */
+    public function holdReason(): string
+    {
+        if ($this->facts !== []) {
+            return $this->facts[0]->origin->reference();
+        }
+
+        if ($this->program === null) {
+            return 'part:unresolved';
+        }
+
+        return "part:{$this->program->family}";
+    }
 
     /**
      * The part's own node in the tree it was classified from.

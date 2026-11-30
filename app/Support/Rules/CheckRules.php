@@ -203,7 +203,7 @@ final readonly class CheckRules
     ): CommandRule {
         $tool = self::TOOLS[$id] ?? ToolType::Other;
 
-        return CommandRule::forCheck(
+        $rule = CommandRule::forCheck(
             $id,
             $program,
             $subcommands,
@@ -212,6 +212,13 @@ final readonly class CheckRules
             CommandType::Verification,
             $tool,
         );
+
+        // A check that changes no file ends on its own, so its run may go on past the foreground deadline.
+        if ($classes->contains(CommandClass::Edit)) {
+            return $rule;
+        }
+
+        return $rule->timed();
     }
 
     private function testRunner(): ArgumentGrammar

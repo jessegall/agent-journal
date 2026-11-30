@@ -25,17 +25,21 @@ use PhpOption\Option;
 
 final readonly class ShellCommandRequested implements HookInput
 {
+    /**
+     * @param  string  $workFolder  the folder the driver runs the line in, as its hook names it
+     */
     public function __construct(
         public HookIdentity $hook,
         public ShellCommand $command,
+        public string $workFolder,
     ) {}
 
     /**
-     * The same hook call asking about a replacement command.
+     * The same hook call asking about a replacement command, in the same folder.
      */
     public function replacedBy(ShellCommand $command): self
     {
-        return new self($this->hook, $command);
+        return new self($this->hook, $command, $this->workFolder);
     }
 
     public function identity(): HookIdentity

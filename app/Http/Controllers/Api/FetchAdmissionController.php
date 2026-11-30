@@ -52,7 +52,7 @@ final readonly class FetchAdmissionController
             'eventKey' => $eventKey,
             'dialect' => $processRun->dialect,
             'workingFolder' => $processRun->working_folder,
-            'treeDigest' => $processRun->tree_digest,
+            'planDigest' => $processRun->plan_digest,
             'plan' => $processRun->plan,
         ]);
     }

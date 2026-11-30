@@ -22,8 +22,9 @@ final class StartableAdmission extends AdmissionFetched
         public readonly ShellDialect $dialect,
         #[MapName('working_folder')]
         public readonly string $workingFolder,
-        #[MapName('tree_digest')]
-        public readonly string $treeDigest,
+        // The canonical digest of the plan the journal admitted, which the fetch computes again from the plan.
+        #[MapName('plan_digest')]
+        public readonly string $planDigest,
         public readonly ExecutionPlan $plan,
     ) {
         $this->status = AdmissionStatus::ToRun;

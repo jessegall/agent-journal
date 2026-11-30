@@ -98,6 +98,7 @@ final class HookInputs
                     ParseOutcome::Complete,
                     [new CommandPart('composer', ['test'], CommandEffect::ChangesFiles, CommandType::Verification)],
                 ),
+                '/',
             ),
             'file edit' => new FileEditRequested(
                 $hook,

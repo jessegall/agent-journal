@@ -709,6 +709,13 @@ return [
         'minimum_free_bytes' => (int) env('JOURNAL_PROCESS_MINIMUM_FREE_BYTES', 104_857_600),
 
         /*
+        | How many seconds an agent waits on a timed command before its run goes on with a numbered output: 1 to 300.
+        | An admission keeps the value it was admitted with; a change reaches only later admissions.
+        */
+
+        'foreground_seconds' => (int) env('JOURNAL_PROCESS_FOREGROUND_SECONDS', 10),
+
+        /*
         |--------------------------------------------------------------------------
         | Project Key
         |--------------------------------------------------------------------------

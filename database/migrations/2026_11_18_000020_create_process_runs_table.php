@@ -12,14 +12,14 @@ return new class extends Migration
     {
         Schema::create('process_runs', function (Blueprint $table) {
             $table->ulid('id')->primary();
-            $table->string('admission_id', 64)->unique();
+            $table->string('admission_id', 64);
             $table->string('mode', 16);
             $table->foreignUlid('project_id')->constrained('projects')->restrictOnDelete();
             $table->string('actor_type', 16)->nullable();
             $table->string('actor_id')->nullable();
             $table->string('source_digest', 64);
             $table->string('dialect', 8);
-            $table->string('tree_digest', 64);
+            $table->string('plan_digest', 64);
             $table->string('registry_revision', 64);
             $table->string('policy_revision', 64);
             $table->string('lifecycle', 16);
@@ -31,6 +31,10 @@ return new class extends Migration
             $table->string('consuming_key_hash', 64)->default('');
             $table->string('working_folder')->default('');
             $table->jsonb('plan')->default('{}');
+            $table->string('wait_policy', 16)->default('foreground');
+            $table->unsignedInteger('wait_veto_node')->nullable();
+            $table->string('wait_veto_reason', 160)->default('');
+            $table->unsignedSmallInteger('foreground_seconds')->default(0);
             $table->timestampTz('consumed_at')->nullable();
             $table->timestampTz('heartbeat_at')->nullable();
             $table->timestampTz('shown_at')->nullable();
@@ -44,6 +48,8 @@ return new class extends Migration
             $table->timestampsTz();
 
             $table->index(['project_id', 'actor_type', 'actor_id']);
+            // A request key admits once for one actor in one project; the same key elsewhere is another admission.
+            $table->unique(['project_id', 'actor_type', 'actor_id', 'admission_id']);
         });
     }
 

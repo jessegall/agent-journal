@@ -55,6 +55,7 @@ final class RecordedRunEvents implements RunEvents
         }
 
         $this->part($part)->start($host, $pid);
+        $this->run->recordSpawn();
     }
 
     public function startedInside(PartKey $part, string $host): void
@@ -64,6 +65,7 @@ final class RecordedRunEvents implements RunEvents
         }
 
         $this->part($part)->start($host);
+        $this->run->recordSpawn();
     }
 
     public function output(PartKey $part, OutputStream $stream, string $bytes): void

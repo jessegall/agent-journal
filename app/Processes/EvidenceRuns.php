@@ -19,6 +19,7 @@ use App\Processes\Enums\RunMode;
 use App\Processes\Enums\RunRequestIntent;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\PhaseTimingRefused;
+use App\Processes\Values\WaitDecision;
 use App\Projects\SelectedProject;
 use App\Support\ActorReference;
 use App\Support\StackTransaction;
@@ -137,6 +138,8 @@ final readonly class EvidenceRuns
                 'evidence-permit',
                 $permit->working_folder,
                 $plan,
+                WaitDecision::outsideAgentCall(),
+                0,
                 RunRequestIntent::ScheduledCheck,
             ));
 

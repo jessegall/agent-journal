@@ -8,6 +8,7 @@ use App\CommandRules\Enums\StepType;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\RunRequestIntent;
 use App\Processes\Enums\ShellDialect;
+use App\Processes\Values\WaitDecision;
 use App\Values\ExecutionPlan;
 use App\Values\RunAdmission;
 
@@ -40,6 +41,8 @@ final class TestRunAdmissions
                 'root' => ['type' => StepType::Sequence, 'node' => 0, 'context' => 0],
                 'tree_digest' => str_repeat('b', 64),
             ]),
+            WaitDecision::outsideAgentCall(),
+            0,
             $intent,
             $outcomeUserId,
         );

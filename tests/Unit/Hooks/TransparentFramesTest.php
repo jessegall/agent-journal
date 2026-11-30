@@ -245,7 +245,7 @@ final class TransparentFramesTest extends TestCase
         $part = new CommandPart('ls', [], CommandEffect::ReadsOnly, CommandType::Ordinary, PartJoin::End);
         $line = new ShellCommand('ls', ShellDialect::Bash, ParseOutcome::Complete, [$part]);
 
-        return new ShellCommandRequested($stop->hook, $line);
+        return new ShellCommandRequested($stop->hook, $line, '/');
     }
 
     /**

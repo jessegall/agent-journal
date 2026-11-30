@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Runs;
 
+use App\CommandRules\Enums\WaitPolicy;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Processes\ProcessRunConsumed;
@@ -45,7 +46,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $actor_id
  * @property string $source_digest
  * @property ShellDialect $dialect
- * @property string $tree_digest
+ * @property string $plan_digest
  * @property string $registry_revision
  * @property string $policy_revision
  * @property LifecycleStatus $lifecycle
@@ -57,6 +58,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $consuming_key_hash
  * @property string $working_folder
  * @property ExecutionPlan $plan
+ * @property WaitPolicy $wait_policy
+ * @property int|null $wait_veto_node
+ * @property string $wait_veto_reason
+ * @property int $foreground_seconds
  * @property CarbonImmutable|null $consumed_at
  * @property CarbonImmutable|null $heartbeat_at
  * @property CarbonImmutable|null $shown_at
@@ -114,6 +119,9 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
             'started_at' => 'immutable_datetime',
             'ended_at' => 'immutable_datetime',
             'plan' => ExecutionPlan::class,
+            'wait_policy' => WaitPolicy::class,
+            'wait_veto_node' => 'integer',
+            'foreground_seconds' => 'integer',
             'consumed_at' => 'immutable_datetime',
             'heartbeat_at' => 'immutable_datetime',
             'shown_at' => 'immutable_datetime',
@@ -134,11 +142,15 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
         $run->project_id = $admission->projectId;
         $run->source_digest = $admission->sourceDigest;
         $run->dialect = $admission->dialect;
-        $run->tree_digest = $admission->plan->treeDigest;
+        $run->plan_digest = $admission->plan->canonicalDigest();
         $run->registry_revision = $admission->registryRevision;
         $run->policy_revision = $admission->policyRevision;
         $run->working_folder = $admission->workingFolder;
         $run->plan = $admission->plan;
+        $run->wait_policy = $admission->wait->policy;
+        $run->wait_veto_node = $admission->wait->vetoNode;
+        $run->wait_veto_reason = $admission->wait->vetoReason;
+        $run->foreground_seconds = $admission->foregroundSeconds;
         $run->request_intent = $admission->intent;
         $run->responsible_type = $admission->intent->isRequested() ? $actor->type : null;
         $run->responsible_id = $admission->intent->isRequested() ? $actor->id : null;
@@ -198,11 +210,23 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
         $this->event_key_hash = hash('sha256', $eventKey);
         $this->consumed_at = CarbonImmutable::now();
         $this->lifecycle = LifecycleStatus::Running;
-        $this->started_at = $this->consumed_at;
         $this->save();
         $this->raise(new ProcessRunConsumed($this->id));
 
         return $eventKey;
+    }
+
+    /**
+     * Notes the moment the run's first part spawned, its real start, which comes after its admission was consumed.
+     */
+    public function recordSpawn(): void
+    {
+        if ($this->started_at !== null) {
+            return;
+        }
+
+        $this->started_at = CarbonImmutable::now();
+        $this->saveAndAssert();
     }
 
     /**
@@ -360,7 +384,7 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
      */
     public function hasMissedHeartbeats(int $quietSeconds = 15): bool
     {
-        $lastSign = $this->heartbeat_at ?? $this->started_at;
+        $lastSign = $this->heartbeat_at ?? $this->consumed_at;
 
         return $this->lifecycle === LifecycleStatus::Running
             && $lastSign?->lessThan(CarbonImmutable::now()->subSeconds($quietSeconds)) === true;
@@ -510,7 +534,9 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
         $query->where('lifecycle', LifecycleStatus::Running->value)
             ->where(fn (Builder $silent) => $silent
                 ->where('heartbeat_at', '<', $moment)
-                ->orWhere(fn (Builder $never) => $never->whereNull('heartbeat_at')->where('started_at', '<', $moment)));
+                ->orWhere(fn (Builder $never) => $never
+                    ->whereNull('heartbeat_at')
+                    ->where('consumed_at', '<', $moment)));
     }
 
     /**

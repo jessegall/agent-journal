@@ -205,6 +205,7 @@ final class RunningToolTest extends TestCase
         return new ShellCommandRequested(
             $this->identity($callId),
             new ListedCommandParser()->parse($line, ShellDialect::Bash),
+            '/',
         );
     }
 

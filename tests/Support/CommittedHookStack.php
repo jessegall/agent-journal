@@ -210,6 +210,7 @@ trait CommittedHookStack
         return new ShellCommandRequested(
             $this->hookIdentity(),
             new ListedCommandParser()->parse($line, ShellDialect::Bash),
+            '/',
         );
     }
 

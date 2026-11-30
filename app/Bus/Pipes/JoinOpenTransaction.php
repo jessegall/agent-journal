@@ -48,9 +48,15 @@ final readonly class JoinOpenTransaction implements Pipe
             return $this->lifecycle->runInOpen($this->database, $run->name(), fn () => $next($joined));
         }
 
-        return $this->lifecycle->within($this->database, fn () => $this->currentTransaction->isActive()
-            ? new CommandOutcome($this->currentTransaction->joined($run->call, fn () => $run->runCommand()->reply))
-            : $next($joined));
+        return $this->lifecycle->within($this->database, function () use ($run, $next, $joined) {
+            if ($this->currentTransaction->isActive()) {
+                $reply = $this->currentTransaction->joined($run->call, fn () => $run->runCommand()->reply);
+
+                return new CommandOutcome($reply);
+            }
+
+            return $next($joined);
+        });
     }
 
     /**

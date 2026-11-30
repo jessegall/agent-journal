@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Machinery\Processes;
+
+use App\Access\Contracts\ShellAdmission;
+use App\Access\Values\Admission;
+use App\Models\Runs\ProcessRun;
+use App\Processes\Enums\ShellDialect;
+use App\Values\AdmissionRefusal;
+use App\Values\ExecutionContext;
+use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+/**
+ * A request key admits once for its actor: a replay answers the same run only for the same call, the admitted plan
+ * is sealed by the digest of the whole plan, and a run starts when its first part spawns, not when it is claimed.
+ */
+#[TestsMachinery(ShellAdmission::class)]
+final class AdmissionClaimTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['journal.processes.runner' => true]);
+        $this->journal->signedStart('Test agent')->startRequest($this->app);
+    }
+
+    public function test_the_same_call_with_the_same_key_answers_the_same_run(): void
+    {
+        $first = $this->admit('cat composer.json', base_path(), 'key-1');
+        $again = $this->admit('cat composer.json', base_path(), 'key-1');
+
+        $this->assertSame([$first->runId(), 1], [$again->runId(), ProcessRun::query()->count()]);
+    }
+
+    public function test_the_same_key_in_another_folder_is_refused_as_another_call(): void
+    {
+        $this->admit('cat composer.json', base_path(), 'key-1');
+
+        $this->assertInstanceOf(
+            AdmissionRefusal::class,
+            $this->admit('cat composer.json', base_path('app'), 'key-1')->decision,
+        );
+    }
+
+    public function test_the_stored_digest_seals_the_whole_plan(): void
+    {
+        $run = ProcessRun::query()->findOrFail($this->admit('cat composer.json', base_path(), 'key-1')->runId());
+
+        $this->assertSame($run->plan->canonicalDigest(), $run->plan_digest);
+        $this->assertNotSame($run->plan->treeDigest, $run->plan_digest);
+    }
+
+    public function test_a_claimed_run_has_not_started_until_its_first_part_spawns(): void
+    {
+        $run = ProcessRun::query()->findOrFail($this->admit('cat composer.json', base_path(), 'key-1')->runId());
+        $run->consumeFor('runner-key', (string) config('app.key'));
+        $claimed = $run->fresh()?->started_at;
+        $run->recordSpawn();
+
+        $this->assertSame([null, true], [$claimed, $run->fresh()?->started_at !== null]);
+    }
+
+    private function admit(string $line, string $folder, string $key): Admission
+    {
+        return $this->app->make(ShellAdmission::class)->admit(
+            $line,
+            ShellDialect::Bash,
+            ExecutionContext::inFolder($folder),
+            $key,
+        );
+    }
+}

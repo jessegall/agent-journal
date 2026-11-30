@@ -236,6 +236,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             $unresolved === [] ? $part->purpose : CommandType::Unknown,
             $part->program,
             $part->contracts,
+            $part->wait,
         );
     }
 
@@ -285,7 +286,12 @@ final readonly class CommandClassifier implements CommandClassifierContract
             return $programClassifiers[0]->classify($boundWords, $node, $program, $context);
         }
 
-        $scripts = $this->scripts->scriptOf($program->family, $boundWords, $context->projectRoot);
+        $scripts = $this->scripts->scriptOf(
+            $program->family,
+            $boundWords,
+            $context->workingFolder,
+            $context->projectRoot,
+        );
 
         if ($scripts !== []) {
             return $this->scriptPart($program, $scripts[0], $node, $depth, $context);
@@ -332,6 +338,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             $rule->purpose,
             $program,
             $rule->contracts,
+            $rule->wait,
         );
     }
 

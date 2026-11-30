@@ -38,7 +38,7 @@ final readonly class PackageScripts
      * @param  list<Word>  $words  the command's words, the program first
      * @return list<ScriptBody>
      */
-    public function scriptOf(string $manager, array $words, string $projectRoot): array
+    public function scriptOf(string $manager, array $words, string $workingFolder, string $projectRoot): array
     {
         if (! isset(self::PACKAGE_FILES[$manager])) {
             return [];
@@ -58,7 +58,28 @@ final readonly class PackageScripts
             return [];
         }
 
-        return $this->bodyOf($manager, $name, $projectRoot);
+        return $this->bodyOf($manager, $name, $this->packageFolderOf($manager, $workingFolder, $projectRoot));
+    }
+
+    /**
+     * The nearest folder from the working folder up to the project root that holds the manager's package file, as
+     * the manager itself finds it; the project root when none on the way does.
+     */
+    #[OutsideThePlaces(PlaceExemption::CommandFileSystem)]
+    private function packageFolderOf(string $manager, string $workingFolder, string $projectRoot): string
+    {
+        $root = rtrim($projectRoot, '/');
+        $folder = rtrim($workingFolder, '/');
+
+        while ($folder !== $root && str_starts_with($folder, "{$root}/")) {
+            if (is_file($folder.'/'.self::PACKAGE_FILES[$manager])) {
+                return $folder;
+            }
+
+            $folder = dirname($folder);
+        }
+
+        return $root;
     }
 
     /**

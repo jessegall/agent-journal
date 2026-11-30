@@ -61,7 +61,7 @@ final readonly class FetchedAdmission
             return false;
         }
 
-        return hash_equals($this->startable->treeDigest, $this->startable->plan->treeDigest);
+        return hash_equals($this->startable->planDigest, $this->startable->plan->canonicalDigest());
     }
 
     /**
