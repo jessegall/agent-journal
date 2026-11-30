@@ -11,7 +11,9 @@ use App\Support\RecordReference;
 use App\Values\ProfileKey;
 use BackedEnum;
 use Illuminate\Support\Str;
+use JsonException;
 use Laravel\Mcp\Request;
+use Spatie\LaravelData\Data;
 
 /**
  * The arguments of one tool call, holding only fields its tool declares, read through typed getters.
@@ -126,6 +128,31 @@ final readonly class ToolArguments
         }
 
         return null;
+    }
+
+    /**
+     * A data value given as JSON text, such as a reader definition, built as its class builds itself.
+     *
+     * @template T of Data
+     *
+     * @param  class-string<T>  $type
+     * @return T
+     *
+     * @throws ToolArgumentInvalid
+     */
+    public function jsonData(string $name, string $type): Data
+    {
+        try {
+            $decoded = json_decode($this->text($name), true, 64, JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            throw ToolArgumentInvalid::for($name, 'JSON text');
+        }
+
+        if (! is_array($decoded)) {
+            throw ToolArgumentInvalid::for($name, 'a JSON object');
+        }
+
+        return $type::from($decoded);
     }
 
     public function ulid(string $name): string
