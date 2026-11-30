@@ -117,6 +117,14 @@ final readonly class ManifestMount
     /**
      * The same source seen read-only at another target, as a helper reads a workspace it checks or clones from.
      */
+    /**
+     * The same mount at another target, as writable as it was.
+     */
+    public function at(string $target): self
+    {
+        return new self($this->type, $this->source, $target, $this->isWritable, $this->isPlanFile, $this->subpath);
+    }
+
     public function readOnlyAt(string $target): self
     {
         return new self($this->type, $this->source, $target, false, $this->isPlanFile, $this->subpath);

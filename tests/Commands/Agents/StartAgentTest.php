@@ -31,6 +31,7 @@ use App\Hosts\Protocol\HostProcessReportType;
 use App\Models\Accounts\Account;
 use App\Models\Accounts\ActiveAccount;
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentProjectGrant;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
 use App\Models\Drivers\DriverRequest;
@@ -458,7 +459,12 @@ final class StartAgentTest extends TestCase
         $frozen = $this->app->make(SessionPolicyReader::class)->policyFor($receipt->sessionId);
         $this->assertSame(1, SessionPolicy::query()->where('session_id', $receipt->sessionId)->count());
         $agent = Agent::query()->findOrFail($request->agentId);
-        $this->assertSame($request->policy->inWorkspace(FrozenWorkspace::ofAgent($agent)->get())->digest(), $frozen->digest());
+        $expected = $request->policy->freezeWorkspace(
+            FrozenWorkspace::ofAgent($agent),
+            0,
+            AgentProjectGrant::resolveFrozenOfAgent($agent),
+        );
+        $this->assertSame($expected->digest(), $frozen->digest());
     }
 
     public function test_a_frozen_policy_cannot_change(): void

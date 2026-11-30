@@ -18,11 +18,15 @@ use App\Hosts\Protocol\Payloads\HostContainerRunPayload;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Sessions\SessionProcess;
 use App\Sessions\Contracts\SessionPolicyReader;
+use App\Sessions\Values\FrozenGrant;
 use App\Sessions\Values\FrozenWorkspace;
+use App\Sessions\Values\GrantedProject;
 use App\Sessions\Values\SessionContainer;
+use App\Sessions\Values\StartPolicy;
 use App\Support\HelperMounts;
 use App\Values\SelectedAccount;
 use Illuminate\Container\Attributes\Config;
+use PhpOption\Some;
 
 /**
  * The container a contained session's start runs in: its frozen policy's image, budgets and access, its workspace,
@@ -96,6 +100,11 @@ final readonly class SessionContainers
         // Every driver starts protected: its own user reads the sign-in, the commands its model runs cannot.
         $startProfile = StartProfileType::ProtectedAccount;
 
+        $granted = array_map(
+            fn (FrozenGrant $grant) => $this->granted($grant, $account, $runtime, $start, $policy),
+            $policy->execution->grants,
+        );
+
         $manifest = ContainerManifest::compile(
             $sessionId,
             $runtime->session->frozenDriverImage(),
@@ -108,6 +117,7 @@ final readonly class SessionContainers
             SecurityOptions::agent($this->securityProfiles),
             $startProfile,
             $this->arrangement->labelsFor($sessionId, $account),
+            array_map(fn (GrantedProject $project) => $project->mount, $granted),
         );
 
         return new SessionContainer($manifest->withDevelopmentBinaries($this->developmentBinaries)->preparedBy([
@@ -115,12 +125,43 @@ final readonly class SessionContainers
             ...$workspace->map(
                 fn (SessionWorkspace $workspace) => $this->workspacePreparations($rules, $workspace),
             )->getOrElse([]),
+            ...array_merge(...array_map(
+                fn (GrantedProject $project) => $this->workspacePreparations($project->rules, $project->workspace),
+                $granted,
+            )),
             ...$this->runs->accountFolderChecks(
                 $account->folder(),
                 $manifest->accountMountPoints(),
                 $manifest->accountScratchPoints(),
             ),
         ]));
+    }
+
+    /**
+     * A project the start may reach, prepared and mounted like the workspace by its own source's rules, in its own
+     * folder under /projects; the start writes there only where its grant and its access both allow it.
+     *
+     * @throws WorkspaceSourceMissing
+     * @throws AccountFolderInvalid
+     */
+    private function granted(
+        FrozenGrant $grant,
+        SelectedAccount $account,
+        AgentRuntime $runtime,
+        SessionProcess $start,
+        StartPolicy $policy,
+    ): GrantedProject {
+        $isWritable = $grant->access->permitsWrites() && $policy->access->changesFiles();
+        $workspace = SessionWorkspace::ofFrozen($grant->workspace, $start->agent_id, $isWritable);
+        $rules = $this->arrangement->mountRules(
+            $account,
+            Some::create($grant->workspace->chosen()),
+            $this->drivers->ofFamily($runtime->family)->containerMounts(),
+        );
+        $mount = $rules->workspaceMount($runtime->canonical_folder, Some::create($workspace));
+        $folder = $grant->containerFolder();
+
+        return new GrantedProject($rules, $workspace, $isWritable ? $mount->at($folder) : $mount->readOnlyAt($folder));
     }
 
     /**

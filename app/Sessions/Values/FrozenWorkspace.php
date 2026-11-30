@@ -35,16 +35,26 @@ final class FrozenWorkspace extends Data
      */
     public static function ofAgent(AgentPlacement $agent): Option
     {
-        return $agent->currentWorkspace()->map(fn (ProjectWorkspace $workspace) => self::from([
+        return $agent->currentWorkspace()->map(
+            fn (ProjectWorkspace $workspace) => self::ofWorkspace($workspace, $agent->actorId()),
+        );
+    }
+
+    /**
+     * The workspace as a start of the actor freezes it, with the actor's own worktree folder when it works in one.
+     */
+    public static function ofWorkspace(ProjectWorkspace $workspace, string $actorId): self
+    {
+        return self::from([
             'project_id' => $workspace->projectId,
             'environment_id' => $workspace->environmentId,
             'source_type' => $workspace->sourceType,
             'source_id' => $workspace->sourceId,
             'mode' => $workspace->mode,
             'worktree' => $workspace->mode === WorkspaceMode::Worktree
-                ? RelativeWorkspacePath::agentWorktree($workspace->environmentId, $agent->actorId())->path
+                ? RelativeWorkspacePath::agentWorktree($workspace->environmentId, $actorId)->path
                 : null,
-        ]));
+        ]);
     }
 
     public function chosen(): ProjectWorkspace

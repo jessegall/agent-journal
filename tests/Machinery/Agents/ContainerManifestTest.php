@@ -555,6 +555,23 @@ final class ContainerManifestTest extends TestCase
         );
     }
 
+    /**
+     * Each project a start may reach has its own folder under /projects, named by the project's id; no other folder
+     * there, and no way out of it, is accepted.
+     */
+    public function test_each_granted_project_has_its_own_folder_under_projects_and_nothing_else_there_is_accepted(): void
+    {
+        $project = ManifestMount::volume('acme-workspace-main', '/projects/01m7y41pesrb3jvbxmhd5ssfer', false);
+
+        $manifest = $this->contained([...$this->containedMounts(), $project], SecurityOptions::none());
+
+        $this->assertContains($project, $manifest->mounts);
+        foreach (['/projects/../etc', '/projects/main', '/projects'] as $target) {
+            $outside = ManifestMount::volume('acme-workspace-main', $target, false);
+            $this->assertRefused(fn () => $this->contained([...$this->containedMounts(), $outside], SecurityOptions::none()));
+        }
+    }
+
     public function test_a_protected_start_with_no_account_is_refused(): void
     {
         $withoutAccount = array_values(array_filter(

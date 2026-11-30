@@ -10,6 +10,7 @@ use App\Values\ExecutionBudgets;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -26,6 +27,7 @@ final class ExecutionPolicy extends Data
      * A container always names its verified image.
      *
      * @param  list<string>  $networkCapabilities
+     * @param  list<FrozenGrant>  $grants
      *
      * @throws ExecutionPolicyInvalid
      */
@@ -37,6 +39,8 @@ final class ExecutionPolicy extends Data
         public readonly bool $isAttachable = false,
         public readonly FrozenWorkspace|null $workspace = null,
         public readonly string|null $workspaceIdentity = null,
+        #[DataCollectionOf(FrozenGrant::class)]
+        public readonly array $grants = [],
     ) {
         if ($mode === ExecutionModeType::RequiredContainer && $imageReference === null) {
             throw ExecutionPolicyInvalid::imageMissing();
@@ -78,5 +82,15 @@ final class ExecutionPolicy extends Data
     public function inWorkspace(FrozenWorkspace|null $workspace, string $identity): self
     {
         return clone ($this, ['workspace' => $workspace, 'workspaceIdentity' => $identity]);
+    }
+
+    /**
+     * The same policy with every project the start may reach.
+     *
+     * @param  list<FrozenGrant>  $grants
+     */
+    public function withGrants(array $grants): self
+    {
+        return clone ($this, ['grants' => $grants]);
     }
 }

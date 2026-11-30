@@ -27,6 +27,7 @@ use App\Models\Agents\AgentSession;
 use App\Models\Drivers\DriverConversation;
 use App\Models\Drivers\DriverSwitch;
 use App\Models\Projects\Host;
+use App\Models\Agents\AgentProjectGrant;
 use App\Models\Sessions\SessionPolicy;
 use App\Models\Sessions\SessionRequest;
 use App\Sessions\AgentSessions;
@@ -146,7 +147,10 @@ final readonly class StartAgentHandler implements CommandHandler
         $started->session->keepDriverLabel($record->driver_label);
         $this->pendingStarts->register($started->session, $account);
         $this->requestTurnOnHost($started);
-        SessionPolicy::create($started->session, $workspace, $request->policy, $agent->project_revision);
+        SessionPolicy::create(
+            $started->session, $workspace, $request->policy, $agent->project_revision,
+            AgentProjectGrant::resolveFrozenOfAgent($agent),
+        );
         $record->startedAs($started->session);
         $this->pendingSecrets->keep($request->requestId, $started);
 

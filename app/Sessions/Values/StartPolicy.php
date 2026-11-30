@@ -80,12 +80,14 @@ final readonly class StartPolicy
 
     /**
      * @param  Option<FrozenWorkspace>  $workspace
+     * @param  list<FrozenGrant>  $grants
      */
-    public function freezeWorkspace(Option $workspace, int $projectRevision): self
+    public function freezeWorkspace(Option $workspace, int $projectRevision, array $grants = []): self
     {
         $identity = WorkspaceIdentity::of($workspace, $projectRevision);
+        $execution = $this->execution->inWorkspace($workspace->getOrElse(null), $identity)->withGrants($grants);
 
-        return clone ($this, ['execution' => $this->execution->inWorkspace($workspace->getOrElse(null), $identity)]);
+        return clone ($this, ['execution' => $execution]);
     }
 
     /**

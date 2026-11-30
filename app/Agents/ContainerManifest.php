@@ -237,6 +237,7 @@ final readonly class ContainerManifest
      *
      * @param  Option<SessionWorkspace>  $workspace
      * @param  list<HostContainerLabelPayload>  $labels
+     * @param  list<ManifestMount>  $projects  each project the start may reach, in its folder under /projects
      *
      * @throws ManifestRefused
      */
@@ -252,11 +253,13 @@ final readonly class ContainerManifest
         SecurityOptions $security,
         StartProfileType $startProfile = StartProfileType::Standard,
         array $labels = [],
+        array $projects = [],
     ): self {
         $mounts = [
             $rules->workspaceMount($localFolder, $workspace),
             ...$rules->accountMounts(),
             ...$rules->sessionMounts($sessionId, $resumedSessionId),
+            ...$projects,
         ];
 
         return self::make(

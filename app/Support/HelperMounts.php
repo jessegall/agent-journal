@@ -72,6 +72,8 @@ final readonly class HelperMounts
      */
     public const string CONTAINER_WORKSPACE = '/workspace';
 
+    private const string PROJECT_FOLDER = '#^/projects/[0-9a-z]{26}$#D';
+
     private const array CONTAINED_TARGETS = [
         self::CONTAINER_WORKSPACE,
         self::ACCOUNT_TARGET,
@@ -307,7 +309,11 @@ final readonly class HelperMounts
             throw ManifestRefused::because('a contained helper mounts at least its workspace');
         }
 
-        $targets = array_map(static fn (ManifestMount $mount) => $mount->target, $mounts);
+        // Each project a start may reach sits in its own folder under /projects, named by the project's id.
+        $targets = array_values(array_filter(
+            array_map(static fn (ManifestMount $mount) => $mount->target, $mounts),
+            fn (string $target) => preg_match(self::PROJECT_FOLDER, $target) !== 1,
+        ));
 
         $driverTargets = array_map(fn (ManifestMount $mount) => $mount->target, $this->driverMounts);
 

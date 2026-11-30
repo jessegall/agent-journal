@@ -13,6 +13,8 @@ use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Values\ProjectWorkspace;
 use App\Records\Contracts\ReadableModel;
+use App\Sessions\Values\FrozenGrant;
+use App\Sessions\Values\FrozenWorkspace;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -39,6 +41,11 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
 {
     use BoundedReads;
     use Linkable;
+
+    /**
+     * The most projects one agent's start reaches.
+     */
+    private const int MOST_GRANTS = 200;
 
     private const int PROJECTS_PER_AGENT_LIMIT = 100;
 
@@ -146,6 +153,21 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
             ->keyBy('project_id')->all();
     }
 
+    /**
+     * Every project the agent may reach, frozen as its next start holds them.
+     *
+     * @return list<FrozenGrant>
+     */
+    public static function resolveFrozenOfAgent(Agent $agent): array
+    {
+        return array_values(self::query()->ofAgent($agent->id)->byProject()->limit(self::MOST_GRANTS)->get()
+            ->map(fn (self $grant) => FrozenGrant::from([
+                'workspace' => FrozenWorkspace::ofWorkspace($grant->workspace, $agent->actorId()),
+                'access' => $grant->access,
+            ]))
+            ->all());
+    }
+
     public static function findOneOfAgentIn(string $agentId, string $projectId): self|null
     {
         return self::query()->ofAgent($agentId)->inProject($projectId)->first();
@@ -168,6 +190,15 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
     protected function ofAgent(Builder $query, string $agentId): void
     {
         $query->where('agent_id', $agentId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function byProject(Builder $query): void
+    {
+        $query->orderBy('project_id');
     }
 
     /**

@@ -12,6 +12,7 @@ use App\Models\Support\JournalModel;
 use App\Records\Contracts\ReadableModel;
 use App\Sessions\Exceptions\SessionPolicyFrozen;
 use App\Sessions\Values\ExecutionPolicy;
+use App\Sessions\Values\FrozenGrant;
 use App\Sessions\Values\FrozenWorkspace;
 use App\Sessions\Values\StartPolicy;
 use App\Sessions\Values\StopConditions;
@@ -68,14 +69,16 @@ final class SessionPolicy extends JournalModel implements ReadableModel
      * Stores the start's policy and its workspace snapshot.
      *
      * @param  Option<FrozenWorkspace>  $workspace
+     * @param  list<FrozenGrant>  $grants  every project the start may reach
      */
     public static function create(
         AgentSession $session,
         Option $workspace,
         StartPolicy $policy,
         int $projectRevision = 0,
+        array $grants = [],
     ): self {
-        $snapshot = $policy->freezeWorkspace($workspace, $projectRevision);
+        $snapshot = $policy->freezeWorkspace($workspace, $projectRevision, $grants);
         $frozen = new self();
         $frozen->session_id = $session->id;
         $frozen->profile_key = $snapshot->profileKey;
