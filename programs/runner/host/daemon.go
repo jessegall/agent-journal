@@ -244,12 +244,20 @@ func (containers Containers) lastPrinted(ctx context.Context, name string, hasTe
 		_, _ = stdcopy.StdCopy(&printed, &printed, logs)
 	}
 
-	kept := printed.Bytes()
-	if len(kept) > most {
-		kept = kept[len(kept)-most:]
-	}
+	return string(lastWholeLines(printed.Bytes(), most))
+}
 
-	return string(kept)
+// lastWholeLines is the end of the printed bytes within the most bytes, from the first line that starts inside them:
+// a line cut at its start is left out whole, unless it is the only line there is.
+func lastWholeLines(printed []byte, most int) []byte {
+	if len(printed) <= most {
+		return printed
+	}
+	kept := printed[len(printed)-most:]
+	if newline := bytes.IndexByte(kept, '\n'); newline >= 0 && newline < len(kept)-1 {
+		return kept[newline+1:]
+	}
+	return kept
 }
 
 // ErrWorkspaceQuotaUnavailable refuses a volume of bounded size on a daemon that cannot bound one.
