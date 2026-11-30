@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Agents\Drivers\Codex;
 
 use App\Agents\Drivers\Enums\CodexAgentFeature;
+use App\Agents\Drivers\StartConditions\JournalServerAccount;
+use App\Agents\Drivers\StartConditions\OutsideContainer;
 use App\Agents\Drivers\StartConditions\ResumedStart;
 use App\Agents\Drivers\StartConditions\TurnStart;
+use App\Agents\Exceptions\ProfileRefused;
 use App\Processes\AnyContext;
 use App\Processes\Argument;
 use App\Processes\ArgumentBuilder;
@@ -23,6 +26,10 @@ final readonly class CodexArguments extends ArgumentBuilder
 {
     public const string EXECUTABLE = 'codex';
 
+    private const int JOURNAL_STARTUP_SECONDS = 30;
+
+    private const int JOURNAL_TOOL_SECONDS = 600;
+
     protected function arguments(): array
     {
         return [
@@ -38,8 +45,44 @@ final readonly class CodexArguments extends ArgumentBuilder
             Argument::option(['-m', '{value}'], fn (DriverStart $start) => $start->model),
             Argument::option(['-c', 'model_reasoning_effort={value}'], fn (DriverStart $start) => $start->effort),
             Argument::for(new AnyContext(), $this->featuresOff()),
+            // A contained start reads the journal's server from its image's config, with the hook arguments it needs.
+            Argument::for(new OutsideContainer(new JournalServerAccount()), $this->journalServer(...)),
             Argument::option(['{value}'], fn (DriverStart $start) => $start->prompt),
         ];
+    }
+
+    /**
+     * The journal's MCP server for the start, as Claude Code's mcp.json names it: its command, its arguments and the
+     * waits of the image's own configuration.
+     *
+     * @return list<string>
+     *
+     * @throws ProfileRefused
+     */
+    private function journalServer(DriverStart $start): array
+    {
+        $server = ($start->account?->journalServer ?? throw ProfileRefused::unresolvedSetting('no journal MCP server'))
+            ->resolved();
+        $settings = [
+            'command' => self::toml($server->command),
+            'args' => self::toml($server->arguments()),
+            'startup_timeout_sec' => self::JOURNAL_STARTUP_SECONDS,
+            'tool_timeout_sec' => self::JOURNAL_TOOL_SECONDS,
+        ];
+
+        return array_merge(...array_map(
+            fn (string $key, string|int $value) => ['-c', "mcp_servers.journal.{$key}={$value}"],
+            array_keys($settings),
+            $settings,
+        ));
+    }
+
+    /**
+     * @param  string|list<string>  $value
+     */
+    private static function toml(string|array $value): string
+    {
+        return json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
     }
 
     /**
