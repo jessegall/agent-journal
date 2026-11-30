@@ -51,3 +51,28 @@ func TestTheBridgeHandsOnlyAReservedCommandsAdmission(t *testing.T) {
 		t.Fatalf("an unreserved command got %v, want ErrNotAdmitted", err)
 	}
 }
+
+func TestACustodianAnswersItsCapabilityAndAnotherIsRefused(t *testing.T) {
+	socket := filepath.Join(t.TempDir(), "custodian.sock")
+	listener, err := localsocket.Listen(socket)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = listener.Close() })
+	go func() { _ = New().Serve(listener) }()
+
+	if err := CheckCapability(socket); err != nil {
+		t.Fatalf("the custodian's own capability was refused: %v", err)
+	}
+
+	other := filepath.Join(t.TempDir(), "other.sock")
+	otherListener, err := localsocket.Listen(other)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = otherListener.Close() })
+	go ServeClaims(otherListener, NewReservations())
+	if err := CheckCapability(other); !errors.Is(err, ErrIncompatible) {
+		t.Fatalf("a socket speaking another protocol got %v, want ErrIncompatible", err)
+	}
+}

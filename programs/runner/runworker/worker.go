@@ -13,6 +13,9 @@ import (
 	"syscall"
 )
 
+// Capability names the protocol this custodian speaks; a caller that speaks another refuses to hand it a run.
+const Capability = "runworker/1"
+
 // heldOutputLimit is the most output bytes a custody keeps for callers that attach later.
 const heldOutputLimit = 1 << 20
 
@@ -71,6 +74,8 @@ func (worker *Worker) answer(connection net.Conn) {
 		_ = encoder.Encode(worker.submit(request))
 	case "attach":
 		worker.attach(request.RunID, encoder)
+	case "capability":
+		_ = encoder.Encode(Reply{State: Capability})
 	case "handover":
 		_ = encoder.Encode(Reply{RunID: request.RunID, Refusal: "handover is switched off"})
 	default:

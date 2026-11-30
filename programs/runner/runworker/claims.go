@@ -68,3 +68,28 @@ func ClaimAdmission(socket string, request ClaimRequest) (string, error) {
 	}
 	return reply.AdmissionID, nil
 }
+
+// ErrIncompatible is returned when the custodian at a socket speaks another protocol than this caller.
+var ErrIncompatible = errors.New("the run custodian speaks another protocol")
+
+// CheckCapability asks the custodian at the socket which protocol it speaks and refuses any but this one's.
+func CheckCapability(socket string) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	connection, err := localsocket.Dial(ctx, net.Dialer{}, socket)
+	if err != nil {
+		return err
+	}
+	defer connection.Close()
+	if err := json.NewEncoder(connection).Encode(Request{Operation: "capability"}); err != nil {
+		return err
+	}
+	var reply Reply
+	if err := json.NewDecoder(connection).Decode(&reply); err != nil {
+		return err
+	}
+	if reply.State != Capability {
+		return ErrIncompatible
+	}
+	return nil
+}

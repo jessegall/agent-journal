@@ -128,7 +128,8 @@ check_protected_start() {
 # Root owns what a session must not change: the start programs, the relays and the shell bridge.
 check_protected_files() {
     local protected
-    for protected in bin/journal-init bin/journal-exec bin/journal-shell bin/journal-hook bin/journal-mcp shell/bash; do
+    for protected in bin/journal-init bin/journal-exec bin/journal-shell bin/journal-hook bin/journal-mcp \
+        bin/journal-runworker shell/bash; do
         run_in_image stat -c '%U:%G %a' "/opt/journal/$protected" | grep -qx 'root:root 555'
     done
 }
@@ -136,6 +137,8 @@ check_protected_files() {
 # The tools user shares the workspace through its group, and a new history volume belongs to the account's user.
 check_folders() {
     run_in_image stat -c '%u:%g %a' /workspace | grep -qx '10001:10010 2770'
+    run_in_image stat -c '%u:%g %a' /run/journal-runworker | grep -qx '10004:10004 700'
+    run_in_image stat -c '%u:%g %a' /var/lib/journal-runworker | grep -qx '10004:10004 700'
     run_in_image --mount=type=volume,target=/home/journal/.account/projects stat \
         -c '%u:%g %a' /home/journal/.account/projects | grep -qx '10001:10001 700'
 }

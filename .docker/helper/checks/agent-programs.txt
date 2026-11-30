@@ -4,4 +4,5 @@
 /opt/journal/bin/journal-init
 /opt/journal/bin/journal-exec
 /opt/journal/bin/journal-shell
+/opt/journal/bin/journal-runworker
 /opt/journal/shell/bash
