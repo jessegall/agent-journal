@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Messages\Contracts;
 
 use App\Messages\Enums\ReaderAction;
-use App\Models\Messages\Message;
 use App\Support\ActorReference;
 
 /**
@@ -14,7 +13,7 @@ use App\Support\ActorReference;
 interface MessageReaderPolicy
 {
     /**
-     * The reader's authorized answer to its first read of the message.
+     * The reader's authorized answer to its first read of a message, which its profile or role alone decides.
      */
-    public function actionFor(ActorReference $reader, Message $message): ReaderAction;
+    public function actionFor(ActorReference $reader): ReaderAction;
 }

@@ -6,7 +6,6 @@ namespace Tests\Fixtures\Communication;
 
 use App\Messages\Contracts\MessageReaderPolicy;
 use App\Messages\Enums\ReaderAction;
-use App\Models\Messages\Message;
 use App\Support\ActorReference;
 
 /**
@@ -19,7 +18,7 @@ final readonly class ReaderActions implements MessageReaderPolicy
      */
     public function __construct(private ReaderAction $otherwise, private array $actionsByActor = []) {}
 
-    public function actionFor(ActorReference $reader, Message $message): ReaderAction
+    public function actionFor(ActorReference $reader): ReaderAction
     {
         return $this->actionsByActor[$reader->text()] ?? $this->otherwise;
     }

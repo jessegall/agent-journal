@@ -6,7 +6,6 @@ namespace App\Messages;
 
 use App\Messages\Contracts\MessageReaderPolicy as MessageReaderPolicyContract;
 use App\Messages\Enums\ReaderAction;
-use App\Models\Messages\Message;
 use App\Support\ActorReference;
 
 /**
@@ -17,7 +16,7 @@ final readonly class MessageReaderPolicy implements MessageReaderPolicyContract
 {
     public function __construct(private ReaderWorkProfiles $profiles) {}
 
-    public function actionFor(ActorReference $reader, Message $message): ReaderAction
+    public function actionFor(ActorReference $reader): ReaderAction
     {
         return $this->profiles->actionFor($reader);
     }

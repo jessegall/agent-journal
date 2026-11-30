@@ -25,6 +25,6 @@ final readonly class MessageWorkAccess
 
         return InboxMember::isAttached($message->inbox_id, $actor)
             && MessageReadEntry::findOfReader($message, $reader) !== null
-            && $this->policy->actionFor($actor, $message) === $action;
+            && $this->policy->actionFor($actor) === $action;
     }
 }

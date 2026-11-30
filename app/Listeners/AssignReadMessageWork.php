@@ -12,7 +12,6 @@ use App\Messages\Commands\HandleMessageRead\HandleMessageReadCommand;
 use App\Messages\Contracts\MessageReaderPolicy;
 use App\Messages\Enums\ReaderAction;
 use App\Messages\ReadActorCommands;
-use App\Models\Messages\Message;
 use Generator;
 
 /**
@@ -29,8 +28,7 @@ final readonly class AssignReadMessageWork implements TransactionAnswerListener
      */
     public function handle(MessageRead $read): Generator
     {
-        $message = Message::query()->findOrFail($read->messageId);
-        $action = $this->policy->actionFor($read->reader, $message);
+        $action = $this->policy->actionFor($read->reader);
 
         if ($action === ReaderAction::Observe) {
             return;
