@@ -37,7 +37,9 @@ func AskJournal(grant client.StartGrant, driver string, generation int) func(con
 			return Reply{}, err
 		}
 
-		return Reply{Stdout: answer.Stdout, Stderr: answer.Stderr, ExitCode: answer.ExitCode}, nil
+		return Reply{
+			Stdout: answer.Stdout, Stderr: answer.Stderr, ExitCode: answer.ExitCode, Reservation: answer.Reservation,
+		}, nil
 	}
 }
 

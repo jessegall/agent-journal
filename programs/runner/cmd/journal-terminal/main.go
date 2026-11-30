@@ -7,6 +7,8 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"journal-runner/localsocket"
+	"journal-runner/runworker"
 	"net/http"
 	"os"
 	"os/signal"
@@ -143,12 +145,35 @@ func start(
 	if !granted {
 		return 1, hookadapter.ErrNoGrant
 	}
+	reservations := runworker.NewReservations()
 	gate, err := hookadapter.Listen(session.RunFolder())
 	if err != nil {
 		return 1, err
 	}
 	defer gate.Close()
-	go hookadapter.Serve(gate, forwardHooks(grant))
+	go hookadapter.Serve(gate, forwardHooks(grant, reservations))
+	bridgeSocket := filepath.Join(session.RunFolder(), "bridge.sock")
+	bridge, err := localsocket.Listen(bridgeSocket)
+	if err != nil {
+		return 1, err
+	}
+	defer bridge.Close()
+	go runworker.ServeClaims(bridge, reservations)
+	custodianSocket := filepath.Join(session.RunFolder(), "custodian.sock")
+	custodian, err := localsocket.Listen(custodianSocket)
+	if err != nil {
+		return 1, err
+	}
+	defer custodian.Close()
+	// Timed runs are owned here, so a run outlives the tool call that started it.
+	go func() { _ = runworker.New().Serve(custodian) }()
+	shell, err := bridgeShell()
+	if err != nil {
+		return 1, err
+	}
+	// The driver's shell is the bridge: it runs only what the journal admitted and reserved for the call.
+	prepared.Command.Env = append(prepared.Command.Env,
+		"JOURNAL_BRIDGE_SOCKET="+bridgeSocket, "JOURNAL_RUN_CUSTODIAN="+custodianSocket, "CLAUDE_CODE_SHELL="+shell, "SHELL="+shell)
 
 	kept := localsession.KeptFiles{StateFolder: state.Folder, BindingID: binding.BindingID}
 	if len(prepared.KeptFiles) > 0 && !kept.HoldsAny() {
@@ -214,10 +239,31 @@ func environmentOf(environment []string) func(string) (string, bool) {
 	}
 }
 
-func forwardHooks(grant client.StartGrant) func(context.Context, string, []byte) (hookadapter.Reply, error) {
+// forwardHooks asks the journal and, for an admitted shell call, registers what the bridge may run before the driver
+// reads the reply; a reservation that cannot be kept refuses the call, so nothing runs unadmitted.
+func forwardHooks(
+	grant client.StartGrant,
+	reservations *runworker.Reservations,
+) func(context.Context, string, []byte) (hookadapter.Reply, error) {
 	return func(ctx context.Context, driver string, native []byte) (hookadapter.Reply, error) {
-		return hookadapter.AskJournal(grant, driver, firstProcessGeneration)(ctx, native)
+		reply, err := hookadapter.AskJournal(grant, driver, firstProcessGeneration)(ctx, native)
+		if err != nil || reply.Reservation == nil {
+			return reply, err
+		}
+		if err := reservations.Reserve(*reply.Reservation); err != nil {
+			return hookadapter.Reply{Stderr: "journal-shell: " + err.Error() + "\n", ExitCode: 2}, nil
+		}
+		return reply, nil
 	}
+}
+
+// bridgeShell is the journal-shell installed beside this program, which a host session gives its driver as its shell.
+func bridgeShell() (string, error) {
+	self, err := os.Executable()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(filepath.Dir(self), "journal-shell"), nil
 }
 
 func windowSize(input *os.File) (hostapi.TerminalSize, error) {

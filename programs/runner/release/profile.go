@@ -46,6 +46,7 @@ var RemoteProject = Profile{
 		{Name: "bin/" + ProgramName, Source: GoProgram{Package: "./cmd/journal-runner"}, Executable: true},
 		{Name: "bin/journal", Source: GoProgram{Package: "./cmd/journal"}, Executable: true},
 		{Name: "bin/journal-terminal", Source: GoProgram{Package: "./cmd/journal-terminal"}, Executable: true},
+		{Name: "bin/journal-shell", Source: GoProgram{Package: "./cmd/journal-shell"}, Executable: true},
 		{Name: "bin/journal-hook", Source: GoProgram{Package: "./cmd/journal-hook"}, Executable: true},
 		{Name: "bin/journal-mcp", Source: GoProgram{Package: "./cmd/journal-mcp"}, Executable: true},
 		{Name: "bin/journal-account", Source: GoProgram{Package: "./cmd/journal-account"}, Executable: true},

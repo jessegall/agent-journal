@@ -45,10 +45,6 @@ final class MandatoryAdmissionTest extends TestCase
 {
     use CommittedHookStack;
 
-    private const string ADMITTED_LINE = 'journal process run --admission %s';
-
-    private const string NO_REWRITE = 'cannot take a rewritten command line';
-
     private const string NO_RUNTIME = 'no runtime';
 
     private const string IMAGE = 'journal-runner@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
@@ -63,13 +59,16 @@ final class MandatoryAdmissionTest extends TestCase
         $this->app->instance(ShellAdmission::class, $this->admissions);
     }
 
-    public function test_an_admitted_line_reaches_the_agent_as_the_supervised_runners_line(): void
+    public function test_an_admitted_line_is_allowed_with_the_bridges_reservation_for_its_exact_command(): void
     {
         $answer = $this->answerShell('git status');
 
-        $this->assertSame(AnswerType::Rewrite, $answer->decision->answerType());
         $run = ProcessRun::query()->withoutGlobalScopes()->sole();
-        $this->assertSame(sprintf(self::ADMITTED_LINE, $run->id), $answer->decision->replacementLine());
+        $reservation = $answer->reservation->get();
+        $this->assertSame(
+            [AnswerType::Allow, $run->id, 'git status'],
+            [$answer->decision->answerType(), $reservation->admissionId, $reservation->command],
+        );
     }
 
     public function test_an_allowed_line_cannot_skip_the_admission(): void
@@ -157,15 +156,18 @@ final class MandatoryAdmissionTest extends TestCase
         );
     }
 
-    public function test_a_program_that_cannot_take_a_rewrite_and_a_session_without_a_runtime_are_refused(): void
+    public function test_a_program_that_cannot_take_a_rewrite_is_admitted_through_the_bridge_too(): void
     {
         $driver = $this->answerShell('git status', RewriteSupport::NeedsApproval);
-        $this->callAs('call-2');
+
+        $this->assertSame([AnswerType::Allow, true], [$driver->decision->answerType(), $driver->reservation->isDefined()]);
+    }
+
+    public function test_a_session_without_a_runtime_is_refused(): void
+    {
         AgentRuntime::query()->delete();
         $session = $this->answerShell('git status');
 
-        $this->assertStringStartsWith('runner-unavailable: ', TestText::words($driver->decision->refusalReason()));
-        $this->assertStringContainsString(self::NO_REWRITE, TestText::words($driver->decision->refusalReason()));
         $this->assertStringContainsString(self::NO_RUNTIME, TestText::words($session->decision->refusalReason()));
         $this->assertSame([], $this->admissions->lines);
     }

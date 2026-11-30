@@ -8,8 +8,10 @@ package main
 import (
 	"context"
 	"fmt"
+	"journal-runner/runworker"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 
 	"golang.org/x/term"
@@ -43,6 +45,10 @@ func run() int {
 		fmt.Fprintln(os.Stderr, "journal-shell: the working folder is unknown:", err)
 
 		return 2
+	}
+
+	if socket := os.Getenv("JOURNAL_BRIDGE_SOCKET"); socket != "" {
+		return runAdmitted(socket, command, folder)
 	}
 
 	request := executor.Request{Command: command, Cwd: folder}
@@ -115,4 +121,29 @@ func terminalSize(input int) (uint16, uint16) {
 	}
 
 	return uint16(cols), uint16(rows)
+}
+
+// runAdmitted is the host bridge: it claims the admission the journal reserved for this exact command and folder,
+// then becomes the journal's supervised run of it, so the terminal, signals and exit code are the run's own. A
+// command nothing reserved never runs.
+func runAdmitted(socket string, command string, folder string) int {
+	admission, err := runworker.ClaimAdmission(socket, runworker.ClaimRequest{Command: command, Cwd: folder, Dialect: "bash"})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "journal-shell:", err)
+
+		return 126
+	}
+
+	self, err := os.Executable()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "journal-shell:", err)
+
+		return 126
+	}
+
+	journal := filepath.Join(filepath.Dir(self), "journal")
+	err = syscall.Exec(journal, []string{journal, "process", "run", "--admission", admission}, os.Environ())
+	fmt.Fprintln(os.Stderr, "journal-shell: the journal could not run the admitted command:", err)
+
+	return 126
 }

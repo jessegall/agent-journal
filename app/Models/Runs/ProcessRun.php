@@ -16,6 +16,7 @@ use App\Events\Processes\ProcessRunOutlasted;
 use App\Events\Processes\ProcessRunStopped;
 use App\Events\Processes\ProcessRunUpdateCounted;
 use App\Models\Access\User;
+use App\Models\Support\Accessor;
 use App\Models\Support\BelongsToOneActor;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectMembership;
@@ -35,6 +36,7 @@ use App\Values\RunAdmission;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -63,6 +65,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $wait_veto_node
  * @property string $wait_veto_reason
  * @property int $foreground_seconds
+ * @property-read int $foreground_seconds_left
  * @property CarbonImmutable|null $consumed_at
  * @property CarbonImmutable|null $heartbeat_at
  * @property CarbonImmutable|null $shown_at
@@ -456,6 +459,20 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
         }
 
         return [];
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * How many seconds of its foreground wait are left, counted from its real start; the whole wait before it starts.
+     *
+     * @return Attribute<int, never>
+     */
+    protected function foregroundSecondsLeft(): Attribute
+    {
+        return Accessor::get(fn (): int => $this->started_at === null
+            ? $this->foreground_seconds
+            : max(0, $this->foreground_seconds - (int) $this->started_at->diffInSeconds(CarbonImmutable::now())));
     }
 
     // ----------[ Relations ]----------

@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"journal-runner/runworker"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -28,7 +29,7 @@ func TestTheTerminalForwardsItsHookWithTheStartGrant(t *testing.T) {
 	if !ok {
 		t.Fatal("the start environment did not provide a grant")
 	}
-	_, err := forwardHooks(grant)(t.Context(), driver, []byte("{}"))
+	_, err := forwardHooks(grant, runworker.NewReservations())(t.Context(), driver, []byte("{}"))
 	if !errors.Is(err, client.ErrRefused) {
 		t.Fatalf("the journal's refusal was returned as %v", err)
 	}

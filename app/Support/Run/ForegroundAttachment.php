@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Run;
+
+use App\Api\Processes\ProcessApi;
+use App\Values\CommandReport;
+
+/**
+ * The tool call's wait on a run the host's custodian owns, until its end or its foreground deadline from its real
+ * start: an end answers the run's output and exit code, the deadline moves it on under its number with a preview.
+ */
+final readonly class ForegroundAttachment
+{
+    public const string CUSTODIAN_VARIABLE = 'JOURNAL_RUN_CUSTODIAN';
+
+    private const int PREVIEW_LINES = 20;
+
+    private const int PREVIEW_BYTES = 4096;
+
+    public function __construct(private ProcessApi $processes, private RunCustodian $custodian) {}
+
+    public function report(FetchedAdmission $admission): CommandReport
+    {
+        $this->custodian->submit($admission->runId, $this->supervisorEntry($admission->runId));
+        $progress = $this->processes->readRunProgress($admission->runId);
+
+        if (! $progress->isTimed) {
+            return $this->custodian->awaitEnd($admission->runId)->report();
+        }
+
+        return $this->custodian->awaitEndWithin($admission->runId, $progress->foregroundSecondsLeft)
+            ->map(fn (CustodianEnd $end) => $end->report())
+            ->getOrCall(fn () => $this->moveOn($admission->runId));
+    }
+
+    private function moveOn(string $runId): CommandReport
+    {
+        $number = $this->processes->moveOutput($runId)->number;
+
+        if ($number === null) {
+            return $this->custodian->awaitEnd($runId)->report();
+        }
+
+        $tail = $this->processes->readOutputTail($runId, lines: self::PREVIEW_LINES)->text;
+        $preview = substr($tail, -self::PREVIEW_BYTES);
+
+        return CommandReport::ending(0)
+            ->output(addcslashes($preview, "\0..\10\13..\37\177"))
+            ->line("Still running as output {$number}.");
+    }
+
+    /**
+     * The same run's plain supervisor, which the custodian starts without the custodian in its environment.
+     *
+     * @return list<string>
+     */
+    private function supervisorEntry(string $runId): array
+    {
+        return [
+            PHP_BINARY,
+            base_path('artisan'),
+            'process:run',
+            '--admission',
+            $runId,
+        ];
+    }
+}

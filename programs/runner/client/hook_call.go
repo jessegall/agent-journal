@@ -19,6 +19,18 @@ type HookReply struct {
 	Stdout   string `json:"stdout"`
 	Stderr   string `json:"stderr"`
 	ExitCode int    `json:"exitCode"`
+	// Reservation is what the shell bridge may run for an admitted shell call, registered before the reply is given.
+	Reservation *BridgeReservation `json:"reservation,omitempty"`
+}
+
+// BridgeReservation binds an admission to the exact command the driver runs, its folder, its dialect and the native
+// call that asked (App\Access\Values\BridgeReservation).
+type BridgeReservation struct {
+	AdmissionID string `json:"admission_id"`
+	Command     string `json:"command"`
+	Cwd         string `json:"cwd"`
+	Dialect     string `json:"dialect"`
+	CallID      string `json:"call_id"`
 }
 
 // ErrHookReplyMalformed is returned for an answer that is not the journal's reply to a hook.

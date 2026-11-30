@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"os"
 	"slices"
+
+	"journal-runner/client"
 )
 
 // Reply is what the provider reads back: the hook's standard output, standard error and exit code.
@@ -14,6 +16,8 @@ type Reply struct {
 	Stdout   string `json:"stdout"`
 	Stderr   string `json:"stderr"`
 	ExitCode int    `json:"exitCode"`
+	// Reservation is kept by whoever serves the hook, never shown to the provider.
+	Reservation *client.BridgeReservation `json:"-"`
 }
 
 // Adapter answers one hook call of one runtime.

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Access;
 
 use App\Access\Contracts\ShellAdmission;
+use App\Access\Values\BridgeReservation;
 use App\Agents\Drivers\Capabilities\DriverCapabilities;
 use App\CommandRules\Enums\AdmissionRefusalCode;
 use App\Exceptions\StackTargetRefused;
@@ -45,12 +46,6 @@ final readonly class HookShellAdmission implements HookDecider
         }
 
         $isContained = $this->runsInItsOwnContainer();
-
-        if (! $isContained && ! $capabilities->rewrites->canRewrite()) {
-            $limit = AgentText::of('core.shell.needs_approval');
-
-            return $answer->replacedBy($this, $this->runnerUnavailable($limit), $stackBefore);
-        }
 
         try {
             $folder = $this->runtimes->folderOf($this->access->target()->sessionId);
@@ -112,9 +107,16 @@ final readonly class HookShellAdmission implements HookDecider
             return $answer->replacedBy($this, Decision::deny($refusal->message()), $stackBefore);
         }
 
-        $runnerLine = "journal process run --admission {$admission->runId()}";
+        // The driver runs its own line; the bridge's shell claims this reservation and runs only the admitted plan.
+        $reservation = new BridgeReservation(
+            $admission->runId(),
+            $input->command->source,
+            $context->workingFolder,
+            $dialect->value,
+            $input->hook->hookId,
+        );
 
-        return $answer->replacedBy($this, Decision::rewrite($runnerLine), $answer->stack);
+        return $answer->replacedBy($this, Decision::allow(), $answer->stack)->withReservation($reservation);
     }
 
     /**

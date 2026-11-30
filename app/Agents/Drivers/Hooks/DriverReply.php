@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Agents\Drivers\Hooks;
 
+use App\Access\Values\BridgeReservation;
 use App\Exceptions\DriverReplyMalformed;
 use App\Hooks\Enums\AnswerType;
 use App\Support\Storage\RecordedAnswer;
 use JsonException;
 use JsonSerializable;
+use PhpOption\None;
+use PhpOption\Option;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 use TypeError;
@@ -22,11 +25,31 @@ final readonly class DriverReply implements JsonSerializable
 
     private const int BLOCKING_EXIT = 2;
 
+    /**
+     * What the shell bridge may run for an admitted shell call, which the hook registers with the local runner before
+     * it answers the driver; none for any other reply.
+     *
+     * @var Option<BridgeReservation>
+     */
+    public Option $reservation;
+
     public function __construct(
         public string $stdout,
         public string $stderr,
         public int $exitCode,
-    ) {}
+    ) {
+        $this->reservation = None::create();
+    }
+
+    /**
+     * The same reply carrying the reservation the answer made, if it made one.
+     *
+     * @param  Option<BridgeReservation>  $reservation
+     */
+    public function carrying(Option $reservation): self
+    {
+        return clone ($this, ['reservation' => $reservation]);
+    }
 
     public static function fromRecorded(RecordedAnswer $answer): self
     {
@@ -74,15 +97,20 @@ final readonly class DriverReply implements JsonSerializable
     }
 
     /**
-     * @return array{stdout: string, stderr: string, exitCode: int}
+     * @return array{stdout: string, stderr: string, exitCode: int, reservation?: BridgeReservation}
      */
     public function jsonSerialize(): array
     {
-        return [
+        $reply = [
             'stdout' => $this->stdout,
             'stderr' => $this->stderr,
             'exitCode' => $this->exitCode,
         ];
+
+        return $this->reservation->map(fn (BridgeReservation $reservation) => [
+            ...$reply,
+            'reservation' => $reservation,
+        ])->getOrElse($reply);
     }
 
     public function recordedAs(AnswerType $type): RecordedAnswer

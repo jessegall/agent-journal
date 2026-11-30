@@ -146,6 +146,19 @@ final readonly class ProcessApi
         ]));
     }
 
+    public function readRunProgress(string $processRun): RunProgress
+    {
+        return $this->sender->send(ReadRunProgressPayload::from(['processRun' => $processRun]));
+    }
+
+    public function moveOutput(string $processRun): MovedOutput
+    {
+        return $this->sender->send(MoveOutputPayload::from([
+            'processRun' => $processRun,
+            'requestKey' => new CallKey("move-{$processRun}"),
+        ]));
+    }
+
     public function readOutputSummary(
         string $processRun,
     ): OutputSummary {
