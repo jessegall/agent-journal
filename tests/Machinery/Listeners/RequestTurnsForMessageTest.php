@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tests\Machinery\Listeners;
 
 use App\Agents\Drivers\Enums\DriverOperation;
+use App\Agents\Drivers\Enums\PauseReason;
 use App\Listeners\RequestTurnsForMessage;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
+use App\Models\Agents\AgentRuntime;
 use App\Models\Drivers\DriverRequest;
 use Tests\Support\Agents\OpensLedgerRuntimes;
 use Tests\Support\CommitsHookRows;
@@ -50,6 +52,29 @@ final class RequestTurnsForMessageTest extends TestCase
         $this->journal->asOwner(new SendMessageCommand($this->journal->sharedInboxOf('Owner', 'Driven agent 1')->id, 'Ready?'));
 
         $this->journal->assertResult([true, $opened->sessionId], [$this->wakesAsked() > $before, $opened->sessionId]);
+    }
+
+    public function test_a_persons_message_releases_an_interrupt_but_not_a_hold_that_needs_attention(): void
+    {
+        [, $interrupted] = $this->openRuntime();
+        [, $needingAttention] = $this->openRuntime();
+        $this->journal->sharedInbox('Owner', 'Driven agent 1')->sharedInbox('Owner', 'Driven agent 2');
+        $this->runtimeOf($interrupted->sessionId)->pauseFor(PauseReason::Interrupted);
+        $this->runtimeOf($needingAttention->sessionId)->pauseFor(PauseReason::NeedsAttention);
+
+        foreach (['Driven agent 1', 'Driven agent 2'] as $agent) {
+            $this->journal->asOwner(new SendMessageCommand($this->journal->sharedInboxOf('Owner', $agent)->id, 'Go on'));
+        }
+
+        $this->assertSame([PauseReason::None, PauseReason::NeedsAttention], [
+            $this->runtimeOf($interrupted->sessionId)->pause_reason,
+            $this->runtimeOf($needingAttention->sessionId)->pause_reason,
+        ]);
+    }
+
+    private function runtimeOf(string $sessionId): AgentRuntime
+    {
+        return AgentRuntime::query()->ofAgentSession($sessionId)->sole();
     }
 
     private function wakesAsked(): int

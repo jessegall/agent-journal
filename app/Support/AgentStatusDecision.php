@@ -192,7 +192,10 @@ final class AgentStatusDecision
             default => SessionActivityStatus::Idle,
         };
 
-        return self::labelled($state, $copy->label, $evidence, $copy->actions, null, $copy->reason);
+        // A held session can still be ended, whatever the hold waits on.
+        $actions = $evidence->canStop ? [StatusAction::of(StatusActionType::Stop), ...$copy->actions] : $copy->actions;
+
+        return self::labelled($state, $copy->label, $evidence, $actions, null, $copy->reason);
     }
 
     // A live session: its supervised start, its runtime's fresh activity, or unknown when neither can say.

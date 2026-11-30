@@ -41,6 +41,7 @@ use App\Models\Drivers\RetryAttempt;
 use App\Models\Hosts\HostInstruction;
 use App\Models\Hosts\HostProcess;
 use App\Processes\Enums\RuntimeActivity;
+use App\Sessions\Commands\ResumeAgent\ResumeAgentCommand;
 use App\Sessions\OpenedRuntime;
 use App\Support\StackTransaction;
 use App\Time\Contracts\Sleeper;
@@ -225,6 +226,30 @@ final class OpenHeadlessTurnTest extends TestCase
         $this->journal->service(DriverCatalogue::class)->forRuntime($runtime)->continueAgent($runtime);
 
         $this->journal->assertResult(2, $this->turnCount($opened->runtimeId));
+    }
+
+    public function test_work_that_waited_while_stop_held_the_agent_opens_once_the_hold_is_released(): void
+    {
+        $opened = $this->runtimeOnItsFirstTurn();
+        $runtime = AgentRuntime::query()->whereKey($opened->runtimeId)->sole();
+        $runtime->pauseFor(PauseReason::Interrupted);
+        $this->journal->asOwner(new DeliverAgentCommand(
+            $this->journal->agentCalled('Driven')->id,
+            $opened->sessionId,
+            'second',
+            [new MessageTextData('And then: pwd.')],
+        ));
+        $this->endFirstTurn($opened);
+        $heldTurns = $this->turnCount($opened->runtimeId);
+
+        $this->journal->asOwner(new ResumeAgentCommand(
+            $this->journal->agentCalled('Driven')->id,
+            $opened->sessionId,
+            PauseReason::Interrupted,
+            'carry on',
+        ));
+
+        $this->journal->assertResult([1, 2], [$heldTurns, $this->turnCount($opened->runtimeId)]);
     }
 
     /**

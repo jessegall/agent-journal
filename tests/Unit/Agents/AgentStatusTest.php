@@ -284,6 +284,31 @@ final class AgentStatusTest extends TestCase
         $this->assertSame(HoldText::of(PauseReason::OnboardingRequired, hasTerminal: false)->reason, $status->reason);
     }
 
+    public function test_a_held_session_offers_end_session_only_when_it_can_be_stopped(): void
+    {
+        $held = self::runtime(RuntimeActivity::Idle, PauseReason::Interrupted);
+        $stoppable = new AgentEvidence(
+            false,
+            self::SESSION,
+            SessionStatus::Active,
+            SessionProcessStatus::Running,
+            $held,
+            true,
+            null,
+            null,
+            null,
+            false,
+            canStop: true
+        );
+
+        $types = fn (AgentEvidence $evidence) => array_map(
+            fn (StatusAction $action) => $action->type,
+            AgentStatusDecision::of($evidence, self::operators(false))->actions,
+        );
+
+        $this->assertSame([[StatusActionType::Stop], []], [$types($stoppable), $types(self::live($held))]);
+    }
+
     /**
      * A turn request nobody knows the end of carried nothing of its own, so it does not leave the session
      * on Status unknown; an uncertain delivery still does, until a user settles it.
