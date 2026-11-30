@@ -15,6 +15,7 @@ use App\Events\Sessions\AgentProjectChangeCancelled;
 use App\Events\Sessions\AgentProjectChangeFailed;
 use App\Events\Sessions\AgentProjectChangeReplaced;
 use App\Events\Sessions\AgentProjectChangeRequested;
+use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
@@ -22,6 +23,7 @@ use App\Projects\Values\ProjectWorkspace;
 use App\Records\Contracts\ReadableModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
@@ -41,6 +43,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property AgentProjectChangeStage $stage
  * @property string|null $failure_reason
  * @property string|null $target_label
+ * @property-read ProjectAccessEdit $edit
  */
 final class AgentProjectChange extends JournalModel implements ReadableModel
 {
@@ -160,28 +163,6 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
         return $this->session()->ended()->exists();
     }
 
-    // ----------[ Transformers ]----------
-
-    public function edit(): ProjectAccessEdit
-    {
-        if ($this->access->isOff()) {
-            return ProjectAccessEdit::remove($this->project_id);
-        }
-
-        assert($this->environment_id !== null);
-        assert($this->source_type !== null);
-        assert($this->source_id !== null);
-        assert($this->workspace_mode !== null);
-
-        return ProjectAccessEdit::grant(new ProjectWorkspace(
-            $this->project_id,
-            $this->environment_id,
-            $this->source_type,
-            $this->source_id,
-            $this->workspace_mode,
-        ), $this->access);
-    }
-
     // ----------[ Answers ]----------
 
     /**
@@ -196,6 +177,35 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
         return $this->access->isOff()
             ? "{$this->target_label} is turned off once its session ends"
             : "{$this->target_label} becomes {$this->access->phrase()} once its session ends";
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * The owner's edit this row records: off for the project, or the access and the workspace it names.
+     *
+     * @return Attribute<ProjectAccessEdit, never>
+     */
+    protected function edit(): Attribute
+    {
+        return Accessor::get(function (): ProjectAccessEdit {
+            if ($this->access->isOff()) {
+                return ProjectAccessEdit::remove($this->project_id);
+            }
+
+            assert($this->environment_id !== null);
+            assert($this->source_type !== null);
+            assert($this->source_id !== null);
+            assert($this->workspace_mode !== null);
+
+            return ProjectAccessEdit::grant(new ProjectWorkspace(
+                $this->project_id,
+                $this->environment_id,
+                $this->source_type,
+                $this->source_id,
+                $this->workspace_mode,
+            ), $this->access);
+        });
     }
 
     // ----------[ Relations ]----------
@@ -278,11 +288,13 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
     }
 
     /**
-     * The latest edit of the agent's access to the project, whatever its stage.
+     * Whether the latest edit of the agent's access to the project failed, so the owner's choice is still to apply.
      */
-    public static function findLatestOfAgentIn(string $agentId, string $projectId): self|null
+    public static function hasFailedLatestOfAgentIn(string $agentId, string $projectId): bool
     {
-        return self::query()->ofAgent($agentId)->inProject($projectId)->orderByDesc('id')->first();
+        $latest = self::query()->ofAgent($agentId)->inProject($projectId)->newestFirst()->first();
+
+        return $latest !== null && $latest->isFailed();
     }
 
     /**
@@ -293,7 +305,7 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
         return array_values(self::query()
             ->pending()
             ->awaiting($sessionId)
-            ->orderBy('id')
+            ->oldestFirst()
             ->limit(self::PROJECTS_PER_AGENT_LIMIT)
             ->get()
             ->all());
@@ -364,6 +376,24 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
             ->orderByRaw('(agent_project_changes.stage = ?) DESC', [AgentProjectChangeStage::Pending->value])
             ->orderByDesc('agent_project_changes.created_at')
             ->orderByDesc('agent_project_changes.id');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('id');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestFirst(Builder $query): void
+    {
+        $query->orderBy('id');
     }
 
     /**

@@ -106,7 +106,7 @@ final class RecordAccountNoticeTest extends TestCase
 
     private function section(): AccountNoticesData
     {
-        return $this->app->make(AccountNoticesSection::class)->read(SlotContext::nothing());
+        return $this->app->make(AccountNoticesSection::class)->read(SlotContext::nothing())->props;
     }
 
     private function refusedStart(Agent $agent): void

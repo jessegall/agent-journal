@@ -80,9 +80,8 @@ final readonly class AgentProjectService
         $this->assertContained($agent, $active);
         $grant = AgentProjectGrant::findOneOfAgentIn($agent->id, $edit->projectId);
         $waiting = AgentProjectChange::findLockedOpenOfAgentIn($agent->id, $edit->projectId);
-        $failed = AgentProjectChange::findLatestOfAgentIn($agent->id, $edit->projectId)?->isFailed() === true;
-
-        $isWaitingAlready = $waiting?->edit()->equals($edit) === true;
+        $failed = AgentProjectChange::hasFailedLatestOfAgentIn($agent->id, $edit->projectId);
+        $isWaitingAlready = $waiting !== null && $waiting->edit->equals($edit);
 
         if ($isWaitingAlready || ($waiting === null && ! $failed && $edit->matches($grant))) {
             throw AgentProjectChangeRefused::unchanged($agent->name);
@@ -92,7 +91,7 @@ final readonly class AgentProjectService
         $effective = ProjectAccessSetting::ofGrant($grant);
 
         if ($edit->matches($grant)) {
-            $this->withdraw($agent, $edit, $waiting);
+            $this->cancelWaiting($agent, $edit, $waiting);
 
             return $this->receipt($agent, $edit, $effective, AgentProjectOutcome::Cancelled, false);
         }
@@ -140,7 +139,7 @@ final readonly class AgentProjectService
             return;
         }
 
-        $edit = $change->edit();
+        $edit = $change->edit;
 
         if ($edit->workspace === null) {
             $this->remove($agent, $edit->projectId, $caller);
@@ -157,7 +156,7 @@ final readonly class AgentProjectService
      * Takes back the waiting edit, or the failed one when none waits, as the owner set the project back to the
      * access the agent holds.
      */
-    private function withdraw(Agent $agent, ProjectAccessEdit $edit, AgentProjectChange|null $waiting): void
+    private function cancelWaiting(Agent $agent, ProjectAccessEdit $edit, AgentProjectChange|null $waiting): void
     {
         if ($waiting !== null) {
             $waiting->cancel();
