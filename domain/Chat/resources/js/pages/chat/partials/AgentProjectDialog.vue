@@ -24,7 +24,6 @@ const drafts = ref<Record<string, Setting>>({});
 const sentProject = ref<string | null>(null);
 const location = shallowRef<ProjectLocationData | null>(null);
 const mode = ref<"direct" | "worktree" | null>(null);
-const writesDirectly = ref(false);
 const added = ref<"read_only" | "writable">("read_only");
 const change = useAgentProject();
 
@@ -58,7 +57,7 @@ function statusLine(row: Row): string | null {
 function rowChoice(row: Row, setting: Setting): AccessChoice | null {
   if (setting === "off") return { project: row.projectId, access: "off" };
   if (row.place === null) return null;
-  return { project: row.projectId, access: setting, place: row.place, writes: setting === "writable" };
+  return { project: row.projectId, access: setting, place: row.place };
 }
 
 function saveRow(row: Row, setting: Setting): void {
@@ -74,9 +73,6 @@ const addReason = computed(() => {
   if (place.refusal !== null) return place.refusal;
   if (mode.value === "worktree" && !place.hasWorktree) return place.worktreeRefusal ?? "Worktree is unavailable.";
   if (mode.value === null) return "Choose how the agent works in the project's files.";
-  if (added.value === "writable" && mode.value === "direct" && !writesDirectly.value) {
-    return "Allow writes to use the project files.";
-  }
   return null;
 });
 
@@ -88,11 +84,10 @@ function addProject(): void {
     project: null,
     access: added.value,
     place: `${place.sourceType}:${place.sourceId}:${mode.value}`,
-    writes: added.value === "writable" && writesDirectly.value,
   }, () => emit("close"), refreshSeen);
 }
 
-watch([mode, writesDirectly, added, location], change.forget, { flush: "sync" });
+watch([mode, added, location], change.forget, { flush: "sync" });
 
 function close(): void {
   if (!change.pending.value) emit("close");
@@ -160,7 +155,7 @@ function refreshSeen(): void {
       <template v-if="location !== null">
         <FilesChoice
           v-model:mode="mode"
-          v-model:writes-directly="writesDirectly"
+          :asks-writes="false"
           :location="location"
           :agent-name="seen.name"
           :disabled="change.pending.value"

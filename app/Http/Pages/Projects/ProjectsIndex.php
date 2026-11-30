@@ -205,7 +205,6 @@ final readonly class ProjectsIndex extends Page
     {
         $assigning = $place !== null;
         $action = $assigning ? 'assign' : 'unassign';
-        $setting = $assigning ? ProjectAccessSetting::Writable : ProjectAccessSetting::Off;
 
         $question = $assigning
             ? "Assign {$agent->name} to {$project->label}?"
@@ -217,7 +216,7 @@ final readonly class ProjectsIndex extends Page
             ->fixed([
                 'seenRevision' => $agent->project_revision,
                 'project' => $project->id,
-                'access' => $setting->value,
+                ...($assigning ? [] : ['access' => ProjectAccessSetting::Off->value]),
             ])
             ->isKeyed(true)
             ->holdSeen(true)
@@ -226,7 +225,7 @@ final readonly class ProjectsIndex extends Page
 
         $fields = $place === null ? [] : [
             $place,
-            $this->allowWrites(),
+            $this->access(),
         ];
 
         $submit = LayoutAction::build()
@@ -243,13 +242,16 @@ final readonly class ProjectsIndex extends Page
             ->finish();
     }
 
-    private function allowWrites(): Component
+    // How the agent holds the project it is assigned: read only first, so writes are a choice made on purpose.
+    private function access(): Component
     {
-        return LayoutField::build()
-            ->key('allow-writes')
-            ->label('Allow writes')
-            ->style(FieldStyle::Toggle)
-            ->field(LayoutFieldData::build()->name('allowsDirectWrites')->value('0')->finish())
+        $field = LayoutFieldData::build()
+            ->name('access')
+            ->value(ProjectAccessSetting::ReadOnly->value)
+            ->options([ProjectAccessSetting::ReadOnly->value, ProjectAccessSetting::Writable->value])
+            ->optionLabels(['Read only', 'Writes'])
             ->finish();
+
+        return LayoutField::build()->key('access')->label('Access')->style(FieldStyle::Choice)->field($field)->finish();
     }
 }

@@ -20,7 +20,7 @@ export function seenAgentProject(agent: AgentOptionData) {
 type SeenAgentProject = ReturnType<typeof seenAgentProject>;
 export type AccessChoice =
   | { project: string; access: "off" }
-  | { project: string | null; access: "read_only" | "writable"; place: string; writes: boolean };
+  | { project: string | null; access: "read_only" | "writable"; place: string };
 
 /** Saves one project's access at a time; a lost answer is asked again under the same key. */
 export function useAgentProject() {
@@ -42,7 +42,6 @@ export function useAgentProject() {
     if (choice.project !== null) body.project = choice.project;
     if (choice.access !== "off") {
       body.place = choice.place;
-      if (choice.writes) body.allowsDirectWrites = "1";
     }
     const intent = JSON.stringify([address, body]);
 

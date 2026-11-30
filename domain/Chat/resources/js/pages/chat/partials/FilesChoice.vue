@@ -11,14 +11,19 @@ type FilesMode = "direct" | "worktree";
  * New chat's Files row: Project files or Worktree, one always chosen once a project is: Worktree where the project
  * allows one, else Project files, applied again whenever the project changes. Project files waits for Allow writes.
  */
-const props = defineProps<{
-  location: ProjectLocationData | null;
-  agentName: string;
-  disabled: boolean;
-  startingMode?: FilesMode;
-}>();
+const props = withDefaults(
+  defineProps<{
+    location: ProjectLocationData | null;
+    agentName: string;
+    disabled: boolean;
+    startingMode?: FilesMode;
+    // New chat asks here whether the agent may write; a place that chooses read only or writes itself does not.
+    asksWrites?: boolean;
+  }>(),
+  { startingMode: undefined, asksWrites: true },
+);
 const mode = defineModel<FilesMode | null>("mode", { required: true });
-const writesDirectly = defineModel<boolean>("writesDirectly", { required: true });
+const writesDirectly = defineModel<boolean>("writesDirectly", { default: false });
 
 const ITEMS: readonly { value: FilesMode; label: string }[] = [
   { value: "direct", label: "Project files" },
@@ -67,7 +72,7 @@ watch(
       <p class="m-0 text-small text-text-3" data-files-line="direct">
         Works in {{ project.label }} itself: its edits and yours are the same files.
       </p>
-      <div class="flex items-center gap-2 text-small text-text-2" data-allow-writes>
+      <div v-if="asksWrites" class="flex items-center gap-2 text-small text-text-2" data-allow-writes>
         <Toggle v-model="writesDirectly" label="Allow writes" :disabled="disabled" />
         <span aria-hidden="true">Allow writes</span>
       </div>

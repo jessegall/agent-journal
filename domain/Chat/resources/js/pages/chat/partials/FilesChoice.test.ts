@@ -25,7 +25,7 @@ const gitProject = project("binding-1", "Shop", true);
 const plainProject = project("binding-2", "Notes", false);
 
 /** The choice in a host that keeps its mode and Allow writes, as the New chat dialog does. */
-function choiceFor(location: ProjectLocationData | null) {
+function choiceFor(location: ProjectLocationData | null, asksWrites = true) {
   const chosen = ref(location);
   const mode = ref<"direct" | "worktree" | null>(null);
   const writesDirectly = ref(false);
@@ -36,6 +36,7 @@ function choiceFor(location: ProjectLocationData | null) {
           location: chosen.value,
           agentName: "Agent 4",
           disabled: false,
+          asksWrites,
           mode: mode.value,
           writesDirectly: writesDirectly.value,
           "onUpdate:mode": (value: "direct" | "worktree" | null) => (mode.value = value),
@@ -80,6 +81,13 @@ describe("the Files choice", () => {
     await view.get('[role="switch"]').trigger("click");
 
     expect(writesDirectly.value).toBe(true);
+  });
+
+  it("asks nothing about writes where the place chooses read only or writes itself", async () => {
+    const { view } = choiceFor(plainProject, false);
+    await view.vm.$nextTick();
+
+    expect(view.find("[data-allow-writes]").exists()).toBe(false);
   });
 
   it("applies the default again and turns Allow writes off when the project changes", async () => {

@@ -16,7 +16,7 @@ vi.mock("@inertiajs/vue3", () => ({
       drivers: [{ family: "claude-code", label: "Claude Code", models: ["opus", "sonnet"], efforts: ["low", "high"] }],
     },
   }),
-  router: { reload: () => undefined },
+  router: { reload: () => undefined, on: () => () => undefined },
 }));
 vi.mock("@library/keyedPost", () => ({
   keyedPost: (url: string, body: Record<string, unknown>, key: string, outcome: Outcome) =>
@@ -196,7 +196,6 @@ describe("AgentMenu", () => {
       access: "writable",
       project: "camera",
       place: "import:camera:direct",
-      allowsDirectWrites: "1",
     });
   });
 

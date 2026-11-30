@@ -11,7 +11,6 @@ use App\Agents\Enums\ProjectAccessSetting;
 use App\Agents\Values\ProjectAccessEdit;
 use App\Models\Agents\Agent;
 use App\Projects\Contracts\ProjectDirectory;
-use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Values\WorkspacePlace;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -43,8 +42,6 @@ final class SetProjectAccessRequest extends FormRequest
     public function rules(): array
     {
         $isOff = $this->setting() === ProjectAccessSetting::Off;
-        $writesFiles = $this->setting() === ProjectAccessSetting::Writable
-            && $this->string('place')->endsWith(':'.WorkspaceMode::Direct->value);
 
         return [
             'seenRevision' => [
@@ -67,15 +64,6 @@ final class SetProjectAccessRequest extends FormRequest
                     'required',
                     'string',
                     WorkspacePlace::validationRule(),
-                ],
-            'allowsDirectWrites' => $writesFiles
-                ? [
-                    'required',
-                    'accepted',
-                ]
-                : [
-                    'sometimes',
-                    'boolean',
                 ],
             'actor' => ['prohibited'],
         ];
