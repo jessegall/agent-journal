@@ -17,6 +17,7 @@ use App\Exceptions\ClientKeyRepeated;
 use App\Exceptions\ClientPathRepeated;
 use App\Exceptions\ClientRouteConflict;
 use App\Exceptions\ClientSlotMissing;
+use App\Http\Components\Component\ComponentRenderers;
 use App\Navigation\Contracts\DeclaredPages;
 use App\Navigation\Contracts\SlotSections;
 use App\Navigation\Data\Pages\SlotSectionData;
@@ -60,6 +61,7 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
         private array $menus,
         private array $menuItems,
         private array $loaders,
+        private ComponentRenderers $renderers,
     ) {}
 
     /**
@@ -153,6 +155,12 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
 
         $actions = self::actionsOf($pages, $sections);
 
+        $renderers = ComponentRenderers::of($domains);
+
+        foreach (array_keys($renderers->bindings) as $class) {
+            $policies?->forType($class);
+        }
+
         $declarations = new self(
             $pages,
             $sections,
@@ -163,12 +171,18 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
             $menus,
             self::menuItemsOf($domains, $menus, $pages, $actions),
             self::loadersOf($domains, $pages),
+            $renderers,
         );
 
         $declarations->refuseRepeatedRoutes();
         $declarations->refuseRepeatedPropNames();
 
         return $declarations;
+    }
+
+    public function renderers(): ComponentRenderers
+    {
+        return $this->renderers;
     }
 
     /**

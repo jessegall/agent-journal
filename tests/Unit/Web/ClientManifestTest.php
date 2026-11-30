@@ -254,17 +254,19 @@ final class ClientManifestTest extends TestCase
     private function manifest(array $domains): ClientManifest
     {
         $declarations = ClientDeclarations::check($domains);
+        $owners = TypeOwners::of($this->app->make(DomainRegistry::class), $declarations);
 
         return new ClientManifest(
             $declarations,
             $this->app->make('view'),
             new PagePropTypes(
                 $declarations,
-                TypeOwners::of($this->app->make(DomainRegistry::class), $declarations),
+                $owners,
                 $this->app->make(ReflectorFactory::class),
             ),
-            new LoaderTypes($declarations, TypeOwners::of($this->app->make(DomainRegistry::class), $declarations)),
+            new LoaderTypes($declarations, $owners),
             $this->app->make(Files::class),
+            $owners,
         );
     }
 

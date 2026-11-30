@@ -10,7 +10,6 @@ use App\Reflection\Contracts\ReflectorFactory;
 use App\Support\ClientDeclarations;
 use App\Support\DeclaredType;
 use App\Support\Reflector;
-use App\Web\Creation\Contracts\PageBuilder;
 use App\Web\Creation\Contracts\WindowBuilder;
 use App\Web\Creation\Exceptions\InvalidSurface;
 use Spatie\LaravelData\Data;
@@ -48,7 +47,7 @@ final class DeclaredSurfaceCheck
     public function registerPage(DomainClient $owner, string $key, SurfaceDefinition $page): void
     {
         $this->assertProduct($owner, $key, $page);
-        $this->assertBuilder($key, $page, WindowBuilder::class);
+        $this->assertBuilder($key, $page, $this->pages);
         $isShared = in_array($page->component, [DomainClient::DECLARED_LAYOUT, DomainClient::GUEST_LAYOUT], true);
         $file = $owner->presentationFile($key, $page->component, $isShared);
 
@@ -63,7 +62,7 @@ final class DeclaredSurfaceCheck
     public function registerWindow(DomainClient $owner, string $key, SurfaceDefinition $window): void
     {
         $this->assertProduct($owner, $key, $window);
-        $this->assertBuilder($key, $window, PageBuilder::class);
+        $this->assertBuilder($key, $window, $this->windows);
 
         $type = $this->reflectors->find($window->type)->getOrCall(
             static fn () => throw InvalidSurface::windowType($key, $window->type),
@@ -71,7 +70,8 @@ final class DeclaredSurfaceCheck
 
         $parent = $type->parent();
 
-        if ($parent->filter(static fn (Reflector $class): bool => $class->name() === Data::class)->isEmpty()) {
+        if (is_subclass_of($window->builder, WindowBuilder::class)
+            && $parent->filter(static fn (Reflector $class): bool => $class->name() === Data::class)->isEmpty()) {
             throw InvalidSurface::windowType($key, $window->type);
         }
 
@@ -100,15 +100,14 @@ final class DeclaredSurfaceCheck
         }
     }
 
-    /** @param class-string<PageBuilder>|class-string<WindowBuilder> $otherContract */
-    private function assertBuilder(string $key, SurfaceDefinition $surface, string $otherContract): void
+    private function assertBuilder(string $key, SurfaceDefinition $surface, PageFactory|WindowFactory $factory): void
     {
         $builder = $this->reflectors->find($surface->builder)->getOrCall(
             static fn () => throw InvalidSurface::builder($key, $surface->builder, $surface->type),
         );
 
         if (! $builder->isFinal() || $builder->parent()->isDefined()
-            || $builder->implements($otherContract) || ! $builder->hasMethod('build')) {
+            || ! $factory->supports($surface->builder, $surface->type)) {
             throw InvalidSurface::builder($key, $surface->builder, $surface->type);
         }
 

@@ -17,6 +17,7 @@ use Illuminate\Routing\Route;
 use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\Web\Types\BoundedShelfData;
 use Tests\Fixtures\Web\Types\ConflictingScheduleData;
+use Tests\Fixtures\Web\Types\ResolvedLabelData;
 use Tests\Fixtures\Web\Types\SurfaceVisitData;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -62,6 +63,26 @@ final class SurfaceInputsTest extends TestCase
         $this->expectException(ValidationException::class);
 
         SurfaceVisitData::factory()->alwaysValidate()->from(new SurfacePayload($context, []));
+    }
+
+    public function test_a_resolver_supplies_a_typed_input_field_before_validation(): void
+    {
+        $context = $this->app->make(SurfaceContexts::class)->forVisit($this->visit());
+        $payload = new SurfacePayload($context, ['position' => 2]);
+
+        $input = $payload->validatedInput(ResolvedLabelData::class);
+
+        $this->assertSame('From the visit', $input->label);
+        $this->assertSame(2, $input->position);
+    }
+
+    public function test_a_mapped_resolver_field_cannot_be_supplied_structurally(): void
+    {
+        $context = $this->app->make(SurfaceContexts::class)->forVisit($this->visit());
+        $payload = new SurfacePayload($context, ['visit_label' => null, 'position' => 2]);
+        $this->expectExceptionObject(InvalidSurfaceInput::structuralKey(ResolvedLabelData::class, 'visit_label'));
+
+        $payload->validatedInput(ResolvedLabelData::class);
     }
 
     public function test_a_numeric_parameter_from_a_bound_route_remains_a_route_key(): void

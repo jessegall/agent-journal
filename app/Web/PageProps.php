@@ -255,7 +255,7 @@ final readonly class PageProps
             [...$page->visibilityChecks(), ...$policy->checks],
             $window,
             function () use ($window, $request, $instance, $policy): Data {
-                $made = $this->windows->create($window->type, $request->windowVisit($instance));
+                $made = $this->windows->create($window->type, $request->windowVisit($instance), window: $instance);
                 $policy->assertRows($made);
 
                 return $made;

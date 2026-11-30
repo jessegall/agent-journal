@@ -1,0 +1,98 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Components\Component;
+
+use App\CorePages;
+use App\Exceptions\ClientKeyRepeated;
+use App\Http\Components\Stack\Stack;
+use App\Navigation\Declarations\DomainClient;
+use App\Support\ClientDeclarations;
+use App\Web\Creation\Exceptions\InvalidSurfacePolicy;
+use Illuminate\Container\Container;
+use ReflectionClass;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+final readonly class ComponentRenderers
+{
+    /** @param array<class-string<Component>, RendererBinding> $bindings */
+    private function __construct(public array $bindings) {}
+
+    public static function registered(): self
+    {
+        return Container::getInstance()->make(ClientDeclarations::class)->renderers();
+    }
+
+    /** @param list<DomainClient> $owners */
+    public static function of(array $owners): self
+    {
+        $guest = CorePages::loginOwner();
+        $core = DomainClient::declaring('Core', $guest->namespace, $guest->scriptFolder, types: [Stack::class]);
+        $classes = [];
+
+        foreach ([$core, $guest, ...$owners] as $owner) {
+            $types = [
+                ...$owner->types,
+                ...array_map(fn ($page) => $page->surface->type, $owner->pages),
+            ];
+
+            foreach (array_unique($types) as $type) {
+                if (! is_subclass_of($type, Component::class)) {
+                    continue;
+                }
+
+                if (isset($classes[$type])) {
+                    throw ClientKeyRepeated::inDomain($owner->key, 'renderer type', $type);
+                }
+
+                $classes[$type] = $owner;
+            }
+        }
+
+        $bindings = [];
+        $keys = [];
+
+        foreach ($classes as $class => $owner) {
+            $reflection = new ReflectionClass($class);
+
+            if (! $owner->owns($class) || $reflection->isAbstract()) {
+                throw InvalidSurfacePolicy::at($class, 'The declaring owner must register a concrete component.');
+            }
+
+            if ($reflection->getAttributes(TypeScript::class) === []) {
+                throw InvalidSurfacePolicy::at($class, 'A component needs a generated browser type.');
+            }
+
+            $constant = $reflection->getReflectionConstant('RENDERER');
+            assert($constant !== false);
+            $view = $constant->getDeclaringClass()->getName();
+            $viewOwner = $classes[$view] ?? throw InvalidSurfacePolicy::at($class, 'Register the renderer owner.');
+            $path = $class::rendererPath();
+            $binding = new RendererBinding(
+                $viewOwner->key,
+                $path,
+                $viewOwner->rendererFile($path),
+                new ReflectionClass($view)->getAttributes(NativeRenderer::class) !== [],
+            );
+            $key = $binding->wireKey();
+
+            if (isset($keys[$key]) && $keys[$key] !== $view) {
+                throw ClientKeyRepeated::inDomain($owner->key, 'renderer', $key);
+            }
+
+            $keys[$key] = $view;
+            $bindings[$class] = $binding;
+        }
+
+        return new self($bindings);
+    }
+
+    /** @param class-string<Component> $class */
+    public function wireKey(string $class): string
+    {
+        $binding = $this->bindings[$class] ?? throw InvalidSurfacePolicy::at($class, 'Register the renderer binding.');
+
+        return $binding->wireKey();
+    }
+}

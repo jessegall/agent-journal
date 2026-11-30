@@ -140,7 +140,7 @@ final readonly class PagePropTypes
             return 'DeclaredLayoutData';
         }
 
-        return class_basename($class);
+        return TypeOwners::symbolOf($class);
     }
 
     /**
