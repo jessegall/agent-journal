@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chats;
 
-use Domain\Chat\Http\Pages\Chats\Partials\ChatPart;
-
-use App\Http\Pages\Page;
-
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Native\NativePage;
+use App\Http\Pages\Page;
 use Domain\Chat\Data\ChatData;
+use Domain\Chat\Http\Pages\Chats\Partials\ChatPart;
 
 /**
  * The chat on its own page, drawn whole by the chat part the Home chat window also draws.

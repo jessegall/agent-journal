@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Runtimes;
 
-use App\Http\Pages\Runtimes\Index as RuntimeStatusPageData;
-
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Pages\Runtimes\Index as RuntimeStatusPageData;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class IndexFields

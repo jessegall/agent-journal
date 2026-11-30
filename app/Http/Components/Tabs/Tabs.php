@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Components\Tabs;
 
 use App\Http\Components\Component\Component;
-use App\Http\Components\Tabs\LayoutTabData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

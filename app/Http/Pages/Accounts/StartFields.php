@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Accounts;
 
-use App\Http\Pages\Accounts\Start as StartAccountPageData;
-
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Pages\Accounts\Start as StartAccountPageData;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class StartFields

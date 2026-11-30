@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Scripts;
 
-use App\Http\Pages\Scripts\Partials\ScriptEditorPart;
-
-use App\Http\Pages\Page;
-
-use App\Profiles\Data\ProfileScriptData;
-use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Pages\Page;
+use App\Http\Pages\Scripts\Partials\ScriptEditorPart;
+use App\Profiles\Data\ProfileScriptData;
 
 /**
  * One profile's shared script draft in its editor: the head names the profile, and the editor part highlights,

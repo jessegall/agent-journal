@@ -14,8 +14,8 @@ use App\Sessions\Contracts\AgentDirectory;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionResolver;
 use App\Support\RecordIdentity;
-use App\Web\Values\WindowInstance;
 use App\Web\Declarations\TableSlot;
+use App\Web\Values\WindowInstance;
 use Illuminate\Http\Request;
 use Spatie\LaravelData\Data;
 

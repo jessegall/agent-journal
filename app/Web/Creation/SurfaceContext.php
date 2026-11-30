@@ -23,16 +23,16 @@ use App\Support\RecordIdentity;
 use App\Support\RecordReference;
 use App\Values\ProjectSelection;
 use App\Values\StackTarget;
+use App\Web\Creation\Exceptions\InvalidSurfaceInput;
+use App\Web\Declarations\TableSlot;
 use App\Web\RouteNumber;
 use App\Web\Values\WindowInstance;
 use App\Web\Values\WindowVisitState;
-use App\Web\Declarations\TableSlot;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use App\Web\Creation\Exceptions\InvalidSurfaceInput;
 use Spatie\LaravelData\Data;
 
 final readonly class SurfaceContext
@@ -116,7 +116,8 @@ final readonly class SurfaceContext
 
     /**
      * @template TInput of Data
-     * @param class-string<TInput> $type
+     *
+     * @param  class-string<TInput>  $type
      * @return TInput
      */
     public function validatedSlotInput(string $type): Data
@@ -148,7 +149,11 @@ final readonly class SurfaceContext
         $instance = $this->window?->name() ?? $page;
         $tab = WindowVisitState::ofVisit($this->visit)->stateFor($instance)->fields['tab'] ?? null;
 
-        return is_string($tab) ? $tab : '';
+        if (is_string($tab)) {
+            return $tab;
+        }
+
+        return '';
     }
 
     public function fullUrlWith(string $key, int $value): string

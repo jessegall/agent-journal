@@ -14,8 +14,11 @@ class Stack extends Component
     protected const string RENDERER = 'components/Stack/Stack';
 
     /** @param list<Component> $children */
-    public function __construct(string $key, #[DataCollectionOf(Component::class)] public readonly array $children)
-    {
+    public function __construct(
+        string $key,
+        #[DataCollectionOf(Component::class)]
+        public readonly array $children,
+    ) {
         parent::__construct($key);
     }
 

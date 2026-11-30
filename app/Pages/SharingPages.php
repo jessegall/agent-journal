@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
-use App\Http\Pages\Sharing\Partials\GatewayConfigureForm;
-
-use App\Http\Pages\Sharing\Partials\SharePreviewPart;
-
 use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
+use App\Http\Components\Component\Component;
 use App\Http\Controllers\Sharing\ApproveShareRequestController;
 use App\Http\Controllers\Sharing\ConfigureShareGatewayController;
 use App\Http\Controllers\Sharing\CreateShareController;
@@ -21,21 +18,22 @@ use App\Http\Controllers\Sharing\RetryShareController;
 use App\Http\Controllers\Sharing\RevealShareLinkController;
 use App\Http\Controllers\Sharing\RevokeShareController;
 use App\Http\Controllers\Sharing\SharePreviewController;
-use App\Http\Pages\Sharing\GatewaysBuilder as GatewaySettingsPageBuilder;
 use App\Http\Pages\Sharing\Gateways as GatewaySettingsPageData;
-use App\Http\Pages\Sharing\Show;
-use App\Http\Pages\Sharing\ShowBuilder;
+use App\Http\Pages\Sharing\GatewaysBuilder as GatewaySettingsPageBuilder;
+use App\Http\Pages\Sharing\Index as ShareListPageData;
+use App\Http\Pages\Sharing\IndexBuilder as ShareListPageBuilder;
 use App\Http\Pages\Sharing\Partials\Audit;
 use App\Http\Pages\Sharing\Partials\Body;
 use App\Http\Pages\Sharing\Partials\Controls;
 use App\Http\Pages\Sharing\Partials\Details;
+use App\Http\Pages\Sharing\Partials\GatewayConfigureForm;
 use App\Http\Pages\Sharing\Partials\Runtime;
-use App\Http\Pages\Sharing\Resolvers\ShareBodySlotReader;
-use App\Web\Declarations\ComponentSlot;
-use App\Http\Pages\Sharing\IndexBuilder as ShareListPageBuilder;
-use App\Http\Pages\Sharing\Index as ShareListPageData;
-use App\Http\Pages\Sharing\PreviewBuilder as SharePreviewPageBuilder;
+use App\Http\Pages\Sharing\Partials\SharePreviewPart;
 use App\Http\Pages\Sharing\Preview as SharePreviewPageData;
+use App\Http\Pages\Sharing\PreviewBuilder as SharePreviewPageBuilder;
+use App\Http\Pages\Sharing\Resolvers\ShareBodySlotReader;
+use App\Http\Pages\Sharing\Show;
+use App\Http\Pages\Sharing\ShowBuilder;
 use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Enums\Icon;
@@ -63,6 +61,7 @@ use App\Sharing\Enums\ShareAuditActor;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Support\SharingOwnerCheck;
+use App\Web\Declarations\ComponentSlot;
 
 /**
  * The pages Core's Sharing declares, for the owner alone, at /sharing: the list of shares and proposals, one share with
@@ -110,7 +109,7 @@ final class SharingPages implements NativePartProvider, PageProvider, TypeProvid
      * The native parts the share layouts mount: a share's direct controls, its gateway's runtime and its audit, the
      * form that configures a gateway, and the share preview's choices and confirmations.
      *
-     * @return list<class-string<\App\Http\Components\Component\Component>>
+     * @return list<class-string<Component>>
      */
     public function nativeParts(): array
     {

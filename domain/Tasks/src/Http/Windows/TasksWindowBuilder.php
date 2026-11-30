@@ -6,8 +6,8 @@ namespace Domain\Tasks\Http\Windows;
 
 use App\Reads\PageFormRequests;
 use App\Web\Creation\Contracts\ContextWindowBuilder;
-use App\Web\Creation\SurfaceContext;
 use App\Web\Creation\SurfaceAttributeMap;
+use App\Web\Creation\SurfaceContext;
 use Domain\Tasks\Contracts\TaskResolver;
 use Domain\Tasks\Data\TasksPaneData;
 use Domain\Tasks\Enums\TaskHolderFilter;
@@ -26,10 +26,7 @@ final readonly class TasksWindowBuilder implements ContextWindowBuilder
     {
         $props = $this->pane($context->visit());
 
-        return TasksWindow::from([
-            'key' => $context->window?->name() ?? 'tasks-taskswindow',
-            'props' => $props,
-        ]);
+        return TasksWindow::from(['key' => $context->window?->name() ?? 'tasks-taskswindow', 'props' => $props]);
     }
 
     private function pane(Request $visit): TasksPaneData

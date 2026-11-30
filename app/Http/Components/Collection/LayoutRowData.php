@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Components\Collection;
 
 use App\Http\Components\Layout\LayoutPartData;
-
 use App\Navigation\Layout\LayoutMenuData;
 use App\Web\Attributes\RowIdentity;
 use App\Web\Creation\Buildable;

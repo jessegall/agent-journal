@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Reminders\Tests\Machinery;
 
 use App\Web\Creation\PageFactory;
-use Domain\Reminders\Http\Pages\Reminders\IndexBuilder as RemindersPageBuilder;
 use Domain\Reminders\Http\Pages\Reminders\Index as RemindersPageData;
+use Domain\Reminders\Http\Pages\Reminders\IndexBuilder as RemindersPageBuilder;
 use Domain\Reminders\Tests\TestCase;
 use Illuminate\Http\Request;
 use Tests\Support\Entries\Attributes\TestsMachinery;

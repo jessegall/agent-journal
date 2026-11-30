@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans;
 
-use Domain\Plans\Http\Pages\Plans\Partials\PlanWindow;
-
-use Domain\Plans\Http\Pages\Plans\Partials\PhaseTasksPart;
-
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Drivers\Contracts\NativePartProvider;
@@ -21,6 +17,7 @@ use App\Concerns\HasStates;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Declarations\PageSlots;
+use App\Http\Components\Component\Component;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Navigation\Contracts\DraftProducerProvider;
 use App\Navigation\Contracts\NavigationProvider;
@@ -43,7 +40,6 @@ use Domain\Plans\Commands\ReassignPlanWork\ReassignPlanWorkCommand;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Commands\UnassignPlanWork\UnassignPlanWorkCommand;
 use Domain\Plans\Contracts\PlanResolver;
-use Domain\Plans\Data\PlansPaneData;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;
@@ -70,14 +66,16 @@ use Domain\Plans\Http\Controllers\RequestPlanReviewPageController;
 use Domain\Plans\Http\Controllers\StartPlanController;
 use Domain\Plans\Http\Controllers\SuggestPlanGraphPageController;
 use Domain\Plans\Http\Controllers\UndoPlanGraphPageController;
-use Domain\Plans\Http\Pages\Plans\PhaseBuilder as PhasePageBuilder;
-use Domain\Plans\Http\Pages\Plans\Phase as PhasePageData;
-use Domain\Plans\Http\Pages\Plans\ShowBuilder as PlanPageBuilder;
-use Domain\Plans\Http\Pages\Plans\Show as PlanPageData;
-use Domain\Plans\Http\Pages\Plans\IndexBuilder as PlansPageBuilder;
 use Domain\Plans\Http\Pages\Plans\Index as PlansPageData;
-use Domain\Plans\Http\Pages\Plans\TaskBuilder as PlanTaskPageBuilder;
+use Domain\Plans\Http\Pages\Plans\IndexBuilder as PlansPageBuilder;
+use Domain\Plans\Http\Pages\Plans\Partials\PhaseTasksPart;
+use Domain\Plans\Http\Pages\Plans\Partials\PlanWindow;
+use Domain\Plans\Http\Pages\Plans\Phase as PhasePageData;
+use Domain\Plans\Http\Pages\Plans\PhaseBuilder as PhasePageBuilder;
+use Domain\Plans\Http\Pages\Plans\Show as PlanPageData;
+use Domain\Plans\Http\Pages\Plans\ShowBuilder as PlanPageBuilder;
 use Domain\Plans\Http\Pages\Plans\Task as PlanTaskPageData;
+use Domain\Plans\Http\Pages\Plans\TaskBuilder as PlanTaskPageBuilder;
 use Domain\Plans\Http\Pages\Resolvers\TaskPlanSection;
 use Domain\Plans\Http\Pages\Resolvers\WaitingPlansSection;
 use Domain\Plans\Http\Windows\PlansWindow;
@@ -250,7 +248,7 @@ final class PlansDomain extends Domain implements
      * The native parts the plan layouts mount: the plan's reader with its outline, start and review, and a phase's
      * tasks a page at a time.
      *
-     * @return list<class-string<\App\Http\Components\Component\Component>>
+     * @return list<class-string<Component>>
      */
     public function nativeParts(): array
     {

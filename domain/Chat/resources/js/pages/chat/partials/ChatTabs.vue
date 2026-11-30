@@ -146,7 +146,7 @@ onMounted(() => {
   openNewChatAsked();
 });
 
-// Back to New chat on Accounts comes to Home with newChat=1: it opens New chat once and leaves the address clean.
+// The Back link on Accounts comes to Home with newChat=1: it opens New chat once and leaves the address clean.
 function openNewChatAsked(): void {
   const address = new URL(window.location.href);
 

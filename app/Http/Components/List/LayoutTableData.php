@@ -6,7 +6,6 @@ namespace App\Http\Components\List;
 
 use App\Http\Components\Collection\LayoutRowData;
 use App\Http\Components\Layout\LayoutPartData;
-
 use App\Web\Creation\Buildable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;

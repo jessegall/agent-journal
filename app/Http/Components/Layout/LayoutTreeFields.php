@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Layout;
 
-
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class LayoutTreeFields

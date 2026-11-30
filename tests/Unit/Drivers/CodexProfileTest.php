@@ -16,6 +16,7 @@ use App\Hosts\Protocol\HostProcessType;
 use App\Sessions\Enums\TransportProfileType;
 use App\Values\DriverAccount;
 use App\Values\DriverStart;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Recordings\TerminalCapture;
 use Tests\TestCase;
 
@@ -24,6 +25,7 @@ use Tests\TestCase;
  * ids, and each headless turn as a codex exec of its own that a later turn resumes; it refuses another build and an
  * argument that would undo it.
  */
+#[Group('end-to-end')]
 final class CodexProfileTest extends TestCase
 {
     private const string MODEL = 'chosen-model';

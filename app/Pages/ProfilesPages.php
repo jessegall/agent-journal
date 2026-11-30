@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
-use App\Http\Pages\Accounts\Partials\AddAccountPart;
-
-use App\Http\Pages\Accounts\Partials\Reader;
-use App\Http\Pages\Accounts\Resolvers\SelectedAccountReader;
-use App\Web\Declarations\ComponentSlot;
 use App\Accounts\AccountOwnerCheck;
 use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\AccountMonthCostData;
@@ -44,6 +39,7 @@ use App\Asks\Enums\SupervisorCoverageType;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Declarations\PageLoaders;
+use App\Http\Components\Component\Component;
 use App\Http\Controllers\CancelSignInController;
 use App\Http\Controllers\DismissAccountNoticeController;
 use App\Http\Controllers\RecheckAccountController;
@@ -58,15 +54,18 @@ use App\Http\Controllers\StartSignInController;
 use App\Http\Controllers\SubmitSignInCodeController;
 use App\Http\Loaders\Accounts\StartAccountsLoader;
 use App\Http\Loaders\Profiles\SignInReceiptLoader;
-use App\Http\Pages\Accounts\IndexBuilder as AccountsPageBuilder;
 use App\Http\Pages\Accounts\Index as AccountsPageData;
-use App\Http\Pages\Profiles\ShowBuilder as ProfilePageBuilder;
-use App\Http\Pages\Profiles\Show as ProfilePageData;
-use App\Http\Pages\Profiles\IndexBuilder as ProfilesPageBuilder;
-use App\Http\Pages\Profiles\Index as ProfilesPageData;
-use App\Http\Pages\Resolvers\AccountNoticesSection;
-use App\Http\Pages\Accounts\StartBuilder as StartAccountPageBuilder;
+use App\Http\Pages\Accounts\IndexBuilder as AccountsPageBuilder;
+use App\Http\Pages\Accounts\Partials\AddAccountPart;
+use App\Http\Pages\Accounts\Partials\Reader;
+use App\Http\Pages\Accounts\Resolvers\SelectedAccountReader;
 use App\Http\Pages\Accounts\Start as StartAccountPageData;
+use App\Http\Pages\Accounts\StartBuilder as StartAccountPageBuilder;
+use App\Http\Pages\Profiles\Index as ProfilesPageData;
+use App\Http\Pages\Profiles\IndexBuilder as ProfilesPageBuilder;
+use App\Http\Pages\Profiles\Show as ProfilePageData;
+use App\Http\Pages\Profiles\ShowBuilder as ProfilePageBuilder;
+use App\Http\Pages\Resolvers\AccountNoticesSection;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Contracts\SectionProvider;
@@ -83,6 +82,7 @@ use App\Profiles\Enums\ProfileChangeType;
 use App\Profiles\Enums\SlotContextType;
 use App\Records\Contracts\TypeProvider;
 use App\Text\Declarations\Section;
+use App\Web\Declarations\ComponentSlot;
 
 /**
  * The pages Core's Profiles declares, for the owner alone, under /accounts: the saved Claude Code and Codex accounts,
@@ -94,7 +94,7 @@ final class ProfilesPages implements NativePartProvider, NavigationProvider, Pag
      * The native parts the Accounts layout mounts: the account list with its setup, sign-in and recovery, and the
      * add-account wizard its Add account action opens.
      *
-     * @return list<class-string<\App\Http\Components\Component\Component>>
+     * @return list<class-string<Component>>
      */
     public function nativeParts(): array
     {

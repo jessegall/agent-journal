@@ -43,7 +43,11 @@ final class DeclaredPageRequest extends FormRequest
     {
         $value = WindowVisitState::ofVisit($this)->stateFor('inspector')->fields[$name] ?? null;
 
-        return is_string($value) ? $value : '';
+        if (is_string($value)) {
+            return $value;
+        }
+
+        return '';
     }
 
     public function asksFor(string $component, string $prop): bool
@@ -139,13 +143,23 @@ final class DeclaredPageRequest extends FormRequest
     }
 
     /**
-     * The agent session chosen in the conversation window, as a decimal string, or an empty string when none is.
+     * The agent session chosen in the window, or in the window the visit has active, as a decimal string; an empty
+     * string when none is.
      */
     public function chosenSession(WindowInstance|null $instance = null): string
     {
-        $key = $instance?->name() ?? 'chat.conversation';
+        $key = $instance?->name() ?? WindowVisitState::ofVisit($this)->active;
+
+        if ($key === null) {
+            return '';
+        }
+
         $session = $this->windowFields($key)['session'] ?? null;
 
-        return is_string($session) ? $session : '';
+        if (is_string($session)) {
+            return $session;
+        }
+
+        return '';
     }
 }

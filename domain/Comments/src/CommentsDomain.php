@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Comments;
 
-use Domain\Comments\Http\Pages\Records\Partials\RecordComments;
-
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Agents\Enums\AccessType;
 use App\Concerns\HasLinkRecords;
+use App\Http\Components\Component\Component;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Values\ShareRecordDefinition;
@@ -33,6 +32,7 @@ use Domain\Comments\Data\TextCommentView;
 use Domain\Comments\Enums\CommentType;
 use Domain\Comments\Enums\WholeRecord;
 use Domain\Comments\Events\CommentPosted;
+use Domain\Comments\Http\Pages\Records\Partials\RecordComments;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Policies\CommentPolicy;
 use Domain\Comments\Resolvers\CommentRecordProvider;
@@ -91,7 +91,7 @@ final class CommentsDomain extends Domain implements
     /**
      * The native part a record page mounts for its comments.
      *
-     * @return list<class-string<\App\Http\Components\Component\Component>>
+     * @return list<class-string<Component>>
      */
     public function nativeParts(): array
     {

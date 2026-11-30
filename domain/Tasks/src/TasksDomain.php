@@ -4,14 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks;
 
-use Domain\Tasks\Http\Pages\Tasks\Partials\TaskGraphPart;
-
-use Domain\Tasks\Http\Pages\Tasks\Partials\TaskProofsTab;
-
-use Domain\Tasks\Http\Pages\Tasks\Partials\TaskLogsTab;
-
-use Domain\Tasks\Http\Pages\Tasks\Partials\TaskWaitsTab;
-
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Drivers\Contracts\NativePartProvider;
@@ -27,6 +19,7 @@ use App\Concerns\HasStates;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Declarations\PageSlots;
+use App\Http\Components\Component\Component;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Navigation\Contracts\DraftProducerProvider;
 use App\Navigation\Contracts\NavigationProvider;
@@ -56,7 +49,6 @@ use Domain\Tasks\Data\TaskGraphDestinations;
 use Domain\Tasks\Data\TaskGraphEdge;
 use Domain\Tasks\Data\TaskGraphNode;
 use Domain\Tasks\Data\TaskGraphSuggestion;
-use Domain\Tasks\Data\TasksPaneData;
 use Domain\Tasks\Data\TaskText;
 use Domain\Tasks\Enums\TaskHolderFilter;
 use Domain\Tasks\Enums\TaskStatus;
@@ -80,10 +72,14 @@ use Domain\Tasks\Http\Controllers\CreateTaskPageController;
 use Domain\Tasks\Http\Controllers\RemoveTaskWaitPageController;
 use Domain\Tasks\Http\Controllers\SkipTaskWaitPageController;
 use Domain\Tasks\Http\Controllers\StartTaskPageController;
-use Domain\Tasks\Http\Pages\Tasks\ShowBuilder as TaskPageBuilder;
-use Domain\Tasks\Http\Pages\Tasks\Show as TaskPageData;
-use Domain\Tasks\Http\Pages\Tasks\IndexBuilder as TasksPageBuilder;
 use Domain\Tasks\Http\Pages\Tasks\Index as TasksPageData;
+use Domain\Tasks\Http\Pages\Tasks\IndexBuilder as TasksPageBuilder;
+use Domain\Tasks\Http\Pages\Tasks\Partials\TaskGraphPart;
+use Domain\Tasks\Http\Pages\Tasks\Partials\TaskLogsTab;
+use Domain\Tasks\Http\Pages\Tasks\Partials\TaskProofsTab;
+use Domain\Tasks\Http\Pages\Tasks\Partials\TaskWaitsTab;
+use Domain\Tasks\Http\Pages\Tasks\Show as TaskPageData;
+use Domain\Tasks\Http\Pages\Tasks\ShowBuilder as TaskPageBuilder;
 use Domain\Tasks\Http\Windows\TasksWindow;
 use Domain\Tasks\Http\Windows\TasksWindowBuilder;
 use Domain\Tasks\Mcp\Resources\TaskResource;
@@ -165,7 +161,7 @@ final class TasksDomain extends Domain implements
     /**
      * The native parts a declared page mounts: a plan's task graph, and a task's Waits, Logs and Proofs tabs.
      *
-     * @return list<class-string<\App\Http\Components\Component\Component>>
+     * @return list<class-string<Component>>
      */
     public function nativeParts(): array
     {

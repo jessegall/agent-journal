@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences;
 
-use Domain\Sequences\Http\Pages\Sequences\Edit as SequenceEditorPageData;
-
 use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Exceptions\MissingFields;
+use Domain\Sequences\Http\Pages\Sequences\Edit as SequenceEditorPageData;
 
 final class EditFields
 {

@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents;
 
-use Domain\Documents\Http\Pages\Documents\Show as DocumentPageData;
-
 use App\Http\Components\Record\RecordLayoutData;
 use App\Web\Creation\Exceptions\MissingFields;
+use Domain\Documents\Http\Pages\Documents\Show as DocumentPageData;
 
 final class ShowFields
 {

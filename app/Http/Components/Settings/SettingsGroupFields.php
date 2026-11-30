@@ -6,7 +6,6 @@ namespace App\Http\Components\Settings;
 
 use App\Http\Components\Form\LayoutFormData;
 use App\Http\Components\Layout\LayoutPartData;
-
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class SettingsGroupFields

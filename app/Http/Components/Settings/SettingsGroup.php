@@ -10,7 +10,6 @@ use App\Http\Components\Form\LayoutFormData;
 use App\Http\Components\Heading\HeadedPage;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
-
 use App\Web\Creation\Buildable;
 
 /**

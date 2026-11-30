@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents;
 
-use Domain\Documents\Http\Pages\Documents\Index as LibraryPageData;
-
 use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Exceptions\MissingFields;
+use Domain\Documents\Http\Pages\Documents\Index as LibraryPageData;
 
 final class IndexFields
 {

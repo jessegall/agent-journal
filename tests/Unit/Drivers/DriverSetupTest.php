@@ -36,6 +36,7 @@ use App\Hosts\Protocol\Payloads\HostRestartFilePayload;
 use App\Reflection\CatalogueReflectorFactory;
 use App\Support\Recordings\Recordings;
 use App\Values\PlanAddition;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Recordings\RecordedProgram;
 use Tests\TestCase;
 
@@ -43,6 +44,7 @@ use Tests\TestCase;
  * The drivers set up match the catalogue, a version line accepts only the pinned build, and a plan holds one restart
  * file.
  */
+#[Group('end-to-end')]
 final class DriverSetupTest extends TestCase
 {
     public function test_a_family_set_up_twice_or_not_at_all_is_refused(): void

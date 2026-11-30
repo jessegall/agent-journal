@@ -9,8 +9,8 @@ import type {
 import type { RequestPayload } from '@inertiajs/core';
 import { computed, nextTick, ref, useTemplateRef } from 'vue';
 import { approveProposal, approveSample as approveSampleRoute, rejectProposal } from '@generated/routes/processes';
-import { useHostProp } from '@/framework/hostProp';
-import { keyedPost } from '@/framework/keyedPost';
+import { useHostProp } from '@library/hostProp';
+import { keyedPost } from '@library/keyedPost';
 
 /**
  * The owner's actions on one request: approve one evidence sample, approve the proposal with its proven reader, or

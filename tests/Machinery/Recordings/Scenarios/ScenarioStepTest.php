@@ -21,6 +21,7 @@ use App\Support\Recordings\Scenarios\Scenario;
 use App\Support\Recordings\Scenarios\ScenarioPlayer;
 use App\Support\Recordings\Scenarios\ScenarioRun;
 use App\Values\SignInChallenge;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TestProjects;
@@ -31,6 +32,7 @@ use Tests\TestCase;
  * model is refused when the file is read.
  */
 #[TestsMachinery(ScenarioPlayer::class)]
+#[Group('end-to-end')]
 final class ScenarioStepTest extends TestCase
 {
     use RefreshHookDatabase;

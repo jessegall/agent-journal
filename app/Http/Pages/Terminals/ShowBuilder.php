@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Terminals;
 
-use App\Web\Creation\SurfaceContext;
-
 use App\Http\Pages\Terminals\Show as TerminalPageData;
-use App\Http\Pages\Terminals\TerminalsShow;
 use App\Http\Requests\Agents\TerminalFrameRequest;
 use App\Reads\PageFormRequests;
 use App\Terminals\Data\TerminalWindowData;
 use App\Web\Creation\Contracts\ContextPageBuilder;
+use App\Web\Creation\SurfaceContext;
 
 /**
  * An agent's terminal page: only the agent; the page's terminal controller opens, renews, reads and closes its read

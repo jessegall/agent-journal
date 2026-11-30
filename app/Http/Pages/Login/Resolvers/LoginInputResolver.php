@@ -23,8 +23,10 @@ final readonly class LoginInputResolver implements PropertyResolver
 
     public function resolve(SurfaceContext $context): LoginInput
     {
-        return $this->app->isLocal()
-            ? LoginInput::filledWith($this->localEmail, $this->localPassword)
-            : LoginInput::blank();
+        if ($this->app->isLocal()) {
+            return LoginInput::filledWith($this->localEmail, $this->localPassword);
+        }
+
+        return LoginInput::blank();
     }
 }

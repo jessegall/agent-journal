@@ -53,6 +53,7 @@ final class ComponentTree
             }
 
             $keys[$key] = true;
+
             $parts += $this->countWithin(
                 $child,
                 "{$path}.{$key}",

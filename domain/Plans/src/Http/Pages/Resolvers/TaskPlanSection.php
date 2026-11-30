@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Resolvers;
 
-use Domain\Plans\Http\Pages\Plans\Partials\TaskPlan;
-
 use App\Actors\Contracts\CurrentActor;
 use App\Declarations\SlotContext;
 use App\Navigation\Contracts\SectionResolver;
 use Domain\Plans\Data\TaskPlanData;
+use Domain\Plans\Http\Pages\Plans\Partials\TaskPlan;
 use Domain\Plans\Models\Phase;
 use Domain\Tasks\Contracts\TaskVisibility;
 

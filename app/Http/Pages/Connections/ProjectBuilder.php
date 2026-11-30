@@ -4,16 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Connections;
 
-use App\Http\Pages\Connections\Project as ProjectPageData;
-use App\Web\Creation\SurfaceContext;
-
 use App\Connections\Data\ProjectTreeEntryData;
 use App\Connections\Data\ProjectWindowData;
 use App\Connections\Enums\BindingReadiness;
 use App\Hosts\Contracts\ProjectFiles;
 use App\Hosts\Contracts\ServedEnvironment;
 use App\Hosts\Protocol\Payloads\HostProjectEntryPayload;
-use App\Http\Pages\Connections\ProjectsShow;
+use App\Http\Pages\Connections\Project as ProjectPageData;
 use App\Http\Requests\Connections\ProjectWindowRequest;
 use App\Models\Projects\ProjectBinding;
 use App\Projects\Enums\ProjectReadStatus;
@@ -21,6 +18,7 @@ use App\Projects\Enums\ProjectWindowStatus;
 use App\Reads\PageFormRequests;
 use App\Values\ProjectFileAnswers;
 use App\Web\Creation\Contracts\ContextPageBuilder;
+use App\Web\Creation\SurfaceContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 

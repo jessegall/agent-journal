@@ -9,8 +9,8 @@ use App\Asks\Data\AskInboxPaneData;
 use App\Asks\Data\AskPreviewData;
 use App\Models\Asks\Ask;
 use App\Web\Creation\Contracts\ContextWindowBuilder;
-use App\Web\Creation\SurfaceContext;
 use App\Web\Creation\SurfaceAttributeMap;
+use App\Web\Creation\SurfaceContext;
 use App\Web\Values\PaneExcerpt;
 
 final readonly class AskInboxWindowBuilder implements ContextWindowBuilder
@@ -21,10 +21,7 @@ final readonly class AskInboxWindowBuilder implements ContextWindowBuilder
     {
         $props = $this->pane();
 
-        return AskInboxWindow::from([
-            'key' => $context->window?->name() ?? 'web-askinboxwindow',
-            'props' => $props,
-        ]);
+        return AskInboxWindow::from(['key' => $context->window?->name() ?? 'web-askinboxwindow', 'props' => $props]);
     }
 
     private function pane(): AskInboxPaneData

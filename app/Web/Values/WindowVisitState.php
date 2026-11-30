@@ -25,6 +25,10 @@ final readonly class WindowVisitState
     {
         $state = $request->attributes->get(self::class);
 
-        return $state instanceof self ? $state : new self(null, []);
+        if ($state instanceof self) {
+            return $state;
+        }
+
+        return new self(null, []);
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Requests\Resolvers;
 
 use App\CommandRules\Enums\RequestStatus;
+use App\Http\Pages\Requests\Enums\RequestSort;
 use Spatie\LaravelData\Attributes\Validation\IntegerType;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
@@ -25,6 +26,11 @@ final class RequestTableInput extends Data
 
     public function onPage(int $page): self
     {
-        return self::from(['search' => $this->search, 'status' => $this->status, 'sort' => $this->sort, 'page' => $page]);
+        return self::from([
+            'search' => $this->search,
+            'status' => $this->status,
+            'sort' => $this->sort,
+            'page' => $page,
+        ]);
     }
 }

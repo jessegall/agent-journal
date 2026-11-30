@@ -19,6 +19,7 @@ final readonly class IndexBuilder implements ContextPageBuilder
     public function build(SurfaceContext $context): Index
     {
         $page = $this->declarations->page(self::PAGE);
+
         $body = Stack::from([
             'key' => 'review-body',
             'children' => array_map(

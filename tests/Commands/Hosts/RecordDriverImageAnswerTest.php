@@ -15,6 +15,7 @@ use App\Models\Hosts\HostInstruction;
 use App\Models\Projects\DriverImageRecipeRecord;
 use App\Models\Projects\Host;
 use App\Models\Projects\HostDriverImage;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Hosts\TestHostInstruction;
 use Tests\Support\RefreshHookDatabase;
@@ -26,6 +27,7 @@ use Tests\TestCase;
  * failing or missing check result refuse it, and an image the daemon lost is built again.
  */
 #[TestsCommand(RecordDriverImageAnswerCommand::class)]
+#[Group('end-to-end')]
 final class RecordDriverImageAnswerTest extends TestCase
 {
     use RefreshHookDatabase;

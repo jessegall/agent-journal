@@ -4,18 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents;
 
-use Domain\Documents\Http\Pages\Documents\Partials\RecoverForm;
-
-use Domain\Documents\Http\Pages\Documents\Partials\DraftEditor;
-
-use Domain\Documents\Http\Pages\Documents\Partials\DocumentFeedback;
-
-use Domain\Documents\Http\Pages\Documents\Partials\DocumentComments;
-
-use Domain\Documents\Http\Pages\Documents\Partials\RecordShare;
-
-use Domain\Documents\Http\Pages\Documents\Partials\RecordLinks;
-
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Drivers\Contracts\NativePartProvider;
@@ -24,6 +12,7 @@ use App\Concerns\HasLinkRecords;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Declarations\PageSlots;
+use App\Http\Components\Component\Component;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Mcp\Resources\JournalResource;
 use App\Mcp\Tools\JournalTool;
@@ -65,7 +54,6 @@ use Domain\Documents\Contracts\Reports\ReportResolver;
 use Domain\Documents\Data\CloseCard;
 use Domain\Documents\Data\DockSuggestion;
 use Domain\Documents\Data\DocumentFilters;
-use Domain\Documents\Data\DocumentsPaneData;
 use Domain\Documents\Data\DocumentView;
 use Domain\Documents\Data\DraftState;
 use Domain\Documents\Data\DraftView;
@@ -105,14 +93,20 @@ use Domain\Documents\Http\Controllers\RecoverDocumentPageController;
 use Domain\Documents\Http\Controllers\SaveDraftPageController;
 use Domain\Documents\Http\Controllers\SettleDocumentPageController;
 use Domain\Documents\Http\Controllers\SettleReportPageController;
-use Domain\Documents\Http\Pages\Documents\ShowBuilder as DocumentPageBuilder;
-use Domain\Documents\Http\Pages\Documents\Show as DocumentPageData;
-use Domain\Documents\Http\Pages\Documents\IndexBuilder as LibraryPageBuilder;
 use Domain\Documents\Http\Pages\Documents\Index as LibraryPageData;
-use Domain\Documents\Http\Pages\Reports\ShowBuilder as ReportPageBuilder;
+use Domain\Documents\Http\Pages\Documents\IndexBuilder as LibraryPageBuilder;
+use Domain\Documents\Http\Pages\Documents\Partials\DocumentComments;
+use Domain\Documents\Http\Pages\Documents\Partials\DocumentFeedback;
+use Domain\Documents\Http\Pages\Documents\Partials\DraftEditor;
+use Domain\Documents\Http\Pages\Documents\Partials\RecordLinks;
+use Domain\Documents\Http\Pages\Documents\Partials\RecordShare;
+use Domain\Documents\Http\Pages\Documents\Partials\RecoverForm;
+use Domain\Documents\Http\Pages\Documents\Show as DocumentPageData;
+use Domain\Documents\Http\Pages\Documents\ShowBuilder as DocumentPageBuilder;
 use Domain\Documents\Http\Pages\Reports\Show as ReportPageData;
-use Domain\Documents\Http\Pages\Revisions\ShowBuilder as RevisionPageBuilder;
+use Domain\Documents\Http\Pages\Reports\ShowBuilder as ReportPageBuilder;
 use Domain\Documents\Http\Pages\Revisions\Show as RevisionPageData;
+use Domain\Documents\Http\Pages\Revisions\ShowBuilder as RevisionPageBuilder;
 use Domain\Documents\Http\Windows\DocumentsWindow;
 use Domain\Documents\Http\Windows\DocumentsWindowBuilder;
 use Domain\Documents\Models\Document;
@@ -332,7 +326,7 @@ final class DocumentsDomain extends Domain implements
      * The native parts the record layouts mount: a record's comments, a document's line comments and feedback, its links
      * and its share control, and a document's draft editor and the form that recovers a held draft.
      *
-     * @return list<class-string<\App\Http\Components\Component\Component>>
+     * @return list<class-string<Component>>
      */
     public function nativeParts(): array
     {

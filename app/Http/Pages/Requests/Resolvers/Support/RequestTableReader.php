@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages\Requests\Resolvers;
+namespace App\Http\Pages\Requests\Resolvers\Support;
 
 use App\CommandRules\Enums\RequestStatus;
 use App\Http\Pages\Requests\Partials\RequestTableViewData;
+use App\Http\Pages\Requests\Resolvers\RequestTableInput;
 use App\Models\CommandRules\CommandRequest;
 use App\Processes\Data\RequestRowData;
 use App\Web\Declarations\TableSlot;
@@ -45,6 +46,7 @@ final readonly class RequestTableReader
         $total = (clone $requests)->count();
         $lastPage = min($slot->maxPage, max(1, (int) ceil($total / $slot->size)));
         $page = min($input->page, $lastPage);
+
         $rows = (clone $requests)->forPage($page, $slot->size)->get()->map(
             fn (CommandRequest $request) => RequestRowData::fromRequest(
                 $request,

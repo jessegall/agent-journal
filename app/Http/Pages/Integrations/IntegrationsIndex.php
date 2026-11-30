@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Integrations;
 
-use App\Http\Pages\Integrations\Partials\IntegrationConnectPart;
-
-use App\Http\Pages\Page;
-
 use App\Connections\Data\IntegrationAccountData;
 use App\Connections\Data\IntegrationAttemptData;
 use App\Connections\Data\IntegrationCatalogueData;
@@ -15,18 +11,20 @@ use App\Connections\Data\IntegrationConnectPartData;
 use App\Connections\Data\IntegrationServiceData;
 use App\Connections\Integrations\Enums\IntegrationAccountAction;
 use App\Connections\Integrations\Enums\IntegrationAccountStatus;
-use App\Settings\Enums\ActionMethod;
-use App\Http\Components\Layout\LayoutTree;
-use App\Http\Components\Detail\DetailPage;
-use App\Http\Components\List\EmptyListState;
 use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Detail\LayoutBackData;
 use App\Http\Components\Form\LayoutFormData;
 use App\Http\Components\Layout\LayoutPartData;
-use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\List\EmptyListState;
 use App\Http\Components\List\ListPage;
 use App\Http\Components\Settings\SettingsGroup;
 use App\Http\Components\Settings\SettingsRow;
+use App\Http\Pages\Integrations\Partials\IntegrationConnectPart;
+use App\Http\Pages\Page;
+use App\Settings\Enums\ActionMethod;
 
 /**
  * The Integrations page as the design draws it: each service by its mark, name and as whom it is connected, and the

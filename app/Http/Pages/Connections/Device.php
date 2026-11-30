@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Connections;
 
+use App\Connections\ConnectionsOwnerCheck;
 use App\Http\Components\Page\RecipePage;
 use App\Http\Pages\Connections\DeviceFields as DeviceApprovalPageDataFields;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-
-use App\Connections\ConnectionsOwnerCheck;
 use App\Web\Attributes\PermissionGated;
 use App\Web\Creation\Buildable;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-#[PermissionGated(ConnectionsOwnerCheck::class)]
 #[TypeScript]
+#[PermissionGated(ConnectionsOwnerCheck::class)]
 final class Device extends RecipePage
 {
     /**

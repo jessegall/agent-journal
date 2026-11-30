@@ -6,8 +6,8 @@ namespace Domain\Rules\Http\Windows;
 
 use App\Reads\PageFormRequests;
 use App\Web\Creation\Contracts\ContextWindowBuilder;
-use App\Web\Creation\SurfaceContext;
 use App\Web\Creation\SurfaceAttributeMap;
+use App\Web\Creation\SurfaceContext;
 use Domain\Rules\Contracts\RuleResolver;
 use Domain\Rules\Data\RulesPaneData;
 use Domain\Rules\Http\Requests\RulesRequest;
@@ -25,10 +25,7 @@ final readonly class RulesWindowBuilder implements ContextWindowBuilder
     {
         $props = $this->pane($context->visit());
 
-        return RulesWindow::from([
-            'key' => $context->window?->name() ?? 'rules-ruleswindow',
-            'props' => $props,
-        ]);
+        return RulesWindow::from(['key' => $context->window?->name() ?? 'rules-ruleswindow', 'props' => $props]);
     }
 
     private function pane(Request $visit): RulesPaneData

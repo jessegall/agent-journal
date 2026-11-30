@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Home;
 
-use App\Web\Creation\SurfaceContext;
-
 use App\Data\Pages\HomeData;
 use App\Data\Pages\HomeWindowData;
 use App\Http\Pages\Home\Show as HomePageData;
-use App\Http\Pages\Home\HomeShow;
 use App\Navigation\Contracts\ClientOwnerAvailability;
 use App\Support\ClientDeclarations;
 use App\Support\Views\SavedLayouts;
 use App\Web\Creation\Contracts\ContextPageBuilder;
+use App\Web\Creation\SurfaceContext;
 use App\Web\Declarations\RegisteredPage;
 
 /**

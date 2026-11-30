@@ -4,19 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Accounts;
 
-use App\Http\Pages\Accounts\Index as AccountsPageData;
-use App\Web\Creation\SurfaceContext;
-
 use App\Accounts\AccountList;
 use App\Http\Components\Slot\SlotReference;
-use App\Http\Pages\Accounts\AccountsIndex;
+use App\Http\Pages\Accounts\Index as AccountsPageData;
 use App\Http\Requests\Profiles\AccountsInput;
+use App\Support\ClientDeclarations;
 use App\Web\Creation\Contracts\ContextPageBuilder;
 use App\Web\Creation\SurfaceAttributeMap;
+use App\Web\Creation\SurfaceContext;
 use App\Web\Creation\SurfacePayload;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Routing\Redirector;
-use App\Support\ClientDeclarations;
 
 final readonly class IndexBuilder implements ContextPageBuilder
 {
@@ -45,6 +43,7 @@ final readonly class IndexBuilder implements ContextPageBuilder
         }
 
         $slot = $this->declarations->page(self::PAGE)->page->componentSlots[0];
+
         $selection = $chosen === ''
             ? null
             : SlotReference::forSlot('reader', $slot, $context->window)->expecting($chosen);

@@ -9,6 +9,7 @@ use App\Agents\Drivers\Enums\CodexTool;
 use App\Hooks\Enums\HookEvent;
 use App\Models\Drivers\HookCall;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsHook;
 use Tests\Support\Hooks\SendsSignedHooks;
@@ -26,6 +27,7 @@ use Tests\TestCase;
 #[TestsHook(DefaultDrivers::CODEX, HookEvent::PostToolUse)]
 #[TestsHook(DefaultDrivers::CODEX, HookEvent::Stop)]
 #[TestsHook(DefaultDrivers::CODEX, HookEvent::SessionEnd)]
+#[Group('end-to-end')]
 final class CodexHooksTest extends TestCase
 {
     use CommitsHookRows;

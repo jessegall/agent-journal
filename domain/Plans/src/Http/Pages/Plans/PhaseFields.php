@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans;
 
-use Domain\Plans\Http\Pages\Plans\Phase as PhasePageData;
-
 use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Exceptions\MissingFields;
+use Domain\Plans\Http\Pages\Plans\Phase as PhasePageData;
 
 final class PhaseFields
 {

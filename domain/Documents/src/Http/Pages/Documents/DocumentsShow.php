@@ -4,33 +4,25 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents;
 
-use Domain\Comments\Http\Pages\Records\Partials\RecordComments;
-use Domain\Documents\Http\Pages\Documents\Partials\DocumentComments;
-use Domain\Documents\Http\Pages\Documents\Partials\DocumentFeedback;
-use Domain\Documents\Http\Pages\Documents\Partials\DraftEditor;
-use Domain\Documents\Http\Pages\Documents\Partials\RecordLinks;
-use Domain\Documents\Http\Pages\Documents\Partials\RecordShare;
-use Domain\Documents\Http\Pages\Documents\Partials\RecoverForm;
-
-use App\Http\Pages\Page;
-
 use App\Data\Pages\RecordCard;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Publication\PublicationTab;
+use App\Http\Pages\Page;
 use App\Navigation\Contracts\RecordMenus;
 use App\Sessions\Contracts\AgentDirectory;
 use App\Settings\Enums\ActionMethod;
 use App\Support\HomeAgent;
-use App\Http\Components\Detail\DetailPage;
-use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Field\LayoutFieldData;
-use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Layout\LayoutPartData;
-use App\Http\Components\Collection\LayoutRowData;
-use App\Http\Components\Publication\PublicationTab;
 use Closure;
 use Domain\Comments\Contracts\CommentResolver;
 use Domain\Comments\Data\CommentList;
 use Domain\Comments\Data\RecordCommentsPartData;
 use Domain\Comments\Data\RecordReadsData;
+use Domain\Comments\Http\Pages\Records\Partials\RecordComments;
 use Domain\Documents\Data\DocumentCommentsPartData;
 use Domain\Documents\Data\DocumentFeedbackPartData;
 use Domain\Documents\Data\DocumentRecipientData;
@@ -46,6 +38,12 @@ use Domain\Documents\Data\SettlementCard;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Enums\EditingStatus;
+use Domain\Documents\Http\Pages\Documents\Partials\DocumentComments;
+use Domain\Documents\Http\Pages\Documents\Partials\DocumentFeedback;
+use Domain\Documents\Http\Pages\Documents\Partials\DraftEditor;
+use Domain\Documents\Http\Pages\Documents\Partials\RecordLinks;
+use Domain\Documents\Http\Pages\Documents\Partials\RecordShare;
+use Domain\Documents\Http\Pages\Documents\Partials\RecoverForm;
 use Spatie\LaravelData\Optional;
 
 /**

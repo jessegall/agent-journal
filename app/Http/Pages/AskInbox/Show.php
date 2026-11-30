@@ -6,9 +6,8 @@ namespace App\Http\Pages\AskInbox;
 
 use App\Http\Components\Page\RecipePage;
 use App\Http\Pages\AskInbox\ShowFields as AskPageDataFields;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-
 use App\Web\Creation\Buildable;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
 final class Show extends RecipePage

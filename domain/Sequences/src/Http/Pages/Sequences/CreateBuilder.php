@@ -4,18 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences;
 
-use Domain\Sequences\Http\Pages\Sequences\Partials\SequenceEditor;
-
-use App\Web\Creation\SurfaceContext;
-use Domain\Sequences\Http\Pages\Sequences\Create as NewSequencePageData;
-
-use App\Reads\PageFormRequests;
-use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutTree;
+use App\Reads\PageFormRequests;
 use App\Web\Creation\Contracts\ContextPageBuilder;
+use App\Web\Creation\SurfaceContext;
 use Domain\Sequences\Data\SequenceEditorPartData;
 use Domain\Sequences\Data\SequenceStepData;
-use Domain\Sequences\Http\Pages\Sequences\SequencesIndex;
+use Domain\Sequences\Http\Pages\Sequences\Create as NewSequencePageData;
+use Domain\Sequences\Http\Pages\Sequences\Partials\SequenceEditor;
 use Domain\Sequences\Http\Requests\NewSequenceRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;

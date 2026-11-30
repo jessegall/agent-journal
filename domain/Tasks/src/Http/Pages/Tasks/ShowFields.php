@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks;
 
-use Domain\Tasks\Http\Pages\Tasks\Show as TaskPageData;
-
 use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Exceptions\MissingFields;
+use Domain\Tasks\Http\Pages\Tasks\Show as TaskPageData;
 
 final class ShowFields
 {

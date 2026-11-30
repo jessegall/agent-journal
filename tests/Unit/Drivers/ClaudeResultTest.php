@@ -13,12 +13,14 @@ use App\Support\Recordings\Recordings;
 use App\Values\UsageCost;
 use App\Values\UsageWindowReading;
 use Carbon\CarbonImmutable;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /**
  * A recorded headless turn, read chunk by chunk as the host sends it, gives its model, its limit window, its one
  * result's exact cost and a successful end; a turn that exits non-zero, or prints no result, does not.
  */
+#[Group('end-to-end')]
 final class ClaudeResultTest extends TestCase
 {
     /**

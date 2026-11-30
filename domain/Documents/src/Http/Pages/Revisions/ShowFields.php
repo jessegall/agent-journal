@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Revisions;
 
-use Domain\Documents\Http\Pages\Revisions\Show as RevisionPageData;
-
 use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Exceptions\MissingFields;
+use Domain\Documents\Http\Pages\Revisions\Show as RevisionPageData;
 
 final class ShowFields
 {

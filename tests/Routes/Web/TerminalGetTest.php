@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Web;
 
-use App\Http\Pages\Terminals\ShowBuilder as TerminalPageBuilder;
 use App\Http\Pages\Terminals\Show as TerminalPageData;
+use App\Http\Pages\Terminals\ShowBuilder as TerminalPageBuilder;
 use App\Web\Creation\PageFactory;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;

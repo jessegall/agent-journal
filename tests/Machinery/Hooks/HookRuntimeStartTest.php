@@ -24,6 +24,7 @@ use App\Support\Reflector;
 use App\Support\StackTransaction;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Recordings\TestScenario;
 use Tests\Support\RefreshHookDatabase;
@@ -31,6 +32,7 @@ use Tests\Support\TestActors;
 use Tests\TestCase;
 
 #[TestsMachinery(StartTransaction::class)]
+#[Group('end-to-end')]
 final class HookRuntimeStartTest extends TestCase
 {
     use RefreshHookDatabase;

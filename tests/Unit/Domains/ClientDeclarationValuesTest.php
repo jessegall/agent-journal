@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Domains;
 
-use Tests\Fixtures\ClientDeclarations\RecentNotesPage;
-
 use App\Declarations\ActionRoute;
 use App\Declarations\ChoiceOption;
 use App\Declarations\FloatSize;
@@ -38,6 +36,7 @@ use Tests\Fixtures\ClientDeclarations\Library\BooksPaneData;
 use Tests\Fixtures\ClientDeclarations\Library\Http\Windows\BooksWindowBuilder;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsLoader;
 use Tests\Fixtures\ClientDeclarations\RecentNotesData;
+use Tests\Fixtures\ClientDeclarations\RecentNotesPage;
 use Tests\Fixtures\ClientDeclarations\RecentNotesPageBuilder;
 use Tests\Fixtures\ClientDeclarations\RecentNotesSection;
 use Tests\Support\TestIds;

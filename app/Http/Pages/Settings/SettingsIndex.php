@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
-use App\Http\Pages\Page;
-
 use App\Actors\Contracts\CurrentActor;
 use App\Connections\ConnectedProjects;
 use App\Connections\ConnectionCursors;
@@ -14,7 +12,19 @@ use App\Connections\Exceptions\ServerOriginInvalid;
 use App\Connections\Integrations\CallbackIngress;
 use App\Connections\Integrations\CallbackTunnel;
 use App\Connections\Values\RepositoryQuery;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\List\EmptyListState;
+use App\Http\Components\List\ListPage;
+use App\Http\Components\Settings\SettingsGroup;
+use App\Http\Components\Settings\SettingsRow;
 use App\Http\Pages\Connections\ConnectedProjectsGroup;
+use App\Http\Pages\Page;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\CoreSettings;
 use App\Settings\Data\SettingData;
@@ -30,17 +40,6 @@ use App\Settings\Enums\SettingSource;
 use App\Settings\Enums\SettingType;
 use App\Settings\SettingRegistry;
 use App\Settings\SettingsValues;
-use App\Http\Components\Layout\LayoutTree;
-use App\Http\Components\List\EmptyListState;
-use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Detail\LayoutBackData;
-use App\Http\Components\Field\LayoutFieldData;
-use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Layout\LayoutPartData;
-use App\Http\Components\Collection\LayoutRowData;
-use App\Http\Components\List\ListPage;
-use App\Http\Components\Settings\SettingsGroup;
-use App\Http\Components\Settings\SettingsRow;
 use App\Web\Enums\ReaderWidth;
 
 /**

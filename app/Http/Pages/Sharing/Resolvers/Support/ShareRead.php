@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages\Sharing\Resolvers;
+namespace App\Http\Pages\Sharing\Resolvers\Support;
 
 use App\Models\Sharing\Share;
 use App\Sharing\Exceptions\ShareUnavailable;

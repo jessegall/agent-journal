@@ -41,6 +41,12 @@
             <directory>tests/Wire</directory>
         </testsuite>
     </testsuites>
+    <!-- Tests that play recordings or start a host run only when asked for: composer test:wire. -->
+    <groups>
+        <exclude>
+            <group>end-to-end</group>
+        </exclude>
+    </groups>
     <source>
         <include>
             <directory>app</directory>
@@ -48,7 +54,7 @@
         </include>
     </source>
     <php>
-        <ini name="memory_limit" value="512M"/>
+        <ini name="memory_limit" value="1G"/>
         <env name="APP_ENV" value="testing"/>
         <!-- The tests choose their arrangement themselves; a development .env set up for the contained host must not. -->
         <env name="AGENTS_ARRANGEMENT" value="local" force="true"/>

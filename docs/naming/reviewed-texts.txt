@@ -52,7 +52,6 @@ Auto-fix
 Auto-fix from now on
 Back
 Back to Accounts
-Back to New chat
 Back to agent chat
 Before you share
 Breadcrumb

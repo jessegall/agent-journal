@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Ui;
 
-use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Detail\LayoutBackData;
 use App\Http\Components\Collection\LayoutFactValueData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Publication\PublicationTab;
 use Tests\TestCase;
 

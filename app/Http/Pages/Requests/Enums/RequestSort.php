@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages\Requests\Resolvers;
+namespace App\Http\Pages\Requests\Enums;
 
 use App\Models\CommandRules\CommandRequest;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,7 +15,7 @@ enum RequestSort: string
     case Operation = 'operation';
 
     /**
-     * @param Builder<CommandRequest> $requests
+     * @param  Builder<CommandRequest>  $requests
      * @return Builder<CommandRequest>
      */
     public function apply(Builder $requests): Builder

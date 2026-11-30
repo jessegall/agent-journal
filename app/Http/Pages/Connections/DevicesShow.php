@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Connections;
 
-use App\Http\Pages\Page;
-
 use App\Connections\Data\DeviceApprovalData;
-use App\Settings\Enums\ActionMethod;
-use App\Http\Components\Layout\LayoutTree;
-use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Form\LayoutFormData;
 use App\Http\Components\Layout\LayoutPartData;
-use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Pages\Page;
+use App\Settings\Enums\ActionMethod;
 
 /**
  * A terminal's request as the owner checks it before approving: the code to compare, the project, device and journal,

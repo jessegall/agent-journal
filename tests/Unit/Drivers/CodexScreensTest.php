@@ -12,6 +12,7 @@ use App\Terminals\Screens\Enums\ScreenType;
 use App\Terminals\Screens\ScreenClassifier;
 use App\Terminals\Screens\ScreenHolds;
 use App\Terminals\Screens\ScreenReading;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Recordings\TerminalCapture;
 use Tests\TestCase;
 
@@ -19,6 +20,7 @@ use Tests\TestCase;
  * The journal reads Codex's screen as the pinned build was recorded drawing it: its first start ready at the composer,
  * the background server's question and the pickers of its key scripts as their families, and a reworded menu still as its family, holding for its user.
  */
+#[Group('end-to-end')]
 final class CodexScreensTest extends TestCase
 {
     private const int COLUMNS = 120;

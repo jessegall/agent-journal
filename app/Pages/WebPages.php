@@ -4,18 +4,6 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
-use App\Http\Pages\Runtimes\Partials\RuntimeCard;
-
-use App\Http\Pages\Runtimes\Partials\RuntimeRefusal;
-
-use App\Http\Pages\Home\Partials\HomeDeskPart;
-
-use App\Http\Pages\Terminals\Partials\AgentTerminalPart;
-
-use App\Http\Pages\Activity\Partials\ActivityFeedPart;
-
-use App\Http\Pages\Records\Partials\ReadReceipt;
-
 use App\Accounts\Data\LoginInput;
 use App\Agents\Activity\Data\ActivityEventData;
 use App\Agents\Activity\Data\ActivityPaneData;
@@ -40,6 +28,7 @@ use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Declarations\PageLoaders;
 use App\Declarations\PageSlots;
+use App\Http\Components\Component\Component;
 use App\Http\Controllers\Runtimes\CancelRuntimeRequestController;
 use App\Http\Controllers\Runtimes\CancelScriptRuntimeRequestController;
 use App\Http\Controllers\Runtimes\ResolveRuntimeRequestController;
@@ -66,19 +55,24 @@ use App\Http\Loaders\Agents\StartPreviewLoader;
 use App\Http\Loaders\Drafts\DraftQuestionsLoader;
 use App\Http\Loaders\Drafts\DraftRecordLoader;
 use App\Http\Loaders\Profiles\StartReceiptLoader;
+use App\Http\Pages\Activity\Partials\ActivityFeedPart;
 use App\Http\Pages\Activity\Show as ActivityPageData;
 use App\Http\Pages\Activity\ShowBuilder as ActivityPageBuilder;
-use App\Http\Pages\AskInbox\ShowBuilder as AskDetailPageBuilder;
 use App\Http\Pages\AskInbox\Index as AskInboxPageData;
-use App\Http\Pages\AskInbox\Show as AskPageData;
 use App\Http\Pages\AskInbox\IndexBuilder as AskInboxPageBuilder;
+use App\Http\Pages\AskInbox\Show as AskPageData;
+use App\Http\Pages\AskInbox\ShowBuilder as AskDetailPageBuilder;
+use App\Http\Pages\Home\Partials\HomeDeskPart;
 use App\Http\Pages\Home\Show as HomePageData;
 use App\Http\Pages\Home\ShowBuilder as HomePageBuilder;
-use App\Http\Pages\Login\Partials\SignInForm;
-use App\Http\Pages\Runtimes\IndexBuilder as RuntimeStatusPageBuilder;
+use App\Http\Pages\Records\Partials\ReadReceipt;
 use App\Http\Pages\Runtimes\Index as RuntimeStatusPageData;
-use App\Http\Pages\Terminals\ShowBuilder as TerminalPageBuilder;
+use App\Http\Pages\Runtimes\IndexBuilder as RuntimeStatusPageBuilder;
+use App\Http\Pages\Runtimes\Partials\RuntimeCard;
+use App\Http\Pages\Runtimes\Partials\RuntimeRefusal;
+use App\Http\Pages\Terminals\Partials\AgentTerminalPart;
 use App\Http\Pages\Terminals\Show as TerminalPageData;
+use App\Http\Pages\Terminals\ShowBuilder as TerminalPageBuilder;
 use App\Http\Windows\ActivityWindow;
 use App\Http\Windows\ActivityWindowBuilder;
 use App\Http\Windows\AskInboxWindow;
@@ -147,7 +141,6 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
             LoaderReplyData::class,
             LoaderStatus::class,
             LoginInput::class,
-            SignInForm::class,
             MarkTone::class,
             NavigationCountsData::class,
             NavigationData::class,
@@ -173,7 +166,7 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
      * The native parts core pages mount: the activity feed, an agent's terminal, Home's desk, the receipt that marks a
      * shown target's notification read, the sign-in form, and each runtime's live controls and its refused recovery.
      *
-     * @return list<class-string<\App\Http\Components\Component\Component>>
+     * @return list<class-string<Component>>
      */
     public function nativeParts(): array
     {

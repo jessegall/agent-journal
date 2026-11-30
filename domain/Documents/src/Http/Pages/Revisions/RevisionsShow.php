@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Revisions;
 
-use App\Http\Pages\Page;
-
 use App\Connections\Layout\LayoutBodyData;
-use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Publication\PublicationPage;
+use App\Http\Pages\Page;
 use Domain\Documents\Data\RevisionView;
 
 /**

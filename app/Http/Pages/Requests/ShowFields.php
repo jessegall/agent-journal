@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Requests;
 
-use App\Http\Pages\Requests\Show as RequestPageData;
-
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Pages\Requests\Show as RequestPageData;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class ShowFields

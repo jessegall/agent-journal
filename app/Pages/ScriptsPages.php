@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
-use App\Http\Pages\Scripts\Partials\ScriptEditorPart;
-
 use App\Accounts\AccountOwnerCheck;
 use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\CommandRules\Enums\SyntaxForm;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
+use App\Http\Components\Component\Component;
 use App\Http\Controllers\Pages\CheckDraftPageController;
 use App\Http\Controllers\Pages\SaveDraftPageController;
-use App\Http\Pages\Scripts\ShowBuilder as ProfileScriptPageBuilder;
+use App\Http\Pages\Scripts\Partials\ScriptEditorPart;
 use App\Http\Pages\Scripts\Show as ProfileScriptPageData;
+use App\Http\Pages\Scripts\ShowBuilder as ProfileScriptPageBuilder;
 use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Enums\Icon;
@@ -63,7 +63,7 @@ final class ScriptsPages implements NativePartProvider, PageProvider, TypeProvid
     /**
      * The native part the script page mounts: the editor that highlights, completes, checks and saves a draft.
      *
-     * @return list<class-string<\App\Http\Components\Component\Component>>
+     * @return list<class-string<Component>>
      */
     public function nativeParts(): array
     {

@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Pages\Settings\Index as SettingsPageData;
-use App\Web\Creation\SurfaceContext;
-
-use App\Http\Pages\Settings\SettingsIndex;
 use App\Http\Requests\Connections\ConnectProjectRequest;
 use App\Reads\PageFormRequests;
-use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Contracts\ContextPageBuilder;
+use App\Web\Creation\SurfaceContext;
 use Illuminate\Http\Request;
 
 /**

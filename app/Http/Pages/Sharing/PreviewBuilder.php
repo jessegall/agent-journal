@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Sharing;
 
-use App\Http\Pages\Sharing\Preview as SharePreviewPageData;
-use App\Web\Creation\SurfaceContext;
-
 use App\Actors\Contracts\CurrentActor;
+use App\Http\Pages\Sharing\Preview as SharePreviewPageData;
 use App\Http\Requests\Sharing\SharePreviewPageRequest;
 use App\Models\Sharing\Share;
 use App\Models\Sharing\ShareMember;
@@ -23,6 +21,7 @@ use App\Sharing\Support\ShareBudget;
 use App\Sharing\Support\ShareLinkedCandidate;
 use App\Sharing\Support\ShareScopeFinder;
 use App\Web\Creation\Contracts\ContextPageBuilder;
+use App\Web\Creation\SurfaceContext;
 
 /**
  * The owner's share preview page: the root's candidates found now, each marked shared when the root's live share

@@ -13,12 +13,14 @@ use App\Support\Recordings\Enums\RecordedEventType;
 use App\Support\Recordings\Enums\Wire;
 use App\Support\Recordings\KeyGuards;
 use App\Support\Recordings\Recordings;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /**
  * A faked key write's row guard gets the hash of the rows the journal was last shown of its process, the hash a played
  * host takes of the same rows.
  */
+#[Group('end-to-end')]
 final class KeyGuardsTest extends TestCase
 {
     /**

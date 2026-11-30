@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Connections;
 
-use App\Http\Pages\Page;
-
 use App\Connections\Data\ConnectProjectWindowData;
-use App\Http\Components\Layout\LayoutTree;
-use App\Http\Components\Heading\HeadedPage;
 use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Heading\HeadedPage;
 use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Settings\SettingsGroup;
+use App\Http\Pages\Page;
 
 /**
  * Connected projects on its own page: the head names it with the count of connected folders and leads Back to the

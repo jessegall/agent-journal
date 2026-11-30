@@ -4,39 +4,37 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Ui;
 
-use Tests\Fixtures\ClientDeclarations\RecentNotesPage;
-
 use App\Declarations\Page;
 use App\Exceptions\LayoutRefused;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Collection\LayoutFactValueData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Dialog\LayoutDialogData;
+use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Progress\LayoutProgressData;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Enums\Icon;
 use App\Profiles\Enums\SlotContextType;
 use App\Settings\Enums\ActionMethod;
-use App\Http\Components\Layout\LayoutTree;
-use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Dialog\LayoutDialogData;
-use App\Http\Components\Collection\LayoutFactValueData;
-use App\Http\Components\Field\LayoutFieldData;
-use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Layout\LayoutPartData;
-use App\Http\Components\Progress\LayoutProgressData;
-use App\Http\Components\Collection\LayoutRowData;
 use App\Terminals\Enums\LayoutTag;
 use App\Text\Declarations\Section;
 use App\Text\Exceptions\InvalidSectionDeclaration;
 use App\Web\Creation\Exceptions\MissingFields;
-use App\Web\Exceptions\InvalidPageDeclaration;
 use App\Web\Creation\SurfaceContexts;
+use App\Web\Exceptions\InvalidPageDeclaration;
 use Illuminate\Http\Request;
-use PHPUnit\Framework\TestCase;
 use Spatie\LaravelData\Optional;
 use Tests\Fixtures\ClientDeclarations\Desk\NotesResolver;
 use Tests\Fixtures\ClientDeclarations\Library\BooksPaneData;
-use Tests\Fixtures\ClientDeclarations\RecentNotesData;
+use Tests\Fixtures\ClientDeclarations\RecentNotesPage;
 use Tests\Fixtures\ClientDeclarations\RecentNotesPageBuilder;
 use Tests\Fixtures\ClientDeclarations\Shelf\Http\Pages\ShelfLayoutPageBuilder;
 use Tests\Fixtures\ClientDeclarations\Shelf\Http\Pages\ShelfLayoutPageData;
 use Tests\Fixtures\ClientDeclarations\ShelfSectionLayoutResolver;
+use Tests\TestCase;
 
 /**
  * A page a domain declares as a layout: its reader must return a layout, and a layout that breaks the catalogue of

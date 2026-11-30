@@ -6,9 +6,8 @@ namespace App\Http\Pages\ProcessRuns;
 
 use App\Http\Components\Page\RecipePage;
 use App\Http\Pages\ProcessRuns\ShowFields as RunPageDataFields;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-
 use App\Web\Creation\Buildable;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
 final class Show extends RecipePage

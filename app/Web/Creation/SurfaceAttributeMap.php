@@ -171,7 +171,14 @@ final class SurfaceAttributeMap
             $this->assertResolver($source, $property, $location);
         }
 
-        return $input === null ? [$property->name] : [$property->name, $input];
+        if ($input === null) {
+            return [$property->name];
+        }
+
+        return [
+            $property->name,
+            $input,
+        ];
     }
 
     private function assertResolver(Resolver $source, DataProperty $property, string $location): void

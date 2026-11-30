@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Publication;
 
+use App\Connections\Layout\LayoutBodyData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Layout\LayoutTree;
-
-use App\Connections\Layout\LayoutBodyData;
 use App\Web\Creation\Buildable;
 use Closure;
 

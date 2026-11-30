@@ -6,9 +6,10 @@ namespace App\Http\Pages\Sharing\Resolvers;
 
 use App\Http\Components\Component\Component;
 use App\Http\Components\Tabs\PublicationTab;
-use App\Http\Pages\Publication\Resolvers\PublicationTabReader;
+use App\Http\Pages\Publication\Resolvers\Support\PublicationTabReader;
 use App\Http\Pages\Sharing\Partials\Audit;
 use App\Http\Pages\Sharing\Partials\Details;
+use App\Http\Pages\Sharing\Resolvers\Support\ShareRead;
 use App\Http\Pages\Sharing\ShowBuilder;
 use App\Models\Sharing\Share;
 use App\Models\Sharing\ShareMember;
@@ -32,6 +33,7 @@ final readonly class ShareBodyResolver implements PropertyResolver
     {
         $share = $this->shares->forVisit($context);
         $cursor = $context->queryValue('auditAfter');
+
         $tabs = [
             new PublicationTab('share', 'Share', fn () => $this->details($share)),
             new PublicationTab('audit', 'Audit', fn () => Audit::from([

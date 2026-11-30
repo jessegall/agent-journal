@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans;
 
-use Domain\Plans\Http\Pages\Plans\Index as PlansPageData;
-
 use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Exceptions\MissingFields;
+use Domain\Plans\Http\Pages\Plans\Index as PlansPageData;
 
 final class IndexFields
 {

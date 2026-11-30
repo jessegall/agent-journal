@@ -22,9 +22,6 @@ final class AccountListPageData extends Data
         public readonly int $total,
         public readonly int $page,
         public readonly int $lastPage,
-
-
-
         public readonly AccountListData|null $addForm,
     ) {}
 }

@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\SequenceRuns;
 
-use App\Http\Pages\Page;
-
-use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Collection\LayoutRowData;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Layout\LayoutPartData;
-use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Pages\Page;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Models\SequenceRun;
 

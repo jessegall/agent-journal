@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Integrations;
 
-use App\Http\Pages\Integrations\Index as IntegrationsPageData;
-use App\Web\Creation\SurfaceContext;
-
 use App\Actors\Contracts\CurrentActor;
 use App\Connections\Integrations\IntegrationCatalogue;
+use App\Http\Pages\Integrations\Index as IntegrationsPageData;
 use App\Web\Creation\Contracts\ContextPageBuilder;
+use App\Web\Creation\SurfaceContext;
 
 /**
  * Builds the Integrations page for its viewer: the viewer's catalogue, drawn on the declared layout with the chosen

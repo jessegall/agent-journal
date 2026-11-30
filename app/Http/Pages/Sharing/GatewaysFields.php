@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Sharing;
 
-use App\Http\Pages\Sharing\Gateways as GatewaySettingsPageData;
-
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Pages\Sharing\Gateways as GatewaySettingsPageData;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class GatewaysFields

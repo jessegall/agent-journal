@@ -9,12 +9,14 @@ use App\Support\Recordings\Scenarios\Enums\ScenarioFact;
 use App\Support\Recordings\Scenarios\Enums\ScenarioStepType;
 use App\Support\Recordings\Scenarios\Exceptions\ScenarioInvalid;
 use App\Support\Recordings\Scenarios\Scenario;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /**
  * A scenario file is read whole: a good one gives its steps in order; an unknown step or a step lacking a field it
  * needs refuses the whole file before anything runs, naming the step.
  */
+#[Group('end-to-end')]
 final class ScenarioTest extends TestCase
 {
     public function test_a_good_file_gives_its_steps_in_order(): void

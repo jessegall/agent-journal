@@ -4,20 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans;
 
-use Domain\Plans\Http\Pages\Plans\Partials\PlanWindow;
-use Domain\Tasks\Http\Pages\Tasks\Partials\TaskGraphPart;
-
-use App\Support\AssignmentData;
-use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Collection\LayoutRowData;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Layout\LayoutPartData;
-use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Publication\PublicationTab;
+use App\Support\AssignmentData;
 use Closure;
 use Domain\Plans\Data\PlanCardData;
 use Domain\Plans\Data\PlanFiltersData;
 use Domain\Plans\Data\PlanReaderData;
+use Domain\Plans\Http\Pages\Plans\Partials\PlanWindow;
 use Domain\Tasks\Data\TaskGraph;
+use Domain\Tasks\Http\Pages\Tasks\Partials\TaskGraphPart;
 
 /**
  * One plan's record page: the plans column with the plan in its reader, its label, state and facts, its Tasks tab the

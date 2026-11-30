@@ -21,7 +21,14 @@ final readonly class RequestTableSlotReader implements SlotReader
     public function validate(SurfaceContext $context, ComponentSlot $slot): RequestTableInput
     {
         $policy = $context->tableSlot();
-        $names = ['search' => $policy->search, 'status' => $policy->status, 'sort' => $policy->sort, 'page' => $policy->page];
+
+        $names = [
+            'search' => $policy->search,
+            'status' => $policy->status,
+            'sort' => $policy->sort,
+            'page' => $policy->page,
+        ];
+
         $fields = [];
         $private = $context->privateSlotFields($slot->path);
 
@@ -83,8 +90,10 @@ final readonly class RequestTableSlotReader implements SlotReader
     {
         $instance = $context->window?->name();
 
-        return $context->tableSlot()->isPrivate
-            ? "{$instance}.{$slot->path}.{$field}"
-            : $field;
+        if ($context->tableSlot()->isPrivate) {
+            return "{$instance}.{$slot->path}.{$field}";
+        }
+
+        return $field;
     }
 }

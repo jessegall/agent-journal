@@ -7,7 +7,7 @@ import Input from "@library/Input";
 import { useAppContext } from "@library/appContext";
 import { keyedPost } from "@library/keyedPost";
 import { newRequestId } from "@library/requestId";
-import { accountsPage, createMainAgent } from "@library/sessionStarts";
+import { accountsPage, createMainAgent, homePage } from "@library/sessionStarts";
 import { computed, ref } from "vue";
 import { useStartDriverChoice } from "../../../composables/useStartDriverChoice";
 import { keepNewChatDraft, takeNewChatDraft } from "../../../newChatChoice";
@@ -74,7 +74,7 @@ function changeDefaults(): void {
     keepNewChatDraft(viewerId, chosen);
   }
 
-  router.visit(accountsPage.url({ query: { back: "new-chat" } }));
+  router.visit(accountsPage.url({ query: { back: homePage.url({ query: { newChat: "1" } }) } }));
 }
 
 function start(): void {

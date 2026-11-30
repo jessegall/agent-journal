@@ -6,7 +6,6 @@ namespace App\Http\Components\Dialog;
 
 use App\Http\Components\Action\LayoutWaysData;
 use App\Http\Components\Form\LayoutFormData;
-
 use App\Web\Creation\Exceptions\MissingFields;
 use Spatie\LaravelData\Optional;
 

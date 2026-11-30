@@ -12,6 +12,7 @@ use App\Support\Recordings\Scenarios\Exceptions\ScenarioStuck;
 use App\Support\Recordings\Scenarios\Scenario;
 use App\Support\Recordings\Scenarios\ScenarioPlayer;
 use App\Support\Recordings\Scenarios\ScenarioRun;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -21,6 +22,7 @@ use Tests\TestCase;
  * enrolled is installed, a sign-in just started shows no challenge yet, and a session still running is not stopped.
  */
 #[TestsMachinery(ScenarioFact::class)]
+#[Group('end-to-end')]
 final class ScenarioFactTest extends TestCase
 {
     use RefreshHookDatabase;

@@ -6,8 +6,8 @@ namespace Domain\Plans\Tests\Routes;
 
 use App\Web\Creation\PageFactory;
 use App\Web\Creation\WindowFactory;
-use Domain\Plans\Http\Pages\Plans\IndexBuilder as PlansPageBuilder;
 use Domain\Plans\Http\Pages\Plans\Index as PlansPageData;
+use Domain\Plans\Http\Pages\Plans\IndexBuilder as PlansPageBuilder;
 use Domain\Plans\Http\Windows\PlansWindow;
 use Domain\Plans\Http\Windows\PlansWindowBuilder;
 use Domain\Plans\PlansDomain;

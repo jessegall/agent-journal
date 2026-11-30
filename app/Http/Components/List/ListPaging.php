@@ -6,7 +6,6 @@ namespace App\Http\Components\List;
 
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Layout\LayoutPartData;
-
 use App\Web\Creation\Buildable;
 
 /**

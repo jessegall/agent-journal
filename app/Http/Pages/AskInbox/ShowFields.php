@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\AskInbox;
 
-use App\Http\Pages\AskInbox\Show as AskPageData;
-
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Pages\AskInbox\Show as AskPageData;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class ShowFields

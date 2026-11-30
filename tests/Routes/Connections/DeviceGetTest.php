@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Routes\Connections;
 
 use App\Connections\Data\DeviceApprovalData;
-use App\Http\Pages\Connections\DevicesShow;
 use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Pages\Connections\DevicesShow;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;

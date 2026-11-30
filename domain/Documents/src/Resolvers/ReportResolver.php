@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Records\Contracts\RecordResolver;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Records\Contracts\RecordResolver;
 use App\Support\TextSelection;
 use Domain\Documents\Contracts\Reports\ReportResolver as ReportResolverContract;
 use Domain\Documents\Data\DocumentFilters;

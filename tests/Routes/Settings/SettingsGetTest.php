@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Settings;
 
-use App\Http\Pages\Settings\IndexBuilder as SettingsPageBuilder;
 use App\Http\Pages\Settings\Index as SettingsPageData;
+use App\Http\Pages\Settings\IndexBuilder as SettingsPageBuilder;
 use App\Web\Creation\PageFactory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;

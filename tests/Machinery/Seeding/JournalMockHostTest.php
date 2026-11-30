@@ -10,6 +10,7 @@ use App\Hosts\Protocol\HostRefusal;
 use App\Hosts\Protocol\HostRoute;
 use App\Values\FeedEntry;
 use PHPUnit\Framework\AssertionFailedError;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Hosts\MockHost;
 use Tests\Support\Hosts\TestEnrolledHost;
@@ -23,6 +24,7 @@ use Tests\TestCase;
  * host sent about that process; it never refuses an order in a way the recording does not hold.
  */
 #[TestsMachinery(TestJournal::class)]
+#[Group('end-to-end')]
 final class JournalMockHostTest extends TestCase
 {
     use RefreshHookDatabase;

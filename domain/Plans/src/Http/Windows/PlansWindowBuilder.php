@@ -6,8 +6,8 @@ namespace Domain\Plans\Http\Windows;
 
 use App\Reads\PageFormRequests;
 use App\Web\Creation\Contracts\ContextWindowBuilder;
-use App\Web\Creation\SurfaceContext;
 use App\Web\Creation\SurfaceAttributeMap;
+use App\Web\Creation\SurfaceContext;
 use Domain\Plans\Contracts\PlanResolver;
 use Domain\Plans\Data\PlansPaneData;
 use Domain\Plans\Http\Requests\PlansRequest;
@@ -25,10 +25,7 @@ final readonly class PlansWindowBuilder implements ContextWindowBuilder
     {
         $props = $this->pane($context->visit());
 
-        return PlansWindow::from([
-            'key' => $context->window?->name() ?? 'plans-planswindow',
-            'props' => $props,
-        ]);
+        return PlansWindow::from(['key' => $context->window?->name() ?? 'plans-planswindow', 'props' => $props]);
     }
 
     private function pane(Request $visit): PlansPaneData

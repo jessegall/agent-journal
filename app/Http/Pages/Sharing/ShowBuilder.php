@@ -8,7 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Http\Components\Slot\SlotReference;
 use App\Http\Pages\Sharing\Partials\Controls;
 use App\Http\Pages\Sharing\Partials\Runtime;
-use App\Http\Pages\Sharing\Resolvers\ShareRead;
+use App\Http\Pages\Sharing\Resolvers\Support\ShareRead;
 use App\Sharing\Data\ShareRuntimeData;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Support\ShareLinkReader;

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Sequences\Tests\Routes;
 
 use App\Web\Creation\PageFactory;
-use Domain\Sequences\Http\Pages\Sequences\IndexBuilder as SequenceIndexPageBuilder;
 use Domain\Sequences\Http\Pages\Sequences\Index as SequenceIndexPageData;
+use Domain\Sequences\Http\Pages\Sequences\IndexBuilder as SequenceIndexPageBuilder;
 use Domain\Sequences\SequencesDomain;
 use Illuminate\Http\Request;
 use Inertia\Testing\AssertableInertia;

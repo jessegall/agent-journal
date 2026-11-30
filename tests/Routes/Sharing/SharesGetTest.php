@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Sharing;
 
-use App\Http\Pages\Sharing\IndexBuilder as ShareListPageBuilder;
 use App\Http\Pages\Sharing\Index as ShareListPageData;
+use App\Http\Pages\Sharing\IndexBuilder as ShareListPageBuilder;
 use App\Web\Creation\PageFactory;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;

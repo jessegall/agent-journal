@@ -16,12 +16,14 @@ use App\Terminals\KeyScripts\KeyScriptRun;
 use App\Terminals\KeyScripts\KeyScriptRunner;
 use App\Terminals\Screens\Enums\KeyMoveType;
 use App\Values\HostInstructionSource;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Hosts\RecordedTerminalHost;
 use Tests\TestCase;
 
 /**
  * Claude Code's model and effort scripts replay the recorded slash commands and wait for the matching echo.
  */
+#[Group('end-to-end')]
 final class ClaudeCodeKeyScriptsTest extends TestCase
 {
     private const string BUILD = '2.1.332';

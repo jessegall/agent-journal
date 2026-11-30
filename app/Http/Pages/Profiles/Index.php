@@ -6,9 +6,8 @@ namespace App\Http\Pages\Profiles;
 
 use App\Http\Components\Page\RecipePage;
 use App\Http\Pages\Profiles\IndexFields as ProfilesPageDataFields;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-
 use App\Web\Creation\Buildable;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
 final class Index extends RecipePage

@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chats;
 
-use App\Web\Creation\SurfaceContext;
-use Domain\Chat\Http\Pages\Chats\Show as ChatPageData;
-
 use App\Web\Creation\Contracts\ContextPageBuilder;
+use App\Web\Creation\SurfaceContext;
 use Domain\Chat\Data\ChatData;
-use Domain\Chat\Http\Pages\Chats\ChatsShow;
+use Domain\Chat\Http\Pages\Chats\Show as ChatPageData;
 use Domain\Chat\Support\ChatReader;
 
 final readonly class ShowBuilder implements ContextPageBuilder

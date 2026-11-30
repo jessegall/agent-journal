@@ -29,8 +29,8 @@ interface WindowResults
     public function surface(string $key, string $part, array $checks, SurfaceDefinition $surface, Closure $read): Data;
 
     /**
-     * @param list<class-string<VisibilityCheck>> $checks
-     * @param Closure(): Data $read
+     * @param  list<class-string<VisibilityCheck>>  $checks
+     * @param  Closure(): Data  $read
      */
     public function slot(string $prop, ComponentSlot $slot, array $checks, Closure $read): Data;
 }

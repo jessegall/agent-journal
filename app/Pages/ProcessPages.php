@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
-use App\Http\Pages\ProcessRuns\Partials\RunView;
-
-use App\Http\Pages\Requests\Partials\RequestWindow;
-
 use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\CommandRules\Enums\AdmissionRefusalCode;
 use App\CommandRules\Enums\AnalysisLimit;
@@ -46,6 +42,7 @@ use App\CommandRules\Enums\WordSegmentType;
 use App\Data\Pages\RequestWindowData;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
+use App\Http\Components\Component\Component;
 use App\Http\Controllers\ApproveBundlePageController;
 use App\Http\Controllers\ApproveProposalPageController;
 use App\Http\Controllers\ApproveSamplePageController;
@@ -55,26 +52,28 @@ use App\Http\Controllers\RestoreRulePageController;
 use App\Http\Controllers\RetireRulePageController;
 use App\Http\Controllers\StopRunPageController;
 use App\Http\Controllers\VerifyRestoredOutputPageController;
+use App\Http\Pages\ProcessRuns\Index as RunListPageData;
+use App\Http\Pages\ProcessRuns\IndexBuilder as RunListPageBuilder;
 use App\Http\Pages\ProcessRuns\Outcome as RunOutcomePageData;
+use App\Http\Pages\ProcessRuns\OutcomeBuilder as RunOutcomePageBuilder;
+use App\Http\Pages\ProcessRuns\Partials\RunView;
+use App\Http\Pages\ProcessRuns\Show as RunPageData;
+use App\Http\Pages\ProcessRuns\ShowBuilder as RunPageBuilder;
+use App\Http\Pages\Requests\Enums\RequestSort;
 use App\Http\Pages\Requests\Index;
 use App\Http\Pages\Requests\IndexBuilder;
 use App\Http\Pages\Requests\Partials\BundleApprovals;
 use App\Http\Pages\Requests\Partials\RequestTable;
 use App\Http\Pages\Requests\Partials\RequestTableViewData;
+use App\Http\Pages\Requests\Partials\RequestWindow;
 use App\Http\Pages\Requests\Partials\Rules;
 use App\Http\Pages\Requests\Partials\TableKeys;
 use App\Http\Pages\Requests\Resolvers\BundleApprovalsReader;
-use App\Http\Pages\Requests\Resolvers\RequestSort;
 use App\Http\Pages\Requests\Resolvers\RequestTableInput;
 use App\Http\Pages\Requests\Resolvers\RequestTableSlotReader;
 use App\Http\Pages\Requests\Resolvers\RulesReader;
-use App\Http\Pages\Requests\ShowBuilder as RequestPageBuilder;
 use App\Http\Pages\Requests\Show as RequestPageData;
-use App\Http\Pages\ProcessRuns\IndexBuilder as RunListPageBuilder;
-use App\Http\Pages\ProcessRuns\Index as RunListPageData;
-use App\Http\Pages\ProcessRuns\OutcomeBuilder as RunOutcomePageBuilder;
-use App\Http\Pages\ProcessRuns\ShowBuilder as RunPageBuilder;
-use App\Http\Pages\ProcessRuns\Show as RunPageData;
+use App\Http\Pages\Requests\ShowBuilder as RequestPageBuilder;
 use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Enums\Icon;
@@ -133,7 +132,7 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
      * The native parts the process layouts mount: the bundle activations of the review list, one request's review and
      * one run's live cards with their streamed output.
      *
-     * @return list<class-string<\App\Http\Components\Component\Component>>
+     * @return list<class-string<Component>>
      */
     public function nativeParts(): array
     {

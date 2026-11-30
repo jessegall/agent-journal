@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\SequenceRuns;
 
-use Domain\Sequences\Http\Pages\SequenceRuns\Show as SequenceRunPageData;
-
 use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Exceptions\MissingFields;
+use Domain\Sequences\Http\Pages\SequenceRuns\Show as SequenceRunPageData;
 
 final class ShowFields
 {

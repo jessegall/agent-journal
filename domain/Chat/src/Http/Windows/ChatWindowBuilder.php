@@ -18,10 +18,7 @@ final readonly class ChatWindowBuilder implements ContextWindowBuilder
     {
         $props = $this->pane($context->visit());
 
-        return ChatWindow::from([
-            'key' => $context->window?->name() ?? 'chat-chatwindow',
-            'props' => $props,
-        ]);
+        return ChatWindow::from(['key' => $context->window?->name() ?? 'chat-chatwindow', 'props' => $props]);
     }
 
     private function pane(Request $visit): ChatWindowData

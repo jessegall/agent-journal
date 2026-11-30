@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Navigation\Data\Pages\SlotSectionData;
 use App\Http\Components\Layout\LayoutPartData;
+use App\Navigation\Data\Pages\SlotSectionData;
 use App\Web\Creation\Exceptions\MissingFields;
 use Spatie\LaravelData\Optional;
 

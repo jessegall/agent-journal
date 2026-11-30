@@ -7,8 +7,8 @@ namespace App\Web\Values;
 final readonly class WindowState
 {
     /**
-     * @param array<string, mixed> $fields
-     * @param array<string, array<string, mixed>> $slots
+     * @param  array<string, mixed>  $fields
+     * @param  array<string, array<string, mixed>>  $slots
      */
     public function __construct(public array $fields, private array $slots) {}
 

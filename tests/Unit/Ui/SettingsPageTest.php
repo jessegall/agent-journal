@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Ui;
 
-use App\Settings\Enums\ActionMethod;
 use App\Http\Components\Field\LayoutFieldData;
 use App\Http\Components\Form\LayoutFormData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Settings\SettingsGroup;
 use App\Http\Components\Settings\SettingsRow;
+use App\Settings\Enums\ActionMethod;
 use Spatie\LaravelData\Optional;
 use Tests\TestCase;
 

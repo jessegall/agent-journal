@@ -4,33 +4,31 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Reports;
 
-use App\Http\Pages\Records\Partials\ReadReceipt;
-use Domain\Comments\Http\Pages\Records\Partials\RecordComments;
-use Domain\Documents\Http\Pages\Documents\Partials\RecordLinks;
-use Domain\Documents\Http\Pages\Documents\Partials\RecordShare;
-
-use App\Http\Pages\Page;
-
 use App\Connections\Layout\LayoutBodyData;
 use App\Data\Pages\RecordCard;
-use App\Notifications\Data\ReadReceiptPartData;
-use App\Settings\Enums\ActionMethod;
-use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Collection\LayoutRowData;
 use App\Http\Components\Field\LayoutFieldData;
 use App\Http\Components\Form\LayoutFormData;
 use App\Http\Components\Layout\LayoutPartData;
-use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Publication\PublicationPage;
 use App\Http\Components\Publication\PublicationTab;
+use App\Http\Pages\Page;
+use App\Http\Pages\Records\Partials\ReadReceipt;
+use App\Notifications\Data\ReadReceiptPartData;
+use App\Settings\Enums\ActionMethod;
 use Closure;
 use Domain\Comments\Data\RecordCommentsPartData;
+use Domain\Comments\Http\Pages\Records\Partials\RecordComments;
 use Domain\Documents\Data\RecordInspection;
 use Domain\Documents\Data\RecordLinksPartData;
 use Domain\Documents\Data\RecordSharePartData;
 use Domain\Documents\Data\ReportView;
 use Domain\Documents\Data\SettlementCard;
 use Domain\Documents\Enums\AttentionStatus;
+use Domain\Documents\Http\Pages\Documents\Partials\RecordLinks;
+use Domain\Documents\Http\Pages\Documents\Partials\RecordShare;
 
 /**
  * A report's page as a publication: its title, label and abstract, then the tab the window chose. Text is the report's

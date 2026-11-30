@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Sequences;
 
-use Domain\Sequences\Http\Pages\Sequences\Partials\SequenceEditor;
-
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Drivers\Contracts\NativePartProvider;
@@ -13,6 +11,7 @@ use App\Agents\Enums\AccessType;
 use App\Concerns\HasStates;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
+use App\Http\Components\Component\Component;
 use App\Navigation\Contracts\DraftProducerProvider;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
@@ -25,18 +24,19 @@ use App\Support\Exports;
 use Domain\Sequences\Events\SequenceStarted;
 use Domain\Sequences\Http\Controllers\ChangeSequenceController;
 use Domain\Sequences\Http\Controllers\DefineSequenceController;
-use Domain\Sequences\Http\Pages\Sequences\CreateBuilder as NewSequencePageBuilder;
-use Domain\Sequences\Http\Pages\Sequences\Create as NewSequencePageData;
-use Domain\Sequences\Http\Pages\Sequences\EditBuilder as SequenceEditorPageBuilder;
-use Domain\Sequences\Http\Pages\Sequences\Edit as SequenceEditorPageData;
-use Domain\Sequences\Http\Pages\Sequences\IndexBuilder as SequenceIndexPageBuilder;
-use Domain\Sequences\Http\Pages\Sequences\Index as SequenceIndexPageData;
-use Domain\Sequences\Http\Pages\Sequences\ShowBuilder as SequencePageBuilder;
-use Domain\Sequences\Http\Pages\Sequences\Show as SequencePageData;
-use Domain\Sequences\Http\Pages\SequenceRuns\ShowBuilder as SequenceRunPageBuilder;
-use Domain\Sequences\Http\Pages\SequenceRuns\Show as SequenceRunPageData;
-use Domain\Sequences\Http\Pages\SequenceRuns\IndexBuilder as SequenceRunsPageBuilder;
 use Domain\Sequences\Http\Pages\SequenceRuns\Index as SequenceRunsPageData;
+use Domain\Sequences\Http\Pages\SequenceRuns\IndexBuilder as SequenceRunsPageBuilder;
+use Domain\Sequences\Http\Pages\SequenceRuns\Show as SequenceRunPageData;
+use Domain\Sequences\Http\Pages\SequenceRuns\ShowBuilder as SequenceRunPageBuilder;
+use Domain\Sequences\Http\Pages\Sequences\Create as NewSequencePageData;
+use Domain\Sequences\Http\Pages\Sequences\CreateBuilder as NewSequencePageBuilder;
+use Domain\Sequences\Http\Pages\Sequences\Edit as SequenceEditorPageData;
+use Domain\Sequences\Http\Pages\Sequences\EditBuilder as SequenceEditorPageBuilder;
+use Domain\Sequences\Http\Pages\Sequences\Index as SequenceIndexPageData;
+use Domain\Sequences\Http\Pages\Sequences\IndexBuilder as SequenceIndexPageBuilder;
+use Domain\Sequences\Http\Pages\Sequences\Partials\SequenceEditor;
+use Domain\Sequences\Http\Pages\Sequences\Show as SequencePageData;
+use Domain\Sequences\Http\Pages\Sequences\ShowBuilder as SequencePageBuilder;
 use Domain\Sequences\Policies\SequencePolicy;
 use Domain\Sequences\Policies\SequenceRunPolicy;
 use Domain\Sequences\Support\SequenceDraftProducer;
@@ -89,7 +89,7 @@ final class SequencesDomain extends Domain implements
     /**
      * The native part a declared page mounts to edit the steps of a sequence definition.
      *
-     * @return list<class-string<\App\Http\Components\Component\Component>>
+     * @return list<class-string<Component>>
      */
     public function nativeParts(): array
     {

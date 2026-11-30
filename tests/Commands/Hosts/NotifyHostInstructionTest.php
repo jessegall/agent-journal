@@ -13,6 +13,7 @@ use App\Hosts\Enums\HostProcessStatus;
 use App\Hosts\Exceptions\HostCallUnreadable;
 use App\Hosts\ProcessFeed;
 use App\Hosts\Protocol\HostRefusal;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Hosts\TestEnrolledHost;
@@ -25,6 +26,7 @@ use Tests\TestCase;
  * host's instruction is refused.
  */
 #[TestsCommand(NotifyHostInstructionCommand::class)]
+#[Group('end-to-end')]
 final class NotifyHostInstructionTest extends TestCase
 {
     use RefreshHookDatabase;

@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Pages\Projects;
 
 use App\Http\Pages\Projects\Index as ProjectsPageData;
-use App\Web\Creation\SurfaceContext;
-
 use App\Web\Creation\Contracts\ContextPageBuilder;
+use App\Web\Creation\SurfaceContext;
 
 final readonly class IndexBuilder implements ContextPageBuilder
 {

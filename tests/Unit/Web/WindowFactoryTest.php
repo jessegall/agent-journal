@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Web;
 
+use App\Http\Windows\ActivityWindow;
+use App\Http\Windows\ProjectWindow;
 use App\Web\Creation\Exceptions\InvalidBuilder;
 use App\Web\Creation\Exceptions\MissingBuilder;
 use App\Web\Creation\PageFactory;
@@ -12,8 +14,6 @@ use Illuminate\Http\Request;
 use Tests\Fixtures\Web\Types\BookBuiltPage;
 use Tests\Fixtures\Web\Types\BookPageBuilder;
 use Tests\Fixtures\Web\Types\BookWindowBuilder;
-use App\Http\Windows\ActivityWindow;
-use App\Http\Windows\ProjectWindow;
 use Tests\TestCase;
 
 final class WindowFactoryTest extends TestCase

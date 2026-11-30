@@ -38,6 +38,7 @@ use App\Values\HostInstructionSource;
 use App\Values\LibraryEntryAnswer;
 use App\Values\NavigationRound;
 use App\Values\ScriptParameter;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Fixtures\Drivers\ClaudeCodeModelPicker;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -54,6 +55,7 @@ use Tests\TestCase;
  * and a stop that ends the process; a menu holds the runtime and gets no key.
  */
 #[TestsMachinery(TerminalDriver::class)]
+#[Group('end-to-end')]
 final class TerminalDriverTest extends TestCase
 {
     use RefreshHookDatabase;

@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Accounts;
 
-use App\Http\Pages\Accounts\Index as AccountsPageData;
-
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Pages\Accounts\Index as AccountsPageData;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class IndexFields

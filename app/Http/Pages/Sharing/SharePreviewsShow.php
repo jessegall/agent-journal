@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Sharing;
 
-use App\Http\Pages\Sharing\Partials\SharePreviewPart;
-
-use App\Http\Pages\Page;
-
-use App\Sharing\Data\SavedSharePreviewData;
-use App\Sharing\Data\SharePreviewData;
-use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Pages\Page;
+use App\Http\Pages\Sharing\Partials\SharePreviewPart;
+use App\Sharing\Data\SavedSharePreviewData;
+use App\Sharing\Data\SharePreviewData;
 
 /**
  * The owner's preview of sharing one record: what the gateway provider can see stays in plain words in the layout, and

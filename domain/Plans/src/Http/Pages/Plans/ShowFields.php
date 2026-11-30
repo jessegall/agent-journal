@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans;
 
-use Domain\Plans\Http\Pages\Plans\Show as PlanPageData;
-
 use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Exceptions\MissingFields;
+use Domain\Plans\Http\Pages\Plans\Show as PlanPageData;
 
 final class ShowFields
 {

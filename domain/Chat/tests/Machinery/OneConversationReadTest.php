@@ -91,7 +91,7 @@ final class OneConversationReadTest extends TestCase
     private function windowFor(array $query): ChatWindowData
     {
         $visit = Request::create('/');
-        (new WindowVisitState(null, ['chat.conversation' => new WindowState($query, [])]))->attachTo($visit);
+        new WindowVisitState(null, ['chat.conversation' => new WindowState($query, [])])->attachTo($visit);
         $context = $this->app->make(SurfaceContexts::class)->forVisit($visit);
 
         return $this->app->make(RequestKey::class)->within(

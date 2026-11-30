@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http\Pages\Rules;
 
-use Domain\Rules\Http\Pages\Rules\Index as RulesPageData;
-
 use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Exceptions\MissingFields;
+use Domain\Rules\Http\Pages\Rules\Index as RulesPageData;
 
 final class IndexFields
 {

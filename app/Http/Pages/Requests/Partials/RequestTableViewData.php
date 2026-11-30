@@ -16,8 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class RequestTableViewData extends Data
 {
     /**
-     * @param list<RequestRowData> $rows
-     * @param list<RequestStatus> $statuses
+     * @param  list<RequestRowData>  $rows
+     * @param  list<RequestStatus>  $statuses
      */
     public function __construct(
         public readonly RequestTableInput $filters,

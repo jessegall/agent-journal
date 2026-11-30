@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Web\Creation;
 
-use App\Web\Creation\Contracts\ContextWindowBuilder;
 use App\Http\Components\Native\NativeWindow;
+use App\Web\Creation\Contracts\ContextWindowBuilder;
 
 /** @extends SurfaceFactory<ContextWindowBuilder> */
 final class WindowFactory extends SurfaceFactory

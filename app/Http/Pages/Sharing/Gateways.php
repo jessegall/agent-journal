@@ -6,9 +6,8 @@ namespace App\Http\Pages\Sharing;
 
 use App\Http\Components\Page\RecipePage;
 use App\Http\Pages\Sharing\GatewaysFields as GatewaySettingsPageDataFields;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-
 use App\Web\Creation\Buildable;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
 final class Gateways extends RecipePage

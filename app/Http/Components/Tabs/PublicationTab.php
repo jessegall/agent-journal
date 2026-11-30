@@ -11,8 +11,8 @@ use Closure;
 final readonly class PublicationTab
 {
     /**
-     * @param Closure(): Component $read
-     * @param list<class-string<VisibilityCheck>> $checks
+     * @param  Closure(): Component  $read
+     * @param  list<class-string<VisibilityCheck>>  $checks
      */
     public function __construct(
         public string $key,

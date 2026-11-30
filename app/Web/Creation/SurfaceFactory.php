@@ -31,8 +31,8 @@ abstract class SurfaceFactory
     private readonly Registry $builders;
 
     /**
-     * @param class-string<TBuilder> $contract
-     * @param class-string<Component> $product
+     * @param  class-string<TBuilder>  $contract
+     * @param  class-string<Component>  $product
      */
     protected function __construct(
         private readonly string $surface,

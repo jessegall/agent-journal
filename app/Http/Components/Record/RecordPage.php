@@ -24,6 +24,7 @@ abstract class RecordPage extends RecipePage implements RecordWindow
         parent::__construct($key, $title, $root);
     }
 
+    /** The page that shows this record. */
     final public static function showingRecord(RecordLayoutData $record): static
     {
         return static::from([

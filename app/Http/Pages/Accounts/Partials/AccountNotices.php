@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Accounts\Partials;
 
+use App\Accounts\Data\AccountNoticesData;
 use App\Http\Components\Component\Component;
 use App\Http\Components\Component\NativeRenderer;
-use App\Accounts\Data\AccountNoticesData;
 use App\Web\Attributes\Deferred;
 use App\Web\Attributes\Live;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

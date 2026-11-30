@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Navigation\Declarations;
 
 use App\Agents\Drivers\Contracts\NativePartProvider;
-use App\Http\Components\Component\Component;
 use App\Declarations\Page;
 use App\Declarations\RoutePath;
 use App\Exceptions\FileMissing;
 use App\Files\Enums\Place;
+use App\Http\Components\Component\Component;
 use App\Navigation\Contracts\LoaderProvider;
 use App\Navigation\Contracts\MenuProvider;
 use App\Navigation\Contracts\NavigationProvider;

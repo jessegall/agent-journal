@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Publication;
 
-use App\Http\Components\Layout\LayoutPartData;
-
 use App\Connections\Layout\LayoutBodyData;
+use App\Http\Components\Layout\LayoutPartData;
 use App\Web\Creation\Exceptions\MissingFields;
 use Closure;
 

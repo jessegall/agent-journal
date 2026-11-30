@@ -8,9 +8,8 @@ use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Collection\LayoutRowData;
 use App\Http\Components\Heading\HeadedPage;
 use App\Http\Components\Layout\LayoutPartData;
-use App\Http\Components\Publication\PublicationTab;
 use App\Http\Components\Layout\LayoutTree;
-
+use App\Http\Components\Publication\PublicationTab;
 use App\Web\Creation\Buildable;
 
 /**

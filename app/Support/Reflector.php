@@ -563,6 +563,22 @@ final class Reflector implements ReflectorContract
     }
 
     /**
+     * The class that declares the constant of this name, its own or one up its lineage; none when no class does.
+     *
+     * @return Option<class-string>
+     */
+    public function constantDeclarer(string $name): Option
+    {
+        $constant = $this->type->getReflectionConstant($name);
+
+        if ($constant === false) {
+            return None::create();
+        }
+
+        return Some::create($constant->getDeclaringClass()->getName());
+    }
+
+    /**
      * The property of this name, its own or inherited, read from the kept list.
      *
      * @throws PropertyMissing

@@ -16,6 +16,7 @@ use App\Mcp\Support\McpCatalogue;
 use App\Support\DomainRegistry;
 use App\Support\Inputs\StopRequested;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\ChecksProgramFixtures;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Recordings\TestScenario;
@@ -28,6 +29,7 @@ use Tests\TestCase;
  * another server or address stay refused.
  */
 #[TestsMachinery(JournalToolCall::class)]
+#[Group('end-to-end')]
 final class JournalToolRecognitionTest extends TestCase
 {
     use ChecksProgramFixtures;

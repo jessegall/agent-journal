@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Domain\Rules\Http\Pages\Rules;
 
 use App\Http\Components\Page\RecipePage;
+use App\Web\Creation\Buildable;
 use Domain\Rules\Http\Pages\Rules\IndexFields as RulesPageDataFields;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-
-use App\Web\Creation\Buildable;
 
 #[TypeScript]
 final class Index extends RecipePage

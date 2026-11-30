@@ -6,8 +6,8 @@ namespace Domain\Rules\Tests\Routes;
 
 use App\Web\Creation\PageFactory;
 use App\Web\Creation\WindowFactory;
-use Domain\Rules\Http\Pages\Rules\IndexBuilder as RulesPageBuilder;
 use Domain\Rules\Http\Pages\Rules\Index as RulesPageData;
+use Domain\Rules\Http\Pages\Rules\IndexBuilder as RulesPageBuilder;
 use Domain\Rules\Http\Windows\RulesWindow;
 use Domain\Rules\Http\Windows\RulesWindowBuilder;
 use Domain\Rules\RulesDomain;

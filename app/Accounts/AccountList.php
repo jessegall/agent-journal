@@ -37,6 +37,7 @@ final readonly class AccountList
         $accounts = array_values($listed->items());
         $now = CarbonImmutable::now();
         $rows = $this->rowsOf($accounts, AccountUsageWindow::findCurrentOf($accounts), $now);
+
         $fields = AccountListPageData::build()
             ->rows($rows)
             ->total($listed->total())
@@ -65,8 +66,8 @@ final readonly class AccountList
     }
 
     /**
-     * @param list<Account> $accounts
-     * @param array<string, list<AccountUsageWindow>> $windows
+     * @param  list<Account>  $accounts
+     * @param  array<string, list<AccountUsageWindow>>  $windows
      * @return list<AccountRowData>
      */
     private function rowsOf(array $accounts, array $windows, CarbonImmutable $now): array

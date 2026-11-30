@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Profiles;
 
-use App\Http\Pages\Page;
-
-use App\Models\Profiles\Profile;
-use App\Http\Components\Layout\LayoutTree;
-use App\Http\Components\List\EmptyListState;
+use App\Http\Components\Collection\LayoutRowData;
 use App\Http\Components\Detail\LayoutBackData;
 use App\Http\Components\Layout\LayoutPartData;
-use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\List\EmptyListState;
 use App\Http\Components\List\ListPage;
+use App\Http\Pages\Page;
+use App\Models\Profiles\Profile;
 use Spatie\LaravelData\Optional;
 
 /**

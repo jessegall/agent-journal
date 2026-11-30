@@ -22,10 +22,10 @@ use App\Web\Creation\SurfaceContexts;
 use App\Web\Creation\SurfaceDefinition;
 use App\Web\Creation\SurfacePropPolicy;
 use App\Web\Creation\WindowFactory;
-use App\Web\Declarations\ComponentSlot;
 use App\Web\Data\HomeVisitProps;
 use App\Web\Data\Pages\UnavailableWindow;
 use App\Web\Data\ScheduledSurfaceProp;
+use App\Web\Declarations\ComponentSlot;
 use App\Web\Declarations\RegisteredPage;
 use App\Web\Declarations\RegisteredSection;
 use App\Web\Enums\PageDestination;
@@ -97,7 +97,11 @@ final readonly class PageProps
         $component = $page->componentName();
         $props[self::PAGE_KEY] = $page->key;
         $route = $request->route() instanceof Route ? $request->route() : null;
-        $props = [...$props, ...$this->componentSlots($page, $request, $component)];
+
+        $props = [
+            ...$props,
+            ...$this->componentSlots($page, $request, $component),
+        ];
 
         foreach ($this->sectionsOf($page) as $section) {
             if (! $this->owners->isAvailable($section->owner)
@@ -167,22 +171,27 @@ final readonly class PageProps
         foreach ($page->page->componentSlots as $slot) {
             $policy = $this->policies->forType($slot->type);
             $name = $slot->propFor($instance);
-            $selected = match (true) {
+
+            $isSelected = match (true) {
                 $policy->prop->isOptional => $request->asksFor($component, $name),
                 $request->isPartialFor($component) => $request->selectsProp($component, $name),
                 default => $policy->prop->deferred === null,
             };
-            $checks = [...$page->visibilityChecks(), ...$policy->checks];
+
+            $checks = [
+                ...$page->visibilityChecks(),
+                ...$policy->checks,
+            ];
 
             if (! $this->owners->isAvailable($page->owner) || ! $this->visibility->allow($checks)) {
-                if ($selected) {
+                if ($isSelected) {
                     $props[$name] = RefusedWindow::make();
                 }
 
                 continue;
             }
 
-            $props[$name] = $this->scheduleComponentSlot($slot, $request, $instance, $name, $selected, $checks);
+            $props[$name] = $this->scheduleComponentSlot($slot, $request, $instance, $name, $isSelected, $checks);
         }
 
         return $props;
@@ -194,19 +203,21 @@ final readonly class PageProps
         DeclaredPageRequest $request,
         WindowInstance|null $instance,
         string $name,
-        bool $selected,
+        bool $isSelected,
         array $checks,
     ): mixed {
         $policy = $this->policies->forType($slot->type);
         $context = $this->surfaceContexts->forVisit($request, window: $instance, tableSlot: $slot->table);
-        $reader = $selected ? Container::getInstance()->make($slot->reader) : null;
+        $reader = $isSelected ? Container::getInstance()->make($slot->reader) : null;
         $input = $reader?->validate($context, $slot);
+
         $admitted = $this->surfaceContexts->forVisit(
             $request,
             window: $instance,
             slotInput: $input,
             tableSlot: $slot->table,
         );
+
         $read = fn () => $this->windowResults->slot($name, $slot, $checks, function () use ($reader, $admitted, $slot) {
             $source = $reader ?? Container::getInstance()->make($slot->reader);
             $node = $source->read($admitted, $slot);
@@ -286,11 +297,17 @@ final readonly class PageProps
             $copyIds = $request->copiesAskedFor($page->propName);
 
             foreach ($sections as $section) {
-                $copyIds = [...$copyIds, ...$request->copiesAskedFor($section->propName)];
+                $copyIds = [
+                    ...$copyIds,
+                    ...$request->copiesAskedFor($section->propName),
+                ];
             }
 
             foreach ($page->page->componentSlots as $slot) {
-                $copyIds = [...$copyIds, ...$request->copiesAskedFor($slot->prop)];
+                $copyIds = [
+                    ...$copyIds,
+                    ...$request->copiesAskedFor($slot->prop),
+                ];
             }
 
             foreach (array_slice(array_unique($copyIds), 0, DeclaredPageRequest::COPY_LIMIT) as $copyId) {
@@ -299,17 +316,19 @@ final readonly class PageProps
 
             foreach ($instances as $instance) {
                 $name = $instance->prop($page->propName);
-                $selected = $request->asksFor($component, $name);
+                $isSelected = $request->asksFor($component, $name);
+
                 $selectedSections = array_filter($sections, fn (RegisteredSection $section) => $request->asksFor(
                     $component,
                     $instance->prop($section->propName),
                 ));
+
                 $selectedSlots = array_filter($page->page->componentSlots, fn (ComponentSlot $slot) => $request->asksFor(
                     $component,
                     $slot->propFor($instance),
                 ));
 
-                if (! $selected && $selectedSections === [] && $selectedSlots === []) {
+                if (! $isSelected && $selectedSections === [] && $selectedSlots === []) {
                     continue;
                 }
 
@@ -317,7 +336,7 @@ final readonly class PageProps
                     && ($instance->copyId === null || $policy->isCopyScoped)
                     && $this->visibility->allow($checks);
 
-                if ($selected) {
+                if ($isSelected) {
                     $props[$name] = $available ? $this->scheduled(
                         $this->lazy(fn () => $this->windowResult($page, $window, $request, $instance), $policy->prop),
                         $policy->prop->live,
@@ -335,7 +354,10 @@ final readonly class PageProps
                 }
 
                 if ($available && $selectedSlots !== []) {
-                    $props = [...$props, ...$this->componentSlots($page, $request, $component, $instance)];
+                    $props = [
+                        ...$props,
+                        ...$this->componentSlots($page, $request, $component, $instance),
+                    ];
                 } elseif (! $available) {
                     foreach ($selectedSlots as $slot) {
                         $props[$slot->propFor($instance)] = RefusedWindow::make();
@@ -490,6 +512,7 @@ final readonly class PageProps
                 $visit = $instance === null
                     ? $request->visit($request->plainQuery(), $route)
                     : $request->windowVisit($instance);
+
                 $reader = $this->readers->sectionReader($section->key, $section->resolver, $visit);
                 $part = $reader->read($this->contexts->contextFor($section->slot, $argument->get()));
 

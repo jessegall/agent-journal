@@ -24,6 +24,7 @@ final readonly class BundleApprovalsReader implements SlotReader
     public function read(SurfaceContext $context, ComponentSlot $slot): BundleApprovals
     {
         $activated = $this->approved->approvedBundles();
+
         $waiting = array_filter(
             $this->rules->bundles(),
             fn (RuleBundle $bundle) => ! array_any($activated, fn (ModuleRuleBundle $row) => $row->approves($bundle)),

@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Terminals;
 
-use App\Http\Pages\Terminals\Partials\AgentTerminalPart;
-
-use App\Http\Pages\Page;
-
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Native\NativePage;
+use App\Http\Pages\Page;
+use App\Http\Pages\Terminals\Partials\AgentTerminalPart;
 use App\Terminals\Data\TerminalWindowData;
 
 /**

@@ -22,11 +22,7 @@ class RecipePage extends Page
 
     final public static function showing(LayoutTree $layout): static
     {
-        return static::from([
-            'key' => $layout->root->key,
-            'title' => static::TITLE,
-            'root' => $layout->root,
-        ]);
+        return static::from(['key' => $layout->root->key, 'title' => static::TITLE, 'root' => $layout->root]);
     }
 
     public function builtChildren(): iterable

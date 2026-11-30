@@ -19,6 +19,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Recordings\TestAgentApi;
 use Tests\TestCase;
 
@@ -26,6 +27,7 @@ use Tests\TestCase;
  * A prepared signed call is sent unchanged on a retry and answers with any status; the start token is refused
  * when it is missing, a placeholder or reached without HTTPS.
  */
+#[Group('end-to-end')]
 final class PreparedCallTest extends TestCase
 {
     private const string UNANSWERED = 'did not answer';

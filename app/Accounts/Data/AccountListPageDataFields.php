@@ -17,9 +17,6 @@ final class AccountListPageDataFields
 
     private int $lastPage = 1;
 
-
-
-
     private AccountListData|null $addForm = null;
 
     /** @param list<AccountRowData> $rows */

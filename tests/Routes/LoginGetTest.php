@@ -70,5 +70,4 @@ final class LoginGetTest extends GuardedRouteEntryTestCase
     {
         return RouteCall::as(Caller::Guest);
     }
-
 }

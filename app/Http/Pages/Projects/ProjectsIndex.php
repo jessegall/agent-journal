@@ -4,8 +4,21 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Projects;
 
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\List\EmptyListState;
+use App\Http\Components\List\ListPage;
+use App\Http\Components\List\ListPaging;
+use App\Http\Components\Settings\SettingsGroup;
+use App\Http\Components\Settings\SettingsRow;
+use App\Http\Components\Settings\SettingsRowFields;
 use App\Http\Pages\Page;
-
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectChange;
 use App\Projects\Contracts\ProjectDirectory;
@@ -13,20 +26,6 @@ use App\Projects\Data\ProjectData;
 use App\Projects\Data\ProjectLocationData;
 use App\Projects\Values\WorkspacePlace;
 use App\Settings\Enums\ActionMethod;
-use App\Http\Components\Layout\LayoutTree;
-use App\Http\Components\Detail\DetailPage;
-use App\Http\Components\List\EmptyListState;
-use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Detail\LayoutBackData;
-use App\Http\Components\Field\LayoutFieldData;
-use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Layout\LayoutPartData;
-use App\Http\Components\Collection\LayoutRowData;
-use App\Http\Components\List\ListPage;
-use App\Http\Components\List\ListPaging;
-use App\Http\Components\Settings\SettingsGroup;
-use App\Http\Components\Settings\SettingsRow;
-use App\Http\Components\Settings\SettingsRowFields;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 final readonly class ProjectsIndex extends Page

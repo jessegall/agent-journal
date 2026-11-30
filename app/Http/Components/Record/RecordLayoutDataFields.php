@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Components\Record;
 
 use App\Http\Components\Layout\LayoutTree;
-
 use App\Support\RecordIdentity;
 use App\Web\Creation\Exceptions\MissingFields;
 

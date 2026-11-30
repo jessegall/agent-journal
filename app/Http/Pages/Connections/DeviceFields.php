@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Connections;
 
-use App\Http\Pages\Connections\Device as DeviceApprovalPageData;
-
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Pages\Connections\Device as DeviceApprovalPageData;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class DeviceFields

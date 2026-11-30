@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Unit\Ui;
 
 use App\Connections\Layout\LayoutBodyData;
-use App\Http\Pages\Terminals\Partials\AgentTerminalPart;
-use App\Terminals\Data\TerminalWindowData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Publication\PublicationPage;
 use App\Http\Components\Publication\PublicationTab;
+use App\Http\Pages\Terminals\Partials\AgentTerminalPart;
+use App\Terminals\Data\TerminalWindowData;
 use App\Terminals\Enums\LayoutTag;
 use Tests\TestCase;
 

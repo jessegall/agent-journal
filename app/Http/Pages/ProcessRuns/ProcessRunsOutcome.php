@@ -4,18 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ProcessRuns;
 
-use App\Http\Pages\Records\Partials\ReadReceipt;
-
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Pages\Page;
-
+use App\Http\Pages\Records\Partials\ReadReceipt;
 use App\Notifications\Data\ReadReceiptPartData;
 use App\Processes\Data\RunOutcomeData;
 use App\Processes\Data\RunOutcomeSummaryData;
-use App\Http\Components\Layout\LayoutTree;
-use App\Http\Components\Detail\DetailPage;
-use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Layout\LayoutPartData;
-use App\Http\Components\Collection\LayoutRowData;
 
 /**
  * A run's outcome as its notification shows it: its label, attempt and time, never a command, path, log or output,

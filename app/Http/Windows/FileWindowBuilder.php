@@ -34,10 +34,7 @@ final readonly class FileWindowBuilder implements ContextWindowBuilder
     {
         $props = $this->pane($context->visit());
 
-        return FileWindow::from([
-            'key' => $context->window?->name() ?? 'connections-filewindow',
-            'props' => $props,
-        ]);
+        return FileWindow::from(['key' => $context->window?->name() ?? 'connections-filewindow', 'props' => $props]);
     }
 
     private function pane(Request $visit): FilePaneData

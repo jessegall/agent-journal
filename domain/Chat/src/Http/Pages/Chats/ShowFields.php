@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chats;
 
-use Domain\Chat\Http\Pages\Chats\Show as ChatPageData;
-
 use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Exceptions\MissingFields;
+use Domain\Chat\Http\Pages\Chats\Show as ChatPageData;
 
 final class ShowFields
 {

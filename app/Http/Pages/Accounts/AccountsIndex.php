@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Accounts;
 
-use App\Http\Requests\Profiles\AccountsInput;
-use App\Http\Pages\Accounts\Partials\AddAccountPart;
-
-use App\Http\Pages\Page;
-
 use App\Accounts\Data\AccountListPageData;
 use App\Accounts\Data\AccountRowData;
 use App\Accounts\Data\AccountUsageData;
@@ -18,23 +13,26 @@ use App\Accounts\Enums\AccountStatus;
 use App\Accounts\Enums\UsageWindowSlot;
 use App\Accounts\NoAccountsYet;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
-use App\Settings\Enums\ActionMethod;
-use App\Http\Components\Layout\LayoutTree;
-use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Detail\LayoutBackData;
 use App\Http\Components\Field\LayoutFieldData;
 use App\Http\Components\Form\LayoutFormData;
 use App\Http\Components\Layout\LayoutPartData;
-use App\Http\Components\Progress\LayoutProgressData;
-use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\List\ListPage;
 use App\Http\Components\List\ListPaging;
+use App\Http\Components\Progress\LayoutProgressData;
 use App\Http\Components\Settings\SettingsGroup;
 use App\Http\Components\Settings\SettingsRow;
 use App\Http\Components\Settings\SettingsRowFields;
 use App\Http\Components\Slot\LayoutSlot;
 use App\Http\Components\Slot\SlotReference;
+use App\Http\Pages\Accounts\Partials\AddAccountPart;
+use App\Http\Pages\Page;
+use App\Http\Requests\Profiles\AccountsInput;
+use App\Settings\Enums\ActionMethod;
 use Carbon\CarbonImmutable;
 
 /**
@@ -80,10 +78,11 @@ final readonly class AccountsIndex extends Page
                 ->label('Accounts')
                 ->finish(), ...$reader);
 
-        if ($input->back === 'new-chat') {
-            $back = LayoutActionData::build()->href(route('home', ['newChat' => '1'], false))->finish();
+        if ($input->back !== null) {
+            $back = LayoutActionData::build()->href($input->back)->finish();
+
             $list = $list->creatingWith(
-                LayoutPartData::build()->asAction()->key('back-to-chat')->label('Back to New chat')->action($back)->finish(),
+                LayoutPartData::build()->asAction()->key('back')->label('Back')->action($back)->finish(),
                 LayoutPartData::build()->asCreation()->key('add')->label('Add account')->action($adding)->finish(),
             );
         }

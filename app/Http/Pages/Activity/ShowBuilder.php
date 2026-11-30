@@ -4,19 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Activity;
 
-use App\Web\Creation\SurfaceContext;
-
 use App\Actors\Contracts\ActorLabels;
 use App\Agents\Activity\Data\ActivityEventData;
 use App\Agents\Activity\Data\ActivityWindowData;
 use App\Hosts\Contracts\ServedEnvironment;
 use App\Http\Pages\Activity\Show as ActivityPageData;
-use App\Http\Pages\Activity\ActivityShow;
 use App\Http\Requests\ActivityWindowRequest;
 use App\Models\Agents\ActivityEntry;
 use App\Reads\PageFormRequests;
 use App\Support\ActorNames;
 use App\Web\Creation\Contracts\ContextPageBuilder;
+use App\Web\Creation\SurfaceContext;
 use Illuminate\Http\Request;
 
 /**

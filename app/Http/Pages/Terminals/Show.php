@@ -6,9 +6,8 @@ namespace App\Http\Pages\Terminals;
 
 use App\Http\Components\Page\RecipePage;
 use App\Http\Pages\Terminals\ShowFields as TerminalPageDataFields;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-
 use App\Web\Creation\Buildable;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
 final class Show extends RecipePage

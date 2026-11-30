@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Integrations;
 
-use App\Http\Pages\Integrations\Index as IntegrationsPageData;
-
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Pages\Integrations\Index as IntegrationsPageData;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class IndexFields

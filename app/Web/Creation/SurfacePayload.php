@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Web\Creation;
 
-use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Support\Arrayable;
 use Spatie\LaravelData\Data;
 
 /** @implements Arrayable<string, mixed> */
@@ -21,7 +21,8 @@ final readonly class SurfacePayload implements Arrayable
 
     /**
      * @template TInput of Data
-     * @param class-string<TInput> $type
+     *
+     * @param  class-string<TInput>  $type
      * @return TInput
      */
     public function validatedInput(string $type): Data

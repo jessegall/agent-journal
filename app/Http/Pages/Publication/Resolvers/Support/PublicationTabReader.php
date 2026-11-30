@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages\Publication\Resolvers;
+namespace App\Http\Pages\Publication\Resolvers\Support;
 
 use App\Http\Components\Component\Component;
+use App\Http\Components\Notice\Enums\NoticeTone;
 use App\Http\Components\Notice\Notice;
-use App\Http\Components\Notice\NoticeTone;
 use App\Http\Components\Tabs\PublicationTab;
 use App\Http\Components\Tabs\Tabs;
 use App\Support\VisibilityCheckRunner;
@@ -43,7 +43,11 @@ final readonly class PublicationTabReader
         return Tabs::from([
             'key' => 'tabs',
             'choices' => array_values(array_map(
-                fn (PublicationTab $tab) => ['key' => $tab->key, 'label' => $tab->label, 'isChosen' => $tab === $shown],
+                fn (PublicationTab $tab) => [
+                    'key' => $tab->key,
+                    'label' => $tab->label,
+                    'isChosen' => $tab === $shown,
+                ],
                 $allowed,
             )),
             'shown' => ($shown->read)(),

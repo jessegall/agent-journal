@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use Closure;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ShellAdmission as ShellAdmissionContract;
 use App\Access\ShellAdmission;
@@ -57,6 +56,7 @@ use App\Support\Rules\ProgramClassifier;
 use App\Support\Syntax\TreeParser;
 use App\Time\Contracts\VerificationTiming;
 use App\Time\OpenTiming;
+use Closure;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Contracts\Foundation\Application;

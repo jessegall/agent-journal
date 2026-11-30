@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Terminals;
 
-use App\Http\Pages\Terminals\Show as TerminalPageData;
-
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Pages\Terminals\Show as TerminalPageData;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class ShowFields

@@ -21,6 +21,7 @@ use App\Support\Inputs\FileEditRequested;
 use App\Support\Inputs\ShellCommandRequested;
 use App\Values\StackTarget;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Fixtures\Hooks\InMemoryFrameFactory;
 use Tests\Support\ChecksProgramAdapter;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -30,6 +31,7 @@ use Tests\Support\TestText;
 use Tests\TestCase;
 
 #[TestsMachinery(ClaudeCodeAdapter::class)]
+#[Group('end-to-end')]
 final class ClaudeCodeTest extends TestCase
 {
     use ChecksProgramAdapter;

@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Scripts;
 
-use App\Web\Creation\SurfaceContext;
-
 use App\Http\Pages\Scripts\Show as ProfileScriptPageData;
-use App\Http\Pages\Scripts\ProfileScriptsShow;
 use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Data\ProfileScriptData;
 use App\Sessions\Contracts\ProfileLanguage;
 use App\Values\ProfileKey;
 use App\Web\Creation\Contracts\ContextPageBuilder;
+use App\Web\Creation\SurfaceContext;
 
 /**
  * Reads a profile's shared script draft and the language for the owner's script editor.

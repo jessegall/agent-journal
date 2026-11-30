@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Plans\Http\Pages\Resolvers;
 
 use App\Declarations\SlotContext;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Layout\LayoutPartData;
 use App\Navigation\Contracts\SectionResolver;
 use App\Sessions\Contracts\SessionResolver;
 use App\Support\AssignmentData;
-use App\Http\Components\Layout\LayoutPartData;
-use App\Http\Components\Collection\LayoutRowData;
 use Domain\Plans\Contracts\PlanResolver;
 use Domain\Plans\Data\PlanCardData;
 use Domain\Plans\Enums\PlanStateGroup;
@@ -38,27 +38,27 @@ final readonly class WaitingPlansSection implements SectionResolver
 
         if ($cards !== []) {
             $root->children(
-                        LayoutPartData::build()
-                            ->asCollection()
-                            ->key('plans')
-                            ->style('list')
-                            ->rows(
-                                array_map(fn (
-                                    PlanCardData $card,
-                                ) => LayoutRowData::build()
-                                    ->key($card->id)
-                                    ->label("plan {$card->number} · {$card->title}")
-                                    ->value($card->status->value)
-                                    ->detail(
-                                        implode(' · ', array_filter([
-                                            $card->holder instanceof AssignmentData ? "held by {$card->holder->name}" : null,
-                                            "{$card->finishedTasks} of {$card->totalTasks} tasks",
-                                        ])),
-                                    )
-                                    ->href(route('plans.plan', ['plan' => $card->id], false))
-                                    ->finish(), $cards),
+                LayoutPartData::build()
+                    ->asCollection()
+                    ->key('plans')
+                    ->style('list')
+                    ->rows(
+                        array_map(fn (
+                            PlanCardData $card,
+                        ) => LayoutRowData::build()
+                            ->key($card->id)
+                            ->label("plan {$card->number} · {$card->title}")
+                            ->value($card->status->value)
+                            ->detail(
+                                implode(' · ', array_filter([
+                                    $card->holder instanceof AssignmentData ? "held by {$card->holder->name}" : null,
+                                    "{$card->finishedTasks} of {$card->totalTasks} tasks",
+                                ])),
                             )
-                            ->finish(),
+                            ->href(route('plans.plan', ['plan' => $card->id], false))
+                            ->finish(), $cards),
+                    )
+                    ->finish(),
             );
         }
 

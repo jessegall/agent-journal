@@ -9,6 +9,7 @@ use App\Files\Enums\Place;
 use App\Hosts\Contracts\HostChannel;
 use App\Support\Recordings\RecordingDrafts;
 use App\Values\HostInstructionSource;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Files\UsesTemporaryPlaces;
 use Tests\Support\Hosts\Exceptions\RecordingDiverged;
@@ -21,6 +22,7 @@ use Tests\TestCase;
  * checkpoint however it splits its writes, and one wrong byte fails naming the checkpoint.
  */
 #[TestsMachinery(TestJournal::class)]
+#[Group('end-to-end')]
 final class JournalRecordingsTest extends TestCase
 {
     use UsesTemporaryPlaces;

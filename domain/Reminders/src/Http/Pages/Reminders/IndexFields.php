@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Http\Pages\Reminders;
 
-use Domain\Reminders\Http\Pages\Reminders\Index as RemindersPageData;
-
 use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Exceptions\MissingFields;
+use Domain\Reminders\Http\Pages\Reminders\Index as RemindersPageData;
 
 final class IndexFields
 {

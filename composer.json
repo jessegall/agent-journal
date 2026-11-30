@@ -163,7 +163,8 @@
         "test:wire-inside": [
             "Composer\\Config::disableProcessTimeout",
             "@php artisan config:clear --ansi",
-            "@php artisan test --testsuite=Wire"
+            "@php artisan test --testsuite=Wire",
+            "@php artisan test --group=end-to-end"
         ],
         "test:run": [
             "Composer\\Config::disableProcessTimeout",

@@ -7,7 +7,6 @@ namespace App\Http\Components\Detail;
 use App\Http\Components\Collection\LayoutRowData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Publication\PublicationTab;
-
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class DetailPageFields

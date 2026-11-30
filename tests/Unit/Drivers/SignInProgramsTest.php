@@ -12,6 +12,7 @@ use App\Agents\Values\SignInReport;
 use App\Files\Contracts\Files;
 use App\Files\Enums\Place;
 use App\Support\Recordings\Recordings;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Recordings\RecordedProgram;
 use Tests\TestCase;
 
@@ -19,6 +20,7 @@ use Tests\TestCase;
  * Pins what the sign-in runner runs for each driver: the argv, the environment it names and what it reads from each
  * answer, for start, status, model check and sign-out.
  */
+#[Group('end-to-end')]
 final class SignInProgramsTest extends TestCase
 {
     /**

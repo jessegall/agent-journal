@@ -9,6 +9,7 @@ use App\Hosts\Protocol\HostRefusal;
 use App\Hosts\Protocol\HostRoute;
 use App\Support\Recordings\RecordedProtocol;
 use App\Support\Recordings\Recordings;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
@@ -19,6 +20,7 @@ use Tests\TestCase;
  */
 #[TestsMachinery(RecordedProtocol::class)]
 #[TimeLimit(seconds: 15, reason: 'It reads every recording of the project.')]
+#[Group('end-to-end')]
 final class RecordedProtocolCoverageTest extends TestCase
 {
     public function test_every_call_order_and_refusal_is_recorded_and_every_recording_keeps_the_protocol(): void

@@ -6,6 +6,7 @@ namespace Tests\Unit\Accounts;
 
 use App\Agents\Drivers\DefaultDrivers;
 use App\Support\Recordings\Recordings;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Recordings\RecordedProgram;
 use Tests\TestCase;
 
@@ -14,6 +15,7 @@ use Tests\TestCase;
  * folder's configuration out while trusting the folder itself lets it in, signed-in items are missing without
  * accounts, and a journal account is checked for its own file store without printing the login.
  */
+#[Group('end-to-end')]
 final class CodexNativeEvidenceTest extends TestCase
 {
     private const string FAKE_PROGRAM = __DIR__.'/../../Fixtures/Accounts/Codex/fake/codex';

@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Home;
 
-use App\Http\Pages\Home\Partials\HomeDeskPart;
-
-use App\Http\Pages\Page;
-
 use App\Data\Pages\HomeData;
 use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Native\NativePage;
+use App\Http\Pages\Home\Partials\HomeDeskPart;
+use App\Http\Pages\Page;
 
 /**
  * Home: the saved layouts and the windows the installed domains put on it, drawn whole by the desk part, since each

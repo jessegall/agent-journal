@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Connections;
 
-use App\Http\Pages\Connections\Partials\FileLinesPart;
-
-use App\Http\Pages\Page;
-
 use App\Connections\Data\FileWindowData;
 use App\Connections\Enums\FileWindowStatus;
 use App\Connections\Layout\LayoutBodyData;
-use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Native\NativePage;
+use App\Http\Pages\Connections\Partials\FileLinesPart;
+use App\Http\Pages\Page;
 
 /**
  * One file of the connected project: no project, no file open and a file that is not text say so, an offline machine

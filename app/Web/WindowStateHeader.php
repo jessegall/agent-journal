@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace App\Web;
 
 use App\Support\ClientDeclarations;
+use App\Web\Data\WindowStateEntryData;
 use App\Web\Enums\PageDestination;
 use App\Web\Values\WindowState;
 use App\Web\Values\WindowVisitState;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use JsonException;
+use Spatie\LaravelData\Exceptions\CannotCreateData;
+use TypeError;
 
 final readonly class WindowStateHeader
 {
@@ -24,7 +28,13 @@ final readonly class WindowStateHeader
 
     private const int TEXT_LIMIT = 120;
 
-    private const array ID_FIELDS = ['agent', 'inbox', 'session', 'read', 'agentId'];
+    private const array ID_FIELDS = [
+        'agent',
+        'inbox',
+        'session',
+        'read',
+        'agentId',
+    ];
 
     public function __construct(private ClientDeclarations $declarations) {}
 
@@ -45,8 +55,13 @@ final readonly class WindowStateHeader
             throw $this->invalid();
         }
 
-        $json = base64_decode(strtr($encoded, '-_', '+/'), true);
-        $entries = $json === false ? null : json_decode($json, true, 8);
+        $json = (string) base64_decode(strtr($encoded, '-_', '+/'), true);
+
+        try {
+            $entries = WindowStateEntryData::collect(json_decode($json, true, 8, JSON_THROW_ON_ERROR));
+        } catch (JsonException|CannotCreateData|TypeError) {
+            throw $this->invalid();
+        }
 
         if (! is_array($entries) || ! array_is_list($entries) || count($entries) > self::ENTRY_LIMIT) {
             throw $this->invalid();
@@ -55,17 +70,14 @@ final readonly class WindowStateHeader
         $windows = [];
 
         foreach ($entries as $entry) {
-            if (! is_array($entry) || array_diff(array_keys($entry), ['instance', 'fields', 'slots']) !== []
-                || ! is_string($entry['instance'] ?? null) || isset($windows[$entry['instance']])) {
+            if (isset($windows[$entry->instance])) {
                 throw $this->invalid();
             }
 
-            $instance = $entry['instance'];
-            $declaration = $this->declarationOf($instance);
-            $raw = $entry['fields'] ?? [];
-            $fields = $this->fields($raw, $this->allowedFields($declaration, $raw));
-            $slots = $this->slots($declaration, $entry['slots'] ?? []);
-            $windows[$instance] = new WindowState($fields, $slots);
+            $declaration = $this->declarationOf($entry->instance);
+            $fields = $this->fields($entry->fields, $this->allowedFields($declaration, $entry->fields));
+            $slots = $this->slots($declaration, $entry->slots);
+            $windows[$entry->instance] = new WindowState($fields, $slots);
         }
 
         return new WindowVisitState($active, $windows);
@@ -113,14 +125,18 @@ final readonly class WindowStateHeader
                 }
             }
 
-            return ['page', ...$page->path->parameters, ...$page->page->windowFields];
+            return [
+                'page',
+                ...$page->path->parameters,
+                ...$page->page->windowFields,
+            ];
         }
 
         return $this->declarations->page($declaration)->page->windowFields;
     }
 
     /**
-     * @param list<string> $allowed
+     * @param  list<string>  $allowed
      * @return array<string, mixed>
      */
     private function fields(mixed $fields, array $allowed): array

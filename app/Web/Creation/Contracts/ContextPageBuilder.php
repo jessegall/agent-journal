@@ -9,5 +9,6 @@ use App\Web\Creation\SurfaceContext;
 
 interface ContextPageBuilder
 {
+    /** The page this builder makes for the visit. */
     public function build(SurfaceContext $context): Page;
 }

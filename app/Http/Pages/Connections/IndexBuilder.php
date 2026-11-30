@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Connections;
 
-use App\Http\Pages\Connections\Index as ConnectedProjectsPageData;
-use App\Web\Creation\SurfaceContext;
-
 use App\Connections\ConnectedProjects;
-use App\Http\Pages\Connections\ConnectionsIndex;
+use App\Http\Pages\Connections\Index as ConnectedProjectsPageData;
 use App\Http\Requests\Connections\ConnectProjectRequest;
 use App\Reads\PageFormRequests;
 use App\Web\Creation\Contracts\ContextPageBuilder;
+use App\Web\Creation\SurfaceContext;
 
 final readonly class IndexBuilder implements ContextPageBuilder
 {

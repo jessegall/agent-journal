@@ -17,8 +17,8 @@ use App\Exceptions\ClientKeyRepeated;
 use App\Exceptions\ClientPathRepeated;
 use App\Exceptions\ClientRouteConflict;
 use App\Exceptions\ClientSlotMissing;
-use App\Http\Components\Component\ComponentRenderers;
 use App\Http\Components\Component\Component;
+use App\Http\Components\Component\ComponentRenderers;
 use App\Navigation\Contracts\DeclaredPages;
 use App\Navigation\Contracts\SlotSections;
 use App\Navigation\Data\Pages\SlotSectionData;
@@ -29,12 +29,12 @@ use App\Navigation\Declarations\MenuItem;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Declarations\SidebarGroup;
 use App\Navigation\Exceptions\InvalidNavigationDeclaration;
-use App\Web\Creation\SurfaceAttributeMap;
 use App\Web\Contracts\SlotReader;
 use App\Web\Creation\Exceptions\InvalidSurfacePolicy;
-use App\Web\PageProps;
+use App\Web\Creation\SurfaceAttributeMap;
 use App\Web\Declarations\RegisteredPage;
 use App\Web\Declarations\RegisteredSection;
+use App\Web\PageProps;
 use App\Web\Values\WindowInstance;
 use PhpOption\Option;
 
@@ -233,6 +233,20 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
     public function sections(): array
     {
         return array_values($this->sections);
+    }
+
+    public function sectionsIn(string $page, string $slot, WindowInstance|null $instance = null): array
+    {
+        return array_values(array_map(
+            fn (RegisteredSection $section) => SlotSectionData::from([
+                'propName' => $instance?->prop($section->propName) ?? $section->propName,
+                'component' => $section->componentName(),
+            ]),
+            array_filter(
+                $this->sections(),
+                fn (RegisteredSection $section) => $section->host->key === $page && $section->slot->key === $slot,
+            ),
+        ));
     }
 
     /**
@@ -554,12 +568,18 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
 
         foreach ($this->pages as $page) {
             foreach ($page->page->componentSlots as $slot) {
-                $props[] = [$slot->prop, "{$page->key}.{$slot->path}"];
+                $props[] = [
+                    $slot->prop,
+                    "{$page->key}.{$slot->path}",
+                ];
             }
         }
 
         foreach ($this->sections as $section) {
-            $props[] = ["inspector_{$section->propName}", $section->key];
+            $props[] = [
+                "inspector_{$section->propName}",
+                $section->key,
+            ];
         }
 
         foreach ($props as [$prop, $key]) {

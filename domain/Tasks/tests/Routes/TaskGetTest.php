@@ -26,6 +26,7 @@ final class TaskGetTest extends GuardedRouteEntryTestCase
     {
         $journal = $this->journal->owner();
         $task = $journal->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+
         $state = json_encode([[
             'instance' => 'inspector',
             'fields' => ['page' => 'tasks.task', 'task' => (string) $task->number],

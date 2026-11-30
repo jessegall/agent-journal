@@ -16,6 +16,7 @@ use App\Terminals\Screens\Enums\ScreenType;
 use App\Terminals\Screens\ScreenClassifier;
 use App\Terminals\Screens\ScreenHolds;
 use App\Terminals\Screens\ScreenReading;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Recordings\TerminalCapture;
 use Tests\TestCase;
 
@@ -24,6 +25,7 @@ use Tests\TestCase;
  * menu, a reworded menu still as its family, and a screen still only once each of its rows held, by the host's clock,
  * for the layout's interval.
  */
+#[Group('end-to-end')]
 final class ClaudeCodeScreensTest extends TestCase
 {
     private const int COLUMNS = 120;

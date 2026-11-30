@@ -11,6 +11,7 @@ use App\Agents\Drivers\DefaultDrivers;
 use App\Agents\Exceptions\ProbeOutputRefused;
 use App\Agents\Values\SignInFolder;
 use App\Support\Recordings\Recordings;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Recordings\RecordedProgram;
 use Tests\TestCase;
 
@@ -19,6 +20,7 @@ use Tests\TestCase;
  * its path or real path; Codex by the words its status starts with, on a clean exit, in a folder that keeps its sign-in,
  * and the host probe, which has no exit code, by any sign-in it names.
  */
+#[Group('end-to-end')]
 final class SignInReadersTest extends TestCase
 {
     public function test_claude_code_is_signed_in_only_by_an_accepted_method_in_this_folder(): void

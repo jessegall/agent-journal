@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Connections;
 
-use App\Http\Pages\Connections\Partials\ConnectedProjectsPart;
-
-use App\Http\Pages\Page;
-
 use App\Connections\Data\ConnectProjectWindowData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Settings\SettingsRow;
+use App\Http\Pages\Connections\Partials\ConnectedProjectsPart;
+use App\Http\Pages\Page;
 
 /**
  * The Connected projects row, the same on its own page and in Settings: the connect line, the waiting attempts and the

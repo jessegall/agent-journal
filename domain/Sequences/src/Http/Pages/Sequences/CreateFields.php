@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences;
 
-use Domain\Sequences\Http\Pages\Sequences\Create as NewSequencePageData;
-
 use App\Http\Components\Layout\LayoutTree;
 use App\Web\Creation\Exceptions\MissingFields;
+use Domain\Sequences\Http\Pages\Sequences\Create as NewSequencePageData;
 
 final class CreateFields
 {

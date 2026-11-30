@@ -6,9 +6,8 @@ namespace App\Http\Pages\Requests;
 
 use App\Http\Components\Page\RecipePage;
 use App\Http\Pages\Requests\ShowFields as RequestPageDataFields;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-
 use App\Web\Creation\Buildable;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
 final class Show extends RecipePage

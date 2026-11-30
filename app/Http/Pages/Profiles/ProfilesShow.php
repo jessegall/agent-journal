@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Profiles;
 
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Settings\SettingsGroup;
+use App\Http\Components\Settings\SettingsRow;
 use App\Http\Pages\Page;
-
 use App\Models\Profiles\Profile;
 use App\Models\Profiles\ProfileRevision;
 use App\Sessions\Contracts\ProfileResolver;
 use App\Sessions\Contracts\ProfileRules;
 use App\Sessions\Values\ProfileRule;
 use App\Sessions\Values\ProfileRuleGroup;
-use App\Http\Components\Detail\DetailPage;
-use App\Http\Components\Layout\LayoutPartData;
-use App\Http\Components\Collection\LayoutRowData;
-use App\Http\Components\Settings\SettingsGroup;
-use App\Http\Components\Settings\SettingsRow;
 use App\Values\ProfileKey;
 use App\Values\SupervisorRoutes;
 

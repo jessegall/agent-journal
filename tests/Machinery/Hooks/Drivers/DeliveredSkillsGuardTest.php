@@ -22,6 +22,7 @@ use App\Support\Inputs\ShellCommandRequested;
 use App\Values\AgentText;
 use App\Values\StackTarget;
 use Closure;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Fixtures\Hooks\InMemoryFrameFactory;
 use Tests\Support\CommittedHookStack;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -35,6 +36,7 @@ use Tests\TestCase;
  */
 #[TestsMachinery(ClaudeCodeAdapter::class)]
 #[TestsMachinery(CodexAdapter::class)]
+#[Group('end-to-end')]
 final class DeliveredSkillsGuardTest extends TestCase
 {
     use CommittedHookStack;

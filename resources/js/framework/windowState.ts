@@ -6,12 +6,12 @@ import type { WindowSelection } from '@/generated/types/core';
 
 export type WindowFields = Record<string, string | number | string[] | undefined>;
 type WindowState = { fields: WindowFields; slots: Record<string, WindowFields> };
-type StoredView = { active: string | null; instances: Record<string, WindowState>; nonce: string | null };
+type StoredView = { active: string | null; instances: Record<string, WindowState>; appliedOpeningId: string | null };
 
 const storageKey = 'journal.window-state';
 const instancesByProp = new Map<string, string>();
 const pathsByProp = new Map<string, string>();
-const emptyView = (): StoredView => ({ active: null, instances: {}, nonce: null });
+const emptyView = (): StoredView => ({ active: null, instances: {}, appliedOpeningId: null });
 const view = ref<StoredView>(emptyView());
 const activeScope = ref('');
 let activeProject: string | null = null;
@@ -212,11 +212,11 @@ export function followWindowState(): void {
 
         const selection = page.flash.windowSelection as WindowSelection | undefined;
 
-        if (selection === undefined || view.value.nonce === selection.nonce) {
+        if (selection === undefined || view.value.appliedOpeningId === selection.openingId) {
             return;
         }
 
-        view.value.nonce = selection.nonce;
+        view.value.appliedOpeningId = selection.openingId;
         setWindowFields(selection.instance, {
             [selection.field]: selection.value,
             agent: undefined,

@@ -6,11 +6,11 @@ namespace App\Http\Windows;
 
 use App\Agents\Activity\Data\ActivityPaneData;
 use App\Hosts\Contracts\ServedEnvironment;
-use App\Models\Agents\ActivityEntry;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Models\Agents\ActivityEntry;
 use App\Web\Creation\Contracts\ContextWindowBuilder;
-use App\Web\Creation\SurfaceContext;
 use App\Web\Creation\SurfaceAttributeMap;
+use App\Web\Creation\SurfaceContext;
 use App\Web\Values\PaneExcerpt;
 
 final readonly class ActivityWindowBuilder implements ContextWindowBuilder
@@ -21,10 +21,7 @@ final readonly class ActivityWindowBuilder implements ContextWindowBuilder
     {
         $props = $this->pane();
 
-        return ActivityWindow::from([
-            'key' => $context->window?->name() ?? 'web-activitywindow',
-            'props' => $props,
-        ]);
+        return ActivityWindow::from(['key' => $context->window?->name() ?? 'web-activitywindow', 'props' => $props]);
     }
 
     private function pane(): ActivityPaneData

@@ -172,7 +172,7 @@ describe("ChatTabs", () => {
     expect(tabs.findComponent({ name: "NewChatDialog" }).exists()).toBe(true);
   });
 
-  it("opens New chat once when Back to New chat on Accounts asked for it, and leaves the address clean", async () => {
+  it("opens New chat once when Back on Accounts asked for it, and leaves the address clean", async () => {
     window.history.replaceState(null, "", "/?newChat=1");
 
     const tabs = tabsFor("agent-2");

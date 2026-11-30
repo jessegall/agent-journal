@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Layout;
 
+use App\Connections\Layout\LayoutBodyData;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Box\LayoutSplitData;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Component\Component;
 use App\Http\Components\Dialog\LayoutDialogData;
 use App\Http\Components\Field\LayoutFieldData;
 use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Component\Component;
 use App\Http\Components\Progress\LayoutProgressData;
 use App\Http\Components\Tabs\LayoutTabData;
-
-use App\Connections\Layout\LayoutBodyData;
 use App\Navigation\Layout\LayoutMenuData;
 use App\Terminals\Enums\LayoutTag;
 use App\Web\Creation\Exceptions\MissingFields;

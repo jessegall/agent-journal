@@ -114,12 +114,12 @@ final class Page
 
     public function withComponentSlots(ComponentSlot ...$slots): self
     {
-        return clone ($this, ['componentSlots' => [...$this->componentSlots, ...$slots]]);
+        return clone ($this, ['componentSlots' => array_values([...$this->componentSlots, ...$slots])]);
     }
 
     public function withWindowFields(string ...$fields): self
     {
-        return clone ($this, ['windowFields' => $fields]);
+        return clone ($this, ['windowFields' => array_values($fields)]);
     }
 
     /**

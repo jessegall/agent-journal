@@ -6,8 +6,8 @@ import type {
 } from '@generated/types/processes';
 import { usePage } from '@inertiajs/vue3';
 import { computed, nextTick, reactive, useTemplateRef } from 'vue';
-import { useHostProp } from '@/framework/hostProp';
-import { keyedPost } from '@/framework/keyedPost';
+import { useHostProp } from '@library/hostProp';
+import { keyedPost } from '@library/keyedPost';
 import { approveRuleBundle } from '@generated/routes/processes';
 
 /**

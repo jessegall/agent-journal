@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Scripts;
 
-use App\Http\Pages\Scripts\Show as ProfileScriptPageData;
-
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Pages\Scripts\Show as ProfileScriptPageData;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class ShowFields

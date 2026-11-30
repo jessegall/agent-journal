@@ -17,11 +17,16 @@ final class WindowSelection extends Data
         public readonly string $instance,
         public readonly string $field,
         public readonly string $value,
-        public readonly string $nonce,
+        public readonly string $openingId,
     ) {}
 
     public static function opening(string $instance, string $field, string $value): self
     {
-        return self::from(['instance' => $instance, 'field' => $field, 'value' => $value, 'nonce' => (string) Str::uuid()]);
+        return self::from([
+            'instance' => $instance,
+            'field' => $field,
+            'value' => $value,
+            'openingId' => (string) Str::uuid(),
+        ]);
     }
 }

@@ -77,12 +77,20 @@ final class AccountsGetTest extends GuardedRouteEntryTestCase
     {
         $journal = $this->journal->owner()->installProfiles();
         $page = AssertableInertia::fromTestResponse(
-            $this->actingAs($journal->ownerUser())->get(route('accounts.accounts', ['back' => 'new-chat'])),
+            $this->actingAs($journal->ownerUser())->get(route('accounts.accounts', ['back' => '/?newChat=1'])),
         )->toArray()['props']['page'];
         $parts = collect(self::partsOf($page['data']['root']))->keyBy('key');
 
-        $this->assertSame('Back to New chat', $parts['back-to-chat']['text']);
-        $this->assertSame('/?newChat=1', $parts['back-to-chat']['action']['href']);
+        $this->assertSame(['Back', '/?newChat=1'], [$parts['back']['text'], $parts['back']['action']['href']]);
+    }
+
+    public function test_a_way_back_to_another_site_is_refused(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+
+        $this->actingAs($journal->ownerUser())
+            ->get(route('accounts.accounts', ['back' => '//elsewhere.example/']))
+            ->assertSessionHasErrors('back');
     }
 
     /**

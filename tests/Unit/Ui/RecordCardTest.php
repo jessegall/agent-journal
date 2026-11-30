@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Ui;
 
-use App\Navigation\Enums\Icon;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Record\RecordCard;
+use App\Navigation\Enums\Icon;
 use Tests\TestCase;
 
 /**

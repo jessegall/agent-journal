@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans;
 
-use App\Http\Components\Layout\LayoutTree;
-use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutTree;
 use Domain\Plans\Data\PlanFiltersData;
 use Domain\Tasks\Data\TaskDetails;
 use Domain\Tasks\Data\TaskText;

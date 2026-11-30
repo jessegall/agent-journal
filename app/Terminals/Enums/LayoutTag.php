@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace App\Terminals\Enums;
 
-use App\Http\Components\Box\LayoutBox;
-use App\Http\Components\Text\LayoutText;
-use App\Http\Components\Slot\LayoutSlot;
-use App\Http\Components\Collection\LayoutCollection;
-use App\Http\Components\Notice\LayoutNotice;
 use App\Http\Components\Action\LayoutAction;
+use App\Http\Components\Body\LayoutBody;
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Collection\LayoutCollection;
+use App\Http\Components\Dialog\LayoutDialog;
 use App\Http\Components\Field\LayoutField;
 use App\Http\Components\Form\LayoutForm;
-use App\Http\Components\Tabs\LayoutTabs;
-use App\Http\Components\Body\LayoutBody;
-use App\Http\Components\Native\LayoutNative;
-use App\Http\Components\Menu\LayoutMenu;
-use App\Http\Components\Progress\LayoutProgress;
-use App\Http\Components\Dialog\LayoutDialog;
 use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Menu\LayoutMenu;
+use App\Http\Components\Native\LayoutNative;
+use App\Http\Components\Notice\LayoutNotice;
+use App\Http\Components\Progress\LayoutProgress;
+use App\Http\Components\Slot\LayoutSlot;
+use App\Http\Components\Tabs\LayoutTabs;
+use App\Http\Components\Text\LayoutText;
 
 /**
  * The parts a declared layout may hold, as they cross the page wire, with what each accepts: its sizes and

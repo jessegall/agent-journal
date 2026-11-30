@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Connections;
 
-use App\Http\Pages\Connections\Project as ProjectPageData;
-
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Pages\Connections\Project as ProjectPageData;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class ProjectFields

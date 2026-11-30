@@ -4,20 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents;
 
-use App\Web\Creation\SurfaceContext;
-use Domain\Documents\Http\Pages\Documents\Show as DocumentPageData;
-
+use App\Http\Components\Record\RecordLayoutData;
 use App\Reads\PageFormRequests;
 use App\Records\Contracts\RecordResolver;
 use App\Sharing\Contracts\ShareStatusResolver;
-use App\Http\Components\Record\RecordLayoutData;
 use App\Support\RecordIdentity;
 use App\Support\RecordReference;
 use App\Web\Creation\Contracts\ContextPageBuilder;
+use App\Web\Creation\SurfaceContext;
 use Domain\Comments\Contracts\CommentResolver;
 use Domain\Documents\Contracts\Documents\DocumentResolver;
 use Domain\Documents\Contracts\Drafts\DraftResolver;
-use Domain\Documents\Http\Pages\Documents\DocumentsShow;
+use Domain\Documents\Http\Pages\Documents\Show as DocumentPageData;
 use Domain\Documents\Http\Pages\Support\LibraryLayout;
 use Domain\Documents\Http\Requests\RecordPageRequest;
 use Domain\Documents\Models\Document;

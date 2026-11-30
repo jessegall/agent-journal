@@ -8,8 +8,8 @@ use App\Http\Components\Component\Component;
 use App\Web\Attributes\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-#[TypeScript]
 #[Optional]
+#[TypeScript]
 final class Reader extends Component
 {
     protected const string RENDERER = 'pages/accounts/partials/Reader';

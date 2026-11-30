@@ -30,7 +30,9 @@ final class Show extends Page
     public function builtChildren(): iterable
     {
         yield $this->controls;
+
         yield $this->runtime;
+
         yield $this->body;
     }
 }

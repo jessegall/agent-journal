@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ProcessRuns;
 
-use App\Http\Pages\ProcessRuns\Partials\RunView;
-
-use App\Http\Pages\Page;
-
-use App\Processes\Data\RunWindowData;
-use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Detail\LayoutBackData;
 use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Pages\Page;
+use App\Http\Pages\ProcessRuns\Partials\RunView;
+use App\Processes\Data\RunWindowData;
 
 /**
  * One run's page on the shared reader recipe, drawn by its native run view; a run that is not there is the removed

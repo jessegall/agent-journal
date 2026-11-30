@@ -4,24 +4,23 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents;
 
-use App\Http\Pages\Page;
-
-use App\Http\Pages\CreationDialog;
-use App\Navigation\Contracts\DraftProducers;
-use App\Navigation\Contracts\RecordMenus;
-use App\Settings\Enums\ActionMethod;
-use App\Http\Components\Layout\Contracts\ProjectField;
-use App\Http\Components\Layout\Contracts\ProjectRowLabel;
-use App\Http\Components\Layout\LayoutTree;
-use App\Http\Components\List\EmptyListState;
 use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Collection\LayoutRowData;
 use App\Http\Components\Detail\LayoutBackData;
 use App\Http\Components\Field\LayoutFieldData;
 use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Layout\Contracts\ProjectField;
+use App\Http\Components\Layout\Contracts\ProjectRowLabel;
 use App\Http\Components\Layout\LayoutPartData;
-use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\List\EmptyListState;
 use App\Http\Components\List\ListPage;
 use App\Http\Components\List\ListPaging;
+use App\Http\Pages\CreationDialog;
+use App\Http\Pages\Page;
+use App\Navigation\Contracts\DraftProducers;
+use App\Navigation\Contracts\RecordMenus;
+use App\Settings\Enums\ActionMethod;
 use App\Values\ProjectOwner;
 use Domain\Documents\Data\DocumentFilters;
 use Domain\Documents\Data\PublicationCard;

@@ -7,6 +7,7 @@ namespace Tests\Unit\Support\Recordings;
 use App\Support\Recordings\Enums\Wire;
 use App\Support\Recordings\RecordedCall;
 use App\Support\Recordings\Recordings;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Recordings\Exceptions\LiveValueRefused;
 use Tests\Support\Recordings\RecordingValues;
 use Tests\TestCase;
@@ -14,6 +15,7 @@ use Tests\TestCase;
 /**
  * The fakes of a real recording bind to the live values sent in their places, by shape.
  */
+#[Group('end-to-end')]
 final class RecordingValuesTest extends TestCase
 {
     /**

@@ -20,6 +20,7 @@ use App\Support\Inputs\Values\HookIdentity;
 use App\Values\SessionOutputPaths;
 use App\Values\StackTarget;
 use Closure;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Fixtures\Hooks\InMemoryFrameFactory;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Recordings\TestScenario;
@@ -33,6 +34,7 @@ use Tests\TestCase;
  * not the session's own granted output, whatever alias the path takes.
  */
 #[TestsMachinery(ClaudeAccountProtection::class)]
+#[Group('end-to-end')]
 final class AccountProtectionTest extends TestCase
 {
     use RefreshHookDatabase;

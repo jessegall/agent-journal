@@ -4,18 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Connections;
 
-use App\Http\Pages\Connections\Device as DeviceApprovalPageData;
-use App\Web\Creation\SurfaceContext;
-
 use App\Connections\Data\DeviceApprovalData;
 use App\Connections\Enums\BindingReadiness;
 use App\Connections\ServerOrigin;
 use App\Exceptions\PrivateRecordMissing;
-use App\Http\Pages\Connections\DevicesShow;
+use App\Http\Pages\Connections\Device as DeviceApprovalPageData;
 use App\Http\Requests\Connections\DeviceApprovalPageRequest;
 use App\Models\Projects\DeviceGrant;
 use App\Reads\PageFormRequests;
 use App\Web\Creation\Contracts\ContextPageBuilder;
+use App\Web\Creation\SurfaceContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 

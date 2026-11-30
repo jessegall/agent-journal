@@ -14,10 +14,6 @@ final class ShowFields
     {
         $form = SignInForm::hydrate(new SurfacePayload($context, ['key' => 'form']));
 
-        return Show::hydrate(new SurfacePayload($context, [
-            'key' => 'sign-in',
-            'title' => 'Sign in',
-            'body' => $form,
-        ]));
+        return Show::hydrate(new SurfacePayload($context, ['key' => 'sign-in', 'title' => 'Sign in', 'body' => $form]));
     }
 }

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Unit\Web;
 
 use App\Actors\ActorStore;
-use App\Navigation\Declarations\DomainClient;
-use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Components\Record\RecordLayoutData;
+use App\Navigation\Declarations\DomainClient;
 use App\Support\RecordIdentity;
 use App\Support\WindowResultBuilder;
 use App\Web\Creation\SurfaceDefinition;

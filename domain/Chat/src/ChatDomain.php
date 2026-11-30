@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat;
 
-use Domain\Chat\Http\Pages\Chats\Partials\ChatPart;
-
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Drivers\Contracts\NativePartProvider;
@@ -15,6 +13,7 @@ use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Declarations\PageLoaders;
 use App\Declarations\PageSlots;
+use App\Http\Components\Component\Component;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Messages\MessageSearchAccess;
 use App\Navigation\Contracts\PageProvider;
@@ -28,7 +27,6 @@ use App\Support\Exports;
 use App\Support\SearchSource;
 use App\Text\Declarations\Section;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
-use Domain\Chat\Data\ChatWindowData;
 use Domain\Chat\Events\ChatMessageChanged;
 use Domain\Chat\Events\DockChanged;
 use Domain\Chat\Http\Controllers\AnswerQuestionController;
@@ -50,8 +48,9 @@ use Domain\Chat\Http\Loaders\AgentPageLoader;
 use Domain\Chat\Http\Loaders\ChatCandidatesLoader;
 use Domain\Chat\Http\Loaders\ChatRowsLoader;
 use Domain\Chat\Http\Loaders\StartDriversLoader;
-use Domain\Chat\Http\Pages\Chats\ShowBuilder as ChatPageBuilder;
+use Domain\Chat\Http\Pages\Chats\Partials\ChatPart;
 use Domain\Chat\Http\Pages\Chats\Show as ChatPageData;
+use Domain\Chat\Http\Pages\Chats\ShowBuilder as ChatPageBuilder;
 use Domain\Chat\Http\Pages\Resolvers\ChosenAgentSection;
 use Domain\Chat\Http\Windows\ChatWindow;
 use Domain\Chat\Http\Windows\ChatWindowBuilder;
@@ -116,7 +115,7 @@ final class ChatDomain extends Domain implements
     /**
      * The native part the chat page mounts: the chat the Home chat window also draws.
      *
-     * @return list<class-string<\App\Http\Components\Component\Component>>
+     * @return list<class-string<Component>>
      */
     public function nativeParts(): array
     {

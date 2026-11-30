@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans;
 
-use Domain\Plans\Http\Pages\Plans\Partials\PhaseTasksPart;
-
-use App\Http\Components\Layout\LayoutTree;
-use App\Http\Components\Detail\DetailPage;
 use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Layout\LayoutPartData;
-use App\Http\Components\Progress\LayoutProgressData;
 use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutTree;
+use App\Http\Components\Progress\LayoutProgressData;
 use Domain\Plans\Data\PhaseCheckData;
 use Domain\Plans\Data\PhaseReaderData;
 use Domain\Plans\Data\PhaseTasksPartData;
 use Domain\Plans\Data\PlanFiltersData;
+use Domain\Plans\Http\Pages\Plans\Partials\PhaseTasksPart;
 
 /**
  * One phase of a plan read beside the plans column: its plan, whether checks may run now, the Current phase marker,

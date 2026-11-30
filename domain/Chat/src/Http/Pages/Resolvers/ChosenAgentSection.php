@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Resolvers;
 
-use Domain\Chat\Http\Pages\Chats\Partials\ChosenAgent;
-
 use App\Declarations\SlotContext;
 use App\Navigation\Contracts\SectionResolver;
 use App\Sessions\Contracts\AgentDirectory;
 use App\Support\HomeAgent;
 use Domain\Chat\Data\ChatData;
+use Domain\Chat\Http\Pages\Chats\Partials\ChosenAgent;
 use Domain\Chat\Http\Requests\ConversationRequest;
 use Domain\Chat\Support\AgentList;
 use Spatie\LaravelData\Optional;

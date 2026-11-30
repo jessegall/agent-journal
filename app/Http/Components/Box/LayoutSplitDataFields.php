@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Components\Box;
 
 use App\Http\Components\Detail\LayoutBackData;
-
 use App\Web\Creation\Exceptions\MissingFields;
 use App\Web\Enums\NarrowView;
 use App\Web\Enums\ReaderWidth;

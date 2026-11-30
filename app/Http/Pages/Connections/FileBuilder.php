@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Connections;
 
-use App\Http\Pages\Connections\File as FilePageData;
-use App\Web\Creation\SurfaceContext;
-
 use App\Connections\Data\FileThreadData;
 use App\Connections\Data\FileWindowData;
 use App\Connections\Enums\BindingReadiness;
@@ -14,7 +11,7 @@ use App\Connections\Enums\FileWindowStatus;
 use App\Connections\Layout\LayoutBodyData;
 use App\Hosts\Contracts\ProjectFiles;
 use App\Hosts\Contracts\ServedEnvironment;
-use App\Http\Pages\Connections\FilesShow;
+use App\Http\Pages\Connections\File as FilePageData;
 use App\Http\Requests\Connections\FileWindowRequest;
 use App\Models\Agents\Agent;
 use App\Models\Projects\ProjectBinding;
@@ -24,6 +21,7 @@ use App\Projects\Enums\ProjectReadStatus;
 use App\Reads\PageFormRequests;
 use App\Values\ProjectFileAnswer;
 use App\Web\Creation\Contracts\ContextPageBuilder;
+use App\Web\Creation\SurfaceContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Spatie\LaravelData\Optional;

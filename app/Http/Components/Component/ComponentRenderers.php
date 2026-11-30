@@ -6,18 +6,18 @@ namespace App\Http\Components\Component;
 
 use App\CorePages;
 use App\Exceptions\ClientKeyRepeated;
-use App\Http\Components\Stack\Stack;
-use App\Http\Components\Slot\SlotReference;
+use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Notice\Notice;
 use App\Http\Components\Page\RecipePage;
+use App\Http\Components\Slot\SlotReference;
+use App\Http\Components\Stack\Stack;
 use App\Http\Components\Tabs\Tabs;
 use App\Navigation\Declarations\DomainClient;
 use App\Support\ClientDeclarations;
-use App\Http\Components\Layout\LayoutPartData;
+use App\Support\Reflector;
 use App\Terminals\Enums\LayoutTag;
 use App\Web\Creation\Exceptions\InvalidSurfacePolicy;
 use Illuminate\Container\Container;
-use ReflectionClass;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 final readonly class ComponentRenderers
@@ -34,6 +34,7 @@ final readonly class ComponentRenderers
     public static function of(array $owners): self
     {
         $guest = CorePages::loginOwner();
+
         $core = DomainClient::declaring(
             'Core',
             $guest->namespace,
@@ -47,12 +48,17 @@ final readonly class ComponentRenderers
                 ...array_map(fn (LayoutTag $tag) => $tag->component(), LayoutTag::cases()),
             ],
         );
+
         $classes = [];
 
-        foreach ([$core, $guest, ...$owners] as $owner) {
+        foreach ([
+            $core,
+            $guest,
+            ...$owners,
+        ] as $owner) {
             foreach ($owner->nativeParts as $part) {
-                if (! is_subclass_of($part, Component::class)
-                    || new ReflectionClass($part)->getAttributes(NativeRenderer::class) === []) {
+                if (! Reflector::of($part)->isSubclassOf(Component::class)
+                    || ! Reflector::of($part)->hasAttribute(NativeRenderer::class)) {
                     throw InvalidSurfacePolicy::at($part, 'A native part must declare a typed native renderer.');
                 }
             }
@@ -73,7 +79,7 @@ final readonly class ComponentRenderers
             }
 
             foreach (array_unique($types) as $type) {
-                if (! is_subclass_of($type, Component::class)) {
+                if (! Reflector::of($type)->isSubclassOf(Component::class)) {
                     continue;
                 }
 
@@ -89,22 +95,22 @@ final readonly class ComponentRenderers
         $keys = [];
 
         foreach ($classes as $class => $owner) {
-            $reflection = new ReflectionClass($class);
+            $reflection = Reflector::of($class);
 
             if (! $owner->owns($class) || $reflection->isAbstract()) {
                 throw InvalidSurfacePolicy::at($class, 'The declaring owner must register a concrete component.');
             }
 
-            if ($reflection->getAttributes(TypeScript::class) === []) {
+            if (! $reflection->hasAttribute(TypeScript::class)) {
                 throw InvalidSurfacePolicy::at($class, 'A component needs a generated browser type.');
             }
 
-            $constant = $reflection->getReflectionConstant('RENDERER');
-            assert($constant !== false);
-            $view = $constant->getDeclaringClass()->getName();
+            $view = $reflection->constantDeclarer('RENDERER')
+                ->getOrThrow(InvalidSurfacePolicy::at($class, 'A component declares its RENDERER.'));
+
             $viewOwner = $classes[$view] ?? throw InvalidSurfacePolicy::at($class, 'Register the renderer owner.');
             $path = $class::rendererPath();
-            $native = new ReflectionClass($view)->getAttributes(NativeRenderer::class) !== [];
+            $native = Reflector::of($view)->hasAttribute(NativeRenderer::class);
 
             if ($native && ! $reflection->hasProperty('props')) {
                 throw InvalidSurfacePolicy::at($class, 'A native renderer needs typed props.');
@@ -115,8 +121,9 @@ final readonly class ComponentRenderers
                 $path,
                 $viewOwner->rendererFile($path),
                 $native,
-                is_subclass_of($view, LayoutPartData::class),
+                Reflector::of($view)->isSubclassOf(LayoutPartData::class),
             );
+
             $key = $binding->wireKey();
 
             if (isset($keys[$key]) && $keys[$key] !== $view) {
@@ -133,10 +140,11 @@ final readonly class ComponentRenderers
     /** @param class-string<Component> $class */
     public function wireKey(string $class): string
     {
-        $view = new ReflectionClass($class)->getReflectionConstant('RENDERER');
-        assert($view !== false);
+        $view = Reflector::of($class)->constantDeclarer('RENDERER')
+            ->getOrThrow(InvalidSurfacePolicy::at($class, 'A component declares its RENDERER.'));
+
         $binding = $this->bindings[$class]
-            ?? $this->bindings[$view->getDeclaringClass()->getName()]
+            ?? $this->bindings[$view]
             ?? throw InvalidSurfacePolicy::at($class, 'Register the renderer binding.');
 
         return $binding->wireKey();

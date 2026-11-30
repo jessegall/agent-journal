@@ -135,6 +135,10 @@ final readonly class TableScan implements FileScan
      */
     private static function queryTable(ParsedFile $file, MethodCall $call): array
     {
+        if (self::startsAtDataFactory($call)) {
+            return [];
+        }
+
         $table = self::argument($call, 0);
 
         if ($table instanceof Expr\Closure
@@ -171,6 +175,20 @@ final readonly class TableScan implements FileScan
         $table = Str::of($column->value)->beforeLast('_id')->plural()->toString();
 
         return [new TableUse($file->path, $call->getStartLine(), $table, TableType::ForeignKey)];
+    }
+
+    /** A Data class's factory()->...->from() builds a Data object; it reads no table. */
+    private static function startsAtDataFactory(MethodCall $call): bool
+    {
+        $receiver = $call->var;
+
+        while ($receiver instanceof MethodCall) {
+            $receiver = $receiver->var;
+        }
+
+        return $receiver instanceof StaticCall
+            && $receiver->name instanceof Identifier
+            && $receiver->name->toString() === 'factory';
     }
 
     /**

@@ -22,7 +22,11 @@ final class ConversationRequest extends FormRequest
      */
     public function rules(): array
     {
-        return ['conversation' => ['nullable', 'string', 'ulid']];
+        return ['conversation' => [
+            'nullable',
+            'string',
+            'ulid',
+        ]];
     }
 
     /**
@@ -86,6 +90,10 @@ final class ConversationRequest extends FormRequest
         $instance = WindowInstance::ofVisit($this)?->name() ?? 'chat.conversation';
         $field = WindowVisitState::ofVisit($this)->stateFor($instance)->fields[$key] ?? null;
 
-        return is_string($field) ? $field : null;
+        if (is_string($field)) {
+            return $field;
+        }
+
+        return null;
     }
 }

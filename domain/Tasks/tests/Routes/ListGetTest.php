@@ -6,8 +6,8 @@ namespace Domain\Tasks\Tests\Routes;
 
 use App\Web\Creation\PageFactory;
 use App\Web\Creation\WindowFactory;
-use Domain\Tasks\Http\Pages\Tasks\IndexBuilder as TasksPageBuilder;
 use Domain\Tasks\Http\Pages\Tasks\Index as TasksPageData;
+use Domain\Tasks\Http\Pages\Tasks\IndexBuilder as TasksPageBuilder;
 use Domain\Tasks\Http\Windows\TasksWindow;
 use Domain\Tasks\Http\Windows\TasksWindowBuilder;
 use Domain\Tasks\TasksDomain;

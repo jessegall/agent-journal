@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Accounts;
 
+use App\Accounts\AccountOwnerCheck;
 use App\Http\Components\Page\RecipePage;
 use App\Http\Pages\Accounts\StartFields as StartAccountPageDataFields;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-
-use App\Accounts\AccountOwnerCheck;
 use App\Web\Attributes\PermissionGated;
 use App\Web\Creation\Buildable;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-#[PermissionGated(AccountOwnerCheck::class)]
 #[TypeScript]
+#[PermissionGated(AccountOwnerCheck::class)]
 final class Start extends RecipePage
 {
     /**

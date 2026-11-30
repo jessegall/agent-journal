@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Components\List;
 
+use App\Exceptions\LayoutRefused;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Box\LayoutSplitData;
 use App\Http\Components\Collection\LayoutRowData;
 use App\Http\Components\Detail\LayoutBackData;
 use App\Http\Components\Field\LayoutFieldData;
 use App\Http\Components\Layout\LayoutPartData;
-use App\Http\Components\Tabs\LayoutTabData;
 use App\Http\Components\Layout\LayoutTree;
-
-use App\Exceptions\LayoutRefused;
+use App\Http\Components\Tabs\LayoutTabData;
 use App\Navigation\Layout\LayoutMenuData;
 use App\Web\Creation\Exceptions\MissingFields;
 use App\Web\Enums\ReaderWidth;

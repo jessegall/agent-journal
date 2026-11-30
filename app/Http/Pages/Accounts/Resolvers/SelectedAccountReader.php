@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Pages\Accounts\Resolvers;
 
 use App\Accounts\AccountList;
+use App\Http\Components\Notice\Enums\NoticeTone;
 use App\Http\Components\Notice\Notice;
-use App\Http\Components\Notice\NoticeTone;
 use App\Http\Pages\Accounts\AccountsIndex;
 use App\Http\Pages\Accounts\Partials\Reader;
 use App\Http\Requests\Profiles\AccountsInput;
@@ -27,9 +27,11 @@ final readonly class SelectedAccountReader implements SlotReader
     public function read(SurfaceContext $context, ComponentSlot $slot): Reader
     {
         $input = $context->validatedSlotInput(AccountsInput::class);
+
         $account = $input->account === null || $input->isAdding
             ? null
             : $this->accounts->reader($input->account, $input->usagePage);
+
         $body = $account === null
             ? Notice::from(['key' => 'empty', 'title' => 'No account selected.', 'tone' => NoticeTone::Empty])
             : $this->layout->readerOf($account);

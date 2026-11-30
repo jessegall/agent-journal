@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Activity;
 
-use App\Http\Pages\Activity\Show as ActivityPageData;
-
 use App\Http\Components\Layout\LayoutTree;
+use App\Http\Pages\Activity\Show as ActivityPageData;
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class ShowFields

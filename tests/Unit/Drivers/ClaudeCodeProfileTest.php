@@ -30,6 +30,7 @@ use App\Values\DriverAccount;
 use App\Values\DriverStart;
 use App\Values\FilePath;
 use App\Values\HostProcessPlan;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Recordings\RecordedProgram;
 use Tests\Support\Recordings\TerminalCapture;
 use Tests\TestCase;
@@ -39,6 +40,7 @@ use Tests\TestCase;
  * paths and ids; it refuses a build other than the pinned one, account settings that would undo it, and contrary
  * arguments.
  */
+#[Group('end-to-end')]
 final class ClaudeCodeProfileTest extends TestCase
 {
     private const string MODEL = 'chosen-model';

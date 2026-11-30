@@ -10,6 +10,7 @@ use App\Files\Contracts\Files;
 use App\Hosts\Enums\HostProcessPurpose;
 use App\Hosts\Enums\HostProcessStatus;
 use PHPUnit\Framework\AssertionFailedError;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Assertions\Assert;
 use Tests\Support\CommitsHookRows;
@@ -33,6 +34,7 @@ use Tests\TestCase;
  */
 #[TestsMachinery(TestJournal::class)]
 #[TimeLimit(seconds: 60, reason: 'It runs the test host, the Docker mock and a served journal.')]
+#[Group('end-to-end')]
 final class JournalTestHostTest extends TestCase
 {
     /**

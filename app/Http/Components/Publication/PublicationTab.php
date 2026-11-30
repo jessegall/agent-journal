@@ -6,7 +6,6 @@ namespace App\Http\Components\Publication;
 
 use App\Http\Components\Layout\LayoutPartData;
 use App\Http\Components\Tabs\LayoutTabData;
-
 use Closure;
 
 /**

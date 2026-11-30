@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Pages\Documents;
 
 use App\Http\Components\Record\RecordPage;
+use App\Web\Attributes\RecordScoped;
+use App\Web\Creation\Buildable;
 use Domain\Documents\Http\Pages\Documents\ShowFields as DocumentPageDataFields;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-use App\Web\Attributes\RecordScoped;
-use App\Web\Creation\Buildable;
-
-#[RecordScoped('document')]
 #[TypeScript]
+#[RecordScoped('document')]
 final class Show extends RecordPage
 {
     /** @use Buildable<DocumentPageDataFields> */

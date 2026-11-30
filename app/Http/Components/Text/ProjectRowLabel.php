@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Components\Text;
 
 use App\Http\Components\Field\ProjectField;
+use App\Http\Components\Layout\Contracts\ProjectRowLabel as ProjectRowLabelContract;
 use App\Http\Components\Layout\LayoutPartData;
-
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Enums\ProjectSelectionType;
-use App\Http\Components\Layout\Contracts\ProjectRowLabel as ProjectRowLabelContract;
 use App\Values\ProjectOwner;
 
 /**

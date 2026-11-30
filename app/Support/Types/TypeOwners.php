@@ -92,9 +92,13 @@ final readonly class TypeOwners
     {
         $claims = [];
 
-        foreach ([CorePages::loginOwner(), ...$declarations->owners()] as $owner) {
+        foreach ([
+            CorePages::loginOwner(),
+            ...$declarations->owners(),
+        ] as $owner) {
             $symbols = [];
             $pageTypes = array_map(fn ($page) => $page->surface->type, $owner->pages);
+
             $drawables = array_filter(
                 [...$pageTypes, ...array_column($owner->sections, 'dataClass')],
                 fn (string $type) => is_subclass_of($type, Component::class),

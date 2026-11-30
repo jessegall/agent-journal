@@ -11,12 +11,14 @@ use App\Support\Recordings\Enums\Wire;
 use App\Support\Recordings\RecordedEvent;
 use App\Support\Recordings\Recordings;
 use Carbon\CarbonImmutable;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /**
  * Each recorded codex exec turn, read chunk by chunk as the host sends it, names the thread its first turn started,
  * which every later turn resumes, and ends applied; a turn that exits non-zero having printed nothing fails.
  */
+#[Group('end-to-end')]
 final class CodexTurnResultTest extends TestCase
 {
     public function test_every_recorded_exec_turn_names_the_first_turns_thread_and_ends_applied(): void

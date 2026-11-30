@@ -12,6 +12,7 @@ use App\Hosts\Protocol\HostProcessReportType;
 use App\Hosts\Protocol\HostRefusal;
 use App\Models\Hosts\HostProcess;
 use App\Support\Recordings\Recordings;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -26,6 +27,7 @@ use Tests\TestCase;
  * the pinned-build refusal.
  */
 #[TestsCommand(CheckDriverBuildCommand::class)]
+#[Group('end-to-end')]
 final class CheckDriverBuildTest extends TestCase
 {
     use CommitsHookRows;

@@ -4,14 +4,6 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
-use App\Http\Pages\Integrations\Partials\IntegrationConnectPart;
-
-use App\Http\Pages\Connections\Partials\ConnectedProjectsPart;
-
-use App\Http\Pages\Connections\Partials\FileLinesPart;
-
-use App\Http\Pages\Connections\Partials\ProjectTreePart;
-
 use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Connections\ConnectionsOwnerCheck;
 use App\Connections\Data\BindingListData;
@@ -42,18 +34,23 @@ use App\Connections\Enums\ConnectionAuditType;
 use App\Connections\Enums\FileWindowStatus;
 use App\Connections\IntegrationsEnabledCheck;
 use App\Declarations\Page;
+use App\Http\Components\Component\Component;
+use App\Http\Pages\Connections\Device as DeviceApprovalPageData;
+use App\Http\Pages\Connections\DeviceBuilder as DeviceApprovalPageBuilder;
+use App\Http\Pages\Connections\File as FilePageData;
+use App\Http\Pages\Connections\FileBuilder as FilePageBuilder;
 use App\Http\Pages\Connections\Index as ConnectedProjectsPageData;
 use App\Http\Pages\Connections\IndexBuilder as ConnectProjectPageBuilder;
-use App\Http\Pages\Connections\DeviceBuilder as DeviceApprovalPageBuilder;
-use App\Http\Pages\Connections\Device as DeviceApprovalPageData;
-use App\Http\Pages\Connections\FileBuilder as FilePageBuilder;
-use App\Http\Pages\Connections\File as FilePageData;
-use App\Http\Pages\Integrations\IndexBuilder as IntegrationPageBuilder;
-use App\Http\Pages\Integrations\Index as IntegrationsPageData;
-use App\Http\Pages\Connections\ProjectBuilder as ProjectPageBuilder;
+use App\Http\Pages\Connections\Partials\ConnectedProjectsPart;
+use App\Http\Pages\Connections\Partials\FileLinesPart;
+use App\Http\Pages\Connections\Partials\ProjectTreePart;
 use App\Http\Pages\Connections\Project as ProjectPageData;
-use App\Http\Pages\Projects\IndexBuilder as ProjectsPageBuilder;
+use App\Http\Pages\Connections\ProjectBuilder as ProjectPageBuilder;
+use App\Http\Pages\Integrations\Index as IntegrationsPageData;
+use App\Http\Pages\Integrations\IndexBuilder as IntegrationPageBuilder;
+use App\Http\Pages\Integrations\Partials\IntegrationConnectPart;
 use App\Http\Pages\Projects\Index as ProjectsPageData;
+use App\Http\Pages\Projects\IndexBuilder as ProjectsPageBuilder;
 use App\Http\Windows\FileWindow;
 use App\Http\Windows\FileWindowBuilder;
 use App\Http\Windows\ProjectWindow;
@@ -79,7 +76,7 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
      * The Connected projects part its page and Settings draw, the Integrations reader's Connect, the project's file
      * tree and a file's lines.
      *
-     * @return list<class-string<\App\Http\Components\Component\Component>>
+     * @return list<class-string<Component>>
      */
     public function nativeParts(): array
     {

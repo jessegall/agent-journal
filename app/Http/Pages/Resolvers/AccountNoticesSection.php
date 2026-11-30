@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Resolvers;
 
-use App\Http\Pages\Accounts\Partials\AccountNotices;
-
 use App\Accounts\Data\AccountNoticesData;
 use App\Declarations\SlotContext;
+use App\Http\Pages\Accounts\Partials\AccountNotices;
 use App\Models\Accounts\AccountNotice;
 use App\Navigation\Contracts\SectionResolver;
 

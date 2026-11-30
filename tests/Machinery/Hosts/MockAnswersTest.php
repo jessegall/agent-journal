@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Hosts;
 
 use Illuminate\Support\Facades\Process;
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\Process\InputStream;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Hosts\TestHost;
@@ -17,6 +18,7 @@ use Tests\TestCase;
  * recorded, with this environment's folders, so a test against a mock proves the journal's part.
  */
 #[TestsMachinery(TestHost::class)]
+#[Group('end-to-end')]
 final class MockAnswersTest extends TestCase
 {
     private const string SCRIPTS = __DIR__.'/../../Support/Hosts/scripts';

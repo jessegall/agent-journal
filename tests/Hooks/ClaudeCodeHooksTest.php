@@ -62,6 +62,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Fixtures\Agents\TestSelections;
 use Tests\Fixtures\Hooks\TestFailure;
 use Tests\Support\Agents\BackdatesSessions;
@@ -89,6 +90,7 @@ use Tests\TestCase;
 #[TestsHook(DefaultDrivers::CLAUDE_CODE, HookEvent::Stop)]
 #[TestsHook(DefaultDrivers::CLAUDE_CODE, HookEvent::StopFailure)]
 #[TestsHook(DefaultDrivers::CLAUDE_CODE, HookEvent::SessionEnd)]
+#[Group('end-to-end')]
 final class ClaudeCodeHooksTest extends TestCase
 {
     use BackdatesSessions;

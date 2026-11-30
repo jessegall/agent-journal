@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Sharing;
 
-use App\Http\Pages\Sharing\Partials\GatewayConfigureForm;
-
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutTree;
 use App\Http\Pages\Sharing\Gateways as GatewaySettingsPageData;
-use App\Web\Creation\SurfaceContext;
-
+use App\Http\Pages\Sharing\Partials\GatewayConfigureForm;
 use App\Models\Sharing\ShareGatewayConfiguration;
 use App\Models\Sharing\ShareInstallation;
 use App\Settings\Enums\ActionMethod;
@@ -16,12 +18,8 @@ use App\Sharing\Data\GatewayConfigurePartData;
 use App\Sharing\Data\GatewayRevisionData;
 use App\Sharing\Data\RootShareData;
 use App\Sharing\Support\ShareGatewayRegistry;
-use App\Http\Components\Layout\LayoutTree;
-use App\Http\Components\Action\LayoutActionData;
-use App\Http\Components\Form\LayoutFormData;
-use App\Http\Components\Layout\LayoutPartData;
-use App\Http\Components\Collection\LayoutRowData;
 use App\Web\Creation\Contracts\ContextPageBuilder;
+use App\Web\Creation\SurfaceContext;
 
 /**
  * The owner's share gateways as settings rows: Offline while sharing is not running, then one row per revision with its
@@ -151,7 +149,7 @@ final readonly class GatewaysBuilder implements ContextPageBuilder
                 ->asText()
                 ->key('source')
                 ->value(
-                    "{$revision->publicOrigin} through {$revision->providerHost}, program {$revision->executableVersion}",
+                    "{$revision->publicOrigin} through {$revision->providerHost}, version {$revision->executableVersion}",
                 )
                 ->style('muted')
                 ->finish(),

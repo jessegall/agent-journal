@@ -12,8 +12,8 @@ use App\Web\Values\WindowInstance;
 final readonly class ComponentSlot
 {
     /**
-     * @param class-string<Component> $type
-     * @param class-string<SlotReader> $reader
+     * @param  class-string<Component>  $type
+     * @param  class-string<SlotReader>  $reader
      */
     public function __construct(
         public string $path,

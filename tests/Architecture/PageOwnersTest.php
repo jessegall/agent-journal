@@ -7,13 +7,13 @@ namespace Tests\Architecture;
 use App\CorePages;
 use App\Http\Components\Component\Component;
 use App\Http\Components\Component\RendererBinding;
-use ReflectionClass;
 use App\Support\ClientDeclarations;
 use App\Web\Declarations\RegisteredPage;
 use App\Web\Declarations\RegisteredSection;
+use ReflectionClass;
+use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\DomainFiles;
 use Tests\Architecture\Support\FrontendLayout;
-use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -56,7 +56,10 @@ final class PageOwnersTest extends TestCase
         $this->assertNoResults($unowned, implode("\n", $unowned));
     }
 
-    /** @param list<string> $folders @return list<string> */
+    /**
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
     private function unregisteredComponents(array $folders): array
     {
         $declared = $this->app->make(ClientDeclarations::class)->renderers()->bindings;
@@ -93,9 +96,9 @@ final class PageOwnersTest extends TestCase
             CorePages::loginOwner()->presentationFile('login', CorePages::login()->component, true),
         ];
 
-        return array_map(
+        return array_values(array_map(
             fn (string $file) => str_starts_with($file, '/') ? substr((string) realpath($file), strlen(base_path()) + 1) : $file,
             $files,
-        );
+        ));
     }
 }
