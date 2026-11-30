@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"net/http"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -43,6 +44,21 @@ func recordedRules(t *testing.T, scenario recorded.Scenario) host.ContainerRules
 	}
 	return host.ContainerRules{Arrangement: host.Contained, Allowed: host.NewAllowedImages(),
 		DataFolder: commonFolder(sources), InstallationName: host.InstallationName(installation)}
+}
+
+// makeRecordedFolders makes each folder the recorded containers bind, as the recorded helper containers made them on
+// the daemon's machine: the host listens in some of them, such as a session's bridge folder, before its driver starts.
+func makeRecordedFolders(t *testing.T, scenario recorded.Scenario) {
+	t.Helper()
+	for _, manifest := range recordedManifests(t, scenario) {
+		for _, mount := range manifest.Mounts {
+			if mount.Type == host.MountDaemonBind {
+				if err := os.MkdirAll(mount.Source, 0o755); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+	}
 }
 
 // recordedManifests are the containers the scenario's recorded plans open, with the containers that prepare them.
@@ -129,6 +145,7 @@ func TestEachRecordedOutputHandoverPlaysThroughTheHostWhole(t *testing.T) {
 // playThroughTheHostWhole runs the host against both wires of the recording until every recorded call was asked.
 func playThroughTheHostWhole(t *testing.T, scenario recorded.Scenario) {
 	t.Helper()
+	makeRecordedFolders(t, scenario)
 	journalWire := hostapitest.Replay(t, scenario)
 	docker := dockermock.Play(t, scenario)
 	if err := verifyArrangement(host.Contained, recordedStartupImages(t, scenario), docker.Host(), ""); err != nil {
@@ -152,6 +169,7 @@ func playThroughTheHostWhole(t *testing.T, scenario recorded.Scenario) {
 		select {
 		case <-ctx.Done():
 			journalWire.Calls.AssertPlayedWhole(t)
+			docker.AssertPlayedWhole(t)
 			return
 		case <-time.After(100 * time.Millisecond):
 		}
