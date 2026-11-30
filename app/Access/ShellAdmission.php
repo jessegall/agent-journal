@@ -135,50 +135,6 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         }
     }
 
-    public function judge(string $line, ShellDialect $dialect, ExecutionContext $context): AdmissionRefusal|null
-    {
-        $this->projects->assertFolderAllowed($context->workingFolder);
-        $tree = $this->syntax->parse($line, $dialect);
-
-        if ($tree->outcome !== ParseOutcome::Complete) {
-            $reason = $tree->diagnostic === null ? AgentText::of('core.shell.unreadable') : $tree->diagnostic->reason;
-            $rewrite = AgentText::of('core.shell.rewrite');
-
-            return $this->refusal(AdmissionRefusalCode::ofSyntax($tree->outcome), $tree, $reason, $rewrite);
-        }
-
-        try {
-            $classification = ($this->classifier)()->classify($tree, $context);
-        } catch (ClassificationUnavailable $unavailable) {
-            return $this->unreadable(AdmissionRefusalCode::ClassificationUnavailable, $tree, $unavailable);
-        } catch (CommandRuleConflict $conflict) {
-            return $this->unreadable(AdmissionRefusalCode::RuleConflict, $tree, $conflict);
-        }
-
-        $refusal = $this->unknownRefusal($tree, $classification, $context)
-            ?? $this->refusedOrMistimed($tree, $classification, $this->actors->actor());
-
-        if ($refusal !== null) {
-            return $refusal;
-        }
-
-        foreach ($classification->parts as $part) {
-            if ($part->outputRequirement() === OutputRequirement::Full) {
-                $code = AdmissionRefusalCode::RunnerUnavailable;
-
-                if ($this->currentProject->selection()->isForUnassignedAgent()) {
-                    return $this->needsProject($code, $tree, $part);
-                }
-
-                $reason = AgentText::of('core.shell.needs_runner_output');
-
-                return $this->partRefusal($code, $tree, $part, $reason, AgentText::of('core.shell.run_on_runner'));
-            }
-        }
-
-        return null;
-    }
-
     /**
      * The first reason any part of the line may not run, in the order the design checks them, or none.
      */

@@ -379,6 +379,9 @@ services:
         volumes:
             - host-state:/var/lib/journal-host
             - agent-docker-socket:/run/agent-docker
+            # Each session's folder: the run supervisor here reaches the session's executor socket in it, and serves
+            # the shell bridge's claims there.
+            - session-files:/srv/journal/sessions
             # The seccomp profile agent containers run under, which the journal's manifests name.
             - ./.docker/helper/seccomp-agent.json:/etc/journal/security/seccomp-agent.json:ro
         networks:

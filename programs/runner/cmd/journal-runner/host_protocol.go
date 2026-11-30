@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -201,6 +202,10 @@ func openHostProtocol(ctx context.Context, journal *client.Client, enrollment de
 	table := hostapi.OpenProcessTable(stateFolder, containers, reports, outputs)
 	table.NameHost(names)
 	table.SetStartRoots(options.StartRoots)
+	// A contained host sees each session's folder under the daemon's data folder, mounted at the same path.
+	if containers.Rules.DataFolder != "" {
+		table.SetSessionsFolder(filepath.Join(containers.Rules.DataFolder, "sessions"))
+	}
 	if options.Allowed != nil {
 		table.AllowOnly(options.Allowed)
 	}

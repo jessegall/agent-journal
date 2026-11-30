@@ -136,6 +136,7 @@ final class ContainerManifestTest extends TestCase
                 ManifestMount::daemonBind('/srv/journal/accounts/01b2', '/home/journal/.account', true),
                 ManifestMount::volume('acme-history-helper-1', '/home/journal/.account/projects', true),
                 ManifestMount::planFiles('/tmp/journal-session'),
+                ...self::socketMounts('helper-1'),
                 ManifestMount::planFile('managed-settings.json', '/etc/claude-code/managed-settings.json'),
             ],
             $manifest->mounts,
@@ -245,6 +246,8 @@ final class ContainerManifestTest extends TestCase
                 '/workspace',
                 '/home/journal/.account/projects',
                 '/tmp/journal-session',
+                HelperMounts::EXECUTOR_TARGET,
+                HelperMounts::BRIDGE_TARGET,
                 '/etc/claude-code/managed-settings.json',
             ],
             array_map(fn (ManifestMount $mount) => $mount->target, $manifest->mounts),
@@ -439,6 +442,7 @@ final class ContainerManifestTest extends TestCase
                 ManifestMount::daemonBind('/srv/journal/accounts/01a1', '/home/journal/.account', true),
                 ManifestMount::volume('acme-history-session-1', '/home/journal/.account/projects', true),
                 ManifestMount::planFiles('/tmp/journal-session'),
+                ...self::socketMounts(self::SESSION),
                 ManifestMount::planFile('managed-settings.json', '/etc/claude-code/managed-settings.json'),
             ],
             $manifestOf($accountA)->mounts,
@@ -489,6 +493,7 @@ final class ContainerManifestTest extends TestCase
             [
                 ManifestMount::volume('acme-history-s1', '/home/journal/.account/projects', true),
                 ManifestMount::planFiles('/tmp/journal-session'),
+                ...self::socketMounts('s1'),
                 ManifestMount::planFile('managed-settings.json', '/etc/claude-code/managed-settings.json'),
             ],
             $contained->sessionMounts('s1', null),
@@ -498,6 +503,7 @@ final class ContainerManifestTest extends TestCase
             [
                 ManifestMount::volume('acme-history-s1', '/home/journal/.account/projects', true),
                 ManifestMount::planFiles('/tmp/journal-session'),
+                ...self::socketMounts('s2'),
                 ManifestMount::planFile('managed-settings.json', '/etc/claude-code/managed-settings.json'),
             ],
             $contained->sessionMounts('s2', 's1'),
@@ -533,7 +539,7 @@ final class ContainerManifestTest extends TestCase
 
     public function test_a_protected_start_runs_its_init_as_root_with_three_capabilities_and_says_so(): void
     {
-        $manifest = $this->protected($this->containedMounts());
+        $manifest = $this->protected([...$this->containedMounts(), ...self::socketMounts('s1')]);
         $sent = $manifest->protocolData()->toArray();
 
         $this->assertSame(
@@ -543,7 +549,7 @@ final class ContainerManifestTest extends TestCase
                 $sent['capabilities'],
                 $sent['entrypoint'],
                 $sent['blocksNewPrivileges'],
-                $sent['tmpfs'][3]['target'],
+                $sent['mounts'][3]['target'],
                 $manifest->startProfile->commandOf(['claude']),
             ],
         );
@@ -602,6 +608,8 @@ final class ContainerManifestTest extends TestCase
         $this->assertSame(
             [
                 '/srv/journal/sessions/s1/p1/files',
+                '/srv/journal/sessions/s1/executor',
+                '/srv/journal/sessions/s1/bridge',
                 '/srv/journal/sessions/s1/p1/files/managed-settings.json',
             ],
             array_slice(array_column($manifest->protocolData()->toArray()['mounts'], 'source'), 2),
@@ -634,6 +642,19 @@ final class ContainerManifestTest extends TestCase
             ManifestMount::volume('acme-workspace-s1', '/workspace', false),
             ManifestMount::daemonBind('/srv/journal/accounts/a1', '/home/journal/.account', true),
             ManifestMount::volume('acme-history-s1', '/home/journal/.account/projects', true),
+        ];
+    }
+
+    /**
+     * The executor and bridge socket folders every contained session binds.
+     *
+     * @return list<ManifestMount>
+     */
+    private static function socketMounts(string $session): array
+    {
+        return [
+            ManifestMount::daemonBind("/srv/journal/sessions/{$session}/executor", HelperMounts::EXECUTOR_TARGET, true),
+            ManifestMount::daemonBind("/srv/journal/sessions/{$session}/bridge", HelperMounts::BRIDGE_TARGET, true),
         ];
     }
 

@@ -26,7 +26,7 @@ func mockConnect(arguments []string) error {
 		return err
 	}
 	connection := projectConnection{
-		state: device.ConnectionState{Folder: arguments[1], CanonicalRoot: folder},
+		state:  device.ConnectionState{Folder: arguments[1], CanonicalRoot: folder},
 		origin: arguments[0], transport: &http.Client{Timeout: 30 * time.Second},
 	}
 	binding, err := connection.redeem(context.Background(), invitationCode)

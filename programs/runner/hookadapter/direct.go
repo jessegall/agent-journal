@@ -43,6 +43,9 @@ func AskJournal(grant client.StartGrant, driver string, generation int) func(con
 	}
 }
 
+// ContainerBridge is where a contained session's shell bridge listens, in the folder the agent host serves it from.
+const ContainerBridge = "/run/journal-bridge/bridge.sock"
+
 // InContainer is the adapter of a hook call in a session container: asked of the journal with the start's grant as
 // the process generation the start names, answered from the sealed reply file when the journal is away or slow.
 func InContainer(grant client.StartGrant, driver string, repliesFile string) Adapter {
@@ -52,5 +55,6 @@ func InContainer(grant client.StartGrant, driver string, repliesFile string) Ada
 		Ask:             AskJournal(grant, driver, generation),
 		RepliesFile:     repliesFile,
 		PreparationFile: filepath.Join(os.TempDir(), "journal-hook-"+strconv.Itoa(os.Getuid())+".prepared"),
+		Bridge:          ContainerBridge,
 	}
 }

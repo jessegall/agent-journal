@@ -3,9 +3,12 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"net"
 	"os"
+	"os/signal"
+	"syscall"
 
 	"journal-runner/executor"
 )
@@ -25,7 +28,15 @@ func main() {
 
 	fmt.Println(executor.ReadyLine)
 
-	if err := executor.NewServer().Serve(listener); err != nil {
+	server := executor.NewServer()
+	// The init sends SIGTERM when the container's program has ended: the executor drains, then ends.
+	draining := make(chan os.Signal, 1)
+	signal.Notify(draining, syscall.SIGTERM)
+	go func() {
+		<-draining
+		server.Drain(listener, executor.DrainGrace)
+	}()
+	if err := server.Serve(listener); err != nil && !errors.Is(err, net.ErrClosed) {
 		fmt.Fprintln(os.Stderr, "journal-exec: serving ended:", err)
 		os.Exit(1)
 	}

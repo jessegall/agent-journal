@@ -27,12 +27,16 @@ func main() {
 		"install": install, "installation": installation, "status-line": statusLine,
 		"connect":         connect,
 		"install-release": installRelease, "relay": relay, "upgrade-binding": upgradeBinding, "protocol": protocolOnly,
+		"exec-part": execPart,
 	}
 	maps.Copy(hostCommands, developmentCommands)
 	if len(os.Args) >= 2 && hostCommands[os.Args[1]] != nil {
 		if err := hostCommands[os.Args[1]](os.Args[2:]); err != nil {
-			fmt.Fprintln(os.Stderr, "journal-runner:", err)
 			var coded exitCodeError
+			if errors.As(err, &coded) && coded.message == "" {
+				os.Exit(coded.code)
+			}
+			fmt.Fprintln(os.Stderr, "journal-runner:", err)
 			if errors.As(err, &coded) {
 				os.Exit(coded.code)
 			}

@@ -16,6 +16,7 @@ use App\States\AgentStack;
 use App\States\HookAnswer;
 use App\States\StackAccess;
 use App\Support\Decisions\Decision;
+use App\Support\HelperMounts;
 use App\Support\Inputs\ShellCommandRequested;
 use App\Values\AdmissionRefusal;
 use App\Values\AgentText;
@@ -55,32 +56,10 @@ final readonly class HookShellAdmission implements HookDecider
             return $answer->replacedBy($this, $this->runnerUnavailable($limit), $stackBefore);
         }
 
-        if ($isContained) {
-            return $this->judgedInContainer($input, $answer, $stackBefore, $folder);
-        }
+        // A contained session's driver works in its container's workspace, where the bridge's shell claims the line.
+        $workspace = $isContained ? HelperMounts::CONTAINER_WORKSPACE : $folder;
 
-        return $this->admitted($input, $answer, $stackBefore, $folder);
-    }
-
-    /**
-     * The same rules judge the line as anywhere: a refused line is refused on the stack from before the walk, and an
-     * allowed one runs in the container as the frames answered, since no supervised runner reaches into it.
-     */
-    private function judgedInContainer(
-        ShellCommandRequested $input,
-        HookAnswer $answer,
-        AgentStack $stackBefore,
-        string $folder,
-    ): HookAnswer {
-        $dialect = $input->command->dialect;
-        $line = $answer->isRewrite() ? $answer->decision->replacementLine() : $input->command->source;
-        $refusal = $this->admission->judge($line, $dialect, new ExecutionContext($dialect, $folder, $folder));
-
-        if ($refusal === null) {
-            return $answer;
-        }
-
-        return $answer->replacedBy($this, Decision::deny($refusal->message()), $stackBefore);
+        return $this->admitted($input, $answer, $stackBefore, $workspace);
     }
 
     private function runsInItsOwnContainer(): bool

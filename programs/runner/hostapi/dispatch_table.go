@@ -51,7 +51,7 @@ func Executors(handlers InstructionHandlers) map[string]Executor {
 		"stop":            carrying(handlers.Stop),
 		"stream":          carrying(handlers.Stream),
 		"snapshot":        carryingNothing(handlers.Snapshot),
-		"run_limited":      carrying(handlers.RunLimited),
+		"run_limited":     carrying(handlers.RunLimited),
 		"allow_images":    carrying(handlers.AllowImages),
 		"run_containers":  carrying(handlers.RunContainers),
 		"list_containers": carrying(handlers.ListContainers),

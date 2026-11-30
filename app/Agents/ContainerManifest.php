@@ -218,7 +218,7 @@ final readonly class ContainerManifest
                 fn (HostContainerLabelPayload $label) => $label->name === ContainerLabels::SESSION,
             )),
             'mounts' => array_map(fn (ManifestMount $mount) => $mount->protocolData(), $this->mounts),
-            'tmpfs' => [...$this->tmpfs, ...$this->startProfile->tmpfs()],
+            'tmpfs' => $this->tmpfs,
             'volumes' => $this->volumes,
             'labels' => $this->labels,
             'budgets' => $this->budgets->hostBudgets(),
@@ -270,7 +270,7 @@ final readonly class ContainerManifest
             $startProfile,
             $labels,
             $rules->sessionVolumes($sessionId, $resumedSessionId),
-            $rules->workspaceMasks($workspace),
+            [...$rules->workspaceMasks($workspace), ...$startProfile->executorMemory($rules)],
         );
     }
 

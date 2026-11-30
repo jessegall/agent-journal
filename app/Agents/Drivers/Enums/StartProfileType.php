@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Drivers\Enums;
 
 use App\Hosts\Protocol\Payloads\HostContainerTmpfsPayload;
+use App\Support\HelperMounts;
 
 /**
  * How a helper container is started: the standard way, as one unprivileged user, or protected, where a root-owned
@@ -76,18 +77,15 @@ enum StartProfileType: string
     }
 
     /**
-     * The memory folders the profile adds: for a protected start the executor's private socket folder.
+     * The memory folder the executor listens in, which only a protected start runs, where no shared folder holds it.
      *
      * @return list<HostContainerTmpfsPayload>
      */
-    public function tmpfs(): array
+    public function executorMemory(HelperMounts $rules): array
     {
         return match ($this) {
             self::Standard => [],
-            self::ProtectedAccount => [HostContainerTmpfsPayload::from([
-                'target' => '/run/journal-exec',
-                'options' => 'uid=10002,gid=10001,mode=0750,size=1m',
-            ])],
+            self::ProtectedAccount => $rules->executorMemory(),
         };
     }
 

@@ -35,6 +35,9 @@ type ProcessTable struct {
 	// allowed are the only programs a connected host opens; nil on a co-located host.
 	allowed    *AllowedPrograms
 	startRoots []string
+	// sessionsFolder is where this host sees each contained session's folder, which serves its shell bridge; none on
+	// a host that serves no contained sessions.
+	sessionsFolder string
 
 	mutex               sync.Mutex
 	processes           map[string]*heldProcess
@@ -93,6 +96,11 @@ func OpenProcessTable(stateFolder string, containers host.Containers, reports *R
 // NameHost gives the names a plan may name as {host:<NAME>}, such as the journal's URL as this host reaches it.
 func (table *ProcessTable) NameHost(names map[string]string) {
 	table.hostNames = names
+}
+
+// SetSessionsFolder names where this host sees each contained session's folder.
+func (table *ProcessTable) SetSessionsFolder(folder string) {
+	table.sessionsFolder = folder
 }
 
 // SetStartRoots bounds the folders a plan can ask the host to make.
@@ -248,8 +256,14 @@ func (table *ProcessTable) OpenContainer(ctx context.Context, instruction Instru
 	if err != nil {
 		return Opened{}, err
 	}
+	closeBridge, err := table.listenBridge(held)
+	if err != nil {
+		closeSides()
+		return Opened{}, err
+	}
 	if err := table.startContainer(ctx, held); err != nil {
 		closeSides()
+		closeBridge()
 		return Opened{}, refusalOf(err)
 	}
 	table.keep(held)

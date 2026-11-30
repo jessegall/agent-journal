@@ -256,14 +256,14 @@ func (connection projectConnection) recover(
 
 func redeemRequest(invitationCode string, pending device.PendingConnection, identity project.RootIdentity) client.RedeemRequest {
 	return client.RedeemRequest{
-		RootIdentity:      identity.String(),
-		InvitationCode:            invitationCode,
+		RootIdentity:       identity.String(),
+		InvitationCode:     invitationCode,
 		InstallationSecret: pending.InstallationSecret,
-		HostCredential:    pending.HostCredential,
-		RootID:            pending.RootID,
-		CanonicalRoot:     pending.CanonicalRoot,
-		ProjectLabel:      filepath.Base(pending.CanonicalRoot),
-		MachineLabel:      device.MachineLabel(),
+		HostCredential:     pending.HostCredential,
+		RootID:             pending.RootID,
+		CanonicalRoot:      pending.CanonicalRoot,
+		ProjectLabel:       filepath.Base(pending.CanonicalRoot),
+		MachineLabel:       device.MachineLabel(),
 	}
 }
 

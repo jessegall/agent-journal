@@ -18,7 +18,7 @@ const (
 
 // Journal makes the host's calls to the journal over its signed client.
 type Journal struct {
-	Client *client.Client
+	Client   *client.Client
 	Protocol int
 }
 

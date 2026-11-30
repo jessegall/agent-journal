@@ -135,9 +135,11 @@ func waitForExecutor(layout Layout, output *os.File) error {
 	}
 }
 
-// reap waits on every child, the orphans the container's processes leave included, until the program or the
-// executor ends, and answers the init's exit code.
+// reap waits on every child, the orphans the container's processes leave included. When the program ends, the
+// executor is told to drain, so a run in custody finishes, and the init ends with the program's code once the executor
+// has ended; an executor that ends first ends the init with 1.
 func reap(executor, program int) int {
+	programCode := -1
 	for {
 		var status syscall.WaitStatus
 		pid, err := syscall.Wait4(-1, &status, 0, nil)
@@ -150,9 +152,13 @@ func reap(executor, program int) int {
 
 		switch pid {
 		case program:
-			return exitCodeOf(status)
+			programCode = exitCodeOf(status)
+			_ = syscall.Kill(executor, syscall.SIGTERM)
 		case executor:
-			return 1
+			if programCode < 0 {
+				return 1
+			}
+			return programCode
 		}
 	}
 }

@@ -16,6 +16,13 @@ use App\Processes\Execution\SpawnedProcess;
  */
 final readonly class SpawnPart implements Pipe
 {
+    /**
+     * The container executor's socket, set when the run is supervised for a session in its own container.
+     */
+    public const string EXECUTOR_VARIABLE = 'JOURNAL_EXECUTOR_SOCKET';
+
+    private const string RUNNER = '/usr/local/bin/journal-runner';
+
     public function handle(SpawnablePart $toSpawn): object
     {
         $queued = $toSpawn->nextSpawnable();
@@ -28,10 +35,9 @@ final readonly class SpawnPart implements Pipe
         }
 
         $process = SpawnedProcess::start(
-            $queued->argv(),
-            $queued->descriptors(),
-            $queued->context->workingFolder,
-            $queued->environment(),
+            ...$this->placed($queued->argv(), $queued->context->workingFolder),
+            descriptors: $queued->descriptors(),
+            environment: $queued->environment(),
         );
 
         if (is_string($process)) {
@@ -43,5 +49,38 @@ final readonly class SpawnPart implements Pipe
         $events->started($queued->part, $process->pid, gethostname() ?: 'unknown');
 
         return $toSpawn->spawned(new SpawnedPart($queued, $process));
+    }
+
+    /**
+     * Where the part runs: here as it is, or, for a session in its own container, through the runner's relay to the
+     * container's executor, which runs the argv in the workspace folder as the tools user.
+     *
+     * @param  list<string>  $argv
+     * @return array{argv: list<string>, folder: string}
+     */
+    private function placed(array $argv, string $folder): array
+    {
+        $socket = getenv(self::EXECUTOR_VARIABLE);
+
+        if ($socket === false) {
+            return [
+                'argv' => $argv,
+                'folder' => $folder,
+            ];
+        }
+
+        return [
+            'argv' => [
+                self::RUNNER,
+                'exec-part',
+                '--socket',
+                $socket,
+                '--cwd',
+                $folder,
+                '--',
+                ...$argv,
+            ],
+            'folder' => '/',
+        ];
     }
 }

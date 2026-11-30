@@ -1,32 +1,20 @@
-// Command journal-shell is the shell a protected-account container gives its program, installed as
-// /opt/journal/shell/bash, the one name the plan points the program's shell at. It parses nothing: the command string
-// of each `bash -c` call goes, as it came, to the executor, which runs it as the tools user in the workspace, so no
-// expansion, redirection or startup script ever runs as the program's user. Streams, the terminal size, signals and
-// the exit code pass through as if bash had run it here.
+// Command journal-shell is the shell the journal gives a driver, installed in a container as /opt/journal/shell/bash
+// and beside journal-terminal on a host. It parses nothing and runs nothing raw: the command string of each `bash -c`
+// call is claimed, exactly as it came, against the reservation the journal's hook made for it, and only the admitted
+// plan runs under the journal's supervisor. A command nothing reserved never runs.
 package main
 
 import (
-	"context"
 	"fmt"
-	"journal-runner/runworker"
 	"os"
-	"os/signal"
 	"path/filepath"
+	"strings"
 	"syscall"
 
-	"golang.org/x/term"
-
-	"journal-runner/executor"
+	"journal-runner/hookadapter"
+	"journal-runner/runworker"
 	"journal-runner/shellbridge"
 )
-
-// forwarded are the signals the command's group receives as the bridge does, by the executor's names.
-var forwarded = map[os.Signal]string{
-	syscall.SIGINT: "INT", syscall.SIGTERM: "TERM", syscall.SIGHUP: "HUP", syscall.SIGQUIT: "QUIT",
-}
-
-// signalNumbers turn the signal that ended the command into a shell's exit code, 128 plus its number.
-var signalNumbers = map[string]int{"INT": 2, "QUIT": 3, "KILL": 9, "TERM": 15, "HUP": 1}
 
 func main() {
 	os.Exit(run())
@@ -51,76 +39,33 @@ func run() int {
 		return runAdmitted(socket, command, folder)
 	}
 
-	request := executor.Request{Command: command, Cwd: folder}
-	input := int(os.Stdin.Fd())
-	if term.IsTerminal(input) {
-		request.Tty = true
-		request.Cols, request.Rows = terminalSize(input)
-		if state, err := term.MakeRaw(input); err == nil {
-			defer func() { _ = term.Restore(input, state) }()
-		}
-	}
+	return runContained(command, folder)
+}
 
-	ctx := context.Background()
-	client, err := executor.Dial(ctx, executor.SocketPath)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "journal-shell: the executor cannot be reached:", err)
-
-		return 126
-	}
-
-	signals, resizes := relay(input, request.Tty)
-	exit, err := client.Run(ctx, request, executor.Streams{
-		Stdin: os.Stdin, Stdout: os.Stdout, Stderr: os.Stderr, Signals: signals, Resizes: resizes,
-	})
+// runContained is the container's bridge: the agent host claims the admission reserved for this exact command and
+// folder and runs it under the journal's supervisor, sending its output and exit code back here.
+func runContained(command string, folder string) int {
+	request := runworker.BridgeRequest{Command: command, Cwd: folder, Dialect: "bash", Grant: journalVariables()}
+	exit, err := runworker.RunAdmitted(hookadapter.ContainerBridge, request, os.Stdout, os.Stderr)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "journal-shell:", err)
 
 		return 126
 	}
 
-	if exit.Signal != "" {
-		return 128 + signalNumbers[exit.Signal]
-	}
-
-	return exit.Code
+	return exit
 }
 
-// relay passes each forwarded signal on by name, and each change of the terminal's size when there is a terminal.
-func relay(input int, tty bool) (<-chan string, <-chan [2]uint16) {
-	caught := make(chan os.Signal, 8)
-	watched := []os.Signal{syscall.SIGINT, syscall.SIGTERM, syscall.SIGHUP, syscall.SIGQUIT}
-	if tty {
-		watched = append(watched, syscall.SIGWINCH)
-	}
-	signal.Notify(caught, watched...)
-
-	signals := make(chan string, 8)
-	resizes := make(chan [2]uint16, 8)
-	go func() {
-		for received := range caught {
-			if received == syscall.SIGWINCH {
-				cols, rows := terminalSize(input)
-				resizes <- [2]uint16{rows, cols}
-
-				continue
-			}
-
-			signals <- forwarded[received]
+// journalVariables are the start's own JOURNAL_ variables, its grant among them, which the supervisor runs with.
+func journalVariables() []string {
+	variables := []string{}
+	for _, variable := range os.Environ() {
+		if strings.HasPrefix(variable, "JOURNAL_") {
+			variables = append(variables, variable)
 		}
-	}()
-
-	return signals, resizes
-}
-
-// terminalSize is the terminal's columns and rows, or 80 by 24 when they cannot be read.
-func terminalSize(input int) (uint16, uint16) {
-	cols, rows, err := term.GetSize(input)
-	if err != nil {
-		return 80, 24
 	}
 
-	return uint16(cols), uint16(rows)
+	return variables
 }
 
 // runAdmitted is the host bridge: it claims the admission the journal reserved for this exact command and folder,

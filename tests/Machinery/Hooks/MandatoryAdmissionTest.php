@@ -112,26 +112,21 @@ final class MandatoryAdmissionTest extends TestCase
     }
 
     /**
-     * A container is only where a session's lines run: the same rules judge each line, an allowed one runs there as
-     * the frames answered, since no supervised runner reaches into the container, and one whose output must be kept
-     * is refused until a runner does.
+     * A contained session's line is admitted like any other: allowed with the reservation its container's bridge
+     * claims, in the container's workspace.
      */
-    public function test_a_line_of_a_session_in_its_own_container_is_judged_by_the_rules_and_runs_there(): void
+    public function test_a_line_of_a_session_in_its_own_container_is_admitted_with_a_reservation_in_its_workspace(): void
     {
         $this->runInItsOwnContainer();
 
-        $known = $this->answerShell('git status');
-        $this->callAs('call-2');
-        $unknown = $this->answerShell('acme publish --everything');
-        $this->callAs('call-3');
-        $check = $this->answerShell('vendor/bin/phpstan analyse');
+        $answer = $this->answerShell('git status');
 
-        $this->assertSame(AnswerType::Allow, $known->decision->answerType());
-        $this->assertStringStartsWith('command-unknown: ', TestText::words($unknown->decision->refusalReason()));
-        $this->assertStringStartsWith('runner-unavailable: ', TestText::words($check->decision->refusalReason()));
-        $this->assertSame([], $this->admissions->lines);
-        $this->assertCount(3, $this->admissions->judged);
-        $this->assertSame(0, ProcessRun::query()->withoutGlobalScopes()->count());
+        $reservation = $answer->reservation->get();
+        $this->assertSame(
+            [AnswerType::Allow, 'git status', '/workspace'],
+            [$answer->decision->answerType(), $reservation->command, $reservation->workingFolder],
+        );
+        $this->assertSame(['git status'], $this->admissions->lines);
     }
 
     private function runInItsOwnContainer(): void

@@ -32,16 +32,17 @@ var ErrFrameMalformed = errors.New("the frame is malformed")
 
 // Frame is one length-prefixed JSON message of the protocol; each type uses only its own fields.
 type Frame struct {
-	Type    string `json:"type"`
-	Command string `json:"command,omitempty"`
-	Cwd     string `json:"cwd,omitempty"`
-	Tty     bool   `json:"tty,omitempty"`
-	Rows    uint16 `json:"rows,omitempty"`
-	Cols    uint16 `json:"cols,omitempty"`
-	Data    []byte `json:"data,omitempty"`
-	Signal  string `json:"signal,omitempty"`
-	Code    int    `json:"code,omitempty"`
-	Reason  string `json:"reason,omitempty"`
+	Type string `json:"type"`
+	// Argv is an admitted part's fixed argument list, run as it is with no shell.
+	Argv   []string `json:"argv,omitempty"`
+	Cwd    string   `json:"cwd,omitempty"`
+	Tty    bool     `json:"tty,omitempty"`
+	Rows   uint16   `json:"rows,omitempty"`
+	Cols   uint16   `json:"cols,omitempty"`
+	Data   []byte   `json:"data,omitempty"`
+	Signal string   `json:"signal,omitempty"`
+	Code   int      `json:"code,omitempty"`
+	Reason string   `json:"reason,omitempty"`
 }
 
 // WriteFrame writes the frame as a four-byte big-endian length and its JSON.

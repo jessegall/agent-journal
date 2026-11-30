@@ -79,18 +79,12 @@ final class RunnerCapabilityTest extends TestCase
         $this->assertSame($parts, PartRun::query()->where('process_run_id', $admission->runId())->count());
     }
 
-    public function test_no_project_allows_known_container_commands_and_never_records_a_run(): void
+    public function test_an_agent_with_no_project_is_refused_every_line_and_never_records_a_run(): void
     {
         $start = $this->journal->signedStart('Independent', project: new NoProject());
         $start->startRequest($this->app);
         $context = ExecutionContext::inFolder($this->folder);
         $admission = $this->app->make(ShellAdmission::class);
-
-        $this->assertNull($admission->judge('git status', ShellDialect::Bash, $context));
-        $unknown = $admission->judge('acme publish', ShellDialect::Bash, $context);
-        $this->assertInstanceOf(AdmissionRefusal::class, $unknown);
-        $this->assertSame('core.shell.needs_project', $unknown->reason->key);
-        $this->assertNull($unknown->requestId);
 
         $host = $admission->admit('git status', ShellDialect::Bash, $context, 'unassigned-agent')->decision;
         $this->assertInstanceOf(AdmissionRefusal::class, $host);

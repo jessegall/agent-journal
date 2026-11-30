@@ -55,11 +55,30 @@ final readonly class HelperMounts
      */
     public const string SESSION_TARGET = '/tmp/journal-session';
 
+    /**
+     * The container executor's socket folder: in a contained session the session's own folder, which the agent host
+     * reaches too, so the run supervisor there runs the session's parts through the executor.
+     */
+    public const string EXECUTOR_TARGET = '/run/journal-exec';
+
+    /**
+     * Where the agent host serves a contained session's shell bridge: its hooks reserve admitted commands there and its
+     * shell claims them.
+     */
+    public const string BRIDGE_TARGET = '/run/journal-bridge';
+
+    /**
+     * Where a contained session's workspace sits in its container.
+     */
+    public const string CONTAINER_WORKSPACE = '/workspace';
+
     private const array CONTAINED_TARGETS = [
-        '/workspace',
+        self::CONTAINER_WORKSPACE,
         self::ACCOUNT_TARGET,
         self::PROJECTS_TARGET,
         self::SESSION_TARGET,
+        self::EXECUTOR_TARGET,
+        self::BRIDGE_TARGET,
     ];
 
     /**
@@ -217,8 +236,27 @@ final readonly class HelperMounts
         return [
             ManifestMount::volume($this->historyVolume($sessionId, $resumedSessionId), self::PROJECTS_TARGET, true),
             ManifestMount::planFiles(self::SESSION_TARGET),
+            ManifestMount::daemonBind(self::SESSIONS_ROOT."/{$sessionId}/executor", self::EXECUTOR_TARGET, true),
+            ManifestMount::daemonBind(self::SESSIONS_ROOT."/{$sessionId}/bridge", self::BRIDGE_TARGET, true),
             ...$this->driverMounts,
         ];
+    }
+
+    /**
+     * The memory folder a local session's executor listens in, where no agent host shares the session's folder.
+     *
+     * @return list<HostContainerTmpfsPayload>
+     */
+    public function executorMemory(): array
+    {
+        if ($this->installationName !== null) {
+            return [];
+        }
+
+        return [HostContainerTmpfsPayload::from([
+            'target' => self::EXECUTOR_TARGET,
+            'options' => 'uid=10002,gid=10001,mode=0750,size=1m',
+        ])];
     }
 
     /**

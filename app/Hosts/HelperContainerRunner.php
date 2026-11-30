@@ -259,6 +259,18 @@ final readonly class HelperContainerRunner
         ], input: $archive);
     }
 
+    /**
+     * The run that makes the session's executor socket folder its container binds, the executor's and the agent host's.
+     */
+    public function executorFolder(string $session): HostContainerRunPayload
+    {
+        return $this->run('executor-folder-make', [self::SESSIONS_TARGET."/{$session}/executor"], [
+            'user' => self::ROOT_USER.':'.self::ROOT_USER,
+            'capabilities' => self::FOLDER_CAPABILITIES,
+            'mounts' => [ManifestMount::daemonBind(HelperMounts::SESSIONS_ROOT, self::SESSIONS_TARGET, true)],
+        ]);
+    }
+
     public function sessionFilesRemove(string $session): HostContainerRunPayload
     {
         return $this->run('session-files-remove', [self::SESSIONS_TARGET."/{$session}"], [

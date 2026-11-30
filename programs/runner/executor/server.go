@@ -24,21 +24,22 @@ var signals = map[string]syscall.Signal{
 	"KILL": syscall.SIGKILL, "WINCH": syscall.SIGWINCH,
 }
 
-// Server runs each request of the allowed user as `bash -c <command>` in a folder of the workspace, with a fixed
+// Server runs each request of the allowed user, an admitted part's fixed argv, in a folder of the workspace, with a fixed
 // environment and only its standard streams, in a process group of its own.
 type Server struct {
 	AllowedUID int
 	Workspace  string
-	Shell      string
 	Home       string
 	// peerUID reads the connected user; the kernel's peer credentials unless a test sets it.
 	peerUID func(*net.UnixConn) (int, error)
+	// parts counts the parts running, so the executor drains before it ends.
+	parts *parts
 }
 
 // NewServer is the executor of the tools user: it serves uid 10001 alone, in /workspace, with HOME the tools home.
 func NewServer() Server {
-	return Server{AllowedUID: 10001, Workspace: "/workspace", Shell: "/bin/bash", Home: "/home/journal-tools",
-		peerUID: connectedUID}
+	return Server{AllowedUID: 10001, Workspace: "/workspace", Home: "/home/journal-tools",
+		peerUID: connectedUID, parts: &parts{}}
 }
 
 // Serve answers each connection of the listener until it closes. Files the commands make stay group-writable.
@@ -66,7 +67,7 @@ func (server Server) serve(conn *net.UnixConn) {
 	}
 
 	request, err := ReadFrame(conn)
-	if err != nil || request.Type != FrameRequest || request.Command == "" {
+	if err != nil || request.Type != FrameRequest || len(request.Argv) == 0 {
 		peer.refuse("the first frame is not a command request")
 		return
 	}
@@ -112,7 +113,9 @@ func (server Server) environment(tty bool) []string {
 
 // run starts the command, streams it both ways and answers its exit; a peer that leaves stops the whole group.
 func (server Server) run(peer *peerConn, conn *net.UnixConn, request Frame, folder string) {
-	command := exec.Command(server.Shell, "-c", request.Command)
+	server.parts.started()
+	defer server.parts.finished()
+	command := exec.Command(request.Argv[0], request.Argv[1:]...)
 	command.Dir = folder
 	command.Env = server.environment(request.Tty)
 	command.WaitDelay = time.Second

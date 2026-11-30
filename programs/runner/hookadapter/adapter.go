@@ -9,6 +9,7 @@ import (
 	"slices"
 
 	"journal-runner/client"
+	"journal-runner/runworker"
 )
 
 // Reply is what the provider reads back: the hook's standard output, standard error and exit code.
@@ -29,6 +30,9 @@ type Adapter struct {
 	// PreparationFile records the runtime's prepared context generation: opened by SessionStart, prepared by a
 	// valid reply to it.
 	PreparationFile string
+	// Bridge is the session's shell bridge socket an admitted shell call's reservation is registered with before the
+	// driver reads the reply; empty where whoever serves the hook registers it, as a host session's terminal does.
+	Bridge string
 }
 
 // Answer gives the provider its reply to the native call: the journal's, or the file's when the journal is away,
@@ -60,6 +64,21 @@ func (adapter Adapter) Answer(native []byte) Reply {
 		_ = os.WriteFile(adapter.PreparationFile, []byte("prepared\n"), 0o600)
 	}
 
+	return adapter.reserved(reply)
+}
+
+// reserved registers an admitted shell call's reservation with the session's bridge, so the shell can claim it; a
+// reservation that cannot be registered refuses the call, so nothing admitted runs unclaimed or raw.
+func (adapter Adapter) reserved(reply Reply) Reply {
+	if reply.Reservation == nil {
+		return reply
+	}
+	if adapter.Bridge == "" {
+		return Reply{Stderr: "journal-hook: no shell bridge takes this admitted call\n", ExitCode: 2}
+	}
+	if err := runworker.ReserveAdmission(adapter.Bridge, *reply.Reservation); err != nil {
+		return Reply{Stderr: "journal-hook: the shell bridge refused the admitted call: " + err.Error() + "\n", ExitCode: 2}
+	}
 	return reply
 }
 
