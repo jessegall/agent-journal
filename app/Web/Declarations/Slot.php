@@ -17,6 +17,7 @@ final readonly class Slot
         public SlotContextType $takes,
         public string|null $recordParameter,
         public string|null $recordType,
+        public bool $isAlwaysShown = false,
     ) {}
 
     /**
@@ -29,6 +30,15 @@ final readonly class Slot
         }
 
         return new self($key, $takes, null, null);
+    }
+
+    /**
+     * A slot always on screen, such as Home's bar: its sections come with the page itself, never as a deferred read
+     * that a later reload of the page could drop.
+     */
+    public static function alwaysShown(string $key, SlotContextType $takes): self
+    {
+        return new self(self::make($key, $takes)->key, $takes, null, null, true);
     }
 
     /**

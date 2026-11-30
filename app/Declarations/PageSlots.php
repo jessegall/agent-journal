@@ -28,6 +28,16 @@ final class PageSlots
     }
 
     /**
+     * A slot always on screen, whose sections come with the page itself.
+     */
+    public function alwaysShown(string $key, SlotContextType $takes): self
+    {
+        $this->slots[] = Slot::alwaysShown($key, $takes);
+
+        return $this;
+    }
+
+    /**
      * A slot that hands its sections the record whose number the route parameter of its page holds.
      */
     public function record(string $key, string $parameter, string $type): self

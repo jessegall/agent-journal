@@ -186,7 +186,7 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
                 ->pageBuilder(HomePageBuilder::class)
                 ->declaredLayout()
                 ->finish()
-                ->slots(fn (PageSlots $slots) => $slots->add('bar', SlotContextType::Nothing))
+                ->slots(fn (PageSlots $slots) => $slots->alwaysShown('bar', SlotContextType::Nothing))
                 ->loaders(fn (PageLoaders $loaders) => $loaders
                     ->add('draft-questions', DraftQuestionsLoader::class)
                     ->add('draft-record', DraftRecordLoader::class)

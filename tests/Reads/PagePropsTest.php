@@ -46,7 +46,7 @@ final class PagePropsTest extends TestCase
         return DomainBoot::withRequirements(ChatDomain::class);
     }
 
-    public function test_the_agent_section_reads_the_plain_form_request_only_when_its_group_is_loaded(): void
+    public function test_the_agent_section_of_homes_bar_comes_with_the_first_load_of_the_page(): void
     {
         $journal = $this->journal->owner()->installProfiles()->idleAgent('Second agent');
         $agent = $journal->agentCalled('Second agent');
@@ -58,7 +58,9 @@ final class PagePropsTest extends TestCase
 
         $this->actingAs($journal->ownerUser())->get(route('home'))->assertInertia(
             fn (AssertableInertia $page) => $page
-                ->missing($section),
+                ->has($section)
+                ->missing("deferredProps.{$section}")
+                ->missing('window_chat_conversation'),
         );
         $this->get(route('home'), $this->partial($section, ['agent' => $agent->id]))->assertInertia(
             fn (AssertableInertia $group) => $group

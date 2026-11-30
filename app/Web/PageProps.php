@@ -116,8 +116,9 @@ final readonly class PageProps
             $policy = $this->policies->forType($section->resolver->dataClass)->prop;
             $read = fn () => $this->sectionResult($section, $request, $route);
 
+            // A section of an always-shown slot comes with the page; any other is read in its own deferred group.
             $props[$section->propName] = $this->scheduled(
-                $this->lazy($read, $policy, $section->propName),
+                $this->lazy($read, $policy, $section->slot->isAlwaysShown ? null : $section->propName),
                 $policy->live,
             );
         }
