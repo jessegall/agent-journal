@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Processes\Commands\MoveOutput;
+
+use App\Agents\Enums\AccessType;
+use App\Attributes\Commands\Authorize;
+use App\Policies\ProcessPolicy;
+use App\Support\Command;
+
+/**
+ * The actor who runs a timed command moves it on once it outlasted the foreground wait: the run goes on under a
+ * number the agent reads it by, or, when it ended first, its result answers and it gets no number.
+ *
+ * @extends Command<int|null>
+ */
+#[Authorize(ProcessPolicy::class, AccessType::Edit)]
+final readonly class MoveOutputCommand extends Command
+{
+    public function __construct(public string $runId) {}
+}

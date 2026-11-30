@@ -23,6 +23,31 @@ final readonly class StoredOutput implements StoredOutputContract
 
     public function __construct(private Factory $disks) {}
 
+    /**
+     * The bytes of the stream from the first byte, at most this many, read from the chunks that meet the range only,
+     * never by putting the whole stream together.
+     */
+    public function range(PartRun $part, OutputStream $stream, int $firstByte, int $length): string
+    {
+        $disk = $this->disks->disk(OutputRecorder::DISK);
+        $endByte = $firstByte + $length;
+        $bytes = '';
+
+        OutputChunk::query()
+            ->ofPartRun($part->id)
+            ->withStream($stream)
+            ->meetingRange($firstByte, $endByte)
+            ->chunkById(200, function (Collection $chunks) use ($disk, &$bytes, $firstByte, $endByte): void {
+                foreach ($chunks as $chunk) {
+                    $start = max($firstByte - $chunk->offset, 0);
+                    $end = min($endByte - $chunk->offset, $chunk->length);
+                    $bytes .= substr((string) $disk->get($chunk->storage_path), $start, $end - $start);
+                }
+            }, 'offset');
+
+        return $bytes;
+    }
+
     public function bytes(PartRun $part, OutputStream $stream): string
     {
         $disk = $this->disks->disk(OutputRecorder::DISK);

@@ -16,6 +16,9 @@ final class OutputBytes extends Data
         public readonly string $stream,
         public readonly string $bytes,
         public readonly int $length,
+        // The absolute offsets of the bytes answered: the next read starts at endByte.
+        public readonly int $firstByte,
+        public readonly int $endByte,
     ) {}
 
     public function decoded(): string

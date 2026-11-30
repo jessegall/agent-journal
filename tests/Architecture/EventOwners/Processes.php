@@ -20,6 +20,7 @@ use App\Events\Processes\PartRunSkipped;
 use App\Events\Processes\PartRunSpawnFailed;
 use App\Events\Processes\PartRunStarted;
 use App\Events\Processes\PartRunStopped;
+use App\Events\Processes\ProcessOutputNumbered;
 use App\Events\Processes\ProcessRunConsumed;
 use App\Events\Processes\ProcessRunLost;
 use App\Events\Processes\ProcessRunMarkedStale;
@@ -149,6 +150,13 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new ProcessRunStopped('run', 'the user stopped it'),
+    ],
+    ProcessOutputNumbered::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'ProcessOutput::create',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new ProcessOutputNumbered('run', 1),
     ],
     ProcessRunOutcomeUserRevoked::class => [
         'role' => EventRole::RowFact,

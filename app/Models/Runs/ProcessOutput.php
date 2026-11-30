@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models\Runs;
+
+use App\Concerns\BoundedReads;
+use App\Concerns\Linkable;
+use App\Events\Processes\ProcessOutputNumbered;
+use App\Models\Support\JournalModel;
+use App\Models\Support\ProjectMembership;
+use App\Projects\Contracts\ProjectOwned;
+use App\Records\Contracts\ReadableModel;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * The number a run goes on under once it outlasted its agent's wait; a run has one at most, and a number is never
+ * given twice. Who may read it is its run's to say: ProcessOutputAccess resolves a number only through the run.
+ *
+ * @property string $id
+ * @property int $number
+ * @property string $project_id
+ * @property string $process_run_id
+ * @property string|null $actor_type
+ * @property string|null $actor_id
+ * @property int $waited_seconds
+ * @property CarbonImmutable $moved_at
+ *
+ * @mixin \Eloquent
+ */
+final class ProcessOutput extends JournalModel implements ProjectOwned, ReadableModel
+{
+    use BoundedReads;
+    use Linkable;
+    use ProjectMembership;
+
+    public const string CREATED_AT = 'moved_at';
+
+    public const null UPDATED_AT = null;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'number' => 'integer',
+            'waited_seconds' => 'integer',
+            'moved_at' => 'immutable_datetime',
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Numbers the run, which waited this long in the foreground, under the next free number.
+     */
+    public static function create(ProcessRun $run, int $waitedSeconds): self
+    {
+        $output = new self();
+        $output->number = (int) self::query()->getConnection()->scalar("select nextval('process_output_numbers')");
+        $output->project_id = $run->project_id;
+        $output->process_run_id = $run->id;
+        $output->actor_type = $run->actor_type;
+        $output->actor_id = $run->actor_id;
+        $output->waited_seconds = $waitedSeconds;
+        $output->saveAndAssert();
+        $output->raise(new ProcessOutputNumbered($run->id, $output->number));
+
+        return $output;
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * The number the run already goes on under, so a move asked again answers the same one.
+     */
+    public static function findOfRun(string $runId): self|null
+    {
+        return self::query()->ofRun($runId)->first();
+    }
+
+    public static function findByNumber(int $number): self|null
+    {
+        return self::query()->where('number', $number)->first();
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofRun(Builder $query, string $runId): void
+    {
+        $query->where('process_run_id', $runId);
+    }
+}

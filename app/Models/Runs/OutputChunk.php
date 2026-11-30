@@ -136,4 +136,15 @@ final class OutputChunk extends JournalModel implements ReadableModel
     {
         $query->where('offset', '>=', $offset);
     }
+
+    /**
+     * The chunks that hold any byte of the range from the first byte up to, not including, the end byte.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function meetingRange(Builder $query, int $firstByte, int $endByte): void
+    {
+        $query->where('offset', '<', $endByte)->whereRaw('"offset" + "length" > ?', [$firstByte]);
+    }
 }

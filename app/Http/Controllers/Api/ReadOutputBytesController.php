@@ -16,7 +16,7 @@ use App\Processes\StoredOutput;
 use App\Values\EvidenceRange;
 
 /**
- * Answers a part's whole stream and records it as evidence read.
+ * Answers a bounded range of a part's stream and records exactly those bytes as evidence read.
  */
 final readonly class ReadOutputBytesController
 {
@@ -28,10 +28,18 @@ final readonly class ReadOutputBytesController
         CommandBus $commands,
     ): OutputBytes {
         $part = PartRun::findLatestAttemptAt($processRun, $call->part);
-        $bytes = $output->bytes($part, $call->stream);
-        $range = EvidenceRange::whole($part->id, EvidenceSource::of($call->stream), $bytes);
+        $bytes = $output->range($part, $call->stream, $call->from, $call->length);
+        $endByte = $call->from + strlen($bytes);
+        $range = EvidenceRange::bytes($part->id, EvidenceSource::of($call->stream), $call->from, $endByte);
         $commands->run(new RecordEvidenceReadsCommand($processRun->id, [$range]));
 
-        return new OutputBytes('diagnostic output', $call->stream->value, base64_encode($bytes), strlen($bytes));
+        return new OutputBytes(
+            'diagnostic output',
+            $call->stream->value,
+            base64_encode($bytes),
+            strlen($bytes),
+            $call->from,
+            $endByte,
+        );
     }
 }

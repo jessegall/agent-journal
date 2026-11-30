@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Api\Processes\ProcessApi;
+use App\Api\Processes\ReadOutputBytesPayload;
 use App\Attributes\Rules\OutsideThePlaces;
 use App\Bus\Attributes\Console\JournalRoute;
 use App\CommandRules\Enums\CommandClass;
@@ -35,9 +36,17 @@ final class ProcessExportCommand extends Command
 
         return $this->runReport(function () use ($processes, $run, $file): CommandReport {
             $stream = OutputStream::from((string) $this->option('stream'));
-            $output = $processes->readOutputBytes($run, (int) $this->option('part'), $stream);
-            file_put_contents($file, $output->decoded());
             $part = (int) $this->option('part');
+            file_put_contents($file, '');
+            $from = 0;
+
+            // Page by page from the byte the last page ended at, so the stream is never put together in memory.
+            do {
+                $output = $processes->readOutputBytes($run, $part, $stream, $from);
+                file_put_contents($file, $output->decoded(), FILE_APPEND);
+                $from = $output->endByte;
+            } while ($output->length === ReadOutputBytesPayload::MOST_BYTES);
+
             $label = "Diagnostic output of run {$run}, part {$part}, {$stream->value}; never a result.\n";
             file_put_contents($file.'.label', $label);
 

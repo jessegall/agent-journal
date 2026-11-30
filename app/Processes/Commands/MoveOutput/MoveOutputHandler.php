@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Processes\Commands\MoveOutput;
+
+use App\Bus\Contracts\CommandHandler;
+use App\Models\Runs\ProcessOutput;
+use App\Models\Runs\ProcessRun;
+use App\Processes\Exceptions\MoveRefused;
+use Carbon\CarbonImmutable;
+
+/**
+ * Under the run's lock: a run already numbered answers its number again, a run that ended first answers none, and
+ * a timed run that ran longer than the wait it was admitted with gets the next number.
+ */
+final readonly class MoveOutputHandler implements CommandHandler
+{
+    /**
+     * @throws MoveRefused
+     */
+    public function handle(MoveOutputCommand $command): int|null
+    {
+        $run = ProcessRun::query()->acrossActors()->whereKey($command->runId)->lockForUpdate()->sole();
+
+        if (! $run->isByActor($command->dispatchedBy())) {
+            throw MoveRefused::ofAnotherActor($run->id);
+        }
+
+        $numbered = ProcessOutput::findOfRun($run->id);
+
+        if ($numbered !== null) {
+            return $numbered->number;
+        }
+
+        if ($run->lifecycle->isFinal()) {
+            return null;
+        }
+
+        if (! $run->isTimed()) {
+            throw MoveRefused::foreground($run->id);
+        }
+
+        if ($run->started_at === null
+            || $run->started_at->addSeconds($run->foreground_seconds)->isAfter(CarbonImmutable::now())) {
+            throw MoveRefused::beforeDeadline($run->id, $run->foreground_seconds);
+        }
+
+        return ProcessOutput::create($run, $run->foreground_seconds)->number;
+    }
+}

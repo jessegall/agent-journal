@@ -136,11 +136,13 @@ final readonly class ProcessApi
         string $processRun,
         int $part = 0,
         OutputStream $stream = OutputStream::Stdout,
+        int $from = 0,
     ): OutputBytes {
         return $this->sender->send(ReadOutputBytesPayload::from([
             'processRun' => $processRun,
             'part' => $part,
             'stream' => $stream,
+            'from' => $from,
         ]));
     }
 

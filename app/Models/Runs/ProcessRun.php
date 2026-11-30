@@ -289,6 +289,14 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     }
 
     /**
+     * Whether it was admitted to go on past its agent's foreground wait, as a one-shot check or build is.
+     */
+    public function isTimed(): bool
+    {
+        return $this->wait_policy === WaitPolicy::Timed;
+    }
+
+    /**
      * Whether its admission was never consumed, so nothing of it can have started and a stop needs no evidence.
      */
     public function isUnclaimed(): bool
