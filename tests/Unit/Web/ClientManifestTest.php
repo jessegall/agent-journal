@@ -47,8 +47,6 @@ final class ClientManifestTest extends TestCase
 
     private const string DECLARED_COMPONENT = "'layout/DeclaredLayout': () => import('";
 
-    private const string GUEST_COMPONENT = "'layout/GuestLayout': () => import(";
-
     /**
      * Every installed domain, since the manifest names each domain's types and pages.
      */
@@ -93,7 +91,6 @@ final class ClientManifestTest extends TestCase
 
         $this->assertStringContainsString(self::DECLARED_COMPONENT, $components);
         $this->assertStringContainsString(self::LIBRARY_WINDOW_COMPONENT, $components);
-        $this->assertStringContainsString(self::GUEST_COMPONENT, $components);
         $this->assertStringContainsString(
             'tests/Fixtures/ClientDeclarations/Library/Resources/js/pages/library/BooksPane.vue',
             $components,
@@ -113,7 +110,7 @@ final class ClientManifestTest extends TestCase
         $this->assertArrayHasKey('@domain/shelf/*', $config['compilerOptions']['paths']);
         $this->assertContains('resources/js/**/*.vue', $config['include']);
         $this->assertSame(
-            ['layout/DeclaredLayout', 'layout/GuestLayout', 'library/BooksPane'],
+            ['layout/DeclaredLayout', 'library/BooksPane'],
             array_keys(require "{$this->root}/bootstrap/cache/ui-components.php"),
         );
         $this->assertSame([], glob("{$this->root}/**/*.tmp") ?: []);

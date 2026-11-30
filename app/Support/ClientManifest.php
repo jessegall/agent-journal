@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\CorePages;
 use App\Exceptions\ClientManifestInvalid;
 use App\Files\Contracts\Files;
 use App\Support\Types\LoaderTypes;
@@ -148,22 +147,14 @@ final readonly class ClientManifest
     }
 
     /**
-     * Every component by its unique name, as a path from the project root: the guest layout the sign-in page is drawn
-     * by, and each declared page and section by its domain and path.
+     * Every component by its unique name, as a path from the project root: each declared page and section by its
+     * domain and path.
      *
      * @return array<string, string>
      */
     private function components(string $root): array
     {
-        $login = CorePages::login();
-        $guest = CorePages::loginOwner();
-
-        $components = [
-            $guest->presentationName($login->component, true) => $this->fromRoot(
-                $root,
-                $guest->presentationFile('login', $login->component, true),
-            ),
-        ];
+        $components = [];
 
         foreach ($this->declarations->pages() as $page) {
             $components[$page->componentName()] = $this->fromRoot($root, $page->componentFile);

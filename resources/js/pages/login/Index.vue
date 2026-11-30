@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form } from '@inertiajs/vue3';
+import { Form, Head } from '@inertiajs/vue3';
 import Button from '@/components/library/Button.vue';
 import Input from '@/components/library/Input.vue';
 import Toggle from '@/components/library/Toggle.vue';
@@ -8,19 +8,19 @@ import { store } from '@/routes/login';
 import type { LoginInput } from '@/generated/types/web';
 
 /**
- * The sign-in form, started once with the values the page gives it: blank, or the local journal's own account.
+ * The sign-in page: the form, started once with the values the page gives it, blank or the local journal's own
+ * account.
  */
-const props = defineProps<LoginInput>();
+const props = defineProps<{ title: string; form: LoginInput }>();
 
-const email = ref(props.email);
-const password = ref(props.password);
-const remember = ref(props.shouldRemember);
+const email = ref(props.form.email);
+const password = ref(props.form.password);
+const remember = ref(props.form.shouldRemember);
 </script>
 
 <template>
-    <main
-        class="flex min-h-screen items-center justify-center bg-neutral-50 p-6"
-    >
+    <Head :title="title" />
+    <main class="flex min-h-dvh items-center justify-center bg-neutral-50 p-6">
         <Form
             v-slot="{ errors, processing }"
             v-bind="store.form()"

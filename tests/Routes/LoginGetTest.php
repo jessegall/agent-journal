@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes;
 
-use App\CorePages;
-use App\Http\Pages\Login\Show;
-use App\Support\ClientDeclarations;
-use App\Web\Creation\PageFactory;
-use Illuminate\Http\Request;
+use App\Accounts\Data\LoginInput;
+use App\Http\Controllers\Web\LoginController;
 use Inertia\Support\SessionKey;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -24,37 +21,27 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'login')]
 final class LoginGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_login_prefill_depends_on_the_local_environment_and_stays_out_of_shell_declarations(): void
-    {
-        $declaration = CorePages::login();
-        $factory = $this->app->make(PageFactory::class);
-        $this->assertSame($declaration->builder, $factory->builderFor($declaration->type));
-        $visit = Request::create('/login?email=ignored');
-        $this->assertSame('', $factory->create(Show::class, $visit)->body->props->email);
-        $declarations = $this->app->make(ClientDeclarations::class);
-
-        foreach ($declarations->pages() as $page) {
-            $this->assertNotSame(Show::class, $page->surface->type);
-        }
-
-        $this->app['env'] = 'local';
-        $this->app['config']->set('journal.web.local_sign_in.email', 'sample@example.test');
-        $this->app['config']->set('journal.web.local_sign_in.password', 'local-test-password');
-
-        $this->assertSame('sample@example.test', $factory->create(Show::class, $visit)->body->props->email);
-    }
-
-    public function test_a_guests_page_is_neither_encrypted_nor_cleared(): void
+    public function test_a_guest_gets_the_sign_in_page_blank_and_neither_encrypted_nor_cleared(): void
     {
         $this->get(route('login'))->assertInertia(function (AssertableInertia $page): void {
-            $page->component('layout/GuestLayout')
+            $page->component(LoginController::PAGE)
                 ->where('title', 'Sign in')
-                ->where('page.renderer', 'login:pages/login/Show')
-                ->where('page.body.renderer', 'login:pages/login/partials/SignInForm')
-                ->where('page.body.props.email', '');
+                ->where('form', LoginInput::blank()->toArray());
             $this->assertArrayNotHasKey('encryptHistory', $page->toArray());
             $this->assertArrayNotHasKey('clearHistory', $page->toArray());
         });
+    }
+
+    public function test_a_local_journal_fills_the_form_with_its_own_account(): void
+    {
+        $this->app['env'] = 'local';
+        $this->app['config']->set('journal.web.local_sign_in.email', 'sample@example.test');
+        $this->app['config']->set('journal.web.local_sign_in.password', 'local-test-password');
+        $filled = LoginInput::filledWith('sample@example.test', 'local-test-password');
+
+        $this->get(route('login'))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(LoginController::PAGE)->where('form', $filled->toArray()),
+        );
     }
 
     public function test_signing_out_clears_the_history_on_the_page_it_lands_on(): void

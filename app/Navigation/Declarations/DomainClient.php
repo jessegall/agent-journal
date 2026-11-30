@@ -45,11 +45,6 @@ final readonly class DomainClient
     public const string DECLARED_LAYOUT = 'DeclaredLayout.vue';
 
     /**
-     * The shared renderer of a page drawn outside the app shell, such as signing in.
-     */
-    public const string GUEST_LAYOUT = 'GuestLayout.vue';
-
-    /**
      * The namespace of Core's page owners, which share it and so name their types in a list.
      */
     private const string CORE_NAMESPACE = 'App';
@@ -84,6 +79,16 @@ final readonly class DomainClient
     /**
      * Reads what one of Core's page modules declares, its scripts in its own folder under Core's resources/js.
      */
+    /**
+     * Core's own owner of the types every page draws with, in the project's script folder.
+     *
+     * @param  list<class-string>  $types
+     */
+    public static function core(array $types): self
+    {
+        return self::declaring('Core', self::CORE_NAMESPACE, dirname(__DIR__, 3).'/resources/js', types: $types);
+    }
+
     public static function ofCore(object $module, string $name, string $scriptFolder): self
     {
         return self::of($module, $name, self::CORE_NAMESPACE, dirname(__DIR__, 3).'/resources/js/'.$scriptFolder);

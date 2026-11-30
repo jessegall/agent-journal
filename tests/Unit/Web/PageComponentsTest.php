@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Web;
 
 use App\Declarations\Page;
+use App\Http\Controllers\Web\LoginController;
 use App\Navigation\Enums\Icon;
 use App\Support\ClientDeclarations;
 use App\Support\DomainEntry;
@@ -38,19 +39,19 @@ final class PageComponentsTest extends TestCase
         ]));
     }
 
-    public function test_the_declared_and_the_guest_layout_are_both_found(): void
+    public function test_the_declared_layout_and_a_plain_page_are_both_found(): void
     {
         $finder = $this->app->make('inertia.view-finder');
 
         $this->assertStringEndsWith('resources/js/pages/layout/DeclaredLayout.vue', $finder->find('layout/DeclaredLayout'));
-        $this->assertStringEndsWith('resources/js/pages/layout/GuestLayout.vue', $finder->find('layout/GuestLayout'));
+        $this->assertStringEndsWith('resources/js/pages/login/Index.vue', $finder->find(LoginController::PAGE));
     }
 
     public function test_the_page_entry_is_the_component_file_from_the_project_root(): void
     {
         $finder = $this->app->make('inertia.view-finder');
 
-        $this->assertSame('resources/js/pages/layout/GuestLayout.vue', $finder->entry('layout/GuestLayout'));
+        $this->assertSame('resources/js/pages/login/Index.vue', $finder->entry(LoginController::PAGE));
         $this->assertSame('resources/js/pages/layout/DeclaredLayout.vue', $finder->entry('layout/DeclaredLayout'));
     }
 

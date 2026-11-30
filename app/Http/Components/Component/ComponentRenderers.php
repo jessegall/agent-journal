@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Component;
 
-use App\CorePages;
 use App\Exceptions\ClientKeyRepeated;
 use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Body\LayoutBody;
@@ -42,39 +41,28 @@ final readonly class ComponentRenderers
     /** @param list<DomainClient> $owners */
     public static function of(array $owners): self
     {
-        $guest = CorePages::loginOwner();
-
-        $core = DomainClient::declaring(
-            'Core',
-            $guest->namespace,
-            $guest->scriptFolder,
-            types: [
-                Stack::class,
-                SlotReference::class,
-                Notice::class,
-                RecipePage::class,
-                Tabs::class,
-                LayoutBox::class,
-                LayoutText::class,
-                LayoutCollection::class,
-                LayoutNotice::class,
-                LayoutAction::class,
-                LayoutField::class,
-                LayoutForm::class,
-                LayoutBody::class,
-                LayoutMenu::class,
-                LayoutProgress::class,
-                LayoutDialog::class,
-            ],
-        );
+        $core = DomainClient::core([
+            Stack::class,
+            SlotReference::class,
+            Notice::class,
+            RecipePage::class,
+            Tabs::class,
+            LayoutBox::class,
+            LayoutText::class,
+            LayoutCollection::class,
+            LayoutNotice::class,
+            LayoutAction::class,
+            LayoutField::class,
+            LayoutForm::class,
+            LayoutBody::class,
+            LayoutMenu::class,
+            LayoutProgress::class,
+            LayoutDialog::class,
+        ]);
 
         $classes = [];
 
-        foreach ([
-            $core,
-            $guest,
-            ...$owners,
-        ] as $owner) {
+        foreach ([$core, ...$owners] as $owner) {
             foreach ($owner->nativeParts as $part) {
                 if (! Reflector::of($part)->hasAttribute(NativeRenderer::class)) {
                     throw InvalidSurfacePolicy::at($part, 'A native part must declare a typed native renderer.');

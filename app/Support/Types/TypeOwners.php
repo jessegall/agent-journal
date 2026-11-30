@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Support\Types;
 
 use App\Actors\Contracts\Actor;
-use App\CorePages;
 use App\Exceptions\TypeOwnerRepeated;
 use App\Http\Components\Component\Component;
 use App\Support\ClientDeclarations;
@@ -93,10 +92,7 @@ final readonly class TypeOwners
     {
         $claims = [];
 
-        foreach ([
-            CorePages::loginOwner(),
-            ...$declarations->owners(),
-        ] as $owner) {
+        foreach ($declarations->owners() as $owner) {
             $symbols = [];
             $pageTypes = array_map(fn ($page) => $page->surface->type, $owner->pages);
 

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Declarations\Page;
-use App\Navigation\Declarations\DomainClient;
 use App\Web\Creation\SurfaceDefinition;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -18,8 +17,8 @@ use Tests\Support\ScanCache\FileScan;
 
 /**
  * Every way a file registers or renders a page outside a declared layout: a Page::build() chain that names a component
- * or never calls declaredLayout() (detail: its key), a new Page, a new SurfaceDefinition (guest-surface when it is the
- * guest layout's), and each Inertia render entry point.
+ * or never calls declaredLayout() (detail: its key), a new Page, a new SurfaceDefinition, and each Inertia render entry
+ * point.
  *
  * @implements FileScan<array{line: int, type: string, detail: string}>
  */
@@ -27,7 +26,7 @@ final readonly class PageDeclarationScan implements FileScan
 {
     public function key(): string
     {
-        return 'page-declarations-1';
+        return 'page-declarations-2';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -53,7 +52,7 @@ final readonly class PageDeclarationScan implements FileScan
             }
 
             if ($class === SurfaceDefinition::class) {
-                $results[] = ['line' => $new->getStartLine(), 'type' => self::surfaceType($new), 'detail' => ''];
+                $results[] = ['line' => $new->getStartLine(), 'type' => 'surface', 'detail' => ''];
             }
         }
 
@@ -107,18 +106,6 @@ final readonly class PageDeclarationScan implements FileScan
         }
 
         return $isDeclared ? [] : [['line' => $build->name->getStartLine(), 'type' => 'page', 'detail' => $key]];
-    }
-
-    private static function surfaceType(Expr\New_ $new): string
-    {
-        $layout = $new->getArgs()[2]->value ?? null;
-        $isGuest = $layout instanceof Expr\ClassConstFetch
-            && $layout->class instanceof Node\Name
-            && $layout->class->toString() === DomainClient::class
-            && $layout->name instanceof Node\Identifier
-            && $layout->name->toString() === 'GUEST_LAYOUT';
-
-        return $isGuest ? 'guest-surface' : 'surface';
     }
 
     private static function isStaticCall(Expr\StaticCall $call, string $class, string $method): bool

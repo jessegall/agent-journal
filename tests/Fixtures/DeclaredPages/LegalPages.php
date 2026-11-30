@@ -5,14 +5,11 @@ declare(strict_types=1);
 namespace Tests\Fixtures\DeclaredPages;
 
 use App\Declarations\Page;
-use App\Navigation\Declarations\DomainClient;
-use App\Navigation\Enums\Icon;
-use App\Http\Pages\Login\Partials\SignInForm;
 use App\Http\Components\List\ListPage;
-use App\Web\Creation\SurfaceDefinition;
+use App\Navigation\Enums\Icon;
 
 /**
- * Pages on a declared layout, a native part, a list page and the guest layout: none is found.
+ * Pages on a declared layout and a list page: none is found.
  */
 final class LegalPages
 {
@@ -26,9 +23,7 @@ final class LegalPages
                 ->declaredLayout()
                 ->withWindow('OrdersPaneData', 'OrdersPaneBuilder', 'OrdersPane.vue')
                 ->finish(),
-            SignInForm::from([]),
             ListPage::build(),
-            new SurfaceDefinition('LoginPage', 'LoginPageBuilder', DomainClient::GUEST_LAYOUT),
         ];
     }
 }

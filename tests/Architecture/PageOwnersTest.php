@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\CorePages;
 use App\Http\Components\Component\Component;
 use App\Http\Components\Component\RendererBinding;
 use App\Support\ClientDeclarations;
@@ -83,7 +82,8 @@ final class PageOwnersTest extends TestCase
     }
 
     /**
-     * Every component file the declarations register, and the guest layout, as paths from the project root.
+     * Every component file the declarations register, and each page a controller renders, as paths from the project
+     * root.
      *
      * @return list<string>
      */
@@ -94,13 +94,34 @@ final class PageOwnersTest extends TestCase
             ...array_map(fn (RegisteredPage $page) => $page->componentFile, $declarations->pages()),
             ...array_filter(array_map(fn (RegisteredPage $page) => $page->windowFile, $declarations->pages())),
             ...array_map(fn (RegisteredSection $section) => $section->componentFile, $declarations->sections()),
+            ...$this->controllerPageFiles(),
             ...array_map(fn (RendererBinding $binding) => $binding->file, $declarations->renderers()->bindings),
-            CorePages::loginOwner()->presentationFile('login', CorePages::login()->component, true),
         ];
 
         return array_values(array_map(
             fn (string $file) => str_starts_with($file, '/') ? substr((string) realpath($file), strlen(base_path()) + 1) : $file,
             $files,
         ));
+    }
+
+    /**
+     * The file of each page a controller renders by its PAGE constant.
+     *
+     * @return list<string>
+     */
+    private function controllerPageFiles(): array
+    {
+        $finder = $this->app->make('inertia.view-finder');
+        $files = [];
+
+        foreach (ScanCache::findingsInFolders(new ClassesDeclared(), [app_path('Http/Controllers')]) as $classes) {
+            foreach ($classes as $class) {
+                if (defined("{$class}::PAGE")) {
+                    $files[] = $finder->entry(constant("{$class}::PAGE"));
+                }
+            }
+        }
+
+        return $files;
     }
 }

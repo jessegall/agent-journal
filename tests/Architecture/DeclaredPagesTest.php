@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\CorePages;
 use App\Http\Components\Page\Page;
 use App\Navigation\Declarations\DomainClient;
 use App\Support\ClientDeclarations;
@@ -26,18 +25,17 @@ final class DeclaredPagesTest extends TestCase
     private const string HOW_TO_FIX = 'Register the page and its typed renderer with the owning domain.';
 
     /**
-     * The one place each kind is allowed: the page builder makes the Page and its surfaces, the core pages the guest
-     * surface, and the two controllers render.
+     * The one place each kind is allowed: the page builder makes the Page and its surfaces, and the two controllers
+     * render.
      */
     private const array ALLOWED = [
         'app/Declarations/PageFields.php new-page',
         'app/Declarations/PageFields.php surface',
-        'app/CorePages.php guest-surface',
         'app/Http/Controllers/Web/PageController.php render',
         'app/Http/Controllers/Web/LoginController.php render',
     ];
 
-    public function test_a_component_a_missing_layout_a_split_chain_an_alias_a_new_page_a_surface_and_a_render_are_caught_and_the_guest_surface_told_apart(): void
+    public function test_a_component_a_missing_layout_a_split_chain_an_alias_a_new_page_a_surface_and_a_render_are_caught(): void
     {
         $found = [];
 
@@ -58,7 +56,6 @@ final class DeclaredPagesTest extends TestCase
                 'FoundPages.php:27 new-page ',
                 'FoundPages.php:28 surface ',
                 'FoundPages.php:29 render ',
-                'LegalPages.php:31 guest-surface ',
             ],
             $found,
         );
@@ -81,8 +78,6 @@ final class DeclaredPagesTest extends TestCase
             $this->assertTrue(is_subclass_of($page->surface->type, Page::class), $page->key);
             $this->assertArrayHasKey($page->surface->type, $renderers, $page->key);
         }
-
-        $this->assertArrayHasKey(CorePages::login()->type, $renderers);
     }
 
     /**
@@ -100,11 +95,8 @@ final class DeclaredPagesTest extends TestCase
 
             foreach ($findings as $finding) {
                 $entry = "{$relative} ".($finding['type'] === 'page' ? $finding['detail'] : $finding['type']);
-                $isGuestElsewhere = $finding['type'] === 'guest-surface' && ! in_array($entry, self::ALLOWED, true);
 
-                if ($isGuestElsewhere) {
-                    $entries[] = "{$relative} surface";
-                } elseif (! in_array($entry, self::ALLOWED, true)) {
+                if (! in_array($entry, self::ALLOWED, true)) {
                     $entries[] = $entry;
                 }
             }

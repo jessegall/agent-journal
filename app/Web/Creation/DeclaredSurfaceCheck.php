@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Web\Creation;
 
-use App\CorePages;
 use App\Http\Pages\Page;
 use App\Navigation\Declarations\DomainClient;
 use App\Reflection\Contracts\ReflectorFactory;
@@ -28,10 +27,6 @@ final class DeclaredSurfaceCheck
 
     public function registerDeclarations(ClientDeclarations $declarations, SurfaceAttributeMap $policies): void
     {
-        $login = CorePages::login();
-        $policies->forPage($login->type);
-        $this->registerPage(CorePages::loginOwner(), 'login', $login);
-
         foreach ($declarations->pages() as $page) {
             $this->registerPage($page->owner, $page->key, $page->surface);
 
@@ -46,7 +41,7 @@ final class DeclaredSurfaceCheck
     {
         $this->assertProduct($owner, $key, $page);
         $this->assertBuilder($key, $page, $this->pages);
-        $isShared = in_array($page->component, [DomainClient::DECLARED_LAYOUT, DomainClient::GUEST_LAYOUT], true);
+        $isShared = $page->component === DomainClient::DECLARED_LAYOUT;
         $file = $owner->presentationFile($key, $page->component, $isShared);
 
         if (isset($this->windowFiles[$file])) {

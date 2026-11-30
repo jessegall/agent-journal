@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages\Login\Resolvers;
+namespace App\Accounts;
 
 use App\Accounts\Data\LoginInput;
-use App\Web\Contracts\PropertyResolver;
-use App\Web\Creation\SurfaceContext;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Foundation\Application;
 
-/** @implements PropertyResolver<LoginInput> */
-final readonly class LoginInputResolver implements PropertyResolver
+/**
+ * What the sign-in form starts with: blank, or on a local development journal its own account, so Enter signs in.
+ */
+final readonly class LoginPrefill
 {
     public function __construct(
         private Application $app,
@@ -21,7 +21,7 @@ final readonly class LoginInputResolver implements PropertyResolver
         private string $localPassword,
     ) {}
 
-    public function resolve(SurfaceContext $context): LoginInput
+    public function current(): LoginInput
     {
         if ($this->app->isLocal()) {
             return LoginInput::filledWith($this->localEmail, $this->localPassword);

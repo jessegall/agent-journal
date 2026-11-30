@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Web;
 
-use App\CorePages;
 use App\Http\Middleware\Web\HandleInertiaRequests;
 use App\Support\ClientDeclarations;
 use App\Support\DomainRegistry;
@@ -87,10 +86,6 @@ final class DomainSwitchPagesTest extends TestCase
         }
 
         $this->assertCount(9, $windowFiles);
-        $login = CorePages::login();
-        $this->assertSame($login->builder, $pages->builderFor($login->type));
-        $this->assertFalse($declarations->declares('login'));
-        $this->assertFalse($windows->hasBuilderFor($login->type));
     }
 
     public function test_a_page_only_type_refuses_window_creation_by_its_exact_name(): void
