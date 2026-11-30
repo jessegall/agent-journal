@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import Profiles from "./Profiles.vue";
-import type { ProfileDetail } from "@/generated/types/core";
+import type { ProfileDetail } from "@library/CoreTypes";
 
 vi.mock("@inertiajs/vue3", () => ({
   setLayoutProps: () => undefined,

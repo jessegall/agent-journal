@@ -1,0 +1,167 @@
+<script setup lang="ts">
+import { router } from "@inertiajs/vue3";
+import { computed, ref, watch } from "vue";
+import Button from "@library/Button";
+import Input from "@library/Input";
+import ListPager from "@library/ListPager";
+import Select from "@library/Select";
+import SettingGroup from "@library/SettingGroup";
+import SettingRow from "@library/SettingRow";
+import StateBadge from "@library/StateBadge";
+import Toggle from "@library/Toggle";
+import UsageMeter from "@library/UsageMeter";
+import { useAppContext } from "@library/appContext";
+import { keyedPost } from "@library/keyedPost";
+import { newRequestId } from "@library/requestId";
+import { rename, signInAgain, startDefaults } from "@generated/routes/accounts";
+import type { AccountReader } from "@library/CoreTypes";
+import {
+  accountTypeOf,
+  dayOf,
+  hasExpired,
+  resetTimeOf,
+  stateToneOf,
+  stateWordOf,
+  windowLabelOf,
+} from "./accountWords";
+
+/**
+ * One account read in full: its name, for a signed-in account whether new starts run on it and their model and
+ * effort, its sign-in, and its usage windows a page at a time. Each change is sent on its own as it is made.
+ */
+const props = defineProps<{ reader: AccountReader }>();
+const { driverLook, driverLabel } = useAppContext();
+
+const account = computed(() => props.reader.account);
+// A driver no family declares now offers no models or efforts of its own; the driver's own is then the only choice.
+const choices = computed(() => {
+  const shown = driverLook(account.value.driver);
+
+  return shown.type === "declared" ? shown.look : { models: [], efforts: [] };
+});
+const name = ref(account.value.label);
+const refusal = ref<string | null>(null);
+
+watch(account, (current) => (name.value = current.label));
+
+const summary = computed(() => {
+  const type = accountTypeOf(account.value.signIn.method, driverLabel(account.value.driver));
+
+  return account.value.expiresAt === null ? type : `${type} · Expires ${dayOf(account.value.expiresAt)}`;
+});
+
+const signInHelp = computed(() => {
+  const current = account.value;
+  if (current.status === "authenticated") {
+    return current.expiresAt === null ? "Signed in." : `Signed in. It expires on ${dayOf(current.expiresAt)}.`;
+  }
+
+  return hasExpired(current)
+    ? "Expired. Sign in again so agents can use it."
+    : "Not signed in yet. Sign in so agents can use it.";
+});
+
+function send(url: string, body: Record<string, string | number>): void {
+  refusal.value = null;
+  keyedPost(url, body, newRequestId(), {
+    onAccepted: () => undefined,
+    onRefused: (reason) => (refusal.value = reason),
+    onUncertain: () => (refusal.value = "The change may not have been saved; read the page again."),
+  });
+}
+
+function saveName(): void {
+  if (name.value.trim() === "" || name.value === account.value.label) return;
+  router.patch(
+    rename.url(account.value.id),
+    { label: name.value, seenRevision: account.value.nameRevision },
+    { preserveScroll: true, preserveState: true, headers: { "Idempotency-Key": newRequestId() } },
+  );
+}
+
+function saveStartDefaults(change: { isDefault?: boolean; model?: string | null; effort?: string | null }): void {
+  const isDefault = change.isDefault ?? account.value.isStartDefault;
+  send(startDefaults.url(account.value.id), {
+    isDefault: isDefault ? "1" : "0",
+    model: (change.model === undefined ? account.value.startModel : change.model) ?? "",
+    effort: (change.effort === undefined ? account.value.startEffort : change.effort) ?? "",
+  });
+}
+
+const modelOptions = computed(() => [
+  { value: "", label: "The driver's own" },
+  ...choices.value.models.map((model) => ({ value: model, label: model })),
+]);
+const effortOptions = computed(() => [
+  { value: "", label: "The driver's own" },
+  ...choices.value.efforts.map((effort) => ({ value: effort, label: effort })),
+]);
+</script>
+
+<template>
+  <article class="space-y-4 p-4" data-account-reader>
+    <header>
+      <h2 class="text-title font-semibold">{{ account.label }}</h2>
+      <p class="text-text-2">{{ summary }}</p>
+    </header>
+    <SettingGroup label="Account">
+      <SettingRow title="Name" hint="Shown in the account list and the agent bar.">
+        <Input v-model="name" aria-label="Name" data-account-name @blur="saveName" @keydown.enter="saveName" />
+      </SettingRow>
+      <template v-if="account.status === 'authenticated'">
+        <SettingRow
+          title="Default for new starts"
+          :hint="account.isStartDefault ? 'New starts run on this account.' : 'New starts run on another account.'"
+        >
+          <Toggle
+            :model-value="account.isStartDefault"
+            label="Default for new starts"
+            @update:model-value="(isDefault: boolean) => saveStartDefaults({ isDefault })"
+          />
+        </SettingRow>
+        <SettingRow title="Model for new starts" hint="The model new starts run on this account; the driver's own when none is chosen.">
+          <Select
+            :model-value="account.startModel ?? ''"
+            :options="modelOptions"
+            @update:model-value="(model: string | null) => saveStartDefaults({ model })"
+          />
+        </SettingRow>
+        <SettingRow title="Effort for new starts" hint="The effort new starts run on this account; the driver's own when none is chosen.">
+          <Select
+            :model-value="account.startEffort ?? ''"
+            :options="effortOptions"
+            @update:model-value="(effort: string | null) => saveStartDefaults({ effort })"
+          />
+        </SettingRow>
+      </template>
+      <SettingRow title="Sign-in" :hint="signInHelp">
+        <template v-if="account.status === 'unauthenticated'">
+          <Button size="small" @click="send(signInAgain.url(account.id), {})">Sign in again</Button>
+        </template>
+        <template v-else>
+          <StateBadge :label="stateWordOf(account)" :tone="stateToneOf(account)" />
+        </template>
+      </SettingRow>
+    </SettingGroup>
+    <template v-if="refusal">
+      <p role="alert" class="text-small text-danger">{{ refusal }}</p>
+    </template>
+    <template v-if="account.usage">
+      <SettingGroup label="Usage">
+        <template v-for="window in account.usage.windows" :key="`${window.limitId}${window.slot}`">
+          <SettingRow
+            :title="windowLabelOf(window)"
+            :hint="window.resetsAt ? `Resets ${resetTimeOf(window.resetsAt)}.` : undefined"
+            block
+          >
+            <template v-if="window.usedPercent === null">Usage unavailable</template>
+            <template v-else>
+              <UsageMeter variant="group" :value="window.usedPercent" :tip="`${windowLabelOf(window)} used`" />
+            </template>
+          </SettingRow>
+        </template>
+      </SettingGroup>
+      <ListPager :page="reader.usagePage" :last-page="reader.usageLastPage" parameter="usage_page" />
+    </template>
+  </article>
+</template>

@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Profiles;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+/**
+ * The Accounts page's query: the account read, whether an account is being added, the page of the list and of the
+ * account's usage, and the local page Back leads to.
+ */
+final class AccountsRequest extends FormRequest
+{
+    /**
+     * @return array<string, list<string>>
+     */
+    public function rules(): array
+    {
+        return [
+            'account' => ['nullable', 'string', 'max:26'],
+            'add' => ['nullable', 'in:0,1'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'usage_page' => ['nullable', 'integer', 'min:1'],
+            'back' => ['nullable', 'string', 'max:200', 'regex:#\A/(?!/)[A-Za-z0-9/?=&._-]*\z#'],
+        ];
+    }
+
+    public function account(): string|null
+    {
+        return $this->filled('account') ? $this->string('account')->toString() : null;
+    }
+
+    public function isAdding(): bool
+    {
+        return $this->string('add')->toString() === '1';
+    }
+
+    public function page(): int
+    {
+        return $this->integer('page', 1);
+    }
+
+    public function usagePage(): int
+    {
+        return $this->integer('usage_page', 1);
+    }
+
+    public function back(): string|null
+    {
+        return $this->filled('back') ? $this->string('back')->toString() : null;
+    }
+}

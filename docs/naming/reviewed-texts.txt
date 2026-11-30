@@ -26,6 +26,7 @@ Add
 Add a secret
 Add a window
 Add a window…
+Add account
 Add an account
 Add another
 Add as tab
@@ -143,6 +144,7 @@ Couldn't load notifications
 Couldn't refresh notifications
 Dark
 Default for new chats
+Default for new starts
 Delete
 Detach
 Detail
@@ -295,7 +297,9 @@ New uses stop at once; the service is told afterwards.
 Next
 Next option
 Next step
+No account selected.
 No account: a public repository
+No accounts yet
 No agent works in this project.
 No connected host runs agents in this place.
 No endpoint is serving this share.
@@ -526,8 +530,10 @@ Show the account
 Show them again
 Showing earlier results. {{ reason }}
 Showing the last update.
+Shown in the account list and the agent bar.
 Side by side
 Sign in
+Sign in again
 Sign out
 Sign-in
 Signed in
@@ -589,8 +595,10 @@ The desk
 The draft is ready. Drafted by {{ draft.agent }}.
 The driver a start chooses first; you can still choose another.
 The driver's own
+The effort new starts run on this account; the driver's own when none is chosen.
 The journal cannot be reached to check this line is still valid, so it cannot be copied now.
 The kind of agent it is.
+The model new starts run on this account; the driver's own when none is chosen.
 The new session failed to start
 The project has no rule of its own yet.
 The project's files could not be read.

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import SettingGroup from "@/components/library/SettingGroup.vue";
-import SettingRow from "@/components/library/SettingRow.vue";
-import type { ProfileDetail } from "@/generated/types/core";
+import SettingGroup from "@library/SettingGroup";
+import SettingRow from "@library/SettingRow";
+import type { ProfileDetail } from "@library/CoreTypes";
 
 /**
  * One profile read in full: the kind of agent, the work it does, its preferred driver, how many run, the rules it works

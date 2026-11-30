@@ -2,7 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Projects from "./Projects.vue";
-import type { ProjectReader } from "@/generated/types/core";
+import type { ProjectReader } from "@library/CoreTypes";
 
 const posts: { url: string; body: Record<string, unknown> }[] = [];
 
@@ -11,15 +11,15 @@ vi.mock("@inertiajs/vue3", () => ({
   Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
   router: { get: () => undefined, on: () => () => undefined },
 }));
-vi.mock("@/framework/keyedPost", () => ({
+vi.mock("@library/keyedPost", () => ({
   keyedPost: (url: string, body: Record<string, unknown>) => posts.push({ url, body }),
 }));
 
 const shop = { id: "p-shop", key: "shop", label: "Shop" };
 const reader: ProjectReader = {
   project: shop,
-  assigned: { agents: [{ id: "a-reader", name: "Reader", line: "Shop", projectRevision: 3 }], page: 1, lastPage: 1 },
-  others: { agents: [{ id: "a-writer", name: "Writer", line: "No project", projectRevision: 5 }], page: 1, lastPage: 1 },
+  assigned: { agents: [{ id: "a-reader", name: "Reader", line: "Shop", projectRevision: 3, accessUrl: "/agents/a-reader/project/access" }], page: 1, lastPage: 1 },
+  others: { agents: [{ id: "a-writer", name: "Writer", line: "No project", projectRevision: 5, accessUrl: "/agents/a-writer/project/access" }], page: 1, lastPage: 1 },
   places: [{ key: "import:shop:direct", label: "Shop, project files" }],
   hasMorePlaces: false,
 };

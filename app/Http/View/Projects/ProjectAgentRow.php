@@ -10,8 +10,8 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One agent beside a project: its name, the line under it (a change waiting for its session, else its project), and the
- * project revision a change of its access must have seen.
+ * One agent beside a project: its name, the line under it (a change waiting for its session, else its project), the
+ * project revision a change of its access must have seen, and where that change is sent.
  */
 #[TypeScript]
 final class ProjectAgentRow extends Data
@@ -21,6 +21,7 @@ final class ProjectAgentRow extends Data
         public readonly string $name,
         public readonly string $line,
         public readonly int $projectRevision,
+        public readonly string $accessUrl,
     ) {}
 
     public static function fromAgent(Agent $agent, AgentProjectChange|null $change): self
@@ -30,6 +31,7 @@ final class ProjectAgentRow extends Data
             $agent->name,
             $change?->waitingLine() ?? $agent->project?->label ?? 'No project',
             $agent->project_revision,
+            route('agents.project.access', ['agent' => $agent->id], false),
         );
     }
 }

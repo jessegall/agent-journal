@@ -24,6 +24,9 @@ final class IntegrationsPage extends Data
     /** The key of the service read, or '' for the first. */
     public readonly string $service;
 
+    /** Where the tunnel is set up, leading back here; Connect needs it before a service can send the owner back. */
+    public readonly string $tunnelSettingsUrl;
+
     public readonly Lazy|IntegrationCatalogueData $catalogue;
 
     public function __construct(
@@ -37,6 +40,7 @@ final class IntegrationsPage extends Data
         public readonly IntegrationsRequest $request,
     ) {
         $this->service = $this->request->service();
+        $this->tunnelSettingsUrl = route('settings.settings', ['section' => 'tunnel', 'back' => 'integrations'], false);
         $this->catalogue = Lazy::closure(fn () => $this->resolveCatalogue());
     }
 

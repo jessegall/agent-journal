@@ -7,7 +7,9 @@ namespace App\Accounts\Data;
 use App\Web\Creation\Buildable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
+#[TypeScript]
 final class AccountListPageData extends Data
 {
     /** @use Buildable<AccountListPageDataFields> */

@@ -1,16 +1,15 @@
 <script setup lang="ts">
 import { setLayoutProps } from "@inertiajs/vue3";
 import { computed } from "vue";
-import Button from "@/components/library/Button.vue";
-import EmptyState from "@/components/library/EmptyState.vue";
-import ListReaderLayout from "@/components/library/ListReaderLayout.vue";
-import ListRow from "@/components/library/ListRow.vue";
-import PageHeader from "@/components/library/PageHeader.vue";
-import ServiceMark from "@/components/library/ServiceMark.vue";
-import StateBadge from "@/components/library/StateBadge.vue";
-import { useListQuery } from "@/composables/useListQuery";
-import { settings } from "@/routes/settings";
-import type { AttemptPhase, IntegrationAccountData, IntegrationsPage } from "@/generated/types/core";
+import Button from "@library/Button";
+import EmptyState from "@library/EmptyState";
+import ListReaderLayout from "@library/ListReaderLayout";
+import ListRow from "@library/ListRow";
+import PageHeader from "@library/PageHeader";
+import ServiceMark from "@library/ServiceMark";
+import StateBadge from "@library/StateBadge";
+import { useListQuery } from "@library/useListQuery";
+import type { AttemptPhase, IntegrationAccountData, IntegrationsPage } from "@library/CoreTypes";
 import IntegrationAccount from "./partials/IntegrationAccount.vue";
 import IntegrationConnect from "./partials/IntegrationConnect.vue";
 
@@ -20,6 +19,7 @@ import IntegrationConnect from "./partials/IntegrationConnect.vue";
  */
 const props = defineProps<{
   service: IntegrationsPage["service"];
+  tunnelSettingsUrl: IntegrationsPage["tunnelSettingsUrl"];
   catalogue: NonNullable<IntegrationsPage["catalogue"]>;
 }>();
 const { visit } = useListQuery();
@@ -53,7 +53,6 @@ const reconnectId = computed(() =>
     ? ""
     : (accountsOf(chosen.value.key).find((account) => account.actions.includes("reconnect"))?.id ?? ""),
 );
-const tunnelSettings = settings.url({ query: { section: "tunnel", back: "integrations" } });
 </script>
 
 <template>
@@ -135,7 +134,7 @@ const tunnelSettings = settings.url({ query: { section: "tunnel", back: "integra
                     After you authorize {{ chosen.label }}, it sends you back to this journal at a public https address,
                     and this journal has none yet. Set up a tunnel, and Connect comes back here.
                   </p>
-                  <Button :href="tunnelSettings" variant="bordered" size="small">Set up the tunnel</Button>
+                  <Button :href="tunnelSettingsUrl" variant="bordered" size="small">Set up the tunnel</Button>
                 </div>
               </template>
             </template>

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { setLayoutProps } from "@inertiajs/vue3";
-import EmptyState from "@/components/library/EmptyState.vue";
-import ListPager from "@/components/library/ListPager.vue";
-import ListReaderLayout from "@/components/library/ListReaderLayout.vue";
-import ListRow from "@/components/library/ListRow.vue";
-import PageHeader from "@/components/library/PageHeader.vue";
-import SettingGroup from "@/components/library/SettingGroup.vue";
-import { useListQuery } from "@/composables/useListQuery";
-import type { ProjectsPage } from "@/generated/types/core";
+import EmptyState from "@library/EmptyState";
+import ListPager from "@library/ListPager";
+import ListReaderLayout from "@library/ListReaderLayout";
+import ListRow from "@library/ListRow";
+import PageHeader from "@library/PageHeader";
+import SettingGroup from "@library/SettingGroup";
+import { useListQuery } from "@library/useListQuery";
+import type { ProjectsPage } from "@library/CoreTypes";
 import ProjectAgentAccess from "./partials/ProjectAgentAccess.vue";
 
 /**

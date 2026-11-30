@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import ConfirmAction from "@/components/library/ConfirmAction.vue";
-import SegmentedControl from "@/components/library/SegmentedControl.vue";
-import Select from "@/components/library/Select.vue";
-import SettingRow from "@/components/library/SettingRow.vue";
-import { keyedPost } from "@/framework/keyedPost";
-import { newRequestId } from "@/library/requestId";
-import { access } from "@/routes/agents/project";
-import type { PlaceChoice, ProjectAgentRow } from "@/generated/types/core";
+import ConfirmAction from "@library/ConfirmAction";
+import SegmentedControl from "@library/SegmentedControl";
+import Select from "@library/Select";
+import SettingRow from "@library/SettingRow";
+import { keyedPost } from "@library/keyedPost";
+import { newRequestId } from "@library/requestId";
+import type { PlaceChoice, ProjectAgentRow } from "@library/CoreTypes";
 
 /**
  * One agent beside the project shown: Unassign for an agent in it; for any other agent a place, Read only or Writes
@@ -31,7 +30,7 @@ const refusal = ref<string | null>(null);
 function send(body: Record<string, string | number>): void {
   pending.value = true;
   refusal.value = null;
-  keyedPost(access.url(props.agent.id), body, newRequestId(), {
+  keyedPost(props.agent.accessUrl, body, newRequestId(), {
     onAccepted: () => undefined,
     onRefused: (reason) => (refusal.value = reason),
     onUncertain: () => (refusal.value = "The change may not have been saved; read the page again."),

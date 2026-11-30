@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
 import { ref } from "vue";
-import Button from "@/components/library/Button.vue";
-import ConfirmAction from "@/components/library/ConfirmAction.vue";
-import SettingGroup from "@/components/library/SettingGroup.vue";
-import SettingRow from "@/components/library/SettingRow.vue";
-import StateBadge from "@/components/library/StateBadge.vue";
-import { keyedPost } from "@/framework/keyedPost";
-import { newRequestId } from "@/library/requestId";
-import { disconnect, retry } from "@/routes/connections/integrations";
-import type { IntegrationAccountData, IntegrationAccountStatus } from "@/generated/types/core";
+import Button from "@library/Button";
+import ConfirmAction from "@library/ConfirmAction";
+import SettingGroup from "@library/SettingGroup";
+import SettingRow from "@library/SettingRow";
+import StateBadge from "@library/StateBadge";
+import { keyedPost } from "@library/keyedPost";
+import { newRequestId } from "@library/requestId";
+import { disconnect, retry } from "@generated/routes/connections/integrations";
+import type { IntegrationAccountData, IntegrationAccountStatus } from "@library/CoreTypes";
 
 /**
  * One of the owner's accounts at a service: as whom, at which instance, where it stands, and the actions the server

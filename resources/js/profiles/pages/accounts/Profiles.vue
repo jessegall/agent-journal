@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Link, setLayoutProps } from "@inertiajs/vue3";
-import EmptyState from "@/components/library/EmptyState.vue";
-import ListReaderLayout from "@/components/library/ListReaderLayout.vue";
-import ListRow from "@/components/library/ListRow.vue";
-import PageHeader from "@/components/library/PageHeader.vue";
-import { profile, profiles as profilesRoute } from "@/routes/accounts";
-import type { ProfilesPage } from "@/generated/types/core";
+import EmptyState from "@library/EmptyState";
+import ListReaderLayout from "@library/ListReaderLayout";
+import ListRow from "@library/ListRow";
+import PageHeader from "@library/PageHeader";
+import { profile, profiles as profilesRoute } from "@generated/routes/accounts";
+import type { ProfilesPage } from "@library/CoreTypes";
 import ProfileReader from "./partials/ProfileReader.vue";
 
 /**

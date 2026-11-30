@@ -5,14 +5,11 @@ declare(strict_types=1);
 namespace Tests\Routes\Accounts;
 
 use App\Accounts\Commands\SetStartDefaults\SetStartDefaultsCommand;
+use App\Http\Controllers\AccountsController;
 use App\Http\Middleware\Web\HandleInertiaRequests;
-use App\Http\Requests\Profiles\AccountsInput;
 use App\Http\Responses\LoaderProps;
-use App\Web\Creation\SurfaceContexts;
-use App\Web\Creation\SurfacePayload;
 use App\Web\Values\LoaderInput;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -40,48 +37,35 @@ final class AccountsGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())
             ->get(route('accounts.accounts', ['page' => 2, 'account' => $first->id]))
             ->assertInertia(fn (AssertableInertia $inertia) => $inertia
-                ->where('page.status', 'ready')
-                ->where('page.data.root.children.0.children.1.text', '26')
-                ->has('page.data.root.children.1.children.0.children.0.children.0.rows', 1)
-                ->where('page.data.root.children.1.children.0.children.0.children.0.rows.0.label', 'Account 26')
-                ->missing('accounts_reader')
-                ->reloadOnly('accounts_reader', fn (AssertableInertia $reader) => $reader
-                    ->where('accounts_reader.status', 'ready')
-                    ->where('accounts_reader.data.key', $first->id)
-                    ->where('accounts_reader.data.body.children.0.text', 'Account 01')));
+                ->component(AccountsController::PAGE)
+                ->where('accounts.total', 26)
+                ->where('accounts.page', 2)
+                ->has('accounts.rows', 1)
+                ->where('accounts.rows.0.label', 'Account 26')
+                ->where('reader.account.id', $first->id)
+                ->where('reader.account.label', 'Account 01')
+                ->etc());
     }
 
-    public function test_a_signed_in_account_reads_its_defaults_for_new_chats_each_as_a_live_row(): void
+    public function test_a_signed_in_account_reads_its_defaults_for_new_starts(): void
     {
         $journal = $this->journal->owner()->installProfiles()->chooseActiveAccount('claude-code', 'Work', '/journal/accounts/work');
         $work = $journal->chosenAccounts()['claude-code'];
         $journal->asOwner(new SetStartDefaultsCommand($work->id, true, 'opus', 'high'));
 
-        $parts = [];
-        AssertableInertia::fromTestResponse(
-            $this->actingAs($journal->ownerUser())->get(route('accounts.accounts', ['account' => $work->id])),
-        )->reloadOnly('accounts_reader', function (AssertableInertia $reader) use (&$parts): void {
-            $part = $reader->toArray()['props']['accounts_reader']['data']['body'];
-            $parts = collect(self::partsOf($part))->keyBy('key')->all();
-        });
-
-        $this->assertTrue($parts['start-defaults-isDefault']['form']['fixed'] !== []);
-        $this->assertSame(['model' => 'opus', 'effort' => 'high'], $parts['start-defaults-isDefault']['form']['fixed']);
-        $this->assertSame(['isDefault' => '1', 'effort' => 'high'], $parts['start-defaults-model']['form']['fixed']);
-        $this->assertSame(['isDefault' => '1', 'model' => 'opus'], $parts['start-defaults-effort']['form']['fixed']);
-        $this->assertStringEndsWith("/accounts/{$work->id}/start-defaults", $parts['start-defaults-model']['form']['href']);
-        $this->assertSame('opus', $parts['model']['field']['value']);
+        $this->actingAs($journal->ownerUser())->get(route('accounts.accounts', ['account' => $work->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('reader.account.isStartDefault', true)
+                ->where('reader.account.startModel', 'opus')
+                ->where('reader.account.startEffort', 'high')
+                ->etc());
     }
 
     public function test_the_accounts_link_from_new_chat_has_a_way_back(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $page = AssertableInertia::fromTestResponse(
-            $this->actingAs($journal->ownerUser())->get(route('accounts.accounts', ['back' => '/?newChat=1'])),
-        )->toArray()['props']['page'];
-        $parts = collect(self::partsOf($page['data']['root']))->keyBy('key');
-
-        $this->assertSame(['Back', '/?newChat=1'], [$parts['back']['text'], $parts['back']['action']['href']]);
+        $this->actingAs($journal->ownerUser())->get(route('accounts.accounts', ['back' => '/?newChat=1']))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('back', '/?newChat=1')->etc());
     }
 
     public function test_a_way_back_to_another_site_is_refused(): void
@@ -93,37 +77,20 @@ final class AccountsGetTest extends GuardedRouteEntryTestCase
             ->assertSessionHasErrors('back');
     }
 
-    /**
-     * Every part of a layout tree, depth first.
-     *
-     * @param  array<string, mixed>  $part
-     * @return list<array<string, mixed>>
-     */
-    private static function partsOf(array $part): array
+    public function test_adding_an_account_sends_the_sign_in_form_and_a_bad_add_is_refused(): void
     {
-        $children = $part['children'] ?? [];
+        $journal = $this->journal->owner()->installProfiles();
 
-        return [$part, ...array_merge([], ...array_map(self::partsOf(...), is_array($children) ? $children : []))];
+        $this->actingAs($journal->ownerUser())->get(route('accounts.accounts', ['add' => '1']))
+            ->assertInertia(fn (AssertableInertia $page) => $page->has('accounts.addForm.methods')->where('reader', null)->etc());
+        $this->actingAs($journal->ownerUser())->get(route('accounts.accounts', ['add' => 'false']))
+            ->assertSessionHasErrors('add');
     }
 
-    public function test_the_add_query_is_validated_before_cast(): void
-    {
-        $contexts = $this->app->make(SurfaceContexts::class);
-        $withAdd = $contexts->forVisit(Request::create('/accounts?add=1'));
-        $withoutAdd = $contexts->forVisit(Request::create('/accounts?add=0'));
-        $this->assertTrue(AccountsInput::factory()->alwaysValidate()->from(new SurfacePayload($withAdd, []))->isAdding);
-        $this->assertFalse(AccountsInput::factory()->alwaysValidate()->from(new SurfacePayload($withoutAdd, []))->isAdding);
-
-        $invalid = $contexts->forVisit(Request::create('/accounts?add=false'));
-        $this->expectException(ValidationException::class);
-
-        AccountsInput::factory()->alwaysValidate()->from(new SurfacePayload($invalid, []));
-    }
-
-    public function test_a_loader_only_request_does_not_read_or_validate_the_page(): void
+    public function test_a_loader_only_request_does_not_read_the_page(): void
     {
         $journal = $this->journal->owner();
-        $uri = route('accounts.accounts', ['add' => 'invalid'], false);
+        $uri = route('accounts.accounts', [], false);
         $prop = 'load_accounts_sign_in_receipt';
         $token = 'receipt-call';
         $payload = json_encode([
@@ -136,7 +103,7 @@ final class AccountsGetTest extends GuardedRouteEntryTestCase
             'X-Inertia-Version' => (string) $this->app->make(HandleInertiaRequests::class)->version(
                 Request::create($uri),
             ),
-            'X-Inertia-Partial-Component' => 'layout/DeclaredLayout',
+            'X-Inertia-Partial-Component' => AccountsController::PAGE,
             'X-Inertia-Partial-Data' => $prop,
             LoaderProps::HEADER => 'accounts.sign-in-receipt',
             LoaderInput::HEADER => rtrim(strtr(base64_encode($payload), '+/', '-_'), '='),
@@ -144,12 +111,13 @@ final class AccountsGetTest extends GuardedRouteEntryTestCase
             ->assertJsonPath("props.{$prop}.token", $token)
             ->assertJsonPath("props.{$prop}.status", 'ok')
             ->assertJsonMissingPath('props.title')
-            ->assertJsonMissingPath('props.page');
+            ->assertJsonMissingPath('props.accounts')
+            ->assertJsonMissingPath('props.reader');
     }
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner()->user('Member');
+        $journal->owner()->installProfiles()->user('Member');
 
         return RouteCall::as(Caller::User)
             ->hiddenFrom('Member');

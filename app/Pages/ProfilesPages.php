@@ -34,11 +34,10 @@ use App\Accounts\Enums\SignInRefusal;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Enums\SignInType;
 use App\Accounts\Enums\UsageWindowSlot;
-use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Declarations\PageLoaders;
-use App\Http\Components\Component\Component;
+use App\Http\Controllers\AccountsController;
 use App\Http\Controllers\CancelSignInController;
 use App\Http\Controllers\DismissAccountNoticeController;
 use App\Http\Controllers\ProfilesController;
@@ -54,11 +53,6 @@ use App\Http\Controllers\StartSignInController;
 use App\Http\Controllers\SubmitSignInCodeController;
 use App\Http\Loaders\Accounts\StartAccountsLoader;
 use App\Http\Loaders\Profiles\SignInReceiptLoader;
-use App\Http\Pages\Accounts\Index as AccountsPageData;
-use App\Http\Pages\Accounts\IndexBuilder as AccountsPageBuilder;
-use App\Http\Pages\Accounts\Partials\AddAccountPart;
-use App\Http\Pages\Accounts\Partials\Reader;
-use App\Http\Pages\Accounts\Resolvers\SelectedAccountReader;
 use App\Http\Pages\Accounts\Start as StartAccountPageData;
 use App\Http\Pages\Accounts\StartBuilder as StartAccountPageBuilder;
 use App\Http\Pages\Resolvers\AccountNoticesSection;
@@ -78,27 +72,13 @@ use App\Profiles\Enums\ProfileChangeType;
 use App\Profiles\Enums\SlotContextType;
 use App\Records\Contracts\TypeProvider;
 use App\Text\Declarations\Section;
-use App\Web\Declarations\ComponentSlot;
 
 /**
  * The pages Core's Profiles declares, for the owner alone, under /accounts: the saved Claude Code and Codex accounts,
  * with choosing the one each driver starts with and renaming one.
  */
-final class ProfilesPages implements NativePartProvider, NavigationProvider, PageProvider, SectionProvider, TypeProvider
+final class ProfilesPages implements NavigationProvider, PageProvider, SectionProvider, TypeProvider
 {
-    /**
-     * The native parts the Accounts layout mounts: the account list with its setup, sign-in and recovery, and the
-     * add-account wizard its Add account action opens.
-     *
-     * @return list<class-string<Component>>
-     */
-    public function nativeParts(): array
-    {
-        return [
-            AddAccountPart::class,
-        ];
-    }
-
     public function pages(): array
     {
         return [
@@ -106,11 +86,9 @@ final class ProfilesPages implements NativePartProvider, NavigationProvider, Pag
                 ->key('accounts')
                 ->title('Accounts')
                 ->icon(Icon::Accounts)
-                ->pageType(AccountsPageData::class)
-                ->pageBuilder(AccountsPageBuilder::class)
-                ->declaredLayout()
+                ->controller(AccountsController::class)
                 ->finish()
-                ->withComponentSlots(new ComponentSlot('reader', 'accounts_reader', Reader::class, SelectedAccountReader::class))
+                ->visibleWhen(AccountOwnerCheck::class)
                 ->loaders(fn (PageLoaders $loaders) => $loaders
                     ->add('sign-in-receipt', SignInReceiptLoader::class)
                     ->add('start-accounts', StartAccountsLoader::class))

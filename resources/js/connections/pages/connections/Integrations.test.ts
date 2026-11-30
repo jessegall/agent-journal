@@ -2,7 +2,8 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import Integrations from "./Integrations.vue";
-import type { IntegrationCatalogueData, IntegrationServiceData } from "@/generated/types/core";
+import type { IntegrationCatalogueData } from "@library/CoreTypes";
+import type { IntegrationServiceData } from "@generated/types/connections";
 
 vi.mock("@inertiajs/vue3", () => ({
   setLayoutProps: () => undefined,
@@ -29,7 +30,7 @@ function catalogueWith(rows: IntegrationCatalogueData["accounts"]["rows"]): Inte
 
 describe("the Integrations page", () => {
   it("reads the first service and asks for a tunnel while none is set up", () => {
-    const view = mount(Integrations, { props: { service: "", catalogue: catalogueWith([]) } });
+    const view = mount(Integrations, { props: { service: "", tunnelSettingsUrl: "/settings?section=tunnel", catalogue: catalogueWith([]) } });
 
     expect(view.get("[data-integration-reader]").text()).toContain("Not connected");
     expect(view.find("[data-no-tunnel]").exists()).toBe(true);
@@ -47,7 +48,7 @@ describe("the Integrations page", () => {
       isCleanupPending: false,
       actions: ["disconnect" as const],
     };
-    const view = mount(Integrations, { props: { service: "github", catalogue: catalogueWith([account]) } });
+    const view = mount(Integrations, { props: { service: "github", tunnelSettingsUrl: "/settings?section=tunnel", catalogue: catalogueWith([account]) } });
 
     expect(view.get("[data-integration-account='acc-1']").text()).toContain("Connected");
     expect(view.find("[data-no-tunnel]").exists()).toBe(false);
