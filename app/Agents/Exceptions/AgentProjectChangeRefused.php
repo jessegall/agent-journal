@@ -25,6 +25,11 @@ final class AgentProjectChangeRefused extends RuntimeException implements CodedR
         return new self("{$agent} is retired, so its project cannot change.", RefusalCode::StateBlocked);
     }
 
+    public static function notGranted(string $agent): self
+    {
+        return new self("{$agent} has no access to that project. List the projects it may work in first.", RefusalCode::InvalidInput);
+    }
+
     public static function changedSinceSeen(string $agent): self
     {
         return new self("The project access of {$agent} changed since you looked. Reload it and choose again.");

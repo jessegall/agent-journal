@@ -279,9 +279,6 @@ final class Agent extends JournalModel implements
 
     // ----------[ Asserts ]----------
 
-    /**
-     * @throws AgentProjectChangeRefused
-     */
     public function assertRevisionSeen(int $revision): void
     {
         if ($this->project_revision !== $revision) {
@@ -290,6 +287,17 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * @throws AgentProjectChangeRefused
+     */
+    /**
+     * The project the agent of this id works in now, or none.
+     */
+    public static function resolveProjectOf(string $id): string|null
+    {
+        return self::query()->whereKey($id)->value('project_id');
+    }
 
     #[Override]
     public static function storedType(): string

@@ -91,8 +91,17 @@ final class ExecutionPolicy extends Data
      */
     public function selectedFolder(): string
     {
+        return $this->folderOf($this->workspace?->projectId);
+    }
+
+    /**
+     * The folder a project is mounted at in this start's container: its own when the start may reach it, and the
+     * scratch folder for no project or one the start did not mount.
+     */
+    public function folderOf(string|null $projectId): string
+    {
         foreach ($this->grants as $grant) {
-            if ($grant->workspace->projectId === $this->workspace?->projectId) {
+            if ($grant->workspace->projectId === $projectId) {
                 return $grant->containerFolder();
             }
         }

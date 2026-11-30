@@ -10,6 +10,7 @@ use App\Agents\Drivers\Capabilities\DriverCapabilities;
 use App\CommandRules\Enums\AdmissionRefusalCode;
 use App\Exceptions\StackTargetRefused;
 use App\Hooks\Contracts\HookDecider;
+use App\Models\Agents\Agent;
 use App\Sessions\Contracts\RuntimeResolver;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\States\AgentStack;
@@ -55,10 +56,11 @@ final readonly class HookShellAdmission implements HookDecider
             return $answer->replacedBy($this, $this->runnerUnavailable($limit), $stackBefore);
         }
 
-        // A contained session's driver works in its selected project folder behind /workspace, which is the folder its
-        // shell reports and claims the line in.
-        $workspace = $isContained ? $this->policies->policyFor($this->access->target()->sessionId)
-            ->execution->selectedFolder() : $folder;
+        // A contained session's lines run in the folder of the project its agent works in now, when its start mounted
+        // it; the driver may still report the folder it started in.
+        $target = $this->access->target();
+        $workspace = $isContained ? $this->policies->policyFor($target->sessionId)
+            ->execution->folderOf(Agent::resolveProjectOf($target->agentId)) : $folder;
 
         return $this->admitted($input, $answer, $stackBefore, $workspace);
     }
@@ -91,7 +93,7 @@ final readonly class HookShellAdmission implements HookDecider
         $reservation = BridgeReservation::from([
             'admissionId' => $admission->runId(),
             'command' => $input->command->source,
-            'workingFolder' => $context->workingFolder,
+            'workingFolder' => $input->workFolder,
             'dialect' => $dialect->value,
             'callId' => $input->hook->hookId,
         ]);

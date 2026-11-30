@@ -498,7 +498,7 @@ final class ContainerManifestTest extends TestCase
         }
     }
 
-    public function test_a_protected_start_tells_its_init_which_project_the_workspace_points_at_and_a_plain_one_does_not(): void
+    public function test_a_protected_start_gives_its_init_the_project_the_workspace_points_at_and_a_plain_one_does_not(): void
     {
         $protected = $this->protected([...$this->containedMounts(), ...self::socketMounts('s1')]);
 
