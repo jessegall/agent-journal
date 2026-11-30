@@ -2,18 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages\Requests;
+namespace App\Http\View\Processes;
 
 use App\Data\Pages\RequestWindowData;
-use App\Http\Components\Box\Enums\BoxStyle;
-use App\Http\Components\Box\LayoutBox;
-use App\Http\Components\Layout\LayoutTree;
-use App\Http\Components\Text\Enums\TextStyle;
-use App\Http\Components\Text\LayoutText;
-use App\Http\Pages\Page;
-use App\Http\Pages\Requests\Partials\RequestWindow;
-use App\Http\Pages\Requests\Show as RequestPageData;
-use App\Http\Requests\Processes\RequestPageRequest;
 use App\Models\CommandRules\ClassificationRule;
 use App\Models\CommandRules\CommandRequest;
 use App\Models\CommandRules\EvidencePermit;
@@ -28,52 +19,56 @@ use App\Processes\Data\SampleData;
 use App\Processes\Values\ProvenBranch;
 use App\Profiles\Data\Pages\DeclarationData;
 use App\Profiles\Data\ProposalData;
-use App\Reads\PageFormRequests;
 use App\Values\CommandClassSet;
 use App\Values\CommandRule;
-use App\Web\Creation\Contracts\ContextPageBuilder;
-use App\Web\Creation\SurfaceContext;
-use Illuminate\Http\Request;
+use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Lazy;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * One command request of the current project with everything an approval binds; a request of another project is not
- * found.
+ * One command request: its next steps, the rule proposals for it with their revisions, its evidence samples, the
+ * readers proven for it, the exit statuses no sample covers yet, and the rule in force. A request that is not there is
+ * not found.
  */
-final readonly class ShowBuilder extends Page implements ContextPageBuilder
+#[TypeScript]
+final class CommandRequestPage extends Data
 {
-    public function __construct(private PageFormRequests $requests) {}
+    private const int PROPOSALS = 20;
 
-    public function build(SurfaceContext $context): RequestPageData
-    {
-        $visit = $context->visit();
+    private const int REVISIONS = 20;
 
-        return RequestPageData::build()->shown($this->content($visit))->finish();
+    private const int SAMPLES = 20;
+
+    private const int PARTS = 50;
+
+    private const int READERS = 20;
+
+    private const int PROOFS = 10;
+
+    public readonly Lazy|RequestWindowData $detail;
+
+    public function __construct(
+        // ----------[ Input ]----------
+
+        public readonly string $requestId,
+    ) {
+        $this->detail = Lazy::closure(fn () => $this->resolveDetail());
     }
 
-    private function content(Request $visit): LayoutTree
+    // ----------[ Resolvers ]----------
+
+    private function resolveDetail(): RequestWindowData
     {
-        $input = $this->requests->forVisit(RequestPageRequest::class, $visit);
-
-        $request = CommandRequest::query()
-            ->whereKey($input->requestId())
-            ->firstOr(fn () => throw new NotFoundHttpException());
-
-        $proposals = RuleProposal::query()->ofCommandRequest($request->id)->limit(20)->get();
-        $latest = null;
-        $latestProposal = $proposals->first();
-
-        if ($latestProposal !== null) {
-            $latestRevision = $latestProposal->revisions()->newestRevisionFirst()->first();
-            $latest = $latestRevision?->payload;
-        }
-
+        $request = CommandRequest::query()->whereKey($this->requestId)->firstOr(fn () => throw new NotFoundHttpException());
+        $proposals = RuleProposal::query()->ofCommandRequest($request->id)->limit(self::PROPOSALS)->get();
+        $latest = $proposals->first()?->revisions()->newestRevisionFirst()->first()?->payload;
         $active = $this->activeRule($request, $latest);
 
-        $detail = RequestWindowData::from([
+        return RequestWindowData::from([
             'request' => RequestRowData::fromRequest(
                 $request,
-                route('processes.command-request', ['request' => $request->id], absolute: false),
+                route('processes.command-request', ['request' => $request->id], false),
             ),
             'steps' => $request->nextStep->steps,
             'proposals' => array_values(
@@ -86,30 +81,9 @@ final readonly class ShowBuilder extends Page implements ContextPageBuilder
             'activeRevision' => $active === null ? 0 : $active->active_revision,
             'lineDigest' => $request->source_digest,
         ]);
-
-        return LayoutTree::build()
-            ->root(
-                LayoutBox::build()
-                    ->key('request')
-                    ->style(BoxStyle::Stack)
-                    ->children(
-                        LayoutBox::build()
-                            ->key('header')
-                            ->style(BoxStyle::Header)
-                            ->children(
-                                LayoutText::build()
-                                    ->key('title')
-                                    ->text("Request: {$request->operation}")
-                                    ->style(TextStyle::Heading)
-                                    ->finish(),
-                            )
-                            ->finish(),
-                        RequestWindow::from(['key' => 'detail', 'props' => $detail]),
-                    )
-                    ->finish(),
-            )
-            ->finish();
     }
+
+    // ----------[ Internals ]----------
 
     private function activeRule(CommandRequest $request, CommandRule|null $declared): ClassificationRule|null
     {
@@ -127,7 +101,7 @@ final readonly class ShowBuilder extends Page implements ContextPageBuilder
     private function proposalOf(RuleProposal $proposal, ClassificationRule|null $active): ProposalData
     {
         $classes = $active === null ? CommandClassSet::none() : $active->activeRevision->payload->classes;
-        $revisions = $proposal->revisions()->newestRevisionFirst()->limit(20)->get();
+        $revisions = $proposal->revisions()->newestRevisionFirst()->limit(self::REVISIONS)->get();
 
         return ProposalData::from([
             'id' => $proposal->id,
@@ -145,7 +119,7 @@ final readonly class ShowBuilder extends Page implements ContextPageBuilder
      */
     private function samplesOf(CommandRequest $request): array
     {
-        $permits = EvidencePermit::query()->ofCommandRequest($request->id)->limit(20)->get();
+        $permits = EvidencePermit::query()->ofCommandRequest($request->id)->limit(self::SAMPLES)->get();
 
         return array_values($permits->map(fn (EvidencePermit $permit) => SampleData::fromPermit(
             $permit,
@@ -158,7 +132,7 @@ final readonly class ShowBuilder extends Page implements ContextPageBuilder
      */
     private function partsOf(string $runId): array
     {
-        return array_values(PartRun::query()->ofProcessRun($runId)->limit(50)->get()->map(
+        return array_values(PartRun::query()->ofProcessRun($runId)->limit(self::PARTS)->get()->map(
             fn (PartRun $part) => "{$part->operation}: {$part->lifecycle->value}, end {$part->end_type->value}"
                 .($part->end->hasStatus() ? " {$part->end_code}" : '').", capture {$part->capture_state->value}",
         )->all());
@@ -169,12 +143,12 @@ final readonly class ShowBuilder extends Page implements ContextPageBuilder
      */
     private function readersOf(CommandRequest $request): array
     {
-        $readers = ReaderRevision::query()->ofCommandRequest($request->id)->limit(20)->get();
+        $readers = ReaderRevision::query()->ofCommandRequest($request->id)->limit(self::READERS)->get();
 
         return array_values($readers->map(fn (ReaderRevision $reader) => new ReaderProofData(
             $reader->id,
             $reader->declaration_revision,
-            array_values(ReaderProof::query()->ofReaderRevision($reader->id)->limit(10)->get()->map(
+            array_values(ReaderProof::query()->ofReaderRevision($reader->id)->limit(self::PROOFS)->get()->map(
                 fn (ReaderProof $proof) => "{$proof->id}: ".implode(', ', array_map(
                     fn (ProvenBranch $branch) => "exit {$branch->status} {$branch->outcome->value}",
                     $proof->proven_branches->items(),
@@ -188,10 +162,9 @@ final readonly class ShowBuilder extends Page implements ContextPageBuilder
      */
     private function unsampledOf(CommandRequest $request, CommandRule|null $declared): array
     {
-        $contracts = $declared === null ? [] : $declared->contracts;
         $statuses = [];
 
-        foreach ($contracts as $contract) {
+        foreach ($declared === null ? [] : $declared->contracts as $contract) {
             foreach ($request->unsampledBranches($contract->exits) as $branch) {
                 $statuses[] = $branch->status;
             }

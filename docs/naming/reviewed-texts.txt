@@ -116,6 +116,7 @@ Color scheme
 Command
 Command output
 Command palette
+Command review
 Commands and sessions of {{ binding.projectLabel }} on {{ binding.machineLabel }} stop being accepted at once. The files on that computer stay as they are. A device that is offline now stops when its lease ends.
 Commands, pages and records
 Comment
@@ -459,7 +460,7 @@ Replace
 Reply
 Repositories
 Repository address
-Request pages
+Request: ${props.detail.request.operation}
 Requesting control…
 Requests
 Reset
@@ -782,6 +783,7 @@ warnings
 {{ entry.status.watchers }} watching
 {{ failure }} Choose fewer lines, or comment on the lines instead of a quote.
 {{ guidedWay }} instead
+{{ list.total }} requests
 {{ name }} could not be read.
 {{ name }} is a Markdown file.
 {{ name }}'s chat
@@ -798,7 +800,6 @@ warnings
 {{ target.name }} is not offered yet: the release does not say what it needs installed first.
 {{ target.name }}: {{ size(target.bytes) }} to download and install. Needs {{ target.prerequisites.join(', ') }}.
 {{ title }} can sit beside this pane or join its tabs.
-{{ view.total }} requests · Page {{ paging.page }} of {{ paging.lastPage }}
 {{ window.value }}% used
 · Drag onto an agent
 · device sign-in

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages\Requests\Enums;
+namespace App\Http\View\Processes;
 
 use App\Models\CommandRules\CommandRequest;
 use Illuminate\Database\Eloquent\Builder;

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Pages;
 
-use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\CommandRules\Enums\AdmissionRefusalCode;
 use App\CommandRules\Enums\AnalysisLimit;
 use App\CommandRules\Enums\BindingType;
@@ -42,32 +41,19 @@ use App\CommandRules\Enums\WordSegmentType;
 use App\Data\Pages\RequestWindowData;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
-use App\Http\Components\Component\Component;
 use App\Http\Controllers\ApproveBundlePageController;
 use App\Http\Controllers\ApproveProposalPageController;
 use App\Http\Controllers\ApproveSamplePageController;
 use App\Http\Controllers\CleanRunPageController;
+use App\Http\Controllers\Pages\CommandRequestsController;
 use App\Http\Controllers\Pages\ProcessRunsController;
 use App\Http\Controllers\RefuseProposalPageController;
 use App\Http\Controllers\RestoreRulePageController;
 use App\Http\Controllers\RetireRulePageController;
 use App\Http\Controllers\StopRunPageController;
 use App\Http\Controllers\VerifyRestoredOutputPageController;
-use App\Http\Pages\Requests\Enums\RequestSort;
-use App\Http\Pages\Requests\Index;
-use App\Http\Pages\Requests\IndexBuilder;
-use App\Http\Pages\Requests\Partials\BundleApprovals;
-use App\Http\Pages\Requests\Partials\RequestTable;
-use App\Http\Pages\Requests\Partials\RequestTableViewData;
-use App\Http\Pages\Requests\Partials\RequestWindow;
-use App\Http\Pages\Requests\Partials\Rules;
-use App\Http\Pages\Requests\Partials\TableKeys;
-use App\Http\Pages\Requests\Resolvers\BundleApprovalsReader;
-use App\Http\Pages\Requests\Resolvers\RequestTableInput;
-use App\Http\Pages\Requests\Resolvers\RequestTableSlotReader;
-use App\Http\Pages\Requests\Resolvers\RulesReader;
-use App\Http\Pages\Requests\Show as RequestPageData;
-use App\Http\Pages\Requests\ShowBuilder as RequestPageBuilder;
+use App\Http\View\Processes\RequestList;
+use App\Http\View\Processes\RequestSort;
 use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Enums\Icon;
@@ -112,29 +98,14 @@ use App\Profiles\Data\Pages\DeclarationData;
 use App\Profiles\Data\ProposalData;
 use App\Records\Contracts\TypeProvider;
 use App\Records\Enums\RecordRole;
-use App\Web\Declarations\ComponentSlot;
-use App\Web\Declarations\TableSlot;
 
 /**
  * The project owner's review of command classification: the requests by
  * state, the active and retired rules and the module bundles waiting, and one request with everything its approval
  * binds.
  */
-final class ProcessPages implements NativePartProvider, PageProvider, TypeProvider
+final class ProcessPages implements PageProvider, TypeProvider
 {
-    /**
-     * The native parts the process layouts mount: the bundle activations of the review list, one request's review and
-     * one run's live cards with their streamed output.
-     *
-     * @return list<class-string<Component>>
-     */
-    public function nativeParts(): array
-    {
-        return [
-            RequestWindow::class,
-        ];
-    }
-
     public function pages(): array
     {
         return [
@@ -167,8 +138,8 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
             ProposalData::class,
             ReaderProofData::class,
             RequestRowData::class,
-            RequestTableViewData::class,
-            RequestTableInput::class,
+            RequestList::class,
+            RequestSort::class,
             TableKeys::class,
             RequestSort::class,
             RequestWindowData::class,
@@ -248,21 +219,8 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
             ->key('command-requests')
             ->title('Command review')
             ->icon(Icon::Rules)
-            ->pageType(Index::class)
-            ->pageBuilder(IndexBuilder::class)
-            ->declaredLayout()
+            ->controller([CommandRequestsController::class, 'index'])
             ->finish()
-            ->withComponentSlots(
-                new ComponentSlot(
-                    'requests',
-                    'review_requests',
-                    RequestTable::class,
-                    RequestTableSlotReader::class,
-                    new TableSlot(25, 10_000, 'requests_search', 'requests_status', 'requests_sort', 'requests_page'),
-                ),
-                new ComponentSlot('rules', 'review_rules', Rules::class, RulesReader::class),
-                new ComponentSlot('bundles', 'review_bundles', BundleApprovals::class, BundleApprovalsReader::class),
-            )
             ->actions(fn (PageActions $actions) => $actions
                 ->post('bundles/approval', ApproveBundlePageController::class, 'approve-rule-bundle'));
     }
@@ -273,9 +231,7 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
             ->key('command-request')
             ->title('Command request')
             ->icon(Icon::Rules)
-            ->pageType(RequestPageData::class)
-            ->pageBuilder(RequestPageBuilder::class)
-            ->declaredLayout()
+            ->controller([CommandRequestsController::class, 'show'])
             ->finish()
             ->at('requests/{request}')
             ->actions(fn (PageActions $actions) => $actions

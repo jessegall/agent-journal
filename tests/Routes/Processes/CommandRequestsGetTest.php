@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
+use App\Http\Controllers\Pages\CommandRequestsController;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -20,29 +21,40 @@ final class CommandRequestsGetTest extends GuardedRouteEntryTestCase
 {
     use RunsAcmeRequests;
 
-    public function test_a_table_reload_preserves_the_independent_review_props(): void
+    public function test_the_requests_rules_and_waiting_bundles_come_with_the_page(): void
     {
-        $this->journal->owner();
+        $this->journal->owner()->installProfiles();
         $this->openAcmeRequest();
         $this->journal->actAs('Owner');
 
         $this->get(route('processes.command-requests'))->assertInertia(
             fn (AssertableInertia $page) => $page
-                ->where('page.data.renderer', 'processes:pages/requests/Index')
-                ->has('review_requests.data.view.rows', 1)
-                ->missing('review_rules')
-                ->missing('review_bundles')
-                ->reloadOnly('review_requests', fn (AssertableInertia $reloaded) => $reloaded
-                    ->missing('page')
-                    ->missing('review_rules')
-                    ->missing('review_bundles')
-                    ->where('review_requests.data.view.paging.page', 1)),
+                ->component(CommandRequestsController::PAGE)
+                ->has('requests.rows', 1)
+                ->where('requests.page', 1)
+                ->has('bundles.bundles')
+                ->has('rules'),
+        );
+    }
+
+    public function test_a_search_with_no_match_finds_no_row_but_knows_requests_exist(): void
+    {
+        $this->journal->owner()->installProfiles();
+        $this->openAcmeRequest();
+        $this->journal->actAs('Owner');
+
+        $this->get(route('processes.command-requests', ['search' => 'no-such-operation']))->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->where('search', 'no-such-operation')
+                ->has('requests.rows', 0)
+                ->where('requests.hasRequests', true)
+                ->etc(),
         );
     }
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner();
+        $journal->owner()->installProfiles();
         $this->openAcmeRequest();
 
         $journal->actAs('Owner');
