@@ -91,11 +91,12 @@ final class EvidenceRead extends JournalModel implements ProjectOwned, ReadableM
     // ----------[ Queries ]----------
 
     /**
-     * Whether the agent read the output of one of its runs that went on past its wait under a number.
+     * Whether the agent read the output of one of its runs that went on past its wait under a number, after that run
+     * ended: the preview its moved-on reply showed does not count.
      */
-    public static function hasNumberedReadBy(string $agentId): bool
+    public static function hasEndedNumberedReadBy(string $agentId): bool
     {
-        return self::query()->withoutGlobalScopes()->byActorId($agentId)->ofNumberedRuns()->exists();
+        return self::query()->withoutGlobalScopes()->byActorId($agentId)->ofEndedNumberedRuns()->exists();
     }
 
     /**
@@ -108,14 +109,17 @@ final class EvidenceRead extends JournalModel implements ProjectOwned, ReadableM
     }
 
     /**
-     * The reads of runs that took an output number.
+     * The reads made after their run's outcome was recorded, of runs that took an output number.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofNumberedRuns(Builder $query): void
+    protected function ofEndedNumberedRuns(Builder $query): void
     {
-        $query->whereIn('process_run_id', ProcessOutput::query()->withoutGlobalScopes()->select('process_run_id'));
+        $query->whereIn('process_run_id', ProcessOutput::query()->withoutGlobalScopes()->select('process_run_id'))
+            ->whereExists(fn ($outcomes) => $outcomes->from('run_outcomes')
+                ->whereColumn('run_outcomes.run_id', 'evidence_reads.process_run_id')
+                ->whereColumn('evidence_reads.read_at', '>=', 'run_outcomes.created_at'));
     }
 
     /**

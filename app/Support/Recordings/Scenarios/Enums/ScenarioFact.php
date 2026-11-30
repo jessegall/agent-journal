@@ -71,8 +71,8 @@ enum ScenarioFact: string
             self::Connected => $run->isConnected(),
             self::RelayHeartbeat => $run->hasRelayHeartbeat(),
             self::InstructionsAnswered => HostInstruction::hasAnsweredAllSince($run->startedAt),
-            // The agent read a command that went on past its wait under a number: the hand-over came round to it.
-            self::OutputRead => EvidenceRead::hasNumberedReadBy($run->lastAgent()->id),
+            // The agent read a command that went on past its wait under a number, once it ended: the hand-over came round.
+            self::OutputRead => EvidenceRead::hasEndedNumberedReadBy($run->lastAgent()->id),
         };
     }
 
