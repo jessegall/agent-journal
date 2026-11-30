@@ -734,3 +734,24 @@ warnings
 ↑ ↓ move · Esc closes
 ✓ Saved
 ✓ {{ method.title }} works.
+Record inspector
+Close inspector
+Classifying a command does not allow it to run.
+All states
+Requests
+Exact operation
+State
+Operation
+Command
+Next step
+Request pages
+{{ view.total }} requests · Page {{ paging.page }} of {{ paging.lastPage }}
+Previous
+Last
+Rules
+The project has no rule of its own yet.
+{{ row.ruleId }} ({{ row.owner }}) revision {{ row.revision }}
+Share details
+Record
+Expires
+No linked record is shared with it.
