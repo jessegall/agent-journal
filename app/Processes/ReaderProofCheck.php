@@ -7,19 +7,17 @@ namespace App\Processes;
 use App\CommandRules\Exceptions\ReaderProofFailed;
 use App\CommandRules\Values\ExitBranch;
 use App\Models\CommandRules\CommandRequest;
-use App\Models\CommandRules\EvidencePermit;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
 use App\Models\Runs\ReaderRevision;
 use App\Processes\Declarations\VerificationContract;
 use App\Processes\Values\OutputProblem;
 use App\Processes\Values\ProvenBranch;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
- * The journal's own proof of a draft reader: every run is a complete sample the journal captured for this request,
- * replayed over its stored bytes, where the reader accounts for every record, claims what the exit branch means and
- * honours the empty policy. Every exit branch of the contract needs a run.
+ * The journal's own proof of a draft reader: every run is a complete run of the request's actor, a permitted sample or
+ * its own ordinary run of the command, replayed over its stored bytes, where the reader accounts for every record,
+ * claims what the exit branch means and honours the empty policy. Every exit branch of the contract needs a run.
  */
 final readonly class ReaderProofCheck
 {
@@ -37,19 +35,21 @@ final readonly class ReaderProofCheck
         VerificationContract $contract,
         array $runIds,
     ): array {
-        $samples = EvidencePermit::query()->sampling($request)->limit(100)->pluck('process_run_id')->all();
+        // A sample is a run of the request's actor: one an owner's permit allowed, or one of its own ordinary runs of
+        // the command, which runs with no reader; the checks below hold either to the same proof.
         $runs = ProcessRun::query()->ownedBy($request->actor())->whereKey($runIds)->limit(100)->get()->keyBy('id');
         $failures = [];
         $proven = [];
 
         foreach ($runIds as $runId) {
-            if (! in_array($runId, $samples, true)) {
-                $failures[] = "run {$runId} is no sample the journal captured for this request";
+            $run = $runs->get($runId);
+
+            if ($run === null) {
+                $failures[] = "run {$runId} is no run of the request's actor";
 
                 continue;
             }
 
-            $run = $runs->get($runId) ?? throw new ModelNotFoundException()->setModel(ProcessRun::class, [$runId]);
             $part = $this->samplePart($request, $run);
             $runFailures = $this->runFailures($request, $run, $part);
 
