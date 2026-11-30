@@ -9,7 +9,6 @@ use App\Models\Agents\AgentProjectChange;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Data\ProjectData;
 use App\Projects\Data\ProjectLocationData;
-use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Values\WorkspacePlace;
 use App\Settings\Enums\ActionMethod;
 use App\Support\Layout\DeclaredLayoutData;
@@ -100,6 +99,12 @@ final readonly class ProjectsIndex extends ProjectsPage
             $assignmentHelp = trim(($assignmentHelp ?? '').' Only the first 100 places are shown. Use the agent’s Project menu to search all places.');
         }
 
+        $otherPaging = [];
+
+        if ($place !== null) {
+            $otherPaging = $this->paging($others, 'otherPage');
+        }
+
         return DetailPage::build()
             ->title($project->label)
             ->finish()
@@ -115,7 +120,7 @@ final readonly class ProjectsIndex extends ProjectsPage
                     ->title('Assign an agent')
                     ->help($assignmentHelp)
                     ->finish()->withRows(...$otherRows)->part(),
-                ...$this->paging($others, 'otherPage'),
+                ...$otherPaging,
             ])
             ->part();
     }
@@ -157,14 +162,13 @@ final readonly class ProjectsIndex extends ProjectsPage
         $labels = ['Choose a place'];
 
         foreach ($places as $place) {
-            if ($place->refusal !== null || ! $place->isReady) {
+            if (! $place->isUsable()) {
                 continue;
             }
 
             foreach ($place->modes as $mode) {
-                $files = $mode === WorkspaceMode::Direct ? 'Project files' : 'Worktree';
                 $keys[] = WorkspacePlace::ofLocation($place, $mode)->key();
-                $labels[] = "{$place->environment} on {$place->machine} · {$files}";
+                $labels[] = $place->labelFor($mode);
             }
         }
 

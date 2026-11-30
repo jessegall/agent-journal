@@ -58,10 +58,6 @@ final readonly class ProjectWindowBuilder implements WindowBuilder
             'name' => $entry->name,
             'isFolder' => $entry->isFolder,
             'size' => $entry->size,
-            'isOpen' => false,
-            'isLoading' => false,
-            'isFailed' => false,
-            'children' => [],
         ]);
     }
 }

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Sessions\Contracts;
 
 use App\Exceptions\StackTargetRefused;
+use App\Models\Agents\Agent;
 use App\Support\HomeAgent;
+use Illuminate\Database\Eloquent\Builder;
 use PhpOption\Option;
 
 /**
@@ -33,6 +35,13 @@ interface AgentDirectory
      * @throws StackTargetRefused
      */
     public function visibleAgent(string $agentId): HomeAgent;
+
+    /**
+     * A query of agents visible to the current actor, for a bounded listing that sets its own order.
+     *
+     * @return Builder<Agent>
+     */
+    public function visibleQuery(): Builder;
 
     /**
      * The designated main agent's id; none before agents:install ran.

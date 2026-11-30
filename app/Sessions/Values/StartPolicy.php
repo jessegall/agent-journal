@@ -47,14 +47,7 @@ final readonly class StartPolicy
      */
     public static function mainOnHost(): self
     {
-        return self::withoutProfile(
-            ExecutionPolicy::from([
-                'mode' => ExecutionModeType::ProtectedHost,
-                'image_reference' => null,
-                'budgets' => ExecutionBudgets::defaults(),
-                'network_capabilities' => [],
-            ]),
-        );
+        return self::mainAt(ExecutionModeType::ProtectedHost, null);
     }
 
     /**
@@ -63,15 +56,18 @@ final readonly class StartPolicy
      */
     public static function mainInContainer(string $imageReference): self
     {
-        return self::withoutProfile(
-            ExecutionPolicy::from([
-                'mode' => ExecutionModeType::RequiredContainer,
-                'image_reference' => $imageReference,
-                'budgets' => ExecutionBudgets::defaults(),
-                'network_capabilities' => [],
-                'is_attachable' => true,
-            ]),
-        );
+        return self::mainAt(ExecutionModeType::RequiredContainer, $imageReference);
+    }
+
+    private static function mainAt(ExecutionModeType $mode, string|null $imageReference): self
+    {
+        return self::withoutProfile(ExecutionPolicy::from([
+            'mode' => $mode,
+            'image_reference' => $imageReference,
+            'budgets' => ExecutionBudgets::defaults(),
+            'network_capabilities' => [],
+            'is_attachable' => $mode === ExecutionModeType::RequiredContainer,
+        ]));
     }
 
     /**

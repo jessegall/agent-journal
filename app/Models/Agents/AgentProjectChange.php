@@ -195,15 +195,6 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
             : ProjectOwner::ofProject($this->project_id));
     }
 
-    // ----------[ Asserts ]----------
-
-    private function assertPending(): void
-    {
-        if (! $this->isPending()) {
-            throw AgentProjectChangeRefused::finished($this->id, $this->stage);
-        }
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -212,6 +203,15 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
     public function session(): BelongsTo
     {
         return $this->belongsTo(AgentSession::class);
+    }
+
+    // ----------[ Asserts ]----------
+
+    private function assertPending(): void
+    {
+        if (! $this->isPending()) {
+            throw AgentProjectChangeRefused::finished($this->id, $this->stage);
+        }
     }
 
     // ----------[ Queries ]----------
@@ -299,6 +299,8 @@ final class AgentProjectChange extends JournalModel implements ReadableModel
             ->select('agent_project_changes.*', 'projects.label as target_label')
             ->distinct('agent_project_changes.agent_id')
             ->orderBy('agent_project_changes.agent_id')
+            ->orderByRaw('(agent_project_changes.stage = ?) DESC', [AgentProjectChangeStage::Pending->value])
+            ->orderByDesc('agent_project_changes.created_at')
             ->orderByDesc('agent_project_changes.id');
     }
 

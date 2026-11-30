@@ -58,8 +58,9 @@ final readonly class ModuleHooks
                 'account' => $account->id,
                 'instance' => $application->canonical_base,
             ]);
-            $host = Host::findImportHost()
-                ?? throw IntegrationRefused::field($run->module, '/hooks', 'no journal host is serving');
+            $host = Host::findImportHost()->getOrThrow(
+                IntegrationRefused::field($run->module, '/hooks', 'no journal host is serving'),
+            );
         } catch (IntegrationRefused $refusal) {
             $run->refuse($refusal->getMessage());
 

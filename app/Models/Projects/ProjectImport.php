@@ -169,6 +169,11 @@ final class ProjectImport extends JournalModel implements ReadableModel
         return $this->status === ProjectImportStatus::Ready;
     }
 
+    public function canRunOnVolumeHost(): bool
+    {
+        return $this->hostCanRun($this->host, ExecutionModeType::RequiredContainer);
+    }
+
     // ----------[ Asserts ]----------
 
     /**

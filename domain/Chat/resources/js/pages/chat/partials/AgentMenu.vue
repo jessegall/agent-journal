@@ -113,46 +113,46 @@ function endSession(): void {
 </script>
 
 <template>
-  <div class="relative">
-    <Button
-      variant="bare"
-      ref="trigger"
-      type="button"
-      class="flex items-center gap-2.5 rounded-field py-[3px] pr-1.5 pl-[3px] text-left hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
-      aria-haspopup="dialog"
-      :aria-expanded="isOpen"
-      data-agent-menu-trigger
-      @click="isOpen = !isOpen"
-    >
-      <slot name="trigger" />
-    </Button>
-    <Popover v-model:open="isOpen" :label="`${agent.name}'s menu`" :anchor="anchor" :width="300" placement="above" align="right">
-      <div ref="controls" class="flex flex-col" data-agent-menu @keydown="move">
-        <div class="flex items-center gap-2 border-b border-line px-3 py-2.5">
-          <DriverMark :driver="agent.sessionDriver ?? ''" :size="16" />
-          <span class="flex min-w-0 flex-col leading-[1.25]">
-            <b class="truncate text-body font-medium text-text">{{ name }}</b>
-            <template v-if="driverLine !== ''">
-              <small class="truncate text-badge text-text-3" data-agent-driver-line>{{ driverLine }}</small>
-            </template>
-          </span>
-        </div>
-        <AgentRunSettings :agent="agent" />
-        <div class="px-1.5 py-1">
-          <Button
-            variant="bare"
-            type="button"
-            class="flex w-full flex-col items-start rounded-field px-1.5 py-1 text-left leading-[1.25] hover:bg-hover focus-visible:bg-hover"
-            aria-haspopup="dialog"
-            data-switch-driver
-            @click="switchDriver"
-          >
-            <span class="text-body text-text">Switch driver</span>
-            <small class="text-badge text-text-3">Another driver or account</small>
-          </Button>
-        </div>
-        <template v-if="canChangeProject">
-          <div class="border-t border-line px-1.5 py-1">
+<div class="relative">
+  <Button
+    variant="bare"
+    ref="trigger"
+    type="button"
+    class="flex items-center gap-2.5 rounded-field py-[3px] pr-1.5 pl-[3px] text-left hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
+    aria-haspopup="dialog"
+    :aria-expanded="isOpen"
+    data-agent-menu-trigger
+    @click="isOpen = !isOpen"
+  >
+    <slot name="trigger" />
+  </Button>
+  <Popover v-model:open="isOpen" :label="`${agent.name}'s menu`" :anchor="anchor" :width="300" placement="above" align="right">
+    <div ref="controls" class="flex flex-col" data-agent-menu @keydown="move">
+      <div class="flex items-center gap-2 border-b border-line px-3 py-2.5">
+        <DriverMark :driver="agent.sessionDriver ?? ''" :size="16" />
+        <span class="flex min-w-0 flex-col leading-[1.25]">
+          <b class="truncate text-body font-medium text-text">{{ name }}</b>
+          <template v-if="driverLine !== ''">
+            <small class="truncate text-badge text-text-3" data-agent-driver-line>{{ driverLine }}</small>
+          </template>
+        </span>
+      </div>
+      <AgentRunSettings :agent="agent" />
+      <div class="px-1.5 py-1">
+        <Button
+          variant="bare"
+          type="button"
+          class="flex w-full flex-col items-start rounded-field px-1.5 py-1 text-left leading-[1.25] hover:bg-hover focus-visible:bg-hover"
+          aria-haspopup="dialog"
+          data-switch-driver
+          @click="switchDriver"
+        >
+          <span class="text-body text-text">Switch driver</span>
+          <small class="text-badge text-text-3">Another driver or account</small>
+        </Button>
+      </div>
+      <template v-if="canChangeProject">
+        <div class="border-t border-line px-1.5 py-1">
           <Button
             variant="bare"
             type="button"
@@ -165,34 +165,34 @@ function endSession(): void {
             <span class="truncate text-badge text-text-3">{{ projectLabel }}</span>
           </Button>
         </div>
-        </template>
-        <div class="border-t border-line px-1.5 py-1">
-          <Button
-            variant="bare"
-            type="button"
-            class="flex w-full items-center gap-2 rounded-field px-1.5 py-1 text-left text-body text-danger hover:bg-danger/10 focus-visible:bg-danger/10 disabled:text-text-4 disabled:hover:bg-transparent"
-            :disabled="!canEnd"
-            data-end-session
-            @click="askEnd"
-          >
-            <Icon name="power" :size="14" />
+      </template>
+      <div class="border-t border-line px-1.5 py-1">
+        <Button
+          variant="bare"
+          type="button"
+          class="flex w-full items-center gap-2 rounded-field px-1.5 py-1 text-left text-body text-danger hover:bg-danger/10 focus-visible:bg-danger/10 disabled:text-text-4 disabled:hover:bg-transparent"
+          :disabled="!canEnd"
+          data-end-session
+          @click="askEnd"
+        >
+          <Icon name="power" :size="14" />
             End session
-          </Button>
-        </div>
+        </Button>
       </div>
-    </Popover>
-    <template v-if="isProjectOpen">
-      <AgentProjectDialog :agent="agent" @close="closeProject" />
-    </template>
-    <template v-if="isEndAsked">
-      <StopConfirmation
-        :agent-name="agent.name"
-        :is-working="isWorking"
-        :is-pending="sessionEnd.isPending.value"
-        :refusal="sessionEnd.refusal.value"
-        @confirm="endSession"
-        @close="closeEnd"
+    </div>
+  </Popover>
+  <template v-if="isProjectOpen">
+    <AgentProjectDialog :agent="agent" @close="closeProject" />
+  </template>
+  <template v-if="isEndAsked">
+    <StopConfirmation
+      :agent-name="agent.name"
+      :is-working="isWorking"
+      :is-pending="sessionEnd.isPending.value"
+      :refusal="sessionEnd.refusal.value"
+      @confirm="endSession"
+      @close="closeEnd"
       />
-    </template>
-  </div>
+  </template>
+</div>
 </template>

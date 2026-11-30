@@ -107,11 +107,11 @@ final class CreateMainAgentRequest extends FormRequest
             return new NoProject();
         }
 
-        return $projects->workspaceFor(
-            $this->string('sourceId')->lower()->toString(),
-            ProjectSourceType::from($this->string('sourceType')->toString()),
-            WorkspaceMode::from($this->string('workspaceMode')->toString()),
-        );
+        $source = ProjectSourceType::from($this->string('sourceType')->toString());
+        $mode = WorkspaceMode::from($this->string('workspaceMode')->toString());
+        $sourceId = $this->string('sourceId')->lower()->toString();
+
+        return $projects->workspaceFor($sourceId, $source, $mode);
     }
 
     /**

@@ -48,6 +48,9 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -668,9 +671,6 @@ final class Host extends JournalModel implements ReadableModel
     }
 
     /**
-     * A host route with each record id in its path left out and its query dropped, such as /host/instructions/{id}.
-     */
-    /**
      * Keeps the first failing time of the host's failing route and the status of its latest failure; a failure on
      * another route leaves the kept one, which only an answer on its own route ends.
      */
@@ -686,6 +686,9 @@ final class Host extends JournalModel implements ReadableModel
         $this->link_failure = new HostLinkFailure($normalised, $kept->since ?? $at, $status);
     }
 
+    /**
+     * A host route with each record id in its path left out and its query dropped, such as /host/instructions/{id}.
+     */
     private static function routeWithoutIds(string $route): string
     {
         $path = explode('?', $route, 2)[0];
@@ -780,16 +783,18 @@ final class Host extends JournalModel implements ReadableModel
     /**
      * The host that holds the journal's own project volumes: the first serving enrolled host that runs agents in
      * containers and relays no connected folder; none while the journal has no such host.
+     *
+     * @return Option<self>
      */
-    public static function findImportHost(): self|null
+    public static function findImportHost(): Option
     {
         foreach (self::findServingEnrolled() as $host) {
             if ($host->arrangement->isContained() && ! $host->isConnectedFolderRelay()) {
-                return $host;
+                return new Some($host);
             }
         }
 
-        return null;
+        return None::create();
     }
 
     /**
@@ -849,8 +854,12 @@ final class Host extends JournalModel implements ReadableModel
         $query = self::query()->availableForScratch($placement);
         $kept = $agent->scratch_host_id;
 
-        if ($kept !== null && self::query()->find($kept)?->isRevoked() !== true) {
-            $query->whereKey($kept);
+        if ($kept !== null) {
+            $previous = self::query()->find($kept);
+
+            if ($previous?->isRevoked() !== true) {
+                $query->whereKey($kept);
+            }
         }
 
         $host = $query->byScratchHostId()->firstOr(HostUnavailable::throwing()->forStart($driver, $driverType));

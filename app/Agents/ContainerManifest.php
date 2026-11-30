@@ -52,7 +52,7 @@ final readonly class ContainerManifest
      * @param  list<HostContainerRunPayload>  $preparations
      */
     private function __construct(
-        public string $name,
+        public string|null $name,
         public string $image,
         public string $workdir,
         public SecurityOptions $securityOptions,
@@ -204,7 +204,7 @@ final readonly class ContainerManifest
     public function protocolData(): HostContainerManifestPayload
     {
         return HostContainerManifestPayload::from([
-            'name' => $this->name,
+            'name' => $this->name ?? '',
             'image' => $this->image,
             'user' => $this->startProfile->user(),
             'workdir' => $this->workdir,
@@ -309,7 +309,7 @@ final readonly class ContainerManifest
         $rules->assertPermits($mounts);
 
         return new self(
-            '',
+            null,
             self::pinned($image),
             self::WORKDIR,
             $security,
@@ -336,7 +336,7 @@ final readonly class ContainerManifest
         $budgets = ExecutionBudgets::defaults();
 
         return new self(
-            '',
+            null,
             self::pinned($image),
             self::WORKDIR,
             $securityOptions,

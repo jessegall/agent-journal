@@ -8,12 +8,10 @@ use App\Access\Contracts\CurrentAuthorizer;
 use App\Access\OwnerAuthorizerProvider;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
-use App\Agents\Enums\ExecutionModeType;
 use App\Connections\Enums\BindingReadiness;
 use App\Hosts\ArrangementSetting;
 use App\Models\Agents\Agent;
 use App\Models\Projects\Environment;
-use App\Models\Projects\Host;
 use App\Models\Projects\Project;
 use App\Models\Projects\ProjectBinding;
 use App\Models\Projects\ProjectImport;
@@ -288,7 +286,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             throw ProjectLocationRefused::because(LocationRefusal::ImportsUnavailable);
         }
 
-        $refusal = self::importRefusal($import, $import->host);
+        $refusal = self::importRefusal($import);
 
         if ($refusal !== null) {
             throw ProjectLocationRefused::because($refusal);
@@ -368,7 +366,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
 
     private function importLocation(ProjectImport $import): ProjectLocationData
     {
-        $refusal = self::importRefusal($import, $import->host);
+        $refusal = self::importRefusal($import);
         assert($import->environment !== null);
 
         return new ProjectLocationData(
@@ -386,9 +384,9 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
         );
     }
 
-    private static function importRefusal(ProjectImport $import, Host $host): LocationRefusal|null
+    private static function importRefusal(ProjectImport $import): LocationRefusal|null
     {
-        return $import->hostCanRun($host, ExecutionModeType::RequiredContainer)
+        return $import->canRunOnVolumeHost()
             ? null
             : LocationRefusal::MachineOffline;
     }

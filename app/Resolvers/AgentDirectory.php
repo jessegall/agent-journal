@@ -71,13 +71,13 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
 
     public function visible(): array
     {
-        return $this->optionsOf($this->seen()->byCreatedAt()->limit(self::AGENTS_SHOWN)->get());
+        return $this->optionsOf($this->visibleQuery()->byCreatedAt()->limit(self::AGENTS_SHOWN)->get());
     }
 
     public function visibleAmong(array $ids): array
     {
         $positions = array_flip($ids);
-        $found = $this->seen()->whereKey($ids)->limit(count($ids))->get();
+        $found = $this->visibleQuery()->whereKey($ids)->limit(count($ids))->get();
 
         return $this->optionsOf($found->sortBy(fn (Agent $agent) => $positions[$agent->id])->values());
     }
@@ -98,7 +98,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
      *
      * @return Builder<Agent>
      */
-    private function seen(): Builder
+    public function visibleQuery(): Builder
     {
         return $this->inspection->agentsSeenBy($this->actors->actor());
     }

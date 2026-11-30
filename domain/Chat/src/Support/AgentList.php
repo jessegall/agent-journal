@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\AgentInspection;
 use App\Messages\Contracts\MessageParticipants;
 use App\Models\Agents\Agent;
 use App\Models\Inboxes\InboxMember;
@@ -44,7 +43,6 @@ final readonly class AgentList
 
     public function __construct(
         private AgentDirectory $agents,
-        private AgentInspection $inspection,
         private ChatDirectory $chats,
         private CurrentActor $actors,
         private MessageParticipants $participants,
@@ -62,7 +60,7 @@ final readonly class AgentList
     public function firstPageWith(array $shownAgentIds): AgentPageData
     {
         $pairIds = $this->pairChatIds();
-        $read = $this->rowsOf($this->ranked($pairIds)->limit(self::PAGE_SIZE + 1));
+        $read = $this->pageRows($this->ranked($pairIds));
         $onPage = array_map(fn (RankedAgent $row) => $row->agentId, array_slice($read, 0, self::PAGE_SIZE));
         $missing = array_values(array_unique(array_diff($shownAgentIds, $onPage)));
 
@@ -92,7 +90,16 @@ final readonly class AgentList
                 ->orWhereNull('activity.last_active_at'));
         }
 
-        return $this->pageOf($this->rowsOf($ranked->limit(self::PAGE_SIZE + 1)), []);
+        return $this->pageOf($this->pageRows($ranked), []);
+    }
+
+    /**
+     * @param  Builder<Agent>  $ranked
+     * @return list<RankedAgent>
+     */
+    private function pageRows(Builder $ranked): array
+    {
+        return $this->rowsOf($ranked->limit(self::PAGE_SIZE + 1));
     }
 
     /**
@@ -173,7 +180,7 @@ final readonly class AgentList
             ->latestActivityPerInbox()
             ->limit(count($pairIds));
 
-        return $this->inspection->agentsSeenBy($this->actors->actor())
+        return $this->agents->visibleQuery()
             ->leftJoinSub($members, 'members', 'members.actor_id', '=', 'agents.id')
             ->leftJoinSub($activity, 'activity', 'activity.inbox_id', '=', 'members.inbox_id')
             ->select(['agents.id', 'members.inbox_id', 'activity.last_active_at'])

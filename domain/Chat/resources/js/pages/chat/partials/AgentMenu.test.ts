@@ -2,6 +2,7 @@
 import { type VueWrapper, flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentOptionData } from "@generated/types/chat";
+import type { ProjectLocationData } from "@library/CoreTypes";
 import { chatAgent, chatAgentStatus } from "../../../testing/chatAgent";
 
 type Outcome = { onAccepted: () => void; onRefused: (reason: string | null) => void; onFinish: () => void; onUncertain: () => void };
@@ -55,6 +56,13 @@ async function openMenu(agent: AgentOptionData = agentWith()): Promise<VueWrappe
   await flushPromises();
 
   return menu;
+}
+
+async function pressProjectButton(selector: string): Promise<void> {
+  const button = document.body.querySelector<HTMLButtonElement>(selector);
+  expect(button?.disabled).toBe(false);
+  button?.click();
+  await flushPromises();
 }
 
 describe("AgentMenu", () => {
@@ -144,22 +152,39 @@ describe("AgentMenu", () => {
     const menu = await openMenu(agent);
     await menu.get("[data-agent-project]").trigger("click");
     await menu.setProps({ agent: { ...agent, projectRevision: 5, waitingChangeId: "change-2" } });
-    const withdraw = async () => {
-      const button = document.body.querySelector<HTMLButtonElement>("[data-withdraw-agent-project]");
-      expect(button?.disabled).toBe(false);
-      button?.click();
-      await flushPromises();
-    };
-
-    await withdraw();
+    await pressProjectButton("[data-withdraw-agent-project]");
     expect(posts[0].body).toEqual({ seenRevision: 4, seenChange: "change-1", withdraw: "1" });
     posts[0].outcome.onUncertain();
     posts[0].outcome.onFinish();
     await menu.setProps({ agent: { ...agent, projectRevision: 6, waitingChangeId: null } });
-    await withdraw();
+    await pressProjectButton("[data-withdraw-agent-project]");
 
     expect(posts[1].body).toEqual(posts[0].body);
     expect(posts[1].key).toBe(posts[0].key);
+  });
+
+  it("saves the revision and waiting change that the dialog displayed when opened", async () => {
+    const agent = agentWith({ projectRevision: 4 });
+    const menu = await openMenu(agent);
+    await menu.get("[data-agent-project]").trigger("click");
+    const place: ProjectLocationData = {
+      sourceType: "import",
+      sourceId: "shop",
+      label: "Shop",
+      environment: "Main",
+      machine: "This journal",
+      isReady: true,
+      hasWorktree: true,
+      modes: ["direct", "worktree"],
+      refusal: null,
+      worktreeRefusal: null,
+      containerRefusal: null,
+    };
+    menu.findComponent({ name: "ProjectPicker" }).vm.$emit("choose", place);
+    await menu.setProps({ agent: { ...agent, projectRevision: 5, waitingChangeId: "later" } });
+
+    await pressProjectButton("[data-save-agent-project]");
+    expect(posts[0].body).toEqual({ seenRevision: 4, seenChange: "none", place: "import:shop:worktree" });
   });
 
 });

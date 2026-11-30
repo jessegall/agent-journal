@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\States\Support;
 
+use App\Events\Sessions\SessionOpened;
 use App\Models\Agents\AgentStackRow;
 use App\Stacks\AgentState;
 use App\Stacks\Exceptions\StateSchemaUnknown;
@@ -37,6 +38,16 @@ final readonly class SessionStateLifecycle
         private States $states,
         private array $baseStates,
     ) {}
+
+    /**
+     * Opens the stack for the session named by a start.
+     */
+    public function openFor(SessionOpened $event): void
+    {
+        $target = new StackTarget($event->agentId, $event->sessionId);
+
+        $this->open($target, $event->conversationId);
+    }
 
     /**
      * Opens the stack on its base states, the ready state at the bottom, or leaves the one a racing start opened

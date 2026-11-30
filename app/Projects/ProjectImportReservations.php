@@ -30,7 +30,7 @@ final readonly class ProjectImportReservations
         string $repository,
         ImportAccess $access,
     ): ProjectImport {
-        $host = Host::findImportHost() ?? throw HostUnavailable::forImports();
+        $host = Host::findImportHost()->getOrThrow(HostUnavailable::forImports());
 
         $open = ProjectImport::findOpenPageOf($owner, null);
 

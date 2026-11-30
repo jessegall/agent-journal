@@ -44,33 +44,33 @@ const settings = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-7 items-center gap-2" data-agent-row>
-    <div class="min-w-0 flex-1">
-      <RunningCommand :agent="agent" :inbox-id="inboxId" :seed="seed" />
-    </div>
-    <AgentSessionActions :key="`${agent.id}-${agent.sessionGeneration}`" :agent="agent" />
-    <AgentMenu :agent="agent" @switch-driver="emit('switchDriver')" @ended="emit('sessionEnded')">
-      <template #trigger>
-        <span class="flex min-w-0 items-center gap-[7px]" :data-agent-chip="agent.id">
-          <Avatar :participant="{ kind: 'agent', driver: agent.sessionDriver ?? '' }" />
-          <span class="min-w-0 truncate text-small font-medium text-text">{{ name }}</span>
-          <template v-if="settings !== ''">
-            <span class="text-meta whitespace-nowrap text-text-4 @max-[560px]:hidden" data-agent-settings>{{
-              settings
+<div class="flex min-h-7 items-center gap-2" data-agent-row>
+  <div class="min-w-0 flex-1">
+    <RunningCommand :agent="agent" :inbox-id="inboxId" :seed="seed" />
+  </div>
+  <AgentSessionActions :key="`${agent.id}-${agent.sessionGeneration}`" :agent="agent" />
+  <AgentMenu :agent="agent" @switch-driver="emit('switchDriver')" @ended="emit('sessionEnded')">
+    <template #trigger>
+      <span class="flex min-w-0 items-center gap-[7px]" :data-agent-chip="agent.id">
+        <Avatar :participant="{ kind: 'agent', driver: agent.sessionDriver ?? '' }" />
+        <span class="min-w-0 truncate text-small font-medium text-text">{{ name }}</span>
+        <template v-if="settings !== ''">
+          <span class="text-meta whitespace-nowrap text-text-4 @max-[560px]:hidden" data-agent-settings>{{
+            settings
             }}</span>
-          </template>
-          <template v-if="workspaceLine !== ''">
-            <span class="text-meta truncate text-text-4 @max-[700px]:hidden" data-agent-workspace>{{ workspaceLine }}</span>
-          </template>
-          <template v-if="agent.waitingProjectLine || agent.failedProjectReason">
-            <span
+        </template>
+        <template v-if="workspaceLine !== ''">
+          <span class="text-meta truncate text-text-4 @max-[700px]:hidden" data-agent-workspace>{{ workspaceLine }}</span>
+        </template>
+        <template v-if="agent.waitingProjectLine || agent.failedProjectReason">
+          <span
             class="text-meta truncate text-text-3 @max-[700px]:hidden"
             data-agent-project-change
           >{{ agent.waitingProjectLine || agent.failedProjectReason }}</span>
-          </template>
-          <Icon name="caret" :size="13" class="rotate-180 text-text-3" />
-        </span>
-      </template>
-    </AgentMenu>
-  </div>
+        </template>
+        <Icon name="caret" :size="13" class="rotate-180 text-text-3" />
+      </span>
+    </template>
+  </AgentMenu>
+</div>
 </template>
