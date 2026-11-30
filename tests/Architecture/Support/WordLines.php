@@ -42,7 +42,7 @@ final readonly class WordLines
      */
     private const array PROJECT_FOLDERS = [
         'app', 'domain', 'tests', 'resources', 'tools', 'database', 'docs', 'config', 'routes', 'scripts', 'bootstrap',
-        '.docker', '.commandments/custom',
+        '.docker',
     ];
 
     private const array PROJECT_FILES = ['CLAUDE.md', 'README.md', 'compose.yaml', '.env.example'];
