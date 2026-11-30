@@ -21,20 +21,23 @@ final readonly class PumpPipedCommands implements Pipe
     {
         $started = $commands->started;
         $stdout = '';
+        $printed = '';
 
-        $pump = function (int $index, OutputStream $stream, string $bytes) use ($started, &$stdout): void {
+        $pump = function (int $index, OutputStream $stream, string $bytes) use ($started, &$stdout, &$printed): void {
             $started[$index]->recordOutput($stream, $bytes);
+            $isLast = $index === array_key_last($started);
 
-            $kept = $index === array_key_last($started)
-                && $stream === OutputStream::Stdout
-                && strlen($stdout) < StepOutcome::KEPT_OUTPUT_BYTE_LIMIT;
-
+            $kept = $isLast && $stream === OutputStream::Stdout && strlen($stdout) < StepOutcome::KEPT_OUTPUT_BYTE_LIMIT;
             $stdout .= $kept ? $bytes : '';
+
+            // Only the last command's standard output reaches the screen; every command's errors do.
+            $shown = ($isLast || $stream === OutputStream::Stderr) && strlen($printed) < StepOutcome::KEPT_OUTPUT_BYTE_LIMIT;
+            $printed .= $shown ? $bytes : '';
         };
 
         $processes = array_map(fn (SpawnedPart $part) => $part->process, $started);
         new PipelinePump()->run($processes, $pump, $commands->stopSignal());
 
-        return $commands->withStdout($stdout);
+        return $commands->withOutput($stdout, $printed);
     }
 }

@@ -23,6 +23,6 @@ final readonly class FinishPipedCommands implements Pipe
 
         $status = StepStatus::ofPipeline($statuses, $toRun->context->isPipefail);
 
-        return new StepOutcome($status, $toRun->context, $pumped->stdout);
+        return new StepOutcome($status, $toRun->context, $pumped->stdout, $pumped->printed);
     }
 }

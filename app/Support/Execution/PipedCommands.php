@@ -25,6 +25,7 @@ final readonly class PipedCommands implements SpawnablePart
         public array $started = [],
         public bool $isRefused = false,
         public string $stdout = '',
+        public string $printed = '',
     ) {}
 
     public function hasWaiting(): bool
@@ -47,9 +48,12 @@ final readonly class PipedCommands implements SpawnablePart
         return new self($this->toRun, array_slice($this->waiting, 1), $this->started, true);
     }
 
-    public function withStdout(string $stdout): self
+    /**
+     * The commands with the last one's standard output and what all of them printed for their agent to see.
+     */
+    public function withOutput(string $stdout, string $printed): self
     {
-        return clone ($this, ['stdout' => $stdout]);
+        return clone ($this, ['stdout' => $stdout, 'printed' => $printed]);
     }
 
     /**

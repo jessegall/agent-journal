@@ -31,6 +31,6 @@ final readonly class EndBuiltin implements Pipe
 
         $events->ended($queued->part, PartEnd::exited($ended->status->code), true);
 
-        return new StepOutcome($ended->status, $ended->context, $ended->stdout);
+        return new StepOutcome($ended->status, $ended->context, $ended->stdout, $ended->stdout.$ended->stderr);
     }
 }

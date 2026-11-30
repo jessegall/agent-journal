@@ -12,5 +12,10 @@ use App\Processes\Execution\SpawnedPart;
  */
 final readonly class DrainedPart
 {
-    public function __construct(public SpawnedPart $spawned, public string $stdout, public bool $isDrained) {}
+    public function __construct(
+        public SpawnedPart $spawned,
+        public string $stdout,
+        public string $printed,
+        public bool $isDrained,
+    ) {}
 }

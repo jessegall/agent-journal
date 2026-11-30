@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Support\Run;
 
 use App\Api\Processes\ProcessApi;
+use App\Processes\Enums\OutputStream;
+use App\Processes\Exceptions\RunWithoutPart;
 use App\Values\CommandReport;
 
 /**
@@ -43,12 +45,28 @@ final readonly class ForegroundAttachment
             return $this->custodian->awaitEnd($runId)->report();
         }
 
-        $tail = $this->processes->readOutputTail($runId, lines: self::PREVIEW_LINES)->text;
+        $tail = $this->processes->readOutputTail(
+            $runId,
+            $this->newestPartOf($runId),
+            OutputStream::Merged,
+            self::PREVIEW_LINES,
+        )->text;
         $preview = substr($tail, -self::PREVIEW_BYTES);
 
         return CommandReport::ending(0)
             ->output(addcslashes($preview, "\0..\10\13..\37\177"))
             ->line("Still running as output {$number}.");
+    }
+
+    /**
+     * The syntax node of the part that started last, whose output is the one still running.
+     */
+    private function newestPartOf(string $runId): int
+    {
+        $newest = array_last($this->processes->readOutputSummary($runId)->parts)
+            ?? throw RunWithoutPart::movedOn($runId);
+
+        return $newest->node;
     }
 
     /**
