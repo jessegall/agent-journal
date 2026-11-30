@@ -30,13 +30,14 @@ final class ConversationRequest extends FormRequest
     }
 
     /**
-     * The chat the query names by its inbox, when it names one.
+     * The chat the page's address names by its inbox, or the query or a window's state when the address names none.
      *
      * @return Option<string>
      */
     public function chosenInbox(): Option
     {
-        $addressed = $this->string('conversation')->toString();
+        $routed = $this->route('conversation');
+        $addressed = is_string($routed) ? $routed : $this->string('conversation')->toString();
         $chosen = $addressed === '' ? $this->viewText('inbox') : $addressed;
 
         if ($chosen === null) {
@@ -72,11 +73,14 @@ final class ConversationRequest extends FormRequest
     }
 
     /**
+     * The agent whose chat the page's address names, or a window's state when the address names none.
+     *
      * @return Option<string>
      */
     public function chosenAgent(): Option
     {
-        $chosen = $this->viewText('agent');
+        $routed = $this->route('agent');
+        $chosen = is_string($routed) ? $routed : $this->viewText('agent');
 
         if ($chosen === null) {
             return None::create();

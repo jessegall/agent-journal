@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat;
 
-use Domain\Chat\Data\ChatWindowData;
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Drivers\Contracts\NativePartProvider;
@@ -31,6 +30,7 @@ use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Events\ChatMessageChanged;
 use Domain\Chat\Events\DockChanged;
 use Domain\Chat\Http\Controllers\AnswerQuestionController;
+use Domain\Chat\Http\Controllers\ChatController;
 use Domain\Chat\Http\Controllers\DockController;
 use Domain\Chat\Http\Controllers\Membership\AddParticipantController;
 use Domain\Chat\Http\Controllers\Membership\CloseChatController;
@@ -50,10 +50,7 @@ use Domain\Chat\Http\Loaders\ChatCandidatesLoader;
 use Domain\Chat\Http\Loaders\ChatRowsLoader;
 use Domain\Chat\Http\Loaders\StartDriversLoader;
 use Domain\Chat\Http\Pages\Chats\Partials\ChatPart;
-use Domain\Chat\Http\Pages\Chats\Show as ChatPageData;
-use Domain\Chat\Http\Pages\Chats\ShowBuilder as ChatPageBuilder;
 use Domain\Chat\Http\Pages\Resolvers\ChosenAgentSection;
-use Domain\Chat\Http\Windows\ChatWindowBuilder;
 use Domain\Chat\Policies\DockPlacementPolicy;
 use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Support\Skills\ChatSkill;
@@ -126,16 +123,21 @@ final class ChatDomain extends Domain implements
     {
         return [
             Page::build()
+                ->key('agent-chat')
+                ->title('Chat')
+                ->icon(Icon::Speech)
+                ->controller([ChatController::class, 'agent'])
+                ->finish()
+                ->at('agents/{agent}')
+                ->withWindowFields('session', 'dock'),
+            Page::build()
                 ->key('conversation')
                 ->title('Chat')
                 ->icon(Icon::Speech)
-                ->pageType(ChatPageData::class)
-                ->pageBuilder(ChatPageBuilder::class)
-                ->declaredLayout()
-                ->withWindow(ChatWindowData::class, ChatWindowBuilder::class)
+                ->controller([ChatController::class, 'conversation'])
                 ->finish()
-                ->onHome(10)
-                ->withWindowFields('agent', 'session', 'inbox', 'read', 'dock')
+                ->at('{conversation}')
+                ->withWindowFields('session', 'dock')
                 ->slots(fn (PageSlots $slots) => $slots->add('dock', SlotContextType::Session))
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('messages', SendMessageController::class, 'send')

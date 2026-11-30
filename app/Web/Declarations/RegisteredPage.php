@@ -144,7 +144,6 @@ final readonly class RegisteredPage
         return $this->owner->presentationName($surface->component, true);
     }
 
-
     public function isHome(): bool
     {
         return $this->key === self::HOME;

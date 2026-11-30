@@ -13,7 +13,6 @@ use App\Web\Creation\Exceptions\InvalidSurface;
 
 final class DeclaredSurfaceCheck
 {
-
     public function __construct(
         private readonly PageFactory $pages,
         private readonly WindowFactory $windows,

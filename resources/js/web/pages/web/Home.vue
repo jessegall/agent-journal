@@ -1,18 +1,13 @@
 <script setup lang="ts">
 import { setLayoutProps } from '@inertiajs/vue3';
-import HomePanes from '@/web/pages/web/partials/HomePanes.vue';
-import type { HomePage } from '@/generated/types/core';
+import EmptyState from '@library/EmptyState';
 
 /**
- * Home: its saved layouts and the windows the switched-on owners offer it, each window fed by its own prop.
+ * Home while no domain makes a page the journal's front, such as with the chat switched off.
  */
-defineProps<{ home: NonNullable<HomePage['home']> }>();
-
 setLayoutProps({ title: 'Home' });
 </script>
 
 <template>
-    <div class="@container h-full">
-        <HomePanes :home="home" />
-    </div>
+    <EmptyState title="Nothing to show yet" text="Switch the chat on in Settings to talk with your agents here." />
 </template>

@@ -4,22 +4,28 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Home;
 
-use App\Http\View\Home\HomePage;
-use App\Http\View\Home\HomeWindows;
+use App\Web\Contracts\HomeDestination;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 
 /**
- * Home: its page object, and its windows' props beside it.
+ * Home opens the page a domain makes the journal's front, the chat; with none, Home shows its own empty page.
  */
 final readonly class HomeController
 {
     public const string PAGE = 'web/Home';
 
-    public function __construct(private ResponseFactory $inertia) {}
+    public function __construct(private ResponseFactory $inertia, private HomeDestination $destination) {}
 
-    public function __invoke(HomeWindows $windows): Response
+    public function __invoke(): Response|RedirectResponse
     {
-        return $this->inertia->render(self::PAGE, HomePage::from())->with($windows);
+        $address = $this->destination->address();
+
+        if ($address === null) {
+            return $this->inertia->render(self::PAGE);
+        }
+
+        return redirect($address);
     }
 }

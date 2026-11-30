@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Web\Creation;
 
-use Spatie\LaravelData\Data;
 use App\Web\Creation\Contracts\ContextWindowBuilder;
+use Spatie\LaravelData\Data;
 
 /** @extends SurfaceFactory<ContextWindowBuilder> */
 final class WindowFactory extends SurfaceFactory

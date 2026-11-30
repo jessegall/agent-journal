@@ -146,7 +146,8 @@ router.on('finish', (event: CustomEvent<{ visit: ActiveVisit }>) => {
         return;
     }
 
-    const next = new Map(revealed.value);
+    // A whole page's answer replaces what earlier reads of single props revealed, which belonged to the page before.
+    const next = answered.props.includes(EVERY_PROP) ? new Map<string, VisitScope>() : new Map(revealed.value);
     answered.props.forEach((prop) => next.set(prop, answered));
     revealed.value = next;
 });

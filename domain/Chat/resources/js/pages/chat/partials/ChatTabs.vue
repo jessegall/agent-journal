@@ -7,7 +7,6 @@ import Icon from "@library/Icon";
 import IconButton from "@library/IconButton";
 import Toast from "@library/Toast";
 import { useAppContext } from "@library/appContext";
-import { useHostProp } from "@library/hostProp";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
 import { agentStateOf } from "../../../sessionLooks";
@@ -15,7 +14,7 @@ import { useOpenChats } from "../../../composables/useOpenChats";
 import ChatLayoutPicker from "./ChatLayoutPicker.vue";
 import ConversationMenu from "./ConversationMenu.vue";
 import { onChatChoiceRequest, onNewChatRequest } from "../../../composables/useChatBarAsks";
-import { chooseHomeChat } from "../../../chatChoice";
+import { chooseChat } from "../../../chatChoice";
 import NewChatDialog from "./NewChatDialog.vue";
 
 /**
@@ -58,10 +57,9 @@ function tabId(agent: AgentOptionData): string {
 }
 
 // Choosing a chat reads only the chat window and this bar again, and only the chosen chat's conversation.
-const barProp = useHostProp();
 
 function chooseById(agentId: string, sessionId: string | null): void {
-  chooseHomeChat(barProp, agentId, sessionId);
+  chooseChat(agentId, sessionId);
 }
 
 function choose(agent: AgentOptionData): void {
