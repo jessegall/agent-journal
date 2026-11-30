@@ -82,6 +82,14 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, Readable
         return self::query()->ofRun($runId)->first();
     }
 
+    /**
+     * The actor's newest numbered output, in whichever project it ran.
+     */
+    public static function findNewestOfActor(string $actorId): self|null
+    {
+        return self::query()->withoutGlobalScopes()->ofActor($actorId)->newestNumberFirst()->first();
+    }
+
     public static function findByNumber(int $number): self|null
     {
         return self::query()->numbered($number)->first();
@@ -98,6 +106,24 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, Readable
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofActor(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestNumberFirst(Builder $query): void
+    {
+        $query->orderByDesc('number');
+    }
 
     /**
      * @param  Builder<self>  $query

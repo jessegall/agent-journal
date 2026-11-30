@@ -11,6 +11,7 @@ use App\Models\CommandRules\CommandReceipt;
 use App\Models\Drivers\DriverRequest;
 use App\Models\Hosts\HostInstruction;
 use App\Models\Projects\Host;
+use App\Models\Runs\ProcessOutput;
 use App\Models\Runs\RunOutcome;
 use App\Models\Sessions\SessionProcess;
 use App\Models\Sessions\SessionRequest;
@@ -36,12 +37,16 @@ enum ScenarioFact: string
     case RelayHeartbeat = 'relay-heartbeat';
     case InstructionsAnswered = 'instructions-answered';
     case OutputRead = 'output-read';
+    // The agent's command went on past its wait under an output number.
+    case OutputNumbered = 'output-numbered';
+    // The agent's newest numbered output ended, run to its end or stopped.
+    case OutputEnded = 'output-ended';
 
     public function isAboutSession(): bool
     {
         return match ($this) {
             self::Answering, self::TurnEnded, self::Interrupted, self::Stopped, self::StartRefused,
-            self::OutputRead => true,
+            self::OutputRead, self::OutputNumbered, self::OutputEnded => true,
             default => false,
         };
     }
@@ -74,6 +79,8 @@ enum ScenarioFact: string
             self::RelayHeartbeat => $run->hasRelayHeartbeat(),
             self::InstructionsAnswered => HostInstruction::hasAnsweredAllSince($run->startedAt),
             self::OutputRead => $this->hasReadEndedOutput($run->lastAgent()->id),
+            self::OutputNumbered => ProcessOutput::findNewestOfActor($run->lastAgent()->id) !== null,
+            self::OutputEnded => RunOutcome::resolveNewestNumberedOfActor($run->lastAgent()->id) !== null,
         };
     }
 

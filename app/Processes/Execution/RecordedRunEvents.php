@@ -150,6 +150,14 @@ final class RecordedRunEvents implements RunEvents
             return;
         }
 
+        // A stop asked of the run is its intent: the run that then ends, whatever its root's status, ended stopped.
+        if ($this->run->isStopRequested()) {
+            $this->run->markStopped((string) $this->run->stop_reason);
+            $this->outcomes->record($this->run, RunLogicalResult::Stopped, RunResultSource::Signed);
+
+            return;
+        }
+
         $this->outcomes->record($this->run, RunLogicalResult::ofRootStatus($rootStatus), RunResultSource::Signed);
     }
 

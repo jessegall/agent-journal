@@ -394,6 +394,14 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     }
 
     /**
+     * Whether someone asked the run to stop, from its page or as its agent's stop.
+     */
+    public function isStopRequested(): bool
+    {
+        return $this->stop_requested_at !== null;
+    }
+
+    /**
      * Whether the actor is the run's responsible actor or the user its request entitled to the outcome.
      */
     public function hasOutcomeFor(ActorReference $actor): bool

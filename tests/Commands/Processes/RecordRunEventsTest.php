@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Tests\Commands\Processes;
 
 use App\Bus\Contracts\CommandBus;
+use App\Models\Runs\RunOutcome;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
+use App\Processes\Commands\StopProcessRun\StopProcessRunCommand;
+use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\RunEventType;
+use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Values\PartKey;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -34,5 +38,26 @@ final class RecordRunEventsTest extends TestCase
         ));
 
         $this->assertNotNull($run->refresh()->heartbeat_at);
+    }
+
+    public function test_a_run_asked_to_stop_that_then_ends_ended_stopped_whatever_its_status(): void
+    {
+        $run = $this->journal->owner()->agent('Runner')->actAs('Runner')
+            ->processRun('Build', 'go build ./...')
+            ->runningPart('Build', new PartKey(1, 1, 'go'))
+            ->processRunCalled('Build');
+        $run->consumeFor('runner-key', (string) config('app.key'));
+        $bus = $this->app->make(CommandBus::class);
+        $bus->run(new StopProcessRunCommand($run->id, 'not needed'));
+
+        $bus->run(new RecordRunEventsCommand(
+            $run->id,
+            json_encode(['events' => [['sequence' => 1, 'type' => RunEventType::RunFinished->value, 'code' => 2]]], JSON_THROW_ON_ERROR),
+        ));
+
+        $this->assertSame(
+            [LifecycleStatus::Stopped, RunLogicalResult::Stopped],
+            [$run->refresh()->lifecycle, RunOutcome::query()->where('run_id', $run->id)->sole()->result],
+        );
     }
 }

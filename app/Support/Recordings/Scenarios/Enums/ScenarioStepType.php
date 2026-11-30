@@ -18,6 +18,8 @@ enum ScenarioStepType: string
     case Interrupt = 'interrupt';
     case ReleaseHold = 'release-hold';
     case Stop = 'stop';
+    // Stops the agent's newest numbered output, the command that went on past its wait, as a user does from its page.
+    case StopOutput = 'stop-output';
     case ChangeModel = 'change-model';
     case ChangeEffort = 'change-effort';
     case KillAgents = 'kill-agents';
@@ -53,6 +55,7 @@ enum ScenarioStepType: string
             self::Interrupt,
             self::ReleaseHold,
             self::Stop,
+            self::StopOutput,
             self::ChangeModel,
             self::ChangeEffort,
             self::SignIn,
@@ -120,7 +123,7 @@ enum ScenarioStepType: string
                 'agent',
                 'model',
             ],
-            self::Interrupt, self::ReleaseHold, self::Stop => ['agent'],
+            self::Interrupt, self::ReleaseHold, self::Stop, self::StopOutput => ['agent'],
             self::ChangeModel => [
                 'agent',
                 'model',

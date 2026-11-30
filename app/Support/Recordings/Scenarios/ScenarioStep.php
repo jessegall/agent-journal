@@ -25,6 +25,8 @@ use App\Hosts\Commands\ReadFolderUse\ReadFolderUseCommand;
 use App\Hosts\Commands\RemoveHostFolder\RemoveHostFolderCommand;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
+use App\Models\Runs\ProcessOutput;
+use App\Processes\Commands\StopProcessRun\StopProcessRunCommand;
 use App\Projects\Commands\RequestProjectRead\RequestProjectReadCommand;
 use App\Projects\Enums\ProjectReadType;
 use App\Sessions\Commands\ResumeAgent\ResumeAgentCommand;
@@ -169,6 +171,11 @@ final class ScenarioStep extends Data
                 'the scenario goes on after its interrupt',
             ),
             ScenarioStepType::Stop => new StopAgentCommand($agent->id, (string) $agent->current_session_id, $key),
+            ScenarioStepType::StopOutput => new StopProcessRunCommand(
+                ProcessOutput::findNewestOfActor($agent->id)?->process_run_id
+                    ?? throw ScenarioInvalid::at($run->scenario->name, $run->stepIndex(), '(stop-output) finds no output'),
+                'the scenario stops its numbered output',
+            ),
             ScenarioStepType::ChangeModel => new ChangeAgentModelCommand(
                 $agent->id,
                 (string) $agent->current_session_id,

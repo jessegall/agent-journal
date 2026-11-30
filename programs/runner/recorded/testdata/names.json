@@ -9,5 +9,7 @@
     "auth-status": "claude-code/auth-status",
     "login-status": "codex/login-status",
     "claude-code-container-output-handover": "claude-code/container-output-handover",
-    "codex-container-output-handover": "codex/container-output-handover"
+    "codex-container-output-handover": "codex/container-output-handover",
+    "claude-code-numbered-output-stop": "claude-code/numbered-output-stop",
+    "codex-numbered-output-stop": "codex/numbered-output-stop"
 }
