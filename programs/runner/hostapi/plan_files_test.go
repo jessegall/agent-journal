@@ -1,6 +1,9 @@
 package hostapi
 
 import (
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
 	"errors"
 	"os"
 	"path/filepath"
@@ -62,6 +65,25 @@ func TestATemplateFileHasItsPlaceholdersFilledAndAHandedFileIsWrittenAsItIs(t *t
 	wanted := `{"command":"/bin/journal-hook a-program ` + folder + `/hook-replies.json"}`
 	if string(settings) != wanted || string(skill) != "Write {folder:files} as it is." {
 		t.Fatalf("the template was %q and the handed file %q", settings, skill)
+	}
+}
+
+func TestADigestPlaceholderHashesItsTextAfterItsPlaceholdersAreFilled(t *testing.T) {
+	state := t.TempDir()
+	identity := base64.StdEncoding.EncodeToString([]byte("{host:HOOK_COMMAND} {folder:files}/hook-replies.json"))
+	plan := OpenPlan{SpoolBytes: 1 << 20, DrainMs: 5000, ExitLogLines: 20, ExitLogBytes: 4096, Files: []PlanFile{
+		{Name: "config.toml", Content: `trusted_hash = "sha256:{sha256:` + identity + `}"`, Template: true},
+	}}
+
+	if _, err := writePlanFiles(state, "p1", plan, map[string]string{"HOOK_COMMAND": "/bin/journal-hook"}); err != nil {
+		t.Fatal(err)
+	}
+
+	folder := filepath.Join(state, "processes", "p1", "files")
+	config, _ := os.ReadFile(filepath.Join(folder, "config.toml"))
+	digest := sha256.Sum256([]byte("/bin/journal-hook " + folder + "/hook-replies.json"))
+	if string(config) != `trusted_hash = "sha256:`+hex.EncodeToString(digest[:])+`"` {
+		t.Fatalf("the digest was not taken over the filled text: %q", config)
 	}
 }
 

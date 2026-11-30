@@ -94,7 +94,7 @@ final readonly class CodexHomeFiles implements PlanPart
 
     /**
      * The [hooks.state] tables that mark each hook trusted, hashed the way Codex hashes a command hook's identity, so
-     * the hooks run without a trust prompt.
+     * the hooks run without a trust prompt. The host takes the digest once it has filled the command's placeholders.
      */
     private static function trustTables(string $hookFile, string $command): string
     {
@@ -112,14 +112,14 @@ final readonly class CodexHomeFiles implements PlanPart
                 ]],
             ];
 
-            $digest = hash('sha256', json_encode($identity, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+            $encodedIdentity = base64_encode(json_encode($identity, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
             $name = json_encode("{$hookFile}:{$key}:0:0", JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
 
             $tables .= <<<TOML
 
                 [hooks.state.{$name}]
                 enabled = true
-                trusted_hash = "sha256:{$digest}"
+                trusted_hash = "sha256:{sha256:{$encodedIdentity}}"
 
                 TOML;
         }

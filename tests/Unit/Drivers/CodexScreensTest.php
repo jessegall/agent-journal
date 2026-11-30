@@ -82,6 +82,21 @@ final class CodexScreensTest extends TestCase
         );
     }
 
+    public function test_an_empty_composer_over_a_footer_whose_long_folder_wraps_reads_as_ready(): void
+    {
+        // As Codex 0.172.0 draws it in a long working folder: the status line wraps onto a second indented row.
+        $wrapped = $this->frame([
+            '',
+            '› Ask Codex to do anything',
+            '',
+            '  GPT-6-Luna low · /private/var/folders/xx/project-folder-of-a-long-name/project/.journal/',
+            '  sessions/01aaaaaaaaaaaaaaaaaaaaaaaa/start · Check pending journal work',
+            '  ← for agents · ? for shortcuts                                         ⚠ 2 warnings · f2 to view',
+        ], 300, cursorRow: 1, cursorColumn: 2);
+
+        $this->journal->assertResult(ScreenType::PromptReady, $this->readingOf($wrapped)->type);
+    }
+
     private function readingOf(HostFramePayload $frame): ScreenReading
     {
         $layout = $this->journal->driverProfile(DefaultDrivers::CODEX)->layout();

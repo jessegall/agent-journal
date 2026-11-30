@@ -47,9 +47,11 @@ final readonly class CodexComposer implements ScreenRegion
             return null;
         }
 
-        $belowFooter = array_slice($frame->rows, $cursor + self::FOOTER_ROWS + 1);
+        // Below the composer only Codex's footer follows, every row of it indented; its status line wraps onto more
+        // rows when the working folder is long, so the footer has no fixed height.
+        $belowCursor = array_slice($frame->rows, $cursor + 1);
 
-        if (array_any($belowFooter, fn (string $line) => ! new ScreenRow($line)->isBlank())) {
+        if (array_any($belowCursor, fn (string $line) => ! self::isFooterRow(new ScreenRow($line)))) {
             return null;
         }
 
@@ -66,5 +68,10 @@ final readonly class CodexComposer implements ScreenRegion
         }
 
         return null;
+    }
+
+    private static function isFooterRow(ScreenRow $line): bool
+    {
+        return $line->isBlank() || $line->startsWith(self::INDENT);
     }
 }

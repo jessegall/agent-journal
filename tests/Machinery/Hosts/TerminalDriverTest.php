@@ -249,6 +249,81 @@ final class TerminalDriverTest extends TestCase
         );
     }
 
+    public function test_an_enter_the_host_refused_goes_again_on_the_pasted_prompt_and_the_prompt_is_not_pasted_twice(): void
+    {
+        $driver = $this->drivenTerminal();
+        $rule = str_repeat('─', 40);
+        $this->handle($driver->onOutput($this->entryOf(['', $rule, '❯ ', $rule], 2, 1_000)));
+        $this->handle($driver->onRequest($this->claim('deliver-1', DriverOperation::Deliver, 'hello')));
+        $this->handle($driver->onOutput($this->entryOf(['', $rule, '❯ hello', $rule], 7, 1_100)));
+        $this->handle($driver->onOutput($this->entryOf(['', $rule, '❯ hello', $rule], 7, 1_400)));
+
+        // The host refuses the first Enter as the rows moved; the prompt stays in the composer.
+        $this->handle($driver->onAnswer(new HostInstruction()->forceFill([
+            'type' => HostInstructionType::WriteKeys,
+            'status' => HostInstructionStatus::Refused,
+            'driver_request_id' => 'deliver-1',
+            'step' => 'enter-1',
+        ])));
+
+        foreach ([1_500, 1_800] as $captured) {
+            $this->handle($driver->onOutput($this->entryOf(['', $rule, '❯ hello', $rule], 7, $captured)));
+        }
+
+        $this->journal->assertResult(
+            ['paste', 'enter-1', 'enter-2'],
+            array_map(fn (SendHostKeysCommand $keys) => $keys->source->step, $this->keysOf('deliver-1')),
+        );
+    }
+
+    public function test_a_later_enter_the_host_refused_after_one_went_in_leaves_the_turn_to_start_from_the_screen(): void
+    {
+        $driver = $this->drivenTerminal();
+        $rule = str_repeat('─', 40);
+        $this->handle($driver->onOutput($this->entryOf(['', $rule, '❯ ', $rule], 2, 1_000)));
+        $this->handle($driver->onRequest($this->claim('deliver-1', DriverOperation::Deliver, 'hello')));
+        $this->handle($driver->onOutput($this->entryOf(['', $rule, '❯ hello', $rule], 7, 1_100)));
+        $this->handle($driver->onOutput($this->entryOf(['', $rule, '❯ hello', $rule], 7, 1_400)));
+        $this->handle($driver->onAnswer($this->keyAnswer('enter-1', HostInstructionStatus::Done)));
+
+        // The composer still shows the line, so Enter goes again; the host refuses it as the program redraws.
+        $this->handle($driver->onOutput($this->entryOf(['', $rule, '❯ hello', $rule], 7, 3_600)));
+        $this->handle($driver->onAnswer($this->keyAnswer('enter-2', HostInstructionStatus::Refused)));
+        $this->handle($driver->onOutput($this->entryOf(['', $rule, '❯ ', $rule], 2, 3_900)));
+
+        $this->journal->assertResult(
+            [['paste', 'enter-1', 'enter-2'], true, false],
+            [
+                array_map(fn (SendHostKeysCommand $keys) => $keys->source->step, $this->keysOf('deliver-1')),
+                $this->isApplying('deliver-1'),
+                $this->hasReported('deliver-1', RequestProgress::DeliveryUncertain),
+            ],
+        );
+    }
+
+    public function test_a_pasted_prompt_whose_echo_keeps_moving_past_the_echo_wait_gets_enter_once_it_is_still(): void
+    {
+        $driver = $this->drivenTerminal();
+        $rule = str_repeat('─', 40);
+        $this->handle($driver->onOutput($this->entryOf(['', $rule, '❯ ', $rule], 2, 1_000)));
+        $this->handle($driver->onRequest($this->claim('deliver-1', DriverOperation::Deliver, 'hello')));
+
+        // The program redraws the composer for longer than the echo wait, as Codex does while its servers start.
+        foreach (range(1_100, 8_100, 500) as $captured) {
+            $this->handle($driver->onOutput($this->entryOf(['', $rule, '❯ hello', $rule], 7, $captured, 50)));
+        }
+
+        $this->handle($driver->onOutput($this->entryOf(['', $rule, '❯ hello', $rule], 7, 8_600)));
+
+        $this->journal->assertResult(
+            [['paste', 'enter-1'], false],
+            [
+                array_map(fn (SendHostKeysCommand $keys) => $keys->source->step, $this->keysOf('deliver-1')),
+                $this->hasReported('deliver-1', RequestProgress::DeliveryUncertain),
+            ],
+        );
+    }
+
     public function test_a_writer_holding_the_composer_gets_its_keys_typed_and_no_prompt_of_the_journal_goes_in(): void
     {
         $driver = $this->drivenTerminal();
@@ -604,7 +679,7 @@ final class TerminalDriverTest extends TestCase
     /**
      * @param  list<string>  $rows
      */
-    private function entryOf(array $rows, int $cursorColumn, int $captured): FeedEntry
+    private function entryOf(array $rows, int $cursorColumn, int $captured, int $unchangedMs = 400): FeedEntry
     {
         $frame = [
             'rows' => $rows,
@@ -613,10 +688,20 @@ final class TerminalDriverTest extends TestCase
             'columns' => 40,
             'buffer' => 'normal',
             'captured' => $captured,
-            'unchanged_ms' => array_fill(0, count($rows), 400),
+            'unchanged_ms' => array_fill(0, count($rows), $unchangedMs),
         ];
 
         return FeedEntry::of('frames', '1-0', ['frame' => json_encode($frame, JSON_THROW_ON_ERROR)]);
+    }
+
+    private function keyAnswer(string $step, HostInstructionStatus $status): HostInstruction
+    {
+        return new HostInstruction()->forceFill([
+            'type' => HostInstructionType::WriteKeys,
+            'status' => $status,
+            'driver_request_id' => 'deliver-1',
+            'step' => $step,
+        ]);
     }
 
     private function claim(string $id, DriverOperation $operation, string|null $message = null): ClaimedRequest

@@ -11,14 +11,19 @@ import (
 const mostPrograms = 8
 
 // Program is one program the journal's list asks the installer to seal: its official install found by Executable on
-// the machine's PATH, the Build it must report when run with Check, and the HostName plans call it by.
+// the machine's PATH, the Build it must report when run with Check, the HostName plans call it by, and the Companions
+// its install keeps beside the executable and runs from there.
 type Program struct {
 	Name       string   `json:"name"`
 	Executable string   `json:"executable"`
 	Build      string   `json:"build"`
 	Check      []string `json:"check"`
 	HostName   string   `json:"host_name"`
+	Companions []string `json:"companions"`
 }
+
+// mostCompanions bounds how many companions one program may bring beside its executable.
+const mostCompanions = 4
 
 // ProgramList is the list the journal serves at releases/current/programs.json.
 type ProgramList struct {
@@ -78,6 +83,14 @@ func checkProgram(program Program) error {
 	for _, argument := range program.Check {
 		if !programCheck.MatchString(argument) {
 			return fmt.Errorf("its check argument %q is not a plain word", argument)
+		}
+	}
+	if len(program.Companions) > mostCompanions {
+		return fmt.Errorf("it names more than %d companions", mostCompanions)
+	}
+	for _, companion := range program.Companions {
+		if !programExecutable.MatchString(companion) || companion == program.Executable {
+			return fmt.Errorf("its companion %q is not a plain file name of its own", companion)
 		}
 	}
 

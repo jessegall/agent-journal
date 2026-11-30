@@ -127,14 +127,19 @@ final class CodexProfileTest extends TestCase
 
         $files = $this->profile()->startPlan($start)->files;
         $config = $files[1]->content;
+        // The host hashes each identity once it has filled the placeholders the hook command holds.
+        preg_match('/trusted_hash = "sha256:\{sha256:([^}]+)\}"/', $config, $hashed);
+        $identity = json_decode(base64_decode($hashed[1], true), true, flags: JSON_THROW_ON_ERROR);
+        $hooks = json_decode($files[0]->content, true, flags: JSON_THROW_ON_ERROR);
 
         $this->journal->assertResult(
-            ['hooks.json', 'config.toml', 6, true],
+            ['hooks.json', 'config.toml', 6, true, $hooks['hooks']['SessionStart'][0]['hooks'][0]['command']],
             [
                 $files[0]->name,
                 $files[1]->name,
-                substr_count($config, 'trusted_hash = "sha256:'),
+                substr_count($config, 'trusted_hash = "sha256:{sha256:'),
                 str_contains($files[0]->content, '/opt/journal/bin/hook codex'),
+                $identity['hooks'][0]['command'],
             ],
         );
     }

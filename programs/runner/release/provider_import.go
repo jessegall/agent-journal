@@ -36,46 +36,65 @@ type ProviderImport struct {
 func importProviders(programs []Program, searchPath string) ProviderImport {
 	imported := ProviderImport{}
 	for _, program := range programs {
-		artifact, err := importProvider(program, searchPath)
+		artifacts, err := importProvider(program, searchPath)
 		if err != nil {
 			imported.Off = append(imported.Off, ProviderOff{Name: program.Name, Reason: err.Error()})
 			continue
 		}
-		imported.Artifacts = append(imported.Artifacts, artifact)
+		imported.Artifacts = append(imported.Artifacts, artifacts...)
 	}
 
 	return imported
 }
 
-func importProvider(provider Program, searchPath string) (host.Artifact, error) {
+// importProvider is the provider's executable and each companion its official install keeps beside it.
+func importProvider(provider Program, searchPath string) ([]host.Artifact, error) {
 	program := provider.Executable
 	found, err := findProgram(program, searchPath)
 	if err != nil {
-		return host.Artifact{}, err
+		return nil, err
 	}
 	resolved, err := filepath.EvalSymlinks(found)
 	if err != nil {
-		return host.Artifact{}, err
+		return nil, err
 	}
 	if isNodeScript(resolved) {
-		return host.Artifact{}, fmt.Errorf("the official %s on the PATH (%s) is the npm package's script, not the "+
+		return nil, fmt.Errorf("the official %s on the PATH (%s) is the npm package's script, not the "+
 			"native program: install the native build of %s, then install again", program, resolved, provider.Name)
 	}
 	reported, err := exec.Command(resolved, provider.Check...).Output()
 	if err != nil {
-		return host.Artifact{}, fmt.Errorf("the official %s (%s) did not report its build: %w", program, resolved, err)
+		return nil, fmt.Errorf("the official %s (%s) did not report its build: %w", program, resolved, err)
 	}
 	// A provider names its build as one word of what it reports, whatever else it prints around it.
 	if !slices.Contains(strings.Fields(string(reported)), provider.Build) {
-		return host.Artifact{}, fmt.Errorf("%s build %q is not the pinned build %s: refused before any work",
+		return nil, fmt.Errorf("%s build %q is not the pinned build %s: refused before any work",
 			program, strings.TrimSpace(string(reported)), provider.Build)
 	}
-	measured, err := measure(resolved)
+	executable, err := sealedProgram(program, resolved)
+	if err != nil {
+		return nil, err
+	}
+	artifacts := []host.Artifact{executable}
+	for _, companion := range provider.Companions {
+		artifact, err := sealedProgram(companion, filepath.Join(filepath.Dir(resolved), companion))
+		if err != nil {
+			return nil, fmt.Errorf("the official %s install (%s) lacks %s beside it: %w", program, resolved, companion, err)
+		}
+		artifacts = append(artifacts, artifact)
+	}
+
+	return artifacts, nil
+}
+
+// sealedProgram is one executable of an official install, measured, to be sealed into the installation's bin.
+func sealedProgram(name, path string) (host.Artifact, error) {
+	measured, err := measure(path)
 	if err != nil {
 		return host.Artifact{}, err
 	}
 
-	return host.Artifact{Name: "bin/" + program, Source: resolved, SHA256: measured.SHA256, Executable: true}, nil
+	return host.Artifact{Name: "bin/" + name, Source: path, SHA256: measured.SHA256, Executable: true}, nil
 }
 
 // findProgram is the first executable of the name in the folders of the search path.

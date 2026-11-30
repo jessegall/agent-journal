@@ -434,6 +434,7 @@ final class OpenAgentRuntimeTest extends TestCase
                 'images/drivers/example.svg',
                 MarkTone::CurrentColor,
                 SignInCodeDirection::Outgoing,
+                [],
             ),
             DefaultDrivers::CLAUDE_CODE,
         );
@@ -513,6 +514,7 @@ final class OpenAgentRuntimeTest extends TestCase
                 'images/drivers/example.svg',
                 MarkTone::CurrentColor,
                 SignInCodeDirection::Outgoing,
+                [],
             ),
             DefaultDrivers::CLAUDE_CODE,
         );

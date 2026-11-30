@@ -92,6 +92,11 @@ final class TerminalDriver implements ProcessDriver
     private const string PASTE_STEP = 'paste';
 
     /**
+     * The step of each Enter for a pasted prompt, numbered after it.
+     */
+    private const string ENTER_STEP = 'enter-';
+
+    /**
      * How long the echo of a paste must hold still before its Enter, so the Enter never lands in the paste's read.
      */
     private const int ECHO_QUIET_MS = 150;
@@ -145,6 +150,11 @@ final class TerminalDriver implements ProcessDriver
     private int|null $stageAt = null;
 
     private int $enters = 0;
+
+    /**
+     * Whether an Enter of the delivery went in: a later one the host refuses then leaves no paste behind.
+     */
+    private bool $isEnterWritten = false;
 
     private int $keyInstructions = 0;
 
@@ -299,10 +309,19 @@ final class TerminalDriver implements ProcessDriver
      */
     public function onAnswer(HostInstruction $instruction): DriverActions
     {
-        $isRefusedKeys = $instruction->type === HostInstructionType::WriteKeys
-            && $instruction->status === HostInstructionStatus::Refused;
+        $isKeys = $instruction->type === HostInstructionType::WriteKeys;
+        $isEnter = $isKeys && $instruction->step !== null && str_starts_with($instruction->step, self::ENTER_STEP);
+        $isOwnEnter = $isEnter && in_array(
+            $instruction->driver_request_id,
+            [$this->delivery?->requestId, $this->turn?->requestId],
+            true,
+        );
 
-        if (! $isRefusedKeys) {
+        if ($isOwnEnter && $instruction->status === HostInstructionStatus::Done) {
+            $this->isEnterWritten = true;
+        }
+
+        if (! $isKeys || $instruction->status !== HostInstructionStatus::Refused) {
             return DriverActions::none();
         }
 
@@ -312,8 +331,24 @@ final class TerminalDriver implements ProcessDriver
 
         $recovery = DriverActions::none();
 
+        // An earlier Enter went in, so the prompt was taken: the screen tells when its turn starts and ends.
+        if ($isOwnEnter && $this->isEnterWritten) {
+            return DriverActions::of($this->snapshot());
+        }
+
+        // A redraw may have read as the turn's start before the refusal came: the turn was never sent.
+        if ($isEnter && $this->turn !== null && $instruction->driver_request_id === $this->turn->requestId) {
+            $this->delivery = $this->turn;
+            $this->turn = null;
+        }
+
         if ($this->delivery !== null && $instruction->driver_request_id === $this->delivery->requestId) {
-            if ($this->awaitsRecoveredEcho) {
+            // A refused Enter leaves the paste in the composer: its echo is looked for again, then Enter goes anew.
+            if ($isEnter && $this->enters <= $this->limits->unsentEnters) {
+                $this->stage = DeliveryStage::Pasted;
+                $this->stageAt = null;
+                $this->awaitsRecoveredEcho = true;
+            } elseif ($this->awaitsRecoveredEcho || $isEnter) {
                 $recovery = $this->uncertain($this->delivery);
             } else {
                 $this->waiting = [
@@ -667,6 +702,7 @@ final class TerminalDriver implements ProcessDriver
         $this->delivery = $request;
         $this->onStage(DeliveryStage::Pasted, $composer, $frame);
         $this->enters = 0;
+        $this->isEnterWritten = false;
 
         return DriverActions::of($this->keys($pasted, $composer, $frame, $this->sourceOf($request, self::PASTE_STEP)));
     }
@@ -681,18 +717,17 @@ final class TerminalDriver implements ProcessDriver
         $waited = $frame->captured - ($this->stageAt ??= $frame->captured);
 
         if ($this->stage === DeliveryStage::Pasted) {
-            if (
-                $composer !== null
-                && $this->hasPasteEcho($request, $composer, $frame)
-                && self::isQuiet($composer, $frame)
-            ) {
-                $this->enters = 0;
+            $hasEcho = $composer !== null && $this->hasPasteEcho($request, $composer, $frame);
+
+            if ($hasEcho && self::isQuiet($composer, $frame)) {
                 $this->awaitsRecoveredEcho = false;
 
                 return $this->pressEnter($request, $composer, $frame);
             }
 
-            if ($waited > $this->limits->echoWaitMs) {
+            // An echo that shows but still moves has arrived: the program is busy redrawing, as Codex is while its
+            // servers start, so it waits as long as a start may take to be ready.
+            if ($waited > ($hasEcho ? $this->limits->readyWaitMs : $this->limits->echoWaitMs)) {
                 return $this->uncertain($request);
             }
 
@@ -739,7 +774,7 @@ final class TerminalDriver implements ProcessDriver
     {
         $this->enters++;
         $this->onStage(DeliveryStage::Entered, $composer, $frame);
-        $source = $this->sourceOf($request, "enter-{$this->enters}");
+        $source = $this->sourceOf($request, self::ENTER_STEP.$this->enters);
 
         return DriverActions::of($this->keys(NavigationKey::Enter->bytes(), $composer, $frame, $source));
     }

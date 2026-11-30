@@ -25,6 +25,7 @@ final class DriverInstallListTest extends TestCase
                 'build' => $this->app->make(PinnedBuilds::class)->versionOf('claude-code'),
                 'check' => ['--version'],
                 'host_name' => 'CLAUDE_CODE_EXECUTABLE',
+                'companions' => [],
             ],
             [
                 'name' => 'codex',
@@ -32,6 +33,7 @@ final class DriverInstallListTest extends TestCase
                 'build' => $this->app->make(PinnedBuilds::class)->versionOf('codex'),
                 'check' => ['--version'],
                 'host_name' => 'CODEX_EXECUTABLE',
+                'companions' => ['codex-code-mode-host'],
             ],
         ], $drivers);
     }

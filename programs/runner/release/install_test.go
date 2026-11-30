@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 
@@ -141,5 +142,35 @@ func writeProgram(t *testing.T, folder, name, reported string) {
 	script := "#!/bin/sh\nprintf '%s' '" + strings.ReplaceAll(reported, "'", "'\\''") + "'\n"
 	if err := os.WriteFile(filepath.Join(folder, name), []byte(script), 0o755); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestAProgramsCompanionsAreSealedFromBesideItsResolvedInstallAndAMissingOneLeavesItOff(t *testing.T) {
+	reported := recorded.MustProbe(t, "version").Printed(os.Getenv)
+	program := agentProgram()
+	program.Build = strings.Fields(reported)[0]
+	program.Companions = []string{"first-host"}
+	install, path := t.TempDir(), t.TempDir()
+	writeProgram(t, install, program.Executable, reported)
+	writeProgram(t, install, "first-host", "")
+	if err := os.Symlink(filepath.Join(install, program.Executable), filepath.Join(path, program.Executable)); err != nil {
+		t.Fatal(err)
+	}
+
+	imported := importProviders([]Program{program}, path)
+	if err := os.Remove(filepath.Join(install, "first-host")); err != nil {
+		t.Fatal(err)
+	}
+	missing := importProviders([]Program{program}, path)
+
+	names := []string{}
+	for _, artifact := range imported.Artifacts {
+		names = append(names, artifact.Name)
+	}
+	if !slices.Equal(names, []string{"bin/first", "bin/first-host"}) || len(imported.Off) != 0 {
+		t.Fatalf("the companion was not sealed beside its program: %v %v", names, imported.Off)
+	}
+	if len(missing.Artifacts) != 0 || len(missing.Off) != 1 || !strings.Contains(missing.Off[0].Reason, "lacks first-host") {
+		t.Fatalf("an install without its companion was not left off: %+v", missing)
 	}
 }
