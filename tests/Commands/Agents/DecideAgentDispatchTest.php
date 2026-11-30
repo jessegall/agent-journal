@@ -24,8 +24,8 @@ use App\Values\ProfileKey;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Str;
+use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
@@ -36,7 +36,12 @@ use Tests\TestCase;
 #[TestsCommand(DecideAgentDispatchCommand::class)]
 final class DecideAgentDispatchTest extends TestCase
 {
-    use RefreshHookDatabase;
+    use CommitsHookRows;
+
+    /**
+     * None by name: what the test committed is emptied when it ends.
+     */
+    private const array TABLES = [];
 
     public function test_a_refused_request_starts_nothing_and_is_decided_once(): void
     {
@@ -53,7 +58,8 @@ final class DecideAgentDispatchTest extends TestCase
 
     public function test_an_approved_subagent_cannot_send_to_its_unassigned_parents_inbox(): void
     {
-        $journal = $this->journal->owner()->installProfiles()->enrollContainedHost('Box', [base_path()]);
+        $journal = $this->journal->owner()->installProfiles()->enrollContainedHost('Box', [base_path()])
+            ->chooseActiveAccount('claude-code', 'Work', '/journal/accounts/work');
         $parent = $journal->signedStart('Main', project: new NoProject());
         $inbox = $journal->inboxes()->personal($journal->actorCalled('Main'));
         $members = $inbox->members()->count();

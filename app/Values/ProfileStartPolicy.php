@@ -11,6 +11,7 @@ use App\Profiles\Values\ProfileProvenance;
 use App\Sessions\Values\ExecutionPolicy;
 use App\Sessions\Values\StartPolicy;
 use App\Sessions\Values\StopConditions;
+use App\Support\AgentImage;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -44,15 +45,20 @@ final class ProfileStartPolicy extends Data
     ) {}
 
     /**
-     * The global defaults of the type for a preferred driver: every policy field from the defaults.
+     * The global defaults of the type for a preferred driver: every policy field from the defaults, a required
+     * container running the journal's agent image.
      */
-    public static function defaultsFor(ProfileBase $type, string|null $preferredDriver, string $configurationDigest): self
-    {
+    public static function defaultsFor(
+        ProfileBase $type,
+        string|null $preferredDriver,
+        string $configurationDigest,
+        AgentImage $image,
+    ): self {
         return new self(
             $preferredDriver,
             $type->defaultAccess(),
             StopConditions::from(['conditions' => $type->defaultStopConditions()]),
-            self::defaultExecution($type),
+            self::defaultExecution($type, $image),
             ProfileProvenance::from([
                 'configuration_digest' => $configurationDigest,
                 'origins' => array_map(fn (string $field) => FieldOrigin::from([
@@ -64,15 +70,14 @@ final class ProfileStartPolicy extends Data
     }
 
     /**
-     * Where a type runs by default: on the protected host, or in a required container of the journal's agent image,
-     * which the host resolves to its verified digest.
+     * Where a type runs by default: on the protected host, or in a required container of the journal's agent image.
      */
-    private static function defaultExecution(ProfileBase $type): ExecutionPolicy
+    private static function defaultExecution(ProfileBase $type, AgentImage $image): ExecutionPolicy
     {
         $mode = $type->defaultExecutionMode();
-        $image = $mode === ExecutionModeType::RequiredContainer ? self::HELPER_IMAGE : null;
+        $reference = $mode === ExecutionModeType::RequiredContainer ? $image->reference : null;
 
-        return new ExecutionPolicy($mode, $image, ExecutionBudgets::defaults(), []);
+        return new ExecutionPolicy($mode, $reference, ExecutionBudgets::defaults(), []);
     }
 
     /**

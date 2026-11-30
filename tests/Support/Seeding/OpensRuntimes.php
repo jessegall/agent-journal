@@ -24,7 +24,6 @@ use App\Projects\Enums\ArrangementType;
 use App\Sessions\AgentRuntimes;
 use App\Sessions\OpenedRuntime;
 use Closure;
-use Illuminate\Contracts\Config\Repository;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Agents\VerifiedTestHostImage;
 use Tests\Support\Agents\TestAgent;
@@ -92,7 +91,7 @@ trait OpensRuntimes
 
         $this->hosts[$name] = $this->asSystem(new EnrollHostCommand($name, $folders, ArrangementType::Contained));
         // A contained host runs the mock agent image, which this journal's image record verifies.
-        $this->app->instance(DockerImageVerifier::class, new VerifiedTestHostImage($this->app->make(Repository::class)));
+        $this->app->instance(DockerImageVerifier::class, new VerifiedTestHostImage($this->app));
 
         return $this;
     }
