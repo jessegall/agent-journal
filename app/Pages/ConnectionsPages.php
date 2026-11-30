@@ -35,6 +35,7 @@ use App\Connections\Enums\FileWindowStatus;
 use App\Connections\IntegrationsEnabledCheck;
 use App\Declarations\Page;
 use App\Http\Components\Component\Component;
+use App\Http\Controllers\Connections\ProjectsController;
 use App\Http\Pages\Connections\Device as DeviceApprovalPageData;
 use App\Http\Pages\Connections\DeviceBuilder as DeviceApprovalPageBuilder;
 use App\Http\Pages\Connections\File as FilePageData;
@@ -49,8 +50,6 @@ use App\Http\Pages\Connections\ProjectBuilder as ProjectPageBuilder;
 use App\Http\Pages\Integrations\Index as IntegrationsPageData;
 use App\Http\Pages\Integrations\IndexBuilder as IntegrationPageBuilder;
 use App\Http\Pages\Integrations\Partials\IntegrationConnectPart;
-use App\Http\Pages\Projects\Index as ProjectsPageData;
-use App\Http\Pages\Projects\IndexBuilder as ProjectsPageBuilder;
 use App\Http\Windows\FileWindow;
 use App\Http\Windows\FileWindowBuilder;
 use App\Http\Windows\ProjectWindow;
@@ -114,9 +113,7 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
                 ->key('projects')
                 ->title('Projects')
                 ->icon(Icon::Project)
-                ->pageType(ProjectsPageData::class)
-                ->pageBuilder(ProjectsPageBuilder::class)
-                ->declaredLayout()
+                ->controller(ProjectsController::class)
                 ->finish()
                 ->at('projects')
                 ->visibleWhen(ConnectionsOwnerCheck::class),
