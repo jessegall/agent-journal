@@ -15,7 +15,7 @@ use Tests\TestCase;
 
 /**
  * A command that went on past its agent's wait under a number asks that agent for a turn once it ends, so an idle
- * agent hears the output ended; a command that ended within the wait asks for nothing, its reply already told it.
+ * agent is told the output ended; a command that ended within the wait asks for nothing, its reply already told it.
  */
 #[TestsMachinery(RequestTurnForEndedOutput::class)]
 final class RequestTurnForEndedOutputTest extends TestCase

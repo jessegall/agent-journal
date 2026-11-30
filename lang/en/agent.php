@@ -139,7 +139,7 @@ return [
         'folder' => 'Your commands run in {folder} now: use absolute paths with your file tools.',
     ],
     'processes' => [
-        'output_ended' => 'Output {number} has ended with the result {result}: read its output to take the result in.',
+        'output_ended' => 'Output {number} has ended with the result {result}: read it with outputs_read and output {number} to take the result in.',
     ],
 
     'messages' => [

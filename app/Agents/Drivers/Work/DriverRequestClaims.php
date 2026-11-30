@@ -22,6 +22,7 @@ use App\Values\AgentText;
 use App\Values\ClaimedRequest;
 use App\Values\StackTarget;
 use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * Hands out the pending requests of the runtimes given in turn per runtime; a session's stop waits until its subagents
@@ -171,7 +172,7 @@ final readonly class DriverRequestClaims
 
                 $request->stage($now);
                 $claim = $request->claimed($runtime, $starts[$runtime->agent_session_id] ?? null, $isBootstrap);
-                $claimed[] = $this->withTurnPrompt($request, $claim);
+                $claimed[] = $this->withTurnPrompt($request, $claim, $runtime);
 
                 if (count($claimed) === $limit) {
                     break;
@@ -208,15 +209,18 @@ final readonly class DriverRequestClaims
     }
 
     /**
-     * A turn request carries the pending-work prompt; the agent's states say what waits, such as an unread message.
+     * A turn request carries what the agent's waiting state asks of it, such as reading an output that ended, as its
+     * prompt; with no such state it carries the pending-work prompt.
      */
-    private function withTurnPrompt(DriverRequest $request, ClaimedRequest $claim): ClaimedRequest
+    private function withTurnPrompt(DriverRequest $request, ClaimedRequest $claim, AgentRuntime $runtime): ClaimedRequest
     {
         if ($request->operation !== DriverOperation::RequestTurn) {
             return $claim;
         }
 
-        return $claim->withMessage($this->texts->render(AgentText::of('core.drivers.pending_work')));
+        $prompt = $this->stackInstruction($runtime)->getOrElse(AgentText::of('core.drivers.pending_work'));
+
+        return $claim->withMessage($this->texts->render($prompt));
     }
 
     private function settledWithoutWork(DriverRequest $request, AgentRuntime $runtime): bool
@@ -232,6 +236,19 @@ final readonly class DriverRequestClaims
         $request->settleWithoutWork();
 
         return true;
+    }
+
+    /**
+     * What the top live state that waits on the agent asks of it, when one does.
+     *
+     * @return Option<AgentText>
+     */
+    private function stackInstruction(AgentRuntime $runtime): Option
+    {
+        $target = new StackTarget($runtime->session->agent_id, $runtime->agent_session_id);
+
+        return AgentStackRow::findActiveAuthorizedFor($target)
+            ->flatMap(fn (AgentStackRow $row) => $this->restorer->restore($row->frames, $row->target)->instruction());
     }
 
     /**
