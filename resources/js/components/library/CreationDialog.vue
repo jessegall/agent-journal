@@ -29,7 +29,12 @@ const props = withDefaults(
     sendLabel: string;
     confirmation: string;
     url: string;
-    fields: readonly { name: string; label: string; multiline?: boolean }[];
+    fields: readonly {
+      name: string;
+      label: string;
+      multiline?: boolean;
+      options?: readonly { value: string; label: string }[];
+    }[];
     noun?: string;
     plainWay?: string;
     guidedWay?: string;
@@ -114,13 +119,25 @@ function send(): void {
         <DraftedBanner :agent="draftedBy" />
       </template>
       <template v-for="field in fields" :key="field.name">
-        <Field
-          v-model="values[field.name]"
-          :label="field.label"
-          :multiline="field.multiline"
-          :error="errors[field.name]"
-          :data-creation-field="field.name"
-        />
+        <template v-if="field.options">
+          <Field :label="field.label" :error="errors[field.name]" :data-creation-field="field.name">
+            <Select
+              :model-value="values[field.name] ?? null"
+              :options="field.options"
+              :placeholder="`Choose a ${field.label.toLowerCase()}`"
+              @update:model-value="(chosen: string | null) => (values[field.name] = chosen ?? '')"
+            />
+          </Field>
+        </template>
+        <template v-else>
+          <Field
+            v-model="values[field.name]"
+            :label="field.label"
+            :multiline="field.multiline"
+            :error="errors[field.name]"
+            :data-creation-field="field.name"
+          />
+        </template>
       </template>
       <template v-if="selected === null && projects.length > 0">
         <Select

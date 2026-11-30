@@ -60,14 +60,13 @@ use Domain\Plans\Http\Controllers\CancelPlanPageController;
 use Domain\Plans\Http\Controllers\CancelPlanReviewPageController;
 use Domain\Plans\Http\Controllers\CreatePlanPageController;
 use Domain\Plans\Http\Controllers\FinishPlanPageController;
+use Domain\Plans\Http\Controllers\PlansController;
 use Domain\Plans\Http\Controllers\ReassignPlanWorkPageController;
 use Domain\Plans\Http\Controllers\RequestPlanChangesPageController;
 use Domain\Plans\Http\Controllers\RequestPlanReviewPageController;
 use Domain\Plans\Http\Controllers\StartPlanController;
 use Domain\Plans\Http\Controllers\SuggestPlanGraphPageController;
 use Domain\Plans\Http\Controllers\UndoPlanGraphPageController;
-use Domain\Plans\Http\Pages\Plans\Index as PlansPageData;
-use Domain\Plans\Http\Pages\Plans\IndexBuilder as PlansPageBuilder;
 use Domain\Plans\Http\Pages\Plans\Partials\PhaseTasksPart;
 use Domain\Plans\Http\Pages\Plans\Partials\PlanWindow;
 use Domain\Plans\Http\Pages\Plans\Phase as PhasePageData;
@@ -265,9 +264,7 @@ final class PlansDomain extends Domain implements
                 ->key('list')
                 ->title('Plans')
                 ->icon(Icon::Plan)
-                ->pageType(PlansPageData::class)
-                ->pageBuilder(PlansPageBuilder::class)
-                ->declaredLayout()
+                ->controller(PlansController::class)
                 ->withWindow(PlansWindow::class, PlansWindowBuilder::class, 'PlansPane.vue')
                 ->finish()
                 ->onHome(20)
