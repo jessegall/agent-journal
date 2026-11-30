@@ -1,0 +1,66 @@
+{
+    "driver": "driver",
+    "driver_version": "sha256:1a094a8699b4a92ce0a09aafb94416e8d49d63a80673abfa3ee108f285db45ea",
+    "profile": "",
+    "mode": "process",
+    "geometry": {
+        "columns": 0,
+        "rows": 0
+    },
+    "recorded_at": "2026-11-30T14:40:36.724468+00:00",
+    "initial_state": {
+        "working_folder": "/workspace",
+        "arguments": [
+            "--select=/projects/00000000000000000000000036",
+            "--",
+            "codex",
+            "exec",
+            "resume",
+            "00000000-0000-4000-8000-000000000001",
+            "--json",
+            "--skip-git-repo-check",
+            "--dangerously-bypass-approvals-and-sandbox",
+            "-m",
+            "gpt-6-luna",
+            "-c",
+            "model_reasoning_effort=low",
+            "-c",
+            "features.multi_agent=false",
+            "-c",
+            "features.multi_agent_mode=false",
+            "-c",
+            "features.multi_agent_v2=false",
+            "-c",
+            "features.multi_agent_v2_dynamic_tools=false",
+            "-c",
+            "features.agent_message_board=false",
+            "-c",
+            "features.runtime_agent_instances=false",
+            "Run exactly: CGO_ENABLED=0 go build -a std"
+        ],
+        "environment_names": [
+            "CODEX_HOME",
+            "HOME",
+            "JOURNAL_ACCOUNTS_ROOT",
+            "JOURNAL_PROFILE",
+            "JOURNAL_PROFILE_REVISION",
+            "JOURNAL_START_REF",
+            "JOURNAL_START_TOKEN",
+            "JOURNAL_URL"
+        ]
+    },
+    "output": [
+        {
+            "offset": 999007000,
+            "stream": "stdout",
+            "bytes": "eyJ0eXBlIjoidGhyZWFkLnN0YXJ0ZWQiLCJ0aHJlYWRfaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEifQp7InR5cGUiOiJpdGVtLmNvbXBsZXRlZCIsIml0ZW0iOnsiaWQiOiJpdGVtXzAiLCJ0eXBlIjoiZXJyb3IiLCJtZXNzYWdlIjoic2tpcHBpbmcgTUNQIHRvb2wgaG9vayBpbiAvZXRjL2NvZGV4L2hvb2tzLmpzb246IFNlc3Npb25FbmQgTUNQIGhvb2tzIGFyZSBub3Qgc3VwcG9ydGVkIn19CnsidHlwZSI6InR1cm4uc3RhcnRlZCJ9CnsidHlwZSI6Iml0ZW0uY29tcGxldGVkIiwiaXRlbSI6eyJpZCI6Iml0ZW1fMSIsInR5cGUiOiJhZ2VudF9tZXNzYWdlIiwidGV4dCI6IknigJlsbCBydW4gdGhhdCBjb21tYW5kIGV4YWN0bHkgYXMgd3JpdHRlbiBpbiB0aGUgd29ya3NwYWNlIGFuZCByZXBvcnQgaXRzIHJlc3VsdC4ifX0KeyJ0eXBlIjoiaXRlbS5zdGFydGVkIiwiaXRlbSI6eyJpZCI6Iml0ZW1fMiIsInR5cGUiOiJjb21tYW5kX2V4ZWN1dGlvbiIsImNvbW1hbmQiOiIvb3B0L2pvdXJuYWwvc2hlbGwvYmFzaCAtbGMgJ0NHT19FTkFCTEVEPTAgZ28gYnVpbGQgLWEgc3RkJyIsImFnZ3JlZ2F0ZWRfb3V0cHV0IjoiIiwiZXhpdF9jb2RlIjpudWxsLCJzdGF0dXMiOiJpbl9wcm9ncmVzcyJ9fQp7InR5cGUiOiJpdGVtLmNvbXBsZXRlZCIsIml0ZW0iOnsiaWQiOiJpdGVtXzMiLCJ0eXBlIjoiYWdlbnRfbWVzc2FnZSIsInRleHQiOiJUaGUgYnVpbGQgaXMgc3RpbGwgcnVubmluZyBhbmQgaGFzbuKAmXQgcHJpbnRlZCBvdXRwdXQgeWV0LiBJ4oCZbSB3YWl0aW5nIGZvciBpdHMgZXhpdCBzdGF0dXMuIn19CnsidHlwZSI6Iml0ZW0uY29tcGxldGVkIiwiaXRlbSI6eyJpZCI6Iml0ZW1fNCIsInR5cGUiOiJhZ2VudF9tZXNzYWdlIiwidGV4dCI6Ikl04oCZcyBzdGlsbCBydW5uaW5nIHdpdGhvdXQgb3V0cHV0OyBJ4oCZbGwgY2hlY2sgb25jZSBtb3JlIGZvciBjb21wbGV0aW9uLiJ9fQp7InR5cGUiOiJpdGVtLmNvbXBsZXRlZCIsIml0ZW0iOnsiaWQiOiJpdGVtXzIiLCJ0eXBlIjoiY29tbWFuZF9leGVjdXRpb24iLCJjb21tYW5kIjoiL29wdC9qb3VybmFsL3NoZWxsL2Jhc2ggLWxjICdDR09fRU5BQkxFRD0wIGdvIGJ1aWxkIC1hIHN0ZCciLCJhZ2dyZWdhdGVkX291dHB1dCI6IlN0aWxsIHJ1bm5pbmcgYXMgb3V0cHV0IDEwLiBZb3UgYXJlIHRvbGQgd2hlbiBpdCBlbmRzOiByZWFkIGl0IHRoZW4gd2l0aCBvdXRwdXRzX3JlYWQgYW5kIG91dHB1dCAxMCwgYW5kIGdvIG9uIHdpdGggb3RoZXIgd29yayBtZWFud2hpbGUuXG4iLCJleGl0X2NvZGUiOjAsInN0YXR1cyI6ImNvbXBsZXRlZCJ9fQp7InR5cGUiOiJpdGVtLmNvbXBsZXRlZCIsIml0ZW0iOnsiaWQiOiJpdGVtXzUiLCJ0eXBlIjoiYWdlbnRfbWVzc2FnZSIsInRleHQiOiJgQ0dPX0VOQUJMRUQ9MCBnbyBidWlsZCAtYSBzdGRgIGV4aXRlZCB3aXRoIHN0YXR1cyAwLiJ9fQp7InR5cGUiOiJ0dXJuLmNvbXBsZXRlZCIsInVzYWdlIjp7ImlucHV0X3Rva2VucyI6MjE1MTMzLCJjYWNoZWRfaW5wdXRfdG9rZW5zIjoxOTk4MDgsImNhY2hlX3dyaXRlX2lucHV0X3Rva2VucyI6MCwib3V0cHV0X3Rva2VucyI6NjIyLCJyZWFzb25pbmdfb3V0cHV0X3Rva2VucyI6MH19Cg=="
+        }
+    ],
+    "inputs": [],
+    "resizes": [],
+    "exit_code": 0,
+    "checkpoints": [],
+    "script_parameters": [],
+    "expected_keys": [],
+    "expected_transitions": []
+}
