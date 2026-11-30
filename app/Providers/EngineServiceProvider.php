@@ -11,7 +11,6 @@ use App\Engine\AdvisoryEngineLock;
 use App\Engine\EngineAccess;
 use App\Engine\EngineListenerSet;
 use App\Engine\EngineLoop;
-use App\Engine\EngineSettings;
 use App\Engine\EngineTickedDelivery;
 use App\Engine\FrameBaselines;
 use App\Engine\LoopTimeout;
@@ -44,15 +43,6 @@ final class EngineServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->singleton(EngineSettings::class, fn (Application $app) => new EngineSettings(
-            $app->make('config')->string('journal.engine.connection'),
-            $app->make('config')->integer('journal.engine.lock_key'),
-            $app->make('config')->integer('journal.engine.pass_budget_ms'),
-            $app->make('config')->integer('journal.engine.command_budget_ms'),
-            $app->make('config')->integer('journal.engine.batch_size'),
-            $app->make('config')->integer('journal.engine.loop_timeout_seconds'),
-        ));
-
         $this->app->singleton(AdvisoryEngineLock::class);
         $this->app->scoped(EngineAccess::class);
         $this->app->scoped(TickOrigins::class);
