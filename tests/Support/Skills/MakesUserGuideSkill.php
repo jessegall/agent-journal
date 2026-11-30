@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Skills;
 
 use App\Access\AccessSettings;
-use App\Stacks\Contracts\Work\AgentStacks;
+use App\States\Contracts\Work\AgentStacks;
 use Tests\Fixtures\Skills\RecordingStack;
 use Tests\Support\TestActors;
 

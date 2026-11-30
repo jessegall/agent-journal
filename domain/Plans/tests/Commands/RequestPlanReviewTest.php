@@ -6,7 +6,7 @@ namespace Domain\Plans\Tests\Commands;
 
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\CommandBus;
-use App\Stacks\States;
+use App\States\States;
 use App\Support\ActorReference;
 use Closure;
 use Domain\Plans\Commands\CancelPlan\CancelPlanCommand;

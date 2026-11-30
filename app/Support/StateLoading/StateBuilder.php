@@ -6,9 +6,9 @@ namespace App\Support\StateLoading;
 
 use App\Pipelines\BuildStatePipeline;
 use App\Pipelines\Support\PipelineRunner;
-use App\Stacks\AgentState;
-use App\Stacks\Exceptions\StateValuesRefused;
-use App\Stacks\StateLoading\RegisteredStateType;
+use App\States\AgentState;
+use App\States\Exceptions\StateValuesRefused;
+use App\States\StateLoading\RegisteredStateType;
 
 /**
  * Restores every saved state from its saved values through BuildStatePipeline; a new state is made from its start

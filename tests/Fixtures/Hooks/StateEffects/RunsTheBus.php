@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Hooks\StateEffects;
 
 use App\Bus\Contracts\CommandBus as Runner;
 use App\Links\Commands\UnlinkRecords\UnlinkRecordsCommand;
-use App\Stacks\AgentState;
+use App\States\AgentState;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
 use App\Support\RecordIdentity;

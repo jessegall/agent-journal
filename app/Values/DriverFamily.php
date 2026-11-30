@@ -30,8 +30,8 @@ final readonly class DriverFamily
      * @param  string  $markAsset  the family's mark under public, such as images/drivers/claude-code.svg
      * @param  MarkTone  $markTone  whether the mark is drawn in its own colours or in the text colour
      * @param  SignInCodeDirection  $signInCode  which way the code of an account's sign-in travels
-     * @param  list<string>  $companions  the programs the family's official install keeps beside its executable and
-     *                                    runs from there, such as Codex's code-mode host
+     * @param  list<string>  $companions  the executables the family's official install keeps beside its own and runs
+     *                                    from there, such as Codex's code-mode host
      */
     public function __construct(
         public string $key,

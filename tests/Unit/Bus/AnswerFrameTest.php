@@ -13,7 +13,7 @@ use App\Bus\EventUnit;
 use App\Bus\Exceptions\HandlerAnswerRefused;
 use App\Contracts\Events\Event;
 use App\Events\Inboxes\InboxOpened;
-use App\Stacks\AgentState;
+use App\States\AgentState;
 use App\Support\Decisions\Decision;
 use Generator;
 use PHPUnit\Framework\TestCase;

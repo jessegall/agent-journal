@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Drivers\Setup;
 
 use App\Agents\Drivers\Contracts\AccountEnvironmentPart;
-use App\Agents\Drivers\Contracts\AccountPlanPart;
 use App\Agents\Drivers\Contracts\EnvironmentPart;
 use App\Agents\Drivers\Contracts\PlanPart;
 use App\Agents\Drivers\StartConditions\OutsideContainer;
@@ -26,7 +25,7 @@ final readonly class ConditionalPart
 {
     /**
      * @param  Condition<DriverStart>  $condition
-     * @param  class-string<EnvironmentPart|AccountEnvironmentPart|PlanPart|AccountPlanPart>  $part
+     * @param  class-string<EnvironmentPart|AccountEnvironmentPart|PlanPart>  $part
      */
     private function __construct(private Condition $condition, public string $part, private bool $isForAccount) {}
 
@@ -50,7 +49,7 @@ final readonly class ConditionalPart
 
     /**
      * @param  Condition<DriverStart>  $condition
-     * @param  class-string<AccountEnvironmentPart|AccountPlanPart>  $part
+     * @param  class-string<AccountEnvironmentPart>  $part
      */
     public static function forAccount(Condition $condition, string $part): self
     {
@@ -119,7 +118,7 @@ final readonly class ConditionalPart
     {
         $part = $container->make($this->part);
 
-        if ($part instanceof AccountEnvironmentPart || $part instanceof AccountPlanPart) {
+        if ($part instanceof AccountEnvironmentPart) {
             $account = $start->account ?? throw DriverSetupInvalid::accountPartWithoutAccount($this->part);
 
             return $part($start, $account);

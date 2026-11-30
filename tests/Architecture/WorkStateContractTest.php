@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Stacks\AgentState;
-use App\Stacks\Contracts\Work\WorkState;
-use App\Stacks\StateLoading\RegisteredStateType;
-use App\Stacks\StateTypes;
+use App\States\AgentState;
+use App\States\Contracts\Work\WorkState;
+use App\States\StateLoading\RegisteredStateType;
+use App\States\StateTypes;
 use App\Support\Reflector;
 use Tests\Fixtures\Hooks\WorkStates\GatesToolsOnly;
 use Tests\Fixtures\Hooks\WorkStates\SilentWork;

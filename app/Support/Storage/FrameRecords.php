@@ -6,7 +6,7 @@ namespace App\Support\Storage;
 
 use App\Exceptions\InvalidBottomState;
 use App\Sessions\States\ReadyState;
-use App\Stacks\StateTypes;
+use App\States\StateTypes;
 use App\Support\Ticks\TickingTypes;
 use App\Values\WorkReference;
 use Carbon\CarbonImmutable;

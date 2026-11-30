@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Support\Assertions;
 
 use App\Hooks\Enums\AnswerType;
-use App\Stacks\AgentStack;
-use App\Stacks\AgentState;
-use App\Stacks\Contracts\FrameFactory;
-use App\Stacks\Frames\Frame;
-use App\Stacks\HookAnswer;
+use App\States\AgentStack;
+use App\States\AgentState;
+use App\States\Contracts\FrameFactory;
+use App\States\Frames\Frame;
+use App\States\HookAnswer;
 use App\Support\Storage\WalkStep;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\Assert as PHPUnit;

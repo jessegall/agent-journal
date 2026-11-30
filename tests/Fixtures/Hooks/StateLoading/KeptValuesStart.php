@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks\StateLoading;
 
-use App\Stacks\Contracts\StartPayload;
+use App\States\Contracts\StartPayload;
 use Tests\Fixtures\Web\Types\ShelfStatus;
 
 /**

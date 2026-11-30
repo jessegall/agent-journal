@@ -7,9 +7,9 @@ namespace Tests\Fixtures\Domains\Reviews\States;
 use App\Settings\Contracts\EnabledSettingsGroup;
 use App\Settings\CurrentSettingsResolver;
 use App\Settings\DisabledSettingsGroup;
-use App\Stacks\AgentState;
-use App\Stacks\Attributes\StateType;
-use App\Stacks\Contracts\Work\ConditionalState;
+use App\States\AgentState;
+use App\States\Attributes\StateType;
+use App\States\Contracts\Work\ConditionalState;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSettings;
 
 /**

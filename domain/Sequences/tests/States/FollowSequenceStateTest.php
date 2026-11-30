@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Sequences\Tests\States;
 
 use App\Hooks\Enums\AnswerType;
-use App\Stacks\AgentState;
-use App\Stacks\States;
+use App\States\AgentState;
+use App\States\States;
 use App\Support\ActorReference;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Events\SequenceEnded;

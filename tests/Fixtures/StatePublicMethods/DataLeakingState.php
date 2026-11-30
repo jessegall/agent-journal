@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\StatePublicMethods;
 
-use App\Stacks\AgentState;
+use App\States\AgentState;
 
 /**
  * A state that hands out its data, through a public getter and a static method, which the state test refuses.

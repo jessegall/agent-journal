@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Unit\Hooks;
 
 use App\Agents\Inputs\Values\StopDetails;
-use App\Stacks\AgentStack;
-use App\Stacks\AgentState;
-use App\Stacks\Declarations\StateMethods;
-use App\Stacks\Frames\Frame;
-use App\Stacks\SelectedStateMethod;
-use App\Stacks\StateMethodSelector;
+use App\States\AgentStack;
+use App\States\AgentState;
+use App\States\Declarations\StateMethods;
+use App\States\Frames\Frame;
+use App\States\SelectedStateMethod;
+use App\States\StateMethodSelector;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
 use App\Values\StackTarget;

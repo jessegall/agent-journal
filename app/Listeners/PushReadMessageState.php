@@ -9,9 +9,9 @@ use App\Contracts\Events\Listener;
 use App\Events\Messages\MessageSent;
 use App\Models\Agents\Agent;
 use App\Models\Inboxes\InboxMember;
-use App\Stacks\Contracts\Work\AgentStacks;
-use App\Stacks\StartPayloads\InboxReading;
-use App\Stacks\States;
+use App\States\Contracts\Work\AgentStacks;
+use App\States\StartPayloads\InboxReading;
+use App\States\States;
 
 /**
  * Puts the reading state of the inbox on the stack of every agent attached to it but the sender, in the same

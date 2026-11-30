@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Storage;
 
 use App\Engine\Enums\NoSubject;
-use App\Stacks\References\SubjectReference;
+use App\States\References\SubjectReference;
 use App\Support\References\WorkOccurrence;
 use App\Values\WorkReference;
 use Carbon\CarbonImmutable;

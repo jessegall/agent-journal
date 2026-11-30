@@ -13,7 +13,7 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Asks\Ask;
 use App\Models\Asks\AskRequester;
-use App\Stacks\Contracts\Work\AgentFocusStore;
+use App\States\Contracts\Work\AgentFocusStore;
 use App\Values\AskReference;
 use Generator;
 

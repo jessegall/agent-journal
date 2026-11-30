@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
-use App\Stacks\AgentState;
-use App\Stacks\Contracts\Work\UniqueSubjectState;
-use App\Stacks\References\SubjectReference;
+use App\States\AgentState;
+use App\States\Contracts\Work\UniqueSubjectState;
+use App\States\References\SubjectReference;
 use App\Support\Decisions\Decision;
 use App\Support\Inputs\StopRequested;
 use App\Support\RecordIdentity;

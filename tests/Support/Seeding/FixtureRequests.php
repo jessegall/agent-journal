@@ -16,7 +16,7 @@ use App\Api\SignedCall;
 use App\Bus\OutsideCommandAllowance;
 use App\Models\Access\User;
 use App\Models\Sessions\SessionProcess;
-use App\Stacks\HookAnswer;
+use App\States\HookAnswer;
 use App\Support\ActorReference;
 use App\Support\AgentContext;
 use App\Support\Inputs\Contracts\HookInput;

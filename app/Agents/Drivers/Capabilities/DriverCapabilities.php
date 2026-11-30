@@ -7,8 +7,8 @@ namespace App\Agents\Drivers\Capabilities;
 use App\Agents\Drivers\Enums\RewriteSupport;
 use App\Exceptions\UnsupportedHook;
 use App\Hooks\Contracts\HookDecider;
-use App\Stacks\AgentStack;
-use App\Stacks\HookAnswer;
+use App\States\AgentStack;
+use App\States\HookAnswer;
 use App\Support\Decisions\Decision;
 
 /**

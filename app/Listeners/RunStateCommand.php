@@ -13,7 +13,7 @@ use App\Contracts\Events\Listener;
 use App\Engine\Enums\CommandOriginStatus;
 use App\Events\Hooks\StateCommandAnswered;
 use App\Models\Agents\AgentStackRow;
-use App\Stacks\Exceptions\StateAnswerRefused;
+use App\States\Exceptions\StateAnswerRefused;
 use App\Support\CommandRegistry;
 use App\Support\StackOperationDeadline;
 use Psr\Log\LoggerInterface;

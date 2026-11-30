@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Machinery\Hooks;
 
 use App\Contracts\Work\StackTransactionRunner;
-use App\Stacks\AgentStacks;
-use App\Stacks\Contracts\Work\AgentStacks as AgentStacksContract;
-use App\Stacks\Contracts\Work\UserStack as UserStackContract;
-use App\Stacks\UserStack;
+use App\States\AgentStacks;
+use App\States\Contracts\Work\AgentStacks as AgentStacksContract;
+use App\States\Contracts\Work\UserStack as UserStackContract;
+use App\States\UserStack;
 use App\Support\StackTransaction;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;

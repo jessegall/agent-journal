@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Bus\Answers;
 
 use App\Bus\Contracts\StatePushes;
-use App\Stacks\AgentState;
+use App\States\AgentState;
 use App\Values\StackTarget;
 
 /**

@@ -6,8 +6,8 @@ namespace Tests\Fixtures\Hooks;
 
 use App\Bus\Contracts\Command;
 use App\Contracts\Events\Event;
-use App\Stacks\AgentState;
-use App\Stacks\Decisions\Contracts\AnswerPart;
+use App\States\AgentState;
+use App\States\Decisions\Contracts\AnswerPart;
 use App\Support\Inputs\StopRequested;
 use Generator;
 

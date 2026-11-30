@@ -6,10 +6,10 @@ namespace Tests\Unit\Hooks;
 
 use App\Contracts\Events\Event;
 use App\Links\Commands\UnlinkRecords\UnlinkRecordsCommand;
-use App\Stacks\AgentState;
-use App\Stacks\Declarations\StateMethods;
-use App\Stacks\Exceptions\InvalidStateClass;
-use App\Stacks\Exceptions\InvalidStateMethod;
+use App\States\AgentState;
+use App\States\Declarations\StateMethods;
+use App\States\Exceptions\InvalidStateClass;
+use App\States\Exceptions\InvalidStateMethod;
 use App\Support\Decisions\Decision;
 use Domain\Tasks\Events\TaskStarted;
 use Domain\Tasks\TasksDomain;

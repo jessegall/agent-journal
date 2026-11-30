@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Contracts;
 
-use App\Stacks\AgentState;
+use App\States\AgentState;
 
 /**
  * A domain that puts its own states on an agent's stack, such as a domain's own work state. Its Domain class

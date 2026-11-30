@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Hooks;
 
-use App\Stacks\Contracts\Work\CurrentState;
-use App\Stacks\Frames\Frame;
-use App\Stacks\StateTypes;
+use App\States\Contracts\Work\CurrentState;
+use App\States\Frames\Frame;
+use App\States\StateTypes;
 use App\Values\StackTarget;
 use PhpOption\None;
 use PhpOption\Option;

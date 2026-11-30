@@ -221,7 +221,7 @@ final class DriversServiceProvider extends ServiceProvider
                 ConditionalPart::for(new HostAccountTerminal(), StatusLineSocket::class),
                 ConditionalPart::for(new OwnTerminalStart(), ClaudeCodeKeptSignIn::class),
                 ConditionalPart::for(new AccountFolderOnHost(), ClaudeCodeFirstRunState::class),
-                ConditionalPart::forAccount(new AccountTerminal(), ClaudeCodeTranscript::class),
+                ConditionalPart::for(new AccountTerminal(), ClaudeCodeTranscript::class),
             )
             ->build($reflectors);
     }

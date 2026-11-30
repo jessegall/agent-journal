@@ -7,10 +7,10 @@ namespace App\Skills;
 use App\Bus\Answers\AnswerFrames;
 use App\Contracts\Work\StackTransactionRunner;
 use App\Events\Skills\SkillReadAsked;
-use App\Stacks\Contracts\Work\AgentStacks;
-use App\Stacks\ReadSkillState;
-use App\Stacks\StartPayloads\SessionStart;
-use App\Stacks\States;
+use App\States\Contracts\Work\AgentStacks;
+use App\States\ReadSkillState;
+use App\States\StartPayloads\SessionStart;
+use App\States\States;
 use App\Values\StackTarget;
 
 /**

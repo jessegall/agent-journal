@@ -29,7 +29,7 @@ use App\Navigation\Enums\NavigationStatus;
 use App\Navigation\NavigationDispatch;
 use App\Navigation\NavigationLibrary;
 use App\Sessions\OpenedRuntime;
-use App\Stacks\PendingWorkSources;
+use App\States\PendingWorkSources;
 use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
 use App\Values\NavigationScreen;

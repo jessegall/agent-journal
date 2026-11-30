@@ -10,7 +10,7 @@ use App\Bus\ListenerDeclarations;
 use App\Bus\ListenerOwnership;
 use App\Contracts\Events\Event;
 use App\Engine\Enums\TypeShape;
-use App\Stacks\AgentState;
+use App\States\AgentState;
 use App\Support\DeclaredType;
 use App\Support\ReflectedMethod;
 use App\Support\Reflector;

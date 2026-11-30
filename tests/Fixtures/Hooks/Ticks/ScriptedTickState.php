@@ -6,9 +6,9 @@ namespace Tests\Fixtures\Hooks\Ticks;
 
 use App\Contracts\Work\TickableState;
 use App\Engine\Ticks\TickContext;
-use App\Stacks\AgentState;
-use App\Stacks\Attributes\Ticks;
-use App\Stacks\References\SubjectReference;
+use App\States\AgentState;
+use App\States\Attributes\Ticks;
+use App\States\References\SubjectReference;
 use App\Support\Ticks\TickCommands;
 
 /**

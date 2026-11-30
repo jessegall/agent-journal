@@ -21,7 +21,7 @@ use App\Hooks\Enums\ToolOutcome;
 use App\Hooks\Pipes\Answer\RecordRunningTool;
 use App\Models\Agents\AgentRunningTool;
 use App\Processes\Enums\ShellDialect;
-use App\Stacks\HookAnswer;
+use App\States\HookAnswer;
 use App\Support\Inputs\Contracts\HookInput;
 use App\Support\Inputs\FileEditRequested;
 use App\Support\Inputs\PromptSubmitted;

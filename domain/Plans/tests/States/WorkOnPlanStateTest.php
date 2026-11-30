@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\States;
 
 use App\Models\Agents\AgentSession;
-use App\Stacks\AgentState;
-use App\Stacks\States;
+use App\States\AgentState;
+use App\States\States;
 use App\Values\AgentText;
 use Domain\Plans\Commands\AddPhaseTasks\AddPhaseTasksCommand;
 use Domain\Plans\Commands\CancelPlan\CancelPlanCommand;

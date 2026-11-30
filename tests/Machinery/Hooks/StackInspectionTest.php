@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Hooks;
 
-use App\Stacks\AgentStacks;
+use App\States\AgentStacks;
 use Tests\Fixtures\Hooks\ScriptedState;
 use Tests\Fixtures\Hooks\SubjectIds;
 use Tests\Support\CommittedHookStack;

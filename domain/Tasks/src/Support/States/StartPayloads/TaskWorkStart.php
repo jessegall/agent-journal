@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support\States\StartPayloads;
 
-use App\Stacks\Contracts\StartPayload;
+use App\States\Contracts\StartPayload;
 use Domain\Tasks\Models\Task;
 
 /**

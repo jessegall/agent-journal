@@ -32,7 +32,7 @@ use App\Files\Enums\FileAccess;
 use App\Hooks\Enums\HookEvent;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Enums\ShellDialect;
-use App\Stacks\HookAnswer;
+use App\States\HookAnswer;
 use App\Support\Compatibility\DriverCompatibility;
 use App\Support\Inputs\FileEditRequested;
 use App\Support\Inputs\NamedReadPaths;

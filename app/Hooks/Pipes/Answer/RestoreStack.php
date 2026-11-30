@@ -7,7 +7,7 @@ namespace App\Hooks\Pipes\Answer;
 use App\Bus\Contracts\Pipe;
 use App\Hooks\CallStages\PreparedCall;
 use App\Hooks\CallStages\RestoredCall;
-use App\Stacks\StackRestorer;
+use App\States\StackRestorer;
 
 /**
  * Restores the agent's stack from its locked row. The restorer holds request state, so it is asked for per call.

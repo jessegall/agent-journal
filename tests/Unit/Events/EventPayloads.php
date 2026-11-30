@@ -137,6 +137,7 @@ final class EventPayloads
                 'fields' => [
                     'agentId' => 'string',
                     'sessionId' => 'string',
+                    'conversationId' => '?string',
                 ],
             ],
             StartAccepted::class => [

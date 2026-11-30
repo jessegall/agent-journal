@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Pipes\StateLoading;
 
 use App\Bus\Contracts\Pipe;
-use App\Stacks\Exceptions\StateValuesRefused;
-use App\Stacks\StateLoading\StateValues;
+use App\States\Exceptions\StateValuesRefused;
+use App\States\StateLoading\StateValues;
 use App\Support\StateLoading\StateArguments;
 
 /**

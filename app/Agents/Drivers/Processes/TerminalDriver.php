@@ -331,10 +331,11 @@ final class TerminalDriver implements ProcessDriver
         }
 
         $recovery = DriverActions::none();
+        $snapshot = DriverActions::of($this->snapshot());
 
-        // An earlier Enter went in, so the prompt was taken: the screen tells when its turn starts and ends.
+        // An earlier Enter went in, so the prompt was taken: the frames that follow show its turn start and end.
         if ($isOwnEnter && $this->isEnterWritten) {
-            return DriverActions::of($this->snapshot());
+            return $snapshot;
         }
 
         // A redraw may have read as the turn's start before the refusal came: the turn was never sent.
@@ -361,7 +362,7 @@ final class TerminalDriver implements ProcessDriver
             }
         }
 
-        return $recovery->then(DriverActions::of($this->snapshot()));
+        return $recovery->then($snapshot);
     }
 
     /**
@@ -726,7 +727,7 @@ final class TerminalDriver implements ProcessDriver
                 return $this->pressEnter($request, $composer, $frame);
             }
 
-            // An echo that shows but still moves has arrived: the program is busy redrawing, as Codex is while its
+            // An echo that shows but still moves has arrived: the driver is busy redrawing, as Codex is while its
             // servers start, so it waits as long as a start may take to be ready.
             if ($waited > ($hasEcho ? $this->limits->readyWaitMs : $this->limits->echoWaitMs)) {
                 return $this->uncertain($request);

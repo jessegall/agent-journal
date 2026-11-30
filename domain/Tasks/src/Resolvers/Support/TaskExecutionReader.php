@@ -6,7 +6,7 @@ namespace Domain\Tasks\Resolvers\Support;
 
 use App\Actors\Contracts\ActorLabels;
 use App\Processes\Contracts\RunClaims;
-use App\Stacks\Contracts\Work\AgentFocusStore;
+use App\States\Contracts\Work\AgentFocusStore;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Values\TaskExecution;

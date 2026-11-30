@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\EntryPointTests\Machinery\tests\Machinery;
 
-use App\Stacks\AgentStacks;
+use App\States\AgentStacks;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 

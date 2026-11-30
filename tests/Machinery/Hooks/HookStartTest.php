@@ -21,7 +21,7 @@ use App\Models\Agents\AgentStackRow;
 use App\Sessions\Enums\TransportProfileType;
 use App\Sessions\StartedAgent;
 use App\Sessions\StartSessions;
-use App\Stacks\HookAnswer;
+use App\States\HookAnswer;
 use App\Support\ActorReference;
 use App\Support\AgentContext;
 use App\Support\Inputs\StopRequested;

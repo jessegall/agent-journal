@@ -6,9 +6,9 @@ namespace Tests\Fixtures\Hooks;
 
 use App\Events\Messages\MessageSent;
 use App\Models\Messages\Message;
-use App\Stacks\AnswerMessageState;
-use App\Stacks\StartPayloads\AnswerMessageStart;
-use App\Stacks\Values\AnswerBudget;
+use App\States\AnswerMessageState;
+use App\States\StartPayloads\AnswerMessageStart;
+use App\States\Values\AnswerBudget;
 use Tests\Support\TestActors;
 
 /**

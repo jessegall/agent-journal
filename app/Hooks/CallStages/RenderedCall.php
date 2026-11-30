@@ -6,7 +6,7 @@ namespace App\Hooks\CallStages;
 
 use App\Agents\Drivers\Hooks\DriverReply;
 use App\Models\Agents\AgentStackRow;
-use App\Stacks\HookAnswer;
+use App\States\HookAnswer;
 
 /**
  * A hook call with the reply the driver gets, ready to be saved with its stack.

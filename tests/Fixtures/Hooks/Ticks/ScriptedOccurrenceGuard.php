@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Hooks\Ticks;
 
 use App\Engine\References\Exceptions\WorkOccurrenceStale;
-use App\Stacks\Contracts\Work\WorkOccurrenceGuard;
+use App\States\Contracts\Work\WorkOccurrenceGuard;
 use App\Support\References\WorkOccurrence;
 
 /**

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Support\Inspection;
 
 use App\Engine\Enums\FrameLiveness;
-use App\Stacks\Frames\Frame;
-use App\Stacks\References\SubjectReference;
-use App\Stacks\StateLoading\StateValues;
+use App\States\Frames\Frame;
+use App\States\References\SubjectReference;
+use App\States\StateLoading\StateValues;
 use Spatie\LaravelData\Data;
 
 /**

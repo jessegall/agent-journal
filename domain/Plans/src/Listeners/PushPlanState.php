@@ -6,8 +6,8 @@ namespace Domain\Plans\Listeners;
 
 use App\Attributes\Listeners\InCommandTransaction;
 use App\Contracts\Events\Listener;
-use App\Stacks\Contracts\Work\AgentStacks;
-use App\Stacks\States;
+use App\States\Contracts\Work\AgentStacks;
+use App\States\States;
 use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Support\States\StartPayloads\PlanWorkStart;
 

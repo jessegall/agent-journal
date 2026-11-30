@@ -7,7 +7,7 @@ namespace App\Support\Bootstrappers;
 use App\Bootstrap\Contracts\Domains\DomainAvailability;
 use App\Contracts\Domains\DomainBootstrapper;
 use App\Events\Hooks\StateTypesRequested;
-use App\Stacks\StateLoading\RegisteredStateType;
+use App\States\StateLoading\RegisteredStateType;
 use App\Support\DomainEntry;
 use App\Support\DomainRegistry;
 use Illuminate\Container\Container as ContainerInstance;

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\States;
 
 use App\Hooks\Enums\AnswerType;
-use App\Stacks\AgentState;
-use App\Stacks\States;
+use App\States\AgentState;
+use App\States\States;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Events\PlanReviewCancelled;
 use Domain\Plans\Events\PlanReviewDecided;

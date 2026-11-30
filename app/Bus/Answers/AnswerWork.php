@@ -13,7 +13,7 @@ use App\Bus\Exceptions\HandlerAnswerRefused;
 use App\Bus\Values\QueuedCommand;
 use App\Bus\Values\QueuedPush;
 use App\Contracts\Events\Event;
-use App\Stacks\AgentState;
+use App\States\AgentState;
 use Closure;
 
 /**

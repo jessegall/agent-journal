@@ -10,7 +10,7 @@ use App\Bus\Contracts\Pipe;
 use App\Hooks\CallStages\RenderedCall;
 use App\Models\Drivers\HookCall;
 use App\Models\Records\Link;
-use App\Stacks\StateTypes;
+use App\States\StateTypes;
 
 /**
  * Saves the stack as the answer left it, records the call with its reply and steps so a retry gets the same bytes,

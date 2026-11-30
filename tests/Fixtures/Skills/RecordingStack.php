@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Skills;
 
-use App\Stacks\AgentState;
-use App\Stacks\Contracts\Work\AgentStacks;
+use App\States\AgentState;
+use App\States\Contracts\Work\AgentStacks;
 use App\Support\ActorReference;
 use App\Values\StackTarget;
 

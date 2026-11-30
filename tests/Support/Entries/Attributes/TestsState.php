@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Entries\Attributes;
 
-use App\Stacks\AgentState;
+use App\States\AgentState;
 use Attribute;
 use Tests\Support\Entries\Contracts\NamesEntry;
 

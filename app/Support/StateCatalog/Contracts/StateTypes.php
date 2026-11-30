@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\StateCatalog\Contracts;
 
-use App\Stacks\Contracts\Work\WorkOccurrenceGuard;
-use App\Stacks\StateCatalog\StateTypeRegistry;
+use App\States\Contracts\Work\WorkOccurrenceGuard;
+use App\States\StateCatalog\StateTypeRegistry;
 use App\Support\Ticks\TickingTypes;
 
 /**

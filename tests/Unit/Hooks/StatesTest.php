@@ -6,12 +6,12 @@ namespace Tests\Unit\Hooks;
 
 use App\Engine\Enums\NoSubject;
 use App\Sessions\States\ReadyState;
-use App\Stacks\Exceptions\StartPayloadRefused;
-use App\Stacks\ReadMessageState;
-use App\Stacks\References\SubjectReference;
-use App\Stacks\StartPayloads\InboxReading;
-use App\Stacks\StartPayloads\SessionStart;
-use App\Stacks\States;
+use App\States\Exceptions\StartPayloadRefused;
+use App\States\ReadMessageState;
+use App\States\References\SubjectReference;
+use App\States\StartPayloads\InboxReading;
+use App\States\StartPayloads\SessionStart;
+use App\States\States;
 use App\Values\StackTarget;
 use Tests\TestCase;
 

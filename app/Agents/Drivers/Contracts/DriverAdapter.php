@@ -8,7 +8,7 @@ use App\Actors\Contracts\AgentTexts;
 use App\Agents\Drivers\Capabilities\DriverCapabilities;
 use App\Agents\Drivers\Hooks\DriverReply;
 use App\Agents\Drivers\Hooks\HookPayload;
-use App\Stacks\HookAnswer;
+use App\States\HookAnswer;
 use App\Support\Compatibility\DriverCompatibility;
 use App\Support\Inputs\Values\DriverToolInput;
 use App\Support\Inputs\Values\HookIdentity;

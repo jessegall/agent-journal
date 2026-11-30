@@ -32,7 +32,7 @@ final class ExportValidator
         'App\Concerns\HasStates',
         'App\Access\Concerns\GrantedInEnvironment',
         'App\Models\Support\BelongsToOneActor',
-        'App\Stacks\AgentState',
+        'App\States\AgentState',
         'App\Concerns\Linkable',
         'App\Models\Support\AssignableListing',
         'App\Http\Requests\Concerns\ReadsIdempotencyKey',
