@@ -38,8 +38,10 @@ const props = withDefaults(
     noun?: string;
     plainWay?: string;
     guidedWay?: string;
+    // A record that may belong to no project offers Global after the projects.
+    allowsGlobal?: boolean;
   }>(),
-  { noun: undefined, plainWay: "Write it yourself", guidedWay: "Write it with an agent" },
+  { noun: undefined, plainWay: "Write it yourself", guidedWay: "Write it with an agent", allowsGlobal: false },
 );
 
 const { ask } = useGuidedCreation();
@@ -142,7 +144,10 @@ function send(): void {
       <template v-if="selected === null && projects.length > 0">
         <Select
           v-model="project"
-          :options="projects.map((each) => ({ value: each.id, label: each.label }))"
+          :options="[
+            ...projects.map((each) => ({ value: each.id, label: each.label })),
+            ...(allowsGlobal ? [{ value: 'global', label: 'Global' }] : []),
+          ]"
           placeholder="Choose a project"
         />
       </template>

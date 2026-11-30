@@ -88,13 +88,12 @@ use Domain\Documents\Http\Controllers\AskDocumentFeedbackPageController;
 use Domain\Documents\Http\Controllers\CloseDraftPageController;
 use Domain\Documents\Http\Controllers\CreateDocumentPageController;
 use Domain\Documents\Http\Controllers\CreateReportPageController;
+use Domain\Documents\Http\Controllers\DocumentsController;
 use Domain\Documents\Http\Controllers\OpenDocumentPageController;
 use Domain\Documents\Http\Controllers\RecoverDocumentPageController;
 use Domain\Documents\Http\Controllers\SaveDraftPageController;
 use Domain\Documents\Http\Controllers\SettleDocumentPageController;
 use Domain\Documents\Http\Controllers\SettleReportPageController;
-use Domain\Documents\Http\Pages\Documents\Index as LibraryPageData;
-use Domain\Documents\Http\Pages\Documents\IndexBuilder as LibraryPageBuilder;
 use Domain\Documents\Http\Pages\Documents\Partials\DocumentComments;
 use Domain\Documents\Http\Pages\Documents\Partials\DocumentFeedback;
 use Domain\Documents\Http\Pages\Documents\Partials\DraftEditor;
@@ -347,9 +346,7 @@ final class DocumentsDomain extends Domain implements
                 ->key('library')
                 ->title('Documents')
                 ->icon(Icon::Docs)
-                ->pageType(LibraryPageData::class)
-                ->pageBuilder(LibraryPageBuilder::class)
-                ->declaredLayout()
+                ->controller(DocumentsController::class)
                 ->withWindow(DocumentsWindow::class, DocumentsWindowBuilder::class, 'DocumentsPane.vue')
                 ->finish()
                 ->onHome(27)

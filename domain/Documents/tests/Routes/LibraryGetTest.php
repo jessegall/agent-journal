@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Routes;
 
-use App\Web\Creation\PageFactory;
 use App\Web\Creation\WindowFactory;
 use Domain\Documents\DocumentsDomain;
-use Domain\Documents\Http\Pages\Documents\Index as LibraryPageData;
-use Domain\Documents\Http\Pages\Documents\IndexBuilder as LibraryPageBuilder;
+use Domain\Documents\Http\Controllers\DocumentsController;
 use Domain\Documents\Http\Windows\DocumentsWindow;
 use Domain\Documents\Http\Windows\DocumentsWindowBuilder;
+use Domain\Documents\Tests\Fixtures\DocumentFixtures;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -43,18 +42,31 @@ final class LibraryGetTest extends GuardedRouteEntryTestCase
         return DomainBoot::withRequirements(DocumentsDomain::class);
     }
 
-    public function test_the_library_builder_validates_the_cursor_from_the_isolated_visit(): void
+    public function test_the_page_sends_the_documents_its_filters_find_and_no_reports_for_documents_alone(): void
     {
-        $factory = new PageFactory($this->app);
-        $factory->register(LibraryPageData::class, LibraryPageBuilder::class);
-        $this->expectException(ValidationException::class);
+        $journal = $this->journal->owner()->installProfiles();
+        $journal->fixtures(DocumentFixtures::class)->publishedDocument('Design', 'Owner', 'The text');
 
-        $factory->create(LibraryPageData::class, Request::create('/documents?type=report&after=invalid'));
+        $this->actingAs($journal->ownerUser())->get(route('documents.library', ['type' => 'doc']))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(DocumentsController::PAGE)
+                ->where('type', 'doc')
+                ->has('documents.rows', 1)
+                ->where('reports', null)
+                ->etc(),
+        );
+    }
+
+    public function test_a_bad_cursor_is_refused(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+
+        $this->actingAs($journal->ownerUser())->get(route('documents.library', ['type' => 'report', 'after' => 'invalid']))
+            ->assertSessionHasErrors('after');
     }
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner();
+        $journal->owner()->installProfiles();
 
         return RouteCall::as(Caller::User);
     }
