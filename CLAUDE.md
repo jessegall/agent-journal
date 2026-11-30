@@ -100,8 +100,17 @@ node_modules, and this project's rule for pages.
   typed descriptors generated into `resources/js/generated/loaders.ts`. The call is a same-page partial reload whose
   `X-Journal-Loader` header names the loader; `App\Http\Responses\LoaderProps` answers it under `load_<key>` or
   `loaderFailure` (ok, invalid or unavailable).
-- What every page receives is the typed app context: `App\Web\Data\AppContextData`, built by
-  `App\Web\AppContext` with `ContextLazy` fields and read with `useAppContext()` from `@kit/appContext`.
+- A page is a controller that renders its page object: one `#[TypeScript]` Spatie Data class per page with `Lazy|T`
+  props set in its constructor (`Lazy::closure` sent with the page, `Lazy::inertia` only when asked,
+  `Lazy::inertiaDeferred` after the first paint), its dependencies as `#[Hidden, FromContainer]` constructor
+  parameters and each prop from a private `resolveX()`; the controller only renders it. The server never names a
+  component, window, slot or layout; the Vue page decides what is shown, its props typed from the page object.
+- What every page receives beside its page object is the typed app context, `App\Web\Data\AppContextData`, a page
+  object of the same shape shared from the Inertia middleware's `share()`, read with `useAppContext()` from
+  `@kit/appContext`.
+- Every link to a journal page is Inertia's `<Link>`, given a Wayfinder route object (`:href="task(7)"`); the shared
+  `Button`, `MenuItem` and `TextLink` render one when given an `href`. A plain `<a>` is only for another site or a
+  place on the same page.
 - Pages stay current through Inertia live props: `App\Web\LiveProps` marks a page's props live on the
   viewer's `journal.user` channel, `resources/js/framework/liveTransport.ts` carries them over the tab's one
   connection, and `composables/usePageChanges.ts` takes over each live reload as an async read that never cancels a
@@ -160,7 +169,7 @@ A model makes and changes its own rows. Code outside a model never calls `Model:
 
 - Each model has a named static constructor that says what happens, such as `Task::file($title, $brief, $creator)`, `Plan::draft(...)` or `Host::enroll(...)`. It takes values and objects, never a column array, and maps them to its columns itself.
 - A change is a model method that names it, such as `$task->cancelWith($reason)`, never a column write from a handler or controller.
-- Tests build rows through factories or the same named constructors.
+- Tests seed rows through the test journal's verbs, which make them with the same named constructors.
 
 === .ai/models-raise-their-events rules ===
 
@@ -190,7 +199,7 @@ A model method changes only its own row, and the fact of that change is raised b
 
 # Names are checked by a scan, never approved by list
 
-- No name is written down as approved. `php tools/refactoring/name-faults.php` reads every name of the project fresh (PHP, frontend, Go, shell scripts, file names) and refuses each that breaks the grammar of `tools/refactoring/name-grammar.php` or holds a word of `docs/naming/forbidden-words.txt`. Check 2 and `NamesFollowTheRulesTest` run it. Run it at every phase end, every plan end, and whenever the user asks.
+- No name is written down as approved. `php tools/refactoring/name-faults.php` reads every name of the project fresh (PHP, frontend, Go, shell scripts, file names) and refuses each that breaks the grammar of `tools/refactoring/name-grammar.php` or holds a word of `docs/naming/forbidden-words.txt`. The names check and `NamesFollowTheRulesTest` run it. Run it at every phase end, every plan end, and whenever the user asks.
 - `php tools/refactoring/name-words.php --since=<commit>` lists the words that are new since a commit, and without `--since` every word with its count, so a word that slipped through is found. A word we do not want goes into `forbidden-words.txt`; a verb with a better word goes in as `verb:<word>`; a bad shape goes into the grammar.
 - A name says what a thing is, never what will be done with it (`PendingStep`, not `StepToRun`); an action starts with its verb; an event says what happened; a yes or no reads as a question; an action that tells someone notifies.
 - Rename with `php tools/refactoring/name-faults.php rename <word> <new word> [--type=] [--namespace=] [--path=] [--verb]`, read the list it prints, then add `--apply`: it renames PHP, Go, TypeScript and Vue names from each language's syntax tree, never by search and replace. Shell names are renamed by hand.
@@ -266,12 +275,6 @@ Class, interface, enum and trait names are short names, never sentences with a c
 - At the end of each phase, once: `composer test:affected` (only the tests the changed files can break, read from the domain boundaries), then Pint, PHPStan and the judge (`journal commandments-judge-changes`). Fix what they find and rerun only what failed.
 - At the end of the whole plan, once: the full suite, `composer test`. Never the full suite between phases, never in a loop.
 - Commit after each phase, then go straight on to the next phase without stopping to report.
-
-=== .ai/workers-need-approval rules ===
-
-# No worker without the user's approval
-
-- The main agent never dispatches a worker, or sends a kept worker new work, without the user's approval for that worker. Ask, and wait for a yes; a yes for one worker is not a yes for the next.
 
 === foundation rules ===
 
@@ -365,7 +368,7 @@ Before relying on a package's API, confirm its installed version:
 
 # Deployment
 
-- Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and scale production Laravel applications.
+- The journal installs and updates through its own Docker setup (`.docker`, `scripts`); every step of it is tested with the Docker mock.
 
 === tests rules ===
 
@@ -381,21 +384,19 @@ Before relying on a package's API, confirm its installed version:
 
 # Inertia
 
-- Inertia creates fully client-side rendered SPAs without modern SPA complexity, leveraging existing server-side patterns.
-- Components live in `resources/js/pages` (unless specified in `vite.config.js`). Use `Inertia::render()` for server-side routing instead of Blade views.
+- Inertia renders every page of the journal: a controller renders the page's page object, and the page's Vue file under its owner's `pages` folder (`resources/js/<area>/pages` or `domain/<Domain>/resources/js/pages`) decides what is shown. See "Inertia v3 in this project".
 - ALWAYS use `search-docs` tool for version-specific Inertia documentation and updated code examples.
 - IMPORTANT: Activate `inertia-vue-development` when working with Inertia Vue client-side patterns.
 
 # Inertia v3
 
 - Use all Inertia features from v1, v2, and v3. Check the documentation before making changes to ensure the correct approach.
-- New v3 features: standalone HTTP requests (`useHttp` hook), optimistic updates with automatic rollback, layout props (`useLayoutProps` hook), instant visits, simplified SSR via `@inertiajs/vite` plugin, custom exception handling for error pages.
+- New v3 features: standalone HTTP requests (`useHttp` hook), optimistic updates with automatic rollback, layout props (`setLayoutProps`), instant visits, simplified SSR via `@inertiajs/vite` plugin, custom exception handling for error pages.
 - Carried over from v2: deferred props, infinite scroll, merging props, polling, prefetching, once props, flash data.
 - When using deferred props, add an empty state with a pulsing or animated skeleton.
-- Axios has been removed. Use the built-in XHR client with interceptors, or install Axios separately if needed.
+- Axios has been removed. Use the built-in XHR client with interceptors.
 - `Inertia::lazy()` / `LazyProp` has been removed. Use `Inertia::optional()` instead.
 - Prop types (`Inertia::optional()`, `Inertia::defer()`, `Inertia::merge()`) work inside nested arrays with dot-notation paths.
-- SSR works automatically in Vite dev mode with `@inertiajs/vite` - no separate Node.js server needed during development.
 - Event renames: `invalid` is now `httpException`, `exception` is now `networkError`.
 - `router.cancel()` replaced by `router.cancelAll()`.
 - The `future` configuration namespace has been removed - all v2 future options are now always enabled.
@@ -438,8 +439,8 @@ Use Wayfinder to generate TypeScript functions for Laravel routes. Import from `
 
 # Laravel Pint Code Formatter
 
-- If you have modified any PHP files, you must run `vendor/bin/pint --dirty --format agent` before finalizing changes to ensure your code matches the project's expected style.
-- Do not run `vendor/bin/pint --test --format agent`, simply run `vendor/bin/pint --format agent` to fix any formatting issues.
+- Format the changed PHP files with `vendor/bin/pint --dirty --format agent`: at the end of a plan phase, or before a commit outside a plan; never between the tasks of a phase.
+- Do not run `vendor/bin/pint --test --format agent`; run `vendor/bin/pint --format agent` to fix any formatting issues.
 
 === phpunit/core rules ===
 
@@ -458,7 +459,7 @@ Use Wayfinder to generate TypeScript functions for Laravel routes. Import from `
 
 # Inertia + Vue
 
-Vue components must have a single root element.
+- A Vue 3 component needs no single root element.
 - IMPORTANT: Activate `inertia-vue-development` when working with Inertia Vue client-side patterns.
 
 </laravel-boost-guidelines>
