@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Web;
 
-use App\Http\Middleware\Web\HandleInertiaRequests;
 use App\Support\ClientDeclarations;
 use App\Support\DomainRegistry;
 use App\Terminals\Data\TerminalWindowData;
@@ -16,7 +15,7 @@ use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Http\Windows\PlansWindowBuilder;
 use Domain\Plans\Models\Plan;
 use Illuminate\Http\Request;
-use Illuminate\Testing\TestResponse;
+use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Modules\Notes\Data\NotesPageData;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -106,10 +105,12 @@ final class DomainSwitchPagesTest extends TestCase
         });
         $this->switchDomainOff('plans');
 
-        $this->inertia('/', [
-            'X-Inertia-Partial-Component' => 'layout/DeclaredLayout',
-            'X-Inertia-Partial-Data' => 'window_plans_list',
-        ])->assertOk()->assertJsonPath('props.window_plans_list.status', 'denied');
+        $this->actingAs($this->journal->ownerUser())->get(route('home'))->assertInertia(
+            fn (AssertableInertia $page) => $page->reloadOnly(
+                'window_plans_list',
+                fn (AssertableInertia $reload) => $reload->where('window_plans_list.status', 'denied')->etc(),
+            ),
+        );
         $this->assertSame(0, $resolved);
         $this->expectExceptionObject(MissingBuilder::forType('window', PlansPaneData::class));
         $this->app->make(WindowFactory::class)->builderFor(PlansPaneData::class);
@@ -125,21 +126,5 @@ final class DomainSwitchPagesTest extends TestCase
         $this->assertFalse($windows->hasBuilderFor(NotesPageData::class));
         $this->assertSame($pages, $this->app->make(PageFactory::class));
         $this->assertSame($windows, $this->app->make(WindowFactory::class));
-    }
-
-    /**
-     * An Inertia request for the page, as the browser sends it after the first load.
-     *
-     * @param  array<string, string>  $headers
-     */
-    private function inertia(string $uri, array $headers = []): TestResponse
-    {
-        return $this->actingAs($this->journal->ownerUser())->get($uri, [
-            'X-Inertia' => 'true',
-            'X-Inertia-Version' => (string) $this->app->make(
-                HandleInertiaRequests::class,
-            )->version(Request::create($uri)),
-            ...$headers,
-        ]);
     }
 }

@@ -5,7 +5,7 @@ import Index from "./Index.vue";
 import type { ReminderList } from "@generated/types/reminders";
 
 vi.mock("@inertiajs/vue3", () => ({
-  Head: { template: "<span />" },
+  setLayoutProps: () => undefined,
   Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
 

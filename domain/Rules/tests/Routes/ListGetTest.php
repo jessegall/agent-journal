@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Routes;
 
-use App\Web\Creation\PageFactory;
 use App\Web\Creation\WindowFactory;
-use Domain\Rules\Http\Pages\Rules\Index as RulesPageData;
-use Domain\Rules\Http\Pages\Rules\IndexBuilder as RulesPageBuilder;
+use Domain\Rules\Enums\RuleStatus;
+use Domain\Rules\Http\Controllers\RulesController;
 use Domain\Rules\Http\Windows\RulesWindow;
 use Domain\Rules\Http\Windows\RulesWindowBuilder;
 use Domain\Rules\RulesDomain;
+use Domain\Rules\Tests\Fixtures\RuleFixtures;
 use Illuminate\Http\Request;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -25,14 +26,21 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'rules.list')]
 final class ListGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_rules_builder_returns_its_checked_layout(): void
+    public function test_the_page_sends_its_filters_and_the_rules_they_find_with_the_chosen_one(): void
     {
-        $this->journal->owner();
-        $factory = new PageFactory($this->app);
-        $factory->register(RulesPageData::class, RulesPageBuilder::class);
-        $result = $factory->create(RulesPageData::class, Request::create('/rules?q=example'));
+        $journal = $this->journal->owner()->installProfiles();
+        $rules = $journal->fixtures(RuleFixtures::class)->proposedRule('Tidy', 'Keep the desk tidy', 'Owner');
+        $id = $rules->ruleCalled('Tidy')->id;
 
-        $this->assertSame('rules', $result->root->key);
+        $this->actingAs($journal->ownerUser())->get(route('rules.list', ['q' => 'desk', 'rule' => $id]))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(RulesController::PAGE)
+                ->where('filters.q', 'desk')
+                ->where('rules.total', 1)
+                ->where('rules.rules.0.text', 'Keep the desk tidy')
+                ->where('rules.rules.0.status', RuleStatus::Proposed->value)
+                ->where('rules.selected.id', $id)
+                ->where('rules.isSelectionMissing', false),
+        );
     }
 
     public function test_the_pane_builds_compact_rows_and_a_full_link(): void
@@ -54,7 +62,7 @@ final class ListGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner();
+        $journal->owner()->installProfiles();
 
         return RouteCall::as(Caller::User);
     }

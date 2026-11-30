@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ListRow from '@library/ListRow';
-import ListPageLayout from '@/layouts/ListPageLayout.vue';
-import { dateTime } from '@/library/format';
+import ListPageLayout from '@library/ListPageLayout';
+import { dateTime } from '@library/format';
 import type { RemindersPage } from '@generated/types/reminders';
 
 /**

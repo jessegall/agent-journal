@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head } from "@inertiajs/vue3";
+import { setLayoutProps } from "@inertiajs/vue3";
 import EmptyState from "@/components/library/EmptyState.vue";
 import ListPager from "@/components/library/ListPager.vue";
 import PageHeader from "@/components/library/PageHeader.vue";
@@ -8,7 +8,7 @@ import type { IconName } from "@/components/library/Icon.vue";
 /**
  * The page of one list: its title and actions, the rows, the empty state while it holds none, and the pager under it.
  */
-defineProps<{
+const props = defineProps<{
   title: string;
   isEmpty: boolean;
   empty: { title: string; text: string; icon?: IconName };
@@ -16,10 +16,11 @@ defineProps<{
   lastPage?: number;
   count?: number;
 }>();
+
+setLayoutProps({ title: props.title });
 </script>
 
 <template>
-  <Head :title="title" />
   <div class="relative flex h-full min-h-0 flex-col" data-list-page>
     <PageHeader :title="title" :count="count">
       <template #actions>

@@ -23,6 +23,8 @@ use App\Support\SearchSource;
 use Domain\Rules\Commands\ApproveRule\ApproveRuleCommand;
 use Domain\Rules\Commands\DenyRule\DenyRuleCommand;
 use Domain\Rules\Contracts\RuleResolver;
+use Domain\Rules\Data\RuleList;
+use Domain\Rules\Data\RuleView;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Events\RuleApproved;
 use Domain\Rules\Events\RuleRefused;
@@ -31,8 +33,7 @@ use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Exceptions\RuleNotProposed;
 use Domain\Rules\Http\Controllers\ApproveRuleController;
 use Domain\Rules\Http\Controllers\DenyRuleController;
-use Domain\Rules\Http\Pages\Rules\Index as RulesPageData;
-use Domain\Rules\Http\Pages\Rules\IndexBuilder as RulesPageBuilder;
+use Domain\Rules\Http\Controllers\RulesController;
 use Domain\Rules\Http\Windows\RulesWindow;
 use Domain\Rules\Http\Windows\RulesWindowBuilder;
 use Domain\Rules\Mcp\Resources\RulesResource;
@@ -49,8 +50,6 @@ use Domain\Rules\Support\RuleSearchProvider;
 use Domain\Rules\Support\Skills\RulesSkill;
 use Domain\Rules\Values\RuleDetails;
 use Domain\Rules\Values\RuleFilters;
-use Domain\Rules\Values\RuleList;
-use Domain\Rules\Values\RuleView;
 
 final class RulesDomain extends Domain implements
     LinkRecordProvider,
@@ -109,9 +108,7 @@ final class RulesDomain extends Domain implements
                 ->key('list')
                 ->title('Rules')
                 ->icon(Icon::Rules)
-                ->pageType(RulesPageData::class)
-                ->pageBuilder(RulesPageBuilder::class)
-                ->declaredLayout()
+                ->controller(RulesController::class)
                 ->withWindow(RulesWindow::class, RulesWindowBuilder::class, 'RulesPane.vue')
                 ->finish()
                 ->onHome(30)

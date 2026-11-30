@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Tests\Routes;
 
-use App\Http\Middleware\Web\HandleInertiaRequests;
 use App\Web\Creation\WindowFactory;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Enums\ReminderStatus;
@@ -60,17 +59,16 @@ final class ListGetTest extends GuardedRouteEntryTestCase
         $journal = $this->journal->owner()->installProfiles();
         $journal->fixtures(ReminderFixtures::class)
             ->reminder('Standup', 'Owner', CarbonImmutable::parse('2026-12-01 09:00'));
-        $uri = route('home', [], false);
-        $version = $this->app->make(HandleInertiaRequests::class)->version(Request::create($uri));
 
-        $this->actingAs($journal->ownerUser())->get($uri, [
-            'X-Inertia' => 'true',
-            'X-Inertia-Version' => (string) $version,
-            'X-Inertia-Partial-Component' => 'layout/DeclaredLayout',
-            'X-Inertia-Partial-Data' => 'window_reminders_list',
-        ])->assertOk()
-            ->assertJsonPath('props.window_reminders_list.data.props.items.0.label', 'Standup')
-            ->assertJsonPath('props.window_reminders_list.data.props.fullUrl', '/reminders?page=1');
+        $this->actingAs($journal->ownerUser())->get(route('home'))->assertInertia(
+            fn (AssertableInertia $page) => $page->reloadOnly(
+                'window_reminders_list',
+                fn (AssertableInertia $reload) => $reload
+                    ->where('window_reminders_list.data.props.items.0.label', 'Standup')
+                    ->where('window_reminders_list.data.props.fullUrl', '/reminders?page=1')
+                    ->etc(),
+            ),
+        );
     }
 
     protected static function bootedDomains(): array

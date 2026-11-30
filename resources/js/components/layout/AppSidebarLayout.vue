@@ -26,6 +26,8 @@ import type { ProblemSummaryData, ViewerData } from "@/types/generated";
 /**
  * The persistent shell every signed-in page sits in.
  */
+// A page rendered by its own controller names its title with setLayoutProps; a declared page sends it as a prop.
+const props = defineProps<{ title?: string }>();
 const page = usePage<{
   viewer: ViewerData;
   problemSummary?: ProblemSummaryData;
@@ -42,14 +44,11 @@ const canOpenProblems = computed(
 useLiveConnection();
 usePresenceHeartbeat();
 useShellShortcuts(() => canOpenProblems.value);
-// The declared page's own title, such as Documents; a page from outside the declarations shows its component.
-const title = computed(() =>
-  typeof page.props.title === "string" ? page.props.title : page.component,
-);
-// The browser tab carries the registered page title alone, never a component name.
+// The page's own title, such as Documents; a page that names none shows its component.
 const tabTitle = computed(() =>
-  typeof page.props.title === "string" ? page.props.title : null,
+  props.title ?? (typeof page.props.title === "string" ? page.props.title : null),
 );
+const title = computed(() => tabTitle.value ?? page.component);
 </script>
 
 <template>
