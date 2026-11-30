@@ -45,8 +45,8 @@ final class Phase extends Model implements Assignable, Numbered
 - By default a record is numbered across the journal: `numberHolder()` is the journal's own group. A record
   numbered within a parent returns its saved parent, as a phase returns its plan.
 - Its table carries `number_group_id` (a `foreignUlid` to `number_groups`), `number` (an unsigned big integer), the
-  unique pair of the two and a check that the number is above zero. That is all a new table declares: there is no
-  conversion step, because until version 6 is released a schema change edits the create migration (rule 34).
+  unique pair of the two and a check that the number is above zero. That is all a new table declares; a table that
+  gains numbers later does so in a migration of its own.
 - A number is given once, when the record is created, and never changes: changing it throws `NumberChanged`.
   Phases are ordered by their number; they have no position.
 
