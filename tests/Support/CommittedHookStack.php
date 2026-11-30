@@ -11,11 +11,13 @@ use App\Agents\Drivers\Capabilities\DriverCapabilities;
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Drivers\Enums\RewriteSupport;
 use App\Agents\Drivers\Hooks\DriverReplies;
+use App\Agents\Enums\ProjectAccess;
 use App\Agents\Inputs\Values\StopDetails;
 use App\Agents\Values\RuntimeIntent;
 use App\Api\Hooks\AgentStateMachine;
 use App\Api\SignedCall;
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentProjectGrant;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentStackRow;
 use App\Models\Inboxes\Inbox;
@@ -93,13 +95,10 @@ trait CommittedHookStack
             'name' => 'Hook agent',
             'profile_key' => 'main-agent',
             'project_id' => $workspace->projectId,
-            'environment_id' => $workspace->environmentId,
-            'source_type' => $workspace->sourceType,
-            'source_id' => $workspace->sourceId,
-            'workspace_mode' => $workspace->mode,
         ]);
         $agent->id = TestIds::of(1);
         $agent->save();
+        $agent->workIn(AgentProjectGrant::create($agent, $workspace, ProjectAccess::Writable));
 
         $actor = ActorReference::of($agent);
 

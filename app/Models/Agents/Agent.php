@@ -22,6 +22,7 @@ use App\Events\Sessions\AgentProjectUnassigned;
 use App\Events\Sessions\AgentRetired;
 use App\Events\Sessions\AgentRuntimeAdopted;
 use App\Events\Sessions\AgentScratchHostKept;
+use App\Events\Sessions\AgentWorkspaceChosen;
 use App\Exceptions\ModelMissing;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
@@ -32,8 +33,6 @@ use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectScope;
 use App\Projects\Contracts\AgentPlacement;
 use App\Projects\Contracts\ProjectOwned;
-use App\Projects\Enums\ProjectSourceType;
-use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Values\NoProject;
 use App\Projects\Values\ProjectWorkspace;
 use App\Records\Contracts\ReadableModel;
@@ -58,10 +57,8 @@ use PhpOption\Some;
  * @property string $name
  * @property string|null $project_id
  * @property string $profile_key
- * @property string|null $environment_id
- * @property ProjectSourceType|null $source_type
- * @property string|null $source_id
- * @property WorkspaceMode|null $workspace_mode
+ * @property string|null $current_grant_id
+ * @property int $workspace_revision
  * @property string|null $scratch_host_id
  * @property int $project_revision
  * @property CarbonImmutable|null $retired_at
@@ -105,8 +102,7 @@ final class Agent extends JournalModel implements
             'retired_at' => 'datetime',
             'project_revision' => 'integer',
             'driver_type_preference' => DriverType::class,
-            'source_type' => ProjectSourceType::class,
-            'workspace_mode' => WorkspaceMode::class,
+            'workspace_revision' => 'integer',
         ];
     }
 
@@ -121,9 +117,9 @@ final class Agent extends JournalModel implements
         $agent->name = $name;
         $agent->profile_key = $profileKey;
         $agent->project_revision = 0;
-
-        $agent->writeWorkspace($workspace);
+        $agent->workspace_revision = 0;
         $agent->saveAndAssert();
+        $agent->writeWorkspace($workspace);
 
         return $agent;
     }
@@ -154,14 +150,29 @@ final class Agent extends JournalModel implements
         $this->raise(new AgentProjectUnassigned($this->id, $earlier));
     }
 
+    /**
+     * Works in the grant's project from now on, in the workspace the grant names.
+     */
+    public function workIn(AgentProjectGrant $grant): void
+    {
+        $this->project_id = $grant->project_id;
+        $this->current_grant_id = $grant->id;
+        $this->workspace_revision++;
+        $this->saveAndAssert();
+    }
+
+    /**
+     * Chooses the workspace, which grants its project once the choice commits, or no project at all.
+     */
     private function writeWorkspace(ProjectWorkspace|NoProject $workspace): void
     {
-        $chosen = $workspace instanceof ProjectWorkspace ? $workspace : null;
-        $this->project_id = $chosen?->projectId;
-        $this->environment_id = $chosen?->environmentId;
-        $this->source_type = $chosen?->sourceType;
-        $this->source_id = $chosen?->sourceId;
-        $this->workspace_mode = $chosen?->mode;
+        $this->project_id = $workspace instanceof ProjectWorkspace ? $workspace->projectId : null;
+        $this->current_grant_id = null;
+        $this->saveAndAssert();
+
+        if ($workspace instanceof ProjectWorkspace) {
+            $this->raise(new AgentWorkspaceChosen($this->id, $workspace));
+        }
     }
 
     /**
@@ -250,24 +261,13 @@ final class Agent extends JournalModel implements
      *
      * @return Option<ProjectWorkspace>
      */
-    public function chosenWorkspace(): Option
+    public function currentWorkspace(): Option
     {
-        if ($this->project_id === null) {
+        if ($this->current_grant_id === null) {
             return None::create();
         }
 
-        assert($this->environment_id !== null);
-        assert($this->source_type !== null);
-        assert($this->source_id !== null);
-        assert($this->workspace_mode !== null);
-
-        return Some::create(new ProjectWorkspace(
-            $this->project_id,
-            $this->environment_id,
-            $this->source_type,
-            $this->source_id,
-            $this->workspace_mode,
-        ));
+        return Some::create(AgentProjectGrant::resolveWorkspaceOf($this->current_grant_id));
     }
 
     // ----------[ Answers ]----------

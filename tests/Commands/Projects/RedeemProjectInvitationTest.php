@@ -83,10 +83,10 @@ final class RedeemProjectInvitationTest extends TestCase
         $this->redeemLine(self::INVITATION_CODE, 'installation-secret-aaaaaaaaaaaaaaaa')->assertCreated();
 
         $binding = ProjectBinding::query()->sole();
-        $main = Agent::query()->findOrFail($binding->main_agent_id);
+        $main = Agent::query()->findOrFail($binding->main_agent_id)->currentWorkspace()->get();
         $this->assertSame(
             [ProjectSourceType::Binding, $binding->id, WorkspaceMode::Direct, $binding->environment_id],
-            [$main->source_type, $main->source_id, $main->workspace_mode, $main->environment_id],
+            [$main->sourceType, $main->sourceId, $main->mode, $main->environmentId],
         );
     }
 

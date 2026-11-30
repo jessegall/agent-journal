@@ -69,7 +69,7 @@ final readonly class SessionContainers
             $start->account_generation,
         );
 
-        $frozen = $policy->execution->chosenWorkspace();
+        $frozen = $policy->execution->currentWorkspace();
 
         $workspace = $frozen->map(fn (FrozenWorkspace $workspace) => SessionWorkspace::ofFrozen(
             $workspace,

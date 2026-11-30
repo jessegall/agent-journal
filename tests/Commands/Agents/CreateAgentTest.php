@@ -52,12 +52,8 @@ final class CreateAgentTest extends TestCase
 
         $this->assertTrue($command->owner()->isGlobal());
         $this->assertTrue($agent->projectOwner()->isGlobal());
-        $this->assertTrue($agent->chosenWorkspace()->isEmpty());
-        $this->assertNull($agent->project_id);
-        $this->assertNull($agent->environment_id);
-        $this->assertNull($agent->source_type);
-        $this->assertNull($agent->source_id);
-        $this->assertNull($agent->workspace_mode);
+        $this->assertTrue($agent->currentWorkspace()->isEmpty());
+        $this->assertSame([null, null], [$agent->project_id, $agent->current_grant_id]);
     }
 
     public function test_a_blank_name_is_refused_naming_it_and_no_agent_exists(): void

@@ -49,6 +49,7 @@ use App\Events\Sessions\AgentSessionHeartbeatRecorded;
 use App\Events\Sessions\AgentSessionSelectionUsed;
 use App\Events\Sessions\AgentSessionSkillsGenerated;
 use App\Events\Sessions\AgentStartChoiceMade;
+use App\Events\Sessions\AgentWorkspaceChosen;
 use App\Events\Sessions\ClosingWordsKeptPrivate;
 use App\Events\Sessions\ClosingWordsOffered;
 use App\Events\Sessions\DriverBuildsApproved;
@@ -139,6 +140,9 @@ use App\Events\Sessions\TerminalTakeSent;
 use App\Events\Sessions\TerminalViewClosed;
 use App\Events\Sessions\TerminalViewFollowed;
 use App\Processes\Enums\RuntimeActivity;
+use App\Projects\Enums\ProjectSourceType;
+use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Values\ProjectWorkspace;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Support\RecordIdentity;
 use Illuminate\Support\Str;
@@ -156,6 +160,13 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new AgentProjectAssigned('agent', 'project', 'global'),
+    ],
+    AgentWorkspaceChosen::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Agent::writeWorkspace',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentWorkspaceChosen('agent', new ProjectWorkspace('project', 'environment', ProjectSourceType::Installation, 'source', WorkspaceMode::Direct)),
     ],
     AgentProjectUnassigned::class => [
         'role' => EventRole::RowFact,

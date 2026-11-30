@@ -6,6 +6,7 @@ namespace App\Agents;
 
 use App\Agents\Data\AgentWorkspaceData;
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentProjectGrant;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
 use App\Models\Projects\ProjectBinding;
@@ -28,13 +29,20 @@ final readonly class AgentWorkspaces
     {
         $limit = max($agents->count(), 1);
 
-        $projects = Project::query()->whereKey($agents->pluck('project_id')->unique()->all())->limit($limit)->get()
+        $grants = AgentProjectGrant::query()->whereKey($agents->pluck('current_grant_id')->filter()->all())
+            ->limit($limit)->get()->keyBy('id');
+
+        $agentIds = array_values($agents->map(fn (Agent $agent) => $agent->id)->all());
+        $grantCounts = AgentProjectGrant::resolveGrantCountsOfAgents($agentIds);
+
+        $projects = Project::query()->whereKey($grants->pluck('project_id')->unique()->all())->limit($limit)->get()
             ->keyBy('id');
 
         $environments = Environment::query()->acrossProjects()
-            ->whereKey($agents->pluck('environment_id')->unique()->all())->limit($limit)->get()->keyBy('id');
+            ->whereKey($grants->pluck('environment_id')->unique()->all())->limit($limit)->get()->keyBy('id');
 
-        $bindingIds = $agents->filter(fn (Agent $agent) => $agent->source_type === ProjectSourceType::Binding)
+        $bindingIds = $grants
+            ->filter(fn (AgentProjectGrant $grant) => $grant->source_type === ProjectSourceType::Binding)
             ->pluck('source_id')->unique()->all();
 
         $bindings = ProjectBinding::query()->acrossProjects()->whereKey($bindingIds)->limit($limit)->get()->keyBy('id');
@@ -42,13 +50,13 @@ final readonly class AgentWorkspaces
         $summaries = [];
 
         foreach ($agents as $agent) {
-            $chosen = $agent->chosenWorkspace();
+            $grant = $grants->get((string) $agent->current_grant_id);
 
-            if ($chosen->isEmpty()) {
+            if ($grant === null) {
                 continue;
             }
 
-            $workspace = $chosen->get();
+            $workspace = $grant->workspace;
 
             $summaries[$agent->id] = AgentWorkspaceData::from([
                 'project' => (string) $projects->get($workspace->projectId)?->label,
@@ -63,6 +71,7 @@ final readonly class AgentWorkspaces
                 'branch' => $workspace->mode === WorkspaceMode::Worktree
                     ? "journal/{$workspace->environmentId}/{$agent->id}"
                     : null,
+                'grantCount' => $grantCounts[$agent->id] ?? 0,
             ]);
         }
 

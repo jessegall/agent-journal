@@ -35,7 +35,7 @@ final class FrozenWorkspace extends Data
      */
     public static function ofAgent(AgentPlacement $agent): Option
     {
-        return $agent->chosenWorkspace()->map(fn (ProjectWorkspace $workspace) => self::from([
+        return $agent->currentWorkspace()->map(fn (ProjectWorkspace $workspace) => self::from([
             'project_id' => $workspace->projectId,
             'environment_id' => $workspace->environmentId,
             'source_type' => $workspace->sourceType,

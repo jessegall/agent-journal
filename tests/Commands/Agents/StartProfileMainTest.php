@@ -188,7 +188,7 @@ final class StartProfileMainTest extends TestCase
         $conversation = DriverConversation::create($session, 'settings', 'original-thread', null);
         $this->endSession($session);
         $agent = Agent::query()->findOrFail($session->agent_id);
-        $workspace = $agent->chosenWorkspace()->get();
+        $workspace = $agent->currentWorkspace()->get();
         $agent->unassignProject();
         $agent->assignWorkspace($workspace);
 

@@ -82,7 +82,7 @@ final readonly class AgentProjectService
             return $this->cancel($agent, $waiting);
         }
 
-        $chosen = $agent->chosenWorkspace()->getOrElse(new NoProject());
+        $chosen = $agent->currentWorkspace()->getOrElse(new NoProject());
 
         if ($chosen == $target) {
             throw $waiting === null

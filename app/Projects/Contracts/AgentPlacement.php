@@ -22,5 +22,5 @@ interface AgentPlacement
      *
      * @return Option<ProjectWorkspace>
      */
-    public function chosenWorkspace(): Option;
+    public function currentWorkspace(): Option;
 }

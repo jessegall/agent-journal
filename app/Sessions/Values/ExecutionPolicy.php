@@ -54,7 +54,7 @@ final class ExecutionPolicy extends Data
     /**
      * @return Option<FrozenWorkspace>
      */
-    public function chosenWorkspace(): Option
+    public function currentWorkspace(): Option
     {
         if ($this->workspace === null) {
             return None::create();

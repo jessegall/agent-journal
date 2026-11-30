@@ -50,7 +50,7 @@ final class AgentWorkspaceTest extends TestCase
         $agent = Agent::create('Builder', 'writing-helper', $workspace);
         $agent->preferDriverType(DriverType::Headless);
 
-        $this->assertEquals($workspace, Agent::query()->findOrFail($agent->id)->chosenWorkspace()->get());
+        $this->assertEquals($workspace, Agent::query()->findOrFail($agent->id)->currentWorkspace()->get());
     }
 
     public function test_an_environment_of_another_project_is_refused(): void
@@ -84,12 +84,12 @@ final class AgentWorkspaceTest extends TestCase
         $agent->assignWorkspace($workspace);
         $applied->markApplied();
         $this->assertSame(1, $agent->project_revision);
-        $this->assertEquals($workspace, $agent->chosenWorkspace()->get());
+        $this->assertEquals($workspace, $agent->currentWorkspace()->get());
 
         $agent->unassignProject();
 
         $this->assertSame(2, $agent->project_revision);
-        $this->assertTrue($agent->chosenWorkspace()->isEmpty());
+        $this->assertTrue($agent->currentWorkspace()->isEmpty());
     }
 
     public function test_a_start_is_frozen_in_its_agents_workspace(): void

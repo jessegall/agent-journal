@@ -122,15 +122,15 @@ final readonly class HelperMounts
      * agent's worktree inside it; contained, its source's volume or server folder, which the host fills or checks
      * before the container, or the agent's own worktree inside it. A session without a project mounts scratch.
      *
-     * @param  Option<SessionWorkspace>  $chosenWorkspace
+     * @param  Option<SessionWorkspace>  $currentWorkspace
      */
-    public function workspaceMount(string $localFolder, Option $chosenWorkspace): ManifestMount
+    public function workspaceMount(string $localFolder, Option $currentWorkspace): ManifestMount
     {
-        if ($chosenWorkspace->isEmpty()) {
+        if ($currentWorkspace->isEmpty()) {
             return ManifestMount::scratch(ContainerManifest::WORKDIR);
         }
 
-        $workspace = $chosenWorkspace->get();
+        $workspace = $currentWorkspace->get();
 
         if ($this->workspaceSource === null) {
             $folder = $workspace->isWorktree() ? $workspace->worktree()->under($localFolder) : $localFolder;

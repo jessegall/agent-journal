@@ -37,7 +37,7 @@ final readonly class PlacementTuple
      */
     public static function current(ProjectBinding $binding, Agent $agent): self
     {
-        $chosen = $agent->chosenWorkspace()->getOrThrow(BindingRuntimeRefused::agentUnassigned($agent->id));
+        $chosen = $agent->currentWorkspace()->getOrThrow(BindingRuntimeRefused::agentUnassigned($agent->id));
 
         if ($chosen->sourceType !== ProjectSourceType::Binding || $chosen->sourceId !== $binding->id) {
             throw BindingRuntimeRefused::agentMoved($agent->id, $binding->id);

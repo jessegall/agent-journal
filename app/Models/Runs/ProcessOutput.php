@@ -84,7 +84,7 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, Readable
 
     public static function findByNumber(int $number): self|null
     {
-        return self::query()->where('number', $number)->first();
+        return self::query()->numbered($number)->first();
     }
 
     // ----------[ Scopes ]----------
@@ -96,5 +96,14 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, Readable
     protected function ofRun(Builder $query, string $runId): void
     {
         $query->where('process_run_id', $runId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function numbered(Builder $query, int $number): void
+    {
+        $query->where('number', $number);
     }
 }
