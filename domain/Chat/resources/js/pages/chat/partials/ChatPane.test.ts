@@ -174,20 +174,20 @@ function noAccountsYet(): LayoutPartData {
   });
 
   return part({
-    tag: "box",
+    tag: "box", renderer: "core:components/Box/LayoutBox",
     key: "empty-page",
     style: "page-empty",
     children: [
-      part({ tag: "text", key: "icon", style: "icon", text: "account" }),
+      part({ tag: "text", renderer: "core:components/Text/LayoutText", key: "icon", style: "icon", text: "account" }),
       part({
-        tag: "notice",
+        tag: "notice", renderer: "core:components/Notice/LayoutNotice",
         key: "empty",
         style: "first",
         text: "No accounts yet",
         detail: "Agents run on an account. Add a Claude Code or Codex account so they can start work.",
       }),
       part({
-        tag: "action",
+        tag: "action", renderer: "core:components/Action/LayoutAction",
         key: "add",
         style: "primary",
         text: "Add account",

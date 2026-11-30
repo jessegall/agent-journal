@@ -4,21 +4,23 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Connections;
 
+use App\Http\Pages\Page;
+
 use App\Connections\Data\DeviceApprovalData;
 use App\Settings\Enums\ActionMethod;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\DetailPage;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutFormData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
 
 /**
  * A terminal's request as the owner checks it before approving: the code to compare, the project, device and journal,
  * what it grants and when it expires. A revoked request shows neither code nor device, and an ended one offers no
  * Approve, since the page shows the request as the journal holds it now.
  */
-final readonly class DevicesShow extends ConnectionsPage
+final readonly class DevicesShow extends Page
 {
     public function of(DeviceApprovalData $request): DeclaredLayoutData
     {

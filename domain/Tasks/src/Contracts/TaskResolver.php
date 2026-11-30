@@ -6,7 +6,7 @@ namespace Domain\Tasks\Contracts;
 
 use App\CommandRules\Enums\ReadView;
 use App\Exceptions\AgentActorRequired;
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Collection\LayoutRowData;
 use Domain\Tasks\Data\TaskDetails;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Values\TaskFilters;

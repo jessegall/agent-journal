@@ -23,12 +23,24 @@ if (instance !== null) {
 
 const identity = computed(() => instance === null ? '' : slotHostIdentity(instance));
 const deliveredIdentity = ref(identity.value);
-const result = computed(() => deliveredIdentity.value === identity.value ? delivered.value : undefined);
+const result = computed(() => {
+    if (deliveredIdentity.value !== identity.value) return undefined;
+    if (delivered.value?.status === 'ready' && props.node.resultKey !== undefined
+        && delivered.value.data.key !== props.node.resultKey) return undefined;
+
+    return delivered.value;
+});
 watch(delivered, () => { deliveredIdentity.value = identity.value; }, { flush: 'sync' });
 
 function retry(): void {
     router.reload({ only: [props.node.prop], preserveErrors: true });
 }
+
+watch(() => props.node.resultKey, (key) => {
+    if (key !== undefined && result.value === undefined) {
+        retry();
+    }
+}, { immediate: true, flush: 'post' });
 </script>
 
 <template>

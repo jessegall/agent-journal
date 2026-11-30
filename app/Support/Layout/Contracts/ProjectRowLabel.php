@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Layout\Contracts;
 
-use App\Support\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutPartData;
 use App\Values\ProjectOwner;
 
 /**

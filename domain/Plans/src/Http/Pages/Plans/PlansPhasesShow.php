@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Plans\Http\Pages\Plans;
 
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\DetailPage;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutNativeData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutProgressData;
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Native\LayoutNativeData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Progress\LayoutProgressData;
+use App\Http\Components\Collection\LayoutRowData;
 use Domain\Plans\Data\PhaseCheckData;
 use Domain\Plans\Data\PhaseReaderData;
 use Domain\Plans\Data\PhaseTasksPartData;

@@ -13,7 +13,7 @@ use App\CommandRules\Enums\ReadView;
 use App\Stacks\Contracts\Work\CurrentState;
 use App\Stacks\Frames\Frame;
 use App\Support\AssigneeIdentity;
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Collection\LayoutRowData;
 use Domain\Tasks\Contracts\TaskResolver as TaskResolverContract;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Data\TaskDetails;

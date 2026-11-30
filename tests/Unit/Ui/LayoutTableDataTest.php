@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Ui;
 
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\LayoutTableData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\List\LayoutTableData;
 use App\Web\Creation\Exceptions\MissingFields;
 use Generator;
 use Spatie\LaravelData\Optional;

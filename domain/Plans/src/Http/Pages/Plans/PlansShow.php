@@ -6,11 +6,11 @@ namespace Domain\Plans\Http\Pages\Plans;
 
 use App\Support\AssignmentData;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\DetailPage;
-use App\Support\Layout\LayoutNativeData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\PublicationTab;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Native\LayoutNativeData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Publication\PublicationTab;
 use Closure;
 use Domain\Plans\Data\PlanCardData;
 use Domain\Plans\Data\PlanFiltersData;

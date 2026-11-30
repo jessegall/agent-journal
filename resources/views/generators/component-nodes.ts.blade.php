@@ -2,6 +2,11 @@
 import { defineAsyncComponent, defineComponent, h } from 'vue';
 import type { PropType } from 'vue';
 import type { WindowResult } from './page-props';
+@foreach ($renderers as $renderer)
+    @if ($renderer['layoutPart'])
+import View{{ $loop->index }} from '{!! $renderer['path'] !!}';
+    @endif
+@endforeach
 
 export type ComponentNode =
 @foreach ($renderers as $renderer)
@@ -22,6 +27,8 @@ type NativeProps<Node> = Node extends { props: infer Props } ? Props : never;
 export const acceptsRenderer{{ $loop->index }}: Accepts<
     @if ($renderer['native'])
     NativeProps<NodeFor<'{!! $key !!}'>>,
+    @elseif ($renderer['layoutPart'])
+    { part: NodeFor<'{!! $key !!}'> },
     @else
     { node: NodeFor<'{!! $key !!}'> },
     @endif
@@ -39,6 +46,11 @@ export const renderers = {
             props: { node: { type: Object as PropType<NodeFor<'{!! $key !!}'>>, required: true } },
             setup: (props) => () => h(View, { ...props.node.props }),
         });
+    }),
+    @elseif ($renderer['layoutPart'])
+    '{!! $key !!}': defineComponent({
+        props: { node: { type: Object as PropType<NodeFor<'{!! $key !!}'>>, required: true } },
+        setup: (props) => () => h(View{{ $loop->index }}, { part: props.node }),
     }),
     @else
     '{!! $key !!}': defineAsyncComponent(() => import('{!! $renderer['path'] !!}')),

@@ -20,7 +20,7 @@ vi.mock("@/components/layout/LayoutPart.vue", () => ({
   }),
 }));
 
-const { default: LayoutBox } = await import("./LayoutBox.vue");
+const { default: LayoutBox } = await import("@/components/Box/LayoutBox.vue");
 
 function part(fields: Partial<LayoutPartData> & Pick<LayoutPartData, "tag" | "key" | "style">): LayoutPartData {
   return { size: null, text: null, detail: null, rows: [], children: [], tabs: [], ...fields } as LayoutPartData;
@@ -28,11 +28,11 @@ function part(fields: Partial<LayoutPartData> & Pick<LayoutPartData, "tag" | "ke
 
 function split(reader: string): LayoutPartData {
   return part({
-    tag: "box",
+    tag: "box", renderer: "core:components/Box/LayoutBox",
     key: "split",
     style: "split",
     split: { listWidth: 430, narrowShows: "both", readerWidth: "standard" },
-    children: [part({ tag: "box", key: "list", style: "page-list" }), part({ tag: "text", key: "reader", style: "plain", text: reader })],
+    children: [part({ tag: "box", renderer: "core:components/Box/LayoutBox", key: "list", style: "page-list" }), part({ tag: "text", renderer: "core:components/Text/LayoutText", key: "reader", style: "plain", text: reader })],
   });
 }
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Reminders\Http\Windows;
 
 use App\Reads\PageFormRequests;
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Collection\LayoutRowData;
 use App\Web\Creation\Contracts\WindowBuilder;
 use App\Web\Creation\SurfaceAttributeMap;
 use Domain\Reminders\Data\RemindersPaneData;

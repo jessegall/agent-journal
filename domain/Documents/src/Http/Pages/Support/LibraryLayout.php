@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Pages\Support;
 
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutPartData;
 use Domain\Documents\Contracts\Documents\DocumentResolver;
 use Domain\Documents\Contracts\Reports\ReportResolver;
 use Domain\Documents\Data\DocumentFilters;

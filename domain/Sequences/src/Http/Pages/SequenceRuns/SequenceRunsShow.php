@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\SequenceRuns;
 
+use App\Http\Pages\Page;
+
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\DetailPage;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Models\SequenceRun;
 
@@ -16,7 +18,7 @@ use Domain\Sequences\Models\SequenceRun;
  * current step is marked and the steps before it are done; a finished or cancelled run shows its steps with its
  * terminal state and no current step.
  */
-final readonly class SequenceRunsShow extends SequenceRunsPage
+final readonly class SequenceRunsShow extends Page
 {
     public function of(SequenceRun $run): DeclaredLayoutData
     {

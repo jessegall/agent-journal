@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Ui;
 
-use App\Support\Layout\DetailPage;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutBackData;
-use App\Support\Layout\LayoutFactValueData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\PublicationTab;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Collection\LayoutFactValueData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Publication\PublicationTab;
 use Tests\TestCase;
 
 /**

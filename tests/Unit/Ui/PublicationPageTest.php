@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Unit\Ui;
 
 use App\Connections\Layout\LayoutBodyData;
-use App\Support\Layout\LayoutNativeData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\PublicationPage;
-use App\Support\Layout\PublicationTab;
+use App\Http\Components\Native\LayoutNativeData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Publication\PublicationPage;
+use App\Http\Components\Publication\PublicationTab;
 use App\Terminals\Enums\LayoutTag;
 use Tests\Fixtures\ClientDeclarations\RecentNotesData;
 use Tests\TestCase;

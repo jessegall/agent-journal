@@ -7,7 +7,7 @@ namespace Tests\Fixtures\ClientDeclarations;
 use App\Declarations\SlotContext;
 use App\Navigation\Contracts\SectionResolver;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutPartData;
 
 /**
  * A declared section's reader: one line of text.

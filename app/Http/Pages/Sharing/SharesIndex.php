@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Sharing;
 
+use App\Http\Pages\Page;
+
 use App\Sharing\Data\ShareFiltersData;
 use App\Sharing\Data\ShareRowData;
 use App\Sharing\Enums\ShareStatus;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\EmptyListState;
-use App\Support\Layout\LayoutBackData;
-use App\Support\Layout\LayoutFieldData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\ListPage;
-use App\Support\Layout\ListPaging;
+use App\Http\Components\List\EmptyListState;
+use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\List\ListPage;
+use App\Http\Components\List\ListPaging;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Optional;
 
@@ -23,7 +25,7 @@ use Spatie\LaravelData\Optional;
  * writing the window's query and starting the list again, the rows opening their own share, an empty state that says
  * whether a filter narrowed it and offers to clear it, and Show more while there are older ones.
  */
-final readonly class SharesIndex extends SharingPage
+final readonly class SharesIndex extends Page
 {
     /**
      * @param  list<ShareRowData>  $shown

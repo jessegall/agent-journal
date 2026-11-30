@@ -7,7 +7,7 @@ namespace App\Http\Windows;
 use App\Agents\Activity\Data\ActivityPaneData;
 use App\Hosts\Contracts\ServedEnvironment;
 use App\Models\Agents\ActivityEntry;
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Collection\LayoutRowData;
 use App\Web\Creation\Contracts\WindowBuilder;
 use App\Web\Creation\SurfaceAttributeMap;
 use App\Web\Values\PaneExcerpt;

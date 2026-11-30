@@ -6,8 +6,8 @@ namespace Tests\Fixtures\ClientDeclarations\Shelf\Http\Pages;
 
 use App\Web\Creation\Contracts\PageBuilder;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
 use Illuminate\Http\Request;
 
 /**

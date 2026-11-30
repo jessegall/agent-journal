@@ -13,7 +13,7 @@ use App\Stacks\Contracts\Work\CurrentState;
 use App\Stacks\Frames\Frame;
 use App\Stacks\References\SubjectReference;
 use App\Support\AssigneeIdentity;
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Collection\LayoutRowData;
 use App\Support\NumberedPage;
 use Domain\Plans\Contracts\PlanResolver as PlanResolverContract;
 use Domain\Plans\Exceptions\PhaseMissing;

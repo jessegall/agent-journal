@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Rules\Resolvers;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Collection\LayoutRowData;
 use App\Support\NumberedPage;
 use App\Web\Values\PaneExcerpt;
 use Domain\Rules\Contracts\RuleResolver as RuleResolverContract;

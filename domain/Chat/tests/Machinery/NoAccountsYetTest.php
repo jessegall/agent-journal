@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Machinery;
 
 use App\Accounts\NoAccountsYet;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutNativeData;
-use App\Support\Layout\LayoutPartData;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Native\LayoutNativeData;
+use App\Http\Components\Layout\LayoutPartData;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Http\Pages\ChatPageBuilder;
 use Domain\Chat\Tests\TestCase;

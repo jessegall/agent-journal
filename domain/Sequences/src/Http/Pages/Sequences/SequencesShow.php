@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences;
 
+use App\Http\Pages\Page;
+
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\DetailPage;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
 use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Models\Sequence;
 
@@ -16,7 +18,7 @@ use Domain\Sequences\Models\Sequence;
  * The Sequences page with one sequence chosen, as the design's reader draws it: its name, what it is about and its
  * numbered steps, each with when it runs and when it is done.
  */
-final readonly class SequencesShow extends SequencesPage
+final readonly class SequencesShow extends Page
 {
     public function __construct(private SequencesIndex $index) {}
 

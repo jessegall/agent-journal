@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Layout;
 
+use App\Http\Components\Layout\LayoutPartData;
+
 use App\Web\Creation\Exceptions\MissingFields;
 
 final class DeclaredLayoutDataFields

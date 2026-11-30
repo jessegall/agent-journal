@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Integrations;
 
+use App\Http\Pages\Page;
+
 use App\Connections\Data\IntegrationAccountData;
 use App\Connections\Data\IntegrationAttemptData;
 use App\Connections\Data\IntegrationCatalogueData;
@@ -13,24 +15,24 @@ use App\Connections\Integrations\Enums\IntegrationAccountAction;
 use App\Connections\Integrations\Enums\IntegrationAccountStatus;
 use App\Settings\Enums\ActionMethod;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\DetailPage;
-use App\Support\Layout\EmptyListState;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutBackData;
-use App\Support\Layout\LayoutFormData;
-use App\Support\Layout\LayoutNativeData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\ListPage;
-use App\Support\Layout\SettingsGroup;
-use App\Support\Layout\SettingsRow;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\List\EmptyListState;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Native\LayoutNativeData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\List\ListPage;
+use App\Http\Components\Settings\SettingsGroup;
+use App\Http\Components\Settings\SettingsRow;
 
 /**
  * The Integrations page as the design draws it: each service by its mark, name and as whom it is connected, and the
  * reader of the chosen one with what it lets the journal do, each of the owner's accounts there with the actions the
  * server allows, and Connect, the one part with no declared form (Home v6 steps 36 and 37).
  */
-final readonly class IntegrationsIndex extends IntegrationsPage
+final readonly class IntegrationsIndex extends Page
 {
     private const array STATUS_WORDS = [
         'active' => 'Connected',

@@ -7,8 +7,8 @@ namespace Domain\Tasks\Tests\Routes;
 use App\Web\Creation\PageFactory;
 use App\Web\Creation\WindowFactory;
 use Domain\Tasks\Data\TasksPaneData;
-use Domain\Tasks\Http\Pages\TasksPageBuilder;
-use Domain\Tasks\Http\Pages\TasksPageData;
+use Domain\Tasks\Http\Pages\Tasks\IndexBuilder as TasksPageBuilder;
+use Domain\Tasks\Http\Pages\Tasks\Index as TasksPageData;
 use Domain\Tasks\Http\Windows\TasksWindowBuilder;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;
@@ -33,7 +33,7 @@ final class ListGetTest extends GuardedRouteEntryTestCase
         $factory->register(TasksPageData::class, TasksPageBuilder::class);
         $result = $factory->create(TasksPageData::class, Request::create('/tasks'));
 
-        $this->assertSame('Tasks', $result->layout()->root->children[0]->children[0]->text);
+        $this->assertSame('Tasks', $result->root->children[0]->children[0]->text);
     }
 
     public function test_the_pane_builds_compact_rows_and_a_full_link(): void

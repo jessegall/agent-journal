@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
+use App\Http\Pages\Page;
+
 use App\Actors\Contracts\CurrentActor;
 use App\Connections\ConnectedProjects;
 use App\Connections\ConnectionCursors;
@@ -29,16 +31,16 @@ use App\Settings\Enums\SettingType;
 use App\Settings\SettingRegistry;
 use App\Settings\SettingsValues;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\EmptyListState;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutBackData;
-use App\Support\Layout\LayoutFieldData;
-use App\Support\Layout\LayoutFormData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\ListPage;
-use App\Support\Layout\SettingsGroup;
-use App\Support\Layout\SettingsRow;
+use App\Http\Components\List\EmptyListState;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\List\ListPage;
+use App\Http\Components\Settings\SettingsGroup;
+use App\Http\Components\Settings\SettingsRow;
 use App\Web\Enums\ReaderWidth;
 
 /**
@@ -46,7 +48,7 @@ use App\Web\Enums\ReaderWidth;
  * domain's, each with its switch beside its heading. Settings save as they change, and Reset takes a group's changed
  * ones back to their defaults, refused when the group changed meanwhile.
  */
-final readonly class SettingsIndex extends SettingsPage
+final readonly class SettingsIndex extends Page
 {
     private const array ORDER = [
         'general',

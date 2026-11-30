@@ -4,6 +4,22 @@ declare(strict_types=1);
 
 namespace App\Terminals\Enums;
 
+use App\Http\Components\Box\LayoutBox;
+use App\Http\Components\Text\LayoutText;
+use App\Http\Components\Slot\LayoutSlot;
+use App\Http\Components\Collection\LayoutCollection;
+use App\Http\Components\Notice\LayoutNotice;
+use App\Http\Components\Action\LayoutAction;
+use App\Http\Components\Field\LayoutField;
+use App\Http\Components\Form\LayoutForm;
+use App\Http\Components\Tabs\LayoutTabs;
+use App\Http\Components\Body\LayoutBody;
+use App\Http\Components\Native\LayoutNative;
+use App\Http\Components\Menu\LayoutMenu;
+use App\Http\Components\Progress\LayoutProgress;
+use App\Http\Components\Dialog\LayoutDialog;
+use App\Http\Components\Layout\LayoutPartData;
+
 /**
  * The parts a declared layout may hold, as they cross the page wire, with what each accepts: its sizes and
  * styles, default first, and whether it holds children: box, text, collection, notice, action, field, form, tabs,
@@ -25,6 +41,29 @@ enum LayoutTag: string
     case Progress = 'progress';
     case Dialog = 'dialog';
 
+    case Slot = 'slot';
+
+    /** @return class-string<LayoutPartData> */
+    public function component(): string
+    {
+        return match ($this) {
+            self::Box => LayoutBox::class,
+            self::Text => LayoutText::class,
+            self::Collection => LayoutCollection::class,
+            self::Notice => LayoutNotice::class,
+            self::Action => LayoutAction::class,
+            self::Field => LayoutField::class,
+            self::Form => LayoutForm::class,
+            self::Tabs => LayoutTabs::class,
+            self::Body => LayoutBody::class,
+            self::Native => LayoutNative::class,
+            self::Menu => LayoutMenu::class,
+            self::Progress => LayoutProgress::class,
+            self::Dialog => LayoutDialog::class,
+            self::Slot => LayoutSlot::class,
+        };
+    }
+
     /**
      * The sizes the part takes, the default first; none for a part that takes no size.
      *
@@ -44,7 +83,7 @@ enum LayoutTag: string
             ],
             self::Field => ['normal'],
             self::Notice, self::Form, self::Tabs, self::Body => [],
-            self::Native, self::Menu, self::Progress, self::Dialog => [],
+            self::Native, self::Menu, self::Progress, self::Dialog, self::Slot => [],
         };
     }
 
@@ -150,6 +189,7 @@ enum LayoutTag: string
                 'usage-row',
             ],
             self::Dialog => ['dialog'],
+            self::Slot => ['slot'],
         };
     }
 

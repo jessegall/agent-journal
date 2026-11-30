@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages;
 
-use App\Support\Layout\LayoutWaysData;
+use App\Http\Components\Action\LayoutWaysData;
 use App\Web\Creation\Buildable;
 use Spatie\LaravelData\Optional;
 

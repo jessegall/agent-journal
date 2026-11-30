@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks;
 
+use App\Http\Pages\Page;
+
 use App\Settings\Enums\ActionMethod;
-use App\Support\Layout\DetailPage;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutFactValueData;
-use App\Support\Layout\LayoutFieldData;
-use App\Support\Layout\LayoutFormData;
-use App\Support\Layout\LayoutNativeData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\PublicationTab;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Collection\LayoutFactValueData;
+use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Native\LayoutNativeData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Publication\PublicationTab;
 use Domain\Comments\Data\RecordCommentsPartData;
 use Domain\Tasks\Data\TaskLogsPartData;
 use Domain\Tasks\Data\TaskProofsPartData;
@@ -28,7 +30,7 @@ use Spatie\LaravelData\Optional;
  * cancel it allows as forms, its facts, and its Waits, Logs and Proofs as tabs of native parts, of which only
  * the one the reader opened was read.
  */
-final readonly class TasksShow extends TasksPage
+final readonly class TasksShow extends Page
 {
     public const int EXCERPT_CHARACTERS = 2000;
 

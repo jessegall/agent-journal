@@ -12,7 +12,7 @@ vi.mock("@inertiajs/vue3", async () =>
   (await import("@library/testing/pageRequests")).recordingInertia(sent),
 );
 
-const { default: LayoutForm } = await import("./LayoutForm.vue");
+const { default: LayoutForm } = await import("@/components/Form/LayoutForm.vue");
 
 // What the settings page fixes in each of a group's forms: the owner and group it saves, at the revision it read.
 const connectedProjects = {
@@ -51,13 +51,13 @@ function settingsForm(
   const form: LayoutFormData = { method: "POST", href, fixed, isKeyed: false };
 
   return part({
-    tag: "form",
+    tag: "form", renderer: "core:components/Form/LayoutForm",
     key: "settings",
     style: "stack",
     form,
     children: [
       part({
-        tag: "field",
+        tag: "field", renderer: "core:components/Field/LayoutField",
         key: field,
         style: "toggle",
         field: { name: field, value } as LayoutPartData["field"],

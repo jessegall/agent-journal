@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Sequences\Tests\Routes;
 
 use App\Web\Creation\PageFactory;
-use Domain\Sequences\Http\Pages\SequenceIndexPageBuilder;
-use Domain\Sequences\Http\Pages\SequenceIndexPageData;
+use Domain\Sequences\Http\Pages\Sequences\IndexBuilder as SequenceIndexPageBuilder;
+use Domain\Sequences\Http\Pages\Sequences\Index as SequenceIndexPageData;
 use Domain\Sequences\SequencesDomain;
 use Illuminate\Http\Request;
 use Inertia\Testing\AssertableInertia;
@@ -30,7 +30,7 @@ final class IndexGetTest extends GuardedRouteEntryTestCase
         $factory->register(SequenceIndexPageData::class, SequenceIndexPageBuilder::class);
         $index = $factory->create(SequenceIndexPageData::class, Request::create('/sequences'));
 
-        $this->assertSame('Sequences', $index->layout()->root->children[0]->children[0]->text);
+        $this->assertSame('Sequences', $index->root->children[0]->children[0]->text);
     }
 
     public function test_the_full_index_exposes_the_projected_layout(): void

@@ -8,9 +8,9 @@ use App\Asks\Data\AskCard;
 use App\Asks\Data\AskDetail;
 use App\Asks\Data\AskInbox;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\DetailPage;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
 
 /**
  * One ask opened from a notification, read inside the asks list: what it asks, where it stands, who holds it, the

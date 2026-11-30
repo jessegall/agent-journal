@@ -4,19 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents;
 
+use App\Http\Pages\Page;
+
 use App\Data\Pages\RecordCard;
 use App\Navigation\Contracts\RecordMenus;
 use App\Sessions\Contracts\AgentDirectory;
 use App\Settings\Enums\ActionMethod;
 use App\Support\HomeAgent;
-use App\Support\Layout\DetailPage;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutFieldData;
-use App\Support\Layout\LayoutFormData;
-use App\Support\Layout\LayoutNativeData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\PublicationTab;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Native\LayoutNativeData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Publication\PublicationTab;
 use Closure;
 use Domain\Comments\Contracts\CommentResolver;
 use Domain\Comments\Data\CommentList;
@@ -44,7 +46,7 @@ use Spatie\LaravelData\Optional;
  * mounted across tabs, then the chosen tab: Text to comment on, History of revisions, Links, or Details with its
  * settlements, Settle and Share.
  */
-final readonly class DocumentsShow extends DocumentsPage
+final readonly class DocumentsShow extends Page
 {
     public function __construct(
         private RecordMenus $menus,

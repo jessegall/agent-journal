@@ -48,4 +48,11 @@ abstract class Component extends Data
     {
         return [];
     }
+
+    public function assertContent(string $path, bool $isInForm): void {}
+
+    public function hostsFields(): bool
+    {
+        return false;
+    }
 }

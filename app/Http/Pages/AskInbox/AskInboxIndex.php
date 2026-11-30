@@ -7,11 +7,11 @@ namespace App\Http\Pages\AskInbox;
 use App\Asks\Data\AskCard;
 use App\Asks\Data\AskInbox;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\EmptyListState;
-use App\Support\Layout\LayoutBackData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\ListPage;
+use App\Http\Components\List\EmptyListState;
+use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\List\ListPage;
 use App\Web\Values\PaneExcerpt;
 
 /**

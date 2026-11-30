@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support\Layout;
 
-use App\Exceptions\LayoutRefused;
+use App\Http\Components\Layout\LayoutPartData;
+
+use App\Http\Components\Component\ComponentTree;
 use App\Navigation\Contracts\PresentsLayout;
 use App\Web\Creation\Buildable;
 use Spatie\LaravelData\Data;
@@ -23,15 +25,13 @@ final class DeclaredLayoutData extends Data implements PresentsLayout
     /**
      * The most parts one layout holds, its root among them.
      */
-    public const int PART_LIMIT = 500;
+    public const int PART_LIMIT = ComponentTree::PART_LIMIT;
 
     protected const string FIELDS = DeclaredLayoutDataFields::class;
 
     public function __construct(public readonly LayoutPartData $root)
     {
-        if ($root->assertWithinCatalogue() > self::PART_LIMIT) {
-            throw LayoutRefused::tooManyParts(self::PART_LIMIT);
-        }
+        $root->assertWithinCatalogue();
     }
 
     public function layout(): self

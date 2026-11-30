@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Contracts;
 
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Collection\LayoutRowData;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Values\RuleDetails;
 use Domain\Rules\Values\RuleFilters;

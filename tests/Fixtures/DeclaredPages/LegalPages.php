@@ -7,8 +7,8 @@ namespace Tests\Fixtures\DeclaredPages;
 use App\Declarations\Page;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Enums\Icon;
-use App\Support\Layout\LayoutNativeData;
-use App\Support\Layout\ListPage;
+use App\Http\Components\Native\LayoutNativeData;
+use App\Http\Components\List\ListPage;
 use App\Web\Creation\SurfaceDefinition;
 
 /**

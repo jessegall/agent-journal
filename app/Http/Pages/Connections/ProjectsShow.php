@@ -4,20 +4,22 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Connections;
 
+use App\Http\Pages\Page;
+
 use App\Connections\Data\ProjectWindowData;
 use App\Projects\Enums\ProjectWindowStatus;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutNativeData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\NativePage;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Native\LayoutNativeData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Native\NativePage;
 
 /**
  * The connected project's files as a tree: no project linked offers Link a local project, an offline machine says so
  * with a Retry that reads the page again with its open folders, and otherwise the tree part reads, waits and asks again
  * on its own.
  */
-final readonly class ProjectsShow extends ConnectionsPage
+final readonly class ProjectsShow extends Page
 {
     public function of(ProjectWindowData $project): DeclaredLayoutData
     {

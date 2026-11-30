@@ -59,7 +59,8 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
 
         $node = parent::getTypeScriptNode($phpClassNode, $context, $parsedClass);
 
-        if (! $node instanceof TypeScriptObject || ! is_subclass_of($class, Component::class)) {
+        if (! $node instanceof TypeScriptObject
+            || $phpClassNode->isAbstract() || ! is_subclass_of($class, Component::class)) {
             return $node;
         }
 

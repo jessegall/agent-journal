@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Settings;
 
-use App\Http\Pages\SettingsPageBuilder;
-use App\Http\Pages\SettingsPageData;
+use App\Http\Pages\Settings\IndexBuilder as SettingsPageBuilder;
+use App\Http\Pages\Settings\Index as SettingsPageData;
 use App\Web\Creation\PageFactory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -30,7 +30,7 @@ final class SettingsGetTest extends GuardedRouteEntryTestCase
         $first = $factory->create(SettingsPageData::class, Request::create('/settings'));
         $tunnel = $factory->create(SettingsPageData::class, Request::create('/settings?section=tunnel'));
 
-        $this->assertSame('index', $first->layout()->root->key);
+        $this->assertSame('index', $first->root->key);
         $this->assertContains('row-display_name', $this->partKeysOf($first));
         $this->assertNotContains('row-tunnel_address', $this->partKeysOf($first));
         $this->assertContains('row-tunnel_address', $this->partKeysOf($tunnel));
@@ -41,7 +41,7 @@ final class SettingsGetTest extends GuardedRouteEntryTestCase
      */
     private function partKeysOf(SettingsPageData $settings): array
     {
-        $values = Arr::dot($settings->layout()->toArray());
+        $values = Arr::dot($settings->toArray());
 
         return array_values(array_filter($values, fn (mixed $value, string $path) => str_ends_with($path, '.key'), ARRAY_FILTER_USE_BOTH));
     }

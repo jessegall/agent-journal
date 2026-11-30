@@ -4,19 +4,21 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Accounts;
 
+use App\Http\Pages\Page;
+
 use App\Accounts\Data\StartAccountData;
 use App\Accounts\Enums\AccountStatus;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\DetailPage;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
 
 /**
  * The account one start ran with, for the owner: its name as it is now, also after it was removed, its state, the
  * driver, and when the start started and ended.
  */
-final readonly class AccountStartsShow extends AccountsPage
+final readonly class AccountStartsShow extends Page
 {
     public function __construct(private DriverCatalogue $drivers) {}
 

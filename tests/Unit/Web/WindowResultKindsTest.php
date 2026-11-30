@@ -10,7 +10,7 @@ use App\Exceptions\LayoutRefused;
 use App\Exceptions\PrivateRecordMissing;
 use App\Navigation\Declarations\DomainClient;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutPartData;
 use App\Support\WindowResultBuilder;
 use App\Terminals\Enums\LayoutTag;
 use App\Web\Creation\SurfaceDefinition;

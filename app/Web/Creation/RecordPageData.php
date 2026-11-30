@@ -7,7 +7,7 @@ namespace App\Web\Creation;
 use App\Navigation\Contracts\PresentsLayout;
 use App\Navigation\Contracts\RecordWindow;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\RecordLayoutData;
+use App\Http\Components\Record\RecordLayoutData;
 use App\Support\RecordIdentity;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Hidden;

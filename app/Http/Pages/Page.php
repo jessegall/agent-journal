@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Pages;
 
-use App\Support\Layout\EmptyListState;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutDialogData;
-use App\Support\Layout\LayoutFormData;
-use App\Support\Layout\LayoutPartData;
+use App\Http\Components\List\EmptyListState;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Dialog\LayoutDialogData;
+use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Layout\LayoutPartData;
 
 /**
  * What every page of the app builds the same way: a creation dialog, written by hand or with an agent, and the empty

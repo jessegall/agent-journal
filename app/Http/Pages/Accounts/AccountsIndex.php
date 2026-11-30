@@ -4,30 +4,35 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Accounts;
 
+use App\Http\Pages\Page;
+
 use App\Accounts\Data\AccountListPageData;
 use App\Accounts\Data\AccountRowData;
 use App\Accounts\Data\AccountUsageData;
 use App\Accounts\Data\AccountUsageWindowData;
+use App\Accounts\Data\SelectedAccount;
 use App\Accounts\Enums\AccountStatus;
 use App\Accounts\Enums\UsageWindowSlot;
 use App\Accounts\NoAccountsYet;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Settings\Enums\ActionMethod;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\DetailPage;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutBackData;
-use App\Support\Layout\LayoutFieldData;
-use App\Support\Layout\LayoutFormData;
-use App\Support\Layout\LayoutNativeData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutProgressData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\ListPage;
-use App\Support\Layout\ListPaging;
-use App\Support\Layout\SettingsGroup;
-use App\Support\Layout\SettingsRow;
-use App\Support\Layout\SettingsRowFields;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Native\LayoutNativeData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Progress\LayoutProgressData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\List\ListPage;
+use App\Http\Components\List\ListPaging;
+use App\Http\Components\Settings\SettingsGroup;
+use App\Http\Components\Settings\SettingsRow;
+use App\Http\Components\Settings\SettingsRowFields;
+use App\Http\Components\Slot\LayoutSlot;
+use App\Http\Components\Slot\SlotReference;
 use Carbon\CarbonImmutable;
 
 /**
@@ -35,7 +40,7 @@ use Carbon\CarbonImmutable;
  * chosen one with Name, the defaults for new starts, Sign-in and its usage readings. Add account opens the native
  * sign-in flow in the reader, since its steps are not declared.
  */
-final readonly class AccountsIndex extends AccountsPage
+final readonly class AccountsIndex extends Page
 {
     public const string WEEK_LABEL = 'This week';
 
@@ -50,7 +55,7 @@ final readonly class AccountsIndex extends AccountsPage
     /**
      * @param  string  $chosen  the id of the account to read, or '' for none
      */
-    public function of(AccountListPageData $accounts, string $chosen): DeclaredLayoutData
+    public function of(AccountListPageData $accounts, string $chosen, SlotReference|null $selection): DeclaredLayoutData
     {
         $reader = $accounts->addForm !== null
             ? [LayoutPartData::build()
@@ -60,7 +65,7 @@ final readonly class AccountsIndex extends AccountsPage
                     LayoutNativeData::build()->component('accounts/AddAccountPart')->props($accounts->addForm)->finish(),
                 )
                 ->finish()]
-            : $this->readerOf($accounts);
+            : ($selection === null ? [] : [LayoutSlot::from(['reference' => $selection])]);
 
         $adding = LayoutActionData::build()->query(['add' => '1', 'account' => ''])->finish();
 
@@ -196,16 +201,9 @@ final readonly class AccountsIndex extends AccountsPage
         ];
     }
 
-    /**
-     * @return list<LayoutPartData>
-     */
-    private function readerOf(AccountListPageData $accounts): array
+    public function readerOf(SelectedAccount $account): LayoutPartData
     {
-        $row = $accounts->selected;
-
-        if ($row === null) {
-            return [];
-        }
+        $row = $account->row;
 
         $groups = [$this->identityGroup($row)];
 
@@ -214,15 +212,15 @@ final readonly class AccountsIndex extends AccountsPage
         }
 
         $paging = ListPaging::build()
-            ->page($accounts->usagePage)
-            ->lastPage($accounts->usageLastPage)
+            ->page($account->usagePage)
+            ->lastPage($account->usageLastPage)
             ->parameter('usage_page')
             ->finish();
 
-        return [DetailPage::build()->title($row->label)->finish()
+        return DetailPage::build()->title($row->label)->finish()
             ->summarising($this->summaryOf($row))
             ->withStanding(...[...array_map(fn (SettingsGroup $group) => $group->part(), $groups), ...$paging->parts()])
-            ->part()];
+            ->part();
     }
 
     /**

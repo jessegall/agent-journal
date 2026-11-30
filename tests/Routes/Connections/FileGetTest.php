@@ -9,10 +9,10 @@ use App\Connections\Data\FileWindowData;
 use App\Connections\Enums\FileWindowStatus;
 use App\Connections\Layout\LayoutBodyData;
 use App\Http\Pages\Connections\FilesShow;
-use App\Http\Pages\FilePageBuilder;
-use App\Http\Pages\FilePageData;
+use App\Http\Pages\Connections\FileBuilder as FilePageBuilder;
+use App\Http\Pages\Connections\File as FilePageData;
 use App\Http\Windows\FileWindowBuilder;
-use App\Support\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutPartData;
 use App\Web\Creation\PageFactory;
 use App\Web\Creation\WindowFactory;
 use Illuminate\Http\Request;
@@ -35,7 +35,7 @@ final class FileGetTest extends GuardedRouteEntryTestCase
         $factory = new PageFactory($this->app);
         $factory->register(FilePageData::class, FilePageBuilder::class);
 
-        $root = $factory->create(FilePageData::class, Request::create('/connections/file?path=notes%2Fentry.md'))->layout()->root;
+        $root = $factory->create(FilePageData::class, Request::create('/connections/file?path=notes%2Fentry.md'))->root;
 
         $this->assertSame(['none'], array_map(fn (LayoutPartData $part) => $part->key, $root->children));
         $this->assertSame('empty', $root->children[0]->style);

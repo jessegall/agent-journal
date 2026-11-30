@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\NativeParts;
 
-use App\Support\Layout\LayoutNativeData;
+use App\Http\Components\Native\LayoutNativeData;
 
 /**
  * Native parts named four ways: a registered part, a name nobody registers, a Home pane and a name that is no literal.

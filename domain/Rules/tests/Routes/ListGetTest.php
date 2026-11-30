@@ -7,8 +7,8 @@ namespace Domain\Rules\Tests\Routes;
 use App\Web\Creation\PageFactory;
 use App\Web\Creation\WindowFactory;
 use Domain\Rules\Data\RulesPaneData;
-use Domain\Rules\Http\Pages\RulesPageBuilder;
-use Domain\Rules\Http\Pages\RulesPageData;
+use Domain\Rules\Http\Pages\Rules\IndexBuilder as RulesPageBuilder;
+use Domain\Rules\Http\Pages\Rules\Index as RulesPageData;
 use Domain\Rules\Http\Windows\RulesWindowBuilder;
 use Domain\Rules\RulesDomain;
 use Illuminate\Http\Request;
@@ -32,7 +32,7 @@ final class ListGetTest extends GuardedRouteEntryTestCase
         $factory->register(RulesPageData::class, RulesPageBuilder::class);
         $result = $factory->create(RulesPageData::class, Request::create('/rules?q=example'));
 
-        $this->assertSame('rules', $result->layout()->root->key);
+        $this->assertSame('rules', $result->root->key);
     }
 
     public function test_the_pane_builds_compact_rows_and_a_full_link(): void

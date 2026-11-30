@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Accounts;
 
-use App\Support\Layout\EmptyListState;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutPartData;
+use App\Http\Components\List\EmptyListState;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Layout\LayoutPartData;
 
 /**
  * The No accounts yet state, in the design's words, with the action that opens the account wizard: the Accounts page

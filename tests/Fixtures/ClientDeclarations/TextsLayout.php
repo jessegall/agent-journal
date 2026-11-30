@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ClientDeclarations;
 
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutPartData;
 
 /**
  * A test domain page's layout: each of its texts as a plain line.

@@ -4,19 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Reports;
 
+use App\Http\Pages\Page;
+
 use App\Connections\Layout\LayoutBodyData;
 use App\Data\Pages\RecordCard;
 use App\Notifications\Data\ReadReceiptPartData;
 use App\Settings\Enums\ActionMethod;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutFieldData;
-use App\Support\Layout\LayoutFormData;
-use App\Support\Layout\LayoutNativeData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\PublicationPage;
-use App\Support\Layout\PublicationTab;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Native\LayoutNativeData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\Publication\PublicationPage;
+use App\Http\Components\Publication\PublicationTab;
 use Closure;
 use Domain\Comments\Data\RecordCommentsPartData;
 use Domain\Documents\Data\RecordInspection;
@@ -31,7 +33,7 @@ use Domain\Documents\Enums\AttentionStatus;
  * body, the public-comment notice and its comments; Links its linked records; Details its attention, settlements,
  * Settle and Share.
  */
-final readonly class ReportsShow extends ReportsPage
+final readonly class ReportsShow extends Page
 {
     /**
      * Each closure reads what one tab shows, only when that tab is chosen.

@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Scripts;
 
+use App\Http\Pages\Page;
+
 use App\Profiles\Data\ProfileScriptData;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\DetailPage;
-use App\Support\Layout\LayoutNativeData;
-use App\Support\Layout\LayoutPartData;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Native\LayoutNativeData;
+use App\Http\Components\Layout\LayoutPartData;
 
 /**
  * One profile's shared script draft in its editor: the head names the profile, and the editor part highlights,
  * completes, checks and saves the text at the revision it read.
  */
-final readonly class ProfileScriptsShow extends ScriptsPage
+final readonly class ProfileScriptsShow extends Page
 {
     public function of(ProfileScriptData $script): DeclaredLayoutData
     {

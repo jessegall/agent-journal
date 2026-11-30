@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Processes;
 
-use App\Http\Pages\ProcessRuns\RunOutcomePageData;
-use App\Http\Pages\RunOutcomePageBuilder;
+use App\Http\Pages\ProcessRuns\Outcome as RunOutcomePageData;
+use App\Http\Pages\ProcessRuns\OutcomeBuilder as RunOutcomePageBuilder;
 use App\Models\Runs\ProcessRun;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
@@ -44,7 +44,7 @@ final class RunOutcomeGetTest extends GuardedRouteEntryTestCase
         $factory = new PageFactory($this->app);
         $factory->register(RunOutcomePageData::class, RunOutcomePageBuilder::class);
 
-        $root = $factory->create(RunOutcomePageData::class, $visit)->layout()->root;
+        $root = $factory->create(RunOutcomePageData::class, $visit)->root;
 
         $receipt = $root->children[1]->children[2]->toArray()['native'];
 

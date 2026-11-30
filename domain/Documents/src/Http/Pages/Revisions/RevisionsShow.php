@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Revisions;
 
+use App\Http\Pages\Page;
+
 use App\Connections\Layout\LayoutBodyData;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\PublicationPage;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Publication\PublicationPage;
 use Domain\Documents\Data\RevisionView;
 
 /**
@@ -16,7 +18,7 @@ use Domain\Documents\Data\RevisionView;
  * historical with a way to the current text when a later one exists, when it was saved, its abstract and its text
  * once; an empty text says so.
  */
-final readonly class RevisionsShow extends RevisionsPage
+final readonly class RevisionsShow extends Page
 {
     private const string NO_TEXT = '_This revision has no text._';
 

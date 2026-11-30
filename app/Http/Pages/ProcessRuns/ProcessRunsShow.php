@@ -4,18 +4,20 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ProcessRuns;
 
+use App\Http\Pages\Page;
+
 use App\Processes\Data\RunWindowData;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\DetailPage;
-use App\Support\Layout\LayoutBackData;
-use App\Support\Layout\LayoutNativeData;
-use App\Support\Layout\LayoutPartData;
+use App\Http\Components\Detail\DetailPage;
+use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Native\LayoutNativeData;
+use App\Http\Components\Layout\LayoutPartData;
 
 /**
  * One run's page on the shared reader recipe, drawn by its native run view; a run that is not there is the removed
  * notice with Back to the runs.
  */
-final readonly class ProcessRunsShow extends ProcessRunsPage
+final readonly class ProcessRunsShow extends Page
 {
     public function of(RunWindowData $detail): DeclaredLayoutData
     {

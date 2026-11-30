@@ -11,6 +11,7 @@ use App\Accounts\Data\AccountRowData;
 use App\Accounts\Data\AccountUsageData;
 use App\Accounts\Data\DriverMethodsData;
 use App\Accounts\Data\PendingAttemptCleanupData;
+use App\Accounts\Data\SelectedAccount;
 use App\Accounts\Data\SignInAttemptData;
 use App\Accounts\Values\MonthCost;
 use App\Agents\Drivers\DefaultDrivers;
@@ -30,31 +31,55 @@ final readonly class AccountList
 
     public function __construct(private AccountStarts $starts, private SignInProtocols $protocols) {}
 
-    public function page(int $page, int $size, string $chosen, int $usagePage, bool $isAdding): AccountListPageData
+    public function page(int $page, int $size, bool $isAdding): AccountListPageData
     {
         $listed = Account::findListedPage($page, $size);
         $accounts = array_values($listed->items());
-        $selected = $isAdding ? null : $this->selected($accounts, $chosen);
-        $visible = $accounts;
+        $now = CarbonImmutable::now();
+        $rows = $this->rowsOf($accounts, AccountUsageWindow::findCurrentOf($accounts), $now);
+        $fields = AccountListPageData::build()
+            ->rows($rows)
+            ->total($listed->total())
+            ->page($listed->currentPage())
+            ->lastPage($listed->lastPage());
 
-        if ($selected !== null && ! in_array($selected->id, array_column($visible, 'id'), true)) {
-            $visible[] = $selected;
+        if ($isAdding) {
+            $fields->addForm($this->addForm($rows, $now));
         }
 
-        $families = $isAdding
-            ? DefaultDrivers::familyKeys()
-            : array_values(array_unique(array_column($visible, 'account_protocol')));
+        return $fields->finish();
+    }
 
+    public function reader(string $account, int $page): SelectedAccount|null
+    {
+        $selected = Account::findKept($account);
+
+        if ($selected === null) {
+            return null;
+        }
+
+        $usage = AccountUsageWindow::findPageOf($selected, $page);
+        $rows = $this->rowsOf([$selected], [$selected->id => array_values($usage->items())], CarbonImmutable::now());
+
+        return new SelectedAccount($rows[0], $usage->currentPage(), $usage->lastPage());
+    }
+
+    /**
+     * @param list<Account> $accounts
+     * @param array<string, list<AccountUsageWindow>> $windows
+     * @return list<AccountRowData>
+     */
+    private function rowsOf(array $accounts, array $windows, CarbonImmutable $now): array
+    {
+        $families = array_values(array_unique(array_column($accounts, 'account_protocol')));
         $selections = ActiveAccount::findForListedFamilies($families);
-        $identities = array_map(static fn (Account $account): RecordIdentity => $account->record_identity, $visible);
+        $identities = array_map(static fn (Account $account): RecordIdentity => $account->record_identity, $accounts);
         $counts = $this->starts->counts($identities);
         $histories = $this->starts->histories($identities, self::RECENT_START_LIMIT);
-        $now = CarbonImmutable::now();
-        $windows = AccountUsageWindow::findCurrentOf($visible);
-        $costs = AccountUsageCost::resolveMonthTotals(array_column($visible, 'id'), $now);
-        $threads = AccountUsageTokens::findNewestOf($visible);
+        $costs = AccountUsageCost::resolveMonthTotals(array_column($accounts, 'id'), $now);
+        $threads = AccountUsageTokens::findNewestOf($accounts);
 
-        $row = function (Account $account, AccountUsageData|Optional $usage) use ($selections, $counts, $histories) {
+        return array_map(function (Account $account) use ($selections, $counts, $histories, $windows, $costs, $threads) {
             $identity = $account->record_identity;
             $active = $selections[$account->account_protocol] ?? null;
 
@@ -63,39 +88,9 @@ final readonly class AccountList
                 ->isActive($active?->account_id === $account->id)
                 ->runningCount($counts->runningFor($identity))
                 ->recentStarts(array_map(Data\AccountStartData::fromUse(...), $histories->forAccount($identity)))
-                ->usage($usage)
+                ->usage($this->usageOf($account, $windows[$account->id] ?? [], $costs, $threads))
                 ->finish();
-        };
-
-        $rows = array_map(
-            fn (Account $account) => $row(
-                $account,
-                $this->usageOf($account, $windows[$account->id] ?? [], $costs, $threads),
-            ),
-            $accounts,
-        );
-
-        $fields = AccountListPageData::build()
-            ->rows($rows)
-            ->total($listed->total())
-            ->page($listed->currentPage())
-            ->lastPage($listed->lastPage());
-
-        if ($selected !== null) {
-            $usage = AccountUsageWindow::findPageOf($selected, $usagePage);
-
-            $selectedUsage = $this->usageOf($selected, array_values($usage->items()), $costs, $threads);
-
-            $fields->selected($row($selected, $selectedUsage))
-                ->usagePage($usage->currentPage())
-                ->usageLastPage($usage->lastPage());
-        }
-
-        if ($isAdding) {
-            $fields->addForm($this->addForm($rows, $now));
-        }
-
-        return $fields->finish();
+        }, $accounts);
     }
 
     /**
@@ -110,17 +105,6 @@ final readonly class AccountList
             $costs[$account->id] ?? null,
             $threads[$account->id] ?? null,
         )->finish();
-    }
-
-    /** @param list<Account> $accounts */
-    private function selected(array $accounts, string $chosen): Account|null
-    {
-        if ($chosen === '') {
-            return null;
-        }
-
-        return array_find($accounts, static fn (Account $account) => $account->id === $chosen)
-            ?? Account::findKept($chosen);
     }
 
     /**

@@ -9,9 +9,12 @@ use App\Exceptions\ClientKeyRepeated;
 use App\Http\Components\Stack\Stack;
 use App\Http\Components\Slot\SlotReference;
 use App\Http\Components\Notice\Notice;
+use App\Http\Components\Page\RecipePage;
 use App\Http\Components\Tabs\Tabs;
 use App\Navigation\Declarations\DomainClient;
 use App\Support\ClientDeclarations;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Terminals\Enums\LayoutTag;
 use App\Web\Creation\Exceptions\InvalidSurfacePolicy;
 use Illuminate\Container\Container;
 use ReflectionClass;
@@ -35,7 +38,14 @@ final readonly class ComponentRenderers
             'Core',
             $guest->namespace,
             $guest->scriptFolder,
-            types: [Stack::class, SlotReference::class, Notice::class, Tabs::class],
+            types: [
+                Stack::class,
+                SlotReference::class,
+                Notice::class,
+                RecipePage::class,
+                Tabs::class,
+                ...array_map(fn (LayoutTag $tag) => $tag->component(), LayoutTag::cases()),
+            ],
         );
         $classes = [];
 
@@ -86,6 +96,7 @@ final readonly class ComponentRenderers
                 $path,
                 $viewOwner->rendererFile($path),
                 new ReflectionClass($view)->getAttributes(NativeRenderer::class) !== [],
+                is_subclass_of($view, LayoutPartData::class),
             );
             $key = $binding->wireKey();
 

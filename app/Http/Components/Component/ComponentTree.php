@@ -14,11 +14,21 @@ final class ComponentTree
 
     public function assertValid(Component $root): void
     {
-        $this->countWithin($root, $root->key, 0, self::PART_LIMIT);
+        $this->total($root, $root->key);
     }
 
-    private function countWithin(Component $node, string $path, int $depth, int $remaining): int
+    public function total(Component $root, string $path): int
     {
+        return $this->countWithin($root, $path, 0, self::PART_LIMIT, false);
+    }
+
+    private function countWithin(
+        Component $node,
+        string $path,
+        int $depth,
+        int $remaining,
+        bool $isInForm,
+    ): int {
         if ($node->key === '') {
             throw LayoutRefused::emptyKey($path);
         }
@@ -31,16 +41,25 @@ final class ComponentTree
             throw LayoutRefused::tooManyParts(self::PART_LIMIT);
         }
 
+        $node->assertContent($path, $isInForm);
         $parts = 1;
         $keys = [];
 
-        foreach ($node->builtChildren() as $child) {
-            if (isset($keys[$child->key])) {
-                throw LayoutRefused::siblingKeyRepeated($path, $child->key);
+        foreach ($node->builtChildren() as $address => $child) {
+            $key = is_string($address) ? $address : $child->key;
+
+            if (isset($keys[$key])) {
+                throw LayoutRefused::siblingKeyRepeated($path, $key);
             }
 
-            $keys[$child->key] = true;
-            $parts += $this->countWithin($child, "{$path}.{$child->key}", $depth + 1, $remaining - $parts);
+            $keys[$key] = true;
+            $parts += $this->countWithin(
+                $child,
+                "{$path}.{$key}",
+                $depth + 1,
+                $remaining - $parts,
+                $isInForm || $node->hostsFields(),
+            );
         }
 
         return $parts;

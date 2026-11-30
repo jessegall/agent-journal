@@ -104,6 +104,11 @@ final readonly class SurfaceContext
         return $this->users->currentUser()->getOrElse(null);
     }
 
+    public function visit(): Request
+    {
+        return $this->visit;
+    }
+
     public function queryValue(string $key): mixed
     {
         return $this->visit->query->all()[$key] ?? null;

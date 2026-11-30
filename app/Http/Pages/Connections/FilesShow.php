@@ -4,20 +4,22 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Connections;
 
+use App\Http\Pages\Page;
+
 use App\Connections\Data\FileWindowData;
 use App\Connections\Enums\FileWindowStatus;
 use App\Connections\Layout\LayoutBodyData;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\LayoutNativeData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\NativePage;
+use App\Http\Components\Native\LayoutNativeData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Native\NativePage;
 
 /**
  * One file of the connected project: no project, no file open and a file that is not text say so, an offline machine
  * says so with a Retry that keeps the file's path, a Markdown file reads as a document, and every other file is its
  * lines in the part that waits, retries and takes comments.
  */
-final readonly class FilesShow extends ConnectionsPage
+final readonly class FilesShow extends Page
 {
     public function of(FileWindowData $file): DeclaredLayoutData
     {

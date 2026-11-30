@@ -6,7 +6,7 @@ namespace Domain\Plans\Contracts;
 
 use App\CommandRules\Enums\ReadView;
 use App\Exceptions\AgentActorRequired;
-use App\Support\Layout\LayoutRowData;
+use App\Http\Components\Collection\LayoutRowData;
 use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Values\AssignedPlanFilters;

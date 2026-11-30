@@ -17,11 +17,8 @@ final class AccountListPageDataFields
 
     private int $lastPage = 1;
 
-    private AccountRowData|null $selected = null;
 
-    private int $usagePage = 1;
 
-    private int $usageLastPage = 1;
 
     private AccountListData|null $addForm = null;
 
@@ -54,27 +51,6 @@ final class AccountListPageDataFields
         return $this;
     }
 
-    public function selected(AccountRowData $selected): self
-    {
-        $this->selected = $selected;
-
-        return $this;
-    }
-
-    public function usagePage(int $page): self
-    {
-        $this->usagePage = $page;
-
-        return $this;
-    }
-
-    public function usageLastPage(int $page): self
-    {
-        $this->usageLastPage = $page;
-
-        return $this;
-    }
-
     public function addForm(AccountListData $form): self
     {
         $this->addForm = $form;
@@ -93,9 +69,6 @@ final class AccountListPageDataFields
             total: $this->total,
             page: $this->page,
             lastPage: $this->lastPage,
-            selected: $this->selected,
-            usagePage: $this->usagePage,
-            usageLastPage: $this->usageLastPage,
             addForm: $this->addForm,
         );
     }

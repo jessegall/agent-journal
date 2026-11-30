@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Layout\Contracts;
 
-use App\Support\Layout\LayoutPartData;
+use App\Http\Components\Layout\LayoutPartData;
 
 /**
  * The project field of a creation dialog, offering the projects the viewer may create in.

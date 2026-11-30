@@ -4,21 +4,23 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks;
 
+use App\Http\Pages\Page;
+
 use App\Http\Pages\CreationDialog;
 use App\Navigation\Contracts\DraftProducers;
 use App\Settings\Enums\ActionMethod;
 use App\Support\Layout\Contracts\ProjectField;
 use App\Support\Layout\Contracts\ProjectRowLabel;
 use App\Support\Layout\DeclaredLayoutData;
-use App\Support\Layout\EmptyListState;
-use App\Support\Layout\LayoutActionData;
-use App\Support\Layout\LayoutBackData;
-use App\Support\Layout\LayoutFieldData;
-use App\Support\Layout\LayoutFormData;
-use App\Support\Layout\LayoutPartData;
-use App\Support\Layout\LayoutRowData;
-use App\Support\Layout\ListPage;
-use App\Support\Layout\ListPaging;
+use App\Http\Components\List\EmptyListState;
+use App\Http\Components\Action\LayoutActionData;
+use App\Http\Components\Detail\LayoutBackData;
+use App\Http\Components\Field\LayoutFieldData;
+use App\Http\Components\Form\LayoutFormData;
+use App\Http\Components\Layout\LayoutPartData;
+use App\Http\Components\Collection\LayoutRowData;
+use App\Http\Components\List\ListPage;
+use App\Http\Components\List\ListPaging;
 use Domain\Tasks\Contracts\TaskResolver;
 use Domain\Tasks\Data\TaskFiltersData;
 use Domain\Tasks\Enums\TaskHolderFilter;
@@ -31,7 +33,7 @@ use Spatie\LaravelData\Optional;
  * choices and All, the rows with the number first and the state last, numbered paging and the empty states; a task
  * opened beside it fills the reader and Back leads to the list as it was, with its state, search and page.
  */
-final readonly class TasksIndex extends TasksPage
+final readonly class TasksIndex extends Page
 {
     public function __construct(
         private TaskResolver $tasks,
