@@ -33,9 +33,15 @@ const workspaceLine = computed(() => {
       : "No project";
   }
 
-  const files = workspace.mode === "worktree" ? `Git worktree ${workspace.branch ?? ""}`.trim() : "the files directly";
+  const access = props.agent.projectAccess.find((project) => project.projectId === workspace.projectId);
+  const details = [
+    workspace.mode === "worktree" ? `Git worktree ${workspace.branch ?? ""}`.trim() : "the files directly",
+  ];
 
-  return `${workspace.project} on ${workspace.machine} · ${files}`;
+  if (props.agent.runsInContainer) details.push("in a container");
+  if (access?.effective === "read_only") details.push("read only");
+
+  return `${workspace.project} on ${workspace.machine} · ${details.join(" · ")}`;
 });
 const settings = computed(() =>
   [props.agent.sessionModel, props.agent.sessionEffort].filter((part) => part !== null && part !== "").join(" · "),
@@ -44,7 +50,7 @@ const settings = computed(() =>
 </script>
 
 <template>
-<div class="flex min-h-7 items-center gap-2" data-agent-row>
+<div class="flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1" data-agent-row>
   <div class="min-w-0 flex-1">
     <RunningCommand :agent="agent" :inbox-id="inboxId" :seed="seed" />
   </div>
@@ -52,25 +58,24 @@ const settings = computed(() =>
   <AgentMenu :agent="agent" @switch-driver="emit('switchDriver')" @ended="emit('sessionEnded')">
     <template #trigger>
       <span class="flex min-w-0 items-center gap-[7px]" :data-agent-chip="agent.id">
-        <Avatar :participant="{ kind: 'agent', driver: agent.sessionDriver ?? '' }" />
+        <Avatar :participant="{ kind: 'agent', driver: agent.avatarDriver ?? '' }" />
         <span class="min-w-0 truncate text-small font-medium text-text">{{ name }}</span>
         <template v-if="settings !== ''">
           <span class="text-meta whitespace-nowrap text-text-4 @max-[560px]:hidden" data-agent-settings>{{
             settings
             }}</span>
         </template>
-        <template v-if="workspaceLine !== ''">
-          <span class="text-meta truncate text-text-4 @max-[700px]:hidden" data-agent-workspace>{{ workspaceLine }}</span>
-        </template>
-        <template v-if="agent.waitingProjectLine || agent.failedProjectReason">
-          <span
-            class="text-meta truncate text-text-3 @max-[700px]:hidden"
-            data-agent-project-change
-          >{{ agent.waitingProjectLine || agent.failedProjectReason }}</span>
-        </template>
-        <Icon name="caret" :size="13" class="rotate-180 text-text-3" />
+        <Icon name="caret" :size="13" class="shrink-0 rotate-180 text-text-3" />
       </span>
     </template>
   </AgentMenu>
+  <div class="min-w-0 basis-full text-meta [overflow-wrap:anywhere]">
+    <p class="m-0 text-text-4" data-agent-workspace>{{ workspaceLine }}</p>
+    <p
+      v-if="agent.waitingProjectLine || agent.failedProjectReason"
+      class="m-0 text-text-3"
+      data-agent-project-change
+    >{{ agent.waitingProjectLine || agent.failedProjectReason }}</p>
+  </div>
 </div>
 </template>

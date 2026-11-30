@@ -88,7 +88,8 @@ final readonly class AgentStartLog
 
         $requests = DriverRequest::query()
             ->ofAgentRuntimes(AgentRuntime::query()->ofSessions([$session->id])->runtimeIds())
-            ->withAnyOperation([DriverOperation::RequestTurn, DriverOperation::Deliver])
+            ->withAnyOperation([DriverOperation::RequestTurn, DriverOperation::Deliver, DriverOperation::Interrupt])
+            ->newestCreatedFirst()
             ->limit(self::LINE_LIMIT)
             ->get();
 
@@ -254,6 +255,17 @@ final readonly class AgentStartLog
         $lines = [];
 
         foreach ($requests as $request) {
+            if ($request->operation === DriverOperation::Interrupt) {
+                $lines[] = $this->line(
+                    $request->id,
+                    $request->created_at,
+                    AgentLogLineType::TurnInterrupted,
+                    'Stop was pressed.',
+                );
+
+                continue;
+            }
+
             $isTurnRequest = $request->operation === DriverOperation::RequestTurn;
             $failed = in_array($request->progress, [RequestProgress::Failed, RequestProgress::Unavailable], true);
 

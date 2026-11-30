@@ -229,4 +229,16 @@ describe("MessageList", () => {
       order.findIndex((text) => text.includes("Worked on your message")),
     );
   });
+
+  it("shows session and stop marks after the last reply", () => {
+    const stopped = { id: "stop", at: "2026-11-22T13:04:00Z", type: "interrupt", state: "done", label: "Stopped the turn", lines: [] } satisfies ChatRun;
+    const ended = { id: "end", at: "2026-11-22T13:05:00Z", type: "end", state: "done", label: "Ended the session", lines: [] } satisfies ChatRun;
+    const list = listOf({
+      entries: [message(3, "agent:agent-3", "Agent 3")],
+      runs: [stopped, ended],
+    });
+
+    expect(list.findAll("[data-debug-lines]").map((log) => log.text())).toEqual([stopped.label, ended.label]);
+    expect(list.get("[data-debug-lines]").element.previousElementSibling?.hasAttribute("data-turn")).toBe(true);
+  });
 });

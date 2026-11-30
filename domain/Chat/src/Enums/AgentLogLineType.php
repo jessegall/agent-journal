@@ -20,6 +20,7 @@ enum AgentLogLineType: string
     case TurnRequestFailed = 'turn-request-failed';
     case TurnOpened = 'turn-opened';
     case TurnFailed = 'turn-failed';
+    case TurnInterrupted = 'turn-interrupted';
     case Retrying = 'retrying';
     case Abandoned = 'abandoned';
 
@@ -48,6 +49,7 @@ enum AgentLogLineType: string
             self::TurnRequestFailed => 'Turn request failed',
             self::TurnOpened => 'Turn opened',
             self::TurnFailed => 'Turn failed',
+            self::TurnInterrupted => 'Turn stopped',
             self::Retrying => 'Retrying',
             self::Abandoned => 'Abandoned',
         };

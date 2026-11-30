@@ -11,6 +11,7 @@ use App\Hosts\Enums\HostProcessStatus;
 use App\Http\Controllers\Agents\CreateMainAgentController;
 use App\Inboxes\Values\InboxMembers;
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentSession;
 use App\Models\Inboxes\Inbox;
 use App\Projects\Enums\ArrangementType;
 use App\Support\ActorReference;
@@ -111,6 +112,8 @@ final class NewChatStartTest extends TestCase
             $this->assertTrue($agent->projectOwner()->isGlobal());
             $this->assertSame(1, Agent::query()->count());
             $this->assertNotNull($agent->current_session_id);
+            $session = AgentSession::query()->findOrFail($agent->current_session_id);
+            $this->assertSame($body['effort'], $session->effort);
             $inbox = Inbox::findAddressedTo(new InboxMembers([
                 ActorReference::of($journal->ownerUser()),
                 ActorReference::of($agent),
@@ -123,6 +126,7 @@ final class NewChatStartTest extends TestCase
             $journal->withAgent('Scratch', fn (TestAgent $scratch) => $scratch
                 ->proveStart(HostProcessPurpose::AgentTurn, 'first-turn')
                 ->process('first-turn', fn (TestHostProcess $turn) => $turn->driveUntil($this->answered('first-turn'))));
+            $this->assertSame($body['effort'], $session->refresh()->effort);
 
             $journal->route('POST', 'chat.send', payload: [...$message, 'body' => 'Run: ls.'])->assertRedirect();
             $journal->withAgent('Scratch', fn (TestAgent $scratch) => $scratch

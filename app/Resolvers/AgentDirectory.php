@@ -11,6 +11,7 @@ use App\Agents\AgentProjectAccessRows;
 use App\Agents\AgentWorkspaces;
 use App\Agents\Data\AgentProjectAccessData;
 use App\Agents\Data\AgentWorkspaceData;
+use App\Agents\Drivers\Enums\ExecutablePlace;
 use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Enums\AccessType;
 use App\Agents\Enums\AgentAction;
@@ -115,13 +116,14 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
     private function optionsOf(EloquentCollection $agents): array
     {
         $ids = $agents->modelKeys();
+        $agents->loadMissing('latestSession');
 
         $sessions = AgentSession::query()->ofAgents($ids)->running()
             ->limit(self::AGENTS_SHOWN)->get()->keyBy('agent_id');
 
         $sessionIds = array_values($sessions->map(fn (AgentSession $session): string => $session->id)->all());
 
-        $runtimes = AgentRuntime::query()->ofSessions($sessionIds)
+        $runtimes = AgentRuntime::query()->ofSessions($sessionIds)->with('host')
             ->limit(self::AGENTS_SHOWN)->get()->keyBy('agent_session_id');
 
         $starts = SessionProcess::query()->supervised()->ofSessions($sessionIds)
@@ -331,6 +333,8 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
             waitingProjectLine: $projectChange?->waitingLine(),
             failedProjectReason: $projectChange?->failure_reason,
             projectAccess: $projectAccess,
+            runsInContainer: $runtime?->executablePlace() === ExecutablePlace::Image,
+            avatarDriver: $session?->driver_key ?? $agent->latestSession?->driver_key,
         );
     }
 }

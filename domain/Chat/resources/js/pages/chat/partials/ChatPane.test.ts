@@ -353,7 +353,7 @@ describe("ChatPane", () => {
     });
     await flushPromises();
 
-    expect(pane.find('[aria-label="Composer"]').exists()).toBe(false);
+    const composer = pane.get('[aria-label="Composer"] textarea').element;
     expect(pane.find("[data-agent-row]").exists()).toBe(false);
     const starting = pane.get("[data-chat-starting]");
     const steps = starting.findAll("ol > li > button");
@@ -374,6 +374,7 @@ describe("ChatPane", () => {
     await pane.setProps({ chat: chatWith("conversation-1") });
     await flushPromises();
     expect(pane.find("[data-chat-starting]").exists()).toBe(false);
-    expect(document.activeElement).toBe(pane.get('[aria-label="Composer"] textarea').element);
+    expect(pane.get('[aria-label="Composer"] textarea').element).toBe(composer);
+    expect(document.activeElement).toBe(composer);
   });
 });

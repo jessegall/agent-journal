@@ -3,7 +3,7 @@ import { timeOfDay } from "@library/format";
 import TextLink from "@library/TextLink";
 import QuietLine from "@library/QuietLine";
 import { computed, useTemplateRef } from "vue";
-import { turnLog, type ChatRun } from "../../../chatRuns";
+import { isSessionMark, turnLog, type ChatRun } from "../../../chatRuns";
 import DebugLines from "./DebugLines.vue";
 import type { DockCardEnvelope } from "@library/dockCards";
 import { ACTING_AGENT, groupTurns } from "../../../chatTurns";
@@ -123,14 +123,23 @@ const runsByRow = computed(() => {
   const runs = new Map<string, ChatRun[]>();
 
   for (const run of props.runs) {
-    const reply = rows.value.find(
-      ({ entry }) => entry.message !== undefined && !isOwn(entry) && Date.parse(entry.createdAt) >= Date.parse(run.at),
-    );
-    const key = reply?.entry.id ?? lastReplyAfter(run);
+    const mark = isSessionMark(run);
+    const time = Date.parse(run.at);
+    const reply = rows.value.find(({ entry }) => {
+      if (entry.message === undefined) return false;
+
+      const written = Date.parse(entry.createdAt);
+      return mark ? written > time : !isOwn(entry) && written >= time;
+    });
+    const key = reply?.entry.id ?? (mark ? "" : lastReplyAfter(run));
     runs.set(key, [...(runs.get(key) ?? []), run]);
   }
 
-  return new Map([...runs].map(([key, turnRuns]) => [key, [turnLog(turnRuns, key !== "")]]));
+  return new Map([...runs].map(([key, turnRuns]) => [
+    key,
+    groupTurns(turnRuns, (run) => isSessionMark(run) ? null : ACTING_AGENT, () => false)
+      .map((group) => isSessionMark(group[0]) ? group[0] : turnLog(group, key !== "")),
+  ]));
 });
 
 const reactions = computed(() => reactionsByMessage(props.entries, props.viewer));

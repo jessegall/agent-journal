@@ -35,6 +35,8 @@ final class SettingsResolver implements SettingsResolverContract
      */
     private array $owners = [];
 
+    private bool|null $storageIsReady = null;
+
     public function __construct(private readonly SettingRegistry $registry, private readonly SettingCodec $codec) {}
 
     public function string(StringSetting $setting): string
@@ -112,6 +114,12 @@ final class SettingsResolver implements SettingsResolverContract
      */
     private function read(string $owner): StoredSettings
     {
+        $this->storageIsReady ??= SettingsRecord::storageIsReady();
+
+        if (! $this->storageIsReady) {
+            return new StoredSettings($owner, 0, SettingsDocument::empty(), $this->codec, $this->registry);
+        }
+
         try {
             $record = SettingsRecord::findSharedRuntimeForOwner($owner);
         } catch (QueryException|LostConnectionException $failure) {

@@ -12,6 +12,7 @@ use App\Connections\Integrations\CallbackIngress;
 use App\Connections\Integrations\CallbackTunnel;
 use App\Connections\Values\RepositoryQuery;
 use App\Http\Requests\Connections\ConnectProjectRequest;
+use App\Models\Records\SettingsRecord;
 use App\Settings\Contracts\SettingsCatalogue;
 use App\Settings\CoreSettings;
 use App\Settings\Data\SettingData;
@@ -55,11 +56,13 @@ final class SettingsPage extends Data
     /** Integrations' address when its warning sent the owner here, so the page leads back; none otherwise. */
     public readonly string|null $integrationsUrl;
 
+    public readonly bool $isSetupRequired;
+
     /** @var list<SettingsGroupView> */
     #[DataCollectionOf(SettingsGroupView::class)]
     public readonly Lazy|array $groups;
 
-    public readonly Lazy|TunnelView $tunnel;
+    public readonly Lazy|TunnelView|null $tunnel;
 
     /** None for a caller who may not manage connections. */
     public readonly Lazy|ConnectionsView|null $connections;
@@ -88,6 +91,7 @@ final class SettingsPage extends Data
         $this->integrationsUrl = $this->request->string('back')->toString() === 'integrations'
             ? route('connections.integrations', [], false)
             : null;
+        $this->isSetupRequired = ! SettingsRecord::storageIsReady();
         $this->groups = Lazy::closure(fn () => $this->resolveGroups());
         $this->tunnel = Lazy::closure(fn () => $this->resolveTunnel());
         $this->connections = Lazy::closure(fn () => $this->resolveConnections());
@@ -100,6 +104,10 @@ final class SettingsPage extends Data
      */
     private function resolveGroups(): array
     {
+        if ($this->isSetupRequired) {
+            return [];
+        }
+
         $ranked = [];
 
         foreach ($this->catalogue->everyOwner() as $owner) {
@@ -113,8 +121,12 @@ final class SettingsPage extends Data
         return array_column($ranked, 1);
     }
 
-    private function resolveTunnel(): TunnelView
+    private function resolveTunnel(): TunnelView|null
     {
+        if ($this->isSetupRequired) {
+            return null;
+        }
+
         $hasGateway = $this->callbackTunnel->gateway() !== '';
 
         return new TunnelView(
@@ -126,7 +138,7 @@ final class SettingsPage extends Data
 
     private function resolveConnections(): ConnectionsView|null
     {
-        if (! $this->connectionsCheck->allows($this->actors->actor())) {
+        if ($this->isSetupRequired || ! $this->connectionsCheck->allows($this->actors->actor())) {
             return null;
         }
 

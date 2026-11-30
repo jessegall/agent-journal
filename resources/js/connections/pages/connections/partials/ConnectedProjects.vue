@@ -267,8 +267,13 @@ function revokeBinding(bindingId: string, deviceName: string): void {
                             :repositories="data.repositories"
                         />
                     </template>
-                    <template #line>
-                        <InstallLinePanel :projects="data.projects" :attempts="attempts.rows" :fresh="fresh" />
+                    <template #line="{ clearNotice }">
+                        <InstallLinePanel
+                            :projects="data.projects"
+                            :attempts="attempts.rows"
+                            :fresh="fresh"
+                            @issued="clearNotice"
+                        />
                     </template>
                 </LinkProjectWays>
             </template>

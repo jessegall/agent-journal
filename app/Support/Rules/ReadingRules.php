@@ -13,7 +13,7 @@ use App\Values\CommandRule;
 use App\Values\OptionGrammar;
 
 /**
- * Programs that only read: cat, head, tail, ls, pwd, wc, stat, file,
+ * Programs that only read: cat, head, tail, ls, pwd, whoami, wc, stat, file,
  * echo, printf, grep, rg, diff, which and tree, each with the options it is known to take.
  */
 final readonly class ReadingRules
@@ -86,6 +86,7 @@ final readonly class ReadingRules
                 $read,
             ),
             $this->reader('pwd', ArgumentGrammar::options(['-L', '-P']), $read),
+            $this->reader('whoami', ArgumentGrammar::none(), $read),
             $this->reader('id', $nameOperands->withOptions(...$this->flags('-u', '-g', '-G', '-n', '-r')), $read),
             $this->reader(
                 'test',

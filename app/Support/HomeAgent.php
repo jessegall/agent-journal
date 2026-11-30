@@ -60,6 +60,8 @@ final readonly class HomeAgent
         public string|null $failedProjectReason = null,
         // Every project the agent holds or the owner saved for it, with the saved and the held access.
         public array $projectAccess = [],
+        public bool $runsInContainer = false,
+        public string|null $avatarDriver = null,
     ) {}
 
     /**

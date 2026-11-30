@@ -26,21 +26,22 @@ const detail: ProfileDetail = {
 
 describe("the Profiles page", () => {
   it("links each profile to its own address and asks to choose one", () => {
-    const view = mount(Profiles, { props: { profiles: rows, shown: null } });
+    const view = mount(Profiles, { props: { profiles: rows, shown: null, mainAgentProfileKey: "main-agent" } });
 
     expect(view.get("[data-profiles] a").attributes("href")).toBe("/accounts/profiles/main-agent");
+    expect(view.get("[data-profiles] a").text()).toMatch(/Used by main agent/);
     expect(view.text()).toContain("Choose a profile to read it.");
   });
 
   it("reads the profile named with the rules it works under", () => {
-    const view = mount(Profiles, { props: { profiles: rows, shown: detail } });
+    const view = mount(Profiles, { props: { profiles: rows, shown: detail, mainAgentProfileKey: null } });
 
     expect(view.get("[data-profile-reader]").text()).toContain("Strongest");
     expect(view.get("[data-profile-rules]").text()).toContain("Plain words");
   });
 
   it("says only that a retired profile is retired", () => {
-    const view = mount(Profiles, { props: { profiles: rows, shown: { ...detail, isRetired: true } } });
+    const view = mount(Profiles, { props: { profiles: rows, shown: { ...detail, isRetired: true }, mainAgentProfileKey: null } });
 
     expect(view.find("[data-profile-retired]").exists()).toBe(true);
     expect(view.find("[data-profile-rules]").exists()).toBe(false);

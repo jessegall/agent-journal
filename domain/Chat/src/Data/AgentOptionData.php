@@ -75,6 +75,8 @@ final class AgentOptionData extends Data
         // Every project the agent holds or the owner saved for it: saved access, access held now and its status.
         #[DataCollectionOf(AgentProjectAccessData::class)]
         public readonly array $projectAccess = [],
+        public readonly bool $runsInContainer = false,
+        public readonly string|null $avatarDriver = null,
     ) {}
 
     public static function fromAgentOption(
@@ -114,6 +116,8 @@ final class AgentOptionData extends Data
             'waitingProjectLine' => $agent->waitingProjectLine,
             'failedProjectReason' => $agent->failedProjectReason,
             'projectAccess' => $agent->projectAccess,
+            'runsInContainer' => $agent->runsInContainer,
+            'avatarDriver' => $agent->avatarDriver,
             'scratchFolderDescription' => $agent->workspace === null ? $scratchFolderDescription : null,
         ]);
     }

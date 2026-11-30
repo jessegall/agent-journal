@@ -527,20 +527,20 @@ watch(isShown, readOnOpen);
           <template v-if="selected">
             <VerifyingSessionCard :agent="selected" />
           </template>
-          <Composer
-            :draft-key="key"
-            :agent="agentIdsInChat.length === 1 ? (selected?.id ?? null) : null"
-            :addressee-name="selected?.name ?? null"
-            :session-id="conversation.sessionId"
-            :inbox-id="conversation.inboxId"
-            :replying-to="replyingTo"
-            :conversation-prop="protectedProp"
-            :working-agent="workingAgent"
-            @replied="replyingTo = null"
-            @cancel-reply="replyingTo = null"
-          />
         </div>
         </Transition>
+        <Composer
+          :draft-key="key"
+          :agent="agentIdsInChat.length === 1 ? (selected?.id ?? null) : null"
+          :addressee-name="selected?.name ?? null"
+          :session-id="conversation.sessionId"
+          :inbox-id="conversation.inboxId"
+          :replying-to="replyingTo"
+          :conversation-prop="protectedProp"
+          :working-agent="workingAgent"
+          @replied="replyingTo = null"
+          @cancel-reply="replyingTo = null"
+        />
         <template v-if="agentLogAt !== null && selected">
           <AgentLogPanel
             :key="selected.id"

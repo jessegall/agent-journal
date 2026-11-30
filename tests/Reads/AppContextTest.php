@@ -73,6 +73,13 @@ final class AppContextTest extends TestCase
         $this->assertSame('navigation-counts', $props['navigationCounts']->group());
     }
 
+    public function test_the_owner_can_open_pages_before_profiles_are_installed(): void
+    {
+        $this->journal->owner();
+
+        $this->assertSame([], $this->resolvedList($this->props()['startAccounts']));
+    }
+
     public function test_the_owners_navigation_names_only_the_groups_its_items_sit_in(): void
     {
         $this->journal->owner();

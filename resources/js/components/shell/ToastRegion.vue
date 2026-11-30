@@ -109,7 +109,7 @@ function quiet(event: Event): void {
       <section
         ref="region"
         aria-label="Outcomes"
-        class="fixed right-4 bottom-26 z-(--z-toast) flex w-[min(360px,calc(100vw-32px))] flex-col gap-2"
+        class="fixed top-20 right-4 z-(--z-toast) flex w-[min(360px,calc(100vw-32px))] flex-col gap-2"
       >
         <template v-for="toast in shown" :key="toast.key">
           <div

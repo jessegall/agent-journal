@@ -46,7 +46,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $id
  * @property string $admission_id
  * @property RunMode $mode
- * @property string $project_id
+ * @property string|null $project_id
  * @property string|null $actor_type
  * @property string|null $actor_id
  * @property string $source_digest
@@ -578,6 +578,11 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     }
 
     // ----------[ Queries ]----------
+
+    protected static function showsGlobalRows(): bool
+    {
+        return true;
+    }
 
     /**
      * The ids of every run of the actor, in any project, as a subquery.

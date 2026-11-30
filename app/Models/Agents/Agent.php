@@ -46,6 +46,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -62,6 +63,7 @@ use PhpOption\Some;
  * @property int $project_revision
  * @property CarbonImmutable|null $retired_at
  * @property string|null $current_session_id
+ * @property-read AgentSession|null $latestSession
  * @property int $runtime_generation
  * @property DriverType|null $driver_type_preference
  * @property CarbonImmutable|null $created_at
@@ -223,6 +225,14 @@ final class Agent extends JournalModel implements
     public function isCurrentRuntime(AgentSession $session): bool
     {
         return $this->current_session_id === $session->id;
+    }
+
+    /**
+     * @return HasOne<AgentSession, $this>
+     */
+    public function latestSession(): HasOne
+    {
+        return $this->hasOne(AgentSession::class)->latestOfMany(['created_at', 'id']);
     }
 
     public function isRetired(): bool

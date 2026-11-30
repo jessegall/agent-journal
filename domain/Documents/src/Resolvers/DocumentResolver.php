@@ -39,7 +39,8 @@ final readonly class DocumentResolver implements DocumentResolverContract
         $words = $filters->searchWords();
         $matching = fn (Builder|HasOneOrMany $revisions) => self::closedMatching($revisions, $words->get());
 
-        $documents = $this->matching($filters)
+        $matches = $this->matching($filters);
+        $documents = (clone $matches)
             ->when(
                 $filters->searches(),
                 fn (Builder $query) => $query->withCurrentRevision(),
@@ -71,6 +72,7 @@ final readonly class DocumentResolver implements DocumentResolverContract
             'page' => $filters->page,
             'hasNextPage' => $documents->count() > $size,
             'next' => $documents->count() > $size ? $page->last()?->id : null,
+            'total' => $matches->count(),
         ]);
     }
 

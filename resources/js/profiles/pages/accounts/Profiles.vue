@@ -4,6 +4,7 @@ import EmptyState from "@library/EmptyState";
 import ListReaderLayout from "@library/ListReaderLayout";
 import ListRow from "@library/ListRow";
 import PageHeader from "@library/PageHeader";
+import StateBadge from "@library/StateBadge";
 import { profile, profiles as profilesRoute } from "@generated/routes/accounts";
 import type { ProfilesPage } from "@library/CoreTypes";
 import ProfileReader from "./partials/ProfileReader.vue";
@@ -11,7 +12,11 @@ import ProfileReader from "./partials/ProfileReader.vue";
 /**
  * The profiles, each a kind of subagent, and the one the address names read beside them.
  */
-defineProps<{ profiles: NonNullable<ProfilesPage["profiles"]>; shown: ProfilesPage["shown"] }>();
+defineProps<{
+  profiles: NonNullable<ProfilesPage["profiles"]>;
+  shown: ProfilesPage["shown"];
+  mainAgentProfileKey: ProfilesPage["mainAgentProfileKey"];
+}>();
 
 setLayoutProps({ title: "Profiles" });
 </script>
@@ -43,6 +48,9 @@ setLayoutProps({ title: "Profiles" });
                 <ListRow :variant="row.description ? 'two' : 'single'" :selected="row.key === shown?.key" opens>
                   <template #title>{{ row.label }}</template>
                   <template #subline>{{ row.description }}</template>
+                  <template #trail>
+                    <StateBadge v-if="row.key === mainAgentProfileKey" label="Used by main agent" tone="quiet" />
+                  </template>
                 </ListRow>
               </Link>
             </li>

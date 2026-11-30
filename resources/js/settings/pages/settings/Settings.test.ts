@@ -32,14 +32,14 @@ describe("the Settings page", () => {
   beforeEach(() => (posts.length = 0));
 
   it("lists the groups, On or Off for a switched one, and reads the first", () => {
-    const view = mount(Settings, { props: { section: "", integrationsUrl: null, groups: [general, tasks], tunnel, connections: null } });
+    const view = mount(Settings, { props: { section: "", integrationsUrl: null, groups: [general, tasks], tunnel, connections: null, isSetupRequired: false } });
 
     expect(view.get("[data-setting-group='domain_tasks']").text()).toContain("On");
     expect(view.find("[data-setting-reader='general']").exists()).toBe(true);
   });
 
   it("saves a changed setting with its group's owner and revision, and resets a changed group", async () => {
-    const view = mount(Settings, { props: { section: "general", integrationsUrl: null, groups: [general, tasks], tunnel, connections: null } });
+    const view = mount(Settings, { props: { section: "general", integrationsUrl: null, groups: [general, tasks], tunnel, connections: null, isSetupRequired: false } });
     const input = view.get("[data-setting='display_name'] input");
 
     (input.element as HTMLInputElement).value = "Desk";
@@ -48,5 +48,12 @@ describe("the Settings page", () => {
 
     expect(posts[0]).toEqual({ url: "/settings/save", body: { owner: "core", group: "general", revision: 4, display_name: "Desk" } });
     expect(posts[1].url).toBe("/settings/reset");
+  });
+
+  it("shows setup while the settings tables are unavailable", () => {
+    const view = mount(Settings, { props: { section: "", integrationsUrl: null, groups: [], tunnel: null, connections: null, isSetupRequired: true } });
+
+    expect(view.find("[data-settings-setup]").exists()).toBe(true);
+    expect(view.find("[data-setting-groups]").exists()).toBe(false);
   });
 });

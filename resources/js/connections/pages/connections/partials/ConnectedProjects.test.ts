@@ -162,6 +162,7 @@ function button(wrapper: ReturnType<typeof windowWith>, label: string) {
 
 afterEach(() => {
     vi.clearAllMocks();
+    vi.unstubAllGlobals();
 });
 
 describe('ConnectedProjects', () => {
@@ -174,6 +175,23 @@ describe('ConnectedProjects', () => {
         expect(text).toMatch(
             /linux-amd64 is not offered yet: the release does not\s+say what it needs installed first\./,
         );
+    });
+
+    it('clears the folder cancellation notice when a line is issued', async () => {
+        vi.stubGlobal('showDirectoryPicker', vi.fn(async () => {
+            throw new DOMException('cancelled', 'AbortError');
+        }));
+        const wrapper = await openedWindow();
+
+        await wrapper.get('[data-way-folder]').trigger('click');
+        await flushPromises();
+        expect(wrapper.find('[data-folder-notice]').exists()).toBe(true);
+
+        await button(wrapper, 'Generate install line').trigger('click');
+        await flushPromises();
+
+        expect(wrapper.find('input[readonly]').exists()).toBe(true);
+        expect(wrapper.find('[data-folder-notice]').exists()).toBe(false);
     });
 
     it('generates a line, copies exactly its bytes and replaces it under the same action', async () => {

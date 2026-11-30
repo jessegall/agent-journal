@@ -25,8 +25,9 @@ const props = defineProps<{
     section: SettingsPage['section'];
     integrationsUrl: SettingsPage['integrationsUrl'];
     groups: NonNullable<SettingsPage['groups']>;
-    tunnel: NonNullable<SettingsPage['tunnel']>;
+    tunnel: SettingsPage['tunnel'];
     connections: SettingsPage['connections'];
+    isSetupRequired: SettingsPage['isSetupRequired'];
 }>();
 const { visit } = useListQuery();
 
@@ -41,7 +42,7 @@ function tunnelState(tunnel: TunnelView): string {
 }
 
 function detailOf(group: SettingsGroupView): string {
-    return group.isTunnel ? tunnelState(props.tunnel) : (group.description ?? '');
+    return group.isTunnel && props.tunnel ? tunnelState(props.tunnel) : (group.description ?? '');
 }
 
 function send(url: string, group: SettingsGroupView, values: Record<string, string>): void {
@@ -69,7 +70,10 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
             <PageHeader title="Settings" />
         </template>
         <template #list>
-            <template v-if="groups.length === 0">
+            <template v-if="isSetupRequired">
+                <EmptyState title="Settings are being set up" icon="settings" data-settings-setup />
+            </template>
+            <template v-else-if="groups.length === 0">
                 <EmptyState title="No settings" text="Nothing this journal runs declares a setting." icon="settings" />
             </template>
             <ul v-else role="list" data-setting-groups>
@@ -126,7 +130,7 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                         </template>
                         <template v-if="chosen.isTunnel">
                             <SettingRow title="State">{{ tunnelState(tunnel) }}</SettingRow>
-                            <template v-if="tunnel.hasGateway">
+                            <template v-if="tunnel?.hasGateway">
                                 <SettingRow
                                     :title="tunnel.isGatewayRunning ? 'Up' : 'Down'"
                                     :hint="tunnel.isGatewayRunning ? 'The gateway is open; services can return here.' : 'The gateway opens on Start, or when a Connect needs it.'"

@@ -6,7 +6,6 @@ namespace App\Web;
 
 use App\Access\Contracts\SharePolicy;
 use App\Accounts\Contracts\StartAccounts;
-use App\Accounts\Data\EligibleAccountsData;
 use App\Actors\Contracts\CurrentActor;
 use App\Actors\Contracts\CurrentUserResolver;
 use App\Actors\CurrentUser;
@@ -32,7 +31,6 @@ use App\Settings\CoreSettings;
 use App\Support\ActorReference;
 use App\Values\DriverFamily;
 use App\Values\InboxMemberAuthority;
-use App\Values\ProfileBase;
 use App\Web\Data\AppContextData;
 use App\Web\Data\InstallationData;
 use App\Web\Data\ViewerData;
@@ -92,9 +90,9 @@ final readonly class AppContext
             'startAccounts' => $user
                 ->filter(fn () => $type === ViewerType::Owner)
                 ->map(fn (CurrentUser $signedIn) => ContextLazy::onceLive(
-                    fn () => $this->startAccounts(),
+                    fn () => $this->starts->forNewChat(),
                     $isStale,
-                    "startAccounts.{$viewerKey}",
+                    $this->starts->isNewChatReady() ? "startAccounts.{$viewerKey}" : "startAccounts.settingUp.{$viewerKey}",
                     LiveListeners::pageChanges($signedIn->id),
                 ))
                 ->getOrElse(Optional::create()),
@@ -219,20 +217,6 @@ final readonly class AppContext
      *
      * @return list<DriverLookData>
      */
-    /**
-     * For each driver family, the accounts a new main agent may start on, with the model it starts on by default: the
-     * start picker chooses from them on its first paint.
-     *
-     * @return list<EligibleAccountsData>
-     */
-    private function startAccounts(): array
-    {
-        return array_map(
-            fn (DriverFamily $family) => $this->starts->forProfileStart($family->key, ProfileBase::mainAgent()->key),
-            $this->drivers->families(),
-        );
-    }
-
     /** @return list<DriverLookData> */
     private function driverLooks(): array
     {
