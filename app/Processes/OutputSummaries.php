@@ -10,6 +10,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\ResultReceipts;
 use App\CommandRules\ActiveRules;
 use App\CommandRules\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
+use App\Models\CommandRules\CommandRequest;
 use App\Models\Runs\OutputAssessment;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
@@ -77,8 +78,10 @@ final readonly class OutputSummaries
         $result = OutputAssessment::findLatestOf($part);
 
         if ($result === null) {
-            return $this->rules->registry()->needsReader($part->operation) && $this->assessments->pairOf($part) === []
-                ? PartResult::noReader()
+            $request = $this->assessments->pairOf($part) === [] ? CommandRequest::findOpenOfOperation($part->operation) : null;
+
+            return $this->rules->registry()->needsReader($part->operation) && $request !== null
+                ? PartResult::noReader($request->id)
                 : PartResult::unread();
         }
 

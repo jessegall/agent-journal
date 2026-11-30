@@ -20,6 +20,7 @@ final readonly class PartResult
         public string|null $outcome,
         public string|null $receiptId,
         public array $problems,
+        public string|null $requestId = null,
     ) {}
 
     public static function receipted(string $outcome, string $receiptId): self
@@ -35,9 +36,9 @@ final readonly class PartResult
     /**
      * A test, check or build that ran with no reader of its output: the agent is told to add one.
      */
-    public static function noReader(): self
+    public static function noReader(string $requestId): self
     {
-        return new self(PartResultType::NoReader, null, null, []);
+        return new self(PartResultType::NoReader, null, null, [], $requestId);
     }
 
     /**
@@ -57,7 +58,7 @@ final readonly class PartResult
     }
 
     /**
-     * @param  array{type: string, outcome: string|null, receipt_id: string|null, problems: list<string>}  $answer
+     * @param  array{type: string, outcome: string|null, receipt_id: string|null, request_id: string|null, problems: list<string>}  $answer
      */
     public static function fromAnswer(array $answer): self
     {
@@ -66,11 +67,12 @@ final readonly class PartResult
             $answer['outcome'],
             $answer['receipt_id'],
             $answer['problems'],
+            $answer['request_id'],
         );
     }
 
     /**
-     * @return array{type: string, outcome: string|null, receipt_id: string|null, problems: list<string>}
+     * @return array{type: string, outcome: string|null, receipt_id: string|null, request_id: string|null, problems: list<string>}
      */
     public function toArray(): array
     {
@@ -78,6 +80,7 @@ final readonly class PartResult
             'type' => $this->type->value,
             'outcome' => $this->outcome,
             'receipt_id' => $this->receiptId,
+            'request_id' => $this->requestId,
             'problems' => $this->problems,
         ];
     }
@@ -91,7 +94,8 @@ final readonly class PartResult
             PartResultType::Receipted => "result {$this->outcome}, receipt {$this->receiptId}",
             PartResultType::EvidenceOnly => 'evidence only',
             PartResultType::Unavailable => 'result unavailable: '.implode(', ', $this->problems),
-            PartResultType::NoReader => 'no reader reads this command\'s output: add one, and its next run is read',
+            PartResultType::NoReader => "no reader reads this command's output: propose one for request {$this->requestId} "
+                .'with command_requests_propose_reader, then prove it on this run with command_requests_prove',
             PartResultType::Unread => '',
         };
     }

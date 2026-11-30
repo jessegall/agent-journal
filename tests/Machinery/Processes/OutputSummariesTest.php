@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Processes;
 
+use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
+use App\CommandRules\Enums\RequestPauseReason;
 use App\Models\Runs\PartRun;
 use App\Models\Runs\ProcessRun;
 use App\Processes\Enums\PartResultType;
@@ -36,6 +38,14 @@ final class OutputSummariesTest extends TestCase
     {
         $this->journal->owner('Kim');
         $run = ProcessRun::create($this->journal->actorCalled('Kim'), TestRunAdmissions::of());
+        // Admission opens the request of a check that no reader reads, as the run's actor.
+        $this->journal->asOwner(new OpenCommandRequestCommand(
+            'phpstan analyse',
+            hash('sha256', 'phpstan analyse'),
+            'vendor/bin/phpstan analyse',
+            base_path(),
+            RequestPauseReason::ReaderRequired,
+        ));
         $this->endedPart($run, 1, 'phpstan analyse');
         $this->endedPart($run, 2, 'echo');
 

@@ -16,11 +16,13 @@ use App\Bus\Contracts\CommandPermissionResolver;
 use App\CommandRules\ActiveRules;
 use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Enums\AdmissionRefusalCode;
+use App\CommandRules\Enums\OutputRequirement;
 use App\CommandRules\Enums\ParseOutcome;
 use App\CommandRules\Enums\RequestPauseReason;
 use App\Exceptions\CommandRuleConflict;
 use App\Exceptions\ExecutionPlanRefused;
 use App\Models\CommandRules\CommandRequest;
+use App\Models\CommandRules\RuleRevision;
 use App\Models\Runs\ProcessRun;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\ShellDialect;
@@ -323,6 +325,37 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         return $refusal->heldIn($request->id, $request->nextStep->command);
     }
 
+    /**
+     * Each test, check or build of the line that no proven reader reads runs all the same, and gets its command
+     * request opened, or the open one kept, so its agent proposes and proves a reader for it through its tools.
+     */
+    private function openReaderRequests(ShellTree $tree, Classification $classification, ExecutionContext $context): void
+    {
+        foreach ($classification->parts as $part) {
+            if ($part->outputRequirement() === OutputRequirement::Full && ! $this->hasApprovedReader($part)) {
+                $operation = $part->contracts[0]->operation;
+                $this->commands->run(new OpenCommandRequestCommand(
+                    $operation,
+                    hash('sha256', $operation),
+                    $tree->source,
+                    $context->workingFolder,
+                    RequestPauseReason::ReaderRequired,
+                ));
+            }
+        }
+    }
+
+    private function hasApprovedReader(PartClassification $part): bool
+    {
+        return $part->contracts !== [] && array_all(
+            $part->contracts,
+            fn ($contract) => array_any(
+                $this->rules->approvedFor($contract->operation),
+                fn (RuleRevision $revision) => $revision->reader_approvals->count() > 0,
+            ),
+        );
+    }
+
     private function admitted(
         ShellTree $tree,
         Classification $classification,
@@ -331,6 +364,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         string $requestKey,
     ): Admission {
         $plan = $this->planner->plan($tree, $classification);
+        $this->openReaderRequests($tree, $classification, $context);
         $policy = $this->permissions->forActor($actor);
         $references = array_map(fn (ClassFact $fact) => $fact->origin->reference(), $classification->facts());
 
