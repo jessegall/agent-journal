@@ -16,7 +16,6 @@ use App\Engine\Ticks\TickContext;
 use App\Engine\Values\TickCandidate;
 use App\Engine\Values\WorkLockSet;
 use App\Models\Agents\EngineFrameTime;
-use App\Reads\ReadMeter;
 use App\Time\Contracts\MonotonicClock;
 use App\Time\Contracts\ServerClock;
 use Carbon\CarbonImmutable;
@@ -65,48 +64,38 @@ final readonly class TickDelivery
             array_map(fn (TickCandidate $candidate) => $candidate->frameId, $batch->candidates),
         );
 
-        $settled = ReadMeter::ofCurrentScope()->withinSchedule('engine ticks', function () use (
-            $batch,
-            $passStartNanoseconds,
-            $passNow,
-            $passClockNanoseconds,
-            $checkpoints,
-        ): array {
-            $anyTicked = false;
-            $settled = [];
+        $anyTicked = false;
+        $settled = [];
 
-            foreach ($batch->candidates as $candidate) {
-                // Once a tick's commands ran, any stack may have changed, so every later candidate is read again.
-                $current = $anyTicked ? $this->candidates->refresh($candidate) : new Some($candidate);
+        foreach ($batch->candidates as $candidate) {
+            // Once a tick's commands ran, any stack may have changed, so every later candidate is read again.
+            $current = $anyTicked ? $this->candidates->refresh($candidate) : new Some($candidate);
 
-                if ($this->isBudgetSpent($passStartNanoseconds)) {
-                    $this->candidates->startNextPassAt($current->getOrElse($candidate));
-                    $this->log->info('Engine pass deferred ticks', ['frame' => $candidate->frameId]);
+            if ($this->isBudgetSpent($passStartNanoseconds)) {
+                $this->candidates->startNextPassAt($current->getOrElse($candidate));
+                $this->log->info('Engine pass deferred ticks', ['frame' => $candidate->frameId]);
 
-                    break;
-                }
-
-                if ($current->isEmpty()) {
-                    continue;
-                }
-
-                $start = $this->clock->nanoseconds();
-                $elapsedMicroseconds = intdiv($start - $passClockNanoseconds, self::NANOSECONDS_PER_MICROSECOND);
-                $now = $passNow->addMicroseconds($elapsedMicroseconds);
-
-                if ($this->tick($current->get(), $now, $this->deltaFor($current->get(), $start, $now, $checkpoints))) {
-                    $settled[] = [
-                        $current->get(),
-                        $now,
-                        $start,
-                    ];
-                }
-
-                $anyTicked = true;
+                break;
             }
 
-            return $settled;
-        });
+            if ($current->isEmpty()) {
+                continue;
+            }
+
+            $start = $this->clock->nanoseconds();
+            $elapsedMicroseconds = intdiv($start - $passClockNanoseconds, self::NANOSECONDS_PER_MICROSECOND);
+            $now = $passNow->addMicroseconds($elapsedMicroseconds);
+
+            if ($this->tick($current->get(), $now, $this->deltaFor($current->get(), $start, $now, $checkpoints))) {
+                $settled[] = [
+                    $current->get(),
+                    $now,
+                    $start,
+                ];
+            }
+
+            $anyTicked = true;
+        }
 
         $this->settle($settled);
     }

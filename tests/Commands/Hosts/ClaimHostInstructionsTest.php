@@ -7,6 +7,7 @@ namespace Tests\Commands\Hosts;
 use App\Hosts\Commands\ClaimHostInstructions\ClaimHostInstructionsCommand;
 use App\Hosts\Commands\NotifyHostInventory\NotifyHostInventoryCommand;
 use App\Hosts\Commands\WriteHostInput\WriteHostInputCommand;
+use App\Hosts\DriverImageChecks;
 use App\Hosts\Enums\DriverImageStatus;
 use App\Hosts\Enums\HostInstructionStatus;
 use App\Hosts\Protocol\HostInstructionType;
@@ -197,9 +198,17 @@ final class ClaimHostInstructionsTest extends TestCase
         $answerOpenSet();
 
         foreach ($this->openOn('Box', HostInstructionType::RunContainers) as $checks) {
-            $passing = ['exitCode' => 0, 'stdout' => "10002\n", 'stderr' => '', 'isTruncated' => false];
             $runs = count($this->journal->payloadOf($checks)['runs']);
-            $results = array_fill(0, $runs, [...$passing, 'isTimedOut' => false]);
+            $results = array_map(
+                fn (string $printed) => [
+                    'exitCode' => 0,
+                    'stdout' => "{$printed}\n",
+                    'stderr' => '',
+                    'isTruncated' => false,
+                    'isTimedOut' => false,
+                ],
+                array_slice([DriverImageChecks::EXECUTOR_USER, DriverImageChecks::BRIDGE], 0, $runs),
+            );
             $this->journal->hostInstruction(
                 $checks,
                 fn (TestHostInstruction $run) => $run->answerWith(['results' => $results]),

@@ -104,7 +104,7 @@ final readonly class WindowResultBuilder implements WindowResultsContract
         }
 
         try {
-            $windowContent = $this->meter->measureApart($part, fn () => $this->requestKey->forPart($part, $read))
+            $windowContent = $this->meter->measure($part, fn () => $this->requestKey->forPart($part, $read))
                 ->measuredAnswer;
 
             if ($this->reflectors->make($type)->asInstance($windowContent)->isEmpty()) {

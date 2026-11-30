@@ -32,8 +32,6 @@ return [
         'unreadable' => 'The line could not be read whole.',
         'rewrite' => 'Rewrite the line.',
         'dynamic_words' => 'Write the line without words only known when it runs.',
-        'needs_runner_output' => 'Its output must be kept by the runner, which does not run here.',
-        'run_on_runner' => 'Run it from a session on a host whose runner is on.',
         'output_hidden' => 'Its output would be hidden.',
         'run_unpiped' => 'Run it unpiped and read its stored output.',
         'disk_full' => 'The output disk is full.',
@@ -180,8 +178,7 @@ return [
     'drivers' => [
         'protected' => "Saved accounts, their sign-ins and other sessions' history are private: only this session's "
             .'own saved outputs can be read',
-        'rewrite_refused' => 'This driver cannot run a rewritten command without asking first: run the command the '
-            .'rewrite names as it is',
+        'rewrite_refused' => 'This driver cannot run a rewritten command without asking first: run {line} instead',
         'own_subagents' => "Your driver's own subagents never run here (rule 36): start a helper or a worker through the journal instead",
         'other_runtime' => "That file belongs to another agent's start: only that agent may read or change it",
         'delivered_skill' => 'Your skills are read-only, the journal writes them: ask for a change through the journal',

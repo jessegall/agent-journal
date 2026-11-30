@@ -43,8 +43,8 @@ final class ConversationGetTest extends GuardedRouteEntryTestCase
             fn (AssertableInertia $page) => $page->component('layout/DeclaredLayout')
                 ->where('page.status', 'ready')
                 ->where('page.data.root.style', 'full')
-                ->where('page.data.root.children.0.native.renderer', 'chat:pages/chat/ChatPart')
-                ->has('page.data.root.children.0.native.props.agents')
+                ->where('page.data.root.children.0.renderer', 'chat:pages/chat/ChatPart')
+                ->has('page.data.root.children.0.props.agents')
                 ->missing('page.data.shown'),
         );
     }

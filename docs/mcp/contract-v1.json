@@ -348,6 +348,38 @@
                 "outputSchema": null,
                 "title": "Closing Words Deliver Tool"
             },
+            "command_requests_propose_reader": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "declaration_revision": {
+                            "minimum": 1,
+                            "type": "integer"
+                        },
+                        "definition": {
+                            "type": "string"
+                        },
+                        "request": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "request",
+                        "declaration_revision",
+                        "definition",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "command_requests_propose_reader",
+                "outputSchema": null,
+                "title": "Command Request Propose Reader Tool"
+            },
             "command_requests_prove": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -1409,16 +1441,12 @@
                             "minimum": 1,
                             "type": "integer"
                         },
-                        "part": {
-                            "minimum": 0,
+                        "output": {
+                            "minimum": 1,
                             "type": "integer"
                         },
                         "request_key": {
                             "maxLength": 128,
-                            "type": "string"
-                        },
-                        "run": {
-                            "maxLength": 26,
                             "type": "string"
                         },
                         "stream": {
@@ -1431,8 +1459,7 @@
                         }
                     },
                     "required": [
-                        "run",
-                        "part",
+                        "output",
                         "stream",
                         "request_key"
                     ],
@@ -1522,6 +1549,34 @@
                 "name": "phases_add_tasks",
                 "outputSchema": null,
                 "title": "Add Phase Tasks Tool"
+            },
+            "phases_check": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "phase_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "receipt_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "phase_id",
+                        "receipt_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "phases_check",
+                "outputSchema": null,
+                "title": "Record Phase Check Tool"
             },
             "phases_create": {
                 "inputSchema": {
@@ -2051,6 +2106,57 @@
                 "name": "plans_unassign_work",
                 "outputSchema": null,
                 "title": "Unassign Plan Work Tool"
+            },
+            "project_switch": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "project_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "seen_revision": {
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    },
+                    "required": [
+                        "project_id",
+                        "seen_revision",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "project_switch",
+                "outputSchema": null,
+                "title": "Project Switch Tool"
+            },
+            "projects_list": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "after_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "continuation": {
+                            "type": "string"
+                        },
+                        "limit": {
+                            "maximum": 100,
+                            "minimum": 1,
+                            "type": "integer"
+                        }
+                    },
+                    "type": "object"
+                },
+                "name": "projects_list",
+                "outputSchema": null,
+                "title": "Projects List Tool"
             },
             "questions_ask": {
                 "inputSchema": {
@@ -3248,16 +3354,12 @@
                             "minimum": 1,
                             "type": "integer"
                         },
-                        "part": {
-                            "minimum": 0,
+                        "output": {
+                            "minimum": 1,
                             "type": "integer"
                         },
                         "request_key": {
                             "maxLength": 128,
-                            "type": "string"
-                        },
-                        "run": {
-                            "maxLength": 26,
                             "type": "string"
                         },
                         "stream": {
@@ -3270,8 +3372,7 @@
                         }
                     },
                     "required": [
-                        "run",
-                        "part",
+                        "output",
                         "stream",
                         "request_key"
                     ],
@@ -3351,6 +3452,57 @@
                 "name": "plans_read",
                 "outputSchema": null,
                 "title": "Plan Read Tool"
+            },
+            "project_switch": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "project_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "seen_revision": {
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    },
+                    "required": [
+                        "project_id",
+                        "seen_revision",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "project_switch",
+                "outputSchema": null,
+                "title": "Project Switch Tool"
+            },
+            "projects_list": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "after_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "continuation": {
+                            "type": "string"
+                        },
+                        "limit": {
+                            "maximum": 100,
+                            "minimum": 1,
+                            "type": "integer"
+                        }
+                    },
+                    "type": "object"
+                },
+                "name": "projects_list",
+                "outputSchema": null,
+                "title": "Projects List Tool"
             },
             "reports_close": {
                 "inputSchema": {
@@ -3899,6 +4051,38 @@
                 "name": "closing_words_deliver",
                 "outputSchema": null,
                 "title": "Closing Words Deliver Tool"
+            },
+            "command_requests_propose_reader": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "declaration_revision": {
+                            "minimum": 1,
+                            "type": "integer"
+                        },
+                        "definition": {
+                            "type": "string"
+                        },
+                        "request": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "request",
+                        "declaration_revision",
+                        "definition",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "command_requests_propose_reader",
+                "outputSchema": null,
+                "title": "Command Request Propose Reader Tool"
             },
             "command_requests_prove": {
                 "inputSchema": {
@@ -4766,16 +4950,12 @@
                             "minimum": 1,
                             "type": "integer"
                         },
-                        "part": {
-                            "minimum": 0,
+                        "output": {
+                            "minimum": 1,
                             "type": "integer"
                         },
                         "request_key": {
                             "maxLength": 128,
-                            "type": "string"
-                        },
-                        "run": {
-                            "maxLength": 26,
                             "type": "string"
                         },
                         "stream": {
@@ -4788,8 +4968,7 @@
                         }
                     },
                     "required": [
-                        "run",
-                        "part",
+                        "output",
                         "stream",
                         "request_key"
                     ],
@@ -4869,6 +5048,57 @@
                 "name": "plans_read",
                 "outputSchema": null,
                 "title": "Plan Read Tool"
+            },
+            "project_switch": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "project_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "seen_revision": {
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    },
+                    "required": [
+                        "project_id",
+                        "seen_revision",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "project_switch",
+                "outputSchema": null,
+                "title": "Project Switch Tool"
+            },
+            "projects_list": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "after_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "continuation": {
+                            "type": "string"
+                        },
+                        "limit": {
+                            "maximum": 100,
+                            "minimum": 1,
+                            "type": "integer"
+                        }
+                    },
+                    "type": "object"
+                },
+                "name": "projects_list",
+                "outputSchema": null,
+                "title": "Projects List Tool"
             },
             "questions_ask": {
                 "inputSchema": {

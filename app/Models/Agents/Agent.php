@@ -16,11 +16,13 @@ use App\Concerns\OrdersById;
 use App\Concerns\TakesPartInMessages;
 use App\Contracts\Events\EventSource;
 use App\Events\Sessions\AgentDriverTypePreferred;
+use App\Events\Sessions\AgentProjectAccessRevised;
 use App\Events\Sessions\AgentProjectAssigned;
 use App\Events\Sessions\AgentProjectUnassigned;
 use App\Events\Sessions\AgentRetired;
 use App\Events\Sessions\AgentRuntimeAdopted;
 use App\Events\Sessions\AgentScratchHostKept;
+use App\Events\Sessions\AgentWorkspaceSelected;
 use App\Exceptions\ModelMissing;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
@@ -155,6 +157,7 @@ final class Agent extends JournalModel implements
     {
         $this->project_revision++;
         $this->saveAndAssert();
+        $this->raise(new AgentProjectAccessRevised($this->id, $this->project_revision));
     }
 
     /**
@@ -166,6 +169,7 @@ final class Agent extends JournalModel implements
         $this->current_grant_id = $grant->id;
         $this->workspace_revision++;
         $this->saveAndAssert();
+        $this->raise(new AgentWorkspaceSelected($this->id, $grant->project_id, $grant->id));
     }
 
     /**
@@ -261,6 +265,17 @@ final class Agent extends JournalModel implements
         }
 
         return Some::create(AgentProjectGrant::resolveWorkspaceOf($this->current_grant_id));
+    }
+
+    /**
+     * The workspace the agent uses on its next start, read from the workspaces of grants already read, by grant id.
+     *
+     * @param  array<string, ProjectWorkspace>  $workspaces
+     * @return Option<ProjectWorkspace>
+     */
+    public function currentWorkspaceAmong(array $workspaces): Option
+    {
+        return Option::fromArraysValue($workspaces, $this->current_grant_id);
     }
 
     // ----------[ Answers ]----------

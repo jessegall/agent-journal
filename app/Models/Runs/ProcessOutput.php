@@ -87,6 +87,16 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, Readable
         return self::query()->numbered($number)->first();
     }
 
+    /**
+     * The ids of every run that took an output number, in any project, as a subquery.
+     *
+     * @return Builder<self>
+     */
+    public static function numberedRunIds(): Builder
+    {
+        return self::query()->withoutGlobalScopes()->select('process_run_id');
+    }
+
     // ----------[ Scopes ]----------
 
     /**

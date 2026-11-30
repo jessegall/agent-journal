@@ -31,17 +31,14 @@ final class CommandRequestProposeReaderToolTest extends McpToolEntryTestCase
     {
         $start = $journal->owner()->signedStart('Runner');
         $request = $this->heldRequest($journal, $start);
-        $text = json_encode(
-            new ReaderDefinition([RecordRule::of(RecordRole::Outcome, self::OUTCOME_PATTERN)])->toArray(),
-            JSON_THROW_ON_ERROR,
-        );
-        $definition = ReaderDefinition::from(json_decode($text, true, flags: JSON_THROW_ON_ERROR));
+        $fields = new ReaderDefinition([RecordRule::of(RecordRole::Outcome, self::OUTCOME_PATTERN)])->toArray();
+        $definition = ReaderDefinition::from($fields);
 
         return ToolCall::by($start)
             ->arguments([
                 'request' => $request,
                 'declaration_revision' => 1,
-                'definition' => $text,
+                'definition' => $fields,
                 'request_key' => 'reader-1',
             ])
             ->reply(ProposeReaderCommand::class, (string) Str::ulid())

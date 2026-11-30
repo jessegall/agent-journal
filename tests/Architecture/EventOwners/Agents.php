@@ -15,12 +15,14 @@ use App\Events\Sessions\AgentFocusCleared;
 use App\Events\Sessions\AgentFocusMoved;
 use App\Events\Sessions\AgentHoldReleased;
 use App\Events\Sessions\AgentImageRefused;
+use App\Events\Sessions\AgentProjectAccessRevised;
 use App\Events\Sessions\AgentProjectAssigned;
 use App\Events\Sessions\AgentProjectChangeApplied;
 use App\Events\Sessions\AgentProjectChangeCancelled;
 use App\Events\Sessions\AgentProjectChangeFailed;
 use App\Events\Sessions\AgentProjectChangeReplaced;
 use App\Events\Sessions\AgentProjectChangeRequested;
+use App\Events\Sessions\AgentProjectGrantRevoked;
 use App\Events\Sessions\AgentProjectUnassigned;
 use App\Events\Sessions\AgentRetired;
 use App\Events\Sessions\AgentRuntimeAdopted;
@@ -49,6 +51,7 @@ use App\Events\Sessions\AgentSessionHeartbeatRecorded;
 use App\Events\Sessions\AgentSessionSelectionUsed;
 use App\Events\Sessions\AgentSessionSkillsGenerated;
 use App\Events\Sessions\AgentStartChoiceMade;
+use App\Events\Sessions\AgentWorkspaceSelected;
 use App\Events\Sessions\ClosingWordsKeptPrivate;
 use App\Events\Sessions\ClosingWordsOffered;
 use App\Events\Sessions\DriverBuildsApproved;
@@ -156,6 +159,27 @@ return [
         'migrated' => true,
         'producers' => [],
         'sample' => fn () => new AgentProjectAssigned('agent', 'project', 'global'),
+    ],
+    AgentProjectAccessRevised::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Agent::reviseProjectAccess',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentProjectAccessRevised('agent', 2),
+    ],
+    AgentWorkspaceSelected::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'Agent::workIn',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentWorkspaceSelected('agent', 'project', 'grant'),
+    ],
+    AgentProjectGrantRevoked::class => [
+        'role' => EventRole::RowFact,
+        'owner' => 'AgentProjectGrant::revoke',
+        'migrated' => true,
+        'producers' => [],
+        'sample' => fn () => new AgentProjectGrantRevoked('grant', 'agent', 'project'),
     ],
     AgentProjectUnassigned::class => [
         'role' => EventRole::RowFact,

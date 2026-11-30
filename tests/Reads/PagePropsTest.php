@@ -76,7 +76,7 @@ final class PagePropsTest extends TestCase
         $prop = 'window_chat_conversation';
         $this->actingAs($journal->ownerUser())->get(route('home'))->assertInertia(
             fn (AssertableInertia $page) => $page
-                ->where('page.data.root.children.0.native.props.windows.0.key', 'chat.conversation')
+                ->where('page.data.root.children.0.props.windows.0.key', 'chat.conversation')
                 ->missing($prop),
         );
         $this->get(route('home'), $this->partial($prop, ['agent' => $selected, 'read' => $column]))->assertInertia(

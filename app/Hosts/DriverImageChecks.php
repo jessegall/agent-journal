@@ -29,7 +29,7 @@ final readonly class DriverImageChecks
 
     private const string INIT = '/opt/journal/bin/journal-init';
 
-    private const string BRIDGE = '/opt/journal/shell/bash';
+    public const string BRIDGE = '/opt/journal/shell/bash';
 
     private const int OUTPUT_LIMIT = 256;
 

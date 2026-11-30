@@ -8,6 +8,7 @@ use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Commands\ProposeCommandRule\ProposeCommandRuleCommand;
 use App\CommandRules\Commands\StartSample\StartSampleCommand;
 use App\CommandRules\Enums\RequestPauseReason;
+use App\CommandRules\Enums\RequestStatus;
 use App\CommandRules\Exceptions\SampleRefused;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Fixtures\Processes\AcmeDeclarations;
@@ -23,8 +24,6 @@ use Tests\TestCase;
 final class StartSampleTest extends TestCase
 {
     use RefreshHookDatabase;
-
-    private const string OWNER_WAIT = 'waiting for the owner';
 
     private TestStart $start;
 
@@ -61,7 +60,10 @@ final class StartSampleTest extends TestCase
             );
             $this->fail('The sample started without an approval.');
         } catch (SampleRefused $refusal) {
-            $this->assertStringContainsString(self::OWNER_WAIT, $refusal->getMessage());
+            $this->assertStringContainsString(
+                RequestStatus::AwaitingSampleApproval->nextStep($this->requestId, 'acme verify')->command,
+                $refusal->getMessage(),
+            );
         }
     }
 }

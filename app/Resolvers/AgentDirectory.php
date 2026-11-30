@@ -20,6 +20,7 @@ use App\Exceptions\StackTargetRefused;
 use App\Hosts\Contracts\HostOperatorAccess;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectChange;
+use App\Models\Agents\AgentProjectGrant;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\MainAgentDesignation;
@@ -155,7 +156,12 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
 
         $startOutcomes = $this->startOutcomesOf(array_values(array_map(strval(...), $ids)));
 
-        $identities = $agents->mapWithKeys(fn (Agent $agent) => [$agent->id => WorkspaceIdentity::ofAgent($agent)]);
+        $grantWorkspaces = AgentProjectGrant::resolveWorkspacesOf(
+            array_values(array_filter($agents->map(fn (Agent $agent) => $agent->current_grant_id)->all())),
+        );
+        $identities = $agents->mapWithKeys(
+            fn (Agent $agent) => [$agent->id => WorkspaceIdentity::ofAgentAmong($agent, $grantWorkspaces)],
+        );
 
         $conversations = DriverConversation::query()->ofAgents($ids)
             ->inWorkspaces(array_values($identities->unique()->all()))

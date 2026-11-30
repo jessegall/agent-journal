@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectChange;
+use App\Models\Agents\AgentProjectGrant;
 use App\Models\Projects\ConnectionAudit;
 use App\Models\Projects\InstallAttempt;
 use App\Models\Projects\ProjectInvitation;
@@ -40,6 +41,7 @@ final class ProjectOwnedModelsTest extends TestCase
     private const array UNSCOPED = [
         Agent::class => 'agent lists choose their agents with inSelection, and a call finds its own agent by id',
         AgentProjectChange::class => 'project_id names the project the owner edits, so the change is read by agent',
+        AgentProjectGrant::class => 'project_id names the project the grant opens to its agent, so grants are read by agent',
         ConnectionAudit::class => 'an installation row of connecting folders, shared by every project (doc 129)',
         InstallAttempt::class => 'an installation row of connecting folders, shared by every project (doc 129)',
         ProjectInvitation::class => 'an installation row of connecting folders, shared by every project (doc 129)',

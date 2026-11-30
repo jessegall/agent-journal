@@ -42,8 +42,8 @@ final class ActivityGetTest extends GuardedRouteEntryTestCase
                 ->component('layout/DeclaredLayout')
                 ->where('page.status', 'ready')
                 ->where('page.data.root.style', 'full')
-                ->where('page.data.root.children.0.native.renderer', 'web:web/pages/web/ActivityFeedPart')
-                ->has('page.data.root.children.0.native.props.events')
+                ->where('page.data.root.children.0.renderer', 'web:web/pages/web/ActivityFeedPart')
+                ->has('page.data.root.children.0.props.events')
                 ->missing('page.data.shown'),
         );
     }

@@ -22,7 +22,7 @@ use Tests\TestCase;
 
 final class ProgramRepliesTest extends TestCase
 {
-    private const string RUN_ALIAS_ADVICE = 'journal run';
+    private const string REWRITTEN_LINE = 'composer test --compact';
 
     public function test_a_journal_allow_answers_allow_so_the_driver_asks_no_user(): void
     {
@@ -92,7 +92,7 @@ final class ProgramRepliesTest extends TestCase
     public function test_a_rewrite_the_program_cannot_take_without_approval_is_refused_with_the_journal_command(): void
     {
         $reply = DriverReplies::shell(
-            $this->answer(Decision::rewrite('journal run tests')),
+            $this->answer(Decision::rewrite(self::REWRITTEN_LINE)),
             new DriverToolInput(['command' => 'composer test']),
             RewriteSupport::NeedsApproval,
             ToolAllowance::NoDecision,
@@ -101,7 +101,7 @@ final class ProgramRepliesTest extends TestCase
 
         $this->assertSame('deny', json_decode($reply->stdout, true)['hookSpecificOutput']['permissionDecision']);
         $this->assertStringContainsString(
-            self::RUN_ALIAS_ADVICE,
+            self::REWRITTEN_LINE,
             json_decode($reply->stdout, true)['hookSpecificOutput']['permissionDecisionReason'],
         );
         $this->assertArrayNotHasKey('updatedInput', json_decode($reply->stdout, true)['hookSpecificOutput']);

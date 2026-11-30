@@ -13,6 +13,7 @@ use App\Events\Processes\ProcessRunLost;
 use App\Events\Processes\ProcessRunMarkedStale;
 use App\Events\Processes\ProcessRunOutcomeUserRevoked;
 use App\Events\Processes\ProcessRunOutlasted;
+use App\Events\Processes\ProcessRunSpawned;
 use App\Events\Processes\ProcessRunStopped;
 use App\Events\Processes\ProcessRunUpdateCounted;
 use App\Models\Access\User;
@@ -234,6 +235,7 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
 
         $this->started_at = CarbonImmutable::now();
         $this->saveAndAssert();
+        $this->raise(new ProcessRunSpawned($this->id));
     }
 
     /**
@@ -561,6 +563,16 @@ final class ProcessRun extends JournalModel implements ProjectOwned, ReadableMod
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * The ids of every run of the actor, in any project, as a subquery.
+     *
+     * @return Builder<self>
+     */
+    public static function idsOfActor(string $actorId): Builder
+    {
+        return self::query()->withoutGlobalScopes()->where('actor_id', $actorId)->select('id');
+    }
 
     /**
      * The run with that id whichever actor owns it, for the journal's own work on a run it was handed.

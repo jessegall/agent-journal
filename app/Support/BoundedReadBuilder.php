@@ -7,7 +7,6 @@ namespace App\Support;
 use App\Exceptions\ReadLimitExceeded;
 use App\Exceptions\ReadShapeUnsupported;
 use App\Exceptions\RelationReadUndeclared;
-use App\Reads\ReadMeter;
 use App\Reads\Values\PageSize;
 use App\Records\Contracts\ReadableModel;
 use Closure;
@@ -162,21 +161,6 @@ class BoundedReadBuilder extends Builder
     public function each(callable $callback, $count = 1000): bool
     {
         throw ReadShapeUnsupported::method('each');
-    }
-
-    /**
-     * Every matching row in batches by ascending key, read again on purpose for each batch.
-     *
-     * @param  int  $count
-     * @param  string|null  $column
-     * @param  string|null  $alias
-     */
-    public function chunkById($count, callable $callback, $column = null, $alias = null): bool
-    {
-        return ReadMeter::ofCurrentScope()->withinSchedule(
-            'chunked read',
-            fn (): bool => parent::chunkById($count, $callback, $column, $alias),
-        );
     }
 
     /**

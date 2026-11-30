@@ -36,7 +36,7 @@ final class SharePreviewGetTest extends GuardedRouteEntryTestCase
                 ->where('page.data.root.children.1.children.0.key', 'before-you-share')
                 ->where('page.data.root.children.1.children.0.style', 'card')
                 ->where('page.data.root.children.1.children.0.children.0.key', 'head')
-                ->where('page.data.root.children.1.children.1.native.renderer', 'sharing:sharing/pages/sharing/SharePreviewPart')
+                ->where('page.data.root.children.1.children.1.renderer', 'sharing:sharing/pages/sharing/SharePreviewPart')
                 ->missing('page.data.shown'),
         );
     }

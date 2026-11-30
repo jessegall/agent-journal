@@ -86,7 +86,7 @@ final class DomainSwitchPagesTest extends TestCase
             }
         }
 
-        $this->assertCount(10, $windowFiles);
+        $this->assertCount(9, $windowFiles);
         $login = CorePages::login();
         $this->assertSame($login->builder, $pages->builderFor($login->type));
         $this->assertFalse($declarations->declares('login'));

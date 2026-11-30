@@ -50,7 +50,7 @@ final class LoginGetTest extends GuardedRouteEntryTestCase
             $page->component('layout/GuestLayout')
                 ->where('title', 'Sign in')
                 ->where('page.renderer', 'login:pages/login/Show')
-                ->where('page.body.renderer', 'web:pages/login/partials/SignInForm')
+                ->where('page.body.renderer', 'login:pages/login/partials/SignInForm')
                 ->where('page.body.props.email', '');
             $this->assertArrayNotHasKey('encryptHistory', $page->toArray());
             $this->assertArrayNotHasKey('clearHistory', $page->toArray());

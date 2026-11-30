@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Drivers;
 
-use App\Agents\ContainerManifest;
 use App\Agents\Drivers\ClaudeCode\ClaudeFirstRun;
 use App\Files\Contracts\Files;
 use App\Files\Enums\Permissions;
@@ -34,7 +33,7 @@ final class ClaudeFirstRunTest extends TestCase
                 $state['hasCompletedOnboarding'],
                 $state['theme'],
                 $state['bypassPermissionsModeAccepted'],
-                $state['projects'][ContainerManifest::WORKDIR]['hasTrustDialogAccepted'],
+                $state['projects']['/projects']['hasTrustDialogAccepted'],
                 $state['oauthAccount']['emailAddress'],
             ],
         );

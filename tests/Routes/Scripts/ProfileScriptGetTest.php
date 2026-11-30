@@ -27,8 +27,8 @@ final class ProfileScriptGetTest extends GuardedRouteEntryTestCase
                 ->component('layout/DeclaredLayout')
                 ->where('page.status', 'ready')
                 ->where('page.data.root.children.0.style', 'page-head')
-                ->where('page.data.root.children.1.children.0.native.renderer', 'scripts:scripts/pages/scripts/ScriptEditorPart')
-                ->where('page.data.root.children.1.children.0.native.props.draft.profile', 'draft-test')
+                ->where('page.data.root.children.1.children.0.renderer', 'scripts:scripts/pages/scripts/ScriptEditorPart')
+                ->where('page.data.root.children.1.children.0.props.draft.profile', 'draft-test')
                 ->missing('page.data.shown'));
     }
 

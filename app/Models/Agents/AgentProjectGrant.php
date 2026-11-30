@@ -7,6 +7,7 @@ namespace App\Models\Agents;
 use App\Agents\Enums\ProjectAccess;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
+use App\Events\Sessions\AgentProjectGrantRevoked;
 use App\Models\Support\Accessor;
 use App\Models\Support\JournalModel;
 use App\Projects\Enums\ProjectSourceType;
@@ -89,6 +90,7 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
     public function revoke(): void
     {
         $this->delete();
+        $this->raise(new AgentProjectGrantRevoked($this->id, $this->agent_id, $this->project_id));
     }
 
     // ----------[ Accessors ]----------
@@ -171,6 +173,18 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
     public static function findOneOfAgentIn(string $agentId, string $projectId): self|null
     {
         return self::query()->ofAgent($agentId)->inProject($projectId)->first();
+    }
+
+    /**
+     * The workspace of each grant of these ids, by grant id.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, ProjectWorkspace>
+     */
+    public static function resolveWorkspacesOf(array $ids): array
+    {
+        return self::query()->whereKey($ids)->limit(max(count($ids), 1))->get()
+            ->mapWithKeys(fn (self $grant) => [$grant->id => $grant->workspace])->all();
     }
 
     /**

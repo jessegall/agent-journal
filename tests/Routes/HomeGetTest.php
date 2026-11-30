@@ -26,8 +26,8 @@ final class HomeGetTest extends GuardedRouteEntryTestCase
                 ->component('layout/DeclaredLayout')
                 ->where('page.status', 'ready')
                 ->where('page.data.root.style', 'full')
-                ->where('page.data.root.children.0.native.renderer', 'web:web/pages/web/HomeDeskPart')
-                ->has('page.data.root.children.0.native.props.windows')
+                ->where('page.data.root.children.0.renderer', 'web:web/pages/web/HomeDeskPart')
+                ->has('page.data.root.children.0.props.windows')
                 ->missing('page.data.shown'),
         );
     }
@@ -44,8 +44,8 @@ final class HomeGetTest extends GuardedRouteEntryTestCase
     public function test_home_schedules_independent_copies_and_account_notices(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $copy = 'window_web_asks__123456abcdef';
-        $secondCopy = 'window_web_asks__abcdef123456';
+        $copy = 'window_web_activity__123456abcdef';
+        $secondCopy = 'window_web_activity__abcdef123456';
         $notices = 'section_web_bar_accounts_notices';
 
         $this->actingAs($journal->ownerUser())->get(route('home'))->assertInertia(
@@ -56,9 +56,9 @@ final class HomeGetTest extends GuardedRouteEntryTestCase
                 ->reloadOnly([$copy, $secondCopy], fn (AssertableInertia $same) => $same
                     ->where('title', 'Home')
                     ->where("{$copy}.status", 'ready')
-                    ->where("{$copy}.data.key", 'web.asks~123456abcdef')
+                    ->where("{$copy}.data.key", 'web.activity~123456abcdef')
                     ->where("{$copy}.data.props.items", [])
-                    ->where("{$secondCopy}.data.key", 'web.asks~abcdef123456')
+                    ->where("{$secondCopy}.data.key", 'web.activity~abcdef123456')
                     ->where("{$secondCopy}.data.props.items", [])
                     ->missing('page')
                     ->missing($notices))
@@ -69,11 +69,11 @@ final class HomeGetTest extends GuardedRouteEntryTestCase
                     ->missing($copy)
                     ->missing('page'))
                 ->reload(
-                    only: ['window_web_terminal', 'window_web_asks__invalid'],
+                    only: ['window_web_terminal', 'window_web_activity__invalid'],
                     callback: fn (AssertableInertia $forged) => $forged
                         ->where('title', 'Home')
                         ->missing('window_web_terminal')
-                        ->missing('window_web_asks__invalid'),
+                        ->missing('window_web_activity__invalid'),
                 ),
         );
     }

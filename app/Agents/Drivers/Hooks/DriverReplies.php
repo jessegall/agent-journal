@@ -116,7 +116,10 @@ final class DriverReplies
                 $answer->shownContext($texts),
             ),
             RewriteSupport::NeedsApproval => self::denyTool(
-                $texts->render(AgentText::of('core.drivers.rewrite_refused')),
+                $texts->render(AgentText::of(
+                    'core.drivers.rewrite_refused',
+                    ['line' => $answer->decision->replacementLine()],
+                )),
                 $answer->shownContext($texts),
             ),
         };

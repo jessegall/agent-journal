@@ -26,7 +26,9 @@ use App\Events\Messages\MessageSent;
 use App\Events\Problems\ProblemChanged;
 use App\Events\Problems\ProblemPreferencesChanged;
 use App\Events\Processes\OutputChunkCommitted;
+use App\Events\Processes\ProcessOutputNumbered;
 use App\Events\Processes\RunOutcomeRecorded;
+use App\Events\Sessions\AgentProjectUnassigned;
 use App\Events\Sessions\AgentRuntimeClosed;
 use App\Events\Sessions\AgentSessionEnded;
 use App\Events\Sessions\DriverRequestApplied;
@@ -137,6 +139,8 @@ final class TransactionListenerLaneTest extends TestCase
                 ProblemPreferencesChanged::class,
                 AgentRuntimeClosed::class,
                 ProjectBindingRevoked::class,
+                ProcessOutputNumbered::class,
+                AgentProjectUnassigned::class,
             ],
             array_keys($registry->byEvent(ListenerLane::InCommandTransaction)),
         );

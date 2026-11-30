@@ -77,7 +77,7 @@ final class DismissAccountNoticeTest extends TestCase
 
     private function section(): AccountNoticesData
     {
-        return $this->app->make(AccountNoticesSection::class)->read(SlotContext::nothing());
+        return $this->app->make(AccountNoticesSection::class)->read(SlotContext::nothing())->props;
     }
 
     private function actAsOwner(): void

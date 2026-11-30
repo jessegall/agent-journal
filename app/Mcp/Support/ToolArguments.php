@@ -11,9 +11,9 @@ use App\Support\RecordReference;
 use App\Values\ProfileKey;
 use BackedEnum;
 use Illuminate\Support\Str;
-use JsonException;
 use Laravel\Mcp\Request;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Exceptions\CannotCreateData;
 
 /**
  * The arguments of one tool call, holding only fields its tool declares, read through typed getters.
@@ -131,7 +131,7 @@ final readonly class ToolArguments
     }
 
     /**
-     * A data value given as JSON text, such as a reader definition, built as its class builds itself.
+     * A data value given as an object, such as a reader definition, built as its class builds itself.
      *
      * @template T of Data
      *
@@ -140,19 +140,19 @@ final readonly class ToolArguments
      *
      * @throws ToolArgumentInvalid
      */
-    public function jsonData(string $name, string $type): Data
+    public function data(string $name, string $type): Data
     {
+        $argument = $this->arguments[$name] ?? null;
+
+        if (! is_array($argument) || array_is_list($argument)) {
+            throw ToolArgumentInvalid::for($name, 'an object');
+        }
+
         try {
-            $decoded = json_decode($this->text($name), true, 64, JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
-            throw ToolArgumentInvalid::for($name, 'JSON text');
+            return $type::from($argument);
+        } catch (CannotCreateData) {
+            throw ToolArgumentInvalid::for($name, "an object of {$type}'s fields");
         }
-
-        if (! is_array($decoded)) {
-            throw ToolArgumentInvalid::for($name, 'a JSON object');
-        }
-
-        return $type::from($decoded);
     }
 
     public function ulid(string $name): string
