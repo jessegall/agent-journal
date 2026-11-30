@@ -51,6 +51,7 @@ Approve revision {{ proposal.currentRevision }}
 Ask for help
 Assign
 Assign an agent
+Attempt
 Audit
 Auto-fix
 Auto-fix from now on
@@ -323,6 +324,7 @@ No project is connected.
 No projects
 No projects linked yet
 No rules
+No run yet.
 No samples
 No settings
 No sign-in service has picked this up yet. The journal's sign-in service is not running or cannot reach the journal; start it again and this sign-in continues.
@@ -361,6 +363,7 @@ Open a terminal in the project's folder and run this line.
 Open a window
 Open commands
 Open full file
+Open full run
 Open in the document reader
 Open keyboard help
 Open project
@@ -373,6 +376,7 @@ Open ↗
 Operation
 Ordinary
 Other ways to write it: {{ revision.spellings.join(", ") || "none" }}
+Outcome
 Outcome unknown: {{ unknown }}
 Outcomes
 Output removed
@@ -438,6 +442,7 @@ Reconnecting to the sign-in…
 Reconnecting…
 Record
 Record inspector
+Recorded
 Redacting the screen before private input…
 Refresh
 Refresh visible windows
@@ -486,7 +491,11 @@ Rule in use: {{ data.activeRevision === 0 ? 'none yet' : `revision ${data.active
 Rules
 Rules it works under
 Rules not available
+Run ${props.runId}
+Run outcome
+Run {{ run.id }}
 Run {{ sample.runId }}: {{ sample.parts.join("; ") }}
+Runs
 Runtimes
 Samples
 Save
@@ -632,6 +641,7 @@ This profile is retired.
 This project has no place an agent can work in now.
 This project is empty
 This release cannot do {{ release.missingCapabilities.join(', ') }} yet.
+This run was removed.
 This search expired.
 This sign-in is already running
 This usually takes a few seconds. You can close this window: the account appears in the list when it is ready.
@@ -781,6 +791,7 @@ warnings
 {{ request.script }} step {{ request.scriptStep ?? 0 }}: {{ request.scriptEvidence ?? '' }}
 {{ row.entry.name }} could not be read
 {{ row.ruleId }} ({{ row.owner }}) revision {{ row.revision }}
+{{ run.operations.join(', ') }} · {{ run.mode === 'evidence' ? 'evidence only' : 'normal' }} · started {{ run.startedAt }}
 {{ runtime.isHealthy ? 'Running' : 'Not answering: no sign of life in the last 45 seconds' }}. Version {{ runtime.endpointVersion }}, last seen {{ runtime.lastHealthAt ?? 'never' }}.
 {{ summary.length }} more outcomes
 {{ target.name }} is not offered yet: its size was not measured.

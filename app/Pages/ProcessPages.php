@@ -47,18 +47,12 @@ use App\Http\Controllers\ApproveBundlePageController;
 use App\Http\Controllers\ApproveProposalPageController;
 use App\Http\Controllers\ApproveSamplePageController;
 use App\Http\Controllers\CleanRunPageController;
+use App\Http\Controllers\Pages\ProcessRunsController;
 use App\Http\Controllers\RefuseProposalPageController;
 use App\Http\Controllers\RestoreRulePageController;
 use App\Http\Controllers\RetireRulePageController;
 use App\Http\Controllers\StopRunPageController;
 use App\Http\Controllers\VerifyRestoredOutputPageController;
-use App\Http\Pages\ProcessRuns\Index as RunListPageData;
-use App\Http\Pages\ProcessRuns\IndexBuilder as RunListPageBuilder;
-use App\Http\Pages\ProcessRuns\Outcome as RunOutcomePageData;
-use App\Http\Pages\ProcessRuns\OutcomeBuilder as RunOutcomePageBuilder;
-use App\Http\Pages\ProcessRuns\Partials\RunView;
-use App\Http\Pages\ProcessRuns\Show as RunPageData;
-use App\Http\Pages\ProcessRuns\ShowBuilder as RunPageBuilder;
 use App\Http\Pages\Requests\Enums\RequestSort;
 use App\Http\Pages\Requests\Index;
 use App\Http\Pages\Requests\IndexBuilder;
@@ -138,7 +132,6 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
     {
         return [
             RequestWindow::class,
-            RunView::class,
         ];
     }
 
@@ -299,9 +292,7 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
             ->key('runs')
             ->title('Runs')
             ->icon(Icon::Rules)
-            ->pageType(RunListPageData::class)
-            ->pageBuilder(RunListPageBuilder::class)
-            ->declaredLayout()
+            ->controller([ProcessRunsController::class, 'runs'])
             ->finish()->at('runs');
     }
 
@@ -311,9 +302,7 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
             ->key('run-outcome')
             ->title('Run outcome')
             ->icon(Icon::Rules)
-            ->pageType(RunOutcomePageData::class)
-            ->pageBuilder(RunOutcomePageBuilder::class)
-            ->declaredLayout()
+            ->controller([ProcessRunsController::class, 'outcome'])
             ->finish()->at('runs/{run}/outcome');
     }
 
@@ -323,9 +312,7 @@ final class ProcessPages implements NativePartProvider, PageProvider, TypeProvid
             ->key('run')
             ->title('Run')
             ->icon(Icon::Rules)
-            ->pageType(RunPageData::class)
-            ->pageBuilder(RunPageBuilder::class)
-            ->declaredLayout()
+            ->controller([ProcessRunsController::class, 'run'])
             ->finish()
             ->at('runs/{run}')
             ->actions(fn (PageActions $actions) => $actions
