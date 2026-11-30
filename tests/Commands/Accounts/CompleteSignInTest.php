@@ -82,6 +82,15 @@ final class CompleteSignInTest extends TestCase
         $this->assertSame(SignInStatus::Complete, SignInAttempt::query()->sole()->status);
     }
 
+    public function test_the_first_account_signed_in_becomes_the_default_for_new_starts_and_a_later_one_does_not(): void
+    {
+        $this->completeNew('request-1', new SignInIdentity('a@example.test', 'subject-1', null));
+        $this->completeNew('request-2', new SignInIdentity('b@example.test', 'subject-2', null));
+
+        $defaults = Account::query()->orderBy('created_at')->pluck('is_start_default')->all();
+        $this->assertSame([true, false], $defaults);
+    }
+
     public function test_the_same_verified_report_twice_publishes_once_and_an_older_generation_is_refused(): void
     {
         $started = $this->begin('request-1');

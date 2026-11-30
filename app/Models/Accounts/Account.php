@@ -891,6 +891,14 @@ final class Account extends JournalModel implements ReadableModel
     }
 
     /**
+     * Whether any account is the default for new starts, as the journal itself sees it while it completes a sign-in.
+     */
+    public static function hasStartDefaultForJournal(): bool
+    {
+        return self::query()->withoutGlobalScope(AccountOwnerScope::class)->startDefault()->lockForUpdate()->exists();
+    }
+
+    /**
      * The account locked for the journal's own maintenance or the host that signs it in, whoever acts.
      */
     public static function findLockedForJournal(string $accountId): self

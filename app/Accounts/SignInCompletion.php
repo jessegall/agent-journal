@@ -100,6 +100,11 @@ final readonly class SignInCompletion
 
         $account->signedInAgain($attempt, $identity, $staging, $now);
         $selection->chooseFirst($account);
+
+        // The first account signed in while none is the default for new starts becomes it, so a start has one.
+        if (! Account::hasStartDefaultForJournal()) {
+            $account->becomeStartDefault();
+        }
         $this->notices->closeOpen($driver, $now);
     }
 
