@@ -57,6 +57,8 @@ export function chatAgent(
     waitingProjectLine: null,
     projectAccess: [],
     failedProjectReason: null,
+    runsInContainer: false,
+    avatarDriver: null,
     status: retired ? chatAgentStatus("retired", "Retired") : chatAgentStatus("idle", "Idle"),
     ...fields,
   };

@@ -129,7 +129,7 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                             </SettingRow>
                         </template>
                         <template v-if="chosen.isTunnel">
-                            <SettingRow title="State">{{ tunnelState(tunnel) }}</SettingRow>
+                            <template v-if="tunnel"><SettingRow title="State">{{ tunnelState(tunnel) }}</SettingRow></template>
                             <template v-if="tunnel?.hasGateway">
                                 <SettingRow
                                     :title="tunnel.isGatewayRunning ? 'Up' : 'Down'"
