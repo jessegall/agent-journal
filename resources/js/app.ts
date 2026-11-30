@@ -3,6 +3,7 @@ import type { DefineComponent } from 'vue';
 import { hostedPage } from '@/framework/hostedPage';
 import { liveTransport } from '@/framework/liveTransport';
 import { pressedButtons } from '@/framework/pressedButtons';
+import { serializeReloads } from '@/framework/serialReloads';
 import { components, declaredPages } from '@/generated/ui-manifest';
 import AppSidebarLayout from '@/components/layout/AppSidebarLayout.vue';
 import { followProjectChoice } from '@/composables/useProject';
@@ -26,6 +27,7 @@ const plainPages = Object.fromEntries(
 );
 
 pressedButtons.watch();
+serializeReloads();
 followProjectChoice();
 followWindowState();
 

@@ -10,6 +10,7 @@ use App\Events\Web\AgentActivityChanged;
 use App\Events\Web\InboxAccessEnded;
 use App\Events\Web\PageChanged;
 use App\Events\Web\ProtectedViewInvalidated;
+use App\Http\Controllers\Home\HomeController;
 use App\Http\Windows\ActivityWindow;
 use App\Http\Windows\ActivityWindowBuilder;
 use App\Support\WindowResultBuilder;
@@ -79,7 +80,7 @@ final class PagePropsTest extends TestCase
         $prop = 'window_chat_conversation';
         $this->actingAs($journal->ownerUser())->get(route('home'))->assertInertia(
             fn (AssertableInertia $page) => $page
-                ->where('page.data.root.children.0.props.windows.0.key', 'chat.conversation')
+                ->where('home.windows.0.key', 'chat.conversation')
                 ->missing($prop),
         );
         $response = $this->get(route('home'), $this->partial($prop, ['agent' => $selected, 'read' => $column]));
@@ -106,8 +107,7 @@ final class PagePropsTest extends TestCase
 
         $live = $this->pageObject($this->actingAs($this->journal->ownerUser())->get(route('home')))['liveProps'];
 
-        $this->assertArrayHasKey('page', $live);
-        $this->assertArrayNotHasKey('inspector', $live);
+        $this->assertArrayHasKey('section_web_bar_chat_agent', $live);
         $this->assertEmpty(array_filter(array_keys($live), fn (string $prop) => str_starts_with($prop, 'window_')));
 
         foreach ($live as $name => $prop) {
@@ -130,18 +130,6 @@ final class PagePropsTest extends TestCase
         $this->assertFalse($live->mark(Lazy::inertia(fn () => 'read')->resolve())->isLive());
         $this->assertFalse($live->mark(Lazy::inertiaDeferred(fn () => 'read', 'sections')->resolve())->isLive());
         $this->assertInstanceOf(Closure::class, $live->value(fn () => 'read'));
-    }
-
-    public function test_the_inspector_reads_nothing_while_no_record_is_open(): void
-    {
-        $this->journal->owner()->installProfiles();
-
-        $this->actingAs($this->journal->ownerUser())->get(route('home'))->assertInertia(
-            fn (AssertableInertia $page) => $page->reloadOnly(
-                'inspector',
-                fn (AssertableInertia $reload) => $reload->where('inspector', null),
-            ),
-        );
     }
 
     public function test_a_surface_and_each_copy_have_their_own_receipt_key(): void
@@ -196,7 +184,7 @@ final class PagePropsTest extends TestCase
         $state = json_encode([['instance' => 'chat.conversation', 'fields' => $fields]], JSON_THROW_ON_ERROR);
 
         return [
-            Header::PARTIAL_COMPONENT => 'layout/DeclaredLayout',
+            Header::PARTIAL_COMPONENT => HomeController::PAGE,
             Header::PARTIAL_ONLY => $prop,
             WindowStateHeader::STATE => rtrim(strtr(base64_encode($state), '+/', '-_'), '='),
         ];

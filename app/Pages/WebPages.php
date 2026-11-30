@@ -27,6 +27,7 @@ use App\Declarations\PageActions;
 use App\Declarations\PageLoaders;
 use App\Declarations\PageSlots;
 use App\Http\Components\Component\Component;
+use App\Http\Controllers\Home\HomeController;
 use App\Http\Controllers\Runtimes\CancelRuntimeRequestController;
 use App\Http\Controllers\Runtimes\CancelScriptRuntimeRequestController;
 use App\Http\Controllers\Runtimes\ResolveRuntimeRequestController;
@@ -58,9 +59,6 @@ use App\Http\Loaders\Profiles\StartReceiptLoader;
 use App\Http\Pages\Activity\Partials\ActivityFeedPart;
 use App\Http\Pages\Activity\Show as ActivityPageData;
 use App\Http\Pages\Activity\ShowBuilder as ActivityPageBuilder;
-use App\Http\Pages\Home\Partials\HomeDeskPart;
-use App\Http\Pages\Home\Show as HomePageData;
-use App\Http\Pages\Home\ShowBuilder as HomePageBuilder;
 use App\Http\Pages\Records\Partials\ReadReceipt;
 use App\Http\Windows\ActivityWindow;
 use App\Http\Windows\ActivityWindowBuilder;
@@ -148,8 +146,7 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
     }
 
     /**
-     * The native parts core pages mount: the activity feed, an agent's terminal, Home's desk, the receipt that marks a
-     * shown target's notification read, the sign-in form, and each runtime's live controls and its refused recovery.
+     * The native parts core pages mount: the activity feed and the receipt that marks a shown target's notification read.
      *
      * @return list<class-string<Component>>
      */
@@ -157,7 +154,6 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
     {
         return [
             ActivityFeedPart::class,
-            HomeDeskPart::class,
             ReadReceipt::class,
         ];
     }
@@ -174,9 +170,7 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
                 ->key('home')
                 ->title('Home')
                 ->icon(Icon::Home)
-                ->pageType(HomePageData::class)
-                ->pageBuilder(HomePageBuilder::class)
-                ->declaredLayout()
+                ->controller(HomeController::class)
                 ->finish()
                 ->slots(fn (PageSlots $slots) => $slots->alwaysShown('bar', SlotContextType::Nothing))
                 ->loaders(fn (PageLoaders $loaders) => $loaders

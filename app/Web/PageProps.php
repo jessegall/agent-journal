@@ -22,7 +22,6 @@ use App\Web\Creation\SurfaceContexts;
 use App\Web\Creation\SurfaceDefinition;
 use App\Web\Creation\SurfacePropPolicy;
 use App\Web\Creation\WindowFactory;
-use App\Web\Data\HomeVisitProps;
 use App\Web\Data\Pages\UnavailableWindow;
 use App\Web\Data\ScheduledSurfaceProp;
 use App\Web\Declarations\ComponentSlot;
@@ -87,12 +86,10 @@ final readonly class PageProps
         $readPage = fn () => $this->ownPageResult($page, $request);
         $policy = $this->policies->forPage($page->surface->type)->prop;
 
-        $props = $page->isHome()
-            ? $this->homeShell($page, $readPage, $policy)
-            : [
-                self::TITLE => $page->page->title,
-                self::PAGE => $this->scheduled($this->lazy($readPage, $policy), $policy->live),
-            ];
+        $props = [
+            self::TITLE => $page->page->title,
+            self::PAGE => $this->scheduled($this->lazy($readPage, $policy), $policy->live),
+        ];
 
         $component = $page->componentName();
         $props[self::PAGE_KEY] = $page->key;
@@ -150,14 +147,31 @@ final readonly class PageProps
             }
         }
 
-        if ($page->isHome()) {
-            return [
-                ...$props,
-                ...$this->forHome($request, $component),
-            ];
+        return $props;
+    }
+
+    /**
+     * Home's own props beside its page object: the sections of its bar, sent with the page, and one optional prop per
+     * window and per copy of a window the visit asks for.
+     *
+     * @return array<string, mixed>
+     */
+    public function forHome(DeclaredPageRequest $request, string $component): array
+    {
+        $home = $this->declarations->page(RegisteredPage::HOME);
+        $route = $request->route() instanceof Route ? $request->route() : null;
+        $props = [];
+
+        foreach ($this->sectionsOf($home) as $section) {
+            $policy = $this->policies->forType($section->resolver->dataClass)->prop;
+            $read = fn () => $this->sectionResult($section, $request, $route);
+            $props[$section->propName] = $this->scheduled($this->lazy($read, $policy), $policy->live);
         }
 
-        return $props;
+        return [
+            ...$props,
+            ...$this->windowProps($request, $component),
+        ];
     }
 
     /** @return array<string, mixed> */
@@ -230,20 +244,6 @@ final readonly class PageProps
         return $this->scheduled($this->lazy($read, $policy->prop), $policy->prop->live);
     }
 
-    /** @return array<string, mixed> */
-    private function homeShell(RegisteredPage $page, Closure $read, SurfacePropPolicy $policy): array
-    {
-        $props = HomeVisitProps::build()
-            ->title($this->inertia->always($page->page->title))
-            ->page(Lazy::closure($read))
-            ->finish()
-            ->toArray();
-
-        $props[self::PAGE] = $this->live->value($props[self::PAGE], $policy->live);
-
-        return $props;
-    }
-
     private function lazy(Closure $read, SurfacePropPolicy $policy, string|null $defaultGroup = null): Lazy
     {
         if ($policy->isOptional) {
@@ -276,7 +276,7 @@ final readonly class PageProps
      *
      * @return array<string, mixed>
      */
-    private function forHome(DeclaredPageRequest $request, string $component): array
+    private function windowProps(DeclaredPageRequest $request, string $component): array
     {
         $props = [];
 

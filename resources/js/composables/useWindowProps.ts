@@ -1,7 +1,7 @@
 import { router, usePage } from '@inertiajs/vue3';
 import { useAppContext } from '@/framework/appContext';
 import { propWindowIdentity } from '@/framework/windowState';
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { SharedPropReads } from './sharedPropReads';
 import type { PropReadOutcome } from './sharedPropReads';
 import type { WindowResult } from '@/generated/types/page-props';
@@ -85,17 +85,21 @@ export function useWindowProps(propName: string, askOnStart: () => boolean = () 
     const mountedPath = page.url.split('?')[0];
     sharedReads.show(propName, mount);
 
+    // The mount leaves once the render settles: a window drawn again at once, as on a page's first load, joins the
+    // read and keeps the prop this mount had, and only a window really closed cancels its read and drops its prop.
     onBeforeUnmount(() => {
-        const isLast = sharedReads.hide(propName, mount);
+        void nextTick(() => {
+            const isLast = sharedReads.hide(propName, mount);
 
-        // The last mount closed: the prop leaves the page, so the live client no longer reads it.
-        if (isLast && page.component === mountedComponent && page.url.split('?')[0] === mountedPath) {
-            router.replaceProp(propName, undefined);
-        }
+            // The last mount closed: the prop leaves the page, so the live client no longer reads it.
+            if (isLast && page.component === mountedComponent && page.url.split('?')[0] === mountedPath) {
+                router.replaceProp(propName, undefined);
+            }
 
-        if (readKey !== null) {
-            sharedReads.detach(readKey, mount);
-        }
+            if (readKey !== null) {
+                sharedReads.detach(readKey, mount);
+            }
+        });
     });
 
     return { result, keptData, retry, announcedOutcome };

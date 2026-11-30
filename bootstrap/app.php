@@ -11,6 +11,7 @@ use App\Http\Middleware\RecordCalls;
 use App\Http\Middleware\ResolveConnectedProject;
 use App\Http\Middleware\Web\HandleInertiaRequests;
 use App\Http\Middleware\Web\ReadIdempotencyKey;
+use App\Http\Middleware\Web\ReadWindowState;
 use App\Http\Middleware\Web\SelectProject;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -72,6 +73,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             ReadIdempotencyKey::class,
             SelectProject::class,
+            ReadWindowState::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
