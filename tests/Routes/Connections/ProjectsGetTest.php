@@ -33,6 +33,17 @@ final class ProjectsGetTest extends GuardedRouteEntryTestCase
         );
     }
 
+    public function test_the_page_links_a_project_in_the_connected_projects_section_of_settings(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+
+        $this->actingAs($journal->ownerUser())->get(route('connections.projects'))->assertInertia(
+            fn (AssertableInertia $page) => $page->component(ProjectsController::PAGE)
+                ->where('linkProjectUrl', route('settings.settings', ['section' => 'connected_projects'], false))
+                ->etc(),
+        );
+    }
+
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->installProfiles()->user('Member')->project('Docs')->project('Shop')->idleAgent('Reader', project: 'Shop');

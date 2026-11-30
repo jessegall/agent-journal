@@ -11,6 +11,7 @@ use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Data\ProjectData;
 use App\Projects\Data\ProjectLocationData;
 use App\Projects\Values\WorkspacePlace;
+use App\Settings\CoreSettings;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -30,6 +31,9 @@ final class ProjectsPage extends Data
 
     public readonly Lazy|ProjectReader|null $shown;
 
+    // Where a project is linked: the Connected projects section of Settings.
+    public readonly string $linkProjectUrl;
+
     /** @var list<ProjectData>|null */
     #[Hidden]
     private array|null $listed = null;
@@ -41,7 +45,10 @@ final class ProjectsPage extends Data
         public readonly ProjectDirectory $directory,
         #[Hidden, FromContainer(ProjectsRequest::class)]
         public readonly ProjectsRequest $request,
+        #[Hidden, FromContainer(CoreSettings::class)]
+        public readonly CoreSettings $core,
     ) {
+        $this->linkProjectUrl = route('settings.settings', ['section' => $this->core->connectedProjects->key], false);
         $this->projects = Lazy::closure(fn () => $this->listed());
         $this->shown = Lazy::closure(fn () => $this->resolveShown());
     }

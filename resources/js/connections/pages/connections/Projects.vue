@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { setLayoutProps } from "@inertiajs/vue3";
+import Button from "@library/Button";
 import EmptyState from "@library/EmptyState";
 import ListPager from "@library/ListPager";
 import ListReaderLayout from "@library/ListReaderLayout";
@@ -16,6 +17,7 @@ import ProjectAgentAccess from "./partials/ProjectAgentAccess.vue";
 defineProps<{
   projects: NonNullable<ProjectsPage["projects"]>;
   shown: ProjectsPage["shown"];
+  linkProjectUrl: ProjectsPage["linkProjectUrl"];
 }>();
 const { visit } = useListQuery();
 
@@ -25,13 +27,19 @@ setLayoutProps({ title: "Projects" });
 <template>
   <template v-if="projects.length === 0">
     <div class="relative h-full">
-      <EmptyState title="No projects" text="Link a project to give it agents." icon="folder" fill />
+      <EmptyState title="No projects" text="Link a project to give it agents." icon="folder" fill>
+        <Button size="small" :href="linkProjectUrl" data-link-project>Link a project</Button>
+      </EmptyState>
     </div>
   </template>
   <template v-else>
     <ListReaderLayout :narrow-shows="shown ? 'reader' : 'list'" :back="{ href: '?', label: 'Projects' }">
       <template #top>
-        <PageHeader title="Projects" :count="projects.length" />
+        <PageHeader title="Projects" :count="projects.length">
+          <template #actions>
+            <Button size="small" :href="linkProjectUrl" data-link-project>Link a project</Button>
+          </template>
+        </PageHeader>
       </template>
       <template #list>
         <ul role="list" data-projects>

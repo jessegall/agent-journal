@@ -24,11 +24,13 @@ const reader: ProjectReader = {
   hasMorePlaces: false,
 };
 
+const LINK = "/settings?section=connected_projects";
+
 describe("the Projects page", () => {
   beforeEach(() => (posts.length = 0));
 
   it("reads the project shown with the agents in it and the ones to assign", () => {
-    const view = mount(Projects, { props: { projects: [shop], shown: reader }, attachTo: document.body });
+    const view = mount(Projects, { props: { projects: [shop], shown: reader, linkProjectUrl: LINK }, attachTo: document.body });
 
     expect(view.get("[data-project-reader]").text()).toContain("Agents in this project");
     expect(view.get("[data-project-agent='a-reader']").text()).toContain("Unassign");
@@ -36,7 +38,7 @@ describe("the Projects page", () => {
   });
 
   it("unassigns an agent after asking once, sending the revision it saw", async () => {
-    const view = mount(Projects, { props: { projects: [shop], shown: reader }, attachTo: document.body });
+    const view = mount(Projects, { props: { projects: [shop], shown: reader, linkProjectUrl: LINK }, attachTo: document.body });
     const row = view.get("[data-project-agent='a-reader']");
 
     await row.findAll("button").find((button) => button.text() === "Unassign")!.trigger("click");
@@ -47,9 +49,16 @@ describe("the Projects page", () => {
     expect(posts[0].body).toEqual({ seenRevision: 3, project: "p-shop", access: "off" });
   });
 
-  it("shows that there is no project yet", () => {
-    const view = mount(Projects, { props: { projects: [], shown: null } });
+  it("shows that there is no project yet, with the way to link one", () => {
+    const view = mount(Projects, { props: { projects: [], shown: null, linkProjectUrl: LINK } });
 
     expect(view.text()).toContain("No projects");
+    expect(view.get("[data-link-project]").attributes("href")).toBe(LINK);
+  });
+
+  it("offers to link another project beside the list", () => {
+    const view = mount(Projects, { props: { projects: [shop], shown: reader, linkProjectUrl: LINK } });
+
+    expect(view.get("[data-link-project]").attributes("href")).toBe(LINK);
   });
 });
