@@ -11,12 +11,10 @@ use App\Contracts\Events\EngineListenerProvider;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Declarations\PageLoaders;
-use App\Declarations\PageSlots;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Messages\MessageSearchAccess;
 use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Enums\Icon;
-use App\Profiles\Enums\SlotContextType;
 use App\Search\Contracts\MessageSearch;
 use App\Skills\Contracts\SkillProvider;
 use App\Support\Domain;
@@ -119,7 +117,6 @@ final class ChatDomain extends Domain implements
                 ->finish()
                 ->at('{conversation}')
                 ->withWindowFields('session', 'dock')
-                ->slots(fn (PageSlots $slots) => $slots->add('dock', SlotContextType::Session))
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('messages', SendMessageController::class, 'send')
                     ->post('messages/retry', RetryDeliveryController::class, 'retry-delivery')

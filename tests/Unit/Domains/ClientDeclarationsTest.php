@@ -7,28 +7,21 @@ namespace Tests\Unit\Domains;
 use App\Access\Contracts\VisibilityCheck;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
-use App\Declarations\PageSlots;
 use App\Exceptions\ClientKeyRepeated;
 use App\Exceptions\ClientPathInvalid;
 use App\Exceptions\ClientPathRepeated;
 use App\Exceptions\ClientRouteConflict;
-use App\Exceptions\ClientSlotMissing;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Declarations\SidebarGroup;
 use App\Navigation\Enums\Icon;
 use App\Navigation\Exceptions\ClientKeyInvalid;
 use App\Navigation\Exceptions\ClientResolverInvalid;
 use App\Navigation\Exceptions\InvalidNavigationDeclaration;
-use App\Profiles\Enums\SlotContextType;
 use App\Support\ClientDeclarations;
 use App\Support\DomainEntry;
 use App\Support\DomainRegistry;
 use App\Text\Declarations\Section;
-use App\Web\Declarations\RegisteredPage;
-use App\Web\Exceptions\ClientSlotMismatch;
 use PHPUnit\Framework\TestCase;
-use Tests\Fixtures\ClientDeclarations\Desk\DeskDomain;
-use Tests\Fixtures\ClientDeclarations\Desk\NotesResolver;
 use Tests\Fixtures\ClientDeclarations\Library\AddBook;
 use Tests\Fixtures\ClientDeclarations\Library\BookCount;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
@@ -41,10 +34,10 @@ use Tests\Fixtures\Web\FixturePageController;
  */
 final class ClientDeclarationsTest extends TestCase
 {
-    public function test_installed_domains_contribute_qualified_pages_sections_actions_and_navigation(): void
+    public function test_installed_domains_contribute_qualified_pages_actions_and_navigation(): void
     {
         $declarations = DomainRegistry::from(
-            [LibraryDomain::class, DeskDomain::class, BooksDomain::class],
+            [LibraryDomain::class, BooksDomain::class],
         )->clientDeclarations();
 
         [$books, $book] = $declarations->pages();
@@ -54,13 +47,6 @@ final class ClientDeclarationsTest extends TestCase
             [$book->key, $book->uri, $book->path->parameters],
         );
         $this->assertSame(FixturePageController::class, $books->page->controller);
-
-        [$notes, $draft] = $declarations->sections();
-        $this->assertSame(
-            ['desk.notes', 'library.book', 'section_library_book_inspector_desk_notes'],
-            [$notes->key, $notes->host->key, $notes->propName],
-        );
-        $this->assertSame('library.books', $draft->host->key);
 
         [$add] = $declarations->actions();
         $this->assertSame(
@@ -79,8 +65,8 @@ final class ClientDeclarationsTest extends TestCase
         $declarations = DomainRegistry::from([BooksDomain::class])->clientDeclarations();
 
         $this->assertSame(
-            [[], [], [], []],
-            [$declarations->pages(), $declarations->sections(), $declarations->actions(), $declarations->navigation()],
+            [[], [], []],
+            [$declarations->pages(), $declarations->actions(), $declarations->navigation()],
         );
     }
 
@@ -174,55 +160,6 @@ final class ClientDeclarationsTest extends TestCase
         ]);
 
         $this->assertSame('Work', $declarations->sidebarGroup('library.work')->label);
-    }
-
-    public function test_a_section_for_a_slot_nobody_offers_is_refused(): void
-    {
-        $this->expectExceptionObject(ClientSlotMissing::for('library.notes', 'library.nowhere'));
-
-        $this->check(
-            sections: [
-                Section::make(
-                    'notes',
-                    'Notes',
-                    'library.nowhere',
-                    SlotContextType::Nothing,
-                    NotesResolver::class,
-                    'BooksPane.vue',
-                ),
-            ],
-        );
-    }
-
-    public function test_a_section_taking_other_than_its_slot_is_refused(): void
-    {
-        $this->expectExceptionObject(ClientSlotMismatch::takes('desk.notes', 'library.aside', 'session', 'record'));
-
-        $library = DomainEntry::fromClass(LibraryDomain::class)->client();
-        $desk = DomainEntry::fromClass(DeskDomain::class)->declaring(sections: [
-            Section::make(
-                'notes',
-                'Notes',
-                'library.aside',
-                SlotContextType::Record,
-                NotesResolver::class,
-                'Notes.vue',
-            ),
-        ]);
-
-        ClientDeclarations::check([$library, $desk]);
-    }
-
-    public function test_a_record_slot_on_a_parameter_its_page_lacks_is_refused(): void
-    {
-        $this->expectExceptionObject(
-            ClientSlotMismatch::parameterMissing('library.books', 'library.inspector', 'book'),
-        );
-
-        RegisteredPage::of(
-            DomainEntry::fromClass(LibraryDomain::class)->declaring(),
-            $this->page('books')->slots(fn (PageSlots $slots) => $slots->record('inspector', 'book', 'book')),
-        );
     }
 
     private function page(string $key): Page

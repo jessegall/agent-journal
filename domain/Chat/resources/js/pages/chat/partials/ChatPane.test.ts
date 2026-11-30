@@ -65,7 +65,6 @@ vi.mock("../../../composables/useChatTimeline", async () => {
     }),
   };
 });
-vi.mock("@library/SlotSections", () => ({ default: { template: "<div />" } }));
 vi.mock("./MessageList.vue", () => ({
   default: { name: "MessageList", template: '<ol aria-label="Messages" />' },
 }));
@@ -97,7 +96,6 @@ function chatWith(inboxId: string, runningCommand: RunningCommandData | null = n
     selectedAgentId: "agent-1",
     isSetupRequired: false,
     nextAgents: null,
-    dockSections: [],
     chats: [],
     canCreateChats: false,
     conversation: {

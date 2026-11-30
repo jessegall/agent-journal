@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Http\Components\Box\LayoutBox;
-use App\Navigation\Data\Pages\SlotSectionData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
 
@@ -14,7 +13,6 @@ trait ChatProperties
     /**
      * @param  list<AgentOptionData>  $agents
      * @param  list<ChatSummaryData>  $chats
-     * @param  list<SlotSectionData>  $dockSections
      */
     public function __construct(
         #[DataCollectionOf(AgentOptionData::class)]
@@ -22,8 +20,6 @@ trait ChatProperties
         public readonly bool $isSetupRequired,
         public readonly string|Optional $mainAgentId = new Optional(),
         public readonly string|Optional $selectedAgentId = new Optional(),
-        #[DataCollectionOf(SlotSectionData::class)]
-        public readonly array $dockSections = [],
         public readonly ConversationData|Optional $conversation = new Optional(),
         // A setup problem the reader cannot fix here, such as a missing own inbox; it replaces the conversation.
         public readonly string|Optional $setupNotice = new Optional(),

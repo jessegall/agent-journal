@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Http\Components\Box\LayoutBox;
-use App\Navigation\Data\Pages\SlotSectionData;
 use App\Web\Creation\Exceptions\MissingFields;
 use Spatie\LaravelData\Optional;
 
@@ -19,9 +18,6 @@ abstract class ChatFields
     private string|Optional $mainAgentId;
 
     private string|Optional $selectedAgentId;
-
-    /** @var list<SlotSectionData> */
-    private array $dockSections = [];
 
     private ConversationData|Optional $conversation;
 
@@ -80,14 +76,6 @@ abstract class ChatFields
     public function selectedAgentId(string|Optional $agentId): static
     {
         $this->selectedAgentId = $agentId;
-
-        return $this;
-    }
-
-    /** @param  list<SlotSectionData>  $sections */
-    public function dockSections(array $sections): static
-    {
-        $this->dockSections = $sections;
 
         return $this;
     }
@@ -177,7 +165,6 @@ abstract class ChatFields
             isSetupRequired: $this->isSetupRequired,
             mainAgentId: $this->mainAgentId,
             selectedAgentId: $this->selectedAgentId,
-            dockSections: $this->dockSections,
             conversation: $this->conversation,
             setupNotice: $this->setupNotice,
             startChatAgentId: $this->startChatAgentId,

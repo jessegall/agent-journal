@@ -55,7 +55,6 @@ use App\Skills\Contracts\SkillProvider;
 use App\Skills\Values\SkillConditionDefinition;
 use App\States\AgentState;
 use App\States\Contracts\Work\IncomingWork;
-use App\Text\Declarations\Section;
 use App\Values\CommandRule;
 use App\Values\SkillOwner;
 use Illuminate\Contracts\Container\Container;
@@ -407,7 +406,6 @@ final readonly class DomainEntry
      *
      * @param  list<Page>  $pages
      * @param  list<NavigationItem>  $navigation
-     * @param  list<Section>  $sections
      * @param  list<SidebarGroup>  $sidebarGroups
      * @param  list<Menu>  $menus
      * @param  list<MenuItem>  $menuItems
@@ -417,7 +415,6 @@ final readonly class DomainEntry
     public function declaring(
         array $pages = [],
         array $navigation = [],
-        array $sections = [],
         array $sidebarGroups = [],
         array $menus = [],
         array $menuItems = [],
@@ -430,7 +427,6 @@ final readonly class DomainEntry
             $this->scriptFolder(),
             $pages,
             $navigation,
-            $sections,
             sidebarGroups: $sidebarGroups,
             menus: $menus,
             menuItems: $menuItems,

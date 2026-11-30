@@ -6,6 +6,7 @@ namespace App\Web\Data;
 
 use App\Access\Contracts\SharePolicy;
 use App\Accounts\Contracts\StartAccounts;
+use App\Accounts\Data\AccountNoticesData;
 use App\Accounts\Data\EligibleAccountsData;
 use App\Actors\Contracts\CurrentActor;
 use App\Actors\Contracts\CurrentUserResolver;
@@ -14,6 +15,7 @@ use App\Agents\Drivers\Contracts\DriverCatalogue;
 use App\Agents\Drivers\Contracts\InstalledVersion;
 use App\Agents\Drivers\Data\DriverLookData;
 use App\Bus\Contracts\CommandRefusal;
+use App\Models\Accounts\AccountNotice;
 use App\Navigation\Contracts\NavigationRecords;
 use App\Navigation\Data\NavigationCountsData;
 use App\Navigation\Data\NavigationData;
@@ -94,6 +96,11 @@ final class AppContextData extends Data
      * @var Lazy|list<EligibleAccountsData>|Optional
      */
     public readonly Lazy|array|Optional $startAccounts;
+
+    /**
+     * For the owner, the open account notices the bar shows on every page, read again on every page change.
+     */
+    public readonly Lazy|AccountNoticesData|Optional $accountNotices;
 
     /**
      * For the owner, the Problems pill's counts, read again on every page change.
@@ -187,6 +194,7 @@ final class AppContextData extends Data
         $this->projects = $this->resolveProjects();
         $this->selectedProject = $this->resolveSelectedProject();
         $this->startAccounts = $this->resolveStartAccounts();
+        $this->accountNotices = $this->resolveAccountNotices();
         $this->startLocations = $this->resolveStartLocations();
         $this->problemSummary = $this->ownerProblems(fn (ActorReference $owner) => ContextLazy::live(
             fn () => $this->problems->summary($owner),
@@ -327,6 +335,16 @@ final class AppContextData extends Data
                 $this->starts->isMainAgentStartReady()
                     ? "startAccounts.{$this->viewerKey}"
                     : "startAccounts.settingUp.{$this->viewerKey}",
+                LiveListeners::pageChanges($signedIn->id),
+            ))
+            ->getOrElse(Optional::create());
+    }
+
+    private function resolveAccountNotices(): Lazy|Optional
+    {
+        return $this->ownerUser()
+            ->map(fn (CurrentUser $signedIn) => ContextLazy::live(
+                fn () => AccountNoticesData::from(['notices' => AccountNotice::findOpenNotices()]),
                 LiveListeners::pageChanges($signedIn->id),
             ))
             ->getOrElse(Optional::create());

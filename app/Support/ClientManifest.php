@@ -7,7 +7,6 @@ namespace App\Support;
 use App\Exceptions\ClientManifestInvalid;
 use App\Files\Contracts\Files;
 use App\Support\Types\LoaderTypes;
-use App\Support\Types\PagePropTypes;
 use App\Support\Types\TypeOwners;
 use App\Values\FilePath;
 use Illuminate\Contracts\View\Factory;
@@ -33,7 +32,6 @@ final readonly class ClientManifest
     public function __construct(
         private ClientDeclarations $declarations,
         private Factory $views,
-        private PagePropTypes $propTypes,
         private LoaderTypes $loaderTypes,
         private Files $files,
         private TypeOwners $typeOwners,
@@ -46,17 +44,12 @@ final readonly class ClientManifest
     {
         $base = $this->files->filePathOf($projectRoot);
         $root = $this->files->realPath($base);
-        $components = $this->components($root);
         $folders = $this->domainFolders($root);
         $renderers = $this->renderers($root);
 
-        $digest = substr(sha1((string) json_encode([$components, $folders, $renderers])), 0, 12);
+        $digest = substr(sha1((string) json_encode([$folders, $renderers])), 0, 12);
 
         $artifacts = [
-            'resources/js/generated/ui-manifest.ts' => $this->render('ui-manifest.ts', [
-                'hash' => $digest,
-                'components' => array_map(fn (string $path) => '../../../'.$path, $components),
-            ]),
             'tsconfig.domains.json' => $this->typeScriptConfig($digest, $folders),
             'vite.domains.ts' => $this->render('vite.domains.ts', [
                 'hash' => $digest,
@@ -72,10 +65,7 @@ final readonly class ClientManifest
                     array_values($folders),
                 ),
             ]),
-            'resources/js/generated/types/page-props.ts' => $this->render('page-props.ts', [
-                'hash' => $digest,
-                'imports' => $this->propTypes->imports(),
-            ]),
+            'resources/js/generated/types/page-props.ts' => $this->render('page-props.ts', ['hash' => $digest]),
             'resources/js/generated/types/component-nodes.ts' => $this->render('component-nodes.ts', [
                 'hash' => $digest,
                 'renderers' => $renderers,
@@ -89,17 +79,10 @@ final readonly class ClientManifest
                 ['hash' => $digest, 'owners' => $folders],
                 JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
             )."\n",
-            'bootstrap/cache/ui-components.php' => <<<'TEXT'
-            <?php
-
-            return 
-            TEXT.var_export($components, true).";\n",
         ];
 
         foreach ($artifacts as $path => $content) {
-            if (trim($content) === ''
-                || ! str_contains($content, $digest)
-                && $path !== 'bootstrap/cache/ui-components.php') {
+            if (trim($content) === '' || ! str_contains($content, $digest)) {
                 throw ClientManifestInvalid::emptyOrUnmarked($path);
             }
         }
@@ -127,24 +110,6 @@ final readonly class ClientManifest
         ksort($renderers);
 
         return $renderers;
-    }
-
-    /**
-     * Every section component by its unique name, as a path from the project root, by its domain and path.
-     *
-     * @return array<string, string>
-     */
-    private function components(string $root): array
-    {
-        $components = [];
-
-        foreach ($this->declarations->sections() as $section) {
-            $components[$section->componentName()] = $this->fromRoot($root, $section->componentFile);
-        }
-
-        ksort($components);
-
-        return $components;
     }
 
     /**

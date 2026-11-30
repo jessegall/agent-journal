@@ -6,14 +6,12 @@ namespace Tests\Fixtures\ClientDeclarations\Library;
 
 use App\Declarations\Page;
 use App\Declarations\PageActions;
-use App\Declarations\PageSlots;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Contracts\SidebarGroupProvider;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Declarations\SidebarGroup;
 use App\Navigation\Enums\Icon;
-use App\Profiles\Enums\SlotContextType;
 use App\Support\Domain;
 use App\Support\Exports;
 use Tests\Fixtures\Web\FixturePageController;
@@ -50,7 +48,6 @@ final class LibraryDomain extends Domain implements NavigationProvider, PageProv
                 ->controller(FixturePageController::class)
                 ->finish()
                 ->at('')
-                ->slots(fn (PageSlots $slots) => $slots->add('aside', SlotContextType::Session))
                 ->actions(fn (PageActions $actions) => $actions->post('books', AddBook::class, 'add')),
             Page::build()
                 ->key('book')
@@ -58,8 +55,7 @@ final class LibraryDomain extends Domain implements NavigationProvider, PageProv
                 ->icon(Icon::Docs)
                 ->controller(FixturePageController::class)
                 ->finish()
-                ->at('{book}')
-                ->slots(fn (PageSlots $slots) => $slots->record('book-inspector', 'book', 'book')),
+                ->at('{book}'),
         ];
     }
 

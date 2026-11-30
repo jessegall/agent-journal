@@ -28,7 +28,6 @@ use App\Navigation\Contracts\DeclaredPages;
 use App\Navigation\Contracts\DraftProducers as DraftProducersContract;
 use App\Navigation\Contracts\NavigationRecords as NavigationRecordsContract;
 use App\Navigation\Contracts\RecordMenus as RecordMenusContract;
-use App\Navigation\Contracts\SlotSections;
 use App\Notifications\Contracts\Refusals\FieldRefusal;
 use App\Policies\PresencePolicy;
 use App\Settings\Contracts\SettingsAccessPolicy;
@@ -114,7 +113,6 @@ final class WebServiceProvider extends ServiceProvider
             ),
         );
 
-        $this->app->bind(SlotSections::class, ClientDeclarations::class);
         $this->app->bind(DeclaredPages::class, ClientDeclarations::class);
 
         // Inertia's page check reads the declared components, and the guest layout through its usual finder.

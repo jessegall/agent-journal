@@ -6,7 +6,6 @@ namespace App\Declarations;
 
 use App\Navigation\Declarations\DomainClient;
 use App\Web\Declarations\RegisteredPage;
-use App\Web\Declarations\RegisteredSection;
 
 /**
  * A checked action route of an installed domain: its route name and URI, and the page or section whose visibility
@@ -20,10 +19,10 @@ final readonly class RegisteredAction
         public string $routeName,
         public RoutePath $path,
         public string $uri,
-        public RegisteredPage|RegisteredSection $guard,
+        public RegisteredPage $guard,
     ) {}
 
-    public static function of(DomainClient $owner, ActionRoute $action, RegisteredPage|RegisteredSection $guard): self
+    public static function of(DomainClient $owner, ActionRoute $action, RegisteredPage $guard): self
     {
         $routeName = $owner->fullKey('action', $action->name);
         $path = RoutePath::of($routeName, $action->path);

@@ -9,7 +9,6 @@ use App\Declarations\ActionRoute;
 use App\Declarations\Page;
 use App\Declarations\RoutePath;
 use App\Navigation\Declarations\DomainClient;
-use App\Web\Exceptions\ClientSlotMismatch;
 
 /**
  * A checked page of an installed domain: its full key, which is also its route name, its URI under the domain's
@@ -24,7 +23,6 @@ final readonly class RegisteredPage
 
     /**
      * @param  list<class-string<VisibilityCheck>>  $checks
-     * @param  array<string, Slot>  $slots  the page's slots by full key
      */
     private function __construct(
         public DomainClient $owner,
@@ -32,7 +30,6 @@ final readonly class RegisteredPage
         public string $key,
         public RoutePath $path,
         public string $uri,
-        public array $slots,
         private array $checks,
     ) {}
 
@@ -53,7 +50,6 @@ final readonly class RegisteredPage
             key: $key,
             path: $path,
             uri: $owner->uri($path),
-            slots: self::checkedSlots($owner, $key, $path, $page->slots),
             checks: $checks,
         );
     }
@@ -74,27 +70,6 @@ final readonly class RegisteredPage
     public function visibilityChecks(): array
     {
         return $this->checks;
-    }
-
-    /**
-     * @param  list<Slot>  $slots
-     * @return array<string, Slot>
-     */
-    private static function checkedSlots(DomainClient $owner, string $page, RoutePath $path, array $slots): array
-    {
-        $checked = [];
-
-        foreach ($slots as $slot) {
-            $slotKey = $owner->fullKey('slot', $slot->key);
-
-            if ($slot->recordParameter !== null && ! $path->hasParameter($slot->recordParameter)) {
-                throw ClientSlotMismatch::parameterMissing($page, $slotKey, $slot->recordParameter);
-            }
-
-            $checked[$slotKey] = $slot;
-        }
-
-        return $checked;
     }
 
     public function isHome(): bool

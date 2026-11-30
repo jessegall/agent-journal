@@ -15,15 +15,12 @@ use App\Concerns\HasLinkRecords;
 use App\Concerns\HasStates;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
-use App\Declarations\PageSlots;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Navigation\Contracts\DraftProducerProvider;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
-use App\Navigation\Contracts\SectionProvider;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
-use App\Profiles\Enums\SlotContextType;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\ShareRecordContributor;
 use App\Records\Contracts\StateProvider;
@@ -32,7 +29,6 @@ use App\Skills\Contracts\SkillProvider;
 use App\Support\Domain;
 use App\Support\Exports;
 use App\Support\SearchSource;
-use App\Text\Declarations\Section;
 use Domain\Plans\Commands\AssignPlanWork\AssignPlanWorkCommand;
 use Domain\Plans\Commands\ReassignPlanWork\ReassignPlanWorkCommand;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
@@ -65,8 +61,6 @@ use Domain\Plans\Http\Controllers\RequestPlanReviewPageController;
 use Domain\Plans\Http\Controllers\StartPlanController;
 use Domain\Plans\Http\Controllers\SuggestPlanGraphPageController;
 use Domain\Plans\Http\Controllers\UndoPlanGraphPageController;
-use Domain\Plans\Http\Pages\Resolvers\TaskPlanSection;
-use Domain\Plans\Http\Pages\Resolvers\WaitingPlansSection;
 use Domain\Plans\Mcp\Resources\PlanResource;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
@@ -106,7 +100,6 @@ final class PlansDomain extends Domain implements
     NavigationProvider,
     PageProvider,
     PolicyProvider,
-    SectionProvider,
     ShareRecordContributor,
     SkillProvider,
     StateProvider
@@ -281,8 +274,7 @@ final class PlansDomain extends Domain implements
                         '{plan}/review/changes',
                         RequestPlanChangesPageController::class,
                         'request-changes',
-                    ))
-                ->slots(fn (PageSlots $slots) => $slots->record('inspector', 'plan', 'plan')),
+                    )),
             Page::build()
                 ->key('phase')
                 ->title('Phase')
@@ -290,27 +282,6 @@ final class PlansDomain extends Domain implements
                 ->controller([PlansController::class, 'phase'])
                 ->finish()
                 ->at('{plan}/phases/{phase}'),
-        ];
-    }
-
-    public function sections(): array
-    {
-        return [
-            Section::layout(
-                'waiting',
-                'Waiting for review',
-                'chat.dock',
-                SlotContextType::Session,
-                WaitingPlansSection::class,
-            ),
-            Section::make(
-                'task-plan',
-                'Plan',
-                'tasks.inspector',
-                SlotContextType::Record,
-                TaskPlanSection::class,
-                'TaskPlanSection.vue',
-            ),
         ];
     }
 

@@ -94,12 +94,8 @@ final readonly class TypeOwners
 
         foreach ($declarations->owners() as $owner) {
             $symbols = [];
-            $drawables = array_filter(
-                array_column($owner->sections, 'dataClass'),
-                fn (string $type) => Reflector::extendsType($type, Component::class),
-            );
 
-            foreach (array_unique([...$owner->types, ...$owner->nativeParts, ...$drawables]) as $className) {
+            foreach (array_unique([...$owner->types, ...$owner->nativeParts]) as $className) {
                 if (array_key_exists($className, $claims)) {
                     throw TypeOwnerRepeated::forClass($className, $claims[$className], $owner->key);
                 }

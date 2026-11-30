@@ -5,21 +5,14 @@ declare(strict_types=1);
 namespace Tests\Machinery\Web;
 
 use App\Access\AccessSettings;
-use App\Declarations\ActionRoute;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
-use App\Declarations\PageSlots;
 use App\Models\Access\User;
 use App\Navigation\Enums\Icon;
-use App\Profiles\Enums\SlotContextType;
 use App\Support\ClientDeclarations;
 use App\Support\DeclaredRoutes;
 use App\Support\DomainEntry;
-use App\Text\Declarations\Section;
 use Illuminate\Routing\Router;
-use Tests\Fixtures\ClientDeclarations\Desk\DeskDomain;
-use Tests\Fixtures\ClientDeclarations\Desk\NotesResolver;
-use Tests\Fixtures\ClientDeclarations\Desk\SaveDraft;
 use Tests\Fixtures\ClientDeclarations\Library\AddBook;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
 use Tests\Fixtures\ClientDeclarations\Library\NobodySees;
@@ -54,11 +47,10 @@ final class DeclaredRoutesTest extends TestCase
         $router->getRoutes()->refreshNameLookups();
     }
 
-    public function test_an_action_runs_behind_its_page_and_a_section_action_behind_its_host_and_its_own_check(): void
+    public function test_an_action_runs_behind_its_page_and_its_own_check(): void
     {
         $this->actingAs($this->owner)->post('/library/books')->assertOk()->assertSeeText('added');
         $this->actingAs($this->owner)->post('/library/hidden/books')->assertNotFound();
-        $this->actingAs($this->owner)->post('/desk/drafts')->assertNotFound();
     }
 
     public function test_cached_routes_are_guarded_as_the_uncached_ones(): void
@@ -83,7 +75,6 @@ final class DeclaredRoutesTest extends TestCase
                 ->controller(FixturePageController::class)
                 ->finish()
                 ->at('')
-                ->slots(fn (PageSlots $slots) => $slots->add('aside', SlotContextType::Nothing))
                 ->actions(fn (PageActions $actions) => $actions->post('books', AddBook::class, 'add')),
             Page::build()
                 ->key('hidden')
@@ -95,19 +86,7 @@ final class DeclaredRoutesTest extends TestCase
                 ->visibleWhen(NobodySees::class)
                 ->actions(fn (PageActions $actions) => $actions->post('hidden/books', AddBook::class, 'add-hidden')),
         ]);
-        $desk = DomainEntry::fromClass(DeskDomain::class)->declaring(sections: [
-            Section::make(
-                'draft',
-                'Draft',
-                'library.aside',
-                SlotContextType::Nothing,
-                NotesResolver::class,
-                'Notes.vue',
-            )
-                ->visibleWhen(NobodySees::class)
-                ->actions(ActionRoute::post('drafts', SaveDraft::class, 'save')),
-        ]);
 
-        return ClientDeclarations::check([$library, $desk]);
+        return ClientDeclarations::check([$library]);
     }
 }

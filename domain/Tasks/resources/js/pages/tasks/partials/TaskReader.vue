@@ -44,7 +44,7 @@ function numbersOf(items: TaskWaitItemData[]): string[] {
 
 <template>
     <Reader :title="task.title" data-task-reader>
-        <template #meta><span class="font-mono tabular-nums">Task {{ task.number }}</span></template>
+        <template #meta><span class="font-mono tabular-nums">Task {{ task.number }}</span><template v-if="task.planLabel"> · {{ task.planLabel }}</template></template>
         <template #actions><TaskActions :task="task" /></template>
         <FactList class="mt-3">
             <FactItem term="State"><StateBadge v-bind="TASK_STATUS[task.status]" /></FactItem>

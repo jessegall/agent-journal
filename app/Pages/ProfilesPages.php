@@ -54,10 +54,8 @@ use App\Http\Controllers\StartSignInController;
 use App\Http\Controllers\SubmitSignInCodeController;
 use App\Http\Loaders\Accounts\StartAccountsLoader;
 use App\Http\Loaders\Profiles\SignInReceiptLoader;
-use App\Http\Pages\Resolvers\AccountNoticesSection;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
-use App\Navigation\Contracts\SectionProvider;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
@@ -68,15 +66,13 @@ use App\Profiles\Enums\CommandDirectory;
 use App\Profiles\Enums\InstancePolicy;
 use App\Profiles\Enums\PolicyOriginType;
 use App\Profiles\Enums\ProfileChangeType;
-use App\Profiles\Enums\SlotContextType;
 use App\Records\Contracts\TypeProvider;
-use App\Text\Declarations\Section;
 
 /**
  * The pages Core's Profiles declares, for the owner alone, under /accounts: the saved Claude Code and Codex accounts,
  * with choosing the one each driver starts with and renaming one.
  */
-final class ProfilesPages implements NavigationProvider, PageProvider, SectionProvider, TypeProvider
+final class ProfilesPages implements NavigationProvider, PageProvider, TypeProvider
 {
     public function pages(): array
     {
@@ -132,20 +128,6 @@ final class ProfilesPages implements NavigationProvider, PageProvider, SectionPr
                 ->finish()
                 ->at('starts/{session}')
                 ->visibleWhen(AccountOwnerCheck::class),
-        ];
-    }
-
-    public function sections(): array
-    {
-        return [
-            Section::make(
-                'notices',
-                'Account notices',
-                'web.bar',
-                SlotContextType::Nothing,
-                AccountNoticesSection::class,
-                'AccountNotices.vue',
-            ),
         ];
     }
 

@@ -110,8 +110,8 @@ final readonly class DomainRegistry
     }
 
     /**
-     * The pages, navigation and sections every domain declares through PageProvider, NavigationProvider and
-     * SectionProvider, checked together with Core's own; a domain that declares none of them adds nothing.
+     * The pages and navigation every domain declares through PageProvider and NavigationProvider, checked together
+     * with Core's own; a domain that declares none of them adds nothing.
      */
     public function clientDeclarations(DomainClient ...$coreDeclarations): ClientDeclarations
     {

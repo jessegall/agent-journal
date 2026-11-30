@@ -15,7 +15,6 @@ use App\Inboxes\Contracts\InboxLookup;
 use App\Inboxes\Values\InboxMembers;
 use App\Models\Agents\Agent;
 use App\Models\Inboxes\InboxMember;
-use App\Navigation\Contracts\SlotSections;
 use App\Reads\PageFormRequests;
 use App\Sessions\Contracts\AgentDirectory;
 use App\Support\ActorReference;
@@ -31,8 +30,6 @@ use Spatie\LaravelData\Optional;
 /** Reads the chat controls and the single conversation selected by this visit. */
 final readonly class ChatReader
 {
-    private const string PAGE = 'chat.conversation';
-
     private const string INBOX_MISSING = 'Ask the project administrator to restore your inbox.';
 
     public function __construct(
@@ -40,7 +37,6 @@ final readonly class ChatReader
         private AgentDirectory $agents,
         private ChatWindowReader $pages,
         private ChatDirectory $chats,
-        private SlotSections $slots,
         private AgentList $listing,
         private StartAccounts $startAccounts,
         private CurrentActor $actors,
@@ -98,7 +94,6 @@ final readonly class ChatReader
             ->nextAgents($page->next)
             ->isSetupRequired($main->isEmpty())
             ->mainAgentId($main->getOrElse(Optional::create()))
-            ->dockSections($this->slots->sectionsIn(self::PAGE, 'dock'))
             ->chats($this->pages->summariesOf($chats))
             ->canCreateChats($this->chats->canCreate())
             ->noAccounts($this->noAccounts());

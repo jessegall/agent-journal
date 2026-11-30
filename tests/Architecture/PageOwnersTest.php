@@ -8,7 +8,6 @@ use App\Http\Components\Component\Component;
 use App\Http\Components\Component\RendererBinding;
 use App\Support\ClientDeclarations;
 use App\Support\Reflector;
-use App\Web\Declarations\RegisteredSection;
 use ReflectionClass;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\DomainFiles;
@@ -91,7 +90,6 @@ final class PageOwnersTest extends TestCase
     {
         $declarations = $this->app->make(ClientDeclarations::class);
         $files = [
-            ...array_map(fn (RegisteredSection $section) => $section->componentFile, $declarations->sections()),
             ...$this->controllerPageFiles(),
             ...array_map(fn (RendererBinding $binding) => $binding->file, $declarations->renderers()->bindings),
         ];

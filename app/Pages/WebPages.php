@@ -18,7 +18,6 @@ use App\Data\Pages\RefusedWindow;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Declarations\PageLoaders;
-use App\Declarations\PageSlots;
 use App\Http\Components\Component\Component;
 use App\Http\Controllers\Home\HomeController;
 use App\Http\Controllers\Runtimes\CancelRuntimeRequestController;
@@ -65,7 +64,6 @@ use App\Processes\Data\RecoveryRefusalPartData;
 use App\Processes\Data\RuntimeEntryData;
 use App\Profiles\Data\StartReceiptData;
 use App\Profiles\Data\StartReceiptInput;
-use App\Profiles\Enums\SlotContextType;
 use App\Records\Contracts\TypeProvider;
 use App\Terminals\Data\TerminalWindowData;
 use App\Web\Data\AppContextData;
@@ -152,7 +150,6 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
                 ->icon(Icon::Home)
                 ->controller(HomeController::class)
                 ->finish()
-                ->slots(fn (PageSlots $slots) => $slots->alwaysShown('bar', SlotContextType::Nothing))
                 ->loaders(fn (PageLoaders $loaders) => $loaders
                     ->add('draft-questions', DraftQuestionsLoader::class)
                     ->add('draft-record', DraftRecordLoader::class)

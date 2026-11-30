@@ -4,25 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
-use App\Navigation\Data\Pages\SlotSectionData;
 use App\Support\AssignmentData;
 use Domain\Comments\Data\CommentList;
 use Domain\Tasks\Enums\TaskStatus;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One task's reader: its number, title, state and revision, its holder, latest run and who runs it now, the sections
- * other domains add, its brief, the Logs, Proofs and waits it asked for, a block's reason, and its comments.
+ * One task's reader: its number, title, state and revision, its plan, its holder, latest run and who runs it now, its
+ * brief, the Logs, Proofs and waits it asked for, a block's reason, and its comments.
  */
 #[TypeScript]
 final class TaskReaderData extends Data
 {
-    /**
-     * @param  list<SlotSectionData>  $sections
-     */
     public function __construct(
         public readonly string $number,
         public readonly string $title,
@@ -32,8 +27,7 @@ final class TaskReaderData extends Data
         public readonly TaskActionsData $actions,
         public readonly string $label,
         public readonly CommentList $comments,
-        #[DataCollectionOf(SlotSectionData::class)]
-        public readonly array $sections,
+        public readonly string|Optional $planLabel = new Optional(),
         public readonly AssignmentData|Optional $holder = new Optional(),
         public readonly int|Optional $latestRun = new Optional(),
         public readonly TaskRunnerData|Optional $runningNow = new Optional(),
@@ -48,15 +42,13 @@ final class TaskReaderData extends Data
     ) {}
 
     /**
-     * The reader of a task read with its texts, with the sections other domains add and the tabs it was asked for.
-     *
-     * @param  list<SlotSectionData>  $sections
+     * The reader of a task read with its texts, the label of the plan it belongs to, and the tabs it was asked for.
      */
     public static function fromDetails(
         TaskDetails $details,
         TaskActionsData $actions,
         CommentList $comments,
-        array $sections,
+        string|null $planLabel,
         TaskLogsData|Optional $logs,
         TaskProofsData|Optional $proofs,
         TaskWaitsData|Optional $waits,
@@ -73,7 +65,7 @@ final class TaskReaderData extends Data
             'actions' => $actions,
             'label' => "task {$details->number}",
             'comments' => $comments,
-            'sections' => $sections,
+            'planLabel' => $planLabel,
             'holder' => $details->holder->map(AssignmentData::ofHolder(...))->getOrElse(null),
             'latestRun' => $execution?->runNumber,
             'runningNow' => $execution !== null && $execution->isRunningNow

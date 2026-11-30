@@ -46,7 +46,6 @@ vi.mock('../../../composables/useChatTimeline', async () => {
         }),
     };
 });
-vi.mock('@library/SlotSections', () => ({ default: { template: '<div />' } }));
 vi.mock('./MessageList.vue', () => ({ default: { name: 'MessageList', template: '<ol aria-label="Messages" />' } }));
 vi.mock('./DockStack.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('./Composer.vue', () => ({ default: { template: '<form aria-label="Composer" />' } }));
@@ -65,7 +64,6 @@ const chat = {
     selectedAgentId: null,
     isSetupRequired: false,
     nextAgents: null,
-    dockSections: [],
     chats: [],
     canCreateChats: false,
     conversation: {

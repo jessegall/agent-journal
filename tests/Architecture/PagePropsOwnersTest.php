@@ -9,7 +9,6 @@ use App\Http\Middleware\Web\HandleInertiaRequests;
 use App\Http\Responses\LoaderProps;
 use App\Support\ClientDeclarations;
 use App\Web\Data\AppContextData;
-use App\Web\Declarations\RegisteredSection;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use ReflectionClass;
@@ -59,7 +58,7 @@ final class PagePropsOwnersTest extends TestCase
     }
 
     /**
-     * Inertia's own keys, the app context's props, the section props and the loader answers.
+     * Inertia's own keys, the app context's props and the loader answers.
      *
      * @return list<string>
      */
@@ -75,7 +74,6 @@ final class PagePropsOwnersTest extends TestCase
         return [
             ...array_keys($inertia->share($request)),
             ...array_map(fn (ReflectionProperty $prop) => $prop->getName(), $context),
-            ...array_map(fn (RegisteredSection $section) => $section->propName, $declarations->sections()),
             ...array_map(fn (RegisteredLoader $loader) => $loader->prop, $declarations->loaders()),
             LoaderProps::FAILURE,
         ];

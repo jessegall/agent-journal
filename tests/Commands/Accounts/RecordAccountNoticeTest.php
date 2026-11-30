@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Commands\Accounts;
 
 use App\Accounts\Commands\RecordAccountNotice\RecordAccountNoticeCommand;
-use App\Accounts\Data\AccountNoticesData;
 use App\Accounts\Enums\AccountNoticeReason;
 use App\Accounts\Enums\CommandEntry;
 use App\Accounts\Exceptions\AccountUnavailable;
@@ -15,9 +14,7 @@ use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Enums\ConversationModeType;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\JournalCommands;
-use App\Declarations\SlotContext;
 use App\Events\Accounts\AccountsChanged;
-use App\Http\Pages\Resolvers\AccountNoticesSection;
 use App\Models\Accounts\AccountNotice;
 use App\Models\Agents\Agent;
 use App\Sessions\Enums\StartOriginType;
@@ -101,12 +98,7 @@ final class RecordAccountNoticeTest extends TestCase
 
         $notice = AccountNotice::query()->sole();
         $this->assertSame([AccountNoticeReason::NoAccount, 2], [$notice->reason, $notice->times]);
-        $this->assertSame([$notice->id], array_map(fn ($data) => $data->id, $this->section()->notices));
-    }
-
-    private function section(): AccountNoticesData
-    {
-        return $this->app->make(AccountNoticesSection::class)->read(SlotContext::nothing())->props;
+        $this->assertSame([$notice->id], array_map(fn ($data) => $data->id, AccountNotice::findOpenNotices()));
     }
 
     private function refusedStart(Agent $agent): void

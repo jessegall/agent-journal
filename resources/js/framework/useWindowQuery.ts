@@ -10,7 +10,7 @@ const WINDOW_KEY = Symbol("journal.window");
 const pageChoices = new Set(["agent", "inbox", "read", "dock", "session", "tab", "open"]);
 type WindowReloadOptions = Omit<ReloadOptions, "only" | "data">;
 
-export { isWindowShown, setWindowFields, windowFields } from "./windowState";
+export { setWindowFields, windowFields } from "./windowState";
 
 export function provideWindowKey(key: string): void {
   provide(WINDOW_KEY, key);

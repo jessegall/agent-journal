@@ -7,18 +7,14 @@ namespace Tests\Commands\Accounts;
 use App\Access\Values\OwnerAuthority;
 use App\Accounts\Commands\DismissAccountNotice\DismissAccountNoticeCommand;
 use App\Accounts\Commands\SwitchAccount\SwitchAccountCommand;
-use App\Accounts\Data\AccountNoticesData;
 use App\Accounts\Values\AccountLabel;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Agents\Drivers\DefaultDrivers;
 use App\Agents\Drivers\Enums\DriverFailure;
 use App\Bus\Contracts\CommandBus;
-use App\Declarations\SlotContext;
 use App\Events\Sessions\DriverFailed;
-use App\Http\Pages\Resolvers\AccountNoticesSection;
 use App\Models\Accounts\Account;
 use App\Models\Accounts\AccountNotice;
-use App\Models\Agents\Agent;
 use App\Support\ActorReference;
 use Tests\Support\CommitsHookRows;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -66,18 +62,13 @@ final class DismissAccountNoticeTest extends TestCase
         $account = Account::create(DefaultDrivers::CLAUDE_CODE, AccountLabel::from('Work'), '/journal/accounts/work');
         $this->app->make(CommandBus::class)->run(new SwitchAccountCommand($account->id));
 
-        $this->assertSame([], $this->section()->notices);
+        $this->assertSame([], AccountNotice::findOpenNotices());
         event(new DriverFailed('agent', 'session', 'codex', DriverFailure::RateLimit));
         $this->app->make(CurrentActorSetter::class)->set(
             ActorReference::forAgent(TestIds::of(9)),
             TestStartAuthority::forAgent(TestIds::of(9)),
         );
-        $this->assertSame([], $this->section()->notices);
-    }
-
-    private function section(): AccountNoticesData
-    {
-        return $this->app->make(AccountNoticesSection::class)->read(SlotContext::nothing())->props;
+        $this->assertSame([], AccountNotice::findOpenNotices());
     }
 
     private function actAsOwner(): void

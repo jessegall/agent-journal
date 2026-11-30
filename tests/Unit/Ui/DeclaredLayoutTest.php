@@ -33,15 +33,9 @@ use App\Http\Components\Progress\LayoutProgressData;
 use App\Http\Components\Text\Enums\BadgeTone;
 use App\Http\Components\Text\Enums\TextStyle;
 use App\Http\Components\Text\LayoutText;
-use App\Navigation\Declarations\DomainClient;
-use App\Profiles\Enums\SlotContextType;
 use App\Settings\Enums\ActionMethod;
-use App\Text\Declarations\Section;
-use App\Text\Exceptions\InvalidSectionDeclaration;
 use App\Web\Creation\Exceptions\MissingFields;
 use Spatie\LaravelData\Optional;
-use Tests\Fixtures\ClientDeclarations\Desk\NotesResolver;
-use Tests\Fixtures\ClientDeclarations\ShelfSectionLayoutResolver;
 use Tests\TestCase;
 
 /**
@@ -66,18 +60,6 @@ final class DeclaredLayoutTest extends TestCase
         $this->assertNull($notice->detail);
         $this->assertSame([], $notice->children);
         $this->assertInstanceOf(Optional::class, $notice->placeholders);
-    }
-
-    public function test_a_layout_section_is_drawn_by_the_shared_renderer_and_refuses_other_data(): void
-    {
-        $section = Section::layout('lent', 'Lent', 'library.inspector', SlotContextType::Nothing, ShelfSectionLayoutResolver::class);
-
-        $this->assertTrue($section->isDeclared);
-        $this->assertSame(DomainClient::DECLARED_LAYOUT, $section->component);
-
-        $this->expectException(InvalidSectionDeclaration::class);
-
-        Section::layout('notes', 'Notes', 'library.inspector', SlotContextType::Nothing, NotesResolver::class);
     }
 
     public function test_two_children_with_one_key_are_refused_by_their_path(): void

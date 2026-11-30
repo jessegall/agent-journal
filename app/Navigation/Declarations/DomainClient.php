@@ -7,28 +7,19 @@ namespace App\Navigation\Declarations;
 use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Declarations\Page;
 use App\Declarations\RoutePath;
-use App\Exceptions\FileMissing;
-use App\Files\Enums\Place;
 use App\Http\Components\Component\Component;
 use App\Navigation\Contracts\LoaderProvider;
 use App\Navigation\Contracts\MenuProvider;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
-use App\Navigation\Contracts\SectionProvider;
 use App\Navigation\Contracts\SidebarGroupProvider;
 use App\Navigation\Exceptions\ClientComponentMissing;
 use App\Navigation\Exceptions\ClientKeyInvalid;
 use App\Navigation\Exceptions\ClientResolverInvalid;
-use App\Navigation\Exceptions\FileOutsidePlaces;
-use App\Navigation\Exceptions\FilePathInvalid;
-use App\Navigation\Exceptions\FolderClosed;
-use App\Navigation\Exceptions\LinkLeavesPlace;
-use App\Navigation\Exceptions\LinkLoop;
 use App\Records\Contracts\TypeProvider;
 use App\Support\DeclaredType;
 use App\Support\ProjectCode;
 use App\Support\Reflector;
-use App\Text\Declarations\Section;
 use App\Values\FilePath;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Data;
@@ -40,11 +31,6 @@ use Spatie\LaravelData\Data;
 final readonly class DomainClient
 {
     /**
-     * The file name of the shared renderer of declared layouts.
-     */
-    public const string DECLARED_LAYOUT = 'DeclaredLayout.vue';
-
-    /**
      * The namespace of Core's page owners, which share it and so name their types in a list.
      */
     private const string CORE_NAMESPACE = 'App';
@@ -52,7 +38,6 @@ final readonly class DomainClient
     /**
      * @param  list<Page>  $pages
      * @param  list<NavigationItem>  $navigation
-     * @param  list<Section>  $sections
      * @param  list<class-string<Component>>  $nativeParts
      * @param  list<SidebarGroup>  $sidebarGroups
      * @param  list<Menu>  $menus
@@ -67,7 +52,6 @@ final readonly class DomainClient
         public string $scriptFolder,
         public array $pages,
         public array $navigation,
-        public array $sections,
         public array $nativeParts,
         public array $sidebarGroups,
         public array $menus,
@@ -95,7 +79,7 @@ final readonly class DomainClient
     }
 
     /**
-     * Reads what a domain or module declares through PageProvider, NavigationProvider, SectionProvider,
+     * Reads what a domain or module declares through PageProvider, NavigationProvider,
      * NativePartProvider, SidebarGroupProvider, MenuProvider, TypeProvider and LoaderProvider, given its name,
      * namespace and folder.
      */
@@ -107,7 +91,6 @@ final readonly class DomainClient
             $scriptFolder,
             pages: $domain instanceof PageProvider ? $domain->pages() : [],
             navigation: $domain instanceof NavigationProvider ? $domain->navigation() : [],
-            sections: $domain instanceof SectionProvider ? $domain->sections() : [],
             nativeParts: $domain instanceof NativePartProvider ? $domain->nativeParts() : [],
             sidebarGroups: $domain instanceof SidebarGroupProvider ? $domain->sidebarGroups() : [],
             menus: $domain instanceof MenuProvider ? $domain->menus() : [],
@@ -120,7 +103,6 @@ final readonly class DomainClient
     /**
      * @param  list<Page>  $pages
      * @param  list<NavigationItem>  $navigation
-     * @param  list<Section>  $sections
      * @param  list<class-string<Component>>  $nativeParts
      * @param  list<SidebarGroup>  $sidebarGroups
      * @param  list<Menu>  $menus
@@ -134,7 +116,6 @@ final readonly class DomainClient
         string $scriptFolder,
         array $pages = [],
         array $navigation = [],
-        array $sections = [],
         array $nativeParts = [],
         array $sidebarGroups = [],
         array $menus = [],
@@ -149,7 +130,6 @@ final readonly class DomainClient
             scriptFolder: $scriptFolder,
             pages: $pages,
             navigation: $navigation,
-            sections: $sections,
             nativeParts: $nativeParts,
             sidebarGroups: $sidebarGroups,
             menus: $menus,
@@ -177,59 +157,6 @@ final readonly class DomainClient
     public function uri(RoutePath $path): string
     {
         return rtrim("{$this->key}/{$path->path}", '/');
-    }
-
-    /**
-     * The file that draws a page or section: its own component in the domain's script folder, or for a declared
-     * layout its shared renderer in the project's script folder.
-     */
-    public function presentationFile(string $declaration, string $component, bool $isDeclared): string
-    {
-        if (! $isDeclared) {
-            return $this->componentFile($declaration, $component);
-        }
-
-        return ProjectCode::ofProcess()->realPathOf(
-            FilePath::in(Place::Project, "resources/js/pages/layout/{$component}"),
-        );
-    }
-
-    /**
-     * The entry of a page or section in the browser's component list: every declared layout shares the renderer's.
-     */
-    public function presentationName(string $component, bool $isDeclared): string
-    {
-        $owner = $isDeclared ? 'layout' : $this->key;
-
-        return $owner.'/'.preg_replace('/\.vue$/', '', $component);
-    }
-
-    /**
-     * The real path of a component named relative to the owner's page folder, pages/<key> of its script folder; the
-     * funnel refuses one that escapes its root or links out of the project.
-     */
-    public function componentFile(string $declaration, string $component): string
-    {
-        if (! str_ends_with($component, '.vue')) {
-            throw ClientComponentMissing::outsideOwner($declaration, $component);
-        }
-
-        $code = ProjectCode::ofProcess();
-
-        try {
-            $folder = $code->projectPathOf($this->pageFolder());
-            $file = $code->realPathOf($folder->child($component));
-        } catch (FilePathInvalid|FileOutsidePlaces|FolderClosed|LinkLeavesPlace $refusal) {
-            throw ClientComponentMissing::outsideOwner($declaration, $component, $refusal);
-        } catch (FileMissing|LinkLoop $refusal) {
-            throw ClientComponentMissing::at($declaration, "{$this->pageFolder()}/{$component}", $refusal);
-        }
-
-        if (! str_starts_with($file, rtrim($this->pageFolder(), '/').'/')) {
-            throw ClientComponentMissing::outsideOwner($declaration, $component);
-        }
-
-        return $file;
     }
 
     public function rendererFile(string $path): string

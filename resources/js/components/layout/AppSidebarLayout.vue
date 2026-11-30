@@ -9,6 +9,7 @@ import AppSidebar from "@/components/shell/AppSidebar.vue";
 import AppTopbar from "@/components/shell/AppTopbar.vue";
 import ProblemConsole from "@/components/Problems/ProblemConsole.vue";
 import ToastRegion from "@/components/shell/ToastRegion.vue";
+import AccountNotices from "@/profiles/pages/accounts/AccountNotices.vue";
 import {
   liveStage,
   retryLiveConnection,
@@ -20,7 +21,7 @@ import {
   useShellOverlays,
   useShellShortcuts,
 } from "@/composables/useShellOverlays";
-import type { ProblemSummaryData, ViewerData } from "@/types/generated";
+import type { AccountNoticesData, ProblemSummaryData, ViewerData } from "@/types/generated";
 
 /**
  * The persistent shell every signed-in page sits in.
@@ -30,6 +31,7 @@ const props = defineProps<{ title?: string }>();
 const page = usePage<{
   viewer: ViewerData;
   problemSummary?: ProblemSummaryData;
+  accountNotices?: AccountNoticesData;
 }>();
 const { isProblemsOpen } = useShellOverlays();
 // Problems is the admitted owner's alone: the summary must name the viewer and still be revealed in this tab.
@@ -66,6 +68,9 @@ const title = computed(() => tabTitle.value ?? page.component);
           Reconnecting…
           <TextLink @click="retryLiveConnection()">Retry</TextLink>
         </p>
+      </template>
+      <template v-if="page.props.accountNotices">
+        <AccountNotices v-bind="page.props.accountNotices" />
       </template>
       <main class="min-h-0 flex-1 overflow-hidden"><slot /></main>
       <ProblemConsole v-if="canOpenProblems" />

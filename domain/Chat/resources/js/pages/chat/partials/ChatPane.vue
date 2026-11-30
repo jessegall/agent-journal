@@ -16,7 +16,6 @@ import Button from "@library/Button";
 import LayoutEmptyPage from "@library/LayoutEmptyPage";
 import { isRevealed } from "@library/protectedView";
 import { liveStage, retryLiveConnection } from "@library/liveConnection";
-import SlotSections from "@library/SlotSections";
 import {
   read as readRoute,
   retryDelivery as retryDeliveryRoute,
@@ -468,7 +467,6 @@ watch(isShown, readOnOpen);
               @session-ended="focusComposer"
             />
           </template>
-          <SlotSections :sections="chat.dockSections" />
           <DockStack
             :key="conversation.inboxId"
             :dock="conversation.dock"

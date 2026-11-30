@@ -17,7 +17,6 @@ use App\Concerns\HasLinkRecords;
 use App\Concerns\HasStates;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
-use App\Declarations\PageSlots;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Navigation\Contracts\DraftProducerProvider;
 use App\Navigation\Contracts\NavigationProvider;
@@ -177,8 +176,7 @@ final class TasksDomain extends Domain implements
                     ->post('{task}/cancel', CancelTaskPageController::class, 'cancel')
                     ->post('{task}/waits', AddTaskWaitPageController::class, 'add-wait')
                     ->post('{task}/waits/remove', RemoveTaskWaitPageController::class, 'remove-wait')
-                    ->post('{task}/waits/waive', SkipTaskWaitPageController::class, 'waive-wait'))
-                ->slots(fn (PageSlots $slots) => $slots->record('inspector', 'task', 'task')),
+                    ->post('{task}/waits/waive', SkipTaskWaitPageController::class, 'waive-wait')),
         ];
     }
 

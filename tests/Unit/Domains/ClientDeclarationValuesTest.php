@@ -8,30 +8,20 @@ use App\Declarations\ActionRoute;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Declarations\PageLoaders;
-use App\Declarations\PageSlots;
-use App\Declarations\SlotContext;
 use App\Navigation\Declarations\Loader;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
 use App\Navigation\Exceptions\InvalidNavigationDeclaration;
-use App\Profiles\Enums\SlotContextType;
 use App\Settings\Enums\ActionMethod;
-use App\Text\Declarations\Section;
-use App\Text\Exceptions\InvalidSectionDeclaration;
 use App\Web\Creation\Exceptions\MissingFields;
-use App\Web\Declarations\Slot;
-use App\Web\Exceptions\InvalidPageDeclaration;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\ClientDeclarations\Library\AddBook;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsLoader;
-use Tests\Fixtures\ClientDeclarations\RecentNotesData;
-use Tests\Fixtures\ClientDeclarations\RecentNotesSection;
 use Tests\Fixtures\Web\FixturePageController;
-use Tests\Support\TestIds;
 use ValueError;
 
 /**
- * The values a domain declares its pages, navigation and sections with: immutable, typed, and refused at once when
+ * The values a domain declares its pages and navigation with: immutable, typed, and refused at once when
  * they cannot be right on their own.
  */
 final class ClientDeclarationValuesTest extends TestCase
@@ -44,9 +34,6 @@ final class ClientDeclarationValuesTest extends TestCase
             ->icon(Icon::Plan)
             ->controller(FixturePageController::class)
             ->finish()
-            ->slots(fn (PageSlots $slots) => $slots
-                ->add('bar', SlotContextType::Nothing)
-                ->record('inspector', 'plan', 'plan'))
             ->actions(fn (PageActions $actions) => $actions
                 ->get('read', AddBook::class, 'read')
                 ->post('start', AddBook::class, 'start')
@@ -56,7 +43,6 @@ final class ClientDeclarationValuesTest extends TestCase
 
         $this->assertEquals(
             [
-                [Slot::make('bar', SlotContextType::Nothing), Slot::record('inspector', 'plan', 'plan')],
                 [
                     ActionRoute::get('read', AddBook::class, 'read'),
                     ActionRoute::post('start', AddBook::class, 'start'),
@@ -65,11 +51,11 @@ final class ClientDeclarationValuesTest extends TestCase
                 ],
                 [Loader::make('rows', ShelfRowsLoader::class)],
             ],
-            [$page->slots, $page->actions, $page->loaders],
+            [$page->actions, $page->loaders],
         );
     }
 
-    public function test_a_parameterised_page_records_its_controller_slots_and_actions(): void
+    public function test_a_parameterised_page_records_its_controller_and_actions(): void
     {
         $page = Page::build()
             ->key('plan')
@@ -78,15 +64,10 @@ final class ClientDeclarationValuesTest extends TestCase
             ->controller(FixturePageController::class)
             ->finish()
             ->at('{plan}')
-            ->slots(fn (PageSlots $slots) => $slots->record('inspector', 'plan', 'plan'))
             ->actions(fn (PageActions $actions) => $actions->post('start', AddBook::class, 'start'));
 
         $this->assertSame('{plan}', $page->path);
         $this->assertSame(FixturePageController::class, $page->controller);
-        $this->assertSame(
-            [SlotContextType::Record, 'plan'],
-            [$page->slots[0]->takes, $page->slots[0]->recordParameter],
-        );
         $this->assertSame(
             [ActionMethod::Post, 'start', 'start'],
             [$page->actions[0]->method, $page->actions[0]->path, $page->actions[0]->name],
@@ -105,7 +86,6 @@ final class ClientDeclarationValuesTest extends TestCase
 
         $this->assertSame('', $page->path);
         $this->assertSame('lists/{list}', $moved->path);
-        $this->assertSame([], $page->slots);
     }
 
     public function test_a_page_without_a_controller_is_refused(): void
@@ -117,13 +97,6 @@ final class ClientDeclarationValuesTest extends TestCase
             ->title('Plans')
             ->icon(Icon::Plan)
             ->finish();
-    }
-
-    public function test_a_record_slot_needs_its_route_parameter(): void
-    {
-        $this->expectExceptionObject(InvalidPageDeclaration::recordSlotWithoutParameter('inspector'));
-
-        Slot::make('inspector', SlotContextType::Record);
     }
 
     public function test_navigation_nests_static_children_with_query_values_and_a_children_reader(): void
@@ -164,49 +137,6 @@ final class ClientDeclarationValuesTest extends TestCase
         $this->expectExceptionObject(InvalidNavigationDeclaration::rootOnlyOnChild('list', 'settings'));
 
         NavigationItem::page('list', 'Plans')->children([NavigationItem::page('settings', 'Settings')->atBottom()]);
-    }
-
-    public function test_a_section_names_its_slot_by_full_key_and_records_its_reader_data_class(): void
-    {
-        $section = Section::make(
-            'on-plan',
-            'Notes',
-            'plans.inspector',
-            SlotContextType::Record,
-            RecentNotesSection::class,
-            'OnPlan.vue',
-        )->at(5);
-
-        $this->assertSame(RecentNotesData::class, $section->dataClass);
-        $this->assertSame(5, $section->position);
-        $this->assertSame('plans.inspector', $section->slot);
-    }
-
-    public function test_a_section_with_a_local_slot_key_is_refused(): void
-    {
-        $this->expectExceptionObject(InvalidSectionDeclaration::slotNotFullKey('on-plan', 'inspector'));
-
-        Section::make(
-            'on-plan',
-            'Notes',
-            'inspector',
-            SlotContextType::Record,
-            RecentNotesSection::class,
-            'OnPlan.vue',
-        );
-    }
-
-    public function test_a_slot_context_carries_a_decimal_id_only_for_a_session_or_record(): void
-    {
-        $this->assertNull(SlotContext::nothing()->id);
-        $this->assertSame(
-            [SlotContextType::Session, TestIds::of(12)],
-            [SlotContext::session(TestIds::of(12))->type, SlotContext::session(TestIds::of(12))->id],
-        );
-        $this->assertSame(
-            [SlotContextType::Record, TestIds::of(7)],
-            [SlotContext::record(TestIds::of(7))->type, SlotContext::record(TestIds::of(7))->id],
-        );
     }
 
     public function test_an_icon_the_host_does_not_draw_is_refused(): void

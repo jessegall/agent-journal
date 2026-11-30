@@ -8,12 +8,11 @@ use App\Access\Contracts\VisibilityCheck;
 use App\Navigation\Declarations\Loader;
 use App\Navigation\Enums\Icon;
 use App\Web\Creation\Buildable;
-use App\Web\Declarations\Slot;
 use Closure;
 
 /**
  * A page a domain owns, keyed within its domain: where it lives under the domain's prefix, the controller that
- * renders it, and the slots, actions and loaders it offers. Each change returns a new page.
+ * renders it, and the actions and loaders it offers. Each change returns a new page.
  */
 final class Page
 {
@@ -25,7 +24,6 @@ final class Page
     /**
      * @param  class-string|array{class-string, string}  $controller  the controller, or the controller and its method,
      *                                                                that renders the page's page object
-     * @param  list<Slot>  $slots
      * @param  list<ActionRoute>  $actions
      * @param  list<Loader>  $loaders
      * @param  list<string>  $windowFields
@@ -37,7 +35,6 @@ final class Page
         public readonly Icon $icon,
         public readonly string $path,
         public readonly string|array $controller,
-        public readonly array $slots = [],
         public readonly array $actions = [],
         public readonly array $loaders = [],
         public readonly string|null $visibility = null,
@@ -50,19 +47,6 @@ final class Page
     public function at(string $path): self
     {
         return clone ($this, ['path' => $path]);
-    }
-
-    /**
-     * The places on the page where sections of any domain may show, added in the scope.
-     *
-     * @param  Closure(PageSlots): mixed  $scope
-     */
-    public function slots(Closure $scope): self
-    {
-        $slots = new PageSlots();
-        $scope($slots);
-
-        return clone ($this, ['slots' => $slots->slots()]);
     }
 
     public function withWindowFields(string ...$fields): self

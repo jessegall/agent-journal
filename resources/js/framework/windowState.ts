@@ -110,10 +110,6 @@ export function bindWindowProp(prop: string, instance: string, slot?: string): (
     };
 }
 
-export function isWindowShown(prop: string): boolean {
-    return instancesByProp.has(prop);
-}
-
 function advance(key: string): void {
     versions.set(key, (versions.get(key) ?? 0) + 1);
 }

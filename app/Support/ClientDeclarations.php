@@ -16,11 +16,8 @@ use App\Exceptions\ClientDeclarationMissing;
 use App\Exceptions\ClientKeyRepeated;
 use App\Exceptions\ClientPathRepeated;
 use App\Exceptions\ClientRouteConflict;
-use App\Exceptions\ClientSlotMissing;
 use App\Http\Components\Component\ComponentRenderers;
 use App\Navigation\Contracts\DeclaredPages;
-use App\Navigation\Contracts\SlotSections;
-use App\Navigation\Data\Pages\SlotSectionData;
 use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\Loader;
 use App\Navigation\Declarations\Menu;
@@ -29,19 +26,17 @@ use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Declarations\SidebarGroup;
 use App\Navigation\Exceptions\InvalidNavigationDeclaration;
 use App\Web\Declarations\RegisteredPage;
-use App\Web\Declarations\RegisteredSection;
 use PhpOption\Option;
 
 /**
- * The pages, sections, actions, loaders and navigation of every installed domain, checked together once at start-up
+ * The pages, actions, loaders and navigation of every installed domain, checked together once at start-up
  * and never changed after. It holds class names and paths only; readers and checks are built per request by whoever
  * uses them.
  */
-final readonly class ClientDeclarations implements DeclaredPages, SlotSections
+final readonly class ClientDeclarations implements DeclaredPages
 {
     /**
      * @param  array<string, RegisteredPage>  $pages  by full key
-     * @param  array<string, RegisteredSection>  $sections  by full key
      * @param  array<string, RegisteredAction>  $actions  by route name
      * @param  list<RegisteredNavigation>  $navigation  the root items
      * @param  list<DomainClient>  $owners  every domain, also one that declares nothing
@@ -52,7 +47,6 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
      */
     private function __construct(
         private array $pages,
-        private array $sections,
         private array $actions,
         private array $navigation,
         private array $owners,
@@ -69,7 +63,6 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
     public static function check(array $domains): self
     {
         $pages = [];
-        $slotHosts = [];
         $sidebarGroups = [];
         $menus = [];
 
@@ -97,36 +90,12 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
             foreach ($owner->pages as $page) {
                 $registered = RegisteredPage::of($owner, $page);
                 $pages[$registered->key] = $registered;
-
-                foreach (array_keys($registered->slots) as $slotKey) {
-                    if (array_key_exists($slotKey, $slotHosts)) {
-                        throw ClientKeyRepeated::inDomain($owner->name, 'slot', $slotKey);
-                    }
-
-                    $slotHosts[$slotKey] = $registered;
-                }
             }
         }
 
-        $sections = [];
         $navigation = [];
 
         foreach ($domains as $owner) {
-            self::assertUniqueKeys($owner, 'section', array_map(fn ($section) => $section->key, $owner->sections));
-
-            foreach ($owner->sections as $section) {
-                if (! self::isSlotOwnerPresent($section->slot, $domains)) {
-                    continue;
-                }
-
-                if (! array_key_exists($section->slot, $slotHosts)) {
-                    throw ClientSlotMissing::for($owner->fullKey('section', $section->key), $section->slot);
-                }
-
-                $registered = RegisteredSection::of($owner, $section, $slotHosts[$section->slot]);
-                $sections[$registered->key] = $registered;
-            }
-
             $roots = array_map(
                 fn (NavigationItem $navigationItem) => RegisteredNavigation::of($owner, $navigationItem, $pages),
                 $owner->navigation,
@@ -152,13 +121,12 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
             ];
         }
 
-        $actions = self::actionsOf($pages, $sections);
+        $actions = self::actionsOf($pages);
 
         $renderers = ComponentRenderers::of($domains);
 
         $declarations = new self(
             $pages,
-            $sections,
             $actions,
             $navigation,
             $domains,
@@ -206,28 +174,6 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
     public function pages(): array
     {
         return array_values($this->pages);
-    }
-
-    /**
-     * @return list<RegisteredSection>
-     */
-    public function sections(): array
-    {
-        return array_values($this->sections);
-    }
-
-    public function sectionsIn(string $page, string $slot): array
-    {
-        return array_values(array_map(
-            fn (RegisteredSection $section) => SlotSectionData::from([
-                'propName' => $section->propName,
-                'component' => $section->componentName(),
-            ]),
-            array_filter(
-                $this->sections(),
-                fn (RegisteredSection $section) => $section->host->key === $page && $section->slot->key === $slot,
-            ),
-        ));
     }
 
     /**
@@ -306,28 +252,20 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
     }
 
     /**
-     * The domain that declares the page or section with the given full key.
+     * The domain that declares the page with the given full key.
      */
     public function ownerOf(string $key): DomainClient
     {
-        if (array_key_exists($key, $this->sections)) {
-            return $this->sections[$key]->owner;
-        }
-
         return $this->page($key)->owner;
     }
 
     /**
-     * The checks an actor must pass to see the page or section with the given full key, in the order they run.
+     * The checks an actor must pass to see the page with the given full key, in the order they run.
      *
      * @return list<class-string<VisibilityCheck>>
      */
     public function visibilityChecksOf(string $key): array
     {
-        if (array_key_exists($key, $this->sections)) {
-            return $this->sections[$key]->visibilityChecks();
-        }
-
         return $this->page($key)->visibilityChecks();
     }
 
@@ -357,37 +295,14 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
     }
 
     /**
-     * Whether the owner a slot key starts with is among the owners in use: a section for the slot of a domain that is
-     * switched off has no page to show in and is left out, while a slot an owner in use does not offer is a fault.
-     *
-     * @param  list<DomainClient>  $domains
-     */
-    private static function isSlotOwnerPresent(string $slot, array $domains): bool
-    {
-        $ownerKey = strstr($slot, '.', true);
-
-        foreach ($domains as $domain) {
-            if ($domain->key === $ownerKey) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
      * @param  array<string, RegisteredPage>  $pages
-     * @param  array<string, RegisteredSection>  $sections
      * @return array<string, RegisteredAction>
      */
-    private static function actionsOf(array $pages, array $sections): array
+    private static function actionsOf(array $pages): array
     {
         $actions = [];
 
-        foreach ([
-            ...array_values($pages),
-            ...array_values($sections),
-        ] as $guard) {
+        foreach ($pages as $guard) {
             foreach ($guard->declaredActions() as $action) {
                 $registered = RegisteredAction::of($guard->owner, $action, $guard);
 
@@ -521,30 +436,18 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
     }
 
     /**
-     * Refuses two sections or loaders whose flat browser prop names come out the same once dots and dashes become
-     * underscores.
+     * Refuses two loaders whose flat browser prop names come out the same once dots and dashes become underscores.
      */
     private function refuseRepeatedPropNames(): void
     {
         $seen = [];
 
-        $props = [
-            ...array_map(
-                fn (RegisteredSection $section) => [$section->propName, $section->key],
-                array_values($this->sections),
-            ),
-            ...array_map(fn (RegisteredLoader $loader) => [
-                $loader->prop,
-                $loader->key,
-            ], array_values($this->loaders)),
-        ];
-
-        foreach ($props as [$prop, $key]) {
-            if (array_key_exists($prop, $seen)) {
-                throw ClientKeyRepeated::propName($prop, $seen[$prop], $key);
+        foreach ($this->loaders as $loader) {
+            if (array_key_exists($loader->prop, $seen)) {
+                throw ClientKeyRepeated::propName($loader->prop, $seen[$loader->prop], $loader->key);
             }
 
-            $seen[$prop] = $key;
+            $seen[$loader->prop] = $loader->key;
         }
     }
 }

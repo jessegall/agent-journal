@@ -13,6 +13,7 @@ use Domain\Tasks\Console\Commands\AssignedTasksCommand;
 use Domain\Tasks\Contracts\TaskActivityResolver as TaskActivityResolverContract;
 use Domain\Tasks\Contracts\TaskAssignmentResolver as TaskAssignmentResolverContract;
 use Domain\Tasks\Contracts\TaskGraphResolver as TaskGraphResolverContract;
+use Domain\Tasks\Contracts\TaskPlanLabel;
 use Domain\Tasks\Contracts\TaskProgressCounter as TaskProgressCounterContract;
 use Domain\Tasks\Contracts\TaskResolver as TaskResolverContract;
 use Domain\Tasks\Contracts\TaskVisibility as TaskVisibilityContract;
@@ -28,6 +29,7 @@ use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Resolvers\TaskVisibility;
 use Domain\Tasks\Resolvers\TaskWaitResolver;
 use Domain\Tasks\Support\EnvironmentTaskReader;
+use Domain\Tasks\Support\NoTaskPlanLabel;
 use Domain\Tasks\Support\TaskSummaries;
 use Illuminate\Support\ServiceProvider;
 
@@ -44,6 +46,7 @@ final class TasksServiceProvider extends ServiceProvider
         $this->app->bind(TaskWaitResolverContract::class, TaskWaitResolver::class);
         $this->app->bind(TaskGraphResolverContract::class, TaskGraphResolver::class);
         $this->app->bind(TaskVisibilityContract::class, TaskVisibility::class);
+        $this->app->bindIf(TaskPlanLabel::class, NoTaskPlanLabel::class);
         $this->app->scoped(TaskAssignmentResolverContract::class, TaskAssignmentResolver::class);
         $this->app->scoped(TaskResolverContract::class, TaskResolver::class);
         $this->app->scoped(EnvironmentTasksContract::class, EnvironmentTaskReader::class);

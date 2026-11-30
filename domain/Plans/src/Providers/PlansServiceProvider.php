@@ -16,7 +16,9 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\Policies\PlanPolicy;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\PhaseTiming;
+use Domain\Plans\Support\PlanOfTask;
 use Domain\Plans\Support\PlanSummaries;
+use Domain\Tasks\Contracts\TaskPlanLabel;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Routing\Redirector;
@@ -32,6 +34,7 @@ final class PlansServiceProvider extends ServiceProvider
     {
         $this->app->scoped(PlanResolverContract::class, PlanResolver::class);
         $this->app->scoped(VerificationTiming::class, PhaseTiming::class);
+        $this->app->bind(TaskPlanLabel::class, PlanOfTask::class);
     }
 
     public function boot(

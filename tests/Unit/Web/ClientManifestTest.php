@@ -14,7 +14,6 @@ use App\Support\ClientManifest;
 use App\Support\DomainEntry;
 use App\Support\DomainRegistry;
 use App\Support\Types\LoaderTypes;
-use App\Support\Types\PagePropTypes;
 use App\Support\Types\TypeOwners;
 use Illuminate\Support\Facades\File;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
@@ -64,7 +63,6 @@ final class ClientManifestTest extends TestCase
         $digest = $this->manifest([$this->library(), $this->shelf()])->write($this->root);
 
         foreach ([
-            'resources/js/generated/ui-manifest.ts',
             'tsconfig.domains.json',
             'vite.domains.ts',
             'resources/css/generated/domain-sources.css',
@@ -81,7 +79,7 @@ final class ClientManifestTest extends TestCase
     public function test_a_generation_that_fails_midway_puts_every_file_it_replaced_back(): void
     {
         $this->manifest([$this->library(), $this->shelf()])->write($this->root);
-        $before = File::get("{$this->root}/resources/js/generated/ui-manifest.ts");
+        $before = File::get("{$this->root}/vite.domains.ts");
         $next = $this->manifest([$this->library()]);
         $nextRoot = $this->root;
         $this->makeTemporaryFolder('ui-manifest-next');
@@ -89,7 +87,7 @@ final class ClientManifestTest extends TestCase
         File::deleteDirectory($this->root);
         $this->root = $nextRoot;
         // The last file cannot be moved aside, so the generation fails after the others were already replaced.
-        File::ensureDirectoryExists("{$this->root}/bootstrap/cache/ui-components.php.{$nextDigest}.previous/blocked");
+        File::ensureDirectoryExists("{$this->root}/resources/js/generated/domain-roots.json.{$nextDigest}.previous/blocked");
 
         try {
             $next->write($this->root);
@@ -97,7 +95,7 @@ final class ClientManifestTest extends TestCase
         } catch (Throwable) {
         }
 
-        $this->assertSame($before, File::get("{$this->root}/resources/js/generated/ui-manifest.ts"));
+        $this->assertSame($before, File::get("{$this->root}/vite.domains.ts"));
         $this->assertSame([], File::glob("{$this->root}/resources/js/generated/*.tmp"));
     }
 
@@ -106,10 +104,6 @@ final class ClientManifestTest extends TestCase
         $this->manifest([$this->library(), $this->shelf()])->write($this->root);
         $this->manifest([$this->library()])->write($this->root);
 
-        $this->assertStringNotContainsString(
-            'shelf/',
-            File::get("{$this->root}/resources/js/generated/ui-manifest.ts"),
-        );
         $this->assertStringNotContainsString('@domain/shelf', File::get("{$this->root}/vite.domains.ts"));
         $this->assertStringNotContainsString(
             'Shelf',
@@ -157,10 +151,6 @@ final class ClientManifestTest extends TestCase
         return new ClientManifest(
             $declarations,
             $this->app->make('view'),
-            new PagePropTypes(
-                $declarations,
-                $owners,
-            ),
             new LoaderTypes($declarations, $owners),
             $this->app->make(Files::class),
             $owners,

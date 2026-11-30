@@ -10,7 +10,6 @@ use App\Agents\Enums\AccessType;
 use App\Concerns\HasLinkRecords;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
-use App\Declarations\PageSlots;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Mcp\Resources\JournalResource;
 use App\Mcp\Tools\JournalTool;
@@ -335,8 +334,7 @@ final class DocumentsDomain extends Domain implements
                         'docs/{document}/feedback',
                         AskDocumentFeedbackPageController::class,
                         'ask-feedback',
-                    ))
-                ->slots(fn (PageSlots $slots) => $slots->record('inspector', 'document', 'doc')),
+                    )),
             Page::build()
                 ->key('revision')
                 ->title('Revision')

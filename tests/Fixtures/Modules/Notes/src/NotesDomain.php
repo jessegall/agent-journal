@@ -19,13 +19,10 @@ use App\Concerns\HasAssignables;
 use App\Concerns\HasLinkRecords;
 use App\Concerns\HasStates;
 use App\Declarations\Page;
-use App\Declarations\PageSlots;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
-use App\Navigation\Contracts\SectionProvider;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
-use App\Profiles\Enums\SlotContextType;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\StateProvider;
 use App\Skills\Contracts\SkillConditionProvider;
@@ -33,7 +30,6 @@ use App\Skills\Contracts\SkillProvider;
 use App\Skills\Values\SkillConditionDefinition;
 use App\Support\Domain;
 use App\Support\Exports;
-use App\Text\Declarations\Section;
 use App\Values\ArgumentGrammar;
 use App\Values\CommandClassSet;
 use App\Values\CommandRule;
@@ -77,12 +73,11 @@ use Tests\Fixtures\Modules\Notes\Models\NoteSnapshot;
 use Tests\Fixtures\Modules\Notes\Policies\NotePolicy;
 use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
 use Tests\Fixtures\Modules\Notes\Resolvers\CollectionChildren;
-use Tests\Fixtures\Modules\Notes\Resolvers\NoteSectionResolver;
 use Tests\Fixtures\Modules\Notes\Skills\HasNotesCondition;
 use Tests\Fixtures\Modules\Notes\Skills\HasNotesParameters;
 use Tests\Fixtures\Modules\Notes\Skills\NotesSkill;
 use Tests\Fixtures\Modules\Notes\Support\NoteAssignments;
-use Tests\Fixtures\Web\FixturePageController;
+use Tests\Fixtures\Modules\Notes\Http\Controllers\NotesPageController;
 
 /**
  * A module installed outside the domain folder, registered beside the domains only in the architecture fixtures.
@@ -96,7 +91,6 @@ final class NotesDomain extends Domain implements
     NavigationProvider,
     PageProvider,
     PolicyProvider,
-    SectionProvider,
     SkillConditionProvider,
     SkillProvider,
     StateProvider
@@ -169,16 +163,15 @@ final class NotesDomain extends Domain implements
                 ->key('index')
                 ->title('Notes')
                 ->icon(Icon::Docs)
-                ->controller(FixturePageController::class)
+                ->controller(NotesPageController::class)
                 ->finish()->at(''),
             Page::build()
                 ->key('collection')
                 ->title('Collection')
                 ->icon(Icon::Docs)
-                ->controller(FixturePageController::class)
+                ->controller(NotesPageController::class)
                 ->finish()
-                ->at('collections/{collection}')
-                ->slots(fn (PageSlots $slots) => $slots->record('note', 'collection', 'collection')),
+                ->at('collections/{collection}'),
         ];
     }
 
@@ -189,18 +182,6 @@ final class NotesDomain extends Domain implements
                 NavigationItem::heading('collections', 'Collections', childrenResolver: CollectionChildren::class),
             ]),
         ];
-    }
-
-    public function sections(): array
-    {
-        return [Section::make(
-            'count',
-            'Notes',
-            'chat.dock',
-            SlotContextType::Session,
-            NoteSectionResolver::class,
-            'NoteSection.vue',
-        )];
     }
 
     public function commands(): array

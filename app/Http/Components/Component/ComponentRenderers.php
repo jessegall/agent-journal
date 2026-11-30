@@ -70,7 +70,6 @@ final readonly class ComponentRenderers
             $types = [
                 ...$owner->types,
                 ...$owner->nativeParts,
-                ...array_column($owner->sections, 'dataClass'),
             ];
 
             foreach (array_unique($types) as $type) {
