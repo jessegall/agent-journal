@@ -1,7 +1,7 @@
 {
     "opening": {
         "wire": "agent",
-        "exchange": "caller-7ee67b93e7d57f8e",
+        "exchange": "caller-609e8d8846218d4e",
         "mode": "calls",
         "argv": [],
         "environment": {},
@@ -10,13 +10,13 @@
         "columns": 0,
         "rows": 0,
         "image": null,
-        "openedAt": 1796041319520379,
+        "openedAt": 1796043738778775,
         "ownTerminal": false
     },
     "events": [
         {
             "type": "asked",
-            "at": 1796041319520358,
+            "at": 1796043738778756,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -39,7 +39,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041319529176,
+            "at": 1796043738782597,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -61,7 +61,7 @@
         },
         {
             "type": "asked",
-            "at": 1796041319538652,
+            "at": 1796043738793482,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -84,7 +84,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041319545986,
+            "at": 1796043738795844,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -106,7 +106,7 @@
         },
         {
             "type": "asked",
-            "at": 1796041319553576,
+            "at": 1796043738801977,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -129,7 +129,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041319575143,
+            "at": 1796043738812232,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -151,7 +151,7 @@
         },
         {
             "type": "asked",
-            "at": 1796041319586145,
+            "at": 1796043738818927,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -174,7 +174,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041319597365,
+            "at": 1796043738826360,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -196,7 +196,7 @@
         },
         {
             "type": "asked",
-            "at": 1796041319605220,
+            "at": 1796043738832752,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -219,7 +219,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041319613608,
+            "at": 1796043738839578,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -241,7 +241,7 @@
         },
         {
             "type": "asked",
-            "at": 1796041325471997,
+            "at": 1796043744554323,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -249,7 +249,7 @@
             "rows": 0,
             "call": {
                 "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000005/progress",
+                "path": "/agent/processes/runs/00000000000000000000000006/progress",
                 "query": {},
                 "status": null,
                 "headers": {
@@ -264,7 +264,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041325475106,
+            "at": 1796043744557595,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -272,7 +272,7 @@
             "rows": 0,
             "call": {
                 "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000005/progress",
+                "path": "/agent/processes/runs/00000000000000000000000006/progress",
                 "query": {},
                 "status": 200,
                 "headers": {
@@ -286,7 +286,7 @@
         },
         {
             "type": "asked",
-            "at": 1796041325906668,
+            "at": 1796043745002490,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -294,14 +294,14 @@
             "rows": 0,
             "call": {
                 "method": "POST",
-                "path": "/agent/processes/admissions/00000000000000000000000005",
+                "path": "/agent/processes/admissions/00000000000000000000000006",
                 "query": {},
                 "status": null,
                 "headers": {
                     "Content-Type": "application/json",
                     "Accept": "application/json"
                 },
-                "body": "eyJyZXF1ZXN0X2tleSI6IjAxTThQNkZGQTFaS1RUN0FITVpTTUdCOUNLIn0=",
+                "body": "eyJyZXF1ZXN0X2tleSI6IjAxTThQOFM5UFI1MjlYTUY4VkdCRUJQOEVUIn0=",
                 "upgraded": false,
                 "cut": false,
                 "withheld": false
@@ -309,7 +309,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041325913692,
+            "at": 1796043745008221,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -317,13 +317,13 @@
             "rows": 0,
             "call": {
                 "method": "POST",
-                "path": "/agent/processes/admissions/00000000000000000000000005",
+                "path": "/agent/processes/admissions/00000000000000000000000006",
                 "query": {},
                 "status": 200,
                 "headers": {
                     "Content-Type": "application/json"
                 },
-                "body": "eyJydW5faWQiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwNSIsImV2ZW50X2tleSI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwNTkiLCJkaWFsZWN0IjoiYmFzaCIsIndvcmtpbmdfZm9sZGVyIjoiXC93b3Jrc3BhY2UiLCJwbGFuX2RpZ2VzdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwNjAiLCJwbGFuIjp7InJvb3QiOnsidHlwZSI6ImJ1aWx0aW4iLCJub2RlIjoxLCJjb250ZXh0IjowLCJhcmd2IjpbeyJwaWVjZXMiOlsicHdkIl19XSwicmVkaXJlY3RzIjpbXSwiYXNzaWdubWVudHMiOltdLCJjaGlsZHJlbiI6W10sInplcm8iOiIiLCJwb3NpdGlvbmFsIjpbXX0sInRyZWVfZGlnZXN0IjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA2MSJ9LCJzdGF0dXMiOiJ0b19ydW4ifQ==",
+                "body": "eyJydW5faWQiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwNiIsImV2ZW50X2tleSI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwNzkiLCJkaWFsZWN0IjoiYmFzaCIsIndvcmtpbmdfZm9sZGVyIjoiXC9wcm9qZWN0c1wvMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDUiLCJwbGFuX2RpZ2VzdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwODAiLCJwbGFuIjp7InJvb3QiOnsidHlwZSI6ImJ1aWx0aW4iLCJub2RlIjoxLCJjb250ZXh0IjowLCJhcmd2IjpbeyJwaWVjZXMiOlsicHdkIl19XSwicmVkaXJlY3RzIjpbXSwiYXNzaWdubWVudHMiOltdLCJjaGlsZHJlbiI6W10sInplcm8iOiIiLCJwb3NpdGlvbmFsIjpbXX0sInRyZWVfZGlnZXN0IjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA4MSJ9LCJzdGF0dXMiOiJ0b19ydW4ifQ==",
                 "upgraded": false,
                 "cut": false,
                 "withheld": false
@@ -331,7 +331,7 @@
         },
         {
             "type": "asked",
-            "at": 1796041325929440,
+            "at": 1796043745023283,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -339,14 +339,14 @@
             "rows": 0,
             "call": {
                 "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000005/events",
+                "path": "/agent/processes/runs/00000000000000000000000006/events",
                 "query": {},
                 "status": null,
                 "headers": {
                     "Content-Type": "application/json",
                     "Accept": "application/json"
                 },
-                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDU5IiwiZXZlbnRzIjpbeyJzZXF1ZW5jZSI6MSwidHlwZSI6InBhcnRfcXVldWVkIiwicGFydCI6eyJub2RlIjoxLCJhdHRlbXB0IjoxLCJvcGVyYXRpb24iOiJwd2QifSwicGlkIjpudWxsLCJob3N0IjpudWxsLCJlbmQiOm51bGwsImNvZGUiOm51bGwsInJlYXNvbiI6bnVsbCwiZHJhaW5lZCI6bnVsbCwiYmVjYXVzZSI6bnVsbH1dfQ==",
+                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDc5IiwiZXZlbnRzIjpbeyJzZXF1ZW5jZSI6MSwidHlwZSI6InBhcnRfcXVldWVkIiwicGFydCI6eyJub2RlIjoxLCJhdHRlbXB0IjoxLCJvcGVyYXRpb24iOiJwd2QifSwicGlkIjpudWxsLCJob3N0IjpudWxsLCJlbmQiOm51bGwsImNvZGUiOm51bGwsInJlYXNvbiI6bnVsbCwiZHJhaW5lZCI6bnVsbCwiYmVjYXVzZSI6bnVsbH1dfQ==",
                 "upgraded": false,
                 "cut": false,
                 "withheld": false
@@ -354,7 +354,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041325938378,
+            "at": 1796043745031866,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -362,7 +362,7 @@
             "rows": 0,
             "call": {
                 "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000005/events",
+                "path": "/agent/processes/runs/00000000000000000000000006/events",
                 "query": {},
                 "status": 200,
                 "headers": {
@@ -376,7 +376,7 @@
         },
         {
             "type": "asked",
-            "at": 1796041325946534,
+            "at": 1796043745038275,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -384,14 +384,14 @@
             "rows": 0,
             "call": {
                 "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000005/staleness",
+                "path": "/agent/processes/runs/00000000000000000000000006/staleness",
                 "query": {},
                 "status": null,
                 "headers": {
                     "Content-Type": "application/json",
                     "Accept": "application/json"
                 },
-                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDU5In0=",
+                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDc5In0=",
                 "upgraded": false,
                 "cut": false,
                 "withheld": false
@@ -399,7 +399,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041325948989,
+            "at": 1796043745040560,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -407,7 +407,7 @@
             "rows": 0,
             "call": {
                 "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000005/staleness",
+                "path": "/agent/processes/runs/00000000000000000000000006/staleness",
                 "query": {},
                 "status": 200,
                 "headers": {
@@ -421,7 +421,7 @@
         },
         {
             "type": "asked",
-            "at": 1796041325956649,
+            "at": 1796043745047461,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -429,14 +429,14 @@
             "rows": 0,
             "call": {
                 "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000005/events",
+                "path": "/agent/processes/runs/00000000000000000000000006/events",
                 "query": {},
                 "status": null,
                 "headers": {
                     "Content-Type": "application/json",
                     "Accept": "application/json"
                 },
-                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDU5IiwiZXZlbnRzIjpbeyJzZXF1ZW5jZSI6MiwidHlwZSI6InBhcnRfc3RhcnRlZF9pbnNpZGUiLCJwYXJ0Ijp7Im5vZGUiOjEsImF0dGVtcHQiOjEsIm9wZXJhdGlvbiI6InB3ZCJ9LCJwaWQiOm51bGwsImhvc3QiOiJjYmYxOTNhZTdlY2IiLCJlbmQiOm51bGwsImNvZGUiOm51bGwsInJlYXNvbiI6bnVsbCwiZHJhaW5lZCI6bnVsbCwiYmVjYXVzZSI6bnVsbH1dfQ==",
+                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDc5IiwiZXZlbnRzIjpbeyJzZXF1ZW5jZSI6MiwidHlwZSI6InBhcnRfc3RhcnRlZF9pbnNpZGUiLCJwYXJ0Ijp7Im5vZGUiOjEsImF0dGVtcHQiOjEsIm9wZXJhdGlvbiI6InB3ZCJ9LCJwaWQiOm51bGwsImhvc3QiOiIxODQ1MDg0MjhlZmUiLCJlbmQiOm51bGwsImNvZGUiOm51bGwsInJlYXNvbiI6bnVsbCwiZHJhaW5lZCI6bnVsbCwiYmVjYXVzZSI6bnVsbH1dfQ==",
                 "upgraded": false,
                 "cut": false,
                 "withheld": false
@@ -444,7 +444,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041325966043,
+            "at": 1796043745056050,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -452,7 +452,7 @@
             "rows": 0,
             "call": {
                 "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000005/events",
+                "path": "/agent/processes/runs/00000000000000000000000006/events",
                 "query": {},
                 "status": 200,
                 "headers": {
@@ -466,7 +466,7 @@
         },
         {
             "type": "asked",
-            "at": 1796041325977073,
+            "at": 1796043745065274,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -474,14 +474,14 @@
             "rows": 0,
             "call": {
                 "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000005/chunks",
+                "path": "/agent/processes/runs/00000000000000000000000006/chunks",
                 "query": {},
                 "status": null,
                 "headers": {
                     "Content-Type": "application/json",
                     "Accept": "application/json"
                 },
-                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDU5IiwiY2h1bmsiOnsicGFydCI6eyJub2RlIjoxLCJhdHRlbXB0IjoxLCJvcGVyYXRpb24iOiJwd2QifSwic3RyZWFtIjoic3Rkb3V0Iiwib2Zmc2V0IjowLCJieXRlcyI6IkwzZHZjbXR6Y0dGalpRbz0ifX0=",
+                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDc5IiwiY2h1bmsiOnsicGFydCI6eyJub2RlIjoxLCJhdHRlbXB0IjoxLCJvcGVyYXRpb24iOiJwd2QifSwic3RyZWFtIjoic3Rkb3V0Iiwib2Zmc2V0IjowLCJieXRlcyI6IkwzQnliMnBsWTNSekx6QXhiVGhyY2pBeWFtMDJZamw2TkdjemRqWjBlWGxpWm5adENnPT0ifX0=",
                 "upgraded": false,
                 "cut": false,
                 "withheld": false
@@ -489,7 +489,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041325999389,
+            "at": 1796043745072072,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -497,13 +497,13 @@
             "rows": 0,
             "call": {
                 "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000005/chunks",
+                "path": "/agent/processes/runs/00000000000000000000000006/chunks",
                 "query": {},
-                "status": 200,
+                "status": 503,
                 "headers": {
                     "Content-Type": "application/json"
                 },
-                "body": "eyJzdG9yZWQiOjExfQ==",
+                "body": "eyJjb2RlIjoidW5hdmFpbGFibGUiLCJtZXNzYWdlIjoiVGhlIGpvdXJuYWwgY291bGQgbm90IGNvbXBsZXRlIHRoaXMgY2FsbC4gQ29ycmVsYXRpb24gaWQ6IDAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDA4Mi4iLCJkZXRhaWxzIjp7ImV4Y2VwdGlvbiI6IkFwcFxcUHJvY2Vzc2VzXFxFeGNlcHRpb25zXFxPdXRwdXRTdG9yYWdlRmFpbGVkIiwiY2F1c2UiOiJPdXRwdXQgc3RvcmFnZSBmYWlsZWQgYXQgMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDZcLzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDgzXC9zdGRvdXRcLzAwMDAwMDAwMDAwMDAwMDAwMDAwLmNodW5rIGluIHRoZSBwbGFjZSBwcm9jZXNzLW91dHB1dDogMCBvZiAzNyBieXRlcyB3ZXJlIHdyaXR0ZW4uIn19",
                 "upgraded": false,
                 "cut": false,
                 "withheld": false
@@ -511,7 +511,7 @@
         },
         {
             "type": "asked",
-            "at": 1796041326012751,
+            "at": 1796043745083316,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -519,14 +519,14 @@
             "rows": 0,
             "call": {
                 "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000005/events",
+                "path": "/agent/processes/runs/00000000000000000000000006/events",
                 "query": {},
                 "status": null,
                 "headers": {
                     "Content-Type": "application/json",
                     "Accept": "application/json"
                 },
-                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDU5IiwiZXZlbnRzIjpbeyJzZXF1ZW5jZSI6MywidHlwZSI6InBhcnRfZW5kZWQiLCJwYXJ0Ijp7Im5vZGUiOjEsImF0dGVtcHQiOjEsIm9wZXJhdGlvbiI6InB3ZCJ9LCJwaWQiOm51bGwsImhvc3QiOm51bGwsImVuZCI6ImV4aXRlZCIsImNvZGUiOjAsInJlYXNvbiI6IiIsImRyYWluZWQiOnRydWUsImJlY2F1c2UiOm51bGx9XX0=",
+                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDc5IiwiZXZlbnRzIjpbeyJzZXF1ZW5jZSI6MywidHlwZSI6InBhcnRfZW5kZWQiLCJwYXJ0Ijp7Im5vZGUiOjEsImF0dGVtcHQiOjEsIm9wZXJhdGlvbiI6InB3ZCJ9LCJwaWQiOm51bGwsImhvc3QiOm51bGwsImVuZCI6ImV4aXRlZCIsImNvZGUiOjAsInJlYXNvbiI6IiIsImRyYWluZWQiOnRydWUsImJlY2F1c2UiOm51bGx9XX0=",
                 "upgraded": false,
                 "cut": false,
                 "withheld": false
@@ -534,7 +534,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041326032991,
+            "at": 1796043745101805,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -542,52 +542,7 @@
             "rows": 0,
             "call": {
                 "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000005/events",
-                "query": {},
-                "status": 200,
-                "headers": {
-                    "Content-Type": "application/json"
-                },
-                "body": "eyJhY2NlcHRlZCI6MX0=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "asked",
-            "at": 1796041326040088,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000005/events",
-                "query": {},
-                "status": null,
-                "headers": {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDU5IiwiZXZlbnRzIjpbeyJzZXF1ZW5jZSI6NCwidHlwZSI6InJ1bl9maW5pc2hlZCIsInBhcnQiOm51bGwsInBpZCI6bnVsbCwiaG9zdCI6bnVsbCwiZW5kIjpudWxsLCJjb2RlIjowLCJyZWFzb24iOm51bGwsImRyYWluZWQiOm51bGwsImJlY2F1c2UiOm51bGx9XX0=",
-                "upgraded": false,
-                "cut": false,
-                "withheld": false
-            }
-        },
-        {
-            "type": "answered",
-            "at": 1796041326068064,
-            "bytes": "",
-            "stream": "",
-            "secret": false,
-            "columns": 0,
-            "rows": 0,
-            "call": {
-                "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000005/events",
+                "path": "/agent/processes/runs/00000000000000000000000006/events",
                 "query": {},
                 "status": 200,
                 "headers": {
@@ -601,7 +556,7 @@
         },
         {
             "type": "asked",
-            "at": 1796041326074943,
+            "at": 1796043745107842,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -609,7 +564,187 @@
             "rows": 0,
             "call": {
                 "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000005/output/summary",
+                "path": "/agent/processes/runs/00000000000000000000000006/chunks",
+                "query": {},
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDc5IiwiY2h1bmsiOnsicGFydCI6eyJub2RlIjoxLCJhdHRlbXB0IjoxLCJvcGVyYXRpb24iOiJwd2QifSwic3RyZWFtIjoic3Rkb3V0Iiwib2Zmc2V0IjowLCJieXRlcyI6IkwzQnliMnBsWTNSekx6QXhiVGhyY2pBeWFtMDJZamw2TkdjemRqWjBlWGxpWm5adENnPT0ifX0=",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1796043745112763,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/agent/processes/runs/00000000000000000000000006/chunks",
+                "query": {},
+                "status": 503,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJjb2RlIjoidW5hdmFpbGFibGUiLCJtZXNzYWdlIjoiVGhlIGpvdXJuYWwgY291bGQgbm90IGNvbXBsZXRlIHRoaXMgY2FsbC4gQ29ycmVsYXRpb24gaWQ6IDAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDA4NC4iLCJkZXRhaWxzIjp7ImV4Y2VwdGlvbiI6IkFwcFxcUHJvY2Vzc2VzXFxFeGNlcHRpb25zXFxPdXRwdXRTdG9yYWdlRmFpbGVkIiwiY2F1c2UiOiJPdXRwdXQgc3RvcmFnZSBmYWlsZWQgYXQgMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDZcLzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDgzXC9zdGRvdXRcLzAwMDAwMDAwMDAwMDAwMDAwMDAwLmNodW5rIGluIHRoZSBwbGFjZSBwcm9jZXNzLW91dHB1dDogMCBvZiAzNyBieXRlcyB3ZXJlIHdyaXR0ZW4uIn19",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1796043745119025,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/agent/processes/runs/00000000000000000000000006/events",
+                "query": {},
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDc5IiwiZXZlbnRzIjpbeyJzZXF1ZW5jZSI6NCwidHlwZSI6InJ1bl9maW5pc2hlZCIsInBhcnQiOm51bGwsInBpZCI6bnVsbCwiaG9zdCI6bnVsbCwiZW5kIjpudWxsLCJjb2RlIjowLCJyZWFzb24iOm51bGwsImRyYWluZWQiOm51bGwsImJlY2F1c2UiOm51bGx9XX0=",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1796043745143919,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/agent/processes/runs/00000000000000000000000006/events",
+                "query": {},
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJhY2NlcHRlZCI6MX0=",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1796043745149647,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/agent/processes/runs/00000000000000000000000006/chunks",
+                "query": {},
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDc5IiwiY2h1bmsiOnsicGFydCI6eyJub2RlIjoxLCJhdHRlbXB0IjoxLCJvcGVyYXRpb24iOiJwd2QifSwic3RyZWFtIjoic3Rkb3V0Iiwib2Zmc2V0IjowLCJieXRlcyI6IkwzQnliMnBsWTNSekx6QXhiVGhyY2pBeWFtMDJZamw2TkdjemRqWjBlWGxpWm5adENnPT0ifX0=",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1796043745154457,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/agent/processes/runs/00000000000000000000000006/chunks",
+                "query": {},
+                "status": 503,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJjb2RlIjoidW5hdmFpbGFibGUiLCJtZXNzYWdlIjoiVGhlIGpvdXJuYWwgY291bGQgbm90IGNvbXBsZXRlIHRoaXMgY2FsbC4gQ29ycmVsYXRpb24gaWQ6IDAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDA4NS4iLCJkZXRhaWxzIjp7ImV4Y2VwdGlvbiI6IkFwcFxcUHJvY2Vzc2VzXFxFeGNlcHRpb25zXFxPdXRwdXRTdG9yYWdlRmFpbGVkIiwiY2F1c2UiOiJPdXRwdXQgc3RvcmFnZSBmYWlsZWQgYXQgMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDZcLzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDgzXC9zdGRvdXRcLzAwMDAwMDAwMDAwMDAwMDAwMDAwLmNodW5rIGluIHRoZSBwbGFjZSBwcm9jZXNzLW91dHB1dDogMCBvZiAzNyBieXRlcyB3ZXJlIHdyaXR0ZW4uIn19",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1796043745160100,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/agent/processes/runs/00000000000000000000000006/chunks",
+                "query": {},
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJrZXkiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDc5IiwiY2h1bmsiOnsicGFydCI6eyJub2RlIjoxLCJhdHRlbXB0IjoxLCJvcGVyYXRpb24iOiJwd2QifSwic3RyZWFtIjoic3Rkb3V0Iiwib2Zmc2V0IjowLCJieXRlcyI6IkwzQnliMnBsWTNSekx6QXhiVGhyY2pBeWFtMDJZamw2TkdjemRqWjBlWGxpWm5adENnPT0ifX0=",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1796043745164883,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/agent/processes/runs/00000000000000000000000006/chunks",
+                "query": {},
+                "status": 503,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJjb2RlIjoidW5hdmFpbGFibGUiLCJtZXNzYWdlIjoiVGhlIGpvdXJuYWwgY291bGQgbm90IGNvbXBsZXRlIHRoaXMgY2FsbC4gQ29ycmVsYXRpb24gaWQ6IDAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDA4Ni4iLCJkZXRhaWxzIjp7ImV4Y2VwdGlvbiI6IkFwcFxcUHJvY2Vzc2VzXFxFeGNlcHRpb25zXFxPdXRwdXRTdG9yYWdlRmFpbGVkIiwiY2F1c2UiOiJPdXRwdXQgc3RvcmFnZSBmYWlsZWQgYXQgMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDZcLzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDgzXC9zdGRvdXRcLzAwMDAwMDAwMDAwMDAwMDAwMDAwLmNodW5rIGluIHRoZSBwbGFjZSBwcm9jZXNzLW91dHB1dDogMCBvZiAzNyBieXRlcyB3ZXJlIHdyaXR0ZW4uIn19",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1796043745171106,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/agent/processes/runs/00000000000000000000000006/output/summary",
                 "query": {},
                 "status": null,
                 "headers": {
@@ -624,7 +759,7 @@
         },
         {
             "type": "answered",
-            "at": 1796041326082229,
+            "at": 1796043745177777,
             "bytes": "",
             "stream": "",
             "secret": false,
@@ -632,13 +767,103 @@
             "rows": 0,
             "call": {
                 "method": "POST",
-                "path": "/agent/processes/runs/00000000000000000000000005/output/summary",
+                "path": "/agent/processes/runs/00000000000000000000000006/output/summary",
                 "query": {},
                 "status": 200,
                 "headers": {
                     "Content-Type": "application/json"
                 },
-                "body": "eyJsYWJlbCI6ImRpYWdub3N0aWMgb3V0cHV0IiwibW9kZSI6Im5vcm1hbCIsImxpZmVjeWNsZSI6InJ1bm5pbmciLCJwYXJ0cyI6W3sibm9kZSI6MSwiYXR0ZW1wdCI6MSwib3BlcmF0aW9uIjoicHdkIiwibGlmZWN5Y2xlIjoiZW5kZWQiLCJlbmQiOiJleGl0ZWQiLCJjb2RlIjowLCJjYXB0dXJlIjoiY29tcGxldGUiLCJieXRlcyI6eyJzdGRvdXQiOjExfSwicmVzdWx0Ijp7InR5cGUiOiJ1bmF2YWlsYWJsZSIsIm91dGNvbWUiOm51bGwsInJlY2VpcHRfaWQiOm51bGwsInByb2JsZW1zIjpbIm5vIGFzc2Vzc21lbnQiXX19XX0=",
+                "body": "eyJsYWJlbCI6ImRpYWdub3N0aWMgb3V0cHV0IiwibW9kZSI6Im5vcm1hbCIsImxpZmVjeWNsZSI6InJ1bm5pbmciLCJwYXJ0cyI6W3sibm9kZSI6MSwiYXR0ZW1wdCI6MSwib3BlcmF0aW9uIjoicHdkIiwibGlmZWN5Y2xlIjoiZW5kZWQiLCJlbmQiOiJleGl0ZWQiLCJjb2RlIjowLCJjYXB0dXJlIjoiY29tcGxldGUiLCJieXRlcyI6W10sInJlc3VsdCI6eyJ0eXBlIjoidW5hdmFpbGFibGUiLCJvdXRjb21lIjpudWxsLCJyZWNlaXB0X2lkIjpudWxsLCJwcm9ibGVtcyI6WyJubyBhc3Nlc3NtZW50Il19fV19",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1796043747194547,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/agent/mcp/v1",
+                "query": {},
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJqc29ucnBjIjoiMi4wIiwiaWQiOjksIm1ldGhvZCI6InRvb2xzL2NhbGwiLCJwYXJhbXMiOnsiX21ldGEiOnsiY2FsbElkIjoiZXhlYy0wMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwNzIiLCJ4LWNvZGV4LXR1cm4tbWV0YWRhdGEiOnsic2Vzc2lvbl9pZCI6IjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSIsInRocmVhZF9pZCI6IjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSIsInJlYXNvbmluZ19lZmZvcnQiOiJsb3ciLCJ0dXJuX2lkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDcwIiwibW9kZWwiOiJncHQtNi1sdW5hIiwidGhyZWFkX3NvdXJjZSI6InVzZXIiLCJ0dXJuX3RyaWdnZXIiOiJleGVjIiwic2FuZGJveCI6Im5vbmUiLCJzYW5kYm94X21vZGUiOiJkYW5nZXItZnVsbC1hY2Nlc3MiLCJhdXRvX3Jldmlld19lbmFibGVkIjpmYWxzZSwibm9kZV9yZXBsX2F1dG9fcmV2aWV3X3JlcXVpcmVkIjpmYWxzZSwibm9kZV9yZXBsX2Rpc2FibGVkIjpmYWxzZSwidHVybl9zdGFydGVkX2F0X3VuaXhfbXMiOjE3OTYwNDM3NDA2MzQsImNvZGV4X3ZlcnNpb24iOiIwLjE3Mi4wIn0sInRocmVhZElkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwic2Vzc2lvbklkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwid2luZG93SWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDE6MCIsIml0ZW1JZCI6ImN0Y18wMGUwZTc1ZjBiODI5OTllMDE2YjBkNzNlMmQ5ZjQ4N2QyYjU0OWRjYWU5M2QyYWQ4ZCIsInByb2dyZXNzVG9rZW4iOjh9LCJuYW1lIjoib3ZlcnZpZXdfcmVhZCIsImFyZ3VtZW50cyI6e319fQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1796043747205232,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/agent/mcp/v1",
+                "query": {},
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJqc29ucnBjIjoiMi4wIiwiaWQiOjksInJlc3VsdCI6eyJyZXN1bHRUeXBlIjoiY29tcGxldGUiLCJjb250ZW50IjpbeyJ0eXBlIjoidGV4dCIsInRleHQiOiJ7XCJzdGF0dXNcIjpcIm9rXCIsXCJhZ2VudF9pZFwiOlwiMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDJcIixcInNlc3Npb25faWRcIjpcIjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAzXCIsXCJzdGFja19zdGF0ZVwiOlwiY29yZS5jbG9zaW5nX3dvcmRzXCIsXCJzZWN0aW9uc1wiOntcInRhc2tzXCI6e1widGl0bGVcIjpcIlRhc2tzIHlvdSBob2xkXCIsXCJjb3VudHNcIjp7XCJoZWxkXCI6MH0sXCJuZXh0X2FjdGlvblwiOntcInRvb2xcIjpcInRhc2tzX2Fzc2lnbmVkXCIsXCJhcmd1bWVudHNcIjp7XCJzdGF0ZXNcIjpbXCJvcGVuXCIsXCJzdGFydGVkXCIsXCJibG9ja2VkXCJdfX19LFwicGxhbnNcIjp7XCJ0aXRsZVwiOlwiUGxhbnMgeW91IGhvbGRcIixcImNvdW50c1wiOntcImhlbGRcIjowfSxcIm5leHRfYWN0aW9uXCI6e1widG9vbFwiOlwicGxhbnNfYXNzaWduZWRcIixcImFyZ3VtZW50c1wiOntcInN0YXRlc1wiOltcInBsYW5uZWRcIixcInJldmlld2luZ1wiLFwic3RhcnRlZFwiLFwicGF1c2VkXCJdfX19LFwicmVwb3J0c1wiOntcInRpdGxlXCI6XCJPcGVuIHJlcG9ydHNcIixcImNvdW50c1wiOntcIm9wZW5cIjowfSxcIm5leHRfYWN0aW9uXCI6e1widG9vbFwiOlwicmVwb3J0c19saXN0XCIsXCJhcmd1bWVudHNcIjp7XCJzdGF0ZVwiOlwiYWN0aXZlXCJ9fX0sXCJydWxlc1wiOntcInRpdGxlXCI6XCJSdWxlcyB0aGF0IGhvbGRcIixcImNvdW50c1wiOntcImFjdGl2ZVwiOjB9LFwibmV4dF9hY3Rpb25cIjp7XCJ0b29sXCI6XCJydWxlc19saXN0XCIsXCJhcmd1bWVudHNcIjp7XCJzdGF0ZVwiOlwiYWN0aXZlXCJ9fX19LFwibmV4dF9hY3Rpb25zXCI6W119In1dLCJpc0Vycm9yIjpmYWxzZSwic3RydWN0dXJlZENvbnRlbnQiOnsic3RhdHVzIjoib2siLCJhZ2VudF9pZCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAyIiwic2Vzc2lvbl9pZCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAzIiwic3RhY2tfc3RhdGUiOiJjb3JlLmNsb3Npbmdfd29yZHMiLCJzZWN0aW9ucyI6eyJ0YXNrcyI6eyJ0aXRsZSI6IlRhc2tzIHlvdSBob2xkIiwiY291bnRzIjp7ImhlbGQiOjB9LCJuZXh0X2FjdGlvbiI6eyJ0b29sIjoidGFza3NfYXNzaWduZWQiLCJhcmd1bWVudHMiOnsic3RhdGVzIjpbIm9wZW4iLCJzdGFydGVkIiwiYmxvY2tlZCJdfX19LCJwbGFucyI6eyJ0aXRsZSI6IlBsYW5zIHlvdSBob2xkIiwiY291bnRzIjp7ImhlbGQiOjB9LCJuZXh0X2FjdGlvbiI6eyJ0b29sIjoicGxhbnNfYXNzaWduZWQiLCJhcmd1bWVudHMiOnsic3RhdGVzIjpbInBsYW5uZWQiLCJyZXZpZXdpbmciLCJzdGFydGVkIiwicGF1c2VkIl19fX0sInJlcG9ydHMiOnsidGl0bGUiOiJPcGVuIHJlcG9ydHMiLCJjb3VudHMiOnsib3BlbiI6MH0sIm5leHRfYWN0aW9uIjp7InRvb2wiOiJyZXBvcnRzX2xpc3QiLCJhcmd1bWVudHMiOnsic3RhdGUiOiJhY3RpdmUifX19LCJydWxlcyI6eyJ0aXRsZSI6IlJ1bGVzIHRoYXQgaG9sZCIsImNvdW50cyI6eyJhY3RpdmUiOjB9LCJuZXh0X2FjdGlvbiI6eyJ0b29sIjoicnVsZXNfbGlzdCIsImFyZ3VtZW50cyI6eyJzdGF0ZSI6ImFjdGl2ZSJ9fX19LCJuZXh0X2FjdGlvbnMiOltdfSwiX21ldGEiOnsiaW8ubW9kZWxjb250ZXh0cHJvdG9jb2xcL3NlcnZlckluZm8iOnsibmFtZSI6ImpvdXJuYWwiLCJ2ZXJzaW9uIjoiMS4wLjAifX19fQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "asked",
+            "at": 1796043750401546,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/agent/mcp/v1",
+                "query": {},
+                "status": null,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                "body": "eyJqc29ucnBjIjoiMi4wIiwiaWQiOjEyLCJtZXRob2QiOiJ0b29scy9jYWxsIiwicGFyYW1zIjp7Il9tZXRhIjp7ImNhbGxJZCI6ImV4ZWMtMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDczIiwieC1jb2RleC10dXJuLW1ldGFkYXRhIjp7InNlc3Npb25faWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJ0aHJlYWRfaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJyZWFzb25pbmdfZWZmb3J0IjoibG93IiwidHVybl9pZCI6IjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDA3MCIsIm1vZGVsIjoiZ3B0LTYtbHVuYSIsInRocmVhZF9zb3VyY2UiOiJ1c2VyIiwidHVybl90cmlnZ2VyIjoiZXhlYyIsInNhbmRib3giOiJub25lIiwic2FuZGJveF9tb2RlIjoiZGFuZ2VyLWZ1bGwtYWNjZXNzIiwiYXV0b19yZXZpZXdfZW5hYmxlZCI6ZmFsc2UsIm5vZGVfcmVwbF9hdXRvX3Jldmlld19yZXF1aXJlZCI6ZmFsc2UsIm5vZGVfcmVwbF9kaXNhYmxlZCI6ZmFsc2UsInR1cm5fc3RhcnRlZF9hdF91bml4X21zIjoxNzk2MDQzNzQwNjM0LCJjb2RleF92ZXJzaW9uIjoiMC4xNzIuMCJ9LCJ0aHJlYWRJZCI6IjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSIsInNlc3Npb25JZCI6IjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSIsIndpbmRvd0lkIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxOjAiLCJpdGVtSWQiOiJjdGNfMDBlMGU3NWYwYjgyOTk5ZTAxNmIwZDczZTQ5MmUwODdkMjlmNjE3OGVmZWQyZDFiMjgiLCJwcm9ncmVzc1Rva2VuIjoxMX0sIm5hbWUiOiJvdXRwdXRzX3JlYWQiLCJhcmd1bWVudHMiOnsicGFydCI6MCwicmVxdWVzdF9rZXkiOiJwd2QtcmVhZC0wMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwNiIsInJ1biI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA2Iiwic3RyZWFtIjoibWVyZ2VkIn19fQ==",
+                "upgraded": false,
+                "cut": false,
+                "withheld": false
+            }
+        },
+        {
+            "type": "answered",
+            "at": 1796043750411513,
+            "bytes": "",
+            "stream": "",
+            "secret": false,
+            "columns": 0,
+            "rows": 0,
+            "call": {
+                "method": "POST",
+                "path": "/agent/mcp/v1",
+                "query": {},
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": "eyJqc29ucnBjIjoiMi4wIiwiaWQiOjEyLCJyZXN1bHQiOnsicmVzdWx0VHlwZSI6ImNvbXBsZXRlIiwiY29udGVudCI6W3sidHlwZSI6InRleHQiLCJ0ZXh0Ijoie1wiY29kZVwiOlwicmVjb3JkX3VuYXZhaWxhYmxlXCIsXCJtZXNzYWdlXCI6XCJUaGUgcmVjb3JkIGRvZXMgbm90IGV4aXN0IG9yIGlzIG5vdCBhdmFpbGFibGUgdG8geW91LlwiLFwicmV0cnlhYmxlXCI6ZmFsc2V9In1dLCJpc0Vycm9yIjp0cnVlLCJzdHJ1Y3R1cmVkQ29udGVudCI6eyJjb2RlIjoicmVjb3JkX3VuYXZhaWxhYmxlIiwibWVzc2FnZSI6IlRoZSByZWNvcmQgZG9lcyBub3QgZXhpc3Qgb3IgaXMgbm90IGF2YWlsYWJsZSB0byB5b3UuIiwicmV0cnlhYmxlIjpmYWxzZX0sIl9tZXRhIjp7ImlvLm1vZGVsY29udGV4dHByb3RvY29sXC9zZXJ2ZXJJbmZvIjp7Im5hbWUiOiJqb3VybmFsIiwidmVyc2lvbiI6IjEuMC4wIn19fX0=",
                 "upgraded": false,
                 "cut": false,
                 "withheld": false

@@ -1,15 +1,15 @@
 {
     "driver": "driver",
-    "driver_version": "sha256:35917074b767ac7bcf4a38df7a2fcdb58b5c047355df0179238e4925e1448d3e",
+    "driver_version": "sha256:79da7764049cd0dc6d38cfb6545a8f352c11bbf2d2355926a2a1e7d6b63e826a",
     "profile": "",
     "mode": "process",
     "geometry": {
         "columns": 0,
         "rows": 0
     },
-    "recorded_at": "2026-11-30T12:21:32.887573+00:00",
+    "recorded_at": "2026-11-30T13:01:47.012068+00:00",
     "initial_state": {
-        "working_folder": "/workspace",
+        "working_folder": "/",
         "arguments": [
             "codex",
             "--version"
@@ -18,12 +18,12 @@
     },
     "output": [
         {
-            "offset": 329699000,
+            "offset": 319549000,
             "stream": "stderr",
             "bytes": "V0FSTklORzogcHJvY2VlZGluZywgZXZlbiB0aG91Z2ggd2UgY291bGQgbm90IGNyZWF0ZSBQQVRIIGFsaWFzZXM6IFBlcm1pc3Npb24gZGVuaWVkIChvcyBlcnJvciAxMykK"
         },
         {
-            "offset": 503588000,
+            "offset": 428271000,
             "stream": "stdout",
             "bytes": "Y29kZXgtY2xpIDAuMTcyLjAK"
         }

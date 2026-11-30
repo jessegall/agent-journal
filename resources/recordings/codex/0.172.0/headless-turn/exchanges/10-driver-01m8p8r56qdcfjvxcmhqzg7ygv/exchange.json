@@ -1,9 +1,10 @@
 {
     "opening": {
         "wire": "driver",
-        "exchange": "01m8p6efss32vr2fyv8xpqevj0",
+        "exchange": "01m8p8r56qdcfjvxcmhqzg7ygv",
         "mode": "process",
         "argv": [
+            "--select=/projects/00000000000000000000000005",
             "--",
             "codex",
             "login",
@@ -19,14 +20,14 @@
         "folder": "/workspace",
         "columns": 0,
         "rows": 0,
-        "image": "sha256:35917074b767ac7bcf4a38df7a2fcdb58b5c047355df0179238e4925e1448d3e",
-        "openedAt": 1796041293738450,
+        "image": "sha256:79da7764049cd0dc6d38cfb6545a8f352c11bbf2d2355926a2a1e7d6b63e826a",
+        "openedAt": 1796043707668655,
         "ownTerminal": false
     },
     "events": [
         {
             "type": "printed",
-            "at": 1796041294907163,
+            "at": 1796043708693450,
             "bytes": "TG9nZ2VkIGluIHVzaW5nIENoYXRHUFQK",
             "stream": "stderr",
             "secret": false,
