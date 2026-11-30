@@ -40,6 +40,8 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
     use BoundedReads;
     use Linkable;
 
+    private const int PROJECTS_PER_AGENT_LIMIT = 100;
+
     /**
      * @return array<string, string>
      */
@@ -112,6 +114,24 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
     {
         return self::query()->ofAgents($ids)->countedByAgent()->limit(max(count($ids), 1))
             ->pluck('grants', 'agent_id')->map(fn ($count) => (int) $count)->all();
+    }
+
+    /**
+     * The grants of each of these agents, by agent id and then by project id.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, array<string, self>>
+     */
+    public static function findOfAgents(array $ids): array
+    {
+        $grants = [];
+        $limit = max(count($ids), 1) * self::PROJECTS_PER_AGENT_LIMIT;
+
+        foreach (self::query()->ofAgents($ids)->limit($limit)->get() as $grant) {
+            $grants[$grant->agent_id][$grant->project_id] = $grant;
+        }
+
+        return $grants;
     }
 
     /**

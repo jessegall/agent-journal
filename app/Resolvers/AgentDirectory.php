@@ -7,7 +7,9 @@ namespace App\Resolvers;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\AgentInspection;
+use App\Agents\AgentProjectAccessRows;
 use App\Agents\AgentWorkspaces;
+use App\Agents\Data\AgentProjectAccessData;
 use App\Agents\Data\AgentWorkspaceData;
 use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Enums\AccessType;
@@ -169,11 +171,14 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
             fn (Agent $agent) => $agent->id,
         )->all()));
 
+        $projectAccess = AgentProjectAccessRows::of($agents);
+
         $now = $this->clock->now();
 
         return array_values($agents->map(function (Agent $agent) use (
             $workspaces,
             $projectChanges,
+            $projectAccess,
             $now,
             $sessions,
             $runtimes,
@@ -210,6 +215,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
                 $now,
                 $workspaces[$agent->id] ?? null,
                 $projectChanges[$agent->id] ?? null,
+                $projectAccess[$agent->id] ?? [],
             );
         })->all());
     }
@@ -258,6 +264,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
 
     /**
      * @param  Collection<int, DriverConversation>  $conversations
+     * @param  list<AgentProjectAccessData>  $projectAccess
      */
     private function optionOf(
         Agent $agent,
@@ -268,6 +275,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
         CarbonImmutable $now,
         AgentWorkspaceData|null $workspace,
         AgentProjectChange|null $projectChange,
+        array $projectAccess,
     ): HomeAgent {
         $session = $facts->session;
         $runtime = $facts->runtime;
@@ -314,9 +322,9 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
             sessionEffort: $session?->effort,
             workspace: $workspace,
             projectRevision: $agent->project_revision,
-            waitingChangeId: $projectChange?->isPending() === true ? $projectChange->id : null,
-            waitingProjectLine: $projectChange?->waitingLine($workspace?->project),
+            waitingProjectLine: $projectChange?->waitingLine(),
             failedProjectReason: $projectChange?->failure_reason,
+            projectAccess: $projectAccess,
         );
     }
 }

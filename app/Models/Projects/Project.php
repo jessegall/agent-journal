@@ -132,6 +132,17 @@ final class Project extends JournalModel implements ReadableModel
         return array_values(self::query()->inIdOrder()->afterId($afterId)->limit($limit)->get()->all());
     }
 
+    /**
+     * The label of each of these projects, by project id.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, string>
+     */
+    public static function resolveLabelsOf(array $ids): array
+    {
+        return self::query()->whereKey($ids)->limit(max(count($ids), 1))->pluck('label', 'id')->all();
+    }
+
     // ----------[ Scopes ]----------
 
     /**

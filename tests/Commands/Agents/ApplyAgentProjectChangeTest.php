@@ -7,9 +7,9 @@ namespace Tests\Commands\Agents;
 use App\Agents\AgentProjectCompletion;
 use App\Agents\Commands\ApplyAgentProjectChange\ApplyAgentProjectChangeCommand;
 use App\Agents\Enums\AgentProjectChangeStage;
+use App\Agents\Values\ProjectAccessEdit;
 use App\Events\Sessions\AgentSessionEnded;
 use App\Models\Agents\AgentProjectChange;
-use App\Projects\Values\NoProject;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
 use Tests\Fixtures\Agents\TestSelections;
@@ -27,7 +27,12 @@ final class ApplyAgentProjectChangeTest extends TestCase
         $this->journal->owner()->idleAgent('Ava')->startSession('Ava', 'first');
         $agent = $this->journal->agentCalled('Ava');
         $session = $this->journal->sessionCalled('first');
-        $change = AgentProjectChange::create($agent, TestSelections::requestId(), new NoProject(), $session);
+        $change = AgentProjectChange::create(
+            $agent,
+            TestSelections::requestId(),
+            ProjectAccessEdit::remove($this->localWorkspace()->projectId),
+            $session,
+        );
         $command = new ApplyAgentProjectChangeCommand($agent->id, $change->id);
 
         $this->journal->asSystem($command);
@@ -48,7 +53,12 @@ final class ApplyAgentProjectChangeTest extends TestCase
         $this->journal->owner()->idleAgent('Ava')->startSession('Ava', 'first');
         $agent = $this->journal->agentCalled('Ava');
         $session = $this->journal->sessionCalled('first');
-        $change = AgentProjectChange::create($agent, TestSelections::requestId(), new NoProject(), $session);
+        $change = AgentProjectChange::create(
+            $agent,
+            TestSelections::requestId(),
+            ProjectAccessEdit::remove($this->localWorkspace()->projectId),
+            $session,
+        );
         $change->cancel();
         $session->endAt(CarbonImmutable::now());
 

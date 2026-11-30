@@ -1,29 +1,28 @@
 import { useHostProp } from "@library/hostProp";
 import { keyedPost } from "@library/keyedPost";
 import { newRequestId } from "@library/requestId";
-import { assignAgentProject, unassignAgentProject } from "@library/sessionStarts";
+import { setProjectAccess } from "@library/sessionStarts";
 import { useWindowReload } from "@library/useWindowQuery";
 import { ref } from "vue";
 import type { AgentOptionData } from "@generated/types/chat";
 
+/** The agent's project access as the owner saw it when opening the dialog: each edit is checked against its revision. */
 export function seenAgentProject(agent: AgentOptionData) {
   return {
     id: agent.id,
     name: agent.name,
     hasSession: agent.sessionId !== null,
-    workspace: agent.workspace === null ? null : { ...agent.workspace },
     revision: agent.projectRevision,
-    changeId: agent.waitingChangeId,
-    waitingLine: agent.waitingProjectLine,
+    rows: agent.projectAccess.map((row) => ({ ...row })),
   };
 }
 
 type SeenAgentProject = ReturnType<typeof seenAgentProject>;
-type ProjectChoice =
-  | { action: "assign"; place: string; writes: boolean }
-  | { action: "withdraw" }
-  | { action: "unassign" };
+export type AccessChoice =
+  | { project: string; access: "off" }
+  | { project: string | null; access: "read_only" | "writable"; place: string; writes: boolean };
 
+/** Saves one project's access at a time; a lost answer is asked again under the same key. */
 export function useAgentProject() {
   const reload = useWindowReload();
   const hostProp = useHostProp();
@@ -35,18 +34,16 @@ export function useAgentProject() {
     outstanding = null;
   }
 
-  function send(seen: SeenAgentProject, choice: ProjectChoice, accepted: () => void, refused: () => void): void {
+  function send(seen: SeenAgentProject, choice: AccessChoice, accepted: () => void, refused: () => void): void {
     if (pending.value) return;
 
-    const route = choice.action === "unassign" ? unassignAgentProject : assignAgentProject;
-    const address = route.url(seen.id);
-    const fields = { seenRevision: seen.revision, seenChange: seen.changeId ?? "none" };
-    const body: Record<string, string | number> = { ...fields };
-    if (choice.action === "assign") {
+    const address = setProjectAccess.url(seen.id);
+    const body: Record<string, string | number> = { seenRevision: seen.revision, access: choice.access };
+    if (choice.project !== null) body.project = choice.project;
+    if (choice.access !== "off") {
       body.place = choice.place;
       if (choice.writes) body.allowsDirectWrites = "1";
     }
-    if (choice.action === "withdraw") body.withdraw = "1";
     const intent = JSON.stringify([address, body]);
 
     if (outstanding?.intent !== intent) outstanding = { intent, key: newRequestId() };
@@ -60,7 +57,7 @@ export function useAgentProject() {
       },
       onRefused: (reason) => {
         forget();
-        refusal.value = reason ?? "The project change was refused.";
+        refusal.value = reason ?? "The project access change was refused.";
         refused();
       },
       onUncertain: () => {

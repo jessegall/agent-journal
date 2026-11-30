@@ -7,7 +7,10 @@ namespace Tests\Machinery\Agents;
 use App\Agents\AgentCreation;
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Enums\AgentProjectChangeStage;
+use App\Agents\Enums\ProjectAccess;
+use App\Agents\Enums\ProjectAccessSetting;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
+use App\Agents\Values\ProjectAccessEdit;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectChange;
 use App\Models\Projects\Environment;
@@ -74,15 +77,16 @@ final class AgentWorkspaceTest extends TestCase
     {
         $agent = AgentCreation::create('Independent', 'main-agent', new NoProject());
         $workspace = $this->localWorkspace();
-        $change = AgentProjectChange::create($agent, TestSelections::requestId(), $workspace, null);
+        $edit = ProjectAccessEdit::grant($workspace, ProjectAccessSetting::Writable);
+        $change = AgentProjectChange::create($agent, TestSelections::requestId(), $edit, null);
         $change->cancel();
 
         $this->assertSame(0, $agent->project_revision);
         $this->assertSame(AgentProjectChangeStage::Cancelled, $change->stage);
         $this->journal->assertRefused(AgentProjectChangeRefused::class, $change->markApplied(...));
 
-        $applied = AgentProjectChange::create($agent, TestSelections::requestId(), $workspace, null);
-        AgentCreation::assign($agent, $workspace);
+        $applied = AgentProjectChange::create($agent, TestSelections::requestId(), $edit, null);
+        AgentCreation::grant($agent, $workspace, ProjectAccess::Writable);
         $applied->markApplied();
         $this->assertSame(1, $agent->project_revision);
         $this->assertEquals($workspace, $agent->currentWorkspace()->get());

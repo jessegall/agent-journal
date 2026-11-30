@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Agents\Data\AgentProjectAccessData;
 use App\Agents\Data\AgentWorkspaceData;
 use App\Agents\Drivers\Enums\DriverSwitchStage;
 use App\Agents\Enums\AgentAction;
@@ -24,6 +25,7 @@ final class AgentOptionData extends Data
     /**
      * @param  list<AgentAction>  $actions
      * @param  list<ResumableConversationData>  $conversations
+     * @param  list<AgentProjectAccessData>  $projectAccess
      */
     public function __construct(
         public readonly string $id,
@@ -66,10 +68,13 @@ final class AgentOptionData extends Data
         // Where its next session starts: project, machine, environment, files mode and worktree branch.
         public readonly AgentWorkspaceData|null $workspace = null,
         public readonly string|null $scratchFolderDescription = null,
+        // The agent's project revision the owner's access edits are checked against.
         public readonly int $projectRevision = 0,
-        public readonly string|null $waitingChangeId = null,
         public readonly string|null $waitingProjectLine = null,
         public readonly string|null $failedProjectReason = null,
+        // Every project the agent holds or the owner saved for it: saved access, access held now and its status.
+        #[DataCollectionOf(AgentProjectAccessData::class)]
+        public readonly array $projectAccess = [],
     ) {}
 
     public static function fromAgentOption(
@@ -106,9 +111,9 @@ final class AgentOptionData extends Data
             'waitsOnYou' => $activity->waitsOnYou,
             'workspace' => $agent->workspace,
             'projectRevision' => $agent->projectRevision,
-            'waitingChangeId' => $agent->waitingChangeId,
             'waitingProjectLine' => $agent->waitingProjectLine,
             'failedProjectReason' => $agent->failedProjectReason,
+            'projectAccess' => $agent->projectAccess,
             'scratchFolderDescription' => $agent->workspace === null ? $scratchFolderDescription : null,
         ]);
     }
