@@ -29,7 +29,10 @@ final class PhaseRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [...$this->outlinePageRules(), ...$this->planFilterRules()];
+        return [
+            ...$this->outlinePageRules(),
+            ...$this->planFilterRules(),
+        ];
     }
 
     public function filters(): PlanFiltersData

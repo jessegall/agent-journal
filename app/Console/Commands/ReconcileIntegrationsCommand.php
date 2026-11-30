@@ -28,13 +28,21 @@ final class ReconcileIntegrationsCommand extends Command
         $reconcile->reconcile(CarbonImmutable::now());
 
         $this->table(['Attempts ended', 'Count'], array_map(
-            fn (AttemptPhase $phase) => [$phase->value, ConnectAttempt::countIn($phase)],
+            fn (AttemptPhase $phase) => [
+                $phase->value,
+                ConnectAttempt::countIn($phase),
+            ],
             AttemptPhase::ended(),
         ));
+
         $this->table(['Accounts', 'Count'], array_map(
-            fn (IntegrationAccountStatus $status) => [$status->value, IntegrationAccount::countInStatus($status)],
+            fn (IntegrationAccountStatus $status) => [
+                $status->value,
+                IntegrationAccount::countInStatus($status),
+            ],
             IntegrationAccountStatus::cases(),
         ));
+
         $this->line('Remote cleanup waiting: '.IntegrationRevocation::countPending());
 
         return self::SUCCESS;

@@ -37,6 +37,7 @@ final class AgentProjectNotice
     {
         $target = $receipt->cancelledTarget;
         assert($target !== null);
+
         $destination = $target->isGlobal()
             ? 'The request to unassign'
             : 'The move to '.Project::findForId($target->projectId())->label;
@@ -47,6 +48,10 @@ final class AgentProjectNotice
 
     private static function place(ProjectOwner $owner): string
     {
-        return $owner->isGlobal() ? 'without a project' : 'in '.Project::findForId($owner->projectId())->label;
+        if ($owner->isGlobal()) {
+            return 'without a project';
+        }
+
+        return 'in '.Project::findForId($owner->projectId())->label;
     }
 }

@@ -20,6 +20,7 @@ final readonly class DriverConversationResolver implements DriverConversationRes
     public function conversations(string $agentId, string $driver, string|null $contextReference): array
     {
         $agent = Agent::query()->findOrFail($agentId);
+
         $conversations = DriverConversation::query()->ownedBy($agentId)
             ->withResumeProtocol($driver)
             ->withContextReference($contextReference)

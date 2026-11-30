@@ -17,7 +17,11 @@ use App\Terminals\Screens\ScreenLayout;
  */
 final readonly class CodexLayout implements DriverLayout
 {
-    private const int STILL_MS = 300;
+    /**
+     * How long Codex's empty composer holds still before it counts as ready: longer than the pauses of an answer it
+     * streams, during which it draws no working line (the recordings measured about half a second).
+     */
+    private const int STILL_MS = 1_500;
 
     /**
      * The layout of Codex's terminal, as its recordings measured it.
@@ -111,7 +115,13 @@ final readonly class CodexLayout implements DriverLayout
                     'this host',
                 ),
             ],
-            others: [new MarkedRow('status', [], ['for shortcuts'], 1)],
+            others: [
+                new MarkedRow('status', [], ['for shortcuts'], 1),
+                // While it works Codex keeps its composer open under a line that offers Escape to interrupt, or that
+                // names the hook it runs.
+                new MarkedRow(ScreenLayout::WORKING, [], ['esc to interrupt']),
+                new MarkedRow(ScreenLayout::WORKING, [], ['Running hook']),
+            ],
         );
     }
 }

@@ -30,6 +30,7 @@ final readonly class IntegrationIdentity
     ): array {
         $identity = $policy->recipient(RecipientPurpose::Identity, 'identity');
         $request = $this->transport->pinned($identity)->withToken($accessToken)->acceptJson()->timeout(10);
+
         $response = $definition->identity->profile === IdentityProfile::Graphql
             ? $request->post($identity->url(), ['query' => $definition->identity->query])
             : $request->get($identity->url());
@@ -51,6 +52,10 @@ final readonly class IntegrationIdentity
             ? $answer->textAt($bindings['tenant'])
             : ExternalAuthorization::NO_TENANT;
 
-        return ['subject' => $subject, 'label' => $label, 'tenant' => $tenant];
+        return [
+            'subject' => $subject,
+            'label' => $label,
+            'tenant' => $tenant,
+        ];
     }
 }

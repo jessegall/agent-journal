@@ -39,6 +39,7 @@ final readonly class ModuleScripts
 
         $receipt = $this->installer->index()[$module]
             ?? throw IntegrationRefused::field($module, '/scripts', 'only an installed, approved module runs scripts');
+
         $declaration = $this->registry->get($module)->script($script);
         $code = $this->files->read(FilePath::in(Place::Integrations, "{$receipt->release}/{$declaration->path}"));
         $environment = ['MODULE_INPUT='.json_encode($input, JSON_THROW_ON_ERROR)];

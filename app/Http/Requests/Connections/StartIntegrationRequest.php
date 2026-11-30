@@ -19,8 +19,16 @@ final class StartIntegrationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'requestId' => ['required', 'ulid'],
-            'baseAddress' => ['required', 'string', 'url:https', 'max:2048'],
+            'requestId' => [
+                'required',
+                'ulid',
+            ],
+            'baseAddress' => [
+                'required',
+                'string',
+                'url:https',
+                'max:2048',
+            ],
         ];
     }
 

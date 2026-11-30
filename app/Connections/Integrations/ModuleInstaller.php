@@ -172,6 +172,7 @@ final readonly class ModuleInstaller
             // A new wrapper commit is a new release, so it never runs under the release its approval named.
             $revision = hash('sha256', $origin->revision."\n".$codeOrigin->revision."\n".$snapshot->digests->code);
             $release = self::INSTALLED."/{$key}/".substr($revision, 0, 40);
+
             $receipt = new ModuleInstallReceipt(
                 $key,
                 $origin,
@@ -195,7 +196,12 @@ final readonly class ModuleInstaller
             }
 
             // The whole candidate set is checked before anything becomes active; a duplicate key refuses it.
-            $candidates = [...$shipped, ...$this->definitionsBut($key), $snapshot->definition];
+            $candidates = [
+                ...$shipped,
+                ...$this->definitionsBut($key),
+                $snapshot->definition,
+            ];
+
             IntegrationRegistry::of($candidates, new IntegrationProvider());
             $this->writeRelease($snapshot, $release, $receipt);
             $this->writeIndex([...$index, $key => $receipt]);

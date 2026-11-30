@@ -18,7 +18,10 @@ final class ReconnectIntegrationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'requestId' => ['required', 'ulid'],
+            'requestId' => [
+                'required',
+                'ulid',
+            ],
         ];
     }
 

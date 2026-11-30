@@ -36,8 +36,10 @@ final readonly class ProjectDestination implements ProjectDestinationContract
 
         $selection = $this->projects->selection();
 
-        return $selection->isForUnassignedAgent()
-            ? ProjectOwner::global()
-            : ProjectOwner::ofProject($selection->projectId());
+        if ($selection->isForUnassignedAgent()) {
+            return ProjectOwner::global();
+        }
+
+        return ProjectOwner::ofProject($selection->projectId());
     }
 }

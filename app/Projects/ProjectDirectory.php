@@ -131,7 +131,11 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
                 $cursor,
             );
 
-            $locations = [...$locations, ...array_map($this->bindingLocation(...), array_values($bindings->items()))];
+            $locations = [
+                ...$locations,
+                ...array_map($this->bindingLocation(...), array_values($bindings->items())),
+            ];
+
             $next = $bindings->nextCursor();
 
             if ($next !== null) {
@@ -386,9 +390,11 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
 
     private static function importRefusal(ProjectImport $import): LocationRefusal|null
     {
-        return $import->canRunOnVolumeHost()
-            ? null
-            : LocationRefusal::MachineOffline;
+        if ($import->canRunOnVolumeHost()) {
+            return null;
+        }
+
+        return LocationRefusal::MachineOffline;
     }
 
     private function bindingLocation(ProjectBinding $binding): ProjectLocationData

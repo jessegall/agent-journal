@@ -24,7 +24,15 @@ final class PhaseGetTest extends GuardedRouteEntryTestCase
 {
     public function test_an_empty_phase_opens_beside_the_plans_list_with_its_counts_its_tasks_and_the_way_back(): void
     {
-        $readerKeys = ['title', 'metadata', 'facts', 'progress', 'receipt', 'tasks', 'back'];
+        $readerKeys = [
+            'title',
+            'metadata',
+            'facts',
+            'progress',
+            'receipt',
+            'tasks',
+            'back',
+        ];
 
         $call = $this->arrangedCall();
         $this->journal->installProfiles();

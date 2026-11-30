@@ -87,7 +87,11 @@ final readonly class SettingsIndex extends SettingsPage
 
         foreach ($this->catalogue->everyOwner() as $owner) {
             foreach ($owner->groups as $group) {
-                $groups[] = [$this->rank($owner, $group), $owner, $group];
+                $groups[] = [
+                    $this->rank($owner, $group),
+                    $owner,
+                    $group,
+                ];
             }
         }
 
@@ -128,7 +132,11 @@ final readonly class SettingsIndex extends SettingsPage
             return 'Not set up: services cannot connect';
         }
 
-        return $this->tunnel->gateway() === '' ? "Fixed address {$address}" : "Through a gateway at {$address}";
+        if ($this->tunnel->gateway() === '') {
+            return "Fixed address {$address}";
+        }
+
+        return "Through a gateway at {$address}";
     }
 
     /**
@@ -151,6 +159,7 @@ final readonly class SettingsIndex extends SettingsPage
 
         $isRunning = $this->ingress->isGatewayRunning();
         $route = $isRunning ? 'settings.tunnel-stop' : 'settings.tunnel-start';
+
         $form = LayoutPartData::build()
             ->asForm()
             ->key('tunnel-action')
@@ -248,6 +257,7 @@ final readonly class SettingsIndex extends SettingsPage
             && $group->identity->key === $this->core->connectedProjects->key;
 
         $rows = $isConnections ? $this->withoutSwitch($group->settings) : $group->settings;
+
         // Whether the tunnel is kept open is what Start and Stop change, so it is drawn as those, not as a row.
         $rows = array_values(array_filter(
             $rows,

@@ -43,8 +43,10 @@ final class ModuleClasses
      */
     public static function provider(ManifestFields $fields, string $namespace): string
     {
-        return $fields->string('provider') === IntegrationProvider::class
-            ? IntegrationProvider::class
-            : self::in($fields, 'provider', $namespace);
+        if ($fields->string('provider') === IntegrationProvider::class) {
+            return IntegrationProvider::class;
+        }
+
+        return self::in($fields, 'provider', $namespace);
     }
 }

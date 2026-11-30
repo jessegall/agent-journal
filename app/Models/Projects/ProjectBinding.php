@@ -577,6 +577,7 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
     {
         $binding = self::query()->acrossProjects()->unrevoked()->withHost()->whereKey($workspace->sourceId)
             ->firstOr(fn () => self::assertStartBindingExists($workspace));
+
         $binding->assertServesStart($workspace, $placement);
 
         return $binding;

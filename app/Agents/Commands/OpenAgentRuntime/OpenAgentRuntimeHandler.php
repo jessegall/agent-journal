@@ -79,10 +79,12 @@ final readonly class OpenAgentRuntimeHandler implements CommandHandler
         );
 
         $agent = Agent::query()->findOrFail($command->agentId);
+
         $requestId = $this->sessions->lockForStart(
             $agent,
             fn () => (string) Str::ulid(),
         );
+
         $agent->refresh();
         $workspace = FrozenWorkspace::ofAgent($agent);
 

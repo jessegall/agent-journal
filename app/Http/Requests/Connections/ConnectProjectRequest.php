@@ -50,7 +50,11 @@ final class ConnectProjectRequest extends FormRequest
         $asked = $this->string('return')->toString();
         $isOtherSite = str_starts_with($asked, '//') || str_starts_with($asked, '/\\');
 
-        return str_starts_with($asked, '/') && ! $isOtherSite ? $asked : '';
+        if (str_starts_with($asked, '/') && ! $isOtherSite) {
+            return $asked;
+        }
+
+        return '';
     }
 
     public function repositoryQuery(): RepositoryQuery

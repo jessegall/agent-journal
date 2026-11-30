@@ -23,6 +23,7 @@ final readonly class AskInboxShow extends AskInboxPage
     public function of(AskInbox $inbox, AskDetail $ask): DeclaredLayoutData
     {
         $card = $ask->card;
+
         $reader = DetailPage::build()->title('Ask')->finish()
             ->above(LayoutPartData::build()->asText()->key('type')->value($card->type)->style('muted')->finish())
             ->withFacts(

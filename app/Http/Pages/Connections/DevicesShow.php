@@ -84,12 +84,15 @@ final readonly class DevicesShow extends ConnectionsPage
         }
 
         if ($isRevoked || $request->state === 'expired') {
-            return [$outcome, LayoutPartData::build()
-                ->asAction()
-                ->key('settings')
-                ->label('Return to Settings')
-                ->action(LayoutActionData::build()->href('/connections')->finish())
-                ->finish()];
+            return [
+                $outcome,
+                LayoutPartData::build()
+                    ->asAction()
+                    ->key('settings')
+                    ->label('Return to Settings')
+                    ->action(LayoutActionData::build()->href('/connections')->finish())
+                    ->finish(),
+            ];
         }
 
         return [$outcome];

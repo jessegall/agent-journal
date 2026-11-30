@@ -73,7 +73,12 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
      */
     public function nativeParts(): array
     {
-        return ['ConnectedProjectsPart.vue', 'FileLinesPart.vue', 'IntegrationConnectPart.vue', 'ProjectTreePart.vue'];
+        return [
+            'ConnectedProjectsPart.vue',
+            'FileLinesPart.vue',
+            'IntegrationConnectPart.vue',
+            'ProjectTreePart.vue',
+        ];
     }
 
     public function pages(): array

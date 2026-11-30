@@ -21,7 +21,10 @@ final readonly class DispatchPending implements DispatchAnswer
 
     public function fields(): array
     {
-        $fields = ['status' => 'waiting_for_owner_approval', 'dispatch_request_id' => $this->requestId];
+        $fields = [
+            'status' => 'waiting_for_owner_approval',
+            'dispatch_request_id' => $this->requestId,
+        ];
 
         if ($this->parentOwner->isGlobal()) {
             $fields['message'] = 'The subagent cannot send messages back to you.';

@@ -63,7 +63,12 @@ final readonly class ModuleSnapshot
             fn (string $path) => self::isCodePath($path, $scripts),
             ARRAY_FILTER_USE_KEY,
         );
-        $contents = [...$this->files, ...$wrapper];
+
+        $contents = [
+            ...$this->files,
+            ...$wrapper,
+        ];
+
         ksort($contents);
 
         return self::checked($this->definition->key, $contents);
@@ -100,7 +105,10 @@ final readonly class ModuleSnapshot
             $bytes += $before->size;
 
             if (count($contents) >= self::MOST_FILES || $bytes > self::MOST_BYTES) {
-                [$files, $bytes] = [self::MOST_FILES, self::MOST_BYTES];
+                [$files, $bytes] = [
+                    self::MOST_FILES,
+                    self::MOST_BYTES,
+                ];
 
                 throw IntegrationRefused::unreadable($folder->name(), "it is larger than {$files} files or {$bytes} bytes");
             }
@@ -150,6 +158,7 @@ final readonly class ModuleSnapshot
     {
         $manifest = $contents[ModuleLoader::MANIFEST]
             ?? throw IntegrationRefused::unreadable($folderName, 'its folder holds no '.ModuleLoader::MANIFEST.' file');
+
         $definition = IntegrationDefinition::fromPackage($manifest);
         $scripts = array_map(fn (ScriptDeclaration $script) => $script->path, $definition->scripts);
         $code = [];

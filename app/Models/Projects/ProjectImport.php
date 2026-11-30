@@ -319,6 +319,7 @@ final class ProjectImport extends JournalModel implements ReadableModel
     {
         $import = self::query()->whereKey($id)->ready()->with('host')
             ->firstOr(StartRefused::throwing()->importHostUnavailable());
+
         $import->assertReadyForStart($placement);
 
         $host = $import->host;
@@ -414,6 +415,7 @@ final class ProjectImport extends JournalModel implements ReadableModel
         }
 
         $pattern = '%'.TextSearch::literal($search).'%';
+
         $query->where(fn (Builder $labels) => $labels
             ->whereLike('label', $pattern, caseSensitive: false)
             ->orWhereRelation('project', 'label', 'ilike', $pattern)

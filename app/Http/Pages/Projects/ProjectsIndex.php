@@ -76,12 +76,18 @@ final readonly class ProjectsIndex extends ProjectsPage
         $place = $this->placeField($places->locations);
         $assigned = Agent::findListedInProject($project->id, $assignedPage);
         $others = Agent::findListedOutsideProject($project->id, $otherPage);
-        $agents = [...$assigned->items(), ...$others->items()];
+
+        $agents = [
+            ...$assigned->items(),
+            ...$others->items(),
+        ];
+
         $changes = AgentProjectChange::findLatestOfAgents(array_map(fn (Agent $agent) => $agent->id, $agents));
 
         $assignedRows = array_map(fn (Agent $agent) => $this->agentRow($agent, $changes[$agent->id] ?? null)
             ->control($this->form($agent, $changes[$agent->id] ?? null, $project))
             ->finish(), $assigned->items());
+
         $otherRows = $place === null ? [] : array_map(
             fn (Agent $agent) => $this->agentRow($agent, $changes[$agent->id] ?? null)
                 ->control($this->form($agent, $changes[$agent->id] ?? null, $project, $place))
@@ -145,7 +151,11 @@ final readonly class ProjectsIndex extends ProjectsPage
 
         $parts = $paging->parts();
 
-        return $parts === [] ? [] : [LayoutPartData::build()
+        if ($parts === []) {
+            return [];
+        }
+
+        return [LayoutPartData::build()
             ->asBox()
             ->key($parameter)
             ->style('row')
@@ -190,9 +200,11 @@ final readonly class ProjectsIndex extends ProjectsPage
     ): LayoutPartData {
         $assigning = $place !== null;
         $action = $assigning ? 'assign' : 'unassign';
+
         $question = $assigning
             ? "Assign {$agent->name} to {$project->label}?"
             : "Unassign {$agent->name} from {$project->label}?";
+
         $form = LayoutFormData::build()
             ->method(ActionMethod::Post)
             ->href(route("agents.project.{$action}", ['agent' => $agent->id], false))
@@ -205,7 +217,11 @@ final readonly class ProjectsIndex extends ProjectsPage
             ->confirmation($question.' '.self::CONSEQUENCES)
             ->finish();
 
-        $fields = $place === null ? [] : [$place, $this->allowWrites()];
+        $fields = $place === null ? [] : [
+            $place,
+            $this->allowWrites(),
+        ];
+
         $submit = LayoutPartData::build()
             ->asAction()
             ->key('submit')

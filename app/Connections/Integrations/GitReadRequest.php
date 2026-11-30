@@ -63,6 +63,10 @@ final readonly class GitReadRequest
     {
         $protocol = (string) $request->header('Git-Protocol', '');
 
-        return preg_match(self::PROTOCOL, $protocol) === 1 ? $protocol : '';
+        if (preg_match(self::PROTOCOL, $protocol) === 1) {
+            return $protocol;
+        }
+
+        return '';
     }
 }

@@ -77,7 +77,10 @@ final class GitTransferLease extends JournalModel implements ReadableModel
         $existing = self::findOfAttempt($import->id, $import->attempt);
 
         if ($existing !== null) {
-            return [$existing->rotate($token, $now), $token];
+            return [
+                $existing->rotate($token, $now),
+                $token,
+            ];
         }
 
         $lease = new self();
@@ -94,7 +97,10 @@ final class GitTransferLease extends JournalModel implements ReadableModel
         $lease->saveAndAssert();
         $lease->raise(new GitTransferLeaseChanged($lease->id, $import->id, false));
 
-        return [$lease, $token];
+        return [
+            $lease,
+            $token,
+        ];
     }
 
     // ----------[ Mutations ]----------

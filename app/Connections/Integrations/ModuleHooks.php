@@ -38,7 +38,13 @@ final readonly class ModuleHooks
                 continue;
             }
 
-            $parts = [$module->key(), $hook->script, $account->id, $account->generation];
+            $parts = [
+                $module->key(),
+                $hook->script,
+                $account->id,
+                $account->generation,
+            ];
+
             $key = hash('sha256', implode("\n", $parts));
 
             foreach (IntegrationHookRun::create($key, $module->key(), $hook->script, $account->id) as $run) {
@@ -58,6 +64,7 @@ final readonly class ModuleHooks
                 'account' => $account->id,
                 'instance' => $application->canonical_base,
             ]);
+
             $host = Host::findImportHost()->getOrThrow(
                 IntegrationRefused::field($run->module, '/hooks', 'no journal host is serving'),
             );
@@ -72,6 +79,7 @@ final readonly class ModuleHooks
             HostInstructionSource::keyed("module-hook:{$run->id}"),
             HostContainerRunsPayload::from(['runs' => [$payload]]),
         );
+
         $run->markSent();
     }
 }

@@ -23,8 +23,17 @@ final class SaveIntegrationApplicationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'clientId' => ['required', 'string', 'max:255', 'regex:/^[A-Za-z0-9._-]+$/'],
-            'clientSecret' => ['required', 'string', 'max:1024'],
+            'clientId' => [
+                'required',
+                'string',
+                'max:255',
+                'regex:/^[A-Za-z0-9._-]+$/',
+            ],
+            'clientSecret' => [
+                'required',
+                'string',
+                'max:1024',
+            ],
         ];
     }
 

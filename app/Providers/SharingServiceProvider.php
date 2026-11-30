@@ -39,12 +39,14 @@ final class SharingServiceProvider extends ServiceProvider
     {
         $this->app->bind(ShareStatusResolver::class, LiveShareStatus::class);
         $this->app->singleton(ShareGatewayRegistry::class);
+
         $this->app->singleton(GatewayDemands::class, function (): GatewayDemands {
             $demands = new GatewayDemands();
             $demands->register(new LiveShareDemand());
 
             return $demands;
         });
+
         $this->app->bind(SharePolicy::class, OwnerSharePolicy::class);
         $this->app->singleton(ShareRecordRegistry::class);
     }

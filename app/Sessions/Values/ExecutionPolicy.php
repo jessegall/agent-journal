@@ -56,7 +56,11 @@ final class ExecutionPolicy extends Data
      */
     public function chosenWorkspace(): Option
     {
-        return $this->workspace === null ? None::create() : new Some($this->workspace);
+        if ($this->workspace === null) {
+            return None::create();
+        }
+
+        return new Some($this->workspace);
     }
 
     /**

@@ -33,6 +33,12 @@ enum AttemptPhase: string
      */
     public static function ended(): array
     {
-        return [self::Completed, self::Refused, self::Cancelled, self::Expired, self::Uncertain];
+        return [
+            self::Completed,
+            self::Refused,
+            self::Cancelled,
+            self::Expired,
+            self::Uncertain,
+        ];
     }
 }

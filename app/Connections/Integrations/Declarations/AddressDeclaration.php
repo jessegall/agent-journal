@@ -35,6 +35,7 @@ final readonly class AddressDeclaration
     {
         $fields->onlyMembers(['defaultBase', 'hosted', 'selfHosted']);
         $hosted = self::addressesOf($fields, 'hosted', isAbsoluteAllowed: true);
+
         $selfHosted = $fields->has('selfHosted')
             ? self::addressesOf($fields, 'selfHosted', isAbsoluteAllowed: false)
             : [];

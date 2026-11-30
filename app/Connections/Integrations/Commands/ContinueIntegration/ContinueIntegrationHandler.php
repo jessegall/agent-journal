@@ -22,7 +22,10 @@ final readonly class ContinueIntegrationHandler implements CommandHandler
     {
         $attempt = ConnectAttempt::findLockedOfOwner($command->attemptId, $command->dispatchedBy());
 
-        $waiting = [AttemptPhase::Reserved, AttemptPhase::AwaitingRegistration];
+        $waiting = [
+            AttemptPhase::Reserved,
+            AttemptPhase::AwaitingRegistration,
+        ];
 
         if (! in_array($attempt->phase, $waiting, true)) {
             throw IntegrationAttemptRefused::notIn($attempt->phase, ...$waiting);

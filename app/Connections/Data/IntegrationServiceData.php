@@ -48,6 +48,7 @@ final class IntegrationServiceData extends Data
     ): self {
         $definition = $module->definition;
         $canConnect = $isCallbackReady && ! $module->isAwaitingApproval();
+
         $abilities = array_map(
             fn (string $capability) => (string) __("integrations.abilities.{$capability}"),
             $definition->capabilities,

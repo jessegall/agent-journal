@@ -59,7 +59,10 @@ final readonly class GrantBundle
      */
     public function __debugInfo(): array
     {
-        return ['accessToken' => '[hidden]', 'refreshToken' => '[hidden]'];
+        return [
+            'accessToken' => '[hidden]',
+            'refreshToken' => '[hidden]',
+        ];
     }
 
     /**

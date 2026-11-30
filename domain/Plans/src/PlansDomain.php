@@ -249,7 +249,10 @@ final class PlansDomain extends Domain implements
      */
     public function nativeParts(): array
     {
-        return ['PhaseTasksPart.vue', 'PlanWindow.vue'];
+        return [
+            'PhaseTasksPart.vue',
+            'PlanWindow.vue',
+        ];
     }
 
     public function pages(): array

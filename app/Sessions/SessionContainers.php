@@ -70,11 +70,13 @@ final readonly class SessionContainers
         );
 
         $frozen = $policy->execution->chosenWorkspace();
+
         $workspace = $frozen->map(fn (FrozenWorkspace $workspace) => SessionWorkspace::ofFrozen(
             $workspace,
             $runtime->session->agent_id,
             $policy->access->changesFiles(),
         ));
+
         $needsWritableWorktree = $workspace->filter(
             fn (SessionWorkspace $workspace) => $workspace->isWorktree() && $workspace->isWritable,
         )->isDefined();

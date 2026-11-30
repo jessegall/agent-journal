@@ -48,6 +48,7 @@ final readonly class IntegrationRefresh
         $claimId = strtolower((string) Str::ulid());
 
         $deadline = $now->addSeconds(self::CLAIM_SECONDS);
+
         $claimed = $this->locked(
             $account,
             fn (IntegrationAccount $row) => $row->claimRefresh($claimId, $now, $deadline),
@@ -99,6 +100,7 @@ final readonly class IntegrationRefresh
             fn () => $change(IntegrationAccount::findLockedById($account->id)),
             TransactionOptions::isolated(TransactionIsolation::ReadCommitted),
         );
+
         $account->refresh();
 
         return $answer;
@@ -114,6 +116,7 @@ final readonly class IntegrationRefresh
         $previous = (string) $account->secret_ref;
         $reference = 'grant-'.strtolower((string) Str::ulid());
         $this->secrets->stage($reference, $application->id, $account->generation + 1, $fresh);
+
         $expiresAt = $fresh->expiresAt > 0
             ? CarbonImmutable::createFromTimestamp($fresh->expiresAt)
             : $now->addYears(10);

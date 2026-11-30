@@ -49,6 +49,11 @@
         "designHash": "b5e2d2e6cd18e944e32ce7b07a27321547d4c636ca84e7875963b06c5336b6c7",
         "differencesLeft": 9448
     },
+    "integrations": {
+        "ranAt": "2026-11-29T21:52:18.606Z",
+        "designHash": "36016c1990d2e9d3d48774229272e0fb9b3c862fdeaf12faf005ebdbebd5fa39",
+        "differencesLeft": 59
+    },
     "plans-header": {
         "ranAt": "2026-11-24T04:53:51.127Z",
         "designHash": "b5e2d2e6cd18e944e32ce7b07a27321547d4c636ca84e7875963b06c5336b6c7",

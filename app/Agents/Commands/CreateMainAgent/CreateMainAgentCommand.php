@@ -38,8 +38,10 @@ final readonly class CreateMainAgentCommand extends Command implements ProjectCo
 
     public function owner(): ProjectOwner
     {
-        return $this->workspace instanceof NoProject
-            ? ProjectOwner::global()
-            : ProjectOwner::ofProject($this->workspace->projectId);
+        if ($this->workspace instanceof NoProject) {
+            return ProjectOwner::global();
+        }
+
+        return ProjectOwner::ofProject($this->workspace->projectId);
     }
 }

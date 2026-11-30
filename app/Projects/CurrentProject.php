@@ -150,9 +150,11 @@ final class CurrentProject implements CurrentProjectContract
     {
         $owner = $this->projectOf($agentId);
 
-        return $owner->isGlobal()
-            ? ProjectSelection::forUnassignedAgent($agentId)
-            : ProjectSelection::reachableFrom($owner);
+        if ($owner->isGlobal()) {
+            return ProjectSelection::forUnassignedAgent($agentId);
+        }
+
+        return ProjectSelection::reachableFrom($owner);
     }
 
     private function projectOf(string $agentId): ProjectOwner

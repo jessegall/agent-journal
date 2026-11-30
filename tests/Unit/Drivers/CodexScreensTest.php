@@ -97,6 +97,53 @@ final class CodexScreensTest extends TestCase
         $this->journal->assertResult(ScreenType::PromptReady, $this->readingOf($wrapped)->type);
     }
 
+    public function test_an_empty_composer_under_codexs_working_line_does_not_read_as_ready(): void
+    {
+        // As Codex 0.172.0 draws a turn at work: its composer stays open under the line that offers to interrupt.
+        $working = $this->frame([
+            '› Check your pending journal work.',
+            '',
+            '• Starting MCP servers (1/3): codex_apps, journal (0s • esc to interrupt)',
+            '',
+            '› Ask Codex to do anything',
+            '',
+            '  ← for agents · ? for shortcuts',
+        ], 300, cursorRow: 4, cursorColumn: 2);
+
+        $hook = $this->frame([
+            '› Check your pending journal work.',
+            '',
+            '· Running hook · Check your pending journal work.',
+            '',
+            '› Ask Codex to do anything',
+            '',
+            '  ← for agents · ? for shortcuts',
+        ], 300, cursorRow: 4, cursorColumn: 2);
+
+        $this->journal->assertResult(
+            [ScreenType::Unknown, ScreenType::Unknown],
+            [$this->readingOf($working)->type, $this->readingOf($hook)->type],
+        );
+    }
+
+    public function test_a_pause_in_a_streamed_answer_does_not_hold_the_composer_still(): void
+    {
+        // As the recording caught it: mid-answer Codex draws no working line, and its stream pauses about 500 ms.
+        $rows = [
+            '› Check your pending journal work.',
+            '',
+            '• I’ll',
+            '',
+            '› Ask Codex to do anything',
+            '',
+            '  ← for agents · ? for shortcuts',
+        ];
+        $pause = $this->readingOf($this->frame($rows, 500, cursorRow: 4, cursorColumn: 2));
+        $done = $this->readingOf($this->frame($rows, 1_600, cursorRow: 4, cursorColumn: 2));
+
+        $this->journal->assertResult([false, true], [$pause->isStill, $done->isStill]);
+    }
+
     private function readingOf(HostFramePayload $frame): ScreenReading
     {
         $layout = $this->journal->driverProfile(DefaultDrivers::CODEX)->layout();

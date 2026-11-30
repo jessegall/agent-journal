@@ -78,6 +78,7 @@ final class CoreSettings implements SettingsDefinition
             [$this->remoteProjects],
             'Let projects on other computers connect to this journal.',
         );
+
         $this->tunnelAddress = StringSetting::make(
             key: 'tunnel_address',
             label: 'Address',
@@ -85,6 +86,7 @@ final class CoreSettings implements SettingsDefinition
             maximumLength: 255,
             description: 'The public https address services return to: your own, or the one your gateway serves.',
         );
+
         $this->tunnelGateway = StringSetting::make(
             key: 'tunnel_gateway',
             label: 'Gateway',
@@ -92,12 +94,14 @@ final class CoreSettings implements SettingsDefinition
             maximumLength: 255,
             description: 'The gateway configuration that opens a tunnel whenever a service needs to return here.',
         );
+
         $this->tunnelKeptOpen = BooleanSetting::make(
             key: 'tunnel_kept_open',
             label: 'Kept open',
             isDefault: false,
             description: 'Start keeps the gateway open until Stop; otherwise it opens only while a Connect needs it.',
         );
+
         $this->tunnel = SettingGroup::make(
             'tunnel',
             'Tunnel',

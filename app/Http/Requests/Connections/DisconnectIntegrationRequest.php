@@ -18,7 +18,11 @@ final class DisconnectIntegrationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'generation' => ['required', 'integer', 'min:1'],
+            'generation' => [
+                'required',
+                'integer',
+                'min:1',
+            ],
         ];
     }
 

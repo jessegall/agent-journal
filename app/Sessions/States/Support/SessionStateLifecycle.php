@@ -57,6 +57,7 @@ final readonly class SessionStateLifecycle
         $this->transaction->assertOpen($target);
 
         $start = new SessionStart($target);
+
         $base = array_map(
             fn (string $baseState, int $place) => $this->baseFrameOf(
                 $this->states->makeAs($baseState, $start),
@@ -90,6 +91,7 @@ final readonly class SessionStateLifecycle
 
         $previous = AgentStackRow::findLastClosedBefore($target, $conversationId)
             ->map(fn (AgentStackRow $row) => $row->frames->all());
+
         $carriedFrames = [];
 
         foreach ($previous->getOrElse([]) as $record) {

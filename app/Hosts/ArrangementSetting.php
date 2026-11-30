@@ -99,9 +99,11 @@ final readonly class ArrangementSetting
 
     public function scratchFolderDescription(): string
     {
-        return $this->arrangement->isContained()
-            ? 'Files in its scratch folder are lost when its container ends.'
-            : 'The agent keeps an empty folder of its own for its files.';
+        if ($this->arrangement->isContained()) {
+            return 'Files in its scratch folder are lost when its container ends.';
+        }
+
+        return 'The agent keeps an empty folder of its own for its files.';
     }
 
     /**

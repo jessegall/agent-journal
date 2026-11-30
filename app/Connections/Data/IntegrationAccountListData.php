@@ -32,10 +32,12 @@ final class IntegrationAccountListData extends Data
     public static function fromPage(CursorPaginator $page): self
     {
         $accounts = $page->items();
+
         $applications = IntegrationApplication::query()
             ->whereKey(array_map(fn (IntegrationAccount $account) => $account->application_id, $accounts))
             ->get()
             ->keyBy('id');
+
         $rows = array_map(
             fn (IntegrationAccount $account) => IntegrationAccountData::fromAccount(
                 $account,

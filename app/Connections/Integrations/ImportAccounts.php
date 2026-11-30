@@ -37,7 +37,10 @@ final readonly class ImportAccounts
         $application = $this->usableApplicationOf($account);
         $instance = InstanceBase::fromHttps($application->canonical_base);
 
-        return [new AccountImport($this->bindingOf($account, $application)), $instance->repositoryAt($repository)];
+        return [
+            new AccountImport($this->bindingOf($account, $application)),
+            $instance->repositoryAt($repository),
+        ];
     }
 
     /**
@@ -48,6 +51,7 @@ final readonly class ImportAccounts
     public function eligibleOf(ActorReference $owner): array
     {
         $rows = IntegrationAccountListData::fromPage(IntegrationAccount::findPageOf($owner, null))->rows;
+
         $isEligible = fn (IntegrationAccountData $row) => $row->status === IntegrationAccountStatus::Active
             && $this->registry->get($row->provider)->offers(self::CAPABILITY);
 

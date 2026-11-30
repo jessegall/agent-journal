@@ -33,8 +33,16 @@ abstract class AgentProjectRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'seenRevision' => ['required', 'integer', 'min:0'],
-            'seenChange' => ['required', 'string', 'regex:/\A(?:none|'.WorkspacePlace::ULID_PATTERN.')\z/'],
+            'seenRevision' => [
+                'required',
+                'integer',
+                'min:0',
+            ],
+            'seenChange' => [
+                'required',
+                'string',
+                'regex:/\A(?:none|'.WorkspacePlace::ULID_PATTERN.')\z/',
+            ],
             'actor' => ['prohibited'],
         ];
     }
@@ -46,6 +54,10 @@ abstract class AgentProjectRequest extends FormRequest
     {
         $key = $this->string('seenChange')->lower()->toString();
 
-        return $key === 'none' ? null : $key;
+        if ($key === 'none') {
+            return null;
+        }
+
+        return $key;
     }
 }

@@ -73,6 +73,7 @@ final readonly class CodexArguments extends ArgumentBuilder
     {
         $server = ($start->journalServer ?? throw ProfileRefused::unresolvedSetting('no journal MCP server'))
             ->resolved();
+
         $settings = [
             'command' => self::toml($server->command),
             'args' => self::toml($server->arguments()),
@@ -82,7 +83,10 @@ final readonly class CodexArguments extends ArgumentBuilder
         ];
 
         return array_merge(...array_map(
-            fn (string $key, string|int $value) => ['-c', "mcp_servers.journal.{$key}={$value}"],
+            fn (string $key, string|int $value) => [
+                '-c',
+                "mcp_servers.journal.{$key}={$value}",
+            ],
             array_keys($settings),
             $settings,
         ));

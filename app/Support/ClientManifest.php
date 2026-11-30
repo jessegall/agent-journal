@@ -130,6 +130,7 @@ final readonly class ClientManifest
     {
         $login = CorePages::login();
         $guest = CorePages::loginOwner();
+
         $components = [
             $guest->presentationName($login->component, true) => $this->fromRoot(
                 $root,
