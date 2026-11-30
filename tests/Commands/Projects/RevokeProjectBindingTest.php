@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Projects;
 
+use App\Agents\AgentCreation;
 use App\Connections\Enums\BindingReadiness;
 use App\Connections\Enums\ConnectionAuditType;
 use App\Exceptions\CrossProjectEdge;
@@ -171,7 +172,7 @@ final class RevokeProjectBindingTest extends TestCase
         );
         $project = Project::query()->sole();
         $profile = Agent::query()->findOrFail($binding->main_agent_id)->profile_key;
-        $stranger = Agent::create(
+        $stranger = AgentCreation::create(
             'stranger',
             $profile,
             Environment::createForDefault(Project::create('other', 'Other'))->installation_workspace,

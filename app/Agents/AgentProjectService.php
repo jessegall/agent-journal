@@ -125,7 +125,7 @@ final readonly class AgentProjectService
         $released = $this->assignments->releaseUnjoinable($agent->assigneeIdentity(), $change->target_owner);
 
         if ($target instanceof ProjectWorkspace) {
-            $agent->assignWorkspace($target);
+            AgentCreation::assign($agent, $target);
         } else {
             $agent->unassignProject();
         }

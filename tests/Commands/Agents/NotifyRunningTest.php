@@ -6,6 +6,7 @@ namespace Tests\Commands\Agents;
 
 use App\Access\Values\OwnerAuthority;
 use App\Actors\Contracts\CurrentActorSetter;
+use App\Agents\AgentCreation;
 use App\Agents\Commands\NotifyRunning\NotifyRunningCommand;
 use App\Agents\Commands\OpenAgentRuntime\OpenAgentRuntimeCommand;
 use App\Agents\Drivers\Commands\NotifyStopped\NotifyStoppedCommand;
@@ -136,7 +137,7 @@ final class NotifyRunningTest extends TestCase
     ): array {
         $host = $this->enrollHost();
         $this->app->make(CurrentActorSetter::class)->set(ActorReference::forUser('owner'), new OwnerAuthority('test'));
-        $agent = Agent::create('Started agent '.Str::random(6), 'main-agent', $this->localWorkspace());
+        $agent = AgentCreation::create('Started agent '.Str::random(6), 'main-agent', $this->localWorkspace());
         $command = new OpenAgentRuntimeCommand(
             $agent->id,
             $host->hostId,

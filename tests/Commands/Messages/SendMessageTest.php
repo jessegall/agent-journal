@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Messages;
 
+use App\Agents\AgentCreation;
 use App\Agents\Enums\ActivityType;
 use App\Bus\Exceptions\CommandInputInvalid;
 use App\Events\Messages\MessageSent;
@@ -162,7 +163,7 @@ final class SendMessageTest extends TestCase
 
     public function test_a_sent_message_keeps_its_indentation(): void
     {
-        $agent = Agent::create('Chat builder', 'main-agent', $this->localWorkspace());
+        $agent = AgentCreation::create('Chat builder', 'main-agent', $this->localWorkspace());
         $this->session = $this->app->make(StartSessions::class)->start(
             $agent,
             TestSelections::of('claude-code'),

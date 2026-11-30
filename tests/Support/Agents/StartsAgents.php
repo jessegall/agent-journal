@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Agents;
 
 use App\Access\AccessSettings;
+use App\Agents\AgentCreation;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Enums\ConversationModeType;
@@ -153,7 +154,7 @@ trait StartsAgents
 
     private function newAgentContainerRequest(): StartRequest
     {
-        $agent = Agent::create('Builder', 'writing-helper', $this->localWorkspace());
+        $agent = AgentCreation::create('Builder', 'writing-helper', $this->localWorkspace());
 
         return new StartRequest(
             TestSelections::requestId(),

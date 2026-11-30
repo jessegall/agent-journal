@@ -8,6 +8,7 @@ use App\Access\Values\OwnerAuthority;
 use App\Accounts\AccountMaintenance;
 use App\Accounts\Exceptions\AccountUnavailable;
 use App\Actors\Contracts\CurrentActorSetter;
+use App\Agents\AgentCreation;
 use App\Agents\Commands\OpenAgentRuntime\OpenAgentRuntimeCommand;
 use App\Agents\Drivers\Commands\NotifyStopped\NotifyStoppedCommand;
 use App\Agents\Drivers\Enums\DriverType;
@@ -108,7 +109,7 @@ final class NotifyStoppedTest extends TestCase
     private function open(EnrolledHost $host): OpenedRuntime
     {
         $this->actAsOwner();
-        $agent = Agent::create('Held agent '.Str::random(6), 'main-agent', $this->localWorkspace());
+        $agent = AgentCreation::create('Held agent '.Str::random(6), 'main-agent', $this->localWorkspace());
         $command = new OpenAgentRuntimeCommand(
             $agent->id,
             $host->hostId,

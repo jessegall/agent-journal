@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Agents\AgentCreation;
 use App\Engine\Enums\NoSubject;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentStackRow;
@@ -34,7 +35,7 @@ trait BuildsTickingStacks
         string $plainType = 'test.plain',
         string $subjectValue = 'subject',
     ): AgentStackRow {
-        $agent = Agent::create('Ticking agent', 'main-agent', $this->localWorkspace());
+        $agent = AgentCreation::create('Ticking agent', 'main-agent', $this->localWorkspace());
         $session = $this->app->make(AgentSessions::class)->start(
             $agent,
             TestSelections::of(),

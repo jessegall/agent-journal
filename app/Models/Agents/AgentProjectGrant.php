@@ -59,7 +59,7 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
      */
     public static function create(Agent $agent, ProjectWorkspace $workspace, ProjectAccess $access): self
     {
-        $grant = self::findOfAgentIn($agent->id, $workspace->projectId) ?? new self();
+        $grant = self::findOneOfAgentIn($agent->id, $workspace->projectId) ?? new self();
         $grant->agent_id = $agent->id;
         $grant->project_id = $workspace->projectId;
         $grant->environment_id = $workspace->environmentId;
@@ -114,7 +114,19 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
             ->pluck('grants', 'agent_id')->map(fn ($count) => (int) $count)->all();
     }
 
-    public static function findOfAgentIn(string $agentId, string $projectId): self|null
+    /**
+     * The agent's grants in these projects, by project id; a project with none is off for it.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, self>
+     */
+    public static function findOfAgentIn(string $agentId, array $ids): array
+    {
+        return self::query()->ofAgent($agentId)->inProjects($ids)->limit(max(count($ids), 1))->get()
+            ->keyBy('project_id')->all();
+    }
+
+    public static function findOneOfAgentIn(string $agentId, string $projectId): self|null
     {
         return self::query()->ofAgent($agentId)->inProject($projectId)->first();
     }
@@ -145,6 +157,16 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
     protected function inProject(Builder $query, string $projectId): void
     {
         $query->where('project_id', $projectId);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function inProjects(Builder $query, array $ids): void
+    {
+        $query->whereIn('project_id', $ids);
     }
 
     /**

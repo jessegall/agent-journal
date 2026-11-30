@@ -6,6 +6,7 @@ namespace Tests\Commands\Profiles;
 
 use App\Access\AccessSettings;
 use App\Actors\Contracts\CurrentActorSetter;
+use App\Agents\AgentCreation;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Drivers\DefaultDrivers;
 use App\Agents\Drivers\Enums\DriverType;
@@ -24,7 +25,6 @@ use App\Hosts\Contracts\HostCapabilities;
 use App\Hosts\HostCapability;
 use App\Hosts\HostCapabilityQuery;
 use App\Models\Access\User;
-use App\Models\Agents\Agent;
 use App\Models\Profiles\Profile;
 use App\Models\Profiles\ProfileRevision;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
@@ -568,7 +568,7 @@ final class ActivateProfilesTest extends TestCase
 
     private function start(StartPolicy $policy): StartAgentCommand
     {
-        $actor = Agent::create('Editor', self::PROFILE, $this->localWorkspace());
+        $actor = AgentCreation::create('Editor', self::PROFILE, $this->localWorkspace());
 
         return new StartAgentCommand(new StartRequest(
             TestSelections::requestId(),
@@ -663,7 +663,7 @@ final class ActivateProfilesTest extends TestCase
 
     private function actUnder(string $profileKey, int $revision): void
     {
-        $agent = Agent::create('Helper', $profileKey, $this->localWorkspace());
+        $agent = AgentCreation::create('Helper', $profileKey, $this->localWorkspace());
         $this->app->forgetScopedInstances();
         $this->app->make(CurrentActorSetter::class)->set(
             ActorReference::forAgent($agent->id),

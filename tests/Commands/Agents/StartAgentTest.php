@@ -6,6 +6,7 @@ namespace Tests\Commands\Agents;
 
 use App\Accounts\Contracts\ActiveAccountReader;
 use App\Accounts\Exceptions\AccountUnavailable;
+use App\Agents\AgentCreation;
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
@@ -326,7 +327,7 @@ final class StartAgentTest extends TestCase
         $shop = Project::create('shop', 'Shop');
         $this->servingBindingOf($shop, 'First');
         $binding = $this->servingBindingOf($shop, 'Second');
-        $shopper = Agent::create('Shopper', 'read-only-helper', $binding->workspace(WorkspaceMode::Direct));
+        $shopper = AgentCreation::create('Shopper', 'read-only-helper', $binding->workspace(WorkspaceMode::Direct));
 
         $receipt = $this->start($this->mainStartOf($shopper->id));
 
@@ -339,7 +340,7 @@ final class StartAgentTest extends TestCase
         $shop = Project::create('shop', 'Shop');
         $this->servingBindingOf($shop, 'First');
         $binding = $this->servingBindingOf($shop, 'Second');
-        $shopper = Agent::create('Shopper', 'read-only-helper', $binding->workspace(WorkspaceMode::Direct));
+        $shopper = AgentCreation::create('Shopper', 'read-only-helper', $binding->workspace(WorkspaceMode::Direct));
         $binding->revoke();
 
         $this->assertThrows(
@@ -364,7 +365,7 @@ final class StartAgentTest extends TestCase
             ),
         );
         $commands = $this->app->make(CommandBus::class);
-        $actor = Agent::create('Builder', 'writing-helper', $this->localWorkspace());
+        $actor = AgentCreation::create('Builder', 'writing-helper', $this->localWorkspace());
 
         $refusals = [];
 
@@ -487,7 +488,7 @@ final class StartAgentTest extends TestCase
             $relay,
             $project,
             $environment,
-            Agent::create("{$name} main", 'main-agent', $workspace),
+            AgentCreation::create("{$name} main", 'main-agent', $workspace),
             new BindingFolder(
                 'root-'.bin2hex(random_bytes(4)),
                 "/Users/owner/{$name}",

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Agents;
 
+use App\Agents\AgentCreation;
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Enums\AgentProjectChangeStage;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
@@ -47,7 +48,7 @@ final class AgentWorkspaceTest extends TestCase
             WorkspaceMode::Worktree,
         );
 
-        $agent = Agent::create('Builder', 'writing-helper', $workspace);
+        $agent = AgentCreation::create('Builder', 'writing-helper', $workspace);
         $agent->preferDriverType(DriverType::Headless);
 
         $this->assertEquals($workspace, Agent::query()->findOrFail($agent->id)->currentWorkspace()->get());
@@ -60,7 +61,7 @@ final class AgentWorkspaceTest extends TestCase
 
         $this->expectException(QueryException::class);
 
-        Agent::create('Builder', 'writing-helper', new ProjectWorkspace(
+        AgentCreation::create('Builder', 'writing-helper', new ProjectWorkspace(
             $project->id,
             $elsewhere->id,
             ProjectSourceType::Installation,
@@ -71,7 +72,7 @@ final class AgentWorkspaceTest extends TestCase
 
     public function test_an_applied_workspace_advances_the_revision_and_withdrawal_leaves_it_unchanged(): void
     {
-        $agent = Agent::create('Independent', 'main-agent', new NoProject());
+        $agent = AgentCreation::create('Independent', 'main-agent', new NoProject());
         $workspace = $this->localWorkspace();
         $change = AgentProjectChange::create($agent, TestSelections::requestId(), $workspace, null);
         $change->cancel();
@@ -81,7 +82,7 @@ final class AgentWorkspaceTest extends TestCase
         $this->journal->assertRefused(AgentProjectChangeRefused::class, $change->markApplied(...));
 
         $applied = AgentProjectChange::create($agent, TestSelections::requestId(), $workspace, null);
-        $agent->assignWorkspace($workspace);
+        AgentCreation::assign($agent, $workspace);
         $applied->markApplied();
         $this->assertSame(1, $agent->project_revision);
         $this->assertEquals($workspace, $agent->currentWorkspace()->get());

@@ -6,12 +6,12 @@ namespace Tests\Commands\Projects;
 
 use App\Access\AccessSettings;
 use App\Actors\Contracts\CurrentActorSetter;
+use App\Agents\AgentCreation;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Hosts\Contracts\ProjectFiles;
 use App\Hosts\EnrolledHost;
 use App\Hosts\Protocol\HostInstructionType;
 use App\Models\Access\User;
-use App\Models\Agents\Agent;
 use App\Models\Hosts\HostInstruction;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Host;
@@ -176,7 +176,7 @@ final class RequestProjectReadTest extends TestCase
             Host::query()->findOrFail($host->hostId),
             $project,
             $environment,
-            Agent::create('Shop main agent', 'main-agent', $environment->installation_workspace),
+            AgentCreation::create('Shop main agent', 'main-agent', $environment->installation_workspace),
             new BindingFolder('root-'.Str::random(6), '/Users/owner/shop', 'Owner laptop', Str::random(16)),
         );
     }

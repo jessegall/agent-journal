@@ -35,10 +35,10 @@ final class FinishProjectImportTest extends TestCase
         $again = $this->finish($import, 1, ProjectCloneResult::Published);
 
         $read = ProjectImport::query()->findOrFail($import->id);
-        $main = Agent::query()->where('project_id', $first)->sole();
+        $main = Agent::query()->where('project_id', $first)->sole()->currentWorkspace()->get();
         $this->assertSame(
             [$first, $projects + 1, ProjectImportStatus::Ready, $read->environment_id, ProjectSourceType::Import],
-            [$again, Project::query()->count(), $read->status, $main->environment_id, $main->source_type],
+            [$again, Project::query()->count(), $read->status, $main->environmentId, $main->sourceType],
         );
     }
 

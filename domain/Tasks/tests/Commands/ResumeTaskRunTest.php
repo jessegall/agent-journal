@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
+use App\Agents\AgentCreation;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
-use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Records\AssignmentRecord;
 use App\Processes\Contracts\RunClaims;
@@ -134,7 +134,7 @@ final class ResumeTaskRunTest extends TestCase
     {
         return $this->app->make(StartSessions::class)
             ->start(
-                Agent::create($name, 'main-agent', $this->localWorkspace()),
+                AgentCreation::create($name, 'main-agent', $this->localWorkspace()),
                 TestSelections::of('claude-code'),
                 TestSelections::requestId(),
             )

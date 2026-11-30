@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Skills;
 
+use App\Agents\AgentCreation;
 use App\Bus\Contracts\CommandBus;
 use App\Events\Hooks\ContextStarted;
 use App\Events\Sessions\SessionOpened;
@@ -11,7 +12,6 @@ use App\Hooks\Enums\ContextStartType;
 use App\Hooks\ReminderContribution;
 use App\Listeners\AdmitStartSkills;
 use App\Listeners\NoticeSkillsChanged;
-use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Skills\SkillGeneration;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
@@ -130,7 +130,7 @@ final class NoticeSkillsChangedTest extends TestCase
      */
     private function handedSession(array $columns): AgentSession
     {
-        $agent = Agent::create('Writer', 'main-agent', $this->localWorkspace());
+        $agent = AgentCreation::create('Writer', 'main-agent', $this->localWorkspace());
         $session = new AgentSession()->forceFill([...TestSelections::sessionColumns(), ...$columns]);
         $session->agent_id = $agent->id;
         $session->status = SessionStatus::Active;

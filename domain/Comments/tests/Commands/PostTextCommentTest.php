@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Commands;
 
+use App\Agents\AgentCreation;
 use App\Bus\Contracts\CommandBus;
 use App\Exceptions\InvalidTextRange;
 use App\Exceptions\TargetHasNoText;
 use App\Hosts\EnrolledHost;
 use App\Models\Access\User;
-use App\Models\Agents\Agent;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Host;
 use App\Models\Projects\Project;
@@ -166,7 +166,7 @@ final class PostTextCommentTest extends TestCase
             $host,
             $project,
             $environment,
-            Agent::create('Shop main agent', 'main-agent', $environment->installation_workspace),
+            AgentCreation::create('Shop main agent', 'main-agent', $environment->installation_workspace),
             new BindingFolder('root-'.Str::random(6), '/Users/owner/shop', 'Owner laptop', Str::random(16)),
         );
 
@@ -201,7 +201,7 @@ final class PostTextCommentTest extends TestCase
             $host,
             $project,
             $environment,
-            Agent::create('Shop main agent', 'main-agent', $environment->installation_workspace),
+            AgentCreation::create('Shop main agent', 'main-agent', $environment->installation_workspace),
             new BindingFolder('root-'.Str::random(6), '/Users/owner/shop', 'Owner laptop', Str::random(16)),
         );
 

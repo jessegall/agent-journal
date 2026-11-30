@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Accounts\Contracts\AccountStarts;
+use App\Agents\AgentCreation;
 use App\Agents\Commands\StartProfileMain\StartProfileMainCommand;
 use App\Agents\Commands\StartSwitchReplacement\StartSwitchReplacementCommand;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
@@ -94,7 +95,7 @@ final class StartSwitchReplacementTest extends TestCase
      */
     private function stoppedSwitch(ChosenAccount $account): DriverSwitch
     {
-        $this->main = Agent::create('Switched main '.Str::random(4), 'journal-main', $this->localWorkspace());
+        $this->main = AgentCreation::create('Switched main '.Str::random(4), 'journal-main', $this->localWorkspace());
         $session = AgentSession::query()->findOrFail($this->start('default', null)->sessionId);
         $this->endSession($session);
         $switch = DriverSwitch::create(

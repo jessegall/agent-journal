@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Middleware;
 
+use App\Agents\AgentCreation;
 use App\CommandMiddleware\SaveStartReceipt;
 use App\Exceptions\ImageUnverified;
 use App\Exceptions\StartRefusalReplayed;
 use App\Exceptions\StartRequestConflict;
-use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Sessions\SessionRequest;
 use App\Sessions\Contracts\SessionRequestResolver;
@@ -167,7 +167,7 @@ final class SaveStartReceiptTest extends TestCase
             [StartDisposition::Refused, StartRefusalType::ImageUnverified->value, null],
             [$receipt->disposition, $receipt->refusalReason, $receipt->sessionId],
         );
-        $reader = Agent::create('Reader', 'writing-helper', $this->localWorkspace());
+        $reader = AgentCreation::create('Reader', 'writing-helper', $this->localWorkspace());
         $this->journal->actAsAgentIds($reader->id, TestSelections::requestId());
         $this->assertThrows(
             fn () => $this->app->make(SessionRequestResolver::class)->receipt($request->requestId),

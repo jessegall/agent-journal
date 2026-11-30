@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sessions;
 
+use App\Agents\AgentCreation;
 use App\Agents\Commands\OpenAgentRuntime\OpenAgentRuntimeCommand;
 use App\Agents\CredentialLookup;
 use App\Agents\Drivers\Enums\DriverType;
@@ -15,7 +16,6 @@ use App\Engine\Exceptions\EngineAccessRefused;
 use App\Engine\Ticks\ElapsedTime;
 use App\Events\Engine\EngineTicked;
 use App\Hosts\EnrolledHost;
-use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentStackRow;
 use App\Sessions\Commands\MarkSilentSessions\MarkSilentSessionsCommand;
@@ -159,7 +159,7 @@ final class MarkSilentSessionsTest extends TestCase
     private function secondRuntimeOn(EnrolledHost $host): OpenedRuntime
     {
         return $this->asOwner(new OpenAgentRuntimeCommand(
-            Agent::create('Second agent', 'main-agent', $this->localWorkspace())->id,
+            AgentCreation::create('Second agent', 'main-agent', $this->localWorkspace())->id,
             $host->hostId,
             self::FOLDER,
             'claude-code',

@@ -9,6 +9,7 @@ use App\Accounts\Data\AccountNoticesData;
 use App\Accounts\Enums\AccountNoticeReason;
 use App\Accounts\Enums\CommandEntry;
 use App\Accounts\Exceptions\AccountUnavailable;
+use App\Agents\AgentCreation;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Enums\ConversationModeType;
@@ -91,7 +92,7 @@ final class RecordAccountNoticeTest extends TestCase
 
     public function test_a_start_refused_for_want_of_an_account_leaves_one_counted_notice(): void
     {
-        $agent = Agent::create('Waiting agent', 'read-only-helper', $this->localWorkspace());
+        $agent = AgentCreation::create('Waiting agent', 'read-only-helper', $this->localWorkspace());
         // A host that runs the driver is connected, so the start is refused only for want of an account.
         $this->serveEveryCombination();
 

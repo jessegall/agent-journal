@@ -7,6 +7,7 @@ namespace Tests\Support\Seeding;
 use App\Access\AccessSettings;
 use App\Access\Commands\GrantEnvironmentAccess\GrantEnvironmentAccessCommand;
 use App\Accounts\Enums\CommandEntry;
+use App\Agents\AgentCreation;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Agents\Drivers\Contracts\DriverCompatibilities;
 use App\Bus\EventUnitLifecycle;
@@ -329,7 +330,7 @@ final class TestJournal
     ): self {
         $name = trim($name);
         $this->assertNameFree($name);
-        $agent = Agent::create($name, $profile, $this->workspaceIn($project));
+        $agent = AgentCreation::create($name, $profile, $this->workspaceIn($project));
         $this->inboxes->personal(ActorReference::of($agent));
         $this->agents[$name] = $agent;
         $this->startNames[$name] = [];

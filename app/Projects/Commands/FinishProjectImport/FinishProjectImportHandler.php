@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Commands\FinishProjectImport;
 
 use App\Actors\Contracts\PersonalInboxProvisioner;
+use App\Agents\AgentCreation;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Agents\Agent;
 use App\Models\Connections\GitTransferLease;
@@ -61,7 +62,7 @@ final readonly class FinishProjectImportHandler implements CommandHandler
         $environment = Environment::createForDefault($project);
         $import->finish($project, $environment);
 
-        $main = Agent::create("{$project->label} main agent", self::MAIN_AGENT_PROFILE, new ProjectWorkspace(
+        $main = AgentCreation::create("{$project->label} main agent", self::MAIN_AGENT_PROFILE, new ProjectWorkspace(
             $project->id,
             $environment->id,
             ProjectSourceType::Import,

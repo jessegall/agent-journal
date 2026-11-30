@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Mcp\Tools;
+
+use App\Actors\Contracts\CurrentActor;
+use App\Mcp\Attributes\VisibleToProfiles;
+use App\Mcp\Data\NextAction;
+use App\Mcp\Data\ToolResult;
+use App\Mcp\Enums\DiscoveryProfile;
+use App\Mcp\Support\Continuation;
+use App\Mcp\Support\Continuations;
+use App\Mcp\Support\ToolArguments;
+use App\Projects\ProjectCatalogue;
+use App\Support\IdListPage;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
+
+/**
+ * projects_list: every project of the installation's owner in id order, with the calling agent's access to each and
+ * which one it works in now; an agent with no project on lists them all the same.
+ */
+#[IsReadOnly]
+#[Name('projects_list')]
+#[VisibleToProfiles(
+    DiscoveryProfile::MainAgent,
+    DiscoveryProfile::ReadOnlySubagent,
+    DiscoveryProfile::WritingSubagent,
+)]
+#[Description('Every project of the owner, in id order, with your access to each (off, read_only or writable) and whether you work in it now: give after_id and limit (1 to 100, 20 unless given), or the continuation a result gave.')]
+final class ProjectsListTool extends JournalReadTool
+{
+    private const int DEFAULT_LIMIT = 20;
+
+    public function __construct(
+        private readonly CurrentActor $actors,
+        private readonly Continuations $continuations,
+        private readonly ProjectCatalogue $catalogue,
+    ) {}
+
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            'after_id' => $this->optionalRecordIdArgument($schema),
+            'limit' => $this->wholeNumberArgument($schema, IdListPage::LARGEST_LIMIT),
+            'continuation' => $schema->string(),
+        ];
+    }
+
+    protected function read(ToolArguments $arguments): ToolResult
+    {
+        $cursor = $arguments->continuation();
+
+        $filters = $cursor === null
+            ? [
+                'after_id' => $arguments->optionalText('after_id'),
+                'limit' => $arguments->positiveIntegerOr('limit', self::DEFAULT_LIMIT, IdListPage::LARGEST_LIMIT),
+            ]
+            : $this->continuations->open($cursor, $this->name(), 'projects')->filters;
+
+        $page = $this->catalogue->pageFor($this->actors->actor()->id, $filters['after_id'], $filters['limit']);
+
+        $nextActions = $page->nextAfterId === null ? [] : [new NextAction($this->name(), [
+            'continuation' => $this->continuations->issue(new Continuation(
+                $this->name(),
+                'projects',
+                ['after_id' => $page->nextAfterId, 'limit' => $filters['limit']],
+                0,
+            )),
+        ])];
+
+        return ToolResult::succeeded(['projects' => $page->projects], $nextActions);
+    }
+}

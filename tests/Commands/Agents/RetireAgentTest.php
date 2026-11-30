@@ -7,6 +7,7 @@ namespace Tests\Commands\Agents;
 use App\Access\AccessSettings;
 use App\Access\Values\OwnerAuthority;
 use App\Actors\Contracts\CurrentActorSetter;
+use App\Agents\AgentCreation;
 use App\Agents\Commands\OpenAgentRuntime\OpenAgentRuntimeCommand;
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Agents\CredentialLookup;
@@ -293,8 +294,8 @@ final class RetireAgentTest extends TestCase
         $this->createNotesTables();
         $this->owner = User::factory()->create();
         $this->app->instance(AccessSettings::class, new AccessSettings($this->owner->id));
-        $this->main = Agent::create('Main', 'main-agent', $this->localWorkspace());
-        $this->writer = Agent::create('Writer', 'read-only-helper', $this->localWorkspace());
+        $this->main = AgentCreation::create('Main', 'main-agent', $this->localWorkspace());
+        $this->writer = AgentCreation::create('Writer', 'read-only-helper', $this->localWorkspace());
 
         $noteId = strtolower((string) Str::ulid());
         AssignmentRecord::query()->insert(
@@ -446,7 +447,7 @@ final class RetireAgentTest extends TestCase
     private function open(EnrolledHost $host, DriverType $driverType = DriverType::Terminal): OpenedRuntime
     {
         $this->actAsOwner();
-        $agent = Agent::create('Held agent '.Str::random(6), 'main-agent', $this->localWorkspace());
+        $agent = AgentCreation::create('Held agent '.Str::random(6), 'main-agent', $this->localWorkspace());
         $command = new OpenAgentRuntimeCommand(
             $agent->id,
             $host->hostId,

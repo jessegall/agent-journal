@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Skills;
 
+use App\Agents\AgentCreation;
 use App\Bus\Contracts\CommandBus;
 use App\Events\Sessions\SessionOpened;
 use App\Exceptions\StartRefused;
 use App\Listeners\AdmitStartSkills;
-use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Skills\SkillGeneration;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
@@ -123,7 +123,7 @@ final class AdmitStartSkillsTest extends TestCase
      */
     private function handedSession(array $columns): AgentSession
     {
-        $agent = Agent::create('Reviewer', 'read-only-helper', $this->localWorkspace());
+        $agent = AgentCreation::create('Reviewer', 'read-only-helper', $this->localWorkspace());
         $session = new AgentSession()->forceFill($columns);
         $session->agent_id = $agent->id;
         $session->status = SessionStatus::Active;

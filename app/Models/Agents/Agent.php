@@ -22,7 +22,6 @@ use App\Events\Sessions\AgentProjectUnassigned;
 use App\Events\Sessions\AgentRetired;
 use App\Events\Sessions\AgentRuntimeAdopted;
 use App\Events\Sessions\AgentScratchHostKept;
-use App\Events\Sessions\AgentWorkspaceChosen;
 use App\Exceptions\ModelMissing;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
@@ -33,7 +32,6 @@ use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectScope;
 use App\Projects\Contracts\AgentPlacement;
 use App\Projects\Contracts\ProjectOwned;
-use App\Projects\Values\NoProject;
 use App\Projects\Values\ProjectWorkspace;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
@@ -109,9 +107,9 @@ final class Agent extends JournalModel implements
     // ----------[ Constructors ]----------
 
     /**
-     * A new agent with the chosen workspace or no project, and the profile it uses by default.
+     * A new agent with no project yet and the profile it uses by default; AgentCreation grants its workspace.
      */
-    public static function create(string $name, string $profileKey, ProjectWorkspace|NoProject $workspace): self
+    public static function create(string $name, string $profileKey): self
     {
         $agent = new self();
         $agent->name = $name;
@@ -119,7 +117,6 @@ final class Agent extends JournalModel implements
         $agent->project_revision = 0;
         $agent->workspace_revision = 0;
         $agent->saveAndAssert();
-        $agent->writeWorkspace($workspace);
 
         return $agent;
     }
@@ -127,15 +124,16 @@ final class Agent extends JournalModel implements
     // ----------[ Mutations ]----------
 
     /**
-     * Moves the agent to a different workspace and advances the project revision.
+     * Moves the agent to work under the grant of another project and advances the project revision.
      */
-    public function assignWorkspace(ProjectWorkspace $workspace): void
+    public function assignWorkspace(AgentProjectGrant $grant): void
     {
         $earlier = $this->projectOwner();
-        $this->writeWorkspace($workspace);
+        $this->project_id = $grant->project_id;
+        $this->current_grant_id = $grant->id;
         $this->project_revision++;
         $this->saveAndAssert();
-        $this->raise(new AgentProjectAssigned($this->id, $workspace->projectId, $earlier->key()));
+        $this->raise(new AgentProjectAssigned($this->id, $grant->project_id, $earlier->key()));
     }
 
     /**
@@ -144,7 +142,8 @@ final class Agent extends JournalModel implements
     public function unassignProject(): void
     {
         $earlier = $this->projectOwner()->projectId();
-        $this->writeWorkspace(new NoProject());
+        $this->project_id = null;
+        $this->current_grant_id = null;
         $this->project_revision++;
         $this->saveAndAssert();
         $this->raise(new AgentProjectUnassigned($this->id, $earlier));
@@ -159,20 +158,6 @@ final class Agent extends JournalModel implements
         $this->current_grant_id = $grant->id;
         $this->workspace_revision++;
         $this->saveAndAssert();
-    }
-
-    /**
-     * Chooses the workspace, which grants its project once the choice commits, or no project at all.
-     */
-    private function writeWorkspace(ProjectWorkspace|NoProject $workspace): void
-    {
-        $this->project_id = $workspace instanceof ProjectWorkspace ? $workspace->projectId : null;
-        $this->current_grant_id = null;
-        $this->saveAndAssert();
-
-        if ($workspace instanceof ProjectWorkspace) {
-            $this->raise(new AgentWorkspaceChosen($this->id, $workspace));
-        }
     }
 
     /**

@@ -17,7 +17,7 @@ final readonly class RevokeUnassignedGrant implements Listener
 {
     public function handle(AgentProjectUnassigned $event): void
     {
-        $grant = AgentProjectGrant::findOfAgentIn($event->agentId, $event->projectId);
+        $grant = AgentProjectGrant::findOneOfAgentIn($event->agentId, $event->projectId);
 
         if ($grant === null) {
             return;

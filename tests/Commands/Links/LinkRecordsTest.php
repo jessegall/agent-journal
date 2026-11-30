@@ -6,12 +6,12 @@ namespace Tests\Commands\Links;
 
 use App\Access\Values\OwnerAuthority;
 use App\Actors\Contracts\CurrentActorSetter;
+use App\Agents\AgentCreation;
 use App\Api\SignedCall;
 use App\Bus\Contracts\CommandBus;
 use App\Exceptions\CrossProjectEdge;
 use App\Exceptions\RecordUnavailable;
 use App\Links\Commands\LinkRecords\LinkRecordsCommand;
-use App\Models\Agents\Agent;
 use App\Models\Messages\Message;
 use App\Models\Projects\Environment;
 use App\Models\Records\Link;
@@ -225,7 +225,7 @@ final class LinkRecordsTest extends TestCase
 
         return $this->journal->inboxes()->post(
             $inbox,
-            Agent::create('Sender', 'main-agent', $this->localWorkspace()),
+            AgentCreation::create('Sender', 'main-agent', $this->localWorkspace()),
             "Private plan\nDetails.",
         );
     }

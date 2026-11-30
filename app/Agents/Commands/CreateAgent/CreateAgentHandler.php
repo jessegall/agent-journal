@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\CreateAgent;
 
 use App\Actors\Contracts\PersonalInboxProvisioner;
+use App\Agents\AgentCreation;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Agents\Agent;
 use App\Support\ActorReference;
@@ -18,7 +19,7 @@ final readonly class CreateAgentHandler implements CommandHandler
 
     public function handle(CreateAgentCommand $command): ActorReference
     {
-        $agent = Agent::create($command->name, $command->profileKey, $command->workspace);
+        $agent = AgentCreation::create($command->name, $command->profileKey, $command->workspace);
         $actor = ActorReference::of($agent);
         $this->desks->provision($actor, $agent->name);
 

@@ -7,6 +7,7 @@ namespace Tests\Commands\Agents;
 use App\Access\Values\OwnerAuthority;
 use App\Accounts\Exceptions\AccountWriterTaken;
 use App\Actors\Contracts\CurrentActorSetter;
+use App\Agents\AgentCreation;
 use App\Agents\Commands\DeliverAgent\DeliverAgentCommand;
 use App\Agents\Commands\OpenAgentRuntime\OpenAgentRuntimeCommand;
 use App\Agents\DriverCatalogue;
@@ -235,7 +236,7 @@ final class OpenAgentRuntimeTest extends TestCase
 
         $this->activateReviewer(['journal-plans']);
         $session = $this->sessionRow(
-            Agent::create('Reviewer', 'read-only-helper', $this->localWorkspace()),
+            AgentCreation::create('Reviewer', 'read-only-helper', $this->localWorkspace()),
             'claude-code',
             1,
         );
@@ -335,7 +336,7 @@ final class OpenAgentRuntimeTest extends TestCase
             new EnrollHostCommand('test host '.Str::random(6), [self::FOLDER], $arrangement),
         );
         $this->app->make(CurrentActorSetter::class)->set(ActorReference::forUser('owner'), new OwnerAuthority('test'));
-        $agent = Agent::create('Started agent '.Str::random(6), 'main-agent', $this->localWorkspace());
+        $agent = AgentCreation::create('Started agent '.Str::random(6), 'main-agent', $this->localWorkspace());
         [$build, $profile, $model] = $driver === 'codex'
             ? [
                 '0.172.0',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Agents;
 
+use App\Agents\AgentCreation;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Values\RuntimeIntent;
@@ -46,7 +47,7 @@ final readonly class TestStart
 
     public static function start(string $profileKey = 'main-agent'): self
     {
-        $agent = Agent::create('Test agent', $profileKey, TestProjects::localWorkspace());
+        $agent = AgentCreation::create('Test agent', $profileKey, TestProjects::localWorkspace());
         $sessions = Container::getInstance()->make(AgentSessions::class);
         $session = $sessions->start($agent, TestSelections::of(), TestSelections::requestId());
 

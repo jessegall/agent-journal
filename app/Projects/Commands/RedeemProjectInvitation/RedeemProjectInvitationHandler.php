@@ -6,6 +6,7 @@ namespace App\Projects\Commands\RedeemProjectInvitation;
 
 use App\Access\Contracts\JournalAdmission;
 use App\Actors\Contracts\PersonalInboxProvisioner;
+use App\Agents\AgentCreation;
 use App\Bus\Contracts\CommandHandler;
 use App\Connections\Enums\ConnectionAuditActor;
 use App\Connections\Enums\ConnectionAuditType;
@@ -71,7 +72,7 @@ final readonly class RedeemProjectInvitationHandler implements CommandHandler
         // written in this transaction.
         $bindingId = ProjectBinding::resolveNewId();
 
-        $mainAgent = Agent::create(
+        $mainAgent = AgentCreation::create(
             "{$project->label} main agent",
             self::MAIN_AGENT_PROFILE,
             new ProjectWorkspace(

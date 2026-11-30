@@ -121,6 +121,17 @@ final class Project extends JournalModel implements ReadableModel
         );
     }
 
+    /**
+     * A page of the installation owner's projects in id order, after this id: the catalogue every agent may list,
+     * whatever its own project.
+     *
+     * @return list<self>
+     */
+    public static function findCataloguePage(string|null $afterId, int $limit): array
+    {
+        return array_values(self::query()->inIdOrder()->afterId($afterId)->limit($limit)->get()->all());
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -143,5 +154,25 @@ final class Project extends JournalModel implements ReadableModel
     protected function withKey(Builder $query, string $key): void
     {
         $query->where('key', $key);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inIdOrder(Builder $query): void
+    {
+        $query->orderBy('id');
+    }
+
+    /**
+     * The projects after this id; all of them when no id is given.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function afterId(Builder $query, string|null $id): void
+    {
+        $query->when($id !== null, fn (Builder $after) => $after->where('id', '>', $id));
     }
 }
