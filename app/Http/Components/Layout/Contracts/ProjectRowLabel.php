@@ -18,4 +18,9 @@ interface ProjectRowLabel
      * @return list<Component>
      */
     public function partsFor(ProjectOwner $owner): array;
+
+    /**
+     * The words a row shows for the record's project: Global, the project's label under All projects, else none.
+     */
+    public function labelFor(ProjectOwner $owner): string|null;
 }

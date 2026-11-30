@@ -72,8 +72,7 @@ use Domain\Tasks\Http\Controllers\CreateTaskPageController;
 use Domain\Tasks\Http\Controllers\RemoveTaskWaitPageController;
 use Domain\Tasks\Http\Controllers\SkipTaskWaitPageController;
 use Domain\Tasks\Http\Controllers\StartTaskPageController;
-use Domain\Tasks\Http\Pages\Tasks\Index as TasksPageData;
-use Domain\Tasks\Http\Pages\Tasks\IndexBuilder as TasksPageBuilder;
+use Domain\Tasks\Http\Controllers\TasksController;
 use Domain\Tasks\Http\Pages\Tasks\Partials\TaskGraphPart;
 use Domain\Tasks\Http\Pages\Tasks\Partials\TaskLogsTab;
 use Domain\Tasks\Http\Pages\Tasks\Partials\TaskProofsTab;
@@ -185,9 +184,7 @@ final class TasksDomain extends Domain implements
                 ->key('list')
                 ->title('Tasks')
                 ->icon(Icon::Tasks)
-                ->pageType(TasksPageData::class)
-                ->pageBuilder(TasksPageBuilder::class)
-                ->declaredLayout()
+                ->controller(TasksController::class)
                 ->withWindow(TasksWindow::class, TasksWindowBuilder::class, 'TasksPane.vue')
                 ->finish()
                 ->onHome(25)

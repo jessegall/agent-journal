@@ -1,0 +1,124 @@
+<script setup lang="ts">
+import { Link, setLayoutProps } from '@inertiajs/vue3';
+import Button from '@library/Button';
+import CreationDialog from '@library/CreationDialog';
+import EmptyState from '@library/EmptyState';
+import ListPager from '@library/ListPager';
+import ListReaderLayout from '@library/ListReaderLayout';
+import ListRow from '@library/ListRow';
+import ListSearch from '@library/ListSearch';
+import PageHeader from '@library/PageHeader';
+import StateBadge from '@library/StateBadge';
+import { useListQuery } from '@library/useListQuery';
+import { createTask, task as taskRoute } from '@generated/routes/tasks';
+import type { TaskFiltersData, TasksPage } from '@generated/types/tasks';
+import { TASK_STATUS } from './partials/taskStatus';
+
+/**
+ * The tasks a page at a time, by search, state and holder; a task opens on its own page with the list beside it.
+ */
+const props = defineProps<{
+    filters: TasksPage['filters'];
+    tasks: NonNullable<TasksPage['tasks']>;
+    canDraft: TasksPage['canDraft'];
+}>();
+const { visit } = useListQuery();
+
+setLayoutProps({ title: 'Tasks' });
+
+const STATES = [
+    { value: 'open', label: 'Open' },
+    { value: 'done', label: 'Done' },
+    { value: '', label: 'All' },
+] as const;
+
+const FIELDS = [
+    { name: 'title', label: 'Title' },
+    { name: 'brief', label: 'Done when', multiline: true },
+] as const;
+
+function queryOf(filters: TaskFiltersData): Record<string, string | number> {
+    const query: Record<string, string | number> = {};
+    if (filters.state) query.state = filters.state;
+    if (filters.q) query.q = filters.q;
+    if (filters.page > 1) query.page = filters.page;
+    if (filters.holder !== 'any') query.holder = filters.holder;
+
+    return query;
+}
+
+const isFiltered = () => props.filters.state !== undefined || (props.filters.q ?? '') !== '';
+</script>
+
+<template>
+    <ListReaderLayout narrow-shows="list">
+        <template #top>
+            <PageHeader title="Tasks" :count="tasks.total">
+                <template #actions>
+                    <CreationDialog
+                        label="New task"
+                        title="New task"
+                        send-label="Create task"
+                        confirmation="Task created"
+                        :url="createTask.url()"
+                        :fields="FIELDS"
+                        :noun="canDraft ? 'task' : undefined"
+                        guided-way="Plan it with an agent"
+                    />
+                </template>
+            </PageHeader>
+            <ListSearch label="Search tasks" :words="filters.q ?? ''" @search="(words) => visit({ q: words, page: null })" />
+            <div class="flex gap-2 px-4 pb-2" data-task-states>
+                <template v-for="state in STATES" :key="state.value">
+                    <button
+                        type="button"
+                        class="rounded-full border border-line px-2.5 py-0.5 text-small aria-pressed:bg-chip"
+                        :aria-pressed="(filters.state ?? '') === state.value"
+                        @click="visit({ state: state.value, page: null })"
+                    >
+                        {{ state.label }}
+                    </button>
+                </template>
+            </div>
+        </template>
+        <template #list>
+            <template v-if="tasks.rows.length === 0 && isFiltered()">
+                <EmptyState title="No task matches these filters.">
+                    <Button size="small" @click="visit({ state: null, q: null, page: null })">Show all tasks</Button>
+                </EmptyState>
+            </template>
+            <template v-else-if="tasks.rows.length === 0">
+                <EmptyState
+                    title="No tasks yet"
+                    text="A task is one piece of work an agent takes on, from start until it is tested."
+                    icon="todos"
+                />
+            </template>
+            <template v-else>
+                <ul role="list" data-tasks>
+                    <template v-for="row in tasks.rows" :key="row.id">
+                        <li>
+                            <Link :href="taskRoute.url(row.number, { query: queryOf(filters) })" class="block" preserve-scroll>
+                                <ListRow opens :data-task-row="row.number">
+                                    <template #lead><span class="text-text-3">{{ row.number }}</span></template>
+                                    <template #title>{{ row.title }}</template>
+                                    <template #trail>
+                                        <template v-if="row.focusedBy">
+                                            <StateBadge :label="`In focus of ${row.focusedBy}`" tone="quiet" />
+                                        </template>
+                                        <template v-if="row.project"><StateBadge :label="row.project" tone="quiet" outlined /></template>
+                                        <StateBadge :label="TASK_STATUS[row.status].label" :tone="TASK_STATUS[row.status].tone" />
+                                    </template>
+                                </ListRow>
+                            </Link>
+                        </li>
+                    </template>
+                </ul>
+                <ListPager :page="tasks.page" :last-page="tasks.lastPage" />
+            </template>
+        </template>
+        <template #reader>
+            <EmptyState title="Nothing selected" />
+        </template>
+    </ListReaderLayout>
+</template>

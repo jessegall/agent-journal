@@ -39,19 +39,22 @@ final class ProjectRowLabel implements ProjectRowLabelContract
      */
     public function partsFor(ProjectOwner $owner): array
     {
+        $label = $this->labelFor($owner);
+
+        return $label === null ? [] : [LayoutText::build()->asBadge()->key(self::KEY)->text($label)->finish()];
+    }
+
+    public function labelFor(ProjectOwner $owner): string|null
+    {
         if ($owner->isGlobal()) {
-            return [LayoutText::build()->asBadge()->key(self::KEY)->text(self::GLOBAL_LABEL)->finish()];
+            return self::GLOBAL_LABEL;
         }
 
         if ($this->projects->selection()->type !== ProjectSelectionType::All) {
-            return [];
+            return null;
         }
 
-        return [LayoutText::build()
-            ->asBadge()
-            ->key(self::KEY)
-            ->text($this->labels()[$owner->projectId()])
-            ->finish()];
+        return $this->labels()[$owner->projectId()];
     }
 
     /**

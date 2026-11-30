@@ -16,7 +16,7 @@ const github: IntegrationServiceData = {
   label: "GitHub",
   defaultBase: "https://github.com",
   supportsSelfHosting: true,
-  permissions: [],
+  permissions: {},
   capabilities: [],
   abilities: ["Read your repositories"],
   isRegistrationReady: true,

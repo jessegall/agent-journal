@@ -82,6 +82,7 @@ Choose a file from Project.
 Choose a folder
 Choose a place
 Choose a profile to read it.
+Choose a project
 Choose a project to see its agents.
 Choose a source
 Choose a source:
@@ -756,6 +757,7 @@ warnings
 {{ data.name }} is too large to show whole; this is its start.
 {{ data.request.state }}: waiting because {{ data.request.pauseReason }}
 {{ failure }} Choose fewer lines, or comment on the lines instead of a quote.
+{{ guidedWay }} instead
 {{ name }} could not be read.
 {{ name }} is a Markdown file.
 {{ name }}'s chat
