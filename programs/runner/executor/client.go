@@ -22,6 +22,7 @@ var ErrRefused = errors.New("the executor refused the command")
 type Request struct {
 	Argv []string
 	Cwd  string
+	Env  []string
 	Tty  bool
 	Rows uint16
 	Cols uint16
@@ -62,7 +63,7 @@ func Dial(ctx context.Context, path string) (*Client, error) {
 // cancelled context closes the connection, which stops the command's whole group.
 func (client *Client) Run(ctx context.Context, request Request, streams Streams) (Exit, error) {
 	defer client.conn.Close()
-	if err := WriteFrame(client.conn, Frame{Type: FrameRequest, Argv: request.Argv, Cwd: request.Cwd,
+	if err := WriteFrame(client.conn, Frame{Type: FrameRequest, Argv: request.Argv, Cwd: request.Cwd, Env: request.Env,
 		Tty: request.Tty, Rows: request.Rows, Cols: request.Cols}); err != nil {
 		return Exit{}, err
 	}

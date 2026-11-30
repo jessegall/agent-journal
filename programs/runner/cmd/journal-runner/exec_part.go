@@ -6,6 +6,7 @@ import (
 	"flag"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 
 	"journal-runner/executor"
@@ -18,11 +19,13 @@ var relayedSignals = map[os.Signal]string{syscall.SIGINT: "INT", syscall.SIGTERM
 // its input, output and the signals it is sent pass through, and it ends with the part's exit code, or 128 and the
 // signal that ended it. The supervisor waits on this process, never on the executor's child.
 //
-//	journal-runner exec-part --socket <executor socket> --cwd <folder in the workspace> -- <argv...>
+//	journal-runner exec-part --socket <executor socket> --cwd <folder in the workspace> [--env NAME=VALUE ...] -- <argv...>
 func execPart(arguments []string) error {
 	flags := flag.NewFlagSet("exec-part", flag.ContinueOnError)
 	socket := flags.String("socket", "", "the container executor's socket")
 	cwd := flags.String("cwd", "", "the folder of the workspace the part runs in")
+	var set variables
+	flags.Var(&set, "env", "a variable the part's own line set, NAME=VALUE; repeat it for each")
 	if err := flags.Parse(arguments); err != nil {
 		return err
 	}
@@ -34,7 +37,7 @@ func execPart(arguments []string) error {
 	if err != nil {
 		return err
 	}
-	exit, err := client.Run(context.Background(), executor.Request{Argv: flags.Args(), Cwd: *cwd},
+	exit, err := client.Run(context.Background(), executor.Request{Argv: flags.Args(), Cwd: *cwd, Env: set},
 		executor.Streams{Stdin: os.Stdin, Stdout: os.Stdout, Stderr: os.Stderr, Signals: relaySignals()})
 	if err != nil {
 		return err
@@ -45,6 +48,16 @@ func execPart(arguments []string) error {
 	if exit.Code != 0 {
 		return exitCodeError{code: exit.Code}
 	}
+	return nil
+}
+
+// variables are the --env values in the order given.
+type variables []string
+
+func (set *variables) String() string { return strings.Join(*set, " ") }
+
+func (set *variables) Set(assignment string) error {
+	*set = append(*set, assignment)
 	return nil
 }
 

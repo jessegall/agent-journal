@@ -38,7 +38,7 @@ final readonly class SpawnPart implements Pipe
         }
 
         $process = SpawnedProcess::start(
-            ...$this->placed($queued->argv(), $queued->context->workingFolder),
+            ...$this->placed($queued->argv(), $queued->context->workingFolder, $queued->environment()),
             descriptors: $queued->descriptors(),
             environment: $queued->environment(),
         );
@@ -58,10 +58,13 @@ final readonly class SpawnPart implements Pipe
      * Where the part runs: here as it is, or, for a session in its own container, through the runner's relay to the
      * container's executor, which runs the argv in the workspace folder as the tools user.
      *
+     * The container's part takes only the variables its own line set or changed: the supervisor's own stay here.
+     *
      * @param  list<string>  $argv
+     * @param  array<string, string>  $environment
      * @return array{argv: list<string>, folder: string}
      */
-    private function placed(array $argv, string $folder): array
+    private function placed(array $argv, string $folder, array $environment): array
     {
         $socket = getenv(self::EXECUTOR_VARIABLE);
         $relay = getenv(self::RELAY_VARIABLE);
@@ -81,10 +84,28 @@ final readonly class SpawnPart implements Pipe
                 $socket,
                 '--cwd',
                 $folder,
+                ...$this->lineVariables($environment),
                 '--',
                 ...$argv,
             ],
             'folder' => '/',
         ];
+    }
+
+    /**
+     * The --env flags of each variable whose value the line set, not the one the supervisor started with.
+     *
+     * @param  array<string, string>  $environment
+     * @return list<string>
+     */
+    private function lineVariables(array $environment): array
+    {
+        $flags = [];
+
+        foreach (array_diff_assoc($environment, getenv()) as $name => $value) {
+            $flags = [...$flags, '--env', "{$name}={$value}"];
+        }
+
+        return $flags;
     }
 }

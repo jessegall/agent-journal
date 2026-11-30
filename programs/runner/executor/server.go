@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"syscall"
@@ -102,15 +103,25 @@ func (server Server) workingFolder(cwd string) (string, error) {
 }
 
 // environment is the fixed environment every command gets; nothing of the peer's is passed on.
-func (server Server) environment(tty bool) []string {
+func (server Server) environment(tty bool, set []string) []string {
 	environment := []string{"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
 		"HOME=" + server.Home, "LANG=C.UTF-8"}
 	if tty {
 		environment = append(environment, "TERM=xterm-256color")
 	}
 
+	// A variable the line set comes last, so it wins over the fixed one of its name, as a shell's assignment does.
+	for _, assignment := range set {
+		if variableAssignment.MatchString(assignment) {
+			environment = append(environment, assignment)
+		}
+	}
+
 	return environment
 }
+
+// variableAssignment is one NAME=VALUE with a name a shell accepts.
+var variableAssignment = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
 
 // run starts the command, streams it both ways and answers its exit; a peer that leaves stops the whole group.
 func (server Server) run(peer *peerConn, conn *net.UnixConn, request Frame, folder string) {
@@ -118,7 +129,7 @@ func (server Server) run(peer *peerConn, conn *net.UnixConn, request Frame, fold
 	defer server.parts.finished()
 	command := exec.Command(request.Argv[0], request.Argv[1:]...)
 	command.Dir = folder
-	command.Env = server.environment(request.Tty)
+	command.Env = server.environment(request.Tty, request.Env)
 	command.WaitDelay = time.Second
 
 	input, streams, err := server.start(command, request, peer)

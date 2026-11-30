@@ -34,8 +34,10 @@ var ErrFrameMalformed = errors.New("the frame is malformed")
 type Frame struct {
 	Type string `json:"type"`
 	// Argv is an admitted part's fixed argument list, run as it is with no shell.
-	Argv   []string `json:"argv,omitempty"`
-	Cwd    string   `json:"cwd,omitempty"`
+	Argv []string `json:"argv,omitempty"`
+	Cwd  string   `json:"cwd,omitempty"`
+	// Env is the variables the part's own line set, NAME=VALUE, over the executor's fixed environment.
+	Env    []string `json:"env,omitempty"`
 	Tty    bool     `json:"tty,omitempty"`
 	Rows   uint16   `json:"rows,omitempty"`
 	Cols   uint16   `json:"cols,omitempty"`
