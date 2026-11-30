@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Web;
 
 use App\CorePages;
-use App\Pages\LoginPage;
 use App\Web\Creation\PageFactory;
 use Illuminate\Http\Request;
 use Inertia\Response;
@@ -21,7 +20,7 @@ final readonly class LoginController
 
         return $this->inertia->render(CorePages::loginOwner()->presentationName($login->component, true), [
             'title' => 'Sign in',
-            'page' => fn () => $this->pages->create(LoginPage::class, $request)->layout(),
+            'page' => fn () => $this->pages->create($login->type, $request),
         ]);
     }
 }

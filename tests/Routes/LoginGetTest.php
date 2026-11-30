@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes;
 
 use App\CorePages;
-use App\Pages\LoginPage;
+use App\Http\Pages\Login\Show;
 use App\Support\ClientDeclarations;
 use App\Web\Creation\PageFactory;
 use Illuminate\Http\Request;
@@ -30,18 +30,18 @@ final class LoginGetTest extends GuardedRouteEntryTestCase
         $factory = $this->app->make(PageFactory::class);
         $this->assertSame($declaration->builder, $factory->builderFor($declaration->type));
         $visit = Request::create('/login?email=ignored');
-        $this->assertSame('', $this->signInInput($factory->create(LoginPage::class, $visit))['email']);
+        $this->assertSame('', $factory->create(Show::class, $visit)->body->props->email);
         $declarations = $this->app->make(ClientDeclarations::class);
 
         foreach ($declarations->pages() as $page) {
-            $this->assertNotSame(LoginPage::class, $page->surface->type);
+            $this->assertNotSame(Show::class, $page->surface->type);
         }
 
         $this->app['env'] = 'local';
         $this->app['config']->set('journal.web.local_sign_in.email', 'sample@example.test');
         $this->app['config']->set('journal.web.local_sign_in.password', 'local-test-password');
 
-        $this->assertSame('sample@example.test', $this->signInInput($factory->create(LoginPage::class, $visit))['email']);
+        $this->assertSame('sample@example.test', $factory->create(Show::class, $visit)->body->props->email);
     }
 
     public function test_a_guests_page_is_neither_encrypted_nor_cleared(): void
@@ -49,9 +49,9 @@ final class LoginGetTest extends GuardedRouteEntryTestCase
         $this->get(route('login'))->assertInertia(function (AssertableInertia $page): void {
             $page->component('layout/GuestLayout')
                 ->where('title', 'Sign in')
-                ->where('page.root.style', 'full')
-                ->where('page.root.children.0.native.component', 'web/SignInForm')
-                ->where('page.root.children.0.native.props.email', '');
+                ->where('page.renderer', 'login:pages/login/Show')
+                ->where('page.body.renderer', 'web:pages/login/partials/SignInForm')
+                ->where('page.body.props.email', '');
             $this->assertArrayNotHasKey('encryptHistory', $page->toArray());
             $this->assertArrayNotHasKey('clearHistory', $page->toArray());
         });
@@ -71,13 +71,4 @@ final class LoginGetTest extends GuardedRouteEntryTestCase
         return RouteCall::as(Caller::Guest);
     }
 
-    /**
-     * The values the sign-in form starts with, as its page hands them to it.
-     *
-     * @return array<string, mixed>
-     */
-    private function signInInput(LoginPage $page): array
-    {
-        return $page->layout()->root->children[0]->toArray()['native']['props'];
-    }
 }

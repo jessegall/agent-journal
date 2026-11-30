@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App;
 
-use App\Http\Pages\LoginPageBuilder;
+use App\Http\Pages\Login\Show;
+use App\Http\Pages\Login\ShowBuilder;
 use App\Navigation\Declarations\DomainClient;
 use App\Pages\ConnectionsPages;
-use App\Pages\LoginPage;
 use App\Pages\ProcessPages;
 use App\Pages\ProfilesPages;
 use App\Pages\ScriptsPages;
@@ -25,12 +25,12 @@ final class CorePages
 {
     public static function login(): SurfaceDefinition
     {
-        return new SurfaceDefinition(LoginPage::class, LoginPageBuilder::class, DomainClient::GUEST_LAYOUT);
+        return new SurfaceDefinition(Show::class, ShowBuilder::class, DomainClient::GUEST_LAYOUT);
     }
 
     public static function loginOwner(): DomainClient
     {
-        return DomainClient::declaring('Login', __NAMESPACE__, dirname(__DIR__).'/resources/js');
+        return DomainClient::declaring('Login', __NAMESPACE__, dirname(__DIR__).'/resources/js', types: [Show::class]);
     }
 
     /**

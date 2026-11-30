@@ -62,6 +62,7 @@ use App\Http\Pages\AskInbox\AskPageData;
 use App\Http\Pages\AskInboxPageBuilder;
 use App\Http\Pages\Home\HomePageData;
 use App\Http\Pages\HomePageBuilder;
+use App\Http\Pages\Login\Partials\SignInForm;
 use App\Http\Pages\RuntimeStatusPageBuilder;
 use App\Http\Pages\RuntimeStatusPageData;
 use App\Http\Pages\TerminalPageBuilder;
@@ -132,6 +133,7 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
             LoaderReplyData::class,
             LoaderStatus::class,
             LoginInput::class,
+            SignInForm::class,
             MarkTone::class,
             NavigationCountsData::class,
             NavigationData::class,
@@ -166,7 +168,6 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
             'AgentTerminalPart.vue',
             'HomeDeskPart.vue',
             'ReadReceipt.vue',
-            'SignInForm.vue',
             'RuntimeCard.vue',
             'RuntimeRefusal.vue',
         ];

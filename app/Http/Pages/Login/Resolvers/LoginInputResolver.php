@@ -2,17 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages;
+namespace App\Http\Pages\Login\Resolvers;
 
 use App\Accounts\Data\LoginInput;
-use App\Http\Pages\SignIn\SignInShow;
-use App\Pages\LoginPage;
-use App\Web\Creation\Contracts\PageBuilder;
+use App\Web\Contracts\PropertyResolver;
+use App\Web\Creation\SurfaceContext;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Http\Request;
 
-final readonly class LoginPageBuilder implements PageBuilder
+/** @implements PropertyResolver<LoginInput> */
+final readonly class LoginInputResolver implements PropertyResolver
 {
     public function __construct(
         private Application $app,
@@ -20,15 +19,12 @@ final readonly class LoginPageBuilder implements PageBuilder
         private string $localEmail,
         #[Config('journal.web.local_sign_in.password')]
         private string $localPassword,
-        private SignInShow $layout,
     ) {}
 
-    public function build(Request $visit): LoginPage
+    public function resolve(SurfaceContext $context): LoginInput
     {
-        $input = $this->app->isLocal()
+        return $this->app->isLocal()
             ? LoginInput::filledWith($this->localEmail, $this->localPassword)
             : LoginInput::blank();
-
-        return LoginPage::build()->shown($this->layout->of($input))->finish();
     }
 }
