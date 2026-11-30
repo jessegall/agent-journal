@@ -248,7 +248,8 @@ final class OpenBindingMainRuntimeTest extends TestCase
         $plan = $this->start($binding, [])->assertCreated()->json('plan');
 
         $conversationId = AgentRuntime::query()->sole()->conversation_id;
-        $settings = json_decode($plan['files'][0]['content'], true, flags: JSON_THROW_ON_ERROR);
+        $settingsFile = collect($plan['files'])->firstWhere('name', 'settings.json');
+        $settings = json_decode($settingsFile['content'], true, flags: JSON_THROW_ON_ERROR);
         $sealed = '{host:'.$this->journal->driverProfile(DefaultDrivers::CLAUDE_CODE)->executableHostName().'}';
         $this->assertSame(
             [$sealed, [
@@ -258,7 +259,7 @@ final class OpenBindingMainRuntimeTest extends TestCase
             [
                 $plan['argv'][0],
                 array_slice($plan['argv'], -2),
-                $plan['files'][0]['name'],
+                $settingsFile['name'],
                 $plan['folder'],
                 str_contains(json_encode($settings['hooks'], JSON_THROW_ON_ERROR), '{host:HOOK_COMMAND}'),
             ],
