@@ -157,6 +157,10 @@ services:
             - *development-binaries
             # The recording run's drafts, where the host adds the Docker daemon's calls while recording is on.
             - ./storage/recordings:/srv/journal/recordings
+            # The run supervisor of contained sessions is the checkout's own process:run, as the sign-in service's PHP
+            # is the checkout's; it never reads the journal's .env.
+            - .:/app
+            - /dev/null:/app/.env:ro
     accounts:
         image: journal-runner:build
         environment:

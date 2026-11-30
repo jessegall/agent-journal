@@ -5,10 +5,9 @@ package main
 import (
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"os"
-	"os/signal"
-	"syscall"
 
 	"journal-runner/executor"
 )
@@ -29,11 +28,9 @@ func main() {
 	fmt.Println(executor.ReadyLine)
 
 	server := executor.NewServer()
-	// The init sends SIGTERM when the container's program has ended: the executor drains, then ends.
-	draining := make(chan os.Signal, 1)
-	signal.Notify(draining, syscall.SIGTERM)
+	// The init closes the executor's input when the container's program has ended: the executor drains, then ends.
 	go func() {
-		<-draining
+		_, _ = io.Copy(io.Discard, os.Stdin)
 		server.Drain(listener, executor.DrainGrace)
 	}()
 	if err := server.Serve(listener); err != nil && !errors.Is(err, net.ErrClosed) {

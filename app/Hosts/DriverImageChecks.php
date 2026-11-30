@@ -12,22 +12,24 @@ use App\Hosts\Protocol\Payloads\HostContainerRunResultPayload;
 use Illuminate\Container\Attributes\Config;
 
 /**
- * The checks a built driver image passes before any start runs on it, as build.sh's protected start check: a command
- * through the shell bridge, started by journal-init, runs as the executor's user. A Codex image is also checked
- * through its driver user's login shell when its driver runs the model's commands there, as Codex does.
+ * The checks a built driver image passes before any start runs on it, as build.sh's protected start check: journal-init
+ * starts the executor as its own user, listening where the agent host reaches it. A Codex image is also checked for
+ * its driver user's login shell being the shell bridge, since Codex runs the model's commands there.
  */
 final readonly class DriverImageChecks
 {
     /**
-     * The executor's user, whom every command through the bridge must run as.
+     * The executor's user, who owns the socket every part of a supervised run reaches the container through.
      */
     public const string EXECUTOR_USER = '10002';
+
+    private const string EXECUTOR_SOCKET_OWNER = 'stat -c %u /run/journal-exec/exec.sock';
+
+    private const string LOGIN_SHELL_OF_DRIVER_USER = 'getent passwd 10001 | cut -d: -f7';
 
     private const string INIT = '/opt/journal/bin/journal-init';
 
     private const string BRIDGE = '/opt/journal/shell/bash';
-
-    private const string LOGIN_SHELL_OF_DRIVER_USER = 'exec "$(getent passwd 10001 | cut -d: -f7)" -c "id -u"';
 
     private const int OUTPUT_LIMIT = 256;
 
@@ -54,7 +56,7 @@ final readonly class DriverImageChecks
      */
     public function of(string $image, string $folder): array
     {
-        $checks = [$this->run($image, [self::BRIDGE, '-c', 'id -u'])];
+        $checks = [$this->run($image, ['/bin/sh', '-c', self::EXECUTOR_SOCKET_OWNER])];
 
         if ($this->profiles->ofFamily(basename($folder))->runsCommandsInLoginShell()) {
             $checks[] = $this->run($image, ['/bin/sh', '-c', self::LOGIN_SHELL_OF_DRIVER_USER]);
@@ -64,27 +66,32 @@ final readonly class DriverImageChecks
     }
 
     /**
-     * Whether the results are one passing result for each check: exit 0, in time, whole, and printing only the
-     * executor's user, with at most its trailing newline.
+     * Whether the results are one passing result for each check: exit 0, in time, whole, and printing only what the
+     * check expects, with at most its trailing newline: the executor's user, then the shell bridge.
      *
      * @param  list<HostContainerRunPayload>  $checks
      * @param  list<HostContainerRunResultPayload>  $results
      */
     public function pass(array $checks, array $results): bool
     {
+        $expected = array_slice([self::EXECUTOR_USER, self::BRIDGE], 0, count($checks));
+
         if (count($results) !== count($checks)) {
             return false;
         }
 
-        return array_all($results, $this->passes(...));
+        return array_all($results, fn (HostContainerRunResultPayload $result, int $index) => $this->passes(
+            $result,
+            $expected[$index],
+        ));
     }
 
-    private function passes(HostContainerRunResultPayload $result): bool
+    private function passes(HostContainerRunResultPayload $result, string $expected): bool
     {
         $printed = str_ends_with($result->stdout, "\n") ? substr($result->stdout, 0, -1) : $result->stdout;
         $isWhole = ! $result->isTimedOut && ! $result->isTruncated;
 
-        return $result->exitCode === 0 && $isWhole && $printed === self::EXECUTOR_USER;
+        return $result->exitCode === 0 && $isWhole && $printed === $expected;
     }
 
     /**

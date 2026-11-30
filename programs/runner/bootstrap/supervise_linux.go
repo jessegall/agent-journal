@@ -61,7 +61,14 @@ func supervise(layout Layout, program []string) (int, error) {
 		return 1, fmt.Errorf("making the executor's output pipe failed: %w", err)
 	}
 
-	executor, err := startChild(executorRole, nil, executorWriting)
+	// The executor's input stays open while the program lives; the init closes it when the program ends, so the
+	// executor drains: a closed pipe reaches it whatever user each runs as, where a signal would not.
+	drainReading, drainWriting, err := os.Pipe()
+	if err != nil {
+		return 1, fmt.Errorf("making the executor's drain pipe failed: %w", err)
+	}
+
+	executor, err := startChild(executorRole, nil, executorWriting, drainReading)
 	if err != nil {
 		return 1, err
 	}
@@ -70,7 +77,7 @@ func supervise(layout Layout, program []string) (int, error) {
 		return 1, err
 	}
 
-	client, err := startChild(programRole, program, nil)
+	client, err := startChild(programRole, program, nil, nil)
 	if err != nil {
 		return 1, err
 	}
@@ -79,16 +86,17 @@ func supervise(layout Layout, program []string) (int, error) {
 		return 1, fmt.Errorf("the init could not drop its own privileges: %w", err)
 	}
 
-	return reap(executor.Pid, client.Pid), nil
+	return reap(executor.Pid, client.Pid, drainWriting), nil
 }
 
 // startChild re-executes the init as a child of the role, with the standard streams and the environment it was given;
-// a child given the writing end of a pipe prints its standard output there, and the init closes its own copy.
-func startChild(role string, program []string, output *os.File) (*os.Process, error) {
+// a child given the writing end of a pipe prints its standard output there, a child given the reading end of one reads
+// its input from it, and the init closes its own copies.
+func startChild(role string, program []string, output *os.File, input *os.File) (*os.Process, error) {
 	child := exec.Command("/proc/self/exe", append([]string{childFlag, role}, program...)...)
 	child.Stdin, child.Stdout, child.Stderr = os.Stdin, os.Stdout, os.Stderr
-	if role == executorRole {
-		child.Stdin = nil
+	if input != nil {
+		child.Stdin = input
 	}
 	if output != nil {
 		child.Stdout = output
@@ -97,6 +105,9 @@ func startChild(role string, program []string, output *os.File) (*os.Process, er
 	err := child.Start()
 	if output != nil {
 		output.Close()
+	}
+	if input != nil {
+		input.Close()
 	}
 	if err != nil {
 		return nil, fmt.Errorf("starting the %s failed: %w", role, err)
@@ -136,9 +147,9 @@ func waitForExecutor(layout Layout, output *os.File) error {
 }
 
 // reap waits on every child, the orphans the container's processes leave included. When the program ends, the
-// executor is told to drain, so a run in custody finishes, and the init ends with the program's code once the executor
-// has ended; an executor that ends first ends the init with 1.
-func reap(executor, program int) int {
+// executor's drain pipe is closed, so a run in custody finishes, and the init ends with the program's code once the
+// executor has ended; an executor that ends first ends the init with 1.
+func reap(executor, program int, drain *os.File) int {
 	programCode := -1
 	for {
 		var status syscall.WaitStatus
@@ -153,7 +164,7 @@ func reap(executor, program int) int {
 		switch pid {
 		case program:
 			programCode = exitCodeOf(status)
-			_ = syscall.Kill(executor, syscall.SIGTERM)
+			_ = drain.Close()
 		case executor:
 			if programCode < 0 {
 				return 1

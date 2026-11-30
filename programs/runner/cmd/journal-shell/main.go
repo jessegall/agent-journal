@@ -35,11 +35,28 @@ func run() int {
 		return 2
 	}
 
+	// The driver wraps the line its tool call asked for; the bridge claims that line and answers the folder file.
+	wrapped := shellbridge.Unwrap(command)
+	writeFolderFile(wrapped.FolderFile, folder)
+
 	if socket := os.Getenv("JOURNAL_BRIDGE_SOCKET"); socket != "" {
-		return runAdmitted(socket, command, folder)
+		return runAdmitted(socket, wrapped.Line, folder)
 	}
 
-	return runContained(command, folder)
+	return runContained(wrapped.Line, folder)
+}
+
+// writeFolderFile answers the driver's wrapper where the line runs, as its own `pwd -P` would have: a supervised run
+// never moves the driver's shell, so that is the folder it was called in.
+func writeFolderFile(file string, folder string) {
+	if file == "" {
+		return
+	}
+	physical, err := filepath.EvalSymlinks(folder)
+	if err != nil {
+		physical = folder
+	}
+	_ = os.WriteFile(file, []byte(physical+"\n"), 0o600)
 }
 
 // runContained is the container's bridge: the agent host claims the admission reserved for this exact command and

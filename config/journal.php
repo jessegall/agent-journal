@@ -187,6 +187,12 @@ return [
         'development_binaries' => (string) env('AGENTS_DEVELOPMENT_PROGRAMS', ''),
 
         /*
+        | The journal's address on the installation's private network, where the contained agent host enrolls and its
+        | run supervisor reaches the journal; a start token may travel to it without HTTPS, as to this machine.
+        */
+        'private_journal_url' => (string) env('AGENTS_JOURNAL_URL', 'http://app:8000'),
+
+        /*
         |--------------------------------------------------------------------------
         | Session Journal URL
         |--------------------------------------------------------------------------
@@ -698,13 +704,14 @@ return [
         | Runner
         |--------------------------------------------------------------------------
         |
-        | Whether this host may run admitted command lines under the supervisor.
-        | Off until a host is set up for it; while off, every start refuses with
-        | runner-unavailable and nothing spawns.
+        | Whether this host may run admitted command lines under the supervisor,
+        | the only way any agent's line runs, contained or not. On unless a host
+        | is switched off; while off, every start refuses with runner-unavailable
+        | and nothing spawns.
         |
         */
 
-        'runner' => (bool) env('JOURNAL_PROCESS_RUNNER', false),
+        'runner' => (bool) env('JOURNAL_PROCESS_RUNNER', true),
 
         'minimum_free_bytes' => (int) env('JOURNAL_PROCESS_MINIMUM_FREE_BYTES', 104_857_600),
 

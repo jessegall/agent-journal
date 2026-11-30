@@ -21,18 +21,18 @@ final readonly class ForegroundAttachment
 
     public function __construct(private ProcessApi $processes, private RunCustodian $custodian) {}
 
-    public function report(FetchedAdmission $admission): CommandReport
+    public function report(string $runId): CommandReport
     {
-        $this->custodian->submit($admission->runId, $this->supervisorEntry($admission->runId));
-        $progress = $this->processes->readRunProgress($admission->runId);
+        $this->custodian->submit($runId, $this->supervisorEntry($runId));
+        $progress = $this->processes->readRunProgress($runId);
 
         if (! $progress->isTimed) {
-            return $this->custodian->awaitEnd($admission->runId)->report();
+            return $this->custodian->awaitEnd($runId)->report();
         }
 
-        return $this->custodian->awaitEndWithin($admission->runId, $progress->foregroundSecondsLeft)
+        return $this->custodian->awaitEndWithin($runId, $progress->foregroundSecondsLeft)
             ->map(fn (CustodianEnd $end) => $end->report())
-            ->getOrCall(fn () => $this->moveOn($admission->runId));
+            ->getOrCall(fn () => $this->moveOn($runId));
     }
 
     private function moveOn(string $runId): CommandReport

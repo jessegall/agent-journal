@@ -21,7 +21,10 @@ final readonly class SpawnPart implements Pipe
      */
     public const string EXECUTOR_VARIABLE = 'JOURNAL_EXECUTOR_SOCKET';
 
-    private const string RUNNER = '/usr/local/bin/journal-runner';
+    /**
+     * The runner whose exec-part relays a part to that executor: the one that started the supervisor.
+     */
+    public const string RELAY_VARIABLE = 'JOURNAL_EXECUTOR_RELAY';
 
     public function handle(SpawnablePart $toSpawn): object
     {
@@ -61,8 +64,9 @@ final readonly class SpawnPart implements Pipe
     private function placed(array $argv, string $folder): array
     {
         $socket = getenv(self::EXECUTOR_VARIABLE);
+        $relay = getenv(self::RELAY_VARIABLE);
 
-        if ($socket === false) {
+        if ($socket === false || $relay === false) {
             return [
                 'argv' => $argv,
                 'folder' => $folder,
@@ -71,7 +75,7 @@ final readonly class SpawnPart implements Pipe
 
         return [
             'argv' => [
-                self::RUNNER,
+                $relay,
                 'exec-part',
                 '--socket',
                 $socket,

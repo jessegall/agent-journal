@@ -111,7 +111,7 @@ final readonly class SessionContainers
         );
 
         return new SessionContainer($manifest->withDevelopmentBinaries($this->developmentBinaries)->preparedBy([
-            $this->runs->executorFolder($sessionId),
+            $this->runs->socketFolders($sessionId),
             ...$workspace->map(
                 fn (SessionWorkspace $workspace) => $this->workspacePreparations($rules, $workspace),
             )->getOrElse([]),

@@ -8,10 +8,12 @@ use App\Profiles\StartProfilePin;
 use App\Sessions\Contracts\SessionTokenSource as SessionTokenSourceContract;
 use App\Sessions\Exceptions\SessionTokenRefused;
 use App\Sessions\Exceptions\StartSettingMissing;
+use Illuminate\Container\Attributes\Config;
 
 /**
  * The start token read from JOURNAL_URL and JOURNAL_START_TOKEN in the driver's environment, refused when a
- * value is missing or a placeholder, or when the address leaves this machine without HTTPS.
+ * value is missing or a placeholder, or when the address leaves this machine and the installation's private network
+ * without HTTPS.
  */
 final readonly class SessionTokenSource implements SessionTokenSourceContract
 {
@@ -22,7 +24,11 @@ final readonly class SessionTokenSource implements SessionTokenSourceContract
         '[::1]',
     ];
 
-    public function __construct(private StartEnvironment $start) {}
+    public function __construct(
+        private StartEnvironment $start,
+        #[Config('journal.agents.private_journal_url')]
+        private string $privateJournalUrl,
+    ) {}
 
     /**
      * @throws StartSettingMissing
@@ -33,8 +39,10 @@ final readonly class SessionTokenSource implements SessionTokenSourceContract
         $journalUrl = rtrim($this->usable(AgentClientSettings::JOURNAL_URL), '/');
         $token = $this->usable(AgentClientSettings::START_TOKEN);
 
-        if (parse_url($journalUrl, PHP_URL_SCHEME) !== 'https'
-            && ! in_array(parse_url($journalUrl, PHP_URL_HOST), self::LOOPBACK_HOSTS, true)) {
+        $isPrivate = in_array(parse_url($journalUrl, PHP_URL_HOST), self::LOOPBACK_HOSTS, true)
+            || $journalUrl === rtrim($this->privateJournalUrl, '/');
+
+        if (parse_url($journalUrl, PHP_URL_SCHEME) !== 'https' && ! $isPrivate) {
             throw SessionTokenRefused::insecureUrl($journalUrl);
         }
 

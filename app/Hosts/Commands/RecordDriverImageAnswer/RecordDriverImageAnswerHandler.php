@@ -145,7 +145,7 @@ final readonly class RecordDriverImageAnswerHandler implements CommandHandler
             );
 
             $image->refuse(sprintf(
-                'a start check of the built image did not run its commands as the executor\'s user (%d checks, %d results: %s)',
+                'a start check of the built image failed: its executor or shell bridge is not in place (%d checks, %d results: %s)',
                 count($expected),
                 count($results),
                 substr(implode('; ', $printed), 0, self::OUTPUT_TAIL),

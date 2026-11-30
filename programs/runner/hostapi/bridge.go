@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 
 	"journal-runner/host"
 	"journal-runner/localsocket"
@@ -28,11 +29,10 @@ func (table *ProcessTable) listenBridge(held *heldProcess) (func(), error) {
 		return func() {}, nil
 	}
 	sessionFolder := filepath.Join(table.sessionsFolder, session)
-	// The host makes the bridge folder before the container binds it, which would otherwise make it as root.
-	if err := os.MkdirAll(filepath.Join(sessionFolder, "bridge"), 0o770); err != nil {
-		return func() {}, err
-	}
-	bridge, err := localsocket.Listen(filepath.Join(sessionFolder, "bridge", "bridge.sock"))
+	// A socket a crashed host left behind is replaced: this host owns the session's bridge from here.
+	bridgeSocket := filepath.Join(sessionFolder, "bridge", "bridge.sock")
+	_ = os.Remove(bridgeSocket)
+	bridge, err := localsocket.Listen(bridgeSocket)
 	if err != nil {
 		return func() {}, err
 	}
@@ -41,6 +41,7 @@ func (table *ProcessTable) listenBridge(held *heldProcess) (func(), error) {
 		_ = bridge.Close()
 		return func() {}, err
 	}
+	_ = os.Remove(custodianSocket)
 	custodian, err := localsocket.Listen(custodianSocket)
 	if err != nil {
 		_ = bridge.Close()
@@ -54,6 +55,7 @@ func (table *ProcessTable) listenBridge(held *heldProcess) (func(), error) {
 	go runworker.ServeBridge(bridge, runworker.NewReservations(), supervise(
 		filepath.Join(sessionFolder, "executor", "exec.sock"),
 		custodianSocket,
+		table.journalURL,
 	))
 	go func() {
 		<-held.exited
@@ -62,18 +64,24 @@ func (table *ProcessTable) listenBridge(held *heldProcess) (func(), error) {
 	return closeBoth, nil
 }
 
+// grantVariables are the start's own credentials the shell hands over; nothing else it sends reaches the supervisor.
+var grantVariables = []string{"JOURNAL_START_TOKEN=", "JOURNAL_PROFILE=", "JOURNAL_PROFILE_REVISION="}
+
 // supervise runs a claimed admission with the journal's console, with the start's grant the shell handed over and the
-// session's executor and custodian, and sends its output to the shell as it comes.
-func supervise(executorSocket string, custodianSocket string) runworker.AdmittedRunner {
+// session's executor and custodian, reaching the journal where this host does, and sends its output to the shell as
+// it comes.
+func supervise(executorSocket string, custodianSocket string, journalURL string) runworker.AdmittedRunner {
 	return func(admissionID string, grant []string, _ string, send func(runworker.BridgeReply)) int {
 		command := exec.Command(supervisorEntry[0], append(supervisorEntry[1:], admissionID)...)
 		command.Dir = "/app"
-		command.Env = append([]string{
+		command.Env = append(grantOf(grant),
 			"PATH=/usr/local/bin:/usr/bin:/bin",
 			"HOME=/tmp",
-			"JOURNAL_EXECUTOR_SOCKET=" + executorSocket,
-			"JOURNAL_RUN_CUSTODIAN=" + custodianSocket,
-		}, grant...)
+			"JOURNAL_URL="+journalURL,
+			"JOURNAL_EXECUTOR_SOCKET="+executorSocket,
+			"JOURNAL_EXECUTOR_RELAY="+relayProgram(),
+			"JOURNAL_RUN_CUSTODIAN="+custodianSocket,
+		)
 		command.Stdout = replyWriter{send: send, isError: false}
 		command.Stderr = replyWriter{send: send, isError: true}
 		err := command.Run()
@@ -103,6 +111,28 @@ func (writer replyWriter) Write(piece []byte) (int, error) {
 		writer.send(runworker.BridgeReply{Stdout: copied})
 	}
 	return len(piece), nil
+}
+
+// relayProgram is this runner itself, whose exec-part relays each part of a supervised run to the executor.
+func relayProgram() string {
+	self, err := os.Executable()
+	if err != nil {
+		return "journal-runner"
+	}
+	return self
+}
+
+// grantOf keeps the grant's own credentials of what the shell sent.
+func grantOf(sent []string) []string {
+	kept := []string{}
+	for _, variable := range sent {
+		for _, prefix := range grantVariables {
+			if strings.HasPrefix(variable, prefix) {
+				kept = append(kept, variable)
+			}
+		}
+	}
+	return kept
 }
 
 func sessionOf(container *host.ContainerManifest) string {

@@ -87,13 +87,13 @@ final readonly class HookShellAdmission implements HookDecider
         }
 
         // The driver runs its own line; the bridge's shell claims this reservation and runs only the admitted plan.
-        $reservation = new BridgeReservation(
-            $admission->runId(),
-            $input->command->source,
-            $context->workingFolder,
-            $dialect->value,
-            $input->hook->hookId,
-        );
+        $reservation = BridgeReservation::from([
+            'admissionId' => $admission->runId(),
+            'command' => $input->command->source,
+            'workingFolder' => $context->workingFolder,
+            'dialect' => $dialect->value,
+            'callId' => $input->hook->hookId,
+        ]);
 
         return $answer->replacedBy($this, Decision::allow(), $answer->stack)->withReservation($reservation);
     }

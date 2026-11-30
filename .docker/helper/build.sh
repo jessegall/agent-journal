@@ -114,13 +114,12 @@ check_agent_programs() {
     done < .docker/helper/checks/agent-programs.txt
 }
 
-# Under the protected init a command run through the shell bridge runs as the executor's user, which cannot read what
-# only the program's user may.
+# Under the protected init the executor listens as the tools user, which cannot read what only the program's user may.
 check_protected_start() {
     if ! run_in_image --user=0:0 --cap-drop=ALL --cap-add=SETUID --cap-add=SETGID --cap-add=SETPCAP \
         --tmpfs=/run/journal-exec:uid=10002,gid=10001,mode=0750,size=1m /opt/journal/bin/journal-init -- \
-        /opt/journal/shell/bash -c 'id -u' | grep -qx 10002; then
-        echo "The agent image's protected start runs the model's commands as the program's user: it is refused." >&2
+        /bin/sh -c 'stat -c %u /run/journal-exec/exec.sock' | grep -qx 10002; then
+        echo "The agent image's protected start runs no executor as the tools user: it is refused." >&2
         exit 1
     fi
 }

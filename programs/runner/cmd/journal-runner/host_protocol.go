@@ -202,10 +202,12 @@ func openHostProtocol(ctx context.Context, journal *client.Client, enrollment de
 	table := hostapi.OpenProcessTable(stateFolder, containers, reports, outputs)
 	table.NameHost(names)
 	table.SetStartRoots(options.StartRoots)
-	// A contained host sees each session's folder under the daemon's data folder, mounted at the same path.
+	// A contained host sees each session's folder under the daemon's data folder, mounted at the same path, and its
+	// run supervisor reaches the journal where this host does.
 	if containers.Rules.DataFolder != "" {
 		table.SetSessionsFolder(filepath.Join(containers.Rules.DataFolder, "sessions"))
 	}
+	table.SetJournalURL(enrollment.JournalURL)
 	if options.Allowed != nil {
 		table.AllowOnly(options.Allowed)
 	}

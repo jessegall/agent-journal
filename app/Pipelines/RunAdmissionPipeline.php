@@ -27,16 +27,19 @@ final readonly class RunAdmissionPipeline implements PipelineDefinition
 
     public function pipes(): array
     {
+        // Under a custodian the call only waits: the run the custodian starts takes the admission itself.
         return [
-            FetchAdmission::class,
             Step::conditional(
-                fn (FetchedAdmission $admission) => $admission->isAlreadyStarted(),
-                then: NotifyAlreadyStarted::class,
-                else: Step::conditional(
-                    fn () => getenv(ForegroundAttachment::CUSTODIAN_VARIABLE) !== false,
-                    then: AwaitInForeground::class,
-                    else: RunAdmittedLinePipeline::class,
-                ),
+                fn () => getenv(ForegroundAttachment::CUSTODIAN_VARIABLE) !== false,
+                then: AwaitInForeground::class,
+                else: [
+                    FetchAdmission::class,
+                    Step::conditional(
+                        fn (FetchedAdmission $admission) => $admission->isAlreadyStarted(),
+                        then: NotifyAlreadyStarted::class,
+                        else: RunAdmittedLinePipeline::class,
+                    ),
+                ],
             ),
         ];
     }

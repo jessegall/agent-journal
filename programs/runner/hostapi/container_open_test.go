@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"os"
+	"path/filepath"
 	"slices"
 	"sync"
 	"testing"
@@ -50,7 +52,12 @@ func containedTable(t *testing.T, runExit int) (*ProcessTable, *dockermock.Daemo
 	runQueue(t, queue)
 	state := t.TempDir()
 	table := OpenProcessTable(state, containers, queue, NewOutputs(state, func(string, Output) error { return nil }))
-	table.SetSessionsFolder(t.TempDir())
+	// The container's preparations make its session's socket folders; here the test makes the one the host serves.
+	sessions := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(sessions, "s1", "bridge"), 0o770); err != nil {
+		t.Fatal(err)
+	}
+	table.SetSessionsFolder(sessions)
 	t.Cleanup(func() { stopAndWait(daemon, table) })
 
 	return table, daemon, func() []byte {

@@ -192,7 +192,7 @@ final class PreparedCallTest extends TestCase
      */
     private function credentials(array $environment): AgentClientSettings
     {
-        return new SessionTokenSource(new StartEnvironment($environment))->forThisStart();
+        return new SessionTokenSource(new StartEnvironment($environment), 'http://app:8000')->forThisStart();
     }
 
     private function settings(): AgentClientSettings

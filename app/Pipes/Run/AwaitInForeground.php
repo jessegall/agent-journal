@@ -6,8 +6,8 @@ namespace App\Pipes\Run;
 
 use App\Api\Processes\ProcessApi;
 use App\Bus\Contracts\Pipe;
-use App\Support\Run\FetchedAdmission;
 use App\Support\Run\ForegroundAttachment;
+use App\Support\Run\PendingAdmission;
 use App\Support\Run\RunCustodian;
 use App\Values\CommandReport;
 
@@ -18,10 +18,10 @@ final readonly class AwaitInForeground implements Pipe
 {
     public function __construct(private ProcessApi $processes) {}
 
-    public function handle(FetchedAdmission $admission): CommandReport
+    public function handle(PendingAdmission $admission): CommandReport
     {
         $custodian = new RunCustodian((string) getenv(ForegroundAttachment::CUSTODIAN_VARIABLE));
 
-        return new ForegroundAttachment($this->processes, $custodian)->report($admission);
+        return new ForegroundAttachment($this->processes, $custodian)->report($admission->admissionId);
     }
 }
