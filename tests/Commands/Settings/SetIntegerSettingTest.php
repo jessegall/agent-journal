@@ -24,14 +24,13 @@ use App\Settings\Values\GroupReference;
 use App\Settings\Values\SettingReference;
 use App\Settings\Values\SettingsChange;
 use App\Support\ActorReference;
+use App\Support\DomainRegistry;
 use App\Support\Storage\SettingsDocument;
 use App\Values\ProfileBase;
-use Domain\Rules\RulesDomain;
 use Illuminate\Support\Facades\Event;
 use Tests\Fixtures\Modules\Notes\Commands\SetIntegerSettingThenFail\SetIntegerSettingThenFailCommand;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;
 use Tests\Support\CommitsHookRows;
-use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\InstallsCommandModules;
 use Tests\Support\Settings\ChangesReviewsSettings;
@@ -54,11 +53,12 @@ final class SetIntegerSettingTest extends TestCase
     use UsesReviewsSettings;
 
     /**
-     * Rules, which the Notes test module requires.
+     * Every installed domain, since a change beside the test modules reads the settings of all of them; Rules among
+     * them is the one the Notes test module requires.
      */
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(RulesDomain::class);
+        return DomainRegistry::installedClasses(dirname(__DIR__, 3));
     }
 
     /**
