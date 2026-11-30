@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { reactive } from 'vue';
 import { declaredLooks } from '@library/testing/driverLooks';
 
-type Projection = (props: { page: unknown }) => unknown;
+type Projection = (props: { accounts?: unknown }) => unknown;
 
 const submitted: Array<{
     projection: Projection;
@@ -39,14 +39,15 @@ vi.mock('@library/usePageChanges', () => ({ formSendingHooks: () => ({}) }));
 
 const { useAccountNaming } = await import('./accountNaming');
 
-const page = {
-    status: 'ready',
-    data: {
-        rows: [
-            { id: 'account-1', label: 'Work' },
-            { id: 'account-2', label: 'Home' },
-        ],
-    },
+const accounts = {
+    rows: [
+        { id: 'account-1', label: 'Work' },
+        { id: 'account-2', label: 'Home' },
+    ],
+    total: 2,
+    page: 1,
+    lastPage: 1,
+    addForm: null,
 };
 
 describe('useAccountNaming', () => {
@@ -61,15 +62,13 @@ describe('useAccountNaming', () => {
         save(() => undefined);
 
         expect(submitted[0].body).toEqual({ label: 'Office', seenRevision: 3 });
-        expect(submitted[0].projection({ page })).toEqual({
-            page: {
-                status: 'ready',
-                data: {
-                    rows: [
-                        { id: 'account-1', label: 'Office' },
-                        { id: 'account-2', label: 'Home' },
-                    ],
-                },
+        expect(submitted[0].projection({ accounts })).toEqual({
+            accounts: {
+                ...accounts,
+                rows: [
+                    { id: 'account-1', label: 'Office' },
+                    { id: 'account-2', label: 'Home' },
+                ],
             },
         });
     });
@@ -84,15 +83,6 @@ describe('useAccountNaming', () => {
 
         save(() => undefined);
 
-        expect(
-            submitted.at(-1)?.projection({
-                page: { status: 'ready', data: { step: 'name' } },
-            }),
-        ).toEqual({});
-        expect(
-            submitted
-                .at(-1)
-                ?.projection({ page: { status: 'failed', message: 'No.' } }),
-        ).toEqual({});
+        expect(submitted.at(-1)?.projection({})).toEqual({});
     });
 });

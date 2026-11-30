@@ -20,7 +20,8 @@ defineProps<{
   location: string;
   owner: string;
   placement: string;
-  main: TerminalHeaderAction;
+  // The way out of the terminal, a page link; none when there is nowhere to go back to.
+  main: { label: string; href: string } | null;
   secondary: TerminalHeaderAction[];
 }>();
 </script>
@@ -55,8 +56,8 @@ defineProps<{
         </Menu>
       </span>
     </template>
-    <Button variant="primary" size="sm" @click="main.run">{{
-      main.label
-    }}</Button>
+    <template v-if="main">
+      <Button variant="primary" size="sm" :href="main.href">{{ main.label }}</Button>
+    </template>
   </header>
 </template>

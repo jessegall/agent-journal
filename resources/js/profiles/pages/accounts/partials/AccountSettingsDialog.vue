@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { useAppContext } from '@library/appContext';
-import type {
-    AccountListData,
-    AccountRowData,
-} from '@generated/types/accounts';
-import type { WindowResult } from '@library/PageTypes';
+import type { AccountRowData } from '@generated/types/accounts';
+import type { AccountListPageData } from '@library/CoreTypes';
+import { markedRemoving } from '../../../accountRemoval';
 import { accountStart, remove, startDefaults } from '@generated/routes/accounts';
 import { Link, useForm } from '@inertiajs/vue3';
 import Button from '@library/Button';
@@ -215,19 +213,7 @@ function confirmRemove(): void {
     const id = props.account.id;
 
     removing
-        .optimistic<{ page: WindowResult<AccountListData> }>((shown) => {
-            if (shown.page.status !== 'ready') {
-                return {};
-            }
-
-            const rows = shown.page.data.rows.map((row) =>
-                row.id === id ? { ...row, state: 'removing' as const } : row,
-            );
-
-            return {
-                page: { ...shown.page, data: { ...shown.page.data, rows } },
-            };
-        })
+        .optimistic<{ accounts?: AccountListPageData }>((shown) => markedRemoving(shown.accounts, id))
         .submit(remove({ account: id }), {
             preserveScroll: true,
             onSuccess: () => emit('close'),

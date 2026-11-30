@@ -2,16 +2,15 @@ import { router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { PROJECT_HEADER, projectOfAddress } from '@/composables/useProject';
 import { onPurge, protectVisitResponses } from '@/composables/protectedView';
-import type { WindowSelection } from '@/generated/types/core';
 
 export type WindowFields = Record<string, string | number | string[] | undefined>;
 type WindowState = { fields: WindowFields; slots: Record<string, WindowFields> };
-type StoredView = { active: string | null; instances: Record<string, WindowState>; appliedOpeningId: string | null };
+type StoredView = { active: string | null; instances: Record<string, WindowState> };
 
 const storageKey = 'journal.window-state';
 const instancesByProp = new Map<string, string>();
 const pathsByProp = new Map<string, string>();
-const emptyView = (): StoredView => ({ active: null, instances: {}, appliedOpeningId: null });
+const emptyView = (): StoredView => ({ active: null, instances: {} });
 const view = ref<StoredView>(emptyView());
 const activeScope = ref('');
 let activeProject: string | null = null;
@@ -209,21 +208,6 @@ export function followWindowState(): void {
         const project = projectOfAddress(page.url);
         activeProject = project;
         restore(viewer?.id === undefined ? '' : JSON.stringify([viewer.id, project]));
-
-        const selection = page.flash.windowSelection as WindowSelection | undefined;
-
-        if (selection === undefined || view.value.appliedOpeningId === selection.openingId) {
-            return;
-        }
-
-        view.value.appliedOpeningId = selection.openingId;
-        setWindowFields(selection.instance, {
-            [selection.field]: selection.value,
-            agent: undefined,
-            read: undefined,
-        });
-        const props = [...instancesByProp].filter(([, instance]) => instance === selection.instance).map(([prop]) => prop);
-        queueMicrotask(() => router.reload({ only: props.length === 0 ? ['page'] : props }));
     });
 
     onPurge(() => {

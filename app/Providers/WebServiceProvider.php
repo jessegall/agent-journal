@@ -53,10 +53,12 @@ use App\Support\RefusalReason;
 use App\Support\ViewInvalidation;
 use App\Support\WindowResultBuilder;
 use App\Values\FilePath;
+use App\Web\Contracts\AgentChatAddress;
 use App\Web\Contracts\HomeDestination;
 use App\Web\Contracts\ProtectedViews as ProtectedViewsContract;
 use App\Web\Creation\SurfaceAttributeMap;
 use App\Web\InstallationFaults;
+use App\Web\NoAgentChatAddress;
 use App\Web\NoHomeDestination;
 use App\Web\UserChannel;
 use Illuminate\Auth\AuthenticationException;
@@ -89,6 +91,7 @@ final class WebServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(HomeDestination::class, NoHomeDestination::class);
+        $this->app->bind(AgentChatAddress::class, NoAgentChatAddress::class);
         $this->app->bind(ProjectRowLabelContract::class, ProjectRowLabel::class);
         $this->app->bind(ProjectFieldContract::class, ProjectField::class);
         $this->app->bind(NavigationRecordsContract::class, NavigationReader::class);

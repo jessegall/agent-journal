@@ -31,7 +31,9 @@ final class TerminalGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($this->journal->ownerUser())->get(route('web.terminal', ['agent' => $agent]).'?agent=ignored')
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component(TerminalPageController::PAGE)
-                ->where('terminal.agentId', $agent));
+                ->where('terminal.agentId', $agent)
+                // With no domain offering chats there is no way back to one.
+                ->where('chatUrl', null));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

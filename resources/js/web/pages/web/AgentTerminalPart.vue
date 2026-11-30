@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
 import AgentTerminal from '@library/AgentTerminal';
 import Button from '@library/Button';
 import TerminalControlBar from '@library/TerminalControlBar';
 import TerminalHeader from '@library/TerminalHeader';
 import { useTerminalController } from '@library/terminalController';
 import type { TerminalWindowData } from '@/types/generated';
-import { home } from '@/routes';
-import { setWindowFields } from '@/framework/windowState';
 import { computed, ref, toRef } from 'vue';
 
 /**
@@ -15,21 +12,15 @@ import { computed, ref, toRef } from 'vue';
  * terminal's JSON actions, hands its state to the shared terminal drawing, and always offers the way back to the
  * agent's chat, even when the page was opened directly.
  */
-const props = defineProps<TerminalWindowData>();
+const props = defineProps<TerminalWindowData & { chatUrl: string | null }>();
 // A new object per answer, as the page's data prop was.
 const data = computed(() => ({ ...props }));
 
 const { presentation, retry, control } = useTerminalController(toRef(() => data.value.agentId), ref(true));
 const ownerLabel = ref('Watching');
 
-const backAction = {
-    key: 'back',
-    label: 'Back to agent chat',
-    run: () => {
-        setWindowFields('chat.conversation', { agent: data.value.agentId, inbox: undefined });
-        router.visit(home.url());
-    },
-};
+// Back to the viewer's chat with the agent, when a chat can be opened at all.
+const backAction = computed(() => (props.chatUrl === null ? null : { label: 'Back to agent chat', href: props.chatUrl }));
 </script>
 
 <template>
