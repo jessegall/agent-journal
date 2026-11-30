@@ -15,20 +15,14 @@ final class DeclaredSurfaceCheck
 {
     public function __construct(
         private readonly PageFactory $pages,
-        private readonly WindowFactory $windows,
         private readonly ReflectorFactory $reflectors,
     ) {}
 
-    public function registerDeclarations(ClientDeclarations $declarations, SurfaceAttributeMap $policies): void
+    public function registerDeclarations(ClientDeclarations $declarations): void
     {
         foreach ($declarations->pages() as $page) {
             if ($page->surface !== null) {
                 $this->registerPage($page->owner, $page->key, $page->surface);
-            }
-
-            if ($page->window !== null) {
-                $policies->forType($page->window->type);
-                $this->registerWindow($page->owner, $page->key, $page->window);
             }
         }
     }
@@ -40,25 +34,18 @@ final class DeclaredSurfaceCheck
         $this->pages->register($page->type, $page->builder);
     }
 
-    public function registerWindow(DomainClient $owner, string $key, SurfaceDefinition $window): void
-    {
-        $this->assertProduct($owner, $key, $window);
-        $this->assertBuilder($key, $window, $this->windows);
-        $this->windows->register($window->type, $window->builder);
-    }
-
     private function assertProduct(DomainClient $owner, string $key, SurfaceDefinition $surface): void
     {
         if (! $owner->owns($surface->type) || ! $owner->owns($surface->builder)) {
             throw InvalidSurface::unowned($key, $surface->type, $surface->builder);
         }
 
-        if ($this->pages->hasBuilderFor($surface->type) || $this->windows->hasBuilderFor($surface->type)) {
+        if ($this->pages->hasBuilderFor($surface->type)) {
             throw InvalidSurface::repeatedType($key, $surface->type);
         }
     }
 
-    private function assertBuilder(string $key, SurfaceDefinition $surface, PageFactory|WindowFactory $factory): void
+    private function assertBuilder(string $key, SurfaceDefinition $surface, PageFactory $factory): void
     {
         $builder = $this->reflectors->find($surface->builder)->getOrCall(
             static fn () => throw InvalidSurface::builder($key, $surface->builder, $surface->type),

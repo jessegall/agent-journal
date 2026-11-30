@@ -8,14 +8,13 @@ use App\Api\SignedCall;
 use App\Bus\Exceptions\ApiFailedUnexpectedly;
 use App\Mcp\Exceptions\ResultTooLarge;
 use App\Mcp\Support\McpCatalogue;
-use App\Models\Records\Layout;
 use App\Sessions\Enums\TransportProfileType;
+use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
+use App\Settings\SettingRegistry;
+use App\Settings\Values\SettingReference;
 use App\Support\AgentContext;
-use App\Terminals\Commands\SaveLayout\SaveLayoutCommand;
-use App\Terminals\Data\LayoutShape;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Exceptions;
-use Tests\Commands\Terminals\SaveLayoutTest;
 use Tests\Fixtures\Mcp\FixtureReadTool;
 use Tests\Fixtures\Mcp\FixtureServer;
 use Tests\Support\CommitsHookRows;
@@ -34,7 +33,7 @@ final class JournalToolTest extends TestCase
 
     private const array TABLES = [
         'users',
-        'layouts',
+        'settings_records',
         'command_receipts',
     ];
 
@@ -147,13 +146,13 @@ final class JournalToolTest extends TestCase
             ->assertHasErrors(['the read tool fixture_read'])
             ->assertStructuredContentPath('code', 'forbidden');
 
-        $this->assertSame(0, Layout::query()->count());
+        $this->assertSame(0, $this->journal->settingsRevision(SettingRegistry::CORE));
     }
 
     public function test_a_write_a_read_tool_makes_to_the_database_fails_there(): void
     {
         $this->journal->owner()->actAs('Owner')
-            ->run(new SaveLayoutCommand('Kept', LayoutShape::from(SaveLayoutTest::shape('chat'))));
+            ->run(new SetBooleanSettingCommand(new SettingReference(SettingRegistry::CORE, 'remote_projects'), true, 0));
         $this->signCall();
         Exceptions::fake();
 
@@ -161,6 +160,6 @@ final class JournalToolTest extends TestCase
             ->assertHasErrors([self::CALL_ID])
             ->assertStructuredContentPath('code', 'unavailable');
 
-        $this->assertSame(1, Layout::query()->count());
+        $this->assertSame(1, $this->journal->settingsRevision(SettingRegistry::CORE));
     }
 }

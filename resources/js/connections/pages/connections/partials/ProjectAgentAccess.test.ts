@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@library/keyedPost', () => ({ keyedPost: vi.fn() }));
 
 const { default: ProjectAgentAccess } = await import('./ProjectAgentAccess.vue');
-const { default: SettingGroup } = await import('@/components/library/SettingGroup.vue');
+const { default: SettingGroup } = await import('@library/SettingGroup');
 
 const agent = { id: 'agent-3', name: 'Agent 3', line: 'No project', projectRevision: 2, accessUrl: '/agents/agent-3/project' };
 const place = { key: 'main', label: 'Main on This journal' };

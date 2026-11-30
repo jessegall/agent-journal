@@ -8,6 +8,7 @@ use App\Access\AccessSettings;
 use App\Access\Commands\GrantEnvironmentAccess\GrantEnvironmentAccessCommand;
 use App\Accounts\Enums\CommandEntry;
 use App\Agents\AgentCreation;
+use App\Agents\Commands\InstallMainAgent\InstallMainAgentCommand;
 use App\Agents\Commands\RecordHeartbeat\RecordHeartbeatCommand;
 use App\Agents\Drivers\Contracts\DriverCompatibilities;
 use App\Bus\EventUnitLifecycle;
@@ -255,6 +256,18 @@ final class TestJournal
     public function installInboxes(): self
     {
         $this->runAsJournal(CommandEntry::HostControl, 'inbox install', new InstallInboxesCommand());
+
+        return $this;
+    }
+
+    /**
+     * The installation's main agent, made in the local project and designated, as agents:install does.
+     */
+    public function installMainAgent(): self
+    {
+        $this->installInboxes();
+        $project = TestProjects::local();
+        $this->runAsJournal(CommandEntry::HostControl, 'main agent install', new InstallMainAgentCommand($project->id));
 
         return $this;
     }

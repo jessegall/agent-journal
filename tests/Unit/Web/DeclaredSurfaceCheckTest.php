@@ -11,7 +11,6 @@ use App\Web\Creation\DeclaredSurfaceCheck;
 use App\Web\Creation\Exceptions\InvalidSurface;
 use App\Web\Creation\PageFactory;
 use App\Web\Creation\SurfaceDefinition;
-use App\Web\Creation\WindowFactory;
 use Domain\Rules\RulesDomain;
 use Illuminate\Container\Container;
 use Tests\Fixtures\Modules\Handbook\HandbookDomain;
@@ -32,7 +31,7 @@ final class DeclaredSurfaceCheckTest extends TestCase
     public function test_registration_reads_the_concrete_return_without_resolving_the_builder(): void
     {
         $pages = new PageFactory();
-        $check = new DeclaredSurfaceCheck($pages, new WindowFactory(), new CatalogueReflectorFactory());
+        $check = new DeclaredSurfaceCheck($pages, new CatalogueReflectorFactory());
 
         $check->registerPage($this->library(), 'library.book', $this->book());
 
@@ -74,7 +73,7 @@ final class DeclaredSurfaceCheckTest extends TestCase
 
     private function collector(): DeclaredSurfaceCheck
     {
-        return new DeclaredSurfaceCheck(new PageFactory(), new WindowFactory(), new CatalogueReflectorFactory());
+        return new DeclaredSurfaceCheck(new PageFactory(), new CatalogueReflectorFactory());
     }
 
     private function library(): DomainClient

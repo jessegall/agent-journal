@@ -12,14 +12,13 @@ use App\Bus\Exceptions\CommandInputInvalid;
 use App\Bus\RequestKey;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Models\Inboxes\Inbox;
-use App\Models\Records\Layout;
+use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
+use App\Settings\SettingRegistry;
+use App\Settings\Values\SettingReference;
 use App\Support\CommandRegistry;
-use App\Terminals\Commands\SaveLayout\SaveLayoutCommand;
-use App\Terminals\Data\LayoutShape;
 use LogicException;
 use PHPUnit\Framework\AssertionFailedError;
 use RuntimeException;
-use Tests\Commands\Terminals\SaveLayoutTest;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Seeding\TestJournal;
@@ -35,16 +34,16 @@ final class JournalCommandsTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_the_same_key_twice_gives_the_first_answer_and_one_layout(): void
+    public function test_the_same_key_twice_gives_the_first_answer_and_one_change(): void
     {
         $this->journal->owner();
-        $command = new SaveLayoutCommand('Writing', LayoutShape::from(SaveLayoutTest::shape('chat')));
+        $command = new SetBooleanSettingCommand(new SettingReference(SettingRegistry::CORE, 'remote_projects'), true, 0);
 
         $first = $this->journal->run($command, 'key-1');
         $again = $this->journal->run($command, 'key-1');
 
         $this->journal->assertResult($first, $again);
-        $this->assertSame(1, Layout::query()->count());
+        $this->assertSame(1, $this->journal->settingsRevision(SettingRegistry::CORE));
     }
 
     public function test_a_refused_command_and_an_unkeyed_one_leave_no_key_behind(): void
@@ -55,7 +54,7 @@ final class JournalCommandsTest extends TestCase
             CommandInputInvalid::class,
             fn () => $this->journal->run(new CreateAgentCommand('   ', 'writing-helper', $this->localWorkspace())),
         );
-        $this->journal->runUnkeyed(new SaveLayoutCommand('Writing', LayoutShape::from(SaveLayoutTest::shape('chat'))));
+        $this->journal->runUnkeyed(new SetBooleanSettingCommand(new SettingReference(SettingRegistry::CORE, 'remote_projects'), true, 0));
 
         $this->assertNull($this->app->make(RequestKey::class)->key());
     }

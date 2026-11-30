@@ -72,15 +72,13 @@ final readonly class ChatReader
         }
 
         $chosen = $input->chosenAgent()->orElse($main)->map($this->visibleOrPrivate(...));
-        // One conversation per read: the chosen agent's, or the one a column's own reload names.
-        $read = $input->columnAgent()->map($this->visibleOrPrivate(...))->orElse($chosen);
 
-        $page = $this->listing->firstPageWith([...$this->idOf($chosen), ...$this->idOf($read)]);
+        $page = $this->listing->firstPageWith($this->idOf($chosen));
         $fields = $this->fillShell($fields, $page, $main, $visit);
         $fields->selectedAgentId($chosen->map(fn (HomeAgent $agent) => $agent->agentId)->getOrElse(Optional::create()));
 
-        if ($read->isDefined()) {
-            $this->fillConversation($fields, $input, $read->get());
+        if ($chosen->isDefined()) {
+            $this->fillConversation($fields, $input, $chosen->get());
         }
 
         return $fields;

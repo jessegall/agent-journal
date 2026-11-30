@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ComponentView from "@/components/ComponentView/ComponentView.vue";
+import ComponentView from "@library/ComponentView";
 import type { PlansPartialsWaitingPlans } from "@generated/types/plans";
 
 defineProps<{ node: PlansPartialsWaitingPlans }>();

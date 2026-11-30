@@ -7,12 +7,6 @@ import { declaredLooks } from "@library/testing/driverLooks";
 // The chats chosen, each as the agent its reload named and the props it read.
 const visited: string[] = [];
 const reloaded: string[][] = [];
-let chatIsShown = true;
-
-vi.mock("@library/useWindowQuery", async (importOriginal) => ({
-  ...await importOriginal<typeof import("@library/useWindowQuery")>(),
-  isWindowShown: () => chatIsShown,
-}));
 
 const created: Array<{ url: string; body: Record<string, unknown> }> = [];
 
@@ -20,14 +14,10 @@ vi.mock("@inertiajs/vue3", () => ({
   Link: { template: "<a><slot /></a>" },
   usePage: () => ({ url: "/", props: { drivers: declaredLooks, viewer: { id: "user-tabs" } } }),
   router: {
-    // A reload that names an agent visits its chat; the New chat dialog's reload of its start locations names none.
-    reload: (options: { only: string[]; data?: { agent?: string } }) => {
-      if (options.data?.agent !== undefined) {
-        visited.push(options.data.agent);
-      }
-
-      reloaded.push(options.only);
-    },
+    on: () => () => undefined,
+    // Choosing a chat visits its page, the agent last in the address; the New chat dialog reloads its start locations.
+    visit: (to: { url: string }) => visited.push(to.url.split("/").pop() ?? ""),
+    reload: (options: { only: string[] }) => reloaded.push(options.only),
   },
 }));
 // The server makes the new chat's agent and flashes its id back.
@@ -63,13 +53,12 @@ function mainAgent(id: string, name: string, sessionState = "idle"): AgentOption
 
 const agents = [mainAgent("agent-2", "Agent 2", "working"), mainAgent("agent-3", "Agent 3")];
 
-function tabsFor(selectedAgentId: string, columnAgentIds: string[] = []) {
+function tabsFor(selectedAgentId: string) {
   return mount(ChatTabs, {
     props: {
       agents,
       nextAgents: null,
       selectedAgentId,
-      columnAgentIds,
     },
   });
 }
@@ -77,13 +66,11 @@ function tabsFor(selectedAgentId: string, columnAgentIds: string[] = []) {
 describe("ChatTabs", () => {
   beforeEach(() => {
     visited.length = 0;
-    chatIsShown = true;
     reloaded.length = 0;
     created.length = 0;
     const store = useOpenChats("user-tabs");
     store.chats.agentIds = [];
     store.chats.recent = [];
-    store.showColumns(1);
   });
 
   it("shows each open main agent as a tab, the chosen one selected, with its unread count", async () => {
@@ -113,7 +100,7 @@ describe("ChatTabs", () => {
     expect(tabs.find(".spinner").exists()).toBe(false);
   });
 
-  it("switches to another chat by its tab and with the arrow keys, reading only that chat", async () => {
+  it("switches to another chat by its tab and with the arrow keys, visiting that chat's page", async () => {
     useOpenChats("user-tabs").open("agent-3");
     const tabs = tabsFor("agent-2");
 
@@ -121,18 +108,6 @@ describe("ChatTabs", () => {
     await tabs.get('[data-chat-tab="agent-2"]').trigger("keydown", { key: "ArrowRight" });
 
     expect(visited).toEqual(["agent-3", "agent-3"]);
-    // Only the chat window and the bar are read again, never the whole page.
-    expect(reloaded[0]).toEqual(["window_chat_conversation", "page"]);
-  });
-
-  it("chooses a chat in the bar without reloading a hidden window", async () => {
-    chatIsShown = false;
-    useOpenChats("user-tabs").open("agent-3");
-    const tabs = tabsFor("agent-2");
-
-    await tabs.get('[data-chat-tab="agent-3"]').trigger("click");
-
-    expect(reloaded).toEqual([["page"]]);
   });
 
   it("closes only the tab, offers Undo, and Undo brings it back", async () => {
@@ -221,18 +196,5 @@ describe("ChatTabs", () => {
     await flushPromises();
 
     expect(tabs.findComponent({ name: "NewChatDialog" }).exists()).toBe(true);
-  });
-
-  it("picks two chats side by side from the one layout icon, underlining the tabs that have a column", async () => {
-    useOpenChats("user-tabs").open("agent-3");
-    const tabs = tabsFor("agent-2", ["agent-2", "agent-3"]);
-
-    expect(tabs.find('[data-segment="side"]').exists()).toBe(false);
-    await tabs.get("[data-chat-layout]").trigger("click");
-    await tabs.get('[data-chat-layout-choice="2"]').trigger("click");
-
-    expect(useOpenChats("user-tabs").chats.columns).toBe(2);
-    expect(useOpenChats("user-tabs").besideOf("agent-2")).toEqual(["agent-3"]);
-    expect(tabs.get('[data-chat-tab="agent-3"]').classes()).toContain("underline");
   });
 });

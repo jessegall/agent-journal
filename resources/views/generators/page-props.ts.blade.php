@@ -23,9 +23,3 @@ export type {!! $type !!} = {
 @endforeach
 };
 @endforeach
-
-export type HomeWindowProps = {
-@foreach ($windows as $member)
-    {!! $member !!};
-@endforeach
-};

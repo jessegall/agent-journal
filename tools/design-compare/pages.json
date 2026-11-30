@@ -3,11 +3,8 @@
         "views": [
             "ended-chat",
             "helper-start-line",
-            "home-agent-bar",
             "home-chat",
             "home-composer",
-            "home-docked-activity",
-            "home-floating-activity",
             "new-chat-files",
             "new-chat-project",
             "problems-console",

@@ -5,10 +5,6 @@ declare(strict_types=1);
 namespace App\Pages;
 
 use App\Accounts\Data\LoginInput;
-use App\Agents\Activity\Data\ActivityEventData;
-use App\Agents\Activity\Data\ActivityPaneData;
-use App\Agents\Activity\Data\ActivityWindowData;
-use App\Agents\ActivityOwnerCheck;
 use App\Agents\Data\StartPreviewData;
 use App\Agents\Data\StartPreviewInput;
 use App\Agents\Drivers\Contracts\NativePartProvider;
@@ -17,9 +13,6 @@ use App\Agents\Drivers\Enums\MarkTone;
 use App\Agents\Drivers\Enums\SignInCodeDirection;
 use App\Data\Pages\DraftedRecordData;
 use App\Data\Pages\FailedWindow;
-use App\Data\Pages\HomeData;
-use App\Data\Pages\HomeWindowData;
-use App\Data\Pages\LayoutData;
 use App\Data\Pages\ReadyWindow;
 use App\Data\Pages\RefusedWindow;
 use App\Declarations\Page;
@@ -56,11 +49,7 @@ use App\Http\Loaders\Agents\StartPreviewLoader;
 use App\Http\Loaders\Drafts\DraftQuestionsLoader;
 use App\Http\Loaders\Drafts\DraftRecordLoader;
 use App\Http\Loaders\Profiles\StartReceiptLoader;
-use App\Http\Pages\Activity\Partials\ActivityFeedPart;
-use App\Http\Pages\Activity\Show as ActivityPageData;
-use App\Http\Pages\Activity\ShowBuilder as ActivityPageBuilder;
 use App\Http\Pages\Records\Partials\ReadReceipt;
-use App\Http\Windows\ActivityWindowBuilder;
 use App\Messages\Data\DraftQuestionsData;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
@@ -88,7 +77,6 @@ use App\Web\Drafts\Data\DraftAnswersInput;
 use App\Web\Drafts\Data\DraftQuestionsInput;
 use App\Web\Enums\LoaderStatus;
 use App\Web\Enums\ViewerType;
-use App\Web\Enums\WindowPlace;
 use App\Web\Enums\WindowStatus;
 
 /**
@@ -105,9 +93,6 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
     {
         return [
             ReadReceiptPartData::class,
-            ActivityPaneData::class,
-            ActivityEventData::class,
-            ActivityWindowData::class,
             AppContextData::class,
             RefusedWindow::class,
             DraftAnswersInput::class,
@@ -116,10 +101,7 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
             DraftQuestionsInput::class,
             DriverLookData::class,
             FailedWindow::class,
-            HomeData::class,
-            HomeWindowData::class,
             InstallationData::class,
-            LayoutData::class,
             LoaderReplyData::class,
             LoaderStatus::class,
             LoginInput::class,
@@ -152,7 +134,6 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
     public function nativeParts(): array
     {
         return [
-            ActivityFeedPart::class,
             ReadReceipt::class,
         ];
     }
@@ -220,20 +201,6 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
                         CancelScriptRuntimeRequestController::class,
                         'cancel-runtime-script',
                     )),
-            Page::build()
-                ->key('activity')
-                ->title('Activity')
-                ->icon(Icon::Activity)
-                ->pageType(ActivityPageData::class)
-                ->pageBuilder(ActivityPageBuilder::class)
-                ->declaredLayout()
-                ->withWindow(ActivityPaneData::class, ActivityWindowBuilder::class)
-                ->finish()
-                ->at('activity')
-                ->onHome(62)
-                ->placedAs(WindowPlace::Feed)
-                ->withWindowFields('agent', 'before')
-                ->visibleWhen(ActivityOwnerCheck::class),
             Page::build()
                 ->key('terminal')
                 ->title('Terminal')

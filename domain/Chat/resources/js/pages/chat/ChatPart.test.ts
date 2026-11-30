@@ -4,31 +4,26 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import type { PropType } from "vue";
 import { provideHostProp } from "@library/hostProp";
-import { provideWindowKey } from "@library/useWindowQuery";
+import { provideWindowKey, windowFields } from "@library/useWindowQuery";
 import type { ChatData, ConversationData } from "@generated/types/chat";
 
-type Reload = {
-  only: string[];
-  data: Record<string, unknown>;
-  preserveUrl?: boolean;
-  onFinish?: () => void;
-};
+type Reload = { only: string[] };
 
 const reloads: Reload[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
   usePage: () => ({
-    component: "web/Home",
-    url: "/",
-    props: { viewer: { id: "user-window" }, drivers: [] },
+    component: "chat/Chat",
+    url: "/chat/agents/agent-2",
+    props: { viewer: { id: "user-chat" }, drivers: [] },
   }),
   router: { reload: (options: Reload) => reloads.push(options), on: () => () => undefined },
 }));
 vi.mock("./partials/ChatPane.vue", () => ({
   default: {
-    props: ["chat"],
+    props: ["chat", "loadMore"],
     template:
-      '<section data-pane :data-agent="chat.selectedAgentId">{{ chat.conversation?.agentId }}</section>',
+      '<section data-pane :data-agent="chat.selectedAgentId" @click="loadMore(\'page-2\')">{{ chat.conversation?.agentId }}</section>',
   },
 }));
 vi.mock("./partials/TerminalModal.vue", () => ({
@@ -36,36 +31,25 @@ vi.mock("./partials/TerminalModal.vue", () => ({
 }));
 
 const { default: ChatPart } = await import("./ChatPart.vue");
-const { useOpenChats } = await import("../../composables/useOpenChats");
 
-function conversationOf(agentId: string): ConversationData {
-  return {
-    agentId,
-    inboxId: `inbox-${agentId}`,
-  } as unknown as ConversationData;
-}
-
-function windowWith(
-  selectedAgentId: string,
-  conversation: ConversationData,
-): ChatData {
+function chatWith(selectedAgentId: string): ChatData {
   return {
     agents: [
       { id: "agent-2", sessionId: null },
       { id: "agent-3", sessionId: null },
     ],
     selectedAgentId,
-    conversation,
+    conversation: { agentId: selectedAgentId, inboxId: `inbox-${selectedAgentId}` } as unknown as ConversationData,
   } as unknown as ChatData;
 }
 
-function mountOnHome(data: ChatData) {
+function mountOnChatPage(data: ChatData) {
   return mount(
     defineComponent({
       props: { data: { type: Object as PropType<ChatData>, required: true } },
       setup(props) {
         provideWindowKey("chat.conversation");
-        provideHostProp("window_chat_conversation");
+        provideHostProp("chat");
 
         return () => h(ChatPart, { ...props.data });
       },
@@ -74,85 +58,30 @@ function mountOnHome(data: ChatData) {
   );
 }
 
-// A window left mounted would read its columns again when the next test opens its chats.
 enableAutoUnmount(afterEach);
 
 describe("ChatPart", () => {
   beforeEach(() => {
     reloads.length = 0;
-    window.history.replaceState(null, "", "/");
-    const chats = useOpenChats("user-window");
-    chats.chats.agentIds = [];
-    chats.chats.recent = [];
-    chats.open("agent-3");
-    chats.open("agent-2");
-    chats.showColumns(2);
   });
 
-  it("reads each column side by side by its own reload of the chat window alone, on its skeleton until it answers", async () => {
-    const window = mountOnHome(
-      windowWith("agent-2", conversationOf("agent-2")),
-    );
+  it("shows the chosen chat alone and reads no other", async () => {
+    const chat = mountOnChatPage(chatWith("agent-2"));
     await flushPromises();
 
-    expect(window.get('[data-column="agent-2"]').text()).toBe("agent-2");
-    expect(
-      window
-        .get('[data-column="agent-3"]')
-        .find("[data-column-loading]")
-        .exists(),
-    ).toBe(true);
-    expect(reloads).toHaveLength(1);
-    expect(reloads[0]).toMatchObject({
-      only: ["window_chat_conversation"],
-      data: { window: { "chat.conversation": { read: "agent-3" } } },
-      preserveUrl: true,
-    });
-
-    await window.setProps({
-      data: windowWith("agent-2", conversationOf("agent-3")),
-    });
-
-    reloads[0].onFinish?.();
-    await flushPromises();
-
-    expect(window.get('[data-column="agent-3"]').text()).toBe("agent-3");
-    expect(window.get('[data-column="agent-2"]').text()).toBe("agent-2");
-    expect(reloads).toHaveLength(1);
-  });
-
-  it("lays the chats side by side across the whole width, each column sharing it equally", async () => {
-    const window = mountOnHome(
-      windowWith("agent-2", conversationOf("agent-2")),
-    );
-    await flushPromises();
-
-    const classes = window.get("[data-side-by-side]").classes();
-    expect(classes).toContain("w-full");
-    expect(classes).toContain("auto-cols-[minmax(400px,1fr)]");
-  });
-
-  it("opens Home with two chats open on one chat alone, reading no other", async () => {
-    useOpenChats("user-window").showColumns(1);
-
-    const window = mountOnHome(
-      windowWith("agent-2", conversationOf("agent-2")),
-    );
-    await flushPromises();
-
-    expect(window.find("[data-side-by-side]").exists()).toBe(false);
-    expect(window.findAll("[data-pane]")).toHaveLength(1);
+    expect(chat.findAll("[data-pane]")).toHaveLength(1);
+    expect(chat.get("[data-pane]").text()).toBe("agent-2");
     expect(reloads).toEqual([]);
   });
 
-  it("keeps the full address in one column even if Home has more visible", async () => {
-    const window = mount(ChatPart, {
-      props: windowWith("agent-2", conversationOf("agent-2")),
-    });
+  it("reads the dock's next page by reloading the chat prop alone, the page named in the chat's fields", async () => {
+    const chat = mountOnChatPage(chatWith("agent-2"));
     await flushPromises();
 
-    expect(window.find("[data-side-by-side]").exists()).toBe(false);
-    expect(window.get("[data-pane]").text()).toBe("agent-2");
-    expect(reloads).toEqual([]);
+    await chat.get("[data-pane]").trigger("click");
+
+    expect(reloads).toHaveLength(1);
+    expect(reloads[0]).toMatchObject({ only: ["chat"] });
+    expect(windowFields("chat.conversation").dock).toBe("page-2");
   });
 });

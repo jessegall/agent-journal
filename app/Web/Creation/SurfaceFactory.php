@@ -11,7 +11,6 @@ use App\Support\RecordIdentity;
 use App\Support\Reflector;
 use App\Support\Registry;
 use App\Web\Creation\Contracts\ContextPageBuilder;
-use App\Web\Creation\Contracts\ContextWindowBuilder;
 use App\Web\Creation\Exceptions\InvalidBuilder;
 use App\Web\Creation\Exceptions\MissingBuilder;
 use App\Web\Values\WindowInstance;
@@ -19,14 +18,9 @@ use Illuminate\Container\Container;
 use Illuminate\Http\Request;
 use Spatie\LaravelData\Data;
 
-/** @template TBuilder of ContextPageBuilder|ContextWindowBuilder */
+/** @template TBuilder of ContextPageBuilder */
 abstract class SurfaceFactory
 {
-    private const array ROLES = [
-        ContextPageBuilder::class,
-        ContextWindowBuilder::class,
-    ];
-
     /** @var Registry<class-string<TBuilder>> */
     private readonly Registry $builders;
 
@@ -91,7 +85,7 @@ abstract class SurfaceFactory
             throw InvalidBuilder::result($builder::class, $product::class, $type);
         }
 
-        // A page builds a tree of components, which stays within its size; a window builds its own typed data.
+        // A page builds a tree of components, which stays within its size.
         if ($product instanceof Component) {
             $container->make(ComponentTree::class)->assertValid($product);
         }
@@ -112,8 +106,6 @@ abstract class SurfaceFactory
             return false;
         }
 
-        $roles = array_values(array_filter(self::ROLES, $class->implements(...)));
-
-        return $roles === [$this->contract];
+        return $class->implements($this->contract);
     }
 }

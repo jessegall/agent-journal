@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Routes;
 
-use App\Web\Creation\WindowFactory;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Http\Controllers\RulesController;
-use Domain\Rules\Http\Windows\RulesWindowBuilder;
 use Domain\Rules\RulesDomain;
 use Domain\Rules\Tests\Fixtures\RuleFixtures;
-use Illuminate\Http\Request;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -40,18 +37,6 @@ final class ListGetTest extends GuardedRouteEntryTestCase
                 ->where('rules.selected.id', $id)
                 ->where('rules.isSelectionMissing', false),
         );
-    }
-
-    public function test_the_pane_builds_compact_rows_and_a_full_link(): void
-    {
-        $this->journal->owner();
-        $factory = new WindowFactory($this->app);
-        $factory->register(RulesWindow::class, RulesWindowBuilder::class);
-
-        $pane = $factory->create(RulesWindow::class, Request::create('/?q=example'))->props;
-
-        $this->assertSame([], $pane->items);
-        $this->assertSame('/rules?q=example', $pane->fullUrl);
     }
 
     protected static function bootedDomains(): array

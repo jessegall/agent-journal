@@ -8,7 +8,6 @@ use App\Access\Contracts\VisibilityCheck;
 use App\Data\Pages\RefusedWindow;
 use App\Http\Components\Component\Component;
 use App\Http\Components\Component\ComponentTree;
-use App\Http\Components\Native\NativeWindow;
 use App\Http\Requests\Web\DeclaredPageRequest;
 use App\Navigation\Contracts\ClientOwnerAvailability;
 use App\Navigation\Contracts\WindowResults;
@@ -19,9 +18,7 @@ use App\Web\Attributes\Live;
 use App\Web\Creation\PageFactory;
 use App\Web\Creation\SurfaceAttributeMap;
 use App\Web\Creation\SurfaceContexts;
-use App\Web\Creation\SurfaceDefinition;
 use App\Web\Creation\SurfacePropPolicy;
-use App\Web\Creation\WindowFactory;
 use App\Web\Data\Pages\UnavailableWindow;
 use App\Web\Data\ScheduledSurfaceProp;
 use App\Web\Declarations\ComponentSlot;
@@ -33,7 +30,6 @@ use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
-use Inertia\ResponseFactory;
 use Inertia\SupportsLiveUpdates;
 use PhpOption\Option;
 use Spatie\LaravelData\Data;
@@ -68,9 +64,7 @@ final readonly class PageProps
         private LiveProps $live,
         private ClientOwnerAvailability $owners,
         private PageFactory $pages,
-        private WindowFactory $windows,
         private SurfaceAttributeMap $policies,
-        private ResponseFactory $inertia,
         private VisibilityCheckRunner $visibility,
         private SurfaceContexts $surfaceContexts,
         private ComponentTree $componentTree,
@@ -148,30 +142,6 @@ final readonly class PageProps
         }
 
         return $props;
-    }
-
-    /**
-     * Home's own props beside its page object: the sections of its bar, sent with the page, and one optional prop per
-     * window and per copy of a window the visit asks for.
-     *
-     * @return array<string, mixed>
-     */
-    public function forHome(DeclaredPageRequest $request, string $component): array
-    {
-        $home = $this->declarations->page(RegisteredPage::HOME);
-        $route = $request->route() instanceof Route ? $request->route() : null;
-        $props = [];
-
-        foreach ($this->sectionsOf($home) as $section) {
-            $policy = $this->policies->forType($section->resolver->dataClass)->prop;
-            $read = fn () => $this->sectionResult($section, $request, $route);
-            $props[$section->propName] = $this->scheduled($this->lazy($read, $policy), $policy->live);
-        }
-
-        return [
-            ...$props,
-            ...$this->windowProps($request, $component),
-        ];
     }
 
     /** @return array<string, mixed> */
@@ -271,106 +241,6 @@ final readonly class PageProps
     }
 
     /**
-     * Home: one optional prop per window, each reading only its own part of the query, window[full.page.key], one per
-     * copy of a window the visit asks for, and one per section of a window's slots.
-     *
-     * @return array<string, mixed>
-     */
-    private function windowProps(DeclaredPageRequest $request, string $component): array
-    {
-        $props = [];
-
-        foreach ($this->declarations->pages() as $page) {
-            if ($page->window === null) {
-                continue;
-            }
-
-            $window = $page->window;
-            $policy = $this->policies->forType($window->type);
-
-            $checks = [
-                ...$page->visibilityChecks(),
-                ...$policy->checks,
-            ];
-
-            $instances = [WindowInstance::original($page->key)];
-            $sections = $this->sectionsOf($page);
-            $copyIds = $request->copiesAskedFor($page->propName);
-
-            foreach ($sections as $section) {
-                $copyIds = [
-                    ...$copyIds,
-                    ...$request->copiesAskedFor($section->propName),
-                ];
-            }
-
-            foreach ($page->page->componentSlots as $slot) {
-                $copyIds = [
-                    ...$copyIds,
-                    ...$request->copiesAskedFor($slot->prop),
-                ];
-            }
-
-            foreach (array_slice(array_unique($copyIds), 0, DeclaredPageRequest::COPY_LIMIT) as $copyId) {
-                $instances[] = WindowInstance::copy($page->key, $copyId);
-            }
-
-            foreach ($instances as $instance) {
-                $name = $instance->prop($page->propName);
-                $isSelected = $request->asksFor($component, $name);
-
-                $selectedSections = array_filter($sections, fn (RegisteredSection $section) => $request->asksFor(
-                    $component,
-                    $instance->prop($section->propName),
-                ));
-
-                $selectedSlots = array_filter($page->page->componentSlots, fn (ComponentSlot $slot) => $request->asksFor(
-                    $component,
-                    $slot->propFor($instance),
-                ));
-
-                if (! $isSelected && $selectedSections === [] && $selectedSlots === []) {
-                    continue;
-                }
-
-                $available = $this->owners->isAvailable($page->owner)
-                    && ($instance->copyId === null || $policy->isCopyScoped)
-                    && $this->visibility->allow($checks);
-
-                if ($isSelected) {
-                    $props[$name] = $available ? $this->scheduled(
-                        $this->lazy(fn () => $this->windowResult($page, $window, $request, $instance), $policy->prop),
-                        $policy->prop->live,
-                    ) : RefusedWindow::make();
-                }
-
-                foreach ($selectedSections as $section) {
-                    $sectionName = $instance->prop($section->propName);
-
-                    $props[$sectionName] = $available && $this->owners->isAvailable($section->owner)
-                        ? $this->scheduled(Lazy::inertia(
-                            fn () => $this->sectionResult($section, $request, null, $instance),
-                        ))
-                        : RefusedWindow::make();
-                }
-
-                if ($available && $selectedSlots !== []) {
-                    $props = [
-                        ...$props,
-                        ...$this->componentSlots($page, $request, $component, $instance),
-                    ];
-                } elseif (! $available) {
-                    foreach ($selectedSlots as $slot) {
-                        $props[$slot->propFor($instance)] = RefusedWindow::make();
-                    }
-                }
-            }
-        }
-
-        return $props;
-    }
-
-    /**
      * A page of its own whose record is unavailable answers 404 at its address, the same for a missing record and one
      * outside the user's scope; in a window or the inspector the same record reads as unavailable instead.
      */
@@ -402,32 +272,6 @@ final readonly class PageProps
             $page->visibilityChecks(),
             $page->surface,
             fn () => $this->pages->create($page->surface->type, $visit()),
-        );
-    }
-
-    private function windowResult(
-        RegisteredPage $page,
-        SurfaceDefinition $window,
-        DeclaredPageRequest $request,
-        WindowInstance $instance,
-    ): Data {
-        $policy = $this->policies->forType($window->type);
-
-        return $this->windowResults->surface(
-            $page->key,
-            'window '.$instance->name(),
-            [...$page->visibilityChecks(), ...$policy->checks],
-            $window,
-            function () use ($window, $request, $instance, $policy): Data {
-                $made = $this->windows->create($window->type, $request->windowVisit($instance), window: $instance);
-                $policy->assertRows($made);
-
-                if ($made instanceof NativeWindow) {
-                    $this->policies->forType($made->props::class)->assertRows($made->props);
-                }
-
-                return $made;
-            },
         );
     }
 

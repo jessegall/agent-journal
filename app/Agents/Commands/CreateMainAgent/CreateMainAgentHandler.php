@@ -38,7 +38,7 @@ final readonly class CreateMainAgentHandler implements CommandHandler
     public function handle(CreateMainAgentCommand $command): Generator
     {
         // The name the owner gave the new conversation names its agent; with none it is numbered.
-        $name = $command->conversation?->title ?? 'Agent '.(Agent::query()->count() + 1);
+        $name = $command->conversation->title ?? 'Agent '.(Agent::query()->count() + 1);
 
         $actor = yield new CreateAgentCommand(
             $name,

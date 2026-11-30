@@ -14,7 +14,6 @@ use App\Web\Declarations\ComponentSlot;
 use App\Web\Declarations\Slot;
 use App\Web\Enums\PageDestination;
 use App\Web\Enums\PageSkeleton;
-use App\Web\Enums\WindowPlace;
 use Closure;
 use Spatie\LaravelData\Optional;
 
@@ -30,7 +29,6 @@ final class Page
     protected const string FIELDS = PageFields::class;
 
     /**
-     * @param  int|null  $homePosition  null when the page is not in Home's Default preset
      * @param  list<PageOption>  $options
      * @param  list<Slot>  $slots
      * @param  list<ActionRoute>  $actions
@@ -38,7 +36,6 @@ final class Page
      * @param  list<ComponentSlot>  $componentSlots
      * @param  list<string>  $windowFields
      * @param  class-string<VisibilityCheck>|null  $visibility  null when everyone signed in sees the page
-     * @param  WindowPlace|Optional  $place  absent when a work layout has no place for the window
      * @param  class-string|array{class-string, string}|null  $controller  the controller, or the controller and its method,
      *                                                                     that renders the page's own data; null for a drawn page
      */
@@ -49,16 +46,13 @@ final class Page
         public readonly string $path,
         public readonly SurfaceDefinition|null $surface,
         public readonly FloatSize $floatSize,
-        public readonly SurfaceDefinition|null $window = null,
         public readonly PageDestination $opensIn = PageDestination::Page,
         public readonly PageSkeleton $skeleton = PageSkeleton::Rows,
-        public readonly int|null $homePosition = null,
         public readonly array $options = [],
         public readonly array $slots = [],
         public readonly array $actions = [],
         public readonly array $loaders = [],
         public readonly string|null $visibility = null,
-        public readonly WindowPlace|Optional $place = new Optional(),
         public readonly array $componentSlots = [],
         public readonly array $windowFields = [],
         public readonly string|array|null $controller = null,
@@ -80,16 +74,6 @@ final class Page
     public function loadingAs(PageSkeleton $skeleton): self
     {
         return clone ($this, ['skeleton' => $skeleton]);
-    }
-
-    public function onHome(int $position): self
-    {
-        return clone ($this, ['homePosition' => $position]);
-    }
-
-    public function placedAs(WindowPlace $place): self
-    {
-        return clone ($this, ['place' => $place]);
     }
 
     public function floating(FloatSize $size): self

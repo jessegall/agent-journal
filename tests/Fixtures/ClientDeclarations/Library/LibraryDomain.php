@@ -18,7 +18,6 @@ use App\Support\Domain;
 use App\Support\Exports;
 use Tests\Fixtures\ClientDeclarations\Library\Http\Pages\BookPageBuilder;
 use Tests\Fixtures\ClientDeclarations\Library\Http\Pages\BooksPageBuilder;
-use Tests\Fixtures\ClientDeclarations\Library\Http\Windows\BooksWindowBuilder;
 
 /**
  * A fixture domain with a list page, a record page offering a slot, an action, nested navigation and its own sidebar
@@ -52,10 +51,8 @@ final class LibraryDomain extends Domain implements NavigationProvider, PageProv
                 ->pageType(BooksPageData::class)
                 ->pageBuilder(BooksPageBuilder::class)
                 ->declaredLayout()
-                ->withWindow(BooksPaneData::class, BooksWindowBuilder::class)
                 ->finish()
                 ->at('')
-                ->onHome(10)
                 ->slots(fn (PageSlots $slots) => $slots->add('aside', SlotContextType::Session))
                 ->actions(fn (PageActions $actions) => $actions->post('books', AddBook::class, 'add')),
             Page::build()

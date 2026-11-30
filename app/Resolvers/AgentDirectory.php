@@ -339,7 +339,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
             failedProjectReason: $projectChange?->failure_reason,
             projectAccess: $projectAccess,
             runsInContainer: $runtime?->executablePlace() === ExecutablePlace::Image,
-            avatarDriver: $session?->driver_key ?? $agent->latestSession?->driver_key,
+            avatarDriver: $session->driver_key ?? $agent->latestSession?->driver_key,
         );
     }
 }

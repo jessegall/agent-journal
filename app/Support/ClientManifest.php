@@ -83,7 +83,6 @@ final readonly class ClientManifest
                 'hash' => $digest,
                 'imports' => $this->propTypes->imports(),
                 'pages' => $this->propTypes->pageProps(),
-                'windows' => $this->propTypes->windowProps(),
             ]),
             'resources/js/generated/types/component-nodes.ts' => $this->render('component-nodes.ts', [
                 'hash' => $digest,

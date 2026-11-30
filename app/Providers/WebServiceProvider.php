@@ -6,7 +6,6 @@ namespace App\Providers;
 
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Values\PolicyDefinition;
-use App\Actors\Contracts\CurrentUserResolver;
 use App\Agents\Drivers\Contracts\InstalledVersion as InstalledVersionContract;
 use App\Agents\Enums\AccessType;
 use App\Assignments\Contracts\AutoAssignmentAccess;
@@ -24,8 +23,6 @@ use App\Http\Components\Layout\Contracts\ProjectRowLabel as ProjectRowLabelContr
 use App\Http\Components\Text\ProjectRowLabel;
 use App\Http\Middleware\Web\CheckPageVisibility;
 use App\Http\Middleware\Web\CheckProblemOwner;
-use App\Models\Records\Layout;
-use App\Models\Support\CurrentUserScope;
 use App\Navigation\Contracts\ClientOwnerAvailability as ClientOwnerAvailabilityContract;
 use App\Navigation\Contracts\DeclaredPages;
 use App\Navigation\Contracts\DraftProducers as DraftProducersContract;
@@ -36,7 +33,6 @@ use App\Navigation\Contracts\WindowOffers;
 use App\Navigation\Contracts\WindowResults as WindowResultsContract;
 use App\Navigation\NoWindowOffers;
 use App\Notifications\Contracts\Refusals\FieldRefusal;
-use App\Policies\LayoutPolicy;
 use App\Policies\PresencePolicy;
 use App\Reads\Contracts\ReaderRequests as ReaderRequestsContract;
 use App\Reads\ReaderRequests;
@@ -65,7 +61,6 @@ use App\Web\NoHomeDestination;
 use App\Web\UserChannel;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Broadcasting\BroadcastManager;
-use Illuminate\Container\Container;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Foundation\Exceptions\Handler;
@@ -159,14 +154,7 @@ final class WebServiceProvider extends ServiceProvider
             new PolicyDefinition(PresencePolicy::class, [AccessType::Edit]),
         );
 
-        $policies->register(
-            'Core',
-            new PolicyDefinition(LayoutPolicy::class, [AccessType::Create, AccessType::Edit, AccessType::Delete]),
-        );
-
         $this->renderRefusals($exceptions);
-        $scope = new CurrentUserScope(static fn () => Container::getInstance()->make(CurrentUserResolver::class));
-        $events->listen('eloquent.booted: '.Layout::class, fn () => Layout::addGlobalScope($scope));
 
         $this->loadCoreRoutes('web/web.php');
         $this->loadCoreRoutes('web/problems.php');

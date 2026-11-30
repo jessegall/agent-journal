@@ -2,6 +2,8 @@
 import { setLayoutProps } from '@inertiajs/vue3';
 import type { ChatWindowData } from '@generated/types/chat';
 import { provideHostProp } from '@library/hostProp';
+import { provideWindowKey } from '@library/useWindowQuery';
+import { CHAT_STATE_KEY } from '../../chatChoice';
 import ChatPart from './ChatPart.vue';
 import ChosenAgent from './ChosenAgent.vue';
 
@@ -13,6 +15,8 @@ defineProps<{ chat: ChatWindowData }>();
 setLayoutProps({ title: 'Chat' });
 // The chat reads and reloads its own prop of this page, and shows once that prop was read for the viewer.
 provideHostProp('chat');
+// Its own fields, such as the dock's next page, travel in the request headers under the chat's key.
+provideWindowKey(CHAT_STATE_KEY);
 </script>
 
 <template>

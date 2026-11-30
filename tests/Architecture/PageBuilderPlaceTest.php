@@ -12,7 +12,6 @@ final class PageBuilderPlaceTest extends TestCase
     {
         $roles = [
             'ContextPageBuilder' => '/Http/Pages/',
-            'ContextWindowBuilder' => '/Http/Windows/',
             'SectionResolver' => '/Http/',
         ];
 
@@ -21,8 +20,6 @@ final class PageBuilderPlaceTest extends TestCase
         foreach (DomainFiles::in([app_path(), ...DomainFiles::domainCode()]) as $file) {
             $relative = str_replace(base_path().'/', '', $file);
             $source = (string) file_get_contents($file);
-
-            $builderRoles = 0;
 
             foreach ($roles as $contract => $folder) {
                 if (! self::declaresRole($source, $contract)) {
@@ -37,15 +34,9 @@ final class PageBuilderPlaceTest extends TestCase
                     continue;
                 }
 
-                $builderRoles++;
-
                 if (! self::declaresConcreteBuild($source)) {
                     $outside[] = "{$relative} must declare its concrete build result";
                 }
-            }
-
-            if ($builderRoles > 1) {
-                $outside[] = "{$relative} implements both surface builder contracts";
             }
         }
 
@@ -55,7 +46,6 @@ final class PageBuilderPlaceTest extends TestCase
     public function test_only_the_declared_surface_and_section_contracts_count(): void
     {
         $this->assertTrue(self::declaresRole('final class HomePageBuilder implements ContextPageBuilder {}', 'ContextPageBuilder'));
-        $this->assertTrue(self::declaresRole('final class FileWindowBuilder implements ContextWindowBuilder {}', 'ContextWindowBuilder'));
         $this->assertTrue(self::declaresRole('final class Notices implements SectionResolver {}', 'SectionResolver'));
         $this->assertFalse(self::declaresRole('final class TaskRecords implements TaskResolver {}', 'ContextPageBuilder'));
     }

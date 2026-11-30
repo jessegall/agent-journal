@@ -14,7 +14,7 @@ import SettingRow from '@library/SettingRow';
 import StateBadge from '@library/StateBadge';
 import Toggle from '@library/Toggle';
 import { useListQuery } from '@library/useListQuery';
-import GatewayConfigureForm from '@/sharing/pages/sharing/GatewayConfigureForm.vue';
+import GatewayConfigureForm from '@domain/sharing/exports/GatewayConfigureForm';
 import { reset, save, settings as settingsRoute, switchMethod, tunnelStart, tunnelStop } from '@generated/routes/settings';
 import type { SettingRowView, SettingsGroupView, SettingsPage, TunnelView } from '@library/CoreTypes';
 

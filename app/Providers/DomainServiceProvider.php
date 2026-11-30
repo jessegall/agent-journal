@@ -32,7 +32,6 @@ use App\Support\Rules\CoreRules;
 use App\Web\Creation\DeclaredSurfaceCheck;
 use App\Web\Creation\PageFactory;
 use App\Web\Creation\SurfaceAttributeMap;
-use App\Web\Creation\WindowFactory;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Foundation\Events\DiscoverEvents;
@@ -54,14 +53,12 @@ class DomainServiceProvider extends ServiceProvider
         $this->app->instance(DomainRegistry::class, $registry);
         $this->app->singleton(PageFactory::class);
         $this->app->singleton(SurfaceAttributeMap::class);
-        $this->app->singleton(WindowFactory::class);
 
         $this->app->booting(function () use ($registry): void {
             $this->registerDomainProviders($registry);
 
             $this->app->make(DeclaredSurfaceCheck::class)->registerDeclarations(
                 $this->app->make(ClientDeclarations::class),
-                $this->app->make(SurfaceAttributeMap::class),
             );
         });
 

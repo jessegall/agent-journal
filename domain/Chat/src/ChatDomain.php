@@ -128,8 +128,7 @@ final class ChatDomain extends Domain implements
                 ->icon(Icon::Speech)
                 ->controller([ChatController::class, 'agent'])
                 ->finish()
-                ->at('agents/{agent}')
-                ->withWindowFields('session', 'dock'),
+                ->at('agents/{agent}'),
             Page::build()
                 ->key('conversation')
                 ->title('Chat')

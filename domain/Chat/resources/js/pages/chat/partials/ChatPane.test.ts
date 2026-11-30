@@ -148,7 +148,6 @@ function mountPane(inboxId = "conversation-1", runningCommand: RunningCommandDat
   return mount(ChatPane, {
     props: {
       chat: chatWith(inboxId, runningCommand),
-      offersChoice: false,
       agentUrl: () => "/chat",
       questionUrl: () => "/chat?question=1",
       loadMore: () => undefined,
@@ -289,13 +288,14 @@ describe("ChatPane", () => {
     const pane = mount(ChatPane, {
       props: {
         chat: { ...chatWith("conversation-1"), noAccounts: noAccountsYet() },
-        offersChoice: false,
         agentUrl: () => "/chat",
         questionUrl: () => "/chat?question=1",
         loadMore: () => undefined,
         protectedProp: "window_chat_conversation",
       },
     });
+    // The empty page's action is an async component: it draws once its module is loaded.
+    await vi.dynamicImportSettled();
     await flushPromises();
 
     const region = pane.get('[aria-label="No accounts yet"]');
@@ -321,7 +321,6 @@ describe("ChatPane", () => {
     const pane = mount(ChatPane, {
       props: {
         chat,
-        offersChoice: false,
         loadMore: () => undefined,
         protectedProp: "window_chat_conversation",
       },
@@ -349,7 +348,7 @@ describe("ChatPane", () => {
     chat.agents[0] = { ...chat.agents[0], status: chatAgentStatus("starting", "Starting the session") };
     const pane = mount(ChatPane, {
       attachTo: document.body,
-      props: { chat, offersChoice: false, loadMore: () => undefined, protectedProp: "window_chat_conversation" },
+      props: { chat, loadMore: () => undefined, protectedProp: "window_chat_conversation" },
     });
     await flushPromises();
 

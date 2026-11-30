@@ -44,7 +44,7 @@ final class ProjectAgentRow extends Data
         return new self(
             $agent->id,
             $agent->name,
-            $change?->waitingLine() ?? $agent->project?->label ?? 'No project',
+            $change?->waitingLine() ?? $agent->project->label ?? 'No project',
             $agent->project_revision,
             route('agents.project.access', ['agent' => $agent->id], false),
         );

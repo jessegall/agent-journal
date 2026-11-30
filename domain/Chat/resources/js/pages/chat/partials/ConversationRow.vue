@@ -14,7 +14,7 @@ import { carriesRecord } from "../../../composables/useHandOver";
 /**
  * One chat of the chat list: the agent's avatar, its name with the search's match underlined and a main chip, what it
  * does now, how long ago its chat moved, its state mark, the viewer's unread count and a chip when its question waits
- * for the viewer; the chat shown is ticked, any other offers Open beside. A record let go on it is handed to that agent.
+ * for the viewer; the chat shown is ticked. A record let go on it is handed to that agent.
  */
 const props = defineProps<{
   agent: AgentOptionData;
@@ -24,7 +24,7 @@ const props = defineProps<{
   isChosen: boolean;
 }>();
 
-const emit = defineEmits<{ choose: []; openBeside: []; drop: [event: DragEvent] }>();
+const emit = defineEmits<{ choose: []; drop: [event: DragEvent] }>();
 
 const name = computed(() => matchParts(props.agent.name, props.search));
 const doing = computed(() => matchParts(props.agent.status.label, props.search));
@@ -81,16 +81,6 @@ const doing = computed(() => matchParts(props.agent.status.label, props.search))
     </span>
     <template v-if="isChosen">
       <span title="This chat"><Icon name="tick" :size="14" /></span>
-    </template>
-    <template v-else>
-      <IconButton
-        icon="float"
-        size="sm"
-        tabindex="-1"
-        :label="`Open ${agent.name} beside this chat`"
-        data-open-beside
-        @click.stop="emit('openBeside')"
-      />
     </template>
   </ListRow>
 </template>

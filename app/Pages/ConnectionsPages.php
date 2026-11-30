@@ -11,7 +11,6 @@ use App\Connections\Data\BindingProviderData;
 use App\Connections\Data\ConnectProjectWindowData;
 use App\Connections\Data\EnvironmentOptionData;
 use App\Connections\Data\FileCommentData;
-use App\Connections\Data\FilePaneData;
 use App\Connections\Data\FileThreadData;
 use App\Connections\Data\FileWindowData;
 use App\Connections\Data\InstallAttemptListData;
@@ -19,7 +18,6 @@ use App\Connections\Data\InstallAttemptRowData;
 use App\Connections\Data\IntegrationServiceData;
 use App\Connections\Data\JoinTargetData;
 use App\Connections\Data\ProjectBindingRowData;
-use App\Connections\Data\ProjectPaneData;
 use App\Connections\Data\ProjectTreeEntryData;
 use App\Connections\Data\ProjectWindowData;
 use App\Connections\Data\ReleaseOfferData;
@@ -37,15 +35,7 @@ use App\Http\Components\Component\Component;
 use App\Http\Controllers\Connections\ConnectPagesController;
 use App\Http\Controllers\Connections\IntegrationsController;
 use App\Http\Controllers\Connections\ProjectsController;
-use App\Http\Pages\Connections\File as FilePageData;
-use App\Http\Pages\Connections\FileBuilder as FilePageBuilder;
 use App\Http\Pages\Connections\Partials\ConnectedProjectsPart;
-use App\Http\Pages\Connections\Partials\FileLinesPart;
-use App\Http\Pages\Connections\Partials\ProjectTreePart;
-use App\Http\Pages\Connections\Project as ProjectPageData;
-use App\Http\Pages\Connections\ProjectBuilder as ProjectPageBuilder;
-use App\Http\Windows\FileWindowBuilder;
-use App\Http\Windows\ProjectWindowBuilder;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
 use App\Navigation\Declarations\DomainClient;
@@ -56,7 +46,6 @@ use App\Projects\Enums\InstallAttemptStatus;
 use App\Projects\Enums\InvitationMode;
 use App\Projects\Enums\ProjectWindowStatus;
 use App\Records\Contracts\TypeProvider;
-use App\Web\Enums\WindowPlace;
 
 /**
  * The pages Core's Connections declares, for the owner alone, under /connections: the Connected projects window.
@@ -72,8 +61,6 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
     {
         return [
             ConnectedProjectsPart::class,
-            FileLinesPart::class,
-            ProjectTreePart::class,
         ];
     }
 
@@ -112,34 +99,6 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
                 ->finish()
                 ->at('integrations')
                 ->visibleWhen(IntegrationsEnabledCheck::class),
-            Page::build()
-                ->key('project')
-                ->title('Project')
-                ->icon(Icon::Project)
-                ->pageType(ProjectPageData::class)
-                ->pageBuilder(ProjectPageBuilder::class)
-                ->declaredLayout()
-                ->withWindow(ProjectPaneData::class, ProjectWindowBuilder::class)
-                ->finish()
-                ->at('project')
-                ->onHome(60)
-                ->placedAs(WindowPlace::Tree)
-                ->withWindowFields('open')
-                ->visibleWhen(ConnectionsOwnerCheck::class),
-            Page::build()
-                ->key('file')
-                ->title('File')
-                ->icon(Icon::File)
-                ->pageType(FilePageData::class)
-                ->pageBuilder(FilePageBuilder::class)
-                ->declaredLayout()
-                ->withWindow(FilePaneData::class, FileWindowBuilder::class)
-                ->finish()
-                ->at('file')
-                ->onHome(61)
-                ->placedAs(WindowPlace::Editor)
-                ->withWindowFields('path')
-                ->visibleWhen(ConnectionsOwnerCheck::class),
         ];
     }
 
@@ -162,8 +121,6 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
     public function types(): array
     {
         return [
-            FilePaneData::class,
-            ProjectPaneData::class,
             IntegrationServiceData::class,
             BindingListData::class,
             BindingProviderData::class,

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Reminders;
 
-use Domain\Reminders\Data\RemindersPaneData;
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
@@ -16,7 +15,6 @@ use App\Skills\Contracts\SkillProvider;
 use App\Support\Domain;
 use App\Support\Exports;
 use Domain\Reminders\Http\Controllers\RemindersController;
-use Domain\Reminders\Http\Windows\RemindersWindowBuilder;
 use Domain\Reminders\Policies\ReminderPolicy;
 use Domain\Reminders\Support\Skills\RemindersSkill;
 
@@ -56,8 +54,7 @@ final class RemindersDomain extends Domain implements
                 ->title('Reminders')
                 ->icon(Icon::Activity)
                 ->controller(RemindersController::class)
-                ->withWindow(RemindersPaneData::class, RemindersWindowBuilder::class)
-                ->finish()->onHome(30)->withWindowFields('page'),
+                ->finish(),
         ];
     }
 

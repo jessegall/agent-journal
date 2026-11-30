@@ -30,17 +30,14 @@ use App\Web\Creation\DeclaredSurfaceCheck;
 use App\Web\Creation\Exceptions\InvalidSurface;
 use App\Web\Creation\PageFactory;
 use App\Web\Creation\SurfaceDefinition;
-use App\Web\Creation\WindowFactory;
 use App\Web\Declarations\RegisteredPage;
 use App\Web\Exceptions\ClientSlotMismatch;
-use App\Web\Exceptions\InvalidPageDeclaration;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\ClientDeclarations\Desk\DeskDomain;
 use Tests\Fixtures\ClientDeclarations\Desk\NotesResolver;
 use Tests\Fixtures\ClientDeclarations\Library\AddBook;
 use Tests\Fixtures\ClientDeclarations\Library\BookCount;
 use Tests\Fixtures\ClientDeclarations\Library\BooksPageData;
-use Tests\Fixtures\ClientDeclarations\Library\BooksPaneData;
 use Tests\Fixtures\ClientDeclarations\Library\Http\Pages\BooksPageBuilder;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfItems;
@@ -60,17 +57,14 @@ final class ClientDeclarationsTest extends TestCase
         )->clientDeclarations();
 
         [$books, $book] = $declarations->pages();
-        $this->assertSame(
-            ['library.books', 'library', 'window_library_books'],
-            [$books->key, $books->uri, $books->propName],
-        );
+        $this->assertSame(['library.books', 'library'], [$books->key, $books->uri]);
         $this->assertSame(
             ['library.book', 'library/{book}', ['book']],
             [$book->key, $book->uri, $book->path->parameters],
         );
         $this->assertSame(
-            [BooksPageBuilder::class, BooksPageData::class, BooksPaneData::class],
-            [$books->surface->builder, $books->surface->type, $books->window?->type],
+            [BooksPageBuilder::class, BooksPageData::class],
+            [$books->surface->builder, $books->surface->type],
         );
         $this->assertStringEndsWith('resources/js/pages/layout/DeclaredLayout.vue', $book->componentFile);
 
@@ -156,7 +150,7 @@ final class ClientDeclarationsTest extends TestCase
     {
         $owner = DomainEntry::fromClass(LibraryDomain::class)->declaring();
         $surface = new SurfaceDefinition(ShelfPageData::class, ShelfPageBuilder::class, DomainClient::DECLARED_LAYOUT);
-        $check = new DeclaredSurfaceCheck(new PageFactory(), new WindowFactory(), new CatalogueReflectorFactory());
+        $check = new DeclaredSurfaceCheck(new PageFactory(), new CatalogueReflectorFactory());
 
         $this->expectExceptionObject(InvalidSurface::unowned(
             'library.books',
@@ -165,13 +159,6 @@ final class ClientDeclarationsTest extends TestCase
         ));
 
         $check->registerPage($owner, 'library.books', $surface);
-    }
-
-    public function test_a_home_position_requires_a_window_pair(): void
-    {
-        $this->expectExceptionObject(InvalidPageDeclaration::missingWindow('library.books'));
-
-        $this->check(pages: [$this->page('books')->onHome(10)]);
     }
 
     public function test_a_visibility_check_that_is_no_check_is_refused(): void

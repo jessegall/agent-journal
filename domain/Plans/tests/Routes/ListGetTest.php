@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Routes;
 
-use App\Web\Creation\WindowFactory;
 use Domain\Plans\Http\Controllers\PlansController;
-use Domain\Plans\Http\Windows\PlansWindowBuilder;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;
-use Illuminate\Http\Request;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -37,22 +34,6 @@ final class ListGetTest extends GuardedRouteEntryTestCase
                 ->has('types')
                 ->etc(),
         );
-    }
-
-    public function test_the_pane_exposes_only_the_compact_rows_and_full_link(): void
-    {
-        $this->journal->owner();
-        $title = 'An example';
-        $this->journal->fixtures(PlanFixtures::class)->createPlan($title);
-        $factory = new WindowFactory($this->app);
-        $factory->register(PlansWindow::class, PlansWindowBuilder::class);
-
-        $pane = $factory->create(PlansWindow::class, Request::create('/?q=example'))->props;
-
-        $this->assertCount(1, $pane->items);
-        $this->assertSame($title, $pane->items[0]->label);
-        $this->assertSame('Planned', $pane->items[0]->value);
-        $this->assertSame('/plans?q=example', $pane->fullUrl);
     }
 
     protected static function bootedDomains(): array

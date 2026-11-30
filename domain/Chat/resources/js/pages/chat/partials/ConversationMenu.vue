@@ -25,7 +25,7 @@ import {
 /**
  * The one chat list, opened from Find in the chat bar or Option+F, so the user finds and opens any agent's chat: a
  * search, filters, the chats on Home then the recent ones, retired agents behind a toggle, and New chat at its bottom.
- * Shift+Enter opens a chat beside this one, and a dropped record is handed to that agent.
+ * A dropped record is handed to that agent.
  */
 const props = withDefaults(
   defineProps<{
@@ -41,7 +41,6 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   newChat: [];
-  openBeside: [agent: AgentOptionData];
 }>();
 
 const LIST_ID = "chat-list-rows";
@@ -148,11 +147,6 @@ function choose(agent: AgentOptionData): void {
   requestChatChoice(agent.id, agent.sessionId);
 }
 
-function openBeside(agent: AgentOptionData): void {
-  isOpen.value = false;
-  emit("openBeside", agent);
-}
-
 function newChat(): void {
   isOpen.value = false;
   emit("newChat");
@@ -162,17 +156,6 @@ function openActive(): void {
   if (activeAgent.value !== undefined) {
     choose(activeAgent.value);
   }
-}
-
-// Shift+Enter opens the active chat beside this one, before the search field takes Enter as opening it here.
-function openActiveBeside(event: KeyboardEvent): void {
-  if (event.key !== "Enter" || !event.shiftKey || activeAgent.value === undefined) {
-    return;
-  }
-
-  event.preventDefault();
-  event.stopPropagation();
-  openBeside(activeAgent.value);
 }
 
 // Option+F asks for the list of the agent this chat shows.
@@ -209,7 +192,7 @@ function handTo(event: DragEvent, agent: AgentOptionData): void {
       @click="toggle"
     />
     <Popover v-model:open="isOpen" label="Chats" :anchor="anchor" :width="384" placement="below" align="right">
-      <div @keydown.capture="openActiveBeside">
+      <div>
         <SearchField
           v-model="search"
           label="Find a chat"
@@ -259,7 +242,6 @@ function handTo(event: DragEvent, agent: AgentOptionData): void {
               :is-active="agent.id === activeAgent?.id"
               :is-chosen="agent.id === selectedAgentId"
               @choose="choose(agent)"
-              @open-beside="openBeside(agent)"
               @drop="handTo($event, agent)"
             />
           </template>

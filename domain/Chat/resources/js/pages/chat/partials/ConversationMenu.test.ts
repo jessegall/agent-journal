@@ -10,7 +10,8 @@ const visited: string[] = [];
 // The page every chat is drawn on carries the drivers' looks, which each row's mark reads.
 vi.mock("@inertiajs/vue3", () => ({
   usePage: () => ({ url: "/", props: { drivers: declaredLooks, viewer: { id: "user-1" } } }),
-  router: { reload: (options: { data: { agent: string } }) => visited.push(options.data.agent) },
+  // Choosing a chat visits its page; the agent is the last part of the address.
+  router: { on: () => () => undefined, visit: (to: { url: string }) => visited.push(to.url.split("/").pop() ?? "") },
 }));
 
 // Each page the list asks its loader for after the first, and the agents the loader answers with.
@@ -179,18 +180,9 @@ describe("ConversationMenu", () => {
     expect(list.find("[data-popover-above]").exists()).toBe(false);
   });
 
-  it("opens a chat with Enter after moving to it, and beside this one with Shift+Enter", async () => {
+  it("opens a chat with Enter", async () => {
     visited.length = 0;
     const list = await openList();
-    const field = list.get('input[role="combobox"]');
-
-    await field.trigger("keydown", { key: "ArrowDown" });
-    await field.trigger("keydown", { key: "Enter", shiftKey: true });
-
-    expect(list.emitted("openBeside")?.[0]).toEqual([agents[1]]);
-
-    await list.get("[data-chat-list-trigger]").trigger("click");
-    await flushPromises();
     await list.get('input[role="combobox"]').trigger("keydown", { key: "Enter" });
 
     expect(visited).toEqual(["main"]);

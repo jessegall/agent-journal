@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Web\Creation\PageFactory;
-use App\Web\Creation\WindowFactory;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Http\Pages\Chats\Show as ChatPageData;
-use Domain\Chat\Http\Windows\ChatWindowBuilder;
-use Illuminate\Http\Request;
+use Domain\Chat\Http\Controllers\ChatController;
+use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -19,33 +16,23 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * The owner opens the chat page.
+ * The owner opens a chat on its own page, by its inbox.
  */
 #[TestsRoute('GET', 'chat.conversation')]
 final class ConversationGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_chat_address_and_home_window_register_distinct_products(): void
+    public function test_the_page_reads_the_chat_its_address_names(): void
     {
-        $journal = $this->journal->owner()->installProfiles();
-        $windows = $this->app->make(WindowFactory::class);
-        $pages = $this->app->make(PageFactory::class);
+        $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'main-agent');
+        $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
+            ->pairChatOf('Owner', 'Agent 2');
 
-        $this->assertSame(ChatWindowBuilder::class, $windows->builderFor(ChatWindow::class));
-        $this->assertFalse($windows->hasBuilderFor(ChatPageData::class));
-        $this->assertFalse($pages->hasBuilderFor(ChatWindow::class));
-
-        $window = $windows->create(ChatWindow::class, Request::create('/'));
-        $this->assertSame(ChatWindow::class, $window::class);
-        $this->assertSame([], $window->props->agents);
-
-        $this->actingAs($journal->ownerUser())->get(route('chat.conversation'))->assertInertia(
-            fn (AssertableInertia $page) => $page->component('layout/DeclaredLayout')
-                ->where('page.status', 'ready')
-                ->where('page.data.root.style', 'full')
-                ->where('page.data.root.children.0.renderer', 'chat:pages/chat/ChatPart')
-                ->has('page.data.root.children.0.props.agents')
-                ->missing('page.data.shown'),
-        );
+        $this->actingAs($this->journal->ownerUser())
+            ->get(route('chat.conversation', ['conversation' => $inbox->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->component(ChatController::PAGE)
+                ->where('chat.selectedInboxId', $inbox->id)
+                ->where('chat.conversation.inboxId', $inbox->id)
+                ->etc());
     }
 
     protected static function bootedDomains(): array
@@ -55,8 +42,9 @@ final class ConversationGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner();
+        $journal->owner()->installProfiles()->idleAgent('Agent 2', 'main-agent');
+        $inbox = $journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')->pairChatOf('Owner', 'Agent 2');
 
-        return RouteCall::as(Caller::User);
+        return RouteCall::as(Caller::User)->parameters(['conversation' => $inbox->id]);
     }
 }

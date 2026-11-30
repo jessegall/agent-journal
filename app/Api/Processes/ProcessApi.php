@@ -144,7 +144,7 @@ final readonly class ProcessApi
         int $part = 0,
         OutputStream $stream = OutputStream::Stdout,
         int $from = 0,
-        int $length = self::MOST_BYTES,
+        int $length = ReadOutputBytesPayload::MOST_BYTES,
     ): OutputBytes {
         return $this->sender->send(ReadOutputBytesPayload::from([
             'processRun' => $processRun,

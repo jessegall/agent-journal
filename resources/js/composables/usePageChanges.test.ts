@@ -5,6 +5,7 @@ import { defineComponent, h, reactive } from 'vue';
 
 type ReloadOptions = {
     only: string[];
+    headers?: Record<string, string>;
     async: boolean;
     onSuccess: () => void;
     onHttpException: (response: { status: number }) => boolean;

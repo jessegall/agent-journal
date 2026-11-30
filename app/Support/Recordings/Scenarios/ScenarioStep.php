@@ -180,7 +180,7 @@ final class ScenarioStep extends Data
             ),
             ScenarioStepType::Stop => new StopAgentCommand($agent->id, (string) $agent->current_session_id, $key),
             ScenarioStepType::StopOutput => new StopProcessRunCommand(
-                ProcessOutput::findNewestOfActor($agent->id)?->process_run_id
+                ProcessOutput::findNewestOfActor($agent->id)->process_run_id
                     ?? throw ScenarioInvalid::at($run->scenario->name, $run->stepIndex(), '(stop-output) finds no output'),
                 'the scenario stops its numbered output',
             ),

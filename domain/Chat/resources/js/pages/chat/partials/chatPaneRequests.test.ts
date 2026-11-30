@@ -94,7 +94,6 @@ function pane() {
     return mount(ChatPane, {
         props: {
             chat,
-            offersChoice: false,
             agentUrl: () => '/chat',
             questionUrl: () => '/chat?question=1',
             loadMore: () => undefined,

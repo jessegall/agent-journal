@@ -103,10 +103,6 @@ final readonly class TypeOwners
 
             foreach ($owner->pages as $page) {
                 array_push($drawables, ...array_column($page->componentSlots, 'type'));
-
-                if ($page->window !== null && Reflector::extendsType($page->window->type, Component::class)) {
-                    $drawables[] = $page->window->type;
-                }
             }
 
             foreach (array_unique([...$owner->types, ...$owner->nativeParts, ...$drawables]) as $className) {

@@ -32,8 +32,6 @@ use App\Web\Enums\PageSkeleton;
 use App\Web\Exceptions\InvalidPageDeclaration;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\ClientDeclarations\Library\AddBook;
-use Tests\Fixtures\ClientDeclarations\Library\BooksPaneData;
-use Tests\Fixtures\ClientDeclarations\Library\Http\Windows\BooksWindowBuilder;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsLoader;
 use Tests\Fixtures\ClientDeclarations\RecentNotesData;
 use Tests\Fixtures\ClientDeclarations\RecentNotesPage;
@@ -99,12 +97,10 @@ final class ClientDeclarationValuesTest extends TestCase
             ->pageType(RecentNotesPage::class)
             ->pageBuilder(RecentNotesPageBuilder::class)
             ->declaredLayout()
-            ->withWindow(BooksPaneData::class, BooksWindowBuilder::class)
             ->finish()
             ->at('{plan}')
             ->inInspector()
             ->loadingAs(PageSkeleton::Reader)
-            ->onHome(20)
             ->floating(FloatSize::of(400, 500))
             ->options(
                 ToggleOption::make('wide', 'Wide'),
@@ -122,7 +118,6 @@ final class ClientDeclarationValuesTest extends TestCase
         $this->assertSame(RecentNotesPage::class, $page->surface->type);
         $this->assertSame(PageDestination::Inspector, $page->opensIn);
         $this->assertSame(PageSkeleton::Reader, $page->skeleton);
-        $this->assertSame(20, $page->homePosition);
         $this->assertSame([400, 500], [$page->floatSize->width, $page->floatSize->height]);
         $this->assertSame(['wide', 'sort'], array_map(fn ($option) => $option->key(), $page->options));
         $this->assertSame(
@@ -135,7 +130,7 @@ final class ClientDeclarationValuesTest extends TestCase
         );
     }
 
-    public function test_a_page_starts_at_its_own_key_off_home_and_a_change_leaves_the_original_untouched(): void
+    public function test_a_page_starts_at_its_own_key_and_a_change_leaves_the_original_untouched(): void
     {
         $page = Page::build()
             ->key('list')
@@ -149,7 +144,6 @@ final class ClientDeclarationValuesTest extends TestCase
 
         $this->assertSame('', $page->path);
         $this->assertSame('lists/{list}', $moved->path);
-        $this->assertNull($page->homePosition);
         $this->assertSame([], $page->slots);
         $this->assertSame(PageDestination::Page, $page->opensIn);
     }

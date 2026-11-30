@@ -11,7 +11,6 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { AgentOptionData, AgentPageCursorData } from "@generated/types/chat";
 import { agentStateOf } from "../../../sessionLooks";
 import { useOpenChats } from "../../../composables/useOpenChats";
-import ChatLayoutPicker from "./ChatLayoutPicker.vue";
 import ConversationMenu from "./ConversationMenu.vue";
 import { onChatChoiceRequest, onNewChatRequest } from "../../../composables/useChatBarAsks";
 import { chooseChat } from "../../../chatChoice";
@@ -27,7 +26,6 @@ const props = defineProps<{
   nextAgents: AgentPageCursorData | null;
   selectedAgentId: string | undefined;
   // The chats that have a column side by side, which their tabs underline.
-  columnAgentIds: string[];
 }>();
 
 const { viewer } = useAppContext();
@@ -94,17 +92,6 @@ function chooseTab(id: string): void {
   if (agent !== undefined) {
     choose(agent);
   }
-}
-
-// Opening a chat beside the chosen one opens its tab and shows the open chats side by side.
-function openBeside(other: AgentOptionData): void {
-  openChats.open(other.id);
-
-  if (props.selectedAgentId !== undefined) {
-    openChats.open(props.selectedAgentId);
-  }
-
-  openChats.showColumns(Math.max(2, openChats.chats.columns));
 }
 
 function opened(agentId: string): void {
@@ -188,10 +175,6 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
               :id="tabId(agent)"
               :data-chat-tab="agent.id"
               class="flex min-w-0 items-center gap-1.5 whitespace-nowrap"
-              :class="
-                columnAgentIds.includes(agent.id) &&
-                'underline underline-offset-4'
-              "
               @keydown.delete.prevent="close(agent)"
             >
               <DriverMark
@@ -243,9 +226,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
         :selected-agent-id="selectedAgentId"
         :open-agent-ids="openChats.chats.agentIds"
         @new-chat="openNewChat"
-        @open-beside="openBeside"
       />
-      <ChatLayoutPicker />
     </span>
     <NewChatDialog
       v-if="isNewChatOpen"

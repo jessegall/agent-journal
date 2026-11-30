@@ -24,9 +24,7 @@ import {
 } from "@generated/routes/chat";
 import { keyedPost } from "@library/keyedPost";
 import { newRequestId } from "@library/requestId";
-import AgentSessionActions from "./AgentSessionActions.vue";
 import Composer from "./Composer.vue";
-import RunningCommand from "./RunningCommand.vue";
 import AgentRow from "./AgentRow.vue";
 import AgentLogPanel from "./AgentLogPanel.vue";
 import ChatStarting from "./ChatStarting.vue";
@@ -35,18 +33,15 @@ import VerifyingSessionCard from "./VerifyingSessionCard.vue";
 import RecordPanel from "./RecordPanel.vue";
 import DockStack from "./DockStack.vue";
 import MessageList from "./MessageList.vue";
-import ConversationMenu from "./ConversationMenu.vue";
-import { useChatListShortcut } from "../../../composables/useChatBarAsks";
 import SessionForm from "./SessionForm.vue";
 
 /**
  * The chat: the chosen agent's conversation, what other domains suggest in the dock slot, the sources docked in the
  * conversation and the composer, with the agent named above it. A chat with no session offers the start picker in the
- * composer's place. On Chat's own page it offers the chat list itself. Group chats are hidden for now.
+ * composer's place. Group chats are hidden for now.
  */
 const props = defineProps<{
   chat: ChatData;
-  offersChoice: boolean;
   loadMore: (token: string) => void;
   protectedProp: string;
 }>();
@@ -111,8 +106,6 @@ const selected = computed(() => {
 
   return props.chat.agents.find((agent) => agent.id === wanted);
 });
-// On its own page the chat offers its own list, so Option+F opens it; on Home the chat bar's listener does.
-useChatListShortcut(() => (props.offersChoice ? selected.value?.id : undefined));
 // The chosen agent while its status offers to stop its turn: the composer then shows Stop beside Send.
 const workingAgent = computed(
   () =>
@@ -413,25 +406,8 @@ watch(isShown, readOnOpen);
     class="@container flex h-full min-h-0 flex-col gap-2 px-[clamp(16px,4%,24px)]"
     aria-label="Chat"
   >
-    <template v-if="offersChoice">
-      <div class="flex items-center gap-2 border-b border-border py-2">
-        <span class="min-w-0 flex-1 truncate text-body text-text">{{ selected?.name ?? "Choose an agent" }}</span>
-        <ConversationMenu
-          :agents="chat.agents"
-          :next-agents="chat.nextAgents"
-          :selected-agent-id="chat.selectedAgentId"
-          :open-agent-ids="selected ? [selected.id] : []"
-        />
-      </div>
-    </template>
     <template v-if="isSwitchOpen && selected">
       <SessionForm :key="selected.id" :agent="selected" @close="closeSwitch" />
-    </template>
-    <template v-if="offersChoice && chat.isSetupRequired">
-      <p class="text-small text-text-3">
-        This installation has no main agent yet. Run
-        <code>php artisan agents:install</code> to create it.
-      </p>
     </template>
     <template v-if="chat.setupNotice">
       <p class="text-small text-text-2">{{ chat.setupNotice }}</p>
@@ -446,20 +422,6 @@ watch(isShown, readOnOpen);
       <LayoutEmptyPage :part="chat.noAccounts" />
     </template>
     <template v-else-if="conversation && key">
-      <template v-if="offersChoice && selected && !startsChat">
-        <section
-          id="chosen-agent-controls"
-          :aria-label="`Session controls for ${selected.name}`"
-        >
-          <AgentSessionActions
-            :key="`${selected.id}-${selected.sessionGeneration}`"
-            :agent="selected"
-          />
-        </section>
-        <p role="status" aria-live="polite" class="sr-only">
-          Session controls for {{ selected.name }}
-        </p>
-      </template>
       <template v-if="isShown">
         <Transition name="chat-handover" mode="out-in">
         <ChatStarting
@@ -501,20 +463,13 @@ watch(isShown, readOnOpen);
           <p role="status" aria-live="polite" class="sr-only">
             {{ owner?.announcement.value }} {{ arrival }}
           </p>
-          <template v-if="selected && !offersChoice">
+          <template v-if="selected">
             <AgentRow
               :agent="selected"
               :inbox-id="conversation.inboxId"
               :seed="conversation.runningCommand"
               @switch-driver="openSwitch"
               @session-ended="focusComposer"
-            />
-          </template>
-          <template v-else-if="selected">
-            <RunningCommand
-              :agent="selected"
-              :inbox-id="conversation.inboxId"
-              :seed="conversation.runningCommand"
             />
           </template>
           <SlotSections :sections="chat.dockSections" />

@@ -78,10 +78,6 @@ final readonly class ComponentRenderers
 
             foreach ($owner->pages as $page) {
                 array_push($types, ...array_column($page->componentSlots, 'type'));
-
-                if ($page->window !== null) {
-                    $types[] = $page->window->type;
-                }
             }
 
             foreach (array_unique($types) as $type) {

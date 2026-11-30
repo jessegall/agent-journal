@@ -26,11 +26,6 @@ final class InvalidPageDeclaration extends ClientDeclarationError
         return new self("Page {$page} is rendered by its own controller, so it has no declared component.");
     }
 
-    public static function missingWindow(string $page): self
-    {
-        return new self("Page {$page} has a Home position but does not declare a compact window.");
-    }
-
     public static function recordSlotWithoutParameter(string $slot): self
     {
         return new self(

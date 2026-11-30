@@ -16,7 +16,7 @@ use App\Web\Exceptions\InvalidPageDeclaration;
 
 /**
  * A checked page of an installed domain: its full key, which is also its route name, its URI under the domain's
- * prefix, its reader, its component file and its window prop name on Home.
+ * prefix, its reader and its component file.
  */
 final readonly class RegisteredPage
 {
@@ -36,9 +36,7 @@ final readonly class RegisteredPage
         public RoutePath $path,
         public string $uri,
         public SurfaceDefinition|null $surface,
-        public SurfaceDefinition|null $window,
         public string|null $componentFile,
-        public string $propName,
         public array $slots,
         private array $checks,
     ) {}
@@ -50,10 +48,6 @@ final readonly class RegisteredPage
 
         if ($page->visibility !== null) {
             $owner->assertImplements($key, $page->visibility, VisibilityCheck::class);
-        }
-
-        if ($page->homePosition !== null && $page->window === null) {
-            throw InvalidPageDeclaration::missingWindow($key);
         }
 
         $policy = $page->surface === null ? null : $policies?->forPage($page->surface->type);
@@ -76,11 +70,9 @@ final readonly class RegisteredPage
             path: $path,
             uri: $owner->uri($path),
             surface: $page->surface,
-            window: $page->window,
             componentFile: $page->surface === null
                 ? null
                 : $owner->presentationFile($key, $page->surface->component, true),
-            propName: 'window_'.str_replace(['.', '-'], '_', $key),
             slots: self::checkedSlots($owner, $key, $path, $page->slots),
             checks: $checks,
         );

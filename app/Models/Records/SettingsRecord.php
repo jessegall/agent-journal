@@ -80,9 +80,9 @@ final class SettingsRecord extends JournalModel implements ReadableModel
      */
     public static function isStorageReady(): bool
     {
-        $query = self::query();
+        $model = new self();
 
-        return $query->getConnection()->getSchemaBuilder()->hasTable($query->getModel()->getTable());
+        return $model->getConnection()->getSchemaBuilder()->hasTable($model->getTable());
     }
 
     /**

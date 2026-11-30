@@ -24,11 +24,6 @@
         "designHash": "b5e2d2e6cd18e944e32ce7b07a27321547d4c636ca84e7875963b06c5336b6c7",
         "differencesLeft": 9
     },
-    "home-agent-bar": {
-        "ranAt": "2026-11-24T04:52:12.781Z",
-        "designHash": "b5e2d2e6cd18e944e32ce7b07a27321547d4c636ca84e7875963b06c5336b6c7",
-        "differencesLeft": 43
-    },
     "home-chat": {
         "ranAt": "2026-11-24T04:52:17.882Z",
         "designHash": "b5e2d2e6cd18e944e32ce7b07a27321547d4c636ca84e7875963b06c5336b6c7",
@@ -38,16 +33,6 @@
         "ranAt": "2026-11-24T04:52:21.908Z",
         "designHash": "b5e2d2e6cd18e944e32ce7b07a27321547d4c636ca84e7875963b06c5336b6c7",
         "differencesLeft": 15
-    },
-    "home-docked-activity": {
-        "ranAt": "2026-11-24T04:52:28.869Z",
-        "designHash": "b5e2d2e6cd18e944e32ce7b07a27321547d4c636ca84e7875963b06c5336b6c7",
-        "differencesLeft": 9227
-    },
-    "home-floating-activity": {
-        "ranAt": "2026-11-24T04:52:35.805Z",
-        "designHash": "b5e2d2e6cd18e944e32ce7b07a27321547d4c636ca84e7875963b06c5336b6c7",
-        "differencesLeft": 9448
     },
     "integrations": {
         "ranAt": "2026-11-29T21:52:18.606Z",

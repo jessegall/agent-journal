@@ -30,6 +30,6 @@ final class SequenceRunRow extends Data
 
     public static function fromRun(SequenceRun $run): self
     {
-        return new self($run->id, $run->number, $run->name, $run->status, $run->current_step, array_values($run->steps));
+        return new self($run->id, $run->number, $run->name, $run->status, $run->current_step, $run->steps);
     }
 }

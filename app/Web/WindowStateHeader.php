@@ -28,13 +28,7 @@ final readonly class WindowStateHeader
 
     private const int TEXT_LIMIT = 120;
 
-    private const array ID_FIELDS = [
-        'agent',
-        'inbox',
-        'session',
-        'read',
-        'agentId',
-    ];
+    private const array ID_FIELDS = ['session'];
 
     public function __construct(private ClientDeclarations $declarations) {}
 

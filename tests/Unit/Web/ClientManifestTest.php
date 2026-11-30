@@ -18,9 +18,7 @@ use App\Support\Types\PagePropTypes;
 use App\Support\Types\TypeOwners;
 use Illuminate\Support\Facades\File;
 use Tests\Fixtures\ClientDeclarations\Library\BooksPageData;
-use Tests\Fixtures\ClientDeclarations\Library\BooksPaneData;
 use Tests\Fixtures\ClientDeclarations\Library\Http\Pages\BooksPageBuilder;
-use Tests\Fixtures\ClientDeclarations\Library\Http\Windows\BooksWindowBuilder;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsData;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsInput;
@@ -42,7 +40,6 @@ use Throwable;
 final class ClientManifestTest extends TestCase
 {
     use UsesTemporaryFolder;
-
 
     private const string DECLARED_COMPONENT = "'layout/DeclaredLayout': () => import('";
 
@@ -83,13 +80,12 @@ final class ClientManifestTest extends TestCase
         $this->makeTemporaryFolder('ui-manifest');
     }
 
-    public function test_every_page_shares_the_declared_renderer_and_a_window_brings_no_component(): void
+    public function test_every_page_shares_the_declared_renderer(): void
     {
         $digest = $this->manifest([$this->library(), $this->shelf()])->write($this->root);
         $components = File::get("{$this->root}/resources/js/generated/ui-manifest.ts");
 
         $this->assertStringContainsString(self::DECLARED_COMPONENT, $components);
-        $this->assertStringNotContainsString('BooksPane', $components);
         $this->assertSame(1, substr_count($components, "    'layout/DeclaredLayout',\n"));
 
         foreach ([
@@ -109,17 +105,6 @@ final class ClientManifestTest extends TestCase
             array_keys(require "{$this->root}/bootstrap/cache/ui-components.php"),
         );
         $this->assertSame([], glob("{$this->root}/**/*.tmp") ?: []);
-    }
-
-    public function test_an_installed_window_is_a_prop_of_its_typed_data_and_no_component(): void
-    {
-        $this->app->make(ClientManifest::class)->write($this->root);
-        $components = File::get("{$this->root}/resources/js/generated/ui-manifest.ts");
-        $props = File::get("{$this->root}/resources/js/generated/types/page-props.ts");
-
-        $this->assertStringNotContainsString('web/ActivityPane', $components);
-        $this->assertMatchesRegularExpression('/window_web_activity\?\:\s*WindowResult<ActivityPaneData>/', $props);
-        $this->assertStringNotContainsString('window_web_terminal?:', $props);
     }
 
     public function test_a_generation_that_fails_midway_puts_every_file_it_replaced_back(): void
@@ -233,7 +218,7 @@ final class ClientManifestTest extends TestCase
 
         $this->assertSame('core', $owners->ownerOf('App\\Support\\AssignmentData'));
         $this->assertSame('plans', $owners->ownerOf('Domain\\Plans\\Data\\AssignedPlanListData'));
-        $this->assertSame('web', $owners->ownerOf('App\\Data\\Pages\\HomeData'));
+        $this->assertSame('web', $owners->ownerOf('App\\Web\\Data\\AppContextData'));
         $this->assertSame('shared', $owners->ownerOf('Tests\\Fixtures\\ClientDeclarations\\RecentNotesData'));
     }
 
@@ -268,9 +253,7 @@ final class ClientManifestTest extends TestCase
                 ->pageType(BooksPageData::class)
                 ->pageBuilder(BooksPageBuilder::class)
                 ->declaredLayout()
-                ->withWindow(BooksPaneData::class, BooksWindowBuilder::class)
-                ->finish()->at('')
-                ->onHome(10),
+                ->finish()->at(''),
         ]);
     }
 

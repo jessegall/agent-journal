@@ -11,7 +11,6 @@ use App\Support\ClientDeclarations;
 use App\Support\ReflectedParameter;
 use App\Support\Reflector;
 use App\Web\Data\AppContextData;
-use App\Web\Declarations\RegisteredPage;
 use App\Web\Declarations\RegisteredSection;
 use App\Web\PageProps;
 use Illuminate\Http\Request;
@@ -76,7 +75,6 @@ final class PagePropsOwnersTest extends TestCase
             PageProps::TITLE,
             PageProps::PAGE,
             PageProps::INSPECTOR,
-            ...array_map(fn (RegisteredPage $page) => $page->propName, $declarations->pages()),
             ...array_map(fn (RegisteredSection $section) => $section->propName, $declarations->sections()),
             ...array_map(fn (RegisteredLoader $loader) => $loader->prop, $declarations->loaders()),
             LoaderProps::FAILURE,

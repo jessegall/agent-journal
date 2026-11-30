@@ -1,30 +1,19 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { ChatData } from "@generated/types/chat";
-import { useAppContext } from "@library/appContext";
-import { useOpenChats } from "../../composables/useOpenChats";
 import ChatTabs from "./partials/ChatTabs.vue";
 import { useStatusAnnouncement } from "../../composables/useStatusAnnouncement";
 import { useChatListShortcut } from "../../composables/useChatBarAsks";
 
 /**
- * Home's part of the one chat bar: the open chats as tabs with New chat and the chat layout. The chosen agent is named
+ * The chat bar: the open chats as tabs with New chat and the chat list. The chosen agent is named
  * in its chat, above the composer; here its state changes are read out, and Option+F opens its chat list.
  */
-const props = defineProps<ChatData>();
-
-const viewerId = useAppContext().viewer.value.id ?? "guest";
-const openChats = useOpenChats(viewerId);
+const props = defineProps<Pick<ChatData, "agents" | "nextAgents" | "isSetupRequired" | "mainAgentId" | "selectedAgentId">>();
 
 // Option+F opens the list of the chosen agent's chat: one listener for Home.
 useChatListShortcut(() => props.selectedAgentId);
 
-// The chats that have a column now: the chosen one, and side by side those beside it.
-const columnAgentIds = computed(() =>
-  openChats.chats.columns > 1 && props.selectedAgentId !== undefined
-    ? [props.selectedAgentId, ...openChats.besideOf(props.selectedAgentId)]
-    : [],
-);
 const selected = computed(() => props.agents.find((agent) => agent.id === props.selectedAgentId));
 const announcement = useStatusAnnouncement(
   () => selected.value?.status,
@@ -38,7 +27,6 @@ const announcement = useStatusAnnouncement(
       :agents="agents"
       :next-agents="nextAgents"
       :selected-agent-id="selectedAgentId"
-      :column-agent-ids="columnAgentIds"
     />
     <template v-if="isSetupRequired">
       <span class="text-small whitespace-nowrap text-text-3"

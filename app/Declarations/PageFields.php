@@ -9,7 +9,6 @@ use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Enums\Icon;
 use App\Support\Reflector;
 use App\Web\Creation\Contracts\ContextPageBuilder;
-use App\Web\Creation\Contracts\ContextWindowBuilder;
 use App\Web\Creation\Exceptions\MissingFields;
 use App\Web\Creation\SurfaceDefinition;
 use App\Web\Exceptions\InvalidPageDeclaration;
@@ -30,8 +29,6 @@ final class PageFields
     private string $pageBuilder;
 
     private string $component;
-
-    private SurfaceDefinition|null $window = null;
 
     /** @var class-string|array{class-string, string}|null */
     private string|array|null $controller = null;
@@ -96,17 +93,6 @@ final class PageFields
         return $this;
     }
 
-    /**
-     * @param  class-string<Data>  $type
-     * @param  class-string<ContextWindowBuilder>  $builder
-     */
-    public function withWindow(string $type, string $builder): self
-    {
-        $this->window = new SurfaceDefinition($type, $builder);
-
-        return $this;
-    }
-
     public function finish(): Page
     {
         if ($this->controller !== null) {
@@ -139,7 +125,6 @@ final class PageFields
             path: '',
             surface: new SurfaceDefinition($this->pageType, $this->pageBuilder, $this->component),
             floatSize: FloatSize::standard(),
-            window: $this->window,
         );
     }
 
@@ -158,7 +143,6 @@ final class PageFields
             path: '',
             surface: null,
             floatSize: FloatSize::standard(),
-            window: $this->window,
             controller: $this->controller,
         );
     }

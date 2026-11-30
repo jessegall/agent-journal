@@ -15,7 +15,7 @@ final readonly class HoldsRuntimeOnStop
     public function handle(AgentRuntime $runtime): void
     {
         $runtime->pauseFor(PauseReason::Interrupted);
-        $runtime->releaseHold();
+        $runtime->releaseAttention();
         $runtime->pauseFor(PauseReason::NeedsAttention);
     }
 }

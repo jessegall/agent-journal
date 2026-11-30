@@ -140,8 +140,6 @@ final class ProcessPages implements PageProvider, TypeProvider
             RequestRowData::class,
             RequestList::class,
             RequestSort::class,
-            TableKeys::class,
-            RequestSort::class,
             RequestWindowData::class,
             RunOutcomeSummaryData::class,
             RunRowData::class,

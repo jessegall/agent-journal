@@ -10,7 +10,7 @@ use App\Web\Enums\PageDestination;
 use Illuminate\Support\Str;
 
 /**
- * The TypeScript props of every declared page and of Home's windows, each result typed with its reader's own Data,
+ * The TypeScript props of every declared page, each result typed with its reader's own Data,
  * and one check per page component that fails the type check when the component expects other props.
  */
 final readonly class PagePropTypes
@@ -65,25 +65,6 @@ final readonly class PagePropTypes
     }
 
     /**
-     * Home's optional window props.
-     *
-     * @return list<string>
-     */
-    public function windowProps(): array
-    {
-        $props = [];
-
-        foreach ($this->declarations->pages() as $page) {
-            if ($page->window !== null) {
-                $type = $this->dataName($page->window->type);
-                $props[] = "{$page->propName}?: WindowResult<{$type}>";
-            }
-        }
-
-        return $props;
-    }
-
-    /**
      * The Data types to import, by owner.
      *
      * @return array<string, list<string>>
@@ -100,10 +81,6 @@ final readonly class PagePropTypes
             }
 
             array_push($types, ...array_column($page->page->componentSlots, 'type'));
-
-            if ($page->window !== null) {
-                $types[] = $page->window->type;
-            }
         }
 
         foreach ($this->declarations->sections() as $section) {
