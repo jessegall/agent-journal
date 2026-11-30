@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace App\Agents\Drivers\ClaudeCode;
 
-use App\Agents\Drivers\Contracts\AccountPlanPart;
+use App\Agents\Drivers\Contracts\PlanPart;
 use App\Agents\Exceptions\ProfileRefused;
 use App\Agents\Values\PlanFile;
-use App\Values\DriverAccount;
 use App\Values\DriverStart;
 use App\Values\PlanAddition;
 
 /**
- * The mcp.json of an account start: the journal's server alone, started by a resolved path, with no token,
- * environment or placeholder of the model's.
+ * The mcp.json of a start that runs the journal's server: that server alone, started by a resolved path, with no
+ * token, environment or placeholder of the model's.
  */
-final readonly class ClaudeCodeJournalServer implements AccountPlanPart
+final readonly class ClaudeCodeJournalServer implements PlanPart
 {
     public const string NAME = 'mcp.json';
 
@@ -26,13 +25,13 @@ final readonly class ClaudeCodeJournalServer implements AccountPlanPart
     private const int JOURNAL_TIMEOUT_MS = 30000;
 
     /**
-     * The journal's server descriptor for the account's start.
+     * The journal's server descriptor for the start.
      *
      * @throws ProfileRefused
      */
-    public function __invoke(DriverStart $start, DriverAccount $account): PlanAddition
+    public function __invoke(DriverStart $start): PlanAddition
     {
-        $server = ($account->journalServer ?? throw ProfileRefused::unresolvedSetting('no journal MCP server'))
+        $server = ($start->journalServer ?? throw ProfileRefused::unresolvedSetting('no journal MCP server'))
             ->resolved();
 
         $descriptor = ['mcpServers' => [self::JOURNAL_SERVER => [

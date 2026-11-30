@@ -7,7 +7,7 @@ namespace App\Agents\Drivers\ClaudeCode;
 use App\Agents\Drivers\Contracts\PlanPart;
 use App\Agents\Drivers\Hooks\HookReplies;
 use App\Agents\Drivers\StartConditions\HostAccountTerminal;
-use App\Agents\Drivers\StartConditions\JournalServerAccount;
+use App\Agents\Drivers\StartConditions\JournalServerStart;
 use App\Agents\Exceptions\ProfileRefused;
 use App\Agents\Values\HostPath;
 use App\Agents\Values\PlanFile;
@@ -36,9 +36,9 @@ final readonly class ClaudeCodeSettingsFile implements PlanPart
 
     /**
      * @param  HostAccountTerminal  $statusLine  the start whose status line goes to its side socket, as StatusLineSocket
-     * @param  JournalServerAccount  $journalServer  the start that loads the journal's server, as its mcp.json
+     * @param  JournalServerStart  $journalServer  the start that loads the journal's server, as its mcp.json
      */
-    public function __construct(private HostAccountTerminal $statusLine, private JournalServerAccount $journalServer) {}
+    public function __construct(private HostAccountTerminal $statusLine, private JournalServerStart $journalServer) {}
 
     /**
      * The settings file of the start.

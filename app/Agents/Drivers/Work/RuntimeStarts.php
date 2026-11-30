@@ -104,7 +104,7 @@ final readonly class RuntimeStarts
         }
 
         $server = new JournalServer(self::INSTALLED_PHP, self::INSTALLED_MCP_RELAY);
-        $account = new DriverAccount($this->starts->recipeOf($start), $runtime->id, $server, folder: $start->directory);
+        $account = new DriverAccount($this->starts->recipeOf($start), $runtime->id, folder: $start->directory);
 
         return new DriverStart(
             sessionId: (string) $runtime->conversation_id,
@@ -116,6 +116,7 @@ final readonly class RuntimeStarts
             effort: $effort ?? $runtime->startEffort(),
             hookCommand: self::HOOK_COMMAND,
             account: $account,
+            journalServer: $server,
             executablePlace: $runtime->executablePlace(),
             offlineReply: $this->offlineReplies->of($start->session_id),
             skillFiles: $this->skills->of($start->session_id),
@@ -134,7 +135,7 @@ final readonly class RuntimeStarts
         string|null $effort,
     ): DriverStart {
         $recipe = $this->starts->containedRecipeOf($start, $this->accountFolderSeenBy($runtime, $start));
-        $account = new DriverAccount($recipe, $runtime->id, new JournalServer(self::IMAGE_MCP_RELAY));
+        $account = new DriverAccount($recipe, $runtime->id);
 
         return new DriverStart(
             sessionId: (string) $runtime->conversation_id,
@@ -146,6 +147,7 @@ final readonly class RuntimeStarts
             effort: $effort ?? $runtime->startEffort(),
             hookCommand: self::IMAGE_HOOK_COMMAND,
             account: $account,
+            journalServer: new JournalServer(self::IMAGE_MCP_RELAY),
             executablePlace: ExecutablePlace::Image,
             offlineReply: $this->offlineReplies->of($start->session_id),
             skillFiles: $this->skills->of($start->session_id),

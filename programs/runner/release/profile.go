@@ -38,7 +38,7 @@ type Profile struct {
 }
 
 // RemoteProject is the installation of a machine connected to a server journal: the native host and dispatcher,
-// the command, hook and account adapters that stand in for the PHP ones and the no-keychain shim, which the start
+// the command, hook, MCP and account adapters that stand in for the PHP ones and the no-keychain shim, which the start
 // environment keeps first on PATH.
 var RemoteProject = Profile{
 	Name: "remote-project",
@@ -47,6 +47,7 @@ var RemoteProject = Profile{
 		{Name: "bin/journal", Source: GoProgram{Package: "./cmd/journal"}, Executable: true},
 		{Name: "bin/journal-terminal", Source: GoProgram{Package: "./cmd/journal-terminal"}, Executable: true},
 		{Name: "bin/journal-hook", Source: GoProgram{Package: "./cmd/journal-hook"}, Executable: true},
+		{Name: "bin/journal-mcp", Source: GoProgram{Package: "./cmd/journal-mcp"}, Executable: true},
 		{Name: "bin/journal-account", Source: GoProgram{Package: "./cmd/journal-account"}, Executable: true},
 		{Name: "journal/programs/accounts/no-keychain/security", Source: RepositoryFile{Path: "programs/accounts/no-keychain/security"}, Executable: true},
 		{Name: SecondStageName, Source: RepositoryFile{Path: "programs/runner/scripts/install-relay.sh"}},

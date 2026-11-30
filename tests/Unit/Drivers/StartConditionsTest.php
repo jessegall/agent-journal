@@ -10,10 +10,11 @@ use App\Agents\Drivers\StartConditions\AccountStart;
 use App\Agents\Drivers\StartConditions\AccountTerminal;
 use App\Agents\Drivers\StartConditions\AccountWithoutFolder;
 use App\Agents\Drivers\StartConditions\CliTransportAccount;
-use App\Agents\Drivers\StartConditions\JournalServerAccount;
+use App\Agents\Drivers\StartConditions\JournalServerStart;
 use App\Agents\Drivers\StartConditions\ResumedStart;
 use App\Agents\Drivers\StartConditions\ResumedTurn;
 use App\Agents\Drivers\StartConditions\TurnStart;
+use App\Agents\Values\JournalServer;
 use App\Hosts\Protocol\HostProcessType;
 use App\Processes\Contracts\Condition;
 use App\Sessions\Enums\TransportProfileType;
@@ -45,7 +46,14 @@ final class StartConditionsTest extends TestCase
                 HostProcessType::Terminal,
                 '/workspace',
                 account: $this->account(TransportProfileType::Mcp),
+                journalServer: new JournalServer('/opt/journal/bin/journal-mcp'),
                 executablePlace: ExecutablePlace::Image,
+            ),
+            'own terminal with the journal server' => new DriverStart(
+                'session-1',
+                HostProcessType::Terminal,
+                '/work',
+                journalServer: new JournalServer('/installation/bin/journal-mcp'),
             ),
         ];
         $conditions = [
@@ -62,9 +70,10 @@ final class StartConditionsTest extends TestCase
                 'contained terminal on an account',
             ],
             AccountWithoutFolder::class => ['resumed terminal on a CLI account'],
-            JournalServerAccount::class => [
+            JournalServerStart::class => [
                 'turn on an account with a folder',
                 'contained terminal on an account',
+                'own terminal with the journal server',
             ],
             CliTransportAccount::class => ['resumed terminal on a CLI account'],
         ];
@@ -87,7 +96,10 @@ final class StartConditionsTest extends TestCase
 
     private function start(HostProcessType $type, bool $isResume = false, DriverAccount|null $account = null): DriverStart
     {
-        return new DriverStart('session-1', $type, '/work', isResume: $isResume, account: $account);
+        // An account start runs the installation's server, as RuntimeStarts hands it.
+        $server = $account === null ? null : new JournalServer('/installation/bin/journal-mcp');
+
+        return new DriverStart('session-1', $type, '/work', isResume: $isResume, account: $account, journalServer: $server);
     }
 
     private function account(

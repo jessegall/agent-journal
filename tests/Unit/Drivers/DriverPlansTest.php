@@ -154,13 +154,14 @@ final class DriverPlansTest extends TestCase
     {
         $manifest = ContainerManifest::probe('registry.example/agent@sha256:'.str_repeat('a', 64), SecurityOptions::none());
         $server = new JournalServer('/opt/journal/bin/journal-mcp');
-        $account = new DriverAccount($this->recipe(DefaultDrivers::CLAUDE_CODE, TransportProfileType::Mcp), 'start-1', $server);
+        $account = new DriverAccount($this->recipe(DefaultDrivers::CLAUDE_CODE, TransportProfileType::Mcp), 'start-1');
         $start = new DriverStart(
             self::SESSION,
             HostProcessType::Terminal,
             '/workspace',
             hookCommand: '/opt/journal/bin/journal-hook',
             account: $account,
+            journalServer: $server,
             executablePlace: ExecutablePlace::Image,
             container: new SessionContainer($manifest),
             model: self::MODEL,
@@ -220,7 +221,8 @@ final class DriverPlansTest extends TestCase
             HostProcessType::Terminal,
             '/workspace',
             hookCommand: '/opt/journal/bin/journal-hook',
-            account: new DriverAccount($recipe, 'start-1', new JournalServer('/opt/journal/bin/journal-mcp')),
+            account: new DriverAccount($recipe, 'start-1'),
+            journalServer: new JournalServer('/opt/journal/bin/journal-mcp'),
             executablePlace: ExecutablePlace::Image,
             container: new SessionContainer($manifest),
             model: self::MODEL,
@@ -257,13 +259,14 @@ final class DriverPlansTest extends TestCase
             true,
         );
         $server = new JournalServer('/opt/journal/bin/journal-mcp');
-        $account = new DriverAccount($this->recipe(DefaultDrivers::CLAUDE_CODE, TransportProfileType::Mcp), 'start-1', $server);
+        $account = new DriverAccount($this->recipe(DefaultDrivers::CLAUDE_CODE, TransportProfileType::Mcp), 'start-1');
         $start = new DriverStart(
             self::SESSION,
             HostProcessType::Terminal,
             '/workspace',
             hookCommand: '/opt/journal/bin/journal-hook',
             account: $account,
+            journalServer: $server,
             executablePlace: ExecutablePlace::Image,
             container: new SessionContainer($manifest),
             model: self::MODEL,
@@ -288,6 +291,11 @@ final class DriverPlansTest extends TestCase
         $starts = [];
 
         foreach ($this->accounts($family) as $accountName => $account) {
+            // An account start on a host runs the installation's server, as RuntimeStarts hands it.
+            $server = $account === null
+                ? null
+                : new JournalServer('{host:INSTALLATION}/bin/php', '{host:INSTALLATION}/bin/journal-mcp');
+
             foreach ([
                 HostProcessType::Terminal,
                 HostProcessType::Pipe,
@@ -304,6 +312,7 @@ final class DriverPlansTest extends TestCase
                         'Run: ls.',
                         $isResume,
                         account: $account,
+                        journalServer: $server,
                         model: self::MODEL,
                         effort: self::EFFORT,
                     );
@@ -317,6 +326,7 @@ final class DriverPlansTest extends TestCase
                         'high',
                         '/opt/journal/bin/journal-hook',
                         $account,
+                        journalServer: $server,
                     );
                 }
             }
@@ -330,16 +340,13 @@ final class DriverPlansTest extends TestCase
      */
     private function accounts(string $family): array
     {
-        $server = new JournalServer('{host:INSTALLATION}/bin/php', '{host:INSTALLATION}/bin/journal-mcp');
-
         return [
             'no account' => null,
-            'an MCP account' => new DriverAccount($this->recipe($family, TransportProfileType::Mcp), 'start-1', $server),
-            'a CLI account' => new DriverAccount($this->recipe($family, TransportProfileType::Cli), 'start-1', $server),
+            'an MCP account' => new DriverAccount($this->recipe($family, TransportProfileType::Mcp), 'start-1'),
+            'a CLI account' => new DriverAccount($this->recipe($family, TransportProfileType::Cli), 'start-1'),
             'a host account with a folder' => new DriverAccount(
                 $this->recipe($family, TransportProfileType::Mcp),
                 'start-1',
-                $server,
                 folder: '/accounts/a',
             ),
         ];

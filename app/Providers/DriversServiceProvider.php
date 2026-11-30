@@ -68,7 +68,7 @@ use App\Agents\Drivers\StartConditions\AccountTerminal;
 use App\Agents\Drivers\StartConditions\AccountWithoutFolder;
 use App\Agents\Drivers\StartConditions\HostAccountTerminal;
 use App\Agents\Drivers\StartConditions\HostHomeStart;
-use App\Agents\Drivers\StartConditions\JournalServerAccount;
+use App\Agents\Drivers\StartConditions\JournalServerStart;
 use App\Agents\Drivers\StartConditions\OwnTerminalStart;
 use App\Agents\Exceptions\ProfileRefused;
 use App\Agents\SignInEgress;
@@ -210,13 +210,13 @@ final class DriversServiceProvider extends ServiceProvider
             ->accountSettings(ClaudeAccountSettings::class)
             ->skills(ClaudeCodeSkills::class)
             ->hookAdapter(ClaudeCodeAdapter::class)
-            ->journalServer(ConditionalPart::forAccount(new JournalServerAccount(), ClaudeCodeJournalServer::class))
+            ->journalServer(ConditionalPart::for(new JournalServerStart(), ClaudeCodeJournalServer::class))
             ->local(ConditionalPart::forAccount(new AnyContext(), ClaudeCodeAccountHome::class))
             ->perStart(
                 ConditionalPart::for(new AnyContext(), ClaudeCodePlatform::class),
                 ConditionalPart::for(new HostHomeStart(), HostHomeAndPath::class),
                 ConditionalPart::for(new OwnTerminalStart(), ClaudeCodeOwnTerminalHome::class),
-                ConditionalPart::for(new JournalServerAccount(), ClaudeCodeMcpTimeouts::class),
+                ConditionalPart::for(new JournalServerStart(), ClaudeCodeMcpTimeouts::class),
                 ConditionalPart::for(new AnyContext(), ClaudeCodeSettingsFile::class),
                 ConditionalPart::for(new HostAccountTerminal(), StatusLineSocket::class),
                 ConditionalPart::for(new OwnTerminalStart(), ClaudeCodeKeptSignIn::class),

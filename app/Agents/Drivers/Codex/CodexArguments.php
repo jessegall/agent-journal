@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Drivers\Codex;
 
 use App\Agents\Drivers\Enums\CodexAgentFeature;
-use App\Agents\Drivers\StartConditions\JournalServerAccount;
+use App\Agents\Drivers\StartConditions\JournalServerStart;
 use App\Agents\Drivers\StartConditions\OutsideContainer;
 use App\Agents\Drivers\StartConditions\ResumedStart;
 use App\Agents\Drivers\StartConditions\TurnStart;
@@ -30,6 +30,16 @@ final readonly class CodexArguments extends ArgumentBuilder
 
     private const int JOURNAL_TOOL_SECONDS = 600;
 
+    /**
+     * The start's grant, which Codex hands its MCP server only by name, as the image's config names it.
+     */
+    private const array JOURNAL_GRANT_VARIABLES = [
+        'JOURNAL_URL',
+        'JOURNAL_START_TOKEN',
+        'JOURNAL_PROFILE',
+        'JOURNAL_PROFILE_REVISION',
+    ];
+
     protected function arguments(): array
     {
         return [
@@ -46,7 +56,7 @@ final readonly class CodexArguments extends ArgumentBuilder
             Argument::option(['-c', 'model_reasoning_effort={value}'], fn (DriverStart $start) => $start->effort),
             Argument::for(new AnyContext(), $this->featuresOff()),
             // A contained start reads the journal's server from its image's config, with the hook arguments it needs.
-            Argument::for(new OutsideContainer(new JournalServerAccount()), $this->journalServer(...)),
+            Argument::for(new OutsideContainer(new JournalServerStart()), $this->journalServer(...)),
             Argument::option(['{value}'], fn (DriverStart $start) => $start->prompt),
         ];
     }
@@ -61,11 +71,12 @@ final readonly class CodexArguments extends ArgumentBuilder
      */
     private function journalServer(DriverStart $start): array
     {
-        $server = ($start->account?->journalServer ?? throw ProfileRefused::unresolvedSetting('no journal MCP server'))
+        $server = ($start->journalServer ?? throw ProfileRefused::unresolvedSetting('no journal MCP server'))
             ->resolved();
         $settings = [
             'command' => self::toml($server->command),
             'args' => self::toml($server->arguments()),
+            'env_vars' => self::toml(self::JOURNAL_GRANT_VARIABLES),
             'startup_timeout_sec' => self::JOURNAL_STARTUP_SECONDS,
             'tool_timeout_sec' => self::JOURNAL_TOOL_SECONDS,
         ];
