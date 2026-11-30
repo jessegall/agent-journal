@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Recordings;
 
+use App\Bus\Contracts\CommandBus;
 use App\Hosts\Commands\MakeHostFolder\MakeHostFolderCommand;
 use App\Models\Accounts\SignInAttempt;
+use App\Models\Runs\ProcessOutput;
+use App\Processes\Commands\ReadNumberedOutput\ReadNumberedOutputCommand;
+use App\Processes\Enums\OutputStream;
+use App\Processes\Values\PartKey;
 use App\Sessions\Commands\EndStoppedSession\EndStoppedSessionCommand;
 use App\Support\Recordings\Scenarios\Enums\ScenarioFact;
 use App\Support\Recordings\Scenarios\Exceptions\ScenarioStuck;
@@ -86,6 +91,22 @@ final class ScenarioFactTest extends TestCase
                 ScenarioFact::Interrupted->isReached($run),
             ],
         );
+    }
+
+    public function test_output_read_waits_until_the_agent_reads_a_numbered_output(): void
+    {
+        $this->journal->agent('Coder')->actAs('Coder')
+            ->processRun('Build', 'cat composer.json')
+            ->runningPart('Build', new PartKey(1, 1, 'cat'))
+            ->outputNumbered('Build');
+        $run = $this->runOf(['Coder' => $this->journal->agentCalled('Coder')->id]);
+        $run->agentNamed('Coder');
+        $number = (int) ProcessOutput::findOfRun($this->journal->processRunCalled('Build')->id)?->number;
+        $before = ScenarioFact::OutputRead->isReached($run);
+
+        $this->app->make(CommandBus::class)->run(new ReadNumberedOutputCommand($number, OutputStream::Stdout, 5));
+
+        $this->assertSame([false, true], [$before, ScenarioFact::OutputRead->isReached($run)]);
     }
 
     public function test_an_ended_session_gives_the_journal_s_own_reason_and_a_running_one_none(): void

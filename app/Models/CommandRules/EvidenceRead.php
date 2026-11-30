@@ -8,6 +8,7 @@ use App\CommandRules\Enums\EvidenceSource;
 use App\Concerns\BoundedReads;
 use App\Concerns\InsertsRowSets;
 use App\Concerns\Linkable;
+use App\Models\Runs\ProcessOutput;
 use App\Models\Runs\ProcessRun;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectMembership;
@@ -88,6 +89,34 @@ final class EvidenceRead extends JournalModel implements ProjectOwned, ReadableM
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * Whether the agent read the output of one of its runs that went on past its wait under a number.
+     */
+    public static function hasNumberedReadBy(string $agentId): bool
+    {
+        return self::query()->withoutGlobalScopes()->byActorId($agentId)->ofNumberedRuns()->exists();
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function byActorId(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * The reads of runs that took an output number.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofNumberedRuns(Builder $query): void
+    {
+        $query->whereIn('process_run_id', ProcessOutput::query()->withoutGlobalScopes()->select('process_run_id'));
+    }
 
     /**
      * @param  Builder<self>  $query

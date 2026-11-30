@@ -7,6 +7,7 @@ namespace App\Support\Recordings\Scenarios\Enums;
 use App\Agents\Drivers\Enums\DriverOperation;
 use App\Models\Accounts\SignInAttempt;
 use App\Models\Agents\AgentSession;
+use App\Models\CommandRules\EvidenceRead;
 use App\Models\Drivers\DriverRequest;
 use App\Models\Hosts\HostInstruction;
 use App\Models\Projects\Host;
@@ -32,11 +33,13 @@ enum ScenarioFact: string
     case Connected = 'connected';
     case RelayHeartbeat = 'relay-heartbeat';
     case InstructionsAnswered = 'instructions-answered';
+    case OutputRead = 'output-read';
 
     public function isAboutSession(): bool
     {
         return match ($this) {
-            self::Answering, self::TurnEnded, self::Interrupted, self::Stopped, self::StartRefused => true,
+            self::Answering, self::TurnEnded, self::Interrupted, self::Stopped, self::StartRefused,
+            self::OutputRead => true,
             default => false,
         };
     }
@@ -68,6 +71,8 @@ enum ScenarioFact: string
             self::Connected => $run->isConnected(),
             self::RelayHeartbeat => $run->hasRelayHeartbeat(),
             self::InstructionsAnswered => HostInstruction::hasAnsweredAllSince($run->startedAt),
+            // The agent read a command that went on past its wait under a number: the hand-over came round to it.
+            self::OutputRead => EvidenceRead::hasNumberedReadBy($run->lastAgent()->id),
         };
     }
 
