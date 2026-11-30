@@ -497,6 +497,7 @@ Save the current layout to it
 Saved
 Saved draft
 Saved, but {{ recipientName }} was not told.
+Script of ${props.profile}
 Scripts
 Search
 Search again
