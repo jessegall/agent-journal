@@ -41,6 +41,7 @@ use App\Declarations\PageLoaders;
 use App\Http\Components\Component\Component;
 use App\Http\Controllers\CancelSignInController;
 use App\Http\Controllers\DismissAccountNoticeController;
+use App\Http\Controllers\ProfilesController;
 use App\Http\Controllers\RecheckAccountController;
 use App\Http\Controllers\RemoveAccountController;
 use App\Http\Controllers\RenameAccountController;
@@ -60,10 +61,6 @@ use App\Http\Pages\Accounts\Partials\Reader;
 use App\Http\Pages\Accounts\Resolvers\SelectedAccountReader;
 use App\Http\Pages\Accounts\Start as StartAccountPageData;
 use App\Http\Pages\Accounts\StartBuilder as StartAccountPageBuilder;
-use App\Http\Pages\Profiles\Index as ProfilesPageData;
-use App\Http\Pages\Profiles\IndexBuilder as ProfilesPageBuilder;
-use App\Http\Pages\Profiles\Show as ProfilePageData;
-use App\Http\Pages\Profiles\ShowBuilder as ProfilePageBuilder;
 use App\Http\Pages\Resolvers\AccountNoticesSection;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
@@ -138,9 +135,7 @@ final class ProfilesPages implements NativePartProvider, NavigationProvider, Pag
                 ->key('profiles')
                 ->title('Profiles')
                 ->icon(Icon::Accounts)
-                ->pageType(ProfilesPageData::class)
-                ->pageBuilder(ProfilesPageBuilder::class)
-                ->declaredLayout()
+                ->controller(ProfilesController::class)
                 ->finish()
                 ->at('profiles')
                 ->visibleWhen(AccountOwnerCheck::class),
@@ -148,9 +143,7 @@ final class ProfilesPages implements NativePartProvider, NavigationProvider, Pag
                 ->key('profile')
                 ->title('Profile')
                 ->icon(Icon::Accounts)
-                ->pageType(ProfilePageData::class)
-                ->pageBuilder(ProfilePageBuilder::class)
-                ->declaredLayout()
+                ->controller(ProfilesController::class)
                 ->finish()
                 ->at('profiles/{profile}')
                 ->visibleWhen(AccountOwnerCheck::class),
