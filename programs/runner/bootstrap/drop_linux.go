@@ -73,7 +73,8 @@ func lastCapability() (int, error) {
 	return strconv.Atoi(strings.TrimSpace(string(text)))
 }
 
-// closeInherited closes every descriptor above the standard streams.
-func closeInherited() error {
-	return unix.CloseRange(3, ^uint(0), 0)
+// closeInherited marks every inherited descriptor from the first one on to close when the role execs its program; it
+// closes none at once, as the Go runtime of a relay that goes on running holds its own descriptors among them.
+func closeInherited(first int) error {
+	return unix.CloseRange(uint(first), ^uint(0), unix.CLOSE_RANGE_CLOEXEC)
 }

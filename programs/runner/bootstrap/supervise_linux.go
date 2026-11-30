@@ -6,8 +6,10 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"strings"
 	"syscall"
@@ -18,6 +20,13 @@ import (
 
 // childFlag marks the init's own re-execution as one of its children, which drops to its user and execs its program.
 const childFlag = "--journal-init-child"
+
+// controlDescriptor is where the program's relay finds the reading end of the init's control pipe.
+const controlDescriptor = 3
+
+// relayedSignals are the signals the init catches and passes on to the program alone: the host interrupts or stops a
+// program by signalling the container, and the init and the executor live on so a run in custody finishes.
+var relayedSignals = []os.Signal{syscall.SIGINT, syscall.SIGTERM, syscall.SIGHUP}
 
 // The roles a child of the init plays.
 const (
@@ -54,7 +63,7 @@ func selectFolder(layout Layout, folder string) error {
 	if filepath.Dir(target) != layout.Projects {
 		return errors.New("the selected folder is not a project folder")
 	}
-	selector, err := startChild(selectorRole, []string{target}, nil, nil)
+	selector, err := startChild(selectorRole, []string{target}, childFiles{})
 	if err != nil {
 		return err
 	}
@@ -86,7 +95,9 @@ func Main(layout Layout, arguments []string) int {
 	}
 
 	if len(arguments) >= 2 && arguments[0] == childFlag {
-		return refuse(arguments[1], runChild(layout, arguments[1], arguments[2:]))
+		code, err := runChild(layout, arguments[1], arguments[2:])
+
+		return refuse(arguments[1], err, code)
 	}
 
 	if len(arguments) >= 1 && strings.HasPrefix(arguments[0], selectPrefix) {
@@ -106,8 +117,17 @@ func Main(layout Layout, arguments []string) int {
 }
 
 // supervise starts the executor, waits until it says it listens, starts the program, drops itself and reaps; it
-// ends with the program's code when the program exits, and with 1 when the executor does first.
+// ends with the program's code when the program exits, and with 1 when the executor does first. Each relayed signal
+// the container gets goes to the program through the control pipe.
 func supervise(layout Layout, program []string) (int, error) {
+	signals := make(chan os.Signal, len(relayedSignals))
+	signal.Notify(signals, relayedSignals...)
+
+	controlReading, controlWriting, err := os.Pipe()
+	if err != nil {
+		return 1, fmt.Errorf("making the program's control pipe failed: %w", err)
+	}
+
 	executorOutput, executorWriting, err := os.Pipe()
 	if err != nil {
 		return 1, fmt.Errorf("making the executor's output pipe failed: %w", err)
@@ -120,7 +140,7 @@ func supervise(layout Layout, program []string) (int, error) {
 		return 1, fmt.Errorf("making the executor's drain pipe failed: %w", err)
 	}
 
-	executor, err := startChild(executorRole, nil, executorWriting, drainReading)
+	executor, err := startChild(executorRole, nil, childFiles{output: executorWriting, input: drainReading})
 	if err != nil {
 		return 1, err
 	}
@@ -129,10 +149,11 @@ func supervise(layout Layout, program []string) (int, error) {
 		return 1, err
 	}
 
-	client, err := startChild(programRole, program, nil, nil)
+	client, err := startChild(programRole, program, childFiles{control: controlReading})
 	if err != nil {
 		return 1, err
 	}
+	go passSignals(signals, controlWriting)
 
 	if err := SupervisorUser.Drop(); err != nil {
 		return 1, fmt.Errorf("the init could not drop its own privileges: %w", err)
@@ -141,25 +162,35 @@ func supervise(layout Layout, program []string) (int, error) {
 	return reap(executor.Pid, client.Pid, drainWriting), nil
 }
 
+// childFiles are the pipe ends a child gets in place of the init's streams: its standard output, its input, and the
+// control pipe the program's relay reads signals from.
+type childFiles struct {
+	output  *os.File
+	input   *os.File
+	control *os.File
+}
+
 // startChild re-executes the init as a child of the role, with the standard streams and the environment it was given;
 // a child given the writing end of a pipe prints its standard output there, a child given the reading end of one reads
-// its input from it, and the init closes its own copies.
-func startChild(role string, program []string, output *os.File, input *os.File) (*os.Process, error) {
+// its input from it, the program's relay gets the control pipe, and the init closes its own copies.
+func startChild(role string, program []string, files childFiles) (*os.Process, error) {
 	child := exec.Command("/proc/self/exe", append([]string{childFlag, role}, program...)...)
 	child.Stdin, child.Stdout, child.Stderr = os.Stdin, os.Stdout, os.Stderr
-	if input != nil {
-		child.Stdin = input
+	if files.input != nil {
+		child.Stdin = files.input
 	}
-	if output != nil {
-		child.Stdout = output
+	if files.output != nil {
+		child.Stdout = files.output
+	}
+	if files.control != nil {
+		child.ExtraFiles = []*os.File{files.control}
 	}
 
 	err := child.Start()
-	if output != nil {
-		output.Close()
-	}
-	if input != nil {
-		input.Close()
+	for _, file := range []*os.File{files.output, files.input, files.control} {
+		if file != nil {
+			file.Close()
+		}
 	}
 	if err != nil {
 		return nil, fmt.Errorf("starting the %s failed: %w", role, err)
@@ -235,27 +266,67 @@ func exitCodeOf(status syscall.WaitStatus) int {
 	return status.ExitStatus()
 }
 
-// runChild drops to the role's user, closes every inherited descriptor and execs the role's program; it returns only
-// when a step failed.
-func runChild(layout Layout, role string, program []string) error {
+// runChild drops to the role's user, closes every inherited descriptor and execs the role's program; the program's
+// child stays as its relay instead and answers the program's exit code. It answers an error when a step failed.
+func runChild(layout Layout, role string, program []string) (int, error) {
 	identity, path, arguments, environment, folder, err := childPlan(layout, role, program)
 	if err != nil {
-		return err
+		return 1, err
 	}
 
 	if err := identity.Drop(); err != nil {
-		return err
+		return 1, err
 	}
 
-	if err := closeInherited(); err != nil {
-		return fmt.Errorf("closing inherited descriptors failed: %w", err)
+	if err := closeInherited(controlDescriptor); err != nil {
+		return 1, fmt.Errorf("closing inherited descriptors failed: %w", err)
 	}
 
 	if err := os.Chdir(folder); err != nil {
-		return errors.New("entering the working folder failed")
+		return 1, errors.New("entering the working folder failed")
 	}
 
-	return syscall.Exec(path, arguments, environment)
+	if role == programRole {
+		return runRelayed(path, arguments, environment, os.NewFile(controlDescriptor, "control"))
+	}
+
+	return 1, syscall.Exec(path, arguments, environment)
+}
+
+// runRelayed starts the program as the relay's own child, passes it each signal the init writes to the control pipe,
+// and answers its exit code. The relay runs as the program's user, so it may signal the program where the dropped
+// init may not; a relayed signal it gets itself was already the program's too, so it lets it pass.
+func runRelayed(path string, arguments []string, environment []string, control *os.File) (int, error) {
+	signal.Notify(make(chan os.Signal, 1), relayedSignals...)
+
+	program := &exec.Cmd{Path: path, Args: arguments, Env: environment, Stdin: os.Stdin, Stdout: os.Stdout,
+		Stderr: os.Stderr}
+	if err := program.Start(); err != nil {
+		return 1, errors.New("starting the program failed")
+	}
+	go relayControl(control, program.Process)
+
+	_ = program.Wait()
+
+	return exitCodeOf(program.ProcessState.Sys().(syscall.WaitStatus)), nil
+}
+
+// relayControl sends the program each signal the init writes to the control pipe, one byte a signal, until it closes.
+func relayControl(control io.Reader, program *os.Process) {
+	number := make([]byte, 1)
+	for {
+		if _, err := control.Read(number); err != nil {
+			return
+		}
+		_ = program.Signal(syscall.Signal(number[0]))
+	}
+}
+
+// passSignals writes each signal the init caught to the control pipe, as the byte of its number.
+func passSignals(signals <-chan os.Signal, control *os.File) {
+	for caught := range signals {
+		_, _ = control.Write([]byte{byte(caught.(syscall.Signal))})
+	}
 }
 
 // childPlan is who the role runs as, what it execs, with which arguments and environment, and where.

@@ -143,13 +143,16 @@ func TestEachRecordedOutputHandoverPlaysThroughTheHostWhole(t *testing.T) {
 }
 
 // TestEachRecordedOutputStopPlaysThroughTheHostWhole plays each driver's build that went on under its output number
-// and was stopped from its page, or lost its executor, through the host from startup to its last call.
+// and was stopped from its page, lost its executor or saw its driver interrupted, through the host from startup to its
+// last call.
 func TestEachRecordedOutputStopPlaysThroughTheHostWhole(t *testing.T) {
 	for _, name := range []string{
 		"claude-code-numbered-output-stop",
 		"codex-numbered-output-stop",
 		"claude-code-numbered-output-executor-lost",
 		"codex-numbered-output-executor-lost",
+		"claude-code-numbered-output-interrupt",
+		"codex-numbered-output-interrupt",
 	} {
 		t.Run(name, func(t *testing.T) {
 			playThroughTheHostWhole(t, recorded.MustLoad(t, name))
