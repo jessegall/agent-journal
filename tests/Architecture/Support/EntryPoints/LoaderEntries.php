@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support\EntryPoints;
 
 use App\Declarations\RegisteredLoader;
 use App\Support\ClientDeclarations;
-use App\Web\AppContext;
+use App\Web\Data\AppContextData;
 use App\Web\PageProps;
 
 /**
@@ -21,7 +21,7 @@ final readonly class LoaderEntries
      * @var list<class-string>
      */
     public const array READ_ENTRIES = [
-        AppContext::class,
+        AppContextData::class,
         PageProps::class,
     ];
 

@@ -6,13 +6,12 @@ namespace Tests\Machinery\Web;
 
 use App\Accounts\Commands\SetStartDefaults\SetStartDefaultsCommand;
 use App\Http\Controllers\RenameAccountController;
-use App\Http\Middleware\Web\HandleInertiaRequests;
 use App\Models\Accounts\Account;
 use App\Web\AppContextFreshness;
+use App\Web\Data\AppContextData;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
-use Illuminate\Testing\TestResponse;
-use Symfony\Component\HttpFoundation\Response;
+use Inertia\OnceProp;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -27,26 +26,25 @@ final class AppContextOnceTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_the_app_context_comes_with_the_first_page_and_not_again_on_the_next_visit(): void
+    public function test_the_app_context_comes_with_the_first_page_kept_under_the_viewers_own_keys(): void
     {
         $this->journal->owner()->installProfiles();
+        $owner = $this->journal->ownerUser()->id;
 
-        $firstPage = $this->visit();
-        $firstPage->assertOk();
-        $first = $firstPage->json('props');
-        $kept = implode(',', array_keys((array) $firstPage->json('onceProps')));
-        $next = $this->visit(['X-Inertia-Except-Once-Props' => $kept])->json('props');
+        $response = $this->actingAs($this->journal->ownerUser())->get(route('home'));
+        // The page as the browser gets it: Inertia's assert leaves out the list of what the browser keeps.
+        $page = json_decode((string) json_encode($response->viewData('page')), true);
 
         $this->assertSame(
-            [true, true, false, false],
+            [true, true, 'drivers', 'installation'],
             [
-                array_key_exists('drivers', $first),
-                array_key_exists('startAccounts', $first),
-                array_key_exists('drivers', $next),
-                array_key_exists('startAccounts', $next),
+                array_key_exists('drivers', $page['props']),
+                array_key_exists('startAccounts', $page['props']),
+                $page['onceProps']["drivers.owner.{$owner}"]['prop'],
+                $page['onceProps']["installation.owner.{$owner}"]['prop'],
             ],
         );
-        $this->assertNotEmpty($first['startAccounts'][0]['defaultModel']);
+        $this->assertNotEmpty($page['props']['startAccounts'][0]['defaultModel']);
     }
 
     public function test_each_start_account_carries_its_new_chat_default_model_and_effort(): void
@@ -55,7 +53,8 @@ final class AppContextOnceTest extends TestCase
         $account = Account::query()->where('label', 'Work')->sole();
         $this->journal->asOwner(new SetStartDefaultsCommand($account->id, true, 'sonnet', 'high'));
 
-        $claudeCode = collect($this->visit()->json('props.startAccounts'))->firstWhere('driver', 'claude-code');
+        $startAccounts = $this->actingAs($this->journal->ownerUser())->get(route('home'))->inertiaProps('startAccounts');
+        $claudeCode = collect($startAccounts)->firstWhere('driver', 'claude-code');
 
         $this->assertSame(
             [[true, 'sonnet', 'high']],
@@ -69,13 +68,15 @@ final class AppContextOnceTest extends TestCase
     public function test_after_a_route_that_changes_it_the_next_page_sends_it_again(): void
     {
         $this->journal->owner()->installProfiles();
-        $kept = implode(',', array_keys((array) $this->visit()->json('onceProps')));
+        $next = Request::create('/');
+        $next->setLaravelSession($this->app->make('session.store'));
+        $next->session()->put('journal.app-context-stale', true);
+        $this->app->instance('request', $next);
 
-        $next = $this->withSession(['journal.app-context-stale' => true])
-            ->visit(['X-Inertia-Except-Once-Props' => $kept])
-            ->json('props');
+        $drivers = AppContextData::from()->toArray()['drivers'];
 
-        $this->assertArrayHasKey('drivers', $next);
+        $this->assertInstanceOf(OnceProp::class, $drivers);
+        $this->assertTrue($drivers->shouldBeRefreshed());
     }
 
     public function test_a_route_marked_as_changing_the_app_context_makes_it_stale_now_and_on_the_next_page(): void
@@ -91,20 +92,5 @@ final class AppContextOnceTest extends TestCase
         $next->setLaravelSession($this->app->make('session.store'));
 
         $this->assertSame([true, true], [$freshness->isStale($request), $freshness->isStale($next)]);
-    }
-
-    /**
-     * @param  array<string, string>  $headers
-     * @return TestResponse<Response>
-     */
-    private function visit(array $headers = []): TestResponse
-    {
-        return $this->actingAs($this->journal->ownerUser())->get('/', [
-            'X-Inertia' => 'true',
-            'X-Inertia-Version' => (string) $this->app->make(HandleInertiaRequests::class)->version(
-                Request::create('/'),
-            ),
-            ...$headers,
-        ]);
     }
 }

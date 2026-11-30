@@ -11,7 +11,7 @@ use App\Events\Web\PageChanged;
 use App\Events\Web\ProtectedViewInvalidated;
 use App\Support\InstalledVersion;
 use App\Support\NavigationReader;
-use App\Web\AppContext;
+use App\Web\Data\AppContextData;
 use App\Web\UserChannel;
 use Closure;
 use Illuminate\Http\Request;
@@ -35,7 +35,7 @@ use Tests\TestCase;
  * and its counts deferred, an inbox member the navigation alone, every signed-in viewer the look of each driver
  * family, and the refusal code of the last form once.
  */
-#[TestsRead(AppContext::class)]
+#[TestsRead(AppContextData::class)]
 final class AppContextTest extends TestCase
 {
     use RefreshHookDatabase;
@@ -173,9 +173,8 @@ final class AppContextTest extends TestCase
 
         $prop = $this->props()['startLocations'];
         $request = $this->request(['locationQuery' => 'journal', 'locationCursor' => 'a cursor of another search']);
-        $page = $this->app->make(AppContext::class)->data($request)->toArray()['startLocations']();
-        $missed = $this->app->make(AppContext::class)->data($this->request(['locationQuery' => 'no such place']))
-            ->toArray()['startLocations']();
+        $page = $this->propsFor($request)['startLocations']();
+        $missed = $this->propsFor($this->request(['locationQuery' => 'no such place']))['startLocations']();
 
         $this->assertInstanceOf(OptionalProp::class, $prop);
         $this->assertSame(
@@ -253,13 +252,12 @@ final class AppContextTest extends TestCase
 
     public function test_two_viewers_one_after_the_other_in_one_worker_each_see_their_own(): void
     {
-        // The request scope starts when the owner acts; the one context then serves both viewers in turn.
+        // The request scope starts when the owner acts; the context is then read for both viewers in turn.
         $this->journal->owner()->user('Sam')->admitInboxMember('Sam');
-        $context = $this->app->make(AppContext::class);
 
-        $ownerProps = $context->data($this->request())->toArray();
+        $ownerProps = $this->props();
         $this->journal->actAsInboxMember('Sam');
-        $memberProps = $context->data($this->request())->toArray();
+        $memberProps = $this->props();
 
         $this->assertSame('owner', $this->resolved($ownerProps['viewer'])['type']);
         $this->assertSame('inbox-member', $this->resolved($memberProps['viewer'])['type']);
@@ -296,7 +294,19 @@ final class AppContextTest extends TestCase
      */
     private function props(): array
     {
-        return $this->app->make(AppContext::class)->data($this->request())->toArray();
+        return $this->propsFor($this->request());
+    }
+
+    /**
+     * The context's props as the Inertia middleware shares them for this request.
+     *
+     * @return array<string, mixed>
+     */
+    private function propsFor(Request $request): array
+    {
+        $this->app->instance('request', $request);
+
+        return AppContextData::from()->toArray();
     }
 
     /**
