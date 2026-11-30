@@ -33,7 +33,8 @@ type ProcessTable struct {
 	// hostNames are the names on the installer's list a plan may name as {host:<NAME>}.
 	hostNames map[string]string
 	// allowed are the only programs a connected host opens; nil on a co-located host.
-	allowed *AllowedPrograms
+	allowed    *AllowedPrograms
+	startRoots []string
 
 	mutex               sync.Mutex
 	processes           map[string]*heldProcess
@@ -85,13 +86,18 @@ func OpenProcessTable(stateFolder string, containers host.Containers, reports *R
 		stateFolder:         stateFolder,
 		processes:           map[string]*heldProcess{},
 		terminalGenerations: map[string]int{},
-		gates:              map[string]time.Time{},
+		gates:               map[string]time.Time{},
 	}
 }
 
 // NameHost gives the names a plan may name as {host:<NAME>}, such as the journal's URL as this host reaches it.
 func (table *ProcessTable) NameHost(names map[string]string) {
 	table.hostNames = names
+}
+
+// SetStartRoots bounds the folders a plan can ask the host to make.
+func (table *ProcessTable) SetStartRoots(roots []string) {
+	table.startRoots = roots
 }
 
 // Adopt takes back every process the host held before it restarted: a container still running is attached again and
@@ -394,6 +400,11 @@ func (table *ProcessTable) OpenProcess(_ context.Context, instruction Instructio
 func (table *ProcessTable) startNative(held *heldProcess, argv []string) error {
 	if len(argv) == 0 {
 		return RefusalError{Refusal: Unsafe, Reason: "the instruction names no program"}
+	}
+	if held.plan.MakeFolder {
+		if err := table.makeStartFolder(held.plan.Folder); err != nil {
+			return RefusalError{Refusal: Unsafe, Reason: "the start folder could not be made: " + err.Error()}
+		}
 	}
 	command := exec.Command(argv[0], argv[1:]...)
 	command.Dir = held.plan.Folder

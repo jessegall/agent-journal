@@ -155,9 +155,34 @@ final class SelectProjectTest extends TestCase
                 return [];
             }
 
+            public function scratchFolderDescription(): string
+            {
+                return 'An empty folder for the agent.';
+            }
+
+            public function locationsOfProject(string $projectId): ProjectLocationPageData
+            {
+                return $this->locations('', null);
+            }
+
+            public function ownerLocations(string $search, string|null $cursor): ProjectLocationPageData
+            {
+                return $this->locations($search, $cursor);
+            }
+
             public function locations(string $search, string|null $cursor): ProjectLocationPageData
             {
-                return new ProjectLocationPageData([], null);
+                return new ProjectLocationPageData([], null, 'The agent keeps its own folder.');
+            }
+
+            public function assertUsable(ProjectWorkspace $workspace): void {}
+
+            public function ownerWorkspaceFor(
+                string $sourceId,
+                ProjectSourceType $sourceType,
+                WorkspaceMode $mode,
+            ): ProjectWorkspace {
+                return $this->workspaceFor($sourceId, $sourceType, $mode);
             }
 
             public function workspaceFor(

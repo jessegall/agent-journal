@@ -21,5 +21,6 @@ final class ProjectLocationPageData extends Data
         #[DataCollectionOf(ProjectLocationData::class)]
         public readonly array $locations,
         public readonly string|null $nextCursor,
+        public readonly string $scratchFolderDescription,
     ) {}
 }

@@ -71,9 +71,6 @@ final class ReflectedProperty
     }
 
     /**
-     * Writes the value to the property on the object, on every call, whatever its visibility.
-     */
-    /**
      * Whether the property holds a value on the object, its default included.
      */
     public function isInitializedOn(object $target): bool
@@ -81,6 +78,9 @@ final class ReflectedProperty
         return $this->property->isInitialized($target);
     }
 
+    /**
+     * Writes the value to the property on the object, on every call, whatever its visibility.
+     */
     public function writeTo(object $target, mixed $value): void
     {
         $this->property->setValue($target, $value);
@@ -163,17 +163,24 @@ final class ReflectedProperty
     }
 
     /**
+     * The single declared type's name, if the property declares a named type.
+     *
+     * @return Option<string>
+     */
+    public function namedType(): Option
+    {
+        return $this->type()->filter(fn (DeclaredType $type) => $type->isNamed())
+            ->map(fn (DeclaredType $type) => $type->name());
+    }
+
+    /**
      * @return Option<string>
      */
     public function docComment(): Option
     {
         $comment = $this->property->getDocComment();
 
-        if ($comment === false) {
-            return None::create();
-        }
-
-        return new Some($comment);
+        return $comment === false ? None::create() : new Some($comment);
     }
 
     /**

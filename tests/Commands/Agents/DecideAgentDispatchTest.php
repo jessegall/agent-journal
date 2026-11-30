@@ -5,15 +5,22 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\DecideAgentDispatch\DecideAgentDispatchCommand;
+use App\Agents\Commands\DispatchAgent\DispatchAgentCommand;
+use App\Agents\Commands\DispatchAgent\Support\DispatchPending;
+use App\Agents\Commands\DispatchAgent\Support\DispatchReceipt;
 use App\Agents\Enums\DispatchDecision;
 use App\Agents\Exceptions\DispatchRefused;
 use App\Bus\Contracts\CommandBus;
+use App\Exceptions\InboxUnavailable;
+use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentDispatchRequest;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Project;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Values\NoProject;
+use App\Values\ProfileKey;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Str;
@@ -41,6 +48,40 @@ final class DecideAgentDispatchTest extends TestCase
         $this->assertRefusedWith(
             DispatchRefused::decidedAlready($request->id),
             fn () => $this->decide($request, DispatchDecision::Refused, $request->digest),
+        );
+    }
+
+    public function test_an_approved_subagent_cannot_send_to_its_unassigned_parents_inbox(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $parent = $journal->signedStart('Main', project: new NoProject());
+        $inbox = $journal->inboxes()->personal($journal->actorCalled('Main'));
+        $members = $inbox->members()->count();
+        $journal->actAsAgentIds($parent->agent->id, $parent->session->id);
+        $request = $journal->run(new DispatchAgentCommand(
+            strtolower((string) Str::ulid()),
+            ProfileKey::from('read-only-helper'),
+            'Reviewer',
+            'Read the queue.',
+            ProjectSourceType::Installation,
+            $this->localWorkspace()->sourceId,
+        ));
+
+        $this->assertInstanceOf(DispatchPending::class, $request);
+        $this->assertArrayHasKey('message', $request->fields());
+
+        $receipt = $journal->asOwner(new DecideAgentDispatchCommand(
+            $request->requestId,
+            $request->digest,
+            DispatchDecision::Approved,
+        ));
+        $this->assertInstanceOf(DispatchReceipt::class, $receipt);
+        $this->assertSame($members, $inbox->members()->count());
+
+        $journal->actAsAgentIds($receipt->agentId, $receipt->sessionId);
+        $journal->assertRefused(
+            InboxUnavailable::class,
+            fn () => $journal->run(new SendMessageCommand($inbox->id, 'Review finished.')),
         );
     }
 

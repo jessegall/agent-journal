@@ -26,6 +26,7 @@ use App\Models\Projects\Project;
 use App\Models\Sessions\StopCheck;
 use App\Projects\Contracts\AgentProjects;
 use App\Projects\CurrentProject;
+use App\Projects\Values\NoProject;
 use App\Projects\Values\ProjectWorkspace;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\StartedAgent;
@@ -306,8 +307,11 @@ final class TestJournal
      * An agent of the local project on the profile, running one session started as the journal starts one, with its
      * stack and its driver's runtime, and a personal inbox; the start is named after the agent.
      */
-    public function agent(string $name, string $profile = 'main-agent', string|null $project = null): self
-    {
+    public function agent(
+        string $name,
+        string $profile = 'main-agent',
+        string|NoProject|null $project = null,
+    ): self {
         $this->idleAgent($name, $profile, $project);
         $this->startSession($name, trim($name));
         $this->syntheticRuntime($name);
@@ -318,8 +322,11 @@ final class TestJournal
     /**
      * An agent on the profile with its personal inbox and no session yet, in the local project or the named one.
      */
-    public function idleAgent(string $name, string $profile = 'main-agent', string|null $project = null): self
-    {
+    public function idleAgent(
+        string $name,
+        string $profile = 'main-agent',
+        string|NoProject|null $project = null,
+    ): self {
         $name = trim($name);
         $this->assertNameFree($name);
         $agent = Agent::create($name, $profile, $this->workspaceIn($project));
@@ -654,6 +661,15 @@ final class TestJournal
         return $this->users[$name] ?? throw FixtureRefused::missingAlias('user', $name, self::OWNER);
     }
 
+    public function rememberAgent(string $name, Agent $agent): self
+    {
+        $this->assertNameFree($name);
+        $this->agents[$name] = $agent;
+        $this->startNames[$name] = [];
+
+        return $this;
+    }
+
     public function agentCalled(string $name): Agent
     {
         return $this->agents[$name] ?? throw FixtureRefused::missingAlias('agent', $name, self::OWNER);
@@ -692,8 +708,11 @@ final class TestJournal
      * A new agent of this name on the profile, in the local project or the named one, started once in a session named
      * after it, as a TestStart that signs with the credential the start was issued.
      */
-    public function signedStart(string $name, string $profile = 'main-agent', string|null $project = null): TestStart
-    {
+    public function signedStart(
+        string $name,
+        string $profile = 'main-agent',
+        string|NoProject|null $project = null,
+    ): TestStart {
         return $this->idleAgent($name, $profile, $project)->startSession($name, $name)->testStartCalled($name);
     }
 
@@ -840,8 +859,12 @@ final class TestJournal
      * The workspace an agent of the named project, or of the local one, works in: its first environment, or a default
      * one made for a project that has none yet.
      */
-    private function workspaceIn(string|null $project): ProjectWorkspace
+    private function workspaceIn(string|NoProject|null $project): ProjectWorkspace|NoProject
     {
+        if ($project instanceof NoProject) {
+            return $project;
+        }
+
         if ($project === null) {
             return TestProjects::localWorkspace();
         }

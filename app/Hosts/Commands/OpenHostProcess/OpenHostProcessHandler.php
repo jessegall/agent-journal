@@ -9,19 +9,27 @@ use App\Hosts\HostInstructionPlacement;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Hosts\HostProcess;
 use App\Models\Sessions\SessionProcess;
+use App\Sessions\Contracts\SessionPolicyReader;
 
 /**
  * Makes the process and its open instruction on a host that speaks protocol 1 and is not revoked.
  */
 final readonly class OpenHostProcessHandler implements CommandHandler
 {
-    public function __construct(private HostInstructionPlacement $placement) {}
+    public function __construct(
+        private HostInstructionPlacement $placement,
+        private SessionPolicyReader $policies,
+    ) {}
 
     public function handle(OpenHostProcessCommand $command): string
     {
         $host = $this->placement->orderingHost($command->hostId);
         $host->assertProcessCanOpen();
-        $runtime = $command->runtimeId === null ? null : AgentRuntime::query()->whereKey($command->runtimeId)->sole();
+        $runtime = null;
+
+        if ($command->runtimeId !== null) {
+            $runtime = AgentRuntime::query()->whereKey($command->runtimeId)->sole();
+        }
 
         $start = null;
         $plan = $command->plan;
@@ -32,9 +40,24 @@ final readonly class OpenHostProcessHandler implements CommandHandler
             $plan = $plan->withGate($start->session_id);
         }
 
+        if ($plan->container === null && $this->requiresScratchFolder($runtime)) {
+            $plan = $plan->makingFolder();
+        }
+
         $process = HostProcess::create($host, $runtime, $plan, $start);
         $this->placement->forOpening($process, $plan, $command->source);
 
         return $process->getKey();
+    }
+
+    private function requiresScratchFolder(AgentRuntime|null $runtime): bool
+    {
+        if ($runtime === null || ! $this->policies->isFrozenFor($runtime->agent_session_id)) {
+            return false;
+        }
+
+        $policy = $this->policies->policyFor($runtime->agent_session_id);
+
+        return $policy->execution->workspace === null;
     }
 }

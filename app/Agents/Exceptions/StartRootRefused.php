@@ -17,6 +17,11 @@ final class StartRootRefused extends RuntimeException implements CommandRefusal
         return new self("The folder {$folder} is not inside a start root of its host.");
     }
 
+    public static function unassignedAgent(): self
+    {
+        return new self('Start this agent from the journal so it can use its own scratch folder.');
+    }
+
     public static function foreignToAgent(): self
     {
         return new self('An agent opens a child runtime only on its own host, inside its own folder.');

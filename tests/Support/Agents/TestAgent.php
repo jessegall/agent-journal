@@ -15,6 +15,7 @@ use App\Files\Enums\Permissions;
 use App\Files\Enums\Place;
 use App\Hosts\Enums\HostProcessPurpose;
 use App\Hosts\Protocol\HostProcessReportType;
+use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
 use App\Models\Hosts\HostInstruction;
 use App\Models\Hosts\HostProcess;
@@ -114,10 +115,17 @@ final class TestAgent
      */
     public function awaitProcess(HostProcessPurpose $purpose, int $seconds = 120): self
     {
+        return $this->awaitNextProcess($purpose, '', $seconds);
+    }
+
+    public function awaitNextProcess(HostProcessPurpose $purpose, string $after, int $seconds = 120): self
+    {
         $deadline = microtime(true) + $seconds;
+        $runtimeId = $this->runtimeId();
         $opened = fn () => HostProcess::query()
-            ->where('agent_runtime_id', $this->runtime()->runtimeId)
+            ->where('agent_runtime_id', $runtimeId)
             ->where('purpose', $purpose)
+            ->when($after !== '', fn ($query) => $query->where('id', '>', $after))
             ->exists();
 
         while (! $opened() && microtime(true) < $deadline) {
@@ -155,7 +163,7 @@ final class TestAgent
     public function nameProcess(string $name, HostProcessPurpose $purpose): self
     {
         $process = HostProcess::query()
-            ->where('agent_runtime_id', $this->runtime()->runtimeId)
+            ->where('agent_runtime_id', $this->runtimeId())
             ->where('purpose', $purpose)
             ->latest('id')
             ->firstOrFail();
@@ -252,6 +260,20 @@ final class TestAgent
     public function runtime(): OpenedRuntime
     {
         return $this->opened ?? throw FixtureRefused::missingAlias('opened runtime', $this->name, 'The journal');
+    }
+
+    private function runtimeId(): string
+    {
+        if ($this->opened !== null) {
+            return $this->opened->runtimeId;
+        }
+
+        $session = $this->newestSession();
+
+        $runtime = AgentRuntime::findForSession($session->id)
+            ?? throw FixtureRefused::missingAlias('runtime', $this->name, 'The journal');
+
+        return $runtime->id;
     }
 
     private function newestSession(): AgentSession

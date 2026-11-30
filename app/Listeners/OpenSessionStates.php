@@ -8,7 +8,6 @@ use App\Attributes\Listeners\InCommandTransaction;
 use App\Contracts\Events\Listener;
 use App\Events\Sessions\SessionOpened;
 use App\Sessions\States\Support\SessionStateLifecycle;
-use App\Values\StackTarget;
 
 /**
  * Opens the session's stack on its base, the ready state and the profile state, in the start transaction. A start
@@ -21,6 +20,6 @@ final readonly class OpenSessionStates implements Listener
 
     public function handle(SessionOpened $event): void
     {
-        $this->stacks->open(new StackTarget($event->agentId, $event->sessionId));
+        $this->stacks->openFor($event);
     }
 }

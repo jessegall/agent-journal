@@ -68,6 +68,7 @@ final readonly class ArrangementSetting
      * workspace and the one account folder it may mount is the session's own, when it has an account. A contained
      * start whose workspace has no source is refused before any container exists.
      *
+     * @param  Option<ProjectWorkspace>  $workspace
      * @param  list<ManifestMount>  $driverMounts  the mounts the session's driver adds
      *
      * @throws WorkspaceSourceMissing
@@ -75,19 +76,32 @@ final readonly class ArrangementSetting
      */
     public function mountRules(
         SelectedAccount|null $account,
-        ProjectWorkspace $workspace,
+        Option $workspace,
         array $driverMounts,
     ): HelperMounts {
         if (! $this->arrangement->isContained()) {
             return HelperMounts::local();
         }
 
+        $accountSource = $account === null ? null : HelperMounts::accountFolder($account->folder());
+
+        if ($workspace->isEmpty()) {
+            return HelperMounts::containedScratch($this->installationName, $accountSource, $driverMounts);
+        }
+
         return HelperMounts::contained(
             $this->installationName,
-            $account === null ? null : HelperMounts::accountFolder($account->folder()),
-            $this->sourceOf($workspace),
+            $accountSource,
+            $this->sourceOf($workspace->get()),
             $driverMounts,
         );
+    }
+
+    public function scratchFolderDescription(): string
+    {
+        return $this->arrangement->isContained()
+            ? 'Files in its scratch folder are lost when its container ends.'
+            : 'The agent keeps an empty folder of its own for its files.';
     }
 
     /**
@@ -100,14 +114,24 @@ final readonly class ArrangementSetting
     {
         return match ($workspace->sourceType) {
             ProjectSourceType::Installation => $this->installationSource(),
-            ProjectSourceType::Binding => LinkedFolderWorkspace::of(
-                ProjectBinding::findServingInstall($workspace->sourceId)
-                    ?? throw WorkspaceSourceMissing::forLinkedFolder($workspace->sourceId),
-            ),
-            ProjectSourceType::Import => ImportVolumeWorkspace::of(
-                ProjectImport::findReadyById($workspace->sourceId) ?? throw WorkspaceSourceMissing::forImport(),
-            ),
+            ProjectSourceType::Binding => $this->linkedSource($workspace),
+            ProjectSourceType::Import => $this->importSource($workspace),
         };
+    }
+
+    private function linkedSource(ProjectWorkspace $workspace): LinkedFolderWorkspace
+    {
+        $binding = ProjectBinding::findServingInstall($workspace->sourceId)
+            ?? throw WorkspaceSourceMissing::forLinkedFolder($workspace->sourceId);
+
+        return LinkedFolderWorkspace::of($binding);
+    }
+
+    private function importSource(ProjectWorkspace $workspace): ImportVolumeWorkspace
+    {
+        $import = ProjectImport::findReadyById($workspace->sourceId) ?? throw WorkspaceSourceMissing::forImport();
+
+        return ImportVolumeWorkspace::of($import);
     }
 
     /**

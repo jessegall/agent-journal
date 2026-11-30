@@ -22,25 +22,42 @@ final readonly class ProjectSelection
 
     /**
      * @param  Option<string>  $project
+     * @param  Option<string>  $unassignedAgent
      */
     private function __construct(
         public ProjectSelectionType $type,
         private Option $project,
+        private Option $unassignedAgent,
     ) {}
 
     public static function all(): self
     {
-        return new self(ProjectSelectionType::All, None::create());
+        return new self(ProjectSelectionType::All, None::create(), None::create());
     }
 
     public static function none(): self
     {
-        return new self(ProjectSelectionType::None, None::create());
+        return new self(ProjectSelectionType::None, None::create(), None::create());
+    }
+
+    public static function forUnassignedAgent(string $agentId): self
+    {
+        return new self(ProjectSelectionType::None, None::create(), new Some($agentId));
+    }
+
+    public function isForUnassignedAgent(): bool
+    {
+        return $this->unassignedAgent->isDefined();
+    }
+
+    public function isForUnassignedAgentId(string $agentId): bool
+    {
+        return $this->unassignedAgent->filter(fn (string $id) => $id === $agentId)->isDefined();
     }
 
     public static function of(string $projectId): self
     {
-        return new self(ProjectSelectionType::Project, new Some($projectId));
+        return new self(ProjectSelectionType::Project, new Some($projectId), None::create());
     }
 
     /**

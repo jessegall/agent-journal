@@ -52,6 +52,11 @@ export function chatAgent(
     lastActiveAt: null,
     waitsOnYou: false,
     workspace: null,
+    scratchFolderDescription: null,
+    projectRevision: 0,
+    waitingChangeId: null,
+    waitingProjectLine: null,
+    failedProjectReason: null,
     status: retired ? chatAgentStatus("retired", "Retired") : chatAgentStatus("idle", "Idle"),
     ...fields,
   };

@@ -8,6 +8,7 @@ use App\Access\OwnerAuthorizerProvider;
 use App\Actors\Contracts\CurrentActor;
 use App\Projects\Contracts\AgentProjects;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
+use App\Values\ProjectOwner;
 use App\Values\ProjectSelection;
 use App\Values\StackTarget;
 use Closure;
@@ -39,7 +40,7 @@ final class CurrentProject implements CurrentProjectContract
     /**
      * Each agent's project, read once per request.
      *
-     * @var array<string, string>
+     * @var array<string, ProjectOwner>
      */
     private array $agentProjects = [];
 
@@ -65,7 +66,7 @@ final class CurrentProject implements CurrentProjectContract
         $actor = $this->actors->actor();
 
         if ($actor->isAgent()) {
-            return ProjectSelection::of($this->projectIdOf($actor->id));
+            return $this->selectionForAgent($actor->id);
         }
 
         if ($actor->isJournal()) {
@@ -97,7 +98,7 @@ final class CurrentProject implements CurrentProjectContract
      */
     public function forTarget(StackTarget $target, Closure $work): mixed
     {
-        return $this->within(ProjectSelection::of($this->projectIdOf($target->agentId)), $work);
+        return $this->within($this->selectionForAgent($target->agentId), $work);
     }
 
     /**
@@ -115,7 +116,7 @@ final class CurrentProject implements CurrentProjectContract
         if ($unknown !== []) {
             $this->agentProjects = [
                 ...$this->agentProjects,
-                ...$this->agents->projectIdsOf($unknown),
+                ...$this->agents->projectsOf($unknown),
             ];
         }
     }
@@ -140,10 +141,24 @@ final class CurrentProject implements CurrentProjectContract
         }
     }
 
-    private function projectIdOf(string $agentId): string
+    public function forgetAgentProject(string $agentId): void
+    {
+        unset($this->agentProjects[$agentId]);
+    }
+
+    private function selectionForAgent(string $agentId): ProjectSelection
+    {
+        $owner = $this->projectOf($agentId);
+
+        return $owner->isGlobal()
+            ? ProjectSelection::forUnassignedAgent($agentId)
+            : ProjectSelection::reachableFrom($owner);
+    }
+
+    private function projectOf(string $agentId): ProjectOwner
     {
         if (! array_key_exists($agentId, $this->agentProjects)) {
-            $this->agentProjects[$agentId] = $this->agents->projectIdOf($agentId);
+            $this->agentProjects[$agentId] = $this->agents->projectOf($agentId);
         }
 
         return $this->agentProjects[$agentId];

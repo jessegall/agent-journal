@@ -14,6 +14,7 @@ use App\Hosts\Protocol\HostMountType;
 use App\Hosts\Protocol\Payloads\HostContainerLabelPayload;
 use App\Hosts\Protocol\Payloads\HostContainerTmpfsPayload;
 use App\Hosts\Protocol\Payloads\HostContainerVolumePayload;
+use PhpOption\Option;
 
 /**
  * Which mounts a helper container may have: in the local arrangement exactly one folder of this machine at
@@ -93,8 +94,7 @@ final readonly class HelperMounts
     /**
      * The rules of a contained session: its volumes open with the installation name, its workspace comes from its
      * environment's declared source, and the one account folder it may mount, when it has an account, is its own.
-     */
-    /**
+     *
      * @param  list<ManifestMount>  $driverMounts
      */
     public static function contained(
@@ -107,12 +107,31 @@ final readonly class HelperMounts
     }
 
     /**
+     * @param  list<ManifestMount>  $driverMounts
+     */
+    public static function containedScratch(
+        string $installationName,
+        string|null $accountSource,
+        array $driverMounts,
+    ): self {
+        return new self($installationName, $accountSource, null, $driverMounts);
+    }
+
+    /**
      * The mount that puts the start's workspace at /workspace: locally the start's own folder on this machine, or the
      * agent's worktree inside it; contained, its source's volume or server folder, which the host fills or checks
-     * before the container, or the agent's own worktree inside it. Writable only when the session writes.
+     * before the container, or the agent's own worktree inside it. A session without a project mounts scratch.
+     *
+     * @param  Option<SessionWorkspace>  $chosenWorkspace
      */
-    public function workspaceMount(string $localFolder, SessionWorkspace $workspace): ManifestMount
+    public function workspaceMount(string $localFolder, Option $chosenWorkspace): ManifestMount
     {
+        if ($chosenWorkspace->isEmpty()) {
+            return ManifestMount::scratch(ContainerManifest::WORKDIR);
+        }
+
+        $workspace = $chosenWorkspace->get();
+
         if ($this->workspaceSource === null) {
             $folder = $workspace->isWorktree() ? $workspace->worktree()->under($localFolder) : $localFolder;
 
@@ -131,11 +150,16 @@ final readonly class HelperMounts
      * it itself, so it neither reads nor writes the journal's own state there; other sources and worktrees hold none,
      * and a mask needs the folder it covers to exist.
      *
+     * @param  Option<SessionWorkspace>  $workspace
      * @return list<HostContainerTmpfsPayload>
      */
-    public function workspaceMasks(SessionWorkspace $workspace): array
+    public function workspaceMasks(Option $workspace): array
     {
-        if ($this->workspaceSource === null || $workspace->isWorktree() || ! $workspace->isLinkedFolder()) {
+        $masksJournal = $workspace->filter(
+            fn (SessionWorkspace $workspace) => $workspace->isLinkedFolder() && ! $workspace->isWorktree(),
+        )->isDefined();
+
+        if ($this->workspaceSource === null || ! $masksJournal) {
             return [];
         }
 
@@ -270,6 +294,10 @@ final readonly class HelperMounts
      */
     private function assertLocal(array $mounts): void
     {
+        if ($mounts == [ManifestMount::scratch(ContainerManifest::WORKDIR)]) {
+            return;
+        }
+
         if (count($mounts) !== 1 || $mounts[0]->type !== HostMountType::Bind || $mounts[0]->target !== '/workspace') {
             throw ManifestRefused::because('a helper has exactly one mount, its workspace at /workspace');
         }

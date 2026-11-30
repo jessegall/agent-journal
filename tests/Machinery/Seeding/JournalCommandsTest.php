@@ -53,7 +53,7 @@ final class JournalCommandsTest extends TestCase
 
         $this->journal->assertRefused(
             CommandInputInvalid::class,
-            fn () => $this->journal->run(new CreateAgentCommand('   ', 'writing-helper', $this->localProject()->id)),
+            fn () => $this->journal->run(new CreateAgentCommand('   ', 'writing-helper', $this->localWorkspace())),
         );
         $this->journal->runUnkeyed(new SaveLayoutCommand('Writing', LayoutShape::from(SaveLayoutTest::shape('chat'))));
 

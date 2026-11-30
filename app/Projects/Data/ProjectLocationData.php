@@ -33,4 +33,16 @@ final class ProjectLocationData extends Data
         public readonly string|null $worktreeRefusal,
         public readonly string|null $containerRefusal,
     ) {}
+
+    public function isUsable(): bool
+    {
+        return $this->isReady && $this->refusal === null;
+    }
+
+    public function labelFor(WorkspaceMode $mode): string
+    {
+        $files = $mode === WorkspaceMode::Direct ? 'Project files' : 'Worktree';
+
+        return "{$this->environment} on {$this->machine} · {$files}";
+    }
 }

@@ -189,7 +189,7 @@ final readonly class ProfileBase
     {
         $processes = $this->canChangeWorkspaceFiles() ? ProcessGrants::everything() : ProcessGrants::readingOnly();
 
-        return AccessPolicy::from(['paths' => $this->paths, 'destinations' => [], 'processes' => $processes]);
+        return AccessPolicy::forPaths($this->paths, $processes);
     }
 
     /**

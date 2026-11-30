@@ -21,6 +21,7 @@ use App\Models\Sessions\StopCheck;
 use App\Sessions\Commands\RecordStopConditionResults\RecordStopConditionResultsCommand;
 use App\Sessions\Enums\StartOriginType;
 use App\Sessions\Enums\StopConditionResultType;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Sessions\Values\StartPolicy;
 use App\Sessions\Values\StopConditions;
 use App\Support\ActorReference;
@@ -75,7 +76,7 @@ final class StopCompletionTest extends TestCase
     {
         Event::fake([StopCheckCertified::class]);
         $start = $this->journal->signedStart('Reader', 'read-only-helper');
-        SessionPolicy::create($start->session, StartPolicy::mainOnHost());
+        SessionPolicy::create($start->session, FrozenWorkspace::ofAgent($start->agent), StartPolicy::mainOnHost());
         $this->startedFor($start);
 
         $decision = $this->stop($start, 'stop-1');
@@ -132,7 +133,7 @@ final class StopCompletionTest extends TestCase
     {
         $start = $this->journal->signedStart('Writer', 'writing-helper');
         $policy = StartPolicy::mainOnHost();
-        SessionPolicy::create($start->session, new StartPolicy(
+        SessionPolicy::create($start->session, FrozenWorkspace::ofAgent($start->agent), new StartPolicy(
             $policy->access,
             new StopConditions([StopCondition::cleanWorktree()]),
             $policy->execution,

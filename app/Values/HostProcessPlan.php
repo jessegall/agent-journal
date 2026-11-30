@@ -27,13 +27,13 @@ final readonly class HostProcessPlan
      * be a whole screen each, how long the host waits for a pipe's output to be read to its end before it reports the
      * exit, and the most bytes a pipe's spool keeps for a reattach.
      */
-    private const int EXIT_LOG_LINES = 20;
+    private const int EXIT_LOG_LINES_LIMIT = 20;
 
-    private const int EXIT_LOG_BYTES = 4096;
+    private const int EXIT_LOG_BYTES_LIMIT = 4096;
 
     private const int DRAIN_MS = 5_000;
 
-    private const int SPOOL_BYTES = 16 * 1024 * 1024;
+    private const int SPOOL_BYTES_LIMIT = 16 * 1024 * 1024;
 
     /**
      * @param  list<string>  $argv
@@ -93,6 +93,7 @@ final readonly class HostProcessPlan
          * Whether the host sends the terminal's bytes from the first one, as a recording run asks.
          */
         public bool $isRawBytes = false,
+        public bool $shouldMakeFolder = false,
     ) {}
 
     /**
@@ -101,6 +102,11 @@ final readonly class HostProcessPlan
     public function askingRawBytes(): self
     {
         return new self(...[...get_object_vars($this), 'isRawBytes' => true]);
+    }
+
+    public function makingFolder(): self
+    {
+        return new self(...[...get_object_vars($this), 'shouldMakeFolder' => true]);
     }
 
     /**
@@ -183,10 +189,11 @@ final readonly class HostProcessPlan
             'kept_files' => $this->keptFiles,
             'state_files' => array_map(fn (PlanStateFile $file) => $file->protocolData(), $this->stateFiles),
             'raw_bytes' => $this->isRawBytes,
-            'exit_log_lines' => self::EXIT_LOG_LINES,
-            'exit_log_bytes' => self::EXIT_LOG_BYTES,
+            'make_folder' => $this->shouldMakeFolder,
+            'exit_log_lines' => self::EXIT_LOG_LINES_LIMIT,
+            'exit_log_bytes' => self::EXIT_LOG_BYTES_LIMIT,
             'drain_ms' => self::DRAIN_MS,
-            'spool_bytes' => self::SPOOL_BYTES,
+            'spool_bytes' => self::SPOOL_BYTES_LIMIT,
         ]);
     }
 }

@@ -32,6 +32,7 @@ func protocolOnly(arguments []string) error {
 	installationName := flags.String("installation-name", "", "the prefix of a contained host's containers")
 	dataFolder := flags.String("data-folder", "", "the Docker daemon's folder every daemon bind of a contained host comes from")
 	pinnedImages := flags.String("pinned-images", "", "the images a contained host was installed with, by digest, split by commas; checked at the start as the host command checks them")
+	startRoots := flags.String("start-roots", "", "the permitted absolute start folders, split by commas")
 	untilInputEnds := flags.Bool("until-input-ends", false, "stop once standard input ends, as when the process that started it died")
 	if err := flags.Parse(arguments); err != nil {
 		return err
@@ -73,7 +74,7 @@ func protocolOnly(arguments []string) error {
 		return err
 	}
 	if _, err := startHostProtocol(ctx, journal, enrollment, *stateFolder, hostNamesOf(journal, *installation, *hookCommand), containers,
-		"development", hostProtocolOptions{}); err != nil {
+		"development", hostProtocolOptions{StartRoots: splitList(*startRoots)}); err != nil {
 		return err
 	}
 	<-ctx.Done()
@@ -93,11 +94,12 @@ func stopWhenInputEnds(stop func()) {
 // connected host alone carries out, the idle window that ends a relay, and the programs a connected host alone may
 // open.
 type hostProtocolOptions struct {
-	Protocol int
-	Reads    *hostapi.ProjectReads
-	Upgrade  *bindingUpgrade
-	Idle     *hostapi.IdleWindow
-	Allowed  *hostapi.AllowedPrograms
+	Protocol   int
+	Reads      *hostapi.ProjectReads
+	Upgrade    *bindingUpgrade
+	Idle       *hostapi.IdleWindow
+	Allowed    *hostapi.AllowedPrograms
+	StartRoots []string
 }
 
 // hostInstructions carry out every instruction of host protocol 1 on this host: the process table's, the processes' input and
@@ -198,6 +200,7 @@ func openHostProtocol(ctx context.Context, journal *client.Client, enrollment de
 	})
 	table := hostapi.OpenProcessTable(stateFolder, containers, reports, outputs)
 	table.NameHost(names)
+	table.SetStartRoots(options.StartRoots)
 	if options.Allowed != nil {
 		table.AllowOnly(options.Allowed)
 	}

@@ -27,6 +27,7 @@ use App\Agents\AgentActors;
 use App\Agents\AgentAssignees;
 use App\Agents\AgentDrivers;
 use App\Agents\AgentNotices;
+use App\Agents\AgentProjectCompletion;
 use App\Agents\AgentSessionCounter;
 use App\Agents\AgentVisibility;
 use App\Agents\Contracts\AgentDrivers as AgentDriversContract;
@@ -287,6 +288,13 @@ final class AgentsServiceProvider extends ServiceProvider
             fn (Schedule $schedule) => $schedule
                 ->call(fn (ActivityRetention $pruning) => $pruning->prune())
                 ->hourly(),
+        );
+
+        $this->callAfterResolving(
+            Schedule::class,
+            fn (Schedule $schedule) => $schedule
+                ->call(fn (AgentProjectCompletion $changes) => $changes->recover())
+                ->everyThirtySeconds(),
         );
 
         $starts = new SessionProcessScope(static fn () => Container::getInstance()->make(CurrentActor::class));

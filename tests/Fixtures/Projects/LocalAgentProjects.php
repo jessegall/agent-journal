@@ -6,6 +6,7 @@ namespace Tests\Fixtures\Projects;
 
 use App\Models\Agents\Agent;
 use App\Projects\Contracts\AgentProjects;
+use App\Values\ProjectOwner;
 use Tests\Support\TestProjects;
 
 /**
@@ -14,16 +15,17 @@ use Tests\Support\TestProjects;
  */
 final class LocalAgentProjects implements AgentProjects
 {
-    public function projectIdOf(string $agentId): string
+    public function projectOf(string $agentId): ProjectOwner
     {
-        return Agent::query()->whereKey($agentId)->value('project_id') ?? TestProjects::local()->id;
+        return Agent::findWithId($agentId)->map(fn (Agent $agent) => $agent->projectOwner())
+            ->getOrCall(fn () => ProjectOwner::ofProject(TestProjects::local()->id));
     }
 
-    public function projectIdsOf(array $agentIds): array
+    public function projectsOf(array $agentIds): array
     {
-        $rows = Agent::query()->whereKey($agentIds)->limit(count($agentIds))->pluck('project_id', 'id')->all();
-        $local = TestProjects::local()->id;
+        $owners = Agent::resolveProjectOwnersOf($agentIds);
+        $local = ProjectOwner::ofProject(TestProjects::local()->id);
 
-        return array_combine($agentIds, array_map(fn (string $agentId) => $rows[$agentId] ?? $local, $agentIds));
+        return array_replace(array_fill_keys($agentIds, $local), $owners);
     }
 }

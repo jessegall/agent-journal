@@ -9,7 +9,9 @@ use App\Web\Creation\Exceptions\MissingFields;
 
 final class ProjectPaneDataFields
 {
-    /** @var list<ProjectTreeEntryData> */
+    /**
+     * @var list<ProjectTreeEntryData>
+     */
     private array $items;
 
     private string $fullUrl;
@@ -18,7 +20,11 @@ final class ProjectPaneDataFields
 
     private string $connectUrl;
 
-    /** @param list<ProjectTreeEntryData> $items */
+    private string|null $projectId = null;
+
+    /**
+     * @param  list<ProjectTreeEntryData>  $items
+     */
     public function items(array $items): self
     {
         $this->items = $items;
@@ -47,6 +53,13 @@ final class ProjectPaneDataFields
         return $this;
     }
 
+    public function projectId(string $projectId): self
+    {
+        $this->projectId = $projectId;
+
+        return $this;
+    }
+
     public function finish(): ProjectPaneData
     {
         if (! isset($this->items)) {
@@ -70,6 +83,7 @@ final class ProjectPaneDataFields
             fullUrl: $this->fullUrl,
             status: $this->status,
             connectUrl: $this->connectUrl,
+            projectId: $this->projectId,
         );
     }
 }

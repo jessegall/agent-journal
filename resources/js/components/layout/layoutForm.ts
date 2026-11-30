@@ -35,10 +35,10 @@ export function useLayoutForm(): InertiaForm<LayoutFormValues> | null {
 }
 
 /**
- * The values a form starts with: its fixed values and the value each field inside it shows now.
+ * The values each editable field in a form starts with.
  */
 export function startingValues(form: LayoutPartData): LayoutFormValues {
-  const values: LayoutFormValues = { ...(form.form?.fixed ?? {}) };
+  const values: LayoutFormValues = {};
   const pending = [...form.children];
 
   while (pending.length > 0) {

@@ -19,6 +19,7 @@ use App\Support\HelperMounts;
 use App\Support\RecordIdentity;
 use App\Values\ExecutionBudgets;
 use App\Values\SelectedAccount;
+use PhpOption\None;
 use Tests\Support\Agents\TestWorkspaces;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -168,6 +169,30 @@ final class ContainerManifestTest extends TestCase
             ['target' => '/workspace/.journal', 'options' => 'ro,size=4k,mode=0555'],
             array_map(fn ($folder) => $folder->toArray(), $manifest->tmpfs),
         );
+    }
+
+    public function test_an_unassigned_contained_session_mounts_scratch_without_a_source(): void
+    {
+        $setting = ArrangementSetting::fromConfig('contained', 'acme', '{}');
+        $rules = $setting->mountRules(null, None::create(), []);
+        $manifest = ContainerManifest::compile(
+            self::SESSION,
+            self::IMAGE,
+            self::WORKSPACE,
+            None::create(),
+            $this->policy(),
+            'acme-helper-1',
+            $rules,
+            null,
+            SecurityOptions::none(),
+        );
+
+        $this->assertNull($rules->workspaceSource);
+        $this->assertEquals(
+            ManifestMount::scratch(ContainerManifest::WORKDIR),
+            $manifest->mounts[0],
+        );
+        $this->assertNotContains('/workspace/.journal', array_map(fn ($folder) => $folder->target, $manifest->tmpfs));
     }
 
     public function test_a_driver_mount_over_the_workspace_collides_and_is_refused(): void

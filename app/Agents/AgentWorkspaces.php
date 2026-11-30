@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Collection;
 
 /**
  * The workspace summary of each agent shown, read for all of them at once: its project, environment and machine,
- * and its mode and worktree branch, from the choice frozen when it was made.
+ * and its mode and worktree branch, from the agent's chosen workspace.
  */
 final readonly class AgentWorkspaces
 {
@@ -42,19 +42,28 @@ final readonly class AgentWorkspaces
         $summaries = [];
 
         foreach ($agents as $agent) {
-            $workspace = $agent->workspace;
+            $chosen = $agent->chosenWorkspace();
 
-            $summaries[$agent->id] = new AgentWorkspaceData(
-                (string) $projects->get($agent->project_id)?->label,
-                (string) $environments->get($agent->environment_id)?->label,
-                $workspace->sourceType === ProjectSourceType::Binding
+            if ($chosen->isEmpty()) {
+                continue;
+            }
+
+            $workspace = $chosen->get();
+
+            $summaries[$agent->id] = AgentWorkspaceData::from([
+                'project' => (string) $projects->get($workspace->projectId)?->label,
+                'projectId' => $workspace->projectId,
+                'sourceType' => $workspace->sourceType,
+                'sourceId' => $workspace->sourceId,
+                'environment' => (string) $environments->get($workspace->environmentId)?->label,
+                'machine' => $workspace->sourceType === ProjectSourceType::Binding
                     ? (string) $bindings->get($workspace->sourceId)?->machine_label
                     : ProjectDirectory::INSTALLATION_MACHINE,
-                $workspace->mode,
-                $workspace->mode === WorkspaceMode::Worktree
+                'mode' => $workspace->mode,
+                'branch' => $workspace->mode === WorkspaceMode::Worktree
                     ? "journal/{$workspace->environmentId}/{$agent->id}"
                     : null,
-            );
+            ]);
         }
 
         return $summaries;

@@ -28,6 +28,14 @@ final class DispatchRefused extends RuntimeException implements CodedRefusal, Co
         return new self('Only an agent with a running session dispatches a subagent.');
     }
 
+    public static function noSourceWithoutProject(): self
+    {
+        return new self(
+            'Choose a source for your subagent because you have no project.',
+            RefusalCode::InvalidInput,
+        );
+    }
+
     public static function approvalNeeded(): self
     {
         return new self(

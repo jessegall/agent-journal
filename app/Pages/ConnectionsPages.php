@@ -44,6 +44,8 @@ use App\Http\Pages\Integrations\IntegrationPageBuilder;
 use App\Http\Pages\Integrations\IntegrationsPageData;
 use App\Http\Pages\ProjectPageBuilder;
 use App\Http\Pages\ProjectPageData;
+use App\Http\Pages\Projects\ProjectsPageBuilder;
+use App\Http\Pages\Projects\ProjectsPageData;
 use App\Http\Windows\FileWindowBuilder;
 use App\Http\Windows\ProjectWindowBuilder;
 use App\Navigation\Contracts\NavigationProvider;
@@ -96,6 +98,16 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
                 ->finish()
                 ->at('devices/{code}')
                 ->visibleWhen(ConnectionsOwnerCheck::class),
+            Page::build()
+                ->key('projects')
+                ->title('Projects')
+                ->icon(Icon::Project)
+                ->pageType(ProjectsPageData::class)
+                ->pageBuilder(ProjectsPageBuilder::class)
+                ->declaredLayout()
+                ->finish()
+                ->at('projects')
+                ->visibleWhen(ConnectionsOwnerCheck::class),
             // Shown only once integrations are switched on.
             Page::build()
                 ->key('integrations')
@@ -143,8 +155,9 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
     {
         return [
             NavigationItem::page('connect', 'Link a local project', Icon::Connections, position: 50)->offSidebar(),
+            NavigationItem::page('projects', 'Projects', Icon::Project, position: 55),
             // Home v6 step 36: just above Accounts, and only while integrations are switched on, as its page is.
-            NavigationItem::page('integrations', 'Integrations', Icon::Connections, position: 55),
+            NavigationItem::page('integrations', 'Integrations', Icon::Connections, position: 56),
         ];
     }
 

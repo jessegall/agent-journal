@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Sessions\Values;
 
 use App\Files\Values\RelativeWorkspacePath;
-use App\Models\Agents\Agent;
+use App\Projects\Contracts\AgentPlacement;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Values\ProjectWorkspace;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -29,23 +31,30 @@ final class FrozenWorkspace extends Data
     ) {}
 
     /**
-     * The agent's chosen workspace, as a start of it is frozen.
+     * @return Option<self>
      */
-    public static function of(Agent $agent): self
+    public static function ofAgent(AgentPlacement $agent): Option
     {
-        $workspace = $agent->workspace;
+        return $agent->chosenWorkspace()->map(fn (ProjectWorkspace $workspace) => self::from([
+            'project_id' => $workspace->projectId,
+            'environment_id' => $workspace->environmentId,
+            'source_type' => $workspace->sourceType,
+            'source_id' => $workspace->sourceId,
+            'mode' => $workspace->mode,
+            'worktree' => $workspace->mode === WorkspaceMode::Worktree
+                ? RelativeWorkspacePath::agentWorktree($workspace->environmentId, $agent->actorId())->path
+                : null,
+        ]));
+    }
 
-        $worktree = $workspace->mode === WorkspaceMode::Worktree
-            ? RelativeWorkspacePath::agentWorktree($workspace->environmentId, $agent->id)->path
-            : null;
-
-        return new self(
-            $workspace->projectId,
-            $workspace->environmentId,
-            $workspace->sourceType,
-            $workspace->sourceId,
-            $workspace->mode,
-            $worktree,
+    public function chosen(): ProjectWorkspace
+    {
+        return new ProjectWorkspace(
+            $this->projectId,
+            $this->environmentId,
+            $this->sourceType,
+            $this->sourceId,
+            $this->mode,
         );
     }
 }

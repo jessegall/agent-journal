@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Projects;
 
 use App\Access\Contracts\CurrentAuthorizer;
+use App\Access\OwnerAuthorizerProvider;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Connections\Enums\BindingReadiness;
@@ -16,7 +17,6 @@ use App\Models\Projects\ProjectBinding;
 use App\Models\Projects\ProjectImport;
 use App\Policies\AgentPolicy;
 use App\Projects\Contracts\AgentProjects;
-use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDirectory as ProjectDirectoryContract;
 use App\Projects\Data\ProjectData;
 use App\Projects\Data\ProjectLocationData;
@@ -26,7 +26,10 @@ use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectLocationRefused;
 use App\Projects\Values\ProjectWorkspace;
+use App\Values\ProjectOwner;
+use App\Values\ProjectSelection;
 use Carbon\CarbonImmutable;
+use Closure;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -47,12 +50,17 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
      */
     public const string INSTALLATION_MACHINE = 'This journal';
 
+    private const string IMPORT_CURSOR_PREFIX = 'imports:';
+
+    private const int PROJECT_LOCATION_MAXIMUM = 100;
+
     public function __construct(
         private CurrentProject $projects,
         private CurrentActor $actors,
         private CurrentAuthorizer $authorizer,
         private AgentProjects $agentProjects,
         private ArrangementSetting $arrangement,
+        private OwnerAuthorizerProvider $owners,
     ) {}
 
     public function isListed(string $id): bool
@@ -80,8 +88,28 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
 
     public function locations(string $search, string|null $cursor): ProjectLocationPageData
     {
+        return $this->pageOfLocations($search, $cursor, self::LOCATION_PAGE_MAXIMUM);
+    }
+
+    public function locationsOfProject(string $projectId): ProjectLocationPageData
+    {
+        return $this->asOwnerAcrossProjects(fn () => $this->projects->within(
+            ProjectSelection::of($projectId),
+            fn () => $this->pageOfLocations('', null, self::PROJECT_LOCATION_MAXIMUM),
+        ));
+    }
+
+    private function pageOfLocations(string $search, string|null $cursor, int $limit): ProjectLocationPageData
+    {
         if (! $this->canStartAgents()) {
-            return new ProjectLocationPageData([], null);
+            return $this->locationPage([], null);
+        }
+
+        $actor = $this->actors->actor();
+        $owner = $actor->isAgent() ? $this->agentProjects->projectOf($actor->id) : ProjectOwner::global();
+
+        if ($actor->isAgent() && $owner->isGlobal()) {
+            return $this->locationPage([], null);
         }
 
         $installation = $cursor === null ? $this->installationLocation()
@@ -89,19 +117,63 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             ->map(fn (ProjectLocationData $location) => [$location])
             ->getOrElse([]) : [];
 
-        $bindings = ProjectBinding::findStartLocationsAfter(
-            $search,
-            $this->agentProjectId(),
-            self::LOCATION_PAGE_MAXIMUM - count($installation),
-            $cursor,
-        );
+        $projectId = $owner->isGlobal() ? null : $owner->projectId();
+        $locations = $installation;
+        $importCursor = null;
 
-        $next = $bindings->nextCursor();
+        if (str_starts_with((string) $cursor, self::IMPORT_CURSOR_PREFIX)) {
+            $importCursor = substr((string) $cursor, strlen(self::IMPORT_CURSOR_PREFIX));
+        } else {
+            $bindings = ProjectBinding::findStartLocationsAfter(
+                $search,
+                $projectId,
+                $limit - count($installation),
+                $cursor,
+            );
 
-        return new ProjectLocationPageData(
-            [...$installation, ...array_map($this->bindingLocation(...), array_values($bindings->items()))],
-            $next?->encode(),
+            $locations = [...$locations, ...array_map($this->bindingLocation(...), array_values($bindings->items()))];
+            $next = $bindings->nextCursor();
+
+            if ($next !== null) {
+                return $this->locationPage($locations, $next->encode());
+            }
+        }
+
+        $space = $limit - count($locations);
+        $imports = ProjectImport::findStartLocationsAfter($search, $projectId, max(1, $space), $importCursor);
+
+        if ($space === 0) {
+            return $this->locationPage($locations, $imports->isEmpty() ? null : self::IMPORT_CURSOR_PREFIX);
+        }
+
+        $next = $imports->nextCursor();
+
+        return $this->locationPage(
+            [...$locations, ...array_map($this->importLocation(...), array_values($imports->items()))],
+            $next === null ? null : self::IMPORT_CURSOR_PREFIX.$next->encode(),
         );
+    }
+
+    public function ownerLocations(string $search, string|null $cursor): ProjectLocationPageData
+    {
+        return $this->asOwnerAcrossProjects(fn () => $this->locations($search, $cursor));
+    }
+
+    /**
+     * @param  list<ProjectLocationData>  $locations
+     */
+    private function locationPage(array $locations, string|null $nextCursor): ProjectLocationPageData
+    {
+        return ProjectLocationPageData::from([
+            'locations' => $locations,
+            'nextCursor' => $nextCursor,
+            'scratchFolderDescription' => $this->scratchFolderDescription(),
+        ]);
+    }
+
+    public function scratchFolderDescription(): string
+    {
+        return $this->arrangement->scratchFolderDescription();
     }
 
     public function workspaceFor(
@@ -113,19 +185,73 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
             throw ProjectLocationRefused::inaccessible();
         }
 
+        return $this->workspaceAt($sourceId, $sourceType, $mode, $this->canUseProject(...));
+    }
+
+    public function ownerWorkspaceFor(
+        string $sourceId,
+        ProjectSourceType $sourceType,
+        WorkspaceMode $mode,
+    ): ProjectWorkspace {
+        return $this->asOwnerAcrossProjects(fn () => $this->workspaceFor($sourceId, $sourceType, $mode));
+    }
+
+    /**
+     * @template T
+     *
+     * @param  Closure(): T  $read
+     * @return T
+     */
+    private function asOwnerAcrossProjects(Closure $read): mixed
+    {
+        $actor = $this->actors->actor();
+
+        if (! $actor->isUser() || ! $this->owners->isOwner($actor)) {
+            throw ProjectLocationRefused::inaccessible();
+        }
+
+        return $this->projects->within(ProjectSelection::all(), $read);
+    }
+
+    public function assertUsable(ProjectWorkspace $workspace): void
+    {
+        $current = $this->projects->within(
+            ProjectSelection::of($workspace->projectId),
+            fn () => $this->workspaceAt(
+                $workspace->sourceId,
+                $workspace->sourceType,
+                $workspace->mode,
+                static fn (string $projectId) => $projectId === $workspace->projectId,
+            ),
+        );
+
+        if ($current != $workspace) {
+            throw ProjectLocationRefused::inaccessible();
+        }
+    }
+
+    /**
+     * @param  callable(string): bool  $admits
+     */
+    private function workspaceAt(
+        string $sourceId,
+        ProjectSourceType $sourceType,
+        WorkspaceMode $mode,
+        callable $admits,
+    ): ProjectWorkspace {
         return match ($sourceType) {
-            ProjectSourceType::Installation => $this->installationWorkspace($sourceId, $mode),
-            ProjectSourceType::Binding => $this->bindingWorkspace($sourceId, $mode),
-            ProjectSourceType::Import => $this->importWorkspace($sourceId, $mode),
+            ProjectSourceType::Installation => $this->installationWorkspace($sourceId, $mode, $admits),
+            ProjectSourceType::Binding => $this->bindingWorkspace($sourceId, $mode, $admits),
+            ProjectSourceType::Import => $this->importWorkspace($sourceId, $mode, $admits),
         };
     }
 
     /**
      * @throws ProjectLocationRefused
      */
-    private function installationWorkspace(string $sourceId, WorkspaceMode $mode): ProjectWorkspace
+    private function installationWorkspace(string $sourceId, WorkspaceMode $mode, callable $admits): ProjectWorkspace
     {
-        $environment = $this->installationEnvironment()->getOrThrow(ProjectLocationRefused::inaccessible());
+        $environment = $this->installationEnvironment($admits)->getOrThrow(ProjectLocationRefused::inaccessible());
 
         if ($environment->id !== $sourceId) {
             throw ProjectLocationRefused::inaccessible();
@@ -148,16 +274,22 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
      *
      * @throws ProjectLocationRefused
      */
-    private function importWorkspace(string $sourceId, WorkspaceMode $mode): ProjectWorkspace
+    private function importWorkspace(string $sourceId, WorkspaceMode $mode, callable $admits): ProjectWorkspace
     {
-        $import = ProjectImport::query()->whereKey($sourceId)->first();
+        $import = ProjectImport::findWithHost($sourceId);
 
-        if ($import === null || $import->project_id === null || ! $this->canUseProject($import->project_id)) {
+        if ($import === null || $import->project_id === null || ! $admits($import->project_id)) {
             throw ProjectLocationRefused::inaccessible();
         }
 
         if (! $import->isReady() || $import->environment_id === null) {
             throw ProjectLocationRefused::because(LocationRefusal::ImportsUnavailable);
+        }
+
+        $refusal = self::importRefusal($import);
+
+        if ($refusal !== null) {
+            throw ProjectLocationRefused::because($refusal);
         }
 
         return new ProjectWorkspace(
@@ -174,11 +306,11 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
      *
      * @throws ProjectLocationRefused
      */
-    private function bindingWorkspace(string $sourceId, WorkspaceMode $mode): ProjectWorkspace
+    private function bindingWorkspace(string $sourceId, WorkspaceMode $mode, callable $admits): ProjectWorkspace
     {
         $binding = ProjectBinding::findStartLocation($sourceId)->getOrThrow(ProjectLocationRefused::inaccessible());
 
-        if (! $this->canUseProject($binding->project_id)) {
+        if (! $admits($binding->project_id)) {
             throw ProjectLocationRefused::inaccessible();
         }
 
@@ -200,7 +332,7 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
      */
     private function installationLocation(): Option
     {
-        return $this->installationEnvironment()->map(function (Environment $environment) {
+        return $this->installationEnvironment($this->canUseProject(...))->map(function (Environment $environment) {
             $refusal = $this->arrangement->installationRefusal();
             $hasWorktree = $this->arrangement->offersInstallationWorktree();
 
@@ -225,11 +357,38 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
      *
      * @return Option<Environment>
      */
-    private function installationEnvironment(): Option
+    private function installationEnvironment(callable $admits): Option
     {
         return Project::findLocalWhenMade()
-            ->filter(fn (Project $project) => $this->canUseProject($project->id))
+            ->filter(fn (Project $project) => $admits($project->id))
             ->map(fn (Project $project) => Environment::findDefaultOf($project->id));
+    }
+
+    private function importLocation(ProjectImport $import): ProjectLocationData
+    {
+        $refusal = self::importRefusal($import);
+        assert($import->environment !== null);
+
+        return new ProjectLocationData(
+            ProjectSourceType::Import,
+            $import->id,
+            $import->label,
+            $import->environment->label,
+            self::INSTALLATION_MACHINE,
+            $refusal === null,
+            true,
+            WorkspaceMode::cases(),
+            $refusal?->text(),
+            null,
+            null,
+        );
+    }
+
+    private static function importRefusal(ProjectImport $import): LocationRefusal|null
+    {
+        return $import->canRunOnVolumeHost()
+            ? null
+            : LocationRefusal::MachineOffline;
     }
 
     private function bindingLocation(ProjectBinding $binding): ProjectLocationData
@@ -283,24 +442,10 @@ final readonly class ProjectDirectory implements ProjectDirectoryContract
      */
     private function canUseProject(string $projectId): bool
     {
-        $agentProjectId = $this->agentProjectId();
-
-        return $this->projects->selection()->includes($projectId)
-            && ($agentProjectId === null || $agentProjectId === $projectId);
-    }
-
-    /**
-     * The project of the acting agent, which it may not start outside of; none for a user.
-     */
-    private function agentProjectId(): string|null
-    {
         $actor = $this->actors->actor();
 
-        if ($actor->isAgent()) {
-            return $this->agentProjects->projectIdOf($actor->id);
-        }
-
-        return null;
+        return $this->projects->selection()->includes($projectId)
+            && (! $actor->isAgent() || $this->agentProjects->projectOf($actor->id)->key() === $projectId);
     }
 
     /**

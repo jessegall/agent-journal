@@ -36,7 +36,7 @@ final readonly class SubagentDispatcher
         $profile = $this->profiles->selectForSubagent($profileKey, $parentDriver);
 
         $subagent = $this->commands->run(
-            new CreateAgentCommand($name, $profileKey->key, $workspace->projectId, $workspace),
+            new CreateAgentCommand($name, $profileKey->key, $workspace),
         );
 
         $receipt = $this->commands->run(new StartAgentCommand(new StartRequest(

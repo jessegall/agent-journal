@@ -256,6 +256,7 @@ type OpenPlan struct {
 	KeptFiles       []string                `json:"kept_files,omitempty"`
 	StateFiles      []StateFile             `json:"state_files,omitempty"`
 	RawBytes        bool                    `json:"raw_bytes,omitempty"`
+	MakeFolder      bool                    `json:"make_folder,omitempty"`
 	ExitLogLines    int                     `json:"exit_log_lines,omitempty"`
 	ExitLogBytes    int                     `json:"exit_log_bytes,omitempty"`
 	DrainMs         int                     `json:"drain_ms,omitempty"`

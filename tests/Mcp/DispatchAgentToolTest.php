@@ -8,6 +8,7 @@ use App\Agents\Commands\DispatchAgent\DispatchAgentCommand;
 use App\Agents\Commands\DispatchAgent\Support\DispatchPending;
 use App\Mcp\Tools\DispatchAgentTool;
 use App\Values\ProfileKey;
+use App\Values\ProjectOwner;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;
@@ -31,7 +32,11 @@ final class DispatchAgentToolTest extends McpToolEntryTestCase
                 'work' => 'Read the queue.',
                 'request_key' => 'dispatch-1',
             ])
-            ->reply(DispatchAgentCommand::class, new DispatchPending('01JDISPATCHREQUEST00000001', 'digest'))
+            ->reply(DispatchAgentCommand::class, new DispatchPending(
+                '01JDISPATCHREQUEST00000001',
+                'digest',
+                ProjectOwner::ofProject($this->localProject()->id),
+            ))
             ->expects(DispatchAgentCommand::class, [
                 'requestKey' => 'dispatch-1',
                 'profile' => ProfileKey::from('read-only-helper'),

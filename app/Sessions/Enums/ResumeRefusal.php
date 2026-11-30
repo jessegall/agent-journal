@@ -15,6 +15,7 @@ enum ResumeRefusal: string
     case OtherAgent = 'other-agent';
     case OtherDriver = 'other-driver';
     case OtherContext = 'other-context';
+    case OtherWorkspace = 'other-workspace';
 
     public function label(): string
     {
@@ -23,6 +24,7 @@ enum ResumeRefusal: string
             self::OtherAgent => 'That conversation belongs to another agent.',
             self::OtherDriver => 'That conversation ran on another driver; start a new conversation instead.',
             self::OtherContext => 'That conversation was for other work; start a new conversation instead.',
+            self::OtherWorkspace => 'That conversation ran in a different workspace. Start a new conversation.',
         };
     }
 
@@ -35,6 +37,7 @@ enum ResumeRefusal: string
             self::ConversationMissing, self::OtherAgent => 'This conversation is unavailable to resume.',
             self::OtherDriver => 'This conversation uses a different driver.',
             self::OtherContext => 'This conversation cannot continue in this work.',
+            self::OtherWorkspace => 'This conversation used a different workspace.',
         };
     }
 
@@ -45,7 +48,7 @@ enum ResumeRefusal: string
                 StartRemedyType::ChooseConversation,
                 'Choose an eligible conversation',
             ),
-            self::OtherDriver, self::OtherContext => StartRemedy::forEveryone(
+            self::OtherDriver, self::OtherContext, self::OtherWorkspace => StartRemedy::forEveryone(
                 StartRemedyType::StartNewConversation,
                 'Start a new conversation',
             ),

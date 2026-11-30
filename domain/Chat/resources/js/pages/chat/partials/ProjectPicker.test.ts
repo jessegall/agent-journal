@@ -30,6 +30,7 @@ const reader = await vi.hoisted(async () => {
     nextCursor: makeRef<string | null>(null),
     isLoading: makeRef(false),
     search: makeRef(""),
+    scratchFolderDescription: makeRef("The agent keeps an empty folder of its own for its files."),
     searches: [] as string[],
     pagesAsked: 0,
   };
@@ -39,6 +40,7 @@ vi.mock("@library/useStartLocations", () => ({
   useStartLocations: () => ({
     locations: reader.locations,
     nextCursor: reader.nextCursor,
+    scratchFolderDescription: reader.scratchFolderDescription,
     isLoading: reader.isLoading,
     search: reader.search,
     find: (words: string) => {
@@ -66,7 +68,6 @@ function picker() {
         h(ProjectPicker, {
           location: chosen.value,
           disabled: false,
-          remembered: null,
           "onUpdate:location": (value: ProjectLocationData | null) => (chosen.value = value),
         }),
     }),

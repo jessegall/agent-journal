@@ -7,7 +7,6 @@ namespace App\Agents\Commands\CreateMainAgent;
 use App\Agents\Commands\CreateAgent\CreateAgentCommand;
 use App\Agents\Commands\StartProfileMain\StartProfileMainCommand;
 use App\Agents\Contracts\MainAgentConversations;
-use App\Agents\Values\NewConversationStart;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\RequestKey;
@@ -41,17 +40,12 @@ final readonly class CreateMainAgentHandler implements CommandHandler
         $number = Agent::query()->count() + 1;
         $name = "Agent {$number}";
 
-        $actor = yield new CreateAgentCommand(
-            $name,
-            ProfileBase::mainAgent()->key,
-            $command->workspace->projectId,
-            $command->workspace,
-        );
+        $actor = yield new CreateAgentCommand($name, ProfileBase::mainAgent()->key, $command->workspace);
 
         AgentStartChoice::create($actor->id, $command->driver, $command->model, $command->account);
 
         if ($command->conversation !== null) {
-            $this->startConversation($command, $command->conversation, $actor, $name);
+            $this->startConversation($command, $actor, $name);
         }
 
         return $actor;
@@ -59,10 +53,12 @@ final readonly class CreateMainAgentHandler implements CommandHandler
 
     private function startConversation(
         CreateMainAgentCommand $command,
-        NewConversationStart $conversation,
         ActorReference $actor,
         string $name,
     ): void {
+        $conversation = $command->conversation;
+        assert($conversation !== null);
+
         $this->conversations->open($actor, $conversation->title ?? $name);
 
         $this->keys->forPart('start', fn () => $this->commands->run(new StartProfileMainCommand(

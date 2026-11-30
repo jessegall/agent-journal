@@ -9,6 +9,7 @@ use App\Models\Sessions\SessionPolicy;
 use App\Models\Sessions\StopCheck;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\States\ProfileState;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Sessions\Values\StartPolicy;
 use App\Stacks\AgentState;
 use App\Stacks\StartPayloads\SessionStart;
@@ -52,7 +53,7 @@ final class ProfileStateTest extends TestCase
 
     public function test_a_stop_under_a_policy_with_no_conditions_passes_its_attempt_at_once(): void
     {
-        SessionPolicy::create($this->journal->sessionOf('Writer'), StartPolicy::mainOnHost());
+        SessionPolicy::create($this->journal->sessionOf('Writer'), FrozenWorkspace::ofAgent($this->journal->agentCalled('Writer')), StartPolicy::mainOnHost());
 
         $this->journal->stateOn('Writer', $this->profile(), fn (StateHandle $profile) => $profile
             ->stop(fn (StateAssert $state) => $state

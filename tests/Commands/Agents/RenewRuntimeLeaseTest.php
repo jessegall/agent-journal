@@ -11,6 +11,7 @@ use App\Models\Agents\Agent;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Projects\PlacementGrant;
 use App\Models\Projects\ProjectBinding;
+use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Values\PlacementTuple;
 use App\Sessions\AgentRuntimes;
 use App\Sessions\StartSessions;
@@ -93,7 +94,7 @@ final class RenewRuntimeLeaseTest extends TestCase
     {
         $binding = $this->connected();
         $runtime = $this->runtimeOf(
-            Agent::create('Stranger '.Str::random(6), 'main-agent', $this->localWorkspace()),
+            Agent::create('Stranger '.Str::random(6), 'main-agent', $binding->workspace(WorkspaceMode::Direct)),
             $binding,
         );
 

@@ -4,12 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Projects;
 
+use App\Agents\Enums\ExecutionModeType;
+use App\Exceptions\StartRefused;
 use App\Models\Projects\Environment;
+use App\Models\Projects\Host;
 use App\Models\Projects\Project;
 use App\Models\Projects\ProjectImport;
+use App\Projects\Commands\EnrollHost\EnrollHostCommand;
+use App\Projects\Enums\ArrangementType;
 use App\Projects\Enums\ProjectImportStatus;
 use App\Projects\Exceptions\ProjectImportRefused;
 use App\Support\ActorReference;
+use Carbon\CarbonImmutable;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -69,6 +75,30 @@ final class ProjectImportTest extends TestCase
         $this->assertSame(
             [true, $project->id, $environment->id],
             [$read->isReady(), $read->project_id, $read->environment_id],
+        );
+    }
+
+    public function test_a_ready_import_places_starts_on_its_own_contained_host(): void
+    {
+        [$owner, $localHostId] = $this->ownerAndHost();
+        $enrolled = $this->journal->asSystem(
+            new EnrollHostCommand('Import host', [base_path()], ArrangementType::Contained),
+        );
+        $import = ProjectImport::create($owner, 'key-1', self::REPOSITORY, $enrolled->hostId);
+        $project = Project::create('shop-import', $import->label);
+        $import->finish($project, Environment::createForDefault($project));
+        $host = $import->host()->firstOrFail();
+        $other = Host::query()->findOrFail($localHostId);
+        $placement = ExecutionModeType::RequiredContainer;
+
+        $this->assertFalse($import->hostCanRun($other, $placement));
+        $this->assertSame($host->id, ProjectImport::resolveImportStart($import->id, $placement)->hostId);
+
+        $host->revokeAt(CarbonImmutable::now());
+
+        $this->journal->assertRefused(
+            StartRefused::class,
+            fn () => ProjectImport::resolveImportStart($import->id, $placement),
         );
     }
 

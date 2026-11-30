@@ -35,12 +35,45 @@ interface ProjectDirectory
     public function locations(string $search, string|null $cursor): ProjectLocationPageData;
 
     /**
+     * One page of searchable start locations across the owner’s projects.
+     */
+    public function ownerLocations(string $search, string|null $cursor): ProjectLocationPageData;
+
+    /**
+     * The owner’s start locations for one project, with a cursor if there are more.
+     */
+    public function locationsOfProject(string $projectId): ProjectLocationPageData;
+
+    /**
+     * The folder an agent can use without choosing a project.
+     */
+    public function scratchFolderDescription(): string;
+
+    /**
      * The workspace of the start location the starter named, its authorization checked again now; a location it may
      * not use is refused without a word about it.
      *
      * @throws ProjectLocationRefused
      */
     public function workspaceFor(
+        string $sourceId,
+        ProjectSourceType $sourceType,
+        WorkspaceMode $mode,
+    ): ProjectWorkspace;
+
+    /**
+     * Confirms the exact workspace is still available, independently of the viewer's project selection.
+     *
+     * @throws ProjectLocationRefused
+     */
+    public function assertUsable(ProjectWorkspace $workspace): void;
+
+    /**
+     * Resolves a start workspace for the owner independently of the browser's project selection.
+     *
+     * @throws ProjectLocationRefused
+     */
+    public function ownerWorkspaceFor(
         string $sourceId,
         ProjectSourceType $sourceType,
         WorkspaceMode $mode,

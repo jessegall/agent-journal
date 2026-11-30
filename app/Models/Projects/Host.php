@@ -25,25 +25,32 @@ use App\Events\Connections\HostUpgradeInstructed;
 use App\Exceptions\HostCredentialRefused;
 use App\Exceptions\HostUnavailable;
 use App\Exceptions\StartRefused;
+use App\Files\Values\RelativeWorkspacePath;
 use App\Hosts\Data\FailedHostCallData;
 use App\Hosts\Exceptions\HostUpgradeRefused;
 use App\Hosts\InstructionSignature;
 use App\Hosts\Protocol\HostInstructionType;
 use App\Hosts\Protocol\HostProtocol;
 use App\Hosts\Values\HostLinkFailure;
+use App\Models\Agents\Agent;
 use App\Models\Hosts\HostInstruction;
 use App\Models\Hosts\HostProcess;
 use App\Models\Support\JournalModel;
 use App\Projects\Enums\ArrangementType;
+use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Exceptions\HostArrangementRefused;
 use App\Projects\Values\StartPlace;
 use App\Records\Contracts\ReadableModel;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Terminals\Enums\TerminalInputType;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -220,7 +227,8 @@ final class Host extends JournalModel implements ReadableModel
     {
         $this->last_answered_at = $at;
 
-        if ($this->failing_route !== null && self::routeWithoutIds($route) === self::routeWithoutIds($this->failing_route)) {
+        if ($this->failing_route !== null
+            && self::routeWithoutIds($route) === self::routeWithoutIds($this->failing_route)) {
             $this->failing_since = null;
             $this->failing_route = null;
             $this->last_failure = null;
@@ -363,7 +371,9 @@ final class Host extends JournalModel implements ReadableModel
         $this->raise(new HostUpgradeFailed($this->id, $instructionId, $release));
     }
 
-    /** Keeps the host protocol version named by its inventory. */
+    /**
+     * Keeps the host protocol version named by its inventory.
+     */
     public function recordProtocol(int $protocol): void
     {
         $this->protocol = $protocol;
@@ -661,9 +671,6 @@ final class Host extends JournalModel implements ReadableModel
     }
 
     /**
-     * A host route with each record id in its path left out and its query dropped, such as /host/instructions/{id}.
-     */
-    /**
      * Keeps the first failing time of the host's failing route and the status of its latest failure; a failure on
      * another route leaves the kept one, which only an answer on its own route ends.
      */
@@ -679,6 +686,9 @@ final class Host extends JournalModel implements ReadableModel
         $this->link_failure = new HostLinkFailure($normalised, $kept->since ?? $at, $status);
     }
 
+    /**
+     * A host route with each record id in its path left out and its query dropped, such as /host/instructions/{id}.
+     */
     private static function routeWithoutIds(string $route): string
     {
         $path = explode('?', $route, 2)[0];
@@ -773,16 +783,18 @@ final class Host extends JournalModel implements ReadableModel
     /**
      * The host that holds the journal's own project volumes: the first serving enrolled host that runs agents in
      * containers and relays no connected folder; none while the journal has no such host.
+     *
+     * @return Option<self>
      */
-    public static function findImportHost(): self|null
+    public static function findImportHost(): Option
     {
         foreach (self::findServingEnrolled() as $host) {
             if ($host->arrangement->isContained() && ! $host->isConnectedFolderRelay()) {
-                return $host;
+                return new Some($host);
             }
         }
 
-        return null;
+        return None::create();
     }
 
     /**
@@ -802,25 +814,29 @@ final class Host extends JournalModel implements ReadableModel
     }
 
     /**
-     * Where a main start of an agent of the project runs: for the local project the first serving enrolled host that
-     * runs this placement, in its start folder; for a connected project the relay host of one of its serving bindings,
-     * in that binding's folder. The journal proves the driver's build on that host before the start runs.
+     * Where a main start of the frozen source runs.
      *
      * @throws HostUnavailable
-     * @throws StartRefused when no folder of the connected project serves it now
+     * @throws StartRefused
      */
     public static function resolveRunningStart(
-        Project $project,
+        FrozenWorkspace $workspace,
         string $driver,
         ExecutionModeType $placement,
         DriverType $driverType,
     ): StartPlace {
-        if (! $project->isLocal()) {
-            $binding = ProjectBinding::findServingStart($project, $placement);
+        return match ($workspace->sourceType) {
+            ProjectSourceType::Installation => self::installationStart($driver, $placement, $driverType),
+            ProjectSourceType::Binding => ProjectBinding::findServingStart($workspace, $placement)->start_place,
+            ProjectSourceType::Import => ProjectImport::resolveImportStart($workspace->sourceId, $placement),
+        };
+    }
 
-            return new StartPlace($binding->host_id, $binding->canonical_root);
-        }
-
+    private static function installationStart(
+        string $driver,
+        ExecutionModeType $placement,
+        DriverType $driverType,
+    ): StartPlace {
         $host = new Collection(self::findServingEnrolled())->first(
             fn (self $host) => $host->runsPlacement($placement),
             HostUnavailable::throwing()->forStart($driver, $driverType),
@@ -829,7 +845,65 @@ final class Host extends JournalModel implements ReadableModel
         return new StartPlace($host->id, $host->startFolder());
     }
 
+    public static function resolveScratchStart(
+        Agent $agent,
+        string $driver,
+        ExecutionModeType $placement,
+        DriverType $driverType,
+    ): StartPlace {
+        $query = self::query()->availableForScratch($placement);
+        $kept = $agent->scratch_host_id;
+
+        if ($kept !== null) {
+            $previous = self::query()->find($kept);
+
+            if ($previous?->isRevoked() !== true) {
+                $query->whereKey($kept);
+            }
+        }
+
+        $host = $query->byScratchHostId()->firstOr(HostUnavailable::throwing()->forStart($driver, $driverType));
+
+        return new StartPlace($host->id, $host->scratchFolderFor($agent));
+    }
+
+    public function scratchFolderFor(Agent $agent): string
+    {
+        return RelativeWorkspacePath::agentScratch($agent->id)->under(rtrim($this->startFolder(), '/'));
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function byScratchHostId(Builder $query): void
+    {
+        $query->orderBy('id');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function availableForScratch(Builder $query, ExecutionModeType $placement): void
+    {
+        $arrangement = $placement === ExecutionModeType::RequiredContainer
+            ? ArrangementType::Contained
+            : ArrangementType::Local;
+
+        $query->unrevoked()->enrolled()->reachable()->where('arrangement', $arrangement);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function reachable(Builder $query): void
+    {
+        $query->whereNull('failing_since')->whereNull('link_failure');
+    }
 
     /**
      * Hosts enrolled to run this journal's own agents: no project binding names them, so none is a folder's relay.

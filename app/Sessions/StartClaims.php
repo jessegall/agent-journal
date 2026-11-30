@@ -14,8 +14,10 @@ use App\Models\Projects\PlacementGrant;
 use App\Models\Projects\ProjectBinding;
 use App\Models\Sessions\SessionProcess;
 use App\Models\Sessions\SessionRequest;
+use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Exceptions\BindingRuntimeRefused;
 use App\Projects\Values\PlacementTuple;
+use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Exceptions\StartClaimRefused;
 
 /**
@@ -25,7 +27,11 @@ use App\Sessions\Exceptions\StartClaimRefused;
  */
 final readonly class StartClaims
 {
-    public function __construct(private StartExtensionRequests $extensions, private StartHeartbeats $heartbeats) {}
+    public function __construct(
+        private StartExtensionRequests $extensions,
+        private StartHeartbeats $heartbeats,
+        private SessionPolicyReader $policies,
+    ) {}
 
     /**
      * @throws StartClaimRefused
@@ -82,12 +88,21 @@ final readonly class StartClaims
     private function assertPlacementHolds(AgentRuntime $runtime): void
     {
         $agentSession = AgentSession::query()->findOrFail($runtime->agent_session_id);
-        $agent = $agentSession->agent()->firstOrFail();
-        $grant = PlacementGrant::findForAgent($agent->id);
+        $grant = PlacementGrant::findForAgent($agentSession->agent_id);
 
-        if ($grant !== null) {
-            $grant->assertPlaces(PlacementTuple::current(ProjectBinding::findLockedById($grant->source_id), $agent));
+        if ($grant === null || ! $this->policies->isFrozenFor($agentSession->id)) {
+            return;
         }
+
+        $policy = $this->policies->policyFor($agentSession->id);
+        $workspace = $policy->execution->workspace;
+
+        if ($workspace?->sourceType !== ProjectSourceType::Binding || $workspace->sourceId !== $grant->source_id) {
+            return;
+        }
+
+        $binding = ProjectBinding::findLockedById($grant->source_id);
+        $grant->assertPlaces(PlacementTuple::current($binding, $agentSession->agent()->firstOrFail()));
     }
 
     /**

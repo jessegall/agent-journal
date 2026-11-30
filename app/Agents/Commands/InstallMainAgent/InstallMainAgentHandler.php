@@ -27,7 +27,7 @@ final readonly class InstallMainAgentHandler implements CommandHandler
         $main = ProfileBase::mainAgent();
         // The installation's own main agent works in the installation's default environment, directly.
         $workspace = Environment::findDefaultOf($command->projectId)->installation_workspace;
-        $actor = yield new CreateAgentCommand($main->label, $main->key, $command->projectId, $workspace);
+        $actor = yield new CreateAgentCommand($main->label, $main->key, $workspace);
         $agent = Agent::query()->findOrFail($actor->id);
 
         MainAgentDesignation::create($agent);

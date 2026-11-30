@@ -48,7 +48,9 @@ final readonly class GuardCommandProject implements CommandMiddleware
     private function assertWritable(ProjectSelection $selection, ProjectOwner $owner): void
     {
         if ($selection->type === ProjectSelectionType::None) {
-            throw CrossProjectWrite::forOwner();
+            $this->assertUnassignedWrite($selection, $owner);
+
+            return;
         }
 
         if ($owner->isGlobal()) {
@@ -66,6 +68,24 @@ final readonly class GuardCommandProject implements CommandMiddleware
         if ($owner->projectId() !== $selection->projectId()) {
             throw CrossProjectWrite::forOwner();
         }
+    }
+
+    /**
+     * @throws CrossProjectWrite
+     */
+    private function assertUnassignedWrite(ProjectSelection $selection, ProjectOwner $owner): void
+    {
+        if (! $selection->isForUnassignedAgent() || ! $owner->isGlobal() || ! $this->actors->hasActor()) {
+            throw CrossProjectWrite::forOwner();
+        }
+
+        $actor = $this->actors->actor();
+
+        if ($actor->isJournal() || ($actor->isAgent() && $selection->isForUnassignedAgentId($actor->id))) {
+            return;
+        }
+
+        throw CrossProjectWrite::forOwner();
     }
 
     /**

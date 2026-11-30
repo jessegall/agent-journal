@@ -8,6 +8,8 @@ use App\Agents\Values\SessionWorkspace;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Values\ProjectWorkspace;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The workspaces a test's containers are compiled for: an agent of the installation's own environment working in the
@@ -19,41 +21,43 @@ final class TestWorkspaces
 
     public const string AGENT = '01JAGENT00000000000000000001';
 
-    public static function direct(bool $isWritable = true): SessionWorkspace
+    /** @return Option<SessionWorkspace> */
+    public static function direct(bool $isWritable = true): Option
     {
-        return new SessionWorkspace(WorkspaceMode::Direct, self::ENVIRONMENT, self::AGENT, $isWritable);
+        return Some::create(new SessionWorkspace(WorkspaceMode::Direct, self::ENVIRONMENT, self::AGENT, $isWritable));
     }
 
     /**
-     * A linked folder worked directly, which keeps the journal's own .journal folder.
+     * @return Option<SessionWorkspace>
      */
-    public static function linkedFolder(bool $isWritable = true): SessionWorkspace
+    public static function linkedFolder(bool $isWritable = true): Option
     {
-        return new SessionWorkspace(
+        return Some::create(new SessionWorkspace(
             WorkspaceMode::Direct,
             self::ENVIRONMENT,
             self::AGENT,
             $isWritable,
             ProjectSourceType::Binding,
-        );
+        ));
     }
 
-    public static function worktree(bool $isWritable = true): SessionWorkspace
+    /** @return Option<SessionWorkspace> */
+    public static function worktree(bool $isWritable = true): Option
     {
-        return new SessionWorkspace(WorkspaceMode::Worktree, self::ENVIRONMENT, self::AGENT, $isWritable);
+        return Some::create(new SessionWorkspace(WorkspaceMode::Worktree, self::ENVIRONMENT, self::AGENT, $isWritable));
     }
 
     /**
-     * The installation's own environment, worked directly.
+     * @return Option<ProjectWorkspace>
      */
-    public static function installation(): ProjectWorkspace
+    public static function installation(): Option
     {
-        return new ProjectWorkspace(
+        return Some::create(new ProjectWorkspace(
             '01JPROJECT000000000000000001',
             self::ENVIRONMENT,
             ProjectSourceType::Installation,
             self::ENVIRONMENT,
             WorkspaceMode::Direct,
-        );
+        ));
     }
 }

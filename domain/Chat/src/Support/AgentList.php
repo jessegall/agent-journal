@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\AgentInspection;
 use App\Messages\Contracts\MessageParticipants;
 use App\Models\Agents\Agent;
 use App\Models\Inboxes\InboxMember;
 use App\Models\Messages\Message;
+use App\Projects\Contracts\ProjectDirectory;
 use App\Sessions\Contracts\AgentDirectory;
 use App\Sessions\Contracts\ProfileResolver;
 use App\Support\HomeAgent;
@@ -43,12 +43,12 @@ final readonly class AgentList
 
     public function __construct(
         private AgentDirectory $agents,
-        private AgentInspection $inspection,
         private ChatDirectory $chats,
         private CurrentActor $actors,
         private MessageParticipants $participants,
         private ProfileResolver $profiles,
         private QuestionSummaryReader $questions,
+        private ProjectDirectory $projects,
     ) {}
 
     /**
@@ -60,7 +60,7 @@ final readonly class AgentList
     public function firstPageWith(array $shownAgentIds): AgentPageData
     {
         $pairIds = $this->pairChatIds();
-        $read = $this->rowsOf($this->ranked($pairIds)->limit(self::PAGE_SIZE + 1));
+        $read = $this->pageRows($this->ranked($pairIds));
         $onPage = array_map(fn (RankedAgent $row) => $row->agentId, array_slice($read, 0, self::PAGE_SIZE));
         $missing = array_values(array_unique(array_diff($shownAgentIds, $onPage)));
 
@@ -90,7 +90,16 @@ final readonly class AgentList
                 ->orWhereNull('activity.last_active_at'));
         }
 
-        return $this->pageOf($this->rowsOf($ranked->limit(self::PAGE_SIZE + 1)), []);
+        return $this->pageOf($this->pageRows($ranked), []);
+    }
+
+    /**
+     * @param  Builder<Agent>  $ranked
+     * @return list<RankedAgent>
+     */
+    private function pageRows(Builder $ranked): array
+    {
+        return $this->rowsOf($ranked->limit(self::PAGE_SIZE + 1));
     }
 
     /**
@@ -143,12 +152,14 @@ final readonly class AgentList
         ): AgentOptionData {
             $row = $byAgent[$agent->agentId];
 
-            return AgentOptionData::from($agent, new AgentChatSummary(
+            $activity = new AgentChatSummary(
                 $agent->agentId === $designated || in_array($agent->profileKey, $mainProfiles, true),
                 $unread[$row->inboxId] ?? 0,
                 $row->lastActiveAt === null ? null : CarbonImmutable::parse($row->lastActiveAt),
                 in_array($row->inboxId, $waiting, true),
-            ));
+            );
+
+            return AgentOptionData::fromAgentOption($agent, $activity, $this->projects->scratchFolderDescription());
         }, $agents);
     }
 
@@ -169,7 +180,7 @@ final readonly class AgentList
             ->latestActivityPerInbox()
             ->limit(count($pairIds));
 
-        return $this->inspection->agentsSeenBy($this->actors->actor())
+        return $this->agents->visibleQuery()
             ->leftJoinSub($members, 'members', 'members.actor_id', '=', 'agents.id')
             ->leftJoinSub($activity, 'activity', 'activity.inbox_id', '=', 'members.inbox_id')
             ->select(['agents.id', 'members.inbox_id', 'activity.last_active_at'])
@@ -183,11 +194,16 @@ final readonly class AgentList
      */
     private function rowsOf(Builder $ranked): array
     {
-        return array_values($ranked->toBase()->get()->map(fn (object $row) => new RankedAgent(
-            strval($row->id),
-            $row->inbox_id === null ? null : strval($row->inbox_id),
-            $row->last_active_at === null ? null : strval($row->last_active_at),
-        ))->all());
+        return array_values($ranked->get()->map(function (Agent $agent): RankedAgent {
+            $inboxId = $agent->getRawOriginal('inbox_id');
+            $activity = $agent->getRawOriginal('last_active_at');
+
+            return new RankedAgent(
+                $agent->id,
+                is_string($inboxId) ? $inboxId : null,
+                is_string($activity) ? $activity : null,
+            );
+        })->all());
     }
 
     /**
@@ -252,7 +268,13 @@ final readonly class AgentList
         return array_values(array_filter($keys, function (string $key): bool {
             $profile = ProfileKey::from($key);
 
-            return $this->profiles->has($profile) && $this->profiles->snapshotFor($profile)->base->isCoordinator();
+            if (! $this->profiles->has($profile)) {
+                return false;
+            }
+
+            $snapshot = $this->profiles->snapshotFor($profile);
+
+            return $snapshot->base->isCoordinator();
         }));
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -13,13 +14,15 @@ return new class extends Migration
         Schema::create('agents', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->string('name');
-            $table->foreignUlid('project_id')->index()->constrained('projects')->restrictOnDelete();
+            $table->foreignUlid('project_id')->nullable()->index()->constrained('projects')->restrictOnDelete();
             $table->string('profile_key', 64);
-            // The workspace chosen when the agent is made; it never changes.
-            $table->ulid('environment_id')->index();
-            $table->string('source_type', 16);
-            $table->ulid('source_id');
-            $table->string('workspace_mode', 16);
+            // The workspace the agent uses for its next start, when it has a project.
+            $table->ulid('environment_id')->nullable()->index();
+            $table->string('source_type', 16)->nullable();
+            $table->ulid('source_id')->nullable();
+            $table->string('workspace_mode', 16)->nullable();
+            $table->ulid('scratch_host_id')->nullable();
+            $table->unsignedInteger('project_revision')->default(0);
             $table->timestampTz('retired_at')->nullable();
             $table->ulid('current_session_id')->nullable();
             $table->unsignedInteger('runtime_generation')->default(0);
@@ -34,6 +37,11 @@ return new class extends Migration
                 ->on('project_environments')
                 ->restrictOnDelete();
         });
+
+        DB::statement(<<<'SQL'
+            ALTER TABLE agents ADD CONSTRAINT agents_workspace_all_or_none
+            CHECK (num_nonnulls(project_id, environment_id, source_type, source_id, workspace_mode) IN (0, 5))
+            SQL);
     }
 
     public function down(): void

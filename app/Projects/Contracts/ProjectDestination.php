@@ -28,7 +28,8 @@ interface ProjectDestination
     public function projectFor(Option $chosen): string;
 
     /**
-     * The owner of a may-be-global create: the chosen project, Global, else the selected project.
+     * The owner of a may-be-global create: the named or selected owner. With no choice an unassigned agent writes
+     * Global.
      *
      * @param  Option<string>  $chosen  a project id or GLOBAL
      *

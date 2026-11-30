@@ -13,4 +13,5 @@ enum AssignmentReason: string
     case Reassigned = 'reassigned';
     case Unassigned = 'unassigned';
     case Retired = 'retired';
+    case ProjectChanged = 'project_changed';
 }

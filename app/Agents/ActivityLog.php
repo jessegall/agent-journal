@@ -48,6 +48,6 @@ final readonly class ActivityLog implements ActivityLogContract
             return ProjectOwner::global();
         }
 
-        return ProjectOwner::ofProject($this->agents->projectIdOf($actor->id));
+        return $this->agents->projectOf($actor->id);
     }
 }
