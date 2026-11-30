@@ -56,9 +56,10 @@ final readonly class SessionStateLifecycle
     {
         $this->transaction->assertOpen($target);
 
+        $start = new SessionStart($target);
         $base = array_map(
             fn (string $baseState, int $place) => $this->baseFrameOf(
-                $this->states->makeAs($baseState, new SessionStart($target)),
+                $this->states->makeAs($baseState, $start),
                 $place === 0,
             ),
             $this->baseStates,
