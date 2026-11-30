@@ -39,7 +39,7 @@ final class ExecutionPlannerTest extends TestCase
      */
     public function test_a_build_runs_as_its_rules_operation_and_a_plain_command_as_its_program(): void
     {
-        $build = $this->plan('go build -o /tmp/hello main.go')->root;
+        $build = $this->plan('go build -a -trimpath -o /tmp/hello main.go')->root;
         $plain = $this->plan('pwd')->root;
 
         $this->assertSame(['go build', 'pwd'], [$build->operation, $plain->operation]);

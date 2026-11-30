@@ -93,6 +93,10 @@ final readonly class BuildRules
                 ['build'],
                 ArgumentGrammar::operands(OperandType::Path)->repeating()->withOptions(
                     OptionGrammar::valued(OperandType::Path, '-o'),
+                    OptionGrammar::flag('-a'),
+                    OptionGrammar::flag('-v'),
+                    OptionGrammar::flag('-race'),
+                    OptionGrammar::flag('-trimpath'),
                 ),
                 $build,
             ),
