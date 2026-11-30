@@ -12,7 +12,6 @@ use App\Agents\AgentWorkspaces;
 use App\Agents\Data\AgentProjectAccessData;
 use App\Agents\Data\AgentWorkspaceData;
 use App\Agents\Drivers\Enums\ExecutablePlace;
-use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Enums\AccessType;
 use App\Agents\Enums\AgentAction;
 use App\Agents\Enums\AgentPresence;
@@ -36,6 +35,7 @@ use App\Policies\AgentPolicy;
 use App\Projects\Contracts\AgentProjects;
 use App\Sessions\Contracts\AgentDirectory as AgentDirectoryContract;
 use App\Sessions\SessionStartOutcome;
+use App\Sessions\StopHolds;
 use App\Sessions\Values\WorkspaceIdentity;
 use App\Support\AgentFacts;
 use App\Support\AgentStatusDecision;
@@ -71,6 +71,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
         private HostOperatorAccess $operators,
         private ServerClock $clock,
         private CurrentAuthorizer $authorizer,
+        private StopHolds $stopHolds,
     ) {}
 
     public function visible(): array
@@ -134,6 +135,8 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
         $imageWaits = HostDriverImageWait::query()
             ->ofStarts(array_values(array_map(strval(...), $starts->pluck('id')->all())))
             ->pluck('session_process_id')->all();
+
+        $stopped = $this->stopHolds->sessionsHeld($sessionIds);
 
         $requests = DriverRequest::query()->ofAgentRuntimes($runtimes->pluck('id')->all())
             ->bySequenceDescending()->limit(self::AGENTS_SHOWN * 2)->get()->unique('agent_runtime_id')
@@ -200,6 +203,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
             $readiness,
             $canStop,
             $imageWaits,
+            $stopped,
         ): HomeAgent {
             $session = $sessions->get($agent->id);
             $runtime = $runtimes->get((string) $session?->id);
@@ -216,6 +220,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
                     in_array($session?->id, $waitingOnSubagents, true),
                     $readiness[(string) $session?->id] ?? null,
                     in_array($starts->get((string) $session?->id)?->id, $imageWaits, true),
+                    in_array($session?->id, $stopped, true),
                 ),
                 $conversations->get($agent->id, new Collection()),
                 $refusals[$agent->id] ?? null,
@@ -326,7 +331,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
             $session?->driver_key,
             $session?->driver_label,
             $session?->model,
-            $runtime === null ? PauseReason::None : $runtime->pause_reason,
+            $facts->hold(),
             sessionEffort: $session?->effort,
             workspace: $workspace,
             projectRevision: $agent->project_revision,

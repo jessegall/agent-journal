@@ -450,6 +450,26 @@ final class NotifyRequestProgressTest extends TestCase
         $this->assertSame([], $this->claimedIds($host));
     }
 
+    public function test_a_turn_asked_for_again_while_the_claimed_one_ran_is_offered_again_once_it_is_applied(): void
+    {
+        [$host, $opened] = $this->openHostClaimedRuntime();
+        $session = AgentSession::query()->findOrFail($opened->sessionId);
+        $target = new StackTarget($session->agent_id, $session->id);
+        $turns = $this->app->make(AgentTurnRequests::class);
+        $running = $turns->request($target, 'first-turn');
+        $this->assertContains($running->requestId, $this->claimedIds($host));
+
+        $again = $turns->request($target, 'message-turn');
+        $this->notifyApplied($host, DriverRequest::query()->findOrFail($running->requestId), null);
+
+        $this->assertSame($running->requestId, $again->requestId);
+        $this->assertSame(
+            RequestProgress::Accepted,
+            DriverRequest::query()->findOrFail($running->requestId)->progress,
+        );
+        $this->assertContains($running->requestId, $this->claimedIds($host));
+    }
+
     public function test_a_numbered_report_sent_again_is_taken_once(): void
     {
         [$host, $opened] = $this->openHostClaimedRuntime();

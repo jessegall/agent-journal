@@ -174,4 +174,19 @@ describe("useConversationIntents", () => {
       "The agent now runs another session.",
     );
   });
+
+  it("keeps why the last send was refused for its composer to show, until the next send begins", () => {
+    const owner = ownerOf();
+    const refused = owner.beginSend(draft("Reply with OK"));
+    owner.submit(refused, "page");
+    const reason = "Choose a driver for this session.";
+
+    posts[0].options.onError({ driver: reason });
+
+    expect(owner.lastRefusal.value).toBe(reason);
+
+    owner.beginSend(draft("Again"));
+
+    expect(owner.lastRefusal.value).toBeNull();
+  });
 });

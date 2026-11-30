@@ -6,7 +6,6 @@ namespace App\Agents;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Drivers\Enums\DriverOperation;
-use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RecoveryAction;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Bus\Answers\AnswerFrames;
@@ -100,11 +99,6 @@ final readonly class DriverRequestLedger
             ->withAnyProgress(RequestProgress::open())
             ->lockForUpdate()
             ->first();
-    }
-
-    public function holdRuntime(StackTarget $target, PauseReason $reason): void
-    {
-        $this->lockedRuntime($target)->pauseFor($reason);
     }
 
     /**

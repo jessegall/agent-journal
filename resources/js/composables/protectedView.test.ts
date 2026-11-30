@@ -22,9 +22,11 @@ const { clearProtectedViews, isRevealed, onPurge, pageAddressOf, protectVisitRes
 
 let visitCount = 0;
 
-/** An active Inertia visit holding only the fields the response guard reads. */
-function activeVisit(fields: Pick<InternalActiveVisit, 'id' | 'only' | 'onBeforeUpdate'>): InternalActiveVisit {
-    return fields as unknown as InternalActiveVisit;
+/** An active Inertia visit holding only the fields the response guard reads; it sends no header unless given. */
+function activeVisit(
+    fields: Pick<InternalActiveVisit, 'id' | 'only' | 'onBeforeUpdate'> & Partial<Pick<InternalActiveVisit, 'headers'>>,
+): InternalActiveVisit {
+    return { headers: {}, ...fields } as unknown as InternalActiveVisit;
 }
 
 function fire(name: string, visit: object): void {
@@ -112,6 +114,23 @@ describe('protected views', () => {
         visit(['review_requests']);
 
         await expect(interceptors.processResponse(old, response)).rejects.toBeInstanceOf(HttpCancelledError);
+    });
+
+    it('keeps a loader call\'s answer when a later loader call asks for the same failure prop', async () => {
+        protectVisitResponses(() => 'a');
+        const only = ['load_shell_search', 'loaderFailure'];
+        const search = activeVisit({
+            id: 'search-call',
+            only,
+            onBeforeUpdate: () => {},
+            headers: { 'X-Journal-Loader': 'shell.search' },
+        });
+        const response = {} as HttpResponse;
+        fire('start', search);
+
+        visit(['load_shell_search_sources', 'loaderFailure']);
+
+        await expect(interceptors.processResponse(search, response)).resolves.toBe(response);
     });
 });
 

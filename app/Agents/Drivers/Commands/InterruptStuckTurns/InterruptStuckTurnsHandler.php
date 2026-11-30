@@ -6,10 +6,14 @@ namespace App\Agents\Drivers\Commands\InterruptStuckTurns;
 
 use App\Agents\DriverRequestLedger;
 use App\Agents\Drivers\Enums\DriverOperation;
-use App\Agents\Drivers\Enums\PauseReason;
 use App\Bus\Contracts\CommandHandler;
+use App\Contracts\Work\StackTransactionRunner;
 use App\Engine\EngineAccess;
 use App\Models\Drivers\DriverRequest;
+use App\States\AgentStacks;
+use App\States\StartPayloads\StopHoldStart;
+use App\States\States;
+use App\States\StopHoldState;
 use App\Values\DriverRequestPayload;
 use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
@@ -23,11 +27,17 @@ final readonly class InterruptStuckTurnsHandler implements CommandHandler
 
     private const int PASS_LIMIT = 20;
 
-    public function __construct(private EngineAccess $access, private DriverRequestLedger $requests) {}
+    public function __construct(
+        private EngineAccess $access,
+        private DriverRequestLedger $requests,
+        private AgentStacks $stacks,
+        private States $states,
+        private StackTransactionRunner $transactions,
+    ) {}
 
     /**
      * Each delivery or turn request still applying past the limit gets one interrupt of its runtime, named by the request, and
-     * the runtime is held as interrupted, as a user's interrupt holds it.
+     * its session is held as a user's Stop holds it, by the hold on its stack.
      */
     public function handle(InterruptStuckTurnsCommand $command): void
     {
@@ -50,7 +60,10 @@ final readonly class InterruptStuckTurnsHandler implements CommandHandler
                 DriverRequestPayload::nothing(),
             );
 
-            $this->requests->holdRuntime($target, PauseReason::Interrupted);
+            $this->transactions->run(fn () => $this->stacks->pushForSession(
+                $target,
+                $this->states->makeAs(StopHoldState::class, new StopHoldStart($target)),
+            ));
         }
     }
 }

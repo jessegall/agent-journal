@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\States;
+
+use App\Events\Messages\MessageSent;
+use App\States\AgentState;
+use App\States\StartPayloads\StopHoldStart;
+use App\States\States;
+use App\States\StopHoldState;
+use App\Values\StackTarget;
+use Tests\Support\Assertions\StateAssert;
+use Tests\Support\CommitsHookRows;
+use Tests\Support\Entries\Attributes\TestsState;
+use Tests\Support\Seeding\StateHandle;
+use Tests\TestCase;
+
+/**
+ * The hold a Stop puts on a session, on the real engine: it ends on a person's message in a chat the agent is in, but
+ * not on an agent's message nor on one in another chat.
+ */
+#[TestsState(StopHoldState::class)]
+final class StopHoldStateTest extends TestCase
+{
+    use CommitsHookRows;
+
+    /**
+     * Facts reach a stack once its change commits, so these tests commit and empty what they wrote.
+     */
+    private const array TABLES = ['agent_stacks', 'command_receipts'];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->journal->owner()->agent('Writer')->agent('Other')->sharedInbox('Owner', 'Writer');
+    }
+
+    public function test_a_persons_message_in_its_agents_chat_ends_the_hold(): void
+    {
+        $inbox = $this->journal->sharedInboxOf('Owner', 'Writer');
+
+        $this->journal
+            ->pushState('Writer', $this->hold())
+            ->stateOn('Writer', $this->hold(), fn (StateHandle $hold) => $hold
+                ->event(
+                    new MessageSent('sent-1', $inbox->id, 1, null, $this->journal->actorCalled('Other')),
+                    fn (StateAssert $state) => $state->where('isReleased', false)->isLive(),
+                )
+                ->event(
+                    new MessageSent('sent-2', 'inbox-elsewhere', 1, null, $this->journal->actorCalled('Owner')),
+                    fn (StateAssert $state) => $state->where('isReleased', false)->isLive(),
+                )
+                ->event(
+                    new MessageSent('sent-3', $inbox->id, 2, null, $this->journal->actorCalled('Owner')),
+                    fn (StateAssert $state) => $state->isFinished(),
+                ));
+    }
+
+    private function hold(): AgentState
+    {
+        $writer = $this->journal->agentCalled('Writer');
+
+        return $this->app->make(States::class)->makeAs(
+            StopHoldState::class,
+            new StopHoldStart(new StackTarget($writer->id, $this->journal->sessionOf('Writer')->id)),
+        );
+    }
+}

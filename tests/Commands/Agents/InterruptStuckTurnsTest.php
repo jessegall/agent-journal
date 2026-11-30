@@ -9,16 +9,16 @@ use App\Agents\Drivers\Commands\InterruptStuckTurns\InterruptStuckTurnsCommand;
 use App\Agents\Drivers\Commands\InterruptStuckTurns\InterruptStuckTurnsHandler;
 use App\Agents\Drivers\Commands\NotifyRequestProgress\NotifyRequestProgressCommand;
 use App\Agents\Drivers\Enums\DriverOperation;
-use App\Agents\Drivers\Enums\PauseReason;
 use App\Agents\Drivers\Enums\RequestProgress;
 use App\Engine\EnginePass;
 use App\Engine\EngineTickedDelivery;
 use App\Engine\Ticks\ElapsedTime;
 use App\Events\Engine\EngineTicked;
-use App\Models\Agents\AgentRuntime;
 use App\Models\Drivers\DriverRequest;
 use App\Sessions\OpenedRuntime;
+use App\Sessions\StopHolds;
 use App\Values\DriverReceipt;
+use App\Values\StackTarget;
 use Carbon\CarbonImmutable;
 use Tests\Support\Agents\OpensLedgerRuntimes;
 use Tests\Support\CommitsHookRows;
@@ -76,7 +76,9 @@ final class InterruptStuckTurnsTest extends TestCase
         }
 
         $this->assertSame(1, DriverRequest::query()->where('operation', DriverOperation::Interrupt)->count());
-        $this->assertSame(PauseReason::Interrupted, AgentRuntime::query()->findOrFail($opened->runtimeId)->pause_reason);
+        $this->assertTrue($this->app->make(StopHolds::class)->holds(
+            new StackTarget($this->agentIdOf($opened), $opened->sessionId),
+        ));
     }
 
     private function deliver(OpenedRuntime $opened, string $key, string $message): DriverReceipt

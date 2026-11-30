@@ -34,6 +34,8 @@ final class ProjectFolderStateTest extends TestCase
 
     private const string LATER_PROJECT = '01m7y41pesrb3jvbxmhd5ssfes';
 
+    private const string LATER_FOLDER = '/projects/books';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -57,12 +59,12 @@ final class ProjectFolderStateTest extends TestCase
             ->pushState('Writer', $this->folderState())
             ->stateOn('Writer', $this->folderState(), fn (StateHandle $folder) => $folder
                 ->event(
-                    new AgentProjectAssigned($agentId, self::LATER_PROJECT, 'owner'),
-                    fn (StateAssert $state) => $state->where('folder', '/projects/'.self::LATER_PROJECT)->isLive(),
+                    new AgentProjectAssigned($agentId, self::LATER_PROJECT, 'owner', self::LATER_FOLDER),
+                    fn (StateAssert $state) => $state->where('folder', self::LATER_FOLDER)->isLive(),
                 )
                 ->event(
-                    new AgentProjectAssigned('another-agent', '01m7y41pesrb3jvbxmhd5ssfet', 'owner'),
-                    fn (StateAssert $state) => $state->where('folder', '/projects/'.self::LATER_PROJECT),
+                    new AgentProjectAssigned('another-agent', '01m7y41pesrb3jvbxmhd5ssfet', 'owner', '/projects/atlas'),
+                    fn (StateAssert $state) => $state->where('folder', self::LATER_FOLDER),
                 ));
     }
 

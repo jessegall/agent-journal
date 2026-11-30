@@ -3,7 +3,6 @@ import { Form } from "@inertiajs/vue3";
 import { computed } from "vue";
 import Button from "@/components/library/Button.vue";
 import Icon from "@/components/library/Icon.vue";
-import Input from "@/components/library/Input.vue";
 import Menu from "@/components/library/Menu.vue";
 import MenuItem from "@/components/library/MenuItem.vue";
 import type { Appearance } from "@/composables/useAppearance";
@@ -14,11 +13,12 @@ import { useAppContext } from "@/framework/appContext";
 import { logout } from "@/routes";
 import NotificationBell from "./NotificationBell.vue";
 import ProjectMenu from "./ProjectMenu.vue";
+import TopbarSearch from "./TopbarSearch.vue";
 
 /**
- * The 40 px topbar: the journal and page breadcrumb; on the right the project menu, the notification bell with its
- * unread count, the button that folds the sidebar to its rail (on a phone, opens the navigation sheet), the theme menu,
- * full screen, and the signed-in user with sign out, which hands off to the authentication sign-out.
+ * The 40 px topbar: the journal and page breadcrumb; on the right the project menu, the search box, the notification
+ * bell with its unread count, the button that folds the sidebar to its rail (on a phone, opens the navigation sheet),
+ * the theme menu, full screen, and the signed-in user with sign out, which hands off to the authentication sign-out.
  */
 defineProps<{ title: string }>();
 
@@ -27,7 +27,7 @@ const appName = computed(() => installation.value.name);
 const userName = computed(() => viewer.value.name);
 const { appearance, update } = useAppearance();
 const { toggle: toggleSidebar, isMini } = useSidebar();
-const { isPaletteOpen, isHelpOpen, isSearchOpen } = useShellOverlays();
+const { isPaletteOpen, isHelpOpen } = useShellOverlays();
 
 const schemes: { value: Appearance; label: string }[] = [
   { value: "system", label: "System" },
@@ -65,22 +65,7 @@ function toggleFullScreen(): void {
       aria-label="Shell actions"
     >
       <ProjectMenu />
-      <label class="relative flex w-56 items-center">
-        <Icon
-          name="search"
-          :size="13"
-          class="pointer-events-none absolute left-2.5 text-text-3"
-        />
-        <Input
-          size="sm"
-          class="w-full cursor-pointer pl-7"
-          aria-label="Search"
-          placeholder="Search"
-          readonly
-          @keydown="isSearchOpen = true"
-          @click="isSearchOpen = true"
-        />
-      </label>
+      <TopbarSearch />
       <Button
         variant="icon"
         aria-label="Open commands"

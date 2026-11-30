@@ -68,7 +68,7 @@ final class ProjectsPage extends Data
 
         return new ProjectReader(
             $project,
-            ProjectAgentList::fromPage($assigned, $changes),
+            ProjectAgentList::inProject($assigned, $changes, $project->id),
             ProjectAgentList::fromPage($others, $changes),
             $this->placeChoices($places->locations),
             $places->nextCursor !== null,

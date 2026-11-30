@@ -9,6 +9,7 @@ use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Events\Sessions\AgentProjectGrantRevoked;
 use App\Models\Support\Accessor;
+use App\Models\Projects\Project;
 use App\Models\Support\JournalModel;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
@@ -20,6 +21,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * An agent's access to one project: the workspace it works in there and whether it may write. An agent holds one
@@ -35,6 +37,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property ProjectAccess $access
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read Project $project
  *
  * @mixin \Eloquent
  */
@@ -111,6 +114,16 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
         ));
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
     // ----------[ Queries ]----------
 
     /**
@@ -162,10 +175,12 @@ final class AgentProjectGrant extends JournalModel implements ReadableModel
      */
     public static function resolveFrozenOfAgent(Agent $agent): array
     {
-        return array_values(self::query()->ofAgent($agent->id)->byProject()->limit(self::MOST_GRANTS)->get()
+        return array_values(self::query()->ofAgent($agent->id)->byProject()->with('project')
+            ->limit(self::MOST_GRANTS)->get()
             ->map(fn (self $grant) => FrozenGrant::from([
                 'workspace' => FrozenWorkspace::ofWorkspace($grant->workspace, $agent->actorId()),
                 'access' => $grant->access,
+                'folderName' => $grant->project->folder_name,
             ]))
             ->all());
     }

@@ -17,6 +17,7 @@ use App\Hosts\Enums\HostProcessPurpose;
 use App\Hosts\Protocol\HostProcessReportType;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
+use App\Models\Agents\AgentStartChoice;
 use App\Models\Hosts\HostInstruction;
 use App\Models\Hosts\HostProcess;
 use App\Models\Projects\HostDriverImage;
@@ -228,6 +229,17 @@ final class TestAgent
             $key,
             $text,
         ));
+
+        return $this;
+    }
+
+    /**
+     * The agent keeps the driver, model and effort for its next start, as a new chat keeps them, on the driver's
+     * default account.
+     */
+    public function keepStartChoice(string $driver, string $model, string $effort): self
+    {
+        AgentStartChoice::create($this->journal->agentCalled($this->name)->id, $driver, $model, null, $effort);
 
         return $this;
     }

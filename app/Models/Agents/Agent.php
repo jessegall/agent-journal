@@ -135,7 +135,12 @@ final class Agent extends JournalModel implements
         $this->current_grant_id = $grant->id;
         $this->project_revision++;
         $this->saveAndAssert();
-        $this->raise(new AgentProjectAssigned($this->id, $grant->project_id, $earlier->key()));
+        $this->raise(new AgentProjectAssigned(
+            $this->id,
+            $grant->project_id,
+            $earlier->key(),
+            Project::findForId($grant->project_id)->containerFolder(),
+        ));
     }
 
     /**

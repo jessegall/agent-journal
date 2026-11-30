@@ -21,6 +21,7 @@ use App\Settings\Data\SettingsCatalogueData;
 use App\Settings\Data\ToggleGroupAvailabilityData;
 use App\Settings\Enums\GroupAvailability;
 use App\Settings\SettingRegistry;
+use App\Sharing\Support\ShareGatewayRegistry;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -78,6 +79,8 @@ final class SettingsPage extends Data
         public readonly CallbackTunnel $callbackTunnel,
         #[Hidden, FromContainer(CallbackIngress::class)]
         public readonly CallbackIngress $ingress,
+        #[Hidden, FromContainer(ShareGatewayRegistry::class)]
+        public readonly ShareGatewayRegistry $gateways,
         #[Hidden, FromContainer(ConnectedProjects::class)]
         public readonly ConnectedProjects $projects,
         #[Hidden, FromContainer(ConnectionsOwnerCheck::class)]
@@ -133,6 +136,7 @@ final class SettingsPage extends Data
             $this->callbackTunnel->origin(),
             $hasGateway,
             $hasGateway && $this->ingress->isGatewayRunning(),
+            $this->gateways->keys(),
         );
     }
 

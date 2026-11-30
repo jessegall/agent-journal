@@ -63,6 +63,14 @@ interface AgentStacks
     public function pushForSession(StackTarget $target, AgentState $state): void;
 
     /**
+     * Takes the live frame of the state off the stack of one running session of another actor as done, such as a
+     * Resume ends the hold a Stop put on it.
+     *
+     * @throws FrameNotHeld when the stack holds no live frame for the state
+     */
+    public function releaseForSession(StackTarget $target, AgentState $state): void;
+
+    /**
      * Pushes onto one stack of another actor, and only while every stack it works in rests on its bottom state: work
      * offered to an actor that is busy is left for later.
      */

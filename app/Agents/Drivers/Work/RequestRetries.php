@@ -15,6 +15,7 @@ use App\Models\Drivers\DriverRequest;
 use App\Models\Drivers\RetryAttempt;
 use App\Models\Hosts\HostInstruction;
 use App\Sessions\InitialTurnRequestSettlement;
+use App\Sessions\StopHolds;
 use App\Support\StackTransaction;
 use App\Time\Contracts\ServerClock;
 use App\Values\RetrySchedule;
@@ -39,6 +40,7 @@ final readonly class RequestRetries
         private RuntimeWorkerNotifier $workers,
         private InitialTurnRequestSettlement $initialTurnRequests,
         private ContinuationRetries $continuations,
+        private StopHolds $stopHolds,
     ) {}
 
     /**
@@ -236,7 +238,9 @@ final readonly class RequestRetries
     {
         $runtime = AgentRuntime::query()->findOrFail($attempt->agent_runtime_id);
 
-        if (! $runtime->isHeldFromWork() && ! $runtime->hasEnded()) {
+        $isHeld = $runtime->isHeldFromWork() || $this->stopHolds->holdsSessionOf($runtime);
+
+        if (! $isHeld && ! $runtime->hasEnded()) {
             $this->runDue($attempt->id);
 
             return;

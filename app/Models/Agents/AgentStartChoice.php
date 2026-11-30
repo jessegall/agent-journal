@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * The driver, model and account an agent's next start runs on, chosen for a new agent or
+ * The driver, model, account and effort an agent's next start runs on, chosen for a new agent or
  * a switch asked of a stopped agent. The message that starts the agent starts it on this choice.
  *
  * @property string $id
@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $model
  * @property string|null $account_id
  * @property int|null $account_revision
+ * @property string|null $effort
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Agent $agent
@@ -38,11 +39,17 @@ final class AgentStartChoice extends JournalModel implements ReadableModel
 
     // ----------[ Constructors ]----------
 
-    /** Makes a row for the agent's first selected start. */
-    public static function create(string $agentId, string $driver, string $model, ChosenAccount|null $account): self
-    {
+    /** Makes a row for the agent's first selected start, at the effort it was given or the profile's default. */
+    public static function create(
+        string $agentId,
+        string $driver,
+        string $model,
+        ChosenAccount|null $account,
+        string|null $effort,
+    ): self {
         $choice = new self();
         $choice->agent_id = $agentId;
+        $choice->effort = $effort;
         $choice->choose($driver, $model, $account);
 
         return $choice;
@@ -50,7 +57,7 @@ final class AgentStartChoice extends JournalModel implements ReadableModel
 
     // ----------[ Mutations ]----------
 
-    /** Replaces the driver, model and account of the agent's next start. */
+    /** Replaces the driver, model and account of the agent's next start; the effort it was given stays. */
     public function choose(string $driver, string $model, ChosenAccount|null $account): void
     {
         $this->driver = $driver;

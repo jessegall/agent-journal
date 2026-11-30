@@ -45,6 +45,8 @@ const placeholder = computed(
 );
 useComposerHeight(textarea, body);
 const turn = useTurnInterrupt();
+// Why the last send from this composer was refused, such as an agent that needs a driver before it can start.
+const sendRefusal = computed(() => useConversationIntents(props.draftKey).lastRefusal.value);
 
 function stopTurn(): void {
   if (props.workingAgent !== null) {
@@ -157,6 +159,11 @@ function sendOnEnter(event: KeyboardEvent): void {
       <Menu label="Message options">
         <MenuItem disabled>Dump files</MenuItem>
       </Menu>
+      <template v-if="sendRefusal">
+        <span role="alert" class="text-small text-danger" data-send-refusal
+          >Not sent: {{ sendRefusal }}</span
+        >
+      </template>
       <template v-if="turn.refusal.value">
         <span class="text-small text-danger">{{ turn.refusal.value }}</span>
       </template>

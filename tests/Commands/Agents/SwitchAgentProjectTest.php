@@ -35,7 +35,7 @@ final class SwitchAgentProjectTest extends TestCase
         $again = $journal->runAs('Ava', new SwitchAgentProjectCommand($local->projectId, 2));
 
         $this->assertSame(
-            [$local->projectId, '/projects/'.$local->projectId, 2],
+            [$local->projectId, '/projects/journal', 2],
             [$switched->projectId, $switched->folder, $switched->revision],
         );
         $this->assertEquals($switched, $again);

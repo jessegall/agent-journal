@@ -1,6 +1,7 @@
 import { onBeforeUnmount, ref } from "vue";
 import { onPurge } from "@/composables/protectedView";
 import {
+  LoaderCancelled,
   LoaderFailed,
   load,
   shellSearch,
@@ -129,6 +130,10 @@ export function useSearchPalette() {
       added.value = found.hits.length;
       advance(found, asked, found.hits.length === 0 ? idle + 1 : 0);
     } catch (error) {
+      if (error instanceof LoaderCancelled) {
+        return;
+      }
+
       if (!(error instanceof LoaderFailed)) {
         throw error;
       }

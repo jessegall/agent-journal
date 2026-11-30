@@ -67,6 +67,8 @@ function createOwner(draftKey: string) {
    * What a screen reader receives next about the sends: Sending, Sent, or why one was refused, once each.
    */
   const announcement = ref("");
+  // Why the last send was refused, shown beside the composer it was put back into until the next send begins.
+  const lastRefusal = ref<string | null>(null);
   // Set once the chat is lost: every late answer of a request sent before is ignored, and nothing is sent again.
   let isPurged = false;
   const userId = draftKey.split("/")[0];
@@ -83,6 +85,7 @@ function createOwner(draftKey: string) {
     body: Record<string, FormDataConvertible>,
   ) {
     const key = newRequestId();
+    lastRefusal.value = null;
     drafts.recordRecovery({ intentKey: key, draftKey, text, replyToId });
     drafts.clearSent(draftKey, text);
     const intent: ConversationIntent = {
@@ -141,6 +144,7 @@ function createOwner(draftKey: string) {
 
     const reason = intent.refusal ?? "The message was not sent.";
     refusals.set(intent.key, reason);
+    lastRefusal.value = reason;
     announcement.value = `Not sent: ${reason}`;
     drafts.restoreOrOffer(intent.key);
   }
@@ -327,6 +331,7 @@ function createOwner(draftKey: string) {
     settle,
     isSending,
     announcement,
+    lastRefusal,
     recoveryEntries: () => drafts.recoveryEntries(draftKey),
     restore,
     discardRecovery,

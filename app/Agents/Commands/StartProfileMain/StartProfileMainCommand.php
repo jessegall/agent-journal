@@ -65,8 +65,8 @@ final readonly class StartProfileMainCommand extends Command
     }
 
     /**
-     * The start a message to a stopped agent opens, under the message's own request: on the driver, model and account
-     * kept for its next start, else on its latest conversation's driver or the profile's default; its latest
+     * The start a message to a stopped agent opens, under the message's own request: on the driver, model, account and
+     * effort kept for its next start, else on its latest conversation's driver or the profile's default; its latest
      * conversation is resumed when it ran on that driver, else a new one begins.
      */
     public static function onMessage(string $requestId, HomeAgent $agent, AgentStartChoice|null $choice): self
@@ -83,6 +83,7 @@ final readonly class StartProfileMainCommand extends Command
             $driver,
             chosenAccount: $choice?->chosenAccount(),
             conversationId: $resumed,
+            effort: $choice?->effort,
         );
     }
 }

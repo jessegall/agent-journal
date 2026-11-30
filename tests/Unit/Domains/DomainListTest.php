@@ -58,4 +58,15 @@ final class DomainListTest extends TestCase
         $this->assertContains(app_path('Mcp/Listeners'), $paths);
         $this->assertNotContains(app_path('Http/Listeners'), $paths);
     }
+
+    public function test_a_domain_switch_says_whether_it_hides_pages_or_only_agent_tools(): void
+    {
+        $switches = $this->app->make(DomainRegistry::class)->domainSwitches();
+        $hintOf = fn (string $domain) => $switches->of($domain)->get()->description();
+
+        $this->assertSame(
+            [DomainRegistry::PAGES_SWITCH_HINT, DomainRegistry::TOOLS_SWITCH_HINT, DomainRegistry::TOOLS_SWITCH_HINT],
+            [$hintOf('Plans'), $hintOf('Memory'), $hintOf('Reminders')],
+        );
+    }
 }

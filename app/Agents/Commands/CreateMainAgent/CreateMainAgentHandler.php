@@ -21,8 +21,8 @@ use Illuminate\Support\Str;
 
 /**
  * Creates the agent on the main-agent profile through Core's CreateAgentCommand, named Agent and the next number, and
- * keeps the chosen driver, model and account for its first start; a new conversation from the dialog then opens under
- * its title, its agent starts and the first message goes out, all inside this one command.
+ * keeps the chosen driver, model, account and effort for its starts; a new conversation from the dialog then opens
+ * under its title, its agent starts and the first message goes out, all inside this one command.
  */
 final readonly class CreateMainAgentHandler implements CommandHandler
 {
@@ -47,7 +47,13 @@ final readonly class CreateMainAgentHandler implements CommandHandler
             $command->access,
         );
 
-        AgentStartChoice::create($actor->id, $command->driver, $command->model, $command->account);
+        AgentStartChoice::create(
+            $actor->id,
+            $command->driver,
+            $command->model,
+            $command->account,
+            $command->conversation?->effort,
+        );
 
         if ($command->conversation !== null) {
             $this->startConversation($command, $actor, $name);

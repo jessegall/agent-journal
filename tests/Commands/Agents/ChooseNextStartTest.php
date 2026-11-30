@@ -7,6 +7,7 @@ namespace Tests\Commands\Agents;
 use App\Agents\Commands\ChooseNextStart\ChooseNextStartCommand;
 use App\Models\Agents\AgentStartChoice;
 use App\Values\ChosenAccount;
+use Tests\Support\Agents\TestAgent;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -40,5 +41,23 @@ final class ChooseNextStartTest extends TestCase
                 AgentStartChoice::query()->count(),
             ],
         );
+    }
+
+    public function test_a_later_choice_keeps_the_effort_the_agent_was_given(): void
+    {
+        $agentId = $this->journal->owner()->idleAgent('Main', 'main-agent')
+            ->withAgent('Main', fn (TestAgent $main) => $main
+                ->keepStartChoice('codex-headless', 'gpt-6-luna', 'medium'))
+            ->agentCalled('Main')->id;
+        $switch = new ChooseNextStartCommand(
+            $agentId,
+            'claude-code-headless',
+            'opus',
+            new ChosenAccount(self::FIRST_ACCOUNT, 1),
+        );
+
+        $this->journal->asOwner($switch);
+
+        $this->journal->assertResult('medium', AgentStartChoice::findFor($agentId)?->effort);
     }
 }

@@ -233,10 +233,19 @@ final class DriverRequest extends JournalModel implements ReadableModel
     }
 
     /**
-     * The driver applied the request with the binding given, and its outcome when it has one.
+     * The driver applied the request with the binding given, and its outcome when it has one. A turn asked for again
+     * while the claimed one ran, as by a message sent during it, is still owed: the request goes back to pending for
+     * the host's next claim instead of ending.
      */
     public function markApplied(string $actualBinding, RequestOutcome|null $outcome = null): void
     {
+        if ($this->turn_claimed !== null && $this->turn_requested > $this->turn_claimed) {
+            $this->acknowledgeTurnRequest($this->turn_claimed);
+            $this->accept();
+
+            return;
+        }
+
         $this->moveTo(RequestProgress::Applied);
         $this->actual_binding = $actualBinding;
         $this->outcome = $outcome;
