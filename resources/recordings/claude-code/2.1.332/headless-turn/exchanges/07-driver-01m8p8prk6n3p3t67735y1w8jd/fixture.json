@@ -1,15 +1,15 @@
 {
     "driver": "driver",
-    "driver_version": "sha256:e5900e6d27172fbd3a2cce9e17c2692970a9d05021e929db6aa045f99f26c008",
+    "driver_version": "sha256:aaf4bca9ef4d84e430686646a3ee578057905063e83faa39eb170d1a9b26276c",
     "profile": "",
     "mode": "process",
     "geometry": {
         "columns": 0,
         "rows": 0
     },
-    "recorded_at": "2026-11-30T12:39:00.849737+00:00",
+    "recorded_at": "2026-11-30T13:01:01.995723+00:00",
     "initial_state": {
-        "working_folder": "/workspace",
+        "working_folder": "/",
         "arguments": [
             "claude",
             "--version"
@@ -18,7 +18,7 @@
     },
     "output": [
         {
-            "offset": 420011000,
+            "offset": 389637000,
             "stream": "stdout",
             "bytes": "Mi4xLjMzMiAoQ2xhdWRlIENvZGUpCg=="
         }

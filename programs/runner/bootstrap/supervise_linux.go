@@ -23,6 +23,7 @@ const childFlag = "--journal-init-child"
 const (
 	executorRole = "executor"
 	programRole  = "program"
+	selectorRole = "selector"
 )
 
 // Layout is where the init finds the executor, the executor's socket, the workspace and the tools user's home, and
@@ -45,20 +46,34 @@ var ContainerLayout = Layout{
 // selectPrefix names the project folder /workspace points at first: journal-init --select=<folder> -- <program>.
 const selectPrefix = "--select="
 
-// selectFolder points /workspace at the start's project, or its scratch folder, before any process starts in it:
-// the link belongs to the selector's user, so neither the program's nor the tools user can repoint it.
+// selectFolder points /workspace at the start's project, or its scratch folder, before any process starts in it. The
+// selection folder is the selector's user's alone, so a child of that user makes the link: neither the program's nor
+// the tools user can repoint it, and the init needs no right over its files.
 func selectFolder(layout Layout, folder string) error {
 	target := filepath.Clean(folder)
 	if filepath.Dir(target) != layout.Projects {
 		return errors.New("the selected folder is not a project folder")
 	}
+	selector, err := startChild(selectorRole, []string{target}, nil, nil)
+	if err != nil {
+		return err
+	}
+	state, err := selector.Wait()
+	if err != nil || !state.Success() {
+		return errors.New("pointing the workspace at its project failed")
+	}
+	return nil
+}
+
+// linkSelection is the selector's own step: as its user, point the selection at the target, replacing what it held.
+func linkSelection(layout Layout, target string) error {
+	if err := SelectorUser.Drop(); err != nil {
+		return err
+	}
 	current := filepath.Join(layout.Selection, "current")
 	_ = os.Remove(current)
 	if err := os.Symlink(target, current); err != nil {
 		return fmt.Errorf("pointing the workspace at its project failed: %w", err)
-	}
-	if err := os.Lchown(current, SelectorUser.UID, SelectorUser.GID); err != nil {
-		return fmt.Errorf("handing the workspace link to its selector failed: %w", err)
 	}
 	return nil
 }
@@ -66,6 +81,10 @@ func selectFolder(layout Layout, folder string) error {
 // Main runs the init, `journal-init -- <program argv>`, or one of its children, and answers the exit code. A failed
 // step prints one reason line, never the environment or the program's arguments.
 func Main(layout Layout, arguments []string) int {
+	if len(arguments) == 3 && arguments[0] == childFlag && arguments[1] == selectorRole {
+		return refuse(selectorRole, linkSelection(layout, arguments[2]))
+	}
+
 	if len(arguments) >= 2 && arguments[0] == childFlag {
 		return refuse(arguments[1], runChild(layout, arguments[1], arguments[2:]))
 	}

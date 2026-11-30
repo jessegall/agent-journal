@@ -1,16 +1,17 @@
 {
     "driver": "driver",
-    "driver_version": "sha256:e5900e6d27172fbd3a2cce9e17c2692970a9d05021e929db6aa045f99f26c008",
+    "driver_version": "sha256:aaf4bca9ef4d84e430686646a3ee578057905063e83faa39eb170d1a9b26276c",
     "profile": "",
     "mode": "process",
     "geometry": {
         "columns": 0,
         "rows": 0
     },
-    "recorded_at": "2026-11-30T12:39:01.548196+00:00",
+    "recorded_at": "2026-11-30T13:01:02.612482+00:00",
     "initial_state": {
         "working_folder": "/workspace",
         "arguments": [
+            "--select=/projects/00000000000000000000000007",
             "--",
             "claude",
             "auth",
@@ -30,7 +31,7 @@
     },
     "output": [
         {
-            "offset": 1282253000,
+            "offset": 1102294000,
             "stream": "stdout",
             "bytes": "ewogICJsb2dnZWRJbiI6IHRydWUsCiAgImF1dGhNZXRob2QiOiAiY2xhdWRlLmFpIiwKICAiYXBpUHJvdmlkZXIiOiAiZmlyc3RQYXJ0eSIsCiAgImFuYWx5dGljc0Rpc2FibGVkIjogZmFsc2UsCiAgInByb2plY3RzRGlyZWN0b3J5IjogIi9ob21lL2pvdXJuYWwvLmFjY291bnQvcHJvamVjdHMiLAogICJjb25maWdEaXJlY3RvcnkiOiAiL2hvbWUvam91cm5hbC8uYWNjb3VudCIsCiAgImxvZ2luRXhwaXJlc0F0IjogIjIwMjYtMTItMjhUMTg6NTE6MjguNDcxWiIsCiAgImNvbnNvbGVQcm9maWxlU2lnbkluT2ZmZXJlZCI6IHRydWUsCiAgImVtYWlsIjogInVzZXJAZXhhbXBsZS5jb20iLAogICJvcmdJZCI6ICIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLAogICJvcmdOYW1lIjogIkV4YW1wbGUgT3JnYW5pemF0aW9uIiwKICAic3Vic2NyaXB0aW9uVHlwZSI6ICJtYXgiLAogICJzdG9yZWRDbGF1ZGVBaUxvZ2luIjogdHJ1ZSwKICAicGxhblRpZXIiOiAibWF4XzIweCIKfQo="
         }

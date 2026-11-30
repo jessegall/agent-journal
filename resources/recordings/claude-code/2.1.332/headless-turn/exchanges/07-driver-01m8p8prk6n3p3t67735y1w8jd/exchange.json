@@ -1,7 +1,7 @@
 {
     "opening": {
         "wire": "driver",
-        "exchange": "01m8p7eedsvffq18g8tb8ybszz",
+        "exchange": "01m8p8prk6n3p3t67735y1w8jd",
         "mode": "process",
         "argv": [
             "claude",
@@ -9,17 +9,17 @@
         ],
         "environment": {},
         "inherited": [],
-        "folder": "/workspace",
+        "folder": "/",
         "columns": 0,
         "rows": 0,
-        "image": "sha256:e5900e6d27172fbd3a2cce9e17c2692970a9d05021e929db6aa045f99f26c008",
-        "openedAt": 1796042340849737,
+        "image": "sha256:aaf4bca9ef4d84e430686646a3ee578057905063e83faa39eb170d1a9b26276c",
+        "openedAt": 1796043661995723,
         "ownTerminal": false
     },
     "events": [
         {
             "type": "printed",
-            "at": 1796042341269748,
+            "at": 1796043662385360,
             "bytes": "Mi4xLjMzMiAoQ2xhdWRlIENvZGUpCg==",
             "stream": "stdout",
             "secret": false,
