@@ -311,6 +311,7 @@ final class TerminalDriver implements ProcessDriver
     {
         $isKeys = $instruction->type === HostInstructionType::WriteKeys;
         $isEnter = $isKeys && $instruction->step !== null && str_starts_with($instruction->step, self::ENTER_STEP);
+
         $isOwnEnter = $isEnter && in_array(
             $instruction->driver_request_id,
             [$this->delivery?->requestId, $this->turn?->requestId],
@@ -797,7 +798,10 @@ final class TerminalDriver implements ProcessDriver
      */
     private function turnEnded(ClaimedRequest $request, ScreenReading $reading, HostFramePayload $frame): DriverActions
     {
-        if ($reading->type !== ScreenType::PromptReady || ! $reading->isStill) {
+        // The whole screen holds still, not the composer alone: a driver may stream its answer above an open composer.
+        $isScreenStill = array_all($frame->unchangedMs, fn (int $unchanged) => $unchanged >= $this->layout->composerStillMs);
+
+        if ($reading->type !== ScreenType::PromptReady || ! $reading->isStill || ! $isScreenStill) {
             $this->hasComposerLeft = true;
 
             return DriverActions::none();

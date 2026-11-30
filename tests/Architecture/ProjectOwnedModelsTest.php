@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentProjectChange;
 use App\Models\Projects\ConnectionAudit;
 use App\Models\Projects\InstallAttempt;
 use App\Models\Projects\ProjectInvitation;
@@ -38,6 +39,7 @@ final class ProjectOwnedModelsTest extends TestCase
      */
     private const array UNSCOPED = [
         Agent::class => 'agent lists choose their agents with inSelection, and a call finds its own agent by id',
+        AgentProjectChange::class => 'project_id names the requested destination, so the change is read by agent',
         ConnectionAudit::class => 'an installation row of connecting folders, shared by every project (doc 129)',
         InstallAttempt::class => 'an installation row of connecting folders, shared by every project (doc 129)',
         ProjectInvitation::class => 'an installation row of connecting folders, shared by every project (doc 129)',
@@ -47,6 +49,7 @@ final class ProjectOwnedModelsTest extends TestCase
      * The files that call acrossProjects(), each with its reason.
      */
     private const array ACROSS_PROJECTS_CALLERS = [
+        'app/Models/Support/ProjectMembership.php' => 'assignment cleanup reads the owners of known records',
         'app/Models/Projects/Host.php' => 'a host relays connected folders of any project; its calls belong to none',
         'app/Models/Projects/ProjectBinding.php' => 'a relay host finds the binding it serves before any project is chosen',
         'app/Models/Sharing/Share.php' => 'a token opens its share in any project; a public reader is in none',

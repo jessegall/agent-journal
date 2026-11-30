@@ -53,6 +53,7 @@ final readonly class ConnectedProjects
     {
         $owner = $this->actors->actor();
         $accounts = $this->importAccounts->eligibleOf($owner);
+
         $repositories = $query->isAsked()
             ? $this->search->matches($owner, $query->accountId, $query->words, CarbonImmutable::now())
             : [];

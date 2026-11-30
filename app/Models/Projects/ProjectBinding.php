@@ -30,8 +30,10 @@ use App\Projects\Values\BindingFolder;
 use App\Projects\Values\PresenceReceipt;
 use App\Projects\Values\ProjectWorkspace;
 use App\Projects\Values\ProviderEligibility;
+use App\Projects\Values\StartPlace;
 use App\Reads\Values\RelationRead;
 use App\Records\Contracts\ReadableModel;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Support\TextSearch;
 use App\Values\BindingDocker;
 use App\Values\DriverFamily;
@@ -74,6 +76,7 @@ use PhpOption\Option;
  * @property string|null $docker_daemon_id
  * @property int $docker_generation
  * @property list<string> $docker_capabilities
+ * @property-read StartPlace $start_place
  * @property-read Environment|null $environment
  * @property-read Host $host
  * @property-read Collection<int, BindingRuntimeLease> $leases
@@ -353,7 +356,13 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
     {
         $this->assertEnvironmentAssigned();
 
-        return new ProjectWorkspace($this->project_id, $this->environment_id, ProjectSourceType::Binding, $this->id, $mode);
+        return new ProjectWorkspace(
+            $this->project_id,
+            $this->environment_id,
+            ProjectSourceType::Binding,
+            $this->id,
+            $mode,
+        );
     }
 
     /**
@@ -390,6 +399,14 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
     }
 
     // ----------[ Accessors ]----------
+
+    /**
+     * @return Attribute<StartPlace, never>
+     */
+    protected function startPlace(): Attribute
+    {
+        return Accessor::get(fn () => new StartPlace($this->host_id, $this->canonical_root));
+    }
 
     /**
      * What the journal holds of the binding's presence now, with its effective readiness and last confirmed contact.
@@ -463,6 +480,30 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
     // ----------[ Asserts ]----------
 
     /**
+     * @throws StartRefused
+     */
+    private static function assertStartBindingExists(FrozenWorkspace $workspace): never
+    {
+        throw StartRefused::projectNotServed(Project::findForId($workspace->projectId)->label);
+    }
+
+    /**
+     * @throws StartRefused
+     */
+    private function assertServesStart(
+        FrozenWorkspace $workspace,
+        ExecutionModeType $placement,
+    ): void {
+        $now = CarbonImmutable::now();
+
+        if ($this->project_id !== $workspace->projectId
+            || $this->readinessAt($now) !== BindingReadiness::Ready
+            || ! $this->servesPlacementAt($placement, $now)) {
+            throw StartRefused::projectNotServed(Project::findForId($workspace->projectId)->label);
+        }
+    }
+
+    /**
      * @throws BindingRuntimeRefused when the binding works in no environment yet
      *
      * @phpstan-assert !null $this->environment_id
@@ -528,26 +569,18 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
     }
 
     /**
-     * The first unrevoked binding of the connected project that is ready now and whose relay runs the placement, for a
-     * main start of one of the project's agents.
+     * The exact linked folder frozen for a start, if its relay still serves that placement.
      *
-     * @throws StartRefused when no folder of the project serves it now
+     * @throws StartRefused
      */
-    public static function findServingStart(Project $project, ExecutionModeType $placement): self
+    public static function findServingStart(FrozenWorkspace $workspace, ExecutionModeType $placement): self
     {
-        $now = CarbonImmutable::now();
+        $binding = self::query()->acrossProjects()->unrevoked()->withHost()->whereKey($workspace->sourceId)
+            ->firstOr(fn () => self::assertStartBindingExists($workspace));
 
-        $bindings = self::query()
-            ->inProject($project->id)
-            ->unrevoked()
-            ->with('host')
-            ->get();
+        $binding->assertServesStart($workspace, $placement);
 
-        return $bindings->first(
-            fn (self $binding) => $binding->readinessAt($now) === BindingReadiness::Ready
-                && $binding->servesPlacementAt($placement, $now),
-            StartRefused::throwing()->projectNotServed($project->label),
-        );
+        return $binding;
     }
 
     /**
@@ -566,7 +599,7 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
         return self::query()
             ->unrevoked()
             ->ofProjectWhenNamed($projectId)
-            ->labelsHolding($search)
+            ->searchLabels($search)
             ->with(['host', 'environment'])
             ->inStartLocationOrder()
             ->cursorPaginate($limit, cursor: $cursor);
@@ -781,7 +814,7 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function labelsHolding(Builder $query, string $search): void
+    protected function searchLabels(Builder $query, string $search): void
     {
         if (trim($search) === '') {
             return;
@@ -843,7 +876,9 @@ final class ProjectBinding extends JournalModel implements ProjectOwned, Readabl
         $query->whereHas('host', fn (Builder $host) => $host->where('arrangement', ArrangementType::Local));
     }
 
-    /** @param  Builder<self>  $query */
+    /**
+     * @param  Builder<self>  $query
+     */
     #[Scope]
     protected function withHost(Builder $query): void
     {

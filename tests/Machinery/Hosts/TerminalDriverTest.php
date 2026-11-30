@@ -301,6 +301,30 @@ final class TerminalDriverTest extends TestCase
         );
     }
 
+    public function test_a_turn_ends_only_once_the_whole_screen_holds_still_not_the_composer_alone(): void
+    {
+        $driver = $this->drivenTerminal();
+        $rule = str_repeat('─', 40);
+        $this->handle($driver->onOutput($this->entryOf(['', $rule, '❯ ', $rule], 2, 1_000)));
+        $this->handle($driver->onRequest($this->claim('deliver-1', DriverOperation::Deliver, 'hello')));
+        $this->handle($driver->onOutput($this->entryOf(['', $rule, '❯ hello', $rule], 7, 1_100)));
+        $this->handle($driver->onOutput($this->entryOf(['', $rule, '❯ hello', $rule], 7, 1_400)));
+        $this->handle($driver->onOutput($this->entryOf(['', $rule, '❯ ', $rule], 2, 1_600, 50)));
+
+        // The answer streams on the top row while the open composer below it holds still.
+        foreach (range(2_000, 14_000, 1_000) as $captured) {
+            $this->handle($driver->onOutput($this->entryOf(['• I’ll', $rule, '❯ ', $rule], 2, $captured, [100, 5_000, 5_000, 5_000])));
+        }
+
+        $whileStreaming = $this->hasReported('deliver-1', RequestProgress::Applied);
+        $this->handle($driver->onOutput($this->entryOf(['• Done.', $rule, '❯ ', $rule], 2, 15_000, 5_000)));
+
+        $this->journal->assertResult(
+            [false, true],
+            [$whileStreaming, $this->hasReported('deliver-1', RequestProgress::Applied)],
+        );
+    }
+
     public function test_a_pasted_prompt_whose_echo_keeps_moving_past_the_echo_wait_gets_enter_once_it_is_still(): void
     {
         $driver = $this->drivenTerminal();
@@ -394,7 +418,7 @@ final class TerminalDriverTest extends TestCase
                 count($raised),
                 $raised[0]->uncertainty->reason,
                 $raised[0]->requestId,
-                str_starts_with($raised[0]->uncertainty->fingerprint, 'fp1:'),
+                str_starts_with($raised[0]->uncertainty->digest, 'fp1:'),
             ],
         );
     }
@@ -525,7 +549,7 @@ final class TerminalDriverTest extends TestCase
 
             $isAnswered = true;
             $goal = EntryGoalAnswer::of(new ScriptGoal('ChangeModel', 2, ['model' => 'Haiku 5.5']));
-            $made = $steps($raised[0]->uncertainty->fingerprint);
+            $made = $steps($raised[0]->uncertainty->digest);
             $entry = new LibraryEntryAnswer('entry-1', 'claude-code', $goal, $made, 'goal', null, self::PICKER_PROOF);
 
             return $driver->onAnswered($raised[0], NavigationRaiseAnswer::entry($entry, false));
@@ -679,7 +703,11 @@ final class TerminalDriverTest extends TestCase
     /**
      * @param  list<string>  $rows
      */
-    private function entryOf(array $rows, int $cursorColumn, int $captured, int $unchangedMs = 400): FeedEntry
+    /**
+     * @param  list<string>  $rows
+     * @param  int|list<int>  $unchangedMs  how long each row held still, or one time for every row
+     */
+    private function entryOf(array $rows, int $cursorColumn, int $captured, int|array $unchangedMs = 400): FeedEntry
     {
         $frame = [
             'rows' => $rows,
@@ -688,7 +716,7 @@ final class TerminalDriverTest extends TestCase
             'columns' => 40,
             'buffer' => 'normal',
             'captured' => $captured,
-            'unchanged_ms' => array_fill(0, count($rows), $unchangedMs),
+            'unchanged_ms' => is_array($unchangedMs) ? $unchangedMs : array_fill(0, count($rows), $unchangedMs),
         ];
 
         return FeedEntry::of('frames', '1-0', ['frame' => json_encode($frame, JSON_THROW_ON_ERROR)]);

@@ -71,7 +71,14 @@ final class IntegrationApplication extends JournalModel implements ReadableModel
         string $callbackOrigin,
         string $approvedDigest,
     ): self {
-        $parts = [$owner->type, $owner->id, $policy->module, $policy->base, $callbackOrigin];
+        $parts = [
+            $owner->type,
+            $owner->id,
+            $policy->module,
+            $policy->base,
+            $callbackOrigin,
+        ];
+
         $key = hash('sha256', implode("\n", $parts));
         $application = new self();
         $application->registration_key = $key;

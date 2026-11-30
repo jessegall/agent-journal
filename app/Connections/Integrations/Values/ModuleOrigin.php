@@ -35,6 +35,10 @@ final readonly class ModuleOrigin
      */
     public function snapshot(): array
     {
-        return ['location' => $this->location, 'revision' => $this->revision, 'isGithub' => $this->isGithub];
+        return [
+            'location' => $this->location,
+            'revision' => $this->revision,
+            'isGithub' => $this->isGithub,
+        ];
     }
 }

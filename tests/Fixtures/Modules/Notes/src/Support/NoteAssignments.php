@@ -8,6 +8,7 @@ use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
 use App\Exceptions\RecordUnavailable;
 use App\Support\RecordIdentity;
+use App\Values\ProjectOwner;
 use Illuminate\Container\Attributes\Scoped;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 
@@ -36,6 +37,14 @@ final readonly class NoteAssignments implements AssignableProvider
         )->pluck('id')->all();
 
         return array_values(array_filter($records, fn (RecordIdentity $record) => in_array($record->id, $found, true)));
+    }
+
+    public function ownersOf(array $records): array
+    {
+        $ids = array_map(fn (RecordIdentity $record) => $record->id, $records);
+        $found = Note::query()->whereKey($ids)->limit(count($ids))->pluck('id')->all();
+
+        return array_fill_keys($found, ProjectOwner::global());
     }
 
     /**

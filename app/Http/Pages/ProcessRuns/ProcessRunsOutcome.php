@@ -36,6 +36,7 @@ final readonly class ProcessRunsOutcome extends Page
         }
 
         $summary = $outcome->summary;
+
         $page = DetailPage::build()->title('Run outcome')->finish()
             ->above(LayoutPartData::build()
                 ->asTime()

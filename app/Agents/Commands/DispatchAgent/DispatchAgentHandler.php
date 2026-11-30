@@ -37,25 +37,37 @@ final readonly class DispatchAgentHandler implements CommandHandler
     public function handle(DispatchAgentCommand $command): DispatchAnswer
     {
         $actor = $this->actors->actor();
-        $parent = $actor->isAgent() ? Agent::query()->findOrFail($actor->id) : null;
 
-        if ($parent === null || $parent->current_session_id === null) {
+        if (! $actor->isAgent()) {
             throw DispatchRefused::noParentAgent();
         }
 
-        $profile = $this->profiles->selectForSubagent($command->profile, AgentSession::query()->findOrFail($parent->current_session_id)->selection->driver);
+        $parent = Agent::query()->findOrFail($actor->id);
+
+        if ($parent->current_session_id === null) {
+            throw DispatchRefused::noParentAgent();
+        }
+
+        $session = AgentSession::query()->findOrFail($parent->current_session_id);
+        $profile = $this->profiles->selectForSubagent($command->profile, $session->selection->driver);
         $writes = $profile->base->canChangeWorkspaceFiles();
         $mode = $command->workspaceMode ?? ($writes ? WorkspaceMode::Worktree : WorkspaceMode::Direct);
-        $mustFinishClean = $profile->startPolicy()->stopConditions->requiresCleanWorktree();
+        $policy = $profile->startPolicy();
+        $mustFinishClean = $policy->stopConditions->requiresCleanWorktree();
 
         if ($mode === WorkspaceMode::Direct && $writes && $mustFinishClean) {
             throw DispatchRefused::cleanWorktreeNeedsIsolation($command->profile->key);
         }
 
         // An omitted source is the parent's registered source, never the worktree the parent may run in.
-        $parentWorkspace = $parent->workspace;
-        $sourceType = $command->sourceType ?? $parentWorkspace->sourceType;
-        $sourceId = $command->sourceId ?? $parentWorkspace->sourceId;
+        $parentWorkspace = $parent->chosenWorkspace();
+
+        if (($command->sourceType === null || $command->sourceId === null) && $parentWorkspace->isEmpty()) {
+            throw DispatchRefused::noSourceWithoutProject();
+        }
+
+        $sourceType = $command->sourceType ?? $parentWorkspace->get()->sourceType;
+        $sourceId = $command->sourceId ?? $parentWorkspace->get()->sourceId;
 
         $targetProject = self::projectOfSource($sourceType, $sourceId);
 
@@ -64,7 +76,9 @@ final readonly class DispatchAgentHandler implements CommandHandler
         }
 
         // A subagent of another project waits for its owner, who approves exactly this request; the parent cannot.
-        if ($targetProject !== $parent->project_id) {
+        $parentOwner = $parent->projectOwner();
+
+        if ($targetProject !== $parentOwner->key()) {
             $request = AgentDispatchRequest::create(
                 $parent,
                 $parent->current_session_id,
@@ -78,7 +92,7 @@ final readonly class DispatchAgentHandler implements CommandHandler
                 $command->startId(),
             );
 
-            return new DispatchPending($request->id, $request->digest);
+            return new DispatchPending($request->id, $request->digest, $parentOwner);
         }
 
         return $this->subagentDispatcher->start(

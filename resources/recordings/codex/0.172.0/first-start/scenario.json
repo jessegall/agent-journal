@@ -4,15 +4,14 @@
     "scenario_hash": "3540852dc98fab09bbae439e4b948e6463955dae56d1b1c86b1c8da9531b366e",
     "driver": "codex",
     "build": "0.172.0",
-    "protocol_digest": "c8c61923b3f55a49ddd59baa095034c799746085d02e224ced5a122814c5672e",
-    "recorded_at": "2026-11-28T07:43:14+00:00",
+    "protocol_digest": "4a5d39751da031ddeed253a43f0fc69b93b0f5f2be12d59d40cd050e3ccd9e19",
+    "recorded_at": "2026-11-30T00:34:26+00:00",
     "exchanges": [
-        "01-host-caller-915b0be9afb2601e",
-        "02-hooks-caller-7576d772a779f018",
-        "03-agent-caller-7576d772a779f018",
-        "04-docker-daemon",
-        "05-driver-01m8ghpyd6aah40w8rttsf6xa2",
-        "06-driver-01m8ghpyw3bvzpwyeyncmcbxxc",
-        "07-driver-01m8ghpzkps2tk3dwhw0nsy5bf"
+        "01-host-caller-5d982690b3506eeb",
+        "02-host-caller-943136f4b29d3eb0",
+        "03-hooks-caller-f62c81d44bca9069",
+        "04-agent-caller-f62c81d44bca9069",
+        "05-docker-daemon",
+        "06-driver-01m8mxz5fsn2txy552q7t8xbph"
     ]
 }

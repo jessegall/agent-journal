@@ -25,6 +25,9 @@ final readonly class ModuleDigests
      */
     public function snapshot(): array
     {
-        return ['manifest' => $this->manifest, 'code' => $this->code];
+        return [
+            'manifest' => $this->manifest,
+            'code' => $this->code,
+        ];
     }
 }

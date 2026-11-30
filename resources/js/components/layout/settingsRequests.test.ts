@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { describe, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { LayoutFormData, LayoutPartData } from "@generated/types/core";
 import { holdsContract } from "@library/testing/pageRequests";
 import type { SentRequest } from "@library/testing/pageRequests";
@@ -48,7 +48,7 @@ function settingsForm(
   field: string,
   value: string,
 ): LayoutPartData {
-  const form: LayoutFormData = { method: "POST", href, fixed, isKeyed: false };
+  const form: LayoutFormData = { method: "POST", href, fixed, isKeyed: false, holdsSeen: false };
 
   return part({
     tag: "form", renderer: "core:components/Form/LayoutForm",
@@ -97,4 +97,21 @@ describe("the forms of the settings page, as the page sends them", () => {
       ),
     );
   });
+  it.each([false, true])("keeps unanswered requests when holdsSeen is %s", async (holdsSeen) => {
+    const original = settingsForm(save().url, { seenChange: "none" }, "remote_projects", "0");
+    const form = { ...original.form!, isKeyed: true, holdsSeen };
+    const view = mount(LayoutForm, { props: { part: { ...original, form } } });
+    await view.get('[role="switch"]').trigger("click");
+    await view.setProps({ part: { ...original, form: { ...form, fixed: { seenChange: "waiting" } } } });
+    await view.get("form").trigger("submit");
+    const first = sent.at(-1);
+
+    expect(first?.body).toEqual({ remote_projects: "1", seenChange: holdsSeen ? "none" : "waiting" });
+    expect(first?.headers?.["Idempotency-Key"]).toBeTruthy();
+    await view.setProps({ part: { ...original, form: { ...form, fixed: { seenChange: "other" } } } });
+    await view.get("form").trigger("submit");
+    expect(sent.at(-1)).toEqual(first);
+    view.unmount();
+  });
+
 });

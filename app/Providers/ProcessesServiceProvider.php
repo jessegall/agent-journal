@@ -80,6 +80,11 @@ final class ProcessesServiceProvider extends ServiceProvider
         $this->app->scoped(ProjectRules::class);
         $this->app->scoped(ActiveRules::class);
         $this->app->scoped(ShellAdmissionContract::class, ShellAdmission::class);
+
+        $this->app->when(ShellAdmission::class)
+            ->needs('$classifier')
+            ->give(fn (Application $app) => fn () => $app->make(CommandClassifierContract::class));
+
         $this->app->scoped(VerificationTiming::class, OpenTiming::class);
         $this->app->scoped(ReceiptPublisher::class);
         $this->app->scoped(ResultReceiptsContract::class, ResultReceipts::class);

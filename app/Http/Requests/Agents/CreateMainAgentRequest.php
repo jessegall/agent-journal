@@ -6,12 +6,11 @@ namespace App\Http\Requests\Agents;
 
 use App\Agents\Commands\CreateMainAgent\CreateMainAgentCommand;
 use App\Agents\Values\NewConversationStart;
-use App\Models\Projects\Environment;
-use App\Models\Projects\Project;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectLocationRefused;
+use App\Projects\Values\NoProject;
 use App\Projects\Values\ProjectWorkspace;
 use App\Values\ChosenAccount;
 use Illuminate\Foundation\Http\FormRequest;
@@ -20,8 +19,7 @@ use Illuminate\Validation\Rules\Enum;
 
 /**
  * The form for adding a main agent: the driver, the model (a name or default) and, optionally, the signed-in account
- * with the sign-in revision the form showed; from the dialog that starts a new agent also the effort, an optional title and first
- * message, so the agent is made and started in one request. The agent is made in the local project.
+ * with the sign-in revision shown. The start dialog also supplies its effort, title and workspace choice.
  */
 final class CreateMainAgentRequest extends FormRequest
 {
@@ -99,21 +97,21 @@ final class CreateMainAgentRequest extends FormRequest
     }
 
     /**
-     * The place the user chose, checked again now; without one the installation's own environment, worked directly.
+     * The workspace the user chose, or the explicit choice to start without a project.
      *
      * @throws ProjectLocationRefused
      */
-    private function workspace(ProjectDirectory $projects): ProjectWorkspace
+    private function workspace(ProjectDirectory $projects): ProjectWorkspace|NoProject
     {
         if (! $this->filled('sourceType')) {
-            return Environment::findDefaultOf(Project::findLocal()->id)->installation_workspace;
+            return new NoProject();
         }
 
-        return $projects->workspaceFor(
-            $this->string('sourceId')->lower()->toString(),
-            $this->enum('sourceType', ProjectSourceType::class) ?? ProjectSourceType::Installation,
-            $this->enum('workspaceMode', WorkspaceMode::class) ?? WorkspaceMode::Direct,
-        );
+        $source = ProjectSourceType::from($this->string('sourceType')->toString());
+        $mode = WorkspaceMode::from($this->string('workspaceMode')->toString());
+        $sourceId = $this->string('sourceId')->lower()->toString();
+
+        return $projects->workspaceFor($sourceId, $source, $mode);
     }
 
     /**

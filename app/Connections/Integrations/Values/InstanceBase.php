@@ -14,7 +14,11 @@ final readonly class InstanceBase
 {
     private const string HOST = '~^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$~';
 
-    private const array REFUSED_MARKS = ['@' => 'a user name', '?' => 'a query', '#' => 'a fragment'];
+    private const array REFUSED_MARKS = [
+        '@' => 'a user name',
+        '?' => 'a query',
+        '#' => 'a fragment',
+    ];
 
     private const string PREFIX_SEGMENT = '#^[A-Za-z0-9._~-]+$#';
 
@@ -93,6 +97,10 @@ final readonly class InstanceBase
             }
         }
 
-        return $segments === [] ? '' : '/'.implode('/', $segments);
+        if ($segments === []) {
+            return '';
+        }
+
+        return '/'.implode('/', $segments);
     }
 }

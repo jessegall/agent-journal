@@ -6,9 +6,10 @@ import LayoutConfirmation from "@/components/layout/LayoutConfirmation.vue";
 import LayoutPart from "@/components/layout/LayoutPart.vue";
 import { formSendingHooks } from "@/composables/usePageChanges";
 import { useHostProp } from "@/framework/hostProp";
-import type { LayoutPartData } from "@/generated/types/core";
+import type { LayoutFormData, LayoutPartData } from "@/generated/types/core";
 import {
   inertiaMethods,
+  type LayoutFormValues,
   provideLayoutForm,
   startingValues,
   useFormDraft,
@@ -16,7 +17,7 @@ import {
 } from "@/components/layout/layoutForm";
 
 // A form of a declared layout: it sends its fields to its one registered action and reloads only its window's prop, so
-// errors show in place with the input kept. A keyed form sends a new Idempotency-Key, a form with a question asks
+// errors show in place with the input kept. A keyed form keeps its request key until answered, a form with a question asks
 // first, and a live form sends itself a moment after a change.
 const props = defineProps<{ part: LayoutPartData }>();
 const hostProp = useHostProp();
@@ -25,6 +26,17 @@ const element = useTemplateRef<HTMLFormElement>("element");
 const sentToDialog = useFormSent();
 const isConfirmed = ref(false);
 const draft = useFormDraft();
+let seenTarget: LayoutFormData | undefined;
+let unanswered: { key: string; target: LayoutFormData; body: LayoutFormValues } | undefined;
+
+function copyTarget(target: LayoutFormData): LayoutFormData {
+  return { ...target, fixed: { ...target.fixed } };
+}
+
+function forget(): void {
+  seenTarget = undefined;
+  unanswered = undefined;
+}
 
 if (draft !== null) {
   watch(
@@ -46,7 +58,6 @@ provideLayoutForm(form);
 const LIVE_PAUSE_MS = 600;
 const livePause = ref<ReturnType<typeof setTimeout>>();
 const isTakingServerValues = ref(false);
-const pendingKey = ref<{ fingerprint: string; id: string }>();
 onScopeDispose(() => clearTimeout(livePause.value));
 
 // Values the server changed, such as a field Reset took back to its default, replace what the form holds; a value
@@ -55,6 +66,7 @@ watch(
   () => JSON.stringify(startingValues(props.part)),
   () => {
     isTakingServerValues.value = true;
+    forget();
     form.defaults(startingValues(props.part));
     form.reset();
     void nextTick(() => {
@@ -66,61 +78,65 @@ watch(
 watch(
   () => JSON.stringify(form.data()),
   () => {
-    if (props.part.style !== "live" || isTakingServerValues.value) {
-      return;
+    if (isTakingServerValues.value) return;
+
+    const hadUnansweredPost = unanswered !== undefined;
+    unanswered = undefined;
+    const target = props.part.form;
+    if (target?.holdsSeen && (seenTarget === undefined || hadUnansweredPost)) {
+      seenTarget = copyTarget(target);
     }
 
-    clearTimeout(livePause.value);
-    livePause.value = setTimeout(send, LIVE_PAUSE_MS);
+    if (props.part.style === "live") {
+      clearTimeout(livePause.value);
+      livePause.value = setTimeout(send, LIVE_PAUSE_MS);
+    }
   },
+  { flush: "sync" },
 );
 
 function send(): void {
-  const target = props.part.form;
+  const declared = unanswered?.target ?? seenTarget ?? props.part.form;
+  if (declared === undefined || form.processing) return;
 
-  // A second press or Enter while the form is sending sends nothing.
-  if (target === undefined || form.processing) {
-    return;
+  const target = copyTarget(declared);
+  if (target.confirmation !== undefined && !window.confirm(target.confirmation)) return;
+
+  const body = unanswered?.body ?? { ...form.data(), ...target.fixed };
+  if (target.isKeyed && unanswered === undefined) {
+    unanswered = { key: crypto.randomUUID(), target, body };
   }
 
-  if (
-    target.confirmation !== undefined &&
-    !window.confirm(target.confirmation)
-  ) {
-    return;
+  const sent = unanswered;
+  function answered(): void {
+    if (unanswered === sent) forget();
   }
 
-  // The fixed values are the server's, such as the revision the page was read at, so they are sent as the latest
-  // declaration holds them, never as they stood when the form was drawn.
-  const values = { ...form.data(), ...(target.fixed ?? {}) };
-  const fingerprint = JSON.stringify([target.href, values]);
-
-  if (target.isKeyed && pendingKey.value?.fingerprint !== fingerprint) {
-    pendingKey.value = { fingerprint, id: crypto.randomUUID() };
-  }
-
-  form.transform(() => values);
+  form.transform(() => body);
   form.submit(inertiaMethods[target.method], target.href, {
     only: [hostProp],
     preserveState: true,
     preserveScroll: true,
-    headers: target.isKeyed && pendingKey.value !== undefined ? { "Idempotency-Key": pendingKey.value.id } : {},
+    headers: sent ? { "Idempotency-Key": sent.key } : {},
     ...formSendingHooks(),
     onSuccess: () => {
-      pendingKey.value = undefined;
+      answered();
       sentToDialog();
       isConfirmed.value = target.confirmed !== undefined;
     },
     onError: () => {
-      pendingKey.value = undefined;
+      answered();
       void nextTick(() =>
         element.value
           ?.querySelector<HTMLElement>('[aria-invalid="true"]')
           ?.focus(),
       );
     },
+    onNetworkError: () => target.isKeyed ? false : undefined,
+    onHttpException: () => target.isKeyed ? false : undefined,
   });
 }
+
 </script>
 
 <template>

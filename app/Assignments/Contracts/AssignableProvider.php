@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Assignments\Contracts;
 
 use App\Support\RecordIdentity;
+use App\Values\ProjectOwner;
 
 /**
  * What the owner of one record type answers for assignments: the record itself inside a command, which records the
@@ -26,6 +27,14 @@ interface AssignableProvider
      * @return list<RecordIdentity>
      */
     public function visibleRecords(array $records): array;
+
+    /**
+     * Owners by id for up to 100 records, across projects and actors. Missing rows are omitted.
+     *
+     * @param  list<RecordIdentity>  $records
+     * @return array<string, ProjectOwner>
+     */
+    public function ownersOf(array $records): array;
 
     /**
      * The records whose work is finished at the transaction's snapshot.

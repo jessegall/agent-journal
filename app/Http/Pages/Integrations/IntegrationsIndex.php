@@ -55,6 +55,7 @@ final readonly class IntegrationsIndex extends Page
     public function of(IntegrationCatalogueData $catalogue, string $chosen): DeclaredLayoutData
     {
         $chosenKey = $chosen === '' && $catalogue->services !== [] ? $catalogue->services[0]->key : $chosen;
+
         $connected = array_filter(
             $catalogue->accounts->rows,
             fn (IntegrationAccountData $account) => $account->status === IntegrationAccountStatus::Active,
@@ -83,6 +84,7 @@ final readonly class IntegrationsIndex extends Page
     private function rowOf(IntegrationServiceData $service, IntegrationCatalogueData $catalogue, string $chosenKey): LayoutRowData
     {
         $connected = $this->connectedAccountOf($service, $catalogue);
+
         $row = LayoutRowData::build()
             ->key($service->key)
             ->label($service->label)
@@ -303,6 +305,7 @@ final readonly class IntegrationsIndex extends Page
             $accounts,
             fn (IntegrationAccountData $account) => in_array(IntegrationAccountAction::Reconnect, $account->actions, true),
         ));
+
         $props = new IntegrationConnectPartData(
             $service,
             $accounts === [] ? '' : $accounts[0]->instance,

@@ -32,8 +32,23 @@ final readonly class IntegrationDefinition
     public const int SCHEMA_VERSION = 1;
 
     private const array MEMBERS = [
-        'schemaVersion', 'source', 'key', 'issuer', 'label', 'provider', 'auth', 'identity', 'capabilities', 'git',
-        'addresses', 'registrationRoutes', 'actions', 'handlers', 'bindings', 'hooks', 'scripts',
+        'schemaVersion',
+        'source',
+        'key',
+        'issuer',
+        'label',
+        'provider',
+        'auth',
+        'identity',
+        'capabilities',
+        'git',
+        'addresses',
+        'registrationRoutes',
+        'actions',
+        'handlers',
+        'bindings',
+        'hooks',
+        'scripts',
     ];
 
     /**
@@ -86,19 +101,24 @@ final readonly class IntegrationDefinition
         $addresses = AddressDeclaration::read($fields->object('addresses'));
         $capabilities = ModuleKeys::operations($fields, 'capabilities');
         $namespace = ModuleClasses::namespaceOf($key);
+
         $actions = array_map(
             fn (ManifestFields $action) => ActionDeclaration::read($action, $addresses, $capabilities),
             $fields->objects('actions'),
         );
+
         $handlers = array_map(
             fn (ManifestFields $handler) => HandlerDeclaration::read($handler, $namespace),
             $fields->objects('handlers'),
         );
+
         $scripts = array_map(ScriptDeclaration::read(...), $fields->objects('scripts'));
+
         $operations = [
             ...array_map(fn (ActionDeclaration $action) => $action->key, $actions),
             ...array_map(fn (HandlerDeclaration $handler) => $handler->key, $handlers),
         ];
+
         self::assertUniqueKeys($fields, 'actions and handlers', $operations);
         self::assertUniqueKeys($fields, 'scripts', array_map(fn ($script) => $script->key, $scripts));
         $scriptKeys = array_map(fn (ScriptDeclaration $script) => $script->key, $scripts);

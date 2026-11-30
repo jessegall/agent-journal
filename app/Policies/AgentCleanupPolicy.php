@@ -9,7 +9,7 @@ use App\Models\Agents\Agent;
 
 /**
  * The owner's maintenance of agents: inspecting their sessions and runtimes, steering and recovering them, running key
- * scripts and keeping account starts.
+ * scripts, changing their project, and keeping account starts.
  */
 final readonly class AgentCleanupPolicy implements OwnerPolicy
 {

@@ -61,6 +61,7 @@ final readonly class PhaseBuilder implements ContextPageBuilder
             ->tasks($this->outline->tasksOf($phase, $ask->tasksAfter, $ask->revision))
             ->checkReceipt(self::checkReceiptOf($phase))
             ->finish();
+
         $filters = PlanFiltersData::from([...$input->filters()->toArray(), 'plan' => (string) $phase->plan->number]);
 
         return PhasePageData::build()->shown($this->layout->of($filters, $reader))->finish();

@@ -16,7 +16,10 @@ final readonly class CallbackAddress
 {
     public const string PREFIX = '/integrations/callback';
 
-    public const array STAGES = ['registration', 'authorization'];
+    public const array STAGES = [
+        'registration',
+        'authorization',
+    ];
 
     private function __construct(private InstanceBase $origin) {}
 

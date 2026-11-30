@@ -23,13 +23,30 @@ final readonly class IntegrationTransport
     // Never reached by an integration: loopback, unspecified, link-local, cloud metadata, multicast, broadcast and
     // IPv4 inside IPv6 forms, in both families.
     private const array ALWAYS_REFUSED = [
-        '0.0.0.0/8', '127.0.0.0/8', '169.254.0.0/16', '100.100.100.200/32', '224.0.0.0/4', '240.0.0.0/4',
-        '::/128', '::1/128', 'fe80::/10', 'fd00:ec2::254/128', 'ff00::/8', '::ffff:0:0/96', '64:ff9b::/96', '2002::/16',
+        '0.0.0.0/8',
+        '127.0.0.0/8',
+        '169.254.0.0/16',
+        '100.100.100.200/32',
+        '224.0.0.0/4',
+        '240.0.0.0/4',
+        '::/128',
+        '::1/128',
+        'fe80::/10',
+        'fd00:ec2::254/128',
+        'ff00::/8',
+        '::ffff:0:0/96',
+        '64:ff9b::/96',
+        '2002::/16',
     ];
 
     // Reached only through an operator's trusted instance: private, shared and benchmark networks.
     private const array PRIVATE = [
-        '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '100.64.0.0/10', '198.18.0.0/15', 'fc00::/7',
+        '10.0.0.0/8',
+        '172.16.0.0/12',
+        '192.168.0.0/16',
+        '100.64.0.0/10',
+        '198.18.0.0/15',
+        'fc00::/7',
     ];
 
     /**
@@ -127,6 +144,10 @@ final readonly class IntegrationTransport
 
     private function literal(string $address): string
     {
-        return str_contains($address, ':') ? "[{$address}]" : $address;
+        if (str_contains($address, ':')) {
+            return "[{$address}]";
+        }
+
+        return $address;
     }
 }

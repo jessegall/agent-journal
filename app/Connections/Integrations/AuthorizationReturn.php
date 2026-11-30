@@ -49,6 +49,7 @@ final readonly class AuthorizationReturn
     ): AttemptPhase {
         $attempt = ConnectAttempt::findByState($answer->state)
             ?? throw IntegrationAttemptRefused::stateMismatch();
+
         $browser = AttemptCookie::browserOf($cookies, $attempt->id);
         $expected = CallbackAddress::at($this->tunnel->origin())->returnFor($attempt->provider, 'authorization');
 
@@ -121,6 +122,7 @@ final readonly class AuthorizationReturn
                 $attempt->redirect_uri,
                 $this->secrets->value((string) $attempt->verifier_ref, $attempt->id),
             );
+
             $this->candidates->stage($candidate, $attempt, $grant);
             $who = $this->identity->read($approved, $definition, $grant->accessToken);
             $candidate->recordIdentity($who['subject'], $who['tenant'], $who['label'], $now);

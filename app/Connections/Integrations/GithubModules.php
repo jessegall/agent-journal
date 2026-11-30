@@ -39,13 +39,22 @@ final readonly class GithubModules
         return $this->files->scratchFolder(function (FilePath $folder) use ($repository, $ref, $work) {
             $checkout = $folder->child('module');
             $path = $this->files->realPath($folder).'/module';
+
             $git = fn (array $arguments) => $this->processes->newPendingProcess()->timeout(self::FETCH_SECONDS)
                 ->env(['GIT_TERMINAL_PROMPT' => '0', 'GIT_CONFIG_NOSYSTEM' => '1'])
                 ->run(['git', '-C', $path, '-c', 'protocol.file.allow=never', ...$arguments]);
 
             $this->processes->newPendingProcess()->run(['git', 'init', '--quiet', $path])->throw();
 
-            $fetch = ['fetch', '--quiet', '--depth', '1', '--no-recurse-submodules', rtrim($repository, '/'), $ref];
+            $fetch = [
+                'fetch',
+                '--quiet',
+                '--depth',
+                '1',
+                '--no-recurse-submodules',
+                rtrim($repository, '/'),
+                $ref,
+            ];
 
             if (! $git($fetch)->successful()) {
                 throw ModuleInstallRefused::notFetched($repository, $ref);

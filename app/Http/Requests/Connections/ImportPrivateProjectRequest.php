@@ -20,9 +20,20 @@ final class ImportPrivateProjectRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'requestId' => ['required', 'ulid'],
-            'repository' => ['required', 'string', 'url:https', 'max:'.PublicRepositories::ADDRESS_MAXIMUM],
-            'integrationAccountId' => ['required', 'ulid'],
+            'requestId' => [
+                'required',
+                'ulid',
+            ],
+            'repository' => [
+                'required',
+                'string',
+                'url:https',
+                'max:'.PublicRepositories::ADDRESS_MAXIMUM,
+            ],
+            'integrationAccountId' => [
+                'required',
+                'ulid',
+            ],
         ];
     }
 

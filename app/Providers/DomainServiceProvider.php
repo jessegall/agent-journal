@@ -209,6 +209,7 @@ class DomainServiceProvider extends ServiceProvider
             config()->string('journal.integrations.callback_origin'),
             config()->string('journal.integrations.callback_gateway'),
         );
+
         $settings = $registry->settingDeclarations($core);
 
         foreach ($settings->definitions() as $definition) {

@@ -36,6 +36,7 @@ final readonly class ConnectionsIndex extends Page
                 ->finish(),
             ...$this->backTo($returnAddress),
         ];
+
         $group = SettingsGroup::build()->key('projects')->title('Connected projects')->finish()
             ->leading()
             ->withRows($this->group->rowOf($connections));

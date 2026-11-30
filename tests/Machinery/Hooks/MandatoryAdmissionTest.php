@@ -17,6 +17,7 @@ use App\Models\Agents\AgentSession;
 use App\Models\Runs\ProcessRun;
 use App\Models\Sessions\SessionPolicy;
 use App\Sessions\Values\ExecutionPolicy;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Sessions\Values\StartPolicy;
 use App\Sessions\Values\StopConditions;
 use App\Stacks\HookAnswer;
@@ -136,8 +137,10 @@ final class MandatoryAdmissionTest extends TestCase
 
     private function runInItsOwnContainer(): void
     {
+        $session = AgentSession::query()->findOrFail($this->target->sessionId);
         SessionPolicy::create(
-            AgentSession::query()->findOrFail($this->target->sessionId),
+            $session,
+            FrozenWorkspace::ofAgent($session->agent),
             new StartPolicy(
                 ProfileBase::mainAgent()->defaultAccess(),
                 new StopConditions([]),

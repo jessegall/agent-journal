@@ -15,7 +15,10 @@ use App\Connections\Integrations\Values\EndpointTemplate;
  */
 final readonly class AuthDeclaration
 {
-    private const array PERMISSION_LEVELS = ['read', 'write'];
+    private const array PERMISSION_LEVELS = [
+        'read',
+        'write',
+    ];
 
     /**
      * @param  list<string>  $scopes
@@ -37,6 +40,7 @@ final readonly class AuthDeclaration
         $fields->onlyMembers(
             ['registration', 'authorize', 'token', 'revoke', 'scopes', 'scopeSeparator', 'pkce', 'permissions'],
         );
+
         $permissions = $fields->has('permissions') ? $fields->textsByName('permissions') : [];
 
         foreach ($permissions as $permission => $level) {

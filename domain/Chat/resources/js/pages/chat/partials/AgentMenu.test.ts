@@ -2,28 +2,30 @@
 import { type VueWrapper, flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentOptionData } from "@generated/types/chat";
+import type { ProjectLocationData } from "@library/CoreTypes";
 import { chatAgent, chatAgentStatus } from "../../../testing/chatAgent";
 
-type Outcome = { onAccepted: () => void; onRefused: (reason: string | null) => void; onFinish: () => void };
-const posts: Array<{ url: string; body: Record<string, unknown>; outcome: Outcome }> = [];
+type Outcome = { onAccepted: () => void; onRefused: (reason: string | null) => void; onFinish: () => void; onUncertain: () => void };
+const posts: Array<{ url: string; body: Record<string, unknown>; key: string; outcome: Outcome }> = [];
 
 vi.mock("@inertiajs/vue3", () => ({
   usePage: () => ({
     url: "/",
     props: {
-      viewer: { id: "owner" },
+      viewer: { id: "owner", type: "owner" },
       drivers: [{ family: "claude-code", label: "Claude Code", models: ["opus", "sonnet"], efforts: ["low", "high"] }],
     },
   }),
   router: { reload: () => undefined },
 }));
 vi.mock("@library/keyedPost", () => ({
-  keyedPost: (url: string, body: Record<string, unknown>, _key: string, outcome: Outcome) =>
-    posts.push({ url, body, outcome }),
+  keyedPost: (url: string, body: Record<string, unknown>, key: string, outcome: Outcome) =>
+    posts.push({ url, body, key, outcome }),
 }));
 vi.mock("@library/sessionStarts", () => ({
   changeAgentModel: { url: (agent: string) => `/agents/${agent}/model` },
   changeAgentEffort: { url: (agent: string) => `/agents/${agent}/effort` },
+  assignAgentProject: { url: (agent: string) => `/agents/${agent}/project` },
   stopSession: { url: (agent: string) => `/agents/${agent}/stop` },
 }));
 
@@ -54,6 +56,13 @@ async function openMenu(agent: AgentOptionData = agentWith()): Promise<VueWrappe
   await flushPromises();
 
   return menu;
+}
+
+async function pressProjectButton(selector: string): Promise<void> {
+  const button = document.body.querySelector<HTMLButtonElement>(selector);
+  expect(button?.disabled).toBe(false);
+  button?.click();
+  await flushPromises();
 }
 
 describe("AgentMenu", () => {
@@ -130,4 +139,52 @@ describe("AgentMenu", () => {
     await flushPromises();
     expect(menu.findComponent({ name: "StopConfirmation" }).props("refusal")).toBe("The session already ended.");
   });
+  it("withdraws using the placement shown when opened and retries the same request after a lost answer", async () => {
+    const agent = agentWith({
+      projectRevision: 4,
+      waitingChangeId: "change-1",
+      waitingProjectLine: "In Docs until its session ends, then moves to Shop",
+      workspace: {
+        project: "Docs", projectId: "docs", sourceType: "binding", sourceId: "offline",
+        environment: "Main", machine: "Laptop", mode: "direct", branch: null,
+      },
+    });
+    const menu = await openMenu(agent);
+    await menu.get("[data-agent-project]").trigger("click");
+    await menu.setProps({ agent: { ...agent, projectRevision: 5, waitingChangeId: "change-2" } });
+    await pressProjectButton("[data-withdraw-agent-project]");
+    expect(posts[0].body).toEqual({ seenRevision: 4, seenChange: "change-1", withdraw: "1" });
+    posts[0].outcome.onUncertain();
+    posts[0].outcome.onFinish();
+    await menu.setProps({ agent: { ...agent, projectRevision: 6, waitingChangeId: null } });
+    await pressProjectButton("[data-withdraw-agent-project]");
+
+    expect(posts[1].body).toEqual(posts[0].body);
+    expect(posts[1].key).toBe(posts[0].key);
+  });
+
+  it("saves the revision and waiting change that the dialog displayed when opened", async () => {
+    const agent = agentWith({ projectRevision: 4 });
+    const menu = await openMenu(agent);
+    await menu.get("[data-agent-project]").trigger("click");
+    const place: ProjectLocationData = {
+      sourceType: "import",
+      sourceId: "shop",
+      label: "Shop",
+      environment: "Main",
+      machine: "This journal",
+      isReady: true,
+      hasWorktree: true,
+      modes: ["direct", "worktree"],
+      refusal: null,
+      worktreeRefusal: null,
+      containerRefusal: null,
+    };
+    menu.findComponent({ name: "ProjectPicker" }).vm.$emit("choose", place);
+    await menu.setProps({ agent: { ...agent, projectRevision: 5, waitingChangeId: "later" } });
+
+    await pressProjectButton("[data-save-agent-project]");
+    expect(posts[0].body).toEqual({ seenRevision: 4, seenChange: "none", place: "import:shop:worktree" });
+  });
+
 });

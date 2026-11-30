@@ -16,9 +16,15 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final readonly class GuardCallbackRequest
 {
-    private const array METHODS = ['GET', 'HEAD'];
+    private const array METHODS = [
+        'GET',
+        'HEAD',
+    ];
 
-    public function __construct(#[Config('journal.integrations.callback_origin')] private string $callbackOrigin) {}
+    public function __construct(
+        #[Config('journal.integrations.callback_origin')]
+        private string $callbackOrigin,
+    ) {}
 
     public function handle(Request $request, Closure $next): Response
     {

@@ -24,6 +24,11 @@ final class ErrandAssignables implements AssignableProvider
         return [];
     }
 
+    public function ownersOf(array $records): array
+    {
+        return [];
+    }
+
     public function finishedRecords(array $records): array
     {
         return [];

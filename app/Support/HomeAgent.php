@@ -53,6 +53,10 @@ final readonly class HomeAgent
         public string|null $sessionEffort = null,
         // Where its next session starts, from the workspace chosen when it was made.
         public AgentWorkspaceData|null $workspace = null,
+        public int $projectRevision = 0,
+        public string|null $waitingChangeId = null,
+        public string|null $waitingProjectLine = null,
+        public string|null $failedProjectReason = null,
     ) {}
 
     /**

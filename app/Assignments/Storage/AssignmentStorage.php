@@ -19,6 +19,7 @@ use App\Support\Assignment;
 use App\Support\AssignmentReference;
 use App\Support\AssignmentResult;
 use App\Support\RecordIdentity;
+use Closure;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -102,6 +103,11 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
      */
     public function releaseAll(AssigneeIdentity $holder): AssignmentResult
     {
+        return $this->releaseWhere($holder, static fn (array $rows) => $rows);
+    }
+
+    public function releaseWhere(AssigneeIdentity $holder, Closure $choose): AssignmentResult
+    {
         $this->assertInTransaction();
 
         $rows = AssignmentRecord::query()
@@ -110,11 +116,11 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
             ->lockForUpdate()
             ->get();
 
-        AssignmentRecord::query()->heldForRetirement($holder)->whereKey($rows->modelKeys())->delete();
-        $released = array_values($rows->map(fn (AssignmentRecord $row) => $row->to_assignment)->all());
+        $released = $choose(array_values($rows->map(fn (AssignmentRecord $row) => $row->to_assignment)->all()));
 
         if ($released !== []) {
-            $endedIds = array_values(array_map('strval', $rows->modelKeys()));
+            $endedIds = array_map(fn (Assignment $assignment) => $assignment->reference->id, $released);
+            AssignmentRecord::query()->heldForRetirement($holder)->whereKey($endedIds)->delete();
             $this->answers->afterCommit(new AssignmentsEnded($endedIds));
         }
 

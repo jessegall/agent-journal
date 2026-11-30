@@ -10,6 +10,7 @@ use App\Models\Sessions\StopCheck;
 use App\Sessions\Commands\RecordStopConditionResults\RecordStopConditionResultsCommand;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Enums\StopConditionResultType;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Sessions\Values\StartPolicy;
 use App\Sessions\Values\StopConditions;
 use App\Values\AgentText;
@@ -75,7 +76,7 @@ final class RecordStopConditionResultsTest extends TestCase
     {
         $unfrozen = $this->journal->signedStart('Test agent', 'writing-helper');
         $empty = $this->journal->signedStart('Test agent 2', 'writing-helper');
-        SessionPolicy::create($empty->session, StartPolicy::mainOnHost());
+        SessionPolicy::create($empty->session, FrozenWorkspace::ofAgent($empty->agent), StartPolicy::mainOnHost());
 
         $this->assertSame(AnswerType::Allow, $this->typeOf($this->stop($unfrozen, 'stop-1')));
         $this->assertSame(AnswerType::Allow, $this->typeOf($this->stop($empty, 'stop-1')));
@@ -89,7 +90,7 @@ final class RecordStopConditionResultsTest extends TestCase
     {
         $start = $this->journal->signedStart('Test agent 3', 'writing-helper');
         $policy = StartPolicy::mainOnHost();
-        SessionPolicy::create($start->session, new StartPolicy(
+        SessionPolicy::create($start->session, FrozenWorkspace::ofAgent($start->agent), new StartPolicy(
             $policy->access,
             new StopConditions([StopCondition::cleanWorktree()]),
             $policy->execution,

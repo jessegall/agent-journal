@@ -65,6 +65,7 @@ final readonly class SharePreviewsShow extends Page
                 LayoutPartData::build()->asText()->key('title')->value('Before you share')->style('heading')->finish(),
             )
             ->finish();
+
         $lines = array_map(
             fn (string $line, int $index) => LayoutPartData::build()
                 ->asText()

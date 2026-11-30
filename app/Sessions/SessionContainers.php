@@ -18,6 +18,7 @@ use App\Hosts\Protocol\Payloads\HostContainerRunPayload;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Sessions\SessionProcess;
 use App\Sessions\Contracts\SessionPolicyReader;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Sessions\Values\SessionContainer;
 use App\Support\HelperMounts;
 use App\Values\SelectedAccount;
@@ -68,10 +69,19 @@ final readonly class SessionContainers
             $start->account_generation,
         );
 
-        $agent = $runtime->loadMissing('session.agent')->session->agent;
-        $workspace = SessionWorkspace::of($agent, $policy->access->changesFiles());
+        $frozen = $policy->execution->chosenWorkspace();
 
-        if ($workspace->isWorktree() && $workspace->isWritable && ! $runtime->host->provesWritableWorktrees()) {
+        $workspace = $frozen->map(fn (FrozenWorkspace $workspace) => SessionWorkspace::ofFrozen(
+            $workspace,
+            $runtime->session->agent_id,
+            $policy->access->changesFiles(),
+        ));
+
+        $needsWritableWorktree = $workspace->filter(
+            fn (SessionWorkspace $workspace) => $workspace->isWorktree() && $workspace->isWritable,
+        )->isDefined();
+
+        if ($needsWritableWorktree && ! $runtime->host->provesWritableWorktrees()) {
             throw ManifestRefused::because(
                 'a writer works in its own worktree only on a host that proved its scoped Git view',
             );
@@ -79,7 +89,7 @@ final readonly class SessionContainers
 
         $rules = $this->arrangement->mountRules(
             $account,
-            $agent->workspace,
+            $frozen->map(fn (FrozenWorkspace $workspace) => $workspace->chosen()),
             $this->drivers->ofFamily($runtime->family)->containerMounts(),
         );
 
@@ -101,7 +111,9 @@ final readonly class SessionContainers
         );
 
         return new SessionContainer($manifest->withDevelopmentBinaries($this->developmentBinaries)->preparedBy([
-            ...$this->workspacePreparations($rules, $workspace),
+            ...$workspace->map(
+                fn (SessionWorkspace $workspace) => $this->workspacePreparations($rules, $workspace),
+            )->getOrElse([]),
             ...$this->runs->accountFolderChecks(
                 $account->folder(),
                 $manifest->accountMountPoints(),

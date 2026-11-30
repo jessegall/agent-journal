@@ -23,6 +23,7 @@ use App\Sessions\Commands\CertifyPassedStops\CertifyPassedStopsCommand;
 use App\Sessions\Commands\RecordStopConditionResults\RecordStopConditionResultsCommand;
 use App\Sessions\Enums\StartOriginType;
 use App\Sessions\Enums\StopConditionResultType;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Sessions\Values\StartPolicy;
 use App\Sessions\Values\StopConditions;
 use App\Support\ActorReference;
@@ -76,7 +77,7 @@ final class CertifyPassedStopsTest extends TestCase
     {
         $start = $this->journal->signedStart('Test agent', 'writing-helper');
         $policy = StartPolicy::mainOnHost();
-        SessionPolicy::create($start->session, new StartPolicy(
+        SessionPolicy::create($start->session, FrozenWorkspace::ofAgent($start->agent), new StartPolicy(
             $policy->access,
             new StopConditions([StopCondition::cleanWorktree()]),
             $policy->execution,

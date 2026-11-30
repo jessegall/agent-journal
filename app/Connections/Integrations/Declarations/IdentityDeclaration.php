@@ -14,9 +14,16 @@ use App\Connections\Integrations\Values\EndpointTemplate;
  */
 final readonly class IdentityDeclaration
 {
-    private const array REQUIRED_BINDINGS = ['subject', 'label'];
+    private const array REQUIRED_BINDINGS = [
+        'subject',
+        'label',
+    ];
 
-    private const array BINDINGS = ['subject', 'label', 'tenant'];
+    private const array BINDINGS = [
+        'subject',
+        'label',
+        'tenant',
+    ];
 
     /**
      * @param  array<string, string>  $bindings  JSON pointers into the identity answer, by what they read
@@ -31,9 +38,20 @@ final readonly class IdentityDeclaration
     public static function read(ManifestFields $fields, AddressDeclaration $addresses): self
     {
         $profile = $fields->oneOf('profile', IdentityProfile::class);
+
         $fields->onlyMembers($profile === IdentityProfile::Graphql
-            ? ['profile', 'endpoint', 'query', 'bindings']
-            : ['profile', 'endpoint', 'bindings']);
+            ? [
+                'profile',
+                'endpoint',
+                'query',
+                'bindings',
+            ]
+            : [
+                'profile',
+                'endpoint',
+                'bindings',
+            ]);
+
         $bindings = JsonPointers::read($fields, 'bindings');
 
         foreach (self::REQUIRED_BINDINGS as $required) {

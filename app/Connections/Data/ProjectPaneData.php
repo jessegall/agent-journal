@@ -18,17 +18,22 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[WindowOnly, OptionalProp, Live]
 final class ProjectPaneData extends Data
 {
-    /** @use Buildable<ProjectPaneDataFields> */
+    /**
+     * @use Buildable<ProjectPaneDataFields>
+     */
     use Buildable;
 
     protected const string FIELDS = ProjectPaneDataFields::class;
 
-    /** @param list<ProjectTreeEntryData> $items */
+    /**
+     * @param  list<ProjectTreeEntryData>  $items
+     */
     public function __construct(
         #[DataCollectionOf(ProjectTreeEntryData::class), Bounded(25)]
         public readonly array $items,
         public readonly string $fullUrl,
         public readonly ProjectWindowStatus $status,
         public readonly string $connectUrl,
+        public readonly string|null $projectId = null,
     ) {}
 }

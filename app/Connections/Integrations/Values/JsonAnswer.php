@@ -21,7 +21,11 @@ final readonly class JsonAnswer
     {
         $value = $this->valueAt($pointer);
 
-        return is_string($value) || is_int($value) ? (string) $value : '';
+        if (is_string($value) || is_int($value)) {
+            return (string) $value;
+        }
+
+        return '';
     }
 
     /**

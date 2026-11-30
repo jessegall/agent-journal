@@ -26,6 +26,7 @@ return [
         'producers' => [
             'app/Assignments/WriteAssignments.php',
             'app/Agents/Commands/RetireAgent/RetireAgentHandler.php',
+            'app/Agents/AgentProjectService.php',
         ],
     ],
     AutoAssignmentConfigured::class => [

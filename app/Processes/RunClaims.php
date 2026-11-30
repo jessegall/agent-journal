@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
+use App\Assignments\AssignmentRelease;
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Assignments\Contracts\ResponsibilityWriter;
 use App\Assignments\ProvedClaims;
@@ -15,6 +16,7 @@ use App\Processes\Exceptions\RunClaimRefused;
 use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
 use App\Support\Assignment;
+use App\Support\Lifecycle\AgentLocks;
 use App\Support\RecordIdentity;
 use PhpOption\Option;
 
@@ -28,10 +30,17 @@ final readonly class RunClaims implements RunClaimsContract
         private AssignmentStorage $store,
         private ResponsibilityWriter $responsibilities,
         private ProvedClaims $proved,
+        private AgentLocks $agents,
+        private AssignmentRelease $release,
     ) {}
 
     public function take(RecordIdentity $run, RecordIdentity $work, ActorReference $actor): RunClaim
     {
+        if ($actor->isAgent()) {
+            $agent = $this->agents->lockShared($actor->id);
+            $this->release->assertJoinable($agent->projectOwner(), $work);
+        }
+
         $claimant = AssigneeIdentity::ofActorReference($actor);
         $current = $this->store->lockCurrent($run);
 

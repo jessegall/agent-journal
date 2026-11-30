@@ -19,8 +19,8 @@ final readonly class IntegrationCipher
     private const string FORMAT = 'v1';
 
     public function __construct(
-        #[Config('journal.integrations.secrets_key')]
         #[SensitiveParameter]
+        #[Config('journal.integrations.secrets_key')]
         private string $key,
         #[Config('journal.integrations.secrets_key_version')]
         private string $keyVersion,
@@ -34,6 +34,7 @@ final readonly class IntegrationCipher
         string $plaintext,
     ): string {
         $uniqueValue = random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
+
         $sealed = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt(
             $plaintext,
             $this->binding($reference, $registration, $generation),

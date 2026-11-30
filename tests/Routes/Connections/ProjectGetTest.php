@@ -32,6 +32,7 @@ final class ProjectGetTest extends GuardedRouteEntryTestCase
 
         $this->assertSame(ProjectWindowStatus::None, $pane->status);
         $this->assertSame([], $pane->items);
+        $this->assertNull($pane->projectId);
         $this->assertSame(route('connections.project', absolute: false), $pane->fullUrl);
     }
 

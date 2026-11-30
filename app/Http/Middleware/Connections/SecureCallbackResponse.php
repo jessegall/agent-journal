@@ -31,7 +31,10 @@ final readonly class SecureCallbackResponse
         $html = '<!doctype html><html lang="en"><meta charset="utf-8"><title>Journal</title>'
             .'<p>'.e($sentence).'</p></html>';
 
-        $headers = ['Content-Type' => 'text/html; charset=utf-8', ...PrivateResponseHeaders::HEADERS];
+        $headers = [
+            'Content-Type' => 'text/html; charset=utf-8',
+            ...PrivateResponseHeaders::HEADERS,
+        ];
 
         return new Response($html, Response::HTTP_OK, $headers);
     }

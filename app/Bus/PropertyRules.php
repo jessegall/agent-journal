@@ -9,6 +9,7 @@ use App\Bus\Exceptions\CommandDeclarationInvalid;
 use App\Reflection\AttributeEntry;
 use App\Reflection\Contracts\ReflectorFactory;
 use App\Reflection\ReflectedProperty;
+use App\Support\DeclaredType;
 use App\Support\Reflector;
 use Illuminate\Support\Arr;
 use Spatie\LaravelData\Attributes\Validation\ActiveUrl;
@@ -95,7 +96,7 @@ final readonly class PropertyRules
      */
     private function typeRuleOf(Reflector $command, ReflectedProperty $property): string
     {
-        $name = self::namedTypeOf($property);
+        $name = $property->namedType()->getOrElse('');
 
         if (Reflector::exists($name) && $this->reflectors->make($name)->isEnum()) {
             $problem = sprintf(
@@ -215,17 +216,35 @@ final readonly class PropertyRules
      */
     private function refuseRulesInsideValue(Reflector $command, ReflectedProperty $property, array $seen): void
     {
-        $name = self::namedTypeOf($property);
+        $names = $property->type()->map(fn (DeclaredType $type) => $type->classNames())->getOrElse([]);
 
-        if (! Reflector::exists($name) || ! $this->reflectors->make($name)->isClass() || in_array($name, $seen, true)) {
-            return;
+        foreach ($names as $name) {
+            if (! Reflector::exists($name) || in_array($name, $seen, true)) {
+                continue;
+            }
+
+            $value = $this->reflectors->make($name);
+
+            if ($value->isClass() && ! $value->hasAttribute(ValidationOnRead::class)) {
+                $this->refuseRulesOnValueProperties($command, $property, $value, [...$seen, $name]);
+            }
         }
+    }
 
-        if ($this->reflectors->make($name)->hasAttribute(ValidationOnRead::class)) {
-            return;
-        }
+    /**
+     * @param  Reflector<object>  $command
+     * @param  Reflector<object>  $value
+     * @param  list<string>  $seen
+     */
+    private function refuseRulesOnValueProperties(
+        Reflector $command,
+        ReflectedProperty $property,
+        Reflector $value,
+        array $seen,
+    ): void {
+        $name = $value->name();
 
-        foreach ($this->reflectors->make($name)->properties() as $inside) {
+        foreach ($value->properties() as $inside) {
             if (count($inside->attributesImplementing(ValidationRule::class)) > 0) {
                 $problem = sprintf(
                     "%s holds %s, whose property %s has a validation attribute that is never read; check it in %s's factory",
@@ -238,18 +257,7 @@ final readonly class PropertyRules
                 throw CommandDeclarationInvalid::for($command->name(), $problem);
             }
 
-            $this->refuseRulesInsideValue($command, $inside, [...$seen, $name]);
+            $this->refuseRulesInsideValue($command, $inside, $seen);
         }
-    }
-
-    /**
-     * The one name of the property's declared type; empty for an untyped property or a union or intersection.
-     */
-    private static function namedTypeOf(ReflectedProperty $property): string
-    {
-        return $property->type()
-            ->filter(fn ($type) => $type->isNamed())
-            ->map(fn ($type) => $type->name())
-            ->getOrElse('');
     }
 }

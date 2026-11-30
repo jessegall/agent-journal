@@ -41,9 +41,11 @@ trait InstallsIntegrationModules
             $approved = $this->option('approve-manifest') === null
                 ? null
                 : new ModuleDigests((string) $this->option('approve-manifest'), (string) $this->option('approve-code'));
+
             $receipt = $isUpdate
                 ? $installer->update($folder, $origin, $approved)
                 : $installer->install($folder, $origin, $approved);
+
             $this->info("Installed {$receipt->key} at {$receipt->origin->revision} in {$receipt->release}.");
             $this->call('queue:restart');
 

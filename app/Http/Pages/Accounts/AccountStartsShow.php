@@ -55,10 +55,22 @@ final readonly class AccountStartsShow extends Page
     private function stateOf(AccountStatus $status): LayoutPartData
     {
         [$word, $tone] = match ($status) {
-            AccountStatus::Authenticated => ['Signed in', 'good'],
-            AccountStatus::Unauthenticated => ['Needs sign-in', 'warn'],
-            AccountStatus::Removing => ['Removing', 'busy'],
-            AccountStatus::Removed => ['Removed', 'quiet'],
+            AccountStatus::Authenticated => [
+                'Signed in',
+                'good',
+            ],
+            AccountStatus::Unauthenticated => [
+                'Needs sign-in',
+                'warn',
+            ],
+            AccountStatus::Removing => [
+                'Removing',
+                'busy',
+            ],
+            AccountStatus::Removed => [
+                'Removed',
+                'quiet',
+            ],
         };
 
         return LayoutPartData::build()->asBadge()->key('state')->text($word)->tone($tone)->finish();

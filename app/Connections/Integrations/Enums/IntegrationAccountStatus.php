@@ -23,7 +23,10 @@ enum IntegrationAccountStatus: string
     {
         return match ($this) {
             self::Active => [IntegrationAccountAction::Disconnect],
-            self::ReconnectRequired => [IntegrationAccountAction::Reconnect, IntegrationAccountAction::Disconnect],
+            self::ReconnectRequired => [
+                IntegrationAccountAction::Reconnect,
+                IntegrationAccountAction::Disconnect,
+            ],
             self::Disconnecting => $isCleanupPending ? [IntegrationAccountAction::RetryCleanup] : [],
             self::Disconnected => [],
         };

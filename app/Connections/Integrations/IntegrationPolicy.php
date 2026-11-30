@@ -44,6 +44,7 @@ final readonly class IntegrationPolicy
         ModuleDigests $digests,
     ): self {
         $auth = $definition->auth;
+
         $recipients = [
             Recipient::at(
                 RecipientPurpose::Authorize,
@@ -144,9 +145,18 @@ final readonly class IntegrationPolicy
     private static function revokeRecipient(RevokeDeclaration $revoke, InstanceAddresses $addresses): Recipient
     {
         [$method, $mechanism] = match ($revoke->profile) {
-            RevokeProfile::GithubGrant => [ActionMethod::Delete, AuthMechanism::ClientBasic],
-            RevokeProfile::FormToken => [ActionMethod::Post, AuthMechanism::BearerToken],
-            RevokeProfile::FormClientToken => [ActionMethod::Post, AuthMechanism::ClientSecretForm],
+            RevokeProfile::GithubGrant => [
+                ActionMethod::Delete,
+                AuthMechanism::ClientBasic,
+            ],
+            RevokeProfile::FormToken => [
+                ActionMethod::Post,
+                AuthMechanism::BearerToken,
+            ],
+            RevokeProfile::FormClientToken => [
+                ActionMethod::Post,
+                AuthMechanism::ClientSecretForm,
+            ],
         };
 
         return Recipient::at(RecipientPurpose::Revoke, 'revoke', $method, $addresses, $revoke->endpoint, $mechanism);

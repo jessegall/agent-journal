@@ -12,6 +12,7 @@ use App\Agents\Values\NewConversationStart;
 use App\Exceptions\AgentConversationUnavailable;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentStartChoice;
+use App\Projects\Values\NoProject;
 use App\Support\ActorReference;
 use App\Values\ProfileBase;
 use ArrayObject;
@@ -39,7 +40,7 @@ final class CreateMainAgentTest extends TestCase
         $actor = $this->journal->runAs('Owner', $command);
 
         $agent = Agent::query()->findOrFail($actor->id);
-        $this->assertEquals($this->localWorkspace(), $agent->workspace);
+        $this->assertEquals($this->localWorkspace(), $agent->chosenWorkspace()->get());
         $choice = AgentStartChoice::findFor($agent->id);
         $this->assertNotNull($choice);
         $this->assertSame(ProfileBase::mainAgent()->key, $agent->profile_key);
@@ -50,13 +51,26 @@ final class CreateMainAgentTest extends TestCase
         ]);
     }
 
+    public function test_repeating_a_main_agent_creation_without_a_project_keeps_one_agent(): void
+    {
+        $this->journal->owner();
+        $command = new CreateMainAgentCommand(new NoProject(), DefaultDrivers::CODEX, 'gpt-5.5', null);
+
+        $first = $this->journal->run($command, 'new-chat-key');
+        $repeat = $this->journal->run($command, 'new-chat-key');
+
+        $this->assertSame($first->id, $repeat->id);
+        $this->assertTrue(Agent::query()->findOrFail($first->id)->projectOwner()->isGlobal());
+        $this->assertSame(1, Agent::query()->count());
+    }
+
     public function test_a_new_chat_that_cannot_open_leaves_no_agent(): void
     {
         $this->journal->owner();
         $this->app->instance(MainAgentConversations::class, new UnavailableMainAgentConversations());
         $agents = Agent::query()->count();
         $command = new CreateMainAgentCommand(
-            $this->localWorkspace(),
+            new NoProject(),
             DefaultDrivers::CODEX,
             'gpt-5.5',
             null,

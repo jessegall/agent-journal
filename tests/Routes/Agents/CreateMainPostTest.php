@@ -9,6 +9,7 @@ use App\Agents\Drivers\DefaultDrivers;
 use App\Http\Controllers\Agents\CreateMainAgentController;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentStartChoice;
+use App\Projects\Values\NoProject;
 use App\Support\ActorReference;
 use App\Values\ProfileBase;
 use Illuminate\Support\Str;
@@ -17,7 +18,6 @@ use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
 
 /**
  * The owner opens a new chat: another main agent, made with the driver and model it starts on.
@@ -132,7 +132,7 @@ final class CreateMainPostTest extends GuardedRouteEntryTestCase
             ])
             ->reply(CreateMainAgentCommand::class, $created)
             ->expects(CreateMainAgentCommand::class, [
-                'workspace' => TestProjects::localWorkspace(),
+                'workspace' => new NoProject(),
                 'driver' => DefaultDrivers::CLAUDE_CODE,
                 'model' => 'default',
                 'account' => null,

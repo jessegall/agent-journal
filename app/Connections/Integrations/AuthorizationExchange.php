@@ -71,6 +71,7 @@ final readonly class AuthorizationExchange
         $revoke = $policy->recipient(RecipientPurpose::Revoke, 'revoke');
         $request = $this->transport->pinned($revoke)->acceptJson()->timeout(self::TIMEOUT_SECONDS);
         $token = $grant->refreshToken !== '' ? $grant->refreshToken : $grant->accessToken;
+
         $response = match ($profile) {
             RevokeProfile::GithubGrant => $request
                 ->withBasicAuth($policy->clientId, $clientSecret)

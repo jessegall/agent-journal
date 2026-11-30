@@ -36,6 +36,7 @@ use App\Models\Drivers\DriverRequest;
 use App\Models\Hosts\HostProcess;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Host;
+use App\Models\Projects\Project;
 use App\Models\Projects\ProjectBinding;
 use App\Models\Sessions\SessionPolicy;
 use App\Models\Sessions\SessionProcess;
@@ -43,9 +44,13 @@ use App\Models\Sessions\SessionRequest;
 use App\Projects\Enums\ArrangementType;
 use App\Projects\Enums\CapabilityStatusType;
 use App\Projects\Enums\HostCapabilityType;
+use App\Projects\Enums\ProjectSourceType;
+use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\AccountContainerUnsupported;
 use App\Projects\Exceptions\ContainerUnavailable;
 use App\Projects\Values\BindingFolder;
+use App\Projects\Values\NoProject;
+use App\Projects\Values\ProjectWorkspace;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Contracts\StartHeartbeats;
 use App\Sessions\Enums\SessionStatus;
@@ -236,6 +241,35 @@ final class StartAgentTest extends TestCase
         );
     }
 
+    public function test_a_scratch_start_skips_an_offline_host_and_keeps_its_own_folder(): void
+    {
+        $offline = Host::query()->sole();
+        $offline->markHeartbeatSilent('/host/heartbeat', CarbonImmutable::now());
+        $enrolled = $this->journal->enrolledHost();
+        $host = Host::query()->findOrFail($enrolled->hostId);
+        $agent = $this->journal->idleAgent('Independent', project: new NoProject())->agentCalled('Independent');
+
+        $receipt = $this->journal->asOwner(new StartAgentCommand($this->mainStartOf($agent->id)));
+        $runtime = AgentRuntime::findForSession($receipt->sessionId);
+
+        $this->assertSame($host->id, $runtime?->host_id);
+        $this->assertSame($host->scratchFolderFor($agent), $runtime?->canonical_folder);
+        $this->assertSame($host->id, $agent->fresh()?->scratch_host_id);
+        $this->journal->assertRefused(
+            AgentBusy::class,
+            fn () => $this->journal->asOwner(new StartAgentCommand($this->mainStartOf($agent->id))),
+        );
+
+        AgentSession::query()->findOrFail($receipt->sessionId)->endAt(CarbonImmutable::now());
+        $host->markHeartbeatSilent('/host/heartbeat', CarbonImmutable::now());
+        $this->journal->enrolledHost();
+        $this->journal->assertRefused(
+            HostUnavailable::class,
+            fn () => $this->journal->asOwner(new StartAgentCommand($this->mainStartOf($agent->id))),
+        );
+        $this->assertSame($host->id, $agent->fresh()?->scratch_host_id);
+    }
+
     public function test_a_main_start_with_no_host_to_run_it_is_refused_and_keeps_nothing(): void
     {
         Host::query()->sole()->revokeAt(CarbonImmutable::now());
@@ -289,19 +323,24 @@ final class StartAgentTest extends TestCase
 
     public function test_an_agent_of_a_connected_project_starts_on_its_serving_bindings_host_in_its_folder(): void
     {
-        $binding = $this->servingBindingOf('Shop');
-        $shopper = $this->journal->idleAgent('Shopper', 'read-only-helper', 'Shop')->agentCalled('Shopper');
+        $shop = Project::create('shop', 'Shop');
+        $this->servingBindingOf($shop, 'First');
+        $binding = $this->servingBindingOf($shop, 'Second');
+        $shopper = Agent::create('Shopper', 'read-only-helper', $binding->workspace(WorkspaceMode::Direct));
 
         $receipt = $this->start($this->mainStartOf($shopper->id));
 
         $runtime = AgentRuntime::findForSession($receipt->sessionId);
-        $this->assertSame([$binding->host_id, '/Users/owner/shop'], [$runtime?->host_id, $runtime?->canonical_folder]);
+        $this->assertSame([$binding->host_id, $binding->canonical_root], [$runtime?->host_id, $runtime?->canonical_folder]);
     }
 
     public function test_an_agent_of_a_project_no_folder_serves_is_refused_and_nothing_is_reserved(): void
     {
-        $this->journal->project('Shop');
-        $shopper = $this->journal->idleAgent('Shopper', 'read-only-helper', 'Shop')->agentCalled('Shopper');
+        $shop = Project::create('shop', 'Shop');
+        $this->servingBindingOf($shop, 'First');
+        $binding = $this->servingBindingOf($shop, 'Second');
+        $shopper = Agent::create('Shopper', 'read-only-helper', $binding->workspace(WorkspaceMode::Direct));
+        $binding->revoke();
 
         $this->assertThrows(
             fn () => $this->start($this->mainStartOf($shopper->id)),
@@ -418,7 +457,7 @@ final class StartAgentTest extends TestCase
         $frozen = $this->app->make(SessionPolicyReader::class)->policyFor($receipt->sessionId);
         $this->assertSame(1, SessionPolicy::query()->where('session_id', $receipt->sessionId)->count());
         $agent = Agent::query()->findOrFail($request->agentId);
-        $this->assertSame($request->policy->inWorkspace(FrozenWorkspace::of($agent))->digest(), $frozen->digest());
+        $this->assertSame($request->policy->inWorkspace(FrozenWorkspace::ofAgent($agent)->get())->digest(), $frozen->digest());
     }
 
     public function test_a_frozen_policy_cannot_change(): void
@@ -432,21 +471,30 @@ final class StartAgentTest extends TestCase
         $row->save();
     }
 
-    private function servingBindingOf(string $name): ProjectBinding
+    private function servingBindingOf(Project $project, string $name): ProjectBinding
     {
-        $project = $this->journal->project($name)->projectCalled($name);
-        $relay = Host::create('laptop', 'secret-'.bin2hex(random_bytes(4)), [], ArrangementType::Local);
+        $relay = Host::create($name, 'secret-'.bin2hex(random_bytes(4)), [], ArrangementType::Local);
+        $environment = Environment::create($project, "{$name} work");
+        $id = ProjectBinding::resolveNewId();
+        $workspace = new ProjectWorkspace(
+            $project->id,
+            $environment->id,
+            ProjectSourceType::Binding,
+            $id,
+            WorkspaceMode::Direct,
+        );
         $binding = ProjectBinding::create(
             $relay,
             $project,
-            Environment::create($project, "{$name} work"),
-            $this->journal->idleAgent("{$name} main", 'main-agent', $name)->agentCalled("{$name} main"),
+            $environment,
+            Agent::create("{$name} main", 'main-agent', $workspace),
             new BindingFolder(
                 'root-'.bin2hex(random_bytes(4)),
-                '/Users/owner/shop',
-                'Owner laptop',
+                "/Users/owner/{$name}",
+                $name,
                 bin2hex(random_bytes(8)),
             ),
+            $id,
         );
         $binding->recordPresence(new PresenceReport('boot-1', 1, '1.0.0', true, false, 0, true));
 

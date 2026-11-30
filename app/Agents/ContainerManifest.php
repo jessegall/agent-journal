@@ -17,6 +17,7 @@ use App\Hosts\Protocol\Payloads\HostContainerVolumePayload;
 use App\Sessions\Values\ExecutionPolicy;
 use App\Support\HelperMounts;
 use App\Values\ExecutionBudgets;
+use PhpOption\Option;
 
 /**
  * The whole container the journal has its host start, as the host hands it to Docker: the image by digest, the user
@@ -51,7 +52,7 @@ final readonly class ContainerManifest
      * @param  list<HostContainerRunPayload>  $preparations
      */
     private function __construct(
-        public string $name,
+        public string|null $name,
         public string $image,
         public string $workdir,
         public SecurityOptions $securityOptions,
@@ -172,7 +173,8 @@ final readonly class ContainerManifest
     {
         $scratch = array_filter(
             $this->mounts,
-            fn (ManifestMount $mount) => $mount->isScratch() && dirname($mount->target) === HelperMounts::ACCOUNT_TARGET,
+            fn (ManifestMount $mount) => $mount->isScratch()
+                && dirname($mount->target) === HelperMounts::ACCOUNT_TARGET,
         );
 
         return array_values(array_map(fn (ManifestMount $mount) => basename($mount->target), $scratch));
@@ -202,7 +204,7 @@ final readonly class ContainerManifest
     public function protocolData(): HostContainerManifestPayload
     {
         return HostContainerManifestPayload::from([
-            'name' => $this->name,
+            'name' => $this->name ?? '',
             'image' => $this->image,
             'user' => $this->startProfile->user(),
             'workdir' => $this->workdir,
@@ -233,6 +235,7 @@ final readonly class ContainerManifest
      * places it, writable only when the session writes, and its driver its own terminal process when the execution
      * policy makes it attachable.
      *
+     * @param  Option<SessionWorkspace>  $workspace
      * @param  list<HostContainerLabelPayload>  $labels
      *
      * @throws ManifestRefused
@@ -241,7 +244,7 @@ final readonly class ContainerManifest
         string $sessionId,
         string $image,
         string $localFolder,
-        SessionWorkspace $workspace,
+        Option $workspace,
         ExecutionPolicy $policy,
         string $network,
         HelperMounts $rules,
@@ -306,7 +309,7 @@ final readonly class ContainerManifest
         $rules->assertPermits($mounts);
 
         return new self(
-            '',
+            null,
             self::pinned($image),
             self::WORKDIR,
             $security,
@@ -333,7 +336,7 @@ final readonly class ContainerManifest
         $budgets = ExecutionBudgets::defaults();
 
         return new self(
-            '',
+            null,
             self::pinned($image),
             self::WORKDIR,
             $securityOptions,

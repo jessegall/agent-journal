@@ -17,6 +17,7 @@ use App\Agents\ResumableConversation;
 use App\Exceptions\StackTargetRefused;
 use App\Hosts\Contracts\HostOperatorAccess;
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentProjectChange;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\MainAgentDesignation;
@@ -31,10 +32,12 @@ use App\Policies\AgentPolicy;
 use App\Projects\Contracts\AgentProjects;
 use App\Sessions\Contracts\AgentDirectory as AgentDirectoryContract;
 use App\Sessions\SessionStartOutcome;
+use App\Sessions\Values\WorkspaceIdentity;
 use App\Support\AgentFacts;
 use App\Support\AgentStatusDecision;
 use App\Support\HomeAgent;
 use App\Time\Contracts\ServerClock;
+use App\Values\ProjectOwner;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -68,13 +71,13 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
 
     public function visible(): array
     {
-        return $this->optionsOf($this->seen()->byCreatedAt()->limit(self::AGENTS_SHOWN)->get());
+        return $this->optionsOf($this->visibleQuery()->byCreatedAt()->limit(self::AGENTS_SHOWN)->get());
     }
 
     public function visibleAmong(array $ids): array
     {
         $positions = array_flip($ids);
-        $found = $this->seen()->whereKey($ids)->limit(count($ids))->get();
+        $found = $this->visibleQuery()->whereKey($ids)->limit(count($ids))->get();
 
         return $this->optionsOf($found->sortBy(fn (Agent $agent) => $positions[$agent->id])->values());
     }
@@ -95,7 +98,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
      *
      * @return Builder<Agent>
      */
-    private function seen(): Builder
+    public function visibleQuery(): Builder
     {
         return $this->inspection->agentsSeenBy($this->actors->actor());
     }
@@ -150,15 +153,27 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
 
         $startOutcomes = $this->startOutcomesOf(array_values(array_map(strval(...), $ids)));
 
-        $conversations = DriverConversation::query()->ofAgents($ids)->newestCreatedFirst()
-            ->limit(self::AGENTS_SHOWN * self::CONVERSATIONS_SHOWN)->get()->groupBy('agent_id');
+        $identities = $agents->mapWithKeys(fn (Agent $agent) => [$agent->id => WorkspaceIdentity::ofAgent($agent)]);
+
+        $conversations = DriverConversation::query()->ofAgents($ids)
+            ->inWorkspaces(array_values($identities->unique()->all()))
+            ->newestCreatedFirst()
+            ->limit(self::AGENTS_SHOWN * self::CONVERSATIONS_SHOWN)
+            ->get()
+            ->filter(fn (DriverConversation $row) => $row->isInWorkspace($identities->get($row->agent_id)))
+            ->groupBy('agent_id');
 
         $workspaces = AgentWorkspaces::summariesOf($agents);
+
+        $projectChanges = AgentProjectChange::findLatestOfAgents(array_values($agents->map(
+            fn (Agent $agent) => $agent->id,
+        )->all()));
 
         $now = $this->clock->now();
 
         return array_values($agents->map(function (Agent $agent) use (
             $workspaces,
+            $projectChanges,
             $now,
             $sessions,
             $runtimes,
@@ -194,6 +209,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
                 $canStop,
                 $now,
                 $workspaces[$agent->id] ?? null,
+                $projectChanges[$agent->id] ?? null,
             );
         })->all());
     }
@@ -203,14 +219,14 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
         return MainAgentDesignation::resolveDesignatedAgentId();
     }
 
-    public function projectIdOf(string $agentId): string
+    public function projectOf(string $agentId): ProjectOwner
     {
-        return Agent::resolveProjectIdOf($agentId);
+        return Agent::resolveProjectOwnerOf($agentId);
     }
 
-    public function projectIdsOf(array $ids): array
+    public function projectsOf(array $ids): array
     {
-        return Agent::resolveProjectIdsOf($ids);
+        return Agent::resolveProjectOwnersOf($ids);
     }
 
     /**
@@ -251,6 +267,7 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
         bool $canStop,
         CarbonImmutable $now,
         AgentWorkspaceData|null $workspace,
+        AgentProjectChange|null $projectChange,
     ): HomeAgent {
         $session = $facts->session;
         $runtime = $facts->runtime;
@@ -296,6 +313,10 @@ final readonly class AgentDirectory implements AgentDirectoryContract, AgentProj
             $runtime === null ? PauseReason::None : $runtime->pause_reason,
             sessionEffort: $session?->effort,
             workspace: $workspace,
+            projectRevision: $agent->project_revision,
+            waitingChangeId: $projectChange?->isPending() === true ? $projectChange->id : null,
+            waitingProjectLine: $projectChange?->waitingLine($workspace?->project),
+            failedProjectReason: $projectChange?->failure_reason,
         );
     }
 }

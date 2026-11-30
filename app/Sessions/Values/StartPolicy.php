@@ -7,6 +7,8 @@ namespace App\Sessions\Values;
 use App\Agents\Enums\ExecutionModeType;
 use App\Values\AccessPolicy;
 use App\Values\ExecutionBudgets;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The policy a start runs under, frozen with the session it starts: what the agent may reach, when it may stop, how
@@ -30,7 +32,7 @@ final readonly class StartPolicy
     public static function withoutProfile(ExecutionPolicy $execution): self
     {
         return new self(
-            AccessPolicy::from(['paths' => [], 'destinations' => [], 'processes' => ProcessGrants::everything()]),
+            AccessPolicy::forPaths([], ProcessGrants::everything()),
             new StopConditions([]),
             $execution,
             null,
@@ -45,14 +47,7 @@ final readonly class StartPolicy
      */
     public static function mainOnHost(): self
     {
-        return self::withoutProfile(
-            ExecutionPolicy::from([
-                'mode' => ExecutionModeType::ProtectedHost,
-                'image_reference' => null,
-                'budgets' => ExecutionBudgets::defaults(),
-                'network_capabilities' => [],
-            ]),
-        );
+        return self::mainAt(ExecutionModeType::ProtectedHost, null);
     }
 
     /**
@@ -61,15 +56,18 @@ final readonly class StartPolicy
      */
     public static function mainInContainer(string $imageReference): self
     {
-        return self::withoutProfile(
-            ExecutionPolicy::from([
-                'mode' => ExecutionModeType::RequiredContainer,
-                'image_reference' => $imageReference,
-                'budgets' => ExecutionBudgets::defaults(),
-                'network_capabilities' => [],
-                'is_attachable' => true,
-            ]),
-        );
+        return self::mainAt(ExecutionModeType::RequiredContainer, $imageReference);
+    }
+
+    private static function mainAt(ExecutionModeType $mode, string|null $imageReference): self
+    {
+        return self::withoutProfile(ExecutionPolicy::from([
+            'mode' => $mode,
+            'image_reference' => $imageReference,
+            'budgets' => ExecutionBudgets::defaults(),
+            'network_capabilities' => [],
+            'is_attachable' => $mode === ExecutionModeType::RequiredContainer,
+        ]));
     }
 
     /**
@@ -77,14 +75,17 @@ final readonly class StartPolicy
      */
     public function inWorkspace(FrozenWorkspace $workspace): self
     {
-        return new self(
-            $this->access,
-            $this->stopConditions,
-            $this->execution->inWorkspace($workspace),
-            $this->profileKey,
-            $this->profileRevision,
-            $this->configurationDigest,
-        );
+        return $this->freezeWorkspace(Some::create($workspace), 0);
+    }
+
+    /**
+     * @param  Option<FrozenWorkspace>  $workspace
+     */
+    public function freezeWorkspace(Option $workspace, int $projectRevision): self
+    {
+        $identity = WorkspaceIdentity::of($workspace, $projectRevision);
+
+        return clone ($this, ['execution' => $this->execution->inWorkspace($workspace->getOrElse(null), $identity)]);
     }
 
     /**

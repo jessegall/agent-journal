@@ -98,6 +98,7 @@ func serve(arguments []string) error {
 	installationName := flags.String("installation-name", "", "the prefix of a contained host's containers")
 	pinnedImages := flags.String("pinned-images", "", "the images a contained host was installed with, by digest, split by commas")
 	dataFolder := flags.String("data-folder", "", "the Docker daemon's folder every daemon bind of a contained host comes from")
+	startRoots := flags.String("start-roots", "", "the permitted absolute start folders, split by commas")
 	secretsFolder := flags.String("secrets-folder", "", "where a contained host finds the secrets a container run takes as input")
 	if err := flags.Parse(arguments); err != nil {
 		return err
@@ -141,7 +142,7 @@ func serve(arguments []string) error {
 		return err
 	}
 	if _, err := startHostProtocol(ctx, journal, enrollment, *stateFolder,
-		hostNamesOf(journal, *installationFolder, *hookCommand), containers, release, hostProtocolOptions{}); err != nil {
+		hostNamesOf(journal, *installationFolder, *hookCommand), containers, release, hostProtocolOptions{StartRoots: splitList(*startRoots)}); err != nil {
 		return err
 	}
 	<-ctx.Done()

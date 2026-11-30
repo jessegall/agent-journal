@@ -53,6 +53,7 @@ final readonly class BrowserHandoff
                 throw IntegrationAttemptRefused::codeSpent();
             }
         });
+
         $browser = Str::random(43);
         $attempt->bindBrowser(hash('sha256', $browser));
         $challenge = IntegrationHandoff::create($attempt, HandoffStep::Challenge, $now);
@@ -73,6 +74,7 @@ final readonly class BrowserHandoff
                 throw IntegrationAttemptRefused::browserMismatch();
             }
         };
+
         $attempt = $this->spend($code, HandoffStep::Challenge, $now, $isOwner);
 
         return $this->stepUrl($attempt, HandoffStep::Continue, $now);
@@ -86,6 +88,7 @@ final readonly class BrowserHandoff
     public function continue(string $code, array $cookies, CarbonImmutable $now): string
     {
         $browser = '';
+
         $isOwnBrowser = function (ConnectAttempt $attempt) use ($cookies, &$browser): void {
             $browser = AttemptCookie::browserOf($cookies, $attempt->id);
 
@@ -93,6 +96,7 @@ final readonly class BrowserHandoff
                 throw IntegrationAttemptRefused::browserMismatch();
             }
         };
+
         $attempt = $this->spend($code, HandoffStep::Continue, $now, $isOwnBrowser);
         $application = IntegrationApplication::query()->findOrFail($attempt->application_id);
 

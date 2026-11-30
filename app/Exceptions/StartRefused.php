@@ -20,6 +20,16 @@ final class StartRefused extends RuntimeException
         return new self("No folder of {$label} is connected right now.");
     }
 
+    public static function projectChanging(string $agent): self
+    {
+        return new self("{$agent}'s project is changing. Wait for the change to finish or withdraw it.");
+    }
+
+    public static function importHostUnavailable(): self
+    {
+        return new self("The host that holds this project's files cannot run this start right now.");
+    }
+
     public static function withoutRuntime(string $sessionId): self
     {
         return new self("The start of session {$sessionId} opened no runtime.");

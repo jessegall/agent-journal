@@ -23,6 +23,7 @@ use App\Support\ActorReference;
 use App\Support\AssigneeIdentity;
 use App\Support\RecordIdentity;
 use App\Values\AskReference;
+use App\Values\ProjectOwner;
 
 final readonly class JournalAssignableProvider implements JournalAssignableProviderContract
 {
@@ -118,6 +119,14 @@ final readonly class JournalAssignableProvider implements JournalAssignableProvi
         $found = $this->asks->visible()->whereKey($ids)->pluck('id')->all();
 
         return RecordIdentity::among($records, $found);
+    }
+
+    public function ownersOf(array $records): array
+    {
+        $ids = array_map(fn (RecordIdentity $record) => $record->id, $records);
+        $found = Ask::query()->whereKey($ids)->limit(count($ids))->pluck('id')->all();
+
+        return array_fill_keys($found, ProjectOwner::global());
     }
 
     public function finishedRecords(array $records): array

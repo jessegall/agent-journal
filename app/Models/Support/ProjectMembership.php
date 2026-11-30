@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Support;
 
 use App\Projects\Contracts\CurrentProject;
+use App\Values\ProjectOwner;
 use App\Values\ProjectSelection;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -23,6 +24,16 @@ trait ProjectMembership
             static fn (): ProjectSelection => Container::getInstance()->make(CurrentProject::class)->selection(),
             static::showsGlobalRows(),
         ));
+    }
+
+    /**
+     * @param  list<string>  $ids
+     * @return array<string, ProjectOwner>
+     */
+    public static function projectOwnersAmong(array $ids): array
+    {
+        return static::query()->acrossProjects()->whereKey($ids)->limit(count($ids))
+            ->get()->mapWithKeys(fn (self $row) => [$row->id => $row->projectOwner()])->all();
     }
 
     /**

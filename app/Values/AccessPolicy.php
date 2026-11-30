@@ -46,6 +46,16 @@ final class AccessPolicy extends Data
         public readonly array $denials = [],
     ) {}
 
+    /**
+     * The default file and process access for a profile with no destination grants.
+     *
+     * @param  list<HostAccess>  $paths
+     */
+    public static function forPaths(array $paths, ProcessGrants $processes): self
+    {
+        return self::from(['paths' => $paths, 'destinations' => [], 'processes' => $processes]);
+    }
+
     public function allows(Operation $operation): bool
     {
         return $this->decide($operation)->isAllowed;

@@ -35,11 +35,13 @@ final readonly class GitTransfer
         }
 
         $headers = $read->protocol === '' ? [] : ['Git-Protocol' => $read->protocol];
+
         $request = $this->transport->pinned($git)
             ->withBasicAuth($username, $token)
             ->withHeaders($headers)
             ->withoutRedirecting()
             ->timeout(self::TIMEOUT_SECONDS);
+
         $response = $read->operation === GitOperation::Discovery
             ? $request->get($address)
             : $request->withBody($read->body, 'application/x-git-upload-pack-request')->post($address);

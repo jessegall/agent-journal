@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -64,20 +65,26 @@ final class SessionPolicy extends JournalModel implements ReadableModel
     // ----------[ Constructors ]----------
 
     /**
-     * Freezes the start's policy with the session it started, in the workspace of the session's agent.
+     * Stores the start's policy and its workspace snapshot.
+     *
+     * @param  Option<FrozenWorkspace>  $workspace
      */
-    public static function create(AgentSession $session, StartPolicy $policy): self
-    {
-        $policy = $policy->inWorkspace(FrozenWorkspace::of($session->loadMissing('agent')->agent));
+    public static function create(
+        AgentSession $session,
+        Option $workspace,
+        StartPolicy $policy,
+        int $projectRevision = 0,
+    ): self {
+        $snapshot = $policy->freezeWorkspace($workspace, $projectRevision);
         $frozen = new self();
         $frozen->session_id = $session->id;
-        $frozen->profile_key = $policy->profileKey;
-        $frozen->profile_revision = $policy->profileRevision;
-        $frozen->configuration_hash = $policy->configurationDigest;
-        $frozen->access_policy = $policy->access;
-        $frozen->stop_conditions = $policy->stopConditions;
-        $frozen->execution_policy = $policy->execution;
-        $frozen->policy_digest = $policy->digest();
+        $frozen->profile_key = $snapshot->profileKey;
+        $frozen->profile_revision = $snapshot->profileRevision;
+        $frozen->configuration_hash = $snapshot->configurationDigest;
+        $frozen->access_policy = $snapshot->access;
+        $frozen->stop_conditions = $snapshot->stopConditions;
+        $frozen->execution_policy = $snapshot->execution;
+        $frozen->policy_digest = $snapshot->digest();
         $frozen->save();
 
         return $frozen;
@@ -129,6 +136,11 @@ final class SessionPolicy extends JournalModel implements ReadableModel
     }
 
     // ----------[ Queries ]----------
+
+    public static function resolveWorkspaceIdentityOf(string $sessionId): string|null
+    {
+        return self::query()->ofSession($sessionId)->first()?->execution_policy->workspaceIdentity;
+    }
 
     /**
      * When each session's start must have ended: its start plus the wall budget frozen with it, by session id. A

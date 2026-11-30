@@ -9,9 +9,6 @@ use App\Projects\Data\LocationCursorData;
 use App\Projects\Data\ProjectLocationPageData;
 use App\Support\ActorReference;
 use Illuminate\Http\Request;
-use JsonException;
-use Spatie\LaravelData\Exceptions\CannotCreateData;
-use TypeError;
 
 /**
  * What a reload of the start locations asks: a search over project, environment and machine, and where the page
@@ -34,6 +31,7 @@ final readonly class LocationQuery
         public string $search,
         public string|null $cursor,
         private ActorReference $viewer,
+        private bool $isAcrossProjects,
     ) {}
 
     public static function fromRequest(Request $request, ActorReference $viewer): self
@@ -41,7 +39,11 @@ final readonly class LocationQuery
         $search = trim($request->string('locationQuery')->limit(self::SEARCH_MAXIMUM, '')->toString());
         $cursor = $request->string('locationCursor')->toString();
 
-        return new self($search, self::unwrap($cursor, $search, $viewer), $viewer);
+        $isAcrossProjects = $request->boolean('locationEveryProject');
+
+        $boundCursor = self::unwrap($cursor, $search, $viewer, $isAcrossProjects);
+
+        return new self($search, $boundCursor, $viewer, $isAcrossProjects);
     }
 
     /**
@@ -49,39 +51,43 @@ final readonly class LocationQuery
      */
     public function pageIn(ProjectDirectory $directory): ProjectLocationPageData
     {
-        $page = $directory->locations($this->search, $this->cursor);
+        $page = $this->isAcrossProjects
+            ? $directory->ownerLocations($this->search, $this->cursor)
+            : $directory->locations($this->search, $this->cursor);
 
-        return new ProjectLocationPageData(
-            $page->locations,
-            $page->nextCursor === null ? null : $this->wrap($page->nextCursor),
-        );
+        return ProjectLocationPageData::from([
+            'locations' => $page->locations,
+            'nextCursor' => $page->nextCursor === null ? null : $this->wrap($page->nextCursor),
+            'scratchFolderDescription' => $page->scratchFolderDescription,
+        ]);
     }
 
     private function wrap(string $cursor): string
     {
-        $json = new LocationCursorData($this->search, $this->viewer->text(), $cursor)->toJson();
-
-        return rtrim(strtr(base64_encode($json), '+/', '-_'), '=');
+        return LocationCursorData::from([
+            's' => $this->search,
+            'v' => $this->viewer->text(),
+            'c' => $cursor,
+            'a' => $this->isAcrossProjects,
+        ])->encode();
     }
 
     /**
      * The directory's cursor the wrapped one carries, when it was made for this search and viewer; none otherwise.
      */
-    private static function unwrap(string $wrapped, string $search, ActorReference $viewer): string|null
-    {
+    private static function unwrap(
+        string $wrapped,
+        string $search,
+        ActorReference $viewer,
+        bool $isAcrossProjects,
+    ): string|null {
         if ($wrapped === '' || strlen($wrapped) > self::CURSOR_MAXIMUM) {
             return null;
         }
 
-        try {
-            $cursor = LocationCursorData::from(
-                json_decode((string) base64_decode(strtr($wrapped, '-_', '+/'), true), true, 3, JSON_THROW_ON_ERROR),
-            );
-        } catch (JsonException|CannotCreateData|TypeError) {
-            return null;
-        }
+        $cursor = LocationCursorData::decode($wrapped);
 
-        if ($cursor->isBoundTo($search, $viewer->text())) {
+        if ($cursor?->isBoundTo($search, $viewer->text(), $isAcrossProjects)) {
             return $cursor->cursor;
         }
 

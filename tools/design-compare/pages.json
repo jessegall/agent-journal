@@ -86,6 +86,9 @@
     "rules.list": {
         "noDesign": "The design draws no Rules page yet."
     },
+    "connections.projects": {
+        "noDesign": "The design draws no Projects page yet."
+    },
     "connections.integrations": {
         "views": [
             "integrations"

@@ -7,14 +7,17 @@ namespace App\Agents\Commands\SwitchAgentDriver;
 use App\Agents\Commands\InterruptAgent\InterruptAgentCommand;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Drivers\Contracts\DriverCatalogue;
+use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Exceptions\DriverSwitchStale;
 use App\Agents\Values\DriverSwitchReceipt;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentProjectChange;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
 use App\Models\Drivers\DriverSwitch;
+use App\Sessions\AgentSessions;
 use App\Sessions\Contracts\ProfileSelections;
 use App\Sessions\Contracts\StartPreflight;
 use Generator;
@@ -26,16 +29,17 @@ final readonly class SwitchAgentDriverHandler implements CommandHandler
         private ProfileSelections $profiles,
         private StartPreflight $preflight,
         private DriverCatalogue $drivers,
+        private AgentSessions $sessions,
     ) {}
 
     /**
-     * @throws DriverSwitchStale
-     */
-    /**
      * @return Generator<int, StopAgentCommand|InterruptAgentCommand, mixed, DriverSwitchReceipt>
+     *
+     * @throws DriverSwitchStale
      */
     public function handle(SwitchAgentDriverCommand $command): Generator
     {
+        $this->sessions->holdChangeLock($command->agentId);
         $existing = DriverSwitch::findForRequest($command->requestId);
 
         if ($existing !== null) {
@@ -77,8 +81,7 @@ final readonly class SwitchAgentDriverHandler implements CommandHandler
 
     /**
      * Ends the current turn first when the owner chose not to wait for it, so the switch starts at once.
-     */
-    /**
+     *
      * @return Generator<int, InterruptAgentCommand, mixed, void>
      */
     private function stopTurn(SwitchAgentDriverCommand $command): Generator
@@ -95,6 +98,10 @@ final readonly class SwitchAgentDriverHandler implements CommandHandler
      */
     private function assertCurrent(Agent $agent, SwitchAgentDriverCommand $command): void
     {
+        if (AgentProjectChange::findOpenOf($agent->id) !== null) {
+            throw AgentProjectChangeRefused::pending($agent->id);
+        }
+
         $runtime = AgentRuntime::findForSession($command->expectedSessionId);
         $generation = $runtime === null ? 0 : $runtime->process_generation;
 

@@ -4,38 +4,36 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Hooks;
 
-use App\Agents\Drivers\Contracts\DriverCatalogue;
+use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Enums\ConversationModeType;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentStackRow;
-use App\Models\Sessions\SessionRequest;
+use App\Models\Drivers\DriverConversation;
+use App\Models\Sessions\SessionPolicy;
 use App\Sessions\AgentSessions;
 use App\Sessions\Contracts\StartTransaction;
 use App\Sessions\Enums\StartOriginType;
 use App\Sessions\States\Support\SessionStateLifecycle;
+use App\Sessions\Values\FrozenWorkspace;
 use App\Sessions\Values\StartPolicy;
 use App\Stacks\Exceptions\StateTransferUnknown;
 use App\Stacks\References\SubjectReference;
 use App\Stacks\StateTypes;
-use App\Support\ActorReference;
-use App\Support\RecordIdentity;
 use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecords;
-use App\Values\ModelSelection;
-use App\Values\SelectedDriver;
 use App\Values\StackTarget;
 use App\Values\StartRequest;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
-use PhpOption\None;
 use Tests\Fixtures\Agents\TestSelections;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TimeLimits\TimeLimit;
+use Tests\Support\WithActiveAccount;
 use Tests\TestCase;
 
 /**
@@ -48,6 +46,7 @@ use Tests\TestCase;
 final class ContinueStackTest extends TestCase
 {
     use RefreshHookDatabase;
+    use WithActiveAccount;
 
     /**
      * The domains this test uses beside core.
@@ -64,6 +63,34 @@ final class ContinueStackTest extends TestCase
         $continued = $this->nextSession($old, ConversationModeType::Resume);
 
         $this->assertSame(['core.ready', 'core.profile', 'core.closing_words', 'tasks.work'], $this->typeKeysOf($continued));
+    }
+
+    public function test_the_start_command_carries_the_chosen_conversations_durable_frames(): void
+    {
+        $this->journal->owner()->showDriverArrangements();
+        $this->chooseActiveAccounts();
+        $old = $this->closedStackWith(['tasks.work']);
+        $policy = StartPolicy::withoutProfile(TestSelections::onHost());
+        $conversation = $old->session->currentConversation()->firstOrFail();
+        $old->session->endAt(CarbonImmutable::now());
+
+        $answer = $this->journal->asOwner(new StartAgentCommand(new StartRequest(
+            TestSelections::requestId(),
+            $old->agent->id,
+            TestSelections::of(),
+            StartOriginType::OwnerRequest,
+            null,
+            null,
+            ConversationModeType::Resume,
+            null,
+            $policy,
+            DriverType::Headless,
+            conversationTarget: $conversation->native_id,
+            conversationId: $conversation->id,
+        )));
+
+        $resumed = AgentSession::query()->findOrFail($answer->sessionId);
+        $this->assertContains('tasks.work', $this->typeKeysOf($resumed));
     }
 
     public function test_a_new_conversation_starts_with_the_bottom_alone(): void
@@ -91,6 +118,8 @@ final class ContinueStackTest extends TestCase
     {
         $start = $this->journal->signedStart('Writer', 'writing-helper');
         $start->openStack($this->app);
+        SessionPolicy::create($start->session, FrozenWorkspace::ofAgent($start->agent), StartPolicy::mainOnHost());
+        $start->session->enterConversation(DriverConversation::create($start->session, 'settings', 'native-thread', null));
         $row = AgentStackRow::query()->withoutGlobalScopes()->where('session_id', $start->session->id)->sole();
         $frames = [$row->frames->all()[0]];
 
@@ -116,35 +145,11 @@ final class ContinueStackTest extends TestCase
     {
         $session = $this->app->make(AgentSessions::class)
             ->start($old->agent, TestSelections::of(), TestSelections::requestId());
-        $request = new StartRequest(
-            TestSelections::requestId(),
-            $old->agent->id,
-            SelectedDriver::resolve(
-                'claude-code',
-                ModelSelection::named('claude-opus-5-5'),
-                null,
-                null,
-                null,
-                $this->app->make(DriverCatalogue::class)
-            ),
-            StartOriginType::OwnerRequest,
-            new RecordIdentity('helpers.helper-job', '01m7wgahp0n7766x1e1ta8ehew'),
-            null,
-            $mode,
-            null,
-            StartPolicy::withoutProfile(TestSelections::onHost()),
-            driverType: DriverType::Headless,
-        );
-        SessionRequest::create(
-            $request,
-            TestSelections::pinOf($request),
-            ActorReference::system(),
-            None::create(),
-        )->startedAs($session);
+        $conversationId = $mode === ConversationModeType::Resume ? $old->session->current_conversation_id : null;
         $target = new StackTarget($old->agent->id, $session->id);
         $this->app->make(StartTransaction::class)->runForSession(
             $session->id,
-            fn () => $this->app->make(SessionStateLifecycle::class)->open($target),
+            fn () => $this->app->make(SessionStateLifecycle::class)->open($target, $conversationId),
         );
 
         return $session;

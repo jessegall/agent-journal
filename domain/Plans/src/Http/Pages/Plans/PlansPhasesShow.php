@@ -30,6 +30,7 @@ final readonly class PlansPhasesShow extends PlansPage
     public function of(PlanFiltersData $filters, PhaseReaderData $phase): DeclaredLayoutData
     {
         $plan = route('plans.plan', ['plan' => $phase->planNumber], false);
+
         $reader = DetailPage::build()->title($phase->title)->finish()
             ->above(
                 LayoutPartData::build()

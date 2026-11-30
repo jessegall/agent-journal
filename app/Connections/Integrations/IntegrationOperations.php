@@ -78,6 +78,7 @@ final readonly class IntegrationOperations
         }
 
         $input = OperationInput::check($action, $given);
+
         $read = fn (string $token, IntegrationPolicy $approved) => array_map(
             fn (JsonAnswer $item) => $this->outputsOf($action, $item),
             $this->answerOf($approved, $action, $input, $token)->items(self::LIST_LIMIT, $operation),
@@ -121,6 +122,7 @@ final readonly class IntegrationOperations
         $request = $this->transport->pinned($recipient)->withToken($token)->acceptJson();
         $request = $request->timeout(self::TIMEOUT_SECONDS);
         $body = $input->fill($action->body === [] ? $input->values : $action->body);
+
         $response = $action->method === ActionMethod::Get
             ? $request->get($recipient->url(), $body)
             : $request->post($recipient->url(), $body);

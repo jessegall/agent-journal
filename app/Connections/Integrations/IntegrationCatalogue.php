@@ -30,6 +30,7 @@ final readonly class IntegrationCatalogue
     public function forOwner(ActorReference $owner, string $cursor): IntegrationCatalogueData
     {
         $registered = IntegrationApplication::resolveRegisteredProvidersOf($owner);
+
         $services = array_map(
             fn (IntegrationModule $module) => IntegrationServiceData::forOwner(
                 $module,
@@ -38,6 +39,7 @@ final readonly class IntegrationCatalogue
             ),
             $this->registry->all(),
         );
+
         $accounts = IntegrationAccount::findPageOf($owner, $cursor === '' ? null : $cursor);
         $open = ConnectAttempt::findOpenOf($owner, CarbonImmutable::now());
 

@@ -23,12 +23,14 @@ const emit = defineEmits<{ switchDriver: []; sessionEnded: [] }>();
 
 const name = computed(() => (props.agent.isMain ? `${props.agent.name} · main` : props.agent.name));
 // The model and effort in quiet text; an agent with no session names none.
-// Where the next session starts, from the workspace the agent was made with: it stays the same on every turn request.
+// Where the next session starts.
 const workspaceLine = computed(() => {
   const workspace = props.agent.workspace;
 
   if (!workspace) {
-    return "";
+    return props.agent.scratchFolderDescription
+      ? `No project · ${props.agent.scratchFolderDescription}`
+      : "No project";
   }
 
   const files = workspace.mode === "worktree" ? `Git worktree ${workspace.branch ?? ""}`.trim() : "the files directly";
@@ -42,27 +44,33 @@ const settings = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-7 items-center gap-2" data-agent-row>
-    <div class="min-w-0 flex-1">
-      <RunningCommand :agent="agent" :inbox-id="inboxId" :seed="seed" />
-    </div>
-    <AgentSessionActions :key="`${agent.id}-${agent.sessionGeneration}`" :agent="agent" />
-    <AgentMenu :agent="agent" @switch-driver="emit('switchDriver')" @ended="emit('sessionEnded')">
-      <template #trigger>
-        <span class="flex min-w-0 items-center gap-[7px]" :data-agent-chip="agent.id">
-          <Avatar :participant="{ kind: 'agent', driver: agent.sessionDriver ?? '' }" />
-          <span class="min-w-0 truncate text-small font-medium text-text">{{ name }}</span>
-          <template v-if="settings !== ''">
-            <span class="text-meta whitespace-nowrap text-text-4 @max-[560px]:hidden" data-agent-settings>{{
-              settings
-            }}</span>
-          </template>
-          <template v-if="workspaceLine !== ''">
-            <span class="text-meta truncate text-text-4 @max-[700px]:hidden" data-agent-workspace>{{ workspaceLine }}</span>
-          </template>
-          <Icon name="caret" :size="13" class="rotate-180 text-text-3" />
-        </span>
-      </template>
-    </AgentMenu>
+<div class="flex min-h-7 items-center gap-2" data-agent-row>
+  <div class="min-w-0 flex-1">
+    <RunningCommand :agent="agent" :inbox-id="inboxId" :seed="seed" />
   </div>
+  <AgentSessionActions :key="`${agent.id}-${agent.sessionGeneration}`" :agent="agent" />
+  <AgentMenu :agent="agent" @switch-driver="emit('switchDriver')" @ended="emit('sessionEnded')">
+    <template #trigger>
+      <span class="flex min-w-0 items-center gap-[7px]" :data-agent-chip="agent.id">
+        <Avatar :participant="{ kind: 'agent', driver: agent.sessionDriver ?? '' }" />
+        <span class="min-w-0 truncate text-small font-medium text-text">{{ name }}</span>
+        <template v-if="settings !== ''">
+          <span class="text-meta whitespace-nowrap text-text-4 @max-[560px]:hidden" data-agent-settings>{{
+            settings
+            }}</span>
+        </template>
+        <template v-if="workspaceLine !== ''">
+          <span class="text-meta truncate text-text-4 @max-[700px]:hidden" data-agent-workspace>{{ workspaceLine }}</span>
+        </template>
+        <template v-if="agent.waitingProjectLine || agent.failedProjectReason">
+          <span
+            class="text-meta truncate text-text-3 @max-[700px]:hidden"
+            data-agent-project-change
+          >{{ agent.waitingProjectLine || agent.failedProjectReason }}</span>
+        </template>
+        <Icon name="caret" :size="13" class="rotate-180 text-text-3" />
+      </span>
+    </template>
+  </AgentMenu>
+</div>
 </template>

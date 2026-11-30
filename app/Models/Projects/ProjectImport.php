@@ -4,23 +4,28 @@ declare(strict_types=1);
 
 namespace App\Models\Projects;
 
+use App\Agents\Enums\ExecutionModeType;
 use App\Concerns\BoundedReads;
 use App\Concerns\Linkable;
 use App\Concerns\OrdersById;
 use App\Events\Connections\ProjectImportCloneStarted;
 use App\Events\Connections\ProjectImportFinished;
 use App\Events\Connections\ProjectImportRequested;
+use App\Exceptions\StartRefused;
 use App\Models\Support\JournalModel;
 use App\Models\Support\ProjectMembership;
 use App\Projects\Enums\ProjectImportStatus;
 use App\Projects\Exceptions\ProjectImportRefused;
+use App\Projects\Values\StartPlace;
 use App\Records\Contracts\ReadableModel;
 use App\Support\ActorReference;
+use App\Support\TextSearch;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 /**
@@ -43,6 +48,9 @@ use Illuminate\Support\Str;
  * @property string|null $environment_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read Host $host
+ * @property-read Project|null $project
+ * @property-read Environment|null $environment
  *
  * @mixin \Eloquent
  */
@@ -161,6 +169,11 @@ final class ProjectImport extends JournalModel implements ReadableModel
         return $this->status === ProjectImportStatus::Ready;
     }
 
+    public function canRunOnVolumeHost(): bool
+    {
+        return $this->hostCanRun($this->host, ExecutionModeType::RequiredContainer);
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -180,6 +193,16 @@ final class ProjectImport extends JournalModel implements ReadableModel
     {
         if ($this->repository !== $repository || $this->host_id !== $hostId) {
             throw ProjectImportRefused::keyReused($requestKey);
+        }
+    }
+
+    /**
+     * @throws StartRefused
+     */
+    private function assertReadyForStart(ExecutionModeType $placement): void
+    {
+        if (! $this->hostCanRun($this->host, $placement)) {
+            throw StartRefused::importHostUnavailable();
         }
     }
 
@@ -221,7 +244,50 @@ final class ProjectImport extends JournalModel implements ReadableModel
         return Container::getInstance()->make('config')->string('journal.agents.installation_name');
     }
 
+    public function hostCanRun(Host $host, ExecutionModeType $placement): bool
+    {
+        return $host->id === $this->host_id
+            && $host->arrangement->isContained()
+            && ! $host->isRevoked()
+            && $host->isReachable()
+            && $host->runsPlacement($placement);
+    }
+
+    /**
+     * @return BelongsTo<Host, $this>
+     */
+    public function host(): BelongsTo
+    {
+        return $this->belongsTo(Host::class);
+    }
+
+    /**
+     * @return BelongsTo<Environment, $this>
+     */
+    public function environment(): BelongsTo
+    {
+        return $this->belongsTo(Environment::class);
+    }
+
     // ----------[ Queries ]----------
+
+    /**
+     * @return CursorPaginator<int, self>
+     */
+    public static function findStartLocationsAfter(
+        string $search,
+        string|null $projectId,
+        int $limit,
+        string|null $cursor,
+    ): CursorPaginator {
+        return self::query()
+            ->ready()
+            ->publishedIn($projectId)
+            ->searchLabels($search)
+            ->with(['project', 'environment', 'host'])
+            ->byStartLabel()
+            ->cursorPaginate($limit, cursor: $cursor);
+    }
 
     public static function findLockedById(string $id): self
     {
@@ -241,7 +307,24 @@ final class ProjectImport extends JournalModel implements ReadableModel
      */
     public static function findReadyById(string $id): self|null
     {
-        return self::query()->whereKey($id)->ready()->first();
+        return self::query()->whereKey($id)->ready()->with('host')->first();
+    }
+
+    public static function findWithHost(string $id): self|null
+    {
+        return self::query()->with('host')->find($id);
+    }
+
+    public static function resolveImportStart(string $id, ExecutionModeType $placement): StartPlace
+    {
+        $import = self::query()->whereKey($id)->ready()->with('host')
+            ->firstOr(StartRefused::throwing()->importHostUnavailable());
+
+        $import->assertReadyForStart($placement);
+
+        $host = $import->host;
+
+        return new StartPlace($host->id, $host->startFolder());
     }
 
     /**
@@ -297,9 +380,46 @@ final class ProjectImport extends JournalModel implements ReadableModel
      * @param  Builder<self>  $query
      */
     #[Scope]
+    protected function publishedIn(Builder $query, string|null $projectId): void
+    {
+        $query->whereNotNull('project_id')->whereNotNull('environment_id');
+        $query->when($projectId !== null, fn (Builder $named) => $named->where('project_id', $projectId));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function byStartLabel(Builder $query): void
+    {
+        $query->orderBy('label')->orderBy('id');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
     protected function underRequestKey(Builder $query, string $requestKey): void
     {
         $query->where('request_key', $requestKey);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function searchLabels(Builder $query, string $search): void
+    {
+        if (trim($search) === '') {
+            return;
+        }
+
+        $pattern = '%'.TextSearch::literal($search).'%';
+
+        $query->where(fn (Builder $labels) => $labels
+            ->whereLike('label', $pattern, caseSensitive: false)
+            ->orWhereRelation('project', 'label', 'ilike', $pattern)
+            ->orWhereRelation('environment', 'label', 'ilike', $pattern));
     }
 
     /**

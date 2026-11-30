@@ -6,8 +6,13 @@ namespace Tests\Machinery\Processes;
 
 use App\Access\Contracts\ShellAdmission;
 use App\Access\Values\Admission;
+use App\CommandRules\Enums\AdmissionRefusalCode;
+use App\Models\CommandRules\CommandRequest;
 use App\Models\Runs\PartRun;
+use App\Models\Runs\ProcessRun;
 use App\Processes\Enums\ShellDialect;
+use App\Projects\Values\NoProject;
+use App\Values\AdmissionRefusal;
 use App\Values\ExecutionContext;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Fixtures\Agents\TestStart;
@@ -72,6 +77,27 @@ final class RunnerCapabilityTest extends TestCase
         $this->artisan('process:run', ['--admission' => $admission->runId()])->assertExitCode(0);
 
         $this->assertSame($parts, PartRun::query()->where('process_run_id', $admission->runId())->count());
+    }
+
+    public function test_no_project_allows_known_container_commands_and_never_records_a_run(): void
+    {
+        $start = $this->journal->signedStart('Independent', project: new NoProject());
+        $start->startRequest($this->app);
+        $context = ExecutionContext::inFolder($this->folder);
+        $admission = $this->app->make(ShellAdmission::class);
+
+        $this->assertNull($admission->judge('git status', ShellDialect::Bash, $context));
+        $unknown = $admission->judge('acme publish', ShellDialect::Bash, $context);
+        $this->assertInstanceOf(AdmissionRefusal::class, $unknown);
+        $this->assertSame('core.shell.needs_project', $unknown->reason->key);
+        $this->assertNull($unknown->requestId);
+
+        $host = $admission->admit('git status', ShellDialect::Bash, $context, 'unassigned-agent')->decision;
+        $this->assertInstanceOf(AdmissionRefusal::class, $host);
+        $this->assertSame(AdmissionRefusalCode::RunnerUnavailable, $host->code);
+        $this->assertSame('core.shell.no_project_on_host', $host->reason->key);
+        $this->assertSame(0, ProcessRun::query()->withoutGlobalScopes()->count());
+        $this->assertSame(0, CommandRequest::query()->withoutGlobalScopes()->count());
     }
 
     private function admit(string $line): Admission

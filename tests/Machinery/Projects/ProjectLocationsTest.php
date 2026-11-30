@@ -8,15 +8,19 @@ use App\Agents\Enums\ExecutionModeType;
 use App\Models\Projects\Environment;
 use App\Models\Projects\Host;
 use App\Models\Projects\ProjectBinding;
+use App\Models\Projects\ProjectImport;
+use App\Projects\Commands\FinishProjectImport\FinishProjectImportCommand;
 use App\Projects\Data\ProjectLocationData;
 use App\Projects\Enums\ArrangementType;
 use App\Projects\Enums\LocationRefusal;
+use App\Projects\Enums\ProjectCloneResult;
 use App\Projects\Enums\ProjectSourceType;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectLocationRefused;
 use App\Projects\ProjectDirectory;
 use App\Projects\Values\BindingFolder;
 use App\Projects\Values\ProjectWorkspace;
+use App\Support\ActorReference;
 use App\Values\BindingDocker;
 use App\Values\PresenceReport;
 use Carbon\CarbonImmutable;
@@ -120,6 +124,26 @@ final class ProjectLocationsTest extends TestCase
             LocationRefusal::Unavailable,
             fn () => $this->directory->workspaceFor($other->id, ProjectSourceType::Binding, WorkspaceMode::Direct),
         );
+    }
+
+    public function test_the_owner_can_find_a_ready_import_from_another_project(): void
+    {
+        $this->readyBinding('Shop', 'Owner laptop');
+        $host = $this->journal->enrolledHost();
+        $import = ProjectImport::create(
+            ActorReference::forUser($this->journal->ownerUser()->id),
+            'picker-import',
+            'https://github.com/acme/catalog.git',
+            $host->hostId,
+        );
+        $this->journal->asSystem(new FinishProjectImportCommand($import->id, 1, ProjectCloneResult::Published));
+        $this->journal->selectProject('Shop');
+
+        $this->assertSame([], $this->directory->locations('catalog', null)->locations);
+        $location = $this->directory->ownerLocations('catalog', null)->locations[0];
+        $this->assertSame($import->id, $location->sourceId);
+        $this->assertSame(ProjectSourceType::Import, $location->sourceType);
+        $this->assertSame(WorkspaceMode::cases(), $location->modes);
     }
 
     public function test_a_start_names_its_folder_exactly_and_the_installation_by_its_environment(): void

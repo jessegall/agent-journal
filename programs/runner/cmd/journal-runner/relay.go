@@ -170,6 +170,7 @@ func (binder bindingRelay) serveInstructions(
 	started, err := startHostProtocol(ctx, journal, binder.binding.Enrollment, folder, names, containers,
 		binder.release, hostProtocolOptions{
 			Protocol: hostapi.RelayProtocolVersion, Reads: &reads, Upgrade: &upgrade, Idle: binder.idle, Allowed: allowed,
+			StartRoots: []string{binder.binding.CanonicalRoot},
 		})
 	if err != nil {
 		return nil, err

@@ -46,12 +46,24 @@ final readonly class RelativeWorkspacePath
             $environmentId,
             $agentId,
         ] as $id) {
-            if (preg_match('/^[A-Za-z0-9]+$/', $id) !== 1) {
-                throw WorkspacePathRefused::leaving($id);
-            }
+            self::assertId($id);
         }
 
         return self::ofRegistration(self::WORKTREES_FOLDER."/{$environmentId}/{$agentId}");
+    }
+
+    public static function agentScratch(string $agentId): self
+    {
+        self::assertId($agentId);
+
+        return self::ofRegistration(".journal/agents/{$agentId}/files");
+    }
+
+    private static function assertId(string $id): void
+    {
+        if (preg_match('/^[A-Za-z0-9]+$/', $id) !== 1) {
+            throw WorkspacePathRefused::leaving($id);
+        }
     }
 
     /**

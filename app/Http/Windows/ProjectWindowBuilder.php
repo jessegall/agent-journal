@@ -38,6 +38,7 @@ final readonly class ProjectWindowBuilder implements WindowBuilder
         }
 
         $binding = $selection->get();
+        $pane->projectId($binding->project_id);
 
         if ($binding->readinessAt(CarbonImmutable::now()) !== BindingReadiness::Ready) {
             return $pane->status(ProjectWindowStatus::Offline)->items([])->finish();
@@ -57,10 +58,6 @@ final readonly class ProjectWindowBuilder implements WindowBuilder
             'name' => $entry->name,
             'isFolder' => $entry->isFolder,
             'size' => $entry->size,
-            'isOpen' => false,
-            'isLoading' => false,
-            'isFailed' => false,
-            'children' => [],
         ]);
     }
 }

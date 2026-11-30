@@ -6,6 +6,7 @@ namespace App\Projects;
 
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDestination as ProjectDestinationContract;
+use App\Projects\Exceptions\ProjectNotChosen;
 use App\Values\ProjectOwner;
 use PhpOption\Option;
 
@@ -18,11 +19,27 @@ final readonly class ProjectDestination implements ProjectDestinationContract
 
     public function projectFor(Option $chosen): string
     {
-        return $chosen->getOrCall(fn () => $this->projects->selection()->projectId());
+        $selection = $this->projects->selection();
+
+        if ($selection->isForUnassignedAgent()) {
+            throw ProjectNotChosen::forAgentWithoutProject();
+        }
+
+        return $chosen->getOrCall($selection->projectId(...));
     }
 
     public function ownerFor(Option $chosen): ProjectOwner
     {
-        return ProjectOwner::fromKey($this->projectFor($chosen));
+        if ($chosen->isDefined()) {
+            return ProjectOwner::fromKey($chosen->get());
+        }
+
+        $selection = $this->projects->selection();
+
+        if ($selection->isForUnassignedAgent()) {
+            return ProjectOwner::global();
+        }
+
+        return ProjectOwner::ofProject($selection->projectId());
     }
 }
