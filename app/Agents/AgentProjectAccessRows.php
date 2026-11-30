@@ -64,13 +64,14 @@ final readonly class AgentProjectAccessRows
         AgentProjectGrant|null $grant,
         AgentProjectChange|null $change,
     ): AgentProjectAccessData {
-        $edit = $change?->edit();
+        $edit = $change?->edit;
+        $effective = ProjectAccessSetting::ofGrant($grant);
 
         return AgentProjectAccessData::from([
             'projectId' => $projectId,
             'project' => $label,
-            'desired' => $edit === null ? ProjectAccessSetting::ofGrant($grant) : $edit->setting,
-            'effective' => ProjectAccessSetting::ofGrant($grant),
+            'desired' => $edit === null ? $effective : $edit->setting,
+            'effective' => $effective,
             'status' => self::status($grant, $change),
             'place' => self::place($edit, $grant),
             'failureReason' => $change?->failure_reason,
@@ -87,7 +88,7 @@ final readonly class AgentProjectAccessRows
             return ProjectAccessStatus::Failed;
         }
 
-        return $change->edit()->reduces($grant) ? ProjectAccessStatus::Stopping : ProjectAccessStatus::Pending;
+        return $change->edit->reduces($grant) ? ProjectAccessStatus::Stopping : ProjectAccessStatus::Pending;
     }
 
     private static function place(ProjectAccessEdit|null $edit, AgentProjectGrant|null $grant): string|null
