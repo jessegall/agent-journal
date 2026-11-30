@@ -7,7 +7,6 @@ namespace Tests\Unit\Ui;
 use App\Connections\Layout\LayoutBodyData;
 use App\Http\Components\Body\LayoutBody;
 use App\Http\Components\Component\Component;
-use App\Http\Components\Component\ComponentTree;
 use App\Http\Components\Notice\Enums\NoticeStyle;
 use App\Http\Components\Notice\LayoutNotice;
 use App\Http\Components\Publication\PublicationPage;
@@ -15,8 +14,6 @@ use App\Http\Components\Publication\PublicationTab;
 use App\Http\Components\Tabs\Tabs;
 use App\Http\Components\Text\Enums\TextStyle;
 use App\Http\Components\Text\LayoutText;
-use App\Http\Pages\Terminals\Partials\AgentTerminalPart;
-use App\Terminals\Data\TerminalWindowData;
 use Tests\TestCase;
 
 /**
@@ -65,19 +62,6 @@ final class PublicationPageTest extends TestCase
         $this->assertInstanceOf(LayoutBodyData::class, $body->body);
         $this->assertStringContainsString('<strong>bold</strong>', $body->body->html);
         $this->assertStringNotContainsString('<script>', $body->body->html);
-    }
-
-    public function test_a_native_part_carries_its_component_and_typed_props(): void
-    {
-        $part = AgentTerminalPart::from([
-            'key' => 'terminal-mount',
-            'props' => ['agentId' => 'terminal-agent'],
-        ]);
-
-        $this->assertSame(1, new ComponentTree()->total($part, 'root'));
-        $this->assertSame('web:web/pages/web/AgentTerminalPart', $part->renderer);
-        $this->assertInstanceOf(TerminalWindowData::class, $part->props);
-        $this->assertSame('terminal-agent', $part->props->agentId);
     }
 
     private function page(): PublicationPage

@@ -50,6 +50,7 @@ use App\Http\Controllers\Terminal\SubmitPrivateInputController;
 use App\Http\Controllers\Terminal\TakeTerminalControlController;
 use App\Http\Controllers\Terminal\TerminalControlReceiptController;
 use App\Http\Controllers\Terminal\TerminalFrameController;
+use App\Http\Controllers\Terminal\TerminalPageController;
 use App\Http\Loaders\Agents\StartPreviewLoader;
 use App\Http\Loaders\Drafts\DraftQuestionsLoader;
 use App\Http\Loaders\Drafts\DraftRecordLoader;
@@ -61,9 +62,6 @@ use App\Http\Pages\Home\Partials\HomeDeskPart;
 use App\Http\Pages\Home\Show as HomePageData;
 use App\Http\Pages\Home\ShowBuilder as HomePageBuilder;
 use App\Http\Pages\Records\Partials\ReadReceipt;
-use App\Http\Pages\Terminals\Partials\AgentTerminalPart;
-use App\Http\Pages\Terminals\Show as TerminalPageData;
-use App\Http\Pages\Terminals\ShowBuilder as TerminalPageBuilder;
 use App\Http\Windows\ActivityWindow;
 use App\Http\Windows\ActivityWindowBuilder;
 use App\Messages\Data\DraftQuestionsData;
@@ -159,7 +157,6 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
     {
         return [
             ActivityFeedPart::class,
-            AgentTerminalPart::class,
             HomeDeskPart::class,
             ReadReceipt::class,
         ];
@@ -248,9 +245,7 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
                 ->key('terminal')
                 ->title('Terminal')
                 ->icon(Icon::Activity)
-                ->pageType(TerminalPageData::class)
-                ->pageBuilder(TerminalPageBuilder::class)
-                ->declaredLayout()
+                ->controller(TerminalPageController::class)
                 ->finish()
                 ->at('agents/{agent}/terminal')
                 ->actions(fn (PageActions $actions) => $actions

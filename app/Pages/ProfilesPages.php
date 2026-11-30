@@ -38,6 +38,7 @@ use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Declarations\PageLoaders;
 use App\Http\Controllers\AccountsController;
+use App\Http\Controllers\AccountStartController;
 use App\Http\Controllers\CancelSignInController;
 use App\Http\Controllers\DismissAccountNoticeController;
 use App\Http\Controllers\ProfilesController;
@@ -53,8 +54,6 @@ use App\Http\Controllers\StartSignInController;
 use App\Http\Controllers\SubmitSignInCodeController;
 use App\Http\Loaders\Accounts\StartAccountsLoader;
 use App\Http\Loaders\Profiles\SignInReceiptLoader;
-use App\Http\Pages\Accounts\Start as StartAccountPageData;
-use App\Http\Pages\Accounts\StartBuilder as StartAccountPageBuilder;
 use App\Http\Pages\Resolvers\AccountNoticesSection;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
@@ -129,9 +128,7 @@ final class ProfilesPages implements NavigationProvider, PageProvider, SectionPr
                 ->key('account-start')
                 ->title('Account of a start')
                 ->icon(Icon::Accounts)
-                ->pageType(StartAccountPageData::class)
-                ->pageBuilder(StartAccountPageBuilder::class)
-                ->declaredLayout()
+                ->controller(AccountStartController::class)
                 ->finish()
                 ->at('starts/{session}')
                 ->visibleWhen(AccountOwnerCheck::class),

@@ -18,6 +18,7 @@ A private repository needs a connected account:
 A sample run: it shows what the command does and gives no result.
 Access
 Account
+Account of a start
 Accounts
 Activate this bundle
 Activity
@@ -176,6 +177,7 @@ Edit
 Effort for new starts
 Email
 End session
+Ended
 Enter adds it to this pane · drag a row to place it
 Enter opens it floating · drag a row onto Home to dock it
 Enter this code there when it asks.
@@ -558,12 +560,14 @@ Start
 Start again
 Start choices
 Start refused
+Started
 Starting
 Starting the new session
 State
 Status
 Status unknown
 Status: {{ part.lifecycle }}, ended by {{ part.end }}
+Still running
 Still to do: {{ data.steps.join('; ') }}
 Stop
 Stop failed{{ reason ? `: ${reason}` : "" }}
@@ -580,6 +584,7 @@ Switched
 Switching
 System
 Take control
+Terminal
 Terminal access
 Terminal access ({{ signIns.length }})
 Terminal controls
