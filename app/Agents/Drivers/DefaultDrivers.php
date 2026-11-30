@@ -62,16 +62,15 @@ final readonly class DefaultDrivers
                 'images/drivers/claude-code.svg',
                 MarkTone::Own,
                 SignInCodeDirection::PasteBack,
+                [],
             ),
 
-            // Codex scopes its hooks per installation, not per thread, so a connected folder cannot run it isolated
-            // yet.
             new DriverFamily(
                 self::CODEX,
                 'Codex',
                 ProviderKey::from('openai'),
                 'codex',
-                false,
+                true,
                 ['gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'gpt-6.2-astra'],
                 ['low', 'medium', 'high', 'high'],
                 'medium',
@@ -79,6 +78,7 @@ final readonly class DefaultDrivers
                 'images/drivers/codex.svg',
                 MarkTone::CurrentColor,
                 SignInCodeDirection::Outgoing,
+                ['codex-code-mode-host'],
             ),
         ];
     }

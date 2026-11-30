@@ -36,6 +36,7 @@ use App\Agents\Drivers\Codex\CodexChangeEffort;
 use App\Agents\Drivers\Codex\CodexFileCredentialStore;
 use App\Agents\Drivers\Codex\CodexHome;
 use App\Agents\Drivers\Codex\CodexHomeFiles;
+use App\Agents\Drivers\Codex\CodexKeptSignIn;
 use App\Agents\Drivers\Codex\CodexKeySignIn;
 use App\Agents\Drivers\Codex\CodexLayout;
 use App\Agents\Drivers\Codex\CodexModelAnswer;
@@ -156,8 +157,10 @@ final class DriversServiceProvider extends ServiceProvider
                 ConditionalPart::for(new AnyContext(), CodexHome::class),
                 ConditionalPart::for(new AnyContext(), HostHomeAndPath::class),
             )
-            ->perStart(ConditionalPart::unless(new AccountStart(), CodexHomeFiles::class))
-            ->refusedWhen(new OwnTerminalStart(), fn () => ProfileRefused::ownTerminalRefused($driver))
+            ->perStart(
+                ConditionalPart::unless(new AccountStart(), CodexHomeFiles::class),
+                ConditionalPart::for(new OwnTerminalStart(), CodexKeptSignIn::class),
+            )
             // Codex reads its sign-in only from its home, so it has none to check without an account folder.
             ->signInRefusedWhen(
                 new AccountWithoutFolder(),

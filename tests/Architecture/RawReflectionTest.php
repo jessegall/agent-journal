@@ -55,7 +55,7 @@ final class RawReflectionTest extends TestCase
         ]);
     }
 
-    public function test_a_wrapper_file_uses_native_reflection_without_exposing_it_in_a_public_signature(): void
+    public function test_a_wrapper_file_uses_native_reflection_and_keeps_it_out_of_its_public_signature(): void
     {
         $scan = new RawReflectionScan(['tests/Fixtures/RawReflection/RawReflectionWrapper.php']);
 

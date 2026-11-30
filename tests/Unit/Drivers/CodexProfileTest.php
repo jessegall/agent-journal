@@ -10,6 +10,7 @@ use App\Agents\Drivers\DefaultDrivers;
 use App\Agents\Drivers\Enums\ExecutablePlace;
 use App\Agents\Drivers\Setup\DriverProfile;
 use App\Agents\Exceptions\BuildNotPinned;
+use App\Agents\Values\JournalServer;
 use App\Files\Contracts\Files;
 use App\Hosts\Protocol\HostProcessType;
 use App\Sessions\Enums\TransportProfileType;
@@ -48,6 +49,39 @@ final class CodexProfileTest extends TestCase
                 array_last($this->profile()->startPlan($first)->argv),
                 array_slice($this->profile()->startPlan($later)->argv, 0, 5),
                 array_last($this->profile()->startPlan($later)->argv),
+            ],
+        );
+    }
+
+    public function test_a_headless_turn_on_an_account_outside_a_container_names_the_journals_server(): void
+    {
+        $account = new DriverAccount(
+            new AccountStartRecipe(
+                environment: [],
+                emptyFolderVariables: [],
+                removedVariables: [],
+                startFlags: [],
+                accountSettings: [],
+                driverVersion: '0.172.0',
+                binaryDigest: '',
+                arrangement: 'local',
+                protectionSettings: '',
+                transportProfile: TransportProfileType::Mcp,
+                readFiles: [],
+            ),
+            'start-reference',
+            new JournalServer('/journal/bin/php', '/journal/bin/journal-mcp'),
+        );
+        $start = new DriverStart(self::CONVERSATION, HostProcessType::Pipe, '/work', 'Run: ls.', false, self::MODEL, self::EFFORT, account: $account);
+
+        $argv = $this->profile()->startPlan($start)->argv;
+
+        $this->journal->assertResult(
+            [true, true, true],
+            [
+                in_array('mcp_servers.journal.command="/journal/bin/php"', $argv, true),
+                in_array('mcp_servers.journal.args=["/journal/bin/journal-mcp"]', $argv, true),
+                in_array('mcp_servers.journal.tool_timeout_sec=600', $argv, true),
             ],
         );
     }
@@ -127,14 +161,19 @@ final class CodexProfileTest extends TestCase
 
         $files = $this->profile()->startPlan($start)->files;
         $config = $files[1]->content;
+        // The host hashes each identity once it has filled the placeholders the hook command holds.
+        preg_match('/trusted_hash = "sha256:\{sha256:([^}]+)\}"/', $config, $hashed);
+        $identity = json_decode(base64_decode($hashed[1], true), true, flags: JSON_THROW_ON_ERROR);
+        $hooks = json_decode($files[0]->content, true, flags: JSON_THROW_ON_ERROR);
 
         $this->journal->assertResult(
-            ['hooks.json', 'config.toml', 6, true],
+            ['hooks.json', 'config.toml', 6, true, $hooks['hooks']['SessionStart'][0]['hooks'][0]['command']],
             [
                 $files[0]->name,
                 $files[1]->name,
-                substr_count($config, 'trusted_hash = "sha256:'),
+                substr_count($config, 'trusted_hash = "sha256:{sha256:'),
                 str_contains($files[0]->content, '/opt/journal/bin/hook codex'),
+                $identity['hooks'][0]['command'],
             ],
         );
     }

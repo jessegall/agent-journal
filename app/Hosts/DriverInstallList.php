@@ -40,6 +40,7 @@ final readonly class DriverInstallList
             $profile->build(),
             array_slice($probe, 1),
             $profile->executableHostName(),
+            $family->companions,
         );
     }
 }

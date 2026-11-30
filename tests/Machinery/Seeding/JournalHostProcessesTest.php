@@ -75,6 +75,7 @@ final class JournalHostProcessesTest extends TestCase
             'images/drivers/example.svg',
             MarkTone::CurrentColor,
             SignInCodeDirection::Outgoing,
+            [],
         );
 
         $this->journal->setUpDriverFamily($family, DefaultDrivers::CLAUDE_CODE);

@@ -177,14 +177,24 @@ start_recorded_terminal() {
 # holds for the run; the copy lives in the scratch state only and goes with it.
 provide_recorded_sign_in() {
     local binding kept
-    [ "$2" = claude-code ] || return 0
     binding=$(python3 scripts/record-project-relay.py binding "$1/project") || return 1
     kept="$1/state/$binding/kept/1"
     mkdir -p "$kept"
     chmod 700 "$1/state/$binding/kept" "$kept"
-    (umask 077 && read_held_file .credentials.json > "$kept/.credentials.json") || return 1
-    (umask 077 && read_held_file .claude.json > "$kept/.claude.json") || return 1
-    [ -s "$kept/.credentials.json" ]
+    case "$2" in
+        claude-code) lend_held_files "$kept" .credentials.json .credentials.json .claude.json ;;
+        codex) lend_held_files "$kept" auth.json auth.json ;;
+    esac
+}
+
+# Copies the named files of the first account holding the marker file into the kept folder; the first must be there.
+lend_held_files() {
+    local kept="$1" marker="$2" file
+    shift 2
+    for file in "$@"; do
+        (umask 077 && read_held_file "$marker" "$file" > "$kept/$file") || return 1
+    done
+    [ -s "$kept/$1" ]
 }
 
 # A kept scratch folder of a failed run never keeps the sign-in it was lent.
@@ -192,9 +202,9 @@ forget_recorded_sign_in() {
     rm -rf "$1"/state/*/kept
 }
 
-# A file of the first Claude Code account the journal holds with a subscription sign-in.
+# A file of the first account the journal holds whose folder has the marker file, such as Codex's auth.json.
 read_held_file() {
-    docker compose exec -T accounts sh -c 'cat "$(dirname "$(ls /srv/journal/accounts/*/.credentials.json | head -n 1)")/$0"' "$1"
+    docker compose exec -T accounts sh -c 'cat "$(dirname "$(ls /srv/journal/accounts/*/"$0" | head -n 1)")/$1"' "$1" "$2"
 }
 
 stop_recorded_project() {

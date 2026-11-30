@@ -73,6 +73,7 @@ final class ApproveDriverTest extends TestCase
                 'images/drivers/acme.svg',
                 MarkTone::CurrentColor,
                 SignInCodeDirection::Outgoing,
+                [],
             ),
         );
         $registry->register($this->acme('acme/reader', DriverType::Headless));

@@ -18,6 +18,7 @@ use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Hosts\HostInstruction;
 use App\Models\Sessions\SessionProcess;
+use App\Projects\Commands\RevokeHost\RevokeHostCommand;
 use App\Sessions\PendingStartRegistration;
 use App\Sessions\StartSessions;
 use App\Support\ActorReference;
@@ -113,6 +114,23 @@ final class CancelAccountStartsTest extends TestCase
         $this->journal->assertResult(
             [HostInstructionType::OpenProcess, HostInstructionType::Stop],
             array_map(fn (HostInstruction $instruction) => $instruction->type, $this->journal->hostInstructionsOf('terminal')),
+        );
+    }
+
+    public function test_a_revoked_host_ends_its_running_sessions_so_their_account_is_free_again(): void
+    {
+        $account = $this->account();
+        $running = $this->sessionOn($account);
+        $this->journal->enrollHost('Mac', [base_path()])
+            ->host('Mac', fn (TestEnrolledHost $mac) => $mac->openProcessForStart('terminal', $running->id))
+            ->hostProcess('terminal', fn (TestHostProcess $terminal) => $terminal
+                ->report(HostProcessReportType::Running));
+
+        $this->journal->asSystem(new RevokeHostCommand('Mac'));
+
+        $this->journal->assertResult(
+            [true, 0],
+            [$running->refresh()->hasEnded(), SessionProcess::countUnresolvedOf($account)],
         );
     }
 
