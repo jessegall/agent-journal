@@ -39,7 +39,7 @@ final class ProjectOwnedModelsTest extends TestCase
      */
     private const array UNSCOPED = [
         Agent::class => 'agent lists choose their agents with inSelection, and a call finds its own agent by id',
-        AgentProjectChange::class => 'project_id names the requested destination, so the change is read by agent',
+        AgentProjectChange::class => 'project_id names the project the owner edits, so the change is read by agent',
         ConnectionAudit::class => 'an installation row of connecting folders, shared by every project (doc 129)',
         InstallAttempt::class => 'an installation row of connecting folders, shared by every project (doc 129)',
         ProjectInvitation::class => 'an installation row of connecting folders, shared by every project (doc 129)',

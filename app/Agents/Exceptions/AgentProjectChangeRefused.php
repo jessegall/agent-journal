@@ -27,7 +27,7 @@ final class AgentProjectChangeRefused extends RuntimeException implements CodedR
 
     public static function changedSinceSeen(string $agent): self
     {
-        return new self("The project or waiting change for {$agent} changed. Reload the page and choose again.");
+        return new self("The project access of {$agent} changed since you looked. Reload it and choose again.");
     }
 
     public static function switching(string $agent): self
@@ -37,12 +37,16 @@ final class AgentProjectChangeRefused extends RuntimeException implements CodedR
 
     public static function unchanged(string $agent): self
     {
-        return new self("{$agent} already has that placement.", RefusalCode::InvalidInput);
+        return new self("{$agent} already has that access to the project.", RefusalCode::InvalidInput);
     }
 
-    public static function cancelInstead(string $agent): self
+    public static function terminal(string $agent): self
     {
-        return new self("{$agent} already has that placement. To keep it, withdraw the waiting change.");
+        return new self(
+            "{$agent} runs in a terminal on its host, with the host's own permissions, "
+            .'so it has no project access to change.',
+            RefusalCode::StateBlocked,
+        );
     }
 
     public static function pending(string $agentId): self

@@ -150,6 +150,16 @@ final class Agent extends JournalModel implements
     }
 
     /**
+     * Advances the project revision once the owner saved an edit of the agent's project access, so an edit made from
+     * an older view is refused.
+     */
+    public function reviseProjectAccess(): void
+    {
+        $this->project_revision++;
+        $this->saveAndAssert();
+    }
+
+    /**
      * Works in the grant's project from now on, in the workspace the grant names.
      */
     public function workIn(AgentProjectGrant $grant): void

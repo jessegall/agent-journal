@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Projects;
 
+use App\Agents\Enums\ProjectAccessSetting;
 use App\Http\Components\Action\LayoutAction;
 use App\Http\Components\Action\LayoutActionData;
 use App\Http\Components\Box\Enums\BoxStyle;
@@ -39,6 +40,8 @@ final readonly class ProjectsIndex extends Page
 {
     private const string CONSEQUENCES = 'A running session ends. Tasks and plans it holds in the project it leaves '
         .'are released. Its memories go with it.';
+
+    private const string ADDITION = 'It keeps its other projects. A running session gets the project once it ends.';
 
     public function __construct(private ProjectDirectory $projects) {}
 
@@ -93,12 +96,12 @@ final readonly class ProjectsIndex extends Page
         $changes = AgentProjectChange::findLatestOfAgents(array_map(fn (Agent $agent) => $agent->id, $agents));
 
         $assignedRows = array_map(fn (Agent $agent) => $this->agentRow($agent, $changes[$agent->id] ?? null)
-            ->control($this->form($agent, $changes[$agent->id] ?? null, $project))
+            ->control($this->form($agent, $project))
             ->finish(), $assigned->items());
 
         $otherRows = $place === null ? [] : array_map(
             fn (Agent $agent) => $this->agentRow($agent, $changes[$agent->id] ?? null)
-                ->control($this->form($agent, $changes[$agent->id] ?? null, $project, $place))
+                ->control($this->form($agent, $project, $place))
                 ->finish(),
             $others->items(),
         );
@@ -146,7 +149,7 @@ final readonly class ProjectsIndex extends Page
         return SettingsRow::build()
             ->key("agent-{$agent->id}")
             ->label($agent->name)
-            ->help($change?->waitingLine($project) ?? $project ?? 'No project');
+            ->help($change?->waitingLine() ?? $project ?? 'No project');
     }
 
     /**
@@ -198,14 +201,11 @@ final readonly class ProjectsIndex extends Page
         return LayoutField::build()->key('place')->label('Place')->style(FieldStyle::Choice)->field($field)->finish();
     }
 
-    private function form(
-        Agent $agent,
-        AgentProjectChange|null $change,
-        ProjectData $project,
-        Component|null $place = null,
-    ): Component {
+    private function form(Agent $agent, ProjectData $project, Component|null $place = null): Component
+    {
         $assigning = $place !== null;
         $action = $assigning ? 'assign' : 'unassign';
+        $setting = $assigning ? ProjectAccessSetting::Writable : ProjectAccessSetting::Off;
 
         $question = $assigning
             ? "Assign {$agent->name} to {$project->label}?"
@@ -213,14 +213,15 @@ final readonly class ProjectsIndex extends Page
 
         $form = LayoutFormData::build()
             ->method(ActionMethod::Post)
-            ->href(route("agents.project.{$action}", ['agent' => $agent->id], false))
+            ->href(route('agents.project.access', ['agent' => $agent->id], false))
             ->fixed([
                 'seenRevision' => $agent->project_revision,
-                'seenChange' => $change?->isPending() === true ? $change->id : 'none',
+                'project' => $project->id,
+                'access' => $setting->value,
             ])
             ->isKeyed(true)
             ->holdSeen(true)
-            ->confirmation($question.' '.self::CONSEQUENCES)
+            ->confirmation($question.' '.($assigning ? self::ADDITION : self::CONSEQUENCES))
             ->finish();
 
         $fields = $place === null ? [] : [

@@ -13,6 +13,7 @@ use App\Agents\Drivers\Enums\DriverType;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Exceptions\DriverSwitchStale;
 use App\Agents\Values\DriverSwitchReceipt;
+use App\Agents\Values\ProjectAccessEdit;
 use App\Bus\Contracts\CommandBus;
 use App\Models\Accounts\Account;
 use App\Models\Agents\Agent;
@@ -25,7 +26,6 @@ use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\PolicyOverride;
 use App\Profiles\ProposedProfile;
-use App\Projects\Values\NoProject;
 use App\Sessions\StartReceipt;
 use App\Values\ChosenAccount;
 use App\Values\DriverSwitchTarget;
@@ -92,7 +92,8 @@ final class SwitchAgentDriverTest extends TestCase
         $this->activate(self::main(ModelTier::Inventive, DefaultDrivers::CLAUDE_CODE));
         $session = AgentSession::query()->findOrFail($this->start('default', null)->sessionId);
         $request = strtolower((string) Str::ulid());
-        AgentProjectChange::create($this->main, $request, new NoProject(), $session);
+        $removal = ProjectAccessEdit::remove($this->localWorkspace()->projectId);
+        AgentProjectChange::create($this->main, $request, $removal, $session);
 
         $this->journal->assertRefused(
             AgentProjectChangeRefused::class,

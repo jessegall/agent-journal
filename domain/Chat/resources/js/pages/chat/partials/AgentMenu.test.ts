@@ -25,7 +25,7 @@ vi.mock("@library/keyedPost", () => ({
 vi.mock("@library/sessionStarts", () => ({
   changeAgentModel: { url: (agent: string) => `/agents/${agent}/model` },
   changeAgentEffort: { url: (agent: string) => `/agents/${agent}/effort` },
-  assignAgentProject: { url: (agent: string) => `/agents/${agent}/project` },
+  setProjectAccess: { url: (agent: string) => `/agents/${agent}/project` },
   stopSession: { url: (agent: string) => `/agents/${agent}/stop` },
 }));
 
@@ -56,6 +56,18 @@ async function openMenu(agent: AgentOptionData = agentWith()): Promise<VueWrappe
   await flushPromises();
 
   return menu;
+}
+
+function accessRow(projectId: string, desired: "read_only" | "writable") {
+  return {
+    projectId,
+    project: projectId,
+    desired,
+    effective: desired,
+    status: "saved" as const,
+    place: `import:${projectId}:direct`,
+    failureReason: null,
+  };
 }
 
 async function pressProjectButton(selector: string): Promise<void> {
@@ -139,31 +151,56 @@ describe("AgentMenu", () => {
     await flushPromises();
     expect(menu.findComponent({ name: "StopConfirmation" }).props("refusal")).toBe("The session already ended.");
   });
-  it("withdraws using the placement shown when opened and retries the same request after a lost answer", async () => {
-    const agent = agentWith({
-      projectRevision: 4,
-      waitingChangeId: "change-1",
-      waitingProjectLine: "In Docs until its session ends, then moves to Shop",
-      workspace: {
-        project: "Docs", projectId: "docs", sourceType: "binding", sourceId: "offline",
-        environment: "Main", machine: "Laptop", mode: "direct", branch: null, grantCount: 1,
-      },
-    });
+  it("saves one project with the revision shown when opened, leaves the others and retries a lost answer", async () => {
+    const agent = agentWith({ projectRevision: 4, projectAccess: [accessRow("atlas", "read_only"), accessRow("books", "writable")] });
     const menu = await openMenu(agent);
     await menu.get("[data-agent-project]").trigger("click");
-    await menu.setProps({ agent: { ...agent, projectRevision: 5, waitingChangeId: "change-2" } });
-    await pressProjectButton("[data-withdraw-agent-project]");
-    expect(posts[0].body).toEqual({ seenRevision: 4, seenChange: "change-1", withdraw: "1" });
+    await menu.setProps({ agent: { ...agent, projectRevision: 5 } });
+
+    menu.findAllComponents({ name: "SegmentedControl" })[1].vm.$emit("update:modelValue", "read_only");
+    await flushPromises();
+    await pressProjectButton("[data-agent-project-row='books'] [data-save-project-access]");
+
+    expect(posts).toHaveLength(1);
+    expect(posts[0].body).toEqual({ seenRevision: 4, access: "read_only", project: "books", place: "import:books:direct" });
     posts[0].outcome.onUncertain();
     posts[0].outcome.onFinish();
-    await menu.setProps({ agent: { ...agent, projectRevision: 6, waitingChangeId: null } });
-    await pressProjectButton("[data-withdraw-agent-project]");
+    await flushPromises();
+    await pressProjectButton("[data-agent-project-row='books'] [data-save-project-access]");
 
     expect(posts[1].body).toEqual(posts[0].body);
     expect(posts[1].key).toBe(posts[0].key);
   });
 
-  it("saves the revision and waiting change that the dialog displayed when opened", async () => {
+  it("keeps the draft and shows the conflict when a save is refused, and retries a failed project", async () => {
+    const failed = { ...accessRow("camera", "writable"), effective: "off" as const, status: "failed" as const, failureReason: "gone" };
+    const agent = agentWith({ projectRevision: 4, projectAccess: [accessRow("atlas", "read_only"), failed] });
+    const menu = await openMenu(agent);
+    await menu.get("[data-agent-project]").trigger("click");
+
+    menu.findAllComponents({ name: "SegmentedControl" })[0].vm.$emit("update:modelValue", "off");
+    await flushPromises();
+    await pressProjectButton("[data-agent-project-row='atlas'] [data-save-project-access]");
+    expect(posts[0].body).toEqual({ seenRevision: 4, access: "off", project: "atlas" });
+    posts[0].outcome.onRefused("The project access of Agent 1 changed since you looked.");
+    posts[0].outcome.onFinish();
+    await flushPromises();
+
+    expect(document.body.querySelector("[data-agent-project-row='atlas'] [role='alert']")).not.toBeNull();
+    expect(document.body.querySelector("[data-agent-project-row='atlas'] [data-save-project-access]")).not.toBeNull();
+    expect(document.body.querySelector("[data-access-status='failed']")).not.toBeNull();
+
+    await pressProjectButton("[data-retry-project-access]");
+    expect(posts[1].body).toEqual({
+      seenRevision: 4,
+      access: "writable",
+      project: "camera",
+      place: "import:camera:direct",
+      allowsDirectWrites: "1",
+    });
+  });
+
+  it("adds a project read only with the place chosen", async () => {
     const agent = agentWith({ projectRevision: 4 });
     const menu = await openMenu(agent);
     await menu.get("[data-agent-project]").trigger("click");
@@ -180,11 +217,11 @@ describe("AgentMenu", () => {
       worktreeRefusal: null,
       containerRefusal: null,
     };
-    menu.findComponent({ name: "ProjectPicker" }).vm.$emit("choose", place);
-    await menu.setProps({ agent: { ...agent, projectRevision: 5, waitingChangeId: "later" } });
+    menu.findComponent({ name: "ProjectPicker" }).vm.$emit("update:location", place);
+    await flushPromises();
 
-    await pressProjectButton("[data-save-agent-project]");
-    expect(posts[0].body).toEqual({ seenRevision: 4, seenChange: "none", place: "import:shop:worktree" });
+    await pressProjectButton("[data-add-project-access]");
+    expect(posts[0].body).toEqual({ seenRevision: 4, access: "read_only", place: "import:shop:worktree" });
   });
 
 });

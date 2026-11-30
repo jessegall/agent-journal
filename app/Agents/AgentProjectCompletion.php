@@ -10,6 +10,9 @@ use App\Bus\Contracts\CommandRefusal;
 use App\Bus\Contracts\JournalCommands;
 use App\Models\Agents\AgentProjectChange;
 
+/**
+ * Applies the owner's waiting project access edits once the session they wait for has ended, each on its own.
+ */
 final readonly class AgentProjectCompletion
 {
     private const int SWEEP_LIMIT = 100;
@@ -18,9 +21,7 @@ final readonly class AgentProjectCompletion
 
     public function afterSession(string $sessionId): void
     {
-        $change = AgentProjectChange::findWaitingFor($sessionId);
-
-        if ($change !== null) {
+        foreach (AgentProjectChange::findWaitingFor($sessionId) as $change) {
             $this->complete($change);
         }
     }

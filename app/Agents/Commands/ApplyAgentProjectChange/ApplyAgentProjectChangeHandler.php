@@ -27,9 +27,9 @@ final readonly class ApplyAgentProjectChangeHandler implements CommandHandler
     {
         $this->sessions->holdChangeLock($command->agentId);
         $agent = $this->agents->lockExclusive($command->agentId);
-        $change = AgentProjectChange::findLockedOpenOf($agent->id);
+        $change = AgentProjectChange::findLockedOpenWithId($agent->id, $command->changeId);
 
-        if ($change === null || $change->id !== $command->changeId || ! $change->hasEndedAwaitedSession()) {
+        if ($change === null || ! $change->hasEndedAwaitedSession()) {
             return;
         }
 

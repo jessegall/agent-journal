@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Agents\Data\AgentProjectAccessData;
 use App\Agents\Data\AgentWorkspaceData;
 use App\Agents\Drivers\Enums\DriverSwitchStage;
 use App\Agents\Drivers\Enums\PauseReason;
@@ -24,6 +25,7 @@ final readonly class HomeAgent
     /**
      * @param  list<AgentAction>  $actions
      * @param  list<ResumableConversation>  $conversations
+     * @param  list<AgentProjectAccessData>  $projectAccess
      */
     public function __construct(
         public string $agentId,
@@ -54,9 +56,10 @@ final readonly class HomeAgent
         // Where its next session starts, from the workspace chosen when it was made.
         public AgentWorkspaceData|null $workspace = null,
         public int $projectRevision = 0,
-        public string|null $waitingChangeId = null,
         public string|null $waitingProjectLine = null,
         public string|null $failedProjectReason = null,
+        // Every project the agent holds or the owner saved for it, with the saved and the held access.
+        public array $projectAccess = [],
     ) {}
 
     /**

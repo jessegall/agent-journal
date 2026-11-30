@@ -7,8 +7,10 @@ namespace App\Agents;
 use App\Agents\Commands\CancelSessionStart\CancelSessionStartCommand;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Enums\AgentProjectOutcome;
+use App\Agents\Enums\ProjectAccessSetting;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Values\AgentProjectReceipt;
+use App\Agents\Values\ProjectAccessEdit;
 use App\Assignments\AssignmentRelease;
 use App\Assignments\Enums\AssignmentReason;
 use App\Bus\Answers\AnswerFrames;
@@ -16,25 +18,26 @@ use App\Bus\Contracts\RequestKey;
 use App\Events\Assignments\AssignmentsChanged;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentProjectChange;
+use App\Models\Agents\AgentProjectGrant;
 use App\Models\Agents\AgentRuntime;
 use App\Models\Agents\AgentSession;
 use App\Models\Drivers\DriverSwitch;
 use App\Models\Hosts\HostProcess;
 use App\Projects\Contracts\ProjectDirectory;
 use App\Projects\CurrentProject;
-use App\Projects\Values\CurrentPlacement;
-use App\Projects\Values\NoProject;
-use App\Projects\Values\ProjectWorkspace;
 use App\Sessions\AgentSessions;
 use App\Sessions\SessionTokens;
 use App\Support\ActorReference;
 use App\Support\Lifecycle\AgentLocks;
+use App\Values\ProjectOwner;
 use Generator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 
 /**
- * Changes a placement under agent-change, the exclusive agent row, active session rows, then change and assignment
- * rows. Retirement starts at the agent row. Session endings commit before calling the delayed application.
+ * Saves the owner's access of an agent to one project under agent-change, the exclusive agent row, active session
+ * rows, then change and grant rows; the agent's other projects stay as they are. Retirement starts at the agent row.
+ * Session endings commit before the waiting edits are applied.
  */
 final readonly class AgentProjectService
 {
@@ -50,13 +53,14 @@ final readonly class AgentProjectService
     ) {}
 
     /**
+     * An edit that takes access away from a running session stops it; one that adds access waits for it to end.
+     *
      * @return Generator<int, StopAgentCommand|CancelSessionStartCommand, mixed, AgentProjectReceipt>
      */
-    public function change(
+    public function setAccess(
         string $agentId,
-        ProjectWorkspace|NoProject|CurrentPlacement $target,
+        ProjectAccessEdit $edit,
         int $seenRevision,
-        string|null $seenChangeId,
         ActorReference $caller,
     ): Generator {
         $this->sessions->holdChangeLock($agentId);
@@ -68,31 +72,48 @@ final readonly class AgentProjectService
         }
 
         $agent->assertRevisionSeen($seenRevision);
-        $waiting = AgentProjectChange::findLockedOpenOf($agent->id);
-
-        if ($waiting?->id !== $seenChangeId) {
-            throw AgentProjectChangeRefused::changedSinceSeen($agent->name);
-        }
 
         if (DriverSwitch::findOpenOf($agent->id) !== null) {
             throw AgentProjectChangeRefused::switching($agent->name);
         }
 
-        if ($target instanceof CurrentPlacement) {
-            return $this->cancel($agent, $waiting);
+        $this->assertContained($agent, $active);
+        $grant = AgentProjectGrant::findOneOfAgentIn($agent->id, $edit->projectId);
+        $waiting = AgentProjectChange::findLockedOpenOfAgentIn($agent->id, $edit->projectId);
+        $failed = AgentProjectChange::findLatestOfAgentIn($agent->id, $edit->projectId)?->isFailed() === true;
+
+        $isWaitingAlready = $waiting?->edit()->equals($edit) === true;
+
+        if ($isWaitingAlready || ($waiting === null && ! $failed && $edit->matches($grant))) {
+            throw AgentProjectChangeRefused::unchanged($agent->name);
         }
 
-        $chosen = $agent->currentWorkspace()->getOrElse(new NoProject());
+        $agent->reviseProjectAccess();
+        $effective = ProjectAccessSetting::ofGrant($grant);
 
-        if ($chosen == $target) {
-            throw $waiting === null
-                ? AgentProjectChangeRefused::unchanged($agent->name)
-                : AgentProjectChangeRefused::cancelInstead($agent->name);
+        if ($edit->matches($grant)) {
+            $this->withdraw($agent, $edit, $waiting);
+
+            return $this->receipt($agent, $edit, $effective, AgentProjectOutcome::Cancelled, false);
         }
 
-        $this->assertUsable($target);
+        if ($edit->workspace !== null) {
+            $this->places->assertUsable($edit->workspace);
+        }
+
         $waiting?->replace();
-        $change = AgentProjectChange::create($agent, strtolower((string) Str::ulid()), $target, $active->last());
+        $change = AgentProjectChange::create($agent, $this->requestId(), $edit, $active->last());
+
+        if ($active->isEmpty()) {
+            $this->apply($agent, $change, $caller);
+
+            return $this->receipt($agent, $edit, $edit->setting, AgentProjectOutcome::Applied, false);
+        }
+
+        if (! $edit->reduces($grant)) {
+            return $this->receipt($agent, $edit, $effective, AgentProjectOutcome::Pending, false);
+        }
+
         $ended = false;
 
         foreach ($active as $session) {
@@ -101,16 +122,17 @@ final readonly class AgentProjectService
         }
 
         if (AgentSession::query()->runningFor($agent->id)->exists()) {
-            return new AgentProjectReceipt($agent->id, $change->target_owner, AgentProjectOutcome::Pending, $ended);
+            return $this->receipt($agent, $edit, $effective, AgentProjectOutcome::Stopping, $ended);
         }
 
         $this->apply($agent, $change, $caller);
 
-        return new AgentProjectReceipt($agent->id, $change->target_owner, AgentProjectOutcome::Applied, $ended);
+        return $this->receipt($agent, $edit, $edit->setting, AgentProjectOutcome::Applied, $ended);
     }
 
     /**
-     * Applies a locked pending record under the change and agent locks.
+     * Applies a locked waiting edit to the agent's grant under the change and agent locks. Only taking away the
+     * project the agent works in looks at what it holds there.
      */
     public function apply(Agent $agent, AgentProjectChange $change, ActorReference $caller): void
     {
@@ -118,50 +140,95 @@ final readonly class AgentProjectService
             return;
         }
 
-        $target = $change->targetWorkspace();
-        $this->assertUsable($target);
+        $edit = $change->edit();
 
-        // An unsupported holding refuses the release before anything is deleted or the agent's revision changes.
-        $released = $this->assignments->releaseUnjoinable($agent->assigneeIdentity(), $change->target_owner);
-
-        if ($target instanceof ProjectWorkspace) {
-            AgentCreation::assign($agent, $target);
+        if ($edit->workspace === null) {
+            $this->remove($agent, $edit->projectId, $caller);
         } else {
-            $agent->unassignProject();
-        }
-
-        if ($released->hasChanges()) {
-            $this->answers->afterCommit(
-                AssignmentsChanged::forChange($caller, AssignmentReason::ProjectChanged, $released),
-            );
+            $this->places->assertUsable($edit->workspace);
+            AgentCreation::grant($agent, $edit->workspace, $edit->setting->grantedAccess());
         }
 
         $change->markApplied();
         $this->selection->forgetAgentProject($agent->id);
     }
 
-    private function assertUsable(ProjectWorkspace|NoProject $workspace): void
+    /**
+     * Takes back the waiting edit, or the failed one when none waits, as the owner set the project back to the
+     * access the agent holds.
+     */
+    private function withdraw(Agent $agent, ProjectAccessEdit $edit, AgentProjectChange|null $waiting): void
     {
-        if ($workspace instanceof ProjectWorkspace) {
-            $this->places->assertUsable($workspace);
+        if ($waiting !== null) {
+            $waiting->cancel();
+
+            return;
+        }
+
+        AgentProjectChange::create($agent, $this->requestId(), $edit, null)->cancel();
+    }
+
+    private function remove(Agent $agent, string $projectId, ActorReference $caller): void
+    {
+        $grant = AgentProjectGrant::findOneOfAgentIn($agent->id, $projectId);
+
+        if ($grant === null) {
+            return;
+        }
+
+        if ($agent->current_grant_id !== $grant->id) {
+            $grant->revoke();
+
+            return;
+        }
+
+        // An unsupported holding refuses the release before anything is deleted or the agent's revision changes.
+        $released = $this->assignments->releaseUnjoinable($agent->assigneeIdentity(), ProjectOwner::global());
+        $agent->unassignProject();
+
+        if ($released->hasChanges()) {
+            $this->answers->afterCommit(
+                AssignmentsChanged::forChange($caller, AssignmentReason::ProjectChanged, $released),
+            );
         }
     }
 
-    private function cancel(Agent $agent, AgentProjectChange|null $waiting): AgentProjectReceipt
+    /**
+     * Refuses an agent whose running session works in a terminal on its host: it has the host's own permissions.
+     *
+     * @param  Collection<int, AgentSession>  $active
+     */
+    private function assertContained(Agent $agent, Collection $active): void
     {
-        if ($waiting === null) {
-            throw AgentProjectChangeRefused::changedSinceSeen($agent->name);
+        foreach ($active as $session) {
+            $runtime = AgentRuntime::findForSession($session->id);
+
+            if ($runtime !== null && ! $runtime->runsContained()) {
+                throw AgentProjectChangeRefused::terminal($agent->name);
+            }
         }
+    }
 
-        $waiting->cancel();
-
+    private function receipt(
+        Agent $agent,
+        ProjectAccessEdit $edit,
+        ProjectAccessSetting $effective,
+        AgentProjectOutcome $outcome,
+        bool $hasEndedSession,
+    ): AgentProjectReceipt {
         return new AgentProjectReceipt(
             $agent->id,
-            $agent->projectOwner(),
-            AgentProjectOutcome::Cancelled,
-            false,
-            $waiting->target_owner,
+            $edit->projectId,
+            $edit->setting,
+            $effective,
+            $outcome,
+            $hasEndedSession,
         );
+    }
+
+    private function requestId(): string
+    {
+        return strtolower((string) Str::ulid());
     }
 
     /**
