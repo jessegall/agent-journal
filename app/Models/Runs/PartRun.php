@@ -347,6 +347,16 @@ final class PartRun extends JournalModel implements ReadableModel
     // ----------[ Queries ]----------
 
     /**
+     * The syntax node of the part of the run that started last, the command a reader means when it names none.
+     *
+     * @throws ModelNotFoundException
+     */
+    public static function resolveNewestNodeOf(string $runId): int
+    {
+        return self::query()->ofProcessRun($runId)->startedLastFirst()->firstOrFail()->syntax_node;
+    }
+
+    /**
      * The latest attempt of the part at a syntax node of the run.
      *
      * @throws ModelNotFoundException
@@ -425,6 +435,17 @@ final class PartRun extends JournalModel implements ReadableModel
     protected function withAttempt(Builder $query, int $attempt): void
     {
         $query->where('attempt', $attempt);
+    }
+
+    /**
+     * The part that was queued last first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function startedLastFirst(Builder $query): void
+    {
+        $query->latest('created_at')->latest('id');
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Tests\Machinery\Seeding;
 
 use App\Hooks\Enums\ContextStartType;
 use App\Models\Agents\AgentSession;
+use App\Models\Runs\ProcessOutput;
 use App\Models\Skills\SkillGeneration;
 use App\Models\Skills\SkillReadEntry;
 use App\Processes\Values\PartKey;
@@ -135,6 +136,16 @@ final class JournalSkillsTest extends TestCase
         $this->assertSame(
             ['test host', $this->journal->processRunCalled('Read')->id],
             [$part->host, $part->process_run_id],
+        );
+    }
+
+    public function test_a_run_that_went_on_past_its_wait_has_an_output_number(): void
+    {
+        $this->journal->actAs('Writer')->processRun('Read', 'cat composer.json')->outputNumbered('Read');
+
+        $this->assertSame(
+            $this->journal->processRunCalled('Read')->id,
+            ProcessOutput::findOfRun($this->journal->processRunCalled('Read')->id)?->process_run_id,
         );
     }
 }

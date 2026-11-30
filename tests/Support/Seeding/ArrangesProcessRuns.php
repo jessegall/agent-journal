@@ -6,6 +6,7 @@ namespace Tests\Support\Seeding;
 
 use App\Access\Contracts\ShellAdmission;
 use App\Models\Runs\PartRun;
+use App\Models\Runs\ProcessOutput;
 use App\Models\Runs\ProcessRun;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Values\PartKey;
@@ -65,6 +66,16 @@ trait ArrangesProcessRuns
     public function runningPart(string $name, PartKey $part): self
     {
         PartRun::create($this->processRunCalled($name), $part)->start('test host', 1);
+
+        return $this;
+    }
+
+    /**
+     * The run went on past its agent's wait and took the next output number.
+     */
+    public function outputNumbered(string $name): self
+    {
+        ProcessOutput::create($this->processRunCalled($name), 10);
 
         return $this;
     }
