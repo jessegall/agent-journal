@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/moby/moby/api/types/container"
 	"github.com/moby/moby/api/types/mount"
@@ -498,4 +499,35 @@ func (containers Containers) Stop(ctx context.Context, id string, seconds int) e
 	_, err := containers.Daemon.ContainerStop(ctx, id, client.ContainerStopOptions{Timeout: &seconds})
 
 	return err
+}
+
+// ErrExecFailed is a command run in a container that ended with another code than 0.
+var ErrExecFailed = errors.New("the command run in the container failed")
+
+// ExecAs runs the command in the running container as the user and waits for it to end.
+func (containers Containers) ExecAs(ctx context.Context, name string, user string, command []string) error {
+	created, err := containers.Daemon.ExecCreate(ctx, name, client.ExecCreateOptions{User: user, Cmd: command})
+	if err != nil {
+		return err
+	}
+	if _, err := containers.Daemon.ExecStart(ctx, created.ID, client.ExecStartOptions{Detach: true}); err != nil {
+		return err
+	}
+	for {
+		inspected, err := containers.Daemon.ExecInspect(ctx, created.ID, client.ExecInspectOptions{})
+		if err != nil {
+			return err
+		}
+		if !inspected.Running {
+			if inspected.ExitCode != 0 {
+				return ErrExecFailed
+			}
+			return nil
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(50 * time.Millisecond):
+		}
+	}
 }

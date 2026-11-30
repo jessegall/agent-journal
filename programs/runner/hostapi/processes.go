@@ -539,6 +539,20 @@ func (table *ProcessTable) Signal(ctx context.Context, instruction Instruction, 
 	return Empty{}, table.containers.Kill(ctx, held.containerName(), plan.Signal)
 }
 
+// SelectFolder points a session container's /workspace at another of its project folders, as the selector's user,
+// who alone may repoint it; a process that is no container has no selection to change.
+func (table *ProcessTable) SelectFolder(ctx context.Context, instruction Instruction, plan SelectFolderPlan) (Empty, error) {
+	held, err := table.held(instruction.ProcessID)
+	if err != nil {
+		return Empty{}, err
+	}
+	if held.pid != 0 || !isProjectFolder(plan.Folder) {
+		return Empty{}, RefusalError{Refusal: Unsafe, Reason: "select_folder names no project folder of a container"}
+	}
+	return Empty{}, table.containers.ExecAs(ctx, held.containerName(), selectorUser,
+		[]string{"ln", "-sfn", plan.Folder, "/run/journal-selection/current"})
+}
+
 // Stop ends the process within its grace and force times; its one exit report comes from its watch.
 func (table *ProcessTable) Stop(ctx context.Context, instruction Instruction, plan StopPlan) (Empty, error) {
 	held, err := table.held(instruction.ProcessID)

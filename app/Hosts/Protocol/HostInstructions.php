@@ -20,6 +20,7 @@ use App\Hosts\Protocol\Payloads\HostPrivateEntryPayload;
 use App\Hosts\Protocol\Payloads\HostPrivateWritePayload;
 use App\Hosts\Protocol\Payloads\HostProjectReadPayload;
 use App\Hosts\Protocol\Payloads\HostRemovePlanPayload;
+use App\Hosts\Protocol\Payloads\HostSelectFolderPlanPayload;
 use App\Hosts\Protocol\Payloads\HostSignalPlanPayload;
 use App\Hosts\Protocol\Payloads\HostStdinWritePayload;
 use App\Hosts\Protocol\Payloads\HostStopPlanPayload;
@@ -199,6 +200,27 @@ final readonly class HostInstructions
             $processId,
             $source,
             HostInstructionType::Signal,
+            $payload->toArray(),
+            $expirySeconds,
+        );
+    }
+
+    /**
+     * Places the select_folder instruction on the process, to be carried out within the seconds.
+     *
+     * @throws HostProtocolRefused
+     * @throws WorkerReplaced
+     */
+    public function selectFolder(
+        string $processId,
+        HostInstructionSource $source,
+        HostSelectFolderPlanPayload $payload,
+        int $expirySeconds = HostInstructionPlacement::INSTRUCTION_SECONDS,
+    ): HostInstruction {
+        return $this->placement->forProcess(
+            $processId,
+            $source,
+            HostInstructionType::SelectFolder,
             $payload->toArray(),
             $expirySeconds,
         );

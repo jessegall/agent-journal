@@ -20,6 +20,7 @@ type InstructionHandlers interface {
 	ClosePrivate(ctx context.Context, instruction Instruction) (Empty, error)
 	Resize(ctx context.Context, instruction Instruction, payload TerminalSize) (Empty, error)
 	Signal(ctx context.Context, instruction Instruction, payload SignalPlan) (Empty, error)
+	SelectFolder(ctx context.Context, instruction Instruction, payload SelectFolderPlan) (Empty, error)
 	Stop(ctx context.Context, instruction Instruction, payload StopPlan) (Empty, error)
 	Stream(ctx context.Context, instruction Instruction, payload StreamPlan) (Empty, error)
 	Snapshot(ctx context.Context, instruction Instruction) (Empty, error)
@@ -48,6 +49,7 @@ func Executors(handlers InstructionHandlers) map[string]Executor {
 		"close_private":   carryingNothing(handlers.ClosePrivate),
 		"resize":          carrying(handlers.Resize),
 		"signal":          carrying(handlers.Signal),
+		"select_folder":   carrying(handlers.SelectFolder),
 		"stop":            carrying(handlers.Stop),
 		"stream":          carrying(handlers.Stream),
 		"snapshot":        carryingNothing(handlers.Snapshot),

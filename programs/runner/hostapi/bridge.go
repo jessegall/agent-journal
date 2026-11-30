@@ -146,3 +146,11 @@ func sessionOf(container *host.ContainerManifest) string {
 	}
 	return ""
 }
+
+// selectorUser alone may repoint a session container's /workspace.
+const selectorUser = "10005:10005"
+
+// isProjectFolder is whether the folder is one project folder under /projects, scratch included.
+func isProjectFolder(folder string) bool {
+	return filepath.Dir(folder) == "/projects" && filepath.Clean(folder) == folder && isPlainName(filepath.Base(folder))
+}

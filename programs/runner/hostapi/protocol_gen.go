@@ -67,6 +67,7 @@ var InstructionTypes = map[string]InstructionTraits{
 	"close_private":   {HostWide: false, Repeatable: false, Opens: false},
 	"resize":          {HostWide: false, Repeatable: true, Opens: false},
 	"signal":          {HostWide: false, Repeatable: false, Opens: false},
+	"select_folder":   {HostWide: false, Repeatable: false, Opens: false},
 	"stop":            {HostWide: false, Repeatable: true, Opens: false},
 	"stream":          {HostWide: false, Repeatable: true, Opens: false},
 	"snapshot":        {HostWide: false, Repeatable: true, Opens: false},
@@ -327,6 +328,11 @@ type StreamPlan struct {
 // SignalPlan is the signal_plan of host protocol 1.
 type SignalPlan struct {
 	Signal string `json:"signal"`
+}
+
+// SelectFolderPlan is the select_folder_plan of host protocol 1.
+type SelectFolderPlan struct {
+	Folder string `json:"folder"`
 }
 
 // StopPlan is the stop_plan of host protocol 1.

@@ -24,6 +24,7 @@ enum HostInstructionType: string
     case ClosePrivate = 'close_private';
     case Resize = 'resize';
     case Signal = 'signal';
+    case SelectFolder = 'select_folder';
     case Stop = 'stop';
     case Stream = 'stream';
     case Snapshot = 'snapshot';
@@ -124,6 +125,7 @@ enum HostInstructionType: string
             self::WritePrivate => Payloads\HostPrivateWritePayload::class,
             self::Resize => Payloads\HostTerminalSizePayload::class,
             self::Signal => Payloads\HostSignalPlanPayload::class,
+            self::SelectFolder => Payloads\HostSelectFolderPlanPayload::class,
             self::Stop => Payloads\HostStopPlanPayload::class,
             self::Stream => Payloads\HostStreamPlanPayload::class,
             self::RunLimited => Payloads\HostLimitedPlanPayload::class,
@@ -156,6 +158,7 @@ enum HostInstructionType: string
             self::ClosePrivate,
             self::Resize,
             self::Signal,
+            self::SelectFolder,
             self::Stop,
             self::Stream,
             self::Snapshot,
