@@ -30,8 +30,9 @@ func Unwrap(command string) Wrapped {
 	return Wrapped{Line: line, FolderFile: found[2]}
 }
 
-// unquoted reads one shell word as eval receives it: single-quoted parts kept as they are, backslash-escaped
-// characters and bare characters outside quotes taken literally; a word with an unclosed quote is not whole.
+// unquoted reads one shell word as eval receives it: single-quoted parts kept as they are, double-quoted parts with
+// only their own escapes undone, backslash-escaped characters and bare characters outside quotes taken literally; a
+// word with an unclosed quote is not whole.
 func unquoted(word string) (string, bool) {
 	var line strings.Builder
 	for index := 0; index < len(word); index++ {
@@ -44,6 +45,12 @@ func unquoted(word string) (string, bool) {
 			}
 			line.WriteString(word[index+1 : index+1+closing])
 			index += closing + 1
+		case '"':
+			end, isClosed := doubleQuoted(word, index+1, &line)
+			if !isClosed {
+				return "", false
+			}
+			index = end
 		case '\\':
 			if index+1 < len(word) {
 				index++
@@ -54,4 +61,23 @@ func unquoted(word string) (string, bool) {
 		}
 	}
 	return line.String(), true
+}
+
+// doubleQuoted reads a double-quoted part from just after its opening quote into the line, as the shell does: a
+// backslash escapes only $, `, ", \ and a newline and stays itself before anything else. It answers the index of the
+// closing quote, or that there is none.
+func doubleQuoted(word string, start int, line *strings.Builder) (int, bool) {
+	for index := start; index < len(word); index++ {
+		character := word[index]
+		switch {
+		case character == '"':
+			return index, true
+		case character == '\\' && index+1 < len(word) && strings.IndexByte("$`\"\\\n", word[index+1]) >= 0:
+			index++
+			line.WriteByte(word[index])
+		default:
+			line.WriteByte(character)
+		}
+	}
+	return len(word), false
 }

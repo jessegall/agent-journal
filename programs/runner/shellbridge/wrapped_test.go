@@ -13,6 +13,11 @@ func TestAClaudeCodeToolCallIsUnwrappedToItsLineAndFolderFile(t *testing.T) {
 		claudeCodeSetUp + ` && eval 'git log --format='\''%h %s'\'' | head -3' < /dev/null && pwd -P >| /tmp/claude-1-cwd`: {
 			Line: "git log --format='%h %s' | head -3", FolderFile: "/tmp/claude-1-cwd",
 		},
+		// A line with both quote characters is double-quoted, its backslashes and double quotes escaped.
+		claudeCodeSetUp + ` && eval "mkdir -p /tmp/hello-src && printf 'package main\\n\\nimport \"fmt\"\\n' > /tmp/hello-src/main.go && cd /tmp/hello-src && cat main.go" < /dev/null && pwd -P >| /tmp/claude-2-cwd`: {
+			Line:       `mkdir -p /tmp/hello-src && printf 'package main\n\nimport "fmt"\n' > /tmp/hello-src/main.go && cd /tmp/hello-src && cat main.go`,
+			FolderFile: "/tmp/claude-2-cwd",
+		},
 		"ls -la": {Line: "ls -la"},
 	}
 	for command, want := range cases {
