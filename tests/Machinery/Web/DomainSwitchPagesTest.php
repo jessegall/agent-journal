@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Tests\Machinery\Web;
 
 use App\Support\DomainRegistry;
-use App\Web\Creation\PageFactory;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Plan;
-use Tests\Fixtures\Modules\Notes\Data\NotesPageData;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Settings\SwitchesDomainsOff;
@@ -47,14 +45,5 @@ final class DomainSwitchPagesTest extends TestCase
         $this->actingAs($this->journal->ownerUser())->get('/plans')->assertNotFound();
         $this->actingAs($this->journal->ownerUser())->post("/plans/{$plan->number}/start")->assertNotFound();
         $this->actingAs($this->journal->ownerUser())->get('/rules')->assertOk();
-    }
-
-    public function test_unbooted_modules_have_no_registration_in_the_page_factory(): void
-    {
-        $pages = $this->app->make(PageFactory::class);
-
-        $this->assertFalse($this->app->make(DomainRegistry::class)->has('Notes'));
-        $this->assertFalse($pages->hasBuilderFor(NotesPageData::class));
-        $this->assertSame($pages, $this->app->make(PageFactory::class));
     }
 }

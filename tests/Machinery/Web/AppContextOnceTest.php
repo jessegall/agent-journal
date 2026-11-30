@@ -71,9 +71,7 @@ final class AppContextOnceTest extends TestCase
         $next = Request::create('/');
         $next->setLaravelSession($this->app->make('session.store'));
         $next->session()->put('journal.app-context-stale', true);
-        $this->app->instance('request', $next);
-
-        $drivers = AppContextData::from()->toArray()['drivers'];
+        $drivers = AppContextData::from(['request' => $next])->toArray()['drivers'];
 
         $this->assertInstanceOf(OnceProp::class, $drivers);
         $this->assertTrue($drivers->shouldBeRefreshed());

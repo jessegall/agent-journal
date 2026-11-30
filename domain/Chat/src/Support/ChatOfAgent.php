@@ -11,7 +11,7 @@ use App\Web\Contracts\AgentChatAddress;
  */
 final readonly class ChatOfAgent implements AgentChatAddress
 {
-    public function address(string $agentId): string|null
+    public function address(string $agentId): string
     {
         return route('chat.agent-chat', ['agent' => $agentId], false);
     }

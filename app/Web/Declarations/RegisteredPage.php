@@ -9,14 +9,11 @@ use App\Declarations\ActionRoute;
 use App\Declarations\Page;
 use App\Declarations\RoutePath;
 use App\Navigation\Declarations\DomainClient;
-use App\Web\Creation\SurfaceAttributeMap;
-use App\Web\Creation\SurfaceDefinition;
 use App\Web\Exceptions\ClientSlotMismatch;
-use App\Web\Exceptions\InvalidPageDeclaration;
 
 /**
  * A checked page of an installed domain: its full key, which is also its route name, its URI under the domain's
- * prefix, its reader and its component file.
+ * prefix, its controller and the checks that guard it.
  */
 final readonly class RegisteredPage
 {
@@ -35,13 +32,11 @@ final readonly class RegisteredPage
         public string $key,
         public RoutePath $path,
         public string $uri,
-        public SurfaceDefinition|null $surface,
-        public string|null $componentFile,
         public array $slots,
         private array $checks,
     ) {}
 
-    public static function of(DomainClient $owner, Page $page, SurfaceAttributeMap|null $policies = null): self
+    public static function of(DomainClient $owner, Page $page): self
     {
         $key = $owner->fullKey('page', $page->key);
         $path = RoutePath::of($key, $page->path);
@@ -50,18 +45,7 @@ final readonly class RegisteredPage
             $owner->assertImplements($key, $page->visibility, VisibilityCheck::class);
         }
 
-        $policy = $page->surface === null ? null : $policies?->forPage($page->surface->type);
-        $record = $policy?->recordScope;
-
-        if ($record !== null && ! $path->hasParameter($record->parameter)) {
-            throw InvalidPageDeclaration::missingRecordParameter($key, $record->parameter);
-        }
-
-        $checks = $policy->checks ?? [];
-
-        if ($page->visibility !== null) {
-            $checks[] = $page->visibility;
-        }
+        $checks = $page->visibility === null ? [] : [$page->visibility];
 
         return new self(
             owner: $owner,
@@ -69,10 +53,6 @@ final readonly class RegisteredPage
             key: $key,
             path: $path,
             uri: $owner->uri($path),
-            surface: $page->surface,
-            componentFile: $page->surface === null
-                ? null
-                : $owner->presentationFile($key, $page->surface->component, true),
             slots: self::checkedSlots($owner, $key, $path, $page->slots),
             checks: $checks,
         );
@@ -115,25 +95,6 @@ final readonly class RegisteredPage
         }
 
         return $checked;
-    }
-
-    /**
-     * Whether the shared renderer draws the page from its declared surface, rather than its own controller.
-     */
-    public function isDrawn(): bool
-    {
-        return $this->surface !== null;
-    }
-
-    /**
-     * The name the browser loads its component by: the domain's key and the component's path without .vue, so two
-     * domains' Index.vue never share one.
-     */
-    public function componentName(): string
-    {
-        $surface = $this->surface ?? throw InvalidPageDeclaration::notDrawn($this->key);
-
-        return $this->owner->presentationName($surface->component, true);
     }
 
     public function isHome(): bool

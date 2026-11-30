@@ -160,16 +160,6 @@ final readonly class DomainClient
     }
 
     /**
-     * The Data type of each page the shared renderer draws; a controller page names none.
-     *
-     * @return list<class-string>
-     */
-    public function drawnPageTypes(): array
-    {
-        return array_values(array_filter(array_map(fn (Page $page) => $page->surface?->type, $this->pages)));
-    }
-
-    /**
      * The key prefixed with the domain's key, such as plans.inspector for inspector in Plans.
      */
     public function fullKey(string $type, string $key): string

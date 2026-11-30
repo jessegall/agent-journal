@@ -15,11 +15,3 @@ export type WindowResult<T> =
     | { status: 'failed'; message: string; reason?: string | null }
     | { status: 'denied' }
     | { status: 'unavailable' };
-@foreach ($pages as $type => $members)
-
-export type {!! $type !!} = {
-@foreach ($members as $member)
-    {!! $member !!};
-@endforeach
-};
-@endforeach

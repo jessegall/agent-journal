@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Ui;
 
-use App\Declarations\Page;
 use App\Exceptions\LayoutRefused;
 use App\Http\Components\Action\Enums\ActionStyle;
 use App\Http\Components\Action\LayoutAction;
@@ -35,22 +34,13 @@ use App\Http\Components\Text\Enums\BadgeTone;
 use App\Http\Components\Text\Enums\TextStyle;
 use App\Http\Components\Text\LayoutText;
 use App\Navigation\Declarations\DomainClient;
-use App\Navigation\Enums\Icon;
 use App\Profiles\Enums\SlotContextType;
 use App\Settings\Enums\ActionMethod;
 use App\Text\Declarations\Section;
 use App\Text\Exceptions\InvalidSectionDeclaration;
 use App\Web\Creation\Exceptions\MissingFields;
-use App\Web\Creation\SurfaceContexts;
-use App\Web\Exceptions\InvalidPageDeclaration;
-use Illuminate\Http\Request;
 use Spatie\LaravelData\Optional;
 use Tests\Fixtures\ClientDeclarations\Desk\NotesResolver;
-use Tests\Fixtures\ClientDeclarations\Library\BooksPaneData;
-use Tests\Fixtures\ClientDeclarations\RecentNotesPage;
-use Tests\Fixtures\ClientDeclarations\RecentNotesPageBuilder;
-use Tests\Fixtures\ClientDeclarations\Shelf\Http\Pages\ShelfLayoutPageBuilder;
-use Tests\Fixtures\ClientDeclarations\Shelf\Http\Pages\ShelfLayoutPageData;
 use Tests\Fixtures\ClientDeclarations\ShelfSectionLayoutResolver;
 use Tests\TestCase;
 
@@ -76,60 +66,6 @@ final class DeclaredLayoutTest extends TestCase
         $this->assertNull($notice->detail);
         $this->assertSame([], $notice->children);
         $this->assertInstanceOf(Optional::class, $notice->placeholders);
-    }
-
-    public function test_a_layout_page_is_drawn_by_the_shared_renderer_from_its_readers_layout(): void
-    {
-        $page = Page::build()
-            ->key('shelf')
-            ->title('Shelf')
-            ->icon(Icon::Docs)
-            ->pageType(ShelfLayoutPageData::class)
-            ->pageBuilder(ShelfLayoutPageBuilder::class)
-            ->declaredLayout()
-            ->finish()->at('shelf');
-
-        $this->assertSame(ShelfLayoutPageData::class, $page->surface->type);
-        $this->assertSame(DomainClient::DECLARED_LAYOUT, $page->surface->component);
-        $this->assertSame('shelf', $page->path);
-
-        $layout = new ShelfLayoutPageBuilder()->build($this->app->make(SurfaceContexts::class)->forVisit(Request::create('/shelf')));
-
-        $this->assertSame(
-            ['title', 'books', 'none-lent'],
-            array_map(fn (Component $part) => $part->key, $layout->root->children),
-        );
-    }
-
-    public function test_a_layout_page_whose_reader_returns_other_data_is_refused(): void
-    {
-        $this->expectException(InvalidPageDeclaration::class);
-
-        $this->expectExceptionMessage(
-            InvalidPageDeclaration::typePresentsNoLayout('notes', BooksPaneData::class)->getMessage(),
-        );
-
-        Page::build()
-            ->key('notes')
-            ->title('Notes')
-            ->icon(Icon::Docs)
-            ->pageType(BooksPaneData::class)
-            ->pageBuilder(RecentNotesPageBuilder::class)
-            ->declaredLayout()
-            ->finish();
-    }
-
-    public function test_a_page_that_declares_no_layout_is_refused(): void
-    {
-        $this->expectExceptionObject(MissingFields::forType(Page::class, 'component'));
-
-        Page::build()
-            ->key('notes')
-            ->title('Notes')
-            ->icon(Icon::Docs)
-            ->pageType(RecentNotesPage::class)
-            ->pageBuilder(RecentNotesPageBuilder::class)
-            ->finish();
     }
 
     public function test_a_layout_section_is_drawn_by_the_shared_renderer_and_refuses_other_data(): void

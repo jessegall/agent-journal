@@ -5,15 +5,11 @@ declare(strict_types=1);
 namespace Tests\Unit\Domains;
 
 use App\Declarations\ActionRoute;
-use App\Declarations\ChoiceOption;
-use App\Declarations\FloatSize;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Declarations\PageLoaders;
 use App\Declarations\PageSlots;
-use App\Declarations\PaneChoice;
 use App\Declarations\SlotContext;
-use App\Declarations\ToggleOption;
 use App\Navigation\Declarations\Loader;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Enums\Icon;
@@ -22,21 +18,15 @@ use App\Profiles\Enums\SlotContextType;
 use App\Settings\Enums\ActionMethod;
 use App\Text\Declarations\Section;
 use App\Text\Exceptions\InvalidSectionDeclaration;
-use App\Web\Attributes\Deferred;
-use App\Web\Creation\Exceptions\InvalidSurfacePolicy;
 use App\Web\Creation\Exceptions\MissingFields;
-use App\Web\Creation\SurfacePropPolicy;
 use App\Web\Declarations\Slot;
-use App\Web\Enums\PageDestination;
-use App\Web\Enums\PageSkeleton;
 use App\Web\Exceptions\InvalidPageDeclaration;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\ClientDeclarations\Library\AddBook;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsLoader;
 use Tests\Fixtures\ClientDeclarations\RecentNotesData;
-use Tests\Fixtures\ClientDeclarations\RecentNotesPage;
-use Tests\Fixtures\ClientDeclarations\RecentNotesPageBuilder;
 use Tests\Fixtures\ClientDeclarations\RecentNotesSection;
+use Tests\Fixtures\Web\FixturePageController;
 use Tests\Support\TestIds;
 use ValueError;
 
@@ -46,22 +36,13 @@ use ValueError;
  */
 final class ClientDeclarationValuesTest extends TestCase
 {
-    public function test_a_prop_cannot_be_deferred_and_optional(): void
-    {
-        $this->expectExceptionObject(InvalidSurfacePolicy::at('Books', 'A prop cannot be both optional and deferred.'));
-
-        new SurfacePropPolicy('Books', new Deferred('books'), true, null);
-    }
-
     public function test_a_pages_scoped_parts_are_the_parts_their_values_declare_in_the_order_added(): void
     {
         $page = Page::build()
             ->key('plan')
             ->title('Plan')
             ->icon(Icon::Plan)
-            ->pageType(RecentNotesPage::class)
-            ->pageBuilder(RecentNotesPageBuilder::class)
-            ->declaredLayout()
+            ->controller(FixturePageController::class)
             ->finish()
             ->slots(fn (PageSlots $slots) => $slots
                 ->add('bar', SlotContextType::Nothing)
@@ -88,38 +69,20 @@ final class ClientDeclarationValuesTest extends TestCase
         );
     }
 
-    public function test_a_parameterised_page_records_its_surface_types_slots_and_actions(): void
+    public function test_a_parameterised_page_records_its_controller_slots_and_actions(): void
     {
         $page = Page::build()
             ->key('plan')
             ->title('Plan')
             ->icon(Icon::Plan)
-            ->pageType(RecentNotesPage::class)
-            ->pageBuilder(RecentNotesPageBuilder::class)
-            ->declaredLayout()
+            ->controller(FixturePageController::class)
             ->finish()
             ->at('{plan}')
-            ->inInspector()
-            ->loadingAs(PageSkeleton::Reader)
-            ->floating(FloatSize::of(400, 500))
-            ->options(
-                ToggleOption::make('wide', 'Wide'),
-                ChoiceOption::make(
-                    'sort',
-                    'Sort',
-                    [new PaneChoice('new', 'Newest'), new PaneChoice('old', 'Oldest')],
-                    'new',
-                ),
-            )
             ->slots(fn (PageSlots $slots) => $slots->record('inspector', 'plan', 'plan'))
             ->actions(fn (PageActions $actions) => $actions->post('start', AddBook::class, 'start'));
 
         $this->assertSame('{plan}', $page->path);
-        $this->assertSame(RecentNotesPage::class, $page->surface->type);
-        $this->assertSame(PageDestination::Inspector, $page->opensIn);
-        $this->assertSame(PageSkeleton::Reader, $page->skeleton);
-        $this->assertSame([400, 500], [$page->floatSize->width, $page->floatSize->height]);
-        $this->assertSame(['wide', 'sort'], array_map(fn ($option) => $option->key(), $page->options));
+        $this->assertSame(FixturePageController::class, $page->controller);
         $this->assertSame(
             [SlotContextType::Record, 'plan'],
             [$page->slots[0]->takes, $page->slots[0]->recordParameter],
@@ -136,28 +99,23 @@ final class ClientDeclarationValuesTest extends TestCase
             ->key('list')
             ->title('Plans')
             ->icon(Icon::Plan)
-            ->pageType(RecentNotesPage::class)
-            ->pageBuilder(RecentNotesPageBuilder::class)
-            ->declaredLayout()
+            ->controller(FixturePageController::class)
             ->finish();
         $moved = $page->at('lists/{list}');
 
         $this->assertSame('', $page->path);
         $this->assertSame('lists/{list}', $moved->path);
         $this->assertSame([], $page->slots);
-        $this->assertSame(PageDestination::Page, $page->opensIn);
     }
 
-    public function test_a_page_without_a_builder_is_refused(): void
+    public function test_a_page_without_a_controller_is_refused(): void
     {
-        $this->expectExceptionObject(MissingFields::forType(Page::class, 'pageBuilder'));
+        $this->expectExceptionObject(MissingFields::forType(Page::class, 'controller'));
 
         Page::build()
             ->key('list')
             ->title('Plans')
             ->icon(Icon::Plan)
-            ->pageType(RecentNotesPage::class)
-            ->declaredLayout()
             ->finish();
     }
 
@@ -166,20 +124,6 @@ final class ClientDeclarationValuesTest extends TestCase
         $this->expectExceptionObject(InvalidPageDeclaration::recordSlotWithoutParameter('inspector'));
 
         Slot::make('inspector', SlotContextType::Record);
-    }
-
-    public function test_a_choice_must_start_on_one_of_its_choices(): void
-    {
-        $this->expectExceptionObject(InvalidPageDeclaration::unknownChoice('sort', 'size'));
-
-        ChoiceOption::make('sort', 'Sort', [new PaneChoice('new', 'Newest')], 'size');
-    }
-
-    public function test_a_float_size_must_be_positive(): void
-    {
-        $this->expectExceptionObject(InvalidPageDeclaration::floatSizeNotPositive(0, 300));
-
-        FloatSize::of(0, 300);
     }
 
     public function test_navigation_nests_static_children_with_query_values_and_a_children_reader(): void

@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Components\Component;
 
-use App\Web\Creation\SurfaceAttributeMap;
-use App\Web\Creation\SurfacePayload;
-use Illuminate\Container\Container;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -35,16 +32,6 @@ abstract class Component extends Data
     final public static function renderer(): string
     {
         return ComponentRenderers::registered()->wireKey(static::class);
-    }
-
-    /** Builds the component back from the payload a surface sent. */
-    final public static function hydrate(SurfacePayload $payload): static
-    {
-        Container::getInstance()->make(SurfaceAttributeMap::class)
-            ->forType(static::class)
-            ->assertStructuralKeys($payload);
-
-        return static::factory()->withoutMagicalCreation()->from($payload);
     }
 
     /** @return iterable<Component> */

@@ -22,16 +22,13 @@ use App\Values\InboxMemberAuthority;
 use App\Web\Exceptions\LoaderInputUnreadable;
 use Illuminate\Http\Request;
 use RuntimeException;
-use Tests\Fixtures\ClientDeclarations\Library\BookPageData;
-use Tests\Fixtures\ClientDeclarations\Library\BooksPageData;
-use Tests\Fixtures\ClientDeclarations\Library\Http\Pages\BookPageBuilder;
-use Tests\Fixtures\ClientDeclarations\Library\Http\Pages\BooksPageBuilder;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
 use Tests\Fixtures\ClientDeclarations\Library\NobodySees;
 use Tests\Fixtures\ClientDeclarations\Library\RefusingLoader;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsData;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsInput;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsLoader;
+use Tests\Fixtures\Web\FixturePageController;
 use Tests\TestCase;
 
 /**
@@ -56,9 +53,7 @@ final class LoaderPropsTest extends TestCase
                     ->key('books')
                     ->title('Books')
                     ->icon(Icon::Docs)
-                    ->pageType(BooksPageData::class)
-                    ->pageBuilder(BooksPageBuilder::class)
-                    ->declaredLayout()
+                    ->controller(FixturePageController::class)
                     ->finish()
                     ->at('')
                     ->loaders(fn (PageLoaders $loaders) => $loaders->add('shelf-rows', ShelfRowsLoader::class)),
@@ -66,9 +61,7 @@ final class LoaderPropsTest extends TestCase
                     ->key('book')
                     ->title('Book')
                     ->icon(Icon::Docs)
-                    ->pageType(BookPageData::class)
-                    ->pageBuilder(BookPageBuilder::class)
-                    ->declaredLayout()
+                    ->controller(FixturePageController::class)
                     ->finish()
                     ->at('{book}')
                     ->visibleWhen(NobodySees::class)

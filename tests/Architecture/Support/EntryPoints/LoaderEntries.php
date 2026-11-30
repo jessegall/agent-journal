@@ -7,7 +7,6 @@ namespace Tests\Architecture\Support\EntryPoints;
 use App\Declarations\RegisteredLoader;
 use App\Support\ClientDeclarations;
 use App\Web\Data\AppContextData;
-use App\Web\PageProps;
 
 /**
  * Every read a test is written for: the reader of each declared loader and each class of READ_ENTRIES, which builds
@@ -22,7 +21,6 @@ final readonly class LoaderEntries
      */
     public const array READ_ENTRIES = [
         AppContextData::class,
-        PageProps::class,
     ];
 
     public function __construct(private ClientDeclarations $declarations) {}

@@ -9,7 +9,7 @@ use App\Http\Components\List\ListPage;
 use App\Navigation\Enums\Icon;
 
 /**
- * Pages on a declared layout and a list page: none is found.
+ * A page that names its controller and a list page: none is found.
  */
 final class LegalPages
 {
@@ -20,8 +20,7 @@ final class LegalPages
                 ->key('orders')
                 ->title('Orders')
                 ->icon(Icon::Accounts)
-                ->declaredLayout()
-                ->withWindow('OrdersPaneData', 'OrdersPaneBuilder')
+                ->controller('OrdersController')
                 ->finish(),
             ListPage::build(),
         ];

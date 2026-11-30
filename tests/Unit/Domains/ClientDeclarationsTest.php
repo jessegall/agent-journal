@@ -13,7 +13,6 @@ use App\Exceptions\ClientPathInvalid;
 use App\Exceptions\ClientPathRepeated;
 use App\Exceptions\ClientRouteConflict;
 use App\Exceptions\ClientSlotMissing;
-use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Declarations\SidebarGroup;
 use App\Navigation\Enums\Icon;
@@ -21,15 +20,10 @@ use App\Navigation\Exceptions\ClientKeyInvalid;
 use App\Navigation\Exceptions\ClientResolverInvalid;
 use App\Navigation\Exceptions\InvalidNavigationDeclaration;
 use App\Profiles\Enums\SlotContextType;
-use App\Reflection\CatalogueReflectorFactory;
 use App\Support\ClientDeclarations;
 use App\Support\DomainEntry;
 use App\Support\DomainRegistry;
 use App\Text\Declarations\Section;
-use App\Web\Creation\DeclaredSurfaceCheck;
-use App\Web\Creation\Exceptions\InvalidSurface;
-use App\Web\Creation\PageFactory;
-use App\Web\Creation\SurfaceDefinition;
 use App\Web\Declarations\RegisteredPage;
 use App\Web\Exceptions\ClientSlotMismatch;
 use PHPUnit\Framework\TestCase;
@@ -37,13 +31,10 @@ use Tests\Fixtures\ClientDeclarations\Desk\DeskDomain;
 use Tests\Fixtures\ClientDeclarations\Desk\NotesResolver;
 use Tests\Fixtures\ClientDeclarations\Library\AddBook;
 use Tests\Fixtures\ClientDeclarations\Library\BookCount;
-use Tests\Fixtures\ClientDeclarations\Library\BooksPageData;
-use Tests\Fixtures\ClientDeclarations\Library\Http\Pages\BooksPageBuilder;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfItems;
-use Tests\Fixtures\ClientDeclarations\Shelf\Http\Pages\ShelfPageBuilder;
-use Tests\Fixtures\ClientDeclarations\Shelf\ShelfPageData;
 use Tests\Fixtures\Domains\Books\BooksDomain;
+use Tests\Fixtures\Web\FixturePageController;
 
 /**
  * The declarations of every installed domain are checked together at start-up and qualified with each domain's key.
@@ -62,11 +53,7 @@ final class ClientDeclarationsTest extends TestCase
             ['library.book', 'library/{book}', ['book']],
             [$book->key, $book->uri, $book->path->parameters],
         );
-        $this->assertSame(
-            [BooksPageBuilder::class, BooksPageData::class],
-            [$books->surface->builder, $books->surface->type],
-        );
-        $this->assertStringEndsWith('resources/js/pages/layout/DeclaredLayout.vue', $book->componentFile);
+        $this->assertSame(FixturePageController::class, $books->page->controller);
 
         [$notes, $draft] = $declarations->sections();
         $this->assertSame(
@@ -144,21 +131,6 @@ final class ClientDeclarationsTest extends TestCase
 
         $this->check(pages: [$this->page('books')->actions(fn (PageActions $actions) => $actions
             ->post('add', AddBook::class, 'books'))]);
-    }
-
-    public function test_a_page_cannot_use_another_owners_registered_pair(): void
-    {
-        $owner = DomainEntry::fromClass(LibraryDomain::class)->declaring();
-        $surface = new SurfaceDefinition(ShelfPageData::class, ShelfPageBuilder::class, DomainClient::DECLARED_LAYOUT);
-        $check = new DeclaredSurfaceCheck(new PageFactory(), new CatalogueReflectorFactory());
-
-        $this->expectExceptionObject(InvalidSurface::unowned(
-            'library.books',
-            ShelfPageData::class,
-            ShelfPageBuilder::class,
-        ));
-
-        $check->registerPage($owner, 'library.books', $surface);
     }
 
     public function test_a_visibility_check_that_is_no_check_is_refused(): void
@@ -259,9 +231,7 @@ final class ClientDeclarationsTest extends TestCase
             ->key($key)
             ->title('Books')
             ->icon(Icon::Docs)
-            ->pageType(BooksPageData::class)
-            ->pageBuilder(BooksPageBuilder::class)
-            ->declaredLayout()
+            ->controller(FixturePageController::class)
             ->finish();
     }
 

@@ -74,7 +74,7 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            ...AppContextData::from()->toArray(),
+            ...AppContextData::from(['request' => $request])->toArray(),
             ...$this->loaders->of($request),
         ];
     }

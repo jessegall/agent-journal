@@ -10,9 +10,8 @@ use App\Navigation\Enums\Icon;
 use App\Support\ClientDeclarations;
 use App\Support\DomainEntry;
 use InvalidArgumentException;
-use Tests\Fixtures\ClientDeclarations\Library\BooksPageData;
-use Tests\Fixtures\ClientDeclarations\Library\Http\Pages\BooksPageBuilder;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
+use Tests\Fixtures\Web\FixturePageController;
 use Tests\TestCase;
 
 /**
@@ -31,19 +30,16 @@ final class PageComponentsTest extends TestCase
                     ->key('index')
                     ->title('Library')
                     ->icon(Icon::Docs)
-                    ->pageType(BooksPageData::class)
-                    ->pageBuilder(BooksPageBuilder::class)
-                    ->declaredLayout()
+                    ->controller(FixturePageController::class)
                     ->finish()->at(''),
             ]),
         ]));
     }
 
-    public function test_the_declared_layout_and_a_plain_page_are_both_found(): void
+    public function test_a_core_page_is_found_by_its_name(): void
     {
         $finder = $this->app->make('inertia.view-finder');
 
-        $this->assertStringEndsWith('resources/js/pages/layout/DeclaredLayout.vue', $finder->find('layout/DeclaredLayout'));
         $this->assertStringEndsWith('resources/js/pages/login/Index.vue', $finder->find(LoginController::PAGE));
     }
 
@@ -52,7 +48,6 @@ final class PageComponentsTest extends TestCase
         $finder = $this->app->make('inertia.view-finder');
 
         $this->assertSame('resources/js/pages/login/Index.vue', $finder->entry(LoginController::PAGE));
-        $this->assertSame('resources/js/pages/layout/DeclaredLayout.vue', $finder->entry('layout/DeclaredLayout'));
     }
 
     public function test_an_unknown_component_is_refused(): void

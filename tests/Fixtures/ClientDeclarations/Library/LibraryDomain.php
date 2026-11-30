@@ -16,8 +16,7 @@ use App\Navigation\Enums\Icon;
 use App\Profiles\Enums\SlotContextType;
 use App\Support\Domain;
 use App\Support\Exports;
-use Tests\Fixtures\ClientDeclarations\Library\Http\Pages\BookPageBuilder;
-use Tests\Fixtures\ClientDeclarations\Library\Http\Pages\BooksPageBuilder;
+use Tests\Fixtures\Web\FixturePageController;
 
 /**
  * A fixture domain with a list page, a record page offering a slot, an action, nested navigation and its own sidebar
@@ -48,9 +47,7 @@ final class LibraryDomain extends Domain implements NavigationProvider, PageProv
                 ->key('books')
                 ->title('Books')
                 ->icon(Icon::Docs)
-                ->pageType(BooksPageData::class)
-                ->pageBuilder(BooksPageBuilder::class)
-                ->declaredLayout()
+                ->controller(FixturePageController::class)
                 ->finish()
                 ->at('')
                 ->slots(fn (PageSlots $slots) => $slots->add('aside', SlotContextType::Session))
@@ -59,12 +56,9 @@ final class LibraryDomain extends Domain implements NavigationProvider, PageProv
                 ->key('book')
                 ->title('Book')
                 ->icon(Icon::Docs)
-                ->pageType(BookPageData::class)
-                ->pageBuilder(BookPageBuilder::class)
-                ->declaredLayout()
+                ->controller(FixturePageController::class)
                 ->finish()
                 ->at('{book}')
-                ->inInspector()
                 ->slots(fn (PageSlots $slots) => $slots->record('book-inspector', 'book', 'book')),
         ];
     }

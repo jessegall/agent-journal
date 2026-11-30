@@ -6,7 +6,6 @@ namespace App\Web;
 
 use App\Support\ClientDeclarations;
 use App\Web\Data\WindowStateEntryData;
-use App\Web\Enums\PageDestination;
 use App\Web\Values\WindowState;
 use App\Web\Values\WindowVisitState;
 use Illuminate\Http\Request;
@@ -69,9 +68,7 @@ final readonly class WindowStateHeader
             }
 
             $declaration = $this->declarationOf($entry->instance);
-            $fields = $this->fields($entry->fields, $this->allowedFields($declaration, $entry->fields));
-            $slots = $this->slots($declaration, $entry->slots);
-            $windows[$entry->instance] = new WindowState($fields, $slots);
+            $windows[$entry->instance] = new WindowState($this->fields($entry->fields, $this->allowedFields($declaration)));
         }
 
         return new WindowVisitState($active, $windows);
@@ -79,53 +76,16 @@ final readonly class WindowStateHeader
 
     private function declarationOf(string $instance): string
     {
-        if (preg_match('/\A([a-z][a-z0-9.-]{0,95})(?:~[a-f0-9]{12})?\z/', $instance, $matches) !== 1) {
+        if (preg_match('/\A[a-z][a-z0-9.-]{0,95}\z/', $instance) !== 1 || ! $this->declarations->declares($instance)) {
             throw $this->invalid();
         }
 
-        $declaration = $matches[1];
-
-        if ($declaration !== 'inspector' && ! $this->declarations->declares($declaration)) {
-            throw $this->invalid();
-        }
-
-        return $declaration;
+        return $instance;
     }
 
     /** @return list<string> */
-    private function allowedFields(string $declaration, mixed $fields): array
+    private function allowedFields(string $declaration): array
     {
-        if ($declaration === 'inspector') {
-            if ($fields === []) {
-                return [];
-            }
-
-            if (! is_array($fields) || ! is_string($fields['page'] ?? null)) {
-                throw $this->invalid();
-            }
-
-            $page = $this->declarations->pageOrNone($fields['page'])->getOrElse(null);
-
-            if ($page === null || $page->page->opensIn !== PageDestination::Inspector) {
-                throw $this->invalid();
-            }
-
-            foreach ($page->path->parameters as $parameter) {
-                $value = $fields[$parameter] ?? null;
-
-                if (! is_string($value)
-                    || (! Str::isUlid($value) && preg_match('/\A[1-9][0-9]{0,17}\z/', $value) !== 1)) {
-                    throw $this->invalid();
-                }
-            }
-
-            return [
-                'page',
-                ...$page->path->parameters,
-                ...$page->page->windowFields,
-            ];
-        }
-
         return $this->declarations->page($declaration)->page->windowFields;
     }
 
@@ -164,42 +124,6 @@ final readonly class WindowStateHeader
     private function scalar(mixed $value): bool
     {
         return is_int($value) || (is_string($value) && mb_strlen($value) <= self::TEXT_LIMIT);
-    }
-
-    /** @return array<string, array<string, mixed>> */
-    private function slots(string $declaration, mixed $entries): array
-    {
-        if ($entries === []) {
-            return [];
-        }
-
-        if ($declaration === 'inspector' || ! is_array($entries) || ! array_is_list($entries)) {
-            throw $this->invalid();
-        }
-
-        $slots = [];
-        $declared = array_column($this->declarations->page($declaration)->page->componentSlots, null, 'path');
-
-        foreach ($entries as $entry) {
-            if (! is_array($entry) || array_diff(array_keys($entry), ['path', 'fields']) !== []
-                || ! is_string($entry['path'] ?? null) || isset($slots[$entry['path']])) {
-                throw $this->invalid();
-            }
-
-            $path = $entry['path'];
-            $table = $declared[$path]->table ?? null;
-
-            if ($table === null || ! $table->isPrivate) {
-                throw $this->invalid();
-            }
-
-            $slots[$path] = $this->fields(
-                $entry['fields'] ?? [],
-                [$table->search, $table->status, $table->sort, $table->page],
-            );
-        }
-
-        return $slots;
     }
 
     private function invalid(): ValidationException

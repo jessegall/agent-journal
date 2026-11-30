@@ -10,7 +10,6 @@ use App\Agents\Contracts\MainAgentConversations as MainAgentChatsContract;
 use App\Inboxes\Contracts\InboxMemberPolicies;
 use App\Inboxes\Contracts\InboxMemberRoutes;
 use App\Inboxes\Contracts\InboxParticipationEnding;
-use App\Navigation\Contracts\WindowOffers;
 use App\Notifications\Contracts\NotificationTargets;
 use App\Problems\Contracts\ProblemConversation as ProblemConversationContract;
 use App\Providers\TypeScriptServiceProvider;
@@ -24,7 +23,6 @@ use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Contracts\Docking\FallbackDocks as FallbackDocksContract;
 use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Resolvers\QuestionNotificationTarget;
-use Domain\Chat\Support\AgentDockOffers;
 use Domain\Chat\Support\ChatDepartures;
 use Domain\Chat\Support\ChatHome;
 use Domain\Chat\Support\ChatOfAgent;
@@ -53,7 +51,6 @@ final class ChatServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(WindowOffers::class, AgentDockOffers::class);
         $this->app->bind(DockedSourcesContract::class, DockedSources::class);
         $this->app->bind(DockRegistrationContract::class, DockRegistry::class);
         $this->app->bind(DestinationGateContract::class, DestinationGate::class);

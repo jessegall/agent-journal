@@ -12,9 +12,9 @@ use Illuminate\View\FileViewFinder;
 use InvalidArgumentException;
 
 /**
- * Inertia's page check, answered from the same declarations the client manifest is built from: a declared page's component
- * by its <domain>/<path> name, a controller page by the same name in its domain's page folder, and a core page under
- * resources/js/pages through Laravel's view finder.
+ * Inertia's page check, answered from the same declarations the client manifest is built from: a page by its
+ * <domain>/<path> name in its domain's page folder, and a core page under resources/js/pages through Laravel's view
+ * finder.
  */
 final readonly class PageComponents
 {
@@ -40,12 +40,6 @@ final readonly class PageComponents
      */
     public function find(string $component): string
     {
-        foreach ($this->declarations->drawnPages() as $page) {
-            if ($page->componentName() === $component) {
-                return $page->componentFile;
-            }
-        }
-
         foreach ($this->declarations->owners() as $owner) {
             $file = "{$owner->scriptFolder}/pages/{$component}.vue";
             $isOwners = str_starts_with($component, "{$owner->key}/");

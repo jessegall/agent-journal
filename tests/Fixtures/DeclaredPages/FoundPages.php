@@ -7,11 +7,10 @@ namespace Tests\Fixtures\DeclaredPages;
 use App\Declarations\Page;
 use App\Declarations\Page as Screen;
 use App\Navigation\Enums\Icon;
-use App\Web\Creation\SurfaceDefinition;
 use Inertia\Inertia;
 
 /**
- * Pages registered past the declared layouts: each is found.
+ * Pages registered past the declarations: each is found.
  */
 final class FoundPages
 {
@@ -20,12 +19,10 @@ final class FoundPages
         $split = Page::build()->key('split')->title('Split');
 
         return [
-            Page::build()->key('orders')->title('Orders')->icon(Icon::Accounts)->component('Orders.vue')->finish(),
-            Page::build()->key('undeclared')->title('Undeclared')->icon(Icon::Accounts)->finish(),
-            $split->declaredLayout()->finish(),
-            Screen::build()->key('aliased')->title('Aliased')->component('Aliased.vue')->finish(),
+            Page::build()->key('orders')->title('Orders')->icon(Icon::Accounts)->finish(),
+            $split->controller('OrdersController')->finish(),
+            Screen::build()->key('aliased')->title('Aliased')->finish(),
             new Page(key: 'built'),
-            new SurfaceDefinition('LoginPage', 'LoginPageBuilder', 'Login.vue'),
             Inertia::render('Orders'),
         ];
     }

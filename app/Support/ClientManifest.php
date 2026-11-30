@@ -10,7 +10,6 @@ use App\Support\Types\LoaderTypes;
 use App\Support\Types\PagePropTypes;
 use App\Support\Types\TypeOwners;
 use App\Values\FilePath;
-use App\Web\Declarations\RegisteredPage;
 use Illuminate\Contracts\View\Factory;
 use Throwable;
 
@@ -53,16 +52,10 @@ final readonly class ClientManifest
 
         $digest = substr(sha1((string) json_encode([$components, $folders, $renderers])), 0, 12);
 
-        $checks = $this->propChecks($root);
-
         $artifacts = [
             'resources/js/generated/ui-manifest.ts' => $this->render('ui-manifest.ts', [
                 'hash' => $digest,
                 'components' => array_map(fn (string $path) => '../../../'.$path, $components),
-                'declaredPages' => array_values(array_unique(array_map(
-                    fn (RegisteredPage $page) => $page->componentName(),
-                    $this->declarations->drawnPages(),
-                ))),
             ]),
             'tsconfig.domains.json' => $this->typeScriptConfig($digest, $folders),
             'vite.domains.ts' => $this->render('vite.domains.ts', [
@@ -82,7 +75,6 @@ final readonly class ClientManifest
             'resources/js/generated/types/page-props.ts' => $this->render('page-props.ts', [
                 'hash' => $digest,
                 'imports' => $this->propTypes->imports(),
-                'pages' => $this->propTypes->pageProps(),
             ]),
             'resources/js/generated/types/component-nodes.ts' => $this->render('component-nodes.ts', [
                 'hash' => $digest,
@@ -93,14 +85,6 @@ final readonly class ClientManifest
                 'imports' => $this->loaderTypes->imports(),
                 'loaders' => $this->loaderTypes->descriptors(),
             ]),
-            'resources/js/generated/ui-prop-checks.ts' => $this->render(
-                'ui-prop-checks.ts',
-                [
-                    'hash' => $digest,
-                    'checks' => $checks,
-                    'dataTypes' => array_values(array_unique(array_column($checks, 'dataType'))),
-                ],
-            ),
             'resources/js/generated/domain-roots.json' => json_encode(
                 ['hash' => $digest, 'owners' => $folders],
                 JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
@@ -146,18 +130,13 @@ final readonly class ClientManifest
     }
 
     /**
-     * Every component by its unique name, as a path from the project root: each declared page and section by its
-     * domain and path.
+     * Every section component by its unique name, as a path from the project root, by its domain and path.
      *
      * @return array<string, string>
      */
     private function components(string $root): array
     {
         $components = [];
-
-        foreach ($this->declarations->drawnPages() as $page) {
-            $components[$page->componentName()] = $this->fromRoot($root, $page->componentFile);
-        }
 
         foreach ($this->declarations->sections() as $section) {
             $components[$section->componentName()] = $this->fromRoot($root, $section->componentFile);
@@ -166,32 +145,6 @@ final readonly class ClientManifest
         ksort($components);
 
         return $components;
-    }
-
-    /**
-     * One check per page component: the props its page gives it, and the component file.
-     *
-     * @return array<string, array{type: string, path: string, dataType: string}>
-     */
-    private function propChecks(string $root): array
-    {
-        $checks = [];
-
-        foreach ($this->declarations->drawnPages() as $page) {
-            $name = str_replace(['.', '-'], '_', $page->key);
-            $dataType = $this->propTypes->dataTypeOf($page);
-
-            $checks["accepts_{$name}"] = [
-                'type' => "{ data: {$dataType} }",
-                'path' => '../../../'.$this->fromRoot($root, $page->componentFile),
-                'dataType' => $dataType,
-            ];
-
-        }
-
-        ksort($checks);
-
-        return $checks;
     }
 
     /**

@@ -125,10 +125,13 @@ final class AppContextData extends Data
     private readonly string $viewerKey;
 
     public function __construct(
+        // ----------[ Input ]----------
+
+        #[Hidden]
+        public readonly Request $request,
+
         // ----------[ Dependencies ]----------
 
-        #[Hidden, FromContainer(Request::class)]
-        public readonly Request $request,
         #[Hidden, FromContainer(SettingsResolver::class)]
         public readonly SettingsResolver $settings,
         #[Hidden, FromContainer(CoreSettings::class)]

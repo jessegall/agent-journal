@@ -215,6 +215,6 @@ final class EntryPointTestsTest extends TestCase
 
     private function routes(): RouteEntries
     {
-        return new RouteEntries($this->app->make(Router::class), $this->app->make(ClientDeclarations::class));
+        return new RouteEntries($this->app->make(Router::class));
     }
 }

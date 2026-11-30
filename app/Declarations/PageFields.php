@@ -4,15 +4,8 @@ declare(strict_types=1);
 
 namespace App\Declarations;
 
-use App\Http\Components\Page\Page as DrawablePage;
-use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Enums\Icon;
-use App\Support\Reflector;
-use App\Web\Creation\Contracts\ContextPageBuilder;
 use App\Web\Creation\Exceptions\MissingFields;
-use App\Web\Creation\SurfaceDefinition;
-use App\Web\Exceptions\InvalidPageDeclaration;
-use Spatie\LaravelData\Data;
 
 final class PageFields
 {
@@ -22,16 +15,8 @@ final class PageFields
 
     private Icon $icon;
 
-    /** @var class-string<Data> */
-    private string $pageType;
-
-    /** @var class-string<ContextPageBuilder> */
-    private string $pageBuilder;
-
-    private string $component;
-
-    /** @var class-string|array{class-string, string}|null */
-    private string|array|null $controller = null;
+    /** @var class-string|array{class-string, string} */
+    private string|array $controller;
 
     public function key(string $key): self
     {
@@ -54,22 +39,6 @@ final class PageFields
         return $this;
     }
 
-    /** @param class-string<Data> $pageType */
-    public function pageType(string $pageType): self
-    {
-        $this->pageType = $pageType;
-
-        return $this;
-    }
-
-    /** @param  class-string<ContextPageBuilder>  $builder */
-    public function pageBuilder(string $builder): self
-    {
-        $this->pageBuilder = $builder;
-
-        return $this;
-    }
-
     /**
      * The page is a controller, or one method of it, that renders its page object; its Vue page decides what is shown
      * (doc 183).
@@ -83,54 +52,9 @@ final class PageFields
         return $this;
     }
 
-    /**
-     * The page is drawn by the shared renderer from the layout its type presents; every page is.
-     */
-    public function declaredLayout(): self
-    {
-        $this->component = DomainClient::DECLARED_LAYOUT;
-
-        return $this;
-    }
-
     public function finish(): Page
     {
-        if ($this->controller !== null) {
-            return $this->controllerPage();
-        }
-
-        foreach ([
-            'key',
-            'title',
-            'icon',
-            'pageType',
-            'pageBuilder',
-            'component',
-        ] as $field) {
-            if (! isset($this->{$field})) {
-                throw MissingFields::forType(Page::class, $field);
-            }
-        }
-
-        $type = Reflector::factory()->make($this->pageType);
-
-        if (! $type->isSubclassOf(DrawablePage::class)) {
-            throw InvalidPageDeclaration::typePresentsNoLayout($this->key, $this->pageType);
-        }
-
-        return new Page(
-            key: $this->key,
-            title: $this->title,
-            icon: $this->icon,
-            path: '',
-            surface: new SurfaceDefinition($this->pageType, $this->pageBuilder, $this->component),
-            floatSize: FloatSize::standard(),
-        );
-    }
-
-    private function controllerPage(): Page
-    {
-        foreach (['key', 'title', 'icon'] as $field) {
+        foreach (['key', 'title', 'icon', 'controller'] as $field) {
             if (! isset($this->{$field})) {
                 throw MissingFields::forType(Page::class, $field);
             }
@@ -141,8 +65,6 @@ final class PageFields
             title: $this->title,
             icon: $this->icon,
             path: '',
-            surface: null,
-            floatSize: FloatSize::standard(),
             controller: $this->controller,
         );
     }

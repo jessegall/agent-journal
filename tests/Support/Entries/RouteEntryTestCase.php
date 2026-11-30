@@ -5,10 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Entries;
 
 use App\Hosts\EnrolledHost;
-use App\Http\Controllers\Web\PageController;
-use App\Support\ClientDeclarations;
 use App\Support\Reflector;
-use App\Web\DeclaredRouteKey;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
@@ -49,7 +46,7 @@ abstract class RouteEntryTestCase extends TestCase
      */
     protected function assertReachedAndDispatchesItsCommands(RouteCall $call): void
     {
-        if ($call->caller === Caller::User && $this->isPageVisit()) {
+        if ($call->caller === Caller::User && $this->entry()->method === 'GET') {
             $this->journal->installProfiles();
         }
 
@@ -232,22 +229,18 @@ abstract class RouteEntryTestCase extends TestCase
     }
 
     /**
+     * A page visit renders the page its controller names in its PAGE constant.
+     *
      * @param  TestResponse<Response>  $response
      */
     private function assertRendersItsPage(TestResponse $response): void
     {
-        if (! $this->isPageVisit()) {
+        $controller = $this->route()->getControllerClass();
+
+        if ($this->entry()->method !== 'GET' || $controller === null || ! defined("{$controller}::PAGE")) {
             return;
         }
 
-        $component = $this->app->make(ClientDeclarations::class)
-            ->page(DeclaredRouteKey::of($this->route()))
-            ->componentName();
-        $response->assertInertia(fn (AssertableInertia $page) => $page->component($component, false));
-    }
-
-    private function isPageVisit(): bool
-    {
-        return $this->entry()->method === 'GET' && $this->route()->getControllerClass() === PageController::class;
+        $response->assertInertia(fn (AssertableInertia $page) => $page->component(constant("{$controller}::PAGE"), false));
     }
 }

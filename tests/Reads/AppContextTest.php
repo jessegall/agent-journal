@@ -304,9 +304,7 @@ final class AppContextTest extends TestCase
      */
     private function propsFor(Request $request): array
     {
-        $this->app->instance('request', $request);
-
-        return AppContextData::from()->toArray();
+        return AppContextData::from(['request' => $request])->toArray();
     }
 
     /**

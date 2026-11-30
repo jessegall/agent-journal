@@ -17,17 +17,12 @@ use App\Support\Types\LoaderTypes;
 use App\Support\Types\PagePropTypes;
 use App\Support\Types\TypeOwners;
 use Illuminate\Support\Facades\File;
-use Tests\Fixtures\ClientDeclarations\Library\BooksPageData;
-use Tests\Fixtures\ClientDeclarations\Library\Http\Pages\BooksPageBuilder;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsData;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsInput;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfRowsLoader;
-use Tests\Fixtures\ClientDeclarations\Shelf\Http\Pages\ShelfLayoutPageBuilder;
-use Tests\Fixtures\ClientDeclarations\Shelf\Http\Pages\ShelfLayoutPageData;
-use Tests\Fixtures\ClientDeclarations\Shelf\Http\Pages\ShelfPageBuilder;
 use Tests\Fixtures\ClientDeclarations\Shelf\ShelfDomain;
-use Tests\Fixtures\ClientDeclarations\Shelf\ShelfPageData;
+use Tests\Fixtures\Web\FixturePageController;
 use Tests\Support\UsesTemporaryFolder;
 use Tests\TestCase;
 use Throwable;
@@ -41,8 +36,6 @@ final class ClientManifestTest extends TestCase
 {
     use UsesTemporaryFolder;
 
-    private const string DECLARED_COMPONENT = "'layout/DeclaredLayout': () => import('";
-
     /**
      * Every installed domain, since the manifest names each domain's types and pages.
      */
@@ -50,20 +43,6 @@ final class ClientManifestTest extends TestCase
     {
         return DomainRegistry::installedClasses(dirname(__DIR__, 3));
     }
-
-    private const string READY_STATE = "| { status: 'ready'; data: T; offer?: WindowOfferData }";
-
-    private const string LIBRARY_PAGE_PROPS = "export type LibraryIndexPageProps = {\n"
-        .'    page: WindowResult<BooksPageData>;';
-
-    private const string SHELF_WINDOW = 'window_shelf_index?:';
-
-    private const string SHELF_CHECK = "Shelf/Resources/js/pages/shelf/Index.vue').default> = true;";
-
-    private const string LENT_WINDOW = 'window_shelf_lent?:';
-
-    /** The page prop the manifest types for the shelf's declared layout. */
-    private const string SHELF_PAGE_PROP = 'page: WindowResult<ShelfLayoutPageData>';
 
     private const string LOADER_IMPORT = "import type { ShelfRowsInput, ShelfRowsData } from './types/library';";
 
@@ -80,13 +59,9 @@ final class ClientManifestTest extends TestCase
         $this->makeTemporaryFolder('ui-manifest');
     }
 
-    public function test_every_page_shares_the_declared_renderer(): void
+    public function test_every_generated_file_carries_the_digest_of_the_installed_domains(): void
     {
         $digest = $this->manifest([$this->library(), $this->shelf()])->write($this->root);
-        $components = File::get("{$this->root}/resources/js/generated/ui-manifest.ts");
-
-        $this->assertStringContainsString(self::DECLARED_COMPONENT, $components);
-        $this->assertSame(1, substr_count($components, "    'layout/DeclaredLayout',\n"));
 
         foreach ([
             'resources/js/generated/ui-manifest.ts',
@@ -100,10 +75,6 @@ final class ClientManifestTest extends TestCase
         $config = json_decode(File::get("{$this->root}/tsconfig.domains.json"), true);
         $this->assertArrayHasKey('@domain/shelf/*', $config['compilerOptions']['paths']);
         $this->assertContains('resources/js/**/*.vue', $config['include']);
-        $this->assertSame(
-            ['layout/DeclaredLayout'],
-            array_keys(require "{$this->root}/bootstrap/cache/ui-components.php"),
-        );
         $this->assertSame([], glob("{$this->root}/**/*.tmp") ?: []);
     }
 
@@ -146,51 +117,6 @@ final class ClientManifestTest extends TestCase
         );
     }
 
-    public function test_each_page_gets_props_typed_with_its_layout_and_no_component_check_of_its_own(): void
-    {
-        $this->manifest([$this->library(), $this->shelf()])->write($this->root);
-        $props = File::get("{$this->root}/resources/js/generated/types/page-props.ts");
-        $checks = File::get("{$this->root}/resources/js/generated/ui-prop-checks.ts");
-
-        $this->assertStringContainsString(self::READY_STATE, $props);
-        $this->assertStringContainsString(self::LIBRARY_PAGE_PROPS, $props);
-        $this->assertStringNotContainsString(self::SHELF_WINDOW, $props);
-        $this->assertStringNotContainsString(self::SHELF_CHECK, $checks);
-    }
-
-    public function test_a_declared_layout_page_is_typed_with_the_layout_and_drawn_by_the_shared_renderer(): void
-    {
-        File::ensureDirectoryExists("{$this->root}/resources/js/pages/layout");
-        File::put("{$this->root}/resources/js/pages/layout/DeclaredLayout.vue", '<template><div /></template>');
-        $shelf = DomainEntry::fromClass(ShelfDomain::class)->declaring(pages: [
-            Page::build()
-                ->key('index')
-                ->title('Shelf')
-                ->icon(Icon::Docs)
-                ->pageType(ShelfPageData::class)
-                ->pageBuilder(ShelfPageBuilder::class)
-                ->declaredLayout()
-                ->finish()->at(''),
-            Page::build()
-                ->key('lent')
-                ->title('Lent')
-                ->icon(Icon::Docs)
-                ->pageType(ShelfLayoutPageData::class)
-                ->pageBuilder(ShelfLayoutPageBuilder::class)
-                ->declaredLayout()
-                ->finish()->at('lent'),
-        ]);
-        $this->manifest([$this->library(), $shelf])->write($this->root);
-        $props = File::get("{$this->root}/resources/js/generated/types/page-props.ts");
-
-        $this->assertStringNotContainsString(self::LENT_WINDOW, $props);
-        $this->assertStringContainsString(self::SHELF_PAGE_PROP, $props);
-        $this->assertStringContainsString(
-            "'layout/DeclaredLayout',",
-            File::get("{$this->root}/resources/js/generated/ui-manifest.ts"),
-        );
-    }
-
     public function test_each_loader_gets_a_descriptor_typed_with_its_input_and_answer(): void
     {
         $library = DomainEntry::fromClass(LibraryDomain::class)->declaring(
@@ -198,9 +124,7 @@ final class ClientManifestTest extends TestCase
                 ->key('index')
                 ->title('Library')
                 ->icon(Icon::Docs)
-                ->pageType(BooksPageData::class)
-                ->pageBuilder(BooksPageBuilder::class)
-                ->declaredLayout()
+                ->controller(FixturePageController::class)
                 ->finish()->at('')],
             types: [ShelfRowsInput::class, ShelfRowsData::class],
             loaders: [Loader::make('shelf-rows', ShelfRowsLoader::class)],
@@ -250,9 +174,7 @@ final class ClientManifestTest extends TestCase
                 ->key('index')
                 ->title('Library')
                 ->icon(Icon::Docs)
-                ->pageType(BooksPageData::class)
-                ->pageBuilder(BooksPageBuilder::class)
-                ->declaredLayout()
+                ->controller(FixturePageController::class)
                 ->finish()->at(''),
         ]);
     }
@@ -264,9 +186,7 @@ final class ClientManifestTest extends TestCase
                 ->key('index')
                 ->title('Shelf')
                 ->icon(Icon::Docs)
-                ->pageType(ShelfPageData::class)
-                ->pageBuilder(ShelfPageBuilder::class)
-                ->declaredLayout()
+                ->controller(FixturePageController::class)
                 ->finish()->at(''),
         ]);
     }

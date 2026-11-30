@@ -67,11 +67,7 @@ use Tests\Fixtures\Modules\Notes\Commands\TwoRoomsNote\TwoRoomsNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\UserNote\UserNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Fixtures\Modules\Notes\Contracts\NoteResolver;
-use Tests\Fixtures\Modules\Notes\Data\CollectionPageData;
-use Tests\Fixtures\Modules\Notes\Data\NotesPageData;
 use Tests\Fixtures\Modules\Notes\Events\NoteRemoved;
-use Tests\Fixtures\Modules\Notes\Http\Pages\CollectionPageBuilder;
-use Tests\Fixtures\Modules\Notes\Http\Pages\NotesPageBuilder;
 use Tests\Fixtures\Modules\Notes\Links\NoteLinkRecords;
 use Tests\Fixtures\Modules\Notes\Links\NotePageLinkRecords;
 use Tests\Fixtures\Modules\Notes\Links\NoteSnapshotLinkRecords;
@@ -86,6 +82,7 @@ use Tests\Fixtures\Modules\Notes\Skills\HasNotesCondition;
 use Tests\Fixtures\Modules\Notes\Skills\HasNotesParameters;
 use Tests\Fixtures\Modules\Notes\Skills\NotesSkill;
 use Tests\Fixtures\Modules\Notes\Support\NoteAssignments;
+use Tests\Fixtures\Web\FixturePageController;
 
 /**
  * A module installed outside the domain folder, registered beside the domains only in the architecture fixtures.
@@ -172,17 +169,13 @@ final class NotesDomain extends Domain implements
                 ->key('index')
                 ->title('Notes')
                 ->icon(Icon::Docs)
-                ->pageType(NotesPageData::class)
-                ->pageBuilder(NotesPageBuilder::class)
-                ->declaredLayout()
+                ->controller(FixturePageController::class)
                 ->finish()->at(''),
             Page::build()
                 ->key('collection')
                 ->title('Collection')
                 ->icon(Icon::Docs)
-                ->pageType(CollectionPageData::class)
-                ->pageBuilder(CollectionPageBuilder::class)
-                ->declaredLayout()
+                ->controller(FixturePageController::class)
                 ->finish()
                 ->at('collections/{collection}')
                 ->slots(fn (PageSlots $slots) => $slots->record('note', 'collection', 'collection')),

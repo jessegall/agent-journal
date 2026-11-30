@@ -140,8 +140,7 @@ export function windowIdentity(instance: string, path: string | null = null): st
 }
 
 export function propWindowIdentity(prop: string): string {
-    const isInspector = prop === 'inspector' || prop === 'inspectorSections' || prop.startsWith('inspector_');
-    const instance = instancesByProp.get(prop) ?? (isInspector ? 'inspector' : null);
+    const instance = instancesByProp.get(prop) ?? null;
 
     return instance === null ? activeScope.value : windowIdentity(instance, pathsByProp.get(prop) ?? null);
 }
@@ -163,7 +162,7 @@ function encode(value: unknown): string {
 
 function headerEntries(only: string[]) {
     const addressed = only.map((prop) => instancesByProp.get(prop));
-    const names = new Set([view.value.active, ...addressed, 'inspector']);
+    const names = new Set([view.value.active, ...addressed]);
 
     return Array.from(names).flatMap((instance) => {
         if (typeof instance !== 'string') return [];

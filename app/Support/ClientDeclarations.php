@@ -28,12 +28,8 @@ use App\Navigation\Declarations\MenuItem;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Declarations\SidebarGroup;
 use App\Navigation\Exceptions\InvalidNavigationDeclaration;
-use App\Web\Creation\Exceptions\InvalidSurfacePolicy;
-use App\Web\Creation\SurfaceAttributeMap;
 use App\Web\Declarations\RegisteredPage;
 use App\Web\Declarations\RegisteredSection;
-use App\Web\PageProps;
-use App\Web\Values\WindowInstance;
 use PhpOption\Option;
 
 /**
@@ -70,7 +66,7 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
     /**
      * @param  list<DomainClient>  $domains
      */
-    public static function check(array $domains, SurfaceAttributeMap|null $policies = null): self
+    public static function check(array $domains): self
     {
         $pages = [];
         $slotHosts = [];
@@ -99,15 +95,8 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
             }
 
             foreach ($owner->pages as $page) {
-                $registered = RegisteredPage::of($owner, $page, $policies);
+                $registered = RegisteredPage::of($owner, $page);
                 $pages[$registered->key] = $registered;
-                self::assertUniqueKeys($owner, 'component slot', array_column($page->componentSlots, 'path'));
-
-                foreach ($page->componentSlots as $slot) {
-                    if (! $owner->owns($slot->reader) || ! $owner->owns($slot->type)) {
-                        throw InvalidSurfacePolicy::at($slot->path, 'The page must own the component and reader.');
-                    }
-                }
 
                 foreach (array_keys($registered->slots) as $slotKey) {
                     if (array_key_exists($slotKey, $slotHosts)) {
@@ -167,10 +156,6 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
 
         $renderers = ComponentRenderers::of($domains);
 
-        foreach (array_keys($renderers->bindings) as $class) {
-            $policies?->forType($class);
-        }
-
         $declarations = new self(
             $pages,
             $sections,
@@ -224,16 +209,6 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
     }
 
     /**
-     * The pages the shared renderer draws from their declared surface; a controller page renders its own.
-     *
-     * @return list<RegisteredPage>
-     */
-    public function drawnPages(): array
-    {
-        return array_values(array_filter($this->pages, fn (RegisteredPage $page) => $page->isDrawn()));
-    }
-
-    /**
      * @return list<RegisteredSection>
      */
     public function sections(): array
@@ -241,11 +216,11 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
         return array_values($this->sections);
     }
 
-    public function sectionsIn(string $page, string $slot, WindowInstance|null $instance = null): array
+    public function sectionsIn(string $page, string $slot): array
     {
         return array_values(array_map(
             fn (RegisteredSection $section) => SlotSectionData::from([
-                'propName' => $instance?->prop($section->propName) ?? $section->propName,
+                'propName' => $section->propName,
                 'component' => $section->componentName(),
             ]),
             array_filter(
@@ -546,17 +521,12 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
     }
 
     /**
-     * Refuses two windows, sections or loaders whose flat browser prop names come out the same once dots and dashes
-     * become underscores.
+     * Refuses two sections or loaders whose flat browser prop names come out the same once dots and dashes become
+     * underscores.
      */
     private function refuseRepeatedPropNames(): void
     {
-        $seen = [
-            PageProps::TITLE => 'page title',
-            PageProps::PAGE => 'page',
-            PageProps::INSPECTOR => 'inspector',
-            PageProps::PAGE_KEY => 'page key',
-        ];
+        $seen = [];
 
         $props = [
             ...array_map(
@@ -568,22 +538,6 @@ final readonly class ClientDeclarations implements DeclaredPages, SlotSections
                 $loader->key,
             ], array_values($this->loaders)),
         ];
-
-        foreach ($this->pages as $page) {
-            foreach ($page->page->componentSlots as $slot) {
-                $props[] = [
-                    $slot->prop,
-                    "{$page->key}.{$slot->path}",
-                ];
-            }
-        }
-
-        foreach ($this->sections as $section) {
-            $props[] = [
-                "inspector_{$section->propName}",
-                $section->key,
-            ];
-        }
 
         foreach ($props as [$prop, $key]) {
             if (array_key_exists($prop, $seen)) {

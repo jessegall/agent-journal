@@ -8,13 +8,13 @@ use App\Declarations\RegisteredLoader;
 use App\Http\Middleware\Web\HandleInertiaRequests;
 use App\Http\Responses\LoaderProps;
 use App\Support\ClientDeclarations;
-use App\Support\ReflectedParameter;
-use App\Support\Reflector;
 use App\Web\Data\AppContextData;
 use App\Web\Declarations\RegisteredSection;
-use App\Web\PageProps;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use ReflectionClass;
+use ReflectionProperty;
+use Spatie\LaravelData\Attributes\Hidden;
 use Tests\Fixtures\PagePropsOwners\SharingAnUnownedProp;
 use Tests\Support\RefreshHookDatabase;
 
@@ -59,7 +59,7 @@ final class PagePropsOwnersTest extends TestCase
     }
 
     /**
-     * Inertia's own keys, the app context's fields, the props of the declared pages and the loader answers.
+     * Inertia's own keys, the app context's props, the section props and the loader answers.
      *
      * @return list<string>
      */
@@ -67,14 +67,14 @@ final class PagePropsOwnersTest extends TestCase
     {
         $declarations = $this->app->make(ClientDeclarations::class);
         $inertia = new class extends Middleware {};
-        $context = Reflector::of(AppContextData::class)->constructor()->get()->parameters();
+        $context = array_filter(
+            new ReflectionClass(AppContextData::class)->getProperties(ReflectionProperty::IS_PUBLIC),
+            fn (ReflectionProperty $prop) => $prop->getAttributes(Hidden::class) === [],
+        );
 
         return [
             ...array_keys($inertia->share($request)),
-            ...array_map(fn (ReflectedParameter $field) => $field->name(), $context),
-            PageProps::TITLE,
-            PageProps::PAGE,
-            PageProps::INSPECTOR,
+            ...array_map(fn (ReflectionProperty $prop) => $prop->getName(), $context),
             ...array_map(fn (RegisteredSection $section) => $section->propName, $declarations->sections()),
             ...array_map(fn (RegisteredLoader $loader) => $loader->prop, $declarations->loaders()),
             LoaderProps::FAILURE,

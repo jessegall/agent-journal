@@ -17,7 +17,6 @@ use App\Http\Components\Notice\LayoutNotice;
 use App\Http\Components\Notice\Notice;
 use App\Http\Components\Page\RecipePage;
 use App\Http\Components\Progress\LayoutProgress;
-use App\Http\Components\Slot\SlotReference;
 use App\Http\Components\Stack\Stack;
 use App\Http\Components\Tabs\Tabs;
 use App\Http\Components\Text\LayoutText;
@@ -43,7 +42,6 @@ final readonly class ComponentRenderers
     {
         $core = DomainClient::core([
             Stack::class,
-            SlotReference::class,
             Notice::class,
             RecipePage::class,
             Tabs::class,
@@ -72,13 +70,8 @@ final readonly class ComponentRenderers
             $types = [
                 ...$owner->types,
                 ...$owner->nativeParts,
-                ...$owner->drawnPageTypes(),
                 ...array_column($owner->sections, 'dataClass'),
             ];
-
-            foreach ($owner->pages as $page) {
-                array_push($types, ...array_column($page->componentSlots, 'type'));
-            }
 
             foreach (array_unique($types) as $type) {
                 if (! Reflector::extendsType($type, Component::class)) {

@@ -20,7 +20,6 @@ use App\Reads\PageFormRequests;
 use App\Sessions\Contracts\AgentDirectory;
 use App\Support\ActorReference;
 use App\Support\HomeAgent;
-use App\Web\Values\WindowInstance;
 use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Data\ChatFields;
 use Domain\Chat\Http\Requests\ConversationRequest;
@@ -99,7 +98,7 @@ final readonly class ChatReader
             ->nextAgents($page->next)
             ->isSetupRequired($main->isEmpty())
             ->mainAgentId($main->getOrElse(Optional::create()))
-            ->dockSections($this->slots->sectionsIn(self::PAGE, 'dock', WindowInstance::ofVisit($visit)))
+            ->dockSections($this->slots->sectionsIn(self::PAGE, 'dock'))
             ->chats($this->pages->summariesOf($chats))
             ->canCreateChats($this->chats->canCreate())
             ->noAccounts($this->noAccounts());

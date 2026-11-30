@@ -29,13 +29,8 @@ use App\Navigation\Contracts\DraftProducers as DraftProducersContract;
 use App\Navigation\Contracts\NavigationRecords as NavigationRecordsContract;
 use App\Navigation\Contracts\RecordMenus as RecordMenusContract;
 use App\Navigation\Contracts\SlotSections;
-use App\Navigation\Contracts\WindowOffers;
-use App\Navigation\Contracts\WindowResults as WindowResultsContract;
-use App\Navigation\NoWindowOffers;
 use App\Notifications\Contracts\Refusals\FieldRefusal;
 use App\Policies\PresencePolicy;
-use App\Reads\Contracts\ReaderRequests as ReaderRequestsContract;
-use App\Reads\ReaderRequests;
 use App\Settings\Contracts\SettingsAccessPolicy;
 use App\Settings\OwnerSettingsAccess;
 use App\Support\ClientDeclarations;
@@ -51,12 +46,10 @@ use App\Support\PageChangeBroadcastLog;
 use App\Support\PageComponents;
 use App\Support\RefusalReason;
 use App\Support\ViewInvalidation;
-use App\Support\WindowResultBuilder;
 use App\Values\FilePath;
 use App\Web\Contracts\AgentChatAddress;
 use App\Web\Contracts\HomeDestination;
 use App\Web\Contracts\ProtectedViews as ProtectedViewsContract;
-use App\Web\Creation\SurfaceAttributeMap;
 use App\Web\InstallationFaults;
 use App\Web\NoAgentChatAddress;
 use App\Web\NoHomeDestination;
@@ -110,9 +103,6 @@ final class WebServiceProvider extends ServiceProvider
             ),
         );
 
-        $this->app->bind(ReaderRequestsContract::class, ReaderRequests::class);
-        $this->app->bind(WindowResultsContract::class, WindowResultBuilder::class);
-        $this->app->bindIf(WindowOffers::class, NoWindowOffers::class);
         $this->app->bind(ClientOwnerAvailabilityContract::class, ClientOwnerAvailability::class);
         $this->app->bind(SettingsAccessPolicy::class, OwnerSettingsAccess::class);
         $this->app->bind(AutoAssignmentAccess::class, OwnerAutoAssignmentAccess::class);
@@ -121,7 +111,6 @@ final class WebServiceProvider extends ServiceProvider
             ClientDeclarations::class,
             fn ($app) => ClientDeclarations::check(
                 $app->make(DomainRegistry::class)->clientOwners(...CorePages::declarations()),
-                $app->make(SurfaceAttributeMap::class),
             ),
         );
 

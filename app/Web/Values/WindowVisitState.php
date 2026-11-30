@@ -13,7 +13,7 @@ final readonly class WindowVisitState
 
     public function stateFor(string $instance): WindowState
     {
-        return $this->windows[$instance] ?? new WindowState([], []);
+        return $this->windows[$instance] ?? new WindowState([]);
     }
 
     public function attachTo(Request $request): void

@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support\EntryPoints;
 
-use App\Http\Controllers\Web\PageController;
-use App\Support\ClientDeclarations;
-use App\Web\DeclaredRouteKey;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Str;
@@ -20,7 +17,7 @@ final readonly class RouteEntries
 {
     private const string HOOK_ANSWER = 'POST hooks.answer';
 
-    public function __construct(private Router $router, private ClientDeclarations $declarations) {}
+    public function __construct(private Router $router) {}
 
     /**
      * @return list<EntryPoint>
@@ -87,15 +84,10 @@ final readonly class RouteEntries
     }
 
     /**
-     * The namespace that owns the route: the declaring domain's for a page, which core's page controller answers, and
-     * the controller's own for every other route.
+     * The namespace that owns the route: its controller's.
      */
     private function ownerOf(Route $route): string
     {
-        if ($route->getControllerClass() === PageController::class) {
-            return $this->declarations->ownerOf(DeclaredRouteKey::of($route))->namespace;
-        }
-
         return Str::match('/^(App|Domain\\\\[^\\\\]+)\\\\/', (string) $route->getControllerClass());
     }
 

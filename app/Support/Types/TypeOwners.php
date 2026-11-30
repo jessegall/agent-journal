@@ -94,16 +94,10 @@ final readonly class TypeOwners
 
         foreach ($declarations->owners() as $owner) {
             $symbols = [];
-            $pageTypes = $owner->drawnPageTypes();
-
             $drawables = array_filter(
-                [...$pageTypes, ...array_column($owner->sections, 'dataClass')],
+                array_column($owner->sections, 'dataClass'),
                 fn (string $type) => Reflector::extendsType($type, Component::class),
             );
-
-            foreach ($owner->pages as $page) {
-                array_push($drawables, ...array_column($page->componentSlots, 'type'));
-            }
 
             foreach (array_unique([...$owner->types, ...$owner->nativeParts, ...$drawables]) as $className) {
                 if (array_key_exists($className, $claims)) {

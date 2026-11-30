@@ -6,18 +6,15 @@ namespace Domain\Chat;
 
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
-use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Agents\Enums\AccessType;
 use App\Contracts\Events\EngineListenerProvider;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
 use App\Declarations\PageLoaders;
 use App\Declarations\PageSlots;
-use App\Http\Components\Component\Component;
 use App\Mcp\Contracts\McpToolProvider;
 use App\Messages\MessageSearchAccess;
 use App\Navigation\Contracts\PageProvider;
-use App\Navigation\Contracts\SectionProvider;
 use App\Navigation\Enums\Icon;
 use App\Profiles\Enums\SlotContextType;
 use App\Search\Contracts\MessageSearch;
@@ -25,7 +22,6 @@ use App\Skills\Contracts\SkillProvider;
 use App\Support\Domain;
 use App\Support\Exports;
 use App\Support\SearchSource;
-use App\Text\Declarations\Section;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Events\ChatMessageChanged;
 use Domain\Chat\Events\DockChanged;
@@ -49,8 +45,6 @@ use Domain\Chat\Http\Loaders\AgentPageLoader;
 use Domain\Chat\Http\Loaders\ChatCandidatesLoader;
 use Domain\Chat\Http\Loaders\ChatRowsLoader;
 use Domain\Chat\Http\Loaders\StartDriversLoader;
-use Domain\Chat\Http\Pages\Chats\Partials\ChatPart;
-use Domain\Chat\Http\Pages\Resolvers\ChosenAgentSection;
 use Domain\Chat\Policies\DockPlacementPolicy;
 use Domain\Chat\Policies\MessagePinPolicy;
 use Domain\Chat\Support\Skills\ChatSkill;
@@ -60,10 +54,8 @@ use Domain\Sequences\SequencesDomain;
 final class ChatDomain extends Domain implements
     EngineListenerProvider,
     McpToolProvider,
-    NativePartProvider,
     PageProvider,
     PolicyProvider,
-    SectionProvider,
     SkillProvider
 {
     public function description(): string
@@ -109,16 +101,6 @@ final class ChatDomain extends Domain implements
         ];
     }
 
-    /**
-     * The native part the chat page mounts: the chat the Home chat window also draws.
-     *
-     * @return list<class-string<Component>>
-     */
-    public function nativeParts(): array
-    {
-        return [ChatPart::class];
-    }
-
     public function pages(): array
     {
         return [
@@ -159,20 +141,6 @@ final class ChatDomain extends Domain implements
                     ->add('start-drivers', StartDriversLoader::class)
                     ->add('agent-log', AgentLogLoader::class)
                     ->add('agent-page', AgentPageLoader::class)),
-        ];
-    }
-
-    public function sections(): array
-    {
-        return [
-            Section::make(
-                'agent',
-                'Agent',
-                'web.bar',
-                SlotContextType::Nothing,
-                ChosenAgentSection::class,
-                'ChosenAgent.vue',
-            ),
         ];
     }
 

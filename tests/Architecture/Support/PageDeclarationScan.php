@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Declarations\Page;
-use App\Web\Creation\SurfaceDefinition;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\ResponseFactory;
@@ -16,9 +15,8 @@ use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
 
 /**
- * Every way a file registers or renders a page outside a declared layout: a Page::build() chain that names a component
- * or calls neither declaredLayout() nor controller() (detail: its key), a new Page, a new SurfaceDefinition, and each Inertia render entry
- * point.
+ * Every way a file registers or renders a page past the declarations: a Page::build() chain that never names its
+ * controller() (detail: its key), a new Page, and each Inertia render entry point.
  *
  * @implements FileScan<array{line: int, type: string, detail: string}>
  */
@@ -26,7 +24,7 @@ final readonly class PageDeclarationScan implements FileScan
 {
     public function key(): string
     {
-        return 'page-declarations-3';
+        return 'page-declarations-4';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -50,10 +48,6 @@ final readonly class PageDeclarationScan implements FileScan
             if ($class === Page::class) {
                 $results[] = ['line' => $new->getStartLine(), 'type' => 'new-page', 'detail' => ''];
             }
-
-            if ($class === SurfaceDefinition::class) {
-                $results[] = ['line' => $new->getStartLine(), 'type' => 'surface', 'detail' => ''];
-            }
         }
 
         foreach ($finder->findInstanceOf($file->statements, Expr\FuncCall::class) as $call) {
@@ -74,8 +68,7 @@ final readonly class PageDeclarationScan implements FileScan
     }
 
     /**
-     * The chain on a Page::build(), found at its component() when it names one, else at build() when it never calls
-     * declaredLayout().
+     * The chain on a Page::build(), found at build() when it never names its controller().
      *
      * @return list<array{line: int, type: string, detail: string}>
      */
@@ -90,19 +83,13 @@ final readonly class PageDeclarationScan implements FileScan
         }
 
         $key = '';
-        $component = null;
         $isDeclared = false;
 
         foreach ($links as $call) {
             $argument = $call->getArgs()[0]->value ?? null;
             $method = self::nameOf($call);
             $key = $method === 'key' && $argument instanceof String_ ? $argument->value : $key;
-            $component = $method === 'component' ? $component ?? $call->name : $component;
-            $isDeclared = $isDeclared || in_array($method, ['declaredLayout', 'controller'], true);
-        }
-
-        if ($component instanceof Node) {
-            return [['line' => $component->getStartLine(), 'type' => 'page', 'detail' => $key]];
+            $isDeclared = $isDeclared || $method === 'controller';
         }
 
         return $isDeclared ? [] : [['line' => $build->name->getStartLine(), 'type' => 'page', 'detail' => $key]];
