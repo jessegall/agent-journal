@@ -10,7 +10,6 @@ use App\Terminals\Data\TerminalWindowData;
 use App\Web\Creation\Exceptions\MissingBuilder;
 use App\Web\Creation\PageFactory;
 use App\Web\Creation\WindowFactory;
-use Domain\Plans\Data\PlansPaneData;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Http\Windows\PlansWindowBuilder;
 use Domain\Plans\Models\Plan;
@@ -52,9 +51,9 @@ final class DomainSwitchPagesTest extends TestCase
         $plan = Plan::factory()->create(['title' => 'Kept', 'type' => PlanType::Build]);
         $this->switchDomainOff('plans');
 
-        $this->inertia('/plans')->assertNotFound();
+        $this->actingAs($this->journal->ownerUser())->get('/plans')->assertNotFound();
         $this->actingAs($this->journal->ownerUser())->post("/plans/{$plan->number}/start")->assertNotFound();
-        $this->inertia('/rules')->assertOk();
+        $this->actingAs($this->journal->ownerUser())->get('/rules')->assertOk();
     }
 
     public function test_installed_owners_register_exact_pairs_once_from_their_declarations(): void
@@ -62,7 +61,7 @@ final class DomainSwitchPagesTest extends TestCase
         $declarations = $this->app->make(ClientDeclarations::class);
         $pages = $this->app->make(PageFactory::class);
         $windows = $this->app->make(WindowFactory::class);
-        $windowFiles = [];
+        $windowTypes = [];
 
         foreach ($declarations->owners() as $owner) {
             foreach ($owner->pages as $definition) {
@@ -81,13 +80,12 @@ final class DomainSwitchPagesTest extends TestCase
                 $this->assertSame($definition->window, $registered->window);
                 $this->assertSame($definition->window->builder, $windows->builderFor($definition->window->type));
                 $this->assertFalse($pages->hasBuilderFor($definition->window->type));
-                $this->assertStringStartsWith($owner->pageFolder().'/', $registered->windowFile);
-                $this->assertNotContains($registered->windowFile, $windowFiles);
-                $windowFiles[] = $registered->windowFile;
+                $this->assertNotContains($definition->window->type, $windowTypes);
+                $windowTypes[] = $definition->window->type;
             }
         }
 
-        $this->assertCount(9, $windowFiles);
+        $this->assertCount(9, $windowTypes);
     }
 
     public function test_a_page_only_type_refuses_window_creation_by_its_exact_name(): void
@@ -112,8 +110,6 @@ final class DomainSwitchPagesTest extends TestCase
             ),
         );
         $this->assertSame(0, $resolved);
-        $this->expectExceptionObject(MissingBuilder::forType('window', PlansPaneData::class));
-        $this->app->make(WindowFactory::class)->builderFor(PlansPaneData::class);
     }
 
     public function test_unbooted_modules_have_no_registration_in_either_factory(): void

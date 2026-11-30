@@ -8,7 +8,6 @@ use App\Web\Creation\WindowFactory;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Enums\ReminderStatus;
 use Domain\Reminders\Http\Controllers\RemindersController;
-use Domain\Reminders\Http\Windows\RemindersWindow;
 use Domain\Reminders\Http\Windows\RemindersWindowBuilder;
 use Domain\Reminders\RemindersDomain;
 use Domain\Reminders\Tests\Fixtures\ReminderFixtures;

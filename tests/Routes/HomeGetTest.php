@@ -54,10 +54,8 @@ final class HomeGetTest extends GuardedRouteEntryTestCase
                 ->missing($notices)
                 ->reloadOnly([$copy, $secondCopy], fn (AssertableInertia $same) => $same
                     ->where("{$copy}.status", 'ready')
-                    ->where("{$copy}.data.key", 'web.activity~123456abcdef')
-                    ->where("{$copy}.data.props.items", [])
-                    ->where("{$secondCopy}.data.key", 'web.activity~abcdef123456')
-                    ->where("{$secondCopy}.data.props.items", [])
+                    ->where("{$copy}.data.items", [])
+                    ->where("{$secondCopy}.data.items", [])
                     ->missing('home')
                     ->missing($notices))
                 ->loadDeferredProps($notices, fn (AssertableInertia $later) => $later

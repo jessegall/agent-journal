@@ -38,7 +38,6 @@ final readonly class RegisteredPage
         public SurfaceDefinition|null $surface,
         public SurfaceDefinition|null $window,
         public string|null $componentFile,
-        public string|null $windowFile,
         public string $propName,
         public array $slots,
         private array $checks,
@@ -81,7 +80,6 @@ final readonly class RegisteredPage
             componentFile: $page->surface === null
                 ? null
                 : $owner->presentationFile($key, $page->surface->component, true),
-            windowFile: $page->window === null ? null : $owner->componentFile($key, $page->window->component),
             propName: 'window_'.str_replace(['.', '-'], '_', $key),
             slots: self::checkedSlots($owner, $key, $path, $page->slots),
             checks: $checks,
@@ -146,14 +144,6 @@ final readonly class RegisteredPage
         return $this->owner->presentationName($surface->component, true);
     }
 
-    public function windowComponentName(): string|null
-    {
-        if ($this->window === null) {
-            return null;
-        }
-
-        return $this->owner->presentationName($this->window->component, false);
-    }
 
     public function isHome(): bool
     {

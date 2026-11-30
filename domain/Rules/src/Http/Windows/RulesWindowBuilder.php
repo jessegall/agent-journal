@@ -21,11 +21,11 @@ final readonly class RulesWindowBuilder implements ContextWindowBuilder
         private RuleResolver $rules,
     ) {}
 
-    public function build(SurfaceContext $context): RulesWindow
+    public function build(SurfaceContext $context): RulesPaneData
     {
         $props = $this->pane($context->visit());
 
-        return RulesWindow::from(['key' => $context->window?->name() ?? 'rules-ruleswindow', 'props' => $props]);
+        return $props;
     }
 
     private function pane(Request $visit): RulesPaneData

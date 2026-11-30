@@ -93,7 +93,6 @@ final class PageOwnersTest extends TestCase
         $declarations = $this->app->make(ClientDeclarations::class);
         $files = [
             ...array_map(fn (RegisteredPage $page) => (string) $page->componentFile, $declarations->drawnPages()),
-            ...array_filter(array_map(fn (RegisteredPage $page) => $page->windowFile, $declarations->pages())),
             ...array_map(fn (RegisteredSection $section) => $section->componentFile, $declarations->sections()),
             ...$this->controllerPageFiles(),
             ...array_map(fn (RendererBinding $binding) => $binding->file, $declarations->renderers()->bindings),

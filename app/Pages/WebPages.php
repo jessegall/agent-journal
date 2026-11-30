@@ -60,7 +60,6 @@ use App\Http\Pages\Activity\Partials\ActivityFeedPart;
 use App\Http\Pages\Activity\Show as ActivityPageData;
 use App\Http\Pages\Activity\ShowBuilder as ActivityPageBuilder;
 use App\Http\Pages\Records\Partials\ReadReceipt;
-use App\Http\Windows\ActivityWindow;
 use App\Http\Windows\ActivityWindowBuilder;
 use App\Messages\Data\DraftQuestionsData;
 use App\Navigation\Contracts\NavigationProvider;
@@ -228,7 +227,7 @@ final class WebPages implements NativePartProvider, NavigationProvider, PageProv
                 ->pageType(ActivityPageData::class)
                 ->pageBuilder(ActivityPageBuilder::class)
                 ->declaredLayout()
-                ->withWindow(ActivityWindow::class, ActivityWindowBuilder::class, 'ActivityPane.vue')
+                ->withWindow(ActivityPaneData::class, ActivityWindowBuilder::class)
                 ->finish()
                 ->at('activity')
                 ->onHome(62)

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Reads;
 
 use App\Actors\ActorStore;
+use App\Agents\Activity\Data\ActivityPaneData;
 use App\Bus\RequestKey;
 use App\Events\Web\AgentActivityChanged;
 use App\Events\Web\InboxAccessEnded;
 use App\Events\Web\PageChanged;
 use App\Events\Web\ProtectedViewInvalidated;
 use App\Http\Controllers\Home\HomeController;
-use App\Http\Windows\ActivityWindow;
 use App\Http\Windows\ActivityWindowBuilder;
 use App\Support\WindowResultBuilder;
 use App\Web\Creation\SurfaceDefinition;
@@ -87,10 +87,9 @@ final class PagePropsTest extends TestCase
         $response->assertInertia(
             fn (AssertableInertia $window) => $window
                 ->where("{$prop}.status", 'ready')
-                ->where("{$prop}.data.renderer", 'chat:pages/chat/HomeChatWindow')
-                ->where("{$prop}.data.props.selectedAgentId", $selected)
-                ->where("{$prop}.data.props.conversation.agentId", $column)
-                ->has("{$prop}.data.props.conversation.entries")
+                ->where("{$prop}.data.selectedAgentId", $selected)
+                ->where("{$prop}.data.conversation.agentId", $column)
+                ->has("{$prop}.data.conversation.entries")
                 ->missing('section_web_bar_chat_agent')
                 ->missing('page'),
         );
@@ -136,19 +135,16 @@ final class PagePropsTest extends TestCase
     {
         $keys = $this->app->make(RequestKey::class);
         $results = $this->app->make(WindowResultBuilder::class);
-        $surface = new SurfaceDefinition(ActivityWindow::class, ActivityWindowBuilder::class, 'ActivityPane.vue');
+        $surface = new SurfaceDefinition(ActivityPaneData::class, ActivityWindowBuilder::class);
         $keys->set('one-outer-visit');
 
         $this->app->make(ActorStore::class)->actAsSystem('fixture', function () use ($keys, $results, $surface): void {
             $seen = [];
 
-            $read = function () use ($keys, &$seen): ActivityWindow {
+            $read = function () use ($keys, &$seen): ActivityPaneData {
                 $seen[] = $keys->key();
 
-                return ActivityWindow::from([
-                    'key' => 'activity',
-                    'props' => ['items' => [], 'fullUrl' => '/web/activity'],
-                ]);
+                return ActivityPaneData::from(['items' => [], 'fullUrl' => '/web/activity']);
             };
 
             $parts = [

@@ -17,11 +17,11 @@ final readonly class ActivityWindowBuilder implements ContextWindowBuilder
 {
     public function __construct(private ServedEnvironment $served, private SurfaceAttributeMap $policies) {}
 
-    public function build(SurfaceContext $context): ActivityWindow
+    public function build(SurfaceContext $context): ActivityPaneData
     {
         $props = $this->pane();
 
-        return ActivityWindow::from(['key' => $context->window?->name() ?? 'web-activitywindow', 'props' => $props]);
+        return $props;
     }
 
     private function pane(): ActivityPaneData

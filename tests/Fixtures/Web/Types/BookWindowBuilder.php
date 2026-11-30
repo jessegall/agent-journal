@@ -4,17 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Web\Types;
 
-use App\Http\Windows\ActivityWindow;
+use App\Agents\Activity\Data\ActivityPaneData;
 use App\Web\Creation\Contracts\ContextWindowBuilder;
 use App\Web\Creation\SurfaceContext;
 
 final class BookWindowBuilder implements ContextWindowBuilder
 {
-    public function build(SurfaceContext $context): ActivityWindow
+    public function build(SurfaceContext $context): ActivityPaneData
     {
-        return ActivityWindow::from([
-            'key' => 'book',
-            'props' => ['items' => [], 'fullUrl' => $context->visit()->getPathInfo()],
-        ]);
+        return ActivityPaneData::from(['items' => [], 'fullUrl' => $context->visit()->getPathInfo()]);
     }
 }

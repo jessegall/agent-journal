@@ -99,7 +99,7 @@ final class ClientDeclarationValuesTest extends TestCase
             ->pageType(RecentNotesPage::class)
             ->pageBuilder(RecentNotesPageBuilder::class)
             ->declaredLayout()
-            ->withWindow(BooksPaneData::class, BooksWindowBuilder::class, 'BooksPane.vue')
+            ->withWindow(BooksPaneData::class, BooksWindowBuilder::class)
             ->finish()
             ->at('{plan}')
             ->inInspector()

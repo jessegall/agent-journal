@@ -21,7 +21,7 @@ final class LegalPages
                 ->title('Orders')
                 ->icon(Icon::Accounts)
                 ->declaredLayout()
-                ->withWindow('OrdersPaneData', 'OrdersPaneBuilder', 'OrdersPane.vue')
+                ->withWindow('OrdersPaneData', 'OrdersPaneBuilder')
                 ->finish(),
             ListPage::build(),
         ];

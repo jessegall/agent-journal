@@ -23,14 +23,11 @@ final readonly class RemindersWindowBuilder implements ContextWindowBuilder
         private ReminderReader $reminders,
     ) {}
 
-    public function build(SurfaceContext $context): RemindersWindow
+    public function build(SurfaceContext $context): RemindersPaneData
     {
         $props = $this->pane($context->visit());
 
-        return RemindersWindow::from([
-            'key' => $context->window?->name() ?? 'reminders-reminderswindow',
-            'props' => $props,
-        ]);
+        return $props;
     }
 
     private function pane(Request $visit): RemindersPaneData

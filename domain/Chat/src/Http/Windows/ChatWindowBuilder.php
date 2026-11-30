@@ -14,11 +14,11 @@ final readonly class ChatWindowBuilder implements ContextWindowBuilder
 {
     public function __construct(private ChatReader $chat) {}
 
-    public function build(SurfaceContext $context): ChatWindow
+    public function build(SurfaceContext $context): ChatWindowData
     {
         $props = $this->pane($context->visit());
 
-        return ChatWindow::from(['key' => $context->window?->name() ?? 'chat-chatwindow', 'props' => $props]);
+        return $props;
     }
 
     private function pane(Request $visit): ChatWindowData

@@ -100,9 +100,9 @@ final class PageFields
      * @param  class-string<Data>  $type
      * @param  class-string<ContextWindowBuilder>  $builder
      */
-    public function withWindow(string $type, string $builder, string $component): self
+    public function withWindow(string $type, string $builder): self
     {
-        $this->window = new SurfaceDefinition($type, $builder, $component);
+        $this->window = new SurfaceDefinition($type, $builder);
 
         return $this;
     }

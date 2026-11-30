@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Activity\Data;
 
+use App\Web\Attributes\CopyScoped;
 use App\Http\Components\Collection\LayoutRowData;
 use App\Web\Attributes\Bounded;
 use App\Web\Attributes\Live;
@@ -15,7 +16,7 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
-#[WindowOnly, OptionalProp, Live]
+#[WindowOnly, CopyScoped, OptionalProp, Live(Live::AGENT_ACTIVITY)]
 final class ActivityPaneData extends Data
 {
     /** @use Buildable<ActivityPaneDataFields> */

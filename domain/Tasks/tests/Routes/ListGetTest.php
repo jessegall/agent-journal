@@ -6,7 +6,6 @@ namespace Domain\Tasks\Tests\Routes;
 
 use App\Web\Creation\WindowFactory;
 use Domain\Tasks\Http\Controllers\TasksController;
-use Domain\Tasks\Http\Windows\TasksWindow;
 use Domain\Tasks\Http\Windows\TasksWindowBuilder;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtures;

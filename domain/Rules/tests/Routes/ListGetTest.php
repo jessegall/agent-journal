@@ -7,7 +7,6 @@ namespace Domain\Rules\Tests\Routes;
 use App\Web\Creation\WindowFactory;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Http\Controllers\RulesController;
-use Domain\Rules\Http\Windows\RulesWindow;
 use Domain\Rules\Http\Windows\RulesWindowBuilder;
 use Domain\Rules\RulesDomain;
 use Domain\Rules\Tests\Fixtures\RuleFixtures;

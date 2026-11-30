@@ -21,11 +21,11 @@ final readonly class PlansWindowBuilder implements ContextWindowBuilder
         private SurfaceAttributeMap $policies,
     ) {}
 
-    public function build(SurfaceContext $context): PlansWindow
+    public function build(SurfaceContext $context): PlansPaneData
     {
         $props = $this->pane($context->visit());
 
-        return PlansWindow::from(['key' => $context->window?->name() ?? 'plans-planswindow', 'props' => $props]);
+        return $props;
     }
 
     private function pane(Request $visit): PlansPaneData

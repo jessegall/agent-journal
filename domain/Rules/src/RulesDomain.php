@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules;
 
+use Domain\Rules\Data\RulesPaneData;
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
@@ -34,7 +35,6 @@ use Domain\Rules\Exceptions\RuleNotProposed;
 use Domain\Rules\Http\Controllers\ApproveRuleController;
 use Domain\Rules\Http\Controllers\DenyRuleController;
 use Domain\Rules\Http\Controllers\RulesController;
-use Domain\Rules\Http\Windows\RulesWindow;
 use Domain\Rules\Http\Windows\RulesWindowBuilder;
 use Domain\Rules\Mcp\Resources\RulesResource;
 use Domain\Rules\Mcp\Tools\ProposeRuleTool;
@@ -109,7 +109,7 @@ final class RulesDomain extends Domain implements
                 ->title('Rules')
                 ->icon(Icon::Rules)
                 ->controller(RulesController::class)
-                ->withWindow(RulesWindow::class, RulesWindowBuilder::class, 'RulesPane.vue')
+                ->withWindow(RulesPaneData::class, RulesWindowBuilder::class)
                 ->finish()
                 ->onHome(30)
                 ->withWindowFields('q', 'page', 'rule', 'state', 'status')

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks;
 
+use Domain\Tasks\Data\TasksPaneData;
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
@@ -71,7 +72,6 @@ use Domain\Tasks\Http\Controllers\RemoveTaskWaitPageController;
 use Domain\Tasks\Http\Controllers\SkipTaskWaitPageController;
 use Domain\Tasks\Http\Controllers\StartTaskPageController;
 use Domain\Tasks\Http\Controllers\TasksController;
-use Domain\Tasks\Http\Windows\TasksWindow;
 use Domain\Tasks\Http\Windows\TasksWindowBuilder;
 use Domain\Tasks\Mcp\Resources\TaskResource;
 use Domain\Tasks\Models\Task;
@@ -161,7 +161,7 @@ final class TasksDomain extends Domain implements
                 ->title('Tasks')
                 ->icon(Icon::Tasks)
                 ->controller([TasksController::class, 'index'])
-                ->withWindow(TasksWindow::class, TasksWindowBuilder::class, 'TasksPane.vue')
+                ->withWindow(TasksPaneData::class, TasksWindowBuilder::class)
                 ->finish()
                 ->onHome(25)
                 ->withWindowFields('q', 'page', 'state', 'task', 'sort', 'after')

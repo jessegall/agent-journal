@@ -22,11 +22,11 @@ final readonly class TasksWindowBuilder implements ContextWindowBuilder
         private TaskResolver $tasks,
     ) {}
 
-    public function build(SurfaceContext $context): TasksWindow
+    public function build(SurfaceContext $context): TasksPaneData
     {
         $props = $this->pane($context->visit());
 
-        return TasksWindow::from(['key' => $context->window?->name() ?? 'tasks-taskswindow', 'props' => $props]);
+        return $props;
     }
 
     private function pane(Request $visit): TasksPaneData

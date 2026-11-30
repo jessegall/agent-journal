@@ -265,9 +265,10 @@ export class PageReadScheduler {
 const staleProps = reactive(new Set<string>());
 
 /**
- * Whether this tab is sending its own page read now, so its before event is let through.
+ * The header that marks this tab's own page read, so its before event is let through whenever it goes out, also when
+ * it waited behind another reload.
  */
-let isSendingOwnRead = false;
+const OWN_READ = 'X-Journal-Own-Read';
 
 /**
  * The live props the page on screen holds: those the server marked live and the page asked for.
@@ -314,38 +315,33 @@ function readPage(wanted: string[], ended: (end: PageReadEnd) => void): void {
         traceLive('read failed');
     };
 
-    isSendingOwnRead = true;
+    router.reload({
+        only,
+        headers: { [OWN_READ]: '1' },
+        async: true,
+        preserveUrl: true,
+        preserveErrors: true,
+        onCancelToken: (token) => (untrack = trackProtectedRead(token)),
+        onStart: () => traceLive('read started'),
+        onSuccess: () => {
+            end = 'applied';
+            staleProps.clear();
+            traceLive('read applied');
+        },
+        onHttpException: (response) => {
+            failed();
+            answerRefusedRead(response.status);
 
-    try {
-        router.reload({
-            only,
-            async: true,
-            preserveUrl: true,
-            preserveErrors: true,
-            onCancelToken: (token) => (untrack = trackProtectedRead(token)),
-            onStart: () => traceLive('read started'),
-            onSuccess: () => {
-                end = 'applied';
-                staleProps.clear();
-                traceLive('read applied');
-            },
-            onHttpException: (response) => {
-                failed();
-                answerRefusedRead(response.status);
+            return false;
+        },
+        onNetworkError: () => {
+            failed();
 
-                return false;
-            },
-            onNetworkError: () => {
-                failed();
-
-                return false;
-            },
-            onFinish: () => finish(end),
-            onCancel: () => finish('cancelled'),
-        });
-    } finally {
-        isSendingOwnRead = false;
-    }
+            return false;
+        },
+        onFinish: () => finish(end),
+        onCancel: () => finish('cancelled'),
+    });
 }
 
 const reads = new PageReadScheduler(readPage, (only) => only.forEach((name) => staleProps.add(name)));
@@ -436,7 +432,7 @@ export function useLiveVisits(): void {
         stopBefore = router.on('before', (event) => {
             const visit = event.detail.visit;
 
-            if (isSendingOwnRead || !isLiveVisit(visit)) {
+            if (visit.headers[OWN_READ] !== undefined || !isLiveVisit(visit)) {
                 return;
             }
 

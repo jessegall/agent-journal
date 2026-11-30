@@ -17,7 +17,6 @@ use App\Navigation\Declarations\DomainClient;
 use App\Navigation\Declarations\NavigationItem;
 use App\Navigation\Declarations\SidebarGroup;
 use App\Navigation\Enums\Icon;
-use App\Navigation\Exceptions\ClientComponentMissing;
 use App\Navigation\Exceptions\ClientKeyInvalid;
 use App\Navigation\Exceptions\ClientResolverInvalid;
 use App\Navigation\Exceptions\InvalidNavigationDeclaration;
@@ -43,7 +42,6 @@ use Tests\Fixtures\ClientDeclarations\Library\BookCount;
 use Tests\Fixtures\ClientDeclarations\Library\BooksPageData;
 use Tests\Fixtures\ClientDeclarations\Library\BooksPaneData;
 use Tests\Fixtures\ClientDeclarations\Library\Http\Pages\BooksPageBuilder;
-use Tests\Fixtures\ClientDeclarations\Library\Http\Windows\BooksWindowBuilder;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
 use Tests\Fixtures\ClientDeclarations\Library\ShelfItems;
 use Tests\Fixtures\ClientDeclarations\Shelf\Http\Pages\ShelfPageBuilder;
@@ -152,42 +150,6 @@ final class ClientDeclarationsTest extends TestCase
 
         $this->check(pages: [$this->page('books')->actions(fn (PageActions $actions) => $actions
             ->post('add', AddBook::class, 'books'))]);
-    }
-
-    public function test_a_component_outside_its_domain_is_refused(): void
-    {
-        $this->expectExceptionObject(
-            ClientComponentMissing::outsideOwner('library.books', '../../../../Desk/Resources/js/pages/desk/Notes.vue'),
-        );
-
-        $this->check(
-            pages: [
-                Page::build()
-                    ->key('books')
-                    ->title('Books')
-                    ->icon(Icon::Docs)
-                    ->pageType(BooksPageData::class)
-                    ->pageBuilder(BooksPageBuilder::class)
-                    ->declaredLayout()
-                    ->withWindow(BooksPaneData::class, BooksWindowBuilder::class, '../../../../Desk/Resources/js/pages/desk/Notes.vue')
-                    ->finish(),
-            ],
-        );
-    }
-
-    public function test_a_missing_component_is_refused(): void
-    {
-        $this->expectException(ClientComponentMissing::class);
-
-        $this->check(pages: [Page::build()
-            ->key('books')
-            ->title('Books')
-            ->icon(Icon::Docs)
-            ->pageType(BooksPageData::class)
-            ->pageBuilder(BooksPageBuilder::class)
-            ->declaredLayout()
-            ->withWindow(BooksPaneData::class, BooksWindowBuilder::class, 'Missing.vue')
-            ->finish()]);
     }
 
     public function test_a_page_cannot_use_another_owners_registered_pair(): void

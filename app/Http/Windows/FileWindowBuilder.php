@@ -30,11 +30,11 @@ final readonly class FileWindowBuilder implements ContextWindowBuilder
         private PageFormRequests $requests,
     ) {}
 
-    public function build(SurfaceContext $context): FileWindow
+    public function build(SurfaceContext $context): FilePaneData
     {
         $props = $this->pane($context->visit());
 
-        return FileWindow::from(['key' => $context->window?->name() ?? 'connections-filewindow', 'props' => $props]);
+        return $props;
     }
 
     private function pane(Request $visit): FilePaneData

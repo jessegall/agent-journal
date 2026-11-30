@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans;
 
+use Domain\Plans\Data\PlansPaneData;
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
@@ -67,7 +68,6 @@ use Domain\Plans\Http\Controllers\SuggestPlanGraphPageController;
 use Domain\Plans\Http\Controllers\UndoPlanGraphPageController;
 use Domain\Plans\Http\Pages\Resolvers\TaskPlanSection;
 use Domain\Plans\Http\Pages\Resolvers\WaitingPlansSection;
-use Domain\Plans\Http\Windows\PlansWindow;
 use Domain\Plans\Http\Windows\PlansWindowBuilder;
 use Domain\Plans\Mcp\Resources\PlanResource;
 use Domain\Plans\Models\Phase;
@@ -240,7 +240,7 @@ final class PlansDomain extends Domain implements
                 ->title('Plans')
                 ->icon(Icon::Plan)
                 ->controller([PlansController::class, 'index'])
-                ->withWindow(PlansWindow::class, PlansWindowBuilder::class, 'PlansPane.vue')
+                ->withWindow(PlansPaneData::class, PlansWindowBuilder::class)
                 ->finish()
                 ->onHome(20)
                 ->withWindowFields('q', 'page', 'state', 'plan')

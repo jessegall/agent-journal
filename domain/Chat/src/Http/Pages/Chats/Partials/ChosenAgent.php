@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chats\Partials;
 
-use App\Events\Web\AgentActivityChanged;
 use App\Http\Components\Component\Component;
 use App\Http\Components\Component\NativeRenderer;
 use App\Web\Attributes\Live;
@@ -13,7 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
 #[NativeRenderer]
-#[Live([AgentActivityChanged::class])]
+#[Live(Live::AGENT_ACTIVITY)]
 final class ChosenAgent extends Component
 {
     protected const string RENDERER = 'pages/chat/ChosenAgent';

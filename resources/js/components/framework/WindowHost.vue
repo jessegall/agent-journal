@@ -6,6 +6,7 @@ import { provideHostProp } from "../../framework/hostProp";
 import { provideWindowKey } from "../../framework/useWindowQuery";
 import { bindWindowProp } from "@/framework/windowState";
 import ComponentView from "@/components/ComponentView/ComponentView.vue";
+import { homeWindowComponent } from "@/framework/homeWindows";
 import { isComponentNode } from "@/components/ComponentView/componentNode";
 import ResultView from "./ResultView.vue";
 
@@ -20,8 +21,10 @@ const props = withDefaults(
     askOnStart?: boolean;
     // The registration's public title, which names this window in its loading and failure words.
     subject?: string;
+    // The registered key of a Home window, whose owner's component draws the window's typed data.
+    windowKey?: string;
   }>(),
-  { pageKey: undefined, askOnStart: true, subject: undefined },
+  { pageKey: undefined, askOnStart: true, subject: undefined, windowKey: undefined },
 );
 
 const emit = defineEmits<{ close: [] }>();
@@ -32,6 +35,8 @@ if (props.pageKey !== undefined) {
   provideWindowKey(props.pageKey);
   onScopeDispose(bindWindowProp(props.propName, props.pageKey));
 }
+
+const windowComponent = computed(() => (props.windowKey === undefined ? null : homeWindowComponent(props.windowKey)));
 
 const { result, keptData, retry } = useWindowProps(
   props.propName,
@@ -57,6 +62,7 @@ const { result, keptData, retry } = useWindowProps(
     >
       <template #content="{ data }">
         <ComponentView v-if="isComponentNode(data)" :node="data" />
+        <component :is="windowComponent" v-else-if="windowComponent" v-bind="data as Record<string, unknown>" />
       </template>
     </ResultView>
   </div>

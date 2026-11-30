@@ -38,7 +38,7 @@ vi.mock('@inertiajs/vue3', () => ({
         },
         reload: (options: ReloadOptions) => {
             // The tab's own read goes through the before event too, and must be let through.
-            ownBeforeAnswers.push(fireBefore({ method: 'get', only: options.only, headers: {}, url: new URL(window.location.href) }));
+            ownBeforeAnswers.push(fireBefore({ method: 'get', only: options.only, headers: options.headers ?? {}, url: new URL(window.location.href) }));
             reloads.push(options);
         },
         visit: vi.fn(),

@@ -7,7 +7,6 @@ namespace Domain\Documents\Tests\Routes;
 use App\Web\Creation\WindowFactory;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Http\Controllers\DocumentsController;
-use Domain\Documents\Http\Windows\DocumentsWindow;
 use Domain\Documents\Http\Windows\DocumentsWindowBuilder;
 use Domain\Documents\Tests\Fixtures\DocumentFixtures;
 use Illuminate\Http\Request;

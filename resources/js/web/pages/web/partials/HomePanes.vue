@@ -31,11 +31,9 @@ const openingFiles = reactive(new Set<string>());
  */
 function resultOf(
     propName: string,
-): WindowResult<{ props: { path?: string } }> | undefined {
+): WindowResult<{ path?: string }> | undefined {
     // page.props is replaced on each visit, so it is read here, never kept.
-    return page.props[propName] as
-        | WindowResult<{ props: { path?: string } }>
-        | undefined;
+    return page.props[propName] as WindowResult<{ path?: string }> | undefined;
 }
 
 const layout = providePaneLayout('home-layout', () =>
@@ -51,7 +49,7 @@ const layout = providePaneLayout('home-layout', () =>
         const hosted = hostedWindow(key);
         const result = hosted === undefined ? undefined : resultOf(hosted.propName);
 
-        return result?.status === 'ready' ? result.data.props.path?.split('/').pop() : undefined;
+        return result?.status === 'ready' ? result.data.path?.split('/').pop() : undefined;
     },
 );
 
@@ -176,6 +174,7 @@ function showIn(hosted: { propName: string; queryKey: string }, path: string): v
                                 :prop-name="hosted.propName"
                                 :page-key="hosted.queryKey"
                                 :subject="hosted.window.title"
+                                :window-key="hosted.window.key"
                                 :ask-on-start="!openingFiles.has(hosted.propName)"
                             />
                         </template>

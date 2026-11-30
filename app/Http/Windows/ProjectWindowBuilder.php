@@ -25,14 +25,11 @@ final readonly class ProjectWindowBuilder implements ContextWindowBuilder
         private SurfaceAttributeMap $policies,
     ) {}
 
-    public function build(SurfaceContext $context): ProjectWindow
+    public function build(SurfaceContext $context): ProjectPaneData
     {
         $props = $this->pane();
 
-        return ProjectWindow::from([
-            'key' => $context->window?->name() ?? 'connections-projectwindow',
-            'props' => $props,
-        ]);
+        return $props;
     }
 
     private function pane(): ProjectPaneData

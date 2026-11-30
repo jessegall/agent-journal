@@ -6,7 +6,6 @@ namespace Domain\Plans\Tests\Routes;
 
 use App\Web\Creation\WindowFactory;
 use Domain\Plans\Http\Controllers\PlansController;
-use Domain\Plans\Http\Windows\PlansWindow;
 use Domain\Plans\Http\Windows\PlansWindowBuilder;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Tests\Fixtures\PlanFixtures;

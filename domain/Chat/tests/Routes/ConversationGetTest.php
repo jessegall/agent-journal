@@ -8,7 +8,6 @@ use App\Web\Creation\PageFactory;
 use App\Web\Creation\WindowFactory;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Pages\Chats\Show as ChatPageData;
-use Domain\Chat\Http\Windows\ChatWindow;
 use Domain\Chat\Http\Windows\ChatWindowBuilder;
 use Illuminate\Http\Request;
 use Inertia\Testing\AssertableInertia;

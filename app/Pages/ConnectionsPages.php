@@ -44,9 +44,7 @@ use App\Http\Pages\Connections\Partials\FileLinesPart;
 use App\Http\Pages\Connections\Partials\ProjectTreePart;
 use App\Http\Pages\Connections\Project as ProjectPageData;
 use App\Http\Pages\Connections\ProjectBuilder as ProjectPageBuilder;
-use App\Http\Windows\FileWindow;
 use App\Http\Windows\FileWindowBuilder;
-use App\Http\Windows\ProjectWindow;
 use App\Http\Windows\ProjectWindowBuilder;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
@@ -121,7 +119,7 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
                 ->pageType(ProjectPageData::class)
                 ->pageBuilder(ProjectPageBuilder::class)
                 ->declaredLayout()
-                ->withWindow(ProjectWindow::class, ProjectWindowBuilder::class, 'ProjectPane.vue')
+                ->withWindow(ProjectPaneData::class, ProjectWindowBuilder::class)
                 ->finish()
                 ->at('project')
                 ->onHome(60)
@@ -135,7 +133,7 @@ final class ConnectionsPages implements NativePartProvider, NavigationProvider, 
                 ->pageType(FilePageData::class)
                 ->pageBuilder(FilePageBuilder::class)
                 ->declaredLayout()
-                ->withWindow(FileWindow::class, FileWindowBuilder::class, 'FilePane.vue')
+                ->withWindow(FilePaneData::class, FileWindowBuilder::class)
                 ->finish()
                 ->at('file')
                 ->onHome(61)

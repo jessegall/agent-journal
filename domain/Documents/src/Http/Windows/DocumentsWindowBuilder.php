@@ -26,14 +26,11 @@ final readonly class DocumentsWindowBuilder implements ContextWindowBuilder
         private ReportResolver $reports,
     ) {}
 
-    public function build(SurfaceContext $context): DocumentsWindow
+    public function build(SurfaceContext $context): DocumentsPaneData
     {
         $props = $this->pane($context->visit());
 
-        return DocumentsWindow::from([
-            'key' => $context->window?->name() ?? 'documents-documentswindow',
-            'props' => $props,
-        ]);
+        return $props;
     }
 
     private function pane(Request $visit): DocumentsPaneData

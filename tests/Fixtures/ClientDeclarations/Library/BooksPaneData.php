@@ -4,22 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ClientDeclarations\Library;
 
-use App\Http\Components\Component\NativeRenderer;
-use App\Http\Components\Native\NativeWindow;
+use App\Web\Attributes\Optional;
+use App\Web\Attributes\WindowOnly;
+use App\Web\Creation\Buildable;
+use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-#[TypeScript, NativeRenderer, \App\Web\Attributes\WindowOnly, \App\Web\Attributes\Optional]
-final class BooksPaneData extends NativeWindow
+#[TypeScript, WindowOnly, Optional]
+final class BooksPaneData extends Data
 {
-    /** @use \App\Web\Creation\Buildable<BooksPaneDataFields> */
-    use \App\Web\Creation\Buildable;
+    /** @use Buildable<BooksPaneDataFields> */
+    use Buildable;
 
     protected const string FIELDS = BooksPaneDataFields::class;
 
-    protected const string RENDERER = 'pages/library/BooksPane';
-
-    public function __construct(string $key, public readonly BookPreviewData $props)
-    {
-        parent::__construct($key);
-    }
+    public function __construct(public readonly BookPreviewData $books) {}
 }

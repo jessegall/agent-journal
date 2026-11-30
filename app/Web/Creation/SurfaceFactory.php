@@ -91,7 +91,10 @@ abstract class SurfaceFactory
             throw InvalidBuilder::result($builder::class, $product::class, $type);
         }
 
-        $container->make(ComponentTree::class)->assertValid($product);
+        // A page builds a tree of components, which stays within its size; a window builds its own typed data.
+        if ($product instanceof Component) {
+            $container->make(ComponentTree::class)->assertValid($product);
+        }
 
         /** @var TProduct $product */
         return $product;

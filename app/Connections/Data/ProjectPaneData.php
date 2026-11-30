@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Connections\Data;
 
+use App\Web\Attributes\CopyScoped;
 use App\Projects\Enums\ProjectWindowStatus;
 use App\Web\Attributes\Bounded;
 use App\Web\Attributes\Live;
@@ -15,7 +16,7 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
-#[WindowOnly, OptionalProp, Live]
+#[WindowOnly, CopyScoped, OptionalProp, Live]
 final class ProjectPaneData extends Data
 {
     /**

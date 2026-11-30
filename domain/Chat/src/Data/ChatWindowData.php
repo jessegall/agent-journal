@@ -13,7 +13,7 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
-#[WindowOnly, CopyScoped, OptionalProp, Live]
+#[WindowOnly, CopyScoped, OptionalProp, Live(Live::AGENT_ACTIVITY)]
 final class ChatWindowData extends Data
 {
     /** @use Buildable<ChatWindowDataFields> */

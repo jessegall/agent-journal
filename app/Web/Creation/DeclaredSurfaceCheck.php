@@ -13,11 +13,6 @@ use App\Web\Creation\Exceptions\InvalidSurface;
 
 final class DeclaredSurfaceCheck
 {
-    /** @var array<string, true> */
-    private array $pageFiles = [];
-
-    /** @var array<string, true> */
-    private array $windowFiles = [];
 
     public function __construct(
         private readonly PageFactory $pages,
@@ -43,34 +38,14 @@ final class DeclaredSurfaceCheck
     {
         $this->assertProduct($owner, $key, $page);
         $this->assertBuilder($key, $page, $this->pages);
-        $isShared = $page->component === DomainClient::DECLARED_LAYOUT;
-        $file = $owner->presentationFile($key, $page->component, $isShared);
-
-        if (isset($this->windowFiles[$file])) {
-            throw InvalidSurface::sharedComponent($key, $file);
-        }
-
         $this->pages->register($page->type, $page->builder);
-        $this->pageFiles[$file] = true;
     }
 
     public function registerWindow(DomainClient $owner, string $key, SurfaceDefinition $window): void
     {
         $this->assertProduct($owner, $key, $window);
         $this->assertBuilder($key, $window, $this->windows);
-
-        $file = $owner->componentFile($key, $window->component);
-
-        if (isset($this->pageFiles[$file])) {
-            throw InvalidSurface::sharedComponent($key, $file);
-        }
-
-        if (isset($this->windowFiles[$file])) {
-            throw InvalidSurface::repeatedWindowComponent($key, $file);
-        }
-
         $this->windows->register($window->type, $window->builder);
-        $this->windowFiles[$file] = true;
     }
 
     private function assertProduct(DomainClient $owner, string $key, SurfaceDefinition $surface): void

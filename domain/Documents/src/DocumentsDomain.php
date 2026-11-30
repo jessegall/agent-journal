@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents;
 
+use Domain\Documents\Data\DocumentsPaneData;
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
 use App\Agents\Enums\AccessType;
@@ -92,7 +93,6 @@ use Domain\Documents\Http\Controllers\RecoverDocumentPageController;
 use Domain\Documents\Http\Controllers\SaveDraftPageController;
 use Domain\Documents\Http\Controllers\SettleDocumentPageController;
 use Domain\Documents\Http\Controllers\SettleReportPageController;
-use Domain\Documents\Http\Windows\DocumentsWindow;
 use Domain\Documents\Http\Windows\DocumentsWindowBuilder;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
@@ -314,7 +314,7 @@ final class DocumentsDomain extends Domain implements
                 ->title('Documents')
                 ->icon(Icon::Docs)
                 ->controller([DocumentsController::class, 'index'])
-                ->withWindow(DocumentsWindow::class, DocumentsWindowBuilder::class, 'DocumentsPane.vue')
+                ->withWindow(DocumentsPaneData::class, DocumentsWindowBuilder::class)
                 ->finish()
                 ->onHome(27)
                 ->withWindowFields('page', 'query', 'state', 'after', 'type')

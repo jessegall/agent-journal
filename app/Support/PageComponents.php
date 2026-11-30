@@ -44,10 +44,6 @@ final readonly class PageComponents
             if ($page->componentName() === $component) {
                 return $page->componentFile;
             }
-
-            if ($page->windowFile !== null && $page->windowComponentName() === $component) {
-                return $page->windowFile;
-            }
         }
 
         foreach ($this->declarations->owners() as $owner) {

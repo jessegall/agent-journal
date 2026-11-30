@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Web;
 
-use App\Http\Windows\ActivityWindow;
+use App\Agents\Activity\Data\ActivityPaneData;
 use App\Http\Windows\ActivityWindowBuilder;
 use App\Web\Creation\WindowFactory;
 use Illuminate\Http\Request;
@@ -25,9 +25,9 @@ final class ActivityGetTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner();
         $factory = new WindowFactory($this->app);
-        $factory->register(ActivityWindow::class, ActivityWindowBuilder::class);
+        $factory->register(ActivityPaneData::class, ActivityWindowBuilder::class);
 
-        $pane = $factory->create(ActivityWindow::class, Request::create('/'))->props;
+        $pane = $factory->create(ActivityPaneData::class, Request::create('/'));
 
         $this->assertCount(0, $pane->items);
         $this->assertSame(route('web.activity', absolute: false), $pane->fullUrl);

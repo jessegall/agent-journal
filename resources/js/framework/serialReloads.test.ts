@@ -5,9 +5,17 @@ type Options = { onStart?: (visit: unknown) => void; onFinish?: (visit: unknown)
 
 const visits: Options[] = [];
 const stopped = new Set<string>();
+const navigated: Array<() => void> = [];
 
 vi.mock('@inertiajs/vue3', () => ({
     router: {
+        on(type: string, listener: () => void) {
+            if (type === 'navigate') {
+                navigated.push(listener);
+            }
+
+            return () => undefined;
+        },
         reload(options: Options) {
             (this as unknown as { doReload: (options: Options) => void }).doReload(options);
         },
@@ -24,6 +32,8 @@ vi.mock('@inertiajs/vue3', () => ({
 const { router } = await import('@inertiajs/vue3');
 const { serializeReloads } = await import('./serialReloads');
 serializeReloads();
+// Reloads wait for Inertia's first page commit, which the app makes once on its first load.
+navigated.forEach((committed) => committed());
 
 beforeEach(() => {
     visits.length = 0;

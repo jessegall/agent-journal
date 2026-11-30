@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Connections;
 
+use App\Connections\Data\FilePaneData;
 use App\Connections\Data\FileWindowData;
 use App\Connections\Enums\FileWindowStatus;
 use App\Connections\Layout\LayoutBodyData;
@@ -11,7 +12,6 @@ use App\Http\Components\Component\Component;
 use App\Http\Pages\Connections\File as FilePageData;
 use App\Http\Pages\Connections\FileBuilder as FilePageBuilder;
 use App\Http\Pages\Connections\FilesShow;
-use App\Http\Windows\FileWindow;
 use App\Http\Windows\FileWindowBuilder;
 use App\Web\Creation\PageFactory;
 use App\Web\Creation\WindowFactory;
@@ -57,8 +57,8 @@ final class FileGetTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner();
         $factory = new WindowFactory($this->app);
-        $factory->register(FileWindow::class, FileWindowBuilder::class);
-        $pane = $factory->create(FileWindow::class, Request::create('/?path=notes%2Fentry.md'))->props;
+        $factory->register(FilePaneData::class, FileWindowBuilder::class);
+        $pane = $factory->create(FilePaneData::class, Request::create('/?path=notes%2Fentry.md'));
 
         $this->assertSame('notes/entry.md', $pane->path);
         $this->assertSame(route('connections.file', ['path' => $pane->path], false), $pane->fullUrl);
