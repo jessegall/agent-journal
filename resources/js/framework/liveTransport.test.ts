@@ -1,10 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { UserConnection } from '@/echo';
 
 vi.mock('@/composables/liveTrace', () => ({ traceLive: vi.fn() }));
 
 type FakeConnection = UserConnection & {
-    listened: Array<{ event: string; stop: ReturnType<typeof vi.fn> }>;
+    listened: Array<{ event: string; handler: (payload: unknown) => void; stop: ReturnType<typeof vi.fn> }>;
     report: (connected: boolean) => void;
 };
 
@@ -16,9 +16,9 @@ function connectionFor(userId: string): FakeConnection {
         userId,
         listened,
         channelName: () => `journal.user.${userId}`,
-        listen: (event) => {
+        listen: (event, handler) => {
             const stop = vi.fn();
-            listened.push({ event, stop });
+            listened.push({ event, handler, stop });
 
             return stop;
         },
@@ -43,6 +43,44 @@ async function transport() {
 
 describe('liveTransport', () => {
     beforeEach(() => vi.clearAllMocks());
+    afterEach(() => vi.useRealTimers());
+
+    it('batches activity while page and access changes still reach their listeners immediately', async () => {
+        vi.useFakeTimers();
+        const { attachLiveConnection, liveTransport } = await transport();
+        const connection = connectionFor('u1');
+        attachLiveConnection(connection);
+
+        const activity = vi.fn();
+        const page = vi.fn();
+        const access = vi.fn();
+        const stop = liveTransport.subscribe(own, 'agent.activity-changed', activity);
+        liveTransport.subscribe(own, 'page.changed', page);
+        liveTransport.subscribe(own, 'inbox.access-ended', access);
+        const [agentChanged, pageChanged, accessEnded] = connection.listened;
+
+        for (let change = 0; change < 40; change++) {
+            agentChanged.handler(change);
+            vi.advanceTimersByTime(10);
+        }
+        pageChanged.handler({});
+        accessEnded.handler({});
+
+        expect(activity).not.toHaveBeenCalled();
+        expect(page).toHaveBeenCalledOnce();
+        expect(access).toHaveBeenCalledOnce();
+        vi.advanceTimersByTime(100);
+        expect(activity.mock.calls).toEqual([[39]]);
+
+        agentChanged.handler(40);
+        vi.advanceTimersByTime(500);
+        expect(activity.mock.calls).toEqual([[39], [40]]);
+
+        agentChanged.handler(41);
+        stop();
+        vi.advanceTimersByTime(500);
+        expect(activity).toHaveBeenCalledTimes(2);
+    });
 
     it('refuses a channel that is not the viewers own private channel, by name and by type', async () => {
         const { attachLiveConnection, liveTransport } = await transport();

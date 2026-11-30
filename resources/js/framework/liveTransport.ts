@@ -7,6 +7,9 @@ import { traceLive } from '@/composables/liveTrace';
  */
 type WantedListener = { channel: LiveChannel; event: string; handler: LiveEventHandler; stop: (() => void) | null };
 
+const AGENT_ACTIVITY_EVENT = 'agent.activity-changed';
+const ACTIVITY_REFRESH_INTERVAL_MS = 500;
+
 const wanted = new Set<WantedListener>();
 const statusListeners = new Set<(connected: boolean) => void>();
 let connection: UserConnection | null = null;
@@ -22,7 +25,27 @@ function bind(listener: WantedListener): void {
     }
 
     // A leading dot, as broadcastAs names need; only the listener is removed later, the channel is never left here.
-    listener.stop = connection.listen(`.${listener.event}`, listener.handler);
+    listener.stop = listener.event === AGENT_ACTIVITY_EVENT
+        ? listenForAgentActivity(connection, listener.handler)
+        : connection.listen(`.${listener.event}`, listener.handler);
+}
+
+function listenForAgentActivity(own: UserConnection, handler: LiveEventHandler): () => void {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let latest: unknown;
+
+    const stop = own.listen(`.${AGENT_ACTIVITY_EVENT}`, (payload) => {
+        latest = payload;
+        timer ??= setTimeout(() => {
+            timer = undefined;
+            handler(latest);
+        }, ACTIVITY_REFRESH_INTERVAL_MS);
+    });
+
+    return () => {
+        clearTimeout(timer);
+        stop();
+    };
 }
 
 function unbind(listener: WantedListener): void {

@@ -25,18 +25,17 @@ final readonly class LiveListeners
      * What changes a viewer's page: a page change, an inbox it lost, or a protected view it must drop, on its own
      * journal.user channel.
      *
-     * @param  list<class-string>  $events
+     * @param  list<class-string>  $events  additional changes this prop shows
      */
     public static function pageChanges(string $userId, array $events = []): self
     {
         return new self(
-            $events === []
-                ? [
-                    PageChanged::NAME,
-                    InboxAccessEnded::NAME,
-                    ProtectedViewInvalidated::NAME,
-                ]
-                : array_map(self::eventName(...), $events),
+            [
+                PageChanged::NAME,
+                InboxAccessEnded::NAME,
+                ProtectedViewInvalidated::NAME,
+                ...array_map(self::eventName(...), $events),
+            ],
             new PrivateChannel(UserChannel::nameFor($userId)),
         );
     }
