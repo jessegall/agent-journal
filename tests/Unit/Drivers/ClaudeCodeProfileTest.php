@@ -250,11 +250,10 @@ final class ClaudeCodeProfileTest extends TestCase
 
     public function test_an_account_turn_reads_its_token_from_the_file_its_recipe_names(): void
     {
-        $this->journal->assertResult(['/accounts/a/token'], $this->profile()->startPlan($this->turn(new DriverAccount(
-            $this->recipe(readFiles: ['/accounts/a/token']),
-            'start-1',
+        $this->journal->assertResult(['/accounts/a/token'], $this->profile()->startPlan($this->turn(
+            new DriverAccount($this->recipe(readFiles: ['/accounts/a/token']), 'start-1'),
             new JournalServer('/i/bin/php', '/i/journal-mcp'),
-        )))->readFiles);
+        ))->readFiles);
     }
 
     public function test_account_settings_that_would_undo_the_profile_refuse_the_start(): void
@@ -268,7 +267,7 @@ final class ClaudeCodeProfileTest extends TestCase
 
         $this->journal->assertRefused(
             ProfileRefused::class,
-            fn () => $this->profile()->startPlan($this->turn($this->account(server: new JournalServer('relative/journal-mcp')))),
+            fn () => $this->profile()->startPlan($this->turn($this->account(), new JournalServer('relative/journal-mcp'))),
         );
     }
 
@@ -277,16 +276,19 @@ final class ClaudeCodeProfileTest extends TestCase
         return $this->journal->driverProfile(DefaultDrivers::CLAUDE_CODE);
     }
 
-    private function turn(DriverAccount|null $account = null): DriverStart
+    private function turn(DriverAccount|null $account = null, JournalServer|null $server = null): DriverStart
     {
-        return new DriverStart('3d9b1c22-7e40-4a51-9f63-5b8e2a1c0d77', HostProcessType::Pipe, '/work', 'Run: ls.', account: $account, model: self::MODEL, effort: self::EFFORT);
+        // An account start on a host runs the installation's server, as RuntimeStarts hands it.
+        if ($account !== null) {
+            $server ??= new JournalServer('{host:INSTALLATION}/bin/php', '{host:INSTALLATION}/bin/journal-mcp');
+        }
+
+        return new DriverStart('3d9b1c22-7e40-4a51-9f63-5b8e2a1c0d77', HostProcessType::Pipe, '/work', 'Run: ls.', account: $account, journalServer: $server, model: self::MODEL, effort: self::EFFORT);
     }
 
-    private function account(string|null $protection = null, JournalServer|null $server = null): DriverAccount
+    private function account(string|null $protection = null): DriverAccount
     {
-        $recipe = $this->recipe($protection);
-
-        return new DriverAccount($recipe, 'start-1', $server ?? new JournalServer('{host:INSTALLATION}/bin/php', '{host:INSTALLATION}/bin/journal-mcp'));
+        return new DriverAccount($this->recipe($protection), 'start-1');
     }
 
     /**

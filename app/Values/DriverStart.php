@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Values;
 
 use App\Agents\Drivers\Enums\ExecutablePlace;
+use App\Agents\Values\JournalServer;
 use App\Agents\Values\PlanFile;
 use App\Hosts\Protocol\HostProcessType;
 use App\Sessions\Enums\OfflineReplyMode;
@@ -30,6 +31,10 @@ final readonly class DriverStart
         public string|null $effort = null,
         public string|null $hookCommand = null,
         public DriverAccount|null $account = null,
+        /**
+         * The journal's MCP server the start runs, when it reaches the journal over MCP; none for a start that does not.
+         */
+        public JournalServer|null $journalServer = null,
         public ExecutablePlace $executablePlace = ExecutablePlace::Host,
         public OfflineReplyMode $offlineReply = OfflineReplyMode::Refuse,
         public array $skillFiles = [],

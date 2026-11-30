@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Drivers\Work;
 
 use App\Agents\Drivers\Setup\DriverProfileRegistry;
+use App\Agents\Values\JournalServer;
 use App\Hosts\Enums\HostProcessPurpose;
 use App\Hosts\Protocol\HostProcessType;
 use App\Models\Agents\AgentRuntime;
@@ -25,6 +26,11 @@ final readonly class OwnTerminalPlan
      */
     private const string HOOK_COMMAND = '{host:HOOK_COMMAND}';
 
+    /**
+     * The journal's MCP server of the device's own installation, which signs each call with the start's grant.
+     */
+    private const string MCP_RELAY = '{host:INSTALLATION}/bin/journal-mcp';
+
     public function __construct(
         private DriverProfileRegistry $profiles,
         private SessionOfflineReplies $offlineReplies,
@@ -42,6 +48,7 @@ final readonly class OwnTerminalPlan
             model: $runtime->startModel(),
             effort: $runtime->startEffort(),
             hookCommand: self::HOOK_COMMAND,
+            journalServer: new JournalServer(self::MCP_RELAY),
             executablePlace: $runtime->executablePlace(),
             offlineReply: $this->offlineReplies->of($runtime->agent_session_id),
             skillFiles: $this->skills->of($runtime->agent_session_id),

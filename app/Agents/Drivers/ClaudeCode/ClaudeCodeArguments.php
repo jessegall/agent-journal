@@ -6,7 +6,7 @@ namespace App\Agents\Drivers\ClaudeCode;
 
 use App\Agents\Drivers\StartConditions\AccountStart;
 use App\Agents\Drivers\StartConditions\CliTransportAccount;
-use App\Agents\Drivers\StartConditions\JournalServerAccount;
+use App\Agents\Drivers\StartConditions\JournalServerStart;
 use App\Agents\Drivers\StartConditions\ResumedStart;
 use App\Agents\Drivers\StartConditions\TurnStart;
 use App\Processes\AnyContext;
@@ -50,7 +50,7 @@ final readonly class ClaudeCodeArguments extends ArgumentBuilder
                 '--disallowedTools',
                 ...ClaudeCodeTools::DELEGATION,
             ]),
-            Argument::for(new JournalServerAccount(), ['--mcp-config', self::MCP_CONFIG]),
+            Argument::for(new JournalServerStart(), ['--mcp-config', self::MCP_CONFIG]),
             Argument::option(['--plugin-dir', '{value}'], fn (DriverStart $start) => $start->hasSkills()
                 ? self::SKILLS
                 : null),

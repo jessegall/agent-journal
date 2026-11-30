@@ -70,9 +70,9 @@ final class CodexProfileTest extends TestCase
                 readFiles: [],
             ),
             'start-reference',
-            new JournalServer('/journal/bin/php', '/journal/bin/journal-mcp'),
         );
-        $start = new DriverStart(self::CONVERSATION, HostProcessType::Pipe, '/work', 'Run: ls.', false, self::MODEL, self::EFFORT, account: $account);
+        $server = new JournalServer('/journal/bin/php', '/journal/bin/journal-mcp');
+        $start = new DriverStart(self::CONVERSATION, HostProcessType::Pipe, '/work', 'Run: ls.', false, self::MODEL, self::EFFORT, account: $account, journalServer: $server);
 
         $argv = $this->profile()->startPlan($start)->argv;
 
