@@ -33,8 +33,8 @@ final class PageFields
 
     private SurfaceDefinition|null $window = null;
 
-    /** @var class-string|null */
-    private string|null $controller = null;
+    /** @var class-string|array{class-string, string}|null */
+    private string|array|null $controller = null;
 
     public function key(string $key): self
     {
@@ -74,11 +74,12 @@ final class PageFields
     }
 
     /**
-     * The page is a controller that renders its page object; its Vue page decides what is shown (doc 183).
+     * The page is a controller, or one method of it, that renders its page object; its Vue page decides what is shown
+     * (doc 183).
      *
-     * @param  class-string  $controller
+     * @param  class-string|array{class-string, string}  $controller
      */
-    public function controller(string $controller): self
+    public function controller(string|array $controller): self
     {
         $this->controller = $controller;
 

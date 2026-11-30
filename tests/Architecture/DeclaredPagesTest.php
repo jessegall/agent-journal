@@ -120,7 +120,8 @@ final class DeclaredPagesTest extends TestCase
 
         foreach ($this->app->make(ClientDeclarations::class)->pages() as $page) {
             if ($page->page->controller !== null) {
-                $file = (string) new ReflectionClass($page->page->controller)->getFileName();
+                $controller = is_array($page->page->controller) ? $page->page->controller[0] : $page->page->controller;
+                $file = (string) new ReflectionClass($controller)->getFileName();
                 $renders[] = substr($file, strlen(base_path()) + 1).' render';
             }
         }

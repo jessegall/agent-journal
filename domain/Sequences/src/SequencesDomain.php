@@ -6,12 +6,10 @@ namespace Domain\Sequences;
 
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Values\PolicyDefinition;
-use App\Agents\Drivers\Contracts\NativePartProvider;
 use App\Agents\Enums\AccessType;
 use App\Concerns\HasStates;
 use App\Declarations\Page;
 use App\Declarations\PageActions;
-use App\Http\Components\Component\Component;
 use App\Navigation\Contracts\DraftProducerProvider;
 use App\Navigation\Contracts\NavigationProvider;
 use App\Navigation\Contracts\PageProvider;
@@ -24,19 +22,7 @@ use App\Support\Exports;
 use Domain\Sequences\Events\SequenceStarted;
 use Domain\Sequences\Http\Controllers\ChangeSequenceController;
 use Domain\Sequences\Http\Controllers\DefineSequenceController;
-use Domain\Sequences\Http\Pages\SequenceRuns\Index as SequenceRunsPageData;
-use Domain\Sequences\Http\Pages\SequenceRuns\IndexBuilder as SequenceRunsPageBuilder;
-use Domain\Sequences\Http\Pages\SequenceRuns\Show as SequenceRunPageData;
-use Domain\Sequences\Http\Pages\SequenceRuns\ShowBuilder as SequenceRunPageBuilder;
-use Domain\Sequences\Http\Pages\Sequences\Create as NewSequencePageData;
-use Domain\Sequences\Http\Pages\Sequences\CreateBuilder as NewSequencePageBuilder;
-use Domain\Sequences\Http\Pages\Sequences\Edit as SequenceEditorPageData;
-use Domain\Sequences\Http\Pages\Sequences\EditBuilder as SequenceEditorPageBuilder;
-use Domain\Sequences\Http\Pages\Sequences\Index as SequenceIndexPageData;
-use Domain\Sequences\Http\Pages\Sequences\IndexBuilder as SequenceIndexPageBuilder;
-use Domain\Sequences\Http\Pages\Sequences\Partials\SequenceEditor;
-use Domain\Sequences\Http\Pages\Sequences\Show as SequencePageData;
-use Domain\Sequences\Http\Pages\Sequences\ShowBuilder as SequencePageBuilder;
+use Domain\Sequences\Http\Controllers\SequencesController;
 use Domain\Sequences\Policies\SequencePolicy;
 use Domain\Sequences\Policies\SequenceRunPolicy;
 use Domain\Sequences\Support\SequenceDraftProducer;
@@ -45,7 +31,6 @@ use Domain\Sequences\Support\States\FollowSequenceState;
 
 final class SequencesDomain extends Domain implements
     DraftProducerProvider,
-    NativePartProvider,
     NavigationProvider,
     PageProvider,
     PolicyProvider,
@@ -86,16 +71,6 @@ final class SequencesDomain extends Domain implements
         return [];
     }
 
-    /**
-     * The native part a declared page mounts to edit the steps of a sequence definition.
-     *
-     * @return list<class-string<Component>>
-     */
-    public function nativeParts(): array
-    {
-        return [SequenceEditor::class];
-    }
-
     public function navigation(): array
     {
         return [NavigationItem::page('index', 'Sequences', Icon::Sequence, position: 40)];
@@ -111,9 +86,7 @@ final class SequencesDomain extends Domain implements
                 ->key('index')
                 ->title('Sequences')
                 ->icon(Icon::Sequence)
-                ->pageType(SequenceIndexPageData::class)
-                ->pageBuilder(SequenceIndexPageBuilder::class)
-                ->declaredLayout()
+                ->controller([SequencesController::class, 'index'])
                 ->finish()
                 ->actions(fn (PageActions $actions) => $actions
                     ->post('create', DefineSequenceController::class, 'define-sequence')),
@@ -121,33 +94,25 @@ final class SequencesDomain extends Domain implements
                 ->key('new')
                 ->title('New sequence')
                 ->icon(Icon::Sequence)
-                ->pageType(NewSequencePageData::class)
-                ->pageBuilder(NewSequencePageBuilder::class)
-                ->declaredLayout()
+                ->controller([SequencesController::class, 'create'])
                 ->finish()->at('new'),
             Page::build()
                 ->key('runs')
                 ->title('Runs')
                 ->icon(Icon::Activity)
-                ->pageType(SequenceRunsPageData::class)
-                ->pageBuilder(SequenceRunsPageBuilder::class)
-                ->declaredLayout()
+                ->controller([SequencesController::class, 'runs'])
                 ->finish()->at('runs'),
             Page::build()
                 ->key('edit')
                 ->title('Edit steps')
                 ->icon(Icon::Sequence)
-                ->pageType(SequenceEditorPageData::class)
-                ->pageBuilder(SequenceEditorPageBuilder::class)
-                ->declaredLayout()
+                ->controller([SequencesController::class, 'edit'])
                 ->finish()->at('{sequence}/edit'),
             Page::build()
                 ->key('sequence')
                 ->title('Sequence')
                 ->icon(Icon::Sequence)
-                ->pageType(SequencePageData::class)
-                ->pageBuilder(SequencePageBuilder::class)
-                ->declaredLayout()
+                ->controller([SequencesController::class, 'show'])
                 ->finish()
                 ->at('{sequence}')
                 ->actions(fn (PageActions $actions) => $actions
@@ -156,9 +121,7 @@ final class SequencesDomain extends Domain implements
                 ->key('run')
                 ->title('Sequence run')
                 ->icon(Icon::Activity)
-                ->pageType(SequenceRunPageData::class)
-                ->pageBuilder(SequenceRunPageBuilder::class)
-                ->declaredLayout()
+                ->controller([SequencesController::class, 'run'])
                 ->finish()->at('runs/{run}'),
         ];
     }

@@ -39,7 +39,8 @@ final class Page
      * @param  list<string>  $windowFields
      * @param  class-string<VisibilityCheck>|null  $visibility  null when everyone signed in sees the page
      * @param  WindowPlace|Optional  $place  absent when a work layout has no place for the window
-     * @param  class-string|null  $controller  the controller that renders the page's own data; null for a drawn page
+     * @param  class-string|array{class-string, string}|null  $controller  the controller, or the controller and its method,
+     *                                                                     that renders the page's own data; null for a drawn page
      */
     public function __construct(
         public readonly string $key,
@@ -60,7 +61,7 @@ final class Page
         public readonly WindowPlace|Optional $place = new Optional(),
         public readonly array $componentSlots = [],
         public readonly array $windowFields = [],
-        public readonly string|null $controller = null,
+        public readonly string|array|null $controller = null,
     ) {}
 
     /**
