@@ -378,7 +378,11 @@ final readonly class PageProps
         $result = $this->pageResult(
             $page,
             'page',
-            fn () => $request->visit([...$request->plainQuery(), ...$request->windowFields($page->key)]),
+            fn () => $request->visit([
+                ...$request->plainQuery(),
+                ...$request->declaredQuery($page->page->windowFields),
+                ...$request->windowFields($page->key),
+            ]),
         );
 
         if ($result instanceof UnavailableWindow) {
@@ -448,7 +452,7 @@ final readonly class PageProps
         return $this->pageResult(
             $record,
             'inspector',
-            fn () => $request->visit($request->windowFields('inspector'), $this->inspectedRoute($record, $request)),
+            fn () => $request->visit($request->inspectedFields(), $this->inspectedRoute($record, $request)),
         );
     }
 

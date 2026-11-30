@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Web;
 
+use App\Web\PageProps;
 use App\Web\Values\WindowInstance;
 use App\Web\Values\WindowVisitState;
 use Illuminate\Foundation\Http\FormRequest;
@@ -37,6 +38,17 @@ final class DeclaredPageRequest extends FormRequest
     public function inspectedPage(): string
     {
         return $this->parameter('page');
+    }
+
+    /**
+     * The fields the inspector hands the page it shows: its state without the key that names that page, so a page
+     * whose own query has a page number never reads the key as one.
+     *
+     * @return array<string, mixed>
+     */
+    public function inspectedFields(): array
+    {
+        return array_diff_key($this->windowFields(PageProps::INSPECTOR), ['page' => true]);
     }
 
     public function parameter(string $name): string
@@ -130,6 +142,17 @@ final class DeclaredPageRequest extends FormRequest
         $window->attachTo($visit);
 
         return $visit;
+    }
+
+    /**
+     * The values of the address's query a page declares as its own fields, such as a plan page's tab.
+     *
+     * @param  list<string>  $fields
+     * @return array<string, mixed>
+     */
+    public function declaredQuery(array $fields): array
+    {
+        return array_intersect_key($this->query->all(), array_flip($fields));
     }
 
     /**

@@ -27,9 +27,10 @@ final class ShareGetTest extends GuardedRouteEntryTestCase
     public function test_a_publication_body_can_change_without_rereading_the_page(): void
     {
         $this->arrange($this->journal);
+        $this->journal->installProfiles();
         $share = $this->journal->shareCalled('Design');
 
-        $this->get(route('sharing.share', ['share' => $share->id]))->assertInertia(
+        $this->actingAs($this->journal->ownerUser())->get(route('sharing.share', ['share' => $share->id]))->assertInertia(
             fn (AssertableInertia $page) => $page
                 ->where('share_body.data.shown.choices.0.isChosen', true)
                 ->reloadOnly('share_body', fn (AssertableInertia $part) => $part

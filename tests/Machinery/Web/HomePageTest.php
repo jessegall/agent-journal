@@ -10,6 +10,7 @@ use App\Models\Agents\AgentSession;
 use App\Sessions\StartSessions;
 use App\Support\ActorReference;
 use App\Support\DomainRegistry;
+use App\Web\WindowStateHeader;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Plan;
 use Illuminate\Http\Request;
@@ -81,23 +82,23 @@ final class HomePageTest extends TestCase
     {
         $first = 'window_plans_list__123456abcdef';
         $second = 'window_plans_list__abcdef123456';
-        $uri = route('home', [
-            'window' => [
-                'plans.list~123456abcdef' => ['q' => 'release'],
-                'plans.list~abcdef123456' => ['q' => 'other'],
-            ],
-        ], false);
+        $uri = route('home', [], false);
         $version = $this->app->make(HandleInertiaRequests::class)->version(Request::create($uri));
+        $state = json_encode([
+            ['instance' => 'plans.list~123456abcdef', 'fields' => ['q' => 'release']],
+            ['instance' => 'plans.list~abcdef123456', 'fields' => ['q' => 'other']],
+        ], JSON_THROW_ON_ERROR);
 
         $this->actingAs($this->journal->ownerUser())->get($uri, [
             'X-Inertia' => 'true',
             'X-Inertia-Version' => (string) $version,
             'X-Inertia-Partial-Component' => 'layout/DeclaredLayout',
             'X-Inertia-Partial-Data' => "{$first},{$second},window_web_terminal",
+            WindowStateHeader::STATE => rtrim(strtr(base64_encode($state), '+/', '-_'), '='),
         ])->assertOk()
-            ->assertJsonPath("props.{$first}.data.items.0.label", self::PLAN_TITLE)
-            ->assertJsonPath("props.{$first}.data.fullUrl", '/plans?q=release')
-            ->assertJsonPath("props.{$second}.data.items", [])
+            ->assertJsonPath("props.{$first}.data.props.items.0.label", self::PLAN_TITLE)
+            ->assertJsonPath("props.{$first}.data.props.fullUrl", '/plans?q=release')
+            ->assertJsonPath("props.{$second}.data.props.items", [])
             ->assertJsonMissingPath('props.window_web_terminal')
             ->assertJsonMissingPath('props.window_chat_conversation');
     }

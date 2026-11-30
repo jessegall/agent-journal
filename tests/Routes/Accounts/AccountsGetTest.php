@@ -48,7 +48,7 @@ final class AccountsGetTest extends GuardedRouteEntryTestCase
                 ->reloadOnly('accounts_reader', fn (AssertableInertia $reader) => $reader
                     ->where('accounts_reader.status', 'ready')
                     ->where('accounts_reader.data.key', $first->id)
-                    ->where('accounts_reader.data.body.children.0.children.0.text', 'Account 01')));
+                    ->where('accounts_reader.data.body.children.0.text', 'Account 01')));
     }
 
     public function test_a_signed_in_account_reads_its_defaults_for_new_chats_each_as_a_live_row(): void

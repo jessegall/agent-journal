@@ -111,12 +111,10 @@ final class DomainSwitchPagesTest extends TestCase
         $this->inertia('/', [
             'X-Inertia-Partial-Component' => 'layout/DeclaredLayout',
             'X-Inertia-Partial-Data' => 'window_plans_list',
-        ])->assertOk()->assertJsonMissingPath('props.window_plans_list');
+        ])->assertOk()->assertJsonPath('props.window_plans_list.status', 'denied');
         $this->assertSame(0, $resolved);
-        $this->assertSame(
-            PlansWindowBuilder::class,
-            $this->app->make(WindowFactory::class)->builderFor(PlansPaneData::class),
-        );
+        $this->expectExceptionObject(MissingBuilder::forType('window', PlansPaneData::class));
+        $this->app->make(WindowFactory::class)->builderFor(PlansPaneData::class);
     }
 
     public function test_unbooted_modules_have_no_registration_in_either_factory(): void
