@@ -45,6 +45,7 @@ final class EnvironmentVariablesTest extends TestCase
             ...$this->groupsFound('/(VITE_[A-Z0-9_]+)/', ['resources/js/**/*.ts', 'domain/*/resources/js/**/*.ts']),
             ...$this->groupsFound('/Getenv\("([A-Z0-9_]+)"\)/', ['programs/**/*.go']),
             ...$this->groupsFound('/\$\{?([A-Z][A-Z0-9_]*)/', ['scripts/**/*.sh', '.docker/**/*.sh']),
+            ...$this->groupsFound('/^ARG ([A-Z][A-Z0-9_]*)/m', ['.docker/**/Dockerfile']),
         ]));
     }
 

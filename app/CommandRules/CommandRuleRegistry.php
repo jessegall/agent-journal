@@ -176,6 +176,17 @@ final readonly class CommandRuleRegistry
     }
 
     /**
+     * Whether a declared rule of the operation is a test, check or build whose output a reader reads.
+     */
+    public function needsReader(string $operation): bool
+    {
+        return array_any(
+            $this->declaredRules(),
+            fn (CommandRule $rule) => $rule->operation() === $operation && $rule->hasContract(),
+        );
+    }
+
+    /**
      * The declared spellings of every program with an active rule, one per family.
      *
      * @return list<ProgramSpellings>

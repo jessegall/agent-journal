@@ -12,4 +12,6 @@ enum PartResultType: string
     case Receipted = 'receipted';
     case EvidenceOnly = 'evidence_only';
     case Unavailable = 'unavailable';
+    case NoReader = 'no_reader';
+    case Unread = 'unread';
 }

@@ -16,7 +16,7 @@ use App\Values\CommandReport;
  */
 final readonly class NotifyPartResults implements Pipe
 {
-    private const string READ_OUTPUT_LINE = 'Output %1$s: read it with the %2$s tool, run %1$s.';
+    private const string READ_OUTPUT_LINE = 'Its whole output: read it with the %2$s tool, run %1$s.';
 
     public function __construct(private ProcessApi $processes) {}
 
@@ -26,7 +26,11 @@ final readonly class NotifyPartResults implements Pipe
         $report = $run->report->line('')->line(sprintf(self::READ_OUTPUT_LINE, $run->runId, OutputsReadTool::NAME));
 
         foreach ($summary->parts as $part) {
-            $report = $report->line("{$part->operation}: ".PartResult::fromAnswer($part->partSummary)->describe());
+            $result = PartResult::fromAnswer($part->partSummary)->describe();
+
+            if ($result !== '') {
+                $report = $report->line("{$part->operation}: {$result}");
+            }
         }
 
         return $report;

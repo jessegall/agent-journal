@@ -16,13 +16,11 @@ use App\Bus\Contracts\CommandPermissionResolver;
 use App\CommandRules\ActiveRules;
 use App\CommandRules\Commands\OpenCommandRequest\OpenCommandRequestCommand;
 use App\CommandRules\Enums\AdmissionRefusalCode;
-use App\CommandRules\Enums\OutputRequirement;
 use App\CommandRules\Enums\ParseOutcome;
 use App\CommandRules\Enums\RequestPauseReason;
 use App\Exceptions\CommandRuleConflict;
 use App\Exceptions\ExecutionPlanRefused;
 use App\Models\CommandRules\CommandRequest;
-use App\Models\CommandRules\RuleRevision;
 use App\Models\Runs\ProcessRun;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\ShellDialect;
@@ -165,16 +163,6 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             return $refused;
         }
 
-        foreach ($classification->parts as $part) {
-            if ($part->outputRequirement() === OutputRequirement::Full && ! $this->hasApprovedReader($part)) {
-                $reason = AgentText::of('core.shell.no_reader');
-                $code = AdmissionRefusalCode::ReaderRequired;
-                $refusal = $this->partRefusal($code, $tree, $part, $reason, $this->explain());
-
-                return $this->held($refusal, $part, $tree, $context, RequestPauseReason::ReaderRequired);
-            }
-        }
-
         $freeDisk = AgentText::of('core.shell.free_disk');
 
         if (! $this->capacity->hasRoom()) {
@@ -315,17 +303,6 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         $reason = AgentText::of('core.shell.not_permitted', ['classes' => $classes]);
 
         return $this->partRefusal($code, $tree, $part, $reason, AgentText::of('core.shell.ask_owner'));
-    }
-
-    private function hasApprovedReader(PartClassification $part): bool
-    {
-        return $part->contracts !== [] && array_all(
-            $part->contracts,
-            fn ($contract) => array_any(
-                $this->rules->approvedFor($contract->operation),
-                fn (RuleRevision $revision) => $revision->reader_approvals->count() > 0,
-            ),
-        );
     }
 
     /**

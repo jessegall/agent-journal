@@ -82,13 +82,12 @@ final class MandatoryAdmissionTest extends TestCase
         $this->assertSame(['acme publish --everything'], $this->admissions->lines);
     }
 
-    public function test_a_check_without_a_proven_reader_is_refused_with_reader_required_and_its_request(): void
+    public function test_a_check_without_a_proven_reader_is_admitted_and_runs(): void
     {
         $answer = $this->answerShell('vendor/bin/phpstan analyse');
 
-        $this->assertStringStartsWith('reader-required: ', TestText::words($answer->decision->refusalReason()));
-        $this->assertStringContainsString('Request ', TestText::words($answer->decision->refusalReason()));
-        $this->assertSame(0, ProcessRun::query()->withoutGlobalScopes()->count());
+        $this->assertSame(AnswerType::Allow, $answer->decision->answerType());
+        $this->assertSame(1, ProcessRun::query()->withoutGlobalScopes()->count());
     }
 
     public function test_a_rewritten_line_is_admitted_as_its_replacement_and_its_refusal_keeps_the_old_stack(): void
@@ -113,9 +112,9 @@ final class MandatoryAdmissionTest extends TestCase
 
     /**
      * A contained session's line is admitted like any other: allowed with the reservation its container's bridge
-     * claims, in the container's workspace.
+     * claims, in the folder its driver reports, which the bridge's claim must match.
      */
-    public function test_a_line_of_a_session_in_its_own_container_is_admitted_with_a_reservation_in_its_workspace(): void
+    public function test_a_line_of_a_session_in_its_own_container_is_admitted_with_a_reservation_in_its_drivers_folder(): void
     {
         $this->runInItsOwnContainer();
 
@@ -123,7 +122,7 @@ final class MandatoryAdmissionTest extends TestCase
 
         $reservation = $answer->reservation->get();
         $this->assertSame(
-            [AnswerType::Allow, 'git status', '/workspace'],
+            [AnswerType::Allow, 'git status', '/'],
             [$answer->decision->answerType(), $reservation->command, $reservation->workingFolder],
         );
         $this->assertSame(['git status'], $this->admissions->lines);

@@ -42,8 +42,15 @@ select_dockerfile() {
     esac
 }
 
+# The agent image takes the installation's own toolchain packages, none unless its settings name them.
 build_image() {
-    docker buildx build --platform "$architecture" $dockerfile_options --tag "$tag" --load .
+    docker buildx build --platform "$architecture" $dockerfile_options --tag "$tag" \
+        --build-arg "TOOLCHAIN_PACKAGES=$(read_toolchain)" --load .
+}
+
+read_toolchain() {
+    [ -f .env ] || return 0
+    sed -n 's/^TOOLCHAIN_PACKAGES=//p' .env | tail -n 1
 }
 
 read_built_image() {

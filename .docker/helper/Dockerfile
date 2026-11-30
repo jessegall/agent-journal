@@ -24,12 +24,15 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
 # and nothing only one driver reads.
 FROM ${BASE}
 
-ARG TOOLCHAIN_PACKAGES=""
-
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean && apt-get update \
-    && apt-get install -y --no-install-recommends git ca-certificates bash \
-        ${TOOLCHAIN_PACKAGES}
+    && apt-get install -y --no-install-recommends git ca-certificates bash
+
+# The installation's own toolchain in a layer of its own, after the base packages and before the journal's programs,
+# which change most often: changing the toolchain keeps the base cached, and a new program keeps the toolchain cached.
+ARG TOOLCHAIN_PACKAGES=""
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
+    [ -z "${TOOLCHAIN_PACKAGES}" ] || { apt-get update && apt-get install -y --no-install-recommends ${TOOLCHAIN_PACKAGES}; }
 
 # The relays and the protected stop checks. Both relays are standalone programs that ask the journal themselves with
 # the start's grant; the image holds no application console.

@@ -33,6 +33,22 @@ final readonly class PartResult
     }
 
     /**
+     * A test, check or build that ran with no reader of its output: the agent is told to add one.
+     */
+    public static function noReader(): self
+    {
+        return new self(PartResultType::NoReader, null, null, []);
+    }
+
+    /**
+     * A part whose output no reader reads, such as an echo: it has no result to state.
+     */
+    public static function unread(): self
+    {
+        return new self(PartResultType::Unread, null, null, []);
+    }
+
+    /**
      * @param  list<string>  $problems
      */
     public static function unavailable(array $problems): self
@@ -75,6 +91,8 @@ final readonly class PartResult
             PartResultType::Receipted => "result {$this->outcome}, receipt {$this->receiptId}",
             PartResultType::EvidenceOnly => 'evidence only',
             PartResultType::Unavailable => 'result unavailable: '.implode(', ', $this->problems),
+            PartResultType::NoReader => 'no reader reads this command\'s output: add one, and its next run is read',
+            PartResultType::Unread => '',
         };
     }
 }
